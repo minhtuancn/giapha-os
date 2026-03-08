@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let body: any;
     try {
       body = await request.json();
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { user_id, notification_type, title, body: notificationBody, data } = body;
+    const { user_id, notification_type, title, body: notificationBody, _data } = body;
 
     if (!user_id || !notification_type || !title) {
       return NextResponse.json(

@@ -43,14 +43,14 @@ export type ListBranchesQuery = z.infer<typeof listBranchesSchema>;
  */
 
 export const branchResponseSchema = z.object({
-  id: z.number().int(),
+  id: z.string(),
   name: z.string(),
   description: z.string().nullable(),
   display_order: z.number().int(),
-  created_by: z.number().int(),
-  created_at: z.string(),
-  updated_at: z.string(),
-  deleted_at: z.string().nullable(),
+  created_by: z.string(),
+  family_id: z.string(),
+  created_at: z.date().or(z.string()),
+  updated_at: z.date().or(z.string()),
 });
 
 export type BranchResponse = z.infer<typeof branchResponseSchema>;

@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 const paramsSchema = z.object({
-  id: z.string().regex(/^\d+$/).transform(Number),
+  id: z.string(),
 });
 
 export async function deleteBranch(
@@ -14,15 +14,15 @@ export async function deleteBranch(
   reply: FastifyReply
 ): Promise<void> {
   try {
+    const user = request.user as any;
     if (!user || !['admin', 'editor'].includes(user?.role)) {
       throw new ApiError('UNAUTHORIZED', 401, 'Only editors can delete branches');
     }
 
     const { id } = paramsSchema.parse(request.params);
 
-    await prisma.branches.update({
+    await prisma.branch.delete({
       where: { id },
-      data: { deleted_at: new Date() },
     });
 
     reply.send({ success: true, message: 'Branch deleted successfully' });

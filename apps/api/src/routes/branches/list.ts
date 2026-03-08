@@ -15,24 +15,23 @@ export async function listBranches(
 
     const skip = (page - 1) * limit;
 
-    const where = {
-      deleted_at: null,
-      ...(search ? {
-        OR: [
-          { name: { contains: search, mode: 'insensitive' } },
-          { description: { contains: search, mode: 'insensitive' } },
-        ],
-      } : {}),
-    };
+    // Build where clause
+    const where: any = {};
+    if (search) {
+      where.OR = [
+        { name: { contains: search } },
+        { description: { contains: search } },
+      ];
+    }
 
     const [branches, total] = await Promise.all([
-      prisma.branches.findMany({
+      prisma.branch.findMany({
         where,
         skip,
         take: limit,
         orderBy: { [order_by]: order_direction },
       }),
-      prisma.branches.count({ where }),
+      prisma.branch.count({ where }),
     ]);
 
     const response = branchListResponseSchema.parse({

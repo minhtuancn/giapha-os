@@ -15,12 +15,28 @@ export async function createBranch(
       throw new ApiError('UNAUTHORIZED', 401, 'Only editors can create branches');
     }
 
+    if (!user.userId) {
+      throw new ApiError('UNAUTHORIZED', 401, 'User ID not found in token');
+    }
+
+    // Get user's family_id
+    const userRecord = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { family_id: true },
+    });
+
+    if (!userRecord?.family_id) {
+      throw new ApiError('INVALID_FAMILY', 400, 'User is not associated with a family');
+    }
+
     const body = createBranchSchema.parse(request.body);
 
-    const branch = await prisma.branches.create({
+    const branch = await prisma.branch.create({
       data: {
-        ...body,
-        created_by: user?.id || 0,
+        name: body.name,
+        description: body.description,
+        family_id: userRecord.family_id,
+        created_by: user.userId,
         display_order: 0,
       },
     });

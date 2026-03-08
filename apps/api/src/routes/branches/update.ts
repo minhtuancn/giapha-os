@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 const paramsSchema = z.object({
-  id: z.string().regex(/^\d+$/).transform(Number),
+  id: z.string(),
 });
 
 export async function updateBranch(
@@ -15,6 +15,7 @@ export async function updateBranch(
   reply: FastifyReply
 ): Promise<void> {
   try {
+    const user = request.user as any;
     if (!user || !['admin', 'editor'].includes(user?.role)) {
       throw new ApiError('UNAUTHORIZED', 401, 'Only editors can update branches');
     }
@@ -22,7 +23,7 @@ export async function updateBranch(
     const { id } = paramsSchema.parse(request.params);
     const body = updateBranchSchema.parse(request.body);
 
-    const branch = await prisma.branches.update({
+    const branch = await prisma.branch.update({
       where: { id },
       data: body,
     });

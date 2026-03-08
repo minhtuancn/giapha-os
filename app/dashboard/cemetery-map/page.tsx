@@ -1,5 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { apiClient } from "@/utils/api/client";
 import CemeteryMapWrapper from "@/components/CemeteryMapWrapper";
-import { getAllGravesWithGPS } from "@/app/dashboard/members/[id]/grave/actions";
 import type { GraveStatus } from "@/types";
 import type { GraveMapPoint } from "@/components/CemeteryMapView";
 
@@ -19,18 +22,72 @@ const STATUS_DOT: Record<GraveStatus, string> = {
   unknown:      "bg-stone-400",
 };
 
-export default async function CemeteryMapPage() {
-  const raw = await getAllGravesWithGPS();
+export default function CemeteryMapPage() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [graves, setGraves] = useState<GraveMapPoint[]>([]);
+  const [byCemetery, setByCemetery] = useState<Record<string, GraveMapPoint[]>>({});
 
-  // Type-cast to GraveMapPoint (Supabase join returns nested object)
-  const graves = raw as unknown as GraveMapPoint[];
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  // Build sidebar: group by cemetery
-  const byCemetery = graves.reduce<Record<string, GraveMapPoint[]>>((acc, g) => {
-    const key = g.cemetery_name ?? "Không rõ nghĩa trang";
-    (acc[key] ??= []).push(g);
-    return acc;
-  }, {});
+        const response = await apiClient.get("/api/v1/graves?with_gps=true&limit=10000");
+
+        if (response.error) {
+          throw new Error(response.error.message || "Failed to fetch graves");
+        }
+
+        const gravesList = (response.data as any)?.graves || [];
+        
+        // Group by cemetery
+        const grouped = gravesList.reduce<Record<string, GraveMapPoint[]>>((acc, g: GraveMapPoint) => {
+          const key = g.cemetery_name ?? "Không rõ nghĩa trang";
+          (acc[key] ??= []).push(g);
+          return acc;
+        }, {});
+
+        setGraves(gravesList);
+        setByCemetery(grouped);
+      } catch (err) {
+        console.error("Error fetching graves:", err);
+        setError((err as Error).message || "Failed to load cemetery map");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+          <p className="text-sm text-stone-500 mt-3">Đang tải bản đồ mộ phần...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden items-center justify-center">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-sm text-red-700">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+          >
+            Thử lại
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const statuses: GraveStatus[] = ["has_grave", "no_grave", "grave_moved", "cremated_urn", "unknown"];
 

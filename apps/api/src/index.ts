@@ -6,8 +6,16 @@ import { configureJwt } from './middleware/auth';
 import { configureRateLimit } from './middleware/rateLimit';
 import { register, login, refresh, logout, forgotPassword, resetPassword, getCurrentUser } from './routes/auth';
 import {
+  listPersons, createPerson, getPerson, updatePerson, deletePerson
+} from './routes/persons';
+import {
+  listRelationships, createRelationship, updateRelationship, deleteRelationship
+} from './routes/relationships';
+import {
   listBranches, createBranch, updateBranch, deleteBranch
 } from './routes/branches';
+import { getSettings, updateSettings } from './routes/settings';
+import { getStats } from './routes/stats';
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -65,11 +73,31 @@ export async function createServer() {
   app.post('/api/v1/auth/reset-password', resetPassword);
   app.get('/api/v1/auth/me', getCurrentUser);
 
+  // Register persons routes (5 endpoints - GET list, GET detail, POST create, PATCH update, DELETE)
+  app.get('/api/v1/persons', listPersons);
+  app.post('/api/v1/persons', createPerson);
+  app.get('/api/v1/persons/:id', getPerson);
+  app.patch('/api/v1/persons/:id', updatePerson);
+  app.delete('/api/v1/persons/:id', deletePerson);
+
+  // Register relationships routes (4 endpoints)
+  app.get('/api/v1/relationships', listRelationships);
+  app.post('/api/v1/relationships', createRelationship);
+  app.patch('/api/v1/relationships/:id', updateRelationship);
+  app.delete('/api/v1/relationships/:id', deleteRelationship);
+
   // Register branches routes (4 endpoints)
   app.get('/api/v1/branches', listBranches);
   app.post('/api/v1/branches', createBranch);
   app.patch('/api/v1/branches/:id', updateBranch);
   app.delete('/api/v1/branches/:id', deleteBranch);
+
+  // Register settings routes (2 endpoints)
+  app.get('/api/v1/settings', getSettings);
+  app.patch('/api/v1/settings', updateSettings);
+
+  // Register stats route (1 endpoint)
+  app.get('/api/v1/stats', getStats);
 
   // 404 handler
   app.setNotFoundHandler((request, reply) => {

@@ -1,20 +1,52 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiClient } from "@/utils/api/client";
 import DataImportExport from "@/components/DataImportExport";
-import { getProfile } from "@/utils/supabase/queries";
-import { redirect } from "next/navigation";
 
-export default async function DataManagementPage() {
-  const profile = await getProfile();
+export default function DataManagementPage() {
+  const router = useRouter();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  if (profile?.role !== "admin") {
-    redirect("/dashboard");
+  useEffect(() => {
+    const checkAdmin = async () => {
+      try {
+        const response = await apiClient.get("/api/v1/settings");
+        const userRole = (response.data as any)?.role;
+        if (userRole !== "admin") {
+          router.push("/dashboard");
+          return;
+        }
+        setIsAdmin(true);
+      } catch (err) {
+        router.push("/dashboard");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAdmin();
+  }, [router]);
+
+  if (loading) {
+    return (
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+          <p className="text-sm text-stone-500 mt-3">Đang kiểm tra quyền...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!isAdmin) {
+    return null;
   }
 
   return (
     <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
-      {/* Decorative background blurs */}
-      {/* <div className="absolute top-0 left-1/4 w-96 h-96 bg-amber-200/20 rounded-full blur-[100px] pointer-events-none" /> */}
-      {/* <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-stone-300/20 rounded-full blur-[100px] pointer-events-none" /> */}
-
       <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
         <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <div>

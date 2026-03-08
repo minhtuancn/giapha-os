@@ -1,6 +1,6 @@
 "use client";
 
-import { saveUserPreferences } from "@/app/dashboard/preferences/actions";
+import { apiClient } from "@/utils/api/client";
 import { Loader2, Save } from "lucide-react";
 import { useState } from "react";
 
@@ -51,11 +51,17 @@ export default function UserPreferencesForm({
     setError(null);
     setSaved(false);
     try {
-      await saveUserPreferences({
+      // Use apiClient to save preferences
+      const response = await apiClient.patch("/api/v1/settings", {
         default_root_person_id: rootPersonId || null,
         default_branch_id: branchId || null,
         default_generation_from: generationFrom === "" ? null : Number(generationFrom),
       });
+
+      if (response.error) {
+        throw response.error;
+      }
+
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {

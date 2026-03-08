@@ -2,7 +2,8 @@
 
 import config from "@/app/config";
 import Footer from "@/components/Footer";
-import { createClient } from "@/utils/supabase/client";
+import { apiClient } from "@/utils/api/client";
+import { setTokens } from "@/utils/auth/jwt";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -35,7 +36,6 @@ export default function LoginPage() {
   }, []);
 
   const router = useRouter();
-  const supabase = useMemo(() => createClient(), []);
 
   const [isLogin, setIsLogin] = useState(true);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -49,68 +49,51 @@ export default function LoginPage() {
 
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
+        // Login with API
+        const response = await apiClient.post("/api/v1/auth/login", {
           email,
           password,
         });
 
-        if (error) {
-          setError(error.message);
+        if (response.error) {
+          setError(response.error.message || "Login failed");
         } else {
+          const { accessToken, refreshToken } = response.data as any;
+          setTokens(accessToken, refreshToken);
           router.push("/dashboard");
           router.refresh();
         }
       } else {
+        // Register/Signup
         if (password !== confirmPassword) {
           setError("Mật khẩu xác nhận không khớp.");
           setLoading(false);
           return;
         }
 
-        // 1. Try to sign up
-        const { data, error } = await supabase.auth.signUp({
+        const response = await apiClient.post("/api/v1/auth/register", {
           email,
           password,
         });
 
-        if (error) {
-          // Check if error is related to missing database schema/tables
-          if (
-            error.message.includes("relation") &&
-            error.message.includes("does not exist")
-          ) {
-            router.push("/setup");
-            return;
-          }
-
-          setError(error.message);
-        } else if (data.user?.identities && data.user.identities.length === 0) {
-          setError(
-            "Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.",
-          );
+        if (response.error) {
+          setError(response.error.message || "Registration failed");
         } else {
-          if (data.session) {
+          const data = response.data as any;
+          
+          // Check if auto-confirmed (first admin)
+          if (data.accessToken && data.refreshToken) {
+            setTokens(data.accessToken, data.refreshToken);
             router.push("/dashboard");
             router.refresh();
           } else {
-            // Attempt to sign in immediately (catches auto-confirmed first admin)
-            const { data: signInData, error: signInError } =
-              await supabase.auth.signInWithPassword({
-                email,
-                password,
-              });
-
-            if (!signInError && signInData.session) {
-              router.push("/dashboard");
-              router.refresh();
-            } else {
-              setSuccessMessage(
-                "Đăng ký thành công! Vui lòng chờ admin kích hoạt tài khoản để xem nội dung.",
-              );
-              setIsLogin(true); // Switch back to login view
-              setConfirmPassword(""); // clear confirm password
-              setPassword(""); // clear password
-            }
+            // Account pending approval
+            setSuccessMessage(
+              "Đăng ký thành công! Vui lòng chờ admin kích hoạt tài khoản để xem nội dung."
+            );
+            setIsLogin(true);
+            setConfirmPassword("");
+            setPassword("");
           }
         }
       }
@@ -326,7 +309,7 @@ export default function LoginPage() {
                 onClick={() => {
                   if (isLogin && isDemo) {
                     setError(
-                      "Đây là trang demo, bạn không cần phải tạo tài khoản. Hãy sử dụng tài khoản demo để truy cập với toàn bộ quyền.",
+                      "Đây là trang demo, bạn không cần phải tạo tài khoản. Hãy sử dụng tài khoản demo để truy cập với toàn bộ quyền."
                     );
                     return;
                   }

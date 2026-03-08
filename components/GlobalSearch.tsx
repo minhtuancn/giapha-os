@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@/utils/supabase/client";
+import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Search, User, X } from "lucide-react";
 import Image from "next/image";
@@ -53,15 +53,12 @@ export default function GlobalSearch() {
     loaded.current = true;
     setLoading(true);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("persons")
-        .select(
-          "id, full_name, other_names, birth_year, gender, is_deceased, generation, avatar_url",
-        )
-        .order("full_name");
-      if (error) throw error;
-      if (data) setPersons(data);
+      const response = await apiClient.get("/api/v1/persons?limit=1000");
+      if (response.error) {
+        throw new Error(response.error.message || "Failed to fetch persons");
+      }
+      const data = (response.data as any)?.persons || [];
+      setPersons(data);
     } catch (err) {
       console.error("GlobalSearch: failed to fetch persons", err);
       loaded.current = false;

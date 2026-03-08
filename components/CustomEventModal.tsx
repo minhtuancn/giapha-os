@@ -1,7 +1,7 @@
 "use client";
 
 import { CustomEventRecord } from "@/utils/eventHelpers";
-import { createClient } from "@/utils/supabase/client";
+import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import {
   AlertCircle,
@@ -80,7 +80,6 @@ export default function CustomEventModal({
     setError(null);
 
     try {
-      const supabase = createClient();
       const lm = isLunar ? parseInt(lunarMonth) : null;
       const ld = isLunar ? parseInt(lunarDay) : null;
       const payload = {
@@ -92,21 +91,16 @@ export default function CustomEventModal({
         lunar_day: ld || null,
       };
 
-      let resultError;
+      let response;
       if (eventToEdit) {
-        const { error: err } = await supabase
-          .from("custom_events")
-          .update(payload)
-          .eq("id", eventToEdit.id);
-        resultError = err;
+        response = await apiClient.patch(`/api/v1/events/${eventToEdit.id}`, payload);
       } else {
-        const { error: err } = await supabase
-          .from("custom_events")
-          .insert([payload]);
-        resultError = err;
+        response = await apiClient.post("/api/v1/events", payload);
       }
 
-      if (resultError) throw resultError;
+      if (response.error) {
+        throw new Error(response.error.message || "Đã xảy ra lỗi khi lưu sự kiện.");
+      }
 
       onSuccess();
       onClose();
@@ -129,13 +123,11 @@ export default function CustomEventModal({
     setLoading(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const { error: err } = await supabase
-        .from("custom_events")
-        .delete()
-        .eq("id", eventToEdit.id);
+      const response = await apiClient.delete(`/api/v1/events/${eventToEdit.id}`);
 
-      if (err) throw err;
+      if (response.error) {
+        throw new Error(response.error.message || "Đã xảy ra lỗi khi xoá sự kiện.");
+      }
 
       onSuccess();
       onClose();

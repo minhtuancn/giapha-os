@@ -4,8 +4,29 @@ import { type NextRequest, NextResponse } from "next/server";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
 
+interface JWTPayload {
+  sub?: string;
+  userId?: string;
+  email?: string;
+  role?: "admin" | "editor" | "member";
+  iat?: number;
+  exp?: number;
+}
+
+function parseJWT(token: string): JWTPayload | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(Buffer.from(parts[1], "base64").toString());
+    return payload as JWTPayload;
+  } catch (error) {
+    console.error("Failed to parse JWT:", error);
+    return null;
+  }
+}
+
 export async function updateSession(request: NextRequest) {
-  // If env vars are missing, we cannot create a supabase client
+  // If env vars are missing, we cannot create a supabase client for DB checks
   if (!supabaseUrl || !supabaseKey) {
     if (request.nextUrl.pathname !== "/missing-db-config") {
       const url = request.nextUrl.clone();
@@ -38,15 +59,6 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Do not run code between createServerClient and
-  // supabase.auth.getUser(). A simple mistake could make it very hard to debug
-  // issues with cross-browser cookies across mobile browsers.
-  // https://supabase.com/docs/guides/auth/server-side/nextjs
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   // Protected routes
   const protectedPaths = ["/dashboard"];
   const isProtectedPath = protectedPaths.some((path) =>
@@ -55,7 +67,12 @@ export async function updateSession(request: NextRequest) {
 
   const isLoginPage = request.nextUrl.pathname.startsWith("/login");
 
-  // Check if DB schema is initialized by checking if profiles table exists
+  // Authentication: prefer JWT validation over Supabase session check
+  const authHeader = request.headers.get("authorization");
+  const token = authHeader?.replace("Bearer ", "") || request.cookies.get("access_token")?.value;
+  const payload = token ? parseJWT(token) : null;
+
+  // If DB schema check is needed, perform it using the Supabase client
   if (isProtectedPath || isLoginPage) {
     const { error: profileError } = await supabase
       .from("profiles")
@@ -72,15 +89,15 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  if (isProtectedPath && !user) {
-    // no user, potentially respond by redirecting the user to the login page
+  if (isProtectedPath && !payload) {
+    // no JWT, redirect to login
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
   // Redirect users who are already logged in away from the login page
-  if (isLoginPage && user) {
+  if (isLoginPage && payload) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);

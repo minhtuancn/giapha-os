@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.31.0",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "cd apps/api && npx prisma generate",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

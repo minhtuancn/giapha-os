@@ -90,13 +90,12 @@ export default function TimelinePage() {
         timelineEvents.sort((a, b) => a.year - b.year);
 
         // Collect generations
-        const gens = Array.from(
-          new Set(
-            persons
-              .map((p: any) => p.generation)
-              .filter((g: any): g is number => g != null)
-          )
-        ).sort((a, b) => a - b);
+        const genSet = new Set(
+          persons
+            .map((p: any) => p.generation)
+            .filter((g: any): g is number => g != null)
+        );
+        const gens = (Array.from(genSet) as number[]).sort((a, b) => a - b);
 
         setEvents(timelineEvents);
         setGenerations(gens);

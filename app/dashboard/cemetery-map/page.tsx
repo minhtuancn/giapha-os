@@ -43,7 +43,7 @@ export default function CemeteryMapPage() {
         const gravesList = (response.data as any)?.graves || [];
         
         // Group by cemetery
-        const grouped = gravesList.reduce<Record<string, GraveMapPoint[]>>((acc, g: GraveMapPoint) => {
+        const grouped: Record<string, GraveMapPoint[]> = gravesList.reduce((acc: Record<string, GraveMapPoint[]>, g: GraveMapPoint) => {
           const key = g.cemetery_name ?? "Không rõ nghĩa trang";
           (acc[key] ??= []).push(g);
           return acc;

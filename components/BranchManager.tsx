@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@/utils/supabase/client";
+import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { GitBranch, Loader2, Plus, Trash2, Users } from "lucide-react";
 import { useState } from "react";
@@ -25,7 +25,6 @@ interface BranchManagerProps {
 }
 
 export default function BranchManager({ initialBranches, persons }: BranchManagerProps) {
-  const supabase = createClient();
   const [branches, setBranches] = useState<Branch[]>(initialBranches);
   const [isAdding, setIsAdding] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -44,17 +43,18 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
     setLoading(true);
     setError(null);
     try {
-      const { data, error: insertError } = await supabase
-        .from("branches")
-        .insert({
-          name: newName.trim(),
-          description: newDescription.trim() || null,
-          root_person_id: newRootPersonId || null,
-        })
-        .select("id, name, description, root_person_id, created_at")
-        .single();
-      if (insertError) throw insertError;
-      setBranches((prev) => [...prev, data]);
+      const response = await apiClient.post("/api/v1/branches", {
+        name: newName.trim(),
+        description: newDescription.trim() || null,
+        root_person_id: newRootPersonId || null,
+      });
+
+      if (response.error) {
+        throw new Error(response.error.message || "Lỗi thêm chi");
+      }
+
+      const newBranch = response.data as Branch;
+      setBranches((prev) => [...prev, newBranch]);
       setNewName("");
       setNewDescription("");
       setNewRootPersonId("");
@@ -71,8 +71,10 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
     setLoading(true);
     setError(null);
     try {
-      const { error: delError } = await supabase.from("branches").delete().eq("id", id);
-      if (delError) throw delError;
+      const response = await apiClient.delete(`/api/v1/branches/${id}`);
+      if (response.error) {
+        throw new Error(response.error.message || "Lỗi xoá chi");
+      }
       setBranches((prev) => prev.filter((b) => b.id !== id));
     } catch (err) {
       setError((err as Error).message);

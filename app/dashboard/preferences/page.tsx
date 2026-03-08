@@ -1,24 +1,109 @@
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
-import { redirect } from "next/navigation";
-import UserPreferencesForm from "@/components/UserPreferencesForm";
-import { getUserPreferences } from "./actions";
+"use client";
+
+import { useEffect, useState } from "react";
+import { apiClient } from "@/utils/api/client";
+import { useRouter } from "next/navigation";
 import { Settings2 } from "lucide-react";
+import UserPreferencesForm from "@/components/UserPreferencesForm";
+import { saveUserPreferences } from "./actions";
 
-export default async function PreferencesPage() {
-  const profile = await getProfile();
-  if (!profile) redirect("/login");
+export default function PreferencesPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [persons, setPersons] = useState<any[]>([]);
+  const [branches, setBranches] = useState<any[]>([]);
+  const [prefs, setPrefs] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const supabase = await getSupabase();
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  const [persons, branches, prefs] = await Promise.all([
-    supabase
-      .from("persons")
-      .select("id, full_name, birth_year, generation")
-      .order("generation", { ascending: true, nullsFirst: false })
-      .order("full_name", { ascending: true }),
-    supabase.from("branches").select("id, name").order("name"),
-    getUserPreferences(),
-  ]);
+        // Fetch persons and branches in parallel
+        const [personsRes, branchesRes, prefsRes] = await Promise.all([
+          apiClient.get("/api/v1/persons?limit=1000&order_by=generation&order_direction=asc"),
+          apiClient.get("/api/v1/branches?limit=1000"),
+          fetchUserPreferences(),
+        ]);
+
+        if (personsRes.error) {
+          throw new Error(personsRes.error.message || "Failed to fetch persons");
+        }
+        if (branchesRes.error) {
+          throw new Error(branchesRes.error.message || "Failed to fetch branches");
+        }
+
+        const personsList = (personsRes.data as any)?.persons || [];
+        const branchesList = (branchesRes.data as any)?.branches || [];
+        
+        // Sort by generation and name (client-side for compatibility)
+        personsList.sort((a: any, b: any) => {
+          if (a.generation !== b.generation) {
+            return (a.generation ?? 999) - (b.generation ?? 999);
+          }
+          return (a.full_name || "").localeCompare(b.full_name || "");
+        });
+        
+        branchesList.sort((a: any, b: any) => (a.name || "").localeCompare(b.name || ""));
+
+        setPersons(personsList);
+        setBranches(branchesList);
+        setPrefs(prefsRes);
+      } catch (err) {
+        console.error("Error fetching preferences data:", err);
+        setError((err as Error).message || "Failed to load preferences");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="flex items-center gap-3">
+          <Settings2 className="size-6 text-amber-600" />
+          <div>
+            <h1 className="text-2xl font-serif font-bold text-stone-900">Tùy chọn cá nhân</h1>
+            <p className="text-sm text-stone-500 mt-0.5">Lưu chế độ xem mặc định cho tài khoản của bạn</p>
+          </div>
+        </div>
+        <div className="text-center py-8">
+          <div className="inline-block">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+          </div>
+          <p className="text-sm text-stone-500 mt-3">Đang tải dữ liệu...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="flex items-center gap-3">
+          <Settings2 className="size-6 text-amber-600" />
+          <div>
+            <h1 className="text-2xl font-serif font-bold text-stone-900">Tùy chọn cá nhân</h1>
+            <p className="text-sm text-stone-500 mt-0.5">Lưu chế độ xem mặc định cho tài khoản của bạn</p>
+          </div>
+        </div>
+        <div className="text-center py-8 bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-sm text-red-700">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+          >
+            Thử lại
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -31,10 +116,24 @@ export default async function PreferencesPage() {
       </div>
 
       <UserPreferencesForm
-        persons={persons.data ?? []}
-        branches={branches.data ?? []}
+        persons={persons}
+        branches={branches}
         initialPrefs={prefs}
       />
     </div>
   );
+}
+
+async function fetchUserPreferences() {
+  try {
+    const response = await apiClient.get("/api/v1/settings");
+    if (response.error) {
+      console.warn("Failed to fetch preferences:", response.error.message);
+      return null;
+    }
+    return response.data;
+  } catch (err) {
+    console.warn("Error fetching preferences:", err);
+    return null;
+  }
 }

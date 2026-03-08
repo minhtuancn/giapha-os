@@ -4,6 +4,7 @@ import { logAudit } from "@/utils/auditLog";
 import RichNoteEditor from "@/components/RichNoteEditor";
 import { Gender, Person, PrivacyLevel, Religion } from "@/types";
 import { createClient } from "@/utils/supabase/client";
+import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import {
   AlertCircle,
@@ -215,7 +216,7 @@ export default function MemberForm({
     try {
       let finalAvatarUrl = avatarUrl;
 
-      // 0. Handle Avatar Upload if a new file is selected
+      // 0. Handle Avatar Upload if a new file is selected (still using Supabase Storage)
       if (avatarFile) {
         const fileExt = avatarFile.name.split(".").pop();
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
@@ -234,7 +235,7 @@ export default function MemberForm({
         finalAvatarUrl = publicUrl;
       }
 
-      // 1. Upsert public data
+      // 1. Prepare public data
       const personData = {
         full_name: fullName,
         gender,
@@ -267,11 +268,13 @@ export default function MemberForm({
       let personId = initialData?.id;
 
       if (isEditing && personId) {
-        const { error: updateError } = await supabase
-          .from("persons")
-          .update(personData)
-          .eq("id", personId);
-        if (updateError) throw updateError;
+        // Use API client for UPDATE
+        const response = await apiClient.patch(
+          `/api/v1/persons/${personId}`,
+          personData
+        );
+        if (response.error) throw response.error;
+        
         await logAudit({
           personId,
           personName: fullName,
@@ -281,12 +284,13 @@ export default function MemberForm({
           newValue: fullName,
         });
       } else {
-        const { data: newPerson, error: createError } = await supabase
-          .from("persons")
-          .insert(personData)
-          .select()
-          .single();
-        if (createError) throw createError;
+        // Use API client for CREATE
+        const response = await apiClient.post("/api/v1/persons", personData);
+        if (response.error) throw response.error;
+        
+        const newPerson = (response.data as any)?.person;
+        if (!newPerson?.id) throw new Error("No person ID returned from API");
+        
         personId = newPerson.id;
         await logAudit({
           personId,
@@ -295,7 +299,7 @@ export default function MemberForm({
         });
       }
 
-      // 2. Upsert private data (only if admin and personId exists)
+      // 2. Upsert private data (only if admin and personId exists) - still using Supabase
       if (isAdmin && personId) {
         const privateData = {
           person_id: personId,
@@ -306,7 +310,7 @@ export default function MemberForm({
 
         const { error: privateError } = await supabase
           .from("person_details_private")
-          .upsert(privateData); // Upsert works for both new and existing if we use person_id as unique key
+          .upsert(privateData);
 
         if (privateError) throw privateError;
       }

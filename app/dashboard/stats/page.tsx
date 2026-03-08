@@ -1,26 +1,93 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { apiClient } from "@/utils/api/client";
 import FamilyBookExport from "@/components/FamilyBookExport";
 import FamilyStats from "@/components/FamilyStats";
-import { getSupabase } from "@/utils/supabase/queries";
 
-export const metadata = {
-  title: "Thống kê gia phả",
-};
+export default function StatsPage() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [persons, setPersons] = useState<any[]>([]);
+  const [relationships, setRelationships] = useState<any[]>([]);
+  const [familyName, setFamilyName] = useState("Gia Phả Dòng Họ");
 
-export default async function StatsPage() {
-  const supabase = await getSupabase();
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  const [{ data: persons }, { data: relationships }, { data: settings }] =
-    await Promise.all([
-      supabase.from("persons").select("*"),
-      supabase.from("relationships").select("*"),
-      supabase
-        .from("family_settings")
-        .select("setting_key, setting_value")
-        .eq("setting_key", "family_name")
-        .maybeSingle(),
-    ]);
+        const [personsRes, relsRes, settingsRes] = await Promise.all([
+          apiClient.get("/api/v1/persons?limit=10000"),
+          apiClient.get("/api/v1/relationships?limit=10000"),
+          apiClient.get("/api/v1/settings/family-name"),
+        ]);
 
-  const familyName = (settings as { setting_value?: string } | null)?.setting_value ?? "Gia Phả Dòng Họ";
+        if (personsRes.error) {
+          throw new Error(personsRes.error.message || "Failed to fetch persons");
+        }
+        if (relsRes.error) {
+          throw new Error(relsRes.error.message || "Failed to fetch relationships");
+        }
+
+        const personsList = (personsRes.data as any)?.persons || [];
+        const relsList = (relsRes.data as any)?.relationships || [];
+        const familyNameValue = (settingsRes.data as any)?.setting_value ?? "Gia Phả Dòng Họ";
+
+        setPersons(personsList);
+        setRelationships(relsList);
+        setFamilyName(familyNameValue);
+      } catch (err) {
+        console.error("Error fetching stats data:", err);
+        setError((err as Error).message || "Failed to load statistics");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex-1 w-full relative flex flex-col pb-12">
+        <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+          <h1 className="title">Thống kê gia phả</h1>
+          <p className="text-stone-500 mt-1 text-sm">
+            Tổng quan số liệu về các thành viên trong dòng họ
+          </p>
+        </div>
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+            <p className="text-sm text-stone-500 mt-3">Đang tải thống kê...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex-1 w-full relative flex flex-col pb-12">
+        <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+          <h1 className="title">Thống kê gia phả</h1>
+        </div>
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <p className="text-sm text-red-700">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+            >
+              Thử lại
+            </button>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 w-full relative flex flex-col pb-12">
@@ -32,16 +99,16 @@ export default async function StatsPage() {
           </p>
         </div>
         <FamilyBookExport
-          persons={persons ?? []}
-          relationships={relationships ?? []}
+          persons={persons}
+          relationships={relationships}
           familyName={familyName}
         />
       </div>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
         <FamilyStats
-          persons={persons ?? []}
-          relationships={relationships ?? []}
+          persons={persons}
+          relationships={relationships}
         />
       </main>
     </div>

@@ -1,56 +1,121 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiClient } from "@/utils/api/client";
 import AdminUserList from "@/components/AdminUserList";
 import PendingApprovalQueue from "@/components/PendingApprovalQueue";
 import { AdminUserData } from "@/types";
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
-import { redirect } from "next/navigation";
 
-export default async function AdminUsersPage() {
-  const profile = await getProfile();
-  const isAdmin = profile?.role === "admin";
+export default function AdminUsersPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [users, setUsers] = useState<AdminUserData[]>([]);
+  const [pendingUsers, setPendingUsers] = useState<AdminUserData[]>([]);
+  const [persons, setPersons] = useState<any[]>([]);
+  const [currentUserId, setCurrentUserId] = useState<string>("");
 
-  if (!isAdmin) {
-    redirect("/dashboard");
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        // Check admin status
+        const settingsRes = await apiClient.get("/api/v1/settings");
+        const userRole = (settingsRes.data as any)?.role;
+        if (userRole !== "admin") {
+          router.push("/dashboard");
+          return;
+        }
+        setIsAdmin(true);
+        setCurrentUserId((settingsRes.data as any)?.id ?? "");
+
+        // Fetch all users, persons, and profiles in parallel
+        const [usersRes, personsRes, profilesRes] = await Promise.all([
+          apiClient.get("/api/v1/users?limit=1000"),
+          apiClient.get("/api/v1/persons?limit=1000&order_by=generation&order_direction=asc"),
+          apiClient.get("/api/v1/profiles?limit=1000"),
+        ]);
+
+        if (usersRes.error) {
+          throw new Error(usersRes.error.message || "Failed to fetch users");
+        }
+
+        const usersList = (usersRes.data as any)?.users || [];
+        const personsList = (personsRes.data as any)?.persons || [];
+        const profilesList = (profilesRes.data as any)?.profiles || [];
+
+        // Build link map from profiles
+        const linkMap = new Map(
+          profilesList.map((p: any) => [p.id, p.linked_person_id])
+        );
+
+        // Enrich users with linked_person_id
+        const enrichedUsers = usersList.map((u: any) => ({
+          ...u,
+          linked_person_id: linkMap.get(u.id) ?? null,
+        }));
+
+        // Separate pending from active
+        const pending = enrichedUsers.filter(
+          (u: any) => u.account_status === "pending"
+        );
+        const active = enrichedUsers.filter(
+          (u: any) => u.account_status !== "pending"
+        );
+
+        setUsers(active.length > 0 ? active : enrichedUsers);
+        setPendingUsers(pending);
+        setPersons(personsList);
+      } catch (err) {
+        console.error("Error fetching admin data:", err);
+        setError((err as Error).message || "Failed to load user management");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [router]);
+
+  if (loading) {
+    return (
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+        <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
+          <div className="text-center py-8">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+            <p className="text-sm text-stone-500 mt-3">Đang tải danh sách người dùng...</p>
+          </div>
+        </div>
+      </main>
+    );
   }
 
-  const supabase = await getSupabase();
+  if (error) {
+    return (
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+        <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
+          <h1 className="title mb-4">Quản lý Người dùng</h1>
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <p className="text-sm text-red-700">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+            >
+              Thử lại
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
-  // Fetch all users via RPC + linked_person_id from profiles
-  const [{ data: users, error }, { data: profilesWithLink }, { data: persons }] = await Promise.all([
-    supabase.rpc("get_admin_users"),
-    supabase.from("profiles").select("id, linked_person_id"),
-    supabase.from("persons").select("id, full_name, birth_year, generation").order("generation").order("full_name"),
-  ]);
-  if (error) console.error("Error fetching users:", error);
-
-  const linkMap = new Map((profilesWithLink ?? []).map((p) => [p.id, p.linked_person_id]));
-  const typedUsers: AdminUserData[] = ((users as AdminUserData[]) || []).map((u) => ({
-    ...u,
-    linked_person_id: linkMap.get(u.id) ?? null,
-  }));
-
-  // Fetch pending users separately for approval queue
-  const { data: pendingProfiles } = await supabase
-    .from("profiles")
-    .select("id, role, is_active, account_status, created_at")
-    .eq("account_status", "pending");
-
-  // Build pending user list by joining with typedUsers email data
-  const pendingUsers: AdminUserData[] = (pendingProfiles ?? []).map((p) => {
-    const match = typedUsers.find((u) => u.id === p.id);
-    return {
-      id: p.id,
-      email: match?.email ?? "(email ẩn)",
-      role: p.role,
-      is_active: p.is_active,
-      account_status: p.account_status ?? "pending",
-      created_at: p.created_at,
-    };
-  });
-
-  // Non-pending users for the main list
-  const activeUsers = typedUsers.filter(
-    (u) => u.account_status !== "pending",
-  );
+  if (!isAdmin) {
+    return null;
+  }
 
   return (
     <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
@@ -68,9 +133,9 @@ export default async function AdminUsersPage() {
         <PendingApprovalQueue pendingUsers={pendingUsers} />
 
         <AdminUserList
-          initialUsers={activeUsers.length > 0 ? activeUsers : typedUsers}
-          currentUserId={profile.id}
-          persons={persons ?? []}
+          initialUsers={users}
+          currentUserId={currentUserId}
+          persons={persons}
         />
       </div>
     </main>

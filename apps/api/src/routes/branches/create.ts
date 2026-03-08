@@ -20,7 +20,7 @@ export async function createBranch(
     const branch = await prisma.branches.create({
       data: {
         ...body,
-        created_by: user.id,
+        created_by: user?.id || 0,
         display_order: 0,
       },
     });

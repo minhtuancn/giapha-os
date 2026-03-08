@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     // Exclude Supabase Edge Functions from Next.js build
     config.watchOptions = {
       ...config.watchOptions,
-      ignored: [...(config.watchOptions?.ignored || []), "**/supabase/**"],
+      ignored: [...(Array.isArray(config.watchOptions?.ignored) ? config.watchOptions.ignored : []), "**/supabase/**"],
     };
     return config;
   },

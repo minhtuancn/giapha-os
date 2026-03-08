@@ -1,0 +1,8 @@
+
+> @giapha-os/web@1.7.0 build /home/dev/giapha-os/apps/web
+> next build
+
+
+> Build error occurred
+[Error: > Couldn't find any `pages` or `app` directory. Please create one under the project root]
+ ELIFECYCLE  Command failed with exit code 1.

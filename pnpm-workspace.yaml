@@ -1,0 +1,11 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Hoist common dependencies to root
+# This allows all packages to share node_modules
+# while maintaining isolation for app-specific dependencies
+shamefully-hoist: true
+
+# Use frozen lockfile in CI
+# Update locally with: pnpm install

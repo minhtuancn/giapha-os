@@ -2,6 +2,7 @@
   "name": "giapha-os",
   "version": "1.7.0-beta.1",
   "private": true,
+  "packageManager": "pnpm@10.31.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

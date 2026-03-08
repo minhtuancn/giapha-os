@@ -1,0 +1,119 @@
+/**
+ * Shared TypeScript types for Giapha OS
+ * Used across web, api, and mobile apps
+ */
+export type UserRole = 'admin' | 'editor' | 'member';
+export type AccountStatus = 'active' | 'suspended' | 'deleted';
+export interface User {
+    id: string;
+    email: string;
+    full_name: string | null;
+    avatar_url: string | null;
+    role: UserRole;
+    account_status: AccountStatus;
+    created_at: Date;
+    updated_at: Date;
+}
+export interface AuthToken {
+    access_token: string;
+    refresh_token: string;
+    expires_in: number;
+    token_type: 'Bearer';
+    user_id: string;
+    user_role: UserRole;
+}
+export interface Branch {
+    id: string;
+    family_id: string;
+    name: string;
+    description: string | null;
+    display_order: number;
+    created_by: string;
+    created_at: Date;
+    updated_at: Date;
+}
+export interface Person {
+    id: string;
+    branch_id: string;
+    full_name: string;
+    lunar_birthday_month: number | null;
+    lunar_birthday_day: number | null;
+    solar_birthday: string | null;
+    gender: 'male' | 'female' | 'other' | null;
+    is_public: boolean;
+    created_at: Date;
+    updated_at: Date;
+}
+export interface Relationship {
+    id: string;
+    from_id: string;
+    to_id: string;
+    relationship_type: string;
+    branch_id: string;
+    created_at: Date;
+    updated_at: Date;
+}
+export type EventType = 'birthday' | 'death_anniversary' | 'custom_event' | 'weekly_summary';
+export interface CustomEvent {
+    id: string;
+    person_id: string;
+    title: string;
+    description: string | null;
+    date: Date;
+    event_type: EventType;
+    created_by: string;
+    created_at: Date;
+    updated_at: Date;
+}
+export interface ApiResponse<T = any> {
+    success: boolean;
+    data?: T;
+    error?: {
+        code: string;
+        message: string;
+        details?: Record<string, any>;
+    };
+    meta?: {
+        timestamp: string;
+        version: string;
+    };
+}
+export interface PaginatedResponse<T> {
+    items: T[];
+    total: number;
+    page: number;
+    limit: number;
+    hasMore: boolean;
+}
+export type NotificationChannel = 'email' | 'telegram' | 'zalo' | 'push';
+export interface NotificationSettings {
+    user_id: string;
+    notify_on_birthday: boolean;
+    notify_on_death_anniversary: boolean;
+    notify_on_custom_events: boolean;
+    notify_on_family_event: boolean;
+    notify_on_member_added: boolean;
+    channels: NotificationChannel[];
+    created_at: Date;
+    updated_at: Date;
+}
+export declare class ApiError extends Error {
+    code: string;
+    status: number;
+    details?: Record<string, any> | undefined;
+    constructor(code: string, status: number, message: string, details?: Record<string, any> | undefined);
+}
+export type Nullable<T> = T | null;
+export type Optional<T> = T | undefined;
+export interface PageParams {
+    page?: number;
+    limit?: number;
+    search?: string;
+    sort?: string;
+    order?: 'asc' | 'desc';
+}
+export interface TimeRange {
+    start: Date;
+    end: Date;
+}
+//# sourceMappingURL=index.d.ts.map

@@ -1,28 +1,88 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { apiClient } from "@/utils/api/client";
 import { DashboardProvider } from "@/components/DashboardContext";
 import EventsList from "@/components/EventsList";
 import MemberDetailModal from "@/components/MemberDetailModal";
-import { getSupabase } from "@/utils/supabase/queries";
 
-export const metadata = {
-  title: "Sự kiện gia phả",
-};
+export default function EventsPage() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [persons, setPersons] = useState<any[]>([]);
+  const [customEvents, setCustomEvents] = useState<any[]>([]);
 
-export default async function EventsPage() {
-  const supabase = await getSupabase();
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  const [personsRes, customEventsRes] = await Promise.all([
-    supabase
-      .from("persons")
-      .select(
-        "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, avatar_url",
-      ),
-    supabase
-      .from("custom_events")
-      .select("id, name, content, event_date, location, created_by, lunar_month, lunar_day"),
-  ]);
+        const [personsRes, eventsRes] = await Promise.all([
+          apiClient.get("/api/v1/persons?limit=10000"),
+          apiClient.get("/api/v1/events?limit=10000"),
+        ]);
 
-  const persons = personsRes.data || [];
-  const customEvents = customEventsRes.data || [];
+        if (personsRes.error) {
+          throw new Error(personsRes.error.message || "Failed to fetch persons");
+        }
+        if (eventsRes.error) {
+          throw new Error(eventsRes.error.message || "Failed to fetch events");
+        }
+
+        setPersons((personsRes.data as any)?.persons || []);
+        setCustomEvents((eventsRes.data as any)?.events || []);
+      } catch (err) {
+        console.error("Error fetching events data:", err);
+        setError((err as Error).message || "Failed to load events");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <DashboardProvider>
+        <div className="flex-1 w-full relative flex flex-col pb-12">
+          <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
+            <h1 className="title">Sự kiện gia phả</h1>
+          </div>
+          <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+              <p className="text-sm text-stone-500 mt-3">Đang tải sự kiện...</p>
+            </div>
+          </main>
+        </div>
+      </DashboardProvider>
+    );
+  }
+
+  if (error) {
+    return (
+      <DashboardProvider>
+        <div className="flex-1 w-full relative flex flex-col pb-12">
+          <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
+            <h1 className="title">Sự kiện gia phả</h1>
+          </div>
+          <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <p className="text-sm text-red-700">{error}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+              >
+                Thử lại
+              </button>
+            </div>
+          </main>
+        </div>
+      </DashboardProvider>
+    );
+  }
 
   return (
     <DashboardProvider>
@@ -36,8 +96,8 @@ export default async function EventsPage() {
 
         <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
           <EventsList
-            persons={persons ?? []}
-            customEvents={customEvents ?? []}
+            persons={persons}
+            customEvents={customEvents}
           />
         </main>
       </div>

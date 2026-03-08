@@ -1,95 +1,147 @@
-import { getSupabase } from "@/utils/supabase/queries";
-import { redirect } from "next/navigation";
-import { getUser } from "@/utils/supabase/queries";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiClient } from "@/utils/api/client";
 import TimelineList, { TimelineEvent } from "@/components/TimelineList";
 import ActivityFeed from "@/components/ActivityFeed";
 import { GitCommitVertical } from "lucide-react";
 import { ActivityFeedItem } from "@/types";
 
-export default async function TimelinePage() {
-  const user = await getUser();
-  if (!user) redirect("/login");
+export default function TimelinePage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [events, setEvents] = useState<TimelineEvent[]>([]);
+  const [generations, setGenerations] = useState<number[]>([]);
+  const [activityFeed, setActivityFeed] = useState<ActivityFeedItem[]>([]);
 
-  const supabase = await getSupabase();
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
 
-  const [{ data: persons }, { data: customEvents }, { data: activityFeed }] = await Promise.all([
-    supabase
-      .from("persons")
-      .select(
-        "id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, generation, avatar_url, is_deceased"
-      )
-      .order("birth_year", { ascending: true }),
-    supabase
-      .from("events")
-      .select("id, title, event_date, event_type, person_id")
-      .order("event_date", { ascending: true }),
-    supabase
-      .from("activity_feed")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(30),
-  ]);
+        const [personsRes, eventsRes, activityRes] = await Promise.all([
+          apiClient.get("/api/v1/persons?limit=10000&order_by=birth_year&order_direction=asc"),
+          apiClient.get("/api/v1/events?limit=10000&order_by=event_date&order_direction=asc"),
+          apiClient.get("/api/v1/activity-feed?limit=30&order_by=created_at&order_direction=desc"),
+        ]);
 
-  const events: TimelineEvent[] = [];
+        if (personsRes.error) {
+          throw new Error(personsRes.error.message || "Failed to fetch persons");
+        }
 
-  // Births
-  for (const p of persons ?? []) {
-    if (p.birth_year == null) continue;
-    events.push({
-      year: p.birth_year,
-      month: p.birth_month ?? undefined,
-      day: p.birth_day ?? undefined,
-      type: "birth",
-      personId: p.id,
-      personName: p.full_name,
-      detail: "Năm sinh",
-      generation: p.generation ?? undefined,
-    });
+        const persons = (personsRes.data as any)?.persons || [];
+        const customEvents = (eventsRes.data as any)?.events || [];
+        const activityData = (activityRes.data as any)?.activities || [];
+
+        // Build timeline events
+        const timelineEvents: TimelineEvent[] = [];
+
+        // Births
+        for (const p of persons) {
+          if (p.birth_year == null) continue;
+          timelineEvents.push({
+            year: p.birth_year,
+            month: p.birth_month ?? undefined,
+            day: p.birth_day ?? undefined,
+            type: "birth",
+            personId: p.id,
+            personName: p.full_name,
+            detail: "Năm sinh",
+            generation: p.generation ?? undefined,
+          });
+        }
+
+        // Deaths
+        for (const p of persons) {
+          if (!p.is_deceased || p.death_year == null) continue;
+          timelineEvents.push({
+            year: p.death_year,
+            month: p.death_month ?? undefined,
+            day: p.death_day ?? undefined,
+            type: "death",
+            personId: p.id,
+            personName: p.full_name,
+            detail: "Năm mất",
+            generation: p.generation ?? undefined,
+          });
+        }
+
+        // Custom events
+        for (const ce of customEvents) {
+          if (!ce.event_date) continue;
+          const year = new Date(ce.event_date).getFullYear();
+          if (!year) continue;
+          const d = new Date(ce.event_date);
+          timelineEvents.push({
+            year,
+            month: d.getMonth() + 1,
+            day: d.getDate(),
+            type: "event",
+            personId: ce.person_id ?? undefined,
+            title: ce.title || ce.name,
+            detail: ce.event_type ?? undefined,
+          });
+        }
+
+        // Sort by year
+        timelineEvents.sort((a, b) => a.year - b.year);
+
+        // Collect generations
+        const gens = Array.from(
+          new Set(
+            persons
+              .map((p: any) => p.generation)
+              .filter((g: any): g is number => g != null)
+          )
+        ).sort((a, b) => a - b);
+
+        setEvents(timelineEvents);
+        setGenerations(gens);
+        setActivityFeed(activityData);
+      } catch (err) {
+        console.error("Error fetching timeline data:", err);
+        setError((err as Error).message || "Failed to load timeline");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [router]);
+
+  if (loading) {
+    return (
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+        <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
+          <div className="text-center py-8">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+            <p className="text-sm text-stone-500 mt-3">Đang tải dòng thời gian...</p>
+          </div>
+        </div>
+      </main>
+    );
   }
 
-  // Deaths
-  for (const p of persons ?? []) {
-    if (!p.is_deceased || p.death_year == null) continue;
-    events.push({
-      year: p.death_year,
-      month: p.death_month ?? undefined,
-      day: p.death_day ?? undefined,
-      type: "death",
-      personId: p.id,
-      personName: p.full_name,
-      detail: "Năm mất",
-      generation: p.generation ?? undefined,
-    });
+  if (error) {
+    return (
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+        <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <p className="text-sm text-red-700">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+            >
+              Thử lại
+            </button>
+          </div>
+        </div>
+      </main>
+    );
   }
-
-  // Custom events
-  for (const ce of customEvents ?? []) {
-    if (!ce.event_date) continue;
-    const year = new Date(ce.event_date).getFullYear();
-    if (!year) continue;
-    const d = new Date(ce.event_date);
-    events.push({
-      year,
-      month: d.getMonth() + 1,
-      day: d.getDate(),
-      type: "event",
-      personId: ce.person_id ?? undefined,
-      title: ce.title,
-      detail: ce.event_type ?? undefined,
-    });
-  }
-
-  // Sort by year ascending overall (TimelineList will group by decade)
-  events.sort((a, b) => a.year - b.year);
-
-  // Collect unique generations for the filter dropdown
-  const generations = Array.from(
-    new Set(
-      (persons ?? [])
-        .map((p) => p.generation)
-        .filter((g): g is number => g != null)
-    )
-  ).sort((a, b) => a - b);
 
   return (
     <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
@@ -108,13 +160,13 @@ export default async function TimelinePage() {
         <TimelineList events={events} generations={generations} />
 
         {/* Activity Feed */}
-        {(activityFeed ?? []).length > 0 && (
+        {activityFeed.length > 0 && (
           <div className="mt-12">
             <h2 className="text-xl font-serif font-bold text-stone-700 mb-4 flex items-center gap-2">
               <span className="w-8 h-px bg-stone-300 rounded-full" />
               Hoạt động gần đây
             </h2>
-            <ActivityFeed items={(activityFeed ?? []) as ActivityFeedItem[]} />
+            <ActivityFeed items={activityFeed} />
           </div>
         )}
       </div>

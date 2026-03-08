@@ -1,25 +1,99 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiClient } from "@/utils/api/client";
 import LineageManager from "@/components/LineageManager";
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
-import { redirect } from "next/navigation";
 
-export default async function LineagePage() {
-  const profile = await getProfile();
+export default function LineagePage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [persons, setPersons] = useState<any[]>([]);
+  const [relationships, setRelationships] = useState<any[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  if (profile?.role !== "admin") {
-    redirect("/dashboard");
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        // Check admin status
+        const settingsRes = await apiClient.get("/api/v1/settings");
+        const userRole = (settingsRes.data as any)?.role;
+        if (userRole !== "admin") {
+          router.push("/dashboard");
+          return;
+        }
+        setIsAdmin(true);
+
+        // Fetch persons and relationships
+        const [personsRes, relsRes] = await Promise.all([
+          apiClient.get("/api/v1/persons?limit=10000&order_by=birth_year&order_direction=asc"),
+          apiClient.get("/api/v1/relationships?limit=10000"),
+        ]);
+
+        if (personsRes.error) {
+          throw new Error(personsRes.error.message || "Failed to fetch persons");
+        }
+        if (relsRes.error) {
+          throw new Error(relsRes.error.message || "Failed to fetch relationships");
+        }
+
+        setPersons((personsRes.data as any)?.persons || []);
+        setRelationships((relsRes.data as any)?.relationships || []);
+      } catch (err) {
+        console.error("Error fetching lineage data:", err);
+        setError((err as Error).message || "Failed to load lineage data");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [router]);
+
+  if (loading) {
+    return (
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+        <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
+          <div className="mb-8">
+            <h1 className="title">Thứ tự gia phả</h1>
+          </div>
+          <div className="text-center py-8">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
+            <p className="text-sm text-stone-500 mt-3">Đang tải dữ liệu gia phả...</p>
+          </div>
+        </div>
+      </main>
+    );
   }
 
-  const supabase = await getSupabase();
+  if (error) {
+    return (
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+        <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
+          <div className="mb-8">
+            <h1 className="title">Thứ tự gia phả</h1>
+          </div>
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <p className="text-sm text-red-700">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+            >
+              Thử lại
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
-  const { data: personsData } = await supabase
-    .from("persons")
-    .select("*")
-    .order("birth_year", { ascending: true, nullsFirst: false });
-
-  const { data: relsData } = await supabase.from("relationships").select("*");
-
-  const persons = personsData || [];
-  const relationships = relsData || [];
+  if (!isAdmin) {
+    return null;
+  }
 
   return (
     <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">

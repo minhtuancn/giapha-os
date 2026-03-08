@@ -20,6 +20,15 @@ import { listPhotos, createPhoto, getPhoto, updatePhoto, deletePhoto } from './r
 import { listEvents, createEvent, updateEvent, deleteEvent } from './routes/events';
 import { listGraves, createGrave, updateGrave } from './routes/graves';
 import { listInvitations, createInvitation, acceptInvitation } from './routes/invitations';
+import {
+  getNotificationSettings, updateNotificationSettings, getNotificationChannels, listReminderLogs, getReminderLog
+} from './routes/notifications';
+import {
+  getTelegramBot, createTelegramBot, updateTelegramBot, deleteTelegramBot
+} from './routes/telegram-bot';
+import {
+  getDashboardStats, listAdminMembers, listAuditLogs
+} from './routes/admin';
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -125,6 +134,24 @@ export async function createServer() {
   app.get('/api/v1/invitations', listInvitations);
   app.post('/api/v1/invitations', createInvitation);
   app.patch('/api/v1/invitations/:token', acceptInvitation);
+
+  // Register notifications routes (5 endpoints)
+  app.get('/api/v1/notifications/settings', getNotificationSettings);
+  app.patch('/api/v1/notifications/settings', updateNotificationSettings);
+  app.get('/api/v1/notifications/channels', getNotificationChannels);
+  app.get('/api/v1/notifications/logs', listReminderLogs);
+  app.get('/api/v1/notifications/logs/:id', getReminderLog);
+
+  // Register telegram-bot routes (4 endpoints)
+  app.get('/api/v1/telegram-bot', getTelegramBot);
+  app.post('/api/v1/telegram-bot', createTelegramBot);
+  app.patch('/api/v1/telegram-bot', updateTelegramBot);
+  app.delete('/api/v1/telegram-bot', deleteTelegramBot);
+
+  // Register admin routes (3 endpoints)
+  app.get('/api/v1/admin/dashboard/stats', getDashboardStats);
+  app.get('/api/v1/admin/dashboard/members', listAdminMembers);
+  app.get('/api/v1/admin/audit-logs', listAuditLogs);
 
   // 404 handler
   app.setNotFoundHandler((request, reply) => {

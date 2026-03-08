@@ -16,6 +16,10 @@ import {
 } from './routes/branches';
 import { getSettings, updateSettings } from './routes/settings';
 import { getStats } from './routes/stats';
+import { listPhotos, createPhoto, getPhoto, updatePhoto, deletePhoto } from './routes/photos';
+import { listEvents, createEvent, updateEvent, deleteEvent } from './routes/events';
+import { listGraves, createGrave, updateGrave } from './routes/graves';
+import { listInvitations, createInvitation, acceptInvitation } from './routes/invitations';
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -98,6 +102,29 @@ export async function createServer() {
 
   // Register stats route (1 endpoint)
   app.get('/api/v1/stats', getStats);
+
+  // Register photos routes (5 endpoints)
+  app.get('/api/v1/photos', listPhotos);
+  app.post('/api/v1/photos', createPhoto);
+  app.get('/api/v1/photos/:id', getPhoto);
+  app.patch('/api/v1/photos/:id', updatePhoto);
+  app.delete('/api/v1/photos/:id', deletePhoto);
+
+  // Register events routes (4 endpoints)
+  app.get('/api/v1/events', listEvents);
+  app.post('/api/v1/events', createEvent);
+  app.patch('/api/v1/events/:id', updateEvent);
+  app.delete('/api/v1/events/:id', deleteEvent);
+
+  // Register graves routes (3 endpoints)
+  app.get('/api/v1/graves', listGraves);
+  app.post('/api/v1/graves', createGrave);
+  app.patch('/api/v1/graves/:id', updateGrave);
+
+  // Register invitations routes (3 endpoints)
+  app.get('/api/v1/invitations', listInvitations);
+  app.post('/api/v1/invitations', createInvitation);
+  app.patch('/api/v1/invitations/:token', acceptInvitation);
 
   // 404 handler
   app.setNotFoundHandler((request, reply) => {

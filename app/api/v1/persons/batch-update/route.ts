@@ -1,0 +1,112 @@
+import { validateApiKey } from "@/utils/validateApiKey";
+import { createApiSupabaseClient } from "@/utils/supabase/api";
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "PATCH, OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type",
+};
+
+function jsonResponse(data: unknown, status = 200) {
+  return Response.json(data, { status, headers: CORS_HEADERS });
+}
+
+function errorResponse(error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: CORS_HEADERS });
+}
+
+export async function OPTIONS() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
+export async function PATCH(request: Request) {
+  const auth = await validateApiKey(request);
+  if (!auth.valid) {
+    return errorResponse(auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+
+  try {
+    const body = await request.json();
+    const { updates } = body;
+
+    // Validation
+    if (!Array.isArray(updates) || updates.length === 0) {
+      return errorResponse(
+        "Invalid request: updates must be a non-empty array",
+        "VALIDATION_ERROR",
+        400
+      );
+    }
+
+    // Validate each update has required fields
+    for (const update of updates) {
+      if (!update.id) {
+        return errorResponse(
+          "Each update must have an 'id' field",
+          "VALIDATION_ERROR",
+          400
+        );
+      }
+    }
+
+    const supabase = createApiSupabaseClient();
+    let successCount = 0;
+    const errors: Array<{ id: string; error: string }> = [];
+
+    // Process updates in chunks of 20 (same as LineageManager)
+    const CHUNK_SIZE = 20;
+    for (let i = 0; i < updates.length; i += CHUNK_SIZE) {
+      const chunk = updates.slice(i, i + CHUNK_SIZE);
+
+      // Update each person individually for flexibility
+      const updatePromises = chunk.map(async (update: Record<string, any>) => {
+        const { id, ...updateData } = update;
+
+        // Only allow generation and birth_order fields
+        const safeUpdate: Record<string, any> = {};
+        if ("generation" in updateData && updateData.generation !== undefined) {
+          safeUpdate.generation = updateData.generation;
+        }
+        if ("birth_order" in updateData && updateData.birth_order !== undefined) {
+          safeUpdate.birth_order = updateData.birth_order;
+        }
+
+        if (Object.keys(safeUpdate).length === 0) {
+          return { id, success: false, error: "No updatable fields provided" };
+        }
+
+        const { error } = await supabase
+          .from("persons")
+          .update(safeUpdate)
+          .eq("id", id);
+
+        if (error) {
+          return { id, success: false, error: error.message };
+        }
+        return { id, success: true };
+      });
+
+      const results = await Promise.all(updatePromises);
+      for (const result of results) {
+        if (result.success) {
+          successCount++;
+        } else {
+          errors.push({ id: result.id, error: result.error || "Unknown error" });
+        }
+      }
+    }
+
+    return jsonResponse({
+      updated: successCount,
+      total: updates.length,
+      errors: errors.length > 0 ? errors : undefined,
+    });
+  } catch (err) {
+    console.error("Error batch updating persons:", err);
+    return errorResponse(
+      err instanceof Error ? err.message : "Internal server error",
+      "INTERNAL_ERROR",
+      500
+    );
+  }
+}

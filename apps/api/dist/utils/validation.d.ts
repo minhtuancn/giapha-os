@@ -31,40 +31,40 @@ export declare const registerResponseSchema: z.ZodObject<{
         role: z.ZodString;
         createdAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         email: string;
-        role: string;
         firstName: string;
         lastName: string | null;
+        id: string;
+        role: string;
         createdAt: string;
     }, {
-        id: string;
         email: string;
-        role: string;
         firstName: string;
         lastName: string | null;
+        id: string;
+        role: string;
         createdAt: string;
     }>;
     accessToken: z.ZodString;
     refreshToken: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     user: {
-        id: string;
         email: string;
-        role: string;
         firstName: string;
         lastName: string | null;
+        id: string;
+        role: string;
         createdAt: string;
     };
     accessToken: string;
     refreshToken: string;
 }, {
     user: {
-        id: string;
         email: string;
-        role: string;
         firstName: string;
         lastName: string | null;
+        id: string;
+        role: string;
         createdAt: string;
     };
     accessToken: string;
@@ -97,40 +97,40 @@ export declare const loginResponseSchema: z.ZodObject<{
         role: z.ZodString;
         createdAt: z.ZodString;
     }, "strip", z.ZodTypeAny, {
-        id: string;
         email: string;
-        role: string;
         firstName: string;
         lastName: string | null;
+        id: string;
+        role: string;
         createdAt: string;
     }, {
-        id: string;
         email: string;
-        role: string;
         firstName: string;
         lastName: string | null;
+        id: string;
+        role: string;
         createdAt: string;
     }>;
     accessToken: z.ZodString;
     refreshToken: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     user: {
-        id: string;
         email: string;
-        role: string;
         firstName: string;
         lastName: string | null;
+        id: string;
+        role: string;
         createdAt: string;
     };
     accessToken: string;
     refreshToken: string;
 }, {
     user: {
-        id: string;
         email: string;
-        role: string;
         firstName: string;
         lastName: string | null;
+        id: string;
+        role: string;
         createdAt: string;
     };
     accessToken: string;
@@ -239,18 +239,18 @@ export declare const currentUserResponseSchema: z.ZodObject<{
     role: z.ZodString;
     createdAt: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    id: string;
     email: string;
-    role: string;
     firstName: string;
     lastName: string | null;
+    id: string;
+    role: string;
     createdAt: string;
 }, {
-    id: string;
     email: string;
-    role: string;
     firstName: string;
     lastName: string | null;
+    id: string;
+    role: string;
     createdAt: string;
 }>;
 export type CurrentUserResponse = z.infer<typeof currentUserResponseSchema>;

@@ -4,7 +4,7 @@ import { configureErrorHandling } from './middleware/errorHandler';
 import { configureCors } from './middleware/cors';
 import { configureJwt } from './middleware/auth';
 import { configureRateLimit } from './middleware/rateLimit';
-import { register } from './routes/auth/register';
+import { register, login, refresh, logout, forgotPassword, resetPassword, getCurrentUser } from './routes/auth';
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const NODE_ENV = process.env.NODE_ENV || 'development';
 /**
@@ -48,6 +48,12 @@ export async function createServer() {
     });
     // Register auth routes
     app.post('/api/v1/auth/register', register);
+    app.post('/api/v1/auth/login', login);
+    app.post('/api/v1/auth/refresh', refresh);
+    app.post('/api/v1/auth/logout', logout);
+    app.post('/api/v1/auth/forgot-password', forgotPassword);
+    app.post('/api/v1/auth/reset-password', resetPassword);
+    app.get('/api/v1/auth/me', getCurrentUser);
     // 404 handler
     app.setNotFoundHandler((request, reply) => {
         reply.status(404).send(createErrorResponse(new ApiError(ErrorCodes.NOT_FOUND, 404, 'Endpoint not found')));

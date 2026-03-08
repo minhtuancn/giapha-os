@@ -1,9 +1,9 @@
 import { PrismaClient } from '@prisma/client';
-import { ApiError, ErrorCodes } from '../errors';
-import { validatePasswordStrength, hashPassword } from '../utils/password';
-import { registerSchema } from '../utils/validation';
-import { generateAccessTokenPayload, generateRefreshTokenPayload } from '../utils/jwt';
-import { rateLimiters } from '../middleware/rateLimit';
+import { ApiError, ErrorCodes } from '../../errors';
+import { validatePasswordStrength, hashPassword } from '../../utils/password';
+import { registerSchema } from '../../utils/validation';
+import { generateAccessTokenPayload, generateRefreshTokenPayload } from '../../utils/jwt';
+import { rateLimiters } from '../../middleware/rateLimit';
 // Initialize Prisma Client
 const prisma = new PrismaClient();
 /**

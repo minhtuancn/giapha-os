@@ -47,6 +47,7 @@ export default function MemberForm({
   onCancel,
 }: MemberFormProps) {
   const router = useRouter();
+  // Supabase storage only (for avatar uploads)
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -135,25 +136,29 @@ export default function MemberForm({
     duplicateTimerRef.current = setTimeout(async () => {
       setCheckingDuplicates(true);
       try {
-        const client = createClient();
-        let query = client
-          .from("persons")
-          .select("id, full_name, birth_year, gender")
-          .ilike("full_name", `%${name.trim()}%`)
-          .limit(5);
+        const params = new URLSearchParams({
+          name: name.trim(),
+          ...(year !== "" && { year: String(year) }),
+        });
 
-        if (year !== "") {
-          query = query.or(
-            `birth_year.is.null,and(birth_year.gte.${Number(year) - 2},birth_year.lte.${Number(year) + 2})`
-          );
+        const response = await apiClient.get(
+          `/api/v1/persons/check-duplicate?${params.toString()}`
+        );
+
+        if (response.error) {
+          console.error("Error checking duplicates:", response.error);
+          setDuplicates([]);
+          return;
         }
 
+        let duplicates = (response.data as any)?.duplicates || [];
+
+        // Filter out self (when editing)
         if (initialData?.id) {
-          query = query.neq("id", initialData.id);
+          duplicates = duplicates.filter((d: any) => d.id !== initialData.id);
         }
 
-        const { data } = await query;
-        setDuplicates(data ?? []);
+        setDuplicates(duplicates);
       } finally {
         setCheckingDuplicates(false);
       }
@@ -299,20 +304,22 @@ export default function MemberForm({
         });
       }
 
-      // 2. Upsert private data (only if admin and personId exists) - still using Supabase
+      // 2. Upsert private data (only if admin and personId exists)
       if (isAdmin && personId) {
         const privateData = {
-          person_id: personId,
           phone_number: phoneNumber || null,
           occupation: occupation || null,
           current_residence: currentResidence || null,
         };
 
-        const { error: privateError } = await supabase
-          .from("person_details_private")
-          .upsert(privateData);
+        const response = await apiClient.patch(
+          `/api/v1/persons/${personId}/details`,
+          privateData
+        );
 
-        if (privateError) throw privateError;
+        if (response.error) {
+          throw new Error("Failed to save private details: " + response.error.message);
+        }
       }
 
       // After save: use callback if provided, otherwise fall back to page navigation

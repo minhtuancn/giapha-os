@@ -1,6 +1,7 @@
 "use client";
 
 import { exportData, importData } from "@/app/actions/data";
+import { apiClient } from "@/utils/api/client";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Download, Upload } from "lucide-react";
@@ -25,13 +26,13 @@ export default function DataImportExport() {
   useEffect(() => {
     async function fetchPersons() {
       try {
-        const { createClient } = await import("@/utils/supabase/client");
-        const supabase = createClient();
-        const { data } = await supabase
-          .from("persons")
-          .select("id, full_name, birth_year, gender, avatar_url, generation")
-          .order("birth_year", { ascending: true, nullsFirst: false });
-        if (data) setPersons(data as Person[]);
+        const response = await apiClient.get("/api/v1/persons?limit=10000&sort=birth_year");
+        if (response.error) {
+          console.error("Error fetching persons:", response.error);
+          return;
+        }
+        const fetchedPersons = (response.data as any)?.persons || [];
+        setPersons(fetchedPersons as Person[]);
       } catch (err) {
         console.error("Error fetching persons:", err);
       }

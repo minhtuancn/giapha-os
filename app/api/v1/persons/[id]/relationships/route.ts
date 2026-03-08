@@ -1,0 +1,160 @@
+import { validateApiKey } from "@/utils/validateApiKey";
+import { createApiSupabaseClient } from "@/utils/supabase/api";
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type",
+};
+
+function jsonResponse(data: unknown, status = 200) {
+  return Response.json(data, { status, headers: CORS_HEADERS });
+}
+
+function errorResponse(error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: CORS_HEADERS });
+}
+
+export async function OPTIONS() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await validateApiKey(request);
+  if (!auth.valid) {
+    return errorResponse(auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+
+  try {
+    const { id } = await params;
+    const supabase = createApiSupabaseClient();
+
+    // Get all relationships where this person is involved (both directions)
+    const { data: relsA, error: errA } = await supabase
+      .from("relationships")
+      .select(
+        `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year, 
+         target:persons!person_b(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
+      )
+      .eq("person_a", id);
+
+    const { data: relsB, error: errB } = await supabase
+      .from("relationships")
+      .select(
+        `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year,
+         target:persons!person_a(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
+      )
+      .eq("person_b", id);
+
+    if (errA || errB) {
+      throw errA || errB;
+    }
+
+    const formattedRels: any[] = [];
+
+    // Process relationships where this person is A
+    (relsA || []).forEach((r) => {
+      let direction: string = "spouse";
+      if (r.type === "marriage") direction = "spouse";
+      else if (r.type === "biological_child" || r.type === "adopted_child")
+        direction = "child";
+      else if (r.type === "step_parent") direction = "step_child";
+      else if (r.type === "sibling") direction = "sibling";
+      else if (r.type === "half_sibling") direction = "half_sibling";
+      else if (r.type === "godparent") direction = "godchild";
+
+      formattedRels.push({
+        id: r.id,
+        type: r.type,
+        direction,
+        targetPerson: r.target,
+        note: r.note,
+        marriage_order: r.type === "marriage" ? r.marriage_order : undefined,
+        marriage_start_year: r.type === "marriage" ? r.marriage_start_year : undefined,
+        marriage_end_year: r.type === "marriage" ? r.marriage_end_year : undefined,
+      });
+    });
+
+    // Process relationships where this person is B
+    (relsB || []).forEach((r) => {
+      let direction: string = "spouse";
+      if (r.type === "marriage") direction = "spouse";
+      else if (r.type === "biological_child" || r.type === "adopted_child")
+        direction = "parent";
+      else if (r.type === "step_parent") direction = "step_parent";
+      else if (r.type === "sibling") direction = "sibling";
+      else if (r.type === "half_sibling") direction = "half_sibling";
+      else if (r.type === "godparent") direction = "godparent";
+
+      formattedRels.push({
+        id: r.id,
+        type: r.type,
+        direction,
+        targetPerson: r.target,
+        note: r.note,
+        marriage_order: r.type === "marriage" ? r.marriage_order : undefined,
+        marriage_start_year: r.type === "marriage" ? r.marriage_start_year : undefined,
+        marriage_end_year: r.type === "marriage" ? r.marriage_end_year : undefined,
+      });
+    });
+
+    // Fetch in-laws (spouses of children) using a separate query
+    const childrenIds = formattedRels
+      .filter((r) => r.direction === "child")
+      .map((r) => r.targetPerson.id);
+
+    if (childrenIds.length > 0) {
+      const { data: childrenMarriages } = await supabase
+        .from("relationships")
+        .select(
+          `id, person_a, person_b, type, note, marriage_order,
+           person_a_data:persons!person_a(id, full_name, gender),
+           person_b_data:persons!person_b(id, full_name, gender)`
+        )
+        .eq("type", "marriage")
+        .or(
+          `person_a.in.(${childrenIds.join(",")}),person_b.in.(${childrenIds.join(",")})`
+        );
+
+      if (childrenMarriages) {
+        childrenMarriages.forEach((m: any) => {
+          const isAChild = childrenIds.includes(m.person_a);
+          const childPerson = isAChild ? m.person_a_data : m.person_b_data;
+          const spousePerson = isAChild ? m.person_b_data : m.person_a_data;
+
+          if (spousePerson && childPerson) {
+            const spouseGender = spousePerson.gender;
+            let noteLabel = `Vợ/chồng của ${childPerson.full_name}`;
+            if (spouseGender === "female")
+              noteLabel = `Con dâu (vợ của ${childPerson.full_name})`;
+            if (spouseGender === "male")
+              noteLabel = `Con rể (chồng của ${childPerson.full_name})`;
+
+            if (m.note) noteLabel += ` - ${m.note}`;
+
+            formattedRels.push({
+              id: m.id + "_inlaw",
+              type: "marriage",
+              direction: "child_in_law",
+              targetPerson: spousePerson,
+              note: noteLabel,
+              marriage_order: m.marriage_order,
+            });
+          }
+        });
+      }
+    }
+
+    return jsonResponse(formattedRels);
+  } catch (err) {
+    console.error("Error fetching relationships:", err);
+    return errorResponse(
+      err instanceof Error ? err.message : "Internal server error",
+      "INTERNAL_ERROR",
+      500
+    );
+  }
+}

@@ -3,7 +3,7 @@
 import { DashboardContext, useDashboard } from "@/components/DashboardContext";
 import { Person, RelationshipType } from "@/types";
 import { formatDisplayDate } from "@/utils/dateHelpers";
-import { createClient } from "@/utils/supabase/client";
+import { apiClient } from "@/utils/api/client";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useState } from "react";
@@ -41,7 +41,6 @@ export default function RelationshipManager({
   canEdit = false,
   personGender,
 }: RelationshipManagerProps) {
-  const supabase = createClient();
   const dashboardContext = useContext(DashboardContext);
   const { setMemberModalId } = useDashboard();
   const router = useRouter();
@@ -107,120 +106,24 @@ export default function RelationshipManager({
   // Fetch relationships
   const fetchRelationships = useCallback(async () => {
     try {
-      // Get all relationships where this person involved
-      // This is a bit complex because we need to check both a and b columns
-      const { data: relsA, error: errA } = await supabase
-        .from("relationships")
-        .select(`*, target:persons!person_b(*)`) // if I am A, target is B
-        .eq("person_a", personId);
+      const response = await apiClient.get(
+        `/api/v1/persons/${personId}/relationships`
+      );
 
-      const { data: relsB, error: errB } = await supabase
-        .from("relationships")
-        .select(`*, target:persons!person_a(*)`) // if I am B, target is A
-        .eq("person_b", personId);
-
-      if (errA || errB) throw errA || errB;
-
-      const formattedRels: EnrichedRelationship[] = [];
-
-      // Process Rels where I am Person A
-      relsA?.forEach((r) => {
-        let direction: EnrichedRelationship["direction"] = "spouse";
-        if (r.type === "marriage") direction = "spouse";
-        else if (r.type === "biological_child" || r.type === "adopted_child")
-          direction = "child"; // I am A (Parent), B is Child
-        else if (r.type === "step_parent")
-          direction = "step_child"; // I am A (step-parent), B is my step-child
-        else if (r.type === "sibling") direction = "sibling";
-        else if (r.type === "half_sibling") direction = "half_sibling";
-        else if (r.type === "godparent")
-          direction = "godchild"; // I am A (godparent), B is my godchild
-
-        formattedRels.push({
-          id: r.id,
-          type: r.type,
-          direction,
-          targetPerson: r.target,
-          note: r.note,
-          marriage_order: r.type === "marriage" ? r.marriage_order : undefined,
-        });
-      });
-
-      // Process Rels where I am Person B
-      relsB?.forEach((r) => {
-        let direction: EnrichedRelationship["direction"] = "spouse";
-        if (r.type === "marriage") direction = "spouse";
-        else if (r.type === "biological_child" || r.type === "adopted_child")
-          direction = "parent"; // I am B (Child), A is Parent
-        else if (r.type === "step_parent")
-          direction = "step_parent"; // I am B (step-child), A is my step-parent
-        else if (r.type === "sibling") direction = "sibling";
-        else if (r.type === "half_sibling") direction = "half_sibling";
-        else if (r.type === "godparent")
-          direction = "godparent"; // I am B (godchild), A is my godparent
-
-        formattedRels.push({
-          id: r.id,
-          type: r.type,
-          direction,
-          targetPerson: r.target,
-          note: r.note,
-          marriage_order: r.type === "marriage" ? r.marriage_order : undefined,
-        });
-      });
-
-      // Fetch in-laws (spouses of children)
-      const childrenIds = formattedRels
-        .filter((r) => r.direction === "child")
-        .map((r) => r.targetPerson.id);
-
-      if (childrenIds.length > 0) {
-        const { data: childrenMarriages } = await supabase
-          .from("relationships")
-          .select(
-            `*, person_a_data:persons!person_a(*), person_b_data:persons!person_b(*)`,
-          )
-          .eq("type", "marriage")
-          .or(
-            `person_a.in.(${childrenIds.join(",")}),person_b.in.(${childrenIds.join(",")})`,
-          );
-
-        if (childrenMarriages) {
-          childrenMarriages.forEach((m) => {
-            const isAChild = childrenIds.includes(m.person_a);
-            const childPerson = isAChild ? m.person_a_data : m.person_b_data;
-            const spousePerson = isAChild ? m.person_b_data : m.person_a_data;
-
-            if (spousePerson && childPerson) {
-              const spouseGender = spousePerson.gender;
-              let noteLabel = `Vợ/chồng của ${childPerson.full_name}`;
-              if (spouseGender === "female")
-                noteLabel = `Con dâu (vợ của ${childPerson.full_name})`;
-              if (spouseGender === "male")
-                noteLabel = `Con rể (chồng của ${childPerson.full_name})`;
-
-              // Append existing marriage note if any
-              if (m.note) noteLabel += ` - ${m.note}`;
-
-              formattedRels.push({
-                id: m.id + "_inlaw",
-                type: "marriage",
-                direction: "child_in_law",
-                targetPerson: spousePerson,
-                note: noteLabel,
-              });
-            }
-          });
-        }
+      if (response.error) {
+        console.error("Error fetching relationships:", response.error);
+        setLoading(false);
+        return;
       }
 
+      const formattedRels = (response.data as any) || [];
       setRelationships(formattedRels);
     } catch (err) {
       console.error("Error fetching relationships:", err);
     } finally {
       setLoading(false);
     }
-  }, [personId, supabase]);
+  }, [personId]);
 
   useEffect(() => {
     fetchRelationships();
@@ -234,35 +137,44 @@ export default function RelationshipManager({
         return;
       }
 
-      const { data } = await supabase
-        .from("persons")
-        .select("*")
-        .ilike("full_name", `%${searchTerm}%`)
-        .neq("id", personId) // Exclude self
-        .limit(5);
+      const params = new URLSearchParams({
+        q: searchTerm,
+        limit: "5",
+      });
 
-      if (data) setSearchResults(data);
+      const response = await apiClient.get(
+        `/api/v1/persons/search?${params.toString()}`
+      );
+
+      if (!response.error && response.data) {
+        setSearchResults((response.data as any).persons || []);
+      }
     };
 
     const timeoutId = setTimeout(searchPeople, 300);
     return () => clearTimeout(timeoutId);
-  }, [searchTerm, personId, supabase]);
+  }, [searchTerm]);
 
   // Fetch recent members when opening Add form
   useEffect(() => {
     if (isAdding && recentMembers.length === 0) {
       const fetchRecent = async () => {
-        const { data } = await supabase
-          .from("persons")
-          .select("*")
-          .neq("id", personId)
-          .order("created_at", { ascending: false })
-          .limit(10);
-        if (data) setRecentMembers(data);
+        const params = new URLSearchParams({
+          limit: "10",
+          order: "created_at.desc",
+        });
+
+        const response = await apiClient.get(
+          `/api/v1/persons?${params.toString()}`
+        );
+
+        if (!response.error && response.data) {
+          setRecentMembers((response.data as any).persons || []);
+        }
       };
       fetchRecent();
     }
-  }, [isAdding, personId, supabase, recentMembers.length]);
+  }, [isAdding, recentMembers.length]);
 
   const handleAddRelationship = async () => {
     if (!selectedTargetId) return;
@@ -272,43 +184,27 @@ export default function RelationshipManager({
     try {
       let personA = personId;
       let personB = selectedTargetId;
-      // Default: I am A, Target is B.
-
-      // Setup payload based on logic
-      // Marriage: Order doesn't strictly matter logically, but consistency is good.
-      // Parent/Child:
-      //    Relationship Type: biological_child
-      //    Column A: Parent
-      //    Column B: Child
 
       if (newRelDirection === "parent") {
-        // Target is Parent (A), I am Child (B)
         personA = selectedTargetId;
         personB = personId;
       } else if (newRelDirection === "child") {
-        // I am Parent (A), Target is Child (B)
         personA = personId;
         personB = selectedTargetId;
       } else if (newRelDirection === "step_parent") {
-        // Target is step-parent (A), I am step-child (B)
         personA = selectedTargetId;
         personB = personId;
       } else if (newRelDirection === "step_child") {
-        // I am step-parent (A), Target is step-child (B)
         personA = personId;
         personB = selectedTargetId;
       } else if (newRelDirection === "godparent") {
-        // Target is godparent (A), I am godchild (B)
         personA = selectedTargetId;
         personB = personId;
       } else if (newRelDirection === "godchild") {
-        // I am godparent (A), Target is godchild (B)
         personA = personId;
         personB = selectedTargetId;
       }
-      // sibling / half_sibling: default (personA=personId, personB=target)
 
-      // Determine Type
       let type: RelationshipType = "biological_child";
       if (newRelDirection === "spouse") {
         type = "marriage";
@@ -333,14 +229,18 @@ export default function RelationshipManager({
         type = "godparent";
       }
 
-      const { error } = await supabase.from("relationships").insert({
+      const response = await apiClient.post("/api/v1/relationships", {
         person_a: personA,
         person_b: personB,
         type: type,
         note: newRelNote ? newRelNote : null,
       });
 
-      if (error) throw error;
+      if (response.error) {
+        setError("Không thể thêm mối quan hệ: " + response.error.message);
+        setTimeout(() => setError(null), 5000);
+        return;
+      }
 
       setIsAdding(false);
       setSearchTerm("");
@@ -358,7 +258,6 @@ export default function RelationshipManager({
   };
 
   const handleBulkAdd = async () => {
-    // Filter out rows without a name
     const validChildren = bulkChildren.filter((c) => c.name.trim() !== "");
     if (validChildren.length === 0) {
       setError("Vui lòng nhập ít nhất tên của 1 người con.");
@@ -371,47 +270,34 @@ export default function RelationshipManager({
     let successCount = 0;
 
     try {
-      // For each child row, insert a Person, then insert Relationship(s)
       for (let i = 0; i < validChildren.length; i++) {
         const child = validChildren[i];
 
-        // 1. Insert Person
-        const personPayload: {
-          full_name: string;
-          gender: "male" | "female" | "other";
-          birth_year?: number;
-        } = {
+        // 1. Create Person
+        const personResponse = await apiClient.post("/api/v1/persons/create", {
           full_name: child.name.trim(),
           gender: child.gender,
-        };
-        if (child.birthYear.trim() !== "") {
-          const year = parseInt(child.birthYear);
-          if (!isNaN(year)) personPayload.birth_year = year;
+          birth_year: child.birthYear.trim() !== "" ? parseInt(child.birthYear) : undefined,
+        });
+
+        if (personResponse.error) {
+          console.error("Error creating child:", child.name, personResponse.error);
+          continue;
         }
 
-        const { data: newPersonData, error: insertError } = await supabase
-          .from("persons")
-          .insert(personPayload)
-          .select("id")
-          .single();
+        const newChildId = (personResponse.data as any)?.person?.id;
+        if (!newChildId) continue;
 
-        if (insertError || !newPersonData) {
-          console.error("Error inserting child:", child.name, insertError);
-          continue; // Skip setting relationships for this if person insert failed
-        }
-
-        const newChildId = newPersonData.id;
-
-        // 2. Insert Relationship to Main Person (parent)
-        await supabase.from("relationships").insert({
+        // 2. Create Relationship to Main Person
+        await apiClient.post("/api/v1/relationships", {
           person_a: personId,
           person_b: newChildId,
           type: "biological_child",
         });
 
-        // 3. Insert Relationship to Second Parent (spouse), if selected
+        // 3. Create Relationship to Spouse if selected
         if (selectedSpouseId && selectedSpouseId !== "unknown") {
-          await supabase.from("relationships").insert({
+          await apiClient.post("/api/v1/relationships", {
             person_a: selectedSpouseId,
             person_b: newChildId,
             type: "biological_child",
@@ -456,8 +342,6 @@ export default function RelationshipManager({
     setProcessing(true);
     setError(null);
     try {
-      // Determine default gender based on current person defined in personGender prop
-      // Default to opposite. If original is other, default to female (arbitrary choice, or let user pick, but standard says opposite)
       const newSpouseGender =
         personGender === "male"
           ? "female"
@@ -465,33 +349,27 @@ export default function RelationshipManager({
             ? "male"
             : "female";
 
-      const personPayload: {
-        full_name: string;
-        gender: "male" | "female" | "other";
-        birth_year?: number;
-      } = {
+      // 1. Create Person
+      const personResponse = await apiClient.post("/api/v1/persons/create", {
         full_name: newSpouseName.trim(),
         gender: newSpouseGender,
-      };
+        birth_year: newSpouseBirthYear.trim() !== "" ? parseInt(newSpouseBirthYear) : undefined,
+      });
 
-      if (newSpouseBirthYear.trim() !== "") {
-        const year = parseInt(newSpouseBirthYear);
-        if (!isNaN(year)) personPayload.birth_year = year;
+      if (personResponse.error) {
+        setError("Không thể thêm vợ/chồng: " + personResponse.error.message);
+        setTimeout(() => setError(null), 5000);
+        return;
       }
 
-      // 1. Insert Person
-      const { data: newPersonData, error: insertError } = await supabase
-        .from("persons")
-        .insert(personPayload)
-        .select("id")
-        .single();
+      const newSpouseId = (personResponse.data as any)?.person?.id;
+      if (!newSpouseId) {
+        setError("Không thể lấy ID của vợ/chồng mới.");
+        return;
+      }
 
-      if (insertError || !newPersonData) throw insertError;
-
-      const newSpouseId = newPersonData.id;
-
-      // 2. Insert Marriage Relationship
-      const { error: relError } = await supabase.from("relationships").insert({
+      // 2. Create Marriage Relationship
+      const relResponse = await apiClient.post("/api/v1/relationships", {
         person_a: personId,
         person_b: newSpouseId,
         type: "marriage",
@@ -501,7 +379,11 @@ export default function RelationshipManager({
         marriage_end_year: newSpouseMarriageEndYear ? parseInt(newSpouseMarriageEndYear) : null,
       });
 
-      if (relError) throw relError;
+      if (relResponse.error) {
+        setError("Không thể thêm vợ/chồng: " + relResponse.error.message);
+        setTimeout(() => setError(null), 5000);
+        return;
+      }
 
       setIsAddingSpouse(false);
       setNewSpouseName("");
@@ -524,16 +406,35 @@ export default function RelationshipManager({
   const handleDelete = async (relId: string) => {
     if (!confirm("Bạn có chắc chắn muốn xóa mối quan hệ này?")) return;
     try {
-      const { error } = await supabase
-        .from("relationships")
-        .delete()
-        .eq("id", relId);
-      if (error) throw error;
+      const response = await apiClient.delete(
+        `/api/v1/relationships/${relId}`
+      );
+
+      if (response.error) {
+        setError("Không thể xóa: " + response.error.message);
+        setTimeout(() => setError(null), 5000);
+        return;
+      }
+
       fetchRelationships();
       router.refresh();
     } catch (err: unknown) {
       const e = err as Error;
       setError("Không thể xóa: " + e.message);
+      setTimeout(() => setError(null), 5000);
+    }
+  };
+
+  const handleUpdateMarriageOrder = async (relId: string, newOrder: number) => {
+    try {
+      // TODO: Create PATCH /api/v1/relationships/:id endpoint for updating specific fields
+      // For now, we'll just refresh relationships
+      console.warn("Marriage order update requires new PATCH endpoint");
+      setError("Feature coming soon");
+      setTimeout(() => setError(null), 5000);
+    } catch (err: unknown) {
+      const e = err as Error;
+      setError("Không thể cập nhật thứ tự: " + e.message);
       setTimeout(() => setError(null), 5000);
     }
   };
@@ -554,21 +455,6 @@ export default function RelationshipManager({
         if (yearB == null) return -1;
         return yearA - yearB;
       });
-
-  const handleUpdateMarriageOrder = async (relId: string, newOrder: number) => {
-    try {
-      const { error } = await supabase
-        .from("relationships")
-        .update({ marriage_order: newOrder })
-        .eq("id", relId);
-      if (error) throw error;
-      fetchRelationships();
-    } catch (err: unknown) {
-      const e = err as Error;
-      setError("Không thể cập nhật thứ tự: " + e.message);
-      setTimeout(() => setError(null), 5000);
-    }
-  };
 
   if (loading)
     return (

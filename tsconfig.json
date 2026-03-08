@@ -33,5 +33,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "supabase", "apps/api", "apps/api/**/*"]
+  "exclude": ["node_modules", "supabase", "apps/api", "apps/api/**/*", "**/__tests__", "**/*.test.*", "**/*.spec.*"]
 }

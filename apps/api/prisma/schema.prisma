@@ -14,6 +14,7 @@ generator client {
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
+  password_hash String
   full_name     String?
   avatar_url    String?
   role          String    @default("member") // admin, editor, member
@@ -23,9 +24,8 @@ model User {
   
   // Relations
   family_id     String?
-  family        Family?   @relation(fields: [family_id], references: [id], onDelete: SetNull)
+  family        Family?   @relation("users", fields: [family_id], references: [id], onDelete: SetNull)
   branches      Branch[]  @relation("created_by")
-  persons       Person[]
   preferences   UserPreferences?
   sessions      UserSession[]
   auditLogs     AuditLog[]
@@ -75,10 +75,10 @@ model Family {
   updated_at    DateTime  @updatedAt
   
   // Relations
-  users         User[]
+  users         User[]    @relation("users")
   branches      Branch[]
   persons       Person[]
-  events        CustomEvent[]
+  customEvents  CustomEvent[]
   invitations   Invitation[]
   settings      FamilySettings?
   telegramBots  TelegramBot[]
@@ -123,7 +123,7 @@ model Person {
   branch_id             String
   branch                Branch    @relation(fields: [branch_id], references: [id], onDelete: Cascade)
   family_id             String?
-  family                Family    @relation(fields: [family_id], references: [id], onDelete: SetNull)
+  family                Family?   @relation(fields: [family_id], references: [id], onDelete: SetNull)
   full_name             String
   lunar_birthday_month  Int?
   lunar_birthday_day    Int?
@@ -184,6 +184,8 @@ model CustomEvent {
   id            String    @id @default(cuid())
   person_id     String
   person        Person    @relation(fields: [person_id], references: [id], onDelete: Cascade)
+  family_id     String
+  family        Family    @relation(fields: [family_id], references: [id], onDelete: Cascade)
   title         String
   description   String?
   event_date    DateTime
@@ -195,6 +197,7 @@ model CustomEvent {
   updated_at    DateTime  @updatedAt
   
   @@index([person_id])
+  @@index([family_id])
   @@index([event_date])
   @@index([branch_id])
 }
@@ -323,7 +326,7 @@ model TelegramBot {
   id            String    @id @default(cuid())
   family_id     String
   family        Family    @relation(fields: [family_id], references: [id], onDelete: Cascade)
-  user_id       String
+  user_id       String    @unique
   user          User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
   bot_token     String
   chat_id       String

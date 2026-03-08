@@ -1,5 +1,10 @@
-import Fastify, { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import { createErrorResponse, ApiError, ErrorCodes } from './errors';
+import { configureErrorHandling } from './middleware/errorHandler';
+import { configureCors } from './middleware/cors';
+import { configureJwt } from './middleware/auth';
+import { configureRateLimit } from './middleware/rateLimit';
+import { register } from './routes/auth/register';
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -7,16 +12,18 @@ const NODE_ENV = process.env.NODE_ENV || 'development';
 /**
  * Initialize Fastify server with middleware and error handling
  */
-export async function createServer(): Promise<FastifyInstance> {
+export async function createServer() {
   const app = Fastify({
     logger: {
       level: process.env.LOG_LEVEL || 'info',
-      prettyPrint: NODE_ENV === 'development' ? { colorize: true } : false,
     },
   });
 
-  // CORS middleware
-  // TODO: Add @fastify/cors when needed
+  // Configure middleware
+  await configureErrorHandling(app);
+  await configureCors(app);
+  await configureJwt(app);
+  await configureRateLimit(app);
 
   // Request logging
   app.addHook('onRequest', async (request) => {
@@ -25,14 +32,6 @@ export async function createServer(): Promise<FastifyInstance> {
       url: request.url,
       ip: request.ip,
     });
-  });
-
-  // Error handler
-  app.setErrorHandler((error, request, reply) => {
-    request.log.error(error);
-    const errorResponse = createErrorResponse(error);
-    const statusCode = error instanceof ApiError ? error.status : 500;
-    reply.status(statusCode).send(errorResponse);
   });
 
   // Health check endpoint
@@ -53,6 +52,9 @@ export async function createServer(): Promise<FastifyInstance> {
       timestamp: new Date().toISOString(),
     };
   });
+
+  // Register auth routes
+  app.post('/api/v1/auth/register', register);
 
   // 404 handler
   app.setNotFoundHandler((request, reply) => {

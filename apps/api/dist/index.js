@@ -1,0 +1,83 @@
+import Fastify from 'fastify';
+import { createErrorResponse, ApiError, ErrorCodes } from './errors';
+import { configureErrorHandling } from './middleware/errorHandler';
+import { configureCors } from './middleware/cors';
+import { configureJwt } from './middleware/auth';
+import { configureRateLimit } from './middleware/rateLimit';
+import { register } from './routes/auth/register';
+const PORT = parseInt(process.env.PORT || '3000', 10);
+const NODE_ENV = process.env.NODE_ENV || 'development';
+/**
+ * Initialize Fastify server with middleware and error handling
+ */
+export async function createServer() {
+    const app = Fastify({
+        logger: {
+            level: process.env.LOG_LEVEL || 'info',
+        },
+    });
+    // Configure middleware
+    await configureErrorHandling(app);
+    await configureCors(app);
+    await configureJwt(app);
+    await configureRateLimit(app);
+    // Request logging
+    app.addHook('onRequest', async (request) => {
+        request.log.info({
+            method: request.method,
+            url: request.url,
+            ip: request.ip,
+        });
+    });
+    // Health check endpoint
+    app.get('/health', async () => {
+        return {
+            status: 'ok',
+            timestamp: new Date().toISOString(),
+            version: process.env.API_VERSION || 'v1',
+        };
+    });
+    // Root endpoint
+    app.get('/', async () => {
+        return {
+            name: 'Giapha OS API',
+            version: process.env.API_VERSION || 'v1',
+            environment: NODE_ENV,
+            timestamp: new Date().toISOString(),
+        };
+    });
+    // Register auth routes
+    app.post('/api/v1/auth/register', register);
+    // 404 handler
+    app.setNotFoundHandler((request, reply) => {
+        reply.status(404).send(createErrorResponse(new ApiError(ErrorCodes.NOT_FOUND, 404, 'Endpoint not found')));
+    });
+    return app;
+}
+/**
+ * Start the Fastify server
+ */
+export async function startServer() {
+    try {
+        const app = await createServer();
+        await app.listen({ port: PORT, host: '0.0.0.0' });
+        console.log(`
+╔════════════════════════════════════════════════════════════╗
+║         🚀 Giapha OS API Server Started                   ║
+╠════════════════════════════════════════════════════════════╣
+║ Server:     http://0.0.0.0:${PORT}
+║ Environment: ${NODE_ENV}
+║ Version:    ${process.env.API_VERSION || 'v1'}
+╚════════════════════════════════════════════════════════════╝
+    `);
+    }
+    catch (err) {
+        console.error('Failed to start server:', err);
+        process.exit(1);
+    }
+}
+// Start server if this is the main module
+if (require.main === module) {
+    startServer();
+}
+//# sourceMappingURL=index.js.map

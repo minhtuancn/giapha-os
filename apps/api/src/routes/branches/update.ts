@@ -23,6 +23,30 @@ export async function updateBranch(
     const { id } = paramsSchema.parse(request.params);
     const body = updateBranchSchema.parse(request.body);
 
+    // Get user's family
+    const userRecord = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { family_id: true },
+    });
+
+    if (!userRecord?.family_id) {
+      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
+    }
+
+    // Verify branch belongs to user's family
+    const existing = await prisma.branch.findUnique({
+      where: { id },
+      select: { family_id: true },
+    });
+
+    if (!existing) {
+      throw new ApiError('NOT_FOUND', 404, 'Branch not found');
+    }
+
+    if (existing.family_id !== userRecord.family_id) {
+      throw new ApiError('FORBIDDEN', 403, 'No access to this branch');
+    }
+
     const branch = await prisma.branch.update({
       where: { id },
       data: body,

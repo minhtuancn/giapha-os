@@ -67,8 +67,6 @@ export async function forgotPassword(request: FastifyRequest, reply: FastifyRepl
       success: true,
       data: {
         message: 'If an account with that email exists, a reset link has been sent',
-        // In development only:
-        ...(process.env.NODE_ENV === 'development' && { resetToken, expiresAt }),
       },
     });
   } catch (error: any) {

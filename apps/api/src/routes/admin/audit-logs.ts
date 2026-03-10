@@ -32,8 +32,12 @@ export async function listAuditLogs(request: FastifyRequest, reply: FastifyReply
     const query = listAuditLogsQuerySchema.parse(request.query);
     const skip = (query.page - 1) * query.limit;
 
-    // Build where clause
-    const where: any = {};
+    // Build where clause — scope to user's family via user relation
+    const where: any = {
+      user: {
+        family_id: userRecord.family_id,
+      },
+    };
 
     if (query.action) {
       where.action = query.action;

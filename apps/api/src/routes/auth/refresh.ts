@@ -1,5 +1,6 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { PrismaClient } from '@prisma/client';
+import * as crypto from 'crypto';
 import { ApiError, ErrorCodes } from '../../errors';
 import { refreshSchema } from '../../utils/validation';
 import { generateAccessTokenPayload } from '../../utils/jwt';
@@ -45,9 +46,10 @@ export async function refresh(request: FastifyRequest, reply: FastifyReply) {
       throw new ApiError(ErrorCodes.TOKEN_EXPIRED, 401, 'Refresh token has expired');
     }
 
-    // Check if token is not revoked
+    // Check if token is not revoked (look up by hash)
+    const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
     const session = await prisma.userSession.findUnique({
-      where: { refresh_token: refreshToken },
+      where: { refresh_token: tokenHash },
     });
 
     if (!session) {

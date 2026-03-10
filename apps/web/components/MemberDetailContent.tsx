@@ -509,6 +509,7 @@ export default function MemberDetailContent({
                   isAdmin={isAdmin}
                   canEdit={canEdit}
                   personGender={person.gender}
+                  personGeneration={person.generation}
                 />
               </div>
             </motion.section>

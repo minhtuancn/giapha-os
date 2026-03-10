@@ -96,6 +96,7 @@ export function getFilteredTreeData(
   childrenList = childrenList.filter((c) => {
     if (hideMales && c.gender === "male") return false;
     if (hideFemales && c.gender === "female") return false;
+    if (hideFemales && c.is_in_law) return false;
     return true;
   });
 

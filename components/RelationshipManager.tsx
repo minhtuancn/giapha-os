@@ -14,6 +14,7 @@ interface RelationshipManagerProps {
   isAdmin: boolean;
   canEdit?: boolean;
   personGender: string; // Passed down to calculate default spouse gender
+  personGeneration?: number | null; // Auto-fill generation for children
 }
 
 interface EnrichedRelationship {
@@ -40,6 +41,7 @@ export default function RelationshipManager({
   isAdmin,
   canEdit = false,
   personGender,
+  personGeneration,
 }: RelationshipManagerProps) {
   const dashboardContext = useContext(DashboardContext);
   const { setMemberModalId } = useDashboard();
@@ -273,11 +275,12 @@ export default function RelationshipManager({
       for (let i = 0; i < validChildren.length; i++) {
         const child = validChildren[i];
 
-        // 1. Create Person
+        // 1. Create Person (auto-fill generation = parent + 1)
         const personResponse = await apiClient.post("/api/v1/persons/create", {
           full_name: child.name.trim(),
           gender: child.gender,
           birth_year: child.birthYear.trim() !== "" ? parseInt(child.birthYear) : undefined,
+          ...(personGeneration != null ? { generation: personGeneration + 1 } : {}),
         });
 
         if (personResponse.error) {

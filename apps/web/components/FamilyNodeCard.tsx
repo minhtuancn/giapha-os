@@ -27,13 +27,15 @@ export default function FamilyNodeCard({
   isExpanded = false,
   isRingVisible = false,
   isPlusVisible = false,
+  level,
 }: FamilyNodeCardProps) {
   const { showAvatar, setMemberModalId, verticalName } = useDashboard();
 
   const isDeceased = person.is_deceased;
 
-  // Vertical writing mode when enabled and in compact (no-avatar) mode
-  const nameStyle = !showAvatar && verticalName
+  // Vertical writing mode: manual toggle OR auto for deep levels (>= 4) in compact mode
+  const useVertical = !showAvatar && (verticalName || level >= 4);
+  const nameStyle = useVertical
     ? { writingMode: "vertical-rl" as const, textOrientation: "mixed" as const, maxHeight: "5rem" }
     : undefined;
 
@@ -43,7 +45,7 @@ export default function FamilyNodeCard({
       className={`
         group py-2 px-1 flex flex-col items-center justify-start transition-all duration-300 hover:-translate-y-1 rounded-2xl relative h-full
         ${isDeceased ? "grayscale-[0.4] opacity-80" : ""}
-        ${showAvatar ? "w-24 sm:w-28 md:w-32 bg-white/70 hover:shadow-xl" : "px-3"}
+        ${showAvatar ? "w-24 sm:w-28 md:w-32 bg-white/70 hover:shadow-xl" : useVertical ? "px-1.5" : "px-3"}
       `}
     >
       {isRingVisible && (

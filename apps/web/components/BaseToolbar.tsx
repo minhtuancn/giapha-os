@@ -151,11 +151,23 @@ export default function BaseToolbar({
                 <input
                   type="checkbox"
                   checked={hideFemales}
-                  onChange={(e) => setHideFemales(e.target.checked)}
+                  onChange={(e) => {
+                    const hide = e.target.checked;
+                    setHideFemales(hide);
+                    if (hide) {
+                      setHideDau(true);
+                      setHideRes(true);
+                    }
+                  }}
                   className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                 />
                 Ẩn nữ
               </label>
+              {hideFemales && (
+                <p className="text-xs text-stone-400 ml-6 -mt-1">
+                  Chỉ hiện nam (đinh) trong họ
+                </p>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

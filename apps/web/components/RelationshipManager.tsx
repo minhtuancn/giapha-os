@@ -14,6 +14,7 @@ interface RelationshipManagerProps {
   isAdmin: boolean;
   canEdit?: boolean;
   personGender: string; // Passed down to calculate default spouse gender
+  personGeneration?: number | null; // Auto-fill generation for children
 }
 
 interface EnrichedRelationship {
@@ -40,6 +41,7 @@ export default function RelationshipManager({
   isAdmin,
   canEdit = false,
   personGender,
+  personGeneration,
 }: RelationshipManagerProps) {
   const supabase = createClient();
   const dashboardContext = useContext(DashboardContext);
@@ -380,6 +382,7 @@ export default function RelationshipManager({
           full_name: string;
           gender: "male" | "female" | "other";
           birth_year?: number;
+          generation?: number;
         } = {
           full_name: child.name.trim(),
           gender: child.gender,
@@ -387,6 +390,9 @@ export default function RelationshipManager({
         if (child.birthYear.trim() !== "") {
           const year = parseInt(child.birthYear);
           if (!isNaN(year)) personPayload.birth_year = year;
+        }
+        if (personGeneration != null) {
+          personPayload.generation = personGeneration + 1;
         }
 
         const { data: newPersonData, error: insertError } = await supabase

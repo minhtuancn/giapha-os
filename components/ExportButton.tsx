@@ -5,6 +5,7 @@ import { toJpeg, toPng } from "html-to-image";
 import jsPDF from "jspdf";
 import {
   AlertCircle,
+  Database,
   Download,
   FileImage,
   FileText,
@@ -12,8 +13,10 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useDashboard } from "./DashboardContext";
 
 export default function ExportButton() {
+  const { rootId } = useDashboard();
   const [isExporting, setIsExporting] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +31,36 @@ export default function ExportButton() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const handleExportJson = async () => {
+    try {
+      setIsExporting(true);
+      setShowMenu(false);
+      setError(null);
+      const url = rootId
+        ? `/api/v1/export?rootId=${encodeURIComponent(rootId)}`
+        : "/api/v1/export";
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Lỗi khi xuất dữ liệu");
+      const data = await res.json();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `giapha-data-${rootId ? "nhanh" : "all"}-${new Date().toISOString().split("T")[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    } catch (err) {
+      console.error("Export JSON error:", err);
+      setError("Đã xảy ra lỗi khi xuất dữ liệu. Vui lòng thử lại.");
+      setTimeout(() => setError(null), 5000);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const handleExport = async (format: "png" | "pdf") => {
     try {
@@ -135,6 +168,14 @@ export default function ExportButton() {
             >
               <FileText className="size-4" />
               Lưu thành PDF
+            </button>
+            <div className="h-px bg-stone-100 mx-2" />
+            <button
+              onClick={handleExportJson}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+            >
+              <Database className="size-4" />
+              {rootId ? "Xuất nhánh (JSON)" : "Xuất tất cả (JSON)"}
             </button>
           </motion.div>
         )}

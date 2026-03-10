@@ -52,6 +52,39 @@ export default function FamilyTree({
     }
   }, [roots]);
 
+  // Position generation labels to align with tree levels
+  useEffect(() => {
+    const positionLabels = () => {
+      if (!containerRef.current) return;
+      const labels = containerRef.current.querySelectorAll(".generation-label");
+      const nodes = containerRef.current.querySelectorAll(".node-container");
+      if (labels.length === 0 || nodes.length === 0) return;
+
+      // Find the top offset of each level
+      const levelTops = new Map<number, number>();
+      nodes.forEach((node) => {
+        const level = parseInt(node.getAttribute("data-level") ?? "0");
+        const rect = node.getBoundingClientRect();
+        const containerRect = containerRef.current!.getBoundingClientRect();
+        const top = rect.top - containerRect.top + containerRef.current!.scrollTop;
+        if (!levelTops.has(level) || top < levelTops.get(level)!) {
+          levelTops.set(level, top);
+        }
+      });
+
+      labels.forEach((label, idx) => {
+        const top = levelTops.get(idx);
+        if (top != null) {
+          (label as HTMLElement).style.position = "absolute";
+          (label as HTMLElement).style.top = `${top}px`;
+          (label as HTMLElement).style.left = "4px";
+        }
+      });
+    };
+    const tid = setTimeout(positionLabels, 100);
+    return () => clearTimeout(tid);
+  }, [roots, personsMap, relationships, showAvatar, scale, hideRes, hideDau, hideMales, hideFemales]);
+
   useEffect(() => {
     const equalizeHeights = () => {
       if (!containerRef.current) return;
@@ -179,6 +212,25 @@ export default function FamilyTree({
     );
   };
 
+  // Collect generation labels from the tree data
+  const generationLabels = useMemo(() => {
+    const labels = new Map<number, number>(); // level -> generation number
+    const collectGenerations = (personId: string, visited: Set<string>, level: number) => {
+      if (visited.has(personId)) return;
+      visited.add(personId);
+      const person = personsMap.get(personId);
+      if (person?.generation != null && !labels.has(level)) {
+        labels.set(level, person.generation);
+      }
+      const data = getTreeData(personId);
+      for (const child of data.children) {
+        collectGenerations(child.id, new Set(visited), level + 1);
+      }
+    };
+    roots.forEach((root) => collectGenerations(root.id, new Set(), 0));
+    return labels;
+  }, [roots, personsMap, adj, hideRes, hideDau, hideMales, hideFemales]);
+
   if (roots.length === 0)
     return (
       <div className="text-center p-10 text-stone-500">
@@ -300,12 +352,28 @@ export default function FamilyTree({
       */}
         <div
           id="export-container"
-          className={`w-max min-w-full mx-auto p-4 css-tree transition-all duration-200 ${isDragging ? "opacity-90" : ""}`}
+          className={`w-max min-w-full mx-auto p-4 css-tree transition-all duration-200 relative ${isDragging ? "opacity-90" : ""}`}
           style={{
             transform: `scale(${scale})`,
             transformOrigin: "top center",
           }}
         >
+          {/* Generation labels on the left side */}
+          {generationLabels.size > 0 && (
+            <div className="generation-labels absolute left-0 top-0 z-10 pointer-events-none" aria-hidden="true">
+              {Array.from(generationLabels.entries())
+                .sort((a, b) => a[0] - b[0])
+                .map(([, gen]) => (
+                  <div
+                    key={gen}
+                    className="generation-label text-xs font-bold text-amber-600/70 bg-amber-50/80 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap"
+                    data-generation={gen}
+                  >
+                    Đời {gen}
+                  </div>
+                ))}
+            </div>
+          )}
           <ul>
             {roots.map((root) => (
               <React.Fragment key={root.id}>

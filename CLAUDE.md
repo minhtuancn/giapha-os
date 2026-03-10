@@ -79,6 +79,12 @@ import { createClient } from '@/utils/supabase/server'
 - **Database changes:** Update `docs/schema.sql`, create migration in `docs/migrations/`, update `types/index.ts`
 - **Lunar dates:** Always store both solar and lunar dates in DB to avoid recalculation errors
 
+## Ngôn ngữ giao tiếp
+
+- **Luôn trả lời bằng tiếng Việt có dấu** (Vietnamese with diacritics)
+- Commit messages và code comments giữ tiếng Anh
+- Tên biến, hàm, file giữ tiếng Anh
+
 ## Critical Gotchas
 
 1. **Missing `SUPABASE_SERVICE_ROLE_KEY`** causes API routes to return 500 errors

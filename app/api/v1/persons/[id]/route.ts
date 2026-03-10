@@ -1,0 +1,131 @@
+import { NextRequest } from "next/server";
+import { verifyAuth } from "@/utils/api/auth";
+import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getCorsHeaders } from "@/utils/api/cors";
+
+function jsonResponse(request: Request, data: unknown, status = 200) {
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
+}
+
+function errorResponse(request: Request, error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
+}
+
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
+}
+
+// Allowed fields for update
+const ALLOWED_FIELDS = [
+  "full_name", "gender", "birth_year", "birth_month", "birth_day",
+  "death_year", "death_month", "death_day",
+  "lunar_birth_month", "lunar_birth_day", "lunar_death_month", "lunar_death_day",
+  "is_deceased", "is_in_law", "birth_order", "generation",
+  "other_names", "place_of_birth", "avatar_url", "note",
+  "birth_name", "common_name", "saint_name",
+  "religion", "religious_title", "civil_title",
+  "career_description", "privacy_level", "branch_id",
+  "marital_status", "national_id",
+];
+
+function pickAllowed(body: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const key of ALLOWED_FIELDS) {
+    if (key in body) {
+      result[key] = body[key];
+    }
+  }
+  return result;
+}
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+
+  try {
+    const { id } = await params;
+    const supabase = createApiSupabaseClient();
+
+    const { data: person, error } = await supabase
+      .from("persons")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error || !person) {
+      return errorResponse(request, "Person not found", "NOT_FOUND", 404);
+    }
+
+    return jsonResponse(request, person);
+  } catch (err) {
+    console.error("Error fetching person:", err);
+    return errorResponse(
+      request,
+      err instanceof Error ? err.message : "Internal server error",
+      "INTERNAL_ERROR",
+      500
+    );
+  }
+}
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+
+  // Only admin and editor can update persons
+  if (auth.userRole === "member") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  }
+
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    const updateData = pickAllowed(body);
+
+    if (Object.keys(updateData).length === 0) {
+      return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
+    }
+
+    if (typeof updateData.full_name === "string") {
+      updateData.full_name = (updateData.full_name as string).trim();
+    }
+
+    const supabase = createApiSupabaseClient();
+
+    const { data: updated, error } = await supabase
+      .from("persons")
+      .update(updateData)
+      .eq("id", id)
+      .select("*")
+      .single();
+
+    if (error) {
+      console.error("Supabase error:", error);
+      return errorResponse(request, "Failed to update person", "DB_ERROR", 500);
+    }
+
+    if (!updated) {
+      return errorResponse(request, "Person not found", "NOT_FOUND", 404);
+    }
+
+    return jsonResponse(request, updated);
+  } catch (err) {
+    console.error("Error updating person:", err);
+    return errorResponse(
+      request,
+      err instanceof Error ? err.message : "Internal server error",
+      "INTERNAL_ERROR",
+      500
+    );
+  }
+}

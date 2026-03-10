@@ -74,7 +74,13 @@ CREATE TABLE IF NOT EXISTS public.persons (
   death_year INT,
   death_month INT,
   death_day INT,
-  
+
+  -- Lunar date components (âm lịch)
+  lunar_birth_month SMALLINT CHECK (lunar_birth_month BETWEEN 1 AND 12),
+  lunar_birth_day SMALLINT CHECK (lunar_birth_day BETWEEN 1 AND 30),
+  lunar_death_month SMALLINT CHECK (lunar_death_month BETWEEN 1 AND 12),
+  lunar_death_day SMALLINT CHECK (lunar_death_day BETWEEN 1 AND 30),
+
   is_deceased BOOLEAN NOT NULL DEFAULT FALSE,
   is_in_law BOOLEAN NOT NULL DEFAULT FALSE,
   birth_order INT,

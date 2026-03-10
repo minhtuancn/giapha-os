@@ -1,29 +1,24 @@
 import { validateApiKey } from "@/utils/validateApiKey";
 import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getCorsHeaders } from "@/utils/api/cors";
 import { NextRequest } from "next/server";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
-};
-
-function jsonResponse(data: unknown, status = 200) {
-  return Response.json(data, { status, headers: CORS_HEADERS });
+function jsonResponse(request: Request, data: unknown, status = 200) {
+  return Response.json(data, { status, headers: getCorsHeaders(request) });
 }
 
-function errorResponse(error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: CORS_HEADERS });
+function errorResponse(request: Request, error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request) });
 }
 
-export async function OPTIONS() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request) });
 }
 
 export async function GET(request: NextRequest) {
   const auth = await validateApiKey(request);
   if (!auth.valid) {
-    return errorResponse(auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   const { searchParams } = new URL(request.url);
@@ -61,10 +56,10 @@ export async function GET(request: NextRequest) {
   const { data, error, count } = await query;
 
   if (error) {
-    return errorResponse("Failed to fetch members", "DB_ERROR", 500);
+    return errorResponse(request, "Failed to fetch members", "DB_ERROR", 500);
   }
 
-  return jsonResponse({
+  return jsonResponse(request, {
     data: data ?? [],
     total: count ?? 0,
     page,

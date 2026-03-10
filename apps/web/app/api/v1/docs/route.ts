@@ -1,4 +1,9 @@
 import { NextRequest } from "next/server";
+import { getCorsHeaders } from "@/utils/api/cors";
+
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request) });
+}
 
 export async function GET(request: NextRequest) {
   const baseUrl =
@@ -182,10 +187,11 @@ export async function GET(request: NextRequest) {
 </body>
 </html>`;
 
+  const corsHeaders = getCorsHeaders(request);
   return new Response(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Access-Control-Allow-Origin": "*",
+      ...corsHeaders,
     },
   });
 }

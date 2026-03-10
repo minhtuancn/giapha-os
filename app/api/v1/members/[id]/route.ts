@@ -29,7 +29,7 @@ export async function GET(
   const { data: person, error } = await supabase
     .from("persons")
     .select(
-      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, gender, generation, is_deceased, is_in_law, birth_order, other_names, avatar_url, note",
+      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_birth_month, lunar_birth_day, lunar_death_month, lunar_death_day, gender, generation, is_deceased, is_in_law, birth_order, other_names, avatar_url, note",
     )
     .eq("id", id)
     .single();

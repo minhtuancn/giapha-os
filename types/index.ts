@@ -60,6 +60,13 @@ export interface Person {
   death_year: number | null;
   death_month: number | null;
   death_day: number | null;
+
+  // Lunar date components (âm lịch)
+  lunar_birth_month: number | null;
+  lunar_birth_day: number | null;
+  lunar_death_month: number | null;
+  lunar_death_day: number | null;
+
   avatar_url: string | null;
   note: string | null;
   created_at: string;

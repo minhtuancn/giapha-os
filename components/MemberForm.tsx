@@ -76,6 +76,20 @@ export default function MemberForm({
     initialData?.death_day || "",
   );
 
+  // Lunar date fields (âm lịch)
+  const [lunarBirthMonth, setLunarBirthMonth] = useState<number | "">(
+    initialData?.lunar_birth_month || "",
+  );
+  const [lunarBirthDay, setLunarBirthDay] = useState<number | "">(
+    initialData?.lunar_birth_day || "",
+  );
+  const [lunarDeathMonth, setLunarDeathMonth] = useState<number | "">(
+    initialData?.lunar_death_month || "",
+  );
+  const [lunarDeathDay, setLunarDeathDay] = useState<number | "">(
+    initialData?.lunar_death_day || "",
+  );
+
   const [isDeceased, setIsDeceased] = useState<boolean>(
     initialData?.is_deceased || false,
   );
@@ -251,6 +265,10 @@ export default function MemberForm({
         death_month:
           isDeceased && deathMonth !== "" ? Number(deathMonth) : null,
         death_day: isDeceased && deathDay !== "" ? Number(deathDay) : null,
+        lunar_birth_month: lunarBirthMonth === "" ? null : Number(lunarBirthMonth),
+        lunar_birth_day: lunarBirthDay === "" ? null : Number(lunarBirthDay),
+        lunar_death_month: isDeceased && lunarDeathMonth !== "" ? Number(lunarDeathMonth) : null,
+        lunar_death_day: isDeceased && lunarDeathDay !== "" ? Number(lunarDeathDay) : null,
         is_deceased: isDeceased,
         is_in_law: isInLaw,
         birth_order: birthOrder === "" ? null : Number(birthOrder),
@@ -658,6 +676,37 @@ export default function MemberForm({
             </div>
           </div>
 
+          <div className="md:col-span-2">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              Ngày sinh âm lịch
+              <span className="text-xs font-normal text-stone-400 ml-1">(tùy chọn)</span>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="number"
+                placeholder="Ngày âm"
+                min="1"
+                max="30"
+                value={lunarBirthDay}
+                onChange={(e) =>
+                  setLunarBirthDay(e.target.value ? Number(e.target.value) : "")
+                }
+                className={inputClasses}
+              />
+              <input
+                type="number"
+                placeholder="Tháng âm"
+                min="1"
+                max="12"
+                value={lunarBirthMonth}
+                onChange={(e) =>
+                  setLunarBirthMonth(e.target.value ? Number(e.target.value) : "")
+                }
+                className={inputClasses}
+              />
+            </div>
+          </div>
+
           <div className="md:col-span-2 bg-stone-50/50 p-5 rounded-2xl border border-stone-200/60 shadow-xs">
             <div className="flex flex-col gap-4">
               <label className="flex items-center gap-3 group">
@@ -671,6 +720,8 @@ export default function MemberForm({
                         setDeathYear("");
                         setDeathMonth("");
                         setDeathDay("");
+                        setLunarDeathMonth("");
+                        setLunarDeathDay("");
                       }
                     }}
                     className="peer sr-only"
@@ -748,6 +799,34 @@ export default function MemberForm({
                         setDeathYear(
                           e.target.value ? Number(e.target.value) : "",
                         )
+                      }
+                      className={inputClasses}
+                    />
+                  </div>
+
+                  <label className="block text-sm font-semibold text-stone-700 mt-4 mb-1.5">
+                    Ngày mất âm lịch (ngày giỗ)
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="number"
+                      placeholder="Ngày âm"
+                      min="1"
+                      max="30"
+                      value={lunarDeathDay}
+                      onChange={(e) =>
+                        setLunarDeathDay(e.target.value ? Number(e.target.value) : "")
+                      }
+                      className={inputClasses}
+                    />
+                    <input
+                      type="number"
+                      placeholder="Tháng âm"
+                      min="1"
+                      max="12"
+                      value={lunarDeathMonth}
+                      onChange={(e) =>
+                        setLunarDeathMonth(e.target.value ? Number(e.target.value) : "")
                       }
                       className={inputClasses}
                     />

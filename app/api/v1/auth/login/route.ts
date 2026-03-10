@@ -23,29 +23,64 @@ import * as crypto from "crypto";
  *   { error: string, code: string }
  */
 
-// Rate limiting: store IPs and attempt counts (in-memory for demo)
-const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
+/**
+ * Database-backed rate limiting for login attempts.
+ * Persists across serverless cold starts (unlike in-memory Map).
+ * Falls back to in-memory if DB table is unavailable.
+ */
+const fallbackStore = new Map<string, { count: number; resetAt: number }>();
 
-function checkRateLimit(ip: string, maxAttempts: number = 3, windowMs: number = 5 * 60 * 1000) {
-  const now = Date.now();
-  const record = rateLimitStore.get(ip);
+async function checkRateLimit(
+  ip: string,
+  maxAttempts: number = 5,
+  windowMs: number = 5 * 60 * 1000,
+): Promise<{ allowed: boolean; retryAfter?: number }> {
+  try {
+    const supabase = createServiceRoleClient();
+    const windowStart = new Date(Date.now() - windowMs).toISOString();
 
-  if (record && record.resetAt > now) {
-    if (record.count >= maxAttempts) {
+    // Count recent failed login attempts from this IP
+    const { count, error } = await supabase
+      .from("login_attempts")
+      .select("*", { count: "exact", head: true })
+      .eq("ip_address", ip)
+      .gte("attempted_at", windowStart);
+
+    if (error) throw error;
+
+    if ((count ?? 0) >= maxAttempts) {
       return {
         allowed: false,
-        retryAfter: Math.ceil((record.resetAt - now) / 1000),
+        retryAfter: Math.ceil(windowMs / 1000),
       };
     }
-    record.count++;
-  } else {
-    rateLimitStore.set(ip, {
-      count: 1,
-      resetAt: now + windowMs,
-    });
-  }
 
-  return { allowed: true };
+    // Log this attempt
+    await supabase.from("login_attempts").insert({
+      ip_address: ip,
+      attempted_at: new Date().toISOString(),
+    });
+
+    return { allowed: true };
+  } catch {
+    // Fallback to in-memory if login_attempts table doesn't exist yet
+    const now = Date.now();
+    const record = fallbackStore.get(ip);
+
+    if (record && record.resetAt > now) {
+      if (record.count >= maxAttempts) {
+        return {
+          allowed: false,
+          retryAfter: Math.ceil((record.resetAt - now) / 1000),
+        };
+      }
+      record.count++;
+    } else {
+      fallbackStore.set(ip, { count: 1, resetAt: now + windowMs });
+    }
+
+    return { allowed: true };
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -55,7 +90,7 @@ export async function POST(request: NextRequest) {
                "unknown";
 
     // Check rate limiting
-    const rateLimit = checkRateLimit(ip);
+    const rateLimit = await checkRateLimit(ip);
     if (!rateLimit.allowed) {
       return NextResponse.json(
         {

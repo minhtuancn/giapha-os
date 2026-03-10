@@ -2,7 +2,7 @@
 // Set ZALO_OA_SECRET env var (your OA App Secret from Zalo Developer Console).
 // If not set, signature verification is skipped (dev/migration mode).
 import { createClient } from "@supabase/supabase-js";
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { sendZaloGroupMessage } from "@/utils/bot/zalo";
 
@@ -41,7 +41,10 @@ async function verifyZaloSignature(req: NextRequest, rawBody: string): Promise<b
 
   const expected = createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
   // Constant-time comparison to prevent timing attacks
-  return signature === expected;
+  const sigBuf = Buffer.from(signature, "hex");
+  const expBuf = Buffer.from(expected, "hex");
+  if (sigBuf.byteLength !== expBuf.byteLength) return false;
+  return timingSafeEqual(sigBuf, expBuf);
 }
 
 export async function POST(req: NextRequest) {

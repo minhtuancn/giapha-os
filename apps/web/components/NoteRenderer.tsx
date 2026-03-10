@@ -5,18 +5,20 @@ interface NoteRendererProps {
   className?: string;
 }
 
-function stripHtmlTags(str: string): string {
-  // Remove complete tags, then remove any leftover < or > to neutralize malformed/incomplete tags
+function escapeHtml(str: string): string {
+  // Escape ALL HTML special characters first — no user-supplied HTML can survive.
+  // Markdown-to-HTML conversion runs AFTER escaping, so only our generated tags exist.
   return str
-    .replace(/<[^>]+>/g, "")   // remove complete tags
-    .replace(/<[^>]*$/g, "")   // remove incomplete tag at end of string
-    .replace(/</g, "&lt;")     // escape any remaining < (e.g., inside attributes with > in value)
-    .replace(/>/g, "&gt;");    // escape any remaining >
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function markdownToHtml(raw: string): string {
-  // Strip any HTML tags first to prevent XSS
-  const safe = stripHtmlTags(raw);
+  // Escape all HTML entities first to prevent XSS — only our markdown-generated tags will exist
+  const safe = escapeHtml(raw);
 
   const lines = safe.split("\n");
   const result: string[] = [];

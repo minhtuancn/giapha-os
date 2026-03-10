@@ -42,6 +42,15 @@ export async function sendEmail(
   }
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /** Build HTML email for birthday/death anniversary reminders. */
 export function buildReminderEmailHtml(params: {
   familyName: string;
@@ -51,7 +60,19 @@ export function buildReminderEmailHtml(params: {
   dateLabel: string;
   dashboardUrl: string;
 }): string {
-  const { familyName, type, personName, daysUntil, dateLabel, dashboardUrl } = params;
+  const {
+    familyName: rawFamilyName,
+    type,
+    personName: rawPersonName,
+    daysUntil,
+    dateLabel: rawDateLabel,
+    dashboardUrl,
+  } = params;
+
+  // Escape user-controlled values to prevent HTML injection in email
+  const familyName = escapeHtml(rawFamilyName);
+  const personName = escapeHtml(rawPersonName);
+  const dateLabel = escapeHtml(rawDateLabel);
 
   const typeLabel =
     type === "birthday"

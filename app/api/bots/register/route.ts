@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabase, getIsAdmin } from "@/utils/supabase/queries";
 import { setWebhook, deleteWebhook, getBotInfo } from "@/utils/bot/telegram";
@@ -41,7 +42,10 @@ export async function POST(req: NextRequest) {
   const baseUrl = siteUrl ?? (vercelUrl ? `https://${vercelUrl}` : "http://localhost:3000");
   const webhookUrl = `${baseUrl}/api/telegram/webhook/${branchId}`;
 
-  const result = await setWebhook(botToken, webhookUrl);
+  // Generate a random secret for Telegram webhook signature verification
+  const webhookSecret = randomBytes(32).toString("hex");
+
+  const result = await setWebhook(botToken, webhookUrl, webhookSecret);
   if (!result.ok) {
     return NextResponse.json({ error: result.description }, { status: 400 });
   }
@@ -54,6 +58,7 @@ export async function POST(req: NextRequest) {
       bot_token: botToken,
       bot_username: botInfo.username,
       webhook_registered: true,
+      webhook_secret: webhookSecret,
       is_active: true,
     },
     { onConflict: "branch_id,platform" },

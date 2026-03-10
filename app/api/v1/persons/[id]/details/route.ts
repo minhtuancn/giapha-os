@@ -1,22 +1,17 @@
 import { validateApiKey } from "@/utils/validateApiKey";
 import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getCorsHeaders } from "@/utils/api/cors";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, PATCH, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
-};
-
-function jsonResponse(data: unknown, status = 200) {
-  return Response.json(data, { status, headers: CORS_HEADERS });
+function jsonResponse(request: Request, data: unknown, status = 200) {
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
 }
 
-function errorResponse(error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: CORS_HEADERS });
+function errorResponse(request: Request, error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
 }
 
-export async function OPTIONS() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
 }
 
 export async function GET(
@@ -25,7 +20,7 @@ export async function GET(
 ) {
   const auth = await validateApiKey(request);
   if (!auth.valid) {
-    return errorResponse(auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   try {
@@ -42,13 +37,14 @@ export async function GET(
     if (error && error.code !== "PGRST116") {
       // PGRST116 = no rows found, which is acceptable
       console.error("Supabase error:", error);
-      return errorResponse("Failed to fetch details", "DB_ERROR", 500);
+      return errorResponse(request, "Failed to fetch details", "DB_ERROR", 500);
     }
 
-    return jsonResponse(details || {});
+    return jsonResponse(request, details || {});
   } catch (err) {
     console.error("Error fetching person details:", err);
     return errorResponse(
+      request,
       err instanceof Error ? err.message : "Internal server error",
       "INTERNAL_ERROR",
       500
@@ -62,7 +58,7 @@ export async function PATCH(
 ) {
   const auth = await validateApiKey(request);
   if (!auth.valid) {
-    return errorResponse(auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   try {
@@ -86,13 +82,14 @@ export async function PATCH(
 
     if (error) {
       console.error("Supabase error:", error);
-      return errorResponse("Failed to update details", "DB_ERROR", 500);
+      return errorResponse(request, "Failed to update details", "DB_ERROR", 500);
     }
 
-    return jsonResponse(result, 200);
+    return jsonResponse(request, result, 200);
   } catch (err) {
     console.error("Error updating person details:", err);
     return errorResponse(
+      request,
       err instanceof Error ? err.message : "Internal server error",
       "INTERNAL_ERROR",
       500

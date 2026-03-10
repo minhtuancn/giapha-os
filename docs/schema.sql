@@ -1313,3 +1313,19 @@ $$;
 
 -- Grant execute to authenticated users (RLS on subscriptions enforces access)
 GRANT EXECUTE ON FUNCTION public.check_and_increment_ai_quota() TO authenticated;
+
+-- ============================================================
+-- LOGIN_ATTEMPTS (Rate Limiting for Auth Endpoints)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.login_attempts (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  ip_address TEXT NOT NULL,
+  attempted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_login_attempts_ip_time
+  ON public.login_attempts (ip_address, attempted_at DESC);
+
+ALTER TABLE public.login_attempts ENABLE ROW LEVEL SECURITY;
+-- No RLS policies = deny all for anon/authenticated. Only service role can access.

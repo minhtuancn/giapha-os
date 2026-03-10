@@ -1,28 +1,23 @@
 import { validateApiKey } from "@/utils/validateApiKey";
 import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getCorsHeaders } from "@/utils/api/cors";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
-};
-
-function jsonResponse(data: unknown, status = 200) {
-  return Response.json(data, { status, headers: CORS_HEADERS });
+function jsonResponse(request: Request, data: unknown, status = 200) {
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-function errorResponse(error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: CORS_HEADERS });
+function errorResponse(request: Request, error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-export async function OPTIONS() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
 export async function GET(request: Request) {
   const auth = await validateApiKey(request);
   if (!auth.valid) {
-    return errorResponse(auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   try {
@@ -32,6 +27,7 @@ export async function GET(request: Request) {
 
     if (!name || name.trim().length === 0) {
       return errorResponse(
+        request,
         "Missing required parameter: name",
         "VALIDATION_ERROR",
         400
@@ -59,16 +55,17 @@ export async function GET(request: Request) {
 
     if (error) {
       console.error("Supabase error:", error);
-      return errorResponse("Failed to check duplicates", "DB_ERROR", 500);
+      return errorResponse(request, "Failed to check duplicates", "DB_ERROR", 500);
     }
 
-    return jsonResponse({
+    return jsonResponse(request, {
       duplicates: duplicates || [],
       count: duplicates?.length || 0,
     });
   } catch (err) {
     console.error("Error checking duplicates:", err);
     return errorResponse(
+      request,
       err instanceof Error ? err.message : "Internal server error",
       "INTERNAL_ERROR",
       500

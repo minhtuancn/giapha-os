@@ -1,14 +1,21 @@
 import { createClient } from "@supabase/supabase-js";
 
+/**
+ * Client for API v1 endpoints (used after API key validation).
+ * Uses service role to bypass RLS — API key auth is handled at the application layer.
+ * This avoids relying on anon RLS policies which could be misconfigured.
+ */
 export function createApiSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!url || !key) {
-    throw new Error("Missing Supabase configuration");
+  if (!url || !serviceKey) {
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is required for API endpoints"
+    );
   }
 
-  return createClient(url, key, {
+  return createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

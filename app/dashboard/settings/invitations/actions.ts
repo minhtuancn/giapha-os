@@ -68,6 +68,20 @@ export async function redeemInvitationToken(
   if (inv.expires_at && new Date(inv.expires_at) < new Date())
     throw new Error("Mã mời đã hết hạn");
 
+  // Atomically increment uses_count with a conditional check to prevent race conditions.
+  // The .lt("uses_count", inv.max_uses) filter ensures the update only succeeds
+  // if another concurrent request hasn't already exhausted the quota.
+  const { data: updated, error: incrementError } = await supabase
+    .from("invitations")
+    .update({ uses_count: inv.uses_count + 1 })
+    .eq("id", inv.id)
+    .lt("uses_count", inv.max_uses)
+    .select("id")
+    .maybeSingle();
+
+  if (incrementError) throw new Error(incrementError.message);
+  if (!updated) throw new Error("Mã mời đã hết lượt sử dụng");
+
   // Update profile
   const { error: profileError } = await supabase
     .from("profiles")
@@ -82,12 +96,6 @@ export async function redeemInvitationToken(
     .eq("id", user.id);
 
   if (profileError) throw new Error(profileError.message);
-
-  // Increment uses_count
-  await supabase
-    .from("invitations")
-    .update({ uses_count: inv.uses_count + 1 })
-    .eq("id", inv.id);
 
   revalidatePath("/dashboard");
   return { branch_id: inv.branch_id };

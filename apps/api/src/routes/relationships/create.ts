@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { createRelationshipSchema, relationshipResponseSchema } from '../../validation/relationships';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export async function createRelationship(
   request: FastifyRequest,
@@ -17,46 +16,26 @@ export async function createRelationship(
 
     const body = createRelationshipSchema.parse(request.body);
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
-    }
-
-    // Verify both persons exist and belong to family
-    const [fromPerson, toPerson] = await Promise.all([
-      prisma.person.findUnique({ where: { id: body.from_id } }),
-      prisma.person.findUnique({ where: { id: body.to_id } }),
+    // Verify both persons exist (single-family app, no family_id check needed)
+    const [personA, personB] = await Promise.all([
+      prisma.person.findUnique({ where: { id: body.person_a } }),
+      prisma.person.findUnique({ where: { id: body.person_b } }),
     ]);
 
-    if (!fromPerson || !toPerson) {
+    if (!personA || !personB) {
       throw new ApiError('NOT_FOUND', 404, 'One or both persons not found');
-    }
-
-    if (fromPerson.family_id !== userRecord.family_id || toPerson.family_id !== userRecord.family_id) {
-      throw new ApiError('FORBIDDEN', 403, 'Persons do not belong to your family');
-    }
-
-    // Verify branch exists in family
-    const branch = await prisma.branch.findUnique({
-      where: { id: body.branch_id },
-    });
-
-    if (!branch || branch.family_id !== userRecord.family_id) {
-      throw new ApiError('NOT_FOUND', 404, 'Branch not found');
     }
 
     // Create relationship
     const relationship = await prisma.relationship.create({
       data: {
-        from_id: body.from_id,
-        to_id: body.to_id,
-        relationship_type: body.relationship_type,
-        branch_id: body.branch_id,
+        person_a: body.person_a,
+        person_b: body.person_b,
+        type: body.type,
+        note: body.note,
+        marriage_order: body.marriage_order,
+        marriage_start_year: body.marriage_start_year,
+        marriage_end_year: body.marriage_end_year,
       },
     });
 

@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { listEventsQuerySchema } from '../../validation/events.js';
 
-const prisma = new PrismaClient();
 
 export async function listEvents(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -13,31 +12,15 @@ export async function listEvents(request: FastifyRequest, reply: FastifyReply) {
       throw new ApiError('UNAUTHORIZED', 401, 'User not authenticated');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     // Parse and validate query params
     const query = listEventsQuerySchema.parse(request.query);
     const skip = (query.page - 1) * query.limit;
 
-    // Build where clause for CustomEvent
-    const customEventWhere: any = {
-      family_id: userRecord.family_id,
-    };
+    // Build where clause for CustomEvent (single-family app, no family_id)
+    const customEventWhere: any = {};
 
     if (query.person_id) {
       customEventWhere.person_id = query.person_id;
-    }
-
-    if (query.event_type) {
-      customEventWhere.event_type = query.event_type;
     }
 
     if (query.from_date || query.to_date) {
@@ -50,10 +33,8 @@ export async function listEvents(request: FastifyRequest, reply: FastifyReply) {
       }
     }
 
-    // Build where clause for FamilyEvent
-    const familyEventWhere: any = {
-      family_id: userRecord.family_id,
-    };
+    // Build where clause for FamilyEvent (no family_id)
+    const familyEventWhere: any = {};
 
     if (query.event_type) {
       familyEventWhere.event_type = query.event_type;
@@ -84,34 +65,37 @@ export async function listEvents(request: FastifyRequest, reply: FastifyReply) {
     ]);
 
     // Merge and sort events
+    // CustomEvent uses name/content; FamilyEvent uses title/description
     const allEvents = [
       ...customEvents.map(e => ({
         id: e.id,
-        title: e.title,
-        description: e.description,
+        name: e.name,
+        content: e.content,
         event_date: e.event_date,
-        event_type: e.event_type,
         person_id: e.person_id,
-        family_id: e.family_id,
         branch_id: e.branch_id,
         created_by: e.created_by,
         created_at: e.created_at,
         updated_at: e.updated_at,
+        source: 'custom' as const,
       })),
       ...familyEvents.map(e => ({
         id: e.id,
-        title: e.title,
-        description: e.description,
+        name: e.title,
+        content: e.description,
         event_date: e.event_date,
-        event_type: e.event_type,
         person_id: null,
-        family_id: e.family_id,
-        branch_id: null,
-        created_by: undefined,
+        branch_id: e.branch_id,
+        created_by: e.created_by,
         created_at: e.created_at,
         updated_at: e.updated_at,
+        source: 'family' as const,
       })),
-    ].sort((a, b) => new Date(b.event_date).getTime() - new Date(a.event_date).getTime());
+    ].sort((a, b) => {
+      const dateA = a.event_date ? new Date(a.event_date).getTime() : 0;
+      const dateB = b.event_date ? new Date(b.event_date).getTime() : 0;
+      return dateB - dateA;
+    });
 
     // Apply pagination
     const paginatedEvents = allEvents.slice(skip, skip + query.limit);

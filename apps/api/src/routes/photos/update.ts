@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { updatePhotoSchema } from '../../validation/photos.js';
 
-const prisma = new PrismaClient();
 
 export async function updatePhoto(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -18,26 +17,11 @@ export async function updatePhoto(request: FastifyRequest, reply: FastifyReply) 
       throw new ApiError('FORBIDDEN', 403, 'You do not have permission to update photos');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     const { id } = request.params as { id: string };
 
-    // Verify photo exists and belongs to family
-    const existingPhoto = await prisma.personPhoto.findFirst({
-      where: {
-        id,
-        person: {
-          family_id: userRecord.family_id,
-        },
-      },
+    // Verify photo exists (single-family app, no family_id filter)
+    const existingPhoto = await prisma.personPhoto.findUnique({
+      where: { id },
     });
 
     if (!existingPhoto) {
@@ -47,23 +31,20 @@ export async function updatePhoto(request: FastifyRequest, reply: FastifyReply) 
     // Validate request body
     const body = updatePhotoSchema.parse(request.body);
 
-    // Update photo
+    // Update photo: year and is_avatar fields no longer exist
     const photo = await prisma.personPhoto.update({
       where: { id },
       data: {
         ...(body.caption !== undefined && { caption: body.caption || null }),
-        ...(body.year !== undefined && { year: body.year || null }),
-        ...(body.is_avatar !== undefined && { is_avatar: body.is_avatar }),
       },
     });
 
     reply.send({
       id: photo.id,
       person_id: photo.person_id,
-      url: photo.url,
+      storage_path: photo.storage_path,
       caption: photo.caption,
-      year: photo.year,
-      is_avatar: photo.is_avatar,
+      uploaded_by: photo.uploaded_by,
       created_at: photo.created_at,
     });
   } catch (error: any) {

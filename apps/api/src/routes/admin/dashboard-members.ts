@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { listAdminMembersQuerySchema } from '../../validation/admin.js';
 
-const prisma = new PrismaClient();
 
 export async function listAdminMembers(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -18,24 +17,13 @@ export async function listAdminMembers(request: FastifyRequest, reply: FastifyRe
       throw new ApiError('FORBIDDEN', 403, 'Only admins can view member list');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     // Parse and validate query params
     const query = listAdminMembersQuerySchema.parse(request.query);
     const skip = (query.page - 1) * query.limit;
 
-    // Build where clause
-    const where: any = {
-      family_id: userRecord.family_id,
-    };
+    // Build where clause (User -> Profile, no family_id)
+    // Profile doesn't have email or full_name — those are in Supabase auth.users
+    const where: any = {};
 
     if (query.role) {
       where.role = query.role;
@@ -45,33 +33,36 @@ export async function listAdminMembers(request: FastifyRequest, reply: FastifyRe
       where.account_status = query.status;
     }
 
-    // Fetch members
+    // Fetch members from profiles table
     const [members, total] = await Promise.all([
-      prisma.user.findMany({
+      prisma.profile.findMany({
         where,
         skip,
         take: query.limit,
         select: {
           id: true,
-          email: true,
-          full_name: true,
           role: true,
+          is_active: true,
           account_status: true,
+          phone_number: true,
+          linked_person_id: true,
           created_at: true,
           updated_at: true,
         },
         orderBy: { created_at: 'desc' },
       }),
-      prisma.user.count({ where }),
+      prisma.profile.count({ where }),
     ]);
 
     reply.send({
       members: members.map(m => ({
         id: m.id,
-        email: m.email,
-        full_name: m.full_name,
+        // email and full_name not available in Profile — would need Supabase admin API
         role: m.role,
+        is_active: m.is_active,
         account_status: m.account_status,
+        phone_number: m.phone_number,
+        linked_person_id: m.linked_person_id,
         created_at: m.created_at,
         updated_at: m.updated_at,
       })),

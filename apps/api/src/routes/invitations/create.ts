@@ -1,10 +1,9 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { randomBytes } from 'crypto';
 import { ApiError } from '../../errors.js';
 import { createInvitationSchema } from '../../validation/invitations.js';
 
-const prisma = new PrismaClient();
 
 export async function createInvitation(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -19,37 +18,15 @@ export async function createInvitation(request: FastifyRequest, reply: FastifyRe
       throw new ApiError('FORBIDDEN', 403, 'Only admins can create invitations');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     // Validate request body
     const body = createInvitationSchema.parse(request.body);
 
-    // Check if user already exists in this family
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        email: body.email,
-        family_id: userRecord.family_id,
-      },
-    });
-
-    if (existingUser) {
-      throw new ApiError('CONFLICT', 409, 'User is already a member of this family');
-    }
-
-    // Check if invitation already exists
+    // Check if pending invitation already exists for this email
+    // is_accepted -> uses_count (0 means not yet used)
     const existingInvitation = await prisma.invitation.findFirst({
       where: {
-        family_id: userRecord.family_id,
         email: body.email,
-        is_accepted: false,
+        uses_count: 0,
       },
     });
 
@@ -62,26 +39,26 @@ export async function createInvitation(request: FastifyRequest, reply: FastifyRe
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7); // Expires in 7 days
 
-    // Create invitation
+    // Create invitation (no family_id, no accepted_by; uses_count replaces is_accepted)
     const invitation = await prisma.invitation.create({
       data: {
-        family_id: userRecord.family_id,
         email: body.email,
         role: body.role,
         token,
         invited_by: user.userId,
+        max_uses: 1,
+        uses_count: 0,
         expires_at: expiresAt,
       },
     });
 
     reply.status(201).send({
       id: invitation.id,
-      family_id: invitation.family_id,
       email: invitation.email,
       role: invitation.role,
       token: invitation.token,
-      is_accepted: invitation.is_accepted,
-      accepted_by: invitation.accepted_by,
+      max_uses: invitation.max_uses,
+      uses_count: invitation.uses_count,
       created_at: invitation.created_at,
       expires_at: invitation.expires_at,
     });

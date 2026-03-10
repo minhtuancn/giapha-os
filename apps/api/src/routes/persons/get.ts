@@ -2,9 +2,8 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { personResponseSchema } from '../../validation/persons';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 const paramsSchema = z.object({
   id: z.string(),
@@ -22,27 +21,12 @@ export async function getPerson(
 
     const { id } = paramsSchema.parse(request.params);
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
-    }
-
     const person = await prisma.person.findUnique({
       where: { id },
     });
 
-    if (!person || person.is_deleted) {
+    if (!person) {
       throw new ApiError('NOT_FOUND', 404, 'Person not found');
-    }
-
-    // Check family access
-    if (person.family_id !== userRecord.family_id) {
-      throw new ApiError('FORBIDDEN', 403, 'No access to this person');
     }
 
     const response = personResponseSchema.parse(person);

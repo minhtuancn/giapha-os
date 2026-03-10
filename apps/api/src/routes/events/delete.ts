@@ -1,8 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 
-const prisma = new PrismaClient();
 
 export async function deleteEvent(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -17,24 +16,11 @@ export async function deleteEvent(request: FastifyRequest, reply: FastifyReply) 
       throw new ApiError('FORBIDDEN', 403, 'You do not have permission to delete events');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     const { id } = request.params as { id: string };
 
-    // Try to delete CustomEvent first
-    const customEvent = await prisma.customEvent.findFirst({
-      where: {
-        id,
-        family_id: userRecord.family_id,
-      },
+    // Try to delete CustomEvent first (no family_id filter)
+    const customEvent = await prisma.customEvent.findUnique({
+      where: { id },
     });
 
     if (customEvent) {
@@ -44,12 +30,9 @@ export async function deleteEvent(request: FastifyRequest, reply: FastifyReply) 
       return reply.send({ success: true });
     }
 
-    // Try to delete FamilyEvent
-    const familyEvent = await prisma.familyEvent.findFirst({
-      where: {
-        id,
-        family_id: userRecord.family_id,
-      },
+    // Try to delete FamilyEvent (no family_id filter)
+    const familyEvent = await prisma.familyEvent.findUnique({
+      where: { id },
     });
 
     if (familyEvent) {

@@ -1,10 +1,16 @@
+// TODO: Migrate to use Supabase Auth or create api_users tables
+// The accept invitation flow previously created/updated a User record with
+// email/password_hash/family_id, but the User model no longer exists.
+// Profile model doesn't have email/password_hash.
+// This needs to be refactored to either:
+//   1. Use Supabase Auth to create the user account, then create a Profile, OR
+//   2. Create dedicated api_users Prisma model
+
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { acceptInvitationSchema } from '../../validation/invitations.js';
-import { hashPassword } from '../../utils/password.js';
 
-const prisma = new PrismaClient();
 
 export async function acceptInvitation(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -22,13 +28,13 @@ export async function acceptInvitation(request: FastifyRequest, reply: FastifyRe
       throw new ApiError('NOT_FOUND', 404, 'Invitation not found');
     }
 
-    // Check if already accepted
-    if (invitation.is_accepted) {
-      throw new ApiError('CONFLICT', 409, 'This invitation has already been accepted');
+    // Check if already fully used (uses_count >= max_uses)
+    if (invitation.uses_count >= invitation.max_uses) {
+      throw new ApiError('CONFLICT', 409, 'This invitation has already been fully used');
     }
 
-    // Check if expired
-    if (new Date() > invitation.expires_at) {
+    // Check if expired (expires_at is optional now)
+    if (invitation.expires_at && new Date() > invitation.expires_at) {
       throw new ApiError('GONE', 410, 'This invitation has expired');
     }
 
@@ -44,51 +50,19 @@ export async function acceptInvitation(request: FastifyRequest, reply: FastifyRe
       });
     }
 
-    // Handle acceptance
-    // Check if user already exists with this email
-    let user = await prisma.user.findUnique({
-      where: { email: invitation.email },
-    });
-
-    // If user doesn't exist, create account with temporary password
-    if (!user) {
-      const crypto = await import('crypto');
-      const tempPassword = crypto.randomBytes(32).toString('hex');
-      const hashedPassword = await hashPassword(tempPassword);
-
-      user = await prisma.user.create({
-        data: {
-          email: invitation.email,
-          password_hash: hashedPassword,
-          family_id: invitation.family_id,
-          role: invitation.role,
-          // TODO: Send welcome email with password reset link
-        },
-      });
-    } else {
-      // Update existing user to add to family if not already
-      user = await prisma.user.update({
-        where: { email: invitation.email },
-        data: {
-          family_id: invitation.family_id,
-          role: invitation.role,
-        },
-      });
-    }
-
-    // Mark invitation as accepted
+    // Handle acceptance: increment uses_count
+    // TODO: The actual user creation needs Supabase Auth integration
+    // For now, just increment the counter
     await prisma.invitation.update({
       where: { token },
       data: {
-        is_accepted: true,
-        accepted_by: user.id,
+        uses_count: { increment: 1 },
       },
     });
 
     reply.send({
       success: true,
-      message: 'Invitation accepted successfully',
-      user_id: user.id,
+      message: 'Invitation accepted. User account creation requires Supabase Auth integration.',
     });
   } catch (error: any) {
     if (error instanceof ApiError) {

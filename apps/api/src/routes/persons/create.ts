@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { createPersonSchema, personResponseSchema } from '../../validation/persons';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export async function createPerson(
   request: FastifyRequest,
@@ -17,43 +16,41 @@ export async function createPerson(
 
     const body = createPersonSchema.parse(request.body);
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
+    // Verify branch exists if provided
+    if (body.branch_id) {
+      const branch = await prisma.branch.findUnique({
+        where: { id: body.branch_id },
+      });
 
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
+      if (!branch) {
+        throw new ApiError('NOT_FOUND', 404, 'Branch not found');
+      }
     }
 
-    // Verify branch exists and belongs to family
-    const branch = await prisma.branch.findUnique({
-      where: { id: body.branch_id },
-    });
-
-    if (!branch || branch.family_id !== userRecord.family_id) {
-      throw new ApiError('NOT_FOUND', 404, 'Branch not found or does not belong to family');
-    }
-
-    // Create person
+    // Create person (single-family app, no family_id needed)
     const person = await prisma.person.create({
       data: {
         full_name: body.full_name,
-        email: body.email,
-        phone: body.phone,
-        solar_birthday: body.solar_birthday,
-        lunar_birthday_month: body.lunar_birthday_month,
-        lunar_birthday_day: body.lunar_birthday_day,
+        gender: body.gender || 'other',
+        birth_year: body.birth_year,
+        birth_month: body.birth_month,
+        birth_day: body.birth_day,
+        lunar_birth_month: body.lunar_birth_month,
+        lunar_birth_day: body.lunar_birth_day,
         death_year: body.death_year,
-        gender: body.gender,
+        death_month: body.death_month,
+        death_day: body.death_day,
+        is_deceased: body.is_deceased,
+        is_in_law: body.is_in_law,
+        birth_order: body.birth_order,
+        generation: body.generation,
+        other_names: body.other_names,
+        place_of_birth: body.place_of_birth,
+        note: body.note,
         religion: body.religion,
         marital_status: body.marital_status,
-        address: body.address,
-        cccd_id: body.cccd_id,
+        privacy_level: body.privacy_level,
         branch_id: body.branch_id,
-        family_id: userRecord.family_id,
-        created_by: user.userId,
       },
     });
 

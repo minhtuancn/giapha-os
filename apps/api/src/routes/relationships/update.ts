@@ -2,9 +2,8 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { updateRelationshipSchema, relationshipResponseSchema } from '../../validation/relationships';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 const paramsSchema = z.object({
   id: z.string(),
@@ -23,36 +22,25 @@ export async function updateRelationship(
     const { id } = paramsSchema.parse(request.params);
     const body = updateRelationshipSchema.parse(request.body);
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
-    }
-
     // Verify relationship exists
     const relationship = await prisma.relationship.findUnique({
       where: { id },
-      include: { from_person: true, to_person: true },
+      include: { personA: true, personB: true },
     });
 
     if (!relationship) {
       throw new ApiError('NOT_FOUND', 404, 'Relationship not found');
     }
 
-    // Verify persons belong to family
-    if (relationship.from_person.family_id !== userRecord.family_id || relationship.to_person.family_id !== userRecord.family_id) {
-      throw new ApiError('FORBIDDEN', 403, 'No access to this relationship');
-    }
-
     // Update
     const updated = await prisma.relationship.update({
       where: { id },
       data: {
-        relationship_type: body.relationship_type || relationship.relationship_type,
+        type: body.type || relationship.type,
+        note: body.note !== undefined ? body.note : relationship.note,
+        marriage_order: body.marriage_order !== undefined ? body.marriage_order : relationship.marriage_order,
+        marriage_start_year: body.marriage_start_year !== undefined ? body.marriage_start_year : relationship.marriage_start_year,
+        marriage_end_year: body.marriage_end_year !== undefined ? body.marriage_end_year : relationship.marriage_end_year,
       },
     });
 

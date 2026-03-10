@@ -21,7 +21,7 @@ import { listEvents, createEvent, updateEvent, deleteEvent } from './routes/even
 import { listGraves, createGrave, updateGrave } from './routes/graves';
 import { listInvitations, createInvitation, acceptInvitation } from './routes/invitations';
 import {
-  getNotificationSettings, updateNotificationSettings, getNotificationChannels, listReminderLogs, getReminderLog
+  getNotificationSettings, updateNotificationSettings, getNotificationChannels, listNotificationLogs, getNotificationLog
 } from './routes/notifications';
 import {
   getTelegramBot, createTelegramBot, updateTelegramBot, deleteTelegramBot
@@ -139,8 +139,8 @@ export async function createServer() {
   app.get('/api/v1/notifications/settings', getNotificationSettings);
   app.patch('/api/v1/notifications/settings', updateNotificationSettings);
   app.get('/api/v1/notifications/channels', getNotificationChannels);
-  app.get('/api/v1/notifications/logs', listReminderLogs);
-  app.get('/api/v1/notifications/logs/:id', getReminderLog);
+  app.get('/api/v1/notifications/logs', listNotificationLogs);
+  app.get('/api/v1/notifications/logs/:id', getNotificationLog);
 
   // Register telegram-bot routes (4 endpoints)
   app.get('/api/v1/telegram-bot', getTelegramBot);

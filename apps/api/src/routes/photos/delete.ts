@@ -1,8 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 
-const prisma = new PrismaClient();
 
 export async function deletePhoto(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -17,26 +16,11 @@ export async function deletePhoto(request: FastifyRequest, reply: FastifyReply) 
       throw new ApiError('FORBIDDEN', 403, 'You do not have permission to delete photos');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     const { id } = request.params as { id: string };
 
-    // Verify photo exists and belongs to family
-    const existingPhoto = await prisma.personPhoto.findFirst({
-      where: {
-        id,
-        person: {
-          family_id: userRecord.family_id,
-        },
-      },
+    // Verify photo exists (single-family app, no family_id filter)
+    const existingPhoto = await prisma.personPhoto.findUnique({
+      where: { id },
     });
 
     if (!existingPhoto) {

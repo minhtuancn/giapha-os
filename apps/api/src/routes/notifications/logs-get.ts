@@ -1,10 +1,9 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 
-const prisma = new PrismaClient();
 
-export async function getReminderLog(request: FastifyRequest, reply: FastifyReply) {
+export async function getNotificationLog(request: FastifyRequest, reply: FastifyReply) {
   try {
     // Authentication
     const user = request.user as any;
@@ -14,31 +13,27 @@ export async function getReminderLog(request: FastifyRequest, reply: FastifyRepl
 
     // Check authorization (admin only)
     if (user.role !== 'admin') {
-      throw new ApiError('FORBIDDEN', 403, 'Only admins can view reminder logs');
+      throw new ApiError('FORBIDDEN', 403, 'Only admins can view notification logs');
     }
 
     const { id } = request.params as { id: string };
 
-    // Get reminder log
-    const log = await prisma.reminderLog.findUnique({
+    // ReminderLog -> NotificationLog with different fields:
+    // person_id, event_type, scheduled_date, sent_at
+    const log = await prisma.notificationLog.findUnique({
       where: { id },
     });
 
     if (!log) {
-      throw new ApiError('NOT_FOUND', 404, 'Reminder log not found');
+      throw new ApiError('NOT_FOUND', 404, 'Notification log not found');
     }
 
     reply.send({
       id: log.id,
-      branch_bot_id: log.branch_bot_id,
-      reminder_type: log.reminder_type,
-      subject_id: log.subject_id,
-      days_before: log.days_before,
+      person_id: log.person_id,
+      event_type: log.event_type,
       scheduled_date: log.scheduled_date,
-      status: log.status,
-      error_message: log.error_message,
-      created_at: log.created_at,
-      updated_at: log.updated_at,
+      sent_at: log.sent_at,
     });
   } catch (error: any) {
     if (error instanceof ApiError) {
@@ -47,10 +42,10 @@ export async function getReminderLog(request: FastifyRequest, reply: FastifyRepl
         message: error.message,
       });
     }
-    console.error('Error getting reminder log:', error);
+    console.error('Error getting notification log:', error);
     reply.status(500).send({
       error: 'INTERNAL_ERROR',
-      message: 'Failed to get reminder log',
+      message: 'Failed to get notification log',
     });
   }
 }

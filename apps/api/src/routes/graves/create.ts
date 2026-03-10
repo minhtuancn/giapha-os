@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { createGraveSchema } from '../../validation/graves.js';
 
-const prisma = new PrismaClient();
 
 export async function createGrave(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -18,27 +17,17 @@ export async function createGrave(request: FastifyRequest, reply: FastifyReply) 
       throw new ApiError('FORBIDDEN', 403, 'You do not have permission to create grave records');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     // Validate request body
     const body = createGraveSchema.parse(request.body);
 
-    // Verify person exists and belongs to family
-    const person = await prisma.person.findFirst({
-      where: { id: body.person_id, family_id: userRecord.family_id },
+    // Verify person exists (single-family app, no family_id check)
+    const person = await prisma.person.findUnique({
+      where: { id: body.person_id },
       select: { id: true },
     });
 
     if (!person) {
-      throw new ApiError('NOT_FOUND', 404, 'Person not found in your family');
+      throw new ApiError('NOT_FOUND', 404, 'Person not found');
     }
 
     // Check if grave record already exists for this person
@@ -55,10 +44,14 @@ export async function createGrave(request: FastifyRequest, reply: FastifyReply) 
       data: {
         person_id: body.person_id,
         cemetery_name: body.cemetery_name || null,
-        tomb_number: body.tomb_number || null,
-        latitude: body.latitude || null,
-        longitude: body.longitude || null,
-        notes: body.notes || null,
+        cemetery_address: body.cemetery_address || null,
+        gps_lat: body.gps_lat || null,
+        gps_lng: body.gps_lng || null,
+        epitaph: body.epitaph || null,
+        cause_of_death: body.cause_of_death || null,
+        burial_type: body.burial_type || null,
+        grave_status: body.grave_status || 'unknown',
+        remains_status: body.remains_status || 'unknown',
         panorama_url: body.panorama_url || null,
       },
     });
@@ -67,10 +60,14 @@ export async function createGrave(request: FastifyRequest, reply: FastifyReply) 
       id: grave.id,
       person_id: grave.person_id,
       cemetery_name: grave.cemetery_name,
-      tomb_number: grave.tomb_number,
-      latitude: grave.latitude,
-      longitude: grave.longitude,
-      notes: grave.notes,
+      cemetery_address: grave.cemetery_address,
+      gps_lat: grave.gps_lat,
+      gps_lng: grave.gps_lng,
+      epitaph: grave.epitaph,
+      cause_of_death: grave.cause_of_death,
+      burial_type: grave.burial_type,
+      grave_status: grave.grave_status,
+      remains_status: grave.remains_status,
       panorama_url: grave.panorama_url,
       created_at: grave.created_at,
       updated_at: grave.updated_at,

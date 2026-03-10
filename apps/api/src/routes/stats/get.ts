@@ -1,8 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export async function getStats(
   request: FastifyRequest,
@@ -14,40 +13,15 @@ export async function getStats(
       throw new ApiError('UNAUTHORIZED', 401, 'Authentication required');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
-    }
-
-    // Get statistics
+    // Single-family app: no family_id filters needed
+    // is_deleted removed from Person; from_person -> personA relation
     const [totalPersons, totalBranches, totalRelationships] = await Promise.all([
-      prisma.person.count({
-        where: {
-          family_id: userRecord.family_id,
-          is_deleted: false,
-        },
-      }),
-      prisma.branch.count({
-        where: {
-          family_id: userRecord.family_id,
-        },
-      }),
-      prisma.relationship.count({
-        where: {
-          from_person: {
-            family_id: userRecord.family_id,
-          },
-        },
-      }),
+      prisma.person.count(),
+      prisma.branch.count(),
+      prisma.relationship.count(),
     ]);
 
     reply.send({
-      family_id: userRecord.family_id,
       total_persons: totalPersons,
       total_branches: totalBranches,
       total_relationships: totalRelationships,

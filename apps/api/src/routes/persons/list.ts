@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { listPersonsSchema, personListResponseSchema } from '../../validation/persons';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export async function listPersons(
   request: FastifyRequest,
@@ -20,21 +19,8 @@ export async function listPersons(
 
     const skip = (page - 1) * limit;
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
-    }
-
-    // Build where clause
-    const where: any = {
-      family_id: userRecord.family_id,
-      is_deleted: false,
-    };
+    // Build where clause (single-family app, no family_id filtering needed)
+    const where: any = {};
 
     if (branch_id) {
       where.branch_id = branch_id;
@@ -42,9 +28,8 @@ export async function listPersons(
 
     if (search) {
       where.OR = [
-        { full_name: { contains: search } },
-        { email: { contains: search } },
-        { phone: { contains: search } },
+        { full_name: { contains: search, mode: 'insensitive' } },
+        { other_names: { contains: search, mode: 'insensitive' } },
       ];
     }
 
@@ -57,20 +42,25 @@ export async function listPersons(
         select: {
           id: true,
           full_name: true,
-          email: true,
-          phone: true,
-          solar_birthday: true,
-          lunar_birthday_month: true,
-          lunar_birthday_day: true,
-          death_year: true,
           gender: true,
-          address: true,
-          cccd_id: true,
-          is_public: true,
-          is_deleted: true,
+          birth_year: true,
+          birth_month: true,
+          birth_day: true,
+          lunar_birth_month: true,
+          lunar_birth_day: true,
+          death_year: true,
+          death_month: true,
+          death_day: true,
+          is_deceased: true,
+          is_in_law: true,
+          birth_order: true,
+          generation: true,
+          other_names: true,
+          place_of_birth: true,
+          avatar_url: true,
+          note: true,
+          privacy_level: true,
           branch_id: true,
-          family_id: true,
-          created_by: true,
           created_at: true,
           updated_at: true,
           religion: user?.role === 'admin' || user?.role === 'editor' ? true : false,

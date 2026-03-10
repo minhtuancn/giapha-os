@@ -33,6 +33,13 @@ export async function getSettings(
       throw new ApiError('NOT_FOUND', 404, 'Family settings not found');
     }
 
+    // Hide sensitive fields from non-admin users
+    if (user.role !== 'admin') {
+      const { api_key_value, public_share_token, ...safeSettings } = settings as any;
+      reply.send(safeSettings);
+      return;
+    }
+
     reply.send(settings);
   } catch (error) {
     if (error instanceof ApiError) throw error;

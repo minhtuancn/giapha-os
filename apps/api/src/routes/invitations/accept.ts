@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { ApiError } from '../../errors.js';
 import { acceptInvitationSchema } from '../../validation/invitations.js';
+import { hashPassword } from '../../utils/password.js';
 
 const prisma = new PrismaClient();
 
@@ -52,12 +53,13 @@ export async function acceptInvitation(request: FastifyRequest, reply: FastifyRe
     // If user doesn't exist, create account with temporary password
     if (!user) {
       const crypto = await import('crypto');
-      const tempPassword = crypto.randomBytes(16).toString('hex');
-      
+      const tempPassword = crypto.randomBytes(32).toString('hex');
+      const hashedPassword = await hashPassword(tempPassword);
+
       user = await prisma.user.create({
         data: {
           email: invitation.email,
-          password_hash: tempPassword, // Temporary - should be hashed and user should reset password
+          password_hash: hashedPassword,
           family_id: invitation.family_id,
           role: invitation.role,
           // TODO: Send welcome email with password reset link

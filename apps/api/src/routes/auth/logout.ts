@@ -1,5 +1,6 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { PrismaClient } from '@prisma/client';
+import * as crypto from 'crypto';
 import { ApiError, ErrorCodes } from '../../errors';
 import { logoutSchema } from '../../utils/validation';
 
@@ -29,10 +30,11 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
 
     const { refreshToken } = validationResult.data;
 
-    // Delete the refresh token session
+    // Delete the refresh token session (look up by hash)
+    const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
     await prisma.userSession.deleteMany({
       where: {
-        refresh_token: refreshToken,
+        refresh_token: tokenHash,
       },
     });
 

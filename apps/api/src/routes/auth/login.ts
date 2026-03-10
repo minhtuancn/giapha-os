@@ -1,5 +1,6 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { PrismaClient } from '@prisma/client';
+import * as crypto from 'crypto';
 import { ApiError, ErrorCodes } from '../../errors';
 import { comparePassword } from '../../utils/password';
 import { loginSchema } from '../../utils/validation';
@@ -78,12 +79,13 @@ export async function login(request: FastifyRequest, reply: FastifyReply) {
     const refreshTokenPayload = generateRefreshTokenPayload(user.id);
     const refreshToken = fastify.jwt.sign(refreshTokenPayload, { expiresIn: '30d' });
 
-    // Store refresh token session
+    // Store hashed refresh token (never store raw tokens in DB)
+    const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
     await prisma.userSession.create({
       data: {
         user_id: user.id,
-        refresh_token: refreshToken,
+        refresh_token: tokenHash,
         expires_at: expiresAt,
       },
     });

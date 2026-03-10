@@ -5,7 +5,10 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
  * Configure JWT authentication middleware for Fastify
  */
 export async function configureJwt(fastify: FastifyInstance): Promise<void> {
-  const secret = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('FATAL: JWT_SECRET environment variable is required. Generate one with: openssl rand -hex 64');
+  }
 
   await fastify.register(jwt, {
     secret,

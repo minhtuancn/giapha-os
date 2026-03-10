@@ -21,6 +21,30 @@ export async function deleteBranch(
 
     const { id } = paramsSchema.parse(request.params);
 
+    // Get user's family
+    const userRecord = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { family_id: true },
+    });
+
+    if (!userRecord?.family_id) {
+      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
+    }
+
+    // Verify branch belongs to user's family
+    const branch = await prisma.branch.findUnique({
+      where: { id },
+      select: { family_id: true },
+    });
+
+    if (!branch) {
+      throw new ApiError('NOT_FOUND', 404, 'Branch not found');
+    }
+
+    if (branch.family_id !== userRecord.family_id) {
+      throw new ApiError('FORBIDDEN', 403, 'No access to this branch');
+    }
+
     await prisma.branch.delete({
       where: { id },
     });

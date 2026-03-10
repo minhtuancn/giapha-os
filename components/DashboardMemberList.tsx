@@ -318,21 +318,38 @@ export default function DashboardMemberList({
         childToParents.set(r.person_b, pa);
       }
     }
+    // Build spouse map
+    const spouseMap = new Map<string, string[]>();
+    for (const r of relationships) {
+      if (r.type === "marriage") {
+        const sa = spouseMap.get(r.person_a) ?? [];
+        sa.push(r.person_b);
+        spouseMap.set(r.person_a, sa);
+        const sb = spouseMap.get(r.person_b) ?? [];
+        sb.push(r.person_a);
+        spouseMap.set(r.person_b, sb);
+      }
+    }
     // A "family head" is anyone in filteredPersons who has children in filteredPersons
-    const groups: Array<{ head: Person; children: Person[] }> = [];
+    const groups: Array<{ head: Person; spouses: Person[]; children: Person[] }> = [];
     const includedAsChild = new Set<string>();
+    const includedAsSpouse = new Set<string>();
     for (const p of sortedPersons) {
       const children = (parentToChildren.get(p.id) ?? [])
         .filter((cid) => personsById.has(cid))
         .map((cid) => personsById.get(cid)!);
       if (children.length > 0) {
-        groups.push({ head: p, children });
+        const spouses = (spouseMap.get(p.id) ?? [])
+          .filter((sid) => personsById.has(sid))
+          .map((sid) => personsById.get(sid)!);
+        groups.push({ head: p, spouses, children });
         children.forEach((c) => includedAsChild.add(c.id));
+        spouses.forEach((s) => includedAsSpouse.add(s.id));
       }
     }
-    // Add persons that aren't heads or children as standalone
+    // Add persons that aren't heads, spouses, or children as standalone
     const standalone = sortedPersons.filter(
-      (p) => !groups.some((g) => g.head.id === p.id) && !includedAsChild.has(p.id),
+      (p) => !groups.some((g) => g.head.id === p.id) && !includedAsChild.has(p.id) && !includedAsSpouse.has(p.id),
     );
     return { groups, standalone };
   }, [groupByFamily, sortedPersons, relationships]);
@@ -621,8 +638,9 @@ export default function DashboardMemberList({
         groupByFamily && familyGroups ? (
           /* ── Family Group View ───────────────────────────────── */
           <div className="space-y-4">
-            {familyGroups.groups.map(({ head, children }) => {
+            {familyGroups.groups.map(({ head, spouses, children }) => {
               const isCollapsed = collapsedGroups.has(head.id);
+              const spouseNames = spouses.map((s) => s.full_name).join(", ");
               return (
                 <div key={head.id} className="border border-stone-200 rounded-2xl overflow-hidden bg-white/60">
                   {/* Group header */}
@@ -638,17 +656,22 @@ export default function DashboardMemberList({
                     }}
                   >
                     {isCollapsed ? <ChevronRight className="size-4 text-stone-400 shrink-0" /> : <ChevronDown className="size-4 text-amber-500 shrink-0" />}
-                    <span className="font-semibold text-stone-800 text-sm">{head.full_name}</span>
-                    {head.generation && <span className="text-xs text-stone-400">Đ{head.generation}</span>}
-                    {head.birth_year && <span className="text-xs text-stone-400">({head.birth_year})</span>}
-                    <span className="ml-auto text-xs text-stone-400">{children.length} con</span>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
+                      <span className="font-semibold text-stone-800 text-sm">GĐ {head.full_name}</span>
+                      {spouseNames && (
+                        <span className="text-xs text-stone-400">& {spouseNames}</span>
+                      )}
+                    </div>
+                    {head.generation && <span className="text-xs text-stone-400 shrink-0">Đ{head.generation}</span>}
+                    <span className="ml-auto text-xs text-stone-400 shrink-0">{children.length} con</span>
                   </button>
                   {!isCollapsed && (
                     <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {/* Parent card */}
-                      <div className="sm:col-span-2 lg:col-span-1">
-                        <PersonCard person={head} showVerticalName={verticalName} />
-                      </div>
+                      {/* Parent + Spouse cards */}
+                      <PersonCard person={head} showVerticalName={verticalName} />
+                      {spouses.map((spouse) => (
+                        <PersonCard key={spouse.id} person={spouse} showVerticalName={verticalName} />
+                      ))}
                       {/* Children */}
                       {children.map((child) => (
                         <PersonCard key={child.id} person={child} showVerticalName={verticalName} />

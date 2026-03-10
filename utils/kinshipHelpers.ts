@@ -364,8 +364,30 @@ function findBloodKinship(
 
   const lcaName = personsMap.get(lcaId)?.full_name ?? "Tổ tiên chung";
   const pathParts: string[] = [];
-  pathParts.push(`${personA.full_name} cách ${lcaName} ${dataA.depth} đời.`);
-  pathParts.push(`${personB.full_name} cách ${lcaName} ${dataB.depth} đời.`);
+
+  // Tóm tắt quan hệ bằng câu tự nhiên
+  pathParts.push(
+    `${personA.full_name} và ${personB.full_name} là ${description.toLowerCase().replace("quan hệ ", "")}, có tổ tiên chung là ${lcaName}.`,
+  );
+
+  // Mô tả chi tiết từng nhánh
+  if (dataA.depth > 0 && dataA.path.length > 0) {
+    const branchA = dataA.path.map((p) => p.full_name).reverse();
+    pathParts.push(
+      `${personA.full_name} → ${branchA.join(" → ")} → ${lcaName} (${dataA.depth} đời).`,
+    );
+  } else if (dataA.depth === 0) {
+    pathParts.push(`${personA.full_name} chính là ${lcaName}.`);
+  }
+
+  if (dataB.depth > 0 && dataB.path.length > 0) {
+    const branchB = dataB.path.map((p) => p.full_name).reverse();
+    pathParts.push(
+      `${personB.full_name} → ${branchB.join(" → ")} → ${lcaName} (${dataB.depth} đời).`,
+    );
+  } else if (dataB.depth === 0) {
+    pathParts.push(`${personB.full_name} chính là ${lcaName}.`);
+  }
 
   return {
     aCallsB,

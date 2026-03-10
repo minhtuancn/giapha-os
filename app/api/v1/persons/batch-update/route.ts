@@ -1,28 +1,23 @@
 import { validateApiKey } from "@/utils/validateApiKey";
 import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getCorsHeaders } from "@/utils/api/cors";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "PATCH, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
-};
-
-function jsonResponse(data: unknown, status = 200) {
-  return Response.json(data, { status, headers: CORS_HEADERS });
+function jsonResponse(request: Request, data: unknown, status = 200) {
+  return Response.json(data, { status, headers: getCorsHeaders(request, "PATCH, OPTIONS") });
 }
 
-function errorResponse(error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: CORS_HEADERS });
+function errorResponse(request: Request, error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "PATCH, OPTIONS") });
 }
 
-export async function OPTIONS() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "PATCH, OPTIONS") });
 }
 
 export async function PATCH(request: Request) {
   const auth = await validateApiKey(request);
   if (!auth.valid) {
-    return errorResponse(auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   try {
@@ -32,6 +27,7 @@ export async function PATCH(request: Request) {
     // Validation
     if (!Array.isArray(updates) || updates.length === 0) {
       return errorResponse(
+        request,
         "Invalid request: updates must be a non-empty array",
         "VALIDATION_ERROR",
         400
@@ -42,6 +38,7 @@ export async function PATCH(request: Request) {
     for (const update of updates) {
       if (!update.id) {
         return errorResponse(
+          request,
           "Each update must have an 'id' field",
           "VALIDATION_ERROR",
           400
@@ -96,7 +93,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    return jsonResponse({
+    return jsonResponse(request, {
       updated: successCount,
       total: updates.length,
       errors: errors.length > 0 ? errors : undefined,
@@ -104,6 +101,7 @@ export async function PATCH(request: Request) {
   } catch (err) {
     console.error("Error batch updating persons:", err);
     return errorResponse(
+      request,
       err instanceof Error ? err.message : "Internal server error",
       "INTERNAL_ERROR",
       500

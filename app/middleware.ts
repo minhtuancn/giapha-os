@@ -1,3 +1,4 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
 // Routes that don't require authentication
@@ -21,26 +22,7 @@ const EDITOR_ROUTES = [
   "/dashboard/events",
 ];
 
-interface JWTPayload {
-  userId: string;
-  email: string;
-  role: "admin" | "editor" | "member";
-  iat: number;
-  exp: number;
-}
-
-function parseJWT(token: string): JWTPayload | null {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-
-    const payload = JSON.parse(Buffer.from(parts[1], "base64").toString());
-    return payload as JWTPayload;
-  } catch (error) {
-    console.error("Failed to parse JWT:", error);
-    return null;
-  }
-}
+type UserRole = "admin" | "editor" | "member";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
@@ -59,58 +41,135 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Get JWT token from Authorization header or cookies
-  const authHeader = request.headers.get("authorization");
-  const token =
-    authHeader?.replace("Bearer ", "") ||
-    request.cookies.get("access_token")?.value;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
 
-  if (!token) {
-    // Redirect to login if no token
-    return NextResponse.redirect(new URL("/login", request.url));
+  if (!supabaseUrl || !supabaseKey) {
+    return NextResponse.redirect(new URL("/missing-db-config", request.url));
   }
 
-  const payload = parseJWT(token);
+  // Create Supabase client with cookie handling for session refresh
+  let response = NextResponse.next({ request });
 
-  if (!payload) {
-    // Invalid token format
-    return NextResponse.redirect(new URL("/login", request.url));
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) =>
+          request.cookies.set(name, value),
+        );
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options),
+        );
+      },
+    },
+  });
+
+  // --- Token verification via Supabase Auth (verifies signature server-side) ---
+  // Try Supabase SSR session first
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    // No valid Supabase session — check for manual access_token (mobile/API clients)
+    const authHeader = request.headers.get("authorization");
+    const manualToken =
+      authHeader?.replace("Bearer ", "") ||
+      request.cookies.get("access_token")?.value;
+
+    if (!manualToken) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+
+    // Verify the manual token via Supabase Auth API (makes server call to validate signature)
+    const { data: { user: tokenUser } } = await supabase.auth.getUser(manualToken);
+
+    if (!tokenUser) {
+      // Token is invalid or expired — Supabase rejected it
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+
+    // Token is verified — fetch role from profiles
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", tokenUser.id)
+      .single();
+
+    const userRole: UserRole = (profile?.role as UserRole) || "member";
+
+    // Check role-based access
+    if (ADMIN_ROUTES.some((route) => pathname.startsWith(route))) {
+      if (userRole !== "admin") {
+        return NextResponse.redirect(new URL("/dashboard", request.url));
+      }
+    }
+
+    if (EDITOR_ROUTES.some((route) => pathname.startsWith(route))) {
+      if (userRole !== "admin" && userRole !== "editor") {
+        return NextResponse.redirect(new URL("/dashboard", request.url));
+      }
+    }
+
+    // Add verified user info to request headers
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-user-id", tokenUser.id);
+    requestHeaders.set("x-user-email", tokenUser.email ?? "");
+    requestHeaders.set("x-user-role", userRole);
+
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  // Check if token is expired
-  if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
-    // Token expired, redirect to login
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
+  // Supabase SSR session is valid — fetch role from profiles
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  const userRole: UserRole = (profile?.role as UserRole) || "member";
 
   // Check role-based access
   if (ADMIN_ROUTES.some((route) => pathname.startsWith(route))) {
-    if (payload.role !== "admin") {
-      // User doesn't have admin role
+    if (userRole !== "admin") {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }
 
   if (EDITOR_ROUTES.some((route) => pathname.startsWith(route))) {
-    if (payload.role !== "admin" && payload.role !== "editor") {
-      // User doesn't have editor or admin role
+    if (userRole !== "admin" && userRole !== "editor") {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }
 
-  // Add user info to request headers for use in components
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-user-id", payload.userId);
-  requestHeaders.set("x-user-email", payload.email);
-  requestHeaders.set("x-user-role", payload.role);
+  // Add verified user info to request headers
+  const requestHeaders = new Headers(response.headers);
+  // Copy Set-Cookie headers from the session-refresh response
+  response.headers.forEach((value, key) => {
+    requestHeaders.append(key, value);
+  });
 
-  const response = NextResponse.next({
+  const finalResponse = NextResponse.next({
     request: {
-      headers: requestHeaders,
+      headers: new Headers(request.headers),
     },
   });
 
-  return response;
+  // Preserve session cookies from Supabase client
+  response.cookies.getAll().forEach((cookie) => {
+    finalResponse.cookies.set(cookie.name, cookie.value);
+  });
+
+  // Set verified user info headers
+  finalResponse.headers.set("x-user-id", user.id);
+  finalResponse.headers.set("x-user-email", user.email ?? "");
+  finalResponse.headers.set("x-user-role", userRole);
+
+  return finalResponse;
 }
 
 export const config = {

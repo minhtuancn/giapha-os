@@ -1,28 +1,23 @@
 import { validateApiKey } from "@/utils/validateApiKey";
 import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getCorsHeaders } from "@/utils/api/cors";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
-};
-
-function jsonResponse(data: unknown, status = 200) {
-  return Response.json(data, { status, headers: CORS_HEADERS });
+function jsonResponse(request: Request, data: unknown, status = 200) {
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-function errorResponse(error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: CORS_HEADERS });
+function errorResponse(request: Request, error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-export async function OPTIONS() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
 export async function GET(request: Request) {
   const auth = await validateApiKey(request);
   if (!auth.valid) {
-    return errorResponse(auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   const supabase = createApiSupabaseClient();
@@ -32,7 +27,7 @@ export async function GET(request: Request) {
     .select("id, gender, generation, is_deceased");
 
   if (error) {
-    return errorResponse("Failed to fetch statistics", "DB_ERROR", 500);
+    return errorResponse(request, "Failed to fetch statistics", "DB_ERROR", 500);
   }
 
   const all = persons ?? [];
@@ -61,7 +56,7 @@ export async function GET(request: Request) {
   const deceased = all.filter((p) => p.is_deceased).length;
   const alive = total - deceased;
 
-  return jsonResponse({
+  return jsonResponse(request, {
     total,
     by_gender: byGender,
     by_generation: byGeneration,

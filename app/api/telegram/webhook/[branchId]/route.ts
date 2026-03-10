@@ -17,13 +17,10 @@ export async function POST(
 ) {
   try {
     const { branchId } = await params;
-    const update = (await req.json()) as TelegramUpdate;
-    const message = update.message;
-    if (!message?.text) return NextResponse.json({ ok: true });
 
     const supabase = getServiceSupabase();
 
-    // Load bot config for this branch
+    // Load bot config for this branch (needed for secret_token verification)
     const { data: bot } = await supabase
       .from("branch_bots")
       .select("*")
@@ -33,6 +30,21 @@ export async function POST(
       .single();
 
     if (!bot?.bot_token) return NextResponse.json({ ok: true });
+
+    // Verify Telegram webhook secret_token header to prevent spoofed requests.
+    // The secret is set when registering the webhook via setWebhook().
+    const expectedSecret = bot.webhook_secret;
+    if (expectedSecret) {
+      const receivedSecret = req.headers.get("x-telegram-bot-api-secret-token");
+      if (receivedSecret !== expectedSecret) {
+        console.warn(`[Telegram webhook] Invalid secret_token for branch ${branchId}`);
+        return NextResponse.json({ ok: false }, { status: 403 });
+      }
+    }
+
+    const update = (await req.json()) as TelegramUpdate;
+    const message = update.message;
+    if (!message?.text) return NextResponse.json({ ok: true });
 
     const chatId = message.chat.id;
     const text = message.text.trim();

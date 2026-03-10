@@ -12,7 +12,12 @@ function getServiceSupabase() {
 
 function isAuthorized(req: NextRequest): boolean {
   const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) return true; // dev mode — no secret required
+  if (!cronSecret) {
+    // SECURITY: Deny by default when CRON_SECRET is not configured.
+    // Set CRON_SECRET env var to enable the cron endpoint.
+    console.warn("[reminders] CRON_SECRET not set — cron endpoint is disabled for security.");
+    return false;
+  }
   const auth = req.headers.get("authorization");
   return auth === `Bearer ${cronSecret}`;
 }

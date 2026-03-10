@@ -43,7 +43,7 @@ export default function FamilyNodeCard({
       className={`
         group py-2 px-1 flex flex-col items-center justify-start transition-all duration-300 hover:-translate-y-1 rounded-2xl relative h-full
         ${isDeceased ? "grayscale-[0.4] opacity-80" : ""}
-        ${showAvatar ? "w-20 sm:w-24 md:w-28 bg-white/70 hover:shadow-xl" : "px-3"}
+        ${showAvatar ? "w-24 sm:w-28 md:w-32 bg-white/70 hover:shadow-xl" : "px-3"}
       `}
     >
       {isRingVisible && (
@@ -119,13 +119,13 @@ export default function FamilyNodeCard({
       {/* 2. Name (+ saint name prefix) */}
       <div className="flex flex-col items-center justify-center gap-0.5 w-full px-0.5 sm:px-1 relative z-10">
         {person.saint_name && (
-          <div className="text-[8px] sm:text-[9px] text-violet-500 font-medium text-center leading-tight truncate w-full">
+          <div className="text-[8px] sm:text-[9px] text-violet-500 font-medium text-center leading-tight w-full break-words">
             {person.saint_name}
           </div>
         )}
         <div
           className={`
-            text-[10px] sm:text-[11px] md:text-xs font-bold text-center leading-tight transition-colors cursor-pointer line-clamp-2 w-full
+            text-[10px] sm:text-[11px] md:text-xs font-bold text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full
             ${onClickName ? "text-stone-800 group-hover:text-amber-700 hover:underline" : "text-stone-800 group-hover:text-amber-800"}
           `}
           style={nameStyle}

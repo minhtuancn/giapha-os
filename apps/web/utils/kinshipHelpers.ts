@@ -206,9 +206,12 @@ function resolveBloodTerms(
     else if (depthA === 4) prefix = genderB === "female" ? "Cụ bà " : "Cụ ông ";
     else if (depthA > 4) prefix = ANCESTORS[depthA - 1] + " ";
 
+    // Collateral relationships (uncle/aunt ↔ nephew/niece) always use "Cháu"
+    // regardless of generational distance from LCA.
+    // "Chắt/Chít" are only for direct-lineage descendants.
     return [
       (prefix + termForB).trim(),
-      getDirectDescendantTerm(depthA),
+      "Cháu",
       isPaternalSide ? "Bên Nội (Vế trên)" : "Bên Ngoại (Vế trên)",
     ];
   }

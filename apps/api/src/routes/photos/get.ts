@@ -1,8 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 
-const prisma = new PrismaClient();
 
 export async function getPhoto(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -12,39 +11,24 @@ export async function getPhoto(request: FastifyRequest, reply: FastifyReply) {
       throw new ApiError('UNAUTHORIZED', 401, 'User not authenticated');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     const { id } = request.params as { id: string };
 
-    // Get photo with family isolation
-    const photo = await prisma.personPhoto.findFirst({
-      where: {
-        id,
-        person: {
-          family_id: userRecord.family_id,
-        },
-      },
+    // Get photo (single-family app, no family_id filter)
+    const photo = await prisma.personPhoto.findUnique({
+      where: { id },
     });
 
     if (!photo) {
       throw new ApiError('NOT_FOUND', 404, 'Photo not found');
     }
 
+    // url -> storage_path, year removed, is_avatar removed
     reply.send({
       id: photo.id,
       person_id: photo.person_id,
-      url: photo.url,
+      storage_path: photo.storage_path,
       caption: photo.caption,
-      year: photo.year,
-      is_avatar: photo.is_avatar,
+      uploaded_by: photo.uploaded_by,
       created_at: photo.created_at,
     });
   } catch (error: any) {

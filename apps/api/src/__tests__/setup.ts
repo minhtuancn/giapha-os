@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { createServer } from '../../index';
+import { createServer } from '../index';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -15,62 +15,50 @@ export async function setupTestServer(): Promise<FastifyInstance> {
 
 export async function cleanupDatabase() {
   // Clean up in order to avoid constraint violations
-  await prisma.userSession.deleteMany({});
   await prisma.userPreferences.deleteMany({});
   await prisma.relationship.deleteMany({});
+  await prisma.personPhoto.deleteMany({});
+  await prisma.graveRecord.deleteMany({});
   await prisma.person.deleteMany({});
   await prisma.branch.deleteMany({});
   await prisma.familySettings.deleteMany({});
-  await prisma.family.deleteMany({});
-  await prisma.user.deleteMany({});
+  await prisma.profile.deleteMany({});
 }
 
 export async function seedTestData() {
-  // Create a test family
-  const family = await prisma.family.create({
+  // Create test profiles (mirrors Supabase auth.users)
+  const adminProfile = await prisma.profile.create({
     data: {
-      name: 'Test Family',
-      description: 'Test family for integration tests',
-    },
-  });
-
-  // Create test users
-  const adminUser = await prisma.user.create({
-    data: {
-      email: 'admin@test.com',
-      password_hash: 'hashed_password',
-      full_name: 'Admin User',
+      id: 'a0000000-0000-0000-0000-000000000001',
       role: 'admin',
-      family_id: family.id,
+      is_active: true,
+      account_status: 'active',
     },
   });
 
-  const editorUser = await prisma.user.create({
+  const editorProfile = await prisma.profile.create({
     data: {
-      email: 'editor@test.com',
-      password_hash: 'hashed_password',
-      full_name: 'Editor User',
+      id: 'a0000000-0000-0000-0000-000000000002',
       role: 'editor',
-      family_id: family.id,
+      is_active: true,
+      account_status: 'active',
     },
   });
 
-  const memberUser = await prisma.user.create({
+  const memberProfile = await prisma.profile.create({
     data: {
-      email: 'member@test.com',
-      password_hash: 'hashed_password',
-      full_name: 'Member User',
+      id: 'a0000000-0000-0000-0000-000000000003',
       role: 'member',
-      family_id: family.id,
+      is_active: true,
+      account_status: 'active',
     },
   });
 
   // Create family settings
   const settings = await prisma.familySettings.create({
     data: {
-      family_id: family.id,
-      api_key_value: 'test_api_key_123',
-      public_share_token: 'test_token_456',
+      setting_key: 'api_key',
+      setting_value: 'test_api_key_123',
     },
   });
 
@@ -79,8 +67,7 @@ export async function seedTestData() {
     data: {
       name: 'Branch 1',
       description: 'Test branch 1',
-      family_id: family.id,
-      created_by: adminUser.id,
+      created_by: adminProfile.id,
       display_order: 1,
     },
   });
@@ -89,8 +76,7 @@ export async function seedTestData() {
     data: {
       name: 'Branch 2',
       description: 'Test branch 2',
-      family_id: family.id,
-      created_by: editorUser.id,
+      created_by: editorProfile.id,
       display_order: 2,
     },
   });
@@ -99,32 +85,27 @@ export async function seedTestData() {
   const person1 = await prisma.person.create({
     data: {
       full_name: 'John Doe',
-      email: 'john@test.com',
-      phone: '1234567890',
       gender: 'male',
-      solar_birthday: '1990-01-15',
+      birth_year: 1990,
+      birth_month: 1,
+      birth_day: 15,
       branch_id: branch1.id,
-      family_id: family.id,
-      created_by: adminUser.id,
     },
   });
 
   const person2 = await prisma.person.create({
     data: {
       full_name: 'Jane Doe',
-      email: 'jane@test.com',
-      phone: '0987654321',
       gender: 'female',
-      solar_birthday: '1992-05-20',
+      birth_year: 1992,
+      birth_month: 5,
+      birth_day: 20,
       branch_id: branch1.id,
-      family_id: family.id,
-      created_by: adminUser.id,
     },
   });
 
   return {
-    family,
-    users: { adminUser, editorUser, memberUser },
+    profiles: { adminProfile, editorProfile, memberProfile },
     branches: { branch1, branch2 },
     persons: { person1, person2 },
     settings,

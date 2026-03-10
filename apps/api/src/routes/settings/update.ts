@@ -1,14 +1,10 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
-const updateSettingsSchema = z.object({
-  api_key_value: z.string().optional().nullable(),
-  public_share_token: z.string().optional().nullable(),
-});
+const updateSettingsSchema = z.record(z.string(), z.string().nullable());
 
 export async function updateSettings(
   request: FastifyRequest,
@@ -22,26 +18,26 @@ export async function updateSettings(
 
     const body = updateSettingsSchema.parse(request.body);
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
+    // FamilySettings now uses key/value pattern (setting_key unique)
+    // Upsert each key/value pair
+    const results: Record<string, string | null> = {};
+    for (const [key, value] of Object.entries(body)) {
+      const row = await prisma.familySettings.upsert({
+        where: { setting_key: key },
+        update: {
+          setting_value: value,
+          updated_by: user.userId,
+        },
+        create: {
+          setting_key: key,
+          setting_value: value,
+          updated_by: user.userId,
+        },
+      });
+      results[row.setting_key] = row.setting_value;
     }
 
-    // Update settings
-    const settings = await prisma.familySettings.update({
-      where: { family_id: userRecord.family_id },
-      data: {
-        api_key_value: body.api_key_value,
-        public_share_token: body.public_share_token,
-      },
-    });
-
-    reply.send(settings);
+    reply.send(results);
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof Error && error.name === 'ZodError') {

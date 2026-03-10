@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { listBranchesSchema, branchListResponseSchema } from '../../validation/branches';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export async function listBranches(
   request: FastifyRequest,

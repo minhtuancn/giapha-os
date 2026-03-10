@@ -1,6 +1,12 @@
+// ============================================================================
+// GIAPHA-OS PRISMA SCHEMA
+// Synced with docs/schema.sql — Supabase PostgreSQL
+// ============================================================================
+
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
@@ -8,172 +14,208 @@ generator client {
 }
 
 // ============================================================================
-// Authentication & User Management
+// Authentication & User Management (mirrors Supabase auth.users + profiles)
 // ============================================================================
 
-model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  password_hash String
-  full_name     String?
-  avatar_url    String?
-  role          String    @default("member") // admin, editor, member
-  account_status String   @default("active") // active, suspended, deleted
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  // Relations
-  family_id     String?
-  family        Family?   @relation("users", fields: [family_id], references: [id], onDelete: SetNull)
-  branches      Branch[]  @relation("created_by")
-  preferences   UserPreferences?
-  sessions      UserSession[]
-  auditLogs     AuditLog[]
-  invitations   Invitation[] @relation("invited_by")
-  receivedInvitations Invitation[] @relation("invited_user")
-  notificationSettings NotificationSettings?
-  telegramBot   TelegramBot?
-  
-  @@index([family_id])
-  @@index([email])
-}
+model Profile {
+  id                        String    @id @db.Uuid
+  role                      String    @default("member") // admin, editor, member
+  is_active                 Boolean   @default(false)
+  account_status            String?   @default("active") // pending, active, rejected, suspended
+  phone_number              String?
+  rejection_reason          String?
+  approved_by               String?   @db.Uuid
+  approved_at               DateTime? @db.Timestamptz
+  onboarding_completed      Boolean?  @default(false)
+  linked_person_id          String?   @db.Uuid
+  verification_score        Int?      @default(0)
+  verification_attempts     Int?      @default(0)
+  verification_locked_until DateTime? @db.Timestamptz
+  verified_father_id        String?   @db.Uuid
+  verified_mother_id        String?   @db.Uuid
+  invited_via_token         String?
+  created_at                DateTime  @default(now()) @db.Timestamptz
+  updated_at                DateTime  @default(now()) @db.Timestamptz
 
-model UserSession {
-  id            String    @id @default(cuid())
-  user_id       String
-  user          User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  refresh_token String    @unique
-  expires_at    DateTime
-  created_at    DateTime  @default(now())
-  
-  @@index([user_id])
-  @@index([refresh_token])
+  // Relations
+  linked_person         Person?          @relation("linked_person", fields: [linked_person_id], references: [id], onDelete: SetNull)
+  verified_father       Person?          @relation("verified_father", fields: [verified_father_id], references: [id], onDelete: SetNull)
+  verified_mother       Person?          @relation("verified_mother", fields: [verified_mother_id], references: [id], onDelete: SetNull)
+  preferences           UserPreferences?
+  audit_logs            AuditLog[]
+  invitations_created   Invitation[]     @relation("invited_by")
+  branches_created      Branch[]         @relation("branch_created_by")
+  family_events_created FamilyEvent[]    @relation("event_created_by")
+
+  @@index([role])
+  @@index([is_active])
+  @@map("profiles")
 }
 
 model UserPreferences {
-  id                        String    @id @default(cuid())
-  user_id                   String    @unique
-  user                      User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  default_root_person_id    String?
-  default_branch_id         String?
-  tree_view_mode            String    @default("tree") // tree, map, timeline
-  created_at                DateTime  @default(now())
-  updated_at                DateTime  @updatedAt
-  
-  @@index([user_id])
+  user_id                String   @id @db.Uuid
+  default_root_person_id String?  @db.Uuid
+  default_branch_id      String?  @db.Uuid
+  tree_view_mode         String   @default("tree")
+  updated_at             DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  profile             Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  default_root_person Person? @relation(fields: [default_root_person_id], references: [id], onDelete: SetNull)
+  default_branch      Branch? @relation(fields: [default_branch_id], references: [id], onDelete: SetNull)
+
+  @@map("user_preferences")
 }
 
 // ============================================================================
-// Family Structure
+// Persons (Core entity for family tree)
 // ============================================================================
-
-model Family {
-  id            String    @id @default(cuid())
-  name          String
-  description   String?
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  // Relations
-  users         User[]    @relation("users")
-  branches      Branch[]
-  persons       Person[]
-  customEvents  CustomEvent[]
-  invitations   Invitation[]
-  settings      FamilySettings?
-  telegramBots  TelegramBot[]
-}
-
-model FamilySettings {
-  id            String    @id @default(cuid())
-  family_id     String    @unique
-  family        Family    @relation(fields: [family_id], references: [id], onDelete: Cascade)
-  api_key_value String?
-  public_share_token String?
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  @@index([family_id])
-}
-
-model Branch {
-  id            String    @id @default(cuid())
-  family_id     String
-  family        Family    @relation(fields: [family_id], references: [id], onDelete: Cascade)
-  name          String
-  description   String?
-  display_order Int       @default(0)
-  created_by    String
-  user          User      @relation("created_by", fields: [created_by], references: [id])
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  // Relations
-  persons       Person[]
-  relationships Relationship[]
-  customEvents  CustomEvent[]
-  
-  @@unique([family_id, name])
-  @@index([family_id])
-  @@index([created_by])
-}
 
 model Person {
-  id                    String    @id @default(cuid())
-  branch_id             String
-  branch                Branch    @relation(fields: [branch_id], references: [id], onDelete: Cascade)
-  family_id             String?
-  family                Family?   @relation(fields: [family_id], references: [id], onDelete: SetNull)
-  full_name             String
-  lunar_birthday_month  Int?
-  lunar_birthday_day    Int?
-  solar_birthday        String?   // YYYY-MM-DD
-  gender                String?   // male, female, other
-  religion              String?
-  cccd_id               String?   @unique // National ID
-  phone                 String?
-  email                 String?
-  address               String?
-  birth_year            Int?
-  death_year            Int?
-  marital_status        String?   // single, married, divorced, widowed
-  created_by            String
-  is_public             Boolean   @default(false)
-  is_deleted            Boolean   @default(false)
-  created_at            DateTime  @default(now())
-  updated_at            DateTime  @updatedAt
-  
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  full_name String
+  gender    String // male, female, other
+
+  // Solar dates
+  birth_year  Int?
+  birth_month Int?
+  birth_day   Int?
+  death_year  Int?
+  death_month Int?
+  death_day   Int?
+
+  // Lunar dates (âm lịch)
+  lunar_birth_month Int? @db.SmallInt
+  lunar_birth_day   Int? @db.SmallInt
+  lunar_death_month Int? @db.SmallInt
+  lunar_death_day   Int? @db.SmallInt
+
+  // Core fields
+  is_deceased    Boolean @default(false)
+  is_in_law      Boolean @default(false)
+  birth_order    Int?
+  generation     Int?
+  other_names    String?
+  place_of_birth String?
+  avatar_url     String?
+  note           String?
+
+  // Extended profile (Phase 6)
+  birth_name         String?
+  common_name        String?
+  saint_name         String?
+  religion           String? // buddhist, catholic, protestant, islam, none, other
+  religious_title    String?
+  civil_title        String?
+  career_description String?
+  work_history       Json?   @default("[]") @db.JsonB
+  education_history  Json?   @default("[]") @db.JsonB
+  awards             String?
+  marital_status     String? @default("unknown") // single, married, divorced, widowed, unknown
+  privacy_level      String? @default("masked") // public, masked, private
+  branch_id          String? @db.Uuid
+
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @db.Timestamptz
+
   // Relations
-  outgoingRelationships Relationship[] @relation("from_person")
-  incomingRelationships Relationship[] @relation("to_person")
-  customEvents          CustomEvent[]
-  graveRecords          GraveRecord[]
-  photos                PersonPhoto[]
-  notes                 PersonNote[]
-  
-  @@unique([branch_id, cccd_id])
-  @@index([branch_id])
-  @@index([family_id])
-  @@index([solar_birthday])
-  @@index([lunar_birthday_month, lunar_birthday_day])
+  branch                   Branch?               @relation(fields: [branch_id], references: [id], onDelete: SetNull)
+  relationships_as_a       Relationship[]        @relation("person_a")
+  relationships_as_b       Relationship[]        @relation("person_b")
+  private_details          PersonDetailsPrivate?
+  photos                   PersonPhoto[]
+  grave_record             GraveRecord?
+  linked_profiles          Profile[]             @relation("linked_person")
+  verified_father_profiles Profile[]             @relation("verified_father")
+  verified_mother_profiles Profile[]             @relation("verified_mother")
+  user_preferences         UserPreferences[]
+  audit_logs               AuditLog[]
+  custom_events            CustomEvent[]
+  notification_logs        NotificationLog[]
+  activity_feed            ActivityFeed[]
+  branch_root              Branch[]              @relation("branch_root")
+  caretaker_graves         GraveRecord[]         @relation("caretaker")
+  branch_head_graves       GraveRecord[]         @relation("branch_head")
+  organized_events         FamilyEvent[]         @relation("event_organizer")
+  event_attendances        FamilyEventAttendee[]
+
+  @@index([full_name])
+  @@index([generation])
+  @@index([gender])
+  @@index([is_deceased])
+  @@index([birth_year])
+  @@map("persons")
 }
 
+model PersonDetailsPrivate {
+  person_id               String    @id @db.Uuid
+  phone_number            String?
+  occupation              String?
+  current_residence       String?
+  national_id             String?
+  national_id_verified    Boolean?  @default(false)
+  national_id_verified_at DateTime? @db.Timestamptz
+  national_id_verified_by String?   @db.Uuid
+  created_at              DateTime  @default(now()) @db.Timestamptz
+  updated_at              DateTime  @default(now()) @db.Timestamptz
+
+  // Relations
+  person Person @relation(fields: [person_id], references: [id], onDelete: Cascade)
+
+  @@map("person_details_private")
+}
+
+// ============================================================================
+// Relationships (Links between persons)
+// ============================================================================
+
 model Relationship {
-  id                String    @id @default(cuid())
-  from_id           String
-  from_person       Person    @relation("from_person", fields: [from_id], references: [id], onDelete: Cascade)
-  to_id             String
-  to_person         Person    @relation("to_person", fields: [to_id], references: [id], onDelete: Cascade)
-  relationship_type String    // father, mother, child, spouse, sibling, etc.
-  branch_id         String
-  branch            Branch    @relation(fields: [branch_id], references: [id], onDelete: Cascade)
-  created_at        DateTime  @default(now())
-  updated_at        DateTime  @updatedAt
-  
-  @@unique([from_id, to_id, relationship_type])
-  @@index([from_id])
-  @@index([to_id])
-  @@index([branch_id])
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type                String // marriage, biological_child, adopted_child, step_parent, sibling, half_sibling, godparent
+  person_a            String   @db.Uuid
+  person_b            String   @db.Uuid
+  note                String?
+  marriage_order      Int?     @default(1)
+  marriage_start_year Int?
+  marriage_end_year   Int?
+  created_at          DateTime @default(now()) @db.Timestamptz
+  updated_at          DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  personA Person @relation("person_a", fields: [person_a], references: [id], onDelete: Cascade)
+  personB Person @relation("person_b", fields: [person_b], references: [id], onDelete: Cascade)
+
+  @@unique([person_a, person_b, type])
+  @@index([person_a])
+  @@index([person_b])
+  @@index([type])
+  @@map("relationships")
+}
+
+// ============================================================================
+// Branches (Chi / Nhánh)
+// ============================================================================
+
+model Branch {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  description    String?
+  root_person_id String?  @db.Uuid
+  display_order  Int      @default(0)
+  created_by     String?  @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz
+  updated_at     DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  root_person      Person?           @relation("branch_root", fields: [root_person_id], references: [id], onDelete: SetNull)
+  creator          Profile?          @relation("branch_created_by", fields: [created_by], references: [id])
+  persons          Person[]
+  custom_events    CustomEvent[]
+  family_events    FamilyEvent[]
+  invitations      Invitation[]
+  user_preferences UserPreferences[]
+
+  @@map("branches")
 }
 
 // ============================================================================
@@ -181,39 +223,76 @@ model Relationship {
 // ============================================================================
 
 model CustomEvent {
-  id            String    @id @default(cuid())
-  person_id     String
-  person        Person    @relation(fields: [person_id], references: [id], onDelete: Cascade)
-  family_id     String
-  family        Family    @relation(fields: [family_id], references: [id], onDelete: Cascade)
-  title         String
-  description   String?
-  event_date    DateTime
-  event_type    String    // birthday, death_anniversary, custom_event, weekly_summary
-  branch_id     String
-  branch        Branch    @relation(fields: [branch_id], references: [id], onDelete: Cascade)
-  created_by    String
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  @@index([person_id])
-  @@index([family_id])
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  content     String?
+  event_date  DateTime? @db.Date
+  location    String?
+  created_by  String?   @db.Uuid
+  lunar_month Int?      @db.SmallInt
+  lunar_day   Int?      @db.SmallInt
+  person_id   String?   @db.Uuid
+  branch_id   String?   @db.Uuid
+  created_at  DateTime  @default(now()) @db.Timestamptz
+  updated_at  DateTime  @default(now()) @db.Timestamptz
+
+  // Relations
+  person Person? @relation(fields: [person_id], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branch_id], references: [id], onDelete: Cascade)
+
   @@index([event_date])
-  @@index([branch_id])
+  @@index([created_by])
+  @@map("custom_events")
 }
 
 model FamilyEvent {
-  id            String    @id @default(cuid())
-  family_id     String
-  title         String
-  description   String?
-  event_date    DateTime
-  event_type    String    // family_gathering, ceremony, milestone
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  @@index([family_id])
-  @@index([event_date])
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title               String
+  event_type          String   @default("other") // gio_ho, wedding, funeral, reunion, ceremony, other
+  event_date          DateTime @db.Date
+  location            String?
+  description         String?
+  organizer_person_id String?  @db.Uuid
+  branch_id           String?  @db.Uuid
+  is_public           Boolean  @default(false)
+  created_by          String?  @db.Uuid
+  created_at          DateTime @default(now()) @db.Timestamptz
+  updated_at          DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  organizer Person?               @relation("event_organizer", fields: [organizer_person_id], references: [id], onDelete: SetNull)
+  branch    Branch?               @relation(fields: [branch_id], references: [id], onDelete: SetNull)
+  creator   Profile?              @relation("event_created_by", fields: [created_by], references: [id])
+  photos    FamilyEventPhoto[]
+  attendees FamilyEventAttendee[]
+
+  @@map("family_events")
+}
+
+model FamilyEventPhoto {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id     String   @db.Uuid
+  storage_path String
+  caption      String?
+  uploaded_by  String?  @db.Uuid
+  created_at   DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  event FamilyEvent @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@map("family_event_photos")
+}
+
+model FamilyEventAttendee {
+  event_id  String @db.Uuid
+  person_id String @db.Uuid
+
+  // Relations
+  event  FamilyEvent @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  person Person      @relation(fields: [person_id], references: [id], onDelete: Cascade)
+
+  @@id([event_id, person_id])
+  @@map("family_event_attendees")
 }
 
 // ============================================================================
@@ -221,34 +300,73 @@ model FamilyEvent {
 // ============================================================================
 
 model GraveRecord {
-  id            String    @id @default(cuid())
-  person_id     String
-  person        Person    @relation(fields: [person_id], references: [id], onDelete: Cascade)
-  cemetery_name String?
-  tomb_number   String?
-  latitude      Float?
-  longitude     Float?
-  notes         String?
-  panorama_url  String?   // 360° panorama image
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  person_id             String   @unique @db.Uuid
+  burial_type           String? // burial, cremation, cremation_urn, sea_burial, other
+  grave_status          String   @default("unknown") // no_grave, has_grave, grave_moved, cremated_urn, unknown
+  remains_status        String   @default("unknown") // in_ground, exhumed, cremated_ashes, urn_home, unknown
+  grave_type            String?
+  cemetery_name         String?
+  cemetery_address      String?
+  gps_lat               Float?
+  gps_lng               Float?
+  cause_of_death        String?
+  epitaph               String?
+  caretaker_person_id   String?  @db.Uuid
+  branch_head_person_id String?  @db.Uuid
+  panorama_url          String?
+  public_memorial       Boolean  @default(false)
+  created_at            DateTime @default(now()) @db.Timestamptz
+  updated_at            DateTime @default(now()) @db.Timestamptz
+
   // Relations
-  photos        GravePhoto[]
-  
-  @@unique([person_id])
+  person      Person       @relation(fields: [person_id], references: [id], onDelete: Cascade)
+  caretaker   Person?      @relation("caretaker", fields: [caretaker_person_id], references: [id], onDelete: SetNull)
+  branch_head Person?      @relation("branch_head", fields: [branch_head_person_id], references: [id], onDelete: SetNull)
+  events      GraveEvent[]
+  photos      GravePhoto[]
+
   @@index([person_id])
+  @@index([cemetery_name])
+  @@map("grave_records")
+}
+
+model GraveEvent {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  grave_id            String    @db.Uuid
+  event_type          String // burial, exhumation, grave_construction, grave_renovation, cremation, urn_placement, cleaning, other
+  event_date          DateTime? @db.Date
+  event_lunar_day     Int?
+  event_lunar_month   Int?
+  event_lunar_year    Int?
+  event_lunar_is_leap Boolean   @default(false)
+  notes               String?
+  conducted_by        String?
+  created_at          DateTime  @default(now()) @db.Timestamptz
+
+  // Relations
+  grave GraveRecord @relation(fields: [grave_id], references: [id], onDelete: Cascade)
+
+  @@index([grave_id])
+  @@index([event_date])
+  @@map("grave_events")
 }
 
 model GravePhoto {
-  id            String    @id @default(cuid())
-  grave_id      String
-  grave         GraveRecord @relation(fields: [grave_id], references: [id], onDelete: Cascade)
-  url           String
-  caption       String?
-  created_at    DateTime  @default(now())
-  
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  grave_id     String   @db.Uuid
+  storage_path String
+  caption      String?
+  photo_tag    String? // construction, current, exhumation, other
+  is_panorama  Boolean  @default(false)
+  uploaded_by  String?  @db.Uuid
+  created_at   DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  grave GraveRecord @relation(fields: [grave_id], references: [id], onDelete: Cascade)
+
   @@index([grave_id])
+  @@map("grave_photos")
 }
 
 // ============================================================================
@@ -256,28 +374,32 @@ model GravePhoto {
 // ============================================================================
 
 model PersonPhoto {
-  id            String    @id @default(cuid())
-  person_id     String
-  person        Person    @relation(fields: [person_id], references: [id], onDelete: Cascade)
-  url           String
-  caption       String?
-  year          Int?
-  is_avatar     Boolean   @default(false)
-  created_at    DateTime  @default(now())
-  
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  person_id    String   @db.Uuid
+  storage_path String
+  caption      String?
+  uploaded_by  String?  @db.Uuid
+  created_at   DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  person Person @relation(fields: [person_id], references: [id], onDelete: Cascade)
+
   @@index([person_id])
+  @@map("person_photos")
 }
 
-model PersonNote {
-  id            String    @id @default(cuid())
-  person_id     String
-  person        Person    @relation(fields: [person_id], references: [id], onDelete: Cascade)
-  content       String
-  created_by    String
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  @@index([person_id])
+// ============================================================================
+// Family Settings
+// ============================================================================
+
+model FamilySettings {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  setting_key   String   @unique
+  setting_value String?
+  updated_by    String?  @db.Uuid
+  updated_at    DateTime @default(now()) @db.Timestamptz
+
+  @@map("family_settings")
 }
 
 // ============================================================================
@@ -285,83 +407,28 @@ model PersonNote {
 // ============================================================================
 
 model NotificationSettings {
-  id                              String    @id @default(cuid())
-  user_id                         String    @unique
-  user                            User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  notify_on_birthday              Boolean   @default(true)
-  notify_on_death_anniversary     Boolean   @default(true)
-  notify_on_custom_events         Boolean   @default(true)
-  notify_on_family_event          Boolean   @default(true)
-  notify_on_member_added          Boolean   @default(true)
-  notification_channels           String[]  @default(["email"]) // email, telegram, zalo, push
-  created_at                      DateTime  @default(now())
-  updated_at                      DateTime  @updatedAt
-  
-  @@index([user_id])
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enabled            Boolean  @default(false)
+  days_before        Int[]    @default([7])
+  email_recipients   String[] @default([])
+  thanh_minh_enabled Boolean  @default(false)
+  updated_at         DateTime @default(now()) @db.Timestamptz
+
+  @@map("notification_settings")
 }
 
-model ReminderLog {
-  id                      String    @id @default(cuid())
-  branch_bot_id           String
-  reminder_type           String    // birthday, death_anniversary, etc
-  subject_id              String    // person_id
-  days_before             Int       // 0, 3, 7, etc
-  scheduled_date          DateTime
-  status                  String    @default("pending") // pending, sent, failed
-  error_message           String?
-  created_at              DateTime  @default(now())
-  updated_at              DateTime  @updatedAt
-  
-  @@unique([branch_bot_id, reminder_type, subject_id, days_before, scheduled_date])
-  @@index([branch_bot_id])
-  @@index([status])
-  @@index([scheduled_date])
-}
+model NotificationLog {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  person_id      String?  @db.Uuid
+  event_type     String
+  scheduled_date DateTime @db.Date
+  sent_at        DateTime @default(now()) @db.Timestamptz
 
-// ============================================================================
-// Telegram Integration
-// ============================================================================
+  // Relations
+  person Person? @relation(fields: [person_id], references: [id], onDelete: Cascade)
 
-model TelegramBot {
-  id            String    @id @default(cuid())
-  family_id     String
-  family        Family    @relation(fields: [family_id], references: [id], onDelete: Cascade)
-  user_id       String    @unique
-  user          User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  bot_token     String
-  chat_id       String
-  is_active     Boolean   @default(true)
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  @@unique([family_id, chat_id])
-  @@index([family_id])
-  @@index([user_id])
-}
-
-// ============================================================================
-// Invitations & Access Control
-// ============================================================================
-
-model Invitation {
-  id            String    @id @default(cuid())
-  family_id     String
-  family        Family    @relation(fields: [family_id], references: [id], onDelete: Cascade)
-  invited_by    String
-  invitedByUser User      @relation("invited_by", fields: [invited_by], references: [id])
-  email         String
-  role          String    @default("member")
-  token         String    @unique
-  is_accepted   Boolean   @default(false)
-  accepted_by   String?
-  acceptedUser  User?     @relation("invited_user", fields: [accepted_by], references: [id])
-  created_at    DateTime  @default(now())
-  expires_at    DateTime
-  
-  @@unique([family_id, email])
-  @@index([family_id])
-  @@index([email])
-  @@index([token])
+  @@index([person_id, event_type, scheduled_date])
+  @@map("notification_log")
 }
 
 // ============================================================================
@@ -369,36 +436,87 @@ model Invitation {
 // ============================================================================
 
 model AuditLog {
-  id            String    @id @default(cuid())
-  user_id       String
-  user          User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  action        String    // create, update, delete, export
-  entity_type   String    // person, relationship, event
-  entity_id     String
-  changes       String?   // JSON string of changes
-  ip_address    String?
-  user_agent    String?
-  created_at    DateTime  @default(now())
-  
-  @@index([user_id])
-  @@index([entity_type, entity_id])
-  @@index([created_at])
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  person_id        String?  @db.Uuid
+  person_name      String?
+  action           String // create, update, delete
+  field_changed    String?
+  old_value        String?
+  new_value        String?
+  changed_by       String?  @db.Uuid
+  changed_by_email String?
+  changed_at       DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  person  Person?  @relation(fields: [person_id], references: [id], onDelete: SetNull)
+  profile Profile? @relation(fields: [changed_by], references: [id], onDelete: Cascade)
+
+  @@index([changed_at(sort: Desc)])
+  @@index([person_id])
+  @@map("audit_log")
 }
 
 // ============================================================================
-// Subscriptions & Billing
+// Invitations
 // ============================================================================
 
-model Subscription {
-  id            String    @id @default(cuid())
-  family_id     String    @unique
-  plan          String    // free, basic, pro, enterprise
-  is_active     Boolean   @default(true)
-  period_start  DateTime
-  period_end    DateTime?
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
-  
-  @@index([family_id])
-  @@index([is_active])
+model Invitation {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  token      String    @unique
+  branch_id  String?   @db.Uuid
+  invited_by String?   @db.Uuid
+  role       String    @default("member") // member, editor
+  email      String?
+  max_uses   Int       @default(1)
+  uses_count Int       @default(0)
+  expires_at DateTime? @db.Timestamptz
+  created_at DateTime  @default(now()) @db.Timestamptz
+
+  // Relations
+  branch  Branch?  @relation(fields: [branch_id], references: [id], onDelete: SetNull)
+  inviter Profile? @relation("invited_by", fields: [invited_by], references: [id])
+
+  @@map("invitations")
+}
+
+// ============================================================================
+// Activity Feed
+// ============================================================================
+
+model ActivityFeed {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  activity_type     String
+  actor_user_id     String?  @db.Uuid
+  subject_person_id String?  @db.Uuid
+  related_id        String?  @db.Uuid
+  related_type      String?
+  message           String
+  meta              Json?    @db.JsonB
+  is_public         Boolean  @default(false)
+  created_at        DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  subject_person Person? @relation(fields: [subject_person_id], references: [id], onDelete: Cascade)
+
+  @@index([created_at(sort: Desc)])
+  @@map("activity_feed")
+}
+
+// ============================================================================
+// Announcements (Phase 7)
+// ============================================================================
+
+model Announcement {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title      String
+  content    String?
+  is_pinned  Boolean   @default(false)
+  expires_at DateTime? @db.Timestamptz
+  created_by String?   @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz
+  updated_at DateTime  @default(now()) @db.Timestamptz
+
+  @@index([created_at(sort: Desc)])
+  @@index([is_pinned, created_at(sort: Desc)])
+  @@map("announcements")
 }

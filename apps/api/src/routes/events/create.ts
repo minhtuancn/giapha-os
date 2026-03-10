@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { createEventSchema } from '../../validation/events.js';
 
-const prisma = new PrismaClient();
 
 export async function createEvent(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -18,52 +17,39 @@ export async function createEvent(request: FastifyRequest, reply: FastifyReply) 
       throw new ApiError('FORBIDDEN', 403, 'You do not have permission to create events');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     // Validate request body
     const body = createEventSchema.parse(request.body);
 
     // If person_id is provided, create CustomEvent
     if (body.person_id) {
-      // Verify person exists and belongs to family
-      const person = await prisma.person.findFirst({
-        where: { id: body.person_id, family_id: userRecord.family_id },
+      // Verify person exists
+      const person = await prisma.person.findUnique({
+        where: { id: body.person_id },
         select: { branch_id: true },
       });
 
       if (!person) {
-        throw new ApiError('NOT_FOUND', 404, 'Person not found in your family');
+        throw new ApiError('NOT_FOUND', 404, 'Person not found');
       }
 
+      // CustomEvent: title -> name, description -> content, no family_id, no event_type
       const event = await prisma.customEvent.create({
         data: {
           person_id: body.person_id,
-          family_id: userRecord.family_id,
-          title: body.title,
-          description: body.description || null,
+          name: body.title,
+          content: body.description || null,
           event_date: body.event_date,
-          event_type: body.event_type,
-          branch_id: body.branch_id || person.branch_id || '',
+          branch_id: body.branch_id || person.branch_id || null,
           created_by: user.userId,
         },
       });
 
       return reply.status(201).send({
         id: event.id,
-        title: event.title,
-        description: event.description,
+        name: event.name,
+        content: event.content,
         event_date: event.event_date,
-        event_type: event.event_type,
         person_id: event.person_id,
-        family_id: event.family_id,
         branch_id: event.branch_id,
         created_by: event.created_by,
         created_at: event.created_at,
@@ -71,14 +57,14 @@ export async function createEvent(request: FastifyRequest, reply: FastifyReply) 
       });
     }
 
-    // Otherwise create FamilyEvent
+    // Otherwise create FamilyEvent (no family_id field)
     const event = await prisma.familyEvent.create({
       data: {
-        family_id: userRecord.family_id,
         title: body.title,
         description: body.description || null,
         event_date: body.event_date,
-        event_type: body.event_type,
+        event_type: body.event_type || 'other',
+        created_by: user.userId,
       },
     });
 
@@ -89,9 +75,8 @@ export async function createEvent(request: FastifyRequest, reply: FastifyReply) 
       event_date: event.event_date,
       event_type: event.event_type,
       person_id: null,
-      family_id: event.family_id,
-      branch_id: null,
-      created_by: undefined,
+      branch_id: event.branch_id,
+      created_by: event.created_by,
       created_at: event.created_at,
       updated_at: event.updated_at,
     });

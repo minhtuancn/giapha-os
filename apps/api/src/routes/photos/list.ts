@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { listPhotosQuerySchema } from '../../validation/photos.js';
 
-const prisma = new PrismaClient();
 
 export async function listPhotos(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -13,46 +12,18 @@ export async function listPhotos(request: FastifyRequest, reply: FastifyReply) {
       throw new ApiError('UNAUTHORIZED', 401, 'User not authenticated');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     // Parse and validate query params
     const query = listPhotosQuerySchema.parse(request.query);
     const skip = (query.page - 1) * query.limit;
 
-    // Build where clause
+    // Build where clause (single-family app, no family_id filter)
     const where: any = {};
 
     if (query.person_id) {
-      // Verify person belongs to family
-      const person = await prisma.person.findFirst({
-        where: { id: query.person_id, family_id: userRecord.family_id },
-        select: { id: true },
-      });
-      if (!person) {
-        throw new ApiError('NOT_FOUND', 404, 'Person not found in your family');
-      }
       where.person_id = query.person_id;
-    } else {
-      // Show photos from all family members (via person.family_id)
-      where.person = {
-        family_id: userRecord.family_id,
-      };
     }
 
-    if (query.year !== undefined) {
-      where.year = query.year;
-    }
-    if (query.is_avatar !== undefined) {
-      where.is_avatar = query.is_avatar;
-    }
+    // year and is_avatar fields no longer exist on PersonPhoto
 
     // Fetch photos
     const [photos, total] = await Promise.all([
@@ -69,10 +40,9 @@ export async function listPhotos(request: FastifyRequest, reply: FastifyReply) {
       photos: photos.map(p => ({
         id: p.id,
         person_id: p.person_id,
-        url: p.url,
+        storage_path: p.storage_path,
         caption: p.caption,
-        year: p.year,
-        is_avatar: p.is_avatar,
+        uploaded_by: p.uploaded_by,
         created_at: p.created_at,
       })),
       total,

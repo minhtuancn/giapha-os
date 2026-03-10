@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { createBranchSchema, branchResponseSchema } from '../../validation/branches';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export async function createBranch(
   request: FastifyRequest,
@@ -19,23 +18,13 @@ export async function createBranch(
       throw new ApiError('UNAUTHORIZED', 401, 'User ID not found in token');
     }
 
-    // Get user's family_id
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User is not associated with a family');
-    }
-
     const body = createBranchSchema.parse(request.body);
 
+    // Single-family app: no family_id needed. created_by references Profile.
     const branch = await prisma.branch.create({
       data: {
         name: body.name,
         description: body.description,
-        family_id: userRecord.family_id,
         created_by: user.userId,
         display_order: 0,
       },

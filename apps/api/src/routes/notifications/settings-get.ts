@@ -1,8 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 
-const prisma = new PrismaClient();
 
 export async function getNotificationSettings(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -12,49 +11,29 @@ export async function getNotificationSettings(request: FastifyRequest, reply: Fa
       throw new ApiError('UNAUTHORIZED', 401, 'User not authenticated');
     }
 
-    // Get user's notification settings
-    const settings = await prisma.notificationSettings.findUnique({
-      where: { user_id: user.userId },
-    });
+    // NotificationSettings is now global (no user_id), with different schema:
+    // enabled, days_before (int[]), email_recipients (string[]), thanh_minh_enabled
+    // Get the first (and likely only) settings row
+    const settings = await prisma.notificationSettings.findFirst();
 
     if (!settings) {
-      // Create default settings if not exists
-      const defaultSettings = await prisma.notificationSettings.create({
-        data: {
-          user_id: user.userId,
-          notify_on_birthday: true,
-          notify_on_death_anniversary: true,
-          notify_on_custom_events: true,
-          notify_on_family_event: true,
-          notify_on_member_added: true,
-          notification_channels: ['email'],
-        },
-      });
-
+      // Return default settings
       return reply.send({
-        id: defaultSettings.id,
-        user_id: defaultSettings.user_id,
-        notify_on_birthday: defaultSettings.notify_on_birthday,
-        notify_on_death_anniversary: defaultSettings.notify_on_death_anniversary,
-        notify_on_custom_events: defaultSettings.notify_on_custom_events,
-        notify_on_family_event: defaultSettings.notify_on_family_event,
-        notify_on_member_added: defaultSettings.notify_on_member_added,
-        notification_channels: defaultSettings.notification_channels,
-        created_at: defaultSettings.created_at,
-        updated_at: defaultSettings.updated_at,
+        id: null,
+        enabled: false,
+        days_before: [7],
+        email_recipients: [],
+        thanh_minh_enabled: false,
+        updated_at: null,
       });
     }
 
     reply.send({
       id: settings.id,
-      user_id: settings.user_id,
-      notify_on_birthday: settings.notify_on_birthday,
-      notify_on_death_anniversary: settings.notify_on_death_anniversary,
-      notify_on_custom_events: settings.notify_on_custom_events,
-      notify_on_family_event: settings.notify_on_family_event,
-      notify_on_member_added: settings.notify_on_member_added,
-      notification_channels: settings.notification_channels,
-      created_at: settings.created_at,
+      enabled: settings.enabled,
+      days_before: settings.days_before,
+      email_recipients: settings.email_recipients,
+      thanh_minh_enabled: settings.thanh_minh_enabled,
       updated_at: settings.updated_at,
     });
   } catch (error: any) {

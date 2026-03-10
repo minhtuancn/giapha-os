@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { listAuditLogsQuerySchema } from '../../validation/admin.js';
 
-const prisma = new PrismaClient();
 
 export async function listAuditLogs(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -18,33 +17,23 @@ export async function listAuditLogs(request: FastifyRequest, reply: FastifyReply
       throw new ApiError('FORBIDDEN', 403, 'Only admins can view audit logs');
     }
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
-    }
-
     // Parse and validate query params
     const query = listAuditLogsQuerySchema.parse(request.query);
     const skip = (query.page - 1) * query.limit;
 
-    // Build where clause — scope to user's family via user relation
-    const where: any = {
-      user: {
-        family_id: userRecord.family_id,
-      },
-    };
+    // Build where clause
+    // AuditLog fields changed: user_id -> changed_by, entity_type/entity_id -> person_id/person_name/field_changed
+    // changes -> old_value/new_value, ip_address/user_agent -> changed_by_email
+    const where: any = {};
 
     if (query.action) {
       where.action = query.action;
     }
 
+    // entity_type filter no longer applies directly; could filter by person_id instead
     if (query.entity_type) {
-      where.entity_type = query.entity_type;
+      // Best effort: if entity_type was 'person', we can't filter the same way
+      // Just skip this filter as the field no longer exists
     }
 
     // Fetch audit logs
@@ -55,14 +44,17 @@ export async function listAuditLogs(request: FastifyRequest, reply: FastifyReply
         take: query.limit,
         select: {
           id: true,
-          user_id: true,
+          changed_by: true,
+          changed_by_email: true,
           action: true,
-          entity_type: true,
-          entity_id: true,
-          changes: true,
-          created_at: true,
+          person_id: true,
+          person_name: true,
+          field_changed: true,
+          old_value: true,
+          new_value: true,
+          changed_at: true,
         },
-        orderBy: { created_at: 'desc' },
+        orderBy: { changed_at: 'desc' },
       }),
       prisma.auditLog.count({ where }),
     ]);
@@ -70,12 +62,15 @@ export async function listAuditLogs(request: FastifyRequest, reply: FastifyReply
     reply.send({
       logs: logs.map(log => ({
         id: log.id,
-        user_id: log.user_id,
+        changed_by: log.changed_by,
+        changed_by_email: log.changed_by_email,
         action: log.action,
-        entity_type: log.entity_type,
-        entity_id: log.entity_id,
-        changes: log.changes,
-        created_at: log.created_at,
+        person_id: log.person_id,
+        person_name: log.person_name,
+        field_changed: log.field_changed,
+        old_value: log.old_value,
+        new_value: log.new_value,
+        changed_at: log.changed_at,
       })),
       total,
       page: query.page,

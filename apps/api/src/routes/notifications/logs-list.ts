@@ -1,11 +1,17 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
-import { listReminderLogsQuerySchema } from '../../validation/notifications.js';
+import { z } from 'zod';
 
-const prisma = new PrismaClient();
+// Updated query schema for NotificationLog
+const listNotificationLogsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  event_type: z.string().optional(),
+  person_id: z.string().uuid().optional(),
+});
 
-export async function listReminderLogs(request: FastifyRequest, reply: FastifyReply) {
+export async function listNotificationLogs(request: FastifyRequest, reply: FastifyReply) {
   try {
     // Authentication
     const user = request.user as any;
@@ -15,57 +21,42 @@ export async function listReminderLogs(request: FastifyRequest, reply: FastifyRe
 
     // Check authorization (admin only)
     if (user.role !== 'admin') {
-      throw new ApiError('FORBIDDEN', 403, 'Only admins can view reminder logs');
-    }
-
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User does not belong to a family');
+      throw new ApiError('FORBIDDEN', 403, 'Only admins can view notification logs');
     }
 
     // Parse and validate query params
-    const query = listReminderLogsQuerySchema.parse(request.query);
+    const query = listNotificationLogsQuerySchema.parse(request.query);
     const skip = (query.page - 1) * query.limit;
 
-    // Build where clause - need to join with BranchBot to filter by family
+    // Build where clause (no family_id filter needed)
     const where: any = {};
 
-    if (query.status) {
-      where.status = query.status;
+    if (query.event_type) {
+      where.event_type = query.event_type;
     }
 
-    if (query.reminder_type) {
-      where.reminder_type = query.reminder_type;
+    if (query.person_id) {
+      where.person_id = query.person_id;
     }
 
-    // Fetch logs with family filter (via BranchBot)
+    // Fetch notification logs
     const [logs, total] = await Promise.all([
-      prisma.reminderLog.findMany({
+      prisma.notificationLog.findMany({
         where,
         skip,
         take: query.limit,
-        orderBy: { scheduled_date: 'desc' },
+        orderBy: { sent_at: 'desc' },
       }),
-      prisma.reminderLog.count({ where }),
+      prisma.notificationLog.count({ where }),
     ]);
 
     reply.send({
       logs: logs.map(log => ({
         id: log.id,
-        branch_bot_id: log.branch_bot_id,
-        reminder_type: log.reminder_type,
-        subject_id: log.subject_id,
-        days_before: log.days_before,
+        person_id: log.person_id,
+        event_type: log.event_type,
         scheduled_date: log.scheduled_date,
-        status: log.status,
-        error_message: log.error_message,
-        created_at: log.created_at,
-        updated_at: log.updated_at,
+        sent_at: log.sent_at,
       })),
       total,
       page: query.page,
@@ -79,10 +70,10 @@ export async function listReminderLogs(request: FastifyRequest, reply: FastifyRe
         message: error.message,
       });
     }
-    console.error('Error listing reminder logs:', error);
+    console.error('Error listing notification logs:', error);
     reply.status(500).send({
       error: 'INTERNAL_ERROR',
-      message: 'Failed to list reminder logs',
+      message: 'Failed to list notification logs',
     });
   }
 }

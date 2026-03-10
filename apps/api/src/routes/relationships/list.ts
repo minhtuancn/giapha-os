@@ -1,9 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { listRelationshipsSchema, relationshipListResponseSchema } from '../../validation/relationships';
 import { ApiError } from '../../errors';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "../../lib/prisma";
 
-const prisma = new PrismaClient();
 
 export async function listRelationships(
   request: FastifyRequest,
@@ -20,37 +19,18 @@ export async function listRelationships(
 
     const skip = (page - 1) * limit;
 
-    // Get user's family
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { family_id: true },
-    });
-
-    if (!userRecord?.family_id) {
-      throw new ApiError('INVALID_FAMILY', 400, 'User not associated with a family');
-    }
-
-    // Build where clause - relationships for family members
-    const where: any = {
-      from_person: {
-        family_id: userRecord.family_id,
-        is_deleted: false,
-      },
-      to_person: {
-        family_id: userRecord.family_id,
-        is_deleted: false,
-      },
-    };
+    // Build where clause (single-family app, no family_id filtering needed)
+    const where: any = {};
 
     if (person_id) {
       where.OR = [
-        { from_id: person_id },
-        { to_id: person_id },
+        { person_a: person_id },
+        { person_b: person_id },
       ];
     }
 
     if (type) {
-      where.relationship_type = {
+      where.type = {
         contains: type,
       };
     }

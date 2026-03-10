@@ -5,16 +5,23 @@ import { z } from 'zod';
  */
 
 export const createRelationshipSchema = z.object({
-  from_id: z.string(),
-  to_id: z.string(),
-  relationship_type: z.string().min(1).max(50),
-  branch_id: z.string(),
+  person_a: z.string(),
+  person_b: z.string(),
+  type: z.string().min(1).max(50),
+  note: z.string().max(1000).optional().nullable(),
+  marriage_order: z.number().int().optional().nullable(),
+  marriage_start_year: z.number().int().optional().nullable(),
+  marriage_end_year: z.number().int().optional().nullable(),
 });
 
 export type CreateRelationshipRequest = z.infer<typeof createRelationshipSchema>;
 
 export const updateRelationshipSchema = z.object({
-  relationship_type: z.string().min(1).max(50).optional(),
+  type: z.string().min(1).max(50).optional(),
+  note: z.string().max(1000).optional().nullable(),
+  marriage_order: z.number().int().optional().nullable(),
+  marriage_start_year: z.number().int().optional().nullable(),
+  marriage_end_year: z.number().int().optional().nullable(),
 });
 
 export type UpdateRelationshipRequest = z.infer<typeof updateRelationshipSchema>;
@@ -31,10 +38,13 @@ export type ListRelationshipsQuery = z.infer<typeof listRelationshipsSchema>;
 
 export const relationshipResponseSchema = z.object({
   id: z.string(),
-  from_id: z.string(),
-  to_id: z.string(),
-  relationship_type: z.string(),
-  branch_id: z.string(),
+  person_a: z.string(),
+  person_b: z.string(),
+  type: z.string(),
+  note: z.string().nullable().optional(),
+  marriage_order: z.number().nullable().optional(),
+  marriage_start_year: z.number().nullable().optional(),
+  marriage_end_year: z.number().nullable().optional(),
   created_at: z.date().or(z.string()),
   updated_at: z.date().or(z.string()),
 });

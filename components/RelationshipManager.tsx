@@ -427,11 +427,16 @@ export default function RelationshipManager({
 
   const handleUpdateMarriageOrder = async (relId: string, newOrder: number) => {
     try {
-      // TODO: Create PATCH /api/v1/relationships/:id endpoint for updating specific fields
-      // For now, we'll just refresh relationships
-      console.warn("Marriage order update requires new PATCH endpoint");
-      setError("Feature coming soon");
-      setTimeout(() => setError(null), 5000);
+      const response = await apiClient.patch(`/api/v1/relationships/${relId}`, {
+        marriage_order: newOrder,
+      });
+
+      if (response.error) {
+        throw new Error(typeof response.error === 'string' ? response.error : response.error.message || "Update failed");
+      }
+
+      // Refresh relationships to reflect the change
+      await fetchRelationships();
     } catch (err: unknown) {
       const e = err as Error;
       setError("Không thể cập nhật thứ tự: " + e.message);

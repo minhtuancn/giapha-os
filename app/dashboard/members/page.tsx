@@ -31,11 +31,11 @@ export default function FamilyTreePage() {
         setLoading(true);
         setError(null);
 
-        const [personsRes, relsRes, branchesRes, prefsRes] = await Promise.all([
+        const [personsRes, relsRes, branchesRes, meRes] = await Promise.all([
           apiClient.get("/api/v1/persons?limit=10000&order_by=birth_year&order_direction=asc"),
           apiClient.get("/api/v1/relationships?limit=10000"),
           apiClient.get("/api/v1/branches?limit=1000&order_by=display_order"),
-          apiClient.get("/api/v1/settings"),
+          apiClient.get("/api/v1/me"),
         ]);
 
         if (personsRes.error) {
@@ -52,12 +52,16 @@ export default function FamilyTreePage() {
         const relsList = (relsRes.data as any)?.relationships || [];
         const branchesList = (branchesRes.data as any)?.branches || [];
 
+        const meData = meRes.data as any;
+        const profile = meData?.profile;
+        const preferences = meData?.preferences;
+
         setPersons(personsList);
         setRelationships(relsList);
         setBranches(branchesList);
-        setUserPrefs(prefsRes.data);
+        setUserPrefs(preferences);
 
-        // Calculate finalRootId from data
+        // Calculate finalRootId: URL param > user preference > linked person > tree root
         const personsMap = new Map();
         personsList.forEach((p: any) => personsMap.set(p.id, p));
 
@@ -69,7 +73,7 @@ export default function FamilyTreePage() {
             .map((r: any) => r.person_b),
         );
 
-        let finalId = rootId ?? (prefsRes.data as any)?.default_root_person_id ?? undefined;
+        let finalId = rootId ?? preferences?.default_root_person_id ?? profile?.linked_person_id ?? undefined;
 
         if (!finalId || !personsMap.has(finalId)) {
           const rootsFallback = personsList.filter((p: any) => !childIds.has(p.id));
@@ -81,6 +85,7 @@ export default function FamilyTreePage() {
         }
 
         setFinalRootId(finalId);
+        setCanEdit(profile?.role === "admin" || profile?.role === "editor");
       } catch (err) {
         console.error("Error fetching family tree data:", err);
         setError((err as Error).message || "Failed to load family tree");
@@ -120,7 +125,7 @@ export default function FamilyTreePage() {
   }
 
   return (
-    <DashboardProvider>
+    <DashboardProvider initialRootId={finalRootId}>
       <ViewToggle />
       <DashboardViews
         persons={persons}

@@ -58,7 +58,7 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
   }
 
   return (
-    <DashboardProvider>
+    <DashboardProvider initialRootId={finalRootId}>
       <ViewToggle />
       <DashboardViews
         persons={persons}

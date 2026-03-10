@@ -23,7 +23,7 @@ export const DashboardContext = createContext<DashboardState | undefined>(
   undefined,
 );
 
-export function DashboardProvider({ children }: { children: React.ReactNode }) {
+export function DashboardProvider({ children, initialRootId }: { children: React.ReactNode; initialRootId?: string | null }) {
   const searchParams = useSearchParams();
   const [memberModalId, setMemberModalId] = useState<string | null>(null);
   const [showCreateMember, setShowCreateMember] = useState(false);
@@ -42,7 +42,11 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     if (viewParam) setViewState(viewParam);
 
     const rootIdParam = searchParams.get("rootId");
-    if (rootIdParam) setRootIdState(rootIdParam);
+    if (rootIdParam) {
+      setRootIdState(rootIdParam);
+    } else if (initialRootId) {
+      setRootIdState(initialRootId);
+    }
 
     // We intentionally ignore memberModalId in the Next.js router loop
     // to avoid Next.js triggering re-renders on push.

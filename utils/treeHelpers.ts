@@ -96,6 +96,8 @@ export function getFilteredTreeData(
   childrenList = childrenList.filter((c) => {
     if (hideMales && c.gender === "male") return false;
     if (hideFemales && c.gender === "female") return false;
+    // Khi ẩn nữ, cũng ẩn luôn con dâu/rể (is_in_law) để chỉ hiện đinh
+    if (hideFemales && c.is_in_law) return false;
     return true;
   });
 

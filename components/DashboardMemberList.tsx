@@ -44,7 +44,7 @@ export default function DashboardMemberList({
 
   // Initialize state from URL params
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") ?? "");
-  const [sortOption, setSortOption] = useState(() => searchParams.get("sort") ?? "updated_desc");
+  const [sortOption, setSortOption] = useState(() => searchParams.get("sort") ?? "generation_asc");
   const [filterOption, setFilterOption] = useState(() => searchParams.get("filter") ?? "all");
   const [generationFilter, setGenerationFilter] = useState(() => searchParams.get("gen") ?? "all");
   const [branchFilter, setBranchFilter] = useState(() => searchParams.get("branch") ?? "all");
@@ -66,7 +66,7 @@ export default function DashboardMemberList({
       if (val && val !== def) params.set(key, val); else params.delete(key);
     };
     set("q", searchTerm, "");
-    set("sort", sortOption, "updated_desc");
+    set("sort", sortOption, "generation_asc");
     set("filter", filterOption, "all");
     set("gen", generationFilter, "all");
     set("branch", branchFilter, "all");

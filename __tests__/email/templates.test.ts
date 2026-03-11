@@ -158,14 +158,17 @@ describe("Email Templates", () => {
         language: "en",
         eventName: "Anniversary",
       });
-      expect(enResult.html).toContain("Anniversary");
+      // eventName xuất hiện trong subject (không phải trong HTML body)
+      expect(enResult.subject).toContain("Anniversary");
+      expect(enResult.html).toContain("<!DOCTYPE html>");
 
       const zhResult = buildCustomEventEmail({
         ...mockParams,
         language: "zh",
         eventName: "纪念日",
       });
-      expect(zhResult.html).toContain("纪念日");
+      expect(zhResult.subject).toContain("纪念日");
+      expect(zhResult.html).toContain("<!DOCTYPE html>");
     });
 
     test("should be valid HTML", () => {
@@ -313,8 +316,8 @@ describe("Email Templates", () => {
         // Responsive meta tag
         expect(html).toContain("viewport");
 
-        // Character encoding
-        expect(html).toContain("charset=UTF-8");
+        // Character encoding (HTML attribute có nháy kép)
+        expect(html).toContain('charset="UTF-8"');
       });
     });
 

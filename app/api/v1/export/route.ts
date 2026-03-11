@@ -30,39 +30,27 @@ export async function GET(req: NextRequest) {
   let persons = personsRes.data ?? [];
   let relationships = relsRes.data ?? [];
 
-  // If rootId specified, collect subtree
+  // If rootId specified, collect subtree using pre-built adjacency maps (O(R) build + O(V) BFS)
   if (rootId) {
-    const personIds = new Set<string>();
-    const personsMap = new Map(persons.map((p) => [p.id, p]));
+    const spouseMap = new Map<string, string[]>();
+    const childrenMap = new Map<string, string[]>();
+    for (const r of relationships) {
+      if (r.type === "marriage") {
+        (spouseMap.get(r.person_a) ?? (spouseMap.set(r.person_a, []), spouseMap.get(r.person_a)!)).push(r.person_b);
+        (spouseMap.get(r.person_b) ?? (spouseMap.set(r.person_b, []), spouseMap.get(r.person_b)!)).push(r.person_a);
+      } else if (r.type === "biological_child" || r.type === "adopted_child") {
+        (childrenMap.get(r.person_a) ?? (childrenMap.set(r.person_a, []), childrenMap.get(r.person_a)!)).push(r.person_b);
+      }
+    }
 
-    // BFS: collect all descendants + spouses from rootId
+    const personIds = new Set<string>();
     const queue = [rootId];
     while (queue.length > 0) {
       const current = queue.shift()!;
       if (personIds.has(current)) continue;
       personIds.add(current);
-
-      // Add spouses
-      for (const r of relationships) {
-        if (r.type === "marriage") {
-          if (r.person_a === current && !personIds.has(r.person_b)) {
-            personIds.add(r.person_b);
-          }
-          if (r.person_b === current && !personIds.has(r.person_a)) {
-            personIds.add(r.person_a);
-          }
-        }
-      }
-
-      // Add children to queue
-      for (const r of relationships) {
-        if (
-          (r.type === "biological_child" || r.type === "adopted_child") &&
-          r.person_a === current
-        ) {
-          queue.push(r.person_b);
-        }
-      }
+      for (const sid of spouseMap.get(current) ?? []) personIds.add(sid);
+      for (const cid of childrenMap.get(current) ?? []) queue.push(cid);
     }
 
     persons = persons.filter((p) => personIds.has(p.id));

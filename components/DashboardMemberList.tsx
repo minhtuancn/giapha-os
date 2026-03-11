@@ -305,29 +305,15 @@ export default function DashboardMemberList({
   const familyGroups = useMemo(() => {
     if (!groupByFamily) return null;
     const personsById = new Map(sortedPersons.map((p) => [p.id, p]));
-    // Build parent→children from relationships
-    const childToParents = new Map<string, string[]>();
+    // Single-pass: build parent→children and spouse maps from relationships
     const parentToChildren = new Map<string, string[]>();
-    for (const r of relationships) {
-      if (r.type === "biological_child" || r.type === "adopted_child") {
-        const arr = parentToChildren.get(r.person_a) ?? [];
-        arr.push(r.person_b);
-        parentToChildren.set(r.person_a, arr);
-        const pa = childToParents.get(r.person_b) ?? [];
-        pa.push(r.person_a);
-        childToParents.set(r.person_b, pa);
-      }
-    }
-    // Build spouse map
     const spouseMap = new Map<string, string[]>();
     for (const r of relationships) {
-      if (r.type === "marriage") {
-        const sa = spouseMap.get(r.person_a) ?? [];
-        sa.push(r.person_b);
-        spouseMap.set(r.person_a, sa);
-        const sb = spouseMap.get(r.person_b) ?? [];
-        sb.push(r.person_a);
-        spouseMap.set(r.person_b, sb);
+      if (r.type === "biological_child" || r.type === "adopted_child") {
+        (parentToChildren.get(r.person_a) ?? (parentToChildren.set(r.person_a, []), parentToChildren.get(r.person_a)!)).push(r.person_b);
+      } else if (r.type === "marriage") {
+        (spouseMap.get(r.person_a) ?? (spouseMap.set(r.person_a, []), spouseMap.get(r.person_a)!)).push(r.person_b);
+        (spouseMap.get(r.person_b) ?? (spouseMap.set(r.person_b, []), spouseMap.get(r.person_b)!)).push(r.person_a);
       }
     }
     // A "family head" is anyone in filteredPersons who has children in filteredPersons
@@ -348,8 +334,9 @@ export default function DashboardMemberList({
       }
     }
     // Add persons that aren't heads, spouses, or children as standalone
+    const headIds = new Set(groups.map((g) => g.head.id));
     const standalone = sortedPersons.filter(
-      (p) => !groups.some((g) => g.head.id === p.id) && !includedAsChild.has(p.id) && !includedAsSpouse.has(p.id),
+      (p) => !headIds.has(p.id) && !includedAsChild.has(p.id) && !includedAsSpouse.has(p.id),
     );
     return { groups, standalone };
   }, [groupByFamily, sortedPersons, relationships]);

@@ -388,8 +388,10 @@ export default function RelationshipManager({
           gender: child.gender,
         };
         if (child.birthYear.trim() !== "") {
-          const year = parseInt(child.birthYear);
-          if (!isNaN(year)) personPayload.birth_year = year;
+          const year = Number(child.birthYear.trim());
+          if (Number.isInteger(year) && year > 1000 && year <= new Date().getFullYear()) {
+            personPayload.birth_year = year;
+          }
         }
         if (personGeneration != null) {
           personPayload.generation = personGeneration + 1;

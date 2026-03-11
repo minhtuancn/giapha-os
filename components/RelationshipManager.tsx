@@ -279,7 +279,10 @@ export default function RelationshipManager({
         const personResponse = await apiClient.post("/api/v1/persons/create", {
           full_name: child.name.trim(),
           gender: child.gender,
-          birth_year: child.birthYear.trim() !== "" ? parseInt(child.birthYear) : undefined,
+          birth_year: (() => {
+            const y = Number(child.birthYear.trim());
+            return child.birthYear.trim() !== "" && Number.isInteger(y) && y > 1000 && y <= new Date().getFullYear() ? y : undefined;
+          })(),
           ...(personGeneration != null ? { generation: personGeneration + 1 } : {}),
         });
 

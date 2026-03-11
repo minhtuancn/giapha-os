@@ -45,11 +45,17 @@ export async function GET(req: NextRequest) {
 
     const personIds = new Set<string>();
     const queue = [rootId];
-    while (queue.length > 0) {
+    while (queue.length > 0 && personIds.size < 10_000) {
       const current = queue.shift()!;
       if (personIds.has(current)) continue;
       personIds.add(current);
-      for (const sid of spouseMap.get(current) ?? []) personIds.add(sid);
+      // Duyệt cả vợ/chồng để tìm con chung của họ
+      for (const sid of spouseMap.get(current) ?? []) {
+        if (!personIds.has(sid)) {
+          personIds.add(sid);
+          queue.push(sid);
+        }
+      }
       for (const cid of childrenMap.get(current) ?? []) queue.push(cid);
     }
 

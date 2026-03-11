@@ -67,12 +67,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if relationship already exists
-    const { data: existingRel } = await supabase
-      .from("relationships")
-      .select("id")
-      .or(`and(person_a.eq.${person_a},person_b.eq.${person_b}),and(person_a.eq.${person_b},person_b.eq.${person_a})`)
-      .single();
+    // Check if relationship already exists (kiểm tra cả hai chiều)
+    const [{ data: fwd }, { data: rev }] = await Promise.all([
+      supabase.from("relationships").select("id").eq("person_a", person_a).eq("person_b", person_b).maybeSingle(),
+      supabase.from("relationships").select("id").eq("person_a", person_b).eq("person_b", person_a).maybeSingle(),
+    ]);
+    const existingRel = fwd ?? rev;
 
     if (existingRel) {
       return errorResponse(

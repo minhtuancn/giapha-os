@@ -157,6 +157,9 @@ export default function BaseToolbar({
                     if (hide) {
                       setHideDau(true);
                       setHideRes(true);
+                    } else {
+                      setHideDau(false);
+                      setHideRes(false);
                     }
                   }}
                   className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"

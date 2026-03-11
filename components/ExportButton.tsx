@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import apiClient from "@/utils/api/client";
 import { useDashboard } from "./DashboardContext";
 
 export default function ExportButton() {
@@ -37,22 +38,25 @@ export default function ExportButton() {
       setIsExporting(true);
       setShowMenu(false);
       setError(null);
-      const url = rootId
+      const endpoint = rootId
         ? `/api/v1/export?rootId=${encodeURIComponent(rootId)}`
         : "/api/v1/export";
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Lỗi khi xuất dữ liệu");
-      const data = await res.json();
-      const blob = new Blob([JSON.stringify(data, null, 2)], {
+      const res = await apiClient.get<unknown>(endpoint);
+      if (res.error) throw new Error("Lỗi khi xuất dữ liệu");
+      const blob = new Blob([JSON.stringify(res.data, null, 2)], {
         type: "application/json",
       });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `giapha-data-${rootId ? "nhanh" : "all"}-${new Date().toISOString().split("T")[0]}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(a.href);
+      const objectUrl = URL.createObjectURL(blob);
+      try {
+        const a = document.createElement("a");
+        a.href = objectUrl;
+        a.download = `giapha-data-${rootId ? "nhanh" : "all"}-${new Date().toISOString().split("T")[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
     } catch (err) {
       console.error("Export JSON error:", err);
       setError("Đã xảy ra lỗi khi xuất dữ liệu. Vui lòng thử lại.");

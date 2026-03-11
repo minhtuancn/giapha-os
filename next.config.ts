@@ -17,6 +17,23 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      // Supabase API + storage + realtime
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.resend.com",
+      // Next.js runtime + Vercel analytics
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      // Tailwind inline styles + avatar images from Supabase Storage
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://*.supabase.co",
+      "font-src 'self'",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; "),
+  },
 ];
 
 const nextConfig: NextConfig = {

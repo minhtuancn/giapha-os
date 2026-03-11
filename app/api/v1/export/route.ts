@@ -14,6 +14,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Chỉ admin và editor mới được xuất dữ liệu
+  if (!["admin", "editor"].includes(auth.userRole ?? "")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const rootId = req.nextUrl.searchParams.get("rootId");
   const supabase = createServiceRoleClient();
 

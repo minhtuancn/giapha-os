@@ -60,13 +60,13 @@ export default function FamilyTree({
       const nodes = containerRef.current.querySelectorAll(".node-container");
       if (labels.length === 0 || nodes.length === 0) return;
 
-      // Find the top offset of each level
+      // Find the top offset of each level (single containerRect call)
       const levelTops = new Map<number, number>();
+      const containerRect = containerRef.current!.getBoundingClientRect();
+      const scrollTop = containerRef.current!.scrollTop;
       nodes.forEach((node) => {
         const level = parseInt(node.getAttribute("data-level") ?? "0");
-        const rect = node.getBoundingClientRect();
-        const containerRect = containerRef.current!.getBoundingClientRect();
-        const top = rect.top - containerRect.top + containerRef.current!.scrollTop;
+        const top = node.getBoundingClientRect().top - containerRect.top + scrollTop;
         if (!levelTops.has(level) || top < levelTops.get(level)!) {
           levelTops.set(level, top);
         }
@@ -212,22 +212,23 @@ export default function FamilyTree({
     );
   };
 
-  // Collect generation labels from the tree data
+  // Collect generation labels — share one visited Set across siblings (O(V) not O(V^2))
   const generationLabels = useMemo(() => {
     const labels = new Map<number, number>(); // level -> generation number
-    const collectGenerations = (personId: string, visited: Set<string>, level: number) => {
+    const visited = new Set<string>();
+    const collectGenerations = (personId: string, level: number) => {
       if (visited.has(personId)) return;
       visited.add(personId);
       const person = personsMap.get(personId);
       if (person?.generation != null && !labels.has(level)) {
         labels.set(level, person.generation);
       }
-      const data = getTreeData(personId);
-      for (const child of data.children) {
-        collectGenerations(child.id, new Set(visited), level + 1);
+      const children = adj.childrenByPersonId.get(personId) ?? [];
+      for (const child of children) {
+        collectGenerations(child.id, level + 1);
       }
     };
-    roots.forEach((root) => collectGenerations(root.id, new Set(), 0));
+    roots.forEach((root) => collectGenerations(root.id, 0));
     return labels;
   }, [roots, personsMap, adj, hideRes, hideDau, hideMales, hideFemales]);
 

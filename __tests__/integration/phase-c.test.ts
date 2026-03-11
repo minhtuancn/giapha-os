@@ -215,13 +215,16 @@ describe("Kinship Relationship Calculations", () => {
 // ============================================================================
 
 describe("Member CRUD Operations with Database", () => {
-  const createMockSupabaseClient = () => ({
-    from: (table: string) => ({
-      select: () => ({ data: [] }),
-      insert: () => ({ data: null }),
-      update: () => ({ eq: () => ({ data: null }) }),
-    }),
-  });
+  // Chainable mock — tất cả method đều trả về cùng object để chain vô hạn
+  const createMockSupabaseClient = () => {
+    const chainable = (): Record<string, jest.Mock> => {
+      const obj: Record<string, jest.Mock> = {};
+      const ALL = ["select", "insert", "update", "delete", "upsert", "eq", "neq", "ilike", "like", "in", "order", "limit", "range", "single", "maybeSingle", "filter", "or", "not"];
+      ALL.forEach((m) => { obj[m] = jest.fn(() => obj); });
+      return obj;
+    };
+    return { from: jest.fn(() => chainable()) };
+  };
 
   const mockSupabase = createMockSupabaseClient();
 
@@ -312,6 +315,10 @@ describe("Member CRUD Operations with Database", () => {
         if (!invalid.full_name) throw new Error("Name required");
         if (invalid.gender && !["M", "F"].includes(invalid.gender))
           throw new Error("Invalid gender");
+        if (invalid.birth_date_solar && !/^\d{4}-\d{2}-\d{2}$/.test(invalid.birth_date_solar))
+          throw new Error("Invalid birth_date_solar format");
+        if (invalid.birth_date_solar === null && invalid.birth_date_lunar === null)
+          throw new Error("At least one birth date is required");
       }).toThrow();
     });
   });

@@ -5,6 +5,27 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi nhận t�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [1.7.0-rc.1] - 2026-03-11
+
+### Bảo mật
+- **Phân quyền export** — Chỉ admin/editor mới được xuất JSON gia phả
+- **Content-Security-Policy** — Thêm CSP header vào tất cả responses
+- **Fix filter injection** — Relationships: thay `.or()` string interpolation bằng 2 query `.eq()` riêng
+- **Cảnh báo Zalo secret** — Log warning rõ ràng khi `ZALO_OA_SECRET` chưa cấu hình
+
+### Sửa lỗi
+- **Export BFS** — Spouse được đưa vào queue để duyệt con chung, giới hạn 10k node
+- **Auth header export** — Dùng `apiClient` thay `fetch` thô để tự gắn Bearer token
+- **URL memory leak** — `URL.revokeObjectURL` trong `finally` block
+- **Bộ lọc "Ẩn nữ"** — Bỏ check tự reset `hideDau`/`hideRes` về false
+- **Năm sinh validation** — Dùng `Number()` + validate range thay `parseInt()`
+
+### Kiểm thử
+- Thêm 20 test cases cho `treeHelpers.ts` — 100% pass
+- Tổng: 238 tests (233 pass, 5 lỗi pre-existing trong DB mock và Email i18n)
+
+---
+
 ## [1.7.0-beta.1] - 2026-03-10
 
 ### Thêm mới

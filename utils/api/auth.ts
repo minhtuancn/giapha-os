@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
-import { createServiceRoleClient } from "@/utils/supabase/api";
+import { getAuth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 
 interface AuthResult {
   valid: boolean;
@@ -15,7 +16,7 @@ interface AuthResult {
 export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
   try {
     const authHeader = request.headers.get("authorization");
-    
+
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return {
         valid: false,
@@ -31,11 +32,11 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
       };
     }
 
-    // Verify token with Supabase
-    const supabase = createServiceRoleClient();
-    const { data, error } = await supabase.auth.getUser(token);
+    // Verify token using the configured auth provider
+    const auth = getAuth();
+    const { user, error } = await auth.getUser(token);
 
-    if (error || !data.user) {
+    if (error || !user) {
       return {
         valid: false,
         error: "Invalid or expired token",
@@ -43,10 +44,11 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
     }
 
     // Fetch user role from profile
-    const { data: profile } = await supabase
+    const db = getDb();
+    const { data: profile } = await db
       .from("profiles")
       .select("role, account_status")
-      .eq("id", data.user.id)
+      .eq("id", user.id)
       .single();
 
     // Check if account is suspended or deleted
@@ -59,7 +61,7 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
 
     return {
       valid: true,
-      userId: data.user.id,
+      userId: user.id,
       userRole: profile?.role || "member",
     };
   } catch (error) {

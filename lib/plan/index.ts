@@ -15,10 +15,14 @@ export async function checkMemberLimit(): Promise<{ allowed: boolean; current: n
   const tier = await getPlanTier();
   if (tier === "pro") return { allowed: true, current: 0, max: Infinity };
   const db = getDb();
-  const { count } = await db
+  const { count, error } = await db
     .from("persons")
     .select("id", { count: "exact", head: true })
     .execute();
+  if (error) {
+    console.error("Failed to count members:", error);
+    return { allowed: false, current: 0, max: FREE_LIMITS.maxMembers };
+  }
   const current = count ?? 0;
   return { allowed: current < FREE_LIMITS.maxMembers, current, max: FREE_LIMITS.maxMembers };
 }

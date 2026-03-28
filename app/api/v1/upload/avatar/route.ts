@@ -30,6 +30,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
+    if (file.size > MAX_SIZE) {
+      return NextResponse.json(
+        { error: "File too large (max 5 MB)", code: "FILE_TOO_LARGE" },
+        { status: 413 }
+      );
+    }
+
     const buffer = Buffer.from(await file.arrayBuffer());
     const resized = await sharp(buffer)
       .resize(600, 600, { fit: "inside", withoutEnlargement: true })

@@ -25,7 +25,9 @@ export async function GET(request: NextRequest) {
   try {
     const url = new URL(request.url);
     const limit = parseInt(url.searchParams.get("limit") || "10000");
-    const orderBy = url.searchParams.get("order_by") || "created_at";
+    const SORTABLE_FIELDS = ["created_at", "full_name", "birth_year", "generation", "death_year", "birth_order"];
+    const rawOrderBy = url.searchParams.get("order_by") || "created_at";
+    const orderBy = SORTABLE_FIELDS.includes(rawOrderBy) ? rawOrderBy : "created_at";
     const orderDir = url.searchParams.get("order_direction") || "asc";
 
     const db = getDb();

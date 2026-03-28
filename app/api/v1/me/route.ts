@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -22,15 +22,15 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
     const [profileRes, prefsRes] = await Promise.all([
-      supabase
+      db
         .from("profiles")
         .select("id, role, is_active, account_status, linked_person_id, onboarding_completed")
         .eq("id", auth.userId!)
         .single(),
-      supabase
+      db
         .from("user_preferences")
         .select("default_root_person_id, default_branch_id, tree_view_mode")
         .eq("user_id", auth.userId!)

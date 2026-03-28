@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -26,17 +26,16 @@ export async function GET(
   try {
     const { id } = await params;
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
-    const { data: details, error } = await supabase
+    const { data: details, error } = await db
       .from("person_details_private")
       .select("*")
       .eq("person_id", id)
-      .single();
+      .maybeSingle();
 
-    if (error && error.code !== "PGRST116") {
-      // PGRST116 = no rows found, which is acceptable
-      console.error("Supabase error:", error);
+    if (error) {
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to fetch details", "DB_ERROR", 500);
     }
 
@@ -65,10 +64,10 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
     // Upsert person_details_private (insert if not exists, update if exists)
-    const { data: result, error } = await supabase
+    const { data: result, error } = await db
       .from("person_details_private")
       .upsert(
         {
@@ -81,7 +80,7 @@ export async function PATCH(
       .single();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to update details", "DB_ERROR", 500);
     }
 

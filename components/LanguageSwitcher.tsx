@@ -51,7 +51,8 @@ export default function LanguageSwitcher() {
 
   function switchLocale(locale: Locale) {
     // eslint-disable-next-line react-hooks/immutability
-    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; SameSite=Lax; Secure`;
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; SameSite=Lax${secure}`;
     setCurrent(locale);
     setOpen(false);
     router.refresh();

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getMessages } from "next-intl/server";
 import config from "./config";
 import ThemeProvider from "@/components/ThemeProvider";
 import "./globals.css";
@@ -25,6 +25,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const messages = await getMessages();
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -48,7 +49,7 @@ export default async function RootLayout({
         className={`${inter.variable} ${playfair.variable} font-sans antialiased relative dark:bg-stone-900 dark:text-stone-100`}
       >
         <ThemeProvider>
-            <NextIntlClientProvider>{children}</NextIntlClientProvider>
+            <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>
           </ThemeProvider>
       </body>
     </html>

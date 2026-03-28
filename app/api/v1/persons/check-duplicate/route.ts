@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -34,10 +34,10 @@ export async function GET(request: Request) {
       );
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
     // Build query
-    let query = supabase
+    let query = db
       .from("persons")
       .select("id, full_name, birth_year, gender")
       .ilike("full_name", `%${name.trim()}%`)
@@ -51,10 +51,10 @@ export async function GET(request: Request) {
       }
     }
 
-    const { data: duplicates, error } = await query;
+    const { data: duplicates, error } = await query.execute();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to check duplicates", "DB_ERROR", 500);
     }
 

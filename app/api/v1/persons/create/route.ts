@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
     const personData: Record<string, any> = {
       full_name: full_name.trim(),
@@ -57,14 +57,14 @@ export async function POST(request: Request) {
       }
     }
 
-    const { data: newPerson, error } = await supabase
+    const { data: newPerson, error } = await db
       .from("persons")
       .insert([personData])
       .select("id, full_name, gender, birth_year")
       .single();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to create person", "DB_ERROR", 500);
     }
 

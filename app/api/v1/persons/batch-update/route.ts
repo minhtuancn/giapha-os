@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -46,7 +46,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
     let successCount = 0;
     const errors: Array<{ id: string; error: string }> = [];
 
@@ -72,13 +72,14 @@ export async function PATCH(request: Request) {
           return { id, success: false, error: "No updatable fields provided" };
         }
 
-        const { error } = await supabase
+        const { error } = await db
           .from("persons")
           .update(safeUpdate)
-          .eq("id", id);
+          .eq("id", id)
+          .execute();
 
         if (error) {
-          return { id, success: false, error: error.message };
+          return { id, success: false, error };
         }
         return { id, success: true };
       });

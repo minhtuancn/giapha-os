@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -35,18 +35,19 @@ export async function GET(request: Request) {
       );
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
     const searchTerm = `%${q.trim()}%`;
 
     // Search using ilike for case-insensitive partial matching
-    const { data: persons, error } = await supabase
+    const { data: persons, error } = await db
       .from("persons")
       .select("id, full_name, birth_year, gender, avatar_url, generation")
       .ilike("full_name", searchTerm)
-      .limit(limit);
+      .limit(limit)
+      .execute();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to search persons", "DB_ERROR", 500);
     }
 

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -54,9 +54,9 @@ export async function GET(
 
   try {
     const { id } = await params;
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
-    const { data: person, error } = await supabase
+    const { data: person, error } = await db
       .from("persons")
       .select("*")
       .eq("id", id)
@@ -105,9 +105,9 @@ export async function PATCH(
       updateData.full_name = (updateData.full_name as string).trim();
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
-    const { data: updated, error } = await supabase
+    const { data: updated, error } = await db
       .from("persons")
       .update(updateData)
       .eq("id", id)
@@ -115,7 +115,7 @@ export async function PATCH(
       .single();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to update person", "DB_ERROR", 500);
     }
 

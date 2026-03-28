@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -20,11 +20,12 @@ export async function GET(request: Request) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  const supabase = createApiSupabaseClient();
+  const db = getDb();
 
-  const { data: persons, error } = await supabase
+  const { data: persons, error } = await db
     .from("persons")
-    .select("id, gender, generation, is_deceased");
+    .select("id, gender, generation, is_deceased")
+    .execute();
 
   if (error) {
     return errorResponse(request, "Failed to fetch statistics", "DB_ERROR", 500);

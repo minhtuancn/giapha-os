@@ -1,4 +1,4 @@
-import { createPublicClient } from "@/utils/supabase/public";
+import { getDb } from "@/lib/db";
 import JoinForm from "./JoinForm";
 import config from "@/app/config";
 import Link from "next/link";
@@ -9,10 +9,10 @@ interface Props {
 
 export default async function JoinPage({ params }: Props) {
   const { token } = await params;
-  const supabase = createPublicClient();
+  const db = getDb();
 
   // Verify token is valid
-  const { data: inv } = await supabase
+  const { data: inv } = await db
     .from("invitations")
     .select("id, branch_id, role, email, max_uses, uses_count, expires_at")
     .eq("token", token)

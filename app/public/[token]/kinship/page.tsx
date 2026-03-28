@@ -1,5 +1,4 @@
 import config from "@/app/config";
-import { createPublicClient } from "@/utils/supabase/public";
 import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 import { ArrowLeft, TreePine, Users } from "lucide-react";
@@ -13,11 +12,11 @@ interface PageProps {
 export default async function PublicKinshipPage({ params }: PageProps) {
   const { token } = await params;
 
-  const supabase = createPublicClient();
+  const db = getDb();
 
   const [{ data: tokenSetting }, { data: enabledSetting }] = await Promise.all([
-    supabase.from("family_settings").select("setting_value").eq("setting_key", "public_share_token").maybeSingle(),
-    supabase.from("family_settings").select("setting_value").eq("setting_key", "public_share_enabled").maybeSingle(),
+    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_token").maybeSingle(),
+    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_enabled").maybeSingle(),
   ]);
 
   const isEnabled = enabledSetting?.setting_value === "true";
@@ -41,7 +40,6 @@ export default async function PublicKinshipPage({ params }: PageProps) {
     );
   }
 
-  const db = getDb();
   const [{ data: persons }, { data: relationships }] = await Promise.all([
     db
       .from("persons")

@@ -2,24 +2,21 @@ import Footer from "@/components/Footer";
 import LandingHero from "@/components/LandingHero";
 import PublicDashboard from "@/components/PublicDashboard";
 import PublicHeader from "@/components/PublicHeader";
-import { createPublicClient } from "@/utils/supabase/public";
 import { getDb } from "@/lib/db";
 import { computeEvents } from "@/utils/eventHelpers";
 import config from "./config";
 import { headers } from "next/headers";
 
 async function getPublicDashboardData() {
-  const supabase = createPublicClient();
+  const db = getDb();
 
-  const { data: setting } = await supabase
+  const { data: setting } = await db
     .from("family_settings")
     .select("setting_value")
     .eq("setting_key", "public_dashboard_enabled")
     .maybeSingle();
 
   if (setting?.setting_value !== "true") return null;
-
-  const db = getDb();
 
   const [membersRes, announcementsRes] = await Promise.all([
     db
@@ -29,13 +26,14 @@ async function getPublicDashboardData() {
       )
       .order("created_at", { ascending: false })
       .execute(),
-    supabase
+    db
       .from("announcements")
       .select("*")
       .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false })
-      .limit(10),
+      .limit(10)
+      .execute(),
   ]);
 
   const persons = membersRes.data ?? [];
@@ -50,9 +48,10 @@ async function getPublicDashboardData() {
     totalDeceased: persons.filter((p) => p.is_deceased).length,
   };
 
-  const { count: branchCount } = await supabase
+  const { count: branchCount } = await db
     .from("branches")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    .execute();
   stats.totalBranches = branchCount ?? 0;
 
   const allEvents = computeEvents(persons);

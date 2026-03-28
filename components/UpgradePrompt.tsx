@@ -14,9 +14,9 @@ export default function UpgradePrompt({ type, max, featureName, onClose }: Upgra
   const t = useTranslations("pricing");
 
   const message = type === "members"
-    ? t("maxMembers", { max })
+    ? t("maxMembers", { max: max ?? 50 })
     : type === "generations"
-      ? t("maxGenerations", { max })
+      ? t("maxGenerations", { max: max ?? 5 })
       : `${featureName} — ${t("proFeature")}`;
 
   return (

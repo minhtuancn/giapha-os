@@ -1,4 +1,5 @@
 import MemberForm from "@/components/MemberForm";
+import { getDb } from "@/lib/db";
 import { getProfile, getSupabase } from "@/utils/supabase/queries";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -28,10 +29,11 @@ export default async function EditMemberPage({ params }: PageProps) {
     );
   }
 
+  const db = getDb();
   const supabase = await getSupabase();
 
   // Fetch Public Data
-  const { data: person, error } = await supabase
+  const { data: person, error } = await db
     .from("persons")
     .select("*")
     .eq("id", id)

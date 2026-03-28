@@ -67,6 +67,7 @@ export interface UpdateBuilder<T = any> {
 
 export interface DeleteBuilder<T = any> {
   eq(column: string, value: any): DeleteBuilder<T>;
+  neq(column: string, value: any): DeleteBuilder<T>;
   execute(): Promise<QueryResult<T>>;
 }
 

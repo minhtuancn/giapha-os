@@ -1,3 +1,4 @@
+import { getDb } from "@/lib/db";
 import { getTodayLunar } from "@/utils/dateHelpers";
 import { computeEvents } from "@/utils/eventHelpers";
 import { getIsAdmin, getSupabase } from "@/utils/supabase/queries";
@@ -50,14 +51,16 @@ const eventTypeConfig = {
 
 export default async function DashboardLaunchpad() {
   const isAdmin = await getIsAdmin();
+  const db = getDb();
   const supabase = await getSupabase();
 
   /* ── Fetch members + events data ─────────────────────────────── */
-  const { data: persons } = await supabase
+  const { data: persons } = await db
     .from("persons")
     .select(
       "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, gender, created_at, avatar_url",
-    );
+    )
+    .execute();
 
   const { data: customEvents } = await supabase
     .from("custom_events")

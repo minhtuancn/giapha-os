@@ -1,21 +1,23 @@
-import { getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
 import type { Person } from "@/types";
 import MapViewWrapper from "@/components/MapViewWrapper";
 
 export default async function MapPage() {
-  const supabase = await getSupabase();
+  const db = getDb();
 
   const [withLocationRes, withoutLocationRes] = await Promise.all([
-    supabase
+    db
       .from("persons")
       .select("*")
       .not("place_of_birth", "is", null)
-      .order("full_name", { ascending: true }),
-    supabase
+      .order("full_name", { ascending: true })
+      .execute(),
+    db
       .from("persons")
       .select("*")
       .is("place_of_birth", null)
-      .order("full_name", { ascending: true }),
+      .order("full_name", { ascending: true })
+      .execute(),
   ]);
 
   const withLocation: Person[] = withLocationRes.data ?? [];

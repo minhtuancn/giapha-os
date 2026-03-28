@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServiceRoleClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { verifyAuth } from "@/utils/api/auth";
 
 /**
@@ -17,6 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = authResult.userId!;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let body: any;
     try {
       body = await request.json();
@@ -43,11 +44,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = createServiceRoleClient();
+    const db = getDb();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from("notification_tokens")
-      .upsert([
+      .upsert(
         {
           user_id: userId,
           token,
@@ -57,7 +58,8 @@ export async function POST(request: NextRequest) {
           is_active: true,
           last_used_at: new Date().toISOString(),
         },
-      ], { onConflict: "token" })
+        { onConflict: "token" }
+      )
       .select("id, token, platform, created_at")
       .single();
 
@@ -102,13 +104,14 @@ export async function GET(request: NextRequest) {
     }
 
     const userId = authResult.userId!;
-    const supabase = createServiceRoleClient();
+    const db = getDb();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from("notification_tokens")
       .select("id, token, platform, device_name, is_active, last_used_at, created_at")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .execute();
 
     if (error) {
       console.error("Token list error:", error);
@@ -159,13 +162,14 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const supabase = createServiceRoleClient();
+    const db = getDb();
 
-    const { error } = await supabase
+    const { error } = await db
       .from("notification_tokens")
       .delete()
       .eq("user_id", userId)
-      .eq("token", token);
+      .eq("token", token)
+      .execute();
 
     if (error) {
       console.error("Token deletion error:", error);

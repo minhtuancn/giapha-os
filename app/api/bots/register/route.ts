@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabase, getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
 import { setWebhook, deleteWebhook, getBotInfo } from "@/utils/bot/telegram";
 
 export async function POST(req: NextRequest) {
@@ -17,14 +18,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing branchId or botToken" }, { status: 400 });
   }
 
+  const db = getDb();
+
   if (action === "deregister") {
     await deleteWebhook(botToken);
-    const supabase = await getSupabase();
-    await supabase
+    await db
       .from("branch_bots")
       .update({ webhook_registered: false })
       .eq("branch_id", branchId)
-      .eq("platform", "telegram");
+      .eq("platform", "telegram")
+      .execute();
     return NextResponse.json({ ok: true });
   }
 
@@ -50,8 +53,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: result.description }, { status: 400 });
   }
 
-  const supabase = await getSupabase();
-  await supabase.from("branch_bots").upsert(
+  await db.from("branch_bots").upsert(
     {
       branch_id: branchId,
       platform: "telegram",
@@ -62,7 +64,7 @@ export async function POST(req: NextRequest) {
       is_active: true,
     },
     { onConflict: "branch_id,platform" },
-  );
+  ).execute();
 
   return NextResponse.json({ ok: true, username: botInfo.username, webhookUrl });
 }

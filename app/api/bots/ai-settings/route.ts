@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabase, getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   const isAdmin = await getIsAdmin();
@@ -21,9 +22,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing branchId" }, { status: 400 });
   }
 
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("branch_bots")
     .update({
       ai_enabled: aiFields.ai_enabled ?? false,
@@ -34,10 +35,11 @@ export async function POST(req: NextRequest) {
       ai_system_prompt: aiFields.ai_system_prompt || null,
     })
     .eq("branch_id", branchId)
-    .eq("platform", "telegram");
+    .eq("platform", "telegram")
+    .execute();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabase, getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   const isAdmin = await getIsAdmin();
@@ -11,8 +12,6 @@ export async function POST(req: NextRequest) {
     platform_ai_base_url?: string;
   };
 
-  const supabase = await getSupabase();
-
   const upserts = Object.entries(body)
     .filter(([, v]) => v !== undefined)
     .map(([key, value]) => ({ setting_key: key, setting_value: value as string }));
@@ -21,12 +20,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No settings provided" }, { status: 400 });
   }
 
-  const { error } = await supabase
-    .from("family_settings")
-    .upsert(upserts, { onConflict: "setting_key" });
+  // Upsert each setting individually since the adapter upsert takes a single record
+  const db = getDb();
+  for (const upsert of upserts) {
+    const { error } = await db
+      .from("family_settings")
+      .upsert(upsert, { onConflict: "setting_key" })
+      .execute();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) {
+      return NextResponse.json({ error }, { status: 500 });
+    }
   }
 
   return NextResponse.json({ ok: true });

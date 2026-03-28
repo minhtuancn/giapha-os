@@ -1,13 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getProfile } from "@/utils/supabase/queries";
-
-function getServiceSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  );
-}
+import { getDb } from "@/lib/db";
 
 async function requireAdmin() {
   const profile = await getProfile();
@@ -20,15 +13,15 @@ export async function GET() {
   const profile = await requireAdmin();
   if (!profile) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const supabase = getServiceSupabase();
-  const { data: subscription, error } = await supabase
+  const db = getDb();
+  const { data: subscription, error } = await db
     .from("subscriptions")
     .select("*")
     .eq("is_active", true)
-    .single();
+    .maybeSingle();
 
-  if (error && error.code !== "PGRST116") {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
 
   return NextResponse.json({ subscription: subscription ?? null });
@@ -45,10 +38,10 @@ export async function POST(req: Request) {
     expires_at?: string | null;
   };
 
-  const supabase = getServiceSupabase();
+  const db = getDb();
 
   // Deactivate current subscription first
-  await supabase.from("subscriptions").update({ is_active: false }).eq("is_active", true);
+  await db.from("subscriptions").update({ is_active: false }).eq("is_active", true).execute();
 
   const planLimits: Record<string, number> = {
     free: 0,
@@ -60,7 +53,7 @@ export async function POST(req: Request) {
   const limit =
     body.ai_requests_limit !== undefined ? body.ai_requests_limit : (planLimits[plan] ?? 0);
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("subscriptions")
     .insert({
       plan,
@@ -77,7 +70,7 @@ export async function POST(req: Request) {
     .select()
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error }, { status: 500 });
   return NextResponse.json({ ok: true, subscription: data });
 }
 
@@ -86,12 +79,13 @@ export async function PUT() {
   const profile = await requireAdmin();
   if (!profile) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const supabase = getServiceSupabase();
-  const { error } = await supabase
+  const db = getDb();
+  const { error } = await db
     .from("subscriptions")
     .update({ ai_requests_used: 0 })
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .execute();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

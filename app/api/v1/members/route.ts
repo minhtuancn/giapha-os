@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { NextRequest } from "next/server";
 
@@ -31,15 +31,34 @@ export async function GET(request: NextRequest) {
   const gender = searchParams.get("gender");
   const search = searchParams.get("search");
 
-  // Keep using createApiSupabaseClient for this query because the adapter
-  // does not support Supabase's { count: "exact" } option on the initial select.
-  const supabase = createApiSupabaseClient();
+  const db = getDb();
 
-  let query = supabase
+  // Count query
+  let countQuery = db
+    .from("persons")
+    .select("id", { count: "exact", head: true });
+
+  if (generation) {
+    countQuery = countQuery.eq("generation", parseInt(generation, 10));
+  }
+  if (gender) {
+    countQuery = countQuery.eq("gender", gender);
+  }
+  if (search) {
+    countQuery = countQuery.ilike("full_name", `%${search}%`);
+  }
+
+  const { count, error: countError } = await countQuery.execute();
+
+  if (countError) {
+    return errorResponse(request, "Failed to fetch members", "DB_ERROR", 500);
+  }
+
+  // Data query
+  let query = db
     .from("persons")
     .select(
       "id, full_name, birth_year, death_year, gender, generation, is_deceased, is_in_law, avatar_url",
-      { count: "exact" },
     )
     .order("generation", { ascending: true })
     .order("birth_year", { ascending: true, nullsFirst: false })
@@ -55,7 +74,7 @@ export async function GET(request: NextRequest) {
     query = query.ilike("full_name", `%${search}%`);
   }
 
-  const { data, error, count } = await query;
+  const { data, error } = await query.execute();
 
   if (error) {
     return errorResponse(request, "Failed to fetch members", "DB_ERROR", 500);

@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -66,16 +66,16 @@ export async function POST(request: NextRequest) {
       personData.full_name = (personData.full_name as string).trim();
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
-    const { data: newPerson, error } = await supabase
+    const { data: newPerson, error } = await db
       .from("persons")
       .insert([personData])
       .select("*")
       .single();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to create person", "DB_ERROR", 500);
     }
 

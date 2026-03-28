@@ -567,7 +567,7 @@ export default function RelationshipManager({
                           <select
                             value={rel.marriage_order ?? 1}
                             onChange={(e) => handleUpdateMarriageOrder(rel.id, parseInt(e.target.value))}
-                            className="text-xs text-rose-600 border border-rose-200 rounded px-1 py-1 bg-white cursor-pointer"
+                            className="text-xs text-rose-600 border border-rose-200 rounded px-1 py-1 bg-white dark:bg-stone-800 cursor-pointer"
                             title="Thứ tự vợ/chồng"
                           >
                             {[1,2,3,4,5].map(n => (
@@ -695,7 +695,7 @@ export default function RelationshipManager({
                 placeholder="VD: Vợ cả, Vợ hai, Chồng trước..."
                 value={newRelNote}
                 onChange={(e) => setNewRelNote(e.target.value)}
-                className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border mb-3 transition-colors"
+                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border mb-3 transition-colors"
               />
             </div>
 
@@ -720,7 +720,7 @@ export default function RelationshipManager({
                         | "godchild",
                     )
                   }
-                  className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
                 >
                   <optgroup label="Quan hệ chính">
                     <option value="parent">Người này là Con của...</option>
@@ -762,7 +762,7 @@ export default function RelationshipManager({
                   onChange={(e) =>
                     setNewRelType(e.target.value as RelationshipType)
                   }
-                  className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
                 >
                   <option value="biological_child">Con ruột</option>
                   <option value="adopted_child">Con nuôi</option>
@@ -779,14 +779,14 @@ export default function RelationshipManager({
                 placeholder="Nhập tên để tìm..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
+                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
               />
               {/* Search Results Dropdown */}
               {(searchResults.length > 0 ||
                 (searchTerm.length === 0 &&
                   !selectedTargetId &&
                   recentMembers.length > 0)) && (
-                <div className="mt-2 bg-white border border-stone-200 rounded-md shadow-lg max-h-[250px] overflow-y-auto">
+                <div className="mt-2 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-md shadow-lg max-h-[250px] overflow-y-auto">
                   <div className="px-3 py-1.5 bg-stone-100 text-[10px] font-bold text-stone-500 uppercase tracking-wide border-b border-stone-200 sticky top-0 z-10">
                     {searchResults.length > 0
                       ? "Kết quả tìm kiếm"
@@ -859,7 +859,7 @@ export default function RelationshipManager({
                   setSearchTerm("");
                   setNewRelNote("");
                 }}
-                className="px-4 py-2 sm:py-2.5 bg-white border border-stone-300 text-stone-700 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
+                className="px-4 py-2 sm:py-2.5 bg-white dark:bg-stone-800 border border-stone-300 text-stone-700 dark:text-stone-200 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
               >
                 Hủy
               </button>
@@ -883,7 +883,7 @@ export default function RelationshipManager({
               <select
                 value={selectedSpouseId}
                 onChange={(e) => setSelectedSpouseId(e.target.value)}
-                className="flex-1 bg-white text-stone-900 placeholder-stone-400 text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 sm:p-2.5 border transition-colors"
+                className="flex-1 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 sm:p-2.5 border transition-colors"
               >
                 <option value="unknown">
                   Không rõ (hoặc Vợ/Chồng khác chưa thêm)
@@ -915,7 +915,7 @@ export default function RelationshipManager({
                       newBulk[index].name = e.target.value;
                       setBulkChildren(newBulk);
                     }}
-                    className="flex-2 bg-white text-stone-900 placeholder-stone-400 text-sm rounded-md border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 border"
+                    className="flex-2 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 text-sm rounded-md border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 border"
                   />
                   <select
                     value={child.gender}
@@ -927,7 +927,7 @@ export default function RelationshipManager({
                         | "other";
                       setBulkChildren(newBulk);
                     }}
-                    className="flex-1 bg-white text-stone-900 text-sm rounded-md border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 border"
+                    className="flex-1 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm rounded-md border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 border"
                   >
                     <option value="male">Nam</option>
                     <option value="female">Nữ</option>
@@ -942,7 +942,7 @@ export default function RelationshipManager({
                       newBulk[index].birthYear = e.target.value;
                       setBulkChildren(newBulk);
                     }}
-                    className="flex-1 bg-white text-stone-900 placeholder-stone-400 text-sm rounded-md border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 border w-24"
+                    className="flex-1 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 text-sm rounded-md border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 border w-24"
                   />
                   <button
                     onClick={() => {
@@ -1008,7 +1008,7 @@ export default function RelationshipManager({
                   ]);
                   setSelectedSpouseId("");
                 }}
-                className="px-4 py-2 sm:py-2.5 bg-white border border-stone-300 text-stone-700 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
+                className="px-4 py-2 sm:py-2.5 bg-white dark:bg-stone-800 border border-stone-300 text-stone-700 dark:text-stone-200 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
               >
                 Hủy
               </button>
@@ -1034,7 +1034,7 @@ export default function RelationshipManager({
                 placeholder="Nhập họ và tên..."
                 value={newSpouseName}
                 onChange={(e) => setNewSpouseName(e.target.value)}
-                className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
+                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
               />
             </div>
 
@@ -1047,7 +1047,7 @@ export default function RelationshipManager({
                 placeholder="VD: 1980"
                 value={newSpouseBirthYear}
                 onChange={(e) => setNewSpouseBirthYear(e.target.value)}
-                className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
+                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
               />
             </div>
 
@@ -1060,7 +1060,7 @@ export default function RelationshipManager({
                 placeholder="Tuỳ chọn..."
                 value={newSpouseNote}
                 onChange={(e) => setNewSpouseNote(e.target.value)}
-                className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
+                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
               />
             </div>
 
@@ -1070,7 +1070,7 @@ export default function RelationshipManager({
                 <select
                   value={newSpouseMarriageOrder}
                   onChange={(e) => setNewSpouseMarriageOrder(parseInt(e.target.value))}
-                  className="bg-white text-stone-900 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
                 >
                   {[1,2,3,4,5].map(n => (
                     <option key={n} value={n}>{n === 1 ? 'Cả' : n === 2 ? 'Hai' : n === 3 ? 'Ba' : n === 4 ? 'Tư' : 'Năm'}</option>
@@ -1082,7 +1082,7 @@ export default function RelationshipManager({
                 <input type="number" placeholder="VD: 1990"
                   value={newSpouseMarriageStartYear}
                   onChange={(e) => setNewSpouseMarriageStartYear(e.target.value)}
-                  className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
                 />
               </div>
               <div>
@@ -1090,7 +1090,7 @@ export default function RelationshipManager({
                 <input type="number" placeholder="Nếu có"
                   value={newSpouseMarriageEndYear}
                   onChange={(e) => setNewSpouseMarriageEndYear(e.target.value)}
-                  className="bg-white text-stone-900 placeholder-stone-400 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
                 />
               </div>
             </div>
@@ -1123,7 +1123,7 @@ export default function RelationshipManager({
                   setNewSpouseMarriageStartYear("");
                   setNewSpouseMarriageEndYear("");
                 }}
-                className="px-4 py-2 sm:py-2.5 bg-white border border-stone-300 text-stone-700 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
+                className="px-4 py-2 sm:py-2.5 bg-white dark:bg-stone-800 border border-stone-300 text-stone-700 dark:text-stone-200 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
               >
                 Hủy
               </button>

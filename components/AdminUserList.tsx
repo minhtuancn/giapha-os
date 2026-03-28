@@ -301,7 +301,7 @@ export default function AdminUserList({
         </button>
       </div>
 
-      <div className="bg-white/60 backdrop-blur-xl rounded-2xl shadow-sm border border-stone-200/60 overflow-hidden">
+      <div className="bg-white/60 dark:bg-stone-800/60 backdrop-blur-xl rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
         <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="uppercase tracking-wider border-b border-stone-200/60 bg-stone-50/50">
@@ -332,7 +332,7 @@ export default function AdminUserList({
                   key={user.id}
                   className="hover:bg-stone-50/80 transition-colors"
                 >
-                  <td className="px-6 py-4 font-medium text-stone-900">
+                  <td className="px-6 py-4 font-medium text-stone-900 dark:text-stone-100">
                     {user.email}
                   </td>
                   <td className="px-6 py-4">
@@ -391,7 +391,7 @@ export default function AdminUserList({
                       {user.is_active ? "Đã duyệt" : "Chờ duyệt"}
                     </button>
                   </td>
-                  <td className="px-6 py-4 text-stone-500">
+                  <td className="px-6 py-4 text-stone-500 dark:text-stone-400">
                     {new Date(user.created_at).toLocaleDateString("vi-VN")}
                   </td>
                   <td className="px-6 py-4">
@@ -436,7 +436,7 @@ export default function AdminUserList({
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-6 py-8 text-center text-stone-500"
+                    className="px-6 py-8 text-center text-stone-500 dark:text-stone-400"
                   >
                     Không tìm thấy người dùng nào.
                   </td>
@@ -450,7 +450,7 @@ export default function AdminUserList({
       {/* Create User Modal */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm transition-opacity duration-300">
-          <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-stone-200/60 w-full max-w-md overflow-hidden transform transition-all">
+          <div className="bg-white/95 dark:bg-stone-800/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-stone-200/60 dark:border-stone-700/60 w-full max-w-md overflow-hidden transform transition-all">
             <div className="px-6 py-5 border-b border-stone-100/80 flex justify-between items-center bg-stone-50/50">
               <h3 className="text-xl font-serif font-bold text-stone-800">
                 Tạo Người Dùng Mới
@@ -478,20 +478,20 @@ export default function AdminUserList({
             <form onSubmit={handleCreateUser} className="p-6">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">
+                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
                     Email <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="email"
                     name="email"
                     required
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white text-stone-900 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
                     placeholder="email@example.com"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">
+                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
                     Mật khẩu <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -499,18 +499,18 @@ export default function AdminUserList({
                     name="password"
                     required
                     minLength={6}
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white text-stone-900 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
                     placeholder="Ít nhất 6 ký tự"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">
+                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
                     Vai trò
                   </label>
                   <select
                     name="role"
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white text-stone-900 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
                     defaultValue="member"
                   >
                     <option value="member">Thành viên (Member)</option>
@@ -520,12 +520,12 @@ export default function AdminUserList({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">
+                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
                     Trạng thái
                   </label>
                   <select
                     name="is_active"
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white text-stone-900 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
                     defaultValue="true"
                   >
                     <option value="true">Đã duyệt (Active)</option>

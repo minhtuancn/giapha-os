@@ -403,7 +403,7 @@ export default function MemberForm({
   };
 
   const inputClasses =
-    "bg-white text-stone-900 placeholder-stone-500 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white text-sm px-4 py-3 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
@@ -411,7 +411,7 @@ export default function MemberForm({
         variants={formSectionVariants}
         initial="hidden"
         animate="show"
-        className="bg-white/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80"
+        className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
           <User className="size-5 text-amber-600" />
@@ -889,7 +889,7 @@ export default function MemberForm({
         initial="hidden"
         animate="show"
         transition={{ delay: 0.05 }}
-        className="bg-white/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80"
+        className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
           <BookOpen className="size-5 text-amber-600" />

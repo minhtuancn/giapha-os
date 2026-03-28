@@ -71,32 +71,32 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm space-y-4">
+      <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 shadow-sm space-y-4">
         <div className="flex items-center gap-2">
           {/* Zalo logo placeholder */}
           <div className="size-8 rounded-lg bg-blue-500 flex items-center justify-center text-white text-xs font-bold">
             Z
           </div>
           <div>
-            <h2 className="font-semibold text-stone-800">Zalo OA Bot</h2>
-            <p className="text-xs text-stone-500">{branchName}</p>
+            <h2 className="font-semibold text-stone-800 dark:text-stone-100">Zalo OA Bot</h2>
+            <p className="text-xs text-stone-500 dark:text-stone-400">{branchName}</p>
           </div>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">Zalo OA ID</label>
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">Zalo OA ID</label>
             <input
               type="text"
               value={oaId}
               onChange={(e) => setOaId(e.target.value)}
               placeholder="Nhập Zalo OA ID"
-              className="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+              className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
               Access Token
             </label>
             <div className="relative">
@@ -105,7 +105,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
                 value={accessToken}
                 onChange={(e) => setAccessToken(e.target.value)}
                 placeholder="Zalo OA Access Token"
-                className="w-full rounded-lg border border-stone-200 px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+                className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
               />
               <button
                 type="button"
@@ -118,7 +118,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
               User ID mặc định (để test)
             </label>
             <input
@@ -126,22 +126,22 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
               value={chatId}
               onChange={(e) => setChatId(e.target.value)}
               placeholder="Zalo user_id để nhận thông báo"
-              className="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+              className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
             />
           </div>
 
           {/* Webhook URL */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
               Webhook URL
             </label>
             <div className="flex items-center gap-2">
-              <code className="flex-1 truncate rounded-lg bg-stone-50 border border-stone-200 px-3 py-2 text-xs text-stone-700">
+              <code className="flex-1 truncate rounded-lg bg-stone-50 border border-stone-200 dark:border-stone-700 px-3 py-2 text-xs text-stone-700 dark:text-stone-200">
                 {webhookUrl}
               </code>
               <button
                 onClick={copyWebhook}
-                className="shrink-0 flex items-center gap-1 px-2.5 py-2 rounded-lg border border-stone-200 text-xs hover:border-blue-300 hover:text-blue-700 transition-colors"
+                className="shrink-0 flex items-center gap-1 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs hover:border-blue-300 hover:text-blue-700 transition-colors"
               >
                 {copied ? (
                   <CheckCircle2 className="size-3.5 text-green-600" />
@@ -170,7 +170,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
             href="https://developers.zalo.me/docs/api/official-account-api"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm text-stone-500 hover:text-blue-600 transition-colors"
+            className="flex items-center gap-1.5 text-sm text-stone-500 dark:text-stone-400 hover:text-blue-600 transition-colors"
           >
             <ExternalLink className="size-3.5" />
             Zalo Developer Portal

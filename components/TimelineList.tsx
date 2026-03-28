@@ -131,7 +131,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="pl-9 pr-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
+              className="pl-9 pr-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
             />
           </div>
         </div>
@@ -144,7 +144,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as TimelineEvent["type"] | "all")}
-            className="px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+            className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
           >
             <option value="all">{t("all")}</option>
             <option value="birth">{t("birth")}</option>
@@ -165,7 +165,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
               onChange={(e) =>
                 setGenerationFilter(e.target.value === "" ? null : Number(e.target.value))
               }
-              className="px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
             >
               <option value="">{t("allGenerations")}</option>
               {generations.map((g) => (
@@ -180,7 +180,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
         {hasActiveFilters && (
           <button
             onClick={clearFilters}
-            className="flex items-center gap-1.5 px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-stone-200 text-sm font-medium rounded-lg transition-colors"
           >
             <X className="size-3.5" />
             {t("clearFilters")}
@@ -189,7 +189,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
       </div>
 
       {/* Count */}
-      <p className="text-sm text-stone-500 mb-6">
+      <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">
         {t("eventCount", { count: filtered.length })}
       </p>
 
@@ -280,13 +280,13 @@ export default function TimelineList({ events, generations }: TimelineListProps)
                                 {label}
                               </Link>
                             ) : (
-                              <span className="font-semibold text-sm text-stone-700">
+                              <span className="font-semibold text-sm text-stone-700 dark:text-stone-200">
                                 {label}
                               </span>
                             )}
 
                             {event.detail && (
-                              <p className="text-xs text-stone-500 mt-0.5">{event.detail}</p>
+                              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{event.detail}</p>
                             )}
 
                             {event.generation != null && (

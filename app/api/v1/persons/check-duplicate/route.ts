@@ -1,4 +1,6 @@
+import { NextRequest } from "next/server";
 import { validateApiKey } from "@/utils/validateApiKey";
+import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -14,10 +16,19 @@ export async function OPTIONS(request: Request) {
   return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-export async function GET(request: Request) {
-  const auth = await validateApiKey(request);
-  if (!auth.valid) {
-    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+export async function GET(request: NextRequest) {
+  // Try JWT auth first (web dashboard), then fall back to API key (external clients)
+  let authed = false;
+  const jwtAuth = await verifyAuth(request);
+  if (jwtAuth.valid) {
+    authed = true;
+  } else {
+    const apiAuth = await validateApiKey(request);
+    if (apiAuth.valid) {
+      authed = true;
+    } else {
+      return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    }
   }
 
   try {

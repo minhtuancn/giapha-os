@@ -1,11 +1,20 @@
 import Footer from "@/components/Footer";
-import LandingHero from "@/components/LandingHero";
 import PublicDashboard from "@/components/PublicDashboard";
 import PublicHeader from "@/components/PublicHeader";
 import { getDb } from "@/lib/db";
 import { computeEvents } from "@/utils/eventHelpers";
 import config from "./config";
-import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import {
+  Network,
+  Users,
+  Bell,
+  Bot,
+  LogIn,
+  TreeDeciduous,
+  ArrowRight,
+} from "lucide-react";
 
 async function getPublicDashboardData() {
   const db = getDb();
@@ -79,18 +88,79 @@ async function getPublicDashboardData() {
 
 export default async function HomePage() {
   const dashboardData = await getPublicDashboardData();
+  const t = await getTranslations("landing");
+  const tp = await getTranslations("public");
 
-  // Detect if running on demo domain to show/hide demo button on landing page
-  const headersList = await headers();
-  const host = headersList.get("host") ?? "";
-  const isDemo = host === config.demoDomain || host.replace(/^www\./, "") === config.demoDomain;
-  const demoUrl = `https://${config.demoDomain}`;
+  const FEATURES = [
+    {
+      icon: Network,
+      title: t("featureTreeTitle"),
+      desc: t("featureTreeDesc"),
+      color: "text-amber-600",
+      bg: "bg-amber-50",
+    },
+    {
+      icon: Users,
+      title: t("featureProfileTitle"),
+      desc: t("featureProfileDesc"),
+      color: "text-blue-600",
+      bg: "bg-blue-50",
+    },
+    {
+      icon: Bell,
+      title: t("featureRemindersTitle"),
+      desc: t("featureRemindersDesc"),
+      color: "text-rose-600",
+      bg: "bg-rose-50",
+    },
+    {
+      icon: Bot,
+      title: t("featureAITitle"),
+      desc: t("featureAIDesc"),
+      color: "text-purple-600",
+      bg: "bg-purple-50",
+    },
+  ];
 
-  if (dashboardData) {
-    return (
-      <div className="min-h-screen bg-[#fafaf9] flex flex-col">
-        <PublicHeader siteName={config.siteName} />
-        <main className="flex-1">
+  return (
+    <div className="min-h-screen bg-[#fafaf9] flex flex-col">
+      <PublicHeader siteName={config.siteName} />
+
+      <main className="flex-1">
+        {/* ── Welcome Header ── */}
+        <section className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-30%,#fef3c7,transparent)] pointer-events-none" />
+          <div className="max-w-5xl mx-auto px-4 py-12 sm:py-16 text-center relative z-10">
+            <h1 className="text-4xl sm:text-5xl font-serif font-bold text-stone-900 tracking-tight leading-tight mb-4">
+              {config.siteName}
+            </h1>
+            <p className="text-lg text-stone-500 max-w-2xl mx-auto leading-relaxed mb-8">
+              {tp("publicTagline")}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+              {dashboardData && (
+                <Link
+                  href="/dashboard/tree"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                >
+                  <TreeDeciduous className="size-4" />
+                  {tp("loginToViewFull")}
+                  <ArrowRight className="size-4" />
+                </Link>
+              )}
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:shadow-amber-200 hover:-translate-y-0.5"
+              >
+                <LogIn className="size-4" />
+                {tp("loginNow")}
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Public Dashboard Data (if available) ── */}
+        {dashboardData && (
           <PublicDashboard
             siteName={config.siteName}
             stats={dashboardData.stats}
@@ -98,31 +168,52 @@ export default async function HomePage() {
             upcomingEvents={dashboardData.upcomingEvents}
             recentMembers={dashboardData.recentMembers}
           />
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+        )}
 
-  return (
-    <div className="min-h-screen bg-[#fafaf9] flex flex-col selection:bg-amber-200 selection:text-amber-900 relative overflow-hidden">
-      {/* Decorative background */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-30%,#fef3c7,transparent)] pointer-events-none" />
-      <div className="absolute top-[-10%] right-[-5%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-amber-300/20 rounded-full blur-[100px] mix-blend-multiply pointer-events-none" />
-      <div className="absolute top-[20%] left-[-10%] w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] bg-rose-200/20 rounded-full blur-[120px] mix-blend-multiply pointer-events-none" />
+        {/* ── Compact Feature Highlights ── */}
+        <section className="max-w-5xl mx-auto px-4 py-12 sm:py-16">
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 text-center mb-8">
+            {t("allFeaturesTitle")}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {FEATURES.map((f, i) => (
+              <div
+                key={i}
+                className="bg-white p-5 rounded-2xl border border-stone-100 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3"
+              >
+                <div className={`size-10 rounded-xl ${f.bg} flex items-center justify-center`}>
+                  <f.icon className={`size-5 ${f.color}`} />
+                </div>
+                <h3 className="font-bold text-stone-800 font-serif leading-snug text-sm">{f.title}</h3>
+                <p className="text-stone-500 text-sm leading-relaxed">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
 
-      <PublicHeader siteName={config.siteName} />
-
-      <main className="flex-1 relative z-10 w-full px-4 py-12 sm:py-16">
-        <LandingHero
-          siteName={config.siteName}
-          demoUrl={demoUrl}
-          showDemo={!isDemo}
-        />
+        {/* ── CTA Section ── */}
+        <section className="max-w-3xl mx-auto px-4 pb-12 sm:pb-16">
+          <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-8 text-center space-y-4">
+            <h3 className="font-bold font-serif text-stone-800 text-lg">
+              {tp("areYouMember")}
+            </h3>
+            <p className="text-stone-500 text-sm max-w-md mx-auto">
+              {tp("loginCTADesc")}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center pt-2">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
+              >
+                <LogIn className="size-4" />
+                {tp("loginNow")}
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
-      <Footer className="bg-transparent relative z-10 border-none" />
+      <Footer />
     </div>
   );
 }

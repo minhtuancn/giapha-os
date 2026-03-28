@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { validateApiKey } from "@/utils/validateApiKey";
 import { createApiSupabaseClient } from "@/utils/supabase/api";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -42,9 +43,13 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await verifyAuth(request);
-  if (!auth.valid) {
-    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  // Support both API key and JWT auth
+  const apiKeyAuth = await validateApiKey(request);
+  if (!apiKeyAuth.valid) {
+    const auth = await verifyAuth(request);
+    if (!auth.valid) {
+      return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    }
   }
 
   try {

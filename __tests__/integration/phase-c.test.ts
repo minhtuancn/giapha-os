@@ -215,12 +215,12 @@ describe("Kinship Relationship Calculations", () => {
 // ============================================================================
 
 describe("Member CRUD Operations with Database", () => {
-  // Chainable mock — tất cả method đều trả về cùng object để chain vô hạn
+  const SUPABASE_METHODS = ["select", "insert", "update", "delete", "upsert", "eq", "neq", "ilike", "like", "in", "order", "limit", "range", "single", "maybeSingle", "filter", "or", "not"] as const;
+
   const createMockSupabaseClient = () => {
     const chainable = (): Record<string, jest.Mock> => {
       const obj: Record<string, jest.Mock> = {};
-      const ALL = ["select", "insert", "update", "delete", "upsert", "eq", "neq", "ilike", "like", "in", "order", "limit", "range", "single", "maybeSingle", "filter", "or", "not"];
-      ALL.forEach((m) => { obj[m] = jest.fn(() => obj); });
+      SUPABASE_METHODS.forEach((m) => { obj[m] = jest.fn(() => obj); });
       return obj;
     };
     return { from: jest.fn(() => chainable()) };

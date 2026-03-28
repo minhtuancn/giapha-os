@@ -158,7 +158,6 @@ describe("Email Templates", () => {
         language: "en",
         eventName: "Anniversary",
       });
-      // eventName xuất hiện trong subject (không phải trong HTML body)
       expect(enResult.subject).toContain("Anniversary");
       expect(enResult.html).toContain("<!DOCTYPE html>");
 
@@ -316,7 +315,7 @@ describe("Email Templates", () => {
         // Responsive meta tag
         expect(html).toContain("viewport");
 
-        // Character encoding (HTML attribute có nháy kép)
+        // Character encoding
         expect(html).toContain('charset="UTF-8"');
       });
     });

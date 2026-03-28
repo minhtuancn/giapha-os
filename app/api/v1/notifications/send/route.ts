@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServiceRoleClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 
 /**
  * POST /api/v1/notifications/send
  * Internal endpoint to send push notifications to all tokens for a user
  * Called from cron jobs and event handlers (CRON_SECRET auth)
- * 
+ *
  * Request:
  *   {
  *     user_id: string,
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     // Verify CRON_SECRET using timing-safe comparison
     const cronToken = request.headers.get("x-cron-secret") || "";
     const cronSecret = process.env.CRON_SECRET || "";
-    
+
     try {
       if (!timingSafeEqual(Buffer.from(cronToken), Buffer.from(cronSecret))) {
         return NextResponse.json(
@@ -57,14 +57,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = createServiceRoleClient();
+    const db = getDb();
 
     // Fetch all active tokens for user
-    const { data: tokens, error: tokenError } = await supabase
+    const { data: tokens, error: tokenError } = await db
       .from("notification_tokens")
       .select("id, token, platform")
       .eq("user_id", user_id)
-      .eq("is_active", true);
+      .eq("is_active", true)
+      .execute();
 
     if (tokenError) {
       console.error("Failed to fetch tokens:", tokenError);
@@ -77,7 +78,7 @@ export async function POST(request: NextRequest) {
     if (!tokens || tokens.length === 0) {
       // No tokens registered, log and return
       try {
-        await supabase
+        await db
           .from("notification_logs")
           .insert([
             {
@@ -88,7 +89,8 @@ export async function POST(request: NextRequest) {
               failed_at: new Date().toISOString(),
               error_message: "No active tokens registered",
             },
-          ]);
+          ])
+          .execute();
       } catch (err) {
         console.error("Failed to log notification:", err);
       }
@@ -107,7 +109,7 @@ export async function POST(request: NextRequest) {
       try {
         // Here you would integrate with Expo Notifications or Firebase
         // For now, we'll just log the intent
-        await supabase
+        await db
           .from("notification_logs")
           .insert([
             {
@@ -118,14 +120,16 @@ export async function POST(request: NextRequest) {
               body: notificationBody,
               sent_at: new Date().toISOString(),
             },
-          ]);
+          ])
+          .execute();
 
         // Update token's last_used_at
         try {
-          await supabase
+          await db
             .from("notification_tokens")
             .update({ last_used_at: new Date().toISOString() })
-            .eq("id", tokenRecord.id);
+            .eq("id", tokenRecord.id)
+            .execute();
         } catch (err) {
           console.error("Failed to update token:", err);
         }
@@ -136,7 +140,7 @@ export async function POST(request: NextRequest) {
         failed++;
 
         try {
-          await supabase
+          await db
             .from("notification_logs")
             .insert([
               {
@@ -148,7 +152,8 @@ export async function POST(request: NextRequest) {
                 failed_at: new Date().toISOString(),
                 error_message: String(error),
               },
-            ]);
+            ])
+            .execute();
         } catch (logError) {
           console.error("Failed to log error:", logError);
         }

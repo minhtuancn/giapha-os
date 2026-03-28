@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServiceRoleClient } from "@/utils/supabase/api";
+import { getAuth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 import * as crypto from "crypto";
 
 /**
@@ -36,17 +37,18 @@ async function checkRateLimit(
   windowMs: number = 5 * 60 * 1000,
 ): Promise<{ allowed: boolean; retryAfter?: number }> {
   try {
-    const supabase = createServiceRoleClient();
+    const db = getDb();
     const windowStart = new Date(Date.now() - windowMs).toISOString();
 
     // Count recent failed login attempts from this IP
-    const { count, error } = await supabase
+    const { count, error } = await db
       .from("login_attempts")
       .select("*", { count: "exact", head: true })
       .eq("ip_address", ip)
-      .gte("attempted_at", windowStart);
+      .gte("attempted_at", windowStart)
+      .execute();
 
-    if (error) throw error;
+    if (error) throw new Error(error);
 
     if ((count ?? 0) >= maxAttempts) {
       return {
@@ -56,10 +58,10 @@ async function checkRateLimit(
     }
 
     // Log this attempt
-    await supabase.from("login_attempts").insert({
+    await db.from("login_attempts").insert({
       ip_address: ip,
       attempted_at: new Date().toISOString(),
-    });
+    }).execute();
 
     return { allowed: true };
   } catch {
@@ -144,16 +146,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get service role client for admin operations
-    const supabase = createServiceRoleClient();
+    // Get auth provider and database adapter
+    const auth = getAuth();
+    const db = getDb();
 
-    // Authenticate user via Supabase Auth
-    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    // Authenticate user via AuthProvider
+    const authResult = await auth.signIn(email, password);
 
-    if (authError || !authData.user) {
+    if (authResult.error || !authResult.user) {
       return NextResponse.json(
         {
           error: "Invalid email or password",
@@ -163,10 +163,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const userId = authData.user.id;
+    const userId = authResult.user.id;
 
     // Fetch user profile with role
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile, error: profileError } = await db
       .from("profiles")
       .select("id, role, full_name, email, is_active, account_status")
       .eq("id", userId)
@@ -205,11 +205,9 @@ export async function POST(request: NextRequest) {
 
     const userRole = profile.role || "member";
 
-    // Generate JWT token with user info
-    // For production, this should use a proper JWT library (jsonwebtoken)
-    // For now, we'll use Supabase's existing session
-    const accessToken = authData.session?.access_token;
-    const refreshToken = authData.session?.refresh_token;
+    // Use tokens from auth provider
+    const accessToken = authResult.accessToken;
+    const refreshToken = authResult.refreshToken;
 
     if (!accessToken || !refreshToken) {
       return NextResponse.json(
@@ -222,7 +220,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Store refresh token in refresh_tokens table for rotation tracking
-    const { error: tokenError } = await supabase.from("refresh_tokens").insert([
+    const { error: tokenError } = await db.from("refresh_tokens").insert([
       {
         user_id: userId,
         token_hash: crypto.createHash("sha256").update(refreshToken).digest("hex"),
@@ -230,7 +228,7 @@ export async function POST(request: NextRequest) {
         user_agent: request.headers.get("user-agent") || "unknown",
         expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
       },
-    ]);
+    ]).execute();
 
     if (tokenError) {
       console.error("Failed to store refresh token:", tokenError);

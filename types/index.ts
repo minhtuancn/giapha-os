@@ -107,6 +107,19 @@ export interface Person {
   // Phase 7: CCCD / National ID
   national_id?: string | null;
   national_id_verified?: boolean;
+
+  // Extended fields (v1.9.3)
+  occupation_detail?: string | null;
+  company?: string | null;
+  position?: string | null;
+  education_level?: string | null;
+  school_name?: string | null;
+  achievements?: string[] | null;
+  hobbies?: string | null;
+  last_words?: string | null;
+  social_links?: { facebook?: string; zalo?: string; tiktok?: string } | null;
+  address?: string | null;
+  email?: string | null;
 }
 
 export interface Relationship {

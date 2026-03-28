@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@/utils/supabase/client";
+import { getClientStorage } from "@/lib/storage/client";
 import { apiClient } from "@/utils/api/client";
 import { ImageIcon, X, ChevronLeft, ChevronRight, Plus, Loader2 } from "lucide-react";
 import Image from "next/image";
@@ -20,8 +20,7 @@ interface MemberPhotoGalleryProps {
 }
 
 export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGalleryProps) {
-  // Still need Supabase for Storage operations (file upload/delete)
-  const supabase = createClient();
+  const storage = getClientStorage();
 
   const [photos, setPhotos] = useState<PersonPhoto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,9 +46,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       // Generate public URLs from storage paths
       const withUrls: PersonPhoto[] = photoList.map((photo: any) => ({
         ...photo,
-        publicUrl: supabase.storage
-          .from("person-photos")
-          .getPublicUrl(photo.storage_path).data.publicUrl,
+        publicUrl: storage.getPublicUrl("person-photos", photo.storage_path),
       }));
 
       setPhotos(withUrls);
@@ -58,7 +55,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       setError("Không thể tải ảnh.");
       setLoading(false);
     }
-  }, [personId, supabase]);
+  }, [personId, storage]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -97,12 +94,10 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const storagePath = `${personId}/${filename}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from("person-photos")
-        .upload(storagePath, file);
+      const uploadResult = await storage.upload("person-photos", storagePath, file);
 
-      if (uploadError) {
-        setError(`Lỗi tải ảnh "${file.name}": ${uploadError.message}`);
+      if (uploadResult.error) {
+        setError(`Lỗi tải ảnh "${file.name}": ${uploadResult.error}`);
         continue;
       }
 
@@ -115,7 +110,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       if (response.error) {
         setError(`Lỗi lưu thông tin ảnh: ${response.error.message}`);
         // Attempt to clean up orphaned upload
-        await supabase.storage.from("person-photos").remove([storagePath]);
+        await storage.delete("person-photos", [storagePath]);
       }
     }
 
@@ -124,12 +119,10 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
   };
 
   const handleDelete = async (photo: PersonPhoto) => {
-    const { error: storageError } = await supabase.storage
-      .from("person-photos")
-      .remove([photo.storage_path]);
+    const { error: storageError } = await storage.delete("person-photos", [photo.storage_path]);
 
     if (storageError) {
-      setError(`Lỗi xóa ảnh: ${storageError.message}`);
+      setError(`Lỗi xóa ảnh: ${storageError}`);
       return;
     }
 

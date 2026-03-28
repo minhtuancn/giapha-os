@@ -3,7 +3,7 @@
 import { logAudit } from "@/utils/auditLog";
 import RichNoteEditor from "@/components/RichNoteEditor";
 import { Gender, Person, PrivacyLevel, Religion } from "@/types";
-import { createClient } from "@/utils/supabase/client";
+import { getClientStorage } from "@/lib/storage/client";
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import {
@@ -47,8 +47,8 @@ export default function MemberForm({
   onCancel,
 }: MemberFormProps) {
   const router = useRouter();
-  // Supabase storage only (for avatar uploads)
-  const supabase = createClient();
+  // Storage provider for avatar uploads
+  const storage = getClientStorage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -241,17 +241,10 @@ export default function MemberForm({
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
         const filePath = `${fileName}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from("avatars")
-          .upload(filePath, avatarFile);
+        const result = await storage.upload("avatars", filePath, avatarFile);
+        if (result.error) throw new Error(result.error);
 
-        if (uploadError) throw uploadError;
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("avatars").getPublicUrl(filePath);
-
-        finalAvatarUrl = publicUrl;
+        finalAvatarUrl = result.url!;
       }
 
       // 1. Prepare public data
@@ -599,9 +592,7 @@ export default function MemberForm({
                               .pop();
                             if (fileName) {
                               const { error: removeError } =
-                                await supabase.storage
-                                  .from("avatars")
-                                  .remove([fileName]);
+                                await storage.delete("avatars", [fileName]);
                               if (removeError) {
                                 console.error(
                                   "Error removing avatar from storage:",

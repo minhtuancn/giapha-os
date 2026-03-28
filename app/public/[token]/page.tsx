@@ -1,6 +1,5 @@
 import config from "@/app/config";
 import { maskName, shouldMask } from "@/utils/privacy";
-import { createPublicClient } from "@/utils/supabase/public";
 import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 import {
@@ -47,15 +46,15 @@ export default async function PublicFamilyTreePage({
   const { page: pageParam, q } = await searchParams;
   const page = Math.max(1, parseInt(pageParam ?? "1", 10));
 
-  const supabase = createPublicClient();
+  const db = getDb();
 
-  const { data: tokenSetting } = await supabase
+  const { data: tokenSetting } = await db
     .from("family_settings")
     .select("setting_value")
     .eq("setting_key", "public_share_token")
     .maybeSingle();
 
-  const { data: enabledSetting } = await supabase
+  const { data: enabledSetting } = await db
     .from("family_settings")
     .select("setting_value")
     .eq("setting_key", "public_share_enabled")
@@ -90,7 +89,6 @@ export default async function PublicFamilyTreePage({
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  const db = getDb();
   let query = db
     .from("persons")
     .select(

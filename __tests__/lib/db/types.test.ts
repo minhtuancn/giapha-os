@@ -1,7 +1,5 @@
 // __tests__/lib/db/types.test.ts
 import type {
-  DatabaseAdapter,
-  QueryBuilder,
   QueryResult,
   QueryOptions,
   Filter,

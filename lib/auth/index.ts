@@ -9,8 +9,8 @@ export function getAuth(): AuthProvider {
     case "supabase": {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { SupabaseAuthProvider } = require("./supabase-auth");
-      cachedProvider = new SupabaseAuthProvider();
-      return cachedProvider;
+      cachedProvider = new SupabaseAuthProvider() as AuthProvider;
+      return cachedProvider!;
     }
     default:
       throw new Error(`Unknown AUTH_PROVIDER: ${provider}`);

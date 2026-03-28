@@ -1,4 +1,5 @@
 // lib/db/types.ts
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 export interface QueryResult<T = any> {
   data: T[];

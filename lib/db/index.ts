@@ -15,6 +15,7 @@ export function getDb(): DatabaseAdapter {
 
   switch (provider) {
     case "supabase": {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { SupabaseAdapter } = require("./supabase-adapter");
       cachedAdapter = new SupabaseAdapter();
       break;

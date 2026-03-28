@@ -10,7 +10,7 @@ export function getStorage(): StorageProvider {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { SupabaseStorageProvider } = require("./supabase-storage");
       cachedProvider = new SupabaseStorageProvider();
-      return cachedProvider;
+      return cachedProvider!;
     }
     default:
       throw new Error(`Unknown STORAGE_PROVIDER: ${provider}`);

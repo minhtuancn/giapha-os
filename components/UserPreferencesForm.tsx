@@ -43,7 +43,7 @@ export default function UserPreferencesForm({
   const [error, setError] = useState<string | null>(null);
 
   const inputClasses =
-    "bg-white text-stone-900 placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,9 +72,9 @@ export default function UserPreferencesForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white/80 p-6 rounded-2xl border border-stone-200 shadow-sm space-y-6">
+    <form onSubmit={handleSubmit} className="bg-white/80 dark:bg-stone-800/80 p-6 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm space-y-6">
       <div>
-        <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+        <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
           Người gốc mặc định khi xem cây gia phả
         </label>
         <p className="text-xs text-stone-400 mb-2">Cây sẽ bắt đầu từ người này khi bạn vào xem</p>
@@ -96,7 +96,7 @@ export default function UserPreferencesForm({
 
       {branches.length > 0 && (
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+          <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
             Chi / Nhánh mặc định
           </label>
           <p className="text-xs text-stone-400 mb-2">Chỉ xem thành viên thuộc chi này</p>
@@ -114,7 +114,7 @@ export default function UserPreferencesForm({
       )}
 
       <div>
-        <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+        <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
           Hiển thị từ đời thứ (tùy chọn)
         </label>
         <p className="text-xs text-stone-400 mb-2">Ẩn các đời trước đời này — ví dụ nhập 3 để chỉ xem từ đời thứ 3</p>

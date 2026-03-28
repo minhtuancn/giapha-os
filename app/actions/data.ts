@@ -1,7 +1,8 @@
 "use server";
 
+import { getDb } from "@/lib/db";
 import { Relationship } from "@/types";
-import { getIsAdmin, getSupabase } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/supabase/queries";
 import { revalidatePath } from "next/cache";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -198,32 +199,34 @@ export async function exportData(
     return { error: "Từ chối truy cập. Chỉ admin mới có quyền này." };
   }
 
-  const supabase = await getSupabase();
+  const db = getDb();
 
   // Fetch ALL persons and relationships first to perform traversal in memory.
   // This is safe since typical family trees are < 10,000 nodes, easily fitting in memory.
-  const { data: allPersons, error: personsError } = await supabase
+  const personsResult = await db
     .from("persons")
     .select(
       "id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, is_in_law, birth_order, generation, other_names, avatar_url, note, created_at, updated_at",
     )
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .execute();
 
-  if (personsError)
-    return { error: "Lỗi tải dữ liệu persons: " + personsError.message };
+  if (personsResult.error)
+    return { error: "Lỗi tải dữ liệu persons: " + personsResult.error };
 
-  const { data: allRels, error: relationshipsError } = await supabase
+  const relsResult = await db
     .from("relationships")
     .select("id, type, person_a, person_b, created_at, updated_at")
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .execute();
 
-  if (relationshipsError)
+  if (relsResult.error)
     return {
-      error: "Lỗi tải dữ liệu relationships: " + relationshipsError.message,
+      error: "Lỗi tải dữ liệu relationships: " + relsResult.error,
     };
 
-  let exportPersons = (allPersons ?? []) as PersonExport[];
-  let exportRels = (allRels ?? []) as RelationshipExport[];
+  let exportPersons = (personsResult.data ?? []) as PersonExport[];
+  let exportRels = (relsResult.data ?? []) as RelationshipExport[];
 
   // If a root person is selected, filter the export to only their subtree
   if (exportRootId && exportPersons.some((p) => p.id === exportRootId)) {
@@ -292,29 +295,31 @@ export async function importData(
     return { error: "Từ chối truy cập. Chỉ admin mới có quyền này." };
   }
 
-  const supabase = await getSupabase();
+  const db = getDb();
 
   // Validate payload structure and data integrity before touching the database
   const validationError = validateImportPayload(importPayload);
   if (validationError) return { error: validationError };
 
   // 1. Xoá relationships trước (FK constraint)
-  const { error: delRelError } = await supabase
+  const delRelResult = await db
     .from("relationships")
     .delete()
-    .neq("id", "00000000-0000-0000-0000-000000000000");
+    .neq("id", "00000000-0000-0000-0000-000000000000")
+    .execute();
 
-  if (delRelError)
-    return { error: "Lỗi khi xoá relationships cũ: " + delRelError.message };
+  if (delRelResult.error)
+    return { error: "Lỗi khi xoá relationships cũ: " + delRelResult.error };
 
   // 2. Xoá persons
-  const { error: delPersonsError } = await supabase
+  const delPersonsResult = await db
     .from("persons")
     .delete()
-    .neq("id", "00000000-0000-0000-0000-000000000000");
+    .neq("id", "00000000-0000-0000-0000-000000000000")
+    .execute();
 
-  if (delPersonsError)
-    return { error: "Lỗi khi xoá persons cũ: " + delPersonsError.message };
+  if (delPersonsResult.error)
+    return { error: "Lỗi khi xoá persons cũ: " + delPersonsResult.error };
 
   // 3. Insert persons (sanitized — chỉ giữ các field schema hiện tại)
   const CHUNK = 200;
@@ -322,10 +327,10 @@ export async function importData(
 
   for (let i = 0; i < persons.length; i += CHUNK) {
     const chunk = persons.slice(i, i + CHUNK);
-    const { error } = await supabase.from("persons").insert(chunk);
-    if (error)
+    const insertResult = await db.from("persons").insert(chunk).execute();
+    if (insertResult.error)
       return {
-        error: `Lỗi khi import persons (chunk ${i / CHUNK + 1}): ${error.message}`,
+        error: `Lỗi khi import persons (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
       };
   }
 
@@ -334,10 +339,10 @@ export async function importData(
 
   for (let i = 0; i < relationships.length; i += CHUNK) {
     const chunk = relationships.slice(i, i + CHUNK);
-    const { error } = await supabase.from("relationships").insert(chunk);
-    if (error)
+    const insertResult = await db.from("relationships").insert(chunk).execute();
+    if (insertResult.error)
       return {
-        error: `Lỗi khi import relationships (chunk ${i / CHUNK + 1}): ${error.message}`,
+        error: `Lỗi khi import relationships (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
       };
   }
 

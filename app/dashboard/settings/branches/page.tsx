@@ -1,3 +1,4 @@
+import { getDb } from "@/lib/db";
 import { getProfile, getSupabase } from "@/utils/supabase/queries";
 import { GitBranch } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -7,6 +8,7 @@ export default async function BranchesSettingsPage() {
   const profile = await getProfile();
   if (profile?.role !== "admin") redirect("/dashboard");
 
+  const db = getDb();
   const supabase = await getSupabase();
 
   const { data: branches } = await supabase
@@ -14,10 +16,11 @@ export default async function BranchesSettingsPage() {
     .select("id, name, description, root_person_id, created_at")
     .order("created_at", { ascending: true });
 
-  const { data: persons } = await supabase
+  const { data: persons } = await db
     .from("persons")
     .select("id, full_name, birth_year")
-    .order("full_name", { ascending: true });
+    .order("full_name", { ascending: true })
+    .execute();
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">

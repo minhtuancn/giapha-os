@@ -1,5 +1,6 @@
 import DeleteMemberButton from "@/components/DeleteMemberButton";
 import MemberDetailContent from "@/components/MemberDetailContent";
+import { getDb } from "@/lib/db";
 import { getProfile, getSupabase } from "@/utils/supabase/queries";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import Link from "next/link";
@@ -17,10 +18,11 @@ export default async function MemberDetailPage({ params }: PageProps) {
   const isAdmin = profile?.role === "admin";
   const canEdit = profile?.role === "admin" || profile?.role === "editor";
 
+  const db = getDb();
   const supabase = await getSupabase();
 
   // Fetch Person Public Data
-  const { data: person, error } = await supabase
+  const { data: person, error } = await db
     .from("persons")
     .select("*")
     .eq("id", id)
@@ -56,10 +58,11 @@ export default async function MemberDetailPage({ params }: PageProps) {
   // Fetch persons list for caretaker/branch_head selects (editor+ only)
   let persons: Array<{ id: string; full_name: string }> = [];
   if (canEdit) {
-    const { data } = await supabase
+    const { data } = await db
       .from("persons")
       .select("id, full_name")
-      .order("full_name");
+      .order("full_name")
+      .execute();
     persons = data ?? [];
   }
 

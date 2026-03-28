@@ -133,6 +133,9 @@ function wrapDeleteBuilder(chain: any): DeleteBuilder {
     eq(column: string, value: any) {
       return wrapDeleteBuilder(chain.eq(column, value));
     },
+    neq(column: string, value: any) {
+      return wrapDeleteBuilder(chain.neq(column, value));
+    },
     async execute(): Promise<QueryResult> {
       const { data, error } = await chain;
       return { data: data ?? [], error: error?.message };

@@ -18,8 +18,10 @@ import type {
  */
 function wrapQueryBuilder(chain: any): QueryBuilder {
   const builder: QueryBuilder = {
-    select(columns: string) {
-      return wrapQueryBuilder(chain.select(columns));
+    select(columns: string, options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }) {
+      return wrapQueryBuilder(
+        options ? chain.select(columns, options) : chain.select(columns)
+      );
     },
     eq(column: string, value: any) {
       return wrapQueryBuilder(chain.eq(column, value));
@@ -75,8 +77,8 @@ function wrapQueryBuilder(chain: any): QueryBuilder {
       return { data, error: error?.message };
     },
     async execute(): Promise<QueryResult> {
-      const { data, error } = await chain;
-      return { data: data ?? [], error: error?.message };
+      const { data, error, count } = await chain;
+      return { data: data ?? [], error: error?.message, count: count ?? undefined };
     },
   };
   return builder;
@@ -158,8 +160,10 @@ export class SupabaseAdapter implements DatabaseAdapter {
   from(table: string) {
     const supabaseTable = this.client.from(table);
     return {
-      select(columns?: string): QueryBuilder {
-        return wrapQueryBuilder(supabaseTable.select(columns));
+      select(columns?: string, options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }): QueryBuilder {
+        return wrapQueryBuilder(
+          options ? supabaseTable.select(columns, options) : supabaseTable.select(columns)
+        );
       },
       insert(data: Record<string, any> | Record<string, any>[]): InsertBuilder {
         return wrapInsertBuilder(supabaseTable.insert(data));

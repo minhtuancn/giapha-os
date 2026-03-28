@@ -1,5 +1,6 @@
 import config from "@/app/config";
 import { createPublicClient } from "@/utils/supabase/public";
+import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 import { ArrowLeft, TreePine } from "lucide-react";
 import Link from "next/link";
@@ -40,9 +41,10 @@ export default async function PublicTreePage({ params }: PageProps) {
     );
   }
 
+  const db = getDb();
   const [{ data: persons }, { data: relationships }] = await Promise.all([
-    supabase.from("persons").select("*").order("generation", { ascending: true, nullsFirst: false }),
-    supabase.from("relationships").select("*"),
+    db.from("persons").select("*").order("generation", { ascending: true, nullsFirst: false }).execute(),
+    db.from("relationships").select("*").execute(),
   ]);
 
   return (

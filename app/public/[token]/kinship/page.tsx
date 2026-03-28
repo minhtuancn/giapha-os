@@ -1,5 +1,6 @@
 import config from "@/app/config";
 import { createPublicClient } from "@/utils/supabase/public";
+import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 import { ArrowLeft, TreePine, Users } from "lucide-react";
 import Link from "next/link";
@@ -40,12 +41,14 @@ export default async function PublicKinshipPage({ params }: PageProps) {
     );
   }
 
+  const db = getDb();
   const [{ data: persons }, { data: relationships }] = await Promise.all([
-    supabase
+    db
       .from("persons")
       .select("id, full_name, gender, birth_year, death_year, is_deceased, is_in_law, generation, birth_order, avatar_url")
-      .order("generation", { ascending: true, nullsFirst: false }),
-    supabase.from("relationships").select("*"),
+      .order("generation", { ascending: true, nullsFirst: false })
+      .execute(),
+    db.from("relationships").select("*").execute(),
   ]);
 
   return (

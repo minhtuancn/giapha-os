@@ -31,7 +31,7 @@ export interface QueryOptions {
 }
 
 export interface QueryBuilder<T = any> {
-  select(columns: string, options?: { count?: "exact" | "planned" | "estimated" }): QueryBuilder<T>;
+  select(columns: string, options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }): QueryBuilder<T>;
   eq(column: string, value: any): QueryBuilder<T>;
   neq(column: string, value: any): QueryBuilder<T>;
   gt(column: string, value: any): QueryBuilder<T>;
@@ -73,7 +73,7 @@ export interface DeleteBuilder<T = any> {
 
 export interface DatabaseAdapter {
   from(table: string): {
-    select(columns?: string): QueryBuilder;
+    select(columns?: string, options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }): QueryBuilder;
     insert(data: Record<string, any> | Record<string, any>[]): InsertBuilder;
     update(data: Record<string, any>): UpdateBuilder;
     delete(): DeleteBuilder;

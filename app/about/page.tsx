@@ -30,7 +30,7 @@ export default function AboutPage() {
 
             <div className="max-w-none">
               <p className="text-stone-600 leading-relaxed text-[15px] mb-6">
-                <strong className="text-stone-800">Gia Phả OS</strong> là một
+                <strong className="text-stone-800 dark:text-stone-100">Gia Phả OS</strong> là một
                 giải pháp mã nguồn mở được thiết kế giúp các dòng họ, gia đình
                 tự xây dựng và quản lý cây phả hệ của riêng mình. Dự án giúp bảo
                 tồn và truyền đạt lại thông tin cội nguồn một cách trực quan,
@@ -43,7 +43,7 @@ export default function AboutPage() {
                   <GitFork className="size-4" />
                 </div>
                 <div className="text-[14px] text-stone-600 leading-relaxed">
-                  <p className="font-semibold text-stone-800 mb-1">Fork từ dự án gốc</p>
+                  <p className="font-semibold text-stone-800 dark:text-stone-100 mb-1">Fork từ dự án gốc</p>
                   <p>
                     Dự án này được fork và phát triển mở rộng từ{" "}
                     <a
@@ -79,25 +79,25 @@ export default function AboutPage() {
               </div>
 
               <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 text-[14.5px] leading-relaxed">
-                <p className="font-bold text-stone-800 mb-4 bg-white py-2 px-3 rounded-lg border border-stone-200 shadow-sm inline-block">
+                <p className="font-bold text-stone-800 dark:text-stone-100 mb-4 bg-white dark:bg-stone-800 py-2 px-3 rounded-lg border border-stone-200 dark:border-stone-700 shadow-sm inline-block">
                   Dự án này chỉ cung cấp mã nguồn (source code). Không có bất kỳ
                   dữ liệu cá nhân nào được thu thập hay lưu trữ bởi tác giả.
                 </p>
 
                 <ul className="space-y-4 text-stone-600 list-disc pl-5">
                   <li>
-                    <strong className="text-stone-800">
+                    <strong className="text-stone-800 dark:text-stone-100">
                       Tự lưu trữ hoàn toàn (Self-hosted):
                     </strong>{" "}
                     Khi bạn triển khai ứng dụng, toàn bộ dữ liệu gia phả (tên,
                     ngày sinh, quan hệ, thông tin liên hệ...) được lưu trữ{" "}
-                    <strong className="text-stone-800">
+                    <strong className="text-stone-800 dark:text-stone-100">
                       trong tài khoản Supabase của chính bạn
                     </strong>
                     . Tác giả dự án không có quyền truy cập vào database đó.
                   </li>
                   <li>
-                    <strong className="text-stone-800">
+                    <strong className="text-stone-800 dark:text-stone-100">
                       Không thu thập dữ liệu:
                     </strong>{" "}
                     Không có analytics, không có tracking, không có telemetry,
@@ -105,7 +105,7 @@ export default function AboutPage() {
                     được tích hợp trong mã nguồn.
                   </li>
                   <li>
-                    <strong className="text-stone-800">
+                    <strong className="text-stone-800 dark:text-stone-100">
                       Bạn kiểm soát dữ liệu của bạn:
                     </strong>{" "}
                     Mọi dữ liệu gia đình, thông tin thành viên đều nằm hoàn toàn
@@ -113,9 +113,9 @@ export default function AboutPage() {
                     thể xóa, xuất hoặc di chuyển dữ liệu bất cứ lúc nào.
                   </li>
                   <li>
-                    <strong className="text-stone-800">Demo công khai:</strong>{" "}
+                    <strong className="text-stone-800 dark:text-stone-100">Demo công khai:</strong>{" "}
                     Trang demo tại{" "}
-                    <code className="bg-white border border-stone-200 px-1 py-0.5 rounded text-[13px] text-amber-700">
+                    <code className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 px-1 py-0.5 rounded text-[13px] text-amber-700">
                       giapha-os-rose.vercel.app
                     </code>{" "}
                     sử dụng dữ liệu mẫu hư cấu, không chứa thông tin của người
@@ -144,7 +144,7 @@ export default function AboutPage() {
                   <div className="p-2 bg-amber-100 text-amber-700 rounded-xl">
                     <User className="size-5" />
                   </div>
-                  <h3 className="font-bold text-stone-800 text-base">Nhà phát triển</h3>
+                  <h3 className="font-bold text-stone-800 dark:text-stone-100 text-base">Nhà phát triển</h3>
                 </div>
                 <div className="space-y-3 text-[14.5px]">
                   <div className="flex items-center gap-3 text-stone-700">

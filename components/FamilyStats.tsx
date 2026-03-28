@@ -55,18 +55,18 @@ function StatCard({
 
       <div className="flex items-start justify-between mb-3 relative z-10">
         <div className={`p-2.5 rounded-xl ${color} bg-opacity-10`}>{icon}</div>
-        <span className="text-xs font-semibold text-stone-400 bg-stone-100 px-2 py-1 rounded-full">
+        <span className="text-xs font-semibold text-stone-400 bg-stone-100 dark:bg-stone-700 px-2 py-1 rounded-full">
           {pct}%
         </span>
       </div>
 
-      <p className="text-3xl font-bold text-stone-800 relative z-10">{value}</p>
+      <p className="text-3xl font-bold text-stone-800 dark:text-stone-100 relative z-10">{value}</p>
       <p className="text-sm font-medium text-stone-500 mt-0.5 relative z-10">
         {label}
       </p>
 
       {/* Progress bar */}
-      <div className="mt-3 h-1.5 bg-stone-100 rounded-full overflow-hidden relative z-10">
+      <div className="mt-3 h-1.5 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden relative z-10">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
@@ -96,7 +96,7 @@ function GenerationRow({
       <span className="text-xs font-bold text-stone-500 w-14 shrink-0">
         {genLabel}
       </span>
-      <div className="flex-1 h-2 bg-stone-100 rounded-full overflow-hidden">
+      <div className="flex-1 h-2 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
@@ -104,7 +104,7 @@ function GenerationRow({
           className="h-full bg-amber-400 rounded-full"
         />
       </div>
-      <span className="text-sm font-bold text-stone-700 w-8 text-right shrink-0">
+      <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right shrink-0">
         {count}
       </span>
     </div>
@@ -310,7 +310,7 @@ export default function FamilyStats({
         transition={{ duration: 0.4, delay: 0.4 }}
         className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
-        <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+        <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
           <BarChart2 className="size-4 text-sky-500" />
           {ts("ageDistributionLiving")}
         </h2>
@@ -318,7 +318,7 @@ export default function FamilyStats({
           {stats.ageBrackets.map((bracket, i) => (
             <div key={bracket.label} className="flex items-center gap-3">
               <span className="text-xs text-stone-500 w-14 shrink-0">{bracket.label}</span>
-              <div className="flex-1 bg-stone-100 rounded-full h-5 overflow-hidden">
+              <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-5 overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${stats.maxAgeBracket > 0 ? (bracket.count / stats.maxAgeBracket) * 100 : 0}%` }}
@@ -326,7 +326,7 @@ export default function FamilyStats({
                   className={`h-full ${bracket.color} rounded-full`}
                 />
               </div>
-              <span className="text-sm font-bold text-stone-700 w-8 text-right">{bracket.count}</span>
+              <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{bracket.count}</span>
             </div>
           ))}
         </div>
@@ -341,7 +341,7 @@ export default function FamilyStats({
           transition={{ duration: 0.4, delay: 0.5 }}
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
-          <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
             <Crown className="size-4 text-amber-500" />
             {ts("generationDistribution")}
           </h2>
@@ -369,7 +369,7 @@ export default function FamilyStats({
         transition={{ duration: 0.4, delay: 0.65 }}
         className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
-        <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+        <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
           <Users className="size-4 text-stone-500" />
           {ts("genderDistribution")}
         </h2>
@@ -394,13 +394,13 @@ export default function FamilyStats({
           )}
         </div>
         <div className="flex gap-6 mt-3 text-sm">
-          <span className="flex items-center gap-2 text-stone-600">
+          <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
             <span className="size-3 rounded-full bg-blue-400 inline-block" />
             {ts("male")} — {stats.male} {ts("person")} (
             {stats.total > 0 ? Math.round((stats.male / stats.total) * 100) : 0}
             %)
           </span>
-          <span className="flex items-center gap-2 text-stone-600">
+          <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
             <span className="size-3 rounded-full bg-pink-400 inline-block" />
             {ts("female")} — {stats.female} {ts("person")} (
             {stats.total > 0
@@ -418,7 +418,7 @@ export default function FamilyStats({
         transition={{ duration: 0.4, delay: 0.75 }}
         className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
-        <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+        <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
           <Heart className="size-4 text-red-400" />
           {ts("maritalDistribution")}
         </h2>
@@ -435,11 +435,11 @@ export default function FamilyStats({
           )}
         </div>
         <div className="flex flex-wrap gap-4 text-sm">
-          <span className="flex items-center gap-2 text-stone-600">
+          <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
             <span className="size-3 rounded-full bg-red-400 inline-block" />
             {ts("married")} — {stats.married} ({stats.total > 0 ? Math.round(stats.married / stats.total * 100) : 0}%)
           </span>
-          <span className="flex items-center gap-2 text-stone-600">
+          <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
             <span className="size-3 rounded-full bg-stone-300 inline-block" />
             {ts("unmarried")} — {stats.unmarried} ({stats.total > 0 ? Math.round(stats.unmarried / stats.total * 100) : 0}%)
           </span>
@@ -460,7 +460,7 @@ export default function FamilyStats({
           transition={{ duration: 0.4, delay: 0.85 }}
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
-          <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
             <span className="text-base">🙏</span>
             {ts("religionDistribution")}
           </h2>
@@ -468,7 +468,7 @@ export default function FamilyStats({
             {stats.religionBreakdown.map(({ key, count }, i) => (
               <div key={key} className="flex items-center gap-3">
                 <span className="text-xs text-stone-500 w-32 shrink-0 truncate">{religionLabelMap[key] ?? key}</span>
-                <div className="flex-1 bg-stone-100 rounded-full h-4 overflow-hidden">
+                <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(count / stats.total) * 100}%` }}
@@ -476,7 +476,7 @@ export default function FamilyStats({
                     className="h-full bg-amber-400 rounded-full"
                   />
                 </div>
-                <span className="text-sm font-bold text-stone-700 w-8 text-right">{count}</span>
+                <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{count}</span>
               </div>
             ))}
           </div>

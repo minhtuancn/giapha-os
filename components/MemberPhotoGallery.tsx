@@ -193,7 +193,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
           {photos.map((photo, index) => (
             <div
               key={photo.id}
-              className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200/60 shadow-sm bg-stone-100 cursor-pointer"
+              className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200/60 dark:border-stone-700/60 shadow-sm bg-stone-100 cursor-pointer"
               onClick={() => setLightboxIndex(index)}
             >
               <Image

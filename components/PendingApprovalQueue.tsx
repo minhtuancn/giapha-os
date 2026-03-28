@@ -155,7 +155,7 @@ export default function PendingApprovalQueue({
           <li
             key={user.id}
             className={`flex items-center gap-3 px-5 py-3.5 transition-colors ${
-              selected.has(user.id) ? "bg-amber-50" : "bg-white hover:bg-amber-50/30"
+              selected.has(user.id) ? "bg-amber-50" : "bg-white dark:bg-stone-800 hover:bg-amber-50/30"
             }`}
           >
             <input

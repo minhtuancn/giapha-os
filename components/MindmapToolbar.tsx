@@ -12,7 +12,7 @@ export default function MindmapToolbar({
   return (
     <BaseToolbar {...baseProps}>
       {/* Expand/Collapse Controls */}
-      <div className="flex items-center bg-white/80 backdrop-blur-md shadow-sm border border-stone-200/60 rounded-full overflow-hidden transition-opacity h-10">
+      <div className="flex items-center bg-white/80 dark:bg-stone-800/80 backdrop-blur-md shadow-sm border border-stone-200/60 dark:border-stone-700/60 rounded-full overflow-hidden transition-opacity h-10">
         <button
           onClick={() => setExpandSignal({ type: "collapse", ts: Date.now() })}
           className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium"
@@ -23,7 +23,7 @@ export default function MindmapToolbar({
         </button>
         <button
           onClick={() => setExpandSignal({ type: "expand", ts: Date.now() })}
-          className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium border-r border-stone-200/50"
+          className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium border-r border-stone-200/50 dark:border-stone-700/50"
           title="Mở rộng tất cả"
         >
           <ChevronsUpDown className="size-4" />

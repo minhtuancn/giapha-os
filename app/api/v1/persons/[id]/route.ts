@@ -27,6 +27,10 @@ const ALLOWED_FIELDS = [
   "religion", "religious_title", "civil_title",
   "career_description", "privacy_level", "branch_id",
   "marital_status", "national_id",
+  "occupation_detail", "company", "position",
+  "education_level", "school_name", "achievements",
+  "hobbies", "last_words", "social_links",
+  "address", "email",
 ];
 
 function pickAllowed(body: Record<string, unknown>): Record<string, unknown> {

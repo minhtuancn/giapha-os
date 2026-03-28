@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { checkMemberLimit, checkGenerationLimit } from "@/lib/plan";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
@@ -61,6 +62,10 @@ const ALLOWED_FIELDS = [
   "religion", "religious_title", "civil_title",
   "career_description", "privacy_level", "branch_id",
   "marital_status", "national_id",
+  "occupation_detail", "company", "position",
+  "education_level", "school_name", "achievements",
+  "hobbies", "last_words", "social_links",
+  "address", "email",
 ];
 
 function pickAllowed(body: Record<string, unknown>): Record<string, unknown> {
@@ -84,6 +89,11 @@ export async function POST(request: NextRequest) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
+  const memberLimit = await checkMemberLimit();
+  if (!memberLimit.allowed) {
+    return errorResponse(request, `Member limit reached (${memberLimit.current}/${memberLimit.max}). Upgrade to Pro.`, "PLAN_LIMIT", 403);
+  }
+
   try {
     const body = await request.json();
     const { full_name, gender } = body;
@@ -99,6 +109,13 @@ export async function POST(request: NextRequest) {
     const personData = pickAllowed(body);
     if (typeof personData.full_name === "string") {
       personData.full_name = (personData.full_name as string).trim();
+    }
+
+    if (personData.generation) {
+      const genLimit = await checkGenerationLimit(personData.generation as number);
+      if (!genLimit.allowed) {
+        return errorResponse(request, `Generation limit reached (max ${genLimit.max}). Upgrade to Pro.`, "PLAN_LIMIT", 403);
+      }
     }
 
     const db = getDb();

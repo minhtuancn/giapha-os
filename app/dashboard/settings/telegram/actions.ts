@@ -1,6 +1,8 @@
 "use server";
 
-import { getIsAdmin, getSupabase, getUser } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import type { DatabaseAdapter } from "@/lib/db/types";
+import { getIsAdmin, getUser } from "@/utils/supabase/queries";
 import { sendTelegramTest } from "@/utils/notifyTelegram";
 import { sendZaloTest } from "@/utils/notifyZalo";
 import { revalidatePath } from "next/cache";
@@ -20,8 +22,8 @@ export async function getTelegramZaloSettings() {
   const isAdmin = await getIsAdmin();
   if (!isAdmin) throw new Error("Unauthorized");
 
-  const supabase = await getSupabase();
-  const { data } = await supabase
+  const db = getDb();
+  const { data } = await db
     .from("family_settings")
     .select("setting_key, setting_value")
     .in("setting_key", [
@@ -34,7 +36,8 @@ export async function getTelegramZaloSettings() {
       "notify_on_member_added",
       "notify_on_family_event",
       "notify_on_birthday",
-    ]);
+    ])
+    .execute();
 
   const map = Object.fromEntries(
     (data ?? []).map((r: { setting_key: string; setting_value: string | null }) => [
@@ -63,12 +66,12 @@ export async function getTelegramZaloSettings() {
 }
 
 async function upsertSetting(
-  supabase: Awaited<ReturnType<typeof getSupabase>>,
+  db: DatabaseAdapter,
   userId: string | undefined,
   key: string,
   value: string,
 ) {
-  const { error } = await supabase.from("family_settings").upsert(
+  const { error } = await db.from("family_settings").upsert(
     {
       setting_key: key,
       setting_value: value,
@@ -76,8 +79,8 @@ async function upsertSetting(
       updated_at: new Date().toISOString(),
     },
     { onConflict: "setting_key" },
-  );
-  if (error) throw new Error(error.message);
+  ).execute();
+  if (error) throw new Error(error);
 }
 
 export async function saveTelegramSettings(data: {
@@ -94,13 +97,13 @@ export async function saveTelegramSettings(data: {
   }
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  await upsertSetting(supabase, user?.id, "telegram_enabled", data.enabled ? "true" : "false");
-  await upsertSetting(supabase, user?.id, "telegram_bot_token", data.botToken.trim());
-  await upsertSetting(supabase, user?.id, "telegram_chat_id", data.chatId.trim());
+  await upsertSetting(db, user?.id, "telegram_enabled", data.enabled ? "true" : "false");
+  await upsertSetting(db, user?.id, "telegram_bot_token", data.botToken.trim());
+  await upsertSetting(db, user?.id, "telegram_chat_id", data.chatId.trim());
   if (data.phone !== undefined) {
-    await upsertSetting(supabase, user?.id, "telegram_phone", data.phone.trim());
+    await upsertSetting(db, user?.id, "telegram_phone", data.phone.trim());
   }
 
   revalidatePath("/dashboard/settings");
@@ -118,10 +121,10 @@ export async function saveZaloSettings(data: {
   }
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  await upsertSetting(supabase, user?.id, "zalo_enabled", data.enabled ? "true" : "false");
-  await upsertSetting(supabase, user?.id, "zalo_webhook_url", data.webhookUrl.trim());
+  await upsertSetting(db, user?.id, "zalo_enabled", data.enabled ? "true" : "false");
+  await upsertSetting(db, user?.id, "zalo_webhook_url", data.webhookUrl.trim());
 
   revalidatePath("/dashboard/settings");
 }
@@ -135,11 +138,11 @@ export async function saveNotifyTriggers(triggers: {
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  await upsertSetting(supabase, user?.id, "notify_on_member_added", triggers.onMemberAdded ? "true" : "false");
-  await upsertSetting(supabase, user?.id, "notify_on_family_event", triggers.onFamilyEvent ? "true" : "false");
-  await upsertSetting(supabase, user?.id, "notify_on_birthday", triggers.onBirthday ? "true" : "false");
+  await upsertSetting(db, user?.id, "notify_on_member_added", triggers.onMemberAdded ? "true" : "false");
+  await upsertSetting(db, user?.id, "notify_on_family_event", triggers.onFamilyEvent ? "true" : "false");
+  await upsertSetting(db, user?.id, "notify_on_birthday", triggers.onBirthday ? "true" : "false");
 
   revalidatePath("/dashboard/settings");
 }

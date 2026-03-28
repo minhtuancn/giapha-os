@@ -1,6 +1,6 @@
 import MemberForm from "@/components/MemberForm";
 import { getDb } from "@/lib/db";
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/supabase/queries";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
@@ -28,9 +28,8 @@ export default async function NewMemberPage({
   const { parent: parentId } = await searchParams;
 
   const db = getDb();
-  const supabase = await getSupabase();
   const [{ data: branches }, parentResult] = await Promise.all([
-    supabase.from("branches").select("id, name").order("name", { ascending: true }),
+    db.from("branches").select("id, name").order("name", { ascending: true }).execute(),
     parentId
       ? db.from("persons").select("id, full_name, generation").eq("id", parentId).single()
       : Promise.resolve({ data: null }),

@@ -60,8 +60,14 @@ export interface InsertBuilder<T = any> {
 
 export interface UpdateBuilder<T = any> {
   eq(column: string, value: any): UpdateBuilder<T>;
+  neq(column: string, value: any): UpdateBuilder<T>;
+  gt(column: string, value: any): UpdateBuilder<T>;
+  gte(column: string, value: any): UpdateBuilder<T>;
+  lt(column: string, value: any): UpdateBuilder<T>;
+  lte(column: string, value: any): UpdateBuilder<T>;
   select(columns?: string): UpdateBuilder<T>;
   single(): Promise<SingleResult<T>>;
+  maybeSingle(): Promise<SingleResult<T>>;
   execute(): Promise<QueryResult<T>>;
 }
 
@@ -78,7 +84,7 @@ export interface DatabaseAdapter {
     update(data: Record<string, any>): UpdateBuilder;
     delete(): DeleteBuilder;
     upsert(
-      data: Record<string, any>,
+      data: Record<string, any> | Record<string, any>[],
       options?: { onConflict: string }
     ): InsertBuilder;
   };

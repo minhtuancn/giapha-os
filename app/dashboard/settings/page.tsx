@@ -2,7 +2,8 @@ import NotificationSettings from "@/components/NotificationSettings";
 import PublicDashboardSettings from "@/components/PublicDashboardSettings";
 import ResendEmailSettings from "@/components/ResendEmailSettings";
 import TelegramSettings from "@/components/TelegramSettings";
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getProfile } from "@/utils/supabase/queries";
 import { GitBranch, Link2, Settings } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -18,10 +19,11 @@ export default async function SettingsPage() {
     redirect("/dashboard");
   }
 
-  const supabase = await getSupabase();
-  const { data: settings } = await supabase
+  const db = getDb();
+  const { data: settings } = await db
     .from("family_settings")
-    .select("setting_key, setting_value");
+    .select("setting_key, setting_value")
+    .execute();
 
   const settingsMap = Object.fromEntries(
     (settings ?? []).map((s: { setting_key: string; setting_value: string | null }) => [
@@ -30,11 +32,12 @@ export default async function SettingsPage() {
     ]),
   );
 
-  const { data: announcements } = await supabase
+  const { data: announcements } = await db
     .from("announcements")
     .select("*")
     .order("is_pinned", { ascending: false })
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .execute();
 
   const notificationSettings = await getNotificationSettings().catch(() => ({
     id: null,

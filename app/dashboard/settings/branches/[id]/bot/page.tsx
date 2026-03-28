@@ -1,4 +1,5 @@
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getProfile } from "@/utils/supabase/queries";
 import { Bot } from "lucide-react";
 import { redirect } from "next/navigation";
 import BotSettings from "@/components/BotSettings";
@@ -13,9 +14,9 @@ export default async function BotSettingsPage({
   if (profile?.role !== "admin") redirect("/dashboard");
 
   const { id } = await params;
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { data: branch } = await supabase
+  const { data: branch } = await db
     .from("branches")
     .select("id, name, description")
     .eq("id", id)
@@ -23,7 +24,7 @@ export default async function BotSettingsPage({
 
   if (!branch) redirect("/dashboard/settings/branches");
 
-  const { data: botConfig } = await supabase
+  const { data: botConfig } = await db
     .from("branch_bots")
     .select("*")
     .eq("branch_id", id)

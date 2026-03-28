@@ -1,20 +1,36 @@
 import { Profile } from "@/types";
-import { createClient } from "@/utils/supabase/server";
+import { getAuth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-// Hàm này được cache lại để đảm bảo chỉ tạo 1 Supabase Client duy nhất cho mỗi request
+// Keep getSupabase for backward compatibility — some files may still need it
+// Will be removed once all direct Supabase calls are migrated
 export const getSupabase = cache(async () => {
+  const { createClient } = await import("@/utils/supabase/server");
   const cookieStore = await cookies();
   return createClient(cookieStore);
 });
 
 export const getUser = cache(async () => {
-  const supabase = await getSupabase();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const provider = process.env.AUTH_PROVIDER || "supabase";
 
+  if (provider === "supabase") {
+    // Supabase mode: use cookie-based session
+    const supabase = await getSupabase();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return user;
+  }
+
+  // Local auth mode: read token from cookie
+  const cookieStore = await cookies();
+  const token = cookieStore.get("access_token")?.value;
+  if (!token) return null;
+
+  const auth = getAuth();
+  const { user } = await auth.getUser(token);
   return user;
 });
 
@@ -26,8 +42,8 @@ export const getProfile = cache(async (userId?: string) => {
     id = user.id;
   }
 
-  const supabase = await getSupabase();
-  const { data: profile } = await supabase
+  const db = getDb();
+  const { data: profile } = await db
     .from("profiles")
     .select("*")
     .eq("id", id)

@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -24,10 +24,10 @@ export async function GET(
   }
 
   const { id } = await params;
-  const supabase = createApiSupabaseClient();
+  const db = getDb();
 
   // Verify person exists
-  const { data: person, error: personError } = await supabase
+  const { data: person, error: personError } = await db
     .from("persons")
     .select("id, full_name")
     .eq("id", id)
@@ -37,10 +37,11 @@ export async function GET(
     return errorResponse(request, "Member not found", "NOT_FOUND", 404);
   }
 
-  const { data: relationships, error } = await supabase
+  const { data: relationships, error } = await db
     .from("relationships")
     .select("id, type, person_a, person_b, note")
-    .or(`person_a.eq.${id},person_b.eq.${id}`);
+    .or(`person_a.eq.${id},person_b.eq.${id}`)
+    .execute();
 
   if (error) {
     return errorResponse(request, "Failed to fetch relationships", "DB_ERROR", 500);
@@ -55,10 +56,11 @@ export async function GET(
     { id: string; full_name: string; gender: string; generation: number | null }
   > = {};
   if (relatedIds.length > 0) {
-    const { data: related } = await supabase
+    const { data: related } = await db
       .from("persons")
       .select("id, full_name, gender, generation")
-      .in("id", relatedIds);
+      .in("id", relatedIds)
+      .execute();
     relatedPersons = Object.fromEntries((related ?? []).map((p) => [p.id, p]));
   }
 

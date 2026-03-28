@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -43,16 +43,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
     // Verify both persons exist
-    const { data: personA } = await supabase
+    const { data: personA } = await db
       .from("persons")
       .select("id")
       .eq("id", person_a)
       .single();
 
-    const { data: personB } = await supabase
+    const { data: personB } = await db
       .from("persons")
       .select("id")
       .eq("id", person_b)
@@ -69,8 +69,8 @@ export async function POST(request: Request) {
 
     // Check if relationship already exists (kiểm tra cả hai chiều)
     const [{ data: fwd }, { data: rev }] = await Promise.all([
-      supabase.from("relationships").select("id").eq("person_a", person_a).eq("person_b", person_b).maybeSingle(),
-      supabase.from("relationships").select("id").eq("person_a", person_b).eq("person_b", person_a).maybeSingle(),
+      db.from("relationships").select("id").eq("person_a", person_a).eq("person_b", person_b).maybeSingle(),
+      db.from("relationships").select("id").eq("person_a", person_b).eq("person_b", person_a).maybeSingle(),
     ]);
     const existingRel = fwd ?? rev;
 
@@ -93,14 +93,14 @@ export async function POST(request: Request) {
     if (note) relationshipData.note = note;
     if (marriage_order !== undefined) relationshipData.marriage_order = marriage_order;
 
-    const { data: newRel, error } = await supabase
+    const { data: newRel, error } = await db
       .from("relationships")
       .insert([relationshipData])
       .select()
       .single();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(
         request,
         "Failed to create relationship",
@@ -140,10 +140,10 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
     // Verify relationship exists
-    const { data: rel } = await supabase
+    const { data: rel } = await db
       .from("relationships")
       .select("id")
       .eq("id", id)
@@ -154,13 +154,14 @@ export async function DELETE(request: Request) {
     }
 
     // Delete relationship
-    const { error } = await supabase
+    const { error } = await db
       .from("relationships")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .execute();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to delete relationship", "DB_ERROR", 500);
     }
 

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { validateApiKey } from "@/utils/validateApiKey";
 import { verifyAuth } from "@/utils/api/auth";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -46,17 +46,18 @@ export async function PATCH(
       return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
-    const { data: updated, error } = await supabase
+    const { data: updated, error } = await db
       .from("relationships")
-      .update(updateData)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .update(updateData as Record<string, any>)
       .eq("id", id)
       .select("*")
       .single();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to update relationship", "DB_ERROR", 500);
     }
 
@@ -97,10 +98,10 @@ export async function DELETE(
       );
     }
 
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
     // Verify relationship exists
-    const { data: rel } = await supabase
+    const { data: rel } = await db
       .from("relationships")
       .select("id")
       .eq("id", id)
@@ -111,13 +112,14 @@ export async function DELETE(
     }
 
     // Delete relationship
-    const { error } = await supabase
+    const { error } = await db
       .from("relationships")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .execute();
 
     if (error) {
-      console.error("Supabase error:", error);
+      console.error("DB error:", error);
       return errorResponse(request, "Failed to delete relationship", "DB_ERROR", 500);
     }
 

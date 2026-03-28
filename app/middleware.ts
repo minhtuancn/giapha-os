@@ -93,12 +93,16 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    // Token is verified — fetch role from profiles
+    // Token is verified — fetch role and account status from profiles
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, is_active, account_status")
       .eq("id", tokenUser.id)
       .single();
+
+    if (!profile?.is_active || (profile.account_status && profile.account_status !== "active")) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
 
     const userRole: UserRole = (profile?.role as UserRole) || "member";
 
@@ -124,12 +128,16 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  // Supabase SSR session is valid — fetch role from profiles
+  // Supabase SSR session is valid — fetch role and account status from profiles
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, is_active, account_status")
     .eq("id", user.id)
     .single();
+
+  if (!profile?.is_active || (profile.account_status && profile.account_status !== "active")) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
   const userRole: UserRole = (profile?.role as UserRole) || "member";
 

@@ -44,6 +44,12 @@ export async function upsertGraveRecord(personId: string, data: {
 }) {
   const { db } = await requireEditor();
 
+  // Auto-set grave_type based on person status
+  if (!data.grave_type) {
+    const { data: personData } = await db.from("persons").select("is_deceased").eq("id", personId).single();
+    data.grave_type = personData?.is_deceased ? "standard" : "prepared";
+  }
+
   const { error } = await db
     .from("grave_records")
     .upsert({ ...data, person_id: personId }, { onConflict: "person_id" })

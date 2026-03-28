@@ -12,6 +12,12 @@ export function getStorage(): StorageProvider {
       cachedProvider = new SupabaseStorageProvider();
       return cachedProvider!;
     }
+    case "local": {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { LocalStorageProvider } = require("./local-storage");
+      cachedProvider = new LocalStorageProvider();
+      return cachedProvider!;
+    }
     default:
       throw new Error(`Unknown STORAGE_PROVIDER: ${provider}`);
   }

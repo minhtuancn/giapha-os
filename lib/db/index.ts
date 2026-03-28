@@ -20,6 +20,12 @@ export function getDb(): DatabaseAdapter {
       cachedAdapter = new SupabaseAdapter();
       break;
     }
+    case "prisma": {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { PrismaAdapter } = require("./prisma-adapter");
+      cachedAdapter = new PrismaAdapter();
+      break;
+    }
     default:
       throw new Error(`Unknown DB_PROVIDER: ${provider}`);
   }

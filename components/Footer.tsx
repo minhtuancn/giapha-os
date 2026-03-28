@@ -11,11 +11,11 @@ export default function Footer({
 }: FooterProps) {
   return (
     <footer
-      className={`py-8 text-center text-sm text-stone-500 ${className} backdrop-blur-sm`}
+      className={`py-8 text-center text-sm text-stone-500 dark:text-stone-400 ${className} backdrop-blur-sm`}
     >
       <div className="max-w-7xl mx-auto px-4">
         {showDisclaimer && (
-          <p className="mb-4 text-xs tracking-wide bg-amber-50 inline-block px-3 py-1 rounded-full text-amber-800/80 border border-amber-200/50">
+          <p className="mb-4 text-xs tracking-wide bg-amber-50 dark:bg-amber-900/30 inline-block px-3 py-1 rounded-full text-amber-800/80 dark:text-amber-200/80 border border-amber-200/50 dark:border-amber-700/50">
             Nội dung có thể thiếu sót. Vui lòng đóng góp để gia phả chính xác
             hơn.
           </p>
@@ -25,7 +25,7 @@ export default function Footer({
             href="https://github.com/minhtuancn/giapha-os"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-stone-600 hover:text-amber-700 transition-colors inline-flex items-center gap-1.5"
+            className="font-semibold text-stone-600 dark:text-stone-300 hover:text-amber-700 transition-colors inline-flex items-center gap-1.5"
           >
             <svg
               viewBox="0 0 24 24"
@@ -41,13 +41,13 @@ export default function Footer({
             </svg>
             Gia Phả OS
           </a>
-          <span className="text-stone-400 text-xs font-mono bg-stone-100 px-1.5 py-0.5 rounded">
+          <span className="text-stone-400 dark:text-stone-500 text-xs font-mono bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded">
             v{APP_VERSION}
           </span>
           by
           <a
             href="mailto:vietkeynet@gmail.com"
-            className="font-semibold text-green-600 hover:text-amber-700 transition-colors inline-flex items-center gap-1.5"
+            className="font-semibold text-green-600 dark:text-green-400 hover:text-amber-700 transition-colors inline-flex items-center gap-1.5"
           >
             Minh Tuấn
           </a>

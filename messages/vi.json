@@ -312,7 +312,8 @@
     "areYouMember": "Bạn là thành viên dòng họ?",
     "loginCTADesc": "Đăng nhập để xem cây gia phả đầy đủ, thêm thành viên và kết nối với họ hàng.",
     "loginNow": "Đăng nhập ngay",
-    "viewingMode": "Chế độ xem công khai"
+    "viewingMode": "Chế độ xem công khai",
+    "viewFamilyTree": "Xem cây gia phả"
   },
   "dashboardFeatures": {
     "treeTitle": "Cây gia phả",

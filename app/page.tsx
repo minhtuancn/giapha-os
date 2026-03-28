@@ -16,6 +16,18 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+async function getPublicShareToken() {
+  const db = getDb();
+
+  const [{ data: enabledSetting }, { data: tokenSetting }] = await Promise.all([
+    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_enabled").maybeSingle(),
+    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_token").maybeSingle(),
+  ]);
+
+  if (enabledSetting?.setting_value !== "true" || !tokenSetting?.setting_value) return null;
+  return tokenSetting.setting_value;
+}
+
 async function getPublicDashboardData() {
   const db = getDb();
 
@@ -87,7 +99,10 @@ async function getPublicDashboardData() {
 }
 
 export default async function HomePage() {
-  const dashboardData = await getPublicDashboardData();
+  const [dashboardData, publicShareToken] = await Promise.all([
+    getPublicDashboardData(),
+    getPublicShareToken(),
+  ]);
   const t = await getTranslations("landing");
   const tp = await getTranslations("public");
 
@@ -123,7 +138,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafaf9] flex flex-col">
+    <div className="min-h-screen bg-[#fafaf9] dark:bg-stone-900 flex flex-col">
       <PublicHeader siteName={config.siteName} />
 
       <main className="flex-1">
@@ -131,20 +146,20 @@ export default async function HomePage() {
         <section className="relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-30%,#fef3c7,transparent)] pointer-events-none" />
           <div className="max-w-5xl mx-auto px-4 py-12 sm:py-16 text-center relative z-10">
-            <h1 className="text-4xl sm:text-5xl font-serif font-bold text-stone-900 tracking-tight leading-tight mb-4">
+            <h1 className="text-4xl sm:text-5xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight leading-tight mb-4">
               {config.siteName}
             </h1>
-            <p className="text-lg text-stone-500 max-w-2xl mx-auto leading-relaxed mb-8">
+            <p className="text-lg text-stone-500 dark:text-stone-400 max-w-2xl mx-auto leading-relaxed mb-8">
               {tp("publicTagline")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-              {dashboardData && (
+              {publicShareToken && (
                 <Link
-                  href="/dashboard/tree"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                  href={`/public/${publicShareToken}/tree`}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-700 dark:hover:bg-stone-600 text-white font-semibold text-sm transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
                 >
                   <TreeDeciduous className="size-4" />
-                  {tp("loginToViewFull")}
+                  {tp("viewFamilyTree")}
                   <ArrowRight className="size-4" />
                 </Link>
               )}
@@ -172,20 +187,20 @@ export default async function HomePage() {
 
         {/* ── Compact Feature Highlights ── */}
         <section className="max-w-5xl mx-auto px-4 py-12 sm:py-16">
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 text-center mb-8">
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100 text-center mb-8">
             {t("allFeaturesTitle")}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {FEATURES.map((f, i) => (
               <div
                 key={i}
-                className="bg-white p-5 rounded-2xl border border-stone-100 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3"
+                className="bg-white dark:bg-stone-800 p-5 rounded-2xl border border-stone-100 dark:border-stone-700 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3"
               >
                 <div className={`size-10 rounded-xl ${f.bg} flex items-center justify-center`}>
                   <f.icon className={`size-5 ${f.color}`} />
                 </div>
-                <h3 className="font-bold text-stone-800 font-serif leading-snug text-sm">{f.title}</h3>
-                <p className="text-stone-500 text-sm leading-relaxed">{f.desc}</p>
+                <h3 className="font-bold text-stone-800 dark:text-stone-200 font-serif leading-snug text-sm">{f.title}</h3>
+                <p className="text-stone-500 dark:text-stone-400 text-sm leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -193,11 +208,11 @@ export default async function HomePage() {
 
         {/* ── CTA Section ── */}
         <section className="max-w-3xl mx-auto px-4 pb-12 sm:pb-16">
-          <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-8 text-center space-y-4">
-            <h3 className="font-bold font-serif text-stone-800 text-lg">
+          <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-8 text-center space-y-4">
+            <h3 className="font-bold font-serif text-stone-800 dark:text-stone-200 text-lg">
               {tp("areYouMember")}
             </h3>
-            <p className="text-stone-500 text-sm max-w-md mx-auto">
+            <p className="text-stone-500 dark:text-stone-400 text-sm max-w-md mx-auto">
               {tp("loginCTADesc")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center pt-2">

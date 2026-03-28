@@ -312,7 +312,8 @@
     "areYouMember": "您是家族成员吗？",
     "loginCTADesc": "登录查看完整家谱图，添加成员并与亲属联系。",
     "loginNow": "立即登录",
-    "viewingMode": "公开浏览模式"
+    "viewingMode": "公开浏览模式",
+    "viewFamilyTree": "查看家谱图"
   },
   "dashboardFeatures": {
     "treeTitle": "家谱图",

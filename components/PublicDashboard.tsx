@@ -55,14 +55,14 @@ export default function PublicDashboard({
 
       {/* ── Page Header ── */}
       <header className="text-center space-y-4">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-sm font-medium">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-sm font-medium">
           <span className="size-2 rounded-full bg-amber-400 animate-pulse" />
           {tp("publicBadge")}
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-serif text-stone-800 leading-tight">
+        <h1 className="text-3xl sm:text-4xl font-bold font-serif text-stone-800 dark:text-stone-100 leading-tight">
           {siteName}
         </h1>
-        <p className="text-stone-500 max-w-md mx-auto text-sm">
+        <p className="text-stone-500 dark:text-stone-400 max-w-md mx-auto text-sm">
           {tp("publicTagline")}
         </p>
         <div className="flex items-center justify-center gap-3 pt-1">
@@ -80,7 +80,7 @@ export default function PublicDashboard({
       <section>
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="size-4 text-stone-400" />
-          <h2 className="text-sm font-semibold text-stone-500 uppercase tracking-wide">{tp("familyStats")}</h2>
+          <h2 className="text-sm font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">{tp("familyStats")}</h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {[
@@ -92,13 +92,13 @@ export default function PublicDashboard({
           ].map((s) => (
             <div
               key={s.label}
-              className={`flex flex-col items-center gap-2 p-4 rounded-2xl bg-white border ${s.border} shadow-sm hover:shadow-md transition-shadow`}
+              className={`flex flex-col items-center gap-2 p-4 rounded-2xl bg-white dark:bg-stone-800 border ${s.border} shadow-sm hover:shadow-md transition-shadow`}
             >
               <div className={`p-2 rounded-xl ${s.bg}`}>
                 <s.icon className={`size-5 ${s.color}`} />
               </div>
-              <span className="text-2xl font-bold text-stone-800">{s.value.toLocaleString("vi-VN")}</span>
-              <span className="text-xs text-stone-500 font-medium">{s.label}</span>
+              <span className="text-2xl font-bold text-stone-800 dark:text-stone-100">{s.value.toLocaleString("vi-VN")}</span>
+              <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">{s.label}</span>
             </div>
           ))}
         </div>
@@ -110,15 +110,15 @@ export default function PublicDashboard({
           {pinnedAnnouncements.map((ann) => (
             <div
               key={ann.id}
-              className="flex items-start gap-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 shadow-sm"
+              className="flex items-start gap-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 shadow-sm"
             >
               <div className="p-2 rounded-xl bg-amber-100 shrink-0">
                 <Pin className="size-4 text-amber-600" />
               </div>
               <div>
-                <h3 className="font-semibold text-amber-900 text-sm">{ann.title}</h3>
+                <h3 className="font-semibold text-amber-900 dark:text-amber-200 text-sm">{ann.title}</h3>
                 {ann.content && (
-                  <p className="text-amber-800/80 text-sm mt-0.5 leading-relaxed whitespace-pre-line">
+                  <p className="text-amber-800/80 dark:text-amber-300/80 text-sm mt-0.5 leading-relaxed whitespace-pre-line">
                     {ann.content}
                   </p>
                 )}
@@ -132,9 +132,9 @@ export default function PublicDashboard({
       <div className="grid sm:grid-cols-2 gap-6">
         {/* Upcoming Events */}
         {upcomingEvents.length > 0 ? (
-          <section className="bg-white rounded-2xl border border-stone-200/60 shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
-              <h2 className="font-semibold text-stone-800 flex items-center gap-2 text-sm">
+          <section className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200/60 dark:border-stone-700 shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-stone-100 dark:border-stone-700 flex items-center justify-between">
+              <h2 className="font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-2 text-sm">
                 <Bell className="size-4 text-amber-500" />
                 {te("upcomingEvents")}
               </h2>
@@ -142,9 +142,9 @@ export default function PublicDashboard({
                 {tt("thirtyDays")}
               </span>
             </div>
-            <ul className="divide-y divide-stone-50">
+            <ul className="divide-y divide-stone-50 dark:divide-stone-700">
               {upcomingEvents.slice(0, 6).map((evt, i) => (
-                <li key={i} className="flex items-center gap-3 px-5 py-3 hover:bg-stone-50/60 transition-colors">
+                <li key={i} className="flex items-center gap-3 px-5 py-3 hover:bg-stone-50/60 dark:hover:bg-stone-700/60 transition-colors">
                   <div
                     className={`size-8 rounded-lg flex items-center justify-center shrink-0 ${
                       evt.type === "birthday" ? "bg-amber-50 text-amber-600" : "bg-purple-50 text-purple-600"
@@ -153,10 +153,10 @@ export default function PublicDashboard({
                     {evt.type === "birthday" ? <Cake className="size-4" /> : <Flower2 className="size-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-stone-700 truncate">
+                    <p className="text-sm font-medium text-stone-700 dark:text-stone-300 truncate">
                       {evt.isDeceased ? evt.personName : maskName(evt.personName)}
                     </p>
-                    <p className="text-xs text-stone-400">
+                    <p className="text-xs text-stone-400 dark:text-stone-500">
                       {evt.dateLabel}
                       {evt.daysUntil === 0 ? ` · ${tt("today")} 🎉` : evt.daysUntil === 1 ? ` · ${tt("tomorrow")}` : ` · ${tt("daysRemaining", { count: evt.daysUntil })}`}
                     </p>
@@ -166,17 +166,17 @@ export default function PublicDashboard({
             </ul>
           </section>
         ) : (
-          <section className="bg-white rounded-2xl border border-stone-200/60 shadow-sm p-8 flex flex-col items-center justify-center text-center gap-2">
-            <Bell className="size-8 text-stone-200" />
-            <p className="text-sm text-stone-400 font-medium">{tp("noUpcomingEvents")}</p>
+          <section className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200/60 dark:border-stone-700 shadow-sm p-8 flex flex-col items-center justify-center text-center gap-2">
+            <Bell className="size-8 text-stone-200 dark:text-stone-600" />
+            <p className="text-sm text-stone-400 dark:text-stone-500 font-medium">{tp("noUpcomingEvents")}</p>
           </section>
         )}
 
         {/* Recent Members */}
         {recentMembers.length > 0 ? (
-          <section className="bg-white rounded-2xl border border-stone-200/60 shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
-              <h2 className="font-semibold text-stone-800 flex items-center gap-2 text-sm">
+          <section className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200/60 dark:border-stone-700 shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-stone-100 dark:border-stone-700 flex items-center justify-between">
+              <h2 className="font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-2 text-sm">
                 <Users className="size-4 text-blue-500" />
                 {tp("recentlyAdded")}
               </h2>
@@ -184,18 +184,18 @@ export default function PublicDashboard({
                 {td("viewAll")} <ArrowRight className="size-3" />
               </Link>
             </div>
-            <ul className="divide-y divide-stone-50">
+            <ul className="divide-y divide-stone-50 dark:divide-stone-700">
               {recentMembers.map((member) => (
-                <li key={member.id} className="flex items-center gap-3 px-5 py-3 hover:bg-stone-50/60 transition-colors">
-                  <div className="size-8 rounded-full bg-gradient-to-br from-amber-100 to-stone-100 flex items-center justify-center shrink-0 text-stone-500 text-xs font-bold border border-stone-200">
+                <li key={member.id} className="flex items-center gap-3 px-5 py-3 hover:bg-stone-50/60 dark:hover:bg-stone-700/60 transition-colors">
+                  <div className="size-8 rounded-full bg-gradient-to-br from-amber-100 to-stone-100 dark:from-amber-900/40 dark:to-stone-700 flex items-center justify-center shrink-0 text-stone-500 dark:text-stone-300 text-xs font-bold border border-stone-200 dark:border-stone-600">
                     {member.is_deceased ? "✝" : member.gender === "female" ? "♀" : "♂"}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-stone-700 truncate">
+                    <p className="text-sm font-medium text-stone-700 dark:text-stone-300 truncate">
                       {member.is_deceased ? member.full_name : maskName(member.full_name)}
                     </p>
                     {member.birth_year && (
-                      <p className="text-xs text-stone-400">{tt("born", { year: member.birth_year })}</p>
+                      <p className="text-xs text-stone-400 dark:text-stone-500">{tt("born", { year: member.birth_year })}</p>
                     )}
                   </div>
                   {member.is_deceased && (
@@ -211,26 +211,26 @@ export default function PublicDashboard({
       {/* ── Regular Announcements ── */}
       {regularAnnouncements.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-semibold text-stone-700 flex items-center gap-2 text-sm uppercase tracking-wide">
+          <h2 className="font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-2 text-sm uppercase tracking-wide">
             <Bell className="size-4 text-stone-400" />
             {tp("announcements")}
           </h2>
           {regularAnnouncements.map((ann) => (
             <div
               key={ann.id}
-              className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-stone-200/60 shadow-sm hover:shadow-md transition-shadow"
+              className="flex items-start gap-4 p-4 rounded-2xl bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700 shadow-sm hover:shadow-md transition-shadow"
             >
-              <div className="p-2 rounded-xl bg-stone-50 shrink-0">
+              <div className="p-2 rounded-xl bg-stone-50 dark:bg-stone-700 shrink-0">
                 <Bell className="size-4 text-stone-400" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-stone-800 text-sm">{ann.title}</h3>
+                <h3 className="font-semibold text-stone-800 dark:text-stone-200 text-sm">{ann.title}</h3>
                 {ann.content && (
-                  <p className="text-stone-600 text-sm mt-0.5 leading-relaxed whitespace-pre-line">
+                  <p className="text-stone-600 dark:text-stone-400 text-sm mt-0.5 leading-relaxed whitespace-pre-line">
                     {ann.content}
                   </p>
                 )}
-                <p className="text-xs text-stone-400 mt-1">
+                <p className="text-xs text-stone-400 dark:text-stone-500 mt-1">
                   {new Date(ann.created_at).toLocaleDateString("vi-VN")}
                 </p>
               </div>
@@ -240,9 +240,9 @@ export default function PublicDashboard({
       )}
 
       {/* ── Login CTA ── */}
-      <section className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-6 text-center space-y-3">
-        <h3 className="font-bold font-serif text-stone-800 text-lg">{tp("areYouMember")}</h3>
-        <p className="text-stone-500 text-sm">{tp("loginCTADesc")}</p>
+      <section className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-6 text-center space-y-3">
+        <h3 className="font-bold font-serif text-stone-800 dark:text-stone-200 text-lg">{tp("areYouMember")}</h3>
+        <p className="text-stone-500 dark:text-stone-400 text-sm">{tp("loginCTADesc")}</p>
         <Link
           href="/login"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"

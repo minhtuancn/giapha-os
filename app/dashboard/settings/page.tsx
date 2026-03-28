@@ -60,10 +60,10 @@ export default async function SettingsPage() {
           <Settings className="size-5" />
         </div>
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">
+          <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
             Cài đặt
           </h1>
-          <p className="text-sm text-stone-500">Quản lý cài đặt hệ thống</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">Quản lý cài đặt hệ thống</p>
         </div>
       </div>
 
@@ -103,14 +103,14 @@ export default async function SettingsPage() {
       {/* Branch / Chi Management quick link */}
       <Link
         href="/dashboard/settings/branches"
-        className="flex items-center gap-4 p-5 bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
+        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
       >
         <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 group-hover:bg-amber-100 transition-colors">
           <GitBranch className="size-5" />
         </div>
         <div>
-          <p className="font-semibold text-stone-800">Quản lý Chi / Nhánh</p>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <p className="font-semibold text-stone-800 dark:text-stone-100">Quản lý Chi / Nhánh</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
             Phân chia dòng họ theo các chi, nhánh để dễ quản lý thành viên
           </p>
         </div>
@@ -120,14 +120,14 @@ export default async function SettingsPage() {
       {/* Invitation Links quick link */}
       <Link
         href="/dashboard/settings/invitations"
-        className="flex items-center gap-4 p-5 bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-emerald-300 hover:shadow-md transition-all group"
+        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-emerald-300 hover:shadow-md transition-all group"
       >
         <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 group-hover:bg-emerald-100 transition-colors">
           <Link2 className="size-5" />
         </div>
         <div>
-          <p className="font-semibold text-stone-800">Quản lý Lời mời</p>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <p className="font-semibold text-stone-800 dark:text-stone-100">Quản lý Lời mời</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
             Tạo link mời để thành viên mới tham gia đúng nhánh dòng họ
           </p>
         </div>

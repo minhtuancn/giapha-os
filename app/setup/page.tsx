@@ -41,7 +41,7 @@ export default async function SetupPage() {
 
       <div className="flex-1 flex flex-col items-center px-4 py-12 relative z-10 w-full max-w-5xl mx-auto">
         {/* Header card */}
-        <div className="w-full bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-stone-200 relative overflow-hidden mb-6">
+        <div className="w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-stone-200 dark:border-stone-700 relative overflow-hidden mb-6">
           {!allInstalled && (
             <div className="flex items-start gap-3 px-5 py-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm mb-6">
               <XCircle className="size-5 text-red-500 shrink-0 mt-0.5" />
@@ -76,10 +76,10 @@ export default async function SetupPage() {
               <Database className="size-8" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
                 Thiết lập cơ sở dữ liệu
               </h2>
-              <p className="text-stone-500 font-medium mt-1">
+              <p className="text-stone-500 dark:text-stone-400 font-medium mt-1">
                 Kiểm tra trạng thái schema Supabase của bạn
               </p>
             </div>
@@ -153,7 +153,7 @@ export default async function SetupPage() {
                 </h3>
                 <CopyButton content={missingSql} />
               </div>
-              <div className="border border-stone-200 rounded-2xl overflow-hidden bg-[#1e1e1e]">
+              <div className="border border-stone-200 dark:border-stone-700 rounded-2xl overflow-hidden bg-[#1e1e1e]">
                 <div className="bg-[#2d2d2d] px-4 py-2 flex items-center gap-2 border-b border-stone-700">
                   <span className="size-3 rounded-full bg-red-500/70 inline-block" />
                   <span className="size-3 rounded-full bg-yellow-500/70 inline-block" />
@@ -227,7 +227,7 @@ export default async function SetupPage() {
 
       <Link
         href="/login"
-        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 hover:border-stone-300 hover:shadow-md"
+        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md"
       >
         <ArrowLeft className="size-4" />
         Quay lại Đăng nhập

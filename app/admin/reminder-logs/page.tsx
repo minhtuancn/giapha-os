@@ -51,8 +51,8 @@ export default async function AdminReminderLogsPage() {
       <div className="flex items-center gap-3">
         <Bell className="size-6 text-orange-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Reminder Logs</h1>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">Reminder Logs</h1>
+          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
             Lịch sử gửi nhắc nhở — giỗ, sự kiện, sinh nhật
           </p>
         </div>
@@ -84,9 +84,9 @@ export default async function AdminReminderLogsPage() {
       </div>
 
       {/* Logs Table */}
-      <div className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm">
+      <div className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl overflow-hidden shadow-sm">
         <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between">
-          <p className="text-sm font-medium text-stone-700">
+          <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
             200 bản ghi gần nhất
           </p>
           {(totalFailed ?? 0) > 0 && (

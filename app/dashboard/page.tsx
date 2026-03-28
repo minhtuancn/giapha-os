@@ -266,7 +266,7 @@ export default async function DashboardLaunchpad() {
         ].map((s) => (
           <div
             key={s.label}
-            className={`flex flex-col items-center gap-2 p-4 rounded-2xl bg-white border ${s.border} shadow-sm`}
+            className={`flex flex-col items-center gap-2 p-4 rounded-2xl bg-white dark:bg-stone-800 border ${s.border} shadow-sm`}
           >
             <div className={`p-2 rounded-xl ${s.bg}`}>
               <s.icon className={`size-4 ${s.color}`} />
@@ -306,7 +306,7 @@ export default async function DashboardLaunchpad() {
       {/* ── Today's Date & Upcoming Events ─────────────────── */}
       <Link
         href="/dashboard/events"
-        className="group relative block overflow-hidden rounded-3xl bg-white border border-stone-200/60 shadow-sm hover:shadow-stone-100 hover:border-stone-400 mb-10 transition-all duration-300 hover:-translate-y-1"
+        className="group relative block overflow-hidden rounded-3xl bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/60 shadow-sm hover:shadow-stone-100 hover:border-stone-400 mb-10 transition-all duration-300 hover:-translate-y-1"
       >
         {/* Subtle background flair */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none opacity-50"></div>
@@ -406,7 +406,7 @@ export default async function DashboardLaunchpad() {
 
       {/* ── Recent Members ────────────────────────────────── */}
       {recentMembers.length > 0 && (
-        <div className="bg-white rounded-2xl border border-stone-200/60 shadow-sm overflow-hidden mb-10">
+        <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm overflow-hidden mb-10">
           <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
             <h2 className="font-semibold text-stone-800 text-sm flex items-center gap-2">
               <Users className="size-4 text-stone-400" />
@@ -468,7 +468,7 @@ export default async function DashboardLaunchpad() {
               <Link
                 key={feat.href}
                 href={feat.href}
-                className={`group flex flex-col p-6 rounded-2xl bg-white border ${feat.borderColor} ${feat.hoverColor} transition-all duration-300 hover:-translate-y-1 shadow-sm`}
+                className={`group flex flex-col p-6 rounded-2xl bg-white dark:bg-stone-800 border ${feat.borderColor} ${feat.hoverColor} transition-all duration-300 hover:-translate-y-1 shadow-sm`}
               >
                 <div
                   className={`size-14 rounded-xl flex items-center justify-center mb-5 ${feat.bgColor} transition-colors duration-300 group-hover:bg-white border border-transparent group-hover:${feat.borderColor}`}
@@ -478,7 +478,7 @@ export default async function DashboardLaunchpad() {
                 <h4 className="text-lg font-bold text-stone-800 mb-2 group-hover:text-amber-700 transition-colors">
                   {feat.title}
                 </h4>
-                <p className="text-sm text-stone-500 line-clamp-2">
+                <p className="text-sm text-stone-500 dark:text-stone-400 line-clamp-2">
                   {feat.description}
                 </p>
               </Link>
@@ -497,7 +497,7 @@ export default async function DashboardLaunchpad() {
                 <Link
                   key={feat.href}
                   href={feat.href}
-                  className={`group flex flex-col p-6 rounded-2xl bg-white border ${feat.borderColor} ${feat.hoverColor} transition-all duration-300 hover:-translate-y-1 shadow-sm`}
+                  className={`group flex flex-col p-6 rounded-2xl bg-white dark:bg-stone-800 border ${feat.borderColor} ${feat.hoverColor} transition-all duration-300 hover:-translate-y-1 shadow-sm`}
                 >
                   <div
                     className={`size-14 rounded-xl flex items-center justify-center mb-5 ${feat.bgColor} transition-colors duration-300 group-hover:bg-white border border-transparent group-hover:${feat.borderColor}`}
@@ -507,7 +507,7 @@ export default async function DashboardLaunchpad() {
                   <h4 className="text-lg font-bold text-stone-800 mb-2 group-hover:text-rose-700 transition-colors">
                     {feat.title}
                   </h4>
-                  <p className="text-sm text-stone-500 line-clamp-2">
+                  <p className="text-sm text-stone-500 dark:text-stone-400 line-clamp-2">
                     {feat.description}
                   </p>
                 </Link>

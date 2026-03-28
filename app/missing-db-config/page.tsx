@@ -17,7 +17,7 @@ export default function MissingDBConfigPage() {
 
       <div className="flex-1 flex items-center justify-center px-4 py-12 relative z-10 w-full">
         <motion.div
-          className="max-w-2xl w-full bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-red-100 relative overflow-hidden"
+          className="max-w-2xl w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-red-100 relative overflow-hidden"
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5 }}
@@ -27,10 +27,10 @@ export default function MissingDBConfigPage() {
               <Database className="size-8" />
             </div>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
                 Chưa kết nối cơ sở dữ liệu
               </h2>
-              <p className="text-stone-500 font-medium">
+              <p className="text-stone-500 dark:text-stone-400 font-medium">
                 Ứng dụng hiện chưa được cấu hình biến môi trường kết nối đến
                 Supabase.
               </p>
@@ -38,9 +38,9 @@ export default function MissingDBConfigPage() {
           </div>
 
           <div className="space-y-6">
-            <div className="bg-stone-50 border border-stone-200 rounded-2xl p-6">
-              <h3 className="font-semibold text-stone-900 mb-4 flex items-center gap-2">
-                <Settings className="size-5 text-stone-500" />
+            <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-2xl p-6">
+              <h3 className="font-semibold text-stone-900 dark:text-stone-100 mb-4 flex items-center gap-2">
+                <Settings className="size-5 text-stone-500 dark:text-stone-400" />
                 Hướng dẫn khắc phục:
               </h3>
 
@@ -96,7 +96,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=your_supabase_anon_key`}
 
       <Link
         href="/"
-        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 hover:border-stone-300 hover:shadow-md"
+        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md"
       >
         <ArrowLeft className="size-4" />
         Trang chủ

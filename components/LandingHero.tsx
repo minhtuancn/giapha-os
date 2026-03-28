@@ -16,6 +16,7 @@ import {
   Github,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -33,73 +34,83 @@ interface LandingHeroProps {
   showDemo?: boolean;
 }
 
-const FEATURES = [
-  {
-    icon: Network,
-    title: "Cây gia phả trực quan",
-    desc: "Sơ đồ phả hệ hiện đại, tìm kiếm nhanh, xem theo nhánh, tra cứu quan hệ họ hàng.",
-    color: "text-amber-600",
-    bg: "bg-amber-50",
-  },
-  {
-    icon: Users,
-    title: "Hồ sơ thành viên đầy đủ",
-    desc: "Tiểu sử, hình ảnh, danh hiệu, nghề nghiệp, thông tin mộ phần và trang tưởng niệm.",
-    color: "text-blue-600",
-    bg: "bg-blue-50",
-  },
-  {
-    icon: Bell,
-    title: "Nhắc nhở tự động",
-    desc: "Bot Telegram/Zalo nhắc lịch giỗ 3 lần (7/3/1 ngày trước), sinh nhật, sự kiện họ tộc.",
-    color: "text-rose-600",
-    bg: "bg-rose-50",
-  },
-  {
-    icon: Bot,
-    title: "AI Chat gia phả",
-    desc: "Hỏi bot về dòng họ. Hỗ trợ OpenAI, Anthropic, OpenRouter, LiteLLM hoặc BYOK.",
-    color: "text-purple-600",
-    bg: "bg-purple-50",
-  },
-  {
-    icon: MapPin,
-    title: "Bản đồ mộ phần & GPS",
-    desc: "Tọa độ mộ, ảnh 360°, bản đồ nghĩa trang. QR code trang tưởng niệm.",
-    color: "text-emerald-600",
-    bg: "bg-emerald-50",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Bảo mật & tự lưu trữ",
-    desc: "Dữ liệu 100% trong Supabase của bạn. Không tracking. Phân quyền Admin/Editor/Member.",
-    color: "text-stone-600",
-    bg: "bg-stone-50",
-  },
-  {
-    icon: Globe,
-    title: "Đa ngôn ngữ",
-    desc: "Giao diện Tiếng Việt, English, 中文. Tự động theo ngôn ngữ trình duyệt.",
-    color: "text-teal-600",
-    bg: "bg-teal-50",
-  },
-  {
-    icon: TreeDeciduous,
-    title: "Mã nguồn mở",
-    desc: "100% open source, MIT license. Tự deploy, tuỳ chỉnh theo nhu cầu gia đình.",
-    color: "text-orange-600",
-    bg: "bg-orange-50",
-  },
-];
-
-const STEPS = [
-  { step: "1", title: "Tạo Supabase miễn phí", desc: "Project trên supabase.com, chạy schema.sql." },
-  { step: "2", title: "Deploy lên Vercel", desc: "Nhấn Deploy, điền 2 biến env. Xong trong 5 phút." },
-  { step: "3", title: "Thêm thành viên", desc: "Thêm tổ tiên đầu tiên, kết nối các quan hệ." },
-  { step: "4", title: "Chia sẻ dòng họ", desc: "Mời con cháu, bật trang công khai, cài bot." },
-];
-
 export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHeroProps) {
+  const t = useTranslations("landing");
+
+  const FEATURES = [
+    {
+      icon: Network,
+      title: t("featureTreeTitle"),
+      desc: t("featureTreeDesc"),
+      color: "text-amber-600",
+      bg: "bg-amber-50",
+    },
+    {
+      icon: Users,
+      title: t("featureProfileTitle"),
+      desc: t("featureProfileDesc"),
+      color: "text-blue-600",
+      bg: "bg-blue-50",
+    },
+    {
+      icon: Bell,
+      title: t("featureRemindersTitle"),
+      desc: t("featureRemindersDesc"),
+      color: "text-rose-600",
+      bg: "bg-rose-50",
+    },
+    {
+      icon: Bot,
+      title: t("featureAITitle"),
+      desc: t("featureAIDesc"),
+      color: "text-purple-600",
+      bg: "bg-purple-50",
+    },
+    {
+      icon: MapPin,
+      title: t("featureMapTitle"),
+      desc: t("featureMapDesc"),
+      color: "text-emerald-600",
+      bg: "bg-emerald-50",
+    },
+    {
+      icon: ShieldCheck,
+      title: t("featureSecurityTitle"),
+      desc: t("featureSecurityDesc"),
+      color: "text-stone-600",
+      bg: "bg-stone-50",
+    },
+    {
+      icon: Globe,
+      title: t("featureI18nTitle"),
+      desc: t("featureI18nDesc"),
+      color: "text-teal-600",
+      bg: "bg-teal-50",
+    },
+    {
+      icon: TreeDeciduous,
+      title: t("featureOSSTitle"),
+      desc: t("featureOSSDesc"),
+      color: "text-orange-600",
+      bg: "bg-orange-50",
+    },
+  ];
+
+  const STEPS = [
+    { step: "1", title: t("step1Title"), desc: t("step1Desc") },
+    { step: "2", title: t("step2Title"), desc: t("step2Desc") },
+    { step: "3", title: t("step3Title"), desc: t("step3Desc") },
+    { step: "4", title: t("step4Title"), desc: t("step4Desc") },
+  ];
+
+  const BADGES = [
+    `✅ ${t("badgeMIT")}`,
+    `🆓 ${t("badgeFree")}`,
+    `🔒 ${t("badgePrivate")}`,
+    `🤖 ${t("badgeAI")}`,
+    `🌐 ${t("badgeLang")}`,
+  ];
+
   return (
     <div className="w-full space-y-24 pb-12">
       {/* ── Hero ── */}
@@ -115,17 +126,17 @@ export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHero
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-amber-800 bg-white/70 rounded-full shadow-sm border border-amber-200/60"
           >
             <Sparkles className="size-4 text-amber-500" />
-            Nền tảng gia phả hiện đại · Mã nguồn mở · Tự lưu trữ
+            {t("tagline")}
           </motion.div>
 
           <h1 className="text-5xl sm:text-6xl md:text-7xl font-serif font-bold text-stone-900 tracking-tight leading-[1.08] max-w-4xl mx-auto">
-            Gìn giữ <span className="text-amber-600">ký ức</span>
+            {t("heroTitle1")} <span className="text-amber-600">{t("heroHighlight1")}</span>
             <br />
-            truyền lại <span className="text-amber-600">cội nguồn</span>
+            {t("heroTitle2")} <span className="text-amber-600">{t("heroHighlight2")}</span>
           </h1>
 
           <p className="text-lg sm:text-xl text-stone-500 max-w-2xl mx-auto leading-relaxed font-light">
-            {siteName} — ứng dụng quản lý gia phả cho người Việt. Cây gia phả, bot nhắc giỗ tự động, AI chat, bản đồ mộ phần. Dữ liệu 100% trong tay bạn.
+            {t("heroDescription", { siteName })}
           </p>
         </motion.div>
 
@@ -137,7 +148,7 @@ export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHero
             href="/login"
             className="group inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-white bg-stone-900 hover:bg-stone-800 rounded-2xl shadow-xl shadow-stone-900/10 hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300 w-full sm:w-auto justify-center"
           >
-            Đăng nhập
+            {t("loginButton")}
             <ArrowRight className="size-5 group-hover:translate-x-1 transition-transform" />
           </Link>
 
@@ -148,7 +159,7 @@ export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHero
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 px-8 py-4 text-base font-semibold text-stone-700 bg-white border border-stone-200 hover:border-amber-300 hover:text-amber-700 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 w-full sm:w-auto justify-center"
             >
-              Xem Demo
+              {t("demoButton")}
               <ArrowRight className="size-5 group-hover:translate-x-1 transition-transform opacity-60" />
             </a>
           )}
@@ -168,7 +179,7 @@ export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHero
           className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-stone-500"
           variants={fadeUp}
         >
-          {["✅ MIT License", "🆓 Miễn phí tự host", "🔒 Dữ liệu riêng tư", "🤖 AI Bot", "🌐 Vi/En/中文"].map((item) => (
+          {BADGES.map((item) => (
             <span key={item} className="font-medium">{item}</span>
           ))}
         </motion.div>
@@ -184,10 +195,10 @@ export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHero
       >
         <motion.div className="text-center mb-12" variants={fadeUp}>
           <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-900 mb-3">
-            Tất cả tính năng bạn cần
+            {t("allFeaturesTitle")}
           </h2>
           <p className="text-stone-500 max-w-xl mx-auto">
-            Từ cây gia phả, hồ sơ thành viên đến bot tự động và AI — mọi thứ trong một hệ thống.
+            {t("allFeaturesDesc")}
           </p>
         </motion.div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -218,9 +229,9 @@ export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHero
       >
         <motion.div className="text-center mb-12" variants={fadeUp}>
           <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-900 mb-3">
-            Triển khai trong 15 phút
+            {t("deployTitle")}
           </h2>
-          <p className="text-stone-500">Chỉ cần Supabase miễn phí + Vercel là đủ.</p>
+          <p className="text-stone-500">{t("deployDesc")}</p>
         </motion.div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {STEPS.map((s, i) => (
@@ -248,10 +259,10 @@ export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHero
           <div className="relative z-10 space-y-4">
             <Github className="size-10 mx-auto text-stone-400" />
             <h2 className="text-2xl sm:text-3xl font-serif font-bold">
-              Mã nguồn mở — hoàn toàn miễn phí
+              {t("openSourceCTA")}
             </h2>
             <p className="text-stone-400 max-w-lg mx-auto leading-relaxed">
-              Tự triển khai, dữ liệu gia đình không qua tay bên thứ ba. MIT License.
+              {t("openSourceCTADesc")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
               <a
@@ -261,21 +272,21 @@ export default function LandingHero({ siteName, demoUrl, showDemo }: LandingHero
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-stone-900 font-bold hover:bg-amber-50 transition-colors"
               >
                 <Github className="size-5" />
-                Xem trên GitHub
+                {t("viewOnGithub")}
               </a>
               <Link
                 href="/login"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 text-white font-bold hover:bg-amber-600 transition-colors"
               >
-                Bắt đầu ngay
+                {t("startNow")}
                 <ArrowRight className="size-4" />
               </Link>
             </div>
             <div className="flex flex-wrap justify-center gap-4 pt-2 text-sm text-stone-500">
-              {["Next.js 15", "Supabase", "TypeScript", "Tailwind CSS"].map((t) => (
-                <span key={t} className="flex items-center gap-1">
+              {["Next.js 15", "Supabase", "TypeScript", "Tailwind CSS"].map((tech) => (
+                <span key={tech} className="flex items-center gap-1">
                   <CheckCircle className="size-3.5 text-amber-500" />
-                  {t}
+                  {tech}
                 </span>
               ))}
             </div>

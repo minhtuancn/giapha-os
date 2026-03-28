@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Menu, X, TreeDeciduous, LogIn, Home, Info } from "lucide-react";
 
 interface PublicHeaderProps {
@@ -9,6 +10,8 @@ interface PublicHeaderProps {
 }
 
 export default function PublicHeader({ siteName }: PublicHeaderProps) {
+  const tNav = useTranslations("nav");
+  const tAuth = useTranslations("auth");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -19,9 +22,9 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
   }, []);
 
   const navLinks = [
-    { href: "/", label: "Trang chủ", icon: Home },
-    { href: "/about", label: "Giới thiệu", icon: Info },
-    { href: "/login", label: "Đăng nhập", icon: LogIn, primary: true },
+    { href: "/", label: tNav("home"), icon: Home },
+    { href: "/about", label: tNav("about"), icon: Info },
+    { href: "/login", label: tAuth("login"), icon: LogIn, primary: true },
   ];
 
   return (

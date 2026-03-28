@@ -1,0 +1,31 @@
+import { test, expect } from "@playwright/test";
+
+test.describe("Smoke Tests", () => {
+  test("homepage loads and shows title", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(/Gia Phả/i);
+  });
+
+  test("login page loads", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.locator("input[type='email'], input[name='email']")).toBeVisible();
+  });
+
+  test("setup page loads", async ({ page }) => {
+    await page.goto("/setup");
+    await expect(page).toHaveTitle(/Gia Phả/i);
+  });
+
+  test("dashboard redirects to login when not authenticated", async ({ page }) => {
+    await page.goto("/dashboard");
+    await page.waitForURL("**/login**");
+    expect(page.url()).toContain("/login");
+  });
+
+  test("API returns 401 without auth", async ({ request }) => {
+    const response = await request.post("/api/v1/persons", {
+      data: { full_name: "Test" },
+    });
+    expect(response.status()).toBe(401);
+  });
+});

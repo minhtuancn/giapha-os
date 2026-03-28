@@ -2,6 +2,7 @@
 
 import { maskName } from "@/utils/privacy";
 import { Announcement, Person, PublicFamilyStats } from "@/types";
+import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   Bell,
@@ -40,6 +41,12 @@ export default function PublicDashboard({
   upcomingEvents,
   recentMembers,
 }: PublicDashboardProps) {
+  const tp = useTranslations("public");
+  const ts = useTranslations("stats");
+  const tt = useTranslations("time");
+  const td = useTranslations("dashboard");
+  const te = useTranslations("events");
+
   const pinnedAnnouncements = announcements.filter((a) => a.is_pinned);
   const regularAnnouncements = announcements.filter((a) => !a.is_pinned);
 
@@ -50,13 +57,13 @@ export default function PublicDashboard({
       <header className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-sm font-medium">
           <span className="size-2 rounded-full bg-amber-400 animate-pulse" />
-          Trang gia phả công khai
+          {tp("publicBadge")}
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold font-serif text-stone-800 leading-tight">
           {siteName}
         </h1>
         <p className="text-stone-500 max-w-md mx-auto text-sm">
-          Lưu giữ và truyền lại ký ức gia tộc qua nhiều thế hệ
+          {tp("publicTagline")}
         </p>
         <div className="flex items-center justify-center gap-3 pt-1">
           <Link
@@ -64,7 +71,7 @@ export default function PublicDashboard({
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:shadow-amber-200 hover:-translate-y-0.5"
           >
             <LogIn className="size-4" />
-            Đăng nhập để xem đầy đủ
+            {tp("loginToViewFull")}
           </Link>
         </div>
       </header>
@@ -73,15 +80,15 @@ export default function PublicDashboard({
       <section>
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="size-4 text-stone-400" />
-          <h2 className="text-sm font-semibold text-stone-500 uppercase tracking-wide">Thống kê dòng họ</h2>
+          <h2 className="text-sm font-semibold text-stone-500 uppercase tracking-wide">{tp("familyStats")}</h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {[
-            { label: "Thành viên", value: stats.totalMembers, icon: Users, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200/60" },
-            { label: "Thế hệ", value: stats.totalGenerations, icon: Layers, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-200/60" },
-            { label: "Chi nhánh", value: stats.totalBranches, icon: GitBranch, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200/60" },
-            { label: "Còn sống", value: stats.totalLiving, icon: Heart, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-200/60" },
-            { label: "Đã mất", value: stats.totalDeceased, icon: Flower2, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-200/60" },
+            { label: ts("totalMembers"), value: stats.totalMembers, icon: Users, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200/60" },
+            { label: ts("generations"), value: stats.totalGenerations, icon: Layers, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-200/60" },
+            { label: ts("branches"), value: stats.totalBranches, icon: GitBranch, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200/60" },
+            { label: ts("living"), value: stats.totalLiving, icon: Heart, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-200/60" },
+            { label: ts("deceased"), value: stats.totalDeceased, icon: Flower2, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-200/60" },
           ].map((s) => (
             <div
               key={s.label}
@@ -129,10 +136,10 @@ export default function PublicDashboard({
             <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
               <h2 className="font-semibold text-stone-800 flex items-center gap-2 text-sm">
                 <Bell className="size-4 text-amber-500" />
-                Sự kiện sắp tới
+                {te("upcomingEvents")}
               </h2>
               <span className="text-xs bg-amber-50 text-amber-700 font-semibold px-2 py-0.5 rounded-full border border-amber-100">
-                30 ngày
+                {tt("thirtyDays")}
               </span>
             </div>
             <ul className="divide-y divide-stone-50">
@@ -151,7 +158,7 @@ export default function PublicDashboard({
                     </p>
                     <p className="text-xs text-stone-400">
                       {evt.dateLabel}
-                      {evt.daysUntil === 0 ? " · Hôm nay ��" : evt.daysUntil === 1 ? " · Ngày mai" : ` · ${evt.daysUntil} ngày nữa`}
+                      {evt.daysUntil === 0 ? ` · ${tt("today")} 🎉` : evt.daysUntil === 1 ? ` · ${tt("tomorrow")}` : ` · ${tt("daysRemaining", { count: evt.daysUntil })}`}
                     </p>
                   </div>
                 </li>
@@ -161,7 +168,7 @@ export default function PublicDashboard({
         ) : (
           <section className="bg-white rounded-2xl border border-stone-200/60 shadow-sm p-8 flex flex-col items-center justify-center text-center gap-2">
             <Bell className="size-8 text-stone-200" />
-            <p className="text-sm text-stone-400 font-medium">Không có sự kiện trong 30 ngày tới</p>
+            <p className="text-sm text-stone-400 font-medium">{tp("noUpcomingEvents")}</p>
           </section>
         )}
 
@@ -171,10 +178,10 @@ export default function PublicDashboard({
             <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
               <h2 className="font-semibold text-stone-800 flex items-center gap-2 text-sm">
                 <Users className="size-4 text-blue-500" />
-                Thành viên mới thêm
+                {tp("recentlyAdded")}
               </h2>
               <Link href="/login" className="text-xs text-amber-600 hover:underline flex items-center gap-1">
-                Xem tất cả <ArrowRight className="size-3" />
+                {td("viewAll")} <ArrowRight className="size-3" />
               </Link>
             </div>
             <ul className="divide-y divide-stone-50">
@@ -188,11 +195,11 @@ export default function PublicDashboard({
                       {member.is_deceased ? member.full_name : maskName(member.full_name)}
                     </p>
                     {member.birth_year && (
-                      <p className="text-xs text-stone-400">Sinh {member.birth_year}</p>
+                      <p className="text-xs text-stone-400">{tt("born", { year: member.birth_year })}</p>
                     )}
                   </div>
                   {member.is_deceased && (
-                    <span className="text-xs text-purple-500 bg-purple-50 px-2 py-0.5 rounded-full shrink-0">Đã mất</span>
+                    <span className="text-xs text-purple-500 bg-purple-50 px-2 py-0.5 rounded-full shrink-0">{ts("deceased")}</span>
                   )}
                 </li>
               ))}
@@ -206,7 +213,7 @@ export default function PublicDashboard({
         <section className="space-y-3">
           <h2 className="font-semibold text-stone-700 flex items-center gap-2 text-sm uppercase tracking-wide">
             <Bell className="size-4 text-stone-400" />
-            Thông báo
+            {tp("announcements")}
           </h2>
           {regularAnnouncements.map((ann) => (
             <div
@@ -234,14 +241,14 @@ export default function PublicDashboard({
 
       {/* ── Login CTA ── */}
       <section className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-6 text-center space-y-3">
-        <h3 className="font-bold font-serif text-stone-800 text-lg">Bạn là thành viên dòng họ?</h3>
-        <p className="text-stone-500 text-sm">Đăng nhập để xem cây gia phả đầy đủ, thêm thành viên và kết nối với họ hàng.</p>
+        <h3 className="font-bold font-serif text-stone-800 text-lg">{tp("areYouMember")}</h3>
+        <p className="text-stone-500 text-sm">{tp("loginCTADesc")}</p>
         <Link
           href="/login"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
         >
           <LogIn className="size-4" />
-          Đăng nhập ngay
+          {tp("loginNow")}
         </Link>
       </section>
     </div>

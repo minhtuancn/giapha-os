@@ -64,7 +64,7 @@ export default async function DashboardLaunchpad() {
   const { data: persons } = await db
     .from("persons")
     .select(
-      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, gender, created_at, avatar_url",
+      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, gender, generation, created_at, avatar_url",
     )
     .execute();
 

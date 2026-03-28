@@ -4,6 +4,7 @@
 export interface QueryResult<T = any> {
   data: T[];
   error?: string;
+  count?: number | null;
 }
 
 export interface SingleResult<T = any> {
@@ -30,7 +31,7 @@ export interface QueryOptions {
 }
 
 export interface QueryBuilder<T = any> {
-  select(columns: string): QueryBuilder<T>;
+  select(columns: string, options?: { count?: "exact" | "planned" | "estimated" }): QueryBuilder<T>;
   eq(column: string, value: any): QueryBuilder<T>;
   neq(column: string, value: any): QueryBuilder<T>;
   gt(column: string, value: any): QueryBuilder<T>;
@@ -41,8 +42,9 @@ export interface QueryBuilder<T = any> {
   ilike(column: string, pattern: string): QueryBuilder<T>;
   in(column: string, values: any[]): QueryBuilder<T>;
   is(column: string, value: null | boolean): QueryBuilder<T>;
+  not(column: string, operator: string, value: any): QueryBuilder<T>;
   or(filters: string): QueryBuilder<T>;
-  order(column: string, options?: { ascending?: boolean }): QueryBuilder<T>;
+  order(column: string, options?: { ascending?: boolean; nullsFirst?: boolean }): QueryBuilder<T>;
   limit(count: number): QueryBuilder<T>;
   range(from: number, to: number): QueryBuilder<T>;
   single(): Promise<SingleResult<T>>;

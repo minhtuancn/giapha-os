@@ -51,6 +51,9 @@ function wrapQueryBuilder(chain: any): QueryBuilder {
     is(column: string, value: null | boolean) {
       return wrapQueryBuilder(chain.is(column, value));
     },
+    not(column: string, operator: string, value: any) {
+      return wrapQueryBuilder(chain.not(column, operator, value));
+    },
     or(filters: string) {
       return wrapQueryBuilder(chain.or(filters));
     },

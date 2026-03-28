@@ -1,5 +1,5 @@
 import { verifyAuth } from "@/utils/api/auth";
-import { createServiceRoleClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -20,12 +20,12 @@ export async function GET(req: NextRequest) {
   }
 
   const rootId = req.nextUrl.searchParams.get("rootId");
-  const supabase = createServiceRoleClient();
+  const db = getDb();
 
   // Fetch all persons and relationships
   const [personsRes, relsRes] = await Promise.all([
-    supabase.from("persons").select("*"),
-    supabase.from("relationships").select("*"),
+    db.from("persons").select("*").execute(),
+    db.from("relationships").select("*").execute(),
   ]);
 
   if (personsRes.error || relsRes.error) {

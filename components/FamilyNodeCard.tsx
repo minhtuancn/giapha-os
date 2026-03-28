@@ -45,14 +45,14 @@ export default function FamilyNodeCard({
       className={`
         group py-2 px-1 flex flex-col items-center justify-start transition-all duration-300 hover:-translate-y-1 rounded-2xl relative h-full
         ${isDeceased ? "grayscale-[0.4] opacity-80" : ""}
-        ${showAvatar ? "w-24 sm:w-28 md:w-32 bg-white/70 hover:shadow-xl" : useVertical ? "px-1.5" : "px-3"}
+        ${showAvatar ? "w-24 sm:w-28 md:w-32 bg-white/70 dark:bg-stone-800/70 hover:shadow-xl" : useVertical ? "px-1.5" : "px-3"}
       `}
     >
       {isRingVisible && (
         <div
           className={`
             absolute top-[15%] -left-2.5 sm:-left-3.5 size-5 sm:size-6 rounded-full z-100 flex items-center justify-center text-[10px] sm:text-sm font-medium text-stone-500
-            ${showAvatar ? "shadow-sm bg-white" : ""}
+            ${showAvatar ? "shadow-sm bg-white dark:bg-stone-800" : ""}
           `}
         >
           <span className="leading-none">💍</span>
@@ -62,7 +62,7 @@ export default function FamilyNodeCard({
         <div
           className={`
             absolute top-[15%] -left-2.5 sm:-left-3.5 size-5 sm:size-6 rounded-full z-100 flex items-center justify-center text-[10px] sm:text-sm font-medium text-stone-500
-            ${showAvatar ? "shadow-sm bg-white" : ""}
+            ${showAvatar ? "shadow-sm bg-white dark:bg-stone-800" : ""}
           `}
         >
           <span className="leading-none">+</span>
@@ -78,7 +78,7 @@ export default function FamilyNodeCard({
 
       {/* Expand/Collapse Indicator */}
       {isExpandable && (
-        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white border border-stone-200/80 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 hover:text-amber-600 transition-colors">
+        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-amber-600 transition-colors">
           {isExpanded ? (
             <Minus className="w-3.5 h-3.5" />
           ) : (

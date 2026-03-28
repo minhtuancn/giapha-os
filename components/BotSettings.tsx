@@ -102,8 +102,8 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
       </div>
 
       {/* Config form */}
-      <div className="rounded-xl border border-stone-200 bg-white p-6 space-y-5 shadow-sm">
-        <h2 className="font-semibold text-stone-800 flex items-center gap-2">
+      <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-5 shadow-sm">
+        <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
           <Bot className="size-4 text-amber-600" />
           Cấu hình Bot — {branchName}
         </h2>
@@ -111,7 +111,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
         <div className="space-y-4">
           {/* Bot token */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
               Bot Token
               <span className="ml-1 text-red-500">*</span>
             </label>
@@ -132,7 +132,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
                 {showToken ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               Lấy từ{" "}
               <a
                 href="https://t.me/BotFather"
@@ -147,7 +147,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
 
           {/* Chat ID */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
               Chat ID (Group/Channel)
             </label>
             <input
@@ -157,7 +157,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               placeholder="-1001234567890"
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
             />
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               ID của nhóm/kênh Telegram mà bot được thêm vào. Thường có dạng{" "}
               <code className="rounded bg-stone-100 px-1">-100xxxxxxxxxx</code>
             </p>
@@ -167,7 +167,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
         {/* Webhook URL (read-only, shown after registration) */}
         {webhookUrl && (
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
               <Webhook className="inline size-3.5 mr-1" />
               Webhook URL
             </label>
@@ -212,7 +212,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
             <button
               onClick={() => callRegisterApi("deregister")}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <WifiOff className="size-4" />
               Huỷ Webhook
@@ -297,15 +297,15 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           </li>
         </ol>
 
-        <div className="rounded-lg border border-blue-200 bg-white px-3 py-2.5 text-xs text-blue-700">
+        <div className="rounded-lg border border-blue-200 bg-white dark:bg-stone-800 px-3 py-2.5 text-xs text-blue-700">
           <strong>Lưu ý bảo mật:</strong> Bot Token được lưu trữ an toàn trong cơ sở dữ liệu với
           Row Level Security. Chỉ admin mới có thể xem và chỉnh sửa cấu hình bot.
         </div>
       </div>
 
       {/* Commands reference */}
-      <div className="rounded-xl border border-stone-200 bg-white p-5 space-y-3 shadow-sm">
-        <h3 className="font-semibold text-stone-800 text-sm">📋 Lệnh Bot hỗ trợ</h3>
+      <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 space-y-3 shadow-sm">
+        <h3 className="font-semibold text-stone-800 dark:text-stone-100 text-sm">📋 Lệnh Bot hỗ trợ</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
           {[
             { cmd: "/start, /help", desc: "Hiển thị trợ giúp" },

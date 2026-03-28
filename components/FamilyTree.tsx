@@ -178,7 +178,7 @@ export default function FamilyTree({
         >
           {/* Main Person & Spouses Row */}
           <div
-            className={`flex relative z-10 items-stretch h-full${showAvatar ? " bg-white rounded-2xl shadow-md border border-stone-200/80 transition-opacity" : ""}`}
+            className={`flex relative z-10 items-stretch h-full${showAvatar ? " bg-white dark:bg-stone-800 rounded-2xl shadow-md border border-stone-200/80 dark:border-stone-700 transition-opacity" : ""}`}
           >
             <FamilyNodeCard person={data.person} level={level} />
 
@@ -259,7 +259,7 @@ export default function FamilyTree({
 
       <div
         ref={containerRef}
-        className={`w-full h-full overflow-auto bg-stone-50 ${isPressed ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`w-full h-full overflow-auto bg-stone-50 dark:bg-stone-900 ${isPressed ? "cursor-grabbing" : "cursor-grab"}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUpOrLeave}

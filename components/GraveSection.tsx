@@ -184,8 +184,8 @@ export default function GraveSection({
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
-  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
-  const labelCls = "block text-xs font-medium text-stone-500 mb-1";
+  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
+  const labelCls = "block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1";
 
   // ─── NO RECORD + cannot edit ────────────────────────────────────────────────
   if (!record && !canEdit) {
@@ -332,19 +332,19 @@ export default function GraveSection({
         {record!.grave_type && (
           <div>
             <span className="text-xs text-stone-400">Loại mộ</span>
-            <p className="font-medium text-stone-700">{record!.grave_type}</p>
+            <p className="font-medium text-stone-700 dark:text-stone-200">{record!.grave_type}</p>
           </div>
         )}
         {record!.cemetery_name && (
           <div>
             <span className="text-xs text-stone-400">Nghĩa trang</span>
-            <p className="font-medium text-stone-700">{record!.cemetery_name}</p>
+            <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cemetery_name}</p>
           </div>
         )}
         {record!.cemetery_address && (
           <div className="sm:col-span-2">
             <span className="text-xs text-stone-400">Địa chỉ</span>
-            <p className="font-medium text-stone-700">{record!.cemetery_address}</p>
+            <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cemetery_address}</p>
           </div>
         )}
         {(record!.gps_lat != null && record!.gps_lng != null) && (
@@ -364,7 +364,7 @@ export default function GraveSection({
         {record!.cause_of_death && (
           <div className="sm:col-span-2">
             <span className="text-xs text-stone-400">Nguyên nhân mất</span>
-            <p className="font-medium text-stone-700">{record!.cause_of_death}</p>
+            <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cause_of_death}</p>
           </div>
         )}
       </div>

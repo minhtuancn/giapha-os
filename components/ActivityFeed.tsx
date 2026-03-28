@@ -36,7 +36,7 @@ export default function ActivityFeed({ items }: ActivityFeedProps) {
         return (
           <li
             key={item.id}
-            className="flex items-start gap-3 p-3.5 bg-white rounded-xl border border-stone-100 shadow-sm hover:border-stone-200 transition-colors"
+            className="flex items-start gap-3 p-3.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-100 dark:border-stone-700 shadow-sm hover:border-stone-200 dark:hover:border-stone-600 transition-colors"
           >
             <div className={`size-8 rounded-lg flex items-center justify-center shrink-0 ${colorCls}`}>
               <Icon className="size-4" />

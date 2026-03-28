@@ -35,7 +35,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
   const [newRootPersonId, setNewRootPersonId] = useState("");
 
   const inputClasses =
-    "bg-white text-stone-900 placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +94,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
       )}
 
       {branches.length === 0 && !isAdding && (
-        <div className="text-center py-12 text-stone-400 bg-white/60 rounded-2xl border border-stone-200 border-dashed">
+        <div className="text-center py-12 text-stone-400 bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-stone-700 border-dashed">
           <GitBranch className="size-10 mx-auto mb-3 opacity-30" />
           <p className="font-medium">Chưa có chi/nhánh nào</p>
           <p className="text-sm mt-1">Tạo chi đầu tiên để phân chia dòng họ</p>
@@ -109,15 +109,15 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97 }}
-            className="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 flex items-start gap-4"
+            className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-5 flex items-start gap-4"
           >
             <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 shrink-0">
               <GitBranch className="size-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-stone-900">{branch.name}</h3>
+              <h3 className="font-bold text-stone-900 dark:text-stone-100">{branch.name}</h3>
               {branch.description && (
-                <p className="text-sm text-stone-500 mt-0.5">{branch.description}</p>
+                <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">{branch.description}</p>
               )}
               {branch.root_person_id && (
                 <p className="text-xs text-stone-400 mt-1 flex items-center gap-1">
@@ -152,7 +152,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
               <Plus className="size-4" /> Thêm chi mới
             </h4>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1">
+              <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
                 Tên chi <span className="text-red-500">*</span>
               </label>
               <input
@@ -165,7 +165,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1">
+              <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
                 Mô tả
               </label>
               <input
@@ -177,7 +177,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1">
+              <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
                 Người gốc chi (tùy chọn)
               </label>
               <select

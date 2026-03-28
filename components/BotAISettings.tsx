@@ -153,9 +153,9 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
   }
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-6 space-y-6 shadow-sm">
+    <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-6 shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-stone-800 flex items-center gap-2">
+        <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
           <Sparkles className="size-4 text-amber-600" />
           Cài đặt AI Chat — {branchName}
         </h2>
@@ -185,7 +185,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
         <div className="space-y-5">
           {/* Provider */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
               AI Provider
             </label>
             <select
@@ -206,7 +206,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
 
           {/* Model */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
               Model
             </label>
             <input
@@ -216,7 +216,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               placeholder={MODEL_EXAMPLES[provider]}
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
             />
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               Ví dụ: <code className="rounded bg-stone-100 px-1">{MODEL_EXAMPLES[provider]}</code>
             </p>
           </div>
@@ -224,7 +224,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           {/* Custom base URL */}
           {showBaseUrl && (
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1.5">
+              <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
                 Base URL
               </label>
               <input
@@ -234,7 +234,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 placeholder="http://localhost:4000/v1"
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
               />
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                 URL gốc của LiteLLM/proxy (không cần đường dẫn{" "}
                 <code className="rounded bg-stone-100 px-1">/chat/completions</code>)
               </p>
@@ -243,7 +243,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
 
           {/* BYOK API Key */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
               API Key (BYOK — tuỳ chọn)
             </label>
             <div className="relative">
@@ -263,7 +263,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               Nếu để trống, bot sẽ dùng platform key do super admin cấu hình.
               {API_KEY_LINKS[provider] && (
                 <>
@@ -284,7 +284,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
 
           {/* System prompt */}
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
               System Prompt tuỳ chỉnh (tuỳ chọn)
             </label>
             <textarea
@@ -294,7 +294,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               placeholder="Ví dụ: Bạn là trợ lý thân thiện của dòng họ Nguyễn tại Hà Nội. Luôn xưng hô trang trọng với người dùng…"
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200 resize-none"
             />
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               Thêm hướng dẫn đặc biệt cho bot. Hệ thống sẽ tự động bổ sung thông tin dòng họ.
             </p>
           </div>
@@ -330,7 +330,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           <button
             onClick={handleTest}
             disabled={saving || testing}
-            className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {testing ? (
               <Loader2 className="size-4 animate-spin" />

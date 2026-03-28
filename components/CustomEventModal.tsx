@@ -153,7 +153,7 @@ export default function CustomEventModal({
   };
 
   const inputClasses =
-    "bg-white text-stone-900 placeholder-stone-500 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white text-sm px-4 py-3 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
 
   return (
     <AnimatePresence>
@@ -174,7 +174,7 @@ export default function CustomEventModal({
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="relative bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col border border-stone-200"
+            className="relative bg-white/95 dark:bg-stone-800/95 backdrop-blur-2xl rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col border border-stone-200 dark:border-stone-700"
           >
             {/* Sticky Header Actions */}
             <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 flex items-center gap-2">
@@ -189,7 +189,7 @@ export default function CustomEventModal({
             </div>
 
             <div className="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-8 pt-16 pb-8">
-              <h2 className="text-xl font-serif font-bold text-stone-800 mb-6">
+              <h2 className="text-xl font-serif font-bold text-stone-800 dark:text-stone-100 mb-6">
                 {eventToEdit ? "Sửa Sự Kiện" : "Thêm Sự Kiện Tuỳ Chỉnh"}
               </h2>
 
@@ -212,10 +212,10 @@ export default function CustomEventModal({
                   variants={formSectionVariants}
                   initial="hidden"
                   animate="show"
-                  className="bg-white/80 p-5 sm:p-6 rounded-2xl shadow-sm border border-stone-200/80 space-y-5"
+                  className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-6 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700 space-y-5"
                 >
                   <div>
-                    <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                       Tên sự kiện <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -244,7 +244,7 @@ export default function CustomEventModal({
 
                   {isLunar ? (
                     <div>
-                      <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                      <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                         Ngày âm lịch <span className="text-red-500">*</span>
                       </label>
                       <div className="flex gap-3">
@@ -281,7 +281,7 @@ export default function CustomEventModal({
                     </div>
                   ) : (
                     <div>
-                      <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                      <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                         Ngày diễn ra (Dương lịch){" "}
                         <span className="text-red-500">*</span>
                       </label>
@@ -299,7 +299,7 @@ export default function CustomEventModal({
                   )}
 
                   <div>
-                    <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                       Địa điểm
                     </label>
                     <div className="relative">
@@ -315,7 +315,7 @@ export default function CustomEventModal({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                    <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                       Nội dung chi tiết
                     </label>
                     <div className="relative">

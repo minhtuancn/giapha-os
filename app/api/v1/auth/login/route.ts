@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
     // Fetch user profile with role
     const { data: profile, error: profileError } = await db
       .from("profiles")
-      .select("id, role, full_name, email, is_active, account_status")
+      .select("id, role, is_active, account_status")
       .eq("id", userId)
       .single();
 

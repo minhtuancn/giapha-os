@@ -40,7 +40,8 @@ COPY . .
 # Generate Prisma client (mirrors the prebuild script)
 RUN cd apps/api && npx prisma generate
 
-# Build Next.js (output: standalone is set in next.config.ts)
+# Build Next.js with standalone output for Docker
+ENV DOCKER_BUILD=1
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY

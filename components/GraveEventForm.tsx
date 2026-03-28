@@ -55,14 +55,14 @@ export default function GraveEventForm({
     }
   }
 
-  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
-  const labelCls = "block text-xs font-medium text-stone-600 mb-1";
+  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
+  const labelCls = "block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-          <h3 className="font-semibold text-stone-800">Thêm Sự Kiện Mộ Phần</h3>
+      <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl w-full max-w-md">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-700">
+          <h3 className="font-semibold text-stone-800 dark:text-stone-100">Thêm Sự Kiện Mộ Phần</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors">
             <X className="size-4" />
           </button>

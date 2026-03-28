@@ -157,18 +157,18 @@ export default function ExportButton() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute top-full right-0 sm:right-auto sm:left-0 mt-2 w-48 bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl border border-stone-200/60 py-2 z-50 overflow-hidden"
+            className="absolute top-full right-0 sm:right-auto sm:left-0 mt-2 w-48 bg-white/90 dark:bg-stone-800/90 backdrop-blur-xl rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 py-2 z-50 overflow-hidden"
           >
             <button
               onClick={() => handleExport("png")}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <FileImage className="size-4" />
               Lưu thành Ảnh (PNG)
             </button>
             <button
               onClick={() => handleExport("pdf")}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <FileText className="size-4" />
               Lưu thành PDF
@@ -176,7 +176,7 @@ export default function ExportButton() {
             <div className="h-px bg-stone-100 mx-2" />
             <button
               onClick={handleExportJson}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <Database className="size-4" />
               {rootId ? "Xuất nhánh (JSON)" : "Xuất tất cả (JSON)"}

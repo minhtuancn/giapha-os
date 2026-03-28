@@ -91,10 +91,10 @@ function EventCard({
         isToday
           ? "bg-amber-50 border-amber-300 shadow-sm"
           : isBirthday
-            ? "bg-white/80 border-stone-200/60 hover:border-blue-200"
+            ? "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-blue-200"
             : isCustom
-              ? "bg-white/80 border-stone-200/60 hover:border-purple-200"
-              : "bg-white/80 border-stone-200/60 hover:border-rose-200"
+              ? "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-purple-200"
+              : "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-rose-200"
       }`}
     >
       {/* Icon */}
@@ -279,7 +279,7 @@ export default function EventsList({
       <motion.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl bg-white border border-stone-200/60 shadow-sm hover:shadow-stone-100 hover:border-stone-400 transition-all duration-300 mb-8 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+        className="relative overflow-hidden rounded-3xl bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700 shadow-sm hover:shadow-stone-100 hover:border-stone-400 transition-all duration-300 mb-8 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
       >
         {/* Subtle background flair */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none opacity-50"></div>
@@ -353,7 +353,7 @@ export default function EventsList({
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                 filter === tab.key
                   ? "bg-amber-500 text-white shadow-sm"
-                  : "bg-white/80 text-stone-600 border border-stone-200/60 hover:border-amber-200 hover:text-amber-700"
+                  : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700 hover:border-amber-200 hover:text-amber-700"
               }`}
             >
               {tab.label}

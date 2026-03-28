@@ -27,6 +27,23 @@ import {
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+function CollapsibleSection({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border border-stone-200 dark:border-stone-700 rounded-xl overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between px-4 py-3 bg-stone-50 dark:bg-stone-800 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+      >
+        {title}
+        <span className={`transform transition-transform ${open ? "rotate-180" : ""}`}>▼</span>
+      </button>
+      {open && <div className="p-4 space-y-4 bg-white dark:bg-stone-800">{children}</div>}
+    </div>
+  );
+}
+
 interface MemberFormProps {
   initialData?: Person;
   isEditing?: boolean;
@@ -134,6 +151,20 @@ export default function MemberForm({
   const [currentResidence, setCurrentResidence] = useState(
     initialData?.current_residence || "",
   );
+
+  // Extended fields (collapsible sections)
+  const [occupationDetail, setOccupationDetail] = useState(initialData?.occupation_detail || "");
+  const [company, setCompany] = useState(initialData?.company || "");
+  const [positionTitle, setPositionTitle] = useState(initialData?.position || "");
+  const [educationLevel, setEducationLevel] = useState(initialData?.education_level || "");
+  const [schoolName, setSchoolName] = useState(initialData?.school_name || "");
+  const [hobbies, setHobbies] = useState(initialData?.hobbies || "");
+  const [lastWords, setLastWords] = useState(initialData?.last_words || "");
+  const [address, setAddress] = useState(initialData?.address || "");
+  const [personalEmail, setPersonalEmail] = useState(initialData?.email || "");
+  const [socialFacebook, setSocialFacebook] = useState(initialData?.social_links?.facebook || "");
+  const [socialZalo, setSocialZalo] = useState(initialData?.social_links?.zalo || "");
+  const [socialTiktok, setSocialTiktok] = useState(initialData?.social_links?.tiktok || "");
 
   // Duplicate detection state
   type DuplicateResult = { id: string; full_name: string; birth_year: number | null; gender: string };
@@ -279,6 +310,18 @@ export default function MemberForm({
         privacy_level: isDeceased ? "public" : privacyLevel,
         branch_id: branchId || null,
         ...(isAdmin && !isDeceased ? { national_id: nationalId || null } : {}),
+        occupation_detail: occupationDetail || null,
+        company: company || null,
+        position: positionTitle || null,
+        education_level: educationLevel || null,
+        school_name: schoolName || null,
+        hobbies: hobbies || null,
+        last_words: lastWords || null,
+        address: address || null,
+        email: personalEmail || null,
+        social_links: (socialFacebook || socialZalo || socialTiktok)
+          ? { facebook: socialFacebook || undefined, zalo: socialZalo || undefined, tiktok: socialTiktok || undefined }
+          : null,
       };
 
       let personId = initialData?.id;
@@ -952,6 +995,184 @@ export default function MemberForm({
             />
           </div>
         </div>
+      </motion.div>
+
+      {/* Collapsible Extended Sections */}
+      <motion.div
+        variants={formSectionVariants}
+        initial="hidden"
+        animate="show"
+        transition={{ delay: 0.06 }}
+        className="space-y-4"
+      >
+        <CollapsibleSection title="Nghề nghiệp & Học vấn">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Chi tiết nghề nghiệp
+              </label>
+              <input
+                type="text"
+                value={occupationDetail}
+                onChange={(e) => setOccupationDetail(e.target.value)}
+                className={inputClasses}
+                placeholder="Mô tả chi tiết nghề nghiệp..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Công ty / Tổ chức
+              </label>
+              <input
+                type="text"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                className={inputClasses}
+                placeholder="Tên công ty hoặc tổ chức..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Chức vụ
+              </label>
+              <input
+                type="text"
+                value={positionTitle}
+                onChange={(e) => setPositionTitle(e.target.value)}
+                className={inputClasses}
+                placeholder="Ví dụ: Trưởng phòng, Giám đốc..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Trình độ học vấn
+              </label>
+              <div className="relative">
+                <select
+                  value={educationLevel}
+                  onChange={(e) => setEducationLevel(e.target.value)}
+                  className={`${inputClasses} appearance-none`}
+                >
+                  <option value="">— Chọn trình độ —</option>
+                  <option value="Tiểu học">Tiểu học</option>
+                  <option value="THCS">THCS</option>
+                  <option value="THPT">THPT</option>
+                  <option value="Cao đẳng">Cao đẳng</option>
+                  <option value="Đại học">Đại học</option>
+                  <option value="Thạc sĩ">Thạc sĩ</option>
+                  <option value="Tiến sĩ">Tiến sĩ</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Trường học
+              </label>
+              <input
+                type="text"
+                value={schoolName}
+                onChange={(e) => setSchoolName(e.target.value)}
+                className={inputClasses}
+                placeholder="Tên trường đã học..."
+              />
+            </div>
+          </div>
+        </CollapsibleSection>
+
+        <CollapsibleSection title="Cá nhân">
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Sở thích
+              </label>
+              <textarea
+                value={hobbies}
+                onChange={(e) => setHobbies(e.target.value)}
+                className={inputClasses}
+                rows={3}
+                placeholder="Sở thích, đam mê..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Lời dặn dò / Di ngôn
+              </label>
+              <textarea
+                value={lastWords}
+                onChange={(e) => setLastWords(e.target.value)}
+                className={inputClasses}
+                rows={3}
+                placeholder="Lời nhắn nhủ cho con cháu..."
+              />
+            </div>
+          </div>
+        </CollapsibleSection>
+
+        <CollapsibleSection title="Liên hệ & Mạng xã hội">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Email cá nhân
+              </label>
+              <input
+                type="email"
+                value={personalEmail}
+                onChange={(e) => setPersonalEmail(e.target.value)}
+                className={inputClasses}
+                placeholder="email@example.com"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Địa chỉ
+              </label>
+              <input
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                className={inputClasses}
+                placeholder="Địa chỉ liên hệ..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Facebook
+              </label>
+              <input
+                type="text"
+                value={socialFacebook}
+                onChange={(e) => setSocialFacebook(e.target.value)}
+                className={inputClasses}
+                placeholder="Link Facebook..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Zalo
+              </label>
+              <input
+                type="text"
+                value={socialZalo}
+                onChange={(e) => setSocialZalo(e.target.value)}
+                className={inputClasses}
+                placeholder="Số Zalo hoặc link..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                TikTok
+              </label>
+              <input
+                type="text"
+                value={socialTiktok}
+                onChange={(e) => setSocialTiktok(e.target.value)}
+                className={inputClasses}
+                placeholder="Link TikTok..."
+              />
+            </div>
+          </div>
+        </CollapsibleSection>
       </motion.div>
 
       {/* Private Information Section (Admin Only) */}

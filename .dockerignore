@@ -1,0 +1,48 @@
+# Dependencies
+node_modules
+apps/*/node_modules
+packages/*/node_modules
+
+# Build output
+.next
+out
+dist
+apps/*/dist
+
+# Version control
+.git
+.gitignore
+
+# Environment files (use docker-compose env instead)
+.env
+.env.*
+!.env.example
+
+# IDE / editor
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests
+__tests__
+e2e
+coverage
+*.test.ts
+*.test.tsx
+*.spec.ts
+jest.config.*
+playwright.config.*
+
+# Documentation
+docs
+*.md
+!README.md
+
+# Docker files (avoid recursive copy)
+Dockerfile
+docker-compose*.yml

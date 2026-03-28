@@ -24,7 +24,7 @@
  */
 
 import { timingSafeEqual } from "crypto";
-import { createServiceRoleClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { Lunar, Solar } from "lunar-javascript";
 
@@ -341,10 +341,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const supabase = createServiceRoleClient();
+    const db = getDb();
 
     // ── Load notification settings ──────────────────────────────────────────
-    const { data: settingsRow } = await supabase
+    const { data: settingsRow } = await db
       .from("notification_settings")
       .select("enabled, days_before, email_recipients")
       .order("updated_at", { ascending: false })
@@ -365,13 +365,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const maxDaysAhead = Math.max(...days_before);
 
     // ── Load persons ────────────────────────────────────────────────────────
-    const { data: persons, error: personsError } = await supabase
+    const { data: persons, error: personsError } = await db
       .from("persons")
       .select(
         "id, full_name, birth_month, birth_day, birth_year, death_month, death_day, death_year, is_deceased",
-      );
+      )
+      .execute();
 
-    if (personsError) throw new Error(personsError.message);
+    if (personsError) throw new Error(personsError);
 
     const allEvents = computeUpcomingEvents(
       (persons ?? []) as PersonRow[],
@@ -389,10 +390,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     // ── Deduplicate via notification_log ────────────────────────────────────
     const today = toISODate(new Date());
-    const { data: existingLogs } = await supabase
+    const { data: existingLogs } = await db
       .from("notification_log")
       .select("person_id, event_type, scheduled_date")
-      .eq("sent_at::date", today);
+      .eq("sent_at::date", today)
+      .execute();
 
     const sentKeys = new Set(
       (existingLogs ?? []).map(
@@ -439,13 +441,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
 
     // ── Log sent notifications ──────────────────────────────────────────────
-    await supabase.from("notification_log").insert(
+    await db.from("notification_log").insert(
       newEvents.map((ev) => ({
         person_id: ev.personId,
         event_type: ev.eventType,
         scheduled_date: toISODate(ev.scheduledDate),
       })),
-    );
+    ).execute();
 
     // ── Tết Thanh Minh reminder ─────────────────────────────────────────────
     let thanhMinhSent = false;
@@ -454,18 +456,20 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       const thanhMinhInfo = daysUntilThanhMinh(today);
       // Send reminder 7 days before and on the day
       if (thanhMinhInfo && (thanhMinhInfo.daysUntil === 7 || thanhMinhInfo.daysUntil === 0)) {
-        const { data: tmLog } = await supabase
+        const { data: tmLog } = await db
           .from("notification_log")
           .select("id")
           .eq("event_type", "thanh_minh")
           .eq("scheduled_date", toISODate(thanhMinhInfo.date))
-          .limit(1);
+          .limit(1)
+          .execute();
 
         if (!tmLog || tmLog.length === 0) {
-          const { data: graves } = await supabase
+          const { data: graves } = await db
             .from("grave_records")
             .select("id, person_id, cemetery_name, cemetery_address, public_memorial, persons(full_name)")
-            .not("gps_lat", "is", null); // only graves with known location
+            .not("gps_lat", "is", null) // only graves with known location
+            .execute();
 
           if (graves && graves.length > 0) {
             const tmHtml = buildThanhMinhEmailHtml(
@@ -487,11 +491,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
               }),
             });
             if (tmResp.ok) {
-              await supabase.from("notification_log").insert({
+              await db.from("notification_log").insert({
                 person_id: null,
                 event_type: "thanh_minh",
                 scheduled_date: toISODate(thanhMinhInfo.date),
-              });
+              }).execute();
               thanhMinhSent = true;
             }
           }

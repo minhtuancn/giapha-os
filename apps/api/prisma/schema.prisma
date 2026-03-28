@@ -520,3 +520,32 @@ model Announcement {
   @@index([is_pinned, created_at(sort: Desc)])
   @@map("announcements")
 }
+
+// ============================================================================
+// Local Auth (used when AUTH_PROVIDER=local, bypasses Supabase Auth)
+// ============================================================================
+
+model AuthUser {
+  id            String        @id @default(uuid()) @db.Uuid
+  email         String        @unique
+  password_hash String
+  created_at    DateTime      @default(now()) @db.Timestamptz
+  updated_at    DateTime      @default(now()) @updatedAt @db.Timestamptz
+  sessions      AuthSession[]
+
+  @@map("auth_users")
+}
+
+model AuthSession {
+  id                 String   @id @default(uuid()) @db.Uuid
+  user_id            String   @db.Uuid
+  refresh_token_hash String
+  expires_at         DateTime @db.Timestamptz
+  created_at         DateTime @default(now()) @db.Timestamptz
+
+  user AuthUser @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([expires_at])
+  @@map("auth_sessions")
+}

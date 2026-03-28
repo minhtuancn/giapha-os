@@ -46,8 +46,12 @@ export async function upsertGraveRecord(personId: string, data: {
 
   // Auto-set grave_type based on person status
   if (!data.grave_type) {
-    const { data: personData } = await db.from("persons").select("is_deceased").eq("id", personId).single();
-    data.grave_type = personData?.is_deceased ? "standard" : "prepared";
+    const { data: personData, error: personError } = await db.from("persons").select("is_deceased").eq("id", personId).single();
+    if (personError || !personData) {
+      data.grave_type = "standard"; // Default safe value
+    } else {
+      data.grave_type = personData.is_deceased ? "standard" : "prepared";
+    }
   }
 
   const { error } = await db

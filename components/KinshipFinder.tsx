@@ -91,7 +91,7 @@ function PersonSelector({
         className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left transition-all ${
           selected
             ? "bg-amber-50 border-amber-300 text-stone-800"
-            : "bg-white/80 border-stone-200 text-stone-400 hover:border-amber-200"
+            : "bg-white/80 dark:bg-stone-800/80 border-stone-200 dark:border-stone-700 text-stone-400 hover:border-amber-200"
         }`}
       >
         <div className="relative shrink-0">
@@ -146,7 +146,7 @@ function PersonSelector({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute top-full mt-2 left-0 right-0 z-50 bg-white rounded-2xl shadow-xl border border-stone-200/60 overflow-hidden"
+            className="absolute top-full mt-2 left-0 right-0 z-50 bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700/60 overflow-hidden"
           >
             <div className="p-3 border-b border-stone-100">
               <div className="relative">
@@ -154,7 +154,7 @@ function PersonSelector({
                 <input
                   autoFocus
                   placeholder="Tìm tên..."
-                  className="w-full pl-9 pr-4 py-2 text-base sm:text-sm rounded-xl border border-stone-200 focus:outline-none focus:border-amber-400"
+                  className="w-full pl-9 pr-4 py-2 text-base sm:text-sm rounded-xl border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-amber-400"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -205,7 +205,7 @@ function PersonSelector({
                       </div>
                     </div>
 
-                    <span className="text-sm font-medium text-stone-700 truncate">
+                    <span className="text-sm font-medium text-stone-700 dark:text-stone-200 truncate">
                       {p.full_name}
                     </span>
                     {p.birth_year && (
@@ -316,7 +316,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
   return (
     <div className="space-y-6">
       {/* ── Selector row ── */}
-      <div className="bg-white/80 border border-stone-200/60 rounded-2xl p-4 sm:p-6 shadow-sm">
+      <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row items-center sm:items-end gap-3 sm:gap-4">
           <PersonSelector
             label="Thành viên A"
@@ -328,7 +328,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
           <button
             onClick={swap}
             title="Đổi chỗ"
-            className="size-10 shrink-0 sm:mb-0.5 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-amber-100 hover:text-amber-600 text-stone-500 transition-all border border-stone-200"
+            className="size-10 shrink-0 sm:mb-0.5 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-amber-100 hover:text-amber-600 text-stone-500 dark:text-stone-400 transition-all border border-stone-200 dark:border-stone-700"
           >
             <ArrowLeftRight className="size-4 rotate-90 sm:rotate-0" />
           </button>
@@ -382,7 +382,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-white/90 border border-stone-200/60 rounded-2xl p-5 shadow-sm"
+                className="bg-white/90 dark:bg-stone-800/90 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-5 shadow-sm"
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">
                   {personA.full_name} gọi {personB.full_name} là
@@ -396,7 +396,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.15 }}
-                className="bg-white/90 border border-stone-200/60 rounded-2xl p-5 shadow-sm"
+                className="bg-white/90 dark:bg-stone-800/90 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-5 shadow-sm"
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">
                   {personB.full_name} gọi {personA.full_name} là
@@ -413,7 +413,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.25 }}
-                className="bg-stone-50 border border-stone-200/60 rounded-2xl px-6 py-5"
+                className="bg-stone-50 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl px-6 py-5"
               >
                 <div className="flex items-center gap-2 mb-4">
                   <GitMerge className="size-4 text-stone-400" />
@@ -424,7 +424,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 <div className="space-y-4">
                   {result.pathLabels.map((label, i) => (
                     <div key={i} className="flex items-start gap-4">
-                      <div className="size-6 rounded-full bg-white border border-stone-200 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                      <div className="size-6 rounded-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                         <span className="text-[10px] font-bold text-stone-400">
                           {i + 1}
                         </span>
@@ -451,10 +451,10 @@ export default function KinshipFinder({ persons, relationships }: Props) {
       </AnimatePresence>
 
       {/* ── Guide & reference section ── */}
-      <div className="border-t border-stone-200/60 pt-6 space-y-4">
+      <div className="border-t border-stone-200/60 dark:border-stone-700/60 pt-6 space-y-4">
         <button
           onClick={() => setShowGuide((v) => !v)}
-          className="flex items-center gap-2 text-sm font-semibold text-stone-500 hover:text-amber-600 transition-colors"
+          className="flex items-center gap-2 text-sm font-semibold text-stone-500 dark:text-stone-400 hover:text-amber-600 transition-colors"
         >
           <BookOpen className="size-4" />
           {showGuide ? "Ẩn hướng dẫn" : "Hướng dẫn sử dụng & Bảng danh xưng"}
@@ -532,7 +532,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 </div>
 
                 {/* Reference table */}
-                <div className="bg-white/80 border border-stone-200/60 rounded-2xl overflow-hidden">
+                <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl overflow-hidden">
                   <div className="px-5 py-3 border-b border-stone-100 bg-stone-50/50">
                     <p className="text-sm font-bold text-stone-600">
                       Bảng danh xưng tham khảo

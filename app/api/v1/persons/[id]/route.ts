@@ -5,15 +5,15 @@ import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
-  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
 }
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
 }
 
 export async function OPTIONS(request: Request) {
-  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
 }
 
 // Allowed fields for update
@@ -148,5 +148,48 @@ export async function PATCH(
       "INTERNAL_ERROR",
       500
     );
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  if (auth.userRole === "member") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  }
+
+  const { id } = await params;
+
+  try {
+    const db = getDb();
+
+    // Delete relationships first
+    const { error: relError } = await db
+      .from("relationships")
+      .delete()
+      .or(`person_a.eq.${id},person_b.eq.${id}`)
+      .execute();
+
+    if (relError) console.error("Error deleting relationships:", relError);
+
+    // Delete person
+    const { error } = await db
+      .from("persons")
+      .delete()
+      .eq("id", id)
+      .execute();
+
+    if (error) {
+      return errorResponse(request, "Failed to delete person", "DB_ERROR", 500);
+    }
+
+    return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+  } catch {
+    return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }
 }

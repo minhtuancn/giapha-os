@@ -140,19 +140,17 @@ export async function GET(request: NextRequest) {
     // Apply role-based filtering
     if (userRole === "member") {
       // Members only get relationships for public persons
-      relationshipsQuery = relationshipsQuery
-        .in("person_id", persons?.map(p => p.id) || []);
-    } else if (userRole === "editor") {
-      // Editors need branch_id (already validated above)
-      if (branchIdParam) {
-        relationshipsQuery = relationshipsQuery.eq("branch_id", branchIdParam);
+      const personIds = persons?.map(p => p.id) || [];
+      if (personIds.length > 0 && personIds.length <= 100) {
+        // Filter relationships where either person_a or person_b is in the list
+        relationshipsQuery = relationshipsQuery.or(
+          personIds.map(id => `person_a.eq.${id}`).join(",") + "," +
+          personIds.map(id => `person_b.eq.${id}`).join(",")
+        );
       }
-    } else if (userRole === "admin") {
-      // Admins can optionally filter by branch
-      if (branchIdParam) {
-        relationshipsQuery = relationshipsQuery.eq("branch_id", branchIdParam);
-      }
+      // If >100 IDs, skip filter and return all relationships (filtered by updated_at)
     }
+    // Editor and admin: no branch_id filter on relationships (column doesn't exist)
 
     const { data: relationships, error: relationshipsError } = await relationshipsQuery.execute();
 

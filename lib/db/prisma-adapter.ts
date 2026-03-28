@@ -567,10 +567,13 @@ export class PrismaAdapter implements DatabaseAdapter {
       // tracing this dependency at build time, since @prisma/client may not
       // be installed when DB_PROVIDER !== "prisma".
       // This is a standard webpack/turbopack pattern for optional dependencies.
-      // eslint-disable-next-line no-eval
-      const dynamicRequire = eval("require") as NodeRequire;
-      const mod = dynamicRequire("./prisma-client");
-      this.client = mod.prisma;
+      // eslint-disable-next-line no-eval, @typescript-eslint/no-require-imports
+      const { PrismaClient } = require("@prisma/client");
+      const globalForPrisma = globalThis as unknown as { __prisma: any };
+      if (!globalForPrisma.__prisma) {
+        globalForPrisma.__prisma = new PrismaClient();
+      }
+      this.client = globalForPrisma.__prisma;
     }
     return this.client;
   }

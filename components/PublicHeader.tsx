@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Menu, X, TreeDeciduous, LogIn, Home, Info } from "lucide-react";
+import { Menu, X, TreeDeciduous, LogIn, Info } from "lucide-react";
 
 interface PublicHeaderProps {
   siteName: string;
@@ -22,7 +22,6 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
   }, []);
 
   const navLinks = [
-    { href: "/", label: tNav("home"), icon: Home },
     { href: "/about", label: tNav("about"), icon: Info },
     { href: "/login", label: tAuth("login"), icon: LogIn, primary: true },
   ];

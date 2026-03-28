@@ -58,8 +58,10 @@ export default function LoginPage() {
         if (response.error) {
           setError(response.error.message || "Login failed");
         } else {
-          const { accessToken, refreshToken } = response.data as any;
-          setTokens(accessToken, refreshToken);
+          const data = response.data as any;
+          const token = data.access_token || data.accessToken;
+          const refresh = data.refresh_token || data.refreshToken;
+          setTokens(token, refresh);
           router.push("/dashboard");
           router.refresh();
         }
@@ -82,8 +84,10 @@ export default function LoginPage() {
           const data = response.data as any;
           
           // Check if auto-confirmed (first admin)
-          if (data.accessToken && data.refreshToken) {
-            setTokens(data.accessToken, data.refreshToken);
+          const regToken = data.access_token || data.accessToken;
+          const regRefresh = data.refresh_token || data.refreshToken;
+          if (regToken && regRefresh) {
+            setTokens(regToken, regRefresh);
             router.push("/dashboard");
             router.refresh();
           } else {

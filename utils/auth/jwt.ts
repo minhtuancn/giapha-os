@@ -49,21 +49,26 @@ export function getRefreshToken(): string | null {
 }
 
 /**
- * Store tokens in localStorage
+ * Store tokens in localStorage and cookies (for SSR middleware)
  */
 export function setTokens(accessToken: string, refreshToken: string): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  // Also set as cookies so Next.js middleware can read them server-side
+  document.cookie = `access_token=${accessToken}; path=/; max-age=3600; SameSite=Lax`;
+  document.cookie = `refresh_token=${refreshToken}; path=/; max-age=${7 * 24 * 3600}; SameSite=Lax`;
 }
 
 /**
- * Clear both tokens from localStorage
+ * Clear both tokens from localStorage and cookies
  */
 export function clearTokens(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
+  document.cookie = 'access_token=; path=/; max-age=0';
+  document.cookie = 'refresh_token=; path=/; max-age=0';
 }
 
 /**

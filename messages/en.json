@@ -312,7 +312,8 @@
     "areYouMember": "Are you a family member?",
     "loginCTADesc": "Login to view the full family tree, add members and connect with relatives.",
     "loginNow": "Login now",
-    "viewingMode": "Public viewing mode"
+    "viewingMode": "Public viewing mode",
+    "viewFamilyTree": "View Family Tree"
   },
   "dashboardFeatures": {
     "treeTitle": "Family Tree",

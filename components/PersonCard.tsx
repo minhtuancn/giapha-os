@@ -26,6 +26,7 @@ export default function PersonCard({ person, showVerticalName = false }: PersonC
 
   return (
     <button
+      data-person-id={person.id}
       onClick={() => setMemberModalId(person.id)}
       className={`group block relative bg-white/60 dark:bg-stone-800 dark:border-stone-700 p-2 sm:p-4 rounded-2xl shadow-sm border border-stone-200/60 hover:border-amber-300 hover:shadow-md hover:bg-white/90 dark:hover:bg-stone-700 transition-all duration-300 overflow-hidden
         ${isDeceased ? "opacity-80 grayscale-[0.3]" : ""}`}

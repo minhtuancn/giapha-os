@@ -75,7 +75,7 @@ export async function GET(
     console.error("Error fetching person:", err);
     return errorResponse(
       request,
-      err instanceof Error ? err.message : "Internal server error",
+      "Internal server error",
       "INTERNAL_ERROR",
       500
     );
@@ -100,6 +100,18 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
     const updateData = pickAllowed(body);
+
+    // Validate JSONB fields
+    if (updateData.social_links !== undefined && updateData.social_links !== null) {
+      if (typeof updateData.social_links !== "object" || Array.isArray(updateData.social_links)) {
+        return errorResponse(request, "social_links must be an object", "VALIDATION_ERROR", 400);
+      }
+    }
+    if (updateData.achievements !== undefined && updateData.achievements !== null) {
+      if (!Array.isArray(updateData.achievements)) {
+        return errorResponse(request, "achievements must be an array", "VALIDATION_ERROR", 400);
+      }
+    }
 
     if (Object.keys(updateData).length === 0) {
       return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
@@ -132,7 +144,7 @@ export async function PATCH(
     console.error("Error updating person:", err);
     return errorResponse(
       request,
-      err instanceof Error ? err.message : "Internal server error",
+      "Internal server error",
       "INTERNAL_ERROR",
       500
     );

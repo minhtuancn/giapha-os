@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { getTodayLunar } from "@/utils/dateHelpers";
 import { computeEvents } from "@/utils/eventHelpers";
 import { getIsAdmin } from "@/utils/supabase/queries";
+import { getTranslations } from "next-intl/server";
 import {
   ArrowRight,
   BarChart2,
@@ -52,6 +53,12 @@ const eventTypeConfig = {
 export default async function DashboardLaunchpad() {
   const isAdmin = await getIsAdmin();
   const db = getDb();
+  const t = await getTranslations("dashboardFeatures");
+  const ts = await getTranslations("stats");
+  const tt = await getTranslations("time");
+  const ta = await getTranslations("actions");
+  const td = await getTranslations("dashboard");
+  const tm = await getTranslations("members");
 
   /* ── Fetch members + events data ─────────────────────────────── */
   const { data: persons } = await db
@@ -108,8 +115,8 @@ export default async function DashboardLaunchpad() {
   const lunar = getTodayLunar();
   const publicFeatures = [
     {
-      title: "Cây gia phả",
-      description: "Xem và tương tác với sơ đồ dòng họ",
+      title: t("treeTitle"),
+      description: t("treeDesc"),
       icon: <Network className="size-8 text-amber-600" />,
       href: "/dashboard/members",
       bgColor: "bg-amber-50",
@@ -126,8 +133,8 @@ export default async function DashboardLaunchpad() {
     //   hoverColor: "hover:border-emerald-400 hover:shadow-emerald-100",
     // },
     {
-      title: "Sự kiện họ tộc",
-      description: "Giỗ họ, họp họ, đám cưới và các sự kiện gia tộc",
+      title: t("familyEventsTitle"),
+      description: t("familyEventsDesc"),
       icon: <CalendarDays className="size-8 text-emerald-600" />,
       href: "/dashboard/family-events",
       bgColor: "bg-emerald-50",
@@ -135,8 +142,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-emerald-400 hover:shadow-emerald-100",
     },
     {
-      title: "Tra cứu danh xưng",
-      description: "Hệ thống gọi tên họ hàng chuẩn xác",
+      title: t("kinshipTitle"),
+      description: t("kinshipDesc"),
       icon: <GitMerge className="size-8 text-blue-600" />,
       href: "/dashboard/kinship",
       bgColor: "bg-blue-50",
@@ -144,8 +151,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-blue-400 hover:shadow-blue-100",
     },
     {
-      title: "Thống kê gia phả",
-      description: "Tổng quan dữ liệu và biểu đồ phân tích",
+      title: t("statsTitle"),
+      description: t("statsDesc"),
       icon: <BarChart2 className="size-8 text-purple-600" />,
       href: "/dashboard/stats",
       bgColor: "bg-purple-50",
@@ -153,8 +160,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-purple-400 hover:shadow-purple-100",
     },
     {
-      title: "Dòng thời gian",
-      description: "Lịch sử gia tộc theo trình tự thời gian",
+      title: t("timelineTitle"),
+      description: t("timelineDesc"),
       icon: <GitCommitVertical className="size-8 text-sky-600" />,
       href: "/dashboard/timeline",
       bgColor: "bg-sky-50",
@@ -162,8 +169,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-sky-400 hover:shadow-sky-100",
     },
     {
-      title: "Bản đồ địa lý",
-      description: "Vị trí quê quán và nơi định cư của thành viên",
+      title: t("mapTitle"),
+      description: t("mapDesc"),
       icon: <Map className="size-8 text-teal-600" />,
       href: "/dashboard/map",
       bgColor: "bg-teal-50",
@@ -171,8 +178,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-teal-400 hover:shadow-teal-100",
     },
     {
-      title: "Bản đồ mộ phần",
-      description: "Vị trí GPS và thông tin mộ phần dòng họ",
+      title: t("cemeteryMapTitle"),
+      description: t("cemeteryMapDesc"),
       icon: <Landmark className="size-8 text-stone-600" />,
       href: "/dashboard/cemetery-map",
       bgColor: "bg-stone-50",
@@ -192,8 +199,8 @@ export default async function DashboardLaunchpad() {
 
   const adminFeatures = [
     {
-      title: "Quản lý Người dùng",
-      description: "Phê duyệt tài khoản và phân quyền",
+      title: t("usersTitle"),
+      description: t("usersDesc"),
       icon: <Users className="size-8 text-rose-600" />,
       href: "/dashboard/users",
       bgColor: "bg-rose-50",
@@ -201,8 +208,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-rose-400 hover:shadow-rose-100",
     },
     {
-      title: "Thứ tự gia phả",
-      description: "Sắp xếp và xem cấu trúc hệ thống",
+      title: t("lineageTitle"),
+      description: t("lineageDesc"),
       icon: <Network className="size-8 text-indigo-600" />,
       href: "/dashboard/lineage",
       bgColor: "bg-indigo-50",
@@ -210,8 +217,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-indigo-400 hover:shadow-indigo-100",
     },
     {
-      title: "Sao lưu & Phục hồi",
-      description: "Xuất/Nhập dữ liệu toàn hệ thống",
+      title: t("backupTitle"),
+      description: t("backupDesc"),
       icon: <Database className="size-8 text-teal-600" />,
       href: "/dashboard/data",
       bgColor: "bg-teal-50",
@@ -219,8 +226,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-teal-400 hover:shadow-teal-100",
     },
     {
-      title: "Cài đặt hệ thống",
-      description: "Phân quyền, API key, chia sẻ công khai",
+      title: t("settingsTitle"),
+      description: t("settingsDesc"),
       icon: <Settings className="size-8 text-emerald-600" />,
       href: "/dashboard/settings",
       bgColor: "bg-emerald-50",
@@ -228,8 +235,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-emerald-400 hover:shadow-emerald-100",
     },
     {
-      title: "Bot Gia Phả",
-      description: "Cài đặt Telegram / Zalo bot và AI chat",
+      title: t("botTitle"),
+      description: t("botDesc"),
       icon: <Bot className="size-8 text-violet-600" />,
       href: "/dashboard/settings/branches",
       bgColor: "bg-violet-50",
@@ -237,8 +244,8 @@ export default async function DashboardLaunchpad() {
       hoverColor: "hover:border-violet-400 hover:shadow-violet-100",
     },
     {
-      title: "Super Admin",
-      description: "Quản lý AI platform, thuê bao, giới hạn",
+      title: t("superAdminTitle"),
+      description: t("superAdminDesc"),
       icon: <Shield className="size-8 text-rose-600" />,
       href: "/admin",
       bgColor: "bg-rose-50",
@@ -252,10 +259,10 @@ export default async function DashboardLaunchpad() {
       {/* ── Quick Stats Row ─────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         {[
-          { label: "Thành viên", value: totalMembers, icon: Users, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-100" },
-          { label: "Còn sống", value: totalLiving, icon: Heart, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-100" },
-          { label: "Đã mất", value: totalDeceased, icon: Flower2, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-100" },
-          { label: "Thế hệ", value: generations.size, icon: Layers, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
+          { label: ts("totalMembers"), value: totalMembers, icon: Users, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-100" },
+          { label: ts("living"), value: totalLiving, icon: Heart, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-100" },
+          { label: ts("deceased"), value: totalDeceased, icon: Flower2, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-100" },
+          { label: ts("generations"), value: generations.size, icon: Layers, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
         ].map((s) => (
           <div
             key={s.label}
@@ -286,10 +293,10 @@ export default async function DashboardLaunchpad() {
           </div>
           <div className="flex-1">
             <p className="font-semibold text-amber-900 text-sm">
-              {pendingCount} tài khoản chờ phê duyệt
+              {t("pendingApprovals", { count: pendingCount })}
             </p>
             <p className="text-xs text-amber-700/70">
-              Nhấp để xem và phê duyệt thành viên mới
+              {t("pendingApprovalsDesc")}
             </p>
           </div>
           <ArrowRight className="size-4 text-amber-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
@@ -316,14 +323,14 @@ export default async function DashboardLaunchpad() {
               </p>
               <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-50 border border-stone-100">
                 <span className="text-xs font-medium text-stone-500 uppercase tracking-wider">
-                  Âm lịch:
+                  {t("lunarCalendar")}
                 </span>
                 <span className="text-sm font-semibold text-stone-700">
                   {lunar.lunarDayStr}
                 </span>
               </div>
               <p className="text-sm pl-1 flex items-center justify-center md:justify-start gap-1 text-stone-500 mt-2 font-medium">
-                Năm {lunar.lunarYear}
+                {tt("year", { year: lunar.lunarYear })}
               </p>
             </div>
           </div>
@@ -338,7 +345,7 @@ export default async function DashboardLaunchpad() {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full size-2 bg-amber-500"></span>
                     </span>
-                    Sự kiện 30 ngày tới ({upcomingEvents.length})
+                    {t("upcomingEvents")} ({upcomingEvents.length})
                   </p>
                   <ArrowRight className="size-5 text-stone-300 group-hover:text-stone-500 group-hover:translate-x-1 transition-all duration-300" />
                 </div>
@@ -362,10 +369,10 @@ export default async function DashboardLaunchpad() {
                           </span>
                           <span className="text-xs text-stone-500 font-medium pt-0.5 block">
                             {evt.daysUntil === 0
-                              ? "Hôm nay"
+                              ? tt("today")
                               : evt.daysUntil === 1
-                                ? "Ngày mai"
-                                : `${evt.daysUntil} ngày nữa`}{" "}
+                                ? tt("tomorrow")
+                                : tt("daysRemaining", { count: evt.daysUntil })}{" "}
                             · {evt.eventDateLabel}
                           </span>
                         </div>
@@ -375,7 +382,7 @@ export default async function DashboardLaunchpad() {
                 </div>
                 {upcomingEvents.length > 4 && (
                   <p className="text-xs text-stone-400 mt-2 text-center sm:text-left font-medium">
-                    + {upcomingEvents.length - 4} sự kiện khác đang chờ...
+                    {t("moreEvents", { count: upcomingEvents.length - 4 })}
                   </p>
                 )}
               </div>
@@ -385,10 +392,10 @@ export default async function DashboardLaunchpad() {
                   <CalendarDays className="size-6" />
                 </div>
                 <p className="text-stone-500 text-center font-medium px-4">
-                  Không có sự kiện nào trong 30 ngày tới.
+                  {t("noUpcomingEvents")}
                 </p>
                 <div className="flex items-center gap-2 text-sm text-stone-400 mt-1 font-medium group-hover:text-stone-600 transition-colors">
-                  <span>Xem sự kiện trong năm</span>
+                  <span>{t("viewEventsInYear")}</span>
                   <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
@@ -403,7 +410,7 @@ export default async function DashboardLaunchpad() {
           <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
             <h2 className="font-semibold text-stone-800 text-sm flex items-center gap-2">
               <Users className="size-4 text-stone-400" />
-              Thành viên mới nhất
+              {td("recentMembers")}
             </h2>
             <div className="flex items-center gap-3">
               {/* Quick action: add member */}
@@ -412,10 +419,10 @@ export default async function DashboardLaunchpad() {
                 className="flex items-center gap-1.5 text-xs bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg font-medium transition-colors"
               >
                 <UserPlus className="size-3" />
-                Thêm thành viên
+                {tm("addMember")}
               </Link>
               <Link href="/dashboard/members" className="text-xs text-amber-600 hover:underline font-medium flex items-center gap-1">
-                Xem tất cả <ArrowRight className="size-3" />
+                {td("viewAll")} <ArrowRight className="size-3" />
               </Link>
             </div>
           </div>
@@ -483,7 +490,7 @@ export default async function DashboardLaunchpad() {
           <section>
             <h3 className="text-xl font-serif font-bold text-rose-800 mb-6 flex items-center gap-2">
               <span className="w-8 h-px bg-rose-200 rounded-full"></span>
-              Quản trị viên
+              {t("adminSection")}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {adminFeatures.map((feat) => (

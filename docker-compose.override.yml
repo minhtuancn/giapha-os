@@ -1,0 +1,30 @@
+# =============================================================================
+# Gia Pha OS — Docker Compose overrides for LOCAL DEVELOPMENT
+# =============================================================================
+# This file is automatically loaded by `docker compose up`.
+# For production, use: docker compose -f docker-compose.yml up -d
+# =============================================================================
+
+services:
+  db:
+    ports:
+      - "${DB_PORT:-5433}:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: deps
+    command: sh -c "corepack enable && pnpm dev"
+    volumes:
+      # Mount source code for hot-reload
+      - .:/app
+      # Preserve node_modules from container (avoid OS mismatch)
+      - /app/node_modules
+      - /app/apps/api/node_modules
+    environment:
+      NODE_ENV: development
+    ports:
+      - "${APP_PORT:-3000}:3000"
+      # Next.js HMR websocket
+      - "3001:3001"

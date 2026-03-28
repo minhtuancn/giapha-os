@@ -1,6 +1,7 @@
 import config from "@/app/config";
 import { maskName, shouldMask } from "@/utils/privacy";
 import { createPublicClient } from "@/utils/supabase/public";
+import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 import {
   Calendar,
@@ -89,7 +90,8 @@ export default async function PublicFamilyTreePage({
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  let query = supabase
+  const db = getDb();
+  let query = db
     .from("persons")
     .select(
       "id, full_name, gender, birth_year, death_year, is_deceased, is_in_law, generation, birth_order",
@@ -103,7 +105,7 @@ export default async function PublicFamilyTreePage({
     query = query.ilike("full_name", `%${q.trim()}%`);
   }
 
-  const { data: persons, count } = await query.range(from, to);
+  const { data: persons, count } = await query.range(from, to).execute();
 
   const totalPages = count ? Math.ceil(count / PAGE_SIZE) : 1;
 

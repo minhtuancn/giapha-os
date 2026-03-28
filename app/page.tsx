@@ -3,6 +3,7 @@ import LandingHero from "@/components/LandingHero";
 import PublicDashboard from "@/components/PublicDashboard";
 import PublicHeader from "@/components/PublicHeader";
 import { createPublicClient } from "@/utils/supabase/public";
+import { getDb } from "@/lib/db";
 import { computeEvents } from "@/utils/eventHelpers";
 import config from "./config";
 import { headers } from "next/headers";
@@ -18,13 +19,16 @@ async function getPublicDashboardData() {
 
   if (setting?.setting_value !== "true") return null;
 
+  const db = getDb();
+
   const [membersRes, announcementsRes] = await Promise.all([
-    supabase
+    db
       .from("persons")
       .select(
         "id, full_name, is_deceased, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, generation, created_at",
       )
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .execute(),
     supabase
       .from("announcements")
       .select("*")

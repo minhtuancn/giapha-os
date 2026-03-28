@@ -2,6 +2,11 @@
 -- GIAPHA-OS DATABASE SCHEMA
 -- ==========================================
 
+-- NOTE: v1.9.3 added: persons.occupation_detail, company, position, education_level,
+-- school_name, achievements, hobbies, last_words, social_links, address, email
+-- grave_records.grave_type (standard/prepared)
+-- See docs/migrations/v1.9.3_overhaul.sql for full DDL
+
 -- EXTENSIONS
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 

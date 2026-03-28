@@ -155,7 +155,10 @@
     "hobbies": "爱好",
     "lastWords": "遗言",
     "socialLinks": "社交媒体",
-    "personalEmail": "个人邮箱"
+    "personalEmail": "个人邮箱",
+    "sectionOccupation": "职业与教育",
+    "sectionPersonal": "个人信息",
+    "sectionContact": "联系方式与社交媒体"
   },
   "stats": {
     "title": "家族统计",

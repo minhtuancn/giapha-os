@@ -155,7 +155,10 @@
     "hobbies": "Sở thích",
     "lastWords": "Di ngôn / Lời dặn",
     "socialLinks": "Mạng xã hội",
-    "personalEmail": "Email cá nhân"
+    "personalEmail": "Email cá nhân",
+    "sectionOccupation": "Nghề nghiệp & Học vấn",
+    "sectionPersonal": "Cá nhân",
+    "sectionContact": "Liên hệ & Mạng xã hội"
   },
   "stats": {
     "title": "Thống kê dòng họ",

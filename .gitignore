@@ -52,3 +52,4 @@ apps/web/.next
 /blob-report/
 /playwright/.cache/
 e2e/screenshots/
+e2e/.auth/

@@ -33,7 +33,7 @@ const fallbackStore = new Map<string, { count: number; resetAt: number }>();
 
 async function checkRateLimit(
   ip: string,
-  maxAttempts: number = 5,
+  maxAttempts: number = 30,
   windowMs: number = 5 * 60 * 1000,
 ): Promise<{ allowed: boolean; retryAfter?: number }> {
   try {

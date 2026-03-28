@@ -37,7 +37,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  output: process.env.DOCKER_BUILD === "1" ? "standalone" : undefined,
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
   },

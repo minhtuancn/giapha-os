@@ -2,9 +2,7 @@
 
 import { Profile } from "@/types";
 import { useJWT } from "@/hooks/useJWT";
-import { createClient } from "@/utils/supabase/client";
-import { SupabaseClient } from "@supabase/supabase-js";
-import { createContext, useContext, ReactNode, useEffect, useState, useMemo } from "react";
+import { createContext, useContext, ReactNode, useEffect, useState } from "react";
 
 interface UserState {
   user: {
@@ -16,7 +14,6 @@ interface UserState {
   isEditor: boolean;
   logout: () => Promise<void>;
   isLoading: boolean;
-  supabase: SupabaseClient; // Keep for backward compatibility during migration
 }
 
 const UserContext = createContext<UserState | undefined>(undefined);
@@ -31,7 +28,6 @@ export function UserProvider({
   profile: Profile | null;
 }) {
   const { logout: jwtLogout, hasValidToken, isLoading: jwtLoading } = useJWT();
-  const supabase = useMemo(() => createClient(), []);
   const [validatedUser, setValidatedUser] = useState<UserState["user"]>(user ? {
     id: user.id,
     email: user.email,
@@ -74,7 +70,6 @@ export function UserProvider({
         isEditor, 
         logout,
         isLoading,
-        supabase
       }}
     >
       {children}

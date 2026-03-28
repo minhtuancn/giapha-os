@@ -13,7 +13,8 @@
     "users": "Thành viên hệ thống",
     "graves": "Mồ mả",
     "stats": "Thống kê",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "home": "Trang chủ"
   },
   "actions": {
     "save": "Lưu",
@@ -148,11 +149,30 @@
     "deceased": "Đã mất",
     "generations": "Thế hệ",
     "branches": "Chi nhánh",
-    "genderDistribution": "Phân bố giới tính",
+    "male": "Nam",
+    "female": "Nữ",
+    "daughterInLaw": "Con dâu",
+    "sonInLaw": "Con rể",
+    "married": "Đã kết hôn",
+    "unmarried": "Chưa kết hôn",
+    "firstborn": "Con trưởng",
+    "polygamy": "Đa thê/đa phu",
+    "generation": "Đời {gen}",
+    "person": "người",
+    "genderDistribution": "Tỉ lệ giới tính",
     "ageDistribution": "Phân bố độ tuổi",
-    "generationDistribution": "Phân bố thế hệ",
+    "ageDistributionLiving": "Phân bố độ tuổi (người còn sống)",
+    "ageDistributionNote": "Chỉ tính người còn sống có năm sinh",
+    "generationDistribution": "Phân bố theo thế hệ",
+    "generationNote": "Chỉ tính các thành viên đã được gán số thế hệ",
     "maritalDistribution": "Tình trạng hôn nhân",
-    "religionDistribution": "Tôn giáo"
+    "religionDistribution": "Tôn giáo",
+    "religionBuddhist": "Phật giáo 🪷",
+    "religionCatholic": "Thiên Chúa ✝️",
+    "religionProtestant": "Tin Lành",
+    "religionIslam": "Hồi giáo ☪️",
+    "religionNone": "Không tôn giáo",
+    "religionOther": "Khác"
   },
   "events": {
     "title": "Sự kiện",
@@ -337,6 +357,23 @@
     "thirtyDays": "30 ngày",
     "year": "Năm {year}",
     "born": "Sinh {year}",
+    "decade": "Thập niên {decade}"
+  },
+  "timeline": {
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Tên thành viên...",
+    "eventType": "Loại sự kiện",
+    "all": "Tất cả",
+    "birth": "Sinh",
+    "death": "Mất",
+    "event": "Sự kiện",
+    "marriage": "Hôn nhân",
+    "generation": "Thế hệ",
+    "allGenerations": "Tất cả thế hệ",
+    "generationN": "Thế hệ {g}",
+    "clearFilters": "Xóa bộ lọc",
+    "eventCount": "{count} sự kiện",
+    "noEvents": "Không tìm thấy sự kiện nào.",
     "decade": "Thập niên {decade}"
   }
 }

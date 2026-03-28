@@ -13,7 +13,8 @@
     "users": "系统用户",
     "graves": "墓地",
     "stats": "统计",
-    "logout": "退出"
+    "logout": "退出",
+    "home": "首页"
   },
   "actions": {
     "save": "保存",
@@ -148,11 +149,30 @@
     "deceased": "已故",
     "generations": "世代",
     "branches": "支系",
-    "genderDistribution": "性别分布",
+    "male": "男",
+    "female": "女",
+    "daughterInLaw": "儿媳",
+    "sonInLaw": "女婿",
+    "married": "已婚",
+    "unmarried": "未婚",
+    "firstborn": "长子/长女",
+    "polygamy": "一夫多妻/一妻多夫",
+    "generation": "第{gen}代",
+    "person": "人",
+    "genderDistribution": "性别比例",
     "ageDistribution": "年龄分布",
+    "ageDistributionLiving": "年龄分布（在世成员）",
+    "ageDistributionNote": "仅统计有出生年份的在世成员",
     "generationDistribution": "世代分布",
+    "generationNote": "仅统计已分配世代编号的成员",
     "maritalDistribution": "婚姻状况",
-    "religionDistribution": "宗教"
+    "religionDistribution": "宗教",
+    "religionBuddhist": "佛教 🪷",
+    "religionCatholic": "天主教 ✝️",
+    "religionProtestant": "基督新教",
+    "religionIslam": "伊斯兰教 ☪️",
+    "religionNone": "无宗教",
+    "religionOther": "其他"
   },
   "events": {
     "title": "事件",
@@ -337,6 +357,23 @@
     "thirtyDays": "30天",
     "year": "{year}年",
     "born": "生于{year}年",
+    "decade": "{decade}年代"
+  },
+  "timeline": {
+    "search": "搜索",
+    "searchPlaceholder": "族员姓名...",
+    "eventType": "事件类型",
+    "all": "全部",
+    "birth": "出生",
+    "death": "逝世",
+    "event": "事件",
+    "marriage": "婚姻",
+    "generation": "世代",
+    "allGenerations": "全部世代",
+    "generationN": "第{g}代",
+    "clearFilters": "清除筛选",
+    "eventCount": "{count}个事件",
+    "noEvents": "未找到任何事件。",
     "decade": "{decade}年代"
   }
 }

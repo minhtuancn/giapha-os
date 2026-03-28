@@ -13,7 +13,8 @@
     "users": "System Users",
     "graves": "Graves",
     "stats": "Statistics",
-    "logout": "Logout"
+    "logout": "Logout",
+    "home": "Home"
   },
   "actions": {
     "save": "Save",
@@ -148,11 +149,30 @@
     "deceased": "Deceased",
     "generations": "Generations",
     "branches": "Branches",
-    "genderDistribution": "Gender distribution",
+    "male": "Male",
+    "female": "Female",
+    "daughterInLaw": "Daughter-in-law",
+    "sonInLaw": "Son-in-law",
+    "married": "Married",
+    "unmarried": "Unmarried",
+    "firstborn": "Firstborn",
+    "polygamy": "Polygamy",
+    "generation": "Gen {gen}",
+    "person": "people",
+    "genderDistribution": "Gender ratio",
     "ageDistribution": "Age distribution",
+    "ageDistributionLiving": "Age distribution (living members)",
+    "ageDistributionNote": "Only counts living members with birth year",
     "generationDistribution": "Generation distribution",
+    "generationNote": "Only counts members with assigned generation number",
     "maritalDistribution": "Marital status",
-    "religionDistribution": "Religion"
+    "religionDistribution": "Religion",
+    "religionBuddhist": "Buddhism 🪷",
+    "religionCatholic": "Catholicism ✝️",
+    "religionProtestant": "Protestantism",
+    "religionIslam": "Islam ☪️",
+    "religionNone": "No religion",
+    "religionOther": "Other"
   },
   "events": {
     "title": "Events",
@@ -337,6 +357,23 @@
     "thirtyDays": "30 days",
     "year": "Year {year}",
     "born": "Born {year}",
+    "decade": "{decade}s"
+  },
+  "timeline": {
+    "search": "Search",
+    "searchPlaceholder": "Member name...",
+    "eventType": "Event type",
+    "all": "All",
+    "birth": "Birth",
+    "death": "Death",
+    "event": "Event",
+    "marriage": "Marriage",
+    "generation": "Generation",
+    "allGenerations": "All generations",
+    "generationN": "Generation {g}",
+    "clearFilters": "Clear filters",
+    "eventCount": "{count} events",
+    "noEvents": "No events found.",
     "decade": "{decade}s"
   }
 }

@@ -14,6 +14,7 @@ import {
   BookHeart,
   BarChart2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 interface FamilyStatsProps {
@@ -79,12 +80,12 @@ function StatCard({
 
 // Generation breakdown row
 function GenerationRow({
-  gen,
+  genLabel,
   count,
   max,
   delay,
 }: {
-  gen: number;
+  genLabel: string;
   count: number;
   max: number;
   delay: number;
@@ -93,7 +94,7 @@ function GenerationRow({
   return (
     <div className="flex items-center gap-3">
       <span className="text-xs font-bold text-stone-500 w-14 shrink-0">
-        Đời {gen}
+        {genLabel}
       </span>
       <div className="flex-1 h-2 bg-stone-100 rounded-full overflow-hidden">
         <motion.div
@@ -114,6 +115,8 @@ export default function FamilyStats({
   persons,
   relationships,
 }: FamilyStatsProps) {
+  const ts = useTranslations("stats");
+
   const stats = useMemo(() => {
     const total = persons.length;
     const now = new Date().getFullYear();
@@ -189,17 +192,9 @@ export default function FamilyStats({
         religionMap.set(p.religion, (religionMap.get(p.religion) ?? 0) + 1);
       }
     });
-    const religionLabels: Record<string, string> = {
-      buddhist: "Phật giáo 🪷",
-      catholic: "Thiên Chúa ✝️",
-      protestant: "Tin Lành",
-      islam: "Hồi giáo ☪️",
-      none: "Không tôn giáo",
-      other: "Khác",
-    };
     const religionBreakdown = Array.from(religionMap.entries())
       .sort(([, a], [, b]) => b - a)
-      .map(([key, count]) => ({ label: religionLabels[key] ?? key, count }));
+      .map(([key, count]) => ({ key, count }));
 
     return {
       total,
@@ -219,63 +214,72 @@ export default function FamilyStats({
     };
   }, [persons, relationships]);
 
+  const religionLabelMap: Record<string, string> = {
+    buddhist: ts("religionBuddhist"),
+    catholic: ts("religionCatholic"),
+    protestant: ts("religionProtestant"),
+    islam: ts("religionIslam"),
+    none: ts("religionNone"),
+    other: ts("religionOther"),
+  };
+
   const cards = [
     {
-      label: "Tổng thành viên",
+      label: ts("totalMembers"),
       value: stats.total,
       icon: <Users className="size-5 text-stone-600" />,
       color: "bg-stone-400",
     },
     {
-      label: "Nam",
+      label: ts("male"),
       value: stats.male,
       icon: <Mars className="size-5 text-blue-600" />,
       color: "bg-blue-400",
     },
     {
-      label: "Nữ",
+      label: ts("female"),
       value: stats.female,
       icon: <Venus className="size-5 text-pink-500" />,
       color: "bg-pink-400",
     },
     {
-      label: "Con dâu",
+      label: ts("daughterInLaw"),
       value: stats.daughtersInLaw,
       icon: <Flower2 className="size-5 text-rose-500" />,
       color: "bg-rose-400",
     },
     {
-      label: "Con rể",
+      label: ts("sonInLaw"),
       value: stats.sonsInLaw,
       icon: <Users className="size-5 text-indigo-500" />,
       color: "bg-indigo-400",
     },
     {
-      label: "Đã kết hôn",
+      label: ts("married"),
       value: stats.married,
       icon: <Heart className="size-5 text-red-500" />,
       color: "bg-red-400",
     },
     {
-      label: "Chưa kết hôn",
+      label: ts("unmarried"),
       value: stats.unmarried,
       icon: <HeartOff className="size-5 text-stone-400" />,
       color: "bg-stone-300",
     },
     {
-      label: "Đã mất",
+      label: ts("deceased"),
       value: stats.deceased,
       icon: <Skull className="size-5 text-stone-500" />,
       color: "bg-stone-400",
     },
     {
-      label: "Con trưởng",
+      label: ts("firstborn"),
       value: stats.firstBorn,
       icon: <Crown className="size-5 text-amber-500" />,
       color: "bg-amber-400",
     },
     ...(stats.polygamyCount > 0 ? [{
-      label: "Đa thê/đa phu",
+      label: ts("polygamy"),
       value: stats.polygamyCount,
       icon: <BookHeart className="size-5 text-violet-500" />,
       color: "bg-violet-400",
@@ -308,7 +312,7 @@ export default function FamilyStats({
       >
         <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
           <BarChart2 className="size-4 text-sky-500" />
-          Phân bố độ tuổi (người còn sống)
+          {ts("ageDistributionLiving")}
         </h2>
         <div className="space-y-3">
           {stats.ageBrackets.map((bracket, i) => (
@@ -326,7 +330,7 @@ export default function FamilyStats({
             </div>
           ))}
         </div>
-        <p className="text-xs text-stone-400 mt-4 italic">* Chỉ tính người còn sống có năm sinh</p>
+        <p className="text-xs text-stone-400 mt-4 italic">* {ts("ageDistributionNote")}</p>
       </motion.div>
 
       {/* Generation Breakdown */}
@@ -339,13 +343,13 @@ export default function FamilyStats({
         >
           <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
             <Crown className="size-4 text-amber-500" />
-            Phân bố theo thế hệ
+            {ts("generationDistribution")}
           </h2>
           <div className="space-y-3">
             {stats.generationBreakdown.map(({ gen, count }, i) => (
               <GenerationRow
                 key={gen}
-                gen={gen}
+                genLabel={ts("generation", { gen })}
                 count={count}
                 max={stats.total}
                 delay={0.55 + i * 0.07}
@@ -353,7 +357,7 @@ export default function FamilyStats({
             ))}
           </div>
           <p className="text-xs text-stone-400 mt-4 italic">
-            * Chỉ tính các thành viên đã được gán số thế hệ
+            * {ts("generationNote")}
           </p>
         </motion.div>
       )}
@@ -367,7 +371,7 @@ export default function FamilyStats({
       >
         <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
           <Users className="size-4 text-stone-500" />
-          Tỉ lệ giới tính
+          {ts("genderDistribution")}
         </h2>
         <div className="flex h-5 rounded-full overflow-hidden gap-px">
           {stats.total > 0 && (
@@ -377,14 +381,14 @@ export default function FamilyStats({
                 animate={{ flex: stats.male }}
                 transition={{ duration: 0.7, delay: 0.7 }}
                 className="bg-blue-400 flex items-center justify-center"
-                title={`Nam: ${stats.male}`}
+                title={`${ts("male")}: ${stats.male}`}
               />
               <motion.div
                 initial={{ flex: 0 }}
                 animate={{ flex: stats.female }}
                 transition={{ duration: 0.7, delay: 0.7 }}
                 className="bg-pink-400 flex items-center justify-center"
-                title={`Nữ: ${stats.female}`}
+                title={`${ts("female")}: ${stats.female}`}
               />
             </>
           )}
@@ -392,13 +396,13 @@ export default function FamilyStats({
         <div className="flex gap-6 mt-3 text-sm">
           <span className="flex items-center gap-2 text-stone-600">
             <span className="size-3 rounded-full bg-blue-400 inline-block" />
-            Nam — {stats.male} người (
+            {ts("male")} — {stats.male} {ts("person")} (
             {stats.total > 0 ? Math.round((stats.male / stats.total) * 100) : 0}
             %)
           </span>
           <span className="flex items-center gap-2 text-stone-600">
             <span className="size-3 rounded-full bg-pink-400 inline-block" />
-            Nữ — {stats.female} người (
+            {ts("female")} — {stats.female} {ts("person")} (
             {stats.total > 0
               ? Math.round((stats.female / stats.total) * 100)
               : 0}
@@ -416,33 +420,33 @@ export default function FamilyStats({
       >
         <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
           <Heart className="size-4 text-red-400" />
-          Tình trạng hôn nhân
+          {ts("maritalDistribution")}
         </h2>
         <div className="flex h-5 rounded-full overflow-hidden gap-px mb-3">
           {stats.total > 0 && (
             <>
               <motion.div initial={{ flex: 0 }} animate={{ flex: stats.married }}
                 transition={{ duration: 0.7, delay: 0.8 }}
-                className="bg-red-400" title={`Đã kết hôn: ${stats.married}`} />
+                className="bg-red-400" title={`${ts("married")}: ${stats.married}`} />
               <motion.div initial={{ flex: 0 }} animate={{ flex: stats.unmarried }}
                 transition={{ duration: 0.7, delay: 0.8 }}
-                className="bg-stone-300" title={`Chưa kết hôn: ${stats.unmarried}`} />
+                className="bg-stone-300" title={`${ts("unmarried")}: ${stats.unmarried}`} />
             </>
           )}
         </div>
         <div className="flex flex-wrap gap-4 text-sm">
           <span className="flex items-center gap-2 text-stone-600">
             <span className="size-3 rounded-full bg-red-400 inline-block" />
-            Đã kết hôn — {stats.married} ({stats.total > 0 ? Math.round(stats.married / stats.total * 100) : 0}%)
+            {ts("married")} — {stats.married} ({stats.total > 0 ? Math.round(stats.married / stats.total * 100) : 0}%)
           </span>
           <span className="flex items-center gap-2 text-stone-600">
             <span className="size-3 rounded-full bg-stone-300 inline-block" />
-            Chưa kết hôn — {stats.unmarried} ({stats.total > 0 ? Math.round(stats.unmarried / stats.total * 100) : 0}%)
+            {ts("unmarried")} — {stats.unmarried} ({stats.total > 0 ? Math.round(stats.unmarried / stats.total * 100) : 0}%)
           </span>
           {stats.polygamyCount > 0 && (
             <span className="flex items-center gap-2 text-violet-600 font-medium">
               <BookHeart className="size-3.5" />
-              Đa thê/đa phu — {stats.polygamyCount} người
+              {ts("polygamy")} — {stats.polygamyCount} {ts("person")}
             </span>
           )}
         </div>
@@ -458,12 +462,12 @@ export default function FamilyStats({
         >
           <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
             <span className="text-base">🙏</span>
-            Tôn giáo
+            {ts("religionDistribution")}
           </h2>
           <div className="space-y-3">
-            {stats.religionBreakdown.map(({ label, count }, i) => (
-              <div key={label} className="flex items-center gap-3">
-                <span className="text-xs text-stone-500 w-32 shrink-0 truncate">{label}</span>
+            {stats.religionBreakdown.map(({ key, count }, i) => (
+              <div key={key} className="flex items-center gap-3">
+                <span className="text-xs text-stone-500 w-32 shrink-0 truncate">{religionLabelMap[key] ?? key}</span>
                 <div className="flex-1 bg-stone-100 rounded-full h-4 overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}

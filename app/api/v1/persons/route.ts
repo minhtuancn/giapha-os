@@ -109,6 +109,19 @@ export async function POST(request: NextRequest) {
     }
 
     const personData = pickAllowed(body);
+
+    // Validate JSONB fields
+    if (personData.social_links !== undefined && personData.social_links !== null) {
+      if (typeof personData.social_links !== "object" || Array.isArray(personData.social_links)) {
+        return errorResponse(request, "social_links must be an object", "VALIDATION_ERROR", 400);
+      }
+    }
+    if (personData.achievements !== undefined && personData.achievements !== null) {
+      if (!Array.isArray(personData.achievements)) {
+        return errorResponse(request, "achievements must be an array", "VALIDATION_ERROR", 400);
+      }
+    }
+
     if (typeof personData.full_name === "string") {
       personData.full_name = (personData.full_name as string).trim();
     }
@@ -138,7 +151,7 @@ export async function POST(request: NextRequest) {
     console.error("Error creating person:", err);
     return errorResponse(
       request,
-      err instanceof Error ? err.message : "Internal server error",
+      "Internal server error",
       "INTERNAL_ERROR",
       500
     );

@@ -44,7 +44,7 @@ export async function GET(
     console.error("Error fetching person details:", err);
     return errorResponse(
       request,
-      err instanceof Error ? err.message : "Internal server error",
+      "Internal server error",
       "INTERNAL_ERROR",
       500
     );
@@ -64,6 +64,15 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
 
+    const ALLOWED_DETAIL_FIELDS = [
+      "biography", "work_history", "education_history", "awards",
+      "career_description", "national_id", "national_id_verified",
+    ];
+    const filteredBody: Record<string, unknown> = {};
+    for (const key of ALLOWED_DETAIL_FIELDS) {
+      if (key in body) filteredBody[key] = body[key];
+    }
+
     const db = getDb();
 
     // Upsert person_details_private (insert if not exists, update if exists)
@@ -72,7 +81,7 @@ export async function PATCH(
       .upsert(
         {
           person_id: id,
-          ...body,
+          ...filteredBody,
         },
         { onConflict: "person_id" }
       )
@@ -89,7 +98,7 @@ export async function PATCH(
     console.error("Error updating person details:", err);
     return errorResponse(
       request,
-      err instanceof Error ? err.message : "Internal server error",
+      "Internal server error",
       "INTERNAL_ERROR",
       500
     );

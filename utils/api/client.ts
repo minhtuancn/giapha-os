@@ -65,7 +65,7 @@ class ApiClient {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ refreshToken }),
+        body: JSON.stringify({ refresh_token: refreshToken }),
       });
 
       if (!response.ok) {
@@ -74,8 +74,8 @@ class ApiClient {
       }
 
       const data = await response.json();
-      const newAccessToken = data.accessToken;
-      const newRefreshToken = data.refreshToken || refreshToken;
+      const newAccessToken = data.access_token || data.accessToken;
+      const newRefreshToken = data.refresh_token || data.refreshToken || refreshToken;
 
       setTokens(newAccessToken, newRefreshToken);
       return newAccessToken;

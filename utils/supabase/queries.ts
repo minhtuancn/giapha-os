@@ -21,7 +21,16 @@ export const getUser = cache(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    return user;
+    if (user) return user;
+
+    // Fallback: check access_token cookie (set by apiClient login)
+    const cookieStore = await cookies();
+    const token = cookieStore.get("access_token")?.value;
+    if (token) {
+      const { data: { user: tokenUser } } = await supabase.auth.getUser(token);
+      return tokenUser;
+    }
+    return null;
   }
 
   // Local auth mode: read token from cookie

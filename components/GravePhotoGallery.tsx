@@ -5,7 +5,7 @@ import type { GravePhoto } from "@/types";
 import { Camera, ImageIcon, Loader2, Plus, Scan, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createClient } from "@/utils/supabase/client";
+import { getClientStorage } from "@/lib/storage/client";
 import PanoramaViewer from "@/components/PanoramaViewer";
 
 const PHOTO_TAGS = [
@@ -34,7 +34,7 @@ export default function GravePhotoGallery({
   panoramaUrl,
   onPanoramaChange,
 }: GravePhotoGalleryProps) {
-  const supabase = createClient();
+  const storage = getClientStorage();
 
   const [photos, setPhotos] = useState<GravePhotoWithUrl[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,9 +60,7 @@ export default function GravePhotoGallery({
       const data = (response.data as any)?.photos || [];
       const withUrls: GravePhotoWithUrl[] = data.map((p: any) => ({
         ...p,
-        publicUrl: supabase.storage
-          .from("grave-photos")
-          .getPublicUrl(p.storage_path).data.publicUrl,
+        publicUrl: storage.getPublicUrl("grave-photos", p.storage_path),
       }));
       setPhotos(withUrls);
     } catch (e) {
@@ -70,7 +68,7 @@ export default function GravePhotoGallery({
     } finally {
       setLoading(false);
     }
-  }, [graveId, supabase]);
+  }, [graveId, storage]);
 
   useEffect(() => {
     loadPhotos();
@@ -95,11 +93,9 @@ export default function GravePhotoGallery({
     const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
     const storagePath = `${folder}/${filename}`;
 
-    const { error: uploadErr } = await supabase.storage
-      .from("grave-photos")
-      .upload(storagePath, file);
+    const result = await storage.upload("grave-photos", storagePath, file);
 
-    if (uploadErr) throw new Error(`Lỗi tải lên: ${uploadErr.message}`);
+    if (result.error) throw new Error(`Lỗi tải lên: ${result.error}`);
     return storagePath;
   }
 
@@ -136,9 +132,7 @@ export default function GravePhotoGallery({
     try {
       const file = files[0];
       const storagePath = await uploadToStorage(file, `${graveId}/panorama`);
-      const publicUrl = supabase.storage
-        .from("grave-photos")
-        .getPublicUrl(storagePath).data.publicUrl;
+      const publicUrl = storage.getPublicUrl("grave-photos", storagePath);
 
       // Use API instead of action to add grave photo
       const response = await apiClient.post(`/api/v1/graves/${graveId}/photos`, {

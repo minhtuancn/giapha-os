@@ -1,7 +1,8 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import { getSupabase, getUser as getAuthUser } from "@/utils/supabase/queries";
+import { getUser as getAuthUser } from "@/utils/supabase/queries";
+import { getStorage } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
 import type { BurialType, GraveStatus, RemainsStatus, GraveEventType } from "@/types";
 
@@ -180,9 +181,8 @@ export async function deleteGravePhoto(photoId: string) {
     .single();
 
   if (photo) {
-    // Keep using Supabase client for Storage operations
-    const supabase = await getSupabase();
-    await supabase.storage.from("grave-photos").remove([photo.storage_path]);
+    const storage = getStorage();
+    await storage.delete("grave-photos", [photo.storage_path]);
   }
 
   const { error } = await db

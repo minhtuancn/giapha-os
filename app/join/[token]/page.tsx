@@ -20,11 +20,11 @@ export default async function JoinPage({ params }: Props) {
 
   if (!inv) {
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center p-4">
-        <div className="max-w-sm w-full text-center bg-white rounded-2xl border border-stone-200 shadow-sm p-8">
+      <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex items-center justify-center p-4">
+        <div className="max-w-sm w-full text-center bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-8">
           <div className="text-4xl mb-4">❌</div>
           <h1 className="text-xl font-bold text-stone-800 mb-2">Link không hợp lệ</h1>
-          <p className="text-stone-500 text-sm mb-6">
+          <p className="text-stone-500 dark:text-stone-400 text-sm mb-6">
             Link mời này không tồn tại hoặc đã bị xóa.
           </p>
           <Link
@@ -43,13 +43,13 @@ export default async function JoinPage({ params }: Props) {
 
   if (isExpired || isFull) {
     return (
-      <div className="min-h-screen bg-stone-50 flex items-center justify-center p-4">
-        <div className="max-w-sm w-full text-center bg-white rounded-2xl border border-stone-200 shadow-sm p-8">
+      <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex items-center justify-center p-4">
+        <div className="max-w-sm w-full text-center bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-8">
           <div className="text-4xl mb-4">⏰</div>
           <h1 className="text-xl font-bold text-stone-800 mb-2">
             {isExpired ? "Link đã hết hạn" : "Link đã hết lượt sử dụng"}
           </h1>
-          <p className="text-stone-500 text-sm mb-6">
+          <p className="text-stone-500 dark:text-stone-400 text-sm mb-6">
             Vui lòng liên hệ quản trị viên để nhận link mời mới.
           </p>
           <Link
@@ -69,7 +69,7 @@ export default async function JoinPage({ params }: Props) {
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-serif font-bold text-stone-800">{config.siteName}</h1>
-          <p className="text-stone-500 mt-2 text-sm">Bạn được mời tham gia dòng họ</p>
+          <p className="text-stone-500 dark:text-stone-400 mt-2 text-sm">Bạn được mời tham gia dòng họ</p>
         </div>
         <JoinForm token={token} invitedRole={inv.role} />
       </div>

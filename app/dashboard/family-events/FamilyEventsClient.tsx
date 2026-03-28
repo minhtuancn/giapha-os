@@ -136,7 +136,7 @@ export default function FamilyEventsClient({
   };
 
   const inputCls =
-    "w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white";
+    "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white dark:bg-stone-800";
 
   return (
     <div className="space-y-6">
@@ -157,7 +157,7 @@ export default function FamilyEventsClient({
       {showForm && isAdmin && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4"
+          className="bg-white dark:bg-stone-800 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4"
         >
           <div className="flex items-center justify-between mb-1">
             <h3 className="font-semibold text-stone-800">
@@ -274,7 +274,7 @@ export default function FamilyEventsClient({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
+              className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
             >
               Hủy
             </button>
@@ -306,10 +306,10 @@ export default function FamilyEventsClient({
             return (
               <div
                 key={evt.id}
-                className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden"
+                className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden"
               >
                 <div
-                  className="flex items-start gap-4 p-4 cursor-pointer hover:bg-stone-50/40 transition-colors"
+                  className="flex items-start gap-4 p-4 cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-700/40 transition-colors"
                   onClick={() => setExpandedId(isExpanded ? null : evt.id)}
                 >
                   <div className={`shrink-0 px-2.5 py-1 rounded-lg border text-xs font-semibold ${colorCls}`}>

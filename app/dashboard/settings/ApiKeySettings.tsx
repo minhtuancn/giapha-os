@@ -71,16 +71,16 @@ export default function ApiKeySettings({
   }, [apiKey]);
 
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 space-y-6">
+    <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <Key className="size-4 text-stone-500" />
-            <h2 className="text-base font-semibold text-stone-900">
+            <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
               API Key (Tích hợp bên ngoài)
             </h2>
           </div>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
             Cho phép ứng dụng bên ngoài đọc dữ liệu gia phả qua REST API.
           </p>
         </div>
@@ -109,9 +109,9 @@ export default function ApiKeySettings({
 
       {enabled && apiKey && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 p-3 bg-stone-50 rounded-xl border border-stone-200">
+          <div className="flex items-center gap-2 p-3 bg-stone-50 dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-700">
             <Key className="size-4 text-stone-400 shrink-0" />
-            <span className="flex-1 text-sm text-stone-700 font-mono truncate">
+            <span className="flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
               {revealed ? apiKey : maskedKey}
             </span>
             <button
@@ -143,7 +143,7 @@ export default function ApiKeySettings({
             <button
               onClick={handleRegenerate}
               disabled={regenerating}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 hover:bg-stone-100 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
             >
               <RefreshCw
                 className={`size-4 ${regenerating ? "animate-spin" : ""}`}
@@ -155,7 +155,7 @@ export default function ApiKeySettings({
               href="/api/v1/docs"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 hover:bg-stone-100 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors"
             >
               <ExternalLink className="size-4" />
               Xem tài liệu API

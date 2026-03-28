@@ -28,8 +28,8 @@ export default async function PublicKinshipPage({ params }: PageProps) {
 
   if (!isEnabled || !isValidToken) {
     return (
-      <div className="min-h-screen bg-stone-50 flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full text-center bg-white rounded-2xl shadow-sm border border-stone-200 p-8">
+      <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
           <TreePine className="size-8 text-stone-300 mx-auto mb-4" />
           <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">Liên kết không hợp lệ</h1>
           <p className="text-stone-500 text-sm">
@@ -50,8 +50,8 @@ export default async function PublicKinshipPage({ params }: PageProps) {
   ]);
 
   return (
-    <div className="min-h-screen bg-stone-50 flex flex-col">
-      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-stone-200">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col">
+      <header className="sticky top-0 z-20 bg-white/90 dark:bg-stone-800/90 backdrop-blur border-b border-stone-200 dark:border-stone-700">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <TreePine className="size-5 text-amber-600 shrink-0" />
@@ -72,7 +72,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 py-6">
         <div className="mb-6">
           <h2 className="text-xl font-serif font-bold text-stone-800">Tra cứu danh xưng</h2>
-          <p className="text-stone-500 mt-1 text-sm">
+          <p className="text-stone-500 dark:text-stone-400 mt-1 text-sm">
             Chọn hai thành viên để tự động tính cách gọi theo quan hệ gia phả
           </p>
         </div>
@@ -83,7 +83,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
         />
       </main>
 
-      <footer className="border-t border-stone-200 bg-white py-4 text-center text-xs text-stone-400">
+      <footer className="border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 py-4 text-center text-xs text-stone-400">
         {config.siteName} · Chế độ xem công khai
       </footer>
     </div>

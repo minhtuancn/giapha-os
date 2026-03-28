@@ -121,7 +121,7 @@ export default async function MemorialPage({ params }: PageProps) {
   const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/memorial/${id}`;
 
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-900">
       {/* Hero */}
       <div className="bg-gradient-to-b from-stone-800 to-stone-700 text-white py-16 px-4">
         <div className="max-w-2xl mx-auto text-center">
@@ -157,7 +157,7 @@ export default async function MemorialPage({ params }: PageProps) {
       <div className="max-w-2xl mx-auto px-4 py-10 space-y-8">
 
         {/* Biography */}
-        <section className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+        <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
           <h2 className="font-bold text-stone-800 text-lg mb-4">📅 Tiểu sử</h2>
           <dl className="space-y-3 text-sm">
             <div className="flex gap-2">
@@ -191,7 +191,7 @@ export default async function MemorialPage({ params }: PageProps) {
 
         {/* Grave info */}
         {(grave.cemetery_name || grave.cemetery_address || grave.gps_lat) && (
-          <section className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+          <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
             <h2 className="font-bold text-stone-800 text-lg mb-4">🪦 Thông tin mộ phần</h2>
             <dl className="space-y-3 text-sm">
               {grave.cemetery_name && (
@@ -233,7 +233,7 @@ export default async function MemorialPage({ params }: PageProps) {
 
         {/* Timeline */}
         {events && events.length > 0 && (
-          <section className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+          <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
             <h2 className="font-bold text-stone-800 text-lg mb-5">📅 Lịch sử an táng</h2>
             <div className="space-y-0">
               {events.map((ev, idx) => (
@@ -260,7 +260,7 @@ export default async function MemorialPage({ params }: PageProps) {
 
         {/* Photos */}
         {photos && photos.length > 0 && (
-          <section className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+          <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
             <h2 className="font-bold text-stone-800 text-lg mb-4">📸 Hình ảnh mộ phần</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {photos.map((photo) => {
@@ -283,7 +283,7 @@ export default async function MemorialPage({ params }: PageProps) {
         )}
 
         {/* QR Code */}
-        <section className="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 text-center">
+        <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6 text-center">
           <h2 className="font-bold text-stone-800 text-lg mb-2">📲 Mã QR trang tưởng nhớ</h2>
           <p className="text-sm text-stone-500 mb-5">Quét mã để truy cập trang này</p>
           <QRCodeSection url={pageUrl} name={person.full_name} />

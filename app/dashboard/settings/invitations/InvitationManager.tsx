@@ -86,7 +86,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
   };
 
   const inputCls =
-    "w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white";
+    "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white dark:bg-stone-800";
 
   return (
     <div className="space-y-6">
@@ -105,7 +105,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4"
+          className="bg-white dark:bg-stone-800 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4"
         >
           <h3 className="font-semibold text-stone-800 mb-2">Tạo link mời mới</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -187,7 +187,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
+              className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
             >
               Hủy
             </button>
@@ -221,8 +221,8 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
             return (
               <div
                 key={inv.id}
-                className={`bg-white rounded-2xl border shadow-sm p-4 ${
-                  isActive ? "border-stone-200" : "border-stone-100 opacity-60"
+                className={`bg-white dark:bg-stone-800 rounded-2xl border shadow-sm p-4 ${
+                  isActive ? "border-stone-200 dark:border-stone-700" : "border-stone-100 opacity-60"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -256,7 +256,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={() => copyLink(inv.token)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-50 hover:bg-amber-50 border border-stone-200 hover:border-amber-200 text-stone-500 hover:text-amber-700 text-xs font-medium transition-colors"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 hover:bg-amber-50 border border-stone-200 dark:border-stone-700 hover:border-amber-200 text-stone-500 dark:text-stone-400 hover:text-amber-700 text-xs font-medium transition-colors"
                     >
                       {copiedToken === inv.token ? (
                         <Check className="size-3.5 text-emerald-500" />

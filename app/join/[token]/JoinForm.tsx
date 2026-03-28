@@ -36,10 +36,10 @@ export default function JoinForm({ token, invitedRole }: Props) {
 
   if (step === "success") {
     return (
-      <div className="bg-white rounded-2xl border border-emerald-200 shadow-sm p-8 text-center">
+      <div className="bg-white dark:bg-stone-800 rounded-2xl border border-emerald-200 shadow-sm p-8 text-center">
         <div className="text-4xl mb-4">🎉</div>
         <h2 className="text-xl font-bold text-stone-800 mb-2">Chào mừng bạn!</h2>
-        <p className="text-stone-500 text-sm">
+        <p className="text-stone-500 dark:text-stone-400 text-sm">
           Tài khoản của bạn đã được kích hoạt. Đang chuyển hướng...
         </p>
         <div className="mt-4 flex justify-center">
@@ -50,13 +50,13 @@ export default function JoinForm({ token, invitedRole }: Props) {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+    <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 sm:p-8 space-y-6">
       <div className="text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold mb-3">
           Lời mời · {invitedRole === "editor" ? "Biên tập viên" : "Thành viên"}
         </div>
         <h2 className="text-xl font-bold text-stone-800">Hoàn tất đăng ký</h2>
-        <p className="text-stone-500 text-sm mt-1">
+        <p className="text-stone-500 dark:text-stone-400 text-sm mt-1">
           Vui lòng đăng nhập trước, sau đó điền thông tin để kích hoạt tài khoản
         </p>
       </div>
@@ -79,7 +79,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
             type="text"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+            className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
             placeholder="Nguyễn Văn A"
           />
         </div>
@@ -91,7 +91,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
             type="tel"
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+            className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
             placeholder="0912 345 678"
             required
           />

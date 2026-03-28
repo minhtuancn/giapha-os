@@ -20,7 +20,7 @@ export default function AboutPage() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           className="max-w-3xl w-full"
         >
-          <div className="bg-white rounded-3xl p-8 sm:p-12 shadow-sm border border-stone-200 mb-8 mt-6">
+          <div className="bg-white dark:bg-stone-800 rounded-3xl p-8 sm:p-12 shadow-sm border border-stone-200 dark:border-stone-700 mb-8 mt-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-amber-100/50 text-amber-700 rounded-2xl">
                 <Info className="size-6" />
@@ -38,7 +38,7 @@ export default function AboutPage() {
               </p>
 
               {/* Fork attribution */}
-              <div className="bg-stone-50 border border-stone-200/60 rounded-2xl p-5 mb-6 flex items-start gap-4">
+              <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-5 mb-6 flex items-start gap-4">
                 <div className="p-2 bg-stone-100 text-stone-600 rounded-xl shrink-0 mt-0.5">
                   <GitFork className="size-4" />
                 </div>
@@ -73,12 +73,12 @@ export default function AboutPage() {
                 <div className="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
                   <ShieldAlert className="size-5" />
                 </div>
-                <h2 className="text-xl font-bold text-stone-900">
+                <h2 className="text-xl font-bold text-stone-900 dark:text-stone-100">
                   Tuyên bố từ chối trách nhiệm & Quyền riêng tư
                 </h2>
               </div>
 
-              <div className="bg-stone-50 border border-stone-200/60 rounded-2xl p-6 text-[14.5px] leading-relaxed">
+              <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 text-[14.5px] leading-relaxed">
                 <p className="font-bold text-stone-800 mb-4 bg-white py-2 px-3 rounded-lg border border-stone-200 shadow-sm inline-block">
                   Dự án này chỉ cung cấp mã nguồn (source code). Không có bất kỳ
                   dữ liệu cá nhân nào được thu thập hay lưu trữ bởi tác giả.
@@ -128,7 +128,7 @@ export default function AboutPage() {
                 <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
                   <Mail className="size-5" />
                 </div>
-                <h2 className="text-xl font-bold text-stone-900">
+                <h2 className="text-xl font-bold text-stone-900 dark:text-stone-100">
                   Liên hệ & Góp ý
                 </h2>
               </div>
@@ -200,8 +200,8 @@ export default function AboutPage() {
                   <Scale className="size-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">Giấy phép (MIT License)</h2>
-                  <div className="bg-stone-50 border border-stone-200/60 rounded-2xl p-5 text-[13.5px] text-stone-600 leading-relaxed space-y-2 font-mono">
+                  <h2 className="text-xl font-bold text-stone-900 dark:text-stone-100 mb-3">Giấy phép (MIT License)</h2>
+                  <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-5 text-[13.5px] text-stone-600 leading-relaxed space-y-2 font-mono">
                     <p>Original work Copyright © 2024{" "}
                       <a href="https://github.com/homielab/giapha-os" target="_blank" rel="noopener noreferrer" className="text-amber-700 hover:underline">homielab</a>
                     </p>

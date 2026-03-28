@@ -120,7 +120,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               type="text"
               defaultValue={personFilter}
               placeholder="Tên thành viên..."
-              className="px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
+              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -131,7 +131,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               id="action"
               name="action"
               defaultValue={actionFilter}
-              className="px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
             >
               <option value="">Tất cả</option>
               <option value="create">Tạo mới</option>
@@ -157,7 +157,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
         </form>
 
         {/* Table */}
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
           {entries.length === 0 ? (
             <div className="py-20 text-center text-stone-400">
               <History className="size-12 mx-auto mb-3 opacity-30" />
@@ -166,7 +166,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-stone-50 border-b border-stone-200">
+                <thead className="bg-stone-50 dark:bg-stone-900 border-b border-stone-200 dark:border-stone-700">
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">Thành viên</th>
                     <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">Hành động</th>
@@ -249,14 +249,14 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="mt-6 flex items-center justify-between gap-4">
-            <p className="text-sm text-stone-500">
+            <p className="text-sm text-stone-500 dark:text-stone-400">
               Trang {page} / {totalPages} &middot; {count} bản ghi
             </p>
             <div className="flex items-center gap-2">
               {page > 1 && (
                 <Link
                   href={buildUrl({ page: page - 1 })}
-                  className="px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
+                  className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   ← Trước
                 </Link>
@@ -264,7 +264,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               {page < totalPages && (
                 <Link
                   href={buildUrl({ page: page + 1 })}
-                  className="px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-lg hover:bg-stone-50 transition-colors"
+                  className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
                 >
                   Tiếp →
                 </Link>

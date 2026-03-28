@@ -28,8 +28,8 @@ export default async function PublicTreePage({ params }: PageProps) {
 
   if (!isEnabled || !isValidToken) {
     return (
-      <div className="min-h-screen bg-stone-50 flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full text-center bg-white rounded-2xl shadow-sm border border-stone-200 p-8">
+      <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
           <TreePine className="size-8 text-stone-300 mx-auto mb-4" />
           <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">Liên kết không hợp lệ</h1>
           <p className="text-stone-500 text-sm">
@@ -46,8 +46,8 @@ export default async function PublicTreePage({ params }: PageProps) {
   ]);
 
   return (
-    <div className="min-h-screen bg-stone-50 flex flex-col">
-      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-stone-200">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col">
+      <header className="sticky top-0 z-20 bg-white/90 dark:bg-stone-800/90 backdrop-blur border-b border-stone-200 dark:border-stone-700">
         <div className="max-w-full mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <TreePine className="size-5 text-amber-600 shrink-0" />

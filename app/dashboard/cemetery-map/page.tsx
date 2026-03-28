@@ -94,9 +94,9 @@ export default function CemeteryMapPage() {
   return (
     <div className="flex h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-72 shrink-0 flex flex-col bg-white rounded-2xl shadow-sm border border-stone-200/60 overflow-hidden">
+      <aside className="w-72 shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
         <div className="px-4 py-3 border-b border-stone-100 bg-stone-50/50">
-          <h2 className="text-sm font-semibold text-stone-700">🪦 Bản đồ mộ phần</h2>
+          <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-200">🪦 Bản đồ mộ phần</h2>
           <p className="text-xs text-stone-400 mt-0.5">{graves.length} mộ có toạ độ GPS</p>
         </div>
 
@@ -149,7 +149,7 @@ export default function CemeteryMapPage() {
       <main className="flex-1 min-w-0 flex flex-col">
         <div className="mb-3">
           <h1 className="text-xl font-bold text-stone-800">🗺️ Bản đồ nghĩa trang</h1>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
             Hiển thị vị trí mộ phần của các thành viên đã mất
           </p>
         </div>

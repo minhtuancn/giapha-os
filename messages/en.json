@@ -155,7 +155,10 @@
     "hobbies": "Hobbies",
     "lastWords": "Last words",
     "socialLinks": "Social media",
-    "personalEmail": "Personal email"
+    "personalEmail": "Personal email",
+    "sectionOccupation": "Occupation & Education",
+    "sectionPersonal": "Personal",
+    "sectionContact": "Contact & Social Media"
   },
   "stats": {
     "title": "Family Statistics",

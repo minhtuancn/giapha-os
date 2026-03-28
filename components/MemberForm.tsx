@@ -24,6 +24,7 @@ import {
   Trash2,
   User,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -64,6 +65,7 @@ export default function MemberForm({
   onCancel,
 }: MemberFormProps) {
   const router = useRouter();
+  const t = useTranslations("members");
   // Storage provider for avatar uploads
   const storage = getClientStorage();
   const [loading, setLoading] = useState(false);
@@ -1005,7 +1007,7 @@ export default function MemberForm({
         transition={{ delay: 0.06 }}
         className="space-y-4"
       >
-        <CollapsibleSection title="Nghề nghiệp & Học vấn">
+        <CollapsibleSection title={t("sectionOccupation") || "Nghề nghiệp & Học vấn"}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
@@ -1080,7 +1082,7 @@ export default function MemberForm({
           </div>
         </CollapsibleSection>
 
-        <CollapsibleSection title="Cá nhân">
+        <CollapsibleSection title={t("sectionPersonal") || "Cá nhân"}>
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
@@ -1109,7 +1111,7 @@ export default function MemberForm({
           </div>
         </CollapsibleSection>
 
-        <CollapsibleSection title="Liên hệ & Mạng xã hội">
+        <CollapsibleSection title={t("sectionContact") || "Liên hệ & Mạng xã hội"}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">

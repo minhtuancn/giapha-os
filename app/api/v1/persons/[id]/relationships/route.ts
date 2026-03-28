@@ -1,5 +1,5 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -25,27 +25,29 @@ export async function GET(
 
   try {
     const { id } = await params;
-    const supabase = createApiSupabaseClient();
+    const db = getDb();
 
     // Get all relationships where this person is involved (both directions)
-    const { data: relsA, error: errA } = await supabase
+    const { data: relsA, error: errA } = await db
       .from("relationships")
       .select(
         `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year,
          target:persons!person_b(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
       )
-      .eq("person_a", id);
+      .eq("person_a", id)
+      .execute();
 
-    const { data: relsB, error: errB } = await supabase
+    const { data: relsB, error: errB } = await db
       .from("relationships")
       .select(
         `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year,
          target:persons!person_a(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
       )
-      .eq("person_b", id);
+      .eq("person_b", id)
+      .execute();
 
     if (errA || errB) {
-      throw errA || errB;
+      throw new Error(errA || errB);
     }
 
     const formattedRels: any[] = [];
@@ -102,7 +104,7 @@ export async function GET(
       .map((r) => r.targetPerson.id);
 
     if (childrenIds.length > 0) {
-      const { data: childrenMarriages } = await supabase
+      const { data: childrenMarriages } = await db
         .from("relationships")
         .select(
           `id, person_a, person_b, type, note, marriage_order,
@@ -112,7 +114,8 @@ export async function GET(
         .eq("type", "marriage")
         .or(
           `person_a.in.(${childrenIds.join(",")}),person_b.in.(${childrenIds.join(",")})`
-        );
+        )
+        .execute();
 
       if (childrenMarriages) {
         childrenMarriages.forEach((m: any) => {

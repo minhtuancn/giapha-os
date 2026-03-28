@@ -24,9 +24,9 @@ export default async function MapPage() {
   const withoutLocation: Person[] = withoutLocationRes.data ?? [];
 
   return (
-    <div className="flex h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden">
+    <div className="flex flex-col md:flex-row h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-72 shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700 overflow-hidden">
+      <aside className="w-full md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700 overflow-hidden">
         <div className="px-4 py-3 border-b border-stone-100 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-900/50">
           <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-300">
             Danh sách thành viên

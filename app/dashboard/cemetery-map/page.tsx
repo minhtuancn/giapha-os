@@ -92,9 +92,9 @@ export default function CemeteryMapPage() {
   const statuses: GraveStatus[] = ["has_grave", "no_grave", "grave_moved", "cremated_urn", "unknown"];
 
   return (
-    <div className="flex h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden">
+    <div className="flex flex-col md:flex-row h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-72 shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
+      <aside className="w-full md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
         <div className="px-4 py-3 border-b border-stone-100 bg-stone-50/50">
           <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-200">🪦 Bản đồ mộ phần</h2>
           <p className="text-xs text-stone-400 mt-0.5">{graves.length} mộ có toạ độ GPS</p>

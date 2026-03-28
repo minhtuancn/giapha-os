@@ -1,6 +1,6 @@
 # Giapha-OS — Lộ Trình Phát Triển (Roadmap)
 
-> Cập nhật lần cuối: 2025 — Phản ánh trạng thái hiện tại sau khi hoàn thành các Phase 1–4.
+> Cập nhật lần cuối: 2026-03-28 — Phản ánh trạng thái sau dual-database migration & full feature testing.
 
 ---
 
@@ -62,48 +62,122 @@ Issue #74: Trang chủ công khai, thông báo ghim, dashboard nâng cao cho th�
 
 ---
 
-## 🚧 Đang Lên Kế Hoạch / Chưa Triển Khai
+### Phase 12 — Dual Database & Auth Fixes (✅ Xong) — v1.7-beta
 
-
-### Issue #9 — Email Notifications (Priority: MEDIUM 🟡)
-
-Gửi email nhắc nhở sinh nhật / giỗ qua Supabase Edge Functions.
-
-**Yêu cầu:**
-- Supabase Edge Function (Deno) + cron trigger
-- Settings: bao nhiêu ngày trước, ai nhận thông báo
-- Email provider (Resend/SendGrid) cần cấu hình bên ngoài
-- Opt-in per user
-
-**Ước lượng độ phức tạp:** Cao (cần Edge Functions, email provider, cron)
-
----
-
-### Issue #17 — Đa Ngôn Ngữ (Priority: MEDIUM 🟡)
-
-Hỗ trợ tiếng Anh và Hán-Nôm cho cộng đồng hải ngoại.
-
-**Yêu cầu:**
-- `next-intl` library
-- Dịch toàn bộ UI (~200+ chuỗi)
-- Hỗ trợ Hán-Nôm (phức tạp — font và keyboard input)
-- Language switcher trong header
-
-**Ước lượng độ phức tạp:** Cao (nhiều file cần cập nhật)
+| Tính năng | Mô tả |
+|-----------|-------|
+| **Adapter Pattern** | DatabaseAdapter, AuthProvider, StorageProvider interfaces cho multi-backend |
+| **PrismaAdapter** | PostgreSQL backend qua Prisma ORM (33 tests) |
+| **LocalAuthProvider** | bcrypt + JWT auth không cần Supabase |
+| **LocalStorageProvider** | Filesystem storage thay Supabase Storage |
+| **Login flow fix** | Token format snake_case, cookie sync, SSR auth fallback |
+| **API endpoints** | GET persons, relationships, branches cho client-side pages |
+| **i18n fix** | NextIntlClientProvider nhận messages prop |
+| **Dark mode fix** | CSS variables override cho .dark class |
+| **E2E tests** | 48+ Playwright tests covering all features |
 
 ---
 
-### Issue #20 — Map View (Priority: LOW 🟢)
+## 🚧 TODO — Ưu tiên CAO
 
-Hiển thị gốc địa lý (quê quán, nơi sinh) trên bản đồ.
+### T1. Homepage cải thiện
+- [ ] Thiết kế lại: bớt quảng cáo, tập trung giới thiệu + demo
+- [ ] Public family tree xem trực tiếp trên homepage (không cần login)
+- [ ] Section demo tương tác (cây gia phả mẫu)
+- [ ] CTA rõ ràng: "Xem gia phả" (public) vs "Đăng nhập quản lý"
+- [ ] SEO meta tags tối ưu
 
-**Yêu cầu:**
-- OpenStreetMap + Leaflet.js (hoặc react-leaflet)
-- Geocoding quê quán → tọa độ
-- Trang `/dashboard/map` với markers cho từng thành viên
-- Lọc theo thế hệ/nhánh
+### T2. i18n hoàn thiện cho Server Components
+- [ ] Migrate hardcoded Vietnamese text sang `useTranslations()`:
+  - `app/dashboard/page.tsx` — feature cards, menu items
+  - `components/LandingHero.tsx` — landing page text
+  - `components/PublicDashboard.tsx` — public dashboard
+  - Các Server Components khác
+- [ ] Test chuyển ngôn ngữ end-to-end mọi trang
 
-**Ước lượng độ phức tạp:** Trung bình
+### T3. Public info & Privacy nâng cao
+- [ ] Admin config mức privacy cho từng field (tên, năm sinh, ảnh...)
+- [ ] Public family tree view (sơ đồ cây công khai, không login)
+- [ ] Public person detail với privacy masking
+- [ ] Public kinship calculator
+- [ ] Mỗi tài khoản chọn public/private cho gia phả riêng
+
+### T4. Backend API thống nhất
+- [ ] Unify auth: verifyAuth vs validateApiKey (hiện mixed)
+- [ ] CORS headers cho v1/auth/*, v1/sync, v1/export
+- [ ] Rate limiting cho GET endpoints
+- [ ] Tạo missing refresh_tokens table migration
+
+---
+
+## 🔲 TODO — Ưu tiên TRUNG BÌNH
+
+### T5. Dark mode hoàn thiện
+- [ ] Dark mode cho homepage, login, register pages
+- [ ] Sync preference vào DB (across devices)
+- [ ] Auto dark mode theo system preference
+
+### T6. Mobile app (Expo/React Native)
+- [ ] Implement source code apps/mobile/ (hiện chỉ template)
+- [ ] Offline-first với SQLite local sync
+- [ ] Push notifications nhắc giỗ
+- [ ] Camera (chụp ảnh mộ phần)
+- [ ] Deep linking từ bot messages
+
+### T7. Member management nâng cao
+- [ ] Click member → modal chi tiết
+- [ ] CRUD đầy đủ trên web (thêm/sửa/xóa)
+- [ ] Upload ảnh đại diện
+- [ ] Merge duplicate members
+- [ ] Import GEDCOM/Excel
+- [ ] Memorial page (tưởng niệm)
+
+### T8. Bot & Notifications
+- [ ] Test & verify Telegram bot webhook
+- [ ] Test & verify Zalo bot webhook
+- [ ] Email notification setup (Resend/SendGrid)
+- [ ] Push notification PWA
+- [ ] Cron nhắc giỗ 7/3/1 ngày trước
+
+### Issue #20 — Map View
+- [ ] OpenStreetMap + Leaflet.js
+- [ ] Geocoding quê quán → markers
+- [ ] Filter theo thế hệ/nhánh
+
+---
+
+## 🔲 TODO — Ưu tiên THẤP (Tương lai)
+
+### T9. AI Integration
+- [ ] AI Chat gia phả (hỏi đáp dòng họ)
+- [ ] AI gợi ý quan hệ khi thêm member
+- [ ] Auto-generate tiểu sử
+
+### T10. Infrastructure
+- [ ] PostgreSQL mode hoàn thiện (full self-hosted)
+- [ ] Docker Compose cho toàn bộ stack
+- [ ] CI/CD pipeline (GitHub Actions)
+- [ ] Automated backup & restore
+
+### T11. Testing & Quality
+- [ ] Unit tests coverage > 70%
+- [ ] E2E tests cho CRUD operations
+- [ ] Visual regression testing
+- [ ] Security audit (OWASP Top 10)
+
+---
+
+## Known Issues (2026-03-28)
+
+| Issue | Mức độ | Ghi chú |
+|-------|--------|---------|
+| Dashboard SSR text hardcoded Vietnamese | Medium | → T2 |
+| Chinese locale không đổi cho SSR components | Medium | → T2 |
+| /api/v1/persons/search dùng API key auth thay JWT | Low | → T4 |
+| Settings/Invitations redirect | Low | Chưa implement đầy đủ |
+| Missing refresh_tokens table | Low | → T4 migration |
+| apps/web/ duplicate messages/ | Low | Cleanup |
+| Remaining direct Supabase imports (MemberDetailModal) | Low | Tech debt |
 
 ---
 

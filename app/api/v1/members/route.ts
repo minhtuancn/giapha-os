@@ -31,6 +31,8 @@ export async function GET(request: NextRequest) {
   const gender = searchParams.get("gender");
   const search = searchParams.get("search");
 
+  // Keep using createApiSupabaseClient for this query because the adapter
+  // does not support Supabase's { count: "exact" } option on the initial select.
   const supabase = createApiSupabaseClient();
 
   let query = supabase

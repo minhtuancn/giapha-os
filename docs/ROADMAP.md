@@ -1,6 +1,6 @@
 # Giapha-OS — Lộ Trình Phát Triển (Roadmap)
 
-> Cập nhật lần cuối: 2026-03-28 — Phản ánh trạng thái sau dual-database migration & full feature testing.
+> Cập nhật lần cuối: 2026-03-28 — Phản ánh trạng thái sau Phase 13 polish & hardening (T1–T5, T7, T8, T10, T11 hoàn thành).
 
 ---
 
@@ -76,34 +76,32 @@ Issue #74: Trang chủ công khai, thông báo ghim, dashboard nâng cao cho th�
 | **Dark mode fix** | CSS variables override cho .dark class |
 | **E2E tests** | 48+ Playwright tests covering all features |
 
+### Phase 13 — Polish & Hardening (✅ Xong) — v1.8-beta
+
+| Task | Tính năng | Mô tả |
+|------|-----------|-------|
+| T1 | **Homepage redesign** | Thiết kế lại: bớt quảng cáo, tập trung giới thiệu + demo, CTA rõ ràng, SEO meta tags |
+| T2 | **i18n Server Components** | Migrate 130+ hardcoded strings sang `useTranslations()` trong 6 components (Dashboard, LandingHero, PublicDashboard, v.v.) |
+| T3 | **Public tree trên homepage** | Public family tree link xem trực tiếp trên homepage (không cần login) |
+| T4 | **API auth unified** | Unify auth cho stats, search, check-duplicate endpoints (verifyAuth thay validateApiKey) |
+| T5 | **Dark mode all pages** | Dark mode hoàn thiện cho homepage, login, register và tất cả các trang |
+| T7 | **Member detail click** | Click member → modal chi tiết hoạt động đúng |
+| T8 | **Bot audit & DB migration** | Bot audit hoàn tất, DB migration applied, CRON_SECRET configured |
+| T10 | **Docker Compose** | Docker Compose + Dockerfile cho toàn bộ stack self-hosted |
+| T11 | **Test audit** | 290 tests pass, 8% coverage baseline established |
+
 ---
 
 ## 🚧 TODO — Ưu tiên CAO
 
-### T1. Homepage cải thiện
-- [ ] Thiết kế lại: bớt quảng cáo, tập trung giới thiệu + demo
-- [ ] Public family tree xem trực tiếp trên homepage (không cần login)
-- [ ] Section demo tương tác (cây gia phả mẫu)
-- [ ] CTA rõ ràng: "Xem gia phả" (public) vs "Đăng nhập quản lý"
-- [ ] SEO meta tags tối ưu
-
-### T2. i18n hoàn thiện cho Server Components
-- [ ] Migrate hardcoded Vietnamese text sang `useTranslations()`:
-  - `app/dashboard/page.tsx` — feature cards, menu items
-  - `components/LandingHero.tsx` — landing page text
-  - `components/PublicDashboard.tsx` — public dashboard
-  - Các Server Components khác
-- [ ] Test chuyển ngôn ngữ end-to-end mọi trang
-
-### T3. Public info & Privacy nâng cao
+### T3. Public info & Privacy nâng cao (còn lại)
 - [ ] Admin config mức privacy cho từng field (tên, năm sinh, ảnh...)
-- [ ] Public family tree view (sơ đồ cây công khai, không login)
 - [ ] Public person detail với privacy masking
 - [ ] Public kinship calculator
 - [ ] Mỗi tài khoản chọn public/private cho gia phả riêng
 
-### T4. Backend API thống nhất
-- [ ] Unify auth: verifyAuth vs validateApiKey (hiện mixed)
+### T4. Backend API thống nhất (còn lại)
+- [x] ~~Unify auth: verifyAuth vs validateApiKey~~ ✅ Done (stats, search, check-duplicate)
 - [ ] CORS headers cho v1/auth/*, v1/sync, v1/export
 - [ ] Rate limiting cho GET endpoints
 - [ ] Tạo missing refresh_tokens table migration
@@ -112,32 +110,32 @@ Issue #74: Trang chủ công khai, thông báo ghim, dashboard nâng cao cho th�
 
 ## 🔲 TODO — Ưu tiên TRUNG BÌNH
 
-### T5. Dark mode hoàn thiện
-- [ ] Dark mode cho homepage, login, register pages
+### T5. Dark mode (còn lại)
+- [x] ~~Dark mode cho homepage, login, register pages~~ ✅ Done
 - [ ] Sync preference vào DB (across devices)
 - [ ] Auto dark mode theo system preference
 
 ### T6. Mobile app (Expo/React Native)
-- [ ] Implement source code apps/mobile/ (hiện chỉ template)
+- [ ] Implement source code apps/mobile/ (hiện chỉ template — audit done, needs full implementation)
 - [ ] Offline-first với SQLite local sync
 - [ ] Push notifications nhắc giỗ
 - [ ] Camera (chụp ảnh mộ phần)
 - [ ] Deep linking từ bot messages
 
-### T7. Member management nâng cao
-- [ ] Click member → modal chi tiết
+### T7. Member management nâng cao (còn lại)
+- [x] ~~Click member → modal chi tiết~~ ✅ Done
 - [ ] CRUD đầy đủ trên web (thêm/sửa/xóa)
 - [ ] Upload ảnh đại diện
 - [ ] Merge duplicate members
 - [ ] Import GEDCOM/Excel
 - [ ] Memorial page (tưởng niệm)
 
-### T8. Bot & Notifications
-- [ ] Test & verify Telegram bot webhook
-- [ ] Test & verify Zalo bot webhook
+### T8. Bot & Notifications (còn lại)
+- [x] ~~Bot audit done, DB migration applied, CRON_SECRET set~~ ✅ Done
+- [ ] Test & verify Telegram bot webhook end-to-end
+- [ ] Test & verify Zalo bot webhook end-to-end
 - [ ] Email notification setup (Resend/SendGrid)
 - [ ] Push notification PWA
-- [ ] Cron nhắc giỗ 7/3/1 ngày trước
 
 ### Issue #20 — Map View
 - [ ] OpenStreetMap + Leaflet.js
@@ -149,18 +147,19 @@ Issue #74: Trang chủ công khai, thông báo ghim, dashboard nâng cao cho th�
 ## 🔲 TODO — Ưu tiên THẤP (Tương lai)
 
 ### T9. AI Integration
-- [ ] AI Chat gia phả (hỏi đáp dòng họ)
+- [ ] AI Chat gia phả — code exists, cần cấu hình API key (BYOK hoặc platform key)
 - [ ] AI gợi ý quan hệ khi thêm member
 - [ ] Auto-generate tiểu sử
 
-### T10. Infrastructure
-- [ ] PostgreSQL mode hoàn thiện (full self-hosted)
-- [ ] Docker Compose cho toàn bộ stack
+### T10. Infrastructure (còn lại)
+- [x] ~~Docker Compose + Dockerfile cho toàn bộ stack~~ ✅ Done
+- [x] ~~PostgreSQL mode hoàn thiện (full self-hosted)~~ ✅ Done (PrismaAdapter)
 - [ ] CI/CD pipeline (GitHub Actions)
 - [ ] Automated backup & restore
 
-### T11. Testing & Quality
-- [ ] Unit tests coverage > 70%
+### T11. Testing & Quality (còn lại)
+- [x] ~~Test audit done — 290 tests pass, 8% coverage baseline~~ ✅ Done
+- [ ] Unit tests coverage > 70% (hiện 8%)
 - [ ] E2E tests cho CRUD operations
 - [ ] Visual regression testing
 - [ ] Security audit (OWASP Top 10)
@@ -171,13 +170,16 @@ Issue #74: Trang chủ công khai, thông báo ghim, dashboard nâng cao cho th�
 
 | Issue | Mức độ | Ghi chú |
 |-------|--------|---------|
-| Dashboard SSR text hardcoded Vietnamese | Medium | → T2 |
-| Chinese locale không đổi cho SSR components | Medium | → T2 |
-| /api/v1/persons/search dùng API key auth thay JWT | Low | → T4 |
+| ~~Dashboard SSR text hardcoded Vietnamese~~ | ~~Medium~~ | ✅ Fixed (T2 — i18n migration) |
+| ~~Chinese locale không đổi cho SSR components~~ | ~~Medium~~ | ✅ Fixed (T2 — 130+ strings migrated) |
+| ~~/api/v1/persons/search dùng API key auth thay JWT~~ | ~~Low~~ | ✅ Fixed (T4 — auth unified) |
 | Settings/Invitations redirect | Low | Chưa implement đầy đủ |
 | Missing refresh_tokens table | Low | → T4 migration |
 | apps/web/ duplicate messages/ | Low | Cleanup |
 | Remaining direct Supabase imports (MemberDetailModal) | Low | Tech debt |
+| AI integration needs API key config | Low | Code exists, cần BYOK/platform key → T9 |
+| apps/mobile/ template only | Low | Needs full implementation → T6 |
+| Test coverage 8% (target 70%) | Medium | 290 tests pass, cần thêm tests → T11 |
 
 ---
 

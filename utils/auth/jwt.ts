@@ -56,8 +56,9 @@ export function setTokens(accessToken: string, refreshToken: string): void {
   localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
   // Also set as cookies so Next.js middleware can read them server-side
-  document.cookie = `access_token=${accessToken}; path=/; max-age=3600; SameSite=Lax`;
-  document.cookie = `refresh_token=${refreshToken}; path=/; max-age=${7 * 24 * 3600}; SameSite=Lax`;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `access_token=${accessToken}; path=/; max-age=3600; SameSite=Strict${secure}`;
+  document.cookie = `refresh_token=${refreshToken}; path=/; max-age=${7 * 24 * 3600}; SameSite=Strict${secure}`;
 }
 
 /**

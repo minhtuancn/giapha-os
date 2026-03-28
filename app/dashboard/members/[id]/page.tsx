@@ -42,17 +42,14 @@ export default async function MemberDetailPage({ params }: PageProps) {
     privateData = data;
   }
 
-  // Fetch grave record (for deceased persons)
-  const isDeceased = !!person.death_year || !!person.death_month || !!person.death_day || person.is_deceased;
-  let graveRecord = null;
-  if (isDeceased) {
-    const { data } = await db
-      .from("grave_records")
-      .select("*")
-      .eq("person_id", id)
-      .maybeSingle();
-    graveRecord = data;
-  }
+  // Always fetch grave record (supports sinh phần for living persons)
+  const { data: graveData } = await db
+    .from("grave_records")
+    .select("*")
+    .eq("person_id", id)
+    .maybeSingle();
+  const graveRecord = graveData;
+  const isDeceased = person.is_deceased;
 
   // Fetch persons list for caretaker/branch_head selects (editor+ only)
   let persons: Array<{ id: string; full_name: string }> = [];

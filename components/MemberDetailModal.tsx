@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { formatAgeDetail } from "@/utils/ageHelpers";
 import { useDashboard } from "./DashboardContext";
 import { useUser } from "./UserProvider";
 
@@ -268,6 +269,28 @@ export default function MemberDetailModal() {
                   isAdmin={isAdmin}
                   canEdit={canEdit}
                 />
+                {(() => {
+                  const age = formatAgeDetail(person);
+                  return (
+                    <div className="flex flex-wrap gap-2 mt-2 px-6 sm:px-8 pb-4">
+                      {age.huongTho && (
+                        <span className="px-2 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-lg text-xs font-medium">
+                          Hưởng thọ {age.huongTho}
+                        </span>
+                      )}
+                      {age.soNamMat && (
+                        <span className="px-2 py-1 bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 rounded-lg text-xs font-medium">
+                          Đã mất {age.soNamMat}
+                        </span>
+                      )}
+                      {age.tuoiHienTai && (
+                        <span className="px-2 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg text-xs font-medium">
+                          {age.tuoiHienTai}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             ) : null}
           </motion.div>

@@ -20,8 +20,8 @@ export default function LineagePage() {
         setError(null);
 
         // Check admin status
-        const settingsRes = await apiClient.get("/api/v1/settings");
-        const userRole = (settingsRes.data as any)?.role;
+        const meRes = await apiClient.get("/api/v1/me");
+        const userRole = (meRes.data as any)?.profile?.role;
         if (userRole !== "admin") {
           router.push("/dashboard");
           return;

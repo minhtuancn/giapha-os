@@ -1,4 +1,4 @@
-import type { AuthProvider, AuthUser, AuthResult } from "@/lib/auth/types";
+import type { AuthResult } from "@/lib/auth/types";
 import { getAuth, resetAuth } from "@/lib/auth";
 
 describe("AuthProvider types", () => {

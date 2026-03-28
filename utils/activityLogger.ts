@@ -1,6 +1,7 @@
 "use server";
 
-import { getSupabase, getUser } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getUser } from "@/utils/supabase/queries";
 
 export type ActivityType =
   | "member_added"
@@ -22,10 +23,10 @@ export async function logActivity(
   },
 ) {
   try {
-    const supabase = await getSupabase();
+    const db = getDb();
     const user = await getUser();
 
-    await supabase.from("activity_feed").insert({
+    await db.from("activity_feed").insert({
       activity_type,
       actor_user_id: user?.id ?? null,
       subject_person_id: options?.subject_person_id ?? null,
@@ -34,7 +35,7 @@ export async function logActivity(
       message,
       meta: options?.meta ?? null,
       is_public: options?.is_public ?? false,
-    });
+    }).execute();
   } catch {
     // Activity logging is non-critical — never throw
   }

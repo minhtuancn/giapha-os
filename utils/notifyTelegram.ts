@@ -1,6 +1,6 @@
 "use server";
 
-import { getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
 
 interface TelegramConfig {
   botToken: string;
@@ -9,15 +9,16 @@ interface TelegramConfig {
 
 async function getTelegramConfig(): Promise<TelegramConfig | null> {
   try {
-    const supabase = await getSupabase();
-    const { data } = await supabase
+    const db = getDb();
+    const { data } = await db
       .from("family_settings")
       .select("setting_key, setting_value")
       .in("setting_key", [
         "telegram_enabled",
         "telegram_bot_token",
         "telegram_chat_id",
-      ]);
+      ])
+      .execute();
 
     const map = Object.fromEntries(
       (data ?? []).map((r: { setting_key: string; setting_value: string | null }) => [

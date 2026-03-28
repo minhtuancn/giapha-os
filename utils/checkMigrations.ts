@@ -1,5 +1,4 @@
-import { cookies } from "next/headers";
-import { createClient } from "@/utils/supabase/server";
+import { getDb } from "@/lib/db";
 
 export interface MigrationStatus {
   name: string;
@@ -155,18 +154,18 @@ ALTER TABLE public.family_settings ENABLE ROW LEVEL SECURITY;`,
 ];
 
 export async function checkMigrationStatus(): Promise<MigrationStatus[]> {
-  const cookieStore = await cookies();
-  const supabase = createClient(cookieStore);
+  const db = getDb();
 
   const results = await Promise.all(
     migrations.map(async (migration) => {
-      const { error } = await supabase
+      const { error } = await db
         .from(migration.table)
         .select("id")
-        .limit(1);
+        .limit(1)
+        .execute();
 
-      // error.code '42P01' means "undefined_table" → table doesn't exist
-      const exists = !error || error.code !== "42P01";
+      // error code '42P01' means "undefined_table" → table doesn't exist
+      const exists = !error || !error.includes("42P01");
 
       return { ...migration, exists };
     }),

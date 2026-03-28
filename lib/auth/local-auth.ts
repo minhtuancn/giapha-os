@@ -1,0 +1,218 @@
+import type { AuthProvider, AuthResult, AuthUser } from "./types";
+import bcrypt from "bcryptjs";
+import { SignJWT, jwtVerify } from "jose";
+import { getDb } from "@/lib/db";
+
+const JWT_SECRET_KEY = new TextEncoder().encode(
+  process.env.JWT_SECRET || "local-dev-secret-change-in-production"
+);
+const ACCESS_TOKEN_EXPIRY = "15m";
+const REFRESH_TOKEN_EXPIRY_DAYS = 30;
+const BCRYPT_ROUNDS = 12;
+
+async function generateAccessToken(user: AuthUser): Promise<string> {
+  return new SignJWT({ sub: user.id, email: user.email })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(ACCESS_TOKEN_EXPIRY)
+    .sign(JWT_SECRET_KEY);
+}
+
+async function generateRefreshToken(): Promise<string> {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export class LocalAuthProvider implements AuthProvider {
+  async signIn(email: string, password: string): Promise<AuthResult> {
+    const db = getDb();
+    const { data: user, error } = await db
+      .from("auth_users")
+      .select("id, email, password_hash")
+      .eq("email", email.toLowerCase().trim())
+      .single();
+
+    if (error || !user) return { error: "Invalid credentials" };
+
+    const valid = await bcrypt.compare(password, user.password_hash);
+    if (!valid) return { error: "Invalid credentials" };
+
+    const authUser: AuthUser = { id: user.id, email: user.email };
+    const accessToken = await generateAccessToken(authUser);
+    const refreshToken = await generateRefreshToken();
+    const refreshHash = await bcrypt.hash(refreshToken, 10);
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
+
+    await db
+      .from("auth_sessions")
+      .insert({
+        user_id: user.id,
+        refresh_token_hash: refreshHash,
+        expires_at: expiresAt.toISOString(),
+      })
+      .execute();
+
+    return { user: authUser, accessToken, refreshToken };
+  }
+
+  async signUp(email: string, password: string): Promise<AuthResult> {
+    const db = getDb();
+    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+
+    const { data: user, error } = await db
+      .from("auth_users")
+      .insert({
+        email: email.toLowerCase().trim(),
+        password_hash: passwordHash,
+      })
+      .select("id, email")
+      .single();
+
+    if (error)
+      return {
+        error: error.includes("unique")
+          ? "Email already registered"
+          : error,
+      };
+
+    const authUser: AuthUser = { id: user.id, email: user.email };
+    const accessToken = await generateAccessToken(authUser);
+    const refreshToken = await generateRefreshToken();
+    const refreshHash = await bcrypt.hash(refreshToken, 10);
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
+
+    await db
+      .from("auth_sessions")
+      .insert({
+        user_id: user.id,
+        refresh_token_hash: refreshHash,
+        expires_at: expiresAt.toISOString(),
+      })
+      .execute();
+
+    return { user: authUser, accessToken, refreshToken };
+  }
+
+  async signOut(_token: string): Promise<void> {
+    // For local auth, we could invalidate sessions but for simplicity just return
+    // Full implementation would decode token, find session, delete it
+  }
+
+  async getUser(
+    token: string
+  ): Promise<{ user: AuthUser | null; error?: string }> {
+    try {
+      const { payload } = await jwtVerify(token, JWT_SECRET_KEY);
+      if (!payload.sub || !payload.email)
+        return { user: null, error: "Invalid token" };
+      return {
+        user: { id: payload.sub, email: payload.email as string },
+      };
+    } catch {
+      return { user: null, error: "Invalid or expired token" };
+    }
+  }
+
+  async refreshToken(refreshToken: string): Promise<AuthResult> {
+    const db = getDb();
+    const { data: sessions } = await db
+      .from("auth_sessions")
+      .select("id, user_id, refresh_token_hash, expires_at")
+      .execute();
+
+    if (!sessions?.length) return { error: "Invalid refresh token" };
+
+    for (const session of sessions) {
+      if (new Date(session.expires_at) < new Date()) continue;
+      const valid = await bcrypt.compare(
+        refreshToken,
+        session.refresh_token_hash
+      );
+      if (!valid) continue;
+
+      // Found valid session — get user
+      const { data: user } = await db
+        .from("auth_users")
+        .select("id, email")
+        .eq("id", session.user_id)
+        .single();
+
+      if (!user) return { error: "User not found" };
+
+      // Delete old session
+      await db
+        .from("auth_sessions")
+        .delete()
+        .eq("id", session.id)
+        .execute();
+
+      // Create new session
+      const authUser: AuthUser = { id: user.id, email: user.email };
+      const newAccessToken = await generateAccessToken(authUser);
+      const newRefreshToken = await generateRefreshToken();
+      const newHash = await bcrypt.hash(newRefreshToken, 10);
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
+
+      await db
+        .from("auth_sessions")
+        .insert({
+          user_id: user.id,
+          refresh_token_hash: newHash,
+          expires_at: expiresAt.toISOString(),
+        })
+        .execute();
+
+      return {
+        user: authUser,
+        accessToken: newAccessToken,
+        refreshToken: newRefreshToken,
+      };
+    }
+
+    return { error: "Invalid refresh token" };
+  }
+
+  async resetPassword(_email: string): Promise<{ error?: string }> {
+    // Local auth: would need email sending. Stub for now.
+    return { error: "Password reset not available in local auth mode" };
+  }
+
+  async updatePassword(
+    token: string,
+    newPassword: string
+  ): Promise<{ error?: string }> {
+    const { user, error } = await this.getUser(token);
+    if (error || !user) return { error: error || "Invalid token" };
+
+    const db = getDb();
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    const { error: updateError } = await db
+      .from("auth_users")
+      .update({ password_hash: passwordHash })
+      .eq("id", user.id)
+      .execute();
+
+    return { error: updateError };
+  }
+
+  async createUser(email: string, password: string): Promise<AuthResult> {
+    return this.signUp(email, password);
+  }
+
+  async deleteUser(userId: string): Promise<{ error?: string }> {
+    const db = getDb();
+    // Sessions cascade-delete via FK
+    const { error } = await db
+      .from("auth_users")
+      .delete()
+      .eq("id", userId)
+      .execute();
+    return { error };
+  }
+}

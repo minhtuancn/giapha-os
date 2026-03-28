@@ -12,6 +12,12 @@ export function getAuth(): AuthProvider {
       cachedProvider = new SupabaseAuthProvider() as AuthProvider;
       return cachedProvider!;
     }
+    case "local": {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { LocalAuthProvider } = require("./local-auth");
+      cachedProvider = new LocalAuthProvider() as AuthProvider;
+      return cachedProvider!;
+    }
     default:
       throw new Error(`Unknown AUTH_PROVIDER: ${provider}`);
   }

@@ -112,11 +112,30 @@ function wrapUpdateBuilder(chain: any): UpdateBuilder {
     eq(column: string, value: any) {
       return wrapUpdateBuilder(chain.eq(column, value));
     },
+    neq(column: string, value: any) {
+      return wrapUpdateBuilder(chain.neq(column, value));
+    },
+    gt(column: string, value: any) {
+      return wrapUpdateBuilder(chain.gt(column, value));
+    },
+    gte(column: string, value: any) {
+      return wrapUpdateBuilder(chain.gte(column, value));
+    },
+    lt(column: string, value: any) {
+      return wrapUpdateBuilder(chain.lt(column, value));
+    },
+    lte(column: string, value: any) {
+      return wrapUpdateBuilder(chain.lte(column, value));
+    },
     select(columns?: string) {
       return wrapUpdateBuilder(chain.select(columns));
     },
     async single(): Promise<SingleResult> {
       const { data, error } = await chain.single();
+      return { data, error: error?.message };
+    },
+    async maybeSingle(): Promise<SingleResult> {
+      const { data, error } = await chain.maybeSingle();
       return { data, error: error?.message };
     },
     async execute(): Promise<QueryResult> {
@@ -175,7 +194,7 @@ export class SupabaseAdapter implements DatabaseAdapter {
         return wrapDeleteBuilder(supabaseTable.delete());
       },
       upsert(
-        data: Record<string, any>,
+        data: Record<string, any> | Record<string, any>[],
         options?: { onConflict: string }
       ): InsertBuilder {
         return wrapInsertBuilder(supabaseTable.upsert(data, options));

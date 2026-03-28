@@ -1,7 +1,7 @@
 import DeleteMemberButton from "@/components/DeleteMemberButton";
 import MemberDetailContent from "@/components/MemberDetailContent";
 import { getDb } from "@/lib/db";
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/supabase/queries";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +19,6 @@ export default async function MemberDetailPage({ params }: PageProps) {
   const canEdit = profile?.role === "admin" || profile?.role === "editor";
 
   const db = getDb();
-  const supabase = await getSupabase();
 
   // Fetch Person Public Data
   const { data: person, error } = await db
@@ -35,7 +34,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
   // Fetch Private Data if Admin
   let privateData = null;
   if (isAdmin) {
-    const { data } = await supabase
+    const { data } = await db
       .from("person_details_private")
       .select("*")
       .eq("person_id", id)
@@ -47,7 +46,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
   const isDeceased = !!person.death_year || !!person.death_month || !!person.death_day || person.is_deceased;
   let graveRecord = null;
   if (isDeceased) {
-    const { data } = await supabase
+    const { data } = await db
       .from("grave_records")
       .select("*")
       .eq("person_id", id)

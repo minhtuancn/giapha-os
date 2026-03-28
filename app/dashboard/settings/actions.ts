@@ -1,6 +1,7 @@
 "use server";
 
-import { getIsAdmin, getSupabase, getUser } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getIsAdmin, getUser } from "@/utils/supabase/queries";
 import { revalidatePath } from "next/cache";
 
 function generateApiKey(): string {
@@ -17,9 +18,9 @@ export async function togglePublicShare(enabled: boolean) {
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { error } = await supabase.from("family_settings").upsert(
+  const { error } = await db.from("family_settings").upsert(
     {
       setting_key: "public_share_enabled",
       setting_value: enabled ? "true" : "false",
@@ -27,9 +28,9 @@ export async function togglePublicShare(enabled: boolean) {
       updated_at: new Date().toISOString(),
     },
     { onConflict: "setting_key" },
-  );
+  ).execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/settings");
 }
 
@@ -38,11 +39,11 @@ export async function regenerateToken() {
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
   const newToken = crypto.randomUUID();
 
-  const { error } = await supabase.from("family_settings").upsert(
+  const { error } = await db.from("family_settings").upsert(
     {
       setting_key: "public_share_token",
       setting_value: newToken,
@@ -50,9 +51,9 @@ export async function regenerateToken() {
       updated_at: new Date().toISOString(),
     },
     { onConflict: "setting_key" },
-  );
+  ).execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/settings");
   return newToken;
 }
@@ -62,9 +63,9 @@ export async function toggleApiKey(enabled: boolean) {
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { error } = await supabase.from("family_settings").upsert(
+  const { error } = await db.from("family_settings").upsert(
     {
       setting_key: "api_key_enabled",
       setting_value: enabled ? "true" : "false",
@@ -72,13 +73,13 @@ export async function toggleApiKey(enabled: boolean) {
       updated_at: new Date().toISOString(),
     },
     { onConflict: "setting_key" },
-  );
+  ).execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
 
   // Generate a key automatically on first enable if none exists
   if (enabled) {
-    const { data: existing } = await supabase
+    const { data: existing } = await db
       .from("family_settings")
       .select("setting_value")
       .eq("setting_key", "api_key_value")
@@ -86,7 +87,7 @@ export async function toggleApiKey(enabled: boolean) {
 
     if (!existing?.setting_value) {
       const newKey = generateApiKey();
-      const { error: keyError } = await supabase.from("family_settings").upsert(
+      const { error: keyError } = await db.from("family_settings").upsert(
         {
           setting_key: "api_key_value",
           setting_value: newKey,
@@ -94,8 +95,8 @@ export async function toggleApiKey(enabled: boolean) {
           updated_at: new Date().toISOString(),
         },
         { onConflict: "setting_key" },
-      );
-      if (keyError) throw new Error(keyError.message);
+      ).execute();
+      if (keyError) throw new Error(keyError);
       revalidatePath("/dashboard/settings");
       return newKey;
     }
@@ -110,11 +111,11 @@ export async function regenerateApiKey() {
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
   const newKey = generateApiKey();
 
-  const { error } = await supabase.from("family_settings").upsert(
+  const { error } = await db.from("family_settings").upsert(
     {
       setting_key: "api_key_value",
       setting_value: newKey,
@@ -122,9 +123,9 @@ export async function regenerateApiKey() {
       updated_at: new Date().toISOString(),
     },
     { onConflict: "setting_key" },
-  );
+  ).execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/settings");
   return newKey;
 }
@@ -141,8 +142,8 @@ export async function getNotificationSettings(): Promise<NotificationSettingsDat
   const isAdmin = await getIsAdmin();
   if (!isAdmin) throw new Error("Unauthorized");
 
-  const supabase = await getSupabase();
-  const { data } = await supabase
+  const db = getDb();
+  const { data } = await db
     .from("notification_settings")
     .select("*")
     .order("updated_at", { ascending: false })
@@ -181,17 +182,17 @@ export async function saveNotificationSettings(
     throw new Error("One or more email addresses are invalid");
   }
 
-  const supabase = await getSupabase();
+  const db = getDb();
 
   // Get existing row id if any
-  const { data: existing } = await supabase
+  const { data: existing } = await db
     .from("notification_settings")
     .select("id")
     .limit(1)
     .single();
 
   if (existing?.id) {
-    const { error } = await supabase
+    const { error } = await db
       .from("notification_settings")
       .update({
         enabled,
@@ -200,17 +201,18 @@ export async function saveNotificationSettings(
         thanh_minh_enabled: thanhMinhEnabled,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", existing.id);
-    if (error) throw new Error(error.message);
+      .eq("id", existing.id)
+      .execute();
+    if (error) throw new Error(error);
   } else {
-    const { error } = await supabase.from("notification_settings").insert({
+    const { error } = await db.from("notification_settings").insert({
       enabled,
       days_before: daysBefore,
       email_recipients: emailRecipients,
       thanh_minh_enabled: thanhMinhEnabled,
       updated_at: new Date().toISOString(),
-    });
-    if (error) throw new Error(error.message);
+    }).execute();
+    if (error) throw new Error(error);
   }
 
   revalidatePath("/dashboard/settings");
@@ -262,9 +264,9 @@ export async function togglePublicDashboard(enabled: boolean) {
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { error } = await supabase.from("family_settings").upsert(
+  const { error } = await db.from("family_settings").upsert(
     {
       setting_key: "public_dashboard_enabled",
       setting_value: enabled ? "true" : "false",
@@ -272,9 +274,9 @@ export async function togglePublicDashboard(enabled: boolean) {
       updated_at: new Date().toISOString(),
     },
     { onConflict: "setting_key" },
-  );
+  ).execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/settings");
   revalidatePath("/");
 }
@@ -291,17 +293,17 @@ export async function createAnnouncement(data: {
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { error } = await supabase.from("announcements").insert({
+  const { error } = await db.from("announcements").insert({
     title: data.title,
     content: data.content || null,
     is_pinned: data.is_pinned,
     expires_at: data.expires_at,
     created_by: user?.id,
-  });
+  }).execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/settings");
   revalidatePath("/");
 }
@@ -310,13 +312,14 @@ export async function deleteAnnouncement(id: string) {
   const isAdmin = await getIsAdmin();
   if (!isAdmin) throw new Error("Unauthorized");
 
-  const supabase = await getSupabase();
-  const { error } = await supabase
+  const db = getDb();
+  const { error } = await db
     .from("announcements")
     .delete()
-    .eq("id", id);
+    .eq("id", id)
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/settings");
   revalidatePath("/");
 }
@@ -333,7 +336,7 @@ export async function saveResendEmailSettings(
     throw new Error("Email không hợp lệ");
   }
 
-  const supabase = await getSupabase();
+  const db = getDb();
 
   const upserts = [];
   if (resendApiKey !== undefined) {
@@ -344,10 +347,11 @@ export async function saveResendEmailSettings(
   }
 
   if (upserts.length > 0) {
-    const { error } = await supabase
+    const { error } = await db
       .from("family_settings")
-      .upsert(upserts, { onConflict: "setting_key" });
-    if (error) throw new Error(error.message);
+      .upsert(upserts, { onConflict: "setting_key" })
+      .execute();
+    if (error) throw new Error(error);
   }
 
   revalidatePath("/dashboard/settings");

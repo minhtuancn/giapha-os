@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { getTodayLunar } from "@/utils/dateHelpers";
 import { computeEvents } from "@/utils/eventHelpers";
-import { getIsAdmin, getSupabase } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/supabase/queries";
 import {
   ArrowRight,
   BarChart2,
@@ -52,7 +52,6 @@ const eventTypeConfig = {
 export default async function DashboardLaunchpad() {
   const isAdmin = await getIsAdmin();
   const db = getDb();
-  const supabase = await getSupabase();
 
   /* ── Fetch members + events data ─────────────────────────────── */
   const { data: persons } = await db
@@ -62,9 +61,10 @@ export default async function DashboardLaunchpad() {
     )
     .execute();
 
-  const { data: customEvents } = await supabase
+  const { data: customEvents } = await db
     .from("custom_events")
-    .select("id, name, content, event_date, location, created_by");
+    .select("id, name, content, event_date, location, created_by")
+    .execute();
 
   /* ── Quick stats ──────────────────────────────────────────────── */
   const totalMembers = persons?.length ?? 0;
@@ -79,10 +79,11 @@ export default async function DashboardLaunchpad() {
   /* ── Pending approvals (admin only) ──────────────────────────── */
   let pendingCount = 0;
   if (isAdmin) {
-    const { count } = await supabase
+    const { count } = await db
       .from("profiles")
       .select("id", { count: "exact", head: true })
-      .eq("account_status", "pending");
+      .eq("account_status", "pending")
+      .execute();
     pendingCount = count ?? 0;
   }
 

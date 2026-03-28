@@ -1,6 +1,6 @@
 import MemberForm from "@/components/MemberForm";
 import { getDb } from "@/lib/db";
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/supabase/queries";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,7 +30,6 @@ export default async function EditMemberPage({ params }: PageProps) {
   }
 
   const db = getDb();
-  const supabase = await getSupabase();
 
   // Fetch Public Data
   const { data: person, error } = await db
@@ -44,7 +43,7 @@ export default async function EditMemberPage({ params }: PageProps) {
   }
 
   // Fetch Private Data
-  const { data: privateData } = await supabase
+  const { data: privateData } = await db
     .from("person_details_private")
     .select("*")
     .eq("person_id", id)
@@ -52,10 +51,11 @@ export default async function EditMemberPage({ params }: PageProps) {
 
   const initialData = { ...person, ...privateData };
 
-  const { data: branches } = await supabase
+  const { data: branches } = await db
     .from("branches")
     .select("id, name")
-    .order("name", { ascending: true });
+    .order("name", { ascending: true })
+    .execute();
 
   return (
     <div className="flex-1 w-full relative flex flex-col pb-8">

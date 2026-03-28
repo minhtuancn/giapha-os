@@ -1,15 +1,16 @@
 "use server";
 
-import { getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getSupabase, getUser as getAuthUser } from "@/utils/supabase/queries";
 import { revalidatePath } from "next/cache";
 import type { BurialType, GraveStatus, RemainsStatus, GraveEventType } from "@/types";
 
 async function requireEditor() {
-  const supabase = await getSupabase();
-  const { data: { user } } = await supabase.auth.getUser();
+  const db = getDb();
+  const user = await getAuthUser();
   if (!user) throw new Error("Unauthorized");
 
-  const { data: profile } = await supabase
+  const { data: profile } = await db
     .from("profiles")
     .select("role")
     .eq("id", user.id)
@@ -18,7 +19,7 @@ async function requireEditor() {
   if (!profile || !["admin", "editor"].includes(profile.role)) {
     throw new Error("Forbidden: Editor or Admin role required");
   }
-  return { supabase, user };
+  return { db, user };
 }
 
 // ==========================================
@@ -40,38 +41,40 @@ export async function upsertGraveRecord(personId: string, data: {
   branch_head_person_id?: string | null;
   public_memorial?: boolean;
 }) {
-  const { supabase } = await requireEditor();
+  const { db } = await requireEditor();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("grave_records")
-    .upsert({ ...data, person_id: personId }, { onConflict: "person_id" });
+    .upsert({ ...data, person_id: personId }, { onConflict: "person_id" })
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath(`/dashboard/members/${personId}`);
 }
 
 export async function deleteGraveRecord(personId: string) {
-  const { supabase } = await requireEditor();
+  const { db } = await requireEditor();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("grave_records")
     .delete()
-    .eq("person_id", personId);
+    .eq("person_id", personId)
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath(`/dashboard/members/${personId}`);
 }
 
 export async function getGraveRecord(personId: string) {
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("grave_records")
     .select("*")
     .eq("person_id", personId)
     .maybeSingle();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   return data;
 }
 
@@ -89,13 +92,14 @@ export async function addGraveEvent(graveId: string, data: {
   notes?: string | null;
   conducted_by?: string | null;
 }) {
-  const { supabase } = await requireEditor();
+  const { db } = await requireEditor();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("grave_events")
-    .insert({ ...data, grave_id: graveId });
+    .insert({ ...data, grave_id: graveId })
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
 }
 
 export async function updateGraveEvent(eventId: string, data: {
@@ -108,38 +112,41 @@ export async function updateGraveEvent(eventId: string, data: {
   notes?: string | null;
   conducted_by?: string | null;
 }) {
-  const { supabase } = await requireEditor();
+  const { db } = await requireEditor();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("grave_events")
     .update(data)
-    .eq("id", eventId);
+    .eq("id", eventId)
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
 }
 
 export async function deleteGraveEvent(eventId: string, personId: string) {
-  const { supabase } = await requireEditor();
+  const { db } = await requireEditor();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("grave_events")
     .delete()
-    .eq("id", eventId);
+    .eq("id", eventId)
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath(`/dashboard/members/${personId}`);
 }
 
 export async function getGraveEvents(graveId: string) {
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("grave_events")
     .select("*")
     .eq("grave_id", graveId)
-    .order("event_date", { ascending: true, nullsFirst: false });
+    .order("event_date", { ascending: true, nullsFirst: false })
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   return data ?? [];
 }
 
@@ -153,46 +160,51 @@ export async function addGravePhoto(graveId: string, data: {
   photo_tag?: string | null;
   is_panorama?: boolean;
 }) {
-  const { supabase, user } = await requireEditor();
+  const { db, user } = await requireEditor();
 
-  const { error } = await supabase
+  const { error } = await db
     .from("grave_photos")
-    .insert({ ...data, grave_id: graveId, uploaded_by: user.id });
+    .insert({ ...data, grave_id: graveId, uploaded_by: user.id })
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
 }
 
 export async function deleteGravePhoto(photoId: string) {
-  const { supabase } = await requireEditor();
+  const { db } = await requireEditor();
 
-  const { data: photo } = await supabase
+  const { data: photo } = await db
     .from("grave_photos")
     .select("storage_path")
     .eq("id", photoId)
     .single();
 
   if (photo) {
+    // Keep using Supabase client for Storage operations
+    const supabase = await getSupabase();
     await supabase.storage.from("grave-photos").remove([photo.storage_path]);
   }
 
-  const { error } = await supabase
+  const { error } = await db
     .from("grave_photos")
     .delete()
-    .eq("id", photoId);
+    .eq("id", photoId)
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
 }
 
 export async function getGravePhotos(graveId: string) {
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("grave_photos")
     .select("*")
     .eq("grave_id", graveId)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   return data ?? [];
 }
 
@@ -201,9 +213,9 @@ export async function getGravePhotos(graveId: string) {
 // ==========================================
 
 export async function getAllGravesWithGPS() {
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("grave_records")
     .select(`
       id,
@@ -218,8 +230,9 @@ export async function getAllGravesWithGPS() {
       persons (id, full_name, death_year)
     `)
     .not("gps_lat", "is", null)
-    .not("gps_lng", "is", null);
+    .not("gps_lng", "is", null)
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   return data ?? [];
 }

@@ -1,6 +1,7 @@
 "use server";
 
-import { getIsAdmin, getSupabase, getUser } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getIsAdmin, getUser } from "@/utils/supabase/queries";
 import { FamilyEventType } from "@/types";
 import { revalidatePath } from "next/cache";
 import { logActivity } from "@/utils/activityLogger";
@@ -20,9 +21,9 @@ export async function createFamilyEvent(data: {
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  const { data: created, error } = await supabase
+  const { data: created, error } = await db
     .from("family_events")
     .insert({
       title: data.title,
@@ -37,7 +38,7 @@ export async function createFamilyEvent(data: {
     .select("id")
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
 
   await logActivity("family_event_created", `Sự kiện mới: ${data.title}`, {
     related_id: created?.id,
@@ -78,8 +79,8 @@ export async function updateFamilyEvent(
   const isAdmin = await getIsAdmin();
   if (!isAdmin) throw new Error("Unauthorized");
 
-  const supabase = await getSupabase();
-  const { error } = await supabase
+  const db = getDb();
+  const { error } = await db
     .from("family_events")
     .update({
       title: data.title,
@@ -91,9 +92,10 @@ export async function updateFamilyEvent(
       is_public: data.is_public,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", id);
+    .eq("id", id)
+    .execute();
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/family-events");
 }
 
@@ -101,8 +103,8 @@ export async function deleteFamilyEvent(id: string) {
   const isAdmin = await getIsAdmin();
   if (!isAdmin) throw new Error("Unauthorized");
 
-  const supabase = await getSupabase();
-  const { error } = await supabase.from("family_events").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  const db = getDb();
+  const { error } = await db.from("family_events").delete().eq("id", id).execute();
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/family-events");
 }

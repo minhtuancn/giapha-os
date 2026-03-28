@@ -1,4 +1,5 @@
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getProfile } from "@/utils/supabase/queries";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { History } from "lucide-react";
@@ -50,9 +51,9 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
   const actionFilter = params.action ?? "";
   const personFilter = params.person ?? "";
 
-  const supabase = await getSupabase();
+  const db = getDb();
 
-  let query = supabase
+  let query = db
     .from("audit_log")
     .select("*", { count: "exact" })
     .order("changed_at", { ascending: false })
@@ -66,7 +67,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
     query = query.ilike("person_name", `%${personFilter}%`);
   }
 
-  const { data: logs, count, error } = await query;
+  const { data: logs, count, error } = await query.execute();
 
   if (error) {
     console.error("Error fetching audit logs:", error);

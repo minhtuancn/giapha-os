@@ -39,3 +39,35 @@ describe("DatabaseAdapter types", () => {
     expect(opts.limit).toBe(10);
   });
 });
+
+import { getDb, resetDb } from "@/lib/db";
+
+describe("getDb factory", () => {
+  const originalEnv = process.env.DB_PROVIDER;
+
+  afterEach(() => {
+    resetDb();
+    if (originalEnv === undefined) {
+      delete process.env.DB_PROVIDER;
+    } else {
+      process.env.DB_PROVIDER = originalEnv;
+    }
+  });
+
+  test("returns SupabaseAdapter by default", () => {
+    delete process.env.DB_PROVIDER;
+    const db = getDb();
+    expect(db.constructor.name).toBe("SupabaseAdapter");
+  });
+
+  test("returns SupabaseAdapter when DB_PROVIDER=supabase", () => {
+    process.env.DB_PROVIDER = "supabase";
+    const db = getDb();
+    expect(db.constructor.name).toBe("SupabaseAdapter");
+  });
+
+  test("throws for unknown DB_PROVIDER", () => {
+    process.env.DB_PROVIDER = "unknown";
+    expect(() => getDb()).toThrow("Unknown DB_PROVIDER: unknown");
+  });
+});

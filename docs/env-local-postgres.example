@@ -1,0 +1,15 @@
+# Local PostgreSQL mode (self-hosted, no Supabase)
+DB_PROVIDER=prisma
+AUTH_PROVIDER=local
+STORAGE_PROVIDER=local
+
+# PostgreSQL (via Docker Compose)
+DATABASE_URL="postgresql://giapha:dev_password@localhost:5432/giapha_os"
+DIRECT_URL="postgresql://giapha:dev_password@localhost:5432/giapha_os"
+
+# JWT secret for local auth (change in production!)
+JWT_SECRET="your-secure-random-secret-at-least-32-chars"
+
+# App
+SITE_NAME="Gia Phả OS"
+NEXT_PUBLIC_SITE_URL="http://localhost:3000"

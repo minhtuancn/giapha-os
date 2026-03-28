@@ -1,44 +1,22 @@
-version: '3.8'
+# docker-compose.yml — Local PostgreSQL for self-hosted mode
+version: "3.8"
 
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: giapha-os-postgres
+  db:
+    image: postgres:17
     environment:
-      POSTGRES_USER: giapha_user
-      POSTGRES_PASSWORD: giapha_password_dev
-      POSTGRES_DB: giapha_os_dev
+      POSTGRES_DB: giapha_os
+      POSTGRES_USER: giapha
+      POSTGRES_PASSWORD: dev_password
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U giapha_user -d giapha_os_dev"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U giapha -d giapha_os"]
+      interval: 5s
       timeout: 5s
       retries: 5
-    networks:
-      - giapha-network
-
-  redis:
-    image: redis:7-alpine
-    container_name: giapha-os-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - giapha-network
 
 volumes:
-  postgres_data:
-  redis_data:
-
-networks:
-  giapha-network:
-    driver: bridge
+  pgdata:

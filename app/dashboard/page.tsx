@@ -61,12 +61,21 @@ export default async function DashboardLaunchpad() {
   const tm = await getTranslations("members");
 
   /* ── Fetch members + events data ─────────────────────────────── */
-  const { data: persons } = await db
-    .from("persons")
-    .select(
-      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, gender, generation, created_at, avatar_url",
-    )
-    .execute();
+  // Efficient: split into 2 queries — recent members (limited) and stats
+  const [personsRes, statsRes] = await Promise.all([
+    // Recent members (only 10)
+    db.from("persons")
+      .select("id, full_name, birth_year, death_year, is_deceased, gender, generation, created_at, avatar_url")
+      .order("created_at", { ascending: false })
+      .limit(10)
+      .execute(),
+    // Stats counts
+    db.from("persons")
+      .select("id, gender, generation, is_deceased, birth_year, birth_month, birth_day, death_year, death_month, death_day, full_name")
+      .execute(),
+  ]);
+  const persons = statsRes.data;
+  const recentPersons = personsRes.data;
 
   const { data: customEvents } = await db
     .from("custom_events")
@@ -95,17 +104,7 @@ export default async function DashboardLaunchpad() {
   }
 
   /* ── Recent members ───────────────────────────────────────────── */
-  const recentMembers = (persons ?? [])
-    .sort(
-      (a, b) =>
-        new Date(
-          (b as { created_at?: string }).created_at ?? 0,
-        ).getTime() -
-        new Date(
-          (a as { created_at?: string }).created_at ?? 0,
-        ).getTime(),
-    )
-    .slice(0, 4);
+  const recentMembers = (recentPersons ?? []).slice(0, 4);
 
   const allEvents = computeEvents(persons ?? [], customEvents ?? []);
   const upcomingEvents = allEvents.filter(

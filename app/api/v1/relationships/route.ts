@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = new URL(request.url);
-    const limit = parseInt(url.searchParams.get("limit") || "10000");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 10000);
 
     const db = getDb();
     const { data: relationships, error } = await db
@@ -38,7 +38,16 @@ export async function GET(request: NextRequest) {
       return errorResponse(request, "Failed to fetch relationships", "DB_ERROR", 500);
     }
 
-    return jsonResponse(request, { relationships: relationships || [] });
+    return Response.json(
+      { relationships: relationships || [] },
+      {
+        status: 200,
+        headers: {
+          ...getCorsHeaders(request, "GET, POST, DELETE, OPTIONS"),
+          "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+        },
+      }
+    );
   } catch (err) {
     console.error("Error fetching relationships:", err);
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
@@ -96,6 +105,22 @@ export async function POST(request: Request) {
         "NOT_FOUND",
         404
       );
+    }
+
+    // Check for circular parent-child
+    if (type === "biological_child" || type === "adopted_child") {
+      // Ensure person_b is not already an ancestor of person_a
+      const { data: reverseRel } = await db
+        .from("relationships")
+        .select("id")
+        .eq("person_a", person_b)
+        .eq("person_b", person_a)
+        .in("type", ["biological_child", "adopted_child"])
+        .maybeSingle();
+
+      if (reverseRel) {
+        return errorResponse(request, "Circular relationship detected", "CIRCULAR_RELATIONSHIP", 400);
+      }
     }
 
     // Check if relationship already exists (kiểm tra cả hai chiều)

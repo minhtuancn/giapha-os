@@ -68,11 +68,20 @@ export async function GET(request: NextRequest) {
   const deceased = all.filter((p) => p.is_deceased).length;
   const alive = total - deceased;
 
-  return jsonResponse(request, {
-    total,
-    by_gender: byGender,
-    by_generation: byGeneration,
-    alive,
-    deceased,
-  });
+  return Response.json(
+    {
+      total,
+      by_gender: byGender,
+      by_generation: byGeneration,
+      alive,
+      deceased,
+    },
+    {
+      status: 200,
+      headers: {
+        ...getCorsHeaders(request, "GET, OPTIONS"),
+        "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+      },
+    }
+  );
 }

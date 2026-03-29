@@ -421,10 +421,11 @@ export default function MemberForm({
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="md:col-span-1">
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label htmlFor="field-fullname" className="block text-sm font-semibold text-stone-700 mb-1.5">
               Họ và Tên <span className="text-red-500">*</span>
             </label>
             <input
+              id="field-fullname"
               type="text"
               required
               value={fullName}
@@ -483,11 +484,12 @@ export default function MemberForm({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label htmlFor="field-gender" className="block text-sm font-semibold text-stone-700 mb-1.5">
               Giới tính <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <select
+                id="field-gender"
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
                 className={`${inputClasses} appearance-none`}

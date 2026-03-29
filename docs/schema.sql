@@ -1340,3 +1340,25 @@ CREATE INDEX IF NOT EXISTS idx_login_attempts_ip_time
 
 ALTER TABLE public.login_attempts ENABLE ROW LEVEL SECURITY;
 -- No RLS policies = deny all for anon/authenticated. Only service role can access.
+
+-- ==========================================
+-- NOTIFICATION TOKENS (Push notifications)
+-- ==========================================
+CREATE TABLE IF NOT EXISTS public.notification_tokens (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  token TEXT NOT NULL,
+  platform TEXT NOT NULL DEFAULT 'web',
+  device_name TEXT,
+  is_active BOOLEAN DEFAULT true,
+  last_used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_notification_tokens_user_id ON notification_tokens(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_notification_tokens_token ON notification_tokens(token);
+
+ALTER TABLE notification_tokens ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users manage own tokens" ON notification_tokens
+  FOR ALL USING (auth.uid() = user_id);

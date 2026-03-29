@@ -100,7 +100,7 @@ export async function middleware(request: NextRequest) {
       .eq("id", tokenUser.id)
       .single();
 
-    if (!profile?.is_active || (profile.account_status && profile.account_status !== "active")) {
+    if (profile && (!profile.is_active || (profile.account_status && profile.account_status !== "active"))) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
@@ -135,7 +135,7 @@ export async function middleware(request: NextRequest) {
     .eq("id", user.id)
     .single();
 
-  if (!profile?.is_active || (profile.account_status && profile.account_status !== "active")) {
+  if (profile && (!profile.is_active || (profile.account_status && profile.account_status !== "active"))) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 

@@ -169,8 +169,10 @@ export async function DELETE(
     const db = getDb();
 
     // Delete relationships first (both directions)
-    const { error: relA } = await db.from("relationships").delete().eq("person_a", id).execute();
-    const { error: relB } = await db.from("relationships").delete().eq("person_b", id).execute();
+    const [{ error: relA }, { error: relB }] = await Promise.all([
+      db.from("relationships").delete().eq("person_a", id).execute(),
+      db.from("relationships").delete().eq("person_b", id).execute(),
+    ]);
     if (relA) console.error("Error deleting relationships (person_a):", relA);
     if (relB) console.error("Error deleting relationships (person_b):", relB);
 

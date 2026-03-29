@@ -4,13 +4,13 @@ import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
-  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+  return Response.json(data, { status, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });
 }
 function errorResponse(request: Request, error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });
 }
 export async function OPTIONS(request: Request) {
-  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -44,7 +44,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const db = getDb();
     const { error } = await db.from("branches").delete().eq("id", id).execute();
     if (error) return errorResponse(request, "Failed to delete branch", "DB_ERROR", 500);
-    return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+    return new Response(null, { status: 204, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }

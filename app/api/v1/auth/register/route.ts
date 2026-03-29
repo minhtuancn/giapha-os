@@ -9,16 +9,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email and password (min 8 chars) required", code: "VALIDATION_ERROR" }, { status: 400 });
     }
 
+    const db = getDb();
+    // Check if first user → auto admin (before signUp to avoid race condition)
+    const { count } = await db.from("profiles").select("id", { count: "exact", head: true }).execute();
+    const isFirstUser = (count ?? 0) === 0;
+
     const auth = getAuth();
     const result = await auth.signUp(email, password);
     if (result.error || !result.user) {
       return NextResponse.json({ error: result.error || "Registration failed", code: "REGISTER_FAILED" }, { status: 400 });
     }
 
-    const db = getDb();
-    // Check if first user → auto admin
-    const { count } = await db.from("profiles").select("id", { count: "exact", head: true }).execute();
-    const role = (count ?? 0) <= 1 ? "admin" : "member";
+    const role = isFirstUser ? "admin" : "member";
     const accountStatus = role === "admin" ? "active" : "pending";
 
     await db.from("profiles").upsert({

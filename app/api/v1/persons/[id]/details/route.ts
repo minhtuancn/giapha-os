@@ -20,13 +20,10 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  let authValid = false;
   const jwtAuth = await verifyAuth(request);
-  if (jwtAuth.valid) { authValid = true; }
-  else {
+  if (!jwtAuth.valid) {
     const apiAuth = await validateApiKey(request);
-    if (apiAuth.valid) { authValid = true; }
-    else { return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401); }
+    if (!apiAuth.valid) return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   try {
@@ -61,13 +58,10 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  let authValid = false;
   const jwtAuth = await verifyAuth(request);
-  if (jwtAuth.valid) { authValid = true; }
-  else {
+  if (!jwtAuth.valid) {
     const apiAuth = await validateApiKey(request);
-    if (apiAuth.valid) { authValid = true; }
-    else { return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401); }
+    if (!apiAuth.valid) return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   try {

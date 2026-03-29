@@ -42,7 +42,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const { id } = await params;
   try {
     const db = getDb();
-    const { error } = await db.from("branches").delete().eq("id", id);
+    const { error } = await db.from("branches").delete().eq("id", id).execute();
     if (error) return errorResponse(request, "Failed to delete branch", "DB_ERROR", 500);
     return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
   } catch {

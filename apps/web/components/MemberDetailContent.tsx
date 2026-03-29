@@ -38,6 +38,7 @@ interface MemberDetailContentProps {
   canEdit?: boolean;
   graveRecord?: GraveRecord | null;
   persons?: Array<{ id: string; full_name: string }>;
+  cemeteryNames?: string[];
 }
 
 export default function MemberDetailContent({
@@ -47,6 +48,7 @@ export default function MemberDetailContent({
   canEdit = false,
   graveRecord = null,
   persons = [],
+  cemeteryNames = [],
 }: MemberDetailContentProps) {
   const [isNoteExpanded, setIsNoteExpanded] = useState(false);
   const [isCareerExpanded, setIsCareerExpanded] = useState(false);
@@ -536,6 +538,7 @@ export default function MemberDetailContent({
                     initialRecord={graveRecord}
                     canEdit={canEdit}
                     persons={persons}
+                    cemeteryNames={cemeteryNames}
                   />
                 </div>
               </motion.section>

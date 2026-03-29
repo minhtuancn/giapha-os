@@ -18,7 +18,7 @@ import { getSettings, updateSettings } from './routes/settings';
 import { getStats } from './routes/stats';
 import { listPhotos, createPhoto, getPhoto, updatePhoto, deletePhoto } from './routes/photos';
 import { listEvents, createEvent, updateEvent, deleteEvent } from './routes/events';
-import { listGraves, createGrave, updateGrave } from './routes/graves';
+import { listGraves, createGrave, updateGrave, deleteGrave } from './routes/graves';
 import { listInvitations, createInvitation, acceptInvitation } from './routes/invitations';
 import {
   getNotificationSettings, updateNotificationSettings, getNotificationChannels, listNotificationLogs, getNotificationLog
@@ -125,10 +125,11 @@ export async function createServer() {
   app.patch('/api/v1/events/:id', updateEvent);
   app.delete('/api/v1/events/:id', deleteEvent);
 
-  // Register graves routes (3 endpoints)
+  // Register graves routes (4 endpoints)
   app.get('/api/v1/graves', listGraves);
   app.post('/api/v1/graves', createGrave);
   app.patch('/api/v1/graves/:id', updateGrave);
+  app.delete('/api/v1/graves/:id', deleteGrave);
 
   // Register invitations routes (3 endpoints)
   app.get('/api/v1/invitations', listInvitations);
@@ -145,8 +146,8 @@ export async function createServer() {
   // Register telegram-bot routes (4 endpoints)
   app.get('/api/v1/telegram-bot', getTelegramBot);
   app.post('/api/v1/telegram-bot', createTelegramBot);
-  app.patch('/api/v1/telegram-bot', updateTelegramBot);
-  app.delete('/api/v1/telegram-bot', deleteTelegramBot);
+  app.patch('/api/v1/telegram-bot/:id', updateTelegramBot);
+  app.delete('/api/v1/telegram-bot/:id', deleteTelegramBot);
 
   // Register admin routes (3 endpoints)
   app.get('/api/v1/admin/dashboard/stats', getDashboardStats);

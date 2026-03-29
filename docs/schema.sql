@@ -725,6 +725,9 @@ CREATE TABLE IF NOT EXISTS public.grave_records (
   -- Public memorial
   public_memorial BOOLEAN NOT NULL DEFAULT false,
 
+  -- Sinh phan (prepared grave for living person)
+  is_prepared BOOLEAN NOT NULL DEFAULT false,
+
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -732,6 +735,7 @@ CREATE TABLE IF NOT EXISTS public.grave_records (
 CREATE INDEX IF NOT EXISTS idx_grave_records_person_id ON public.grave_records(person_id);
 CREATE INDEX IF NOT EXISTS idx_grave_records_cemetery ON public.grave_records(cemetery_name);
 CREATE INDEX IF NOT EXISTS idx_grave_records_public ON public.grave_records(public_memorial) WHERE public_memorial = true;
+CREATE INDEX IF NOT EXISTS idx_grave_records_is_prepared ON public.grave_records(is_prepared) WHERE is_prepared = true;
 
 DROP TRIGGER IF EXISTS grave_records_updated_at ON public.grave_records;
 CREATE TRIGGER grave_records_updated_at
@@ -764,7 +768,7 @@ CREATE TABLE IF NOT EXISTS public.grave_photos (
   grave_id UUID NOT NULL REFERENCES public.grave_records(id) ON DELETE CASCADE,
   storage_path TEXT NOT NULL,
   caption TEXT,
-  photo_tag TEXT,                -- 'construction', 'current', 'exhumation', 'other'
+  photo_tag TEXT,                -- 'current', 'construction', 'front', 'side', 'aerial', 'exhumation', 'detail', 'other'
   is_panorama BOOLEAN NOT NULL DEFAULT false,
   uploaded_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()

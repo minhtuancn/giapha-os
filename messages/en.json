@@ -190,7 +190,17 @@
     "religionProtestant": "Protestantism",
     "religionIslam": "Islam ☪️",
     "religionNone": "No religion",
-    "religionOther": "Other"
+    "religionOther": "Other",
+    "branchDistribution": "Distribution by branch",
+    "branchNote": "Only counts members assigned to a branch",
+    "ageStats": "Longevity statistics",
+    "oldestLiving": "Oldest living",
+    "youngestMember": "Youngest member",
+    "averageLifespan": "Average lifespan",
+    "averageLifespanNote": "Average of deceased with both birth/death years",
+    "bornYear": "Born {year}",
+    "yearsOld": "years old",
+    "years": "years"
   },
   "events": {
     "title": "Events",

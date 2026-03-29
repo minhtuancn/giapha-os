@@ -22,10 +22,13 @@ export async function GET(req: NextRequest) {
   const rootId = req.nextUrl.searchParams.get("rootId");
   const db = getDb();
 
-  // Fetch all persons and relationships
-  const [personsRes, relsRes] = await Promise.all([
+  // Fetch all persons, relationships, graves, grave_events, and family_events
+  const [personsRes, relsRes, gravesRes, graveEventsRes, familyEventsRes] = await Promise.all([
     db.from("persons").select("*").execute(),
     db.from("relationships").select("*").execute(),
+    db.from("grave_records").select("*").execute(),
+    db.from("grave_events").select("*").execute(),
+    db.from("family_events").select("*").execute(),
   ]);
 
   if (personsRes.error || relsRes.error) {
@@ -34,6 +37,9 @@ export async function GET(req: NextRequest) {
 
   let persons = personsRes.data ?? [];
   let relationships = relsRes.data ?? [];
+  let graves = gravesRes.data ?? [];
+  let graveEvents = graveEventsRes.data ?? [];
+  let familyEvents = familyEventsRes.data ?? [];
 
   // If rootId specified, collect subtree using pre-built adjacency maps (O(R) build + O(V) BFS)
   if (rootId) {
@@ -68,14 +74,31 @@ export async function GET(req: NextRequest) {
     relationships = relationships.filter(
       (r) => personIds.has(r.person_a) && personIds.has(r.person_b),
     );
+
+    // Filter graves and grave events to only included persons
+    const includedGraveIds = new Set<string>();
+    graves = graves.filter((g) => {
+      const included = personIds.has(g.person_id);
+      if (included) includedGraveIds.add(g.id);
+      return included;
+    });
+    graveEvents = graveEvents.filter((ge) => includedGraveIds.has(ge.grave_id));
+
+    // Filter family events to those linked to included persons
+    familyEvents = familyEvents.filter(
+      (fe) => !fe.organizer_person_id || personIds.has(fe.organizer_person_id),
+    );
   }
 
   const exportData = {
-    version: "1.0",
+    version: "2.0",
     exported_at: new Date().toISOString(),
     root_person_id: rootId ?? null,
     persons,
     relationships,
+    graves,
+    grave_events: graveEvents,
+    family_events: familyEvents,
   };
 
   return NextResponse.json(exportData);

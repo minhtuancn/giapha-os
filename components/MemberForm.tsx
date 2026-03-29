@@ -128,6 +128,15 @@ export default function MemberForm({
   const [avatarPreview, setAvatarPreview] = useState<string | null>(
     initialData?.avatar_url || null,
   );
+  const blobUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+      }
+    };
+  }, []);
 
   const [note, setNote] = useState(initialData?.note || "");
 
@@ -270,6 +279,18 @@ export default function MemberForm({
 
       // 0. Handle Avatar Upload if a new file is selected (still using Supabase Storage)
       if (avatarFile) {
+        // Delete old avatar from storage if it exists
+        if (initialData?.avatar_url) {
+          try {
+            const oldFileName = initialData.avatar_url.split("/").pop();
+            if (oldFileName) {
+              await storage.delete("avatars", [oldFileName]);
+            }
+          } catch (err) {
+            console.error("Failed to delete old avatar:", err);
+          }
+        }
+
         const fileExt = avatarFile.name.split(".").pop();
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
         const filePath = `${fileName}`;
@@ -609,8 +630,13 @@ export default function MemberForm({
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
+                          if (blobUrlRef.current) {
+                            URL.revokeObjectURL(blobUrlRef.current);
+                          }
+                          const newBlobUrl = URL.createObjectURL(file);
+                          blobUrlRef.current = newBlobUrl;
                           setAvatarFile(file);
-                          setAvatarPreview(URL.createObjectURL(file));
+                          setAvatarPreview(newBlobUrl);
                         }
                       }}
                       className="absolute inset-0 w-full h-full opacity-0"
@@ -668,7 +694,7 @@ export default function MemberForm({
                 </div>
                 <p className="mt-2.5 text-xs text-stone-500 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5 text-stone-400" />
-                  Hỗ trợ PNG, JPG, GIF tối đa 2MB.
+                  Hỗ trợ PNG, JPG, GIF tối đa 5MB.
                 </p>
               </div>
             </div>

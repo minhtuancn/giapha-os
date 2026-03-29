@@ -13,6 +13,7 @@ export const createGraveSchema = z.object({
   grave_status: z.string().max(100).optional(),
   remains_status: z.string().max(100).optional(),
   panorama_url: z.string().url('Invalid URL format').optional(),
+  is_prepared: z.boolean().optional(),
 });
 
 export const updateGraveSchema = z.object({
@@ -26,6 +27,7 @@ export const updateGraveSchema = z.object({
   grave_status: z.string().max(100).optional(),
   remains_status: z.string().max(100).optional(),
   panorama_url: z.string().url('Invalid URL format').optional(),
+  is_prepared: z.boolean().optional(),
 });
 
 // Query schemas

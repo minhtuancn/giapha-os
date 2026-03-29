@@ -282,6 +282,7 @@ export interface GraveRecord {
 
   panorama_url: string | null;
   public_memorial: boolean;
+  is_prepared?: boolean;
 
   created_at: string;
   updated_at: string;

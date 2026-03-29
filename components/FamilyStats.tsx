@@ -13,13 +13,23 @@ import {
   Venus,
   BookHeart,
   BarChart2,
+  GitBranch,
+  Clock,
+  Baby,
+  Timer,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
+interface BranchInfo {
+  id: string;
+  name: string;
+}
+
 interface FamilyStatsProps {
   persons: Person[];
   relationships: Relationship[];
+  branches?: BranchInfo[];
 }
 
 interface StatCardProps {
@@ -114,6 +124,7 @@ function GenerationRow({
 export default function FamilyStats({
   persons,
   relationships,
+  branches = [],
 }: FamilyStatsProps) {
   const ts = useTranslations("stats");
 
@@ -196,6 +207,41 @@ export default function FamilyStats({
       .sort(([, a], [, b]) => b - a)
       .map(([key, count]) => ({ key, count }));
 
+    // Branch breakdown
+    const branchCountMap = new Map<string, number>();
+    persons.forEach((p) => {
+      if (p.branch_id) {
+        branchCountMap.set(p.branch_id, (branchCountMap.get(p.branch_id) ?? 0) + 1);
+      }
+    });
+    const branchNameMap = new Map(branches.map((b) => [b.id, b.name]));
+    const branchBreakdown = Array.from(branchCountMap.entries())
+      .map(([id, count]) => ({ id, name: branchNameMap.get(id) ?? id, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Age stats: oldest living, youngest, average lifespan
+    const livingWithBirth = persons.filter((p) => !p.is_deceased && p.birth_year);
+    const oldestLiving = livingWithBirth.length > 0
+      ? livingWithBirth.reduce((prev, curr) => (curr.birth_year! < prev.birth_year! ? curr : prev))
+      : null;
+
+    const allWithBirth = persons.filter((p) => p.birth_year);
+    const youngestPerson = allWithBirth.length > 0
+      ? allWithBirth.reduce((prev, curr) => (curr.birth_year! > prev.birth_year! ? curr : prev))
+      : null;
+
+    const deceasedWithBothYears = persons.filter(
+      (p) => p.is_deceased && p.birth_year && p.death_year,
+    );
+    let averageLifespan: number | null = null;
+    if (deceasedWithBothYears.length > 0) {
+      const totalLifespan = deceasedWithBothYears.reduce(
+        (sum, p) => sum + (p.death_year! - p.birth_year!),
+        0,
+      );
+      averageLifespan = Math.round((totalLifespan / deceasedWithBothYears.length) * 10) / 10;
+    }
+
     return {
       total,
       male,
@@ -211,8 +257,12 @@ export default function FamilyStats({
       ageBrackets,
       maxAgeBracket,
       religionBreakdown,
+      branchBreakdown,
+      oldestLiving,
+      youngestPerson,
+      averageLifespan,
     };
-  }, [persons, relationships]);
+  }, [persons, relationships, branches]);
 
   const religionLabelMap: Record<string, string> = {
     buddhist: ts("religionBuddhist"),
@@ -479,6 +529,105 @@ export default function FamilyStats({
                 <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{count}</span>
               </div>
             ))}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Branch breakdown */}
+      {stats.branchBreakdown.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.9 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
+            <GitBranch className="size-4 text-teal-500" />
+            {ts("branchDistribution")}
+          </h2>
+          <div className="space-y-3">
+            {stats.branchBreakdown.map(({ id, name, count }, i) => (
+              <div key={id} className="flex items-center gap-3">
+                <span className="text-xs text-stone-500 w-32 shrink-0 truncate" title={name}>{name}</span>
+                <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${stats.total > 0 ? (count / stats.total) * 100 : 0}%` }}
+                    transition={{ duration: 0.6, delay: 0.95 + i * 0.06 }}
+                    className="h-full bg-teal-400 rounded-full"
+                  />
+                </div>
+                <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{count}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-stone-400 mt-4 italic">
+            * {ts("branchNote")}
+          </p>
+        </motion.div>
+      )}
+
+      {/* Age stats: oldest living, youngest, average lifespan */}
+      {(stats.oldestLiving || stats.youngestPerson || stats.averageLifespan != null) && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.95 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
+            <Clock className="size-4 text-orange-500" />
+            {ts("ageStats")}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {stats.oldestLiving && (
+              <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Crown className="size-4 text-amber-500" />
+                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
+                    {ts("oldestLiving")}
+                  </span>
+                </div>
+                <p className="text-lg font-bold text-stone-800 dark:text-stone-100 truncate" title={stats.oldestLiving.full_name}>
+                  {stats.oldestLiving.full_name}
+                </p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">
+                  {ts("bornYear", { year: stats.oldestLiving.birth_year! })} — {new Date().getFullYear() - stats.oldestLiving.birth_year!} {ts("yearsOld")}
+                </p>
+              </div>
+            )}
+            {stats.youngestPerson && (
+              <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Baby className="size-4 text-emerald-500" />
+                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
+                    {ts("youngestMember")}
+                  </span>
+                </div>
+                <p className="text-lg font-bold text-stone-800 dark:text-stone-100 truncate" title={stats.youngestPerson.full_name}>
+                  {stats.youngestPerson.full_name}
+                </p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">
+                  {ts("bornYear", { year: stats.youngestPerson.birth_year! })}
+                </p>
+              </div>
+            )}
+            {stats.averageLifespan != null && (
+              <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Timer className="size-4 text-violet-500" />
+                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
+                    {ts("averageLifespan")}
+                  </span>
+                </div>
+                <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">
+                  {stats.averageLifespan} <span className="text-sm font-medium text-stone-500">{ts("years")}</span>
+                </p>
+                <p className="text-xs text-stone-400 mt-1">
+                  {ts("averageLifespanNote")}
+                </p>
+              </div>
+            )}
           </div>
         </motion.div>
       )}

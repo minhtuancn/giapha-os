@@ -1,378 +1,332 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
-import { sendTelegramMessage } from "@/utils/bot/telegram";
-import { buildReminderEmailHtml, sendEmail } from "@/utils/email/resend";
+import { timingSafeEqual } from "crypto";
+import { getDb } from "@/lib/db";
+import { computeEvents } from "@/utils/eventHelpers";
 
-function getServiceSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  );
-}
+// ── Auth helper ────────────────────────────────────────────────────────────
 
-function isAuthorized(req: NextRequest): boolean {
+function verifyCronSecret(request: NextRequest): boolean {
   const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) {
-    // SECURITY: Deny by default when CRON_SECRET is not configured.
-    // Set CRON_SECRET env var to enable the cron endpoint.
-    console.warn("[reminders] CRON_SECRET not set — cron endpoint is disabled for security.");
+  if (!cronSecret) return false;
+
+  // Accept Bearer token from Authorization header or x-cron-secret header
+  const authHeader = request.headers.get("authorization") || "";
+  const bearerToken = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : "";
+  const headerToken =
+    request.headers.get("x-cron-secret") || bearerToken;
+
+  if (!headerToken) return false;
+
+  try {
+    return timingSafeEqual(
+      Buffer.from(headerToken),
+      Buffer.from(cronSecret),
+    );
+  } catch {
     return false;
   }
-  const auth = req.headers.get("authorization");
-  return auth === `Bearer ${cronSecret}`;
 }
 
-/** Vietnam time (UTC+7) */
-function getVietnamDate(offsetDays = 0): Date {
-  const d = new Date(Date.now() + 7 * 3600 * 1000);
-  if (offsetDays) d.setUTCDate(d.getUTCDate() + offsetDays);
-  return d;
+// ── Email helper ───────────────────────────────────────────────────────────
+
+async function sendEmail(
+  recipients: string[],
+  subject: string,
+  html: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return { ok: false, error: "RESEND_API_KEY not configured" };
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from:
+          process.env.RESEND_FROM_EMAIL ||
+          "Gia Pha OS <noreply@giapha.app>",
+        to: recipients,
+        subject,
+        html,
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.text();
+      return { ok: false, error: `Resend ${res.status}: ${body}` };
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
 }
 
-function formatDate(d: Date): string {
-  const dd = String(d.getUTCDate()).padStart(2, "0");
-  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-  const yyyy = d.getUTCFullYear();
-  return `${yyyy}-${mm}-${dd}`;
-}
+// ── Telegram helper ────────────────────────────────────────────────────────
 
-function formatDDMM(d: Date): string {
-  const dd = String(d.getUTCDate()).padStart(2, "0");
-  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-  return `${dd}/${mm}`;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type SupabaseClient = any;
-
-interface BranchBot {
-  id: string;
-  branch_id: string | null;
-  platform: string;
-  bot_token: string;
-  chat_id: string;
-  is_active: boolean;
-}
-
-interface Person {
-  id: string;
-  full_name: string;
-  death_month: number | null;
-  death_day: number | null;
-  birth_month: number | null;
-  birth_day: number | null;
-  is_deceased: boolean;
-}
-
-interface FamilyEvent {
-  id: string;
-  title: string;
-  event_date: string;
-  location: string | null;
-}
-
-async function hasReminderBeenSent(
-  supabase: SupabaseClient,
-  branchBotId: string,
-  reminderType: string,
-  subjectId: string,
-  daysBefore: number,
-  scheduledDate: string,
-): Promise<boolean> {
-  const { data } = await supabase
-    .from("reminder_logs")
-    .select("id")
-    .eq("branch_bot_id", branchBotId)
-    .eq("reminder_type", reminderType)
-    .eq("subject_id", subjectId)
-    .eq("days_before", daysBefore)
-    .eq("scheduled_date", scheduledDate)
-    .maybeSingle();
-  return !!data;
-}
-
-async function logReminder(
-  supabase: SupabaseClient,
-  branchBotId: string,
-  reminderType: string,
-  subjectId: string,
-  daysBefore: number,
-  scheduledDate: string,
-  status: "sent" | "failed" = "sent",
-  errorMessage?: string,
+async function sendTelegramIfConfigured(
+  db: ReturnType<typeof getDb>,
+  message: string,
 ): Promise<void> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await (supabase.from("reminder_logs") as any).insert({
-    branch_bot_id: branchBotId,
-    reminder_type: reminderType,
-    subject_id: subjectId,
-    days_before: daysBefore,
-    scheduled_date: scheduledDate,
-    platform: "telegram",
-    status,
-    ...(errorMessage ? { error_message: errorMessage } : {}),
-  });
+  try {
+    const { data } = await db
+      .from("family_settings")
+      .select("setting_key, setting_value")
+      .in("setting_key", [
+        "telegram_enabled",
+        "telegram_bot_token",
+        "telegram_chat_id",
+      ])
+      .execute();
+
+    const map = Object.fromEntries(
+      (data ?? []).map(
+        (r: { setting_key: string; setting_value: string | null }) => [
+          r.setting_key,
+          r.setting_value,
+        ],
+      ),
+    );
+
+    if (
+      map["telegram_enabled"] !== "true" ||
+      !map["telegram_bot_token"] ||
+      !map["telegram_chat_id"]
+    ) {
+      return;
+    }
+
+    await fetch(
+      `https://api.telegram.org/bot${map["telegram_bot_token"]}/sendMessage`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: map["telegram_chat_id"],
+          text: message,
+          parse_mode: "HTML",
+        }),
+      },
+    );
+  } catch {
+    // Non-critical
+  }
 }
 
-async function processDeathAnniversaries(
-  supabase: SupabaseClient,
-  bot: BranchBot,
-): Promise<void> {
-  const { data: persons, error } = await supabase
-    .from("persons")
-    .select("id, full_name, death_month, death_day, birth_month, birth_day, is_deceased")
-    .not("death_month", "is", null)
-    .not("death_day", "is", null);
+// ── Email template ─────────────────────────────────────────────────────────
 
-  if (error || !persons) return;
+function buildEmailHtml(
+  events: { personName: string; type: string; daysUntil: number; eventDateLabel: string }[],
+): string {
+  const rows = events
+    .map((e) => {
+      const typeLabel =
+        e.type === "birthday"
+          ? "Sinh nhat"
+          : e.type === "death_anniversary"
+            ? "Ngay gio"
+            : "Su kien";
+      return `<tr>
+        <td style="padding:8px;border-bottom:1px solid #e7e5e4;">${e.personName}</td>
+        <td style="padding:8px;border-bottom:1px solid #e7e5e4;">${typeLabel}</td>
+        <td style="padding:8px;border-bottom:1px solid #e7e5e4;">${e.eventDateLabel}</td>
+        <td style="padding:8px;border-bottom:1px solid #e7e5e4;">${e.daysUntil} ngay</td>
+      </tr>`;
+    })
+    .join("");
 
-  // Check for each offset: 7, 3, 1, 0 days before
-  const offsets: number[] = [7, 3, 1, 0];
+  return `
+<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+  <h2 style="color:#78350f;">Nhac nho su kien gia pha</h2>
+  <p>Cac su kien sap toi can luu y:</p>
+  <table style="width:100%;border-collapse:collapse;">
+    <thead>
+      <tr style="background:#fef3c7;">
+        <th style="padding:8px;text-align:left;">Thanh vien</th>
+        <th style="padding:8px;text-align:left;">Loai</th>
+        <th style="padding:8px;text-align:left;">Ngay</th>
+        <th style="padding:8px;text-align:left;">Con lai</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <hr style="border:none;border-top:1px solid #e7e5e4;margin:16px 0;" />
+  <p style="color:#78716c;font-size:13px;">Gia Pha OS — He thong quan ly gia pha</p>
+</div>`;
+}
 
-  for (const person of persons as Person[]) {
-    for (const offset of offsets) {
-      const targetDate = getVietnamDate(offset);
-      const targetMonth = targetDate.getUTCMonth() + 1;
-      const targetDay = targetDate.getUTCDate();
+// ── Main handler ───────────────────────────────────────────────────────────
 
-      if (person.death_month !== targetMonth || person.death_day !== targetDay) {
+/**
+ * GET /api/cron/reminders
+ *
+ * Called daily by Vercel Cron (or external scheduler).
+ * Checks upcoming family events and sends reminder emails + Telegram messages.
+ */
+export async function GET(request: NextRequest) {
+  // 1. Auth
+  if (!verifyCronSecret(request)) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  const stats = { checked: 0, sent: 0, skipped_duplicate: 0, errors: 0 };
+
+  try {
+    const db = getDb();
+
+    // 2. Fetch notification settings
+    const { data: settingsRow } = await db
+      .from("notification_settings")
+      .select("*")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .single();
+
+    if (!settingsRow || !settingsRow.enabled) {
+      return NextResponse.json({
+        ...stats,
+        message: "Notifications disabled",
+      });
+    }
+
+    const daysBefore: number[] = (settingsRow.days_before as number[]) ?? [7];
+    const emailRecipients: string[] =
+      (settingsRow.email_recipients as string[]) ?? [];
+
+    if (emailRecipients.length === 0) {
+      return NextResponse.json({
+        ...stats,
+        message: "No email recipients configured",
+      });
+    }
+
+    // 3. Fetch all persons
+    const { data: persons, error: personsError } = await db
+      .from("persons")
+      .select(
+        "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased",
+      )
+      .execute();
+
+    if (personsError) {
+      console.error("Failed to fetch persons:", personsError);
+      return NextResponse.json(
+        { error: "Failed to fetch persons" },
+        { status: 500 },
+      );
+    }
+
+    // 4. Compute events
+    const allEvents = computeEvents(persons ?? []);
+
+    // 5. Filter events matching any of the days_before values
+    const matchingEvents = allEvents.filter((e) =>
+      daysBefore.includes(e.daysUntil),
+    );
+
+    stats.checked = allEvents.length;
+
+    if (matchingEvents.length === 0) {
+      return NextResponse.json({
+        ...stats,
+        message: "No events matching reminder days",
+      });
+    }
+
+    // 6. Check duplicates and send
+    const eventsToSend: typeof matchingEvents = [];
+
+    for (const event of matchingEvents) {
+      // Build a scheduled_date string for dedup (the actual event date)
+      const scheduledDate = event.nextOccurrence.toISOString().slice(0, 10);
+
+      // Check notification_logs for duplicate
+      const { data: existing } = await db
+        .from("notification_logs")
+        .select("id")
+        .eq("person_id", event.personId)
+        .eq("notification_type", event.type)
+        .eq("scheduled_date", scheduledDate)
+        .limit(1)
+        .execute();
+
+      if (existing && existing.length > 0) {
+        stats.skipped_duplicate++;
         continue;
       }
 
-      // The actual anniversary date is always "today" + offset days from now,
-      // but we store the scheduled_date as the anniversary date itself.
-      const anniversaryDate = formatDate(targetDate);
-      const ddmm = formatDDMM(targetDate);
-
-      const alreadySent = await hasReminderBeenSent(
-        supabase,
-        bot.id,
-        "anniversary",
-        person.id,
-        offset,
-        anniversaryDate,
-      );
-      if (alreadySent) continue;
-
-      let message: string;
-      if (offset === 7) {
-        message = `🕯️ Nhắc nhở: Giỗ cụ/ông/bà <b>${person.full_name}</b> vào ngày ${ddmm}, còn 7 ngày nữa.`;
-      } else if (offset === 3) {
-        message = `⏰ Sắp tới: Giỗ <b>${person.full_name}</b> — còn 3 ngày (ngày ${ddmm}). Xin chuẩn bị lễ vật.`;
-      } else if (offset === 1) {
-        message = `🙏 Ngày mai là ngày giỗ <b>${person.full_name}</b> (${ddmm}). Kính mời quý vị sắp xếp tham dự.`;
-      } else {
-        message = `🕯️ Hôm nay ngày giỗ <b>${person.full_name}</b> (${ddmm}). Kính mời toàn thể con cháu tưởng nhớ. 🙏`;
-      }
-
-      try {
-        await sendTelegramMessage(bot.bot_token, bot.chat_id, message);
-        await logReminder(supabase, bot.id, "anniversary", person.id, offset, anniversaryDate, "sent");
-      } catch (sendErr) {
-        const errMsg = sendErr instanceof Error ? sendErr.message : String(sendErr);
-        console.error(`[reminders] Failed to send anniversary reminder for ${person.full_name}:`, sendErr);
-        try { await logReminder(supabase, bot.id, "anniversary", person.id, offset, anniversaryDate, "failed", errMsg); } catch { /* ignore */ }
-      }
+      eventsToSend.push(event);
     }
-  }
-}
 
-async function processFamilyEvents(
-  supabase: SupabaseClient,
-  bot: BranchBot,
-): Promise<void> {
-  const today = getVietnamDate(0);
-  const in3Days = getVietnamDate(3);
+    if (eventsToSend.length === 0) {
+      return NextResponse.json({
+        ...stats,
+        message: "All matching events already notified",
+      });
+    }
 
-  const todayStr = formatDate(today);
-  const in3DaysStr = formatDate(in3Days);
+    // 7. Send email with all events in one message
+    const subject = `Gia Pha OS — ${eventsToSend.length} su kien sap toi`;
+    const html = buildEmailHtml(eventsToSend);
+    const emailResult = await sendEmail(emailRecipients, subject, html);
 
-  const { data: events, error } = await supabase
-    .from("family_events")
-    .select("id, title, event_date, location")
-    .in("event_date", [todayStr, in3DaysStr]);
-
-  if (error || !events) return;
-
-  for (const event of events as FamilyEvent[]) {
-    const isToday = event.event_date === todayStr;
-    const daysBefore = isToday ? 0 : 3;
-
-    const alreadySent = await hasReminderBeenSent(
-      supabase,
-      bot.id,
-      "event",
-      event.id,
-      daysBefore,
-      event.event_date,
-    );
-    if (alreadySent) continue;
-
-    let message: string;
-    if (daysBefore === 3) {
-      message = `📅 Nhắc nhở sự kiện: <b>${event.title}</b> sẽ diễn ra vào ngày ${event.event_date}. Còn 3 ngày nữa.`;
+    if (!emailResult.ok) {
+      console.error("Email send failed:", emailResult.error);
+      stats.errors += eventsToSend.length;
     } else {
-      const locationPart = event.location ? ` tại ${event.location}` : "";
-      message = `🎉 Hôm nay có sự kiện: <b>${event.title}</b>${locationPart}. Kính mời tham dự!`;
+      stats.sent += eventsToSend.length;
     }
 
-    try {
-      await sendTelegramMessage(bot.bot_token, bot.chat_id, message);
-      await logReminder(supabase, bot.id, "event", event.id, daysBefore, event.event_date, "sent");
-    } catch (sendErr) {
-      const errMsg = sendErr instanceof Error ? sendErr.message : String(sendErr);
-      console.error(`[reminders] Failed to send event reminder for ${event.title}:`, sendErr);
-      try { await logReminder(supabase, bot.id, "event", event.id, daysBefore, event.event_date, "failed", errMsg); } catch { /* ignore */ }
-    }
-  }
-}
-
-async function processBirthdays(
-  supabase: SupabaseClient,
-  bot: BranchBot,
-): Promise<void> {
-  const today = getVietnamDate(0);
-  const todayMonth = today.getUTCMonth() + 1;
-  const todayDay = today.getUTCDate();
-  const todayStr = formatDate(today);
-
-  const { data: persons, error } = await supabase
-    .from("persons")
-    .select("id, full_name, birth_month, birth_day, is_deceased")
-    .eq("is_deceased", false)
-    .not("birth_month", "is", null)
-    .not("birth_day", "is", null);
-
-  if (error || !persons) return;
-
-  for (const person of persons as Person[]) {
-    if (person.birth_month !== todayMonth || person.birth_day !== todayDay) {
-      continue;
-    }
-
-    const alreadySent = await hasReminderBeenSent(
-      supabase,
-      bot.id,
-      "birthday",
-      person.id,
-      0,
-      todayStr,
+    // 8. Send Telegram summary
+    const telegramLines = eventsToSend.map((e) => {
+      const typeLabel =
+        e.type === "birthday"
+          ? "Sinh nhat"
+          : e.type === "death_anniversary"
+            ? "Ngay gio"
+            : "Su kien";
+      return `- <b>${e.personName}</b>: ${typeLabel} (${e.eventDateLabel}, con ${e.daysUntil} ngay)`;
+    });
+    await sendTelegramIfConfigured(
+      db,
+      `<b>Nhac nho su kien gia pha</b>\n\n${telegramLines.join("\n")}`,
     );
-    if (alreadySent) continue;
 
-    const message = `🎂 Chúc mừng sinh nhật <b>${person.full_name}</b>! Chúc sức khỏe và hạnh phúc! 🎉`;
-    try {
-      await sendTelegramMessage(bot.bot_token, bot.chat_id, message);
-      await logReminder(supabase, bot.id, "birthday", person.id, 0, todayStr, "sent");
-    } catch (sendErr) {
-      const errMsg = sendErr instanceof Error ? sendErr.message : String(sendErr);
-      console.error(`[reminders] Failed to send birthday reminder for ${person.full_name}:`, sendErr);
-      try { await logReminder(supabase, bot.id, "birthday", person.id, 0, todayStr, "failed", errMsg); } catch { /* ignore */ }
-    }
-  }
-}
-
-export async function GET(req: NextRequest): Promise<NextResponse> {
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const supabase = getServiceSupabase();
-
-  // Load email config from family_settings (if configured)
-  const [{ data: resendKeyRow }, { data: notifEmailRow }, { data: familyNameRow }] =
-    await Promise.all([
-      supabase.from("family_settings").select("setting_value").eq("setting_key", "resend_api_key").maybeSingle(),
-      supabase.from("family_settings").select("setting_value").eq("setting_key", "notification_email").maybeSingle(),
-      supabase.from("family_settings").select("setting_value").eq("setting_key", "family_name").maybeSingle(),
-    ]);
-
-  const resendApiKey = (resendKeyRow as { setting_value?: string } | null)?.setting_value ?? process.env.RESEND_API_KEY ?? null;
-  const notificationEmail = (notifEmailRow as { setting_value?: string } | null)?.setting_value ?? null;
-  const familyName = (familyNameRow as { setting_value?: string } | null)?.setting_value ?? "Gia Phả";
-  const dashboardUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://giapha-os-rose.vercel.app";
-
-  // Email: collect today's upcoming events for digest
-  const emailEvents: Array<{ type: "birthday" | "death_anniversary"; personName: string; daysUntil: number; dateLabel: string }> = [];
-
-  const { data: bots, error } = await supabase
-    .from("branch_bots")
-    .select("id, branch_id, platform, bot_token, chat_id, is_active")
-    .eq("is_active", true)
-    .not("chat_id", "is", null)
-    .not("bot_token", "is", null);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  let processed = 0;
-
-  if (bots && bots.length > 0) {
-    for (const bot of bots as BranchBot[]) {
-      await processDeathAnniversaries(supabase, bot);
-      await processFamilyEvents(supabase, bot);
-      await processBirthdays(supabase, bot);
-      processed++;
-    }
-  }
-
-  // Send email digest if Resend is configured
-  if (resendApiKey && notificationEmail) {
-    const formatDDMMVal = (m: number, d: number) =>
-      `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
-
-    const { data: persons } = await supabase
-      .from("persons")
-      .select("id, full_name, birth_month, birth_day, death_month, death_day, is_deceased");
-
-    for (const p of (persons ?? []) as Person[]) {
-      if (!p.is_deceased && p.birth_month && p.birth_day) {
-        // Check next 3 days for birthdays
-        for (let offset = 0; offset <= 3; offset++) {
-          const d = getVietnamDate(offset);
-          if (p.birth_month === d.getUTCMonth() + 1 && p.birth_day === d.getUTCDate()) {
-            emailEvents.push({ type: "birthday", personName: p.full_name, daysUntil: offset, dateLabel: formatDDMMVal(p.birth_month, p.birth_day) });
-            break;
-          }
-        }
-      }
-      if (p.is_deceased && p.death_month && p.death_day) {
-        for (let offset = 0; offset <= 3; offset++) {
-          const d = getVietnamDate(offset);
-          if (p.death_month === d.getUTCMonth() + 1 && p.death_day === d.getUTCDate()) {
-            emailEvents.push({ type: "death_anniversary", personName: p.full_name, daysUntil: offset, dateLabel: formatDDMMVal(p.death_month, p.death_day) });
-            break;
-          }
-        }
+    // 9. Log sent notifications to prevent duplicates
+    for (const event of eventsToSend) {
+      const scheduledDate = event.nextOccurrence.toISOString().slice(0, 10);
+      try {
+        await db
+          .from("notification_logs")
+          .insert({
+            person_id: event.personId,
+            notification_type: event.type,
+            scheduled_date: scheduledDate,
+            title: subject,
+            body: `${event.personName} — ${event.type}`,
+            sent_at: emailResult.ok ? new Date().toISOString() : null,
+            failed_at: emailResult.ok ? null : new Date().toISOString(),
+            error_message: emailResult.ok ? null : emailResult.error,
+          })
+          .execute();
+      } catch (logErr) {
+        console.error("Failed to log notification:", logErr);
       }
     }
 
-    if (emailEvents.length > 0) {
-      // Send one email per event (for clarity)
-      for (const evt of emailEvents) {
-        const html = buildReminderEmailHtml({
-          familyName,
-          type: evt.type,
-          personName: evt.personName,
-          daysUntil: evt.daysUntil,
-          dateLabel: evt.dateLabel,
-          dashboardUrl,
-        });
-        const typeLabel = evt.type === "birthday" ? "Sinh nhật" : "Ngày giỗ";
-        await sendEmail(resendApiKey, {
-          to: notificationEmail,
-          subject: `[${familyName}] ${typeLabel}: ${evt.personName}`,
-          html,
-        });
-      }
-    }
+    return NextResponse.json(stats);
+  } catch (error) {
+    console.error("Cron reminders error:", error);
+    return NextResponse.json(
+      { error: "Internal error", ...stats },
+      { status: 500 },
+    );
   }
-
-  return NextResponse.json({
-    message: "Reminders processed",
-    bots: processed,
-    emailEvents: emailEvents.length,
-    emailConfigured: !!(resendApiKey && notificationEmail),
-  });
 }

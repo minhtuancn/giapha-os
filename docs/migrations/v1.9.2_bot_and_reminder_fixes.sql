@@ -27,5 +27,5 @@ ALTER TABLE branch_bots ADD COLUMN IF NOT EXISTS webhook_secret TEXT;
 
 -- (d) Unique constraint on reminder_logs to prevent duplicate reminders
 CREATE UNIQUE INDEX IF NOT EXISTS idx_reminder_logs_unique
-ON reminder_logs(branch_bot_id, person_id, reminder_type, scheduled_date)
+ON reminder_logs(branch_bot_id, subject_id, reminder_type, scheduled_date)
 WHERE branch_bot_id IS NOT NULL;

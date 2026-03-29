@@ -1,4 +1,4 @@
-import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance } from 'axios';
 import {
   User,
   AuthToken,
@@ -164,18 +164,23 @@ export class GiaphaOSApiClient {
     }
   }
 
-  private transformError(error: any): ApiError {
-    if (error.response?.data?.error) {
-      const err = error.response.data.error;
+  private transformError(error: unknown): ApiError {
+    type AxiosLike = {
+      response?: { data?: { error?: { code?: string; message?: string; details?: Record<string, unknown> } }; status?: number };
+      message?: string;
+    };
+    const e = error as AxiosLike;
+    if (e.response?.data?.error) {
+      const err = e.response.data.error;
       return new ApiError(
         err.code || 'UNKNOWN_ERROR',
-        error.response.status,
+        e.response.status ?? 500,
         err.message || 'An error occurred',
         err.details
       );
     }
 
-    if (error.message === 'Network Error') {
+    if (e.message === 'Network Error') {
       return new ApiError(
         'NETWORK_ERROR',
         0,
@@ -185,8 +190,8 @@ export class GiaphaOSApiClient {
 
     return new ApiError(
       'UNKNOWN_ERROR',
-      error.response?.status || 500,
-      error.message || 'An unknown error occurred'
+      e.response?.status || 500,
+      e.message || 'An unknown error occurred'
     );
   }
 }

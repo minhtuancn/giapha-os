@@ -21,7 +21,7 @@ export async function configureJwt(fastify: FastifyInstance): Promise<void> {
   fastify.decorate('authenticate', async function (request: FastifyRequest, reply: FastifyReply) {
     try {
       await request.jwtVerify();
-    } catch (err) {
+    } catch {
       reply.status(401).send({
         success: false,
         error: {

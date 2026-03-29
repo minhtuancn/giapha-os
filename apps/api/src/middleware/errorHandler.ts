@@ -1,7 +1,7 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { v4 as uuidv4 } from 'uuid';
 import { ZodError } from 'zod';
-import { ApiError, createErrorResponse } from '../errors';
+import { ApiError } from '../errors';
 
 /**
  * Configure error handling and request tracking middleware

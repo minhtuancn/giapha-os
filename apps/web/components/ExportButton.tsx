@@ -8,7 +8,7 @@ import {
   Download,
   FileImage,
   FileText,
-  Image,
+  Image as ImageIcon,
   Loader2,
   X,
 } from "lucide-react";
@@ -194,7 +194,7 @@ export default function ExportButton() {
               onClick={handleExportSvg}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
-              <Image className="size-4" />
+              <ImageIcon className="size-4" aria-hidden="true" />
               SVG (Vector)
             </button>
           </motion.div>

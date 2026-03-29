@@ -93,7 +93,7 @@ export async function getStats(
         branchCountMap.set(p.branch_id, (branchCountMap.get(p.branch_id) ?? 0) + 1);
       }
     }
-    const branchNameMap = new Map(branches.map((b) => [b.id, b.name]));
+    const _branchNameMap = new Map(branches.map((b) => [b.id, b.name]));
     const byBranch: BranchStat[] = branches.map((b) => ({
       branch_id: b.id,
       branch_name: b.name,
@@ -101,7 +101,7 @@ export async function getStats(
     })).sort((a, b) => b.count - a.count);
 
     // Age stats
-    const currentYear = new Date().getFullYear();
+    const _currentYear = new Date().getFullYear();
 
     // Oldest living person (with birth_year, not deceased)
     let oldestLiving: AgeStats['oldest_living'] = null;

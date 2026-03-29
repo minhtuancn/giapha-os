@@ -4,10 +4,6 @@ import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
-function jsonResponse(request: Request, data: unknown, status = 200) {
-  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
-}
-
 function errorResponse(request: Request, error: string, code: string, status: number) {
   return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
@@ -18,15 +14,10 @@ export async function OPTIONS(request: Request) {
 
 export async function GET(request: NextRequest) {
   // Try JWT auth first (web dashboard), then fall back to API key (external clients)
-  let authed = false;
   const jwtAuth = await verifyAuth(request);
-  if (jwtAuth.valid) {
-    authed = true;
-  } else {
+  if (!jwtAuth.valid) {
     const apiAuth = await validateApiKey(request);
-    if (apiAuth.valid) {
-      authed = true;
-    } else {
+    if (!apiAuth.valid) {
       return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
     }
   }

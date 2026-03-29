@@ -2,13 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
-import { useRouter } from "next/navigation";
+
 import { Settings2 } from "lucide-react";
 import UserPreferencesForm from "@/components/UserPreferencesForm";
-import { saveUserPreferences } from "./actions";
-
 export default function PreferencesPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [persons, setPersons] = useState<any[]>([]);
   const [branches, setBranches] = useState<any[]>([]);

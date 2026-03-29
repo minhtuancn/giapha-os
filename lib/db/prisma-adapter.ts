@@ -1,5 +1,5 @@
 // lib/db/prisma-adapter.ts
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 
 import type {
   DatabaseAdapter,
@@ -567,7 +567,7 @@ export class PrismaAdapter implements DatabaseAdapter {
       // tracing this dependency at build time, since @prisma/client may not
       // be installed when DB_PROVIDER !== "prisma".
       // This is a standard webpack/turbopack pattern for optional dependencies.
-      // eslint-disable-next-line no-eval, @typescript-eslint/no-require-imports
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { PrismaClient } = require("@prisma/client");
       const globalForPrisma = globalThis as unknown as { __prisma: any };
       if (!globalForPrisma.__prisma) {

@@ -178,7 +178,39 @@ custom_events: {
 
 ---
 
-## 📈 v1.7.0 Recent Features
+## 📈 v1.9+ Recent Features
+
+### Notification System — Multi-Channel
+- **Channels:** Email (Resend), Telegram (bot), Firebase (push notifications)
+- **Endpoint:** `POST /api/v1/notifications/send` — sends to all configured channels
+- **Logs:** `GET /api/v1/notifications/logs` — admin view with person name join
+- **Tokens:** `POST /api/v1/notifications/tokens` — register push notification device tokens
+- **Architecture:** Each channel is attempted independently; partial delivery is valid
+
+### Cron System — Vercel Cron Reminders
+- **Endpoint:** `GET /api/cron/reminders` — processes birthday, death anniversary, and custom event reminders
+- **Auth:** `CRON_SECRET` header (not JWT)
+- **Schedule:** Configured in `vercel.json`, runs daily
+- **Delivery:** Uses the multi-channel notification system
+
+### Export v2.0
+- **Endpoint:** `GET /api/v1/export`
+- **New collections:** graves, grave_events (maintenance), family_events
+- **Format:** JSON (default) or CSV, filterable by branch
+
+### Sinh Phan (Prepared Graves)
+- Vietnamese tradition of preparing graves for living persons
+- `is_prepared` boolean field on `graves` table (migration v1.9.4)
+- UI supports marking and displaying sinh phan graves distinctly
+
+### Kinship System
+- Supports 7 relationship types: marriage, biological_child, adopted_child, godparent, sibling, step_child, foster_child
+- Handles up to 9 ancestor / 8 descendant levels
+- Vietnamese kinship term calculation in `utils/kinshipHelpers.ts`
+
+---
+
+## 📈 v1.7.0 Features
 
 ### #103 — Lunar Events (v1.7.1)
 - **DB:** NEW `lunar_month`, `lunar_day` columns in custom_events
@@ -266,7 +298,7 @@ custom_events: {
 |--------|-------|
 | **Version** | v1.7.0-beta.1 |
 | **Database Tables** | 40+ with RLS |
-| **API Endpoints** | 10+ REST + webhooks |
+| **API Endpoints** | 36+ REST + webhooks + cron |
 | **React Components** | 50+ |
 | **Frontend Pages** | 30+ |
 | **Languages** | 3 (Vietnamese, English, Chinese) |
@@ -289,13 +321,20 @@ custom_events: {
 - ✅ Dark mode, PWA, print mode
 - ✅ Lunar events, PDF export, family groups, vertical names
 
-### In Progress (v1.8)
-- 🔄 Email notifications (Issue #9)
+### Completed (v1.8 → v1.9)
+- ✅ Multi-channel notifications (Email/Telegram/Firebase)
+- ✅ Cron-based reminders (Vercel Cron)
+- ✅ Export v2.0 (graves, grave_events, family_events)
+- ✅ Sinh phan (prepared graves)
+- ✅ Telegram bot CRUD
+- ✅ Notification tokens & logs
+
+### In Progress (v1.10+)
 - 🔄 Testing infrastructure
 - 🔄 Caching strategies
 - 🔄 Performance optimization
 
-### Planned (v1.9+)
+### Planned
 - 📱 Mobile app (React Native MVP in Q2 2026)
 - 🔍 Advanced search & filtering
 - 📊 Analytics dashboard
@@ -402,7 +441,7 @@ custom_events: {
 
 ---
 
-**Last Updated:** March 7, 2026  
-**Status:** Documentation Complete, Production-Ready  
-**Next Phase:** Testing Infrastructure + Email Notifications + Mobile MVP
+**Last Updated:** March 29, 2026
+**Status:** Documentation Complete, Production-Ready
+**Next Phase:** Testing Infrastructure + Performance Optimization + Mobile MVP
 

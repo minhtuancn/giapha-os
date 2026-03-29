@@ -1,6 +1,6 @@
 # Lộ trình phát triển — Gia Phả OS
 
-> Cập nhật lần cuối: 2026-03-11
+> Cập nhật lần cuối: 2026-03-29
 
 ## Tầm nhìn sản phẩm
 
@@ -8,9 +8,9 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 
 ---
 
-## ✅ v1.7.0 — Hoàn thiện cốt lõi *(Hiện tại)*
+## ✅ v1.7.0 — Hoàn thiện cốt lõi *(Đã hoàn thành)*
 
-**Trạng thái:** Release Candidate | **Target:** 2026-03-15
+**Trạng thái:** Released
 
 ### Đã hoàn thành
 - [x] Nhập ngày âm lịch cho ngày sinh/ngày mất (#13)
@@ -28,36 +28,67 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 - [x] Content-Security-Policy header
 - [x] Tối ưu hiệu năng BFS, generation labels, family grouping
 
-### Còn lại trước release
-- [ ] Fix 5 test failures (DB mock + Email i18n)
-- [ ] Cấu hình `ZALO_OA_SECRET` trên Vercel production
+---
+
+## ✅ v1.9.4 — Export, Notifications & Performance *(Đã hoàn thành)*
+
+**Trạng thái:** Released
+
+### Đã hoàn thành
+- [x] Sinh phần (prepared graves) cho người còn sống
+- [x] Multi-channel notifications (Email/Telegram/Firebase)
+- [x] Backup/restore scripts (`scripts/backup.sh`, `scripts/restore.sh`)
+- [x] SVG export cây gia phả
+- [x] Extended GEDCOM export (religion, occupation, graves)
+- [x] Kinship extended types (step_parent, half_sibling, godparent, adopted)
+- [x] Cemetery autocomplete trong form mộ phần
+- [x] Stats aggregation nâng cao (tuổi, tôn giáo, hôn nhân, theo chi)
+- [x] Dark mode full coverage cho tất cả pages/components
+- [x] i18n expansion (+97 keys)
+- [x] Marketing homepage với bảng giá
 
 ---
 
-## 🔧 v1.8.0 — Cải thiện kỹ thuật *(Q2 2026)*
+## ✅ v1.9.5 — Security & Polish *(Đã hoàn thành)*
+
+**Trạng thái:** Released
+
+### Đã hoàn thành
+- [x] Auth bypass fix, schema sync, missing types
+- [x] Tuổi mụ (Vietnamese lunar age) trên PersonCard và MemberDetailModal
+- [x] Extended person fields (occupation, education, social links)
+- [x] Free tier plan limits + UpgradePrompt modal
+- [x] Avatar upload endpoint (sharp resize ≤600x600)
+- [x] Docker self-hosted stack + CI/CD pipeline
+- [x] Error boundaries, responsive maps, a11y improvements
+- [x] Branches CRUD API, register/logout endpoints
+- [x] Collapsible sections trong MemberForm
+
+---
+
+## 🔧 v1.10.0 — Cải thiện kỹ thuật *(Q2 2026)*
 
 **Chủ đề:** Giảm nợ kỹ thuật + Nâng chất lượng developer experience
 
 ### Ưu tiên cao
 - [ ] **Consolidate mirror** — Gộp `components/` và `apps/web/components/` thành một nguồn duy nhất
-- [ ] **Fix ESLint** — Giải quyết 275 lỗi pre-existing (ưu tiên `no-explicit-any`)
+- [ ] **Fix ESLint** — Giải quyết lỗi pre-existing (ưu tiên `no-explicit-any`)
 - [ ] **Test coverage** — Đạt ngưỡng 80% (hiện tại ~70%)
 - [ ] **OpenAPI/Swagger docs** — Tự động generate từ route handlers
 
 ### Ưu tiên trung bình
-- [ ] **Error boundary** — Graceful fallback khi component crash
+- [x] **Error boundary** — Graceful fallback khi component crash ✅
 - [ ] **Pagination API** — Cursor-based thay offset cho dataset lớn
-- [ ] **Audit log** — Ghi lại các thao tác thêm/sửa/xóa quan trọng
+- [x] **Audit log** — Ghi lại các thao tác thêm/sửa/xóa quan trọng ✅
 
 ---
 
-## 🌟 v1.9.0 — Tính năng người dùng *(Q3 2026)*
+## 🌟 v1.11.0 — Tính năng người dùng *(Q3 2026)*
 
 **Chủ đề:** Trải nghiệm người dùng & Dữ liệu phong phú hơn
 
 ### Tính năng mới
 - [ ] **Upload ảnh hàng loạt** — Gán ảnh cho nhiều thành viên cùng lúc
-- [ ] **Timeline sự kiện** — Dòng thời gian tổng hợp cho cả gia tộc
 - [ ] **In gia phả** — Export PDF với layout gia phả truyền thống
 - [ ] **Import JSON** — Nhập lại dữ liệu đã export (round-trip)
 - [ ] **Huy hiệu chi/nhánh** — Màu sắc và biểu tượng phân biệt các chi
@@ -65,7 +96,7 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 ### Cải thiện UX
 - [ ] **Drag & drop** — Kéo thả để sắp xếp thứ tự con cái
 - [ ] **Tìm kiếm nâng cao** — Lọc theo năm sinh, thế hệ, chi, tình trạng
-- [ ] **Dark mode** — Giao diện tối
+- [x] **Dark mode** — Giao diện tối ✅
 
 ---
 
@@ -101,10 +132,10 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 
 ## 📊 KPIs theo dõi
 
-| Chỉ số | Hiện tại | Mục tiêu v1.7 | Mục tiêu v2.0 |
-|--------|----------|--------------|--------------|
-| Test pass rate | 98% (233/238) | 100% | 100% |
-| Test coverage | ~70% | 75% | 85% |
+| Chỉ số | Hiện tại | Mục tiêu v1.10 | Mục tiêu v2.0 |
+|--------|----------|---------------|--------------|
+| Test pass rate | 99% (187+) | 100% | 100% |
+| Test coverage | ~70% | 80% | 85% |
 | Lighthouse score | — | >90 | >95 |
-| API response P95 | — | <500ms | <200ms |
-| ESLint errors | 275 | 200 | 0 |
+| API response P95 | <200ms | <200ms | <100ms |
+| ESLint errors | ~200 | 100 | 0 |

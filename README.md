@@ -13,9 +13,12 @@ Phù hợp với người Việt Nam.
 - [Các tính năng chính](#các-tính-năng-chính)
 - [Demo](#demo)
 - [Hình ảnh Giao diện](#hình-ảnh-giao-diện)
+- [Tech Stack](#tech-stack)
+- [API](#api)
 - [Cài đặt và Chạy dự án](#cài-đặt-và-chạy-dự-án)
   - [Cách 1: Deploy nhanh lên Vercel](#cách-1-deploy-nhanh-lên-vercel)
   - [Cách 2: Chạy trên máy cá nhân](#cách-2-chạy-trên-máy-cá-nhân)
+- [Backup & Restore](#backup--restore)
 - [Tài khoản đầu tiên](#tài-khoản-đầu-tiên)
 - [Xử lý lỗi khi đăng ký](#xử-lý-lỗi-khi-đăng-ký)
 - [Phân quyền người dùng (User Roles)](#phân-quyền-người-dùng-user-roles)
@@ -25,22 +28,26 @@ Phù hợp với người Việt Nam.
 
 ## Các tính năng chính
 
-- **Sơ đồ trực quan**: Xem gia phả dạng Cây (Tree) và Sơ đồ tư duy (Mindmap).
-- **Tìm danh xưng**: Tự động xác định cách gọi tên (Bác, Chú, Cô, Dì...) chính xác.
-- **Quản lý thành viên**: Lưu trữ thông tin, avatar và sắp xếp thứ tự nhánh dòng họ.
+- **Sơ đồ trực quan**: Xem gia phả dạng Cây (Tree) và Sơ đồ tư duy (Mindmap). Thuật toán O(n) tối ưu hiệu năng cho gia phả lớn.
+- **Tìm danh xưng**: Tự động xác định cách gọi tên (Bác, Chú, Cô, Dì...) chính xác. Hỗ trợ 7 loại quan hệ: parent, step_parent, sibling, half_sibling, godparent, spouse, child.
+- **Tuổi mụ**: Hiển thị tuổi mụ (tuổi truyền thống Việt Nam) bên cạnh tuổi dương lịch.
+- **Quản lý thành viên**: Lưu trữ thông tin, avatar (tự động resize bằng sharp) và sắp xếp thứ tự nhánh dòng họ. Gắn thẻ ảnh (photo tags).
 - **Quản lý quan hệ**: Quản lý các mối quan hệ trong gia phả (hỗ trợ các trường hợp đặc biệt như đa thê, đa phu,...).
-- **Thống kê & Sự kiện**: Theo dõi ngày giỗ và các chỉ số nhân khẩu học của dòng họ.
-- **Quản lý mộ phần** *(v1.1)*: Lưu thông tin mộ, toạ độ GPS, ảnh mộ 360°, dòng thời gian an táng, nhắc Tết Thanh Minh.
-- **Bản đồ mộ phần** *(v1.1)*: Xem vị trí toàn bộ mộ trên bản đồ, nhóm theo nghĩa trang.
+- **Thống kê & Sự kiện**: Theo dõi ngày giỗ và các chỉ số nhân khẩu học của dòng họ. Stats aggregation tối ưu hiệu năng.
+- **Quản lý mộ phần** *(v1.1)*: Lưu thông tin mộ, toạ độ GPS, ảnh mộ 360°, dòng thời gian an táng, nhắc Tết Thanh Minh. Hỗ trợ xóa mộ (grave DELETE).
+- **Sinh phần** *(v1.9)*: Quản lý mộ chuẩn bị sẵn cho người còn sống (sinh phần / thọ phần).
+- **Bản đồ mộ phần** *(v1.1)*: Xem vị trí toàn bộ mộ trên bản đồ, nhóm theo nghĩa trang. Marker mã màu theo trạng thái, autocomplete tìm kiếm nghĩa trang.
 - **Trang tưởng niệm công khai** *(v1.1)*: Trang web công khai cho người đã mất, chia sẻ qua QR code.
-- **Sao lưu dữ liệu**: Xuất/nhập file JSON, CSV, GEDCOM để lưu trữ hoặc di chuyển dễ dàng.
+- **Export v2.0** *(v1.9)*: Xuất/nhập file JSON, CSV, GEDCOM 7.0, PDF, SVG. Hỗ trợ 40+ trường thông tin, bao gồm mộ phần và sự kiện. SVG export chất lượng cao cho in ấn.
+- **Backup/Restore** *(v1.9)*: Script `backup.sh` và `restore.sh` — pg_dump + S3 để sao lưu và khôi phục toàn bộ database.
 - **Bảo mật**: Phân quyền (Admin, Editor, Member) và bảo vệ dữ liệu bằng Supabase.
 - **Đa thiết bị**: Giao diện hiện đại, tối ưu cho cả máy tính và điện thoại.
 - **Đa ngôn ngữ** *(v1.5)*: Giao diện hỗ trợ Tiếng Việt, English, 中文 (next-intl)
-- **Bot Telegram / Zalo** *(v1.5)*: Mỗi nhánh họ có bot riêng — nhắc giỗ tự động, chat AI, tìm kiếm thành viên
-- **Nhắc Nhở Tự Động** *(v1.5)*: Cron job hàng ngày — nhắc lịch giỗ 3 lần (7 ngày/3 ngày/1 ngày trước), sinh nhật, sự kiện họ tộc
+- **Bot Telegram / Zalo** *(v1.5)*: Mỗi nhánh họ có bot riêng — nhắc giỗ tự động, chat AI, tìm kiếm thành viên. Telegram hỗ trợ CRUD đầy đủ *(v1.9)*.
+- **Thông báo đa kênh** *(v1.9)*: Email (Resend), Telegram bot, Firebase push notifications. Notification log API để theo dõi lịch sử.
+- **Email cron job** *(v1.9)*: Vercel cron job gửi nhắc nhở hàng ngày — giỗ, sinh nhật, sự kiện. Email mời thành viên mới.
 - **Tích Hợp AI** *(v1.5)*: Bot chat AI dùng OpenAI, Anthropic, OpenRouter hoặc LiteLLM. Hỗ trợ BYOK (tự nhập key riêng)
-- **Quản Lý Thuê Bao** *(v1.5)*: Super Admin quản lý plan Free/Pro/Enterprise cho từng gia đình
+- **Mô hình SaaS** *(v1.9)*: Gói Free/Pro với trang marketing và bảng giá. Super Admin quản lý plan cho từng gia đình.
 
 ## Demo
 
@@ -100,7 +107,7 @@ Bạn sẽ có một đường link website để sử dụng ngay.
 
 ## Cách 2: Chạy trên máy cá nhân
 
-Yêu cầu: máy đã cài [Node.js](https://nodejs.org/en) và [Bun](https://bun.sh/)
+Yêu cầu: máy đã cài [Node.js](https://nodejs.org/en) và [pnpm](https://pnpm.io/) (v10.31.0+)
 
 1. Clone hoặc tải project về máy.
 2. Đổi tên file `.env.example` thành `.env.local`.
@@ -131,16 +138,61 @@ ZALO_OA_SECRET="your-zalo-oa-app-secret"
 4. Cài thư viện
 
 ```bash
-bun install
+pnpm install
 ```
 
 5. Chạy dự án
 
 ```bash
-bun run dev
+pnpm dev
 ```
 
 Mở trình duyệt và truy cập: `http://localhost:3000`
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 16 (App Router, React 19 Server Components) |
+| Language | TypeScript (strict mode) |
+| Database | Supabase (PostgreSQL + Auth + Storage + RLS) |
+| ORM | Prisma (API layer) |
+| Styling | Tailwind CSS 4 (`@tailwindcss/postcss`) |
+| i18n | next-intl (vi, en, zh) |
+| Visualization | D3.js (family tree), Leaflet (cemetery maps) |
+| Image processing | sharp (avatar resize) |
+| Email | Resend |
+| Push notifications | Firebase Cloud Messaging |
+| Package manager | pnpm 10.31.0 (monorepo workspaces) |
+| Deployment | Vercel |
+
+## API
+
+The project exposes **30+ REST API endpoints** under `/api/v1/`, all requiring authentication:
+
+- `/api/v1/export` — Export v2.0: JSON, CSV, GEDCOM 7.0, PDF, SVG (40+ person fields, graves, events)
+- `/api/v1/persons`, `/api/v1/persons/[id]` — CRUD for family members
+- `/api/v1/me` — Current user profile
+- `/api/v1/notifications/send` — Multi-channel notification dispatch
+- `/api/v1/notifications/log` — Notification history
+- `/api/v1/stats` — Aggregated family statistics
+- Telegram & Zalo bot webhooks (`/api/telegram/`, `/api/zalo/`)
+
+## Backup & Restore
+
+Database backup/restore scripts are provided in `scripts/`:
+
+```bash
+# Backup database to local file + S3
+./scripts/backup.sh
+
+# Restore from a backup file
+./scripts/restore.sh <backup-file>
+```
+
+Both scripts use `pg_dump` and support S3 storage. Configure your Supabase connection string and S3 credentials in `.env.local` before running.
 
 ---
 

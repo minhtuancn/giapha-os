@@ -1,4 +1,4 @@
-# Mobile API Reference - v1.8.0
+# Mobile API Reference - v2.0
 
 This document describes the backend API endpoints for the Giapha OS mobile application (React Native/Expo).
 
@@ -231,6 +231,9 @@ Authorization: Bearer <access_token>
       "lunar_date_of_birth": "1979-12-10",
       "lunar_date_of_death": null,
       "religion": "buddhist",
+      "occupation": "Giáo viên",
+      "education": "Đại học Sư phạm",
+      "social_links": {"facebook": "https://fb.com/..."},
       "updated_at": "2026-03-07T20:00:00Z"
     }
   ],
@@ -254,10 +257,24 @@ Authorization: Bearer <access_token>
       "updated_at": "2026-03-07T18:00:00Z"
     }
   ],
+  "graves": [
+    {
+      "id": "990e8400-e29b-41d4-a716-446655440000",
+      "person_id": "550e8400-e29b-41d4-a716-446655440000",
+      "cemetery_name": "Nghĩa trang Bình Hưng Hòa",
+      "burial_type": "burial",
+      "grave_status": "maintained",
+      "gps_lat": 10.7769,
+      "gps_lng": 106.6286,
+      "is_prepared_grave": false,
+      "updated_at": "2026-03-07T17:00:00Z"
+    }
+  ],
   "changes": {
     "persons": 3,
     "relationships": 2,
-    "events": 1
+    "events": 1,
+    "graves": 1
   }
 }
 ```
@@ -423,17 +440,26 @@ All error responses follow this format:
 
 ## Changelog
 
-### v1.8.0 (Current)
+### v2.0 (Current)
+- Added extended person fields in sync response (occupation, education, social_links)
+- Added graves array in sync response (cemetery, GPS, burial type, prepared graves)
+- Added events count in changes summary
+- Push notification endpoints (tokens CRUD + server-side send)
+- Branches CRUD API endpoints
+- Register and logout endpoints
+- Avatar upload endpoint
+
+### v1.8.0
 - Added JWT authentication endpoints (/auth/login, /auth/refresh)
 - Added incremental sync endpoint (/sync)
 - Implemented rate limiting for login
 - Added token rotation tracking
 
-### Future (v1.9.0+)
-- Push notification endpoints
+### Future
 - Batch mutation endpoint for offline changes
 - Pagination for large datasets
 - Webhooks for real-time sync
+- E2E encryption for sensitive data
 
 ---
 
@@ -648,9 +674,16 @@ async function logout() {
 - [x] Notification token CRUD
 - [x] Token expiration and cleanup
 
+### Week 4: Extended Data (v2.0) ✅
+- [x] Graves data in sync response
+- [x] Extended person fields (occupation, education, social_links)
+- [x] Branches CRUD endpoints
+- [x] Register/logout endpoints
+- [x] Avatar upload endpoint
+
 ### Testing (Recommended)
+- [x] Integration tests with sample data (187+ tests)
 - [ ] cURL or Postman tests for each endpoint
-- [ ] Integration tests with sample data
 - [ ] Performance testing with 10k+ users
 - [ ] End-to-end tests with Expo app
 

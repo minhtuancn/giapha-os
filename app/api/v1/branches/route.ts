@@ -4,15 +4,15 @@ import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
-  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
 }
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
 }
 
 export async function OPTIONS(request: Request) {
-  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
 }
 
 export async function GET(request: NextRequest) {
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = new URL(request.url);
-    const limit = parseInt(url.searchParams.get("limit") || "1000");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 10000);
     const orderBy = url.searchParams.get("order_by") || "display_order";
 
     const db = getDb();
@@ -42,6 +42,30 @@ export async function GET(request: NextRequest) {
     return jsonResponse(request, { branches: branches || [] });
   } catch (err) {
     console.error("Error fetching branches:", err);
+    return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  if (auth.userRole === "member") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+
+  try {
+    const body = await request.json();
+    const { name } = body;
+    if (!name) return errorResponse(request, "Branch name required", "VALIDATION_ERROR", 400);
+
+    const db = getDb();
+    const { data, error } = await db.from("branches").insert([{
+      name,
+      description: body.description || null,
+      display_order: body.display_order || 0,
+    }]).select("*").single();
+
+    if (error) return errorResponse(request, "Failed to create branch", "DB_ERROR", 500);
+    return jsonResponse(request, { branch: data }, 201);
+  } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }
 }

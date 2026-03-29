@@ -113,7 +113,8 @@ export class GiaphaOSApiClient {
     branches: Branch[];
   }> {
     const params = since ? { since } : {};
-    const response = await this.client.get<ApiResponse>('/sync', { params });
+    type SyncData = { persons: Person[]; relationships: Relationship[]; custom_events: CustomEvent[]; branches: Branch[] };
+    const response = await this.client.get<ApiResponse<SyncData>>('/sync', { params });
 
     if (!response.data.success || !response.data.data) {
       throw new ApiError('SYNC_FAILED', 400, 'Sync failed');

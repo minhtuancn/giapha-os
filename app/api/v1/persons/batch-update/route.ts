@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
@@ -14,7 +15,7 @@ export async function OPTIONS(request: Request) {
   return new Response(null, { status: 204, headers: getCorsHeaders(request, "PATCH, OPTIONS") });
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(request: NextRequest) {
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);

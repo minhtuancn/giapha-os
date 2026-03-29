@@ -88,17 +88,10 @@ export async function POST(request: Request) {
     const db = getDb();
 
     // Verify both persons exist
-    const { data: personA } = await db
-      .from("persons")
-      .select("id")
-      .eq("id", person_a)
-      .single();
-
-    const { data: personB } = await db
-      .from("persons")
-      .select("id")
-      .eq("id", person_b)
-      .single();
+    const [{ data: personA }, { data: personB }] = await Promise.all([
+      db.from("persons").select("id").eq("id", person_a).single(),
+      db.from("persons").select("id").eq("id", person_b).single(),
+    ]);
 
     if (!personA || !personB) {
       return errorResponse(

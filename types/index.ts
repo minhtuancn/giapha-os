@@ -384,11 +384,13 @@ export interface CustomEvent {
 // ============================================================
 // Notification Tokens
 // ============================================================
+export type NotificationPlatform = "ios" | "android" | "web";
+
 export interface NotificationToken {
   id: string;
   user_id: string;
   token: string;
-  platform: string;
+  platform: NotificationPlatform;
   device_name?: string | null;
   is_active: boolean;
   last_used_at?: string | null;

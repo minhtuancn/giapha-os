@@ -8,10 +8,6 @@ import MemberDetailModal from "@/components/MemberDetailModal";
 import ViewToggle from "@/components/ViewToggle";
 import { useSearchParams } from "next/navigation";
 
-interface PageProps {
-  searchParams?: Promise<{ view?: string; rootId?: string }>;
-}
-
 export default function FamilyTreePage() {
   const searchParams = useSearchParams();
   const rootId = searchParams.get("rootId");
@@ -21,7 +17,7 @@ export default function FamilyTreePage() {
   const [persons, setPersons] = useState<any[]>([]);
   const [relationships, setRelationships] = useState<any[]>([]);
   const [branches, setBranches] = useState<any[]>([]);
-  const [userPrefs, setUserPrefs] = useState<any>(null);
+  const [_userPrefs, setUserPrefs] = useState<any>(null);
   const [finalRootId, setFinalRootId] = useState<string | undefined>();
   const [canEdit, setCanEdit] = useState(false);
 

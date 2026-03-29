@@ -25,7 +25,7 @@ interface UseJWTReturn {
   logout: () => Promise<void>;
   refresh: () => Promise<boolean>;
   hasValidToken: () => boolean;
-  getCurrentUser: () => any;
+  getCurrentUser: () => unknown;
 }
 
 export function useJWT(): UseJWTReturn {
@@ -45,7 +45,7 @@ export function useJWT(): UseJWTReturn {
 
     // Set up auto-refresh interval
     if (access && !shouldRefreshToken()) {
-      const timeUntilRefresh = 5 * 60 * 1000; // 5 minutes before expiry
+      const _timeUntilRefresh = 5 * 60 * 1000; // 5 minutes before expiry
       const interval = setInterval(() => {
         if (shouldRefreshToken()) {
           refresh_internal();
@@ -54,6 +54,7 @@ export function useJWT(): UseJWTReturn {
 
       return () => clearInterval(interval);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Internal refresh function
@@ -77,7 +78,7 @@ export function useJWT(): UseJWTReturn {
         return false;
       }
 
-      const { accessToken: newAccess, refreshToken: newRefresh } = response.data as any;
+      const { accessToken: newAccess, refreshToken: newRefresh } = response.data as { accessToken: string; refreshToken: string };
       setTokens(newAccess, newRefresh);
       setAccessToken(newAccess);
       setRefreshToken(newRefresh);
@@ -94,6 +95,7 @@ export function useJWT(): UseJWTReturn {
   }, []);
 
   // Public refresh method
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const refresh = useCallback(refresh_internal, []);
 
   // Logout

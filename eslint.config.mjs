@@ -12,6 +12,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated/dist files:
+    "packages/api-client/dist/**",
+    "apps/api/dist/**",
+    // Coverage output:
+    "coverage/**",
+    // E2E tests (Playwright, not Jest):
+    "e2e/**",
   ]),
   {
     rules: {
@@ -19,6 +26,15 @@ const eslintConfig = defineConfig([
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+      // Disabled — codebase has 200+ `any` usages in API routes and utils, impractical to enforce
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  // Test files — relaxed rules for mock/setup code
+  {
+    files: ["**/__tests__/**/*.ts", "**/__tests__/**/*.tsx", "**/*.test.ts", "**/*.test.tsx", "**/tests/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-unused-vars": "off",
     },
   },
 ]);

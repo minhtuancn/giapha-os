@@ -51,7 +51,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
 
       setPhotos(withUrls);
       setLoading(false);
-    } catch (err) {
+    } catch {
       setError("Không thể tải ảnh.");
       setLoading(false);
     }

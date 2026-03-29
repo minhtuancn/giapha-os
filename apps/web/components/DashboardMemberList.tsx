@@ -2,7 +2,7 @@
 
 import { bulkDeleteMembers } from "@/app/actions/member";
 import PersonCard from "@/components/PersonCard";
-import VerticalText from "@/components/VerticalText";
+
 import { Branch, Person, Relationship } from "@/types";
 import {
   ArrowUpDown,

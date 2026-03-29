@@ -6,8 +6,8 @@ import { FastifyInstance } from 'fastify';
 
 const prisma = new PrismaClient();
 let app: FastifyInstance;
-let testUserEmail = `test-${Date.now()}@example.com`;
-let testUserPassword = 'TestPassword123!';
+const testUserEmail = `test-${Date.now()}@example.com`;
+const testUserPassword = 'TestPassword123!';
 let accessToken: string;
 let refreshToken: string;
 

@@ -56,7 +56,7 @@ export default async function DashboardLaunchpad() {
   const t = await getTranslations("dashboardFeatures");
   const ts = await getTranslations("stats");
   const tt = await getTranslations("time");
-  const ta = await getTranslations("actions");
+  const _ta = await getTranslations("actions");
   const td = await getTranslations("dashboard");
   const tm = await getTranslations("members");
 

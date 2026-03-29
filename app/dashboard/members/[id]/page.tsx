@@ -50,7 +50,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
     .eq("person_id", id)
     .maybeSingle();
   const graveRecord = graveData;
-  const isDeceased = person.is_deceased;
+  const _isDeceased = person.is_deceased;
 
   // Fetch persons list for caretaker/branch_head selects (editor+ only)
   let persons: Array<{ id: string; full_name: string }> = [];

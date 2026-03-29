@@ -1,7 +1,7 @@
 import config from "@/app/config";
 import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
-import { ArrowLeft, TreePine, Users } from "lucide-react";
+import { ArrowLeft, TreePine } from "lucide-react";
 import Link from "next/link";
 import KinshipFinder from "@/components/KinshipFinder";
 

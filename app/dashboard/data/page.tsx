@@ -20,7 +20,7 @@ export default function DataManagementPage() {
           return;
         }
         setIsAdmin(true);
-      } catch (err) {
+      } catch {
         router.push("/dashboard");
       } finally {
         setLoading(false);

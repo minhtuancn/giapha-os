@@ -81,7 +81,7 @@ export default function FamilyTree({
         }
       });
     };
-    let rafId = requestAnimationFrame(positionLabels);
+    const rafId = requestAnimationFrame(positionLabels);
     return () => cancelAnimationFrame(rafId);
   }, [roots, personsMap, relationships, showAvatar, scale, hideRes, hideDau, hideMales, hideFemales]);
 
@@ -254,7 +254,7 @@ export default function FamilyTree({
     };
     roots.forEach((root) => collectGenerations(root.id, 0));
     return labels;
-  }, [roots, personsMap, adj, hideRes, hideDau, hideMales, hideFemales]);
+  }, [roots, personsMap, adj]);
 
   if (roots.length === 0)
     return (

@@ -39,15 +39,20 @@ export function UserProvider({
   useEffect(() => {
     if (!jwtLoading) {
       if (hasValidToken() && user && profile) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setValidatedUser({
           id: user.id,
           email: user.email,
         });
+         
         setValidatedProfile(profile);
       } else if (!hasValidToken()) {
+         
         setValidatedUser(null);
+         
         setValidatedProfile(null);
       }
+       
       setIsLoading(false);
     }
   }, [jwtLoading, hasValidToken, user, profile]);

@@ -3,9 +3,6 @@
 import { getDb } from "@/lib/db";
 import {
   Relationship,
-  GraveRecord,
-  GraveEvent,
-  FamilyEvent,
   Religion,
   MaritalStatus,
   PrivacyLevel,

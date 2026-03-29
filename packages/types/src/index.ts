@@ -93,13 +93,13 @@ export interface CustomEvent {
 // API Responses
 // ============================================================================
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   error?: {
     code: string;
     message: string;
-    details?: Record<string, any>;
+    details?: Record<string, unknown>;
   };
   meta?: {
     timestamp: string;
@@ -142,7 +142,7 @@ export class ApiError extends Error {
     public code: string,
     public status: number,
     message: string,
-    public details?: Record<string, any>
+    public details?: Record<string, unknown>
   ) {
     super(message);
     this.name = 'ApiError';

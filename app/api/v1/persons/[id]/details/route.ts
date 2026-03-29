@@ -1,4 +1,6 @@
+import { NextRequest } from "next/server";
 import { validateApiKey } from "@/utils/validateApiKey";
+import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -15,12 +17,16 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await validateApiKey(request);
-  if (!auth.valid) {
-    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  let authValid = false;
+  const jwtAuth = await verifyAuth(request);
+  if (jwtAuth.valid) { authValid = true; }
+  else {
+    const apiAuth = await validateApiKey(request);
+    if (apiAuth.valid) { authValid = true; }
+    else { return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401); }
   }
 
   try {
@@ -52,12 +58,16 @@ export async function GET(
 }
 
 export async function PATCH(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await validateApiKey(request);
-  if (!auth.valid) {
-    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  let authValid = false;
+  const jwtAuth = await verifyAuth(request);
+  if (jwtAuth.valid) { authValid = true; }
+  else {
+    const apiAuth = await validateApiKey(request);
+    if (apiAuth.valid) { authValid = true; }
+    else { return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401); }
   }
 
   try {

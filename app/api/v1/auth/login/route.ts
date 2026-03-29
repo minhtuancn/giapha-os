@@ -29,6 +29,9 @@ import * as crypto from "crypto";
  * Persists across serverless cold starts (unlike in-memory Map).
  * Falls back to in-memory if DB table is unavailable.
  */
+// NOTE: In-memory fallback is per-process and resets on cold start in serverless.
+// DB-backed rate limiting via login_attempts table is the primary mechanism.
+// If login_attempts table doesn't exist, rate limiting is best-effort only.
 const fallbackStore = new Map<string, { count: number; resetAt: number }>();
 
 async function checkRateLimit(

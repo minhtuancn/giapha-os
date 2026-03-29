@@ -5,6 +5,69 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi nhận t�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [1.9.5] - 2026-03-29
+
+### Thêm mới (Phase 5 & 6)
+- **SVG export** — Xuất sơ đồ gia phả dạng SVG chất lượng cao cho in ấn
+- **Prisma model** — Cập nhật Prisma schema đồng bộ với DB, resolve PrismaAdapter module loading cho Turbopack
+- **Stats aggregation** — API thống kê tổng hợp, tối ưu hiệu năng truy vấn
+- **Notification log API** — Endpoint theo dõi lịch sử thông báo đã gửi
+- **Photo tags** — Gắn thẻ thành viên trong ảnh gia phả
+- **Cemetery autocomplete** — Tìm kiếm nghĩa trang gợi ý tự động trên bản đồ mộ phần
+- **Tree O(n)** — Tối ưu thuật toán render sơ đồ cây xuống O(n)
+- **ResizeObserver** — Fix memory leak khi resize sơ đồ cây
+
+### Sửa lỗi (Audit)
+- **Auth bypass** — Sửa lỗi cross-domain login, dùng relative URL cho API client
+- **Schema sync** — Loại bỏ cột không tồn tại khỏi profiles query trong login route
+- **Missing types** — Bổ sung TypeScript types thiếu cho notification và export
+- **Supabase dependency** — Loại bỏ dependency Supabase khỏi UserProvider context
+
+### Bảo mật
+- Sửa lỗi auth bypass khi gọi API cross-domain
+- Đồng bộ schema query với database thực tế
+
+---
+
+## [1.9.4] - 2026-03-25
+
+### Thêm mới (Phase 1–4)
+
+#### Phase 1: Security & Data
+- **Backup/Restore** — Script `backup.sh` và `restore.sh` (pg_dump + S3)
+- **Zalo fix** — Sửa lỗi xác thực webhook Zalo OA
+- **Avatar cleanup** — Tự động dọn avatar cũ khi upload mới (giải phóng storage)
+
+#### Phase 2: Export v2.0
+- **Export v2.0** — Hỗ trợ JSON, CSV, GEDCOM 7.0, PDF, SVG
+- **40+ fields** — Xuất đầy đủ thông tin cá nhân, mộ phần, sự kiện
+- **GEDCOM 8 tags** — Hỗ trợ các tag GEDCOM mở rộng cho mộ phần và sinh phần
+
+#### Phase 3: Core Features
+- **Kinship 7 loại** — Mở rộng tính danh xưng: parent, step_parent, sibling, half_sibling, godparent, spouse, child
+- **Sinh phần** — Quản lý mộ chuẩn bị sẵn cho người còn sống
+- **Grave DELETE** — API xóa mộ phần
+- **Lunar picker** — Bộ chọn ngày âm lịch cải tiến
+- **Tuổi mụ** — Hiển thị tuổi truyền thống Việt Nam
+
+#### Phase 4: Bot & Notifications
+- **Telegram CRUD** — Bot Telegram hỗ trợ thêm/sửa/xóa/xem thành viên
+- **Push multi-channel** — Thông báo đa kênh: Email (Resend), Telegram, Firebase push
+- **Cron job** — Vercel cron gửi email nhắc nhở hàng ngày (giỗ, sinh nhật, sự kiện)
+- **Invitation email** — Gửi email mời thành viên tham gia gia phả
+
+### Sửa lỗi
+- Sửa lỗi Zalo webhook HMAC validation
+- Fix avatar storage leak khi upload nhiều lần
+
+### Hạ tầng
+- Migrate notifications/send sang DatabaseAdapter (bỏ dependency Supabase trực tiếp)
+- Thêm script backup/restore vào `scripts/`
+- **SaaS model** — Trang marketing với bảng giá Free/Pro
+- **Bản đồ mộ phần** — Marker mã màu theo trạng thái, GPS coordinates
+
+---
+
 ## [1.7.0-rc.1] - 2026-03-11
 
 ### Bảo mật

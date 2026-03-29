@@ -263,6 +263,35 @@ expires_at, last_used_at, created_at
 
 ## 🔄 Recent Database Changes (v1.7.0+)
 
+### v1.9.5: Custom Events Foreign Keys
+**File:** `docs/migrations/v1.9.5_custom_events_fk.sql`
+
+- Added `person_id` FK to `custom_events` (nullable, references `persons`)
+- Added `branch_id` FK to `custom_events` (nullable, references `branches`)
+- Allows custom events to be linked to specific persons or branches
+
+### v1.9.4: Sinh Phan (Prepared Graves)
+**File:** `docs/migrations/v1.9.4_sinh_phan.sql`
+
+- Added `is_prepared` (BOOLEAN, default false) to `graves` table
+- Supports "sinh phan" (prepared grave for living person) — a Vietnamese tradition
+- When `is_prepared = true`, the grave record belongs to a living person
+
+### v1.9.2: Reminder Logs Fix
+**File:** `docs/migrations/v1.9.2_reminder_logs_fix.sql`
+
+- Renamed `person_id` to `subject_id` in `reminder_logs` table
+- Better reflects that reminders can target entities beyond persons
+
+### Prisma Schema Updates (v1.9+)
+- **NotificationToken** model added to Prisma schema (push notification device tokens)
+- **12 extended person fields** now managed via Prisma (saint_name, religion, career, education, ethnicity, nationality, id_number, id_issue_date, id_issue_place, marriage_date, marriage_place, cause_of_death)
+
+### New TypeScript Types (v1.9+)
+- **PersonDetailsPrivate** — typed interface for person_details_private table
+- **CustomEvent** — typed interface for custom_events with person_id/branch_id FKs
+- **NotificationToken** — typed interface for push notification tokens
+
 ### v1.7.1: Lunar Events Enhancement
 **File:** `docs/migrations/v1.7.1_custom_events_lunar.sql`
 
@@ -364,6 +393,10 @@ SELECT * FROM persons WHERE family_id = current_family_id
 
 | Version | Date | Changes | Files |
 |---------|------|---------|-------|
+| v1.9.5 | Mar 2026 | Custom events FK (person_id, branch_id) | migration v1.9.5 |
+| v1.9.4 | Mar 2026 | Sinh phan: is_prepared field in graves | migration v1.9.4 |
+| v1.9.2 | Mar 2026 | Fix reminder_logs person_id -> subject_id | migration v1.9.2 |
+| v1.9.0 | Mar 2026 | NotificationToken in Prisma, 12 extended person fields, 3 new TS types | Prisma schema, types/index.ts |
 | v1.7.1 | Mar 2026 | Lunar events (lunar_month/day in custom_events) | migration v1.7.1, utils/eventHelpers.ts |
 | v1.7.0 | Mar 2026 | PDF branch export, family groups, vertical name, print | FamilyBookExport, BaseToolbar |
 | v1.6 | Feb 2026 | Email notifications (Resend), advanced search | app/api/email, components |

@@ -1,6 +1,6 @@
 # 🗺️ Roadmap — Kế Hoạch Phát Triển Tương Lai
 
-> Trạng thái: **v1.5.3 Released** — Security & Reliability. 0 open issues. v1.6.0 đang lên kế hoạch.
+> Trạng thái: **v1.9.5 Released** — Security & Polish. Xem [Changelog](Changelog.md) cho chi tiết.
 
 ---
 
@@ -84,28 +84,58 @@
 | #97 | ✅ Import data: validation toàn diện (UUID, types, referential integrity, limits) |
 | #98 | 📊 Reminder Logs admin page `/admin/reminder-logs` + `error_message` column |
 
+### ✅ v1.9.4 — Export, Notifications & Performance (Đã hoàn thành)
+
+| Tính năng | Trạng thái |
+|-----------|------------|
+| 🪦 Sinh phần (prepared graves) cho người còn sống | ✅ |
+| 🔔 Multi-channel notifications (Email/Telegram/Firebase) | ✅ |
+| 💾 Backup/restore scripts (`scripts/backup.sh`, `scripts/restore.sh`) | ✅ |
+| 🖼️ SVG export cây gia phả | ✅ |
+| 📄 Extended GEDCOM export (religion, occupation, graves) | ✅ |
+| 🧬 Kinship extended types (step_parent, half_sibling, godparent, adopted) | ✅ |
+| 🏘️ Cemetery autocomplete trong form mộ phần | ✅ |
+| 📊 Stats aggregation nâng cao (tuổi, tôn giáo, hôn nhân, theo chi) | ✅ |
+| 🌙 Dark mode full coverage cho tất cả pages/components | ✅ |
+| 🌐 i18n expansion (+97 keys) | ✅ |
+
+### ✅ v1.9.5 — Security & Polish (Đã hoàn thành)
+
+| Tính năng | Trạng thái |
+|-----------|------------|
+| 🔒 Auth bypass fix + schema sync + missing types | ✅ |
+| 🧓 Tuổi mụ (Vietnamese lunar age) trên PersonCard | ✅ |
+| 📝 Extended person fields (occupation, education, social links) | ✅ |
+| 💰 Free tier plan limits + UpgradePrompt modal | ✅ |
+| 🖼️ Avatar upload endpoint (sharp resize ≤600x600) | ✅ |
+| 🐳 Docker self-hosted stack + CI/CD pipeline | ✅ |
+| ♿ Error boundaries, responsive maps, a11y improvements | ✅ |
+
 ---
 
 ## 🚀 Phase 7+ — Tiếp Theo
 
 ### 🔔 Notifications Nâng Cao
-- [ ] Push notifications (Web Push API) — nhận thông báo ngay trên trình duyệt
+- [x] Push notifications (Firebase) — nhận thông báo trên mobile ✅
+- [x] Telegram Bot integration ✅
 - [ ] Webhook tùy chỉnh — gửi HTTP POST khi có sự kiện
-- [ ] Telegram Bot integration
+- [ ] Web Push API — nhận thông báo trên trình duyệt desktop
 
 ### 🌳 Cây Gia Phả Nâng Cao
 - [ ] Highlight nhánh gia đình khi hover
 - [ ] Tìm kiếm và focus vào node trên tree
 - [ ] Thu gọn/mở rộng nhánh (collapse/expand subtree)
-- [ ] Chế độ xem theo nhánh riêng (filter by branch)
+- [x] Chế độ xem theo nhánh riêng (filter by branch) ✅
 
 ### 👤 Hồ Sơ Thành Viên
 - [ ] Nhiều ảnh đại diện theo thời kỳ (trẻ em, thanh niên, già)
 - [ ] Video ngắn đính kèm
-- [ ] Link liên kết với hồ sơ mạng xã hội
+- [x] Link liên kết với hồ sơ mạng xã hội ✅
 - [ ] QR code danh thiếp điện tử
 
 ### 🪦 Grave Module Nâng Cao
+- [x] Sinh phần (prepared graves) cho người còn sống ✅
+- [x] Cemetery autocomplete ✅
 - [ ] So sánh / hiển thị nhiều mộ trên cùng bản đồ
 - [ ] Xem mộ 3D (Three.js / model upload)
 - [ ] Chia sẻ link tưởng niệm qua mạng xã hội (đã có OG tags)
@@ -198,13 +228,13 @@ Checklist tốt cho một feature request:
 
 ---
 
-## 🔮 v1.6.0 — Phase 12 (Kế Hoạch)
+## 🔮 v2.0.0 — Kế Hoạch Tiếp Theo
 
 | Tính năng | Mô tả |
 |-----------|-------|
-| 📱 PWA | Cài đặt như app trên điện thoại, offline cache |
-| 🌙 Dark Mode | Chế độ tối / sáng |
-| 🖨️ Print Mode | Xuất cây gia phả PDF A3/A2 |
-| 🗺️ Map View | Bản đồ gốc địa lý (quê quán, nơi sinh) |
-| 🔌 Public API | REST API + API key management |
-| 🤖 Bot Enhancement | Hỗ trợ nhóm Telegram native, WhatsApp |
+| 🏢 Multi-tenant | Mỗi dòng họ có database/subdomain riêng |
+| 📱 Mobile App | React Native iOS/Android native |
+| 🤖 AI nhận diện ảnh | Tự động tag thành viên trong ảnh gia đình |
+| 🔌 Zalo Mini App | Tra cứu gia phả trong Zalo |
+| 📖 Xuất sách gia phả PDF | LaTeX template cho in ấn chuyên nghiệp |
+| 🌏 Thêm ngôn ngữ | Khmer, Lào, Thái (Southeast Asia) |

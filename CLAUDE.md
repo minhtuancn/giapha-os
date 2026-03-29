@@ -40,7 +40,8 @@ pnpm test:coverage              # Coverage report (70% threshold)
 ### Key Directories
 - `app/` — Next.js App Router pages and API routes
 - `app/dashboard/` — Protected routes (members, lineage, events, settings, etc.)
-- `app/api/v1/` — Public REST API (30+ endpoints, requires auth)
+- `app/api/v1/` — Public REST API (36+ endpoints, requires auth)
+- `app/api/cron/` — Cron jobs (reminders, triggered by Vercel Cron with `CRON_SECRET`)
 - `app/api/telegram/`, `app/api/zalo/` — Bot webhooks
 - `components/` — React components (50+)
 - `utils/supabase/` — Supabase client factories (`client.ts` for browser, `server.ts` for SSR)
@@ -92,3 +93,5 @@ import { createClient } from '@/utils/supabase/server'
 3. **Only `NEXT_PUBLIC_` prefixed env vars** are available in browser code
 4. **Kinship calculation** handles up to 9 ancestor / 8 descendant levels only
 5. **Pre-build step** runs `cd apps/api && npx prisma generate` — Prisma client must be generated before build
+6. **Cron endpoint** `GET /api/cron/reminders` requires `CRON_SECRET` env var — missing value causes 401 errors on scheduled reminder processing
+7. **Backup scripts** in `scripts/` directory — run manually or via cron for database backups; ensure `SUPABASE_SERVICE_ROLE_KEY` is set

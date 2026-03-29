@@ -358,6 +358,221 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 
 ---
 
+## Grave Endpoints
+
+### DELETE /api/v1/graves/[id]
+**Description:** Delete a grave record
+**Auth:** Required (admin only)
+**Response (204):** No content
+
+---
+
+## Notification Endpoints
+
+### POST /api/v1/notifications/send
+**Description:** Send notifications via multiple channels (Email, Telegram, Firebase push)
+**Auth:** Required (editor+)
+**Request:**
+```json
+{
+  "person_id": "uuid",
+  "channels": ["email", "telegram", "firebase"],
+  "message": "Notification content",
+  "type": "birthday|death_anniversary|custom"
+}
+```
+
+**Response (200):**
+```json
+{
+  "sent": ["email", "telegram"],
+  "failed": [],
+  "total_sent": 2
+}
+```
+
+**Note:** Rewritten to support multi-channel delivery. Each channel is attempted independently; partial success is possible.
+
+---
+
+### GET /api/v1/notifications/logs
+**Description:** View notification delivery logs (with person name join)
+**Auth:** Required (admin only)
+**Query Parameters:**
+- `limit` (optional): Records per page (default 50)
+- `offset` (optional): Pagination offset
+- `status` (optional): Filter by status (sent|failed|bounced)
+
+**Response (200):**
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "reminder_type": "birthday",
+      "subject_id": "uuid",
+      "person_name": "Nguyen Van A",
+      "status": "sent",
+      "delivery_channel": "email",
+      "sent_at": "2026-03-29T10:00:00Z"
+    }
+  ],
+  "total": 25
+}
+```
+
+**Note:** Enhanced with person name join via subject_id -> persons table.
+
+---
+
+### POST /api/v1/notifications/tokens
+**Description:** Register a push notification token (Firebase)
+**Auth:** Required (any authenticated user)
+**Request:**
+```json
+{
+  "token": "firebase-device-token",
+  "platform": "web|android|ios"
+}
+```
+
+---
+
+## Telegram Bot CRUD Endpoints
+
+### POST /api/v1/telegram-bot
+**Description:** Register a new Telegram bot for a branch
+**Auth:** Required (admin only)
+**Request:**
+```json
+{
+  "branch_id": "uuid",
+  "bot_token": "123456:ABC-DEF..."
+}
+```
+
+**Response (201):**
+```json
+{
+  "id": "uuid",
+  "branch_id": "uuid",
+  "platform": "telegram",
+  "is_active": true,
+  "webhook_url": "https://..."
+}
+```
+
+---
+
+### GET /api/v1/telegram-bot
+**Description:** List all Telegram bots for the family
+**Auth:** Required (admin only)
+**Response (200):**
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "branch_id": "uuid",
+      "platform": "telegram",
+      "is_active": true
+    }
+  ]
+}
+```
+
+---
+
+### PATCH /api/v1/telegram-bot
+**Description:** Update a Telegram bot configuration
+**Auth:** Required (admin only)
+**Request:**
+```json
+{
+  "id": "uuid",
+  "bot_token": "new-token",
+  "is_active": false
+}
+```
+
+---
+
+### DELETE /api/v1/telegram-bot
+**Description:** Remove a Telegram bot
+**Auth:** Required (admin only)
+**Request:**
+```json
+{
+  "id": "uuid"
+}
+```
+
+**Response (204):** No content
+
+**Note:** Telegram bot CRUD endpoints rewritten from previous 501 (Not Implemented) stubs.
+
+---
+
+## Cron Endpoints
+
+### GET /api/cron/reminders
+**Description:** Process and send scheduled reminders (birthday, death anniversary, custom events)
+**Auth:** `CRON_SECRET` header (Vercel Cron)
+**Schedule:** Configured in `vercel.json` (daily)
+
+**Response (200):**
+```json
+{
+  "processed": 15,
+  "sent": 12,
+  "failed": 3,
+  "skipped": 0
+}
+```
+
+**Note:** Not called by users directly. Triggered by Vercel Cron scheduler.
+
+---
+
+## Export Endpoints
+
+### GET /api/v1/export
+**Description:** Export family data in v2.0 format
+**Auth:** Required (editor+)
+**Query Parameters:**
+- `branch_id` (optional): Filter by branch
+- `format` (optional): `json` (default) or `csv`
+
+**Response (200):**
+```json
+{
+  "version": "2.0",
+  "persons": [...],
+  "relationships": [...],
+  "graves": [...],
+  "grave_events": [...],
+  "family_events": [...],
+  "exported_at": "2026-03-29T10:00:00Z"
+}
+```
+
+**Note:** v2.0 format now includes graves, grave_events (maintenance), and family_events collections.
+
+---
+
+## Auth Changes (Recent)
+
+The following endpoints have updated authentication requirements:
+
+| Endpoint | Previous Auth | Current Auth |
+|----------|--------------|--------------|
+| `POST /api/v1/relationships` | JWT (any role) | JWT + editor/admin role |
+| `DELETE /api/v1/relationships/[id]` | JWT (any role) | JWT + editor/admin role |
+| `PATCH /api/v1/persons/batch-update` | JWT (any role) | JWT + editor/admin role |
+| `GET /api/v1/persons/[id]/details` | API key or JWT | JWT only (no API key) |
+
+---
+
 ## Error Responses
 
 ### 400 Bad Request
@@ -565,6 +780,6 @@ npm test -- --watch        # Watch mode
 
 ---
 
-**Last Updated:** March 8, 2026  
-**Phase:** 4 (Testing & Documentation)  
+**Last Updated:** March 29, 2026
+**Phase:** 4 (Testing & Documentation)
 **Status:** 🚀 Ready for Production Deployment

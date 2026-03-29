@@ -175,6 +175,215 @@ X-API-Key: giapha_xxxx
 
 ---
 
+### POST /api/v1/auth/login
+
+Đăng nhập và nhận JWT token.
+
+**Request:**
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+**Response:**
+```json
+{
+  "user": { "id": "uuid", "email": "user@example.com", "role": "admin" },
+  "access_token": "eyJhbGc...",
+  "refresh_token": "uuid"
+}
+```
+
+---
+
+### POST /api/v1/auth/refresh
+
+Refresh token đã hết hạn.
+
+**Request:**
+```json
+{ "refresh_token": "uuid" }
+```
+
+**Response:**
+```json
+{ "access_token": "eyJhbGc...", "expires_in": 900 }
+```
+
+---
+
+### GET /api/v1/persons
+
+Lấy danh sách persons (JWT auth). Hỗ trợ `q`, `limit`, `offset`.
+
+```http
+GET /api/v1/persons?q=Nguyễn&limit=50&offset=0
+Authorization: Bearer eyJhbGc...
+```
+
+---
+
+### POST /api/v1/persons
+
+Tạo person mới (editor+).
+
+```http
+POST /api/v1/persons
+Authorization: Bearer eyJhbGc...
+Content-Type: application/json
+```
+
+---
+
+### GET /api/v1/persons/:id
+
+Lấy chi tiết person (JWT auth).
+
+---
+
+### PATCH /api/v1/persons/:id
+
+Cập nhật person (editor+). Gửi partial JSON.
+
+---
+
+### DELETE /api/v1/persons/:id
+
+Xóa person (admin only).
+
+---
+
+### GET /api/v1/persons/:id/details
+
+Lấy thông tin riêng tư (notes, contact, occupation) — role-based.
+
+---
+
+### PATCH /api/v1/persons/:id/details
+
+Cập nhật thông tin riêng tư (editor+).
+
+---
+
+### GET /api/v1/persons/:id/relationships
+
+Lấy quan hệ enriched + bidirectional của person (JWT auth).
+
+---
+
+### GET /api/v1/persons/search
+
+Full-text search. Query params: `q` (required), `limit`, `offset`.
+
+---
+
+### GET /api/v1/persons/check-duplicate
+
+Kiểm tra trùng lặp. Query params: `name` (required), `birth_year`, `exclude_id`.
+
+---
+
+### PATCH /api/v1/persons/batch-update
+
+Batch update generation/birth_order cho nhiều persons (editor+). Tự động chunk 20 records.
+
+---
+
+### POST /api/v1/relationships
+
+Tạo quan hệ mới (editor+).
+
+```json
+{
+  "person_a_id": "uuid",
+  "person_b_id": "uuid",
+  "type": "spouse",
+  "marriage_order": 1
+}
+```
+
+---
+
+### DELETE /api/v1/relationships/:id
+
+Xóa quan hệ (editor+). Response: 204 No Content.
+
+---
+
+### GET /api/v1/branches
+
+Lấy danh sách chi/nhánh (JWT auth).
+
+---
+
+### POST /api/v1/branches
+
+Tạo chi/nhánh mới (admin only).
+
+---
+
+### DELETE /api/v1/branches/:id
+
+Xóa chi/nhánh (admin only).
+
+---
+
+### GET /api/v1/me
+
+Lấy thông tin user hiện tại (JWT auth).
+
+---
+
+### PATCH /api/v1/me
+
+Cập nhật profile user hiện tại.
+
+---
+
+### POST /api/v1/auth/register
+
+Đăng ký tài khoản mới.
+
+---
+
+### POST /api/v1/auth/logout
+
+Logout và invalidate refresh token.
+
+---
+
+### GET /api/v1/export
+
+Export gia phả dạng JSON (admin/editor).
+
+---
+
+### GET /api/v1/sync
+
+Incremental sync. Query params: `since` (ISO 8601), `branch_id`.
+
+---
+
+### POST /api/v1/notifications/tokens
+
+Đăng ký push notification token (mobile).
+
+---
+
+### GET /api/v1/notifications/tokens
+
+Lấy danh sách tokens đã đăng ký.
+
+---
+
+### DELETE /api/v1/notifications/tokens
+
+Hủy đăng ký token. Query param: `token`.
+
+---
+
 ### GET /api/v1/docs
 
 Trang tài liệu API dạng HTML (không cần API Key).

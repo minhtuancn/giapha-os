@@ -6,6 +6,80 @@ Format theo [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.9.5] — 2026-03-29
+
+> **Security & Polish**: Audit fixes, schema sync, auth hardening, comprehensive system overhaul.
+
+### 🔒 Security
+
+- **Auth bypass fix** — Sửa lỗi cho phép vượt qua xác thực trong một số API route
+- **Schema sync** — Đồng bộ Prisma schema với Supabase DB, bổ sung missing types
+- **Safe API fields** — Chỉ trả về các trường an toàn trong persons API, ngăn mass assignment
+- **Cookie SameSite=Strict** — Tăng cường bảo vệ CSRF cho session cookies
+- **Middleware account_status check** — Kiểm tra trạng thái tài khoản trong middleware
+- **JSONB validation** — Validate dữ liệu JSONB, ngăn injection
+- **Error message sanitization** — Không lộ thông tin nhạy cảm trong error responses
+
+### ✨ Added
+
+- **Sinh phần (prepared graves)** — Cho phép tạo mộ phần cho người còn sống, badge hiển thị trên MemberDetailModal
+- **Tuổi mụ (Vietnamese lunar age)** — Hiển thị trên PersonCard và MemberDetailModal
+- **Extended person fields** — Occupation, education, social links trong hồ sơ thành viên
+- **Free tier plan limits** — Giới hạn 5 đời / 50 thành viên cho gói miễn phí, UpgradePrompt modal
+- **Avatar upload endpoint** — Resize ảnh ≤600x600 với sharp
+- **Branches CRUD API** — Endpoints đầy đủ cho quản lý chi/nhánh
+- **Register & Logout endpoints** — POST /auth/register, POST /auth/logout
+- **Error boundaries** — Graceful fallback khi component crash
+- **Responsive map pages** — Cải thiện giao diện bản đồ trên mobile
+- **Collapsible sections** — Giao diện form thành viên gọn gàng hơn
+
+### 🐛 Fixed
+
+- **Dashboard generation SELECT** — Sửa query thống kê thế hệ
+- **Sync column names** — Đồng bộ tên cột giữa API và database
+- **Dark mode gaps** — Sửa giao diện tối cho FamilyStats, about, PendingApproval
+- **Loading states** — Cải thiện trạng thái loading cho nhiều trang
+- **Circular relationship check** — Ngăn tạo quan hệ vòng tròn
+- **MemberForm a11y labels** — Cải thiện accessibility
+
+### 🏗️ Infrastructure
+
+- **Docker self-hosted stack** — Docker Compose cho triển khai self-hosted
+- **GitHub Actions CI/CD** — Pipeline tự động lint + build + test
+- **DB migrations v1.9.3** — Extended fields, grave type, plan tier
+
+---
+
+## [1.9.4] — 2026-03-20
+
+> **Export, Notifications & Performance**: SVG/GEDCOM export, multi-channel notifications, stats aggregation, cemetery autocomplete.
+
+### ✨ Added
+
+- **SVG export** — Xuất cây gia phả dạng SVG vector chất lượng cao
+- **Extended GEDCOM export** — Export GEDCOM với thông tin mở rộng (religion, occupation, graves)
+- **Multi-channel notifications** — Gửi thông báo qua Email (Resend), Telegram bot, Firebase push
+- **Backup/restore scripts** — `scripts/backup.sh` (pg_dump + S3 upload) và `scripts/restore.sh`
+- **Kinship extended types** — Hỗ trợ thêm loại quan hệ: step_parent, half_sibling, godparent, adopted
+- **Cemetery autocomplete** — Gợi ý tên nghĩa trang khi nhập trong form mộ phần
+- **Stats aggregation** — Tổng hợp thống kê nâng cao: tuổi, tôn giáo, hôn nhân, theo chi/nhánh
+- **Marketing homepage** — Trang chủ mới với bảng giá
+- **Dark mode full coverage** — Áp dụng dark mode cho tất cả pages và components
+- **i18n expansion** — Thêm 97+ keys cho pricing, age, grave, extended fields
+
+### ⚡ Performance
+
+- **Dashboard query optimization** — Giảm số query, thêm cache headers
+- **API default limit** — Giảm default limit để tăng tốc response
+- **Parallelize deletes** — Xoá hàng loạt chạy song song
+
+### 🔄 Changed
+
+- **Shared components extraction** — Tách components dùng chung, loại bỏ dead code
+- **Race condition fixes** — Sửa race conditions trong concurrent operations
+
+---
+
 ## [1.5.3] — 2026-03-06
 
 > **Security & Reliability**: Atomic rate limiter, Zalo HMAC verification, import validation, reminder logs admin UI.

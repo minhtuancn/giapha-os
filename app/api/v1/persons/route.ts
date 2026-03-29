@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = new URL(request.url);
-    const limit = parseInt(url.searchParams.get("limit") || "10000");
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 10000);
     const SORTABLE_FIELDS = ["created_at", "full_name", "birth_year", "generation", "death_year", "birth_order"];
     const rawOrderBy = url.searchParams.get("order_by") || "created_at";
     const orderBy = SORTABLE_FIELDS.includes(rawOrderBy) ? rawOrderBy : "created_at";
@@ -47,7 +47,16 @@ export async function GET(request: NextRequest) {
       return errorResponse(request, "Failed to fetch persons", "DB_ERROR", 500);
     }
 
-    return jsonResponse(request, { persons: persons || [] });
+    return Response.json(
+      { persons: persons || [] },
+      {
+        status: 200,
+        headers: {
+          ...getCorsHeaders(request, "GET, POST, OPTIONS"),
+          "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+        },
+      }
+    );
   } catch (err) {
     console.error("Error fetching persons:", err);
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);

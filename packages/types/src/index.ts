@@ -76,14 +76,17 @@ export type EventType = 'birthday' | 'death_anniversary' | 'custom_event' | 'wee
 
 export interface CustomEvent {
   id: string;
-  person_id: string;
-  title: string;
-  description: string | null;
-  date: Date;
-  event_type: EventType;
-  created_by: string;
-  created_at: Date;
-  updated_at: Date;
+  name: string;
+  content?: string | null;
+  event_date?: string | null;
+  location?: string | null;
+  person_id?: string | null;
+  branch_id?: string | null;
+  created_by?: string | null;
+  lunar_month?: number | null;
+  lunar_day?: number | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 // ============================================================================

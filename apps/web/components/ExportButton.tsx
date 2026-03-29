@@ -1,13 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { toJpeg, toPng } from "html-to-image";
+import { toJpeg, toPng, toSvg } from "html-to-image";
 import jsPDF from "jspdf";
 import {
   AlertCircle,
   Download,
   FileImage,
   FileText,
+  Image,
   Loader2,
   X,
 } from "lucide-react";
@@ -96,6 +97,59 @@ export default function ExportButton() {
     }
   };
 
+  const handleExportSvg = async () => {
+    try {
+      setIsExporting(true);
+      setShowMenu(false);
+      setError(null);
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      const element = document.getElementById("export-container");
+      if (!element) throw new Error("Không tìm thấy vùng dữ liệu để xuất.");
+
+      element.classList.add("exporting");
+
+      const svgDataUrl = await toSvg(element, {
+        cacheBust: true,
+        backgroundColor: "#ffffff",
+        quality: 1,
+        width: element.scrollWidth,
+        height: element.scrollHeight,
+        style: {
+          transform: "scale(1)",
+          transformOrigin: "top left",
+          width: `${element.scrollWidth}px`,
+          height: `${element.scrollHeight}px`,
+        },
+      });
+
+      const res = await fetch(svgDataUrl);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      try {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `giapha-sodo-${new Date().toISOString().split("T")[0]}.svg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    } catch (err) {
+      console.error("SVG export error:", err);
+      setError("Xuất SVG thất bại. Vui lòng thử lại.");
+      setTimeout(() => setError(null), 5000);
+    } finally {
+      const element = document.getElementById("export-container");
+      if (element) {
+        element.classList.remove("exporting");
+      }
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="relative" ref={menuRef}>
       <button
@@ -135,6 +189,13 @@ export default function ExportButton() {
             >
               <FileText className="size-4" />
               Lưu thành PDF
+            </button>
+            <button
+              onClick={handleExportSvg}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+            >
+              <Image className="size-4" />
+              SVG (Vector)
             </button>
           </motion.div>
         )}

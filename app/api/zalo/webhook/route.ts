@@ -35,9 +35,8 @@ interface ZaloEvent {
 async function verifyZaloSignature(req: NextRequest, rawBody: string): Promise<boolean> {
   const secret = process.env.ZALO_OA_SECRET;
   if (!secret) {
-    // Cảnh báo: thiếu ZALO_OA_SECRET → bất kỳ request nào đều qua được
-    console.warn("[Zalo webhook] ZALO_OA_SECRET chưa cấu hình — bỏ qua kiểm tra chữ ký!");
-    return true;
+    console.error("[Zalo webhook] ZALO_OA_SECRET not configured — rejecting request");
+    return false;
   }
 
   const signature = req.headers.get("x-zalo-signature");

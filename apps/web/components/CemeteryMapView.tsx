@@ -17,7 +17,7 @@ L.Icon.Default.mergeOptions({
 });
 
 // Color-coded circle markers by grave status
-function makeCircleIcon(status: GraveStatus): L.DivIcon {
+function makeCircleIcon(status: GraveStatus, isPrepared?: boolean): L.DivIcon {
   const COLOR_MAP: Record<GraveStatus, string> = {
     no_grave:     "#ef4444", // red
     has_grave:    "#22c55e", // green
@@ -25,7 +25,8 @@ function makeCircleIcon(status: GraveStatus): L.DivIcon {
     cremated_urn: "#3b82f6", // blue
     unknown:      "#a8a29e", // stone
   };
-  const color = COLOR_MAP[status] ?? COLOR_MAP.unknown;
+  // Sinh phan graves get a distinct violet/purple marker
+  const color = isPrepared ? "#8b5cf6" : (COLOR_MAP[status] ?? COLOR_MAP.unknown);
   return L.divIcon({
     className: "",
     html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div>`,
@@ -44,6 +45,7 @@ export interface GraveMapPoint {
   gps_lat: number;
   gps_lng: number;
   public_memorial: boolean;
+  is_prepared?: boolean;
   persons: { id: string; full_name: string; death_year: number | null } | null;
 }
 
@@ -78,7 +80,7 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
         <Marker
           key={g.id}
           position={[g.gps_lat, g.gps_lng]}
-          icon={makeCircleIcon(g.grave_status)}
+          icon={makeCircleIcon(g.grave_status, g.is_prepared)}
         >
           <Popup>
             <div className="text-sm space-y-1 min-w-[180px]">
@@ -87,6 +89,9 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
               </p>
               {g.persons?.death_year && (
                 <p className="text-xs text-stone-500">Mất: {g.persons.death_year}</p>
+              )}
+              {g.is_prepared && (
+                <p className="text-xs font-medium text-violet-600">Sinh phần</p>
               )}
               <p className="text-xs">
                 <span className="font-medium">Trạng thái:</span>{" "}

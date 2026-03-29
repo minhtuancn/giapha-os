@@ -53,6 +53,7 @@ interface GraveSectionProps {
   initialRecord: GraveRecord | null;
   canEdit: boolean;
   persons: Array<{ id: string; full_name: string }>;
+  cemeteryNames?: string[];
 }
 
 type FormData = {
@@ -69,6 +70,7 @@ type FormData = {
   caretaker_person_id: string;
   branch_head_person_id: string;
   public_memorial: boolean;
+  is_prepared: boolean;
 };
 
 function recordToForm(r: GraveRecord | null): FormData {
@@ -86,6 +88,7 @@ function recordToForm(r: GraveRecord | null): FormData {
     caretaker_person_id: r?.caretaker_person_id ?? "",
     branch_head_person_id: r?.branch_head_person_id ?? "",
     public_memorial: r?.public_memorial ?? false,
+    is_prepared: r?.is_prepared ?? false,
   };
 }
 
@@ -94,6 +97,7 @@ export default function GraveSection({
   initialRecord,
   canEdit,
   persons,
+  cemeteryNames = [],
 }: GraveSectionProps) {
   const [record, setRecord] = useState<GraveRecord | null>(initialRecord);
   const [events, setEvents] = useState<GraveEvent[]>([]);
@@ -136,6 +140,7 @@ export default function GraveSection({
         caretaker_person_id: form.caretaker_person_id || null,
         branch_head_person_id: form.branch_head_person_id || null,
         public_memorial: form.public_memorial,
+        is_prepared: form.is_prepared,
       });
       // Reload record from what we saved (optimistic update)
       setRecord((prev) => ({
@@ -155,6 +160,7 @@ export default function GraveSection({
         branch_head_person_id: form.branch_head_person_id || null,
         panorama_url: prev?.panorama_url ?? null,
         public_memorial: form.public_memorial,
+        is_prepared: form.is_prepared,
         created_at: prev?.created_at ?? new Date().toISOString(),
         updated_at: new Date().toISOString(),
       }));
@@ -213,6 +219,11 @@ export default function GraveSection({
   if (isEditing) {
     return (
       <form onSubmit={handleSave} className="space-y-4">
+        <label className="flex items-center gap-2 cursor-pointer p-3 rounded-lg border border-violet-200 bg-violet-50 dark:bg-violet-950/30 dark:border-violet-800">
+          <input type="checkbox" checked={form.is_prepared} onChange={(e) => set("is_prepared", e.target.checked)} className="rounded border-stone-300 text-violet-500 focus:ring-violet-400" />
+          <span className="text-sm font-medium text-violet-700 dark:text-violet-300">Sinh phần (mộ chuẩn bị cho người còn sống)</span>
+        </label>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className={labelCls}>Loại an táng</label>
@@ -239,7 +250,10 @@ export default function GraveSection({
           </div>
           <div>
             <label className={labelCls}>Tên nghĩa trang</label>
-            <input type="text" value={form.cemetery_name} onChange={(e) => set("cemetery_name", e.target.value)} placeholder="Nghĩa trang Văn Điển" className={inputCls} />
+            <input list="cemetery-names" type="text" value={form.cemetery_name} onChange={(e) => set("cemetery_name", e.target.value)} placeholder="Nghĩa trang Văn Điển" className={inputCls} />
+            <datalist id="cemetery-names">
+              {cemeteryNames.map((name) => <option key={name} value={name} />)}
+            </datalist>
           </div>
           <div>
             <label className={labelCls}>Địa chỉ nghĩa trang</label>
@@ -309,6 +323,11 @@ export default function GraveSection({
           {record!.grave_status && <GraveStatusBadge status={record!.grave_status} />}
           {record!.burial_type && <BurialTypeBadge type={record!.burial_type} />}
           {record!.remains_status && <RemainsStatusBadge status={record!.remains_status} />}
+          {record!.is_prepared && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/40 dark:text-violet-300 dark:border-violet-700">
+              Sinh phần
+            </span>
+          )}
           {record!.public_memorial && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-violet-100 text-violet-700 border-violet-200">
               🌐 Công khai

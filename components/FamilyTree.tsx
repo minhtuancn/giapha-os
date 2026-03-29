@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { usePanZoom } from "@/hooks/usePanZoom";
 import { Person, Relationship } from "@/types";
@@ -81,56 +81,79 @@ export default function FamilyTree({
         }
       });
     };
-    const tid = setTimeout(positionLabels, 100);
-    return () => clearTimeout(tid);
+    let rafId = requestAnimationFrame(positionLabels);
+    return () => cancelAnimationFrame(rafId);
   }, [roots, personsMap, relationships, showAvatar, scale, hideRes, hideDau, hideMales, hideFemales]);
 
-  useEffect(() => {
-    const equalizeHeights = () => {
-      if (!containerRef.current) return;
-      const nodes = containerRef.current.querySelectorAll(".node-container");
-      const levelMap: Record<string, HTMLElement[]> = {};
+  // Equalize heights across sibling nodes at the same tree level using ResizeObserver
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const equalizeRafRef = useRef<number>(0);
 
-      nodes.forEach((node) => {
-        const level = node.getAttribute("data-level");
-        if (level != null) {
-          if (!levelMap[level]) levelMap[level] = [];
-          levelMap[level].push(node as HTMLElement);
+  const equalizeHeights = useCallback(() => {
+    if (!containerRef.current) return;
+    const nodes = containerRef.current.querySelectorAll(".node-container");
+    const levelMap: Record<string, HTMLElement[]> = {};
+
+    nodes.forEach((node) => {
+      const level = node.getAttribute("data-level");
+      if (level != null) {
+        if (!levelMap[level]) levelMap[level] = [];
+        levelMap[level].push(node as HTMLElement);
+      }
+    });
+
+    Object.values(levelMap).forEach((levelNodes) => {
+      // Reset min-height first to get natural height
+      levelNodes.forEach((node) => {
+        const innerFlex = node.firstElementChild as HTMLElement;
+        if (innerFlex) innerFlex.style.minHeight = "0px";
+      });
+
+      let maxHeight = 0;
+      // Find the maximum height in this level
+      levelNodes.forEach((node) => {
+        const innerFlex = node.firstElementChild as HTMLElement;
+        if (innerFlex) {
+          maxHeight = Math.max(maxHeight, innerFlex.offsetHeight);
         }
       });
 
-      Object.values(levelMap).forEach((levelNodes) => {
-        // Reset min-height first to get natural height
-        levelNodes.forEach((node) => {
-          const innerFlex = node.firstElementChild as HTMLElement;
-          if (innerFlex) innerFlex.style.minHeight = "0px";
-        });
-
-        let maxHeight = 0;
-        // Find the maximum height in this level
-        levelNodes.forEach((node) => {
-          const innerFlex = node.firstElementChild as HTMLElement;
-          if (innerFlex) {
-            maxHeight = Math.max(maxHeight, innerFlex.offsetHeight);
-          }
-        });
-
-        // Apply max height to all nodes in this level
-        levelNodes.forEach((node) => {
-          const innerFlex = node.firstElementChild as HTMLElement;
-          if (innerFlex && maxHeight > 0) {
-            innerFlex.style.minHeight = `${maxHeight}px`;
-          }
-        });
+      // Apply max height to all nodes in this level
+      levelNodes.forEach((node) => {
+        const innerFlex = node.firstElementChild as HTMLElement;
+        if (innerFlex && maxHeight > 0) {
+          innerFlex.style.minHeight = `${maxHeight}px`;
+        }
       });
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    // Disconnect previous observer if any
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+    }
+
+    const debouncedEqualize = () => {
+      cancelAnimationFrame(equalizeRafRef.current);
+      equalizeRafRef.current = requestAnimationFrame(equalizeHeights);
     };
 
-    const timeoutId = setTimeout(equalizeHeights, 50);
-    window.addEventListener("resize", equalizeHeights);
+    const observer = new ResizeObserver(debouncedEqualize);
+    observerRef.current = observer;
+
+    // Observe all current node-container elements
+    const nodes = containerRef.current.querySelectorAll(".node-container");
+    nodes.forEach((node) => observer.observe(node));
+
+    // Also run once immediately to handle initial layout
+    debouncedEqualize();
 
     return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener("resize", equalizeHeights);
+      observer.disconnect();
+      cancelAnimationFrame(equalizeRafRef.current);
     };
   }, [
     roots,
@@ -142,6 +165,7 @@ export default function FamilyTree({
     hideDau,
     hideMales,
     hideFemales,
+    equalizeHeights,
   ]);
 
   const adj = useMemo(
@@ -203,7 +227,7 @@ export default function FamilyTree({
           <ul>
             {data.children.map((child) => (
               <React.Fragment key={child.id}>
-                {renderTreeNode(child.id, new Set(visited), level + 1)}
+                {renderTreeNode(child.id, visited, level + 1)}
               </React.Fragment>
             ))}
           </ul>

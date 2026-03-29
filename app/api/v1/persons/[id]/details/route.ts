@@ -25,6 +25,9 @@ export async function GET(
     const apiAuth = await validateApiKey(request);
     if (!apiAuth.valid) return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
+  if (jwtAuth.valid && jwtAuth.userRole !== "admin" && jwtAuth.userRole !== "editor") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  }
 
   try {
     const { id } = await params;
@@ -58,10 +61,12 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const jwtAuth = await verifyAuth(request);
-  if (!jwtAuth.valid) {
-    const apiAuth = await validateApiKey(request);
-    if (!apiAuth.valid) return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  if (auth.userRole !== "admin" && auth.userRole !== "editor") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
   try {

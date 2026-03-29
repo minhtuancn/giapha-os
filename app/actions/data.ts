@@ -1,7 +1,17 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import { Relationship } from "@/types";
+import {
+  Relationship,
+  GraveRecord,
+  GraveEvent,
+  FamilyEvent,
+  Religion,
+  MaritalStatus,
+  PrivacyLevel,
+  WorkHistoryEntry,
+  EducationHistoryEntry,
+} from "@/types";
 import { getIsAdmin } from "@/utils/supabase/queries";
 import { revalidatePath } from "next/cache";
 
@@ -29,6 +39,57 @@ interface PersonExport {
   other_names: string | null;
   avatar_url: string | null;
   note: string | null;
+
+  // Lunar date components
+  lunar_birth_month: number | null;
+  lunar_birth_day: number | null;
+  lunar_death_month: number | null;
+  lunar_death_day: number | null;
+
+  // Core fields
+  place_of_birth: string | null;
+
+  // Extended profile
+  birth_name?: string | null;
+  common_name?: string | null;
+  saint_name?: string | null;
+  religion?: Religion | null;
+  religious_title?: string | null;
+  civil_title?: string | null;
+  career_description?: string | null;
+  work_history?: WorkHistoryEntry[] | null;
+  education_history?: EducationHistoryEntry[] | null;
+  awards?: string | null;
+  marital_status?: MaritalStatus | null;
+
+  // Privacy
+  privacy_level?: PrivacyLevel | null;
+
+  // Branch
+  branch_id?: string | null;
+
+  // National ID
+  national_id?: string | null;
+  national_id_verified?: boolean;
+
+  // Extended fields (v1.9.3)
+  occupation_detail?: string | null;
+  company?: string | null;
+  position?: string | null;
+  education_level?: string | null;
+  school_name?: string | null;
+  achievements?: string[] | null;
+  hobbies?: string | null;
+  last_words?: string | null;
+  social_links?: { facebook?: string; zalo?: string; tiktok?: string } | null;
+  address?: string | null;
+  email?: string | null;
+
+  // Private fields
+  phone_number?: string | null;
+  occupation?: string | null;
+  current_residence?: string | null;
+
   // DB-managed fields (kept in export for traceability, stripped on import)
   created_at?: string;
   updated_at?: string;
@@ -39,16 +100,86 @@ interface RelationshipExport {
   type: string;
   person_a: string;
   person_b: string;
+  note?: string | null;
+  marriage_order?: number | null;
+  marriage_start_year?: number | null;
+  marriage_end_year?: number | null;
   created_at?: string;
   updated_at?: string;
 }
 
-interface BackupPayload {
+interface GraveExport {
+  id: string;
+  person_id: string;
+  burial_type: string | null;
+  grave_status: string;
+  remains_status: string;
+  grave_type: string | null;
+  cemetery_name: string | null;
+  cemetery_address: string | null;
+  gps_lat: number | null;
+  gps_lng: number | null;
+  cause_of_death: string | null;
+  epitaph: string | null;
+  caretaker_person_id: string | null;
+  branch_head_person_id: string | null;
+  panorama_url: string | null;
+  public_memorial: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+interface GraveEventExport {
+  id: string;
+  grave_id: string;
+  event_type: string;
+  event_date: string | null;
+  event_lunar_day: number | null;
+  event_lunar_month: number | null;
+  event_lunar_year: number | null;
+  event_lunar_is_leap: boolean;
+  notes: string | null;
+  conducted_by: string | null;
+  created_at?: string;
+}
+
+interface FamilyEventExport {
+  id: string;
+  title: string;
+  event_type: string;
+  event_date: string;
+  location?: string | null;
+  description?: string | null;
+  organizer_person_id?: string | null;
+  branch_id?: string | null;
+  is_public: boolean;
+  created_by?: string | null;
+  created_at?: string;
+}
+
+/** v1 format (legacy) */
+interface BackupPayloadV1 {
   version: number;
   timestamp: string;
   persons: PersonExport[];
   relationships: RelationshipExport[];
 }
+
+/** v2 format with graves and family events */
+interface BackupPayload {
+  version: string;
+  exported_at: string;
+  persons: PersonExport[];
+  relationships: RelationshipExport[];
+  graves: GraveExport[];
+  grave_events: GraveEventExport[];
+  family_events: FamilyEventExport[];
+}
+
+type ImportPayload = BackupPayload | BackupPayloadV1 | {
+  persons: PersonExport[];
+  relationships: Relationship[];
+};
 
 // ─── Validation ───────────────────────────────────────────────────────────────
 
@@ -176,6 +307,54 @@ function sanitizePerson(
     other_names: p.other_names ?? null,
     avatar_url: p.avatar_url ?? null,
     note: p.note ?? null,
+
+    // Lunar dates
+    lunar_birth_month: p.lunar_birth_month ?? null,
+    lunar_birth_day: p.lunar_birth_day ?? null,
+    lunar_death_month: p.lunar_death_month ?? null,
+    lunar_death_day: p.lunar_death_day ?? null,
+
+    // Core
+    place_of_birth: p.place_of_birth ?? null,
+
+    // Extended profile
+    birth_name: p.birth_name ?? null,
+    common_name: p.common_name ?? null,
+    saint_name: p.saint_name ?? null,
+    religion: p.religion ?? null,
+    religious_title: p.religious_title ?? null,
+    civil_title: p.civil_title ?? null,
+    career_description: p.career_description ?? null,
+    work_history: p.work_history ?? null,
+    education_history: p.education_history ?? null,
+    awards: p.awards ?? null,
+    marital_status: p.marital_status ?? null,
+
+    // Privacy & branch
+    privacy_level: p.privacy_level ?? null,
+    branch_id: p.branch_id ?? null,
+
+    // National ID
+    national_id: p.national_id ?? null,
+    national_id_verified: p.national_id_verified ?? false,
+
+    // Extended fields (v1.9.3)
+    occupation_detail: p.occupation_detail ?? null,
+    company: p.company ?? null,
+    position: p.position ?? null,
+    education_level: p.education_level ?? null,
+    school_name: p.school_name ?? null,
+    achievements: p.achievements ?? null,
+    hobbies: p.hobbies ?? null,
+    last_words: p.last_words ?? null,
+    social_links: p.social_links ?? null,
+    address: p.address ?? null,
+    email: p.email ?? null,
+
+    // Private fields
+    phone_number: p.phone_number ?? null,
+    occupation: p.occupation ?? null,
+    current_residence: p.current_residence ?? null,
   };
 }
 
@@ -186,6 +365,67 @@ function sanitizeRelationship(
     type: r.type,
     person_a: r.person_a,
     person_b: r.person_b,
+    note: r.note ?? null,
+    marriage_order: r.marriage_order ?? null,
+    marriage_start_year: r.marriage_start_year ?? null,
+    marriage_end_year: r.marriage_end_year ?? null,
+  };
+}
+
+function sanitizeGrave(
+  g: GraveExport,
+): Omit<GraveExport, "created_at" | "updated_at"> {
+  return {
+    id: g.id,
+    person_id: g.person_id,
+    burial_type: g.burial_type ?? null,
+    grave_status: g.grave_status,
+    remains_status: g.remains_status,
+    grave_type: g.grave_type ?? null,
+    cemetery_name: g.cemetery_name ?? null,
+    cemetery_address: g.cemetery_address ?? null,
+    gps_lat: g.gps_lat ?? null,
+    gps_lng: g.gps_lng ?? null,
+    cause_of_death: g.cause_of_death ?? null,
+    epitaph: g.epitaph ?? null,
+    caretaker_person_id: g.caretaker_person_id ?? null,
+    branch_head_person_id: g.branch_head_person_id ?? null,
+    panorama_url: g.panorama_url ?? null,
+    public_memorial: g.public_memorial ?? false,
+  };
+}
+
+function sanitizeGraveEvent(
+  ge: GraveEventExport,
+): Omit<GraveEventExport, "created_at"> {
+  return {
+    id: ge.id,
+    grave_id: ge.grave_id,
+    event_type: ge.event_type,
+    event_date: ge.event_date ?? null,
+    event_lunar_day: ge.event_lunar_day ?? null,
+    event_lunar_month: ge.event_lunar_month ?? null,
+    event_lunar_year: ge.event_lunar_year ?? null,
+    event_lunar_is_leap: ge.event_lunar_is_leap ?? false,
+    notes: ge.notes ?? null,
+    conducted_by: ge.conducted_by ?? null,
+  };
+}
+
+function sanitizeFamilyEvent(
+  fe: FamilyEventExport,
+): Omit<FamilyEventExport, "created_at"> {
+  return {
+    id: fe.id,
+    title: fe.title,
+    event_type: fe.event_type,
+    event_date: fe.event_date,
+    location: fe.location ?? null,
+    description: fe.description ?? null,
+    organizer_person_id: fe.organizer_person_id ?? null,
+    branch_id: fe.branch_id ?? null,
+    is_public: fe.is_public ?? true,
+    created_by: fe.created_by ?? null,
   };
 }
 
@@ -203,30 +443,37 @@ export async function exportData(
 
   // Fetch ALL persons and relationships first to perform traversal in memory.
   // This is safe since typical family trees are < 10,000 nodes, easily fitting in memory.
-  const personsResult = await db
-    .from("persons")
-    .select(
-      "id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, is_in_law, birth_order, generation, other_names, avatar_url, note, created_at, updated_at",
-    )
-    .order("created_at", { ascending: true })
-    .execute();
+  const [personsResult, relsResult, gravesResult, graveEventsResult, familyEventsResult] =
+    await Promise.all([
+      db.from("persons").select("*").order("created_at", { ascending: true }).execute(),
+      db.from("relationships").select("*").order("created_at", { ascending: true }).execute(),
+      db.from("grave_records").select("*").order("created_at", { ascending: true }).execute(),
+      db.from("grave_events").select("*").order("created_at", { ascending: true }).execute(),
+      db.from("family_events").select("*").order("created_at", { ascending: true }).execute(),
+    ]);
 
   if (personsResult.error)
     return { error: "Lỗi tải dữ liệu persons: " + personsResult.error };
-
-  const relsResult = await db
-    .from("relationships")
-    .select("id, type, person_a, person_b, created_at, updated_at")
-    .order("created_at", { ascending: true })
-    .execute();
 
   if (relsResult.error)
     return {
       error: "Lỗi tải dữ liệu relationships: " + relsResult.error,
     };
 
+  if (gravesResult.error)
+    return { error: "Lỗi tải dữ liệu grave_records: " + gravesResult.error };
+
+  if (graveEventsResult.error)
+    return { error: "Lỗi tải dữ liệu grave_events: " + graveEventsResult.error };
+
+  if (familyEventsResult.error)
+    return { error: "Lỗi tải dữ liệu family_events: " + familyEventsResult.error };
+
   let exportPersons = (personsResult.data ?? []) as PersonExport[];
   let exportRels = (relsResult.data ?? []) as RelationshipExport[];
+  let exportGraves = (gravesResult.data ?? []) as GraveExport[];
+  let exportGraveEvents = (graveEventsResult.data ?? []) as GraveEventExport[];
+  let exportFamilyEvents = (familyEventsResult.data ?? []) as FamilyEventExport[];
 
   // If a root person is selected, filter the export to only their subtree
   if (exportRootId && exportPersons.some((p) => p.id === exportRootId)) {
@@ -270,25 +517,41 @@ export async function exportData(
       (r) =>
         includedPersonIds.has(r.person_a) && includedPersonIds.has(r.person_b),
     );
+
+    // Filter graves and grave events to only included persons
+    const includedGraveIds = new Set<string>();
+    exportGraves = exportGraves.filter((g) => {
+      const included = includedPersonIds.has(g.person_id);
+      if (included) includedGraveIds.add(g.id);
+      return included;
+    });
+    exportGraveEvents = exportGraveEvents.filter((ge) =>
+      includedGraveIds.has(ge.grave_id),
+    );
+
+    // Filter family events to those linked to included persons or branches
+    exportFamilyEvents = exportFamilyEvents.filter(
+      (fe) =>
+        !fe.organizer_person_id ||
+        includedPersonIds.has(fe.organizer_person_id),
+    );
   }
 
   return {
-    version: 2, // bumped for schema with birth_order + generation
-    timestamp: new Date().toISOString(),
+    version: "2.0",
+    exported_at: new Date().toISOString(),
     persons: exportPersons,
     relationships: exportRels,
+    graves: exportGraves,
+    grave_events: exportGraveEvents,
+    family_events: exportFamilyEvents,
   };
 }
 
 // ─── Import ───────────────────────────────────────────────────────────────────
 
 export async function importData(
-  importPayload:
-    | BackupPayload
-    | {
-        persons: PersonExport[];
-        relationships: Relationship[];
-      },
+  importPayload: ImportPayload,
 ) {
   const isAdmin = await getIsAdmin();
   if (!isAdmin) {
@@ -301,7 +564,46 @@ export async function importData(
   const validationError = validateImportPayload(importPayload);
   if (validationError) return { error: validationError };
 
-  // 1. Xoá relationships trước (FK constraint)
+  // Detect if payload has v2 data (graves, family_events)
+  const payload = importPayload as Record<string, unknown>;
+  const hasGraves = Array.isArray(payload.graves) && (payload.graves as unknown[]).length > 0;
+  const hasGraveEvents = Array.isArray(payload.grave_events) && (payload.grave_events as unknown[]).length > 0;
+  const hasFamilyEvents = Array.isArray(payload.family_events) && (payload.family_events as unknown[]).length > 0;
+
+  // 1. Xoá grave_events trước (FK constraint to grave_records)
+  if (hasGraves || hasGraveEvents) {
+    const delGraveEventsResult = await db
+      .from("grave_events")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000")
+      .execute();
+    if (delGraveEventsResult.error)
+      return { error: "Lỗi khi xoá grave_events cũ: " + delGraveEventsResult.error };
+  }
+
+  // 2. Xoá grave_records (FK constraint to persons)
+  if (hasGraves) {
+    const delGravesResult = await db
+      .from("grave_records")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000")
+      .execute();
+    if (delGravesResult.error)
+      return { error: "Lỗi khi xoá grave_records cũ: " + delGravesResult.error };
+  }
+
+  // 3. Xoá family_events
+  if (hasFamilyEvents) {
+    const delFamilyEventsResult = await db
+      .from("family_events")
+      .delete()
+      .neq("id", "00000000-0000-0000-0000-000000000000")
+      .execute();
+    if (delFamilyEventsResult.error)
+      return { error: "Lỗi khi xoá family_events cũ: " + delFamilyEventsResult.error };
+  }
+
+  // 4. Xoá relationships trước (FK constraint)
   const delRelResult = await db
     .from("relationships")
     .delete()
@@ -311,7 +613,7 @@ export async function importData(
   if (delRelResult.error)
     return { error: "Lỗi khi xoá relationships cũ: " + delRelResult.error };
 
-  // 2. Xoá persons
+  // 5. Xoá persons
   const delPersonsResult = await db
     .from("persons")
     .delete()
@@ -321,7 +623,7 @@ export async function importData(
   if (delPersonsResult.error)
     return { error: "Lỗi khi xoá persons cũ: " + delPersonsResult.error };
 
-  // 3. Insert persons (sanitized — chỉ giữ các field schema hiện tại)
+  // 6. Insert persons (sanitized — chỉ giữ các field schema hiện tại)
   const CHUNK = 200;
   const persons = importPayload.persons.map(sanitizePerson);
 
@@ -334,7 +636,7 @@ export async function importData(
       };
   }
 
-  // 4. Insert relationships (stripped of id/created_at to avoid conflicts)
+  // 7. Insert relationships (stripped of id/created_at to avoid conflicts)
   const relationships = importPayload.relationships.map(sanitizeRelationship);
 
   for (let i = 0; i < relationships.length; i += CHUNK) {
@@ -346,6 +648,51 @@ export async function importData(
       };
   }
 
+  // 8. Insert grave_records (v2 format)
+  let gravesCount = 0;
+  if (hasGraves) {
+    const graves = (payload.graves as GraveExport[]).map(sanitizeGrave);
+    gravesCount = graves.length;
+    for (let i = 0; i < graves.length; i += CHUNK) {
+      const chunk = graves.slice(i, i + CHUNK);
+      const insertResult = await db.from("grave_records").insert(chunk).execute();
+      if (insertResult.error)
+        return {
+          error: `Lỗi khi import grave_records (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
+        };
+    }
+  }
+
+  // 9. Insert grave_events (v2 format)
+  let graveEventsCount = 0;
+  if (hasGraveEvents) {
+    const graveEvents = (payload.grave_events as GraveEventExport[]).map(sanitizeGraveEvent);
+    graveEventsCount = graveEvents.length;
+    for (let i = 0; i < graveEvents.length; i += CHUNK) {
+      const chunk = graveEvents.slice(i, i + CHUNK);
+      const insertResult = await db.from("grave_events").insert(chunk).execute();
+      if (insertResult.error)
+        return {
+          error: `Lỗi khi import grave_events (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
+        };
+    }
+  }
+
+  // 10. Insert family_events (v2 format)
+  let familyEventsCount = 0;
+  if (hasFamilyEvents) {
+    const familyEvents = (payload.family_events as FamilyEventExport[]).map(sanitizeFamilyEvent);
+    familyEventsCount = familyEvents.length;
+    for (let i = 0; i < familyEvents.length; i += CHUNK) {
+      const chunk = familyEvents.slice(i, i + CHUNK);
+      const insertResult = await db.from("family_events").insert(chunk).execute();
+      if (insertResult.error)
+        return {
+          error: `Lỗi khi import family_events (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
+        };
+    }
+  }
+
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/members");
   revalidatePath("/dashboard/data");
@@ -355,6 +702,9 @@ export async function importData(
     imported: {
       persons: persons.length,
       relationships: relationships.length,
+      graves: gravesCount,
+      grave_events: graveEventsCount,
+      family_events: familyEventsCount,
     },
   };
 }

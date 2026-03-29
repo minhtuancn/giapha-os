@@ -190,7 +190,17 @@
     "religionProtestant": "基督新教",
     "religionIslam": "伊斯兰教 ☪️",
     "religionNone": "无宗教",
-    "religionOther": "其他"
+    "religionOther": "其他",
+    "branchDistribution": "按支系分布",
+    "branchNote": "仅统计已分配支系的成员",
+    "ageStats": "寿命统计",
+    "oldestLiving": "最年长（在世）",
+    "youngestMember": "最年幼成员",
+    "averageLifespan": "平均寿命",
+    "averageLifespanNote": "仅统计有出生和死亡年份的已故成员",
+    "bornYear": "生于{year}年",
+    "yearsOld": "岁",
+    "years": "年"
   },
   "events": {
     "title": "事件",

@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { validateApiKey } from "@/utils/validateApiKey";
 import { getDb } from "@/lib/db";
+import { getStorage } from "@/lib/storage";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -167,6 +168,25 @@ export async function DELETE(
 
   try {
     const db = getDb();
+
+    // Cleanup avatar from storage if it exists
+    try {
+      const { data: person } = await db
+        .from("persons")
+        .select("avatar_url")
+        .eq("id", id)
+        .single();
+
+      if (person?.avatar_url) {
+        const fileName = person.avatar_url.split("/").pop();
+        if (fileName) {
+          const storageProvider = getStorage();
+          await storageProvider.delete("avatars", [fileName]);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to cleanup avatar from storage:", err);
+    }
 
     // Delete relationships first (both directions)
     const [{ error: relA }, { error: relB }] = await Promise.all([

@@ -190,7 +190,17 @@
     "religionProtestant": "Tin Lành",
     "religionIslam": "Hồi giáo ☪️",
     "religionNone": "Không tôn giáo",
-    "religionOther": "Khác"
+    "religionOther": "Khác",
+    "branchDistribution": "Phân bố theo chi/nhánh",
+    "branchNote": "Chỉ tính thành viên đã được gán chi/nhánh",
+    "ageStats": "Thống kê tuổi thọ",
+    "oldestLiving": "Cao tuổi nhất (còn sống)",
+    "youngestMember": "Nhỏ tuổi nhất",
+    "averageLifespan": "Tuổi thọ trung bình",
+    "averageLifespanNote": "Tính trung bình người đã mất có đủ năm sinh/mất",
+    "bornYear": "Sinh năm {year}",
+    "yearsOld": "tuổi",
+    "years": "năm"
   },
   "events": {
     "title": "Sự kiện",

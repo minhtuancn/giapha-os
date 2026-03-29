@@ -9,12 +9,14 @@ import { createClient } from "@/utils/supabase/client";
 import PanoramaViewer from "@/components/PanoramaViewer";
 
 const PHOTO_TAGS = [
-  { value: "front",    label: "Mặt trước" },
-  { value: "side",     label: "Mặt bên" },
-  { value: "aerial",   label: "Toàn cảnh" },
-  { value: "detail",   label: "Chi tiết" },
-  { value: "map",      label: "Bản đồ vị trí" },
-  { value: "other",    label: "Khác" },
+  { value: "current",      label: "Hiện tại" },
+  { value: "construction", label: "Xây dựng" },
+  { value: "front",        label: "Mặt trước" },
+  { value: "side",         label: "Mặt bên" },
+  { value: "aerial",       label: "Toàn cảnh" },
+  { value: "exhumation",   label: "Cải táng" },
+  { value: "detail",       label: "Chi tiết" },
+  { value: "other",        label: "Khác" },
 ] as const;
 
 interface GravePhotoWithUrl extends GravePhoto {

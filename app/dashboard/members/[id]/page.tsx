@@ -1,5 +1,6 @@
 import DeleteMemberButton from "@/components/DeleteMemberButton";
 import MemberDetailContent from "@/components/MemberDetailContent";
+import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/supabase/queries";
 import { ArrowLeft, UserPlus } from "lucide-react";
@@ -53,13 +54,14 @@ export default async function MemberDetailPage({ params }: PageProps) {
 
   // Fetch persons list for caretaker/branch_head selects (editor+ only)
   let persons: Array<{ id: string; full_name: string }> = [];
+  let cemeteryNames: string[] = [];
   if (canEdit) {
-    const { data } = await db
-      .from("persons")
-      .select("id, full_name")
-      .order("full_name")
-      .execute();
-    persons = data ?? [];
+    const [personsResult, names] = await Promise.all([
+      db.from("persons").select("id, full_name").order("full_name").execute(),
+      getDistinctCemeteryNames(),
+    ]);
+    persons = personsResult.data ?? [];
+    cemeteryNames = names;
   }
 
   return (
@@ -109,6 +111,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
             canEdit={canEdit}
             graveRecord={graveRecord}
             persons={persons}
+            cemeteryNames={cemeteryNames}
           />
         </div>
       </main>

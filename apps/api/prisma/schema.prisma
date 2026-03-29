@@ -318,6 +318,7 @@ model GraveRecord {
   branch_head_person_id String?  @db.Uuid
   panorama_url          String?
   public_memorial       Boolean  @default(false)
+  is_prepared           Boolean  @default(false)
   created_at            DateTime @default(now()) @db.Timestamptz
   updated_at            DateTime @default(now()) @db.Timestamptz
 
@@ -431,6 +432,21 @@ model NotificationLog {
 
   @@index([person_id, event_type, scheduled_date])
   @@map("notification_log")
+}
+
+model NotificationToken {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String    @db.Uuid
+  token        String    @unique
+  platform     String    @default("web") // ios, android, web
+  device_name  String?
+  is_active    Boolean   @default(true)
+  last_used_at DateTime? @db.Timestamptz
+  created_at   DateTime  @default(now()) @db.Timestamptz
+  updated_at   DateTime  @default(now()) @db.Timestamptz
+
+  @@index([user_id])
+  @@map("notification_tokens")
 }
 
 // ============================================================================

@@ -41,6 +41,7 @@ export async function upsertGraveRecord(personId: string, data: {
   caretaker_person_id?: string | null;
   branch_head_person_id?: string | null;
   public_memorial?: boolean;
+  is_prepared?: boolean;
 }) {
   const { db } = await requireEditor();
 
@@ -219,6 +220,23 @@ export async function getGravePhotos(graveId: string) {
 }
 
 // ==========================================
+// DISTINCT CEMETERY NAMES (for autocomplete)
+// ==========================================
+
+export async function getDistinctCemeteryNames(): Promise<string[]> {
+  const db = getDb();
+  const { data } = await db
+    .from("grave_records")
+    .select("cemetery_name")
+    .not("cemetery_name", "is", null)
+    .order("cemetery_name")
+    .execute();
+
+  const names = [...new Set(data?.map((d) => d.cemetery_name).filter(Boolean))] as string[];
+  return names;
+}
+
+// ==========================================
 // CEMETERY MAP (all graves with GPS)
 // ==========================================
 
@@ -237,6 +255,7 @@ export async function getAllGravesWithGPS() {
       gps_lat,
       gps_lng,
       public_memorial,
+      is_prepared,
       persons (id, full_name, death_year)
     `)
     .not("gps_lat", "is", null)

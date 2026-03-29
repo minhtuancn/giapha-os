@@ -10,6 +10,7 @@ export default function StatsPage() {
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
   const [relationships, setRelationships] = useState<any[]>([]);
+  const [branches, setBranches] = useState<any[]>([]);
   const [familyName, setFamilyName] = useState("Gia Phả Dòng Họ");
 
   useEffect(() => {
@@ -18,10 +19,11 @@ export default function StatsPage() {
         setLoading(true);
         setError(null);
 
-        const [personsRes, relsRes, settingsRes] = await Promise.all([
+        const [personsRes, relsRes, settingsRes, branchesRes] = await Promise.all([
           apiClient.get("/api/v1/persons?limit=10000"),
           apiClient.get("/api/v1/relationships?limit=10000"),
           apiClient.get("/api/v1/settings/family-name"),
+          apiClient.get("/api/v1/branches"),
         ]);
 
         if (personsRes.error) {
@@ -34,9 +36,11 @@ export default function StatsPage() {
         const personsList = (personsRes.data as any)?.persons || [];
         const relsList = (relsRes.data as any)?.relationships || [];
         const familyNameValue = (settingsRes.data as any)?.setting_value ?? "Gia Phả Dòng Họ";
+        const branchesList = (branchesRes.data as any)?.branches || [];
 
         setPersons(personsList);
         setRelationships(relsList);
+        setBranches(branchesList);
         setFamilyName(familyNameValue);
       } catch (err) {
         console.error("Error fetching stats data:", err);
@@ -109,6 +113,7 @@ export default function StatsPage() {
         <FamilyStats
           persons={persons}
           relationships={relationships}
+          branches={branches}
         />
       </main>
     </div>

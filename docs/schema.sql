@@ -133,10 +133,12 @@ CREATE TABLE IF NOT EXISTS public.custom_events (
   content TEXT,
   event_date DATE,
   location TEXT,
+  person_id UUID REFERENCES persons(id) ON DELETE CASCADE,
+  branch_id UUID REFERENCES branches(id) ON DELETE SET NULL,
   created_by UUID REFERENCES public.profiles(id) DEFAULT auth.uid(),
   lunar_month SMALLINT CHECK (lunar_month BETWEEN 1 AND 12),
   lunar_day SMALLINT CHECK (lunar_day BETWEEN 1 AND 30),
-  
+
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );

@@ -116,6 +116,20 @@ model Person {
   privacy_level      String? @default("masked") // public, masked, private
   branch_id          String? @db.Uuid
 
+  // Extended fields (v1.9.3)
+  occupation_detail  String?
+  company            String?
+  position           String?
+  education_level    String?
+  school_name        String?
+  achievements       Json?   @db.JsonB
+  hobbies            String?
+  last_words         String?
+  social_links       Json?   @db.JsonB
+  address            String?
+  email              String?
+  national_id        String?
+
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @db.Timestamptz
 

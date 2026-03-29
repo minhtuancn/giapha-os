@@ -1,4 +1,4 @@
-import { validateApiKey } from "@/utils/validateApiKey";
+import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -15,9 +15,12 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await validateApiKey(request);
+  const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  if (auth.userRole !== "admin" && auth.userRole !== "editor") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
   try {

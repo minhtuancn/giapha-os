@@ -1,5 +1,4 @@
 import { NextRequest } from "next/server";
-import { validateApiKey } from "@/utils/validateApiKey";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
@@ -20,12 +19,11 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const jwtAuth = await verifyAuth(request);
-  if (!jwtAuth.valid) {
-    const apiAuth = await validateApiKey(request);
-    if (!apiAuth.valid) return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
-  if (jwtAuth.valid && jwtAuth.userRole !== "admin" && jwtAuth.userRole !== "editor") {
+  if (auth.userRole !== "admin" && auth.userRole !== "editor") {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 

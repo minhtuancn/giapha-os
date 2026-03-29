@@ -341,3 +341,57 @@ export interface PublicFamilyStats {
   totalDeceased: number;
   totalLiving: number;
 }
+
+// ============================================================
+// Person Details Private
+// ============================================================
+export interface PersonDetailsPrivate {
+  person_id: string;
+  phone_number?: string | null;
+  occupation?: string | null;
+  current_residence?: string | null;
+  national_id?: string | null;
+  national_id_verified?: boolean | null;
+  national_id_verified_at?: string | null;
+  national_id_verified_by?: string | null;
+  biography?: string | null;
+  work_history?: unknown[] | null;
+  education_history?: unknown[] | null;
+  awards?: string | null;
+  career_description?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+// ============================================================
+// Custom Events
+// ============================================================
+export interface CustomEvent {
+  id: string;
+  name: string;
+  content?: string | null;
+  event_date?: string | null;
+  location?: string | null;
+  person_id?: string | null;
+  branch_id?: string | null;
+  created_by?: string | null;
+  lunar_month?: number | null;
+  lunar_day?: number | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+// ============================================================
+// Notification Tokens
+// ============================================================
+export interface NotificationToken {
+  id: string;
+  user_id: string;
+  token: string;
+  platform: string;
+  device_name?: string | null;
+  is_active: boolean;
+  last_used_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}

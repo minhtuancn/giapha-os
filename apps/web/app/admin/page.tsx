@@ -1,5 +1,5 @@
 import { getProfile } from "@/utils/supabase/queries";
-import { Cpu, CreditCard, BarChart3, Bell, ChevronRight } from "lucide-react";
+import { Cpu, CreditCard, BarChart3, Bell, ChevronRight, Settings } from "lucide-react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
@@ -27,6 +27,14 @@ const ADMIN_LINKS = [
     description: "Lịch sử gửi nhắc nhở qua bot — giỗ, sự kiện, sinh nhật",
     color: "text-orange-600",
     bg: "bg-orange-50",
+  },
+  {
+    href: "/admin/system-settings",
+    icon: Settings,
+    title: "System Settings",
+    description: "Giới hạn gia phả theo plan và quản lý gia phả cộng đồng",
+    color: "text-stone-600",
+    bg: "bg-stone-100",
   },
   {
     href: "/admin/analytics",

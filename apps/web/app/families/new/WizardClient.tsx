@@ -13,7 +13,6 @@ const EMPTY_DATA: WizardData = {
   name: '',
   slug: '',
   description: '',
-  hometown: '',
   founderName: '',
   founderGender: '',
   founderBirthYear: '',
@@ -27,6 +26,8 @@ const TYPE_OPTIONS = [
   { value: 'vo_chong', label: 'Họ vợ/chồng',    desc: 'Dòng họ bên vợ hoặc chồng' },
   { value: 'custom',   label: 'Tùy chỉnh',       desc: 'Nhập tên gia phả tự do' },
 ]
+
+const STEP_LABELS = ['Loại gia phả', 'Thông tin', 'Thủy tổ', 'Mời thành viên']
 
 export default function WizardClient({ userName }: { userName: string }) {
   const router = useRouter()
@@ -53,13 +54,15 @@ export default function WizardClient({ userName }: { userName: string }) {
 
   // Auto-generate name when type changes
   useEffect(() => {
-    if (data.type && data.name === '') {
-      const suggested = getDefaultFamilyName(data.type, userName)
-      if (suggested) {
-        setData(d => ({ ...d, name: suggested, slug: slugify(suggested) }))
-      }
-    }
-  }, [data.type]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!data.type) return
+    setData(d => {
+      if (d.name !== '') return d
+      const suggested = getDefaultFamilyName(d.type, userName)
+      return suggested ? { ...d, name: suggested, slug: slugify(suggested) } : d
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // userName is a stable prop; data.name read inside setter to avoid stale closure
+  }, [data.type])
 
   // Check slug availability with debounce
   useEffect(() => {
@@ -100,6 +103,7 @@ export default function WizardClient({ userName }: { userName: string }) {
     const err = validateStep(step, data)
     if (err) { setError(err); return }
     if (slugStatus === 'taken') { setError('Địa chỉ URL đã được sử dụng'); return }
+    if (slugStatus === 'checking') { setError('Đang kiểm tra địa chỉ URL, vui lòng đợi'); return }
 
     setLoading(true)
     const result = await createFamily({
@@ -115,15 +119,13 @@ export default function WizardClient({ userName }: { userName: string }) {
     router.push(`/f/${result.slug}/dashboard`)
   }
 
-  const STEP_LABELS = ['Loại gia phả', 'Thông tin', 'Thủy tổ', 'Mời thành viên']
-
   return (
     <main className="min-h-screen bg-stone-50 dark:bg-stone-900 flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         {/* Progress */}
         <div className="flex items-center gap-2 mb-8">
           {STEP_LABELS.map((label, i) => (
-            <div key={i} className="flex items-center gap-2 flex-1">
+            <div key={label} className="flex items-center gap-2 flex-1">
               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                 step > i + 1 ? 'bg-green-500 text-white' :
                 step === i + 1 ? 'bg-amber-600 text-white' :
@@ -148,6 +150,7 @@ export default function WizardClient({ userName }: { userName: string }) {
               <div className="grid grid-cols-2 gap-3">
                 {TYPE_OPTIONS.map(opt => (
                   <button
+                    type="button"
                     key={opt.value}
                     onClick={() => update('type', opt.value)}
                     className={`p-4 rounded-xl border-2 text-left transition-all ${
@@ -300,6 +303,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Navigation */}
           <div className="flex items-center justify-between mt-6 pt-4 border-t border-stone-100 dark:border-stone-700">
             <button
+              type="button"
               onClick={step === 1 ? () => router.push('/families') : goBack}
               className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
             >
@@ -309,6 +313,7 @@ export default function WizardClient({ userName }: { userName: string }) {
 
             {step < 4 ? (
               <button
+                type="button"
                 onClick={goNext}
                 className="flex items-center gap-2 px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
               >
@@ -316,6 +321,7 @@ export default function WizardClient({ userName }: { userName: string }) {
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handleSubmit}
                 disabled={loading || slugStatus === 'taken'}
                 className="flex items-center gap-2 px-5 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
@@ -330,10 +336,11 @@ export default function WizardClient({ userName }: { userName: string }) {
           {(step === 3 || step === 4) && (
             <div className="text-center mt-3">
               <button
+                type="button"
                 onClick={step === 4 ? handleSubmit : goNext}
                 className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 underline"
               >
-                Bỏ qua bước này
+                {step === 4 ? 'Bỏ qua và tạo gia phả' : 'Bỏ qua bước này'}
               </button>
             </div>
           )}

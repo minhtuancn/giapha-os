@@ -2,7 +2,7 @@
 'use server'
 
 import { getUser } from '@/utils/supabase/queries'
-import { getFamilyBySlug, getFamilyMembership } from '@/utils/familyAuth'
+import { getFamilyMembership, getFamilyBySlugForManagement } from '@/utils/familyAuth'
 import { createServiceRoleClient } from '@/utils/supabase/api'
 import { revalidatePath } from 'next/cache'
 
@@ -10,7 +10,7 @@ async function assertOwner(slug: string) {
   const user = await getUser()
   if (!user) return { error: 'Chưa đăng nhập' as const, user: null, family: null }
 
-  const family = await getFamilyBySlug(slug)
+  const family = await getFamilyBySlugForManagement(slug)
   if (!family) return { error: 'Không tìm thấy gia phả' as const, user: null, family: null }
 
   const membership = await getFamilyMembership(user.id, family.id)
@@ -24,6 +24,10 @@ async function assertOwner(slug: string) {
 export async function archiveFamily(slug: string): Promise<{ error?: string }> {
   const { error, family, user } = await assertOwner(slug)
   if (error) return { error }
+
+  if (family!.status === 'archived') {
+    return { error: 'Gia phả đã được archive' }
+  }
 
   const db = createServiceRoleClient()
 
@@ -54,27 +58,21 @@ export async function requestDeleteFamily(
   slug: string,
   confirmName: string
 ): Promise<{ error?: string }> {
-  const family = await getFamilyBySlug(slug)
-  if (!family) return { error: 'Không tìm thấy gia phả' }
+  const { error: authError, family } = await assertOwner(slug)
+  if (authError) return { error: authError }
 
-  // Require family status to be 'archived' first
-  if (family.status !== 'archived') {
+  if (family!.status !== 'archived') {
     return { error: 'Vui lòng archive gia phả trước khi yêu cầu xóa' }
   }
-
-  // Confirm name matches
-  if (confirmName.trim() !== family.name.trim()) {
+  if (confirmName.trim() !== family!.name.trim()) {
     return { error: 'Tên gia phả không khớp, vui lòng nhập lại chính xác' }
   }
-
-  const { error: authError } = await assertOwner(slug)
-  if (authError) return { error: authError }
 
   const db = createServiceRoleClient()
   const { error: dbError } = await db
     .from('families')
     .update({ status: 'deleted', deleted_at: new Date().toISOString() })
-    .eq('id', family.id)
+    .eq('id', family!.id)
 
   if (dbError) return { error: dbError.message }
 
@@ -85,6 +83,10 @@ export async function requestDeleteFamily(
 export async function restoreFamily(slug: string): Promise<{ error?: string }> {
   const { error, family } = await assertOwner(slug)
   if (error) return { error }
+
+  if (family!.status !== 'archived') {
+    return { error: 'Chỉ có thể khôi phục gia phả đang ở trạng thái archive' }
+  }
 
   const db = createServiceRoleClient()
   const { error: dbError } = await db

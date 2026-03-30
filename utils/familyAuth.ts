@@ -67,6 +67,24 @@ export const getFamilyBySlug = cache(async (slug: string): Promise<Family | null
   return data ?? null
 })
 
+/**
+ * Like getFamilyBySlug but fetches families of any status.
+ * Used in delete/restore flows where the family may be archived.
+ * Uses service role to bypass RLS on non-active families.
+ */
+export const getFamilyBySlugForManagement = cache(async function getFamilyBySlugForManagement(
+  slug: string
+): Promise<Family | null> {
+  const db = createServiceRoleClient()
+  const { data, error } = await db
+    .from('families')
+    .select('*')
+    .eq('slug', slug)
+    .maybeSingle()
+  if (error && error.code !== 'PGRST116') console.error('[getFamilyBySlugForManagement]', error)
+  return data as Family | null
+})
+
 /** Get a user's membership record for a specific family. */
 export const getFamilyMembership = cache(async function getFamilyMembership(
   userId: string,

@@ -8,6 +8,47 @@ export type RelationshipType =
   | "half_sibling"
   | "godparent";
 export type UserRole = "admin" | "editor" | "member";
+
+// ── Multi-family types ────────────────────────────────────────────────────────
+
+export type FamilyStatus = 'active' | 'archived' | 'deleted'
+export type FamilyMemberRole = 'owner' | 'admin' | 'editor' | 'member'
+
+export interface Family {
+  id: string
+  name: string
+  description?: string | null
+  slug: string
+  status: FamilyStatus
+  founder_person_id?: string | null
+  created_by: string
+  is_public: boolean
+  is_template: boolean
+  cloned_from?: string | null
+  max_members?: number | null
+  archived_at?: string | null
+  deleted_at?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface FamilyMember {
+  id: string
+  family_id: string
+  user_id: string
+  role: FamilyMemberRole
+  joined_at: string
+  invited_by?: string | null
+}
+
+export interface SystemSetting {
+  key: string
+  value: Record<string, unknown>
+  updated_at: string
+}
+
+export type FamilyWithRole = Family & { my_role: FamilyMemberRole }
+
 export type MaritalStatus = "single" | "married" | "divorced" | "widowed" | "unknown";
 export type Religion = "buddhist" | "catholic" | "protestant" | "islam" | "cao_dai" | "hoa_hao" | "none" | "other";
 export type PrivacyLevel = "public" | "masked" | "private";

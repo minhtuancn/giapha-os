@@ -1,4 +1,5 @@
 import { createClient } from '@/utils/supabase/server'
+import { createServiceRoleClient } from '@/utils/supabase/api'
 import { cookies } from 'next/headers'
 import { Family, FamilyMember, FamilyMemberRole, FamilyWithRole } from '@/types'
 
@@ -55,12 +56,13 @@ export function slugify(name: string): string {
 export async function getFamilyBySlug(slug: string): Promise<Family | null> {
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('families')
     .select('*')
     .eq('slug', slug)
     .eq('status', 'active')
     .single()
+  if (error) console.error('getFamilyBySlug error:', error)
   return data ?? null
 }
 
@@ -71,12 +73,13 @@ export async function getFamilyMembership(
 ): Promise<FamilyMember | null> {
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('family_members')
     .select('*')
     .eq('user_id', userId)
     .eq('family_id', familyId)
     .single()
+  if (error) console.error('getFamilyMembership error:', error)
   return data ?? null
 }
 
@@ -84,11 +87,12 @@ export async function getFamilyMembership(
 export async function getUserFamilies(userId: string): Promise<FamilyWithRole[]> {
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('family_members')
     .select('role, families!inner(*)')
     .eq('user_id', userId)
     .eq('families.status', 'active')
+  if (error) console.error('getUserFamilies error:', error)
   if (!data) return []
   return data
     .filter((d) => d.families)
@@ -97,14 +101,14 @@ export async function getUserFamilies(userId: string): Promise<FamilyWithRole[]>
 
 /** Get the plan-based family limit for a user from system_settings. */
 export async function getFamilyLimit(plan: string): Promise<number | null> {
-  const cookieStore = await cookies()
-  const supabase = createClient(cookieStore)
+  const supabase = createServiceRoleClient()
   const key = `${plan}_plan_max_families`
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('system_settings')
     .select('value')
     .eq('key', key)
     .single()
+  if (error) console.error('getFamilyLimit error:', error)
   if (!data) return 2 // safe default
   return (data.value as { count: number | null }).count
 }

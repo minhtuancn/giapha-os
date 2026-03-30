@@ -10,10 +10,11 @@ export interface CreateFamilyInput {
   name: string
   slug: string
   description?: string
-  hometown?: string
 }
 
 export async function checkSlugAvailable(slug: string): Promise<boolean> {
+  const user = await getUser()
+  if (!user) return false
   const db = createServiceRoleClient()
   const { data } = await db.from('families').select('id').eq('slug', slug).maybeSingle()
   return data === null
@@ -25,14 +26,19 @@ export async function createFamily(
   const user = await getUser()
   if (!user) return { error: 'Chưa đăng nhập' }
 
+  const trimmedName = input.name.trim()
+  if (trimmedName.length < 3) return { error: 'Tên gia phả phải có ít nhất 3 ký tự' }
+  if (trimmedName.length > 120) return { error: 'Tên gia phả quá dài' }
+
   // Check family creation limit
   const db = createServiceRoleClient()
-  const { data: profile } = await db
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
-  const plan = profile?.role === 'admin' ? 'enterprise' : 'free'
+  const { data: subscription } = await db
+    .from('subscriptions')
+    .select('plan')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .maybeSingle()
+  const plan = subscription?.plan ?? 'free'
   const limit = await getFamilyLimit(plan)
   const existing = await getUserFamilies(user.id)
   if (!checkFamilyLimit(existing.length, limit)) {
@@ -50,7 +56,7 @@ export async function createFamily(
   const { data: family, error: familyError } = await db
     .from('families')
     .insert({
-      name: input.name.trim(),
+      name: trimmedName,
       slug: finalSlug,
       description: input.description?.trim() || null,
       created_by: user.id,

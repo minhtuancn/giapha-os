@@ -291,7 +291,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
                 Xuất từ người gốc (theo nhánh)
               </label>
               <select
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 bg-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
                 value={rootPersonId}
                 onChange={(e) => setRootPersonId(e.target.value)}
               >
@@ -315,7 +315,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
                 type="number"
                 min={1}
                 max={20}
-                className="w-28 rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 bg-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
+                className="w-28 rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
                 value={maxDepth === 99 ? "" : maxDepth}
                 placeholder="Không giới hạn"
                 onChange={(e) => setMaxDepth(e.target.value ? parseInt(e.target.value) : 99)}

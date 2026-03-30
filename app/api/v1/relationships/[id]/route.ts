@@ -50,7 +50,7 @@ export async function PATCH(
 
     const { data: updated, error } = await db
       .from("relationships")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       .update(updateData as Record<string, any>)
       .eq("id", id)
       .select("*")

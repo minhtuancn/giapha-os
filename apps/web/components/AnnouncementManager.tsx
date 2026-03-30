@@ -61,7 +61,7 @@ export default function AnnouncementManager({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-stone-700 flex items-center gap-2">
+        <h3 className="font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
           <Bell className="size-4 text-amber-500" />
           Thông báo công khai
         </h3>
@@ -77,10 +77,10 @@ export default function AnnouncementManager({
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3"
+          className="p-4 rounded-xl bg-stone-50 border border-stone-200 dark:border-stone-700 space-y-3"
         >
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
               Tiêu đề *
             </label>
             <input
@@ -88,12 +88,12 @@ export default function AnnouncementManager({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Tiêu đề thông báo..."
-              className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
               Nội dung
             </label>
             <textarea
@@ -101,7 +101,7 @@ export default function AnnouncementManager({
               onChange={(e) => setContent(e.target.value)}
               placeholder="Nội dung thông báo..."
               rows={3}
-              className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
+              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
             />
           </div>
           <div className="flex items-center gap-4 flex-wrap">
@@ -125,7 +125,7 @@ export default function AnnouncementManager({
                 type="date"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="flex-1 px-3 py-1.5 rounded-lg border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+                className="flex-1 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
               />
             </div>
           </div>
@@ -133,7 +133,7 @@ export default function AnnouncementManager({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-3 py-1.5 rounded-lg border border-stone-200 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
+              className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
             >
               Hủy
             </button>
@@ -160,7 +160,7 @@ export default function AnnouncementManager({
               className={`flex items-start gap-3 p-3 rounded-xl border ${
                 ann.is_pinned
                   ? "bg-amber-50 border-amber-200"
-                  : "bg-white border-stone-200"
+                  : "bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700"
               }`}
             >
               {ann.is_pinned && (
@@ -171,7 +171,7 @@ export default function AnnouncementManager({
                   {ann.title}
                 </p>
                 {ann.content && (
-                  <p className="text-xs text-stone-500 mt-0.5 line-clamp-2">
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">
                     {ann.content}
                   </p>
                 )}

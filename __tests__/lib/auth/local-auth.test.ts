@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 
 // Mock jose before any imports
 const mockSign = jest.fn().mockResolvedValue("mock-access-token");

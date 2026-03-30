@@ -1,14 +1,15 @@
 "use server";
 
-import { getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
 
 async function getZaloWebhook(): Promise<string | null> {
   try {
-    const supabase = await getSupabase();
-    const { data } = await supabase
+    const db = getDb();
+    const { data } = await db
       .from("family_settings")
       .select("setting_key, setting_value")
-      .in("setting_key", ["zalo_enabled", "zalo_webhook_url"]);
+      .in("setting_key", ["zalo_enabled", "zalo_webhook_url"])
+      .execute();
 
     const map = Object.fromEntries(
       (data ?? []).map((r: { setting_key: string; setting_value: string | null }) => [

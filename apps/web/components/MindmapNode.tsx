@@ -89,7 +89,7 @@ export const MindmapNode = memo(
             {hasChildren ? (
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="size-5 flex items-center justify-center bg-white hover:bg-amber-50 border border-stone-200 rounded shadow-sm text-stone-500 hover:text-amber-600 focus:outline-none transition-colors"
+                className="size-5 flex items-center justify-center bg-white dark:bg-stone-800 hover:bg-amber-50 border border-stone-200 dark:border-stone-700 rounded shadow-sm text-stone-500 dark:text-stone-400 hover:text-amber-600 focus:outline-none transition-colors"
                 aria-label={isExpanded ? "Thu gọn" : "Mở rộng"}
               >
                 {isExpanded ? (
@@ -109,7 +109,7 @@ export const MindmapNode = memo(
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3 }}
-                className={`group/card relative flex flex-wrap items-center gap-2 bg-white/60 rounded-2xl border border-stone-200/60 p-2 sm:p-2.5 shadow-sm hover:border-amber-300 hover:shadow-md hover:bg-white/90 transition-all duration-300 overflow-hidden cursor-pointer
+                className={`group/card relative flex flex-wrap items-center gap-2 bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-2 sm:p-2.5 shadow-sm hover:border-amber-300 hover:shadow-md hover:bg-white/90 dark:hover:bg-stone-800/90 transition-all duration-300 overflow-hidden cursor-pointer
                 ${data.person.is_deceased ? "opacity-80 grayscale-[0.3]" : ""}`}
                 onClick={() => ctx.setMemberModalId(data.person.id)}
               >
@@ -148,10 +148,10 @@ export const MindmapNode = memo(
                           {data.person.saint_name}
                         </span>
                       )}
-                      <span className="font-bold text-[14px] text-stone-900 group-hover/card:text-amber-700 transition-colors leading-tight truncate mb-0.5">
+                      <span className="font-bold text-[14px] text-stone-900 dark:text-stone-100 group-hover/card:text-amber-700 transition-colors leading-tight truncate mb-0.5">
                         {data.person.full_name}
                       </span>
-                      <span className="text-[11px] text-stone-500 font-medium truncate flex items-center gap-1">
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400 font-medium truncate flex items-center gap-1">
                         <svg
                           className="size-3 text-stone-400 shrink-0"
                           fill="none"
@@ -210,7 +210,7 @@ export const MindmapNode = memo(
                               e.stopPropagation();
                               ctx.setMemberModalId(spouseData.person.id);
                             }}
-                            className={`flex flex-col items-center gap-1 bg-stone-50/50 hover:bg-white rounded-xl p-1.5 border border-stone-200/60 hover:border-amber-300 transition-all shadow-sm hover:shadow-md group/spouse cursor-pointer
+                            className={`flex flex-col items-center gap-1 bg-stone-50/50 hover:bg-white dark:hover:bg-stone-800 rounded-xl p-1.5 border border-stone-200/60 dark:border-stone-700/60 hover:border-amber-300 transition-all shadow-sm hover:shadow-md group/spouse cursor-pointer
                             ${spouseData.person.is_deceased ? "opacity-80 grayscale-[0.3]" : ""}`}
                             title={
                               spouseData.note ||

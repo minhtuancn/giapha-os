@@ -1,6 +1,8 @@
 export interface GedcomPerson {
   id?: string;
   full_name?: string | null;
+  birth_name?: string | null;
+  other_names?: string | null;
   gender?: "male" | "female" | "other" | string;
   birth_year?: number | null;
   birth_month?: number | null;
@@ -14,6 +16,15 @@ export interface GedcomPerson {
   generation?: number | null;
   avatar_url?: string | null;
   note?: string | null;
+  place_of_birth?: string | null;
+  occupation?: string | null;
+  occupation_detail?: string | null;
+  religion?: string | null;
+  education_level?: string | null;
+  school_name?: string | null;
+  address?: string | null;
+  current_residence?: string | null;
+  email?: string | null;
 }
 
 export interface GedcomRelationship {
@@ -65,7 +76,7 @@ export function exportToGedcom(data: {
     else gedcom += "1 SEX U\n";
 
     // Birth
-    if (person.birth_year || person.birth_month || person.birth_day) {
+    if (person.birth_year || person.birth_month || person.birth_day || person.place_of_birth) {
       gedcom += "1 BIRT\n";
       const day = formatNum(person.birth_day ?? null);
       const mont = getMonthName(person.birth_month ?? null);
@@ -73,6 +84,9 @@ export function exportToGedcom(data: {
       const dateParts = [day, mont, yea].filter(Boolean);
       if (dateParts.length > 0) {
         gedcom += `2 DATE ${dateParts.join(" ")}\n`;
+      }
+      if (person.place_of_birth) {
+        gedcom += `2 PLAC ${person.place_of_birth}\n`;
       }
     }
 
@@ -97,6 +111,47 @@ export function exportToGedcom(data: {
       for (let i = 1; i < lines.length; i++) {
         gedcom += `2 CONT ${lines[i]}\n`;
       }
+    }
+
+    // Other Names (aliases)
+    if (person.other_names) {
+      gedcom += `1 NAME ${person.other_names}\n`;
+      gedcom += "2 TYPE aka\n";
+    }
+
+    // Birth Name
+    if (person.birth_name && person.birth_name !== person.full_name) {
+      gedcom += `1 NAME ${person.birth_name}\n`;
+      gedcom += "2 TYPE birth\n";
+    }
+
+    // Occupation
+    const occup = person.occupation || person.occupation_detail;
+    if (occup) {
+      gedcom += `1 OCCU ${occup}\n`;
+    }
+
+    // Religion
+    if (person.religion) {
+      gedcom += `1 RELI ${person.religion}\n`;
+    }
+
+    // Education
+    const eduParts = [person.education_level, person.school_name].filter(Boolean);
+    if (eduParts.length > 0) {
+      gedcom += `1 EDUC ${eduParts.join(" - ")}\n`;
+    }
+
+    // Residence / Address
+    const addr = person.address || person.current_residence;
+    if (addr) {
+      gedcom += "1 RESI\n";
+      gedcom += `2 ADDR ${addr}\n`;
+    }
+
+    // Email
+    if (person.email) {
+      gedcom += `1 EMAIL ${person.email}\n`;
     }
   }
 
@@ -267,8 +322,16 @@ export function parseGedcom(gedcom: string): {
     let death_month = null;
     let death_year = null;
     let note = "";
+    let place_of_birth: string | null = null;
+    let occupation: string | null = null;
+    let religion: string | null = null;
+    let education_level: string | null = null;
+    let school_name: string | null = null;
+    let address: string | null = null;
+    let email: string | null = null;
 
     let currentTag = "";
+    let nameCount = 0;
 
     for (let i = 0; i < record.lines.length; i++) {
       const line = record.lines[i];
@@ -282,7 +345,10 @@ export function parseGedcom(gedcom: string): {
       if (level === 1) {
         currentTag = tag;
         if (tag === "NAME") {
-          fullName = val.replace(/\//g, "").trim();
+          nameCount++;
+          if (nameCount === 1) {
+            fullName = val.replace(/\//g, "").trim();
+          }
         } else if (tag === "SEX") {
           if (val === "M") gender = "male";
           else if (val === "F") gender = "female";
@@ -290,10 +356,28 @@ export function parseGedcom(gedcom: string): {
           is_deceased = val.trim().length === 0 || val === "Y";
         } else if (tag === "NOTE") {
           note = val;
+        } else if (tag === "OCCU") {
+          occupation = val;
+        } else if (tag === "RELI") {
+          religion = val;
+        } else if (tag === "EDUC") {
+          const eduMatch = val.match(/^(.+?)\s*-\s*(.+)$/);
+          if (eduMatch) {
+            education_level = eduMatch[1].trim();
+            school_name = eduMatch[2].trim();
+          } else {
+            education_level = val;
+          }
+        } else if (tag === "EMAIL") {
+          email = val;
         }
       } else if (level === 2) {
         if (currentTag === "NOTE" && tag === "CONT") {
           note += "\n" + val;
+        } else if (currentTag === "BIRT" && tag === "PLAC") {
+          place_of_birth = val;
+        } else if (currentTag === "RESI" && tag === "ADDR") {
+          address = val;
         } else if (currentTag === "BIRT" && tag === "DATE") {
           const cleanVal = val.replace(/^(ABT|EST|AFT|BEF|CAL)\s+/i, "");
           const parts = cleanVal.split(" ");
@@ -341,6 +425,13 @@ export function parseGedcom(gedcom: string): {
       generation: null,
       avatar_url: null,
       note: note.length > 0 ? note : null,
+      place_of_birth,
+      occupation,
+      religion,
+      education_level,
+      school_name,
+      address,
+      email,
     });
   }
 

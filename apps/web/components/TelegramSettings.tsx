@@ -132,19 +132,19 @@ export default function TelegramSettings({
   }
 
   const inputClass =
-    "w-full px-3 py-2 text-sm border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white";
+    "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white dark:bg-stone-800";
 
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
       <div className="flex items-center gap-3 px-6 py-4 border-b border-stone-100">
         <div className="p-2 rounded-xl bg-blue-50 border border-blue-100 text-blue-600">
           <Bell className="size-5" />
         </div>
         <div>
-          <h2 className="font-semibold text-stone-800">
+          <h2 className="font-semibold text-stone-800 dark:text-stone-100">
             Thông báo Telegram &amp; Zalo
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
             Nhận thông báo tự động qua Telegram bot và nhóm Zalo
           </p>
         </div>
@@ -154,11 +154,11 @@ export default function TelegramSettings({
         {/* ── Telegram ── */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-medium text-stone-700 flex items-center gap-2">
+            <h3 className="font-medium text-stone-700 dark:text-stone-200 flex items-center gap-2">
               <span>🤖</span> Telegram Bot
             </h3>
             <label className="flex items-center gap-2 cursor-pointer">
-              <span className="text-sm text-stone-500">
+              <span className="text-sm text-stone-500 dark:text-stone-400">
                 {tgEnabled ? "Đang bật" : "Tắt"}
               </span>
               <button
@@ -262,11 +262,11 @@ export default function TelegramSettings({
         {/* ── Zalo ── */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-medium text-stone-700 flex items-center gap-2">
+            <h3 className="font-medium text-stone-700 dark:text-stone-200 flex items-center gap-2">
               <span>💬</span> Zalo Nhóm (Webhook)
             </h3>
             <label className="flex items-center gap-2 cursor-pointer">
-              <span className="text-sm text-stone-500">
+              <span className="text-sm text-stone-500 dark:text-stone-400">
                 {zaloEnabled ? "Đang bật" : "Tắt"}
               </span>
               <button
@@ -340,7 +340,7 @@ export default function TelegramSettings({
 
         {/* ── Triggers ── */}
         <section className="space-y-3">
-          <h3 className="font-medium text-stone-700">Khi nào gửi thông báo</h3>
+          <h3 className="font-medium text-stone-700 dark:text-stone-200">Khi nào gửi thông báo</h3>
           {(
             [
               {
@@ -373,7 +373,7 @@ export default function TelegramSettings({
                 className="mt-0.5 accent-amber-600"
               />
               <div>
-                <p className="text-sm font-medium text-stone-700">{t.label}</p>
+                <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t.label}</p>
                 <p className="text-xs text-stone-400 mt-0.5">{t.desc}</p>
               </div>
             </label>

@@ -22,7 +22,15 @@ export interface PersonNode {
 }
 
 interface RelEdge {
-  type: "marriage" | "biological_child" | "adopted_child" | string;
+  type:
+    | "marriage"
+    | "biological_child"
+    | "adopted_child"
+    | "step_parent"
+    | "sibling"
+    | "half_sibling"
+    | "godparent"
+    | string;
   person_a: string;
   person_b: string;
 }
@@ -372,7 +380,10 @@ function findBloodKinship(
 
   // Mô tả chi tiết từng nhánh
   if (dataA.depth > 0 && dataA.path.length > 0) {
-    const branchA = dataA.path.map((p) => p.full_name).reverse();
+    const branchA = dataA.path
+      .filter((p) => p != null)
+      .map((p) => p.full_name ?? "?")
+      .reverse();
     pathParts.push(
       `${personA.full_name} → ${branchA.join(" → ")} → ${lcaName} (${dataA.depth} đời).`,
     );
@@ -381,7 +392,10 @@ function findBloodKinship(
   }
 
   if (dataB.depth > 0 && dataB.path.length > 0) {
-    const branchB = dataB.path.map((p) => p.full_name).reverse();
+    const branchB = dataB.path
+      .filter((p) => p != null)
+      .map((p) => p.full_name ?? "?")
+      .reverse();
     pathParts.push(
       `${personB.full_name} → ${branchB.join(" → ")} → ${lcaName} (${dataB.depth} đời).`,
     );
@@ -398,6 +412,165 @@ function findBloodKinship(
   };
 }
 
+// ── Direct Special Relationships ──────────────────────────────────────────────
+
+/**
+ * Giải quyết các quan hệ đặc biệt trực tiếp: step_parent, sibling, half_sibling, godparent.
+ * Trả về KinshipResult nếu tìm thấy quan hệ trực tiếp, null nếu không.
+ */
+function resolveDirectSpecialRelationship(
+  personA: PersonNode,
+  personB: PersonNode,
+  directRelMap: { personA: string; personB: string; type: string }[],
+  _personsMap: Map<string, PersonNode>,
+): KinshipResult | null {
+  for (const rel of directRelMap) {
+    // Check A→B direction
+    if (rel.personA === personA.id && rel.personB === personB.id) {
+      const result = resolveSpecialTerm(rel.type, personA, personB, "a_is_source");
+      if (result) return result;
+    }
+    // Check B→A direction
+    if (rel.personA === personB.id && rel.personB === personA.id) {
+      const result = resolveSpecialTerm(rel.type, personA, personB, "b_is_source");
+      if (result) return result;
+    }
+  }
+  return null;
+}
+
+function resolveSpecialTerm(
+  type: string,
+  personA: PersonNode,
+  personB: PersonNode,
+  direction: "a_is_source" | "b_is_source",
+): KinshipResult | null {
+  if (type === "step_parent") {
+    // "source" (person_a in the edge) is step-parent of "target" (person_b)
+    if (direction === "a_is_source") {
+      // A is step-parent of B
+      const aCallsB = "Con riêng";
+      const bCallsA =
+        personA.gender === "female" ? "Mẹ kế" : "Bố dượng";
+      return {
+        aCallsB,
+        bCallsA,
+        description: "Quan hệ Bố/Mẹ kế - Con riêng",
+        distance: 1,
+        pathLabels: [
+          `${personA.full_name} là ${bCallsA} của ${personB.full_name}.`,
+        ],
+      };
+    } else {
+      // B is step-parent of A
+      const aCallsB =
+        personB.gender === "female" ? "Mẹ kế" : "Bố dượng";
+      const bCallsA = "Con riêng";
+      return {
+        aCallsB,
+        bCallsA,
+        description: "Quan hệ Bố/Mẹ kế - Con riêng",
+        distance: 1,
+        pathLabels: [
+          `${personB.full_name} là ${aCallsB} của ${personA.full_name}.`,
+        ],
+      };
+    }
+  }
+
+  if (type === "sibling") {
+    // person_a and person_b are siblings (symmetric)
+    const seniority = compareSeniority(personA, personB);
+    if (seniority === "senior") {
+      return {
+        aCallsB: personB.gender === "female" ? "Em gái" : "Em trai",
+        bCallsA: personA.gender === "female" ? "Chị" : "Anh",
+        description: "Anh chị em ruột",
+        distance: 1,
+        pathLabels: [
+          `${personA.full_name} và ${personB.full_name} là anh chị em ruột.`,
+        ],
+      };
+    } else {
+      return {
+        aCallsB: personB.gender === "female" ? "Chị" : "Anh",
+        bCallsA: personA.gender === "female" ? "Em gái" : "Em trai",
+        description: "Anh chị em ruột",
+        distance: 1,
+        pathLabels: [
+          `${personA.full_name} và ${personB.full_name} là anh chị em ruột.`,
+        ],
+      };
+    }
+  }
+
+  if (type === "half_sibling") {
+    // person_a and person_b are half-siblings (symmetric)
+    const seniority = compareSeniority(personA, personB);
+    const suffix = " cùng cha/mẹ";
+    if (seniority === "senior") {
+      return {
+        aCallsB:
+          (personB.gender === "female" ? "Em gái" : "Em trai") + suffix,
+        bCallsA:
+          (personA.gender === "female" ? "Chị" : "Anh") + suffix,
+        description: "Anh chị em cùng cha/mẹ",
+        distance: 1,
+        pathLabels: [
+          `${personA.full_name} và ${personB.full_name} là anh chị em cùng cha/mẹ.`,
+        ],
+      };
+    } else {
+      return {
+        aCallsB:
+          (personB.gender === "female" ? "Chị" : "Anh") + suffix,
+        bCallsA:
+          (personA.gender === "female" ? "Em gái" : "Em trai") + suffix,
+        description: "Anh chị em cùng cha/mẹ",
+        distance: 1,
+        pathLabels: [
+          `${personA.full_name} và ${personB.full_name} là anh chị em cùng cha/mẹ.`,
+        ],
+      };
+    }
+  }
+
+  if (type === "godparent") {
+    // "source" (person_a in the edge) is godparent of "target" (person_b)
+    if (direction === "a_is_source") {
+      // A is godparent of B
+      const aCallsB = "Con đỡ đầu";
+      const bCallsA =
+        personA.gender === "female" ? "Mẹ đỡ đầu" : "Cha đỡ đầu";
+      return {
+        aCallsB,
+        bCallsA,
+        description: "Quan hệ Cha/Mẹ đỡ đầu",
+        distance: 1,
+        pathLabels: [
+          `${personA.full_name} là ${bCallsA} của ${personB.full_name}.`,
+        ],
+      };
+    } else {
+      // B is godparent of A
+      const aCallsB =
+        personB.gender === "female" ? "Mẹ đỡ đầu" : "Cha đỡ đầu";
+      const bCallsA = "Con đỡ đầu";
+      return {
+        aCallsB,
+        bCallsA,
+        description: "Quan hệ Cha/Mẹ đỡ đầu",
+        distance: 1,
+        pathLabels: [
+          `${personB.full_name} là ${aCallsB} của ${personA.full_name}.`,
+        ],
+      };
+    }
+  }
+
+  return null;
+}
+
 // ── Main Entry Point ──────────────────────────────────────────────────────────
 
 export function computeKinship(
@@ -412,11 +585,27 @@ export function computeKinship(
   const parentMap = new Map<string, string[]>();
   const spouseMap = new Map<string, string[]>();
 
+  // Maps for direct special relationships (step_parent, sibling, half_sibling, godparent)
+  const directRelMap: { personA: string; personB: string; type: string }[] = [];
+
   for (const r of relationships) {
-    if (r.type === "biological_child" || r.type === "adopted_child") {
+    if (
+      r.type === "biological_child" ||
+      r.type === "adopted_child"
+    ) {
       const p = parentMap.get(r.person_b) ?? [];
       p.push(r.person_a);
       parentMap.set(r.person_b, p);
+    } else if (r.type === "step_parent") {
+      // person_a is step-parent of person_b — also treat as parent for traversal
+      const p = parentMap.get(r.person_b) ?? [];
+      p.push(r.person_a);
+      parentMap.set(r.person_b, p);
+      directRelMap.push({
+        personA: r.person_a,
+        personB: r.person_b,
+        type: r.type,
+      });
     } else if (r.type === "marriage") {
       const sA = spouseMap.get(r.person_a) ?? [];
       sA.push(r.person_b);
@@ -424,6 +613,16 @@ export function computeKinship(
       const sB = spouseMap.get(r.person_b) ?? [];
       sB.push(r.person_a);
       spouseMap.set(r.person_b, sB);
+    } else if (
+      r.type === "sibling" ||
+      r.type === "half_sibling" ||
+      r.type === "godparent"
+    ) {
+      directRelMap.push({
+        personA: r.person_a,
+        personB: r.person_b,
+        type: r.type,
+      });
     }
   }
 
@@ -438,6 +637,15 @@ export function computeKinship(
       pathLabels: [`${personA.full_name} và ${personB.full_name} là vợ chồng.`],
     };
   }
+
+  // 0.5. Kiểm tra quan hệ đặc biệt trực tiếp (step_parent, sibling, half_sibling, godparent)
+  const directResult = resolveDirectSpecialRelationship(
+    personA,
+    personB,
+    directRelMap,
+    personsMap,
+  );
+  if (directResult) return directResult;
 
   // 1. Kiểm tra quan hệ huyết thống
   const blood = findBloodKinship(personA, personB, personsMap, parentMap);

@@ -1,5 +1,5 @@
 // lib/db/supabase-adapter.ts
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 
 import { createApiSupabaseClient } from "@/utils/supabase/api";
 import type {

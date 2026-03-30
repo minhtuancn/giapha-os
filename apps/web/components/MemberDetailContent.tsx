@@ -156,7 +156,7 @@ export default function MemberDetailContent({
           className="flex flex-col sm:flex-row justify-between items-start sm:items-center"
         >
           <div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 flex items-center gap-2 sm:gap-3 flex-wrap">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2 sm:gap-3 flex-wrap">
               {fullPerson.full_name}
               {isDeceased && (
                 <span className="text-[10px] sm:text-xs font-sans font-bold text-stone-500 border border-stone-200/80 bg-stone-100/50 rounded-md px-2 py-0.5 whitespace-nowrap uppercase tracking-wider shadow-xs">
@@ -220,7 +220,7 @@ export default function MemberDetailContent({
               {/* Birth Card */}
               <motion.div
                 variants={itemVariants}
-                className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/60 shadow-sm transition-all hover:shadow-md hover:border-amber-200/60"
+                className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/60 dark:border-stone-700/60 shadow-sm transition-all hover:shadow-md hover:border-amber-200/60"
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
@@ -271,7 +271,7 @@ export default function MemberDetailContent({
               {isDeceased && (
                 <motion.div
                   variants={itemVariants}
-                  className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/60 shadow-sm transition-all hover:shadow-md hover:border-amber-200/60"
+                  className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/60 dark:border-stone-700/60 shadow-sm transition-all hover:shadow-md hover:border-amber-200/60"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="size-2 rounded-full bg-stone-400 shadow-[0_0_8px_rgba(156,163,175,0.5)]"></span>
@@ -353,7 +353,7 @@ export default function MemberDetailContent({
                 <Info className="size-5 text-amber-600" />
                 Ghi chú
               </h2>
-              <div className="bg-white/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 shadow-sm relative overflow-hidden">
+              <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative overflow-hidden">
                 {note ? (
                   <div className="flex flex-col">
                     <motion.div
@@ -412,7 +412,7 @@ export default function MemberDetailContent({
                   <Star className="size-5 text-amber-600" />
                   Hồ sơ mở rộng
                 </h2>
-                <div className="bg-white/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 shadow-sm space-y-4">
+                <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm space-y-4">
                   {(person.birth_name || person.common_name) && (
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                       {person.birth_name && (
@@ -505,7 +505,7 @@ export default function MemberDetailContent({
                 <Users className="size-5 text-amber-600" />
                 Gia đình
               </h2>
-              <div className="bg-white/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 shadow-sm relative z-0">
+              <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative z-0">
                 <RelationshipManager
                   personId={person.id}
                   isAdmin={isAdmin}
@@ -521,7 +521,7 @@ export default function MemberDetailContent({
                 <Camera className="size-5 text-amber-600" />
                 Thư viện ảnh
               </h2>
-              <div className="bg-white/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 shadow-sm">
+              <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
                 <MemberPhotoGallery personId={person.id} canEdit={canEdit} />
               </div>
             </motion.section>
@@ -532,7 +532,7 @@ export default function MemberDetailContent({
                   <Moon className="size-5 text-amber-600" />
                   Mộ phần
                 </h2>
-                <div className="bg-white/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 shadow-sm">
+                <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
                   <GraveSection
                     personId={person.id}
                     initialRecord={graveRecord}
@@ -550,7 +550,7 @@ export default function MemberDetailContent({
             <motion.div variants={itemVariants}>
               {isAdmin ? (
                 <div className="bg-stone-50 p-5 sm:p-6 rounded-2xl border border-stone-200/80 shadow-sm">
-                  <h3 className="font-bold text-stone-900 mb-4 flex items-center gap-2 text-sm sm:text-base border-b border-stone-200/60 pb-3">
+                  <h3 className="font-bold text-stone-900 dark:text-stone-100 mb-4 flex items-center gap-2 text-sm sm:text-base border-b border-stone-200/60 dark:border-stone-700/60 pb-3">
                     <span className="bg-amber-100/80 text-amber-700 p-1.5 rounded-lg border border-amber-200/50">
                       🔒
                     </span>
@@ -561,7 +561,7 @@ export default function MemberDetailContent({
                       <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                         <Phone className="w-3.5 h-3.5" /> Số điện thoại
                       </dt>
-                      <dd className="text-stone-900 font-medium bg-white px-3 py-2 rounded-lg border border-stone-200/60 shadow-xs">
+                      <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.phone_number as string) || (
                           <span className="text-stone-400 font-normal">
                             Chưa cập nhật
@@ -573,7 +573,7 @@ export default function MemberDetailContent({
                       <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                         <Briefcase className="w-3.5 h-3.5" /> Nghề nghiệp
                       </dt>
-                      <dd className="text-stone-900 font-medium bg-white px-3 py-2 rounded-lg border border-stone-200/60 shadow-xs">
+                      <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.occupation as string) || (
                           <span className="text-stone-400 font-normal">
                             Chưa cập nhật
@@ -585,7 +585,7 @@ export default function MemberDetailContent({
                       <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                         <MapPin className="w-3.5 h-3.5" /> Nơi ở hiện tại
                       </dt>
-                      <dd className="text-stone-900 font-medium bg-white px-3 py-2 rounded-lg border border-stone-200/60 shadow-xs">
+                      <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.current_residence as string) || (
                           <span className="text-stone-400 font-normal">
                             Chưa cập nhật
@@ -598,7 +598,7 @@ export default function MemberDetailContent({
                         <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                           🪪 Số CCCD / CMND
                         </dt>
-                        <dd className="text-stone-900 font-medium bg-white px-3 py-2 rounded-lg border border-stone-200/60 shadow-xs font-mono tracking-wider">
+                        <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs font-mono tracking-wider">
                           {(person as { national_id?: string | null }).national_id}
                         </dd>
                       </div>

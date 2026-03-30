@@ -1,7 +1,7 @@
 "use client";
 
 import { Person, Relationship } from "@/types";
-import { createClient } from "@/utils/supabase/client";
+import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -199,8 +199,6 @@ export default function LineageManager({
   persons,
   relationships,
 }: LineageManagerProps) {
-  const supabase = createClient();
-
   const [updates, setUpdates] = useState<ComputedUpdate[] | null>(null);
   const [computing, setComputing] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -257,23 +255,22 @@ export default function LineageManager({
 
     try {
       const changedOnly = updates.filter((u) => u.changed);
-      // Batch update in chunks of 20
-      const CHUNK = 20;
-      for (let i = 0; i < changedOnly.length; i += CHUNK) {
-        const chunk = changedOnly.slice(i, i + CHUNK);
-        // Update each person individually (Supabase doesn't support bulk upsert with different values easily)
-        await Promise.all(
-          chunk.map((u) =>
-            supabase
-              .from("persons")
-              .update({
-                generation: u.new_generation,
-                birth_order: u.new_birth_order,
-              })
-              .eq("id", u.id),
-          ),
-        );
+      // Prepare updates for batch endpoint
+      const updatePayload = changedOnly.map((u) => ({
+        id: u.id,
+        generation: u.new_generation,
+        birth_order: u.new_birth_order,
+      }));
+
+      const response = await apiClient.patch("/api/v1/persons/batch-update", {
+        updates: updatePayload,
+      });
+
+      if (response.error) {
+        setError(response.error.message || "Lỗi khi cập nhật dữ liệu.");
+        return;
       }
+
       setApplied(true);
     } catch (err) {
       setError((err as Error).message || "Lỗi khi cập nhật dữ liệu.");
@@ -357,7 +354,7 @@ export default function LineageManager({
       {updates && (
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm text-stone-500 font-medium">
+            <p className="text-sm text-stone-500 dark:text-stone-400 font-medium">
               <span className="text-stone-800 font-bold">{changedCount}</span>{" "}
               thành viên sẽ được cập nhật /&nbsp;
               <span className="text-stone-800 font-bold">
@@ -367,11 +364,11 @@ export default function LineageManager({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm">
+          <div className="rounded-2xl border border-stone-200/80 dark:border-stone-700/80 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-stone-50 border-b border-stone-200/80">
+                  <tr className="bg-stone-50 border-b border-stone-200/80 dark:border-stone-700/80">
                     <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">
                       Tên
                     </th>
@@ -392,7 +389,7 @@ export default function LineageManager({
                       key={u.id}
                       className={`border-b border-stone-100 last:border-0 transition-colors ${
                         u.changed ? "bg-amber-50/40" : ""
-                      } ${i % 2 === 0 && !u.changed ? "bg-white" : !u.changed ? "bg-stone-50/30" : ""}`}
+                      } ${i % 2 === 0 && !u.changed ? "bg-white dark:bg-stone-800" : !u.changed ? "bg-stone-50/30" : ""}`}
                     >
                       <td className="px-4 py-3 font-medium text-stone-800">
                         {u.full_name}
@@ -429,7 +426,7 @@ export default function LineageManager({
                             Cập nhật
                           </span>
                         ) : (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-400 border border-stone-200/60">
+                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-400 border border-stone-200/60 dark:border-stone-700/60">
                             Không đổi
                           </span>
                         )}
@@ -444,7 +441,7 @@ export default function LineageManager({
           {updates.length > 20 && (
             <button
               onClick={() => setShowAll(!showAll)}
-              className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-amber-700 transition-colors mx-auto"
+              className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-amber-700 transition-colors mx-auto"
             >
               {showAll ? (
                 <>

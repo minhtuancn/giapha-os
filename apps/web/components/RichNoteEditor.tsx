@@ -69,12 +69,12 @@ export default function RichNoteEditor({
   }
 
   const toolbarBtn =
-    "px-2.5 py-1 text-sm rounded-lg border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 text-stone-700 transition-colors font-medium leading-none select-none cursor-pointer";
+    "px-2.5 py-1 text-sm rounded-lg border border-stone-300 bg-white dark:bg-stone-800 hover:bg-amber-50 hover:border-amber-400 text-stone-700 dark:text-stone-200 transition-colors font-medium leading-none select-none cursor-pointer";
 
   return (
-    <div className="flex flex-col gap-0 rounded-xl border border-stone-300 shadow-sm focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 bg-white overflow-hidden transition-all">
+    <div className="flex flex-col gap-0 rounded-xl border border-stone-300 shadow-sm focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 bg-white dark:bg-stone-800 overflow-hidden transition-all">
       {/* Toolbar */}
-      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-stone-200 bg-stone-50/80">
+      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-stone-200 dark:border-stone-700 bg-stone-50/80">
         <button
           type="button"
           title="Đậm (Bold)"
@@ -120,7 +120,7 @@ export default function RichNoteEditor({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full resize-none bg-white text-stone-900 placeholder-stone-500 text-sm px-4 py-3 outline-none!"
+        className="w-full resize-none bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 text-sm px-4 py-3 outline-none!"
       />
 
       {/* Footer: character count */}

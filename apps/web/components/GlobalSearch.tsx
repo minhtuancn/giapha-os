@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "@/utils/supabase/client";
+import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Search, User, X } from "lucide-react";
 import Image from "next/image";
@@ -53,15 +53,12 @@ export default function GlobalSearch() {
     loaded.current = true;
     setLoading(true);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("persons")
-        .select(
-          "id, full_name, other_names, birth_year, gender, is_deceased, generation, avatar_url",
-        )
-        .order("full_name");
-      if (error) throw error;
-      if (data) setPersons(data);
+      const response = await apiClient.get("/api/v1/persons?limit=1000");
+      if (response.error) {
+        throw new Error(response.error.message || "Failed to fetch persons");
+      }
+      const data = (response.data as any)?.persons || [];
+      setPersons(data);
     } catch (err) {
       console.error("GlobalSearch: failed to fetch persons", err);
       loaded.current = false;
@@ -143,7 +140,7 @@ export default function GlobalSearch() {
       >
         <Search className="size-4" />
         <span className="hidden sm:inline text-stone-400">Tìm kiếm...</span>
-        <kbd className="hidden sm:inline text-[10px] font-mono bg-white border border-stone-300 rounded px-1 py-0.5 text-stone-400">
+        <kbd className="hidden sm:inline text-[10px] font-mono bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 rounded px-1 py-0.5 text-stone-400">
           ⌘K
         </kbd>
       </button>
@@ -166,7 +163,7 @@ export default function GlobalSearch() {
               transition={{ duration: 0.15, ease: "easeOut" }}
               className="fixed top-[10%] left-1/2 -translate-x-1/2 w-full max-w-xl z-50 px-4"
             >
-              <div className="bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
+              <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 overflow-hidden">
                 <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100">
                   {loading ? (
                     <Loader2 className="size-5 text-stone-400 shrink-0 animate-spin" />
@@ -177,7 +174,7 @@ export default function GlobalSearch() {
                     ref={inputRef}
                     type="text"
                     placeholder="Tìm tên, tên khác, năm sinh... (có/không dấu)"
-                    className="flex-1 text-stone-900 placeholder-stone-400 bg-transparent outline-none text-base"
+                    className="flex-1 text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-transparent outline-none text-base"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={handleKeyDown}
@@ -201,7 +198,7 @@ export default function GlobalSearch() {
                 <div className="max-h-[60vh] overflow-y-auto">
                   {results.length === 0 && !loading ? (
                     <div className="py-10 text-center space-y-1">
-                      <p className="text-stone-400 text-sm">
+                      <p className="text-stone-400 dark:text-stone-500 text-sm">
                         Không tìm thấy kết quả cho &quot;{query}&quot;
                       </p>
                       <p className="text-stone-300 text-xs">
@@ -223,7 +220,7 @@ export default function GlobalSearch() {
                             className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                               i === activeIndex
                                 ? "bg-amber-50 text-amber-900"
-                                : "hover:bg-stone-50 text-stone-700"
+                                : "hover:bg-stone-50 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200"
                             }`}
                             onClick={() => handleSelect(person)}
                             onMouseEnter={() => setActiveIndex(i)}

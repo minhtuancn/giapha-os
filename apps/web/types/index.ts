@@ -60,6 +60,13 @@ export interface Person {
   death_year: number | null;
   death_month: number | null;
   death_day: number | null;
+
+  // Lunar date components (âm lịch)
+  lunar_birth_month: number | null;
+  lunar_birth_day: number | null;
+  lunar_death_month: number | null;
+  lunar_death_day: number | null;
+
   avatar_url: string | null;
   note: string | null;
   created_at: string;
@@ -100,6 +107,19 @@ export interface Person {
   // Phase 7: CCCD / National ID
   national_id?: string | null;
   national_id_verified?: boolean;
+
+  // Extended fields (v1.9.3)
+  occupation_detail?: string | null;
+  company?: string | null;
+  position?: string | null;
+  education_level?: string | null;
+  school_name?: string | null;
+  achievements?: string[] | null;
+  hobbies?: string | null;
+  last_words?: string | null;
+  social_links?: { facebook?: string; zalo?: string; tiktok?: string } | null;
+  address?: string | null;
+  email?: string | null;
 }
 
 export interface Relationship {
@@ -262,6 +282,7 @@ export interface GraveRecord {
 
   panorama_url: string | null;
   public_memorial: boolean;
+  is_prepared?: boolean;
 
   created_at: string;
   updated_at: string;
@@ -319,4 +340,60 @@ export interface PublicFamilyStats {
   totalBranches: number;
   totalDeceased: number;
   totalLiving: number;
+}
+
+// ============================================================
+// Person Details Private
+// ============================================================
+export interface PersonDetailsPrivate {
+  person_id: string;
+  phone_number?: string | null;
+  occupation?: string | null;
+  current_residence?: string | null;
+  national_id?: string | null;
+  national_id_verified?: boolean | null;
+  national_id_verified_at?: string | null;
+  national_id_verified_by?: string | null;
+  biography?: string | null;
+  work_history?: unknown[] | null;
+  education_history?: unknown[] | null;
+  awards?: string | null;
+  career_description?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+// ============================================================
+// Custom Events
+// ============================================================
+export interface CustomEvent {
+  id: string;
+  name: string;
+  content?: string | null;
+  event_date?: string | null;
+  location?: string | null;
+  person_id?: string | null;
+  branch_id?: string | null;
+  created_by?: string | null;
+  lunar_month?: number | null;
+  lunar_day?: number | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+// ============================================================
+// Notification Tokens
+// ============================================================
+export type NotificationPlatform = "ios" | "android" | "web";
+
+export interface NotificationToken {
+  id: string;
+  user_id: string;
+  token: string;
+  platform: NotificationPlatform;
+  device_name?: string | null;
+  is_active: boolean;
+  last_used_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
 }

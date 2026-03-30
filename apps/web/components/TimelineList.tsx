@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Baby, Calendar, Heart, Search, Skull, X } from "lucide-react";
 
 export interface TimelineEvent {
@@ -20,13 +21,6 @@ interface TimelineListProps {
   events: TimelineEvent[];
   generations: number[];
 }
-
-const TYPE_LABELS: Record<TimelineEvent["type"], string> = {
-  birth: "Sinh",
-  death: "Mất",
-  event: "Sự kiện",
-  marriage: "Hôn nhân",
-};
 
 const TYPE_BORDER: Record<TimelineEvent["type"], string> = {
   birth: "border-emerald-400",
@@ -78,6 +72,7 @@ function EventIcon({ type }: { type: TimelineEvent["type"] }) {
 }
 
 export default function TimelineList({ events, generations }: TimelineListProps) {
+  const t = useTranslations("timeline");
   const [typeFilter, setTypeFilter] = useState<TimelineEvent["type"] | "all">("all");
   const [generationFilter, setGenerationFilter] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -127,7 +122,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
         {/* Search */}
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-stone-500 uppercase tracking-wide">
-            Tìm kiếm
+            {t("search")}
           </label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
@@ -135,8 +130,8 @@ export default function TimelineList({ events, generations }: TimelineListProps)
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tên thành viên..."
-              className="pl-9 pr-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
+              placeholder={t("searchPlaceholder")}
+              className="pl-9 pr-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
             />
           </div>
         </div>
@@ -144,18 +139,18 @@ export default function TimelineList({ events, generations }: TimelineListProps)
         {/* Type filter */}
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-stone-500 uppercase tracking-wide">
-            Loại sự kiện
+            {t("eventType")}
           </label>
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as TimelineEvent["type"] | "all")}
-            className="px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+            className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
           >
-            <option value="all">Tất cả</option>
-            <option value="birth">Sinh</option>
-            <option value="death">Mất</option>
-            <option value="event">Sự kiện</option>
-            <option value="marriage">Hôn nhân</option>
+            <option value="all">{t("all")}</option>
+            <option value="birth">{t("birth")}</option>
+            <option value="death">{t("death")}</option>
+            <option value="event">{t("event")}</option>
+            <option value="marriage">{t("marriage")}</option>
           </select>
         </div>
 
@@ -163,19 +158,19 @@ export default function TimelineList({ events, generations }: TimelineListProps)
         {generations.length > 0 && (
           <div className="flex flex-col gap-1">
             <label className="text-xs font-medium text-stone-500 uppercase tracking-wide">
-              Thế hệ
+              {t("generation")}
             </label>
             <select
               value={generationFilter ?? ""}
               onChange={(e) =>
                 setGenerationFilter(e.target.value === "" ? null : Number(e.target.value))
               }
-              className="px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
             >
-              <option value="">Tất cả thế hệ</option>
+              <option value="">{t("allGenerations")}</option>
               {generations.map((g) => (
                 <option key={g} value={g}>
-                  Thế hệ {g}
+                  {t("generationN", { g })}
                 </option>
               ))}
             </select>
@@ -185,30 +180,30 @@ export default function TimelineList({ events, generations }: TimelineListProps)
         {hasActiveFilters && (
           <button
             onClick={clearFilters}
-            className="flex items-center gap-1.5 px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-stone-200 text-sm font-medium rounded-lg transition-colors"
           >
             <X className="size-3.5" />
-            Xóa bộ lọc
+            {t("clearFilters")}
           </button>
         )}
       </div>
 
       {/* Count */}
-      <p className="text-sm text-stone-500 mb-6">
-        <span className="font-semibold text-stone-700">{filtered.length}</span> sự kiện
+      <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">
+        {t("eventCount", { count: filtered.length })}
       </p>
 
       {/* Timeline */}
       {grouped.length === 0 ? (
         <div className="py-20 text-center text-stone-400">
           <Calendar className="size-12 mx-auto mb-3 opacity-30" />
-          <p className="text-base font-medium">Không tìm thấy sự kiện nào.</p>
+          <p className="text-base font-medium">{t("noEvents")}</p>
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
               className="mt-3 text-sm text-amber-600 hover:underline"
             >
-              Xóa bộ lọc
+              {t("clearFilters")}
             </button>
           )}
         </div>
@@ -220,7 +215,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-px flex-1 bg-stone-200" />
                 <span className="text-sm font-bold text-stone-500 uppercase tracking-widest whitespace-nowrap">
-                  Thập niên {decade}
+                  {t("decade", { decade })}
                 </span>
                 <div className="h-px flex-1 bg-stone-200" />
               </div>
@@ -264,7 +259,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
 
                               {/* Type badge */}
                               <span className="text-xs text-stone-400">
-                                {TYPE_LABELS[event.type]}
+                                {t(event.type)}
                               </span>
                             </div>
 
@@ -285,18 +280,18 @@ export default function TimelineList({ events, generations }: TimelineListProps)
                                 {label}
                               </Link>
                             ) : (
-                              <span className="font-semibold text-sm text-stone-700">
+                              <span className="font-semibold text-sm text-stone-700 dark:text-stone-200">
                                 {label}
                               </span>
                             )}
 
                             {event.detail && (
-                              <p className="text-xs text-stone-500 mt-0.5">{event.detail}</p>
+                              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{event.detail}</p>
                             )}
 
                             {event.generation != null && (
                               <span className="mt-1 inline-block text-xs text-stone-400">
-                                Thế hệ {event.generation}
+                                {t("generationN", { g: event.generation })}
                               </span>
                             )}
                           </div>

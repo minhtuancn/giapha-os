@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServiceRoleClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { verifyAuth } from "@/utils/api/auth";
 
 /**
@@ -90,10 +90,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const supabase = createServiceRoleClient();
+    const db = getDb();
 
     // Fetch changed persons since timestamp (with role-based filtering)
-    let personsQuery = supabase
+    let personsQuery = db
       .from("persons")
       .select("*")
       .gte("updated_at", since.toISOString())
@@ -120,7 +120,7 @@ export async function GET(request: NextRequest) {
     }
     // Admins without branch_id get all data (no filter)
 
-    const { data: persons, error: personsError } = await personsQuery;
+    const { data: persons, error: personsError } = await personsQuery.execute();
 
     if (personsError) {
       console.error("Persons sync error:", personsError);
@@ -131,7 +131,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch changed relationships since timestamp (with role-based filtering)
-    let relationshipsQuery = supabase
+    let relationshipsQuery = db
       .from("relationships")
       .select("*")
       .gte("updated_at", since.toISOString())
@@ -140,21 +140,19 @@ export async function GET(request: NextRequest) {
     // Apply role-based filtering
     if (userRole === "member") {
       // Members only get relationships for public persons
-      relationshipsQuery = relationshipsQuery
-        .in("person_id", persons?.map(p => p.id) || []);
-    } else if (userRole === "editor") {
-      // Editors need branch_id (already validated above)
-      if (branchIdParam) {
-        relationshipsQuery = relationshipsQuery.eq("branch_id", branchIdParam);
+      const personIds = persons?.map(p => p.id) || [];
+      if (personIds.length > 0 && personIds.length <= 100) {
+        // Filter relationships where either person_a or person_b is in the list
+        relationshipsQuery = relationshipsQuery.or(
+          personIds.map(id => `person_a.eq.${id}`).join(",") + "," +
+          personIds.map(id => `person_b.eq.${id}`).join(",")
+        );
       }
-    } else if (userRole === "admin") {
-      // Admins can optionally filter by branch
-      if (branchIdParam) {
-        relationshipsQuery = relationshipsQuery.eq("branch_id", branchIdParam);
-      }
+      // If >100 IDs, skip filter and return all relationships (filtered by updated_at)
     }
+    // Editor and admin: no branch_id filter on relationships (column doesn't exist)
 
-    const { data: relationships, error: relationshipsError } = await relationshipsQuery;
+    const { data: relationships, error: relationshipsError } = await relationshipsQuery.execute();
 
     if (relationshipsError) {
       console.error("Relationships sync error:", relationshipsError);
@@ -165,7 +163,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch changed custom events since timestamp (with role-based filtering)
-    let eventsQuery = supabase
+    let eventsQuery = db
       .from("custom_events")
       .select("*")
       .gte("updated_at", since.toISOString())
@@ -187,7 +185,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const { data: events, error: eventsError } = await eventsQuery;
+    const { data: events, error: eventsError } = await eventsQuery.execute();
 
     if (eventsError) {
       console.error("Events sync error:", eventsError);
@@ -199,14 +197,14 @@ export async function GET(request: NextRequest) {
 
     // Log sync operation for audit
     try {
-      await supabase.from("sync_logs").insert([
+      await db.from("sync_logs").insert([
         {
           user_id: userId,
           since_timestamp: since.toISOString(),
           rows_synced: (persons?.length || 0) + (relationships?.length || 0) + (events?.length || 0),
           branch_id: branchIdParam || null,
         },
-      ]);
+      ]).execute();
     } catch (logError) {
       console.error("Failed to log sync:", logError);
     }

@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "crypto";
-import { createServiceRoleClient } from "./supabase/api";
+import { getDb } from "@/lib/db";
 
 export async function validateApiKey(
   request: Request,
@@ -15,11 +15,12 @@ export async function validateApiKey(
   }
 
   try {
-    const supabase = createServiceRoleClient();
-    const { data: settings } = await supabase
+    const db = getDb();
+    const { data: settings } = await db
       .from("family_settings")
       .select("setting_key, setting_value")
-      .in("setting_key", ["api_key_enabled", "api_key_value"]);
+      .in("setting_key", ["api_key_enabled", "api_key_value"])
+      .execute();
 
     const settingsMap = Object.fromEntries(
       (settings ?? []).map(

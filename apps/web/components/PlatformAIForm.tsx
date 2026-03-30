@@ -106,16 +106,16 @@ export default function PlatformAIForm({
   const keyLink = API_KEY_LINKS[provider];
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-6 space-y-5 shadow-sm">
+    <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-5 shadow-sm">
       <h2 className="font-semibold text-stone-800 text-sm">Cấu hình API Key mặc định</h2>
 
       {/* Provider */}
       <div>
-        <label className="block text-sm font-medium text-stone-700 mb-1.5">AI Provider</label>
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">AI Provider</label>
         <select
           value={provider}
           onChange={(e) => handleProviderChange(e.target.value as PlatformProvider)}
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+          className="w-full rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
         >
           {PROVIDER_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -127,14 +127,14 @@ export default function PlatformAIForm({
 
       {/* API Key */}
       <div>
-        <label className="block text-sm font-medium text-stone-700 mb-1.5">API Key</label>
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">API Key</label>
         <div className="relative">
           <input
             type={showKey ? "text" : "password"}
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             placeholder="sk-…"
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 pr-10 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+            className="w-full rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 pr-10 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
           />
           <button
             type="button"
@@ -146,7 +146,7 @@ export default function PlatformAIForm({
           </button>
         </div>
         {keyLink && (
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
             Lấy key tại{" "}
             <a
               href={keyLink.url}
@@ -162,7 +162,7 @@ export default function PlatformAIForm({
 
       {/* Model */}
       <div>
-        <label className="block text-sm font-medium text-stone-700 mb-1.5">Model</label>
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">Model</label>
         <input
           type="text"
           value={model}
@@ -175,7 +175,7 @@ export default function PlatformAIForm({
       {/* Custom base URL */}
       {showBaseUrl && (
         <div>
-          <label className="block text-sm font-medium text-stone-700 mb-1.5">Base URL</label>
+          <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">Base URL</label>
           <input
             type="url"
             value={baseUrl}

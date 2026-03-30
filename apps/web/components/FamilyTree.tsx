@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { usePanZoom } from "@/hooks/usePanZoom";
 import { Person, Relationship } from "@/types";
@@ -52,52 +52,108 @@ export default function FamilyTree({
     }
   }, [roots]);
 
+  // Position generation labels to align with tree levels
   useEffect(() => {
-    const equalizeHeights = () => {
+    const positionLabels = () => {
       if (!containerRef.current) return;
+      const labels = containerRef.current.querySelectorAll(".generation-label");
       const nodes = containerRef.current.querySelectorAll(".node-container");
-      const levelMap: Record<string, HTMLElement[]> = {};
+      if (labels.length === 0 || nodes.length === 0) return;
 
+      // Find the top offset of each level (single containerRect call)
+      const levelTops = new Map<number, number>();
+      const containerRect = containerRef.current!.getBoundingClientRect();
+      const scrollTop = containerRef.current!.scrollTop;
       nodes.forEach((node) => {
-        const level = node.getAttribute("data-level");
-        if (level != null) {
-          if (!levelMap[level]) levelMap[level] = [];
-          levelMap[level].push(node as HTMLElement);
+        const level = parseInt(node.getAttribute("data-level") ?? "0");
+        const top = node.getBoundingClientRect().top - containerRect.top + scrollTop;
+        if (!levelTops.has(level) || top < levelTops.get(level)!) {
+          levelTops.set(level, top);
         }
       });
 
-      Object.values(levelMap).forEach((levelNodes) => {
-        // Reset min-height first to get natural height
-        levelNodes.forEach((node) => {
-          const innerFlex = node.firstElementChild as HTMLElement;
-          if (innerFlex) innerFlex.style.minHeight = "0px";
-        });
-
-        let maxHeight = 0;
-        // Find the maximum height in this level
-        levelNodes.forEach((node) => {
-          const innerFlex = node.firstElementChild as HTMLElement;
-          if (innerFlex) {
-            maxHeight = Math.max(maxHeight, innerFlex.offsetHeight);
-          }
-        });
-
-        // Apply max height to all nodes in this level
-        levelNodes.forEach((node) => {
-          const innerFlex = node.firstElementChild as HTMLElement;
-          if (innerFlex && maxHeight > 0) {
-            innerFlex.style.minHeight = `${maxHeight}px`;
-          }
-        });
+      labels.forEach((label, idx) => {
+        const top = levelTops.get(idx);
+        if (top != null) {
+          (label as HTMLElement).style.position = "absolute";
+          (label as HTMLElement).style.top = `${top}px`;
+          (label as HTMLElement).style.left = "4px";
+        }
       });
     };
+    const rafId = requestAnimationFrame(positionLabels);
+    return () => cancelAnimationFrame(rafId);
+  }, [roots, personsMap, relationships, showAvatar, scale, hideRes, hideDau, hideMales, hideFemales]);
 
-    const timeoutId = setTimeout(equalizeHeights, 50);
-    window.addEventListener("resize", equalizeHeights);
+  // Equalize heights across sibling nodes at the same tree level using ResizeObserver
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const equalizeRafRef = useRef<number>(0);
+
+  const equalizeHeights = useCallback(() => {
+    if (!containerRef.current) return;
+    const nodes = containerRef.current.querySelectorAll(".node-container");
+    const levelMap: Record<string, HTMLElement[]> = {};
+
+    nodes.forEach((node) => {
+      const level = node.getAttribute("data-level");
+      if (level != null) {
+        if (!levelMap[level]) levelMap[level] = [];
+        levelMap[level].push(node as HTMLElement);
+      }
+    });
+
+    Object.values(levelMap).forEach((levelNodes) => {
+      // Reset min-height first to get natural height
+      levelNodes.forEach((node) => {
+        const innerFlex = node.firstElementChild as HTMLElement;
+        if (innerFlex) innerFlex.style.minHeight = "0px";
+      });
+
+      let maxHeight = 0;
+      // Find the maximum height in this level
+      levelNodes.forEach((node) => {
+        const innerFlex = node.firstElementChild as HTMLElement;
+        if (innerFlex) {
+          maxHeight = Math.max(maxHeight, innerFlex.offsetHeight);
+        }
+      });
+
+      // Apply max height to all nodes in this level
+      levelNodes.forEach((node) => {
+        const innerFlex = node.firstElementChild as HTMLElement;
+        if (innerFlex && maxHeight > 0) {
+          innerFlex.style.minHeight = `${maxHeight}px`;
+        }
+      });
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    // Disconnect previous observer if any
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+    }
+
+    const debouncedEqualize = () => {
+      cancelAnimationFrame(equalizeRafRef.current);
+      equalizeRafRef.current = requestAnimationFrame(equalizeHeights);
+    };
+
+    const observer = new ResizeObserver(debouncedEqualize);
+    observerRef.current = observer;
+
+    // Observe all current node-container elements
+    const nodes = containerRef.current.querySelectorAll(".node-container");
+    nodes.forEach((node) => observer.observe(node));
+
+    // Also run once immediately to handle initial layout
+    debouncedEqualize();
 
     return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener("resize", equalizeHeights);
+      observer.disconnect();
+      cancelAnimationFrame(equalizeRafRef.current);
     };
   }, [
     roots,
@@ -109,6 +165,7 @@ export default function FamilyTree({
     hideDau,
     hideMales,
     hideFemales,
+    equalizeHeights,
   ]);
 
   const adj = useMemo(
@@ -145,7 +202,7 @@ export default function FamilyTree({
         >
           {/* Main Person & Spouses Row */}
           <div
-            className={`flex relative z-10 items-stretch h-full${showAvatar ? " bg-white rounded-2xl shadow-md border border-stone-200/80 transition-opacity" : ""}`}
+            className={`flex relative z-10 items-stretch h-full${showAvatar ? " bg-white dark:bg-stone-800 rounded-2xl shadow-md border border-stone-200/80 dark:border-stone-700 transition-opacity" : ""}`}
           >
             <FamilyNodeCard person={data.person} level={level} />
 
@@ -170,7 +227,7 @@ export default function FamilyTree({
           <ul>
             {data.children.map((child) => (
               <React.Fragment key={child.id}>
-                {renderTreeNode(child.id, new Set(visited), level + 1)}
+                {renderTreeNode(child.id, visited, level + 1)}
               </React.Fragment>
             ))}
           </ul>
@@ -178,6 +235,26 @@ export default function FamilyTree({
       </li>
     );
   };
+
+  // Collect generation labels — share one visited Set across siblings (O(V) not O(V^2))
+  const generationLabels = useMemo(() => {
+    const labels = new Map<number, number>(); // level -> generation number
+    const visited = new Set<string>();
+    const collectGenerations = (personId: string, level: number) => {
+      if (visited.has(personId)) return;
+      visited.add(personId);
+      const person = personsMap.get(personId);
+      if (person?.generation != null && !labels.has(level)) {
+        labels.set(level, person.generation);
+      }
+      const children = adj.childrenByPersonId.get(personId) ?? [];
+      for (const child of children) {
+        collectGenerations(child.id, level + 1);
+      }
+    };
+    roots.forEach((root) => collectGenerations(root.id, 0));
+    return labels;
+  }, [roots, personsMap, adj]);
 
   if (roots.length === 0)
     return (
@@ -206,7 +283,7 @@ export default function FamilyTree({
 
       <div
         ref={containerRef}
-        className={`w-full h-full overflow-auto bg-stone-50 ${isPressed ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`w-full h-full overflow-auto bg-stone-50 dark:bg-stone-900 ${isPressed ? "cursor-grabbing" : "cursor-grab"}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUpOrLeave}
@@ -300,12 +377,28 @@ export default function FamilyTree({
       */}
         <div
           id="export-container"
-          className={`w-max min-w-full mx-auto p-4 css-tree transition-all duration-200 ${isDragging ? "opacity-90" : ""}`}
+          className={`w-max min-w-full mx-auto p-4 css-tree transition-all duration-200 relative ${isDragging ? "opacity-90" : ""}`}
           style={{
             transform: `scale(${scale})`,
             transformOrigin: "top center",
           }}
         >
+          {/* Generation labels on the left side */}
+          {generationLabels.size > 0 && (
+            <div className="generation-labels absolute left-0 top-0 z-10 pointer-events-none" aria-hidden="true">
+              {Array.from(generationLabels.entries())
+                .sort((a, b) => a[0] - b[0])
+                .map(([, gen]) => (
+                  <div
+                    key={gen}
+                    className="generation-label text-xs font-bold text-amber-600/70 bg-amber-50/80 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap"
+                    data-generation={gen}
+                  >
+                    Đời {gen}
+                  </div>
+                ))}
+            </div>
+          )}
           <ul>
             {roots.map((root) => (
               <React.Fragment key={root.id}>

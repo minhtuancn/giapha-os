@@ -1,7 +1,7 @@
 "use server";
 
-import { createClient } from "@/utils/supabase/server";
-import { cookies } from "next/headers";
+import { getDb } from "@/lib/db";
+import { getUser } from "@/utils/supabase/queries";
 
 export async function logAudit(params: {
   personId?: string;
@@ -12,16 +12,12 @@ export async function logAudit(params: {
   newValue?: string;
 }) {
   try {
-    const cookieStore = await cookies();
-    const supabase = createClient(cookieStore);
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getUser();
 
     if (!user) return;
 
-    await supabase.from("audit_log").insert({
+    const db = getDb();
+    await db.from("audit_log").insert({
       person_id: params.personId ?? null,
       person_name: params.personName ?? null,
       action: params.action,
@@ -30,7 +26,7 @@ export async function logAudit(params: {
       new_value: params.newValue ?? null,
       changed_by: user.id,
       changed_by_email: user.email ?? null,
-    });
+    }).execute();
   } catch {
     // Silently fail — don't break the main flow
   }

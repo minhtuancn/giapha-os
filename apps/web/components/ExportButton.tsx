@@ -5,6 +5,7 @@ import { toJpeg, toPng, toSvg } from "html-to-image";
 import jsPDF from "jspdf";
 import {
   AlertCircle,
+  Database,
   Download,
   FileImage,
   FileText,
@@ -13,8 +14,11 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import apiClient from "@/utils/api/client";
+import { useDashboard } from "./DashboardContext";
 
 export default function ExportButton() {
+  const { rootId } = useDashboard();
   const [isExporting, setIsExporting] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +33,39 @@ export default function ExportButton() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const handleExportJson = async () => {
+    try {
+      setIsExporting(true);
+      setShowMenu(false);
+      setError(null);
+      const endpoint = rootId
+        ? `/api/v1/export?rootId=${encodeURIComponent(rootId)}`
+        : "/api/v1/export";
+      const res = await apiClient.get<unknown>(endpoint);
+      if (res.error) throw new Error("Lỗi khi xuất dữ liệu");
+      const blob = new Blob([JSON.stringify(res.data, null, 2)], {
+        type: "application/json",
+      });
+      const objectUrl = URL.createObjectURL(blob);
+      try {
+        const a = document.createElement("a");
+        a.href = objectUrl;
+        a.download = `giapha-data-${rootId ? "nhanh" : "all"}-${new Date().toISOString().split("T")[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    } catch (err) {
+      console.error("Export JSON error:", err);
+      setError("Đã xảy ra lỗi khi xuất dữ liệu. Vui lòng thử lại.");
+      setTimeout(() => setError(null), 5000);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const handleExport = async (format: "png" | "pdf") => {
     try {
@@ -174,28 +211,36 @@ export default function ExportButton() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute top-full right-0 sm:right-auto sm:left-0 mt-2 w-48 bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl border border-stone-200/60 py-2 z-50 overflow-hidden"
+            className="absolute top-full right-0 sm:right-auto sm:left-0 mt-2 w-48 bg-white/90 dark:bg-stone-800/90 backdrop-blur-xl rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 py-2 z-50 overflow-hidden"
           >
             <button
               onClick={() => handleExport("png")}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <FileImage className="size-4" />
               Lưu thành Ảnh (PNG)
             </button>
             <button
               onClick={() => handleExport("pdf")}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <FileText className="size-4" />
               Lưu thành PDF
             </button>
             <button
               onClick={handleExportSvg}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <ImageIcon className="size-4" aria-hidden="true" />
               SVG (Vector)
+            </button>
+            <div className="h-px bg-stone-100 mx-2" />
+            <button
+              onClick={handleExportJson}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+            >
+              <Database className="size-4" />
+              {rootId ? "Xuất nhánh (JSON)" : "Xuất tất cả (JSON)"}
             </button>
           </motion.div>
         )}

@@ -2,7 +2,6 @@
 
 import { bulkDeleteMembers } from "@/app/actions/member";
 import PersonCard from "@/components/PersonCard";
-
 import { Branch, Person, Relationship } from "@/types";
 import {
   ArrowUpDown,
@@ -361,7 +360,7 @@ export default function DashboardMemberList({
       )}
 
       <div className="mb-6 relative">
-        <div className="flex flex-col gap-3 bg-white/60 backdrop-blur-xl p-4 sm:p-5 rounded-2xl shadow-sm border border-stone-200/60 transition-all duration-300 relative z-10 w-full">
+        <div className="flex flex-col gap-3 bg-white/60 dark:bg-stone-800/60 backdrop-blur-xl p-4 sm:p-5 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 transition-all duration-300 relative z-10 w-full">
           {/* Row 1: search + add button */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div className="relative flex-1 max-w-sm group">
@@ -369,7 +368,7 @@ export default function DashboardMemberList({
               <input
                 type="text"
                 placeholder="Tìm theo tên, tên khác..."
-                className="bg-white/90 text-stone-900 w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200/80 shadow-sm placeholder-stone-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 transition-all"
+                className="bg-white/90 dark:bg-stone-800/90 text-stone-900 dark:text-stone-100 w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200/80 dark:border-stone-700/80 shadow-sm placeholder-stone-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 transition-all"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -630,7 +629,7 @@ export default function DashboardMemberList({
               const isCollapsed = collapsedGroups.has(head.id);
               const spouseNames = spouses.map((s) => s.full_name).join(", ");
               return (
-                <div key={head.id} className="border border-stone-200 rounded-2xl overflow-hidden bg-white/60">
+                <div key={head.id} className="border border-stone-200 dark:border-stone-700 rounded-2xl overflow-hidden bg-white/60 dark:bg-stone-800/60">
                   {/* Group header */}
                   <button
                     className="w-full flex items-center gap-2 px-4 py-3 bg-stone-50 hover:bg-amber-50 transition-colors text-left"

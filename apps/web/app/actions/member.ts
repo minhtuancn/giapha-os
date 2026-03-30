@@ -1,13 +1,14 @@
 "use server";
 
+import { getDb } from "@/lib/db";
 import { logAudit } from "@/utils/auditLog";
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/supabase/queries";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function deleteMemberProfile(memberId: string) {
   const profile = await getProfile();
-  const supabase = await getSupabase();
+  const db = getDb();
 
   if (profile?.role !== "admin" && profile?.role !== "editor") {
     return {
@@ -16,11 +17,12 @@ export async function deleteMemberProfile(memberId: string) {
   }
 
   // 2. Check for existing relationships
-  const { data: relationships, error: relationshipError } = await supabase
+  const { data: relationships, error: relationshipError } = await db
     .from("relationships")
     .select("id")
     .or(`person_a.eq.${memberId},person_b.eq.${memberId}`)
-    .limit(1);
+    .limit(1)
+    .execute();
 
   if (relationshipError) {
     console.error("Error checking relationships:", relationshipError);
@@ -35,20 +37,21 @@ export async function deleteMemberProfile(memberId: string) {
   }
 
   // 3. Fetch person name before deleting for the audit log
-  const { data: person } = await supabase
+  const { data: person } = await db
     .from("persons")
     .select("full_name")
     .eq("id", memberId)
     .single();
 
   // 4. Delete the member
-  const { error: deleteError } = await supabase
+  const deleteResult = await db
     .from("persons")
     .delete()
-    .eq("id", memberId);
+    .eq("id", memberId)
+    .execute();
 
-  if (deleteError) {
-    console.error("Error deleting person:", deleteError);
+  if (deleteResult.error) {
+    console.error("Error deleting person:", deleteResult.error);
     return { error: "Đã xảy ra lỗi khi xoá hồ sơ." };
   }
 
@@ -69,7 +72,7 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
   failed: Array<{ id: string; error: string }>;
 }> {
   const profile = await getProfile();
-  const supabase = await getSupabase();
+  const db = getDb();
 
   if (profile?.role !== "admin") {
     return {
@@ -82,11 +85,12 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
   const failed: Array<{ id: string; error: string }> = [];
 
   for (const memberId of memberIds) {
-    const { data: relationships, error: relationshipError } = await supabase
+    const { data: relationships, error: relationshipError } = await db
       .from("relationships")
       .select("id")
       .or(`person_a.eq.${memberId},person_b.eq.${memberId}`)
-      .limit(1);
+      .limit(1)
+      .execute();
 
     if (relationshipError) {
       failed.push({ id: memberId, error: "Lỗi kiểm tra mối quan hệ gia đình." });
@@ -101,18 +105,19 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
       continue;
     }
 
-    const { data: person } = await supabase
+    const { data: person } = await db
       .from("persons")
       .select("full_name")
       .eq("id", memberId)
       .single();
 
-    const { error: deleteError } = await supabase
+    const deleteResult = await db
       .from("persons")
       .delete()
-      .eq("id", memberId);
+      .eq("id", memberId)
+      .execute();
 
-    if (deleteError) {
+    if (deleteResult.error) {
       failed.push({ id: memberId, error: "Lỗi khi xoá hồ sơ." });
       continue;
     }

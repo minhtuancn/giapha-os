@@ -1,7 +1,7 @@
 "use client";
 
 import { Person } from "@/types";
-import { formatDisplayDate } from "@/utils/dateHelpers";
+import { formatAgeCard } from "@/utils/ageHelpers";
 import Image from "next/image";
 import { useDashboard } from "./DashboardContext";
 import DefaultAvatar from "./DefaultAvatar";
@@ -26,6 +26,7 @@ export default function PersonCard({ person, showVerticalName = false }: PersonC
 
   return (
     <button
+      data-person-id={person.id}
       onClick={() => setMemberModalId(person.id)}
       className={`group block relative bg-white/60 dark:bg-stone-800 dark:border-stone-700 p-2 sm:p-4 rounded-2xl shadow-sm border border-stone-200/60 hover:border-amber-300 hover:shadow-md hover:bg-white/90 dark:hover:bg-stone-700 transition-all duration-300 overflow-hidden
         ${isDeceased ? "opacity-80 grayscale-[0.3]" : ""}`}
@@ -77,30 +78,9 @@ export default function PersonCard({ person, showVerticalName = false }: PersonC
                 height={150}
               />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-stone-500 dark:text-stone-400 truncate flex items-center gap-1.5">
-                  <svg
-                    className="size-4 shrink-0 text-stone-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
-                  <span className="truncate">
-                    {formatDisplayDate(
-                      person.birth_year,
-                      person.birth_month,
-                      person.birth_day,
-                    )}
-                    {isDeceased &&
-                      ` → ${formatDisplayDate(person.death_year, person.death_month, person.death_day)}`}
-                  </span>
-                </p>
+                <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
+                  {formatAgeCard(person)}
+                </span>
               </div>
             </div>
           ) : (
@@ -108,30 +88,9 @@ export default function PersonCard({ person, showVerticalName = false }: PersonC
               <h3 className="text-base text-left sm:text-lg font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors truncate mb-1.5">
                 {person.full_name}
               </h3>
-              <p className="text-sm font-medium text-stone-500 dark:text-stone-400 truncate flex items-center gap-1.5">
-                <svg
-                  className="size-4 shrink-0 text-stone-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
-                <span className="truncate">
-                  {formatDisplayDate(
-                    person.birth_year,
-                    person.birth_month,
-                    person.birth_day,
-                  )}
-                  {isDeceased &&
-                    ` → ${formatDisplayDate(person.death_year, person.death_month, person.death_day)}`}
-                </span>
-              </p>
+              <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
+                {formatAgeCard(person)}
+              </span>
             </>
           )}
           {(isDeceased ||

@@ -13,12 +13,23 @@ import {
   Venus,
   BookHeart,
   BarChart2,
+  GitBranch,
+  Clock,
+  Baby,
+  Timer,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
+
+interface BranchInfo {
+  id: string;
+  name: string;
+}
 
 interface FamilyStatsProps {
   persons: Person[];
   relationships: Relationship[];
+  branches?: BranchInfo[];
 }
 
 interface StatCardProps {
@@ -45,7 +56,7 @@ function StatCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay }}
-      className="bg-white/80 border border-stone-200/60 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all group relative overflow-hidden"
+      className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all group relative overflow-hidden"
     >
       {/* Background glow */}
       <div
@@ -54,18 +65,18 @@ function StatCard({
 
       <div className="flex items-start justify-between mb-3 relative z-10">
         <div className={`p-2.5 rounded-xl ${color} bg-opacity-10`}>{icon}</div>
-        <span className="text-xs font-semibold text-stone-400 bg-stone-100 px-2 py-1 rounded-full">
+        <span className="text-xs font-semibold text-stone-400 bg-stone-100 dark:bg-stone-700 px-2 py-1 rounded-full">
           {pct}%
         </span>
       </div>
 
-      <p className="text-3xl font-bold text-stone-800 relative z-10">{value}</p>
+      <p className="text-3xl font-bold text-stone-800 dark:text-stone-100 relative z-10">{value}</p>
       <p className="text-sm font-medium text-stone-500 mt-0.5 relative z-10">
         {label}
       </p>
 
       {/* Progress bar */}
-      <div className="mt-3 h-1.5 bg-stone-100 rounded-full overflow-hidden relative z-10">
+      <div className="mt-3 h-1.5 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden relative z-10">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
@@ -79,12 +90,12 @@ function StatCard({
 
 // Generation breakdown row
 function GenerationRow({
-  gen,
+  genLabel,
   count,
   max,
   delay,
 }: {
-  gen: number;
+  genLabel: string;
   count: number;
   max: number;
   delay: number;
@@ -93,9 +104,9 @@ function GenerationRow({
   return (
     <div className="flex items-center gap-3">
       <span className="text-xs font-bold text-stone-500 w-14 shrink-0">
-        Đời {gen}
+        {genLabel}
       </span>
-      <div className="flex-1 h-2 bg-stone-100 rounded-full overflow-hidden">
+      <div className="flex-1 h-2 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
@@ -103,7 +114,7 @@ function GenerationRow({
           className="h-full bg-amber-400 rounded-full"
         />
       </div>
-      <span className="text-sm font-bold text-stone-700 w-8 text-right shrink-0">
+      <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right shrink-0">
         {count}
       </span>
     </div>
@@ -113,7 +124,10 @@ function GenerationRow({
 export default function FamilyStats({
   persons,
   relationships,
+  branches = [],
 }: FamilyStatsProps) {
+  const ts = useTranslations("stats");
+
   const stats = useMemo(() => {
     const total = persons.length;
     const now = new Date().getFullYear();
@@ -189,17 +203,44 @@ export default function FamilyStats({
         religionMap.set(p.religion, (religionMap.get(p.religion) ?? 0) + 1);
       }
     });
-    const religionLabels: Record<string, string> = {
-      buddhist: "Phật giáo 🪷",
-      catholic: "Thiên Chúa ✝️",
-      protestant: "Tin Lành",
-      islam: "Hồi giáo ☪️",
-      none: "Không tôn giáo",
-      other: "Khác",
-    };
     const religionBreakdown = Array.from(religionMap.entries())
       .sort(([, a], [, b]) => b - a)
-      .map(([key, count]) => ({ label: religionLabels[key] ?? key, count }));
+      .map(([key, count]) => ({ key, count }));
+
+    // Branch breakdown
+    const branchCountMap = new Map<string, number>();
+    persons.forEach((p) => {
+      if (p.branch_id) {
+        branchCountMap.set(p.branch_id, (branchCountMap.get(p.branch_id) ?? 0) + 1);
+      }
+    });
+    const branchNameMap = new Map(branches.map((b) => [b.id, b.name]));
+    const branchBreakdown = Array.from(branchCountMap.entries())
+      .map(([id, count]) => ({ id, name: branchNameMap.get(id) ?? id, count }))
+      .sort((a, b) => b.count - a.count);
+
+    // Age stats: oldest living, youngest, average lifespan
+    const livingWithBirth = persons.filter((p) => !p.is_deceased && p.birth_year);
+    const oldestLiving = livingWithBirth.length > 0
+      ? livingWithBirth.reduce((prev, curr) => (curr.birth_year! < prev.birth_year! ? curr : prev))
+      : null;
+
+    const allWithBirth = persons.filter((p) => p.birth_year);
+    const youngestPerson = allWithBirth.length > 0
+      ? allWithBirth.reduce((prev, curr) => (curr.birth_year! > prev.birth_year! ? curr : prev))
+      : null;
+
+    const deceasedWithBothYears = persons.filter(
+      (p) => p.is_deceased && p.birth_year && p.death_year,
+    );
+    let averageLifespan: number | null = null;
+    if (deceasedWithBothYears.length > 0) {
+      const totalLifespan = deceasedWithBothYears.reduce(
+        (sum, p) => sum + (p.death_year! - p.birth_year!),
+        0,
+      );
+      averageLifespan = Math.round((totalLifespan / deceasedWithBothYears.length) * 10) / 10;
+    }
 
     return {
       total,
@@ -216,66 +257,79 @@ export default function FamilyStats({
       ageBrackets,
       maxAgeBracket,
       religionBreakdown,
+      branchBreakdown,
+      oldestLiving,
+      youngestPerson,
+      averageLifespan,
     };
-  }, [persons, relationships]);
+  }, [persons, relationships, branches]);
+
+  const religionLabelMap: Record<string, string> = {
+    buddhist: ts("religionBuddhist"),
+    catholic: ts("religionCatholic"),
+    protestant: ts("religionProtestant"),
+    islam: ts("religionIslam"),
+    none: ts("religionNone"),
+    other: ts("religionOther"),
+  };
 
   const cards = [
     {
-      label: "Tổng thành viên",
+      label: ts("totalMembers"),
       value: stats.total,
       icon: <Users className="size-5 text-stone-600" />,
       color: "bg-stone-400",
     },
     {
-      label: "Nam",
+      label: ts("male"),
       value: stats.male,
       icon: <Mars className="size-5 text-blue-600" />,
       color: "bg-blue-400",
     },
     {
-      label: "Nữ",
+      label: ts("female"),
       value: stats.female,
       icon: <Venus className="size-5 text-pink-500" />,
       color: "bg-pink-400",
     },
     {
-      label: "Con dâu",
+      label: ts("daughterInLaw"),
       value: stats.daughtersInLaw,
       icon: <Flower2 className="size-5 text-rose-500" />,
       color: "bg-rose-400",
     },
     {
-      label: "Con rể",
+      label: ts("sonInLaw"),
       value: stats.sonsInLaw,
       icon: <Users className="size-5 text-indigo-500" />,
       color: "bg-indigo-400",
     },
     {
-      label: "Đã kết hôn",
+      label: ts("married"),
       value: stats.married,
       icon: <Heart className="size-5 text-red-500" />,
       color: "bg-red-400",
     },
     {
-      label: "Chưa kết hôn",
+      label: ts("unmarried"),
       value: stats.unmarried,
       icon: <HeartOff className="size-5 text-stone-400" />,
       color: "bg-stone-300",
     },
     {
-      label: "Đã mất",
+      label: ts("deceased"),
       value: stats.deceased,
       icon: <Skull className="size-5 text-stone-500" />,
       color: "bg-stone-400",
     },
     {
-      label: "Con trưởng",
+      label: ts("firstborn"),
       value: stats.firstBorn,
       icon: <Crown className="size-5 text-amber-500" />,
       color: "bg-amber-400",
     },
     ...(stats.polygamyCount > 0 ? [{
-      label: "Đa thê/đa phu",
+      label: ts("polygamy"),
       value: stats.polygamyCount,
       icon: <BookHeart className="size-5 text-violet-500" />,
       color: "bg-violet-400",
@@ -304,17 +358,17 @@ export default function FamilyStats({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.4 }}
-        className="bg-white/80 border border-stone-200/60 rounded-2xl p-6 shadow-sm"
+        className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
-        <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+        <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
           <BarChart2 className="size-4 text-sky-500" />
-          Phân bố độ tuổi (người còn sống)
+          {ts("ageDistributionLiving")}
         </h2>
         <div className="space-y-3">
           {stats.ageBrackets.map((bracket, i) => (
             <div key={bracket.label} className="flex items-center gap-3">
               <span className="text-xs text-stone-500 w-14 shrink-0">{bracket.label}</span>
-              <div className="flex-1 bg-stone-100 rounded-full h-5 overflow-hidden">
+              <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-5 overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${stats.maxAgeBracket > 0 ? (bracket.count / stats.maxAgeBracket) * 100 : 0}%` }}
@@ -322,11 +376,11 @@ export default function FamilyStats({
                   className={`h-full ${bracket.color} rounded-full`}
                 />
               </div>
-              <span className="text-sm font-bold text-stone-700 w-8 text-right">{bracket.count}</span>
+              <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{bracket.count}</span>
             </div>
           ))}
         </div>
-        <p className="text-xs text-stone-400 mt-4 italic">* Chỉ tính người còn sống có năm sinh</p>
+        <p className="text-xs text-stone-400 mt-4 italic">* {ts("ageDistributionNote")}</p>
       </motion.div>
 
       {/* Generation Breakdown */}
@@ -335,17 +389,17 @@ export default function FamilyStats({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.5 }}
-          className="bg-white/80 border border-stone-200/60 rounded-2xl p-6 shadow-sm"
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
-          <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
             <Crown className="size-4 text-amber-500" />
-            Phân bố theo thế hệ
+            {ts("generationDistribution")}
           </h2>
           <div className="space-y-3">
             {stats.generationBreakdown.map(({ gen, count }, i) => (
               <GenerationRow
                 key={gen}
-                gen={gen}
+                genLabel={ts("generation", { gen })}
                 count={count}
                 max={stats.total}
                 delay={0.55 + i * 0.07}
@@ -353,7 +407,7 @@ export default function FamilyStats({
             ))}
           </div>
           <p className="text-xs text-stone-400 mt-4 italic">
-            * Chỉ tính các thành viên đã được gán số thế hệ
+            * {ts("generationNote")}
           </p>
         </motion.div>
       )}
@@ -363,11 +417,11 @@ export default function FamilyStats({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.65 }}
-        className="bg-white/80 border border-stone-200/60 rounded-2xl p-6 shadow-sm"
+        className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
-        <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+        <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
           <Users className="size-4 text-stone-500" />
-          Tỉ lệ giới tính
+          {ts("genderDistribution")}
         </h2>
         <div className="flex h-5 rounded-full overflow-hidden gap-px">
           {stats.total > 0 && (
@@ -377,28 +431,28 @@ export default function FamilyStats({
                 animate={{ flex: stats.male }}
                 transition={{ duration: 0.7, delay: 0.7 }}
                 className="bg-blue-400 flex items-center justify-center"
-                title={`Nam: ${stats.male}`}
+                title={`${ts("male")}: ${stats.male}`}
               />
               <motion.div
                 initial={{ flex: 0 }}
                 animate={{ flex: stats.female }}
                 transition={{ duration: 0.7, delay: 0.7 }}
                 className="bg-pink-400 flex items-center justify-center"
-                title={`Nữ: ${stats.female}`}
+                title={`${ts("female")}: ${stats.female}`}
               />
             </>
           )}
         </div>
         <div className="flex gap-6 mt-3 text-sm">
-          <span className="flex items-center gap-2 text-stone-600">
+          <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
             <span className="size-3 rounded-full bg-blue-400 inline-block" />
-            Nam — {stats.male} người (
+            {ts("male")} — {stats.male} {ts("person")} (
             {stats.total > 0 ? Math.round((stats.male / stats.total) * 100) : 0}
             %)
           </span>
-          <span className="flex items-center gap-2 text-stone-600">
+          <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
             <span className="size-3 rounded-full bg-pink-400 inline-block" />
-            Nữ — {stats.female} người (
+            {ts("female")} — {stats.female} {ts("person")} (
             {stats.total > 0
               ? Math.round((stats.female / stats.total) * 100)
               : 0}
@@ -412,37 +466,37 @@ export default function FamilyStats({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.75 }}
-        className="bg-white/80 border border-stone-200/60 rounded-2xl p-6 shadow-sm"
+        className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
-        <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+        <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
           <Heart className="size-4 text-red-400" />
-          Tình trạng hôn nhân
+          {ts("maritalDistribution")}
         </h2>
         <div className="flex h-5 rounded-full overflow-hidden gap-px mb-3">
           {stats.total > 0 && (
             <>
               <motion.div initial={{ flex: 0 }} animate={{ flex: stats.married }}
                 transition={{ duration: 0.7, delay: 0.8 }}
-                className="bg-red-400" title={`Đã kết hôn: ${stats.married}`} />
+                className="bg-red-400" title={`${ts("married")}: ${stats.married}`} />
               <motion.div initial={{ flex: 0 }} animate={{ flex: stats.unmarried }}
                 transition={{ duration: 0.7, delay: 0.8 }}
-                className="bg-stone-300" title={`Chưa kết hôn: ${stats.unmarried}`} />
+                className="bg-stone-300" title={`${ts("unmarried")}: ${stats.unmarried}`} />
             </>
           )}
         </div>
         <div className="flex flex-wrap gap-4 text-sm">
-          <span className="flex items-center gap-2 text-stone-600">
+          <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
             <span className="size-3 rounded-full bg-red-400 inline-block" />
-            Đã kết hôn — {stats.married} ({stats.total > 0 ? Math.round(stats.married / stats.total * 100) : 0}%)
+            {ts("married")} — {stats.married} ({stats.total > 0 ? Math.round(stats.married / stats.total * 100) : 0}%)
           </span>
-          <span className="flex items-center gap-2 text-stone-600">
+          <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
             <span className="size-3 rounded-full bg-stone-300 inline-block" />
-            Chưa kết hôn — {stats.unmarried} ({stats.total > 0 ? Math.round(stats.unmarried / stats.total * 100) : 0}%)
+            {ts("unmarried")} — {stats.unmarried} ({stats.total > 0 ? Math.round(stats.unmarried / stats.total * 100) : 0}%)
           </span>
           {stats.polygamyCount > 0 && (
             <span className="flex items-center gap-2 text-violet-600 font-medium">
               <BookHeart className="size-3.5" />
-              Đa thê/đa phu — {stats.polygamyCount} người
+              {ts("polygamy")} — {stats.polygamyCount} {ts("person")}
             </span>
           )}
         </div>
@@ -454,17 +508,17 @@ export default function FamilyStats({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.85 }}
-          className="bg-white/80 border border-stone-200/60 rounded-2xl p-6 shadow-sm"
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
-          <h2 className="text-base font-bold text-stone-700 mb-5 flex items-center gap-2">
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
             <span className="text-base">🙏</span>
-            Tôn giáo
+            {ts("religionDistribution")}
           </h2>
           <div className="space-y-3">
-            {stats.religionBreakdown.map(({ label, count }, i) => (
-              <div key={label} className="flex items-center gap-3">
-                <span className="text-xs text-stone-500 w-32 shrink-0 truncate">{label}</span>
-                <div className="flex-1 bg-stone-100 rounded-full h-4 overflow-hidden">
+            {stats.religionBreakdown.map(({ key, count }, i) => (
+              <div key={key} className="flex items-center gap-3">
+                <span className="text-xs text-stone-500 w-32 shrink-0 truncate">{religionLabelMap[key] ?? key}</span>
+                <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(count / stats.total) * 100}%` }}
@@ -472,9 +526,108 @@ export default function FamilyStats({
                     className="h-full bg-amber-400 rounded-full"
                   />
                 </div>
-                <span className="text-sm font-bold text-stone-700 w-8 text-right">{count}</span>
+                <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{count}</span>
               </div>
             ))}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Branch breakdown */}
+      {stats.branchBreakdown.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.9 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
+            <GitBranch className="size-4 text-teal-500" />
+            {ts("branchDistribution")}
+          </h2>
+          <div className="space-y-3">
+            {stats.branchBreakdown.map(({ id, name, count }, i) => (
+              <div key={id} className="flex items-center gap-3">
+                <span className="text-xs text-stone-500 w-32 shrink-0 truncate" title={name}>{name}</span>
+                <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${stats.total > 0 ? (count / stats.total) * 100 : 0}%` }}
+                    transition={{ duration: 0.6, delay: 0.95 + i * 0.06 }}
+                    className="h-full bg-teal-400 rounded-full"
+                  />
+                </div>
+                <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{count}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-stone-400 mt-4 italic">
+            * {ts("branchNote")}
+          </p>
+        </motion.div>
+      )}
+
+      {/* Age stats: oldest living, youngest, average lifespan */}
+      {(stats.oldestLiving || stats.youngestPerson || stats.averageLifespan != null) && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.95 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
+            <Clock className="size-4 text-orange-500" />
+            {ts("ageStats")}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {stats.oldestLiving && (
+              <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Crown className="size-4 text-amber-500" />
+                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
+                    {ts("oldestLiving")}
+                  </span>
+                </div>
+                <p className="text-lg font-bold text-stone-800 dark:text-stone-100 truncate" title={stats.oldestLiving.full_name}>
+                  {stats.oldestLiving.full_name}
+                </p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">
+                  {ts("bornYear", { year: stats.oldestLiving.birth_year! })} — {new Date().getFullYear() - stats.oldestLiving.birth_year!} {ts("yearsOld")}
+                </p>
+              </div>
+            )}
+            {stats.youngestPerson && (
+              <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Baby className="size-4 text-emerald-500" />
+                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
+                    {ts("youngestMember")}
+                  </span>
+                </div>
+                <p className="text-lg font-bold text-stone-800 dark:text-stone-100 truncate" title={stats.youngestPerson.full_name}>
+                  {stats.youngestPerson.full_name}
+                </p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">
+                  {ts("bornYear", { year: stats.youngestPerson.birth_year! })}
+                </p>
+              </div>
+            )}
+            {stats.averageLifespan != null && (
+              <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Timer className="size-4 text-violet-500" />
+                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
+                    {ts("averageLifespan")}
+                  </span>
+                </div>
+                <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">
+                  {stats.averageLifespan} <span className="text-sm font-medium text-stone-500">{ts("years")}</span>
+                </p>
+                <p className="text-xs text-stone-400 mt-1">
+                  {ts("averageLifespanNote")}
+                </p>
+              </div>
+            )}
           </div>
         </motion.div>
       )}

@@ -41,11 +41,13 @@ export async function cloneFamily(
 
   // Generate unique slug (retry up to 3 times on collision)
   let finalSlug = generateCloneSlug(template.slug)
+  let slugFree = false
   for (let i = 0; i < 3; i++) {
     const { data: taken } = await db.from('families').select('id').eq('slug', finalSlug).maybeSingle()
-    if (!taken) break
+    if (!taken) { slugFree = true; break }
     finalSlug = generateCloneSlug(template.slug)
   }
+  if (!slugFree) return { error: 'Không thể tạo slug duy nhất, vui lòng thử lại' }
 
   // Create clone
   const { data: family, error: familyError } = await db

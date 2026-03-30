@@ -35,7 +35,6 @@ export async function createFamily(
   const { data: subscription } = await db
     .from('subscriptions')
     .select('plan')
-    .eq('user_id', user.id)
     .eq('is_active', true)
     .maybeSingle()
   const plan = subscription?.plan ?? 'free'
@@ -49,7 +48,8 @@ export async function createFamily(
   const finalSlug = input.slug || slugify(input.name)
   if (!finalSlug) return { error: 'Không thể tạo slug từ tên gia phả' }
 
-  const slugFree = await checkSlugAvailable(finalSlug)
+  const { data: existingSlug } = await db.from('families').select('id').eq('slug', finalSlug).maybeSingle()
+  const slugFree = existingSlug === null
   if (!slugFree) return { error: 'Địa chỉ URL này đã được sử dụng, vui lòng chọn tên khác' }
 
   // Create the family record

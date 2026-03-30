@@ -59,7 +59,7 @@ export default function ReminderLogsTable({ logs }: Props) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-stone-100 bg-stone-50 text-xs text-stone-500 uppercase tracking-wide">
+          <tr className="border-b border-stone-100 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs text-stone-500 dark:text-stone-400 uppercase tracking-wide">
             <th className="px-4 py-2.5 text-left">Trạng thái</th>
             <th className="px-4 py-2.5 text-left">Loại</th>
             <th className="px-4 py-2.5 text-left">Nền tảng</th>
@@ -68,9 +68,9 @@ export default function ReminderLogsTable({ logs }: Props) {
             <th className="px-4 py-2.5 text-left">Lỗi</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-stone-50">
+        <tbody className="divide-y divide-stone-50 dark:divide-stone-800">
           {logs.map((log) => (
-            <tr key={log.id} className="hover:bg-stone-50/50 transition-colors">
+            <tr key={log.id} className="hover:bg-stone-50/50 dark:hover:bg-stone-800/50 transition-colors">
               <td className="px-4 py-3">
                 <div className="flex items-center gap-1.5">
                   {STATUS_ICON[log.status as keyof typeof STATUS_ICON] ?? (
@@ -89,7 +89,7 @@ export default function ReminderLogsTable({ logs }: Props) {
                   </span>
                 </div>
               </td>
-              <td className="px-4 py-3 text-stone-700">
+              <td className="px-4 py-3 text-stone-700 dark:text-stone-200">
                 {TYPE_LABEL[log.reminder_type ?? ""] ?? log.reminder_type ?? "—"}
                 {log.days_before !== null && (
                   <span className="ml-1.5 text-xs text-stone-400">
@@ -102,10 +102,10 @@ export default function ReminderLogsTable({ logs }: Props) {
                   {(Array.isArray(log.branch_bots) ? log.branch_bots[0] : log.branch_bots)?.platform ?? "—"}
                 </span>
               </td>
-              <td className="px-4 py-3 text-stone-600">
+              <td className="px-4 py-3 text-stone-600 dark:text-stone-300">
                 {log.scheduled_date ?? "—"}
               </td>
-              <td className="px-4 py-3 text-stone-500 text-xs">
+              <td className="px-4 py-3 text-stone-500 dark:text-stone-400 text-xs">
                 {formatDate(log.sent_at)}
               </td>
               <td className="px-4 py-3 max-w-xs">

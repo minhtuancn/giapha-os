@@ -70,10 +70,10 @@ export default function NoteRenderer({ content, className }: NoteRendererProps) 
       className={[
         "prose prose-sm prose-stone max-w-none",
         "prose-p:my-0.5 prose-ul:my-1 prose-li:my-0",
-        "text-stone-600 text-sm sm:text-base leading-relaxed",
+        "text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed",
         "[&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-0.5",
-        "[&_strong]:font-semibold [&_strong]:text-stone-800",
-        "[&_em]:italic [&_em]:text-stone-600",
+        "[&_strong]:font-semibold [&_strong]:text-stone-800 dark:[&_strong]:text-stone-200",
+        "[&_em]:italic [&_em]:text-stone-600 dark:[&_em]:text-stone-300",
         className ?? "",
       ]
         .filter(Boolean)

@@ -62,10 +62,10 @@ export default function MindmapTree({
   if (roots.length === 0) {
     return (
       <div className="p-12 text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-stone-100 mb-4">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-stone-100 dark:bg-stone-700 mb-4">
           <Share2 className="size-8 text-stone-300" />
         </div>
-        <p className="text-stone-500 font-medium tracking-wide">
+        <p className="text-stone-500 dark:text-stone-400 font-medium tracking-wide">
           Gia phả trống
         </p>
       </div>

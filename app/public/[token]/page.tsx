@@ -1,5 +1,6 @@
 import config from "@/app/config";
 import { maskName, shouldMask } from "@/utils/privacy";
+import { formatAgeCard } from "@/utils/ageHelpers";
 import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 import {
@@ -195,8 +196,7 @@ export default async function PublicFamilyTreePage({
                       {(person.birth_year || person.death_year) && (
                         <span className="flex items-center gap-1">
                           <Calendar className="size-3" />
-                          {person.birth_year ?? "?"}
-                          {person.is_deceased && ` – ${person.death_year ?? "?"}`}
+                          {formatAgeCard(person)}
                         </span>
                       )}
                       {person.generation && (

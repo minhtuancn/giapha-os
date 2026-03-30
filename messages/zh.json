@@ -158,7 +158,9 @@
     "personalEmail": "个人邮箱",
     "sectionOccupation": "职业与教育",
     "sectionPersonal": "个人信息",
-    "sectionContact": "联系方式与社交媒体"
+    "sectionContact": "联系方式与社交媒体",
+    "position": "职位",
+    "address": "地址"
   },
   "stats": {
     "title": "家族统计",

@@ -1,6 +1,8 @@
 import { getTodayLunar } from "@/utils/dateHelpers";
 import { computeEvents } from "@/utils/eventHelpers";
-import { getIsAdmin, getSupabase } from "@/utils/supabase/queries";
+import { getUserFamilies } from "@/utils/familyAuth";
+import { getIsAdmin, getSupabase, getUser } from "@/utils/supabase/queries";
+import { redirect } from "next/navigation";
 import {
   ArrowRight,
   BarChart2,
@@ -49,6 +51,15 @@ const eventTypeConfig = {
 };
 
 export default async function DashboardLaunchpad() {
+  // Multi-family: redirect to /f/[slug]/dashboard if user has families
+  const user = await getUser()
+  if (user) {
+    const families = await getUserFamilies(user.id)
+    if (families.length > 0) {
+      redirect(`/f/${families[0].slug}/dashboard`)
+    }
+  }
+
   const isAdmin = await getIsAdmin();
   const supabase = await getSupabase();
 

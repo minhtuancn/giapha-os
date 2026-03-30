@@ -1,0 +1,107 @@
+import { getUserFamilies } from '@/utils/familyAuth'
+import { getUser } from '@/utils/supabase/queries'
+import { FamilyWithRole } from '@/types'
+import { PlusCircle, Users, Crown } from 'lucide-react'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+
+const ROLE_LABELS: Record<string, string> = {
+  owner: 'Chủ sở hữu',
+  admin: 'Quản trị',
+  editor: 'Biên tập',
+  member: 'Thành viên',
+}
+
+const ROLE_COLORS: Record<string, string> = {
+  owner: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+  admin: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  editor: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  member: 'bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300',
+}
+
+function FamilyCard({ family }: { family: FamilyWithRole }) {
+  return (
+    <Link
+      href={`/f/${family.slug}/dashboard`}
+      className="block bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-5 hover:border-amber-400 hover:shadow-md transition-all group"
+    >
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <h3 className="font-semibold text-stone-800 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors line-clamp-2">
+          {family.name}
+        </h3>
+        <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${ROLE_COLORS[family.my_role]}`}>
+          {ROLE_LABELS[family.my_role]}
+        </span>
+      </div>
+      {family.description && (
+        <p className="text-sm text-stone-500 dark:text-stone-400 line-clamp-2 mb-3">
+          {family.description}
+        </p>
+      )}
+      <div className="flex items-center gap-1 text-xs text-stone-400 mt-auto">
+        <Users size={12} />
+        <span className="font-mono text-stone-400">/f/{family.slug}</span>
+      </div>
+    </Link>
+  )
+}
+
+export default async function MyFamiliesPage() {
+  const user = await getUser()
+  if (!user) redirect('/login')
+
+  const families = await getUserFamilies(user.id)
+
+  if (families.length === 0) {
+    redirect('/families/new')
+  }
+
+  const myFamilies = families.filter(f => f.my_role === 'owner' || f.my_role === 'admin')
+  const joinedFamilies = families.filter(f => f.my_role === 'editor' || f.my_role === 'member')
+
+  return (
+    <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-6 sm:p-8">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">
+              Gia phả của tôi
+            </h1>
+            <p className="text-stone-500 dark:text-stone-400 text-sm mt-1">
+              {families.length} gia phả đang tham gia
+            </p>
+          </div>
+          <Link
+            href="/families/new"
+            className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
+          >
+            <PlusCircle size={16} />
+            Tạo gia phả mới
+          </Link>
+        </div>
+
+        {myFamilies.length > 0 && (
+          <section className="mb-8">
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">
+              <Crown size={12} /> Gia phả tôi quản lý
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {myFamilies.map(f => <FamilyCard key={f.id} family={f} />)}
+            </div>
+          </section>
+        )}
+
+        {joinedFamilies.length > 0 && (
+          <section>
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">
+              <Users size={12} /> Gia phả đã tham gia
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {joinedFamilies.map(f => <FamilyCard key={f.id} family={f} />)}
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  )
+}

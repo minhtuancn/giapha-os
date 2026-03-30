@@ -323,7 +323,7 @@ export default function WizardClient({ userName }: { userName: string }) {
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={loading || slugStatus === 'taken'}
+                disabled={loading || slugStatus === 'taken' || slugStatus === 'checking'}
                 className="flex items-center gap-2 px-5 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
               >
                 {loading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}

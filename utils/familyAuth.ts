@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { createClient } from '@/utils/supabase/server'
 import { createServiceRoleClient } from '@/utils/supabase/api'
 import { cookies } from 'next/headers'
@@ -53,7 +54,7 @@ export function slugify(name: string): string {
 // ── Supabase queries ──────────────────────────────────────────────────────────
 
 /** Look up a family by its URL slug. Returns null if not found or archived/deleted. */
-export async function getFamilyBySlug(slug: string): Promise<Family | null> {
+export const getFamilyBySlug = cache(async (slug: string): Promise<Family | null> => {
   const cookieStore = await cookies()
   const supabase = createClient(cookieStore)
   const { data, error } = await supabase
@@ -62,9 +63,9 @@ export async function getFamilyBySlug(slug: string): Promise<Family | null> {
     .eq('slug', slug)
     .eq('status', 'active')
     .single()
-  if (error) console.error('getFamilyBySlug error:', error)
+  if (error && error.code !== 'PGRST116') console.error('getFamilyBySlug error:', error)
   return data ?? null
-}
+})
 
 /** Get a user's membership record for a specific family. */
 export async function getFamilyMembership(
@@ -79,7 +80,7 @@ export async function getFamilyMembership(
     .eq('user_id', userId)
     .eq('family_id', familyId)
     .single()
-  if (error) console.error('getFamilyMembership error:', error)
+  if (error && error.code !== 'PGRST116') console.error('getFamilyMembership error:', error)
   return data ?? null
 }
 
@@ -92,7 +93,7 @@ export async function getUserFamilies(userId: string): Promise<FamilyWithRole[]>
     .select('role, families!inner(*)')
     .eq('user_id', userId)
     .eq('families.status', 'active')
-  if (error) console.error('getUserFamilies error:', error)
+  if (error && error.code !== 'PGRST116') console.error('getUserFamilies error:', error)
   if (!data) return []
   return data
     .filter((d) => d.families)
@@ -108,7 +109,7 @@ export async function getFamilyLimit(plan: string): Promise<number | null> {
     .select('value')
     .eq('key', key)
     .single()
-  if (error) console.error('getFamilyLimit error:', error)
+  if (error && error.code !== 'PGRST116') console.error('getFamilyLimit error:', error)
   if (!data) return 2 // safe default
   return (data.value as { count: number | null }).count
 }

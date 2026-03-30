@@ -1347,6 +1347,49 @@ CREATE INDEX IF NOT EXISTS idx_login_attempts_ip_time
 ALTER TABLE public.login_attempts ENABLE ROW LEVEL SECURITY;
 -- No RLS policies = deny all for anon/authenticated. Only service role can access.
 
+-- ============================================================
+-- REFRESH_TOKENS (JWT Refresh Token Rotation Tracking)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.refresh_tokens (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID NOT NULL,
+  token_hash TEXT NOT NULL,
+  ip_address TEXT,
+  user_agent TEXT,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id
+  ON public.refresh_tokens (user_id);
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_token_hash
+  ON public.refresh_tokens (token_hash);
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at
+  ON public.refresh_tokens (expires_at);
+
+ALTER TABLE public.refresh_tokens ENABLE ROW LEVEL SECURITY;
+-- Service role only — no user-facing RLS policies.
+
+-- ============================================================
+-- SYNC_LOGS (Data Synchronization Audit Trail)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.sync_logs (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID NOT NULL,
+  since_timestamp TIMESTAMPTZ,
+  rows_synced INT DEFAULT 0,
+  branch_id UUID,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sync_logs_user_id
+  ON public.sync_logs (user_id, created_at DESC);
+
+ALTER TABLE public.sync_logs ENABLE ROW LEVEL SECURITY;
+-- Service role only — no user-facing RLS policies.
+
 -- ==========================================
 -- NOTIFICATION TOKENS (Push notifications)
 -- ==========================================

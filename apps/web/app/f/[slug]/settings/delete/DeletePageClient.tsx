@@ -6,11 +6,12 @@ import { useRouter } from 'next/navigation'
 import { archiveFamily, requestDeleteFamily, restoreFamily } from './actions'
 import { AlertTriangle, Archive, Trash2, RotateCcw, FileDown } from 'lucide-react'
 import Link from 'next/link'
+import { FamilyStatus } from '@/types'
 
 interface Props {
   slug: string
   familyName: string
-  familyStatus: string
+  familyStatus: FamilyStatus
 }
 
 export default function DeletePageClient({ slug, familyName, familyStatus }: Props) {

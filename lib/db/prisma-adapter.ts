@@ -41,6 +41,7 @@ const TABLE_TO_MODEL: Record<string, string> = {
   bot_conversations: "botConversation",
   reminder_logs: "reminderLog",
   subscriptions: "subscription",
+  ai_usage_events: "aiUsageEvent",
   auth_users: "authUser",
   auth_sessions: "authSession",
   families: "family",

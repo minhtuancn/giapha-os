@@ -753,3 +753,23 @@ model SystemSettings {
 
   @@map("system_settings")
 }
+
+// ============================================================================
+// AI Usage Events
+// ============================================================================
+
+model AiUsageEvent {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String   @db.Uuid
+  family_id    String?  @db.Uuid
+  model        String
+  tokens_used  Int      @default(0)
+  request_type String
+  created_at   DateTime @default(now()) @db.Timestamptz
+
+  @@index([user_id])
+  @@index([family_id])
+  @@index([created_at])
+  @@index([request_type])
+  @@map("ai_usage_events")
+}

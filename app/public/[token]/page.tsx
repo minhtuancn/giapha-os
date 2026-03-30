@@ -49,17 +49,10 @@ export default async function PublicFamilyTreePage({
 
   const db = getDb();
 
-  const { data: tokenSetting } = await db
-    .from("family_settings")
-    .select("setting_value")
-    .eq("setting_key", "public_share_token")
-    .maybeSingle();
-
-  const { data: enabledSetting } = await db
-    .from("family_settings")
-    .select("setting_value")
-    .eq("setting_key", "public_share_enabled")
-    .maybeSingle();
+  const [{ data: tokenSetting }, { data: enabledSetting }] = await Promise.all([
+    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_token").maybeSingle(),
+    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_enabled").maybeSingle(),
+  ]);
 
   const isEnabled = enabledSetting?.setting_value === "true";
   const storedToken = tokenSetting?.setting_value ?? "";

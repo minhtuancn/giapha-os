@@ -5,7 +5,6 @@ export interface WizardData {
   name: string
   slug: string
   description: string
-  hometown: string
   founderName: string
   founderGender: 'male' | 'female' | ''
   founderBirthYear: string

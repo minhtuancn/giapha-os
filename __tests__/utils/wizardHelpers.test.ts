@@ -24,30 +24,30 @@ describe('getDefaultFamilyName', () => {
 
 describe('validateStep', () => {
   it('step 1 fails when no type selected', () => {
-    expect(validateStep(1, { type: '', name: '', slug: '', description: '', hometown: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBe('Vui lòng chọn loại gia phả')
+    expect(validateStep(1, { type: '', name: '', slug: '', description: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBe('Vui lòng chọn loại gia phả')
   })
 
   it('step 1 passes when type is selected', () => {
-    expect(validateStep(1, { type: 'noi', name: '', slug: '', description: '', hometown: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBeNull()
+    expect(validateStep(1, { type: 'noi', name: '', slug: '', description: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBeNull()
   })
 
   it('step 2 fails when name is empty', () => {
-    expect(validateStep(2, { type: 'noi', name: '', slug: '', description: '', hometown: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBe('Tên gia phả không được để trống')
+    expect(validateStep(2, { type: 'noi', name: '', slug: '', description: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBe('Tên gia phả không được để trống')
   })
 
   it('step 2 fails when name is too short', () => {
-    expect(validateStep(2, { type: 'noi', name: 'AB', slug: '', description: '', hometown: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBe('Tên gia phả phải có ít nhất 3 ký tự')
+    expect(validateStep(2, { type: 'noi', name: 'AB', slug: '', description: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBe('Tên gia phả phải có ít nhất 3 ký tự')
   })
 
   it('step 2 passes with valid name', () => {
-    expect(validateStep(2, { type: 'noi', name: 'Họ Nguyễn', slug: '', description: '', hometown: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBeNull()
+    expect(validateStep(2, { type: 'noi', name: 'Họ Nguyễn', slug: '', description: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBeNull()
   })
 
   it('step 3 passes when founder name is empty (optional)', () => {
-    expect(validateStep(3, { type: 'noi', name: 'Họ Nguyễn', slug: '', description: '', hometown: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBeNull()
+    expect(validateStep(3, { type: 'noi', name: 'Họ Nguyễn', slug: '', description: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBeNull()
   })
 
   it('step 4 always passes (invite is optional)', () => {
-    expect(validateStep(4, { type: 'noi', name: 'Họ Nguyễn', slug: '', description: '', hometown: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBeNull()
+    expect(validateStep(4, { type: 'noi', name: 'Họ Nguyễn', slug: '', description: '', founderName: '', founderGender: '', founderBirthYear: '', founderDeathYear: '', inviteEmails: '' })).toBeNull()
   })
 })

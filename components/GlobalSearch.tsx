@@ -173,6 +173,7 @@ export default function GlobalSearch() {
                   <input
                     ref={inputRef}
                     type="text"
+                    aria-label="Tìm kiếm thành viên trong gia phả"
                     placeholder="Tìm tên, tên khác, năm sinh... (có/không dấu)"
                     className="flex-1 text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-transparent outline-none text-base"
                     value={query}

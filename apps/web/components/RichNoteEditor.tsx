@@ -120,6 +120,7 @@ export default function RichNoteEditor({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={placeholder || "Ghi chú"}
         className="w-full resize-none bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 text-sm px-4 py-3 outline-none!"
       />
 

@@ -153,6 +153,7 @@ function PersonSelector({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                 <input
                   autoFocus
+                  aria-label="Tìm thành viên để tính quan hệ"
                   placeholder="Tìm tên..."
                   className="w-full pl-9 pr-4 py-2 text-base sm:text-sm rounded-xl border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-amber-400"
                   value={search}

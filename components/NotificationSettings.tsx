@@ -193,6 +193,7 @@ export default function NotificationSettings({
             <div className="flex gap-2">
               <input
                 type="email"
+                aria-label="Email nhận thông báo"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addEmail()}

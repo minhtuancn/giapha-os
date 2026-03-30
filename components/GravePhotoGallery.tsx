@@ -212,6 +212,7 @@ export default function GravePhotoGallery({
                   ref={panoInputRef}
                   type="file"
                   accept="image/*"
+                  aria-label="Tải ảnh 360° toàn cảnh mộ"
                   className="hidden"
                   onChange={(e) => handlePanoramaUpload(e.target.files)}
                 />
@@ -270,6 +271,7 @@ export default function GravePhotoGallery({
                 type="file"
                 accept="image/*"
                 multiple
+                aria-label="Tải ảnh mộ"
                 className="hidden"
                 onChange={(e) => handleUpload(e.target.files)}
               />

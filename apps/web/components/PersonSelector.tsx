@@ -162,6 +162,7 @@ export default function PersonSelector({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                 <input
                   type="text"
+                  aria-label="Tìm thành viên"
                   className="w-full text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700/80 rounded-lg pl-9 pr-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all shadow-sm"
                   placeholder="Tìm thành viên..."
                   value={searchTerm}

@@ -1,14 +1,19 @@
 "use client";
 
 import { Profile } from "@/types";
-import { User } from "@supabase/supabase-js";
-import { createContext, useContext, ReactNode } from "react";
+import { useJWT } from "@/hooks/useJWT";
+import { createContext, useContext, ReactNode, useEffect, useState } from "react";
 
 interface UserState {
-  user: User | null;
+  user: {
+    id: string;
+    email?: string;
+  } | null;
   profile: Profile | null;
   isAdmin: boolean;
   isEditor: boolean;
+  logout: () => Promise<void>;
+  isLoading: boolean;
 }
 
 const UserContext = createContext<UserState | undefined>(undefined);
@@ -19,14 +24,59 @@ export function UserProvider({
   profile,
 }: {
   children: ReactNode;
-  user: User | null;
+  user: any; // Accept any User type (Supabase or custom)
   profile: Profile | null;
 }) {
-  const isAdmin = profile?.role === "admin";
-  const isEditor = profile?.role === "editor" || isAdmin;
+  const { logout: jwtLogout, hasValidToken, isLoading: jwtLoading } = useJWT();
+  const [validatedUser, setValidatedUser] = useState<UserState["user"]>(user ? {
+    id: user.id,
+    email: user.email,
+  } : null);
+  const [validatedProfile, setValidatedProfile] = useState<Profile | null>(profile);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Validate JWT and user on mount
+  useEffect(() => {
+    if (!jwtLoading) {
+      if (hasValidToken() && user && profile) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setValidatedUser({
+          id: user.id,
+          email: user.email,
+        });
+         
+        setValidatedProfile(profile);
+      } else if (!hasValidToken()) {
+         
+        setValidatedUser(null);
+         
+        setValidatedProfile(null);
+      }
+       
+      setIsLoading(false);
+    }
+  }, [jwtLoading, hasValidToken, user, profile]);
+
+  const isAdmin = validatedProfile?.role === "admin";
+  const isEditor = validatedProfile?.role === "editor" || isAdmin;
+
+  const logout = async () => {
+    await jwtLogout();
+    setValidatedUser(null);
+    setValidatedProfile(null);
+  };
 
   return (
-    <UserContext.Provider value={{ user, profile, isAdmin, isEditor }}>
+    <UserContext.Provider 
+      value={{ 
+        user: validatedUser, 
+        profile: validatedProfile, 
+        isAdmin, 
+        isEditor, 
+        logout,
+        isLoading,
+      }}
+    >
       {children}
     </UserContext.Provider>
   );

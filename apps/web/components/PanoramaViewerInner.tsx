@@ -10,7 +10,7 @@ interface PanoramaViewerInnerProps {
 
 export default function PanoramaViewerInner({ imageUrl, height = 400 }: PanoramaViewerInnerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const viewerRef = useRef<any>(null);
 
   useEffect(() => {

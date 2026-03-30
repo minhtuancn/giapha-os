@@ -93,17 +93,17 @@ export default function NotificationSettings({
   }, [emailRecipients]);
 
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 space-y-6">
+    <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 space-y-6">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Bell className="size-4 text-stone-500" />
-            <h2 className="text-base font-semibold text-stone-900">
+            <Bell className="size-4 text-stone-500 dark:text-stone-400" />
+            <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
               Thông báo qua Email
             </h2>
           </div>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
             Nhận email nhắc nhở về sinh nhật và ngày giỗ sắp tới.
           </p>
         </div>
@@ -138,7 +138,7 @@ export default function NotificationSettings({
         <>
           {/* Days Before */}
           <div className="space-y-2">
-            <p className="text-sm font-medium text-stone-700">
+            <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
               Nhắc nhở trước sự kiện
             </p>
             <div className="flex gap-2 flex-wrap">
@@ -149,7 +149,7 @@ export default function NotificationSettings({
                   className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                     daysBefore.includes(day)
                       ? "bg-amber-500 border-amber-500 text-white"
-                      : "bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100"
+                      : "bg-stone-50 border-stone-200 dark:border-stone-700 text-stone-600 hover:bg-stone-100"
                   }`}
                 >
                   {day} ngày
@@ -163,7 +163,7 @@ export default function NotificationSettings({
 
           {/* Email Recipients */}
           <div className="space-y-3">
-            <p className="text-sm font-medium text-stone-700">
+            <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
               Địa chỉ email nhận thông báo
             </p>
 
@@ -172,10 +172,10 @@ export default function NotificationSettings({
                 {emailRecipients.map((email) => (
                   <li
                     key={email}
-                    className="flex items-center gap-2 px-3 py-2 bg-stone-50 rounded-xl border border-stone-200"
+                    className="flex items-center gap-2 px-3 py-2 bg-stone-50 rounded-xl border border-stone-200 dark:border-stone-700"
                   >
                     <Mail className="size-4 text-stone-400 shrink-0" />
-                    <span className="flex-1 text-sm text-stone-700 font-mono truncate">
+                    <span className="flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
                       {email}
                     </span>
                     <button
@@ -197,12 +197,12 @@ export default function NotificationSettings({
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addEmail()}
                 placeholder="example@email.com"
-                className="flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent placeholder:text-stone-400"
+                className="flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent placeholder:text-stone-400"
               />
               <button
                 onClick={addEmail}
                 disabled={!newEmail.trim()}
-                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-xl bg-stone-100 text-stone-600 border border-stone-200 hover:bg-stone-200 transition-colors disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-xl bg-stone-100 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-200 transition-colors disabled:opacity-40"
               >
                 <Plus className="size-4" />
                 Thêm
@@ -211,9 +211,9 @@ export default function NotificationSettings({
           </div>
 
           {/* Thanh Minh reminder */}
-          <div className="flex items-center justify-between p-4 rounded-xl border border-stone-200 bg-stone-50">
+          <div className="flex items-center justify-between p-4 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50">
             <div>
-              <p className="text-sm font-medium text-stone-700">🌸 Nhắc Tết Thanh Minh</p>
+              <p className="text-sm font-medium text-stone-700 dark:text-stone-200">🌸 Nhắc Tết Thanh Minh</p>
               <p className="text-xs text-stone-400 mt-0.5">Gửi email nhắc thăm mộ 7 ngày trước và vào ngày 3/3 âm lịch</p>
             </div>
             <button
@@ -240,7 +240,7 @@ export default function NotificationSettings({
             <button
               onClick={handleTestEmail}
               disabled={testing || emailRecipients.length === 0}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 hover:bg-stone-100 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
             >
               {testing ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -252,22 +252,22 @@ export default function NotificationSettings({
           </div>
 
           {/* Cron info */}
-          <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-2 text-xs text-stone-500">
+          <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 p-4 space-y-2 text-xs text-stone-500 dark:text-stone-400">
             <p className="font-medium text-stone-600">Thiết lập cron job</p>
             <p>
               Để tự động gửi email mỗi ngày, hãy cấu hình cron gọi endpoint sau:
             </p>
-            <code className="block bg-white border border-stone-200 rounded-lg px-3 py-2 font-mono text-stone-700 break-all">
+            <code className="block bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-3 py-2 font-mono text-stone-700 dark:text-stone-200 break-all">
               GET /api/notifications/send?token=CRON_SECRET
             </code>
             <p>
               Với Vercel Cron: thêm vào{" "}
-              <code className="bg-white border border-stone-200 rounded px-1">
+              <code className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded px-1">
                 vercel.json
               </code>
               :
             </p>
-            <code className="block bg-white border border-stone-200 rounded-lg px-3 py-2 font-mono text-stone-700 whitespace-pre">
+            <code className="block bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-3 py-2 font-mono text-stone-700 dark:text-stone-200 whitespace-pre">
               {`{\n  "crons": [{\n    "path": "/api/notifications/send?token=CRON_SECRET",\n    "schedule": "0 7 * * *"\n  }]\n}`}
             </code>
           </div>

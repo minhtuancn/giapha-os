@@ -1,6 +1,7 @@
 "use client";
 
 import { exportData, importData } from "@/app/actions/data";
+import { apiClient } from "@/utils/api/client";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Download, Upload } from "lucide-react";
@@ -25,13 +26,13 @@ export default function DataImportExport() {
   useEffect(() => {
     async function fetchPersons() {
       try {
-        const { createClient } = await import("@/utils/supabase/client");
-        const supabase = createClient();
-        const { data } = await supabase
-          .from("persons")
-          .select("id, full_name, birth_year, gender, avatar_url, generation")
-          .order("birth_year", { ascending: true, nullsFirst: false });
-        if (data) setPersons(data as Person[]);
+        const response = await apiClient.get("/api/v1/persons?limit=10000&sort=birth_year");
+        if (response.error) {
+          console.error("Error fetching persons:", response.error);
+          return;
+        }
+        const fetchedPersons = (response.data as any)?.persons || [];
+        setPersons(fetchedPersons as Person[]);
       } catch (err) {
         console.error("Error fetching persons:", err);
       }
@@ -199,21 +200,21 @@ export default function DataImportExport() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Export Card */}
-        <div className="bg-white/80 border border-stone-200/60 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative group">
+        <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative group">
           {/* Background Decor */}
           <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
             <div className="absolute top-0 right-0 w-32 h-32 bg-amber-200/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:bg-amber-300/30 transition-colors" />
           </div>
 
           <div className="flex items-start gap-4 mb-4 relative z-10">
-            <div className="p-3 bg-stone-100 rounded-xl text-stone-600">
+            <div className="p-3 bg-stone-100 dark:bg-stone-700 rounded-xl text-stone-600 dark:text-stone-300">
               <Download className="size-6" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-stone-800">
+              <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
                 Sao lưu dữ liệu
               </h3>
-              <p className="text-sm text-stone-500 mt-1">
+              <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
                 Tải xuống định dạng file JSON, GEDCOM hoặc CSV (Zip). Chọn một
                 điểm gốc bên dưới để chỉ sao lưu nhánh gia đình đó, hoặc chọn
                 &quot;Toàn bộ&quot; để xuất toàn bộ cây.
@@ -275,7 +276,7 @@ export default function DataImportExport() {
         </div>
 
         {/* Import Card */}
-        <div className="bg-white/80 border border-stone-200/60 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative group">
+        <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative group">
           {/* Background Decor */}
           <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
             <div className="absolute top-0 right-0 w-32 h-32 bg-rose-200/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:bg-rose-300/30 transition-colors" />
@@ -286,10 +287,10 @@ export default function DataImportExport() {
               <Upload className="size-6" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-stone-800">
+              <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
                 Phục hồi dữ liệu
               </h3>
-              <p className="text-sm text-stone-500 mt-1">
+              <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
                 Khôi phục cây gia phả từ file đã sao lưu (.json, .ged, hoặc
                 .zip).
                 <span className="font-semibold text-rose-600 ml-1">
@@ -331,14 +332,14 @@ export default function DataImportExport() {
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-white rounded-2xl shadow-xl border border-stone-200/60 p-6 w-full max-w-md relative z-10"
+              className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 p-6 w-full max-w-md relative z-10"
             >
               <div className="flex items-start gap-4 mb-5">
                 <div className="p-3 bg-rose-100/50 rounded-full text-rose-600 shrink-0 mt-1">
                   <AlertTriangle className="size-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-stone-800">
+                  <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
                     Xác nhận phục hồi
                   </h3>
                   <p className="text-sm text-stone-600 mt-2 leading-relaxed">

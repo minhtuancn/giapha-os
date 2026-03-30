@@ -1,10 +1,6 @@
 import { NextRequest } from "next/server";
 import { getCorsHeaders } from "@/utils/api/cors";
 
-export async function OPTIONS(request: Request) {
-  return new Response(null, { status: 204, headers: getCorsHeaders(request) });
-}
-
 export async function GET(request: NextRequest) {
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL ??
@@ -187,7 +183,7 @@ export async function GET(request: NextRequest) {
 </body>
 </html>`;
 
-  const corsHeaders = getCorsHeaders(request);
+  const corsHeaders = getCorsHeaders(request, "GET, OPTIONS");
   return new Response(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",

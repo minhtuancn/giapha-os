@@ -1,0 +1,232 @@
+import { NextRequest } from "next/server";
+import { verifyAuth } from "@/utils/api/auth";
+import { getDb } from "@/lib/db";
+import { getCorsHeaders } from "@/utils/api/cors";
+
+function jsonResponse(request: Request, data: unknown, status = 200) {
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") });
+}
+
+function errorResponse(request: Request, error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") });
+}
+
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") });
+}
+
+export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+
+  try {
+    const url = new URL(request.url);
+    const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 10000);
+
+    const db = getDb();
+    const { data: relationships, error } = await db
+      .from("relationships")
+      .select("*")
+      .limit(limit)
+      .execute();
+
+    if (error) {
+      console.error("DB error:", error);
+      return errorResponse(request, "Failed to fetch relationships", "DB_ERROR", 500);
+    }
+
+    return Response.json(
+      { relationships: relationships || [] },
+      {
+        status: 200,
+        headers: {
+          ...getCorsHeaders(request, "GET, POST, DELETE, OPTIONS"),
+          "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+        },
+      }
+    );
+  } catch (err) {
+    console.error("Error fetching relationships:", err);
+    return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  if (auth.userRole !== "admin" && auth.userRole !== "editor") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  }
+
+  try {
+    const body = await request.json();
+    const { person_a, person_b, type, note, marriage_order } = body;
+
+    // Validation
+    if (!person_a || !person_b || !type) {
+      return errorResponse(
+        request,
+        "Missing required fields: person_a, person_b, type",
+        "VALIDATION_ERROR",
+        400
+      );
+    }
+
+    if (person_a === person_b) {
+      return errorResponse(
+        request,
+        "A person cannot have a relationship with themselves",
+        "VALIDATION_ERROR",
+        400
+      );
+    }
+
+    const db = getDb();
+
+    // Verify both persons exist
+    const [{ data: personA }, { data: personB }] = await Promise.all([
+      db.from("persons").select("id").eq("id", person_a).single(),
+      db.from("persons").select("id").eq("id", person_b).single(),
+    ]);
+
+    if (!personA || !personB) {
+      return errorResponse(
+        request,
+        "One or both persons not found",
+        "NOT_FOUND",
+        404
+      );
+    }
+
+    // Check for circular parent-child
+    if (type === "biological_child" || type === "adopted_child") {
+      // Ensure person_b is not already an ancestor of person_a
+      const { data: reverseRel } = await db
+        .from("relationships")
+        .select("id")
+        .eq("person_a", person_b)
+        .eq("person_b", person_a)
+        .in("type", ["biological_child", "adopted_child"])
+        .maybeSingle();
+
+      if (reverseRel) {
+        return errorResponse(request, "Circular relationship detected", "CIRCULAR_RELATIONSHIP", 400);
+      }
+    }
+
+    // Check if relationship already exists (kiểm tra cả hai chiều)
+    const [{ data: fwd }, { data: rev }] = await Promise.all([
+      db.from("relationships").select("id").eq("person_a", person_a).eq("person_b", person_b).maybeSingle(),
+      db.from("relationships").select("id").eq("person_a", person_b).eq("person_b", person_a).maybeSingle(),
+    ]);
+    const existingRel = fwd ?? rev;
+
+    if (existingRel) {
+      return errorResponse(
+        request,
+        "Relationship between these persons already exists",
+        "CONFLICT",
+        409
+      );
+    }
+
+    // Create relationship
+    const relationshipData: Record<string, any> = {
+      person_a,
+      person_b,
+      type,
+    };
+
+    if (note) relationshipData.note = note;
+    if (marriage_order !== undefined) relationshipData.marriage_order = marriage_order;
+
+    const { data: newRel, error } = await db
+      .from("relationships")
+      .insert([relationshipData])
+      .select()
+      .single();
+
+    if (error) {
+      console.error("DB error:", error);
+      return errorResponse(
+        request,
+        "Failed to create relationship",
+        "DB_ERROR",
+        500
+      );
+    }
+
+    return jsonResponse(request, { relationship: newRel }, 201);
+  } catch (err) {
+    console.error("Error creating relationship:", err);
+    return errorResponse(
+      request,
+      err instanceof Error ? err.message : "Internal server error",
+      "INTERNAL_ERROR",
+      500
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  if (auth.userRole !== "admin" && auth.userRole !== "editor") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  }
+
+  try {
+    const url = new URL(request.url);
+    const id = url.searchParams.get("id");
+
+    if (!id) {
+      return errorResponse(
+        request,
+        "Missing required query parameter: id",
+        "VALIDATION_ERROR",
+        400
+      );
+    }
+
+    const db = getDb();
+
+    // Verify relationship exists
+    const { data: rel } = await db
+      .from("relationships")
+      .select("id")
+      .eq("id", id)
+      .single();
+
+    if (!rel) {
+      return errorResponse(request, "Relationship not found", "NOT_FOUND", 404);
+    }
+
+    // Delete relationship
+    const { error } = await db
+      .from("relationships")
+      .delete()
+      .eq("id", id)
+      .execute();
+
+    if (error) {
+      console.error("DB error:", error);
+      return errorResponse(request, "Failed to delete relationship", "DB_ERROR", 500);
+    }
+
+    return jsonResponse(request, { success: true }, 204);
+  } catch (err) {
+    console.error("Error deleting relationship:", err);
+    return errorResponse(
+      request,
+      err instanceof Error ? err.message : "Internal server error",
+      "INTERNAL_ERROR",
+      500
+    );
+  }
+}

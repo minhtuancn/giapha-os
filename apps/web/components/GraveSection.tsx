@@ -190,8 +190,8 @@ export default function GraveSection({
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
-  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
-  const labelCls = "block text-xs font-medium text-stone-500 mb-1";
+  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
+  const labelCls = "block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1";
 
   // ─── NO RECORD + cannot edit ────────────────────────────────────────────────
   if (!record && !canEdit) {
@@ -261,11 +261,11 @@ export default function GraveSection({
           </div>
           <div>
             <label className={labelCls}>GPS — Vĩ độ (Latitude)</label>
-            <input type="number" step="any" min={-90} max={90} value={form.gps_lat} onChange={(e) => set("gps_lat", e.target.value)} placeholder="Vĩ độ (-90 đến 90)" className={inputCls} />
+            <input type="number" step="any" value={form.gps_lat} onChange={(e) => set("gps_lat", e.target.value)} placeholder="21.0285" className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>GPS — Kinh độ (Longitude)</label>
-            <input type="number" step="any" min={-180} max={180} value={form.gps_lng} onChange={(e) => set("gps_lng", e.target.value)} placeholder="Kinh độ (-180 đến 180)" className={inputCls} />
+            <input type="number" step="any" value={form.gps_lng} onChange={(e) => set("gps_lng", e.target.value)} placeholder="105.8542" className={inputCls} />
           </div>
           <div>
             <label className={labelCls}>Người chăm mộ</label>
@@ -351,19 +351,19 @@ export default function GraveSection({
         {record!.grave_type && (
           <div>
             <span className="text-xs text-stone-400">Loại mộ</span>
-            <p className="font-medium text-stone-700">{record!.grave_type}</p>
+            <p className="font-medium text-stone-700 dark:text-stone-200">{record!.grave_type}</p>
           </div>
         )}
         {record!.cemetery_name && (
           <div>
             <span className="text-xs text-stone-400">Nghĩa trang</span>
-            <p className="font-medium text-stone-700">{record!.cemetery_name}</p>
+            <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cemetery_name}</p>
           </div>
         )}
         {record!.cemetery_address && (
           <div className="sm:col-span-2">
             <span className="text-xs text-stone-400">Địa chỉ</span>
-            <p className="font-medium text-stone-700">{record!.cemetery_address}</p>
+            <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cemetery_address}</p>
           </div>
         )}
         {(record!.gps_lat != null && record!.gps_lng != null) && (
@@ -383,7 +383,7 @@ export default function GraveSection({
         {record!.cause_of_death && (
           <div className="sm:col-span-2">
             <span className="text-xs text-stone-400">Nguyên nhân mất</span>
-            <p className="font-medium text-stone-700">{record!.cause_of_death}</p>
+            <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cause_of_death}</p>
           </div>
         )}
       </div>

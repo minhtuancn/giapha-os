@@ -60,14 +60,14 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
         <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
           <Mail className="size-4" />
         </div>
         <div>
-          <h3 className="font-semibold text-stone-800 text-sm">Email thông báo (Resend)</h3>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <h3 className="font-semibold text-stone-800 dark:text-stone-100 text-sm">Email thông báo (Resend)</h3>
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
             Gửi email nhắc nhở sinh nhật/ngày giỗ qua Resend API
           </p>
         </div>
@@ -86,7 +86,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
               placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxxxx"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 pr-20"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 pr-20"
             />
             <button
               type="button"
@@ -116,7 +116,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
             placeholder="admin@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
+            className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
           />
           <p className="text-xs text-stone-400 mt-1">
             Email sẽ nhận thông báo mỗi khi cron chạy và có sự kiện trong 3 ngày tới.
@@ -148,7 +148,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
           <button
             onClick={handleTest}
             disabled={testing || !apiKey || !email}
-            className="flex items-center gap-2 px-4 py-2 border border-stone-200 hover:border-stone-300 disabled:opacity-40 text-stone-700 rounded-xl text-sm font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 border border-stone-200 dark:border-stone-700 hover:border-stone-300 disabled:opacity-40 text-stone-700 dark:text-stone-200 rounded-xl text-sm font-medium transition-colors"
           >
             {testing ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             Gửi thử

@@ -1,30 +1,33 @@
+import { NextRequest } from "next/server";
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { verifyAuth } from "@/utils/api/auth";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
-function jsonResponse(request: Request, data: unknown, status = 200) {
-  return Response.json(data, { status, headers: getCorsHeaders(request) });
-}
-
 function errorResponse(request: Request, error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: getCorsHeaders(request) });
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
 export async function OPTIONS(request: Request) {
-  return new Response(null, { status: 204, headers: getCorsHeaders(request) });
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-export async function GET(request: Request) {
-  const auth = await validateApiKey(request);
-  if (!auth.valid) {
-    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+export async function GET(request: NextRequest) {
+  // Try JWT auth first (web dashboard), then fall back to API key (external clients)
+  const jwtAuth = await verifyAuth(request);
+  if (!jwtAuth.valid) {
+    const apiAuth = await validateApiKey(request);
+    if (!apiAuth.valid) {
+      return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    }
   }
 
-  const supabase = createApiSupabaseClient();
+  const db = getDb();
 
-  const { data: persons, error } = await supabase
+  const { data: persons, error } = await db
     .from("persons")
-    .select("id, gender, generation, is_deceased");
+    .select("id, gender, generation, is_deceased")
+    .execute();
 
   if (error) {
     return errorResponse(request, "Failed to fetch statistics", "DB_ERROR", 500);
@@ -56,11 +59,20 @@ export async function GET(request: Request) {
   const deceased = all.filter((p) => p.is_deceased).length;
   const alive = total - deceased;
 
-  return jsonResponse(request, {
-    total,
-    by_gender: byGender,
-    by_generation: byGeneration,
-    alive,
-    deceased,
-  });
+  return Response.json(
+    {
+      total,
+      by_gender: byGender,
+      by_generation: byGeneration,
+      alive,
+      deceased,
+    },
+    {
+      status: 200,
+      headers: {
+        ...getCorsHeaders(request, "GET, OPTIONS"),
+        "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+      },
+    }
+  );
 }

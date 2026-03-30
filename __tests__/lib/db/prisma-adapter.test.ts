@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 
 import { PrismaAdapter } from "@/lib/db/prisma-adapter";
 

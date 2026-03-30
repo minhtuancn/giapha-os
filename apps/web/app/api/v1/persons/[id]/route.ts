@@ -1,0 +1,214 @@
+import { NextRequest } from "next/server";
+import { verifyAuth } from "@/utils/api/auth";
+import { validateApiKey } from "@/utils/validateApiKey";
+import { getDb } from "@/lib/db";
+import { getStorage } from "@/lib/storage";
+import { getCorsHeaders } from "@/utils/api/cors";
+
+function jsonResponse(request: Request, data: unknown, status = 200) {
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+}
+
+function errorResponse(request: Request, error: string, code: string, status: number) {
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+}
+
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+}
+
+// Allowed fields for update
+const ALLOWED_FIELDS = [
+  "full_name", "gender", "birth_year", "birth_month", "birth_day",
+  "death_year", "death_month", "death_day",
+  "lunar_birth_month", "lunar_birth_day", "lunar_death_month", "lunar_death_day",
+  "is_deceased", "is_in_law", "birth_order", "generation",
+  "other_names", "place_of_birth", "avatar_url", "note",
+  "birth_name", "common_name", "saint_name",
+  "religion", "religious_title", "civil_title",
+  "career_description", "privacy_level", "branch_id",
+  "marital_status", "national_id",
+  "occupation_detail", "company", "position",
+  "education_level", "school_name", "achievements",
+  "hobbies", "last_words", "social_links",
+  "address", "email",
+];
+
+function pickAllowed(body: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const key of ALLOWED_FIELDS) {
+    if (key in body) {
+      result[key] = body[key];
+    }
+  }
+  return result;
+}
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  // Support both API key and JWT auth
+  const apiKeyAuth = await validateApiKey(request);
+  if (!apiKeyAuth.valid) {
+    const auth = await verifyAuth(request);
+    if (!auth.valid) {
+      return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    }
+  }
+
+  try {
+    const { id } = await params;
+    const db = getDb();
+
+    const { data: person, error } = await db
+      .from("persons")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error || !person) {
+      return errorResponse(request, "Person not found", "NOT_FOUND", 404);
+    }
+
+    return jsonResponse(request, person);
+  } catch (err) {
+    console.error("Error fetching person:", err);
+    return errorResponse(
+      request,
+      "Internal server error",
+      "INTERNAL_ERROR",
+      500
+    );
+  }
+}
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+
+  // Only admin and editor can update persons
+  if (auth.userRole === "member") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  }
+
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    const updateData = pickAllowed(body);
+
+    // Validate JSONB fields
+    if (updateData.social_links !== undefined && updateData.social_links !== null) {
+      if (typeof updateData.social_links !== "object" || Array.isArray(updateData.social_links)) {
+        return errorResponse(request, "social_links must be an object", "VALIDATION_ERROR", 400);
+      }
+    }
+    if (updateData.achievements !== undefined && updateData.achievements !== null) {
+      if (!Array.isArray(updateData.achievements)) {
+        return errorResponse(request, "achievements must be an array", "VALIDATION_ERROR", 400);
+      }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
+    }
+
+    if (typeof updateData.full_name === "string") {
+      updateData.full_name = (updateData.full_name as string).trim();
+    }
+
+    const db = getDb();
+
+    const { data: updated, error } = await db
+      .from("persons")
+      .update(updateData)
+      .eq("id", id)
+      .select("*")
+      .single();
+
+    if (error) {
+      console.error("DB error:", error);
+      return errorResponse(request, "Failed to update person", "DB_ERROR", 500);
+    }
+
+    if (!updated) {
+      return errorResponse(request, "Person not found", "NOT_FOUND", 404);
+    }
+
+    return jsonResponse(request, updated);
+  } catch (err) {
+    console.error("Error updating person:", err);
+    return errorResponse(
+      request,
+      "Internal server error",
+      "INTERNAL_ERROR",
+      500
+    );
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  if (auth.userRole === "member") {
+    return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  }
+
+  const { id } = await params;
+
+  try {
+    const db = getDb();
+
+    // Cleanup avatar from storage if it exists
+    try {
+      const { data: person } = await db
+        .from("persons")
+        .select("avatar_url")
+        .eq("id", id)
+        .single();
+
+      if (person?.avatar_url) {
+        const fileName = person.avatar_url.split("/").pop();
+        if (fileName) {
+          const storageProvider = getStorage();
+          await storageProvider.delete("avatars", [fileName]);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to cleanup avatar from storage:", err);
+    }
+
+    // Delete relationships first (both directions)
+    const [{ error: relA }, { error: relB }] = await Promise.all([
+      db.from("relationships").delete().eq("person_a", id).execute(),
+      db.from("relationships").delete().eq("person_b", id).execute(),
+    ]);
+    if (relA) console.error("Error deleting relationships (person_a):", relA);
+    if (relB) console.error("Error deleting relationships (person_b):", relB);
+
+    // Delete person
+    const { error } = await db
+      .from("persons")
+      .delete()
+      .eq("id", id)
+      .execute();
+
+    if (error) {
+      return errorResponse(request, "Failed to delete person", "DB_ERROR", 500);
+    }
+
+    return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
+  } catch {
+    return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
+  }
+}

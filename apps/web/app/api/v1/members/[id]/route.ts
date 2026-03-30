@@ -1,17 +1,17 @@
 import { validateApiKey } from "@/utils/validateApiKey";
-import { createApiSupabaseClient } from "@/utils/supabase/api";
+import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
-  return Response.json(data, { status, headers: getCorsHeaders(request) });
+  return Response.json(data, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
-  return Response.json({ error, code }, { status, headers: getCorsHeaders(request) });
+  return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
 export async function OPTIONS(request: Request) {
-  return new Response(null, { status: 204, headers: getCorsHeaders(request) });
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
 export async function GET(
@@ -24,12 +24,12 @@ export async function GET(
   }
 
   const { id } = await params;
-  const supabase = createApiSupabaseClient();
+  const db = getDb();
 
-  const { data: person, error } = await supabase
+  const { data: person, error } = await db
     .from("persons")
     .select(
-      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, gender, generation, is_deceased, is_in_law, birth_order, other_names, avatar_url, note",
+      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_birth_month, lunar_birth_day, lunar_death_month, lunar_death_day, gender, generation, is_deceased, is_in_law, birth_order, other_names, avatar_url, note",
     )
     .eq("id", id)
     .single();
@@ -39,10 +39,11 @@ export async function GET(
   }
 
   // Fetch relationships with linked person names
-  const { data: relationships } = await supabase
+  const { data: relationships } = await db
     .from("relationships")
     .select("id, type, person_a, person_b, note")
-    .or(`person_a.eq.${id},person_b.eq.${id}`);
+    .or(`person_a.eq.${id},person_b.eq.${id}`)
+    .execute();
 
   const relatedIds = (relationships ?? []).flatMap((r) =>
     r.person_a === id ? [r.person_b] : [r.person_a],
@@ -53,10 +54,11 @@ export async function GET(
     { id: string; full_name: string; gender: string; generation: number | null }
   > = {};
   if (relatedIds.length > 0) {
-    const { data: related } = await supabase
+    const { data: related } = await db
       .from("persons")
       .select("id, full_name, gender, generation")
-      .in("id", relatedIds);
+      .in("id", relatedIds)
+      .execute();
     relatedPersons = Object.fromEntries((related ?? []).map((p) => [p.id, p]));
   }
 

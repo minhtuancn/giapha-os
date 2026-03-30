@@ -2,7 +2,7 @@
 
 import { addGraveEvent } from "@/app/dashboard/members/[id]/grave/actions";
 import type { GraveEventType } from "@/types";
-import { ChevronDown, ChevronRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useState } from "react";
 
 const EVENT_TYPE_OPTIONS: Array<{ value: GraveEventType; label: string }> = [
@@ -33,11 +33,6 @@ export default function GraveEventForm({
   const [eventDate, setEventDate] = useState("");
   const [notes, setNotes] = useState("");
   const [conductedBy, setConductedBy] = useState("");
-  const [lunarExpanded, setLunarExpanded] = useState(false);
-  const [lunarDay, setLunarDay] = useState<string>("");
-  const [lunarMonth, setLunarMonth] = useState<string>("");
-  const [lunarYear, setLunarYear] = useState<string>("");
-  const [lunarIsLeap, setLunarIsLeap] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,10 +44,6 @@ export default function GraveEventForm({
       await addGraveEvent(graveId, {
         event_type: eventType,
         event_date: eventDate || null,
-        event_lunar_day: lunarDay ? Number(lunarDay) : null,
-        event_lunar_month: lunarMonth ? Number(lunarMonth) : null,
-        event_lunar_year: lunarYear ? Number(lunarYear) : null,
-        event_lunar_is_leap: lunarIsLeap,
         notes: notes || null,
         conducted_by: conductedBy || null,
       });
@@ -64,14 +55,14 @@ export default function GraveEventForm({
     }
   }
 
-  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
-  const labelCls = "block text-xs font-medium text-stone-600 mb-1";
+  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
+  const labelCls = "block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100">
-          <h3 className="font-semibold text-stone-800">Thêm Sự Kiện Mộ Phần</h3>
+      <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl w-full max-w-md">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-700">
+          <h3 className="font-semibold text-stone-800 dark:text-stone-100">Thêm Sự Kiện Mộ Phần</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors">
             <X className="size-4" />
           </button>
@@ -100,67 +91,6 @@ export default function GraveEventForm({
               onChange={(e) => setEventDate(e.target.value)}
               className={inputCls}
             />
-          </div>
-
-          {/* Lunar date collapsible section */}
-          <div className="border border-stone-200 dark:border-stone-600 rounded-lg overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setLunarExpanded(!lunarExpanded)}
-              className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-stone-600 dark:text-stone-300 bg-stone-50 dark:bg-stone-700 hover:bg-stone-100 dark:hover:bg-stone-600 transition-colors"
-            >
-              {lunarExpanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
-              Ngày âm lịch (tùy chọn)
-            </button>
-            {lunarExpanded && (
-              <div className="px-3 py-3 space-y-3 bg-white dark:bg-stone-800">
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className={labelCls}>Ngày</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={30}
-                      value={lunarDay}
-                      onChange={(e) => setLunarDay(e.target.value)}
-                      placeholder="Ngày"
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Tháng</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={12}
-                      value={lunarMonth}
-                      onChange={(e) => setLunarMonth(e.target.value)}
-                      placeholder="Tháng"
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Năm âm lịch</label>
-                    <input
-                      type="number"
-                      value={lunarYear}
-                      onChange={(e) => setLunarYear(e.target.value)}
-                      placeholder="Năm"
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
-                <label className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={lunarIsLeap}
-                    onChange={(e) => setLunarIsLeap(e.target.checked)}
-                    className="rounded border-stone-300 dark:border-stone-500 text-amber-500 focus:ring-amber-400/50"
-                  />
-                  Tháng nhuận
-                </label>
-              </div>
-            )}
           </div>
 
           <div>

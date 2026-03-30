@@ -68,7 +68,7 @@ export default function PublicDashboardSettings({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 space-y-6">
+    <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700">
@@ -78,7 +78,7 @@ export default function PublicDashboardSettings({
           <h2 className="font-semibold text-stone-800 text-lg">
             Trang chủ công khai
           </h2>
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-stone-500 dark:text-stone-400">
             Hiển thị thống kê và thông báo cho người chưa đăng nhập
           </p>
         </div>
@@ -90,7 +90,7 @@ export default function PublicDashboardSettings({
           <p className="font-medium text-stone-800 text-sm">
             Bật trang chủ công khai
           </p>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
             Cho phép khách truy cập xem thống kê gia tộc tại trang chủ
           </p>
         </div>

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { formatAgeDetail } from "@/utils/ageHelpers";
 import { useDashboard } from "./DashboardContext";
 import { useUser } from "./UserProvider";
 
@@ -102,6 +103,17 @@ export default function MemberDetailModal() {
     }
   }, [memberId, showCreateMember, fetchData]);
 
+  // Close modal on Escape key
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMemberModalId(null);
+    };
+    if (isOpen) {
+      document.addEventListener("keydown", handleEscape);
+      return () => document.removeEventListener("keydown", handleEscape);
+    }
+  }, [isOpen, setMemberModalId]);
+
   // Prevent background scrolling when modal is open
   useEffect(() => {
     if (isOpen) {
@@ -150,6 +162,8 @@ export default function MemberDetailModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
+          role="dialog"
+          aria-modal="true"
           className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-stone-900/40 backdrop-blur-sm"
         >
           {/* Click-away backdrop (disabled while editing/creating to avoid accidental close) */}
@@ -166,7 +180,7 @@ export default function MemberDetailModal() {
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 20 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="relative bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col border border-stone-200"
+            className="relative bg-white/95 dark:bg-stone-800/95 backdrop-blur-2xl rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col border border-stone-200 dark:border-stone-700"
           >
             {/* Sticky Header Actions */}
             <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 flex items-center gap-2">
@@ -214,7 +228,7 @@ export default function MemberDetailModal() {
             {loading ? (
               <div className="flex-1 min-h-[400px] flex items-center justify-center flex-col gap-4">
                 <div className="size-10 border-4 border-amber-600 border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-stone-500 font-medium">Đang tải...</p>
+                <p className="text-stone-500 dark:text-stone-400 font-medium">Đang tải...</p>
               </div>
             ) : error ? (
               <div className="flex-1 min-h-[400px] flex items-center justify-center flex-col gap-4 p-8 text-center">
@@ -224,7 +238,7 @@ export default function MemberDetailModal() {
                 <p className="text-red-600 font-medium text-lg">{error}</p>
                 <button
                   onClick={closeModal}
-                  className="mt-2 px-6 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold rounded-full transition-colors"
+                  className="mt-2 px-6 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-stone-200 font-semibold rounded-full transition-colors"
                 >
                   Đóng
                 </button>
@@ -268,6 +282,28 @@ export default function MemberDetailModal() {
                   isAdmin={isAdmin}
                   canEdit={canEdit}
                 />
+                {(() => {
+                  const age = formatAgeDetail(person);
+                  return (
+                    <div className="flex flex-wrap gap-2 mt-2 px-6 sm:px-8 pb-4">
+                      {age.huongTho && (
+                        <span className="px-2 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-lg text-xs font-medium">
+                          Hưởng thọ {age.huongTho}
+                        </span>
+                      )}
+                      {age.soNamMat && (
+                        <span className="px-2 py-1 bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 rounded-lg text-xs font-medium">
+                          Đã mất {age.soNamMat}
+                        </span>
+                      )}
+                      {age.tuoiHienTai && (
+                        <span className="px-2 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg text-xs font-medium">
+                          {age.tuoiHienTai}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             ) : null}
           </motion.div>

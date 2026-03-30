@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServiceRoleClient } from "@/utils/supabase/api";
+import { getAuth } from "@/lib/auth";
 
 /**
  * POST /api/v1/auth/refresh
@@ -26,10 +26,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = createServiceRoleClient();
-    const { data, error } = await supabase.auth.refreshSession({ refresh_token });
+    const auth = getAuth();
+    const result = await auth.refreshToken(refresh_token);
 
-    if (error || !data.session) {
+    if (result.error || !result.accessToken) {
       return NextResponse.json(
         { error: "Token refresh failed", code: "REFRESH_FAILED" },
         { status: 401 }
@@ -38,8 +38,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       {
-        access_token: data.session.access_token,
-        refresh_token: data.session.refresh_token,
+        access_token: result.accessToken,
+        refresh_token: result.refreshToken,
         expires_in: 3600,
         token_type: "Bearer",
       },

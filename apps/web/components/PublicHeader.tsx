@@ -2,13 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, TreeDeciduous, LogIn, Home, Info } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Menu, X, TreeDeciduous, LogIn, Info } from "lucide-react";
 
 interface PublicHeaderProps {
   siteName: string;
 }
 
 export default function PublicHeader({ siteName }: PublicHeaderProps) {
+  const tNav = useTranslations("nav");
+  const tAuth = useTranslations("auth");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -19,16 +22,15 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
   }, []);
 
   const navLinks = [
-    { href: "/", label: "Trang chủ", icon: Home },
-    { href: "/about", label: "Giới thiệu", icon: Info },
-    { href: "/login", label: "Đăng nhập", icon: LogIn, primary: true },
+    { href: "/about", label: tNav("about"), icon: Info },
+    { href: "/login", label: tAuth("login"), icon: LogIn, primary: true },
   ];
 
   return (
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm"
+          ? "bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-700/80 shadow-sm"
           : "bg-transparent"
       }`}
     >
@@ -42,7 +44,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
           <div className="size-9 rounded-xl bg-amber-500 flex items-center justify-center shadow-sm group-hover:bg-amber-600 transition-colors">
             <TreeDeciduous className="size-5 text-white" />
           </div>
-          <span className="font-bold text-stone-800 font-serif text-lg leading-tight group-hover:text-amber-700 transition-colors hidden sm:block">
+          <span className="font-bold text-stone-800 dark:text-stone-200 font-serif text-lg leading-tight group-hover:text-amber-700 transition-colors hidden sm:block">
             {siteName}
           </span>
         </Link>
@@ -63,7 +65,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
               <Link
                 key={href}
                 href={href}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-stone-600 hover:text-amber-700 hover:bg-amber-50 text-sm font-medium transition-all duration-150"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-stone-600 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/30 text-sm font-medium transition-all duration-150"
               >
                 <Icon className="size-4 opacity-70" />
                 {label}
@@ -74,7 +76,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
 
         {/* Mobile hamburger */}
         <button
-          className="md:hidden p-2 rounded-lg text-stone-600 hover:bg-stone-100 transition-colors"
+          className="md:hidden p-2 rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Menu"
         >
@@ -84,7 +86,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden bg-white border-b border-stone-200 px-4 pb-4 space-y-1 shadow-lg">
+        <div className="md:hidden bg-white dark:bg-stone-800 border-b border-stone-200 dark:border-stone-700 px-4 pb-4 space-y-1 shadow-lg">
           {navLinks.map(({ href, label, icon: Icon, primary }) => (
             <Link
               key={href}
@@ -93,7 +95,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
               className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 primary
                   ? "bg-amber-500 text-white hover:bg-amber-600"
-                  : "text-stone-700 hover:bg-stone-50 hover:text-amber-700"
+                  : "text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 hover:text-amber-700"
               }`}
             >
               <Icon className="size-4" />

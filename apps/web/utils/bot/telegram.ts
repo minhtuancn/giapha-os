@@ -30,11 +30,13 @@ export async function telegramRequest(
 export async function setWebhook(
   botToken: string,
   webhookUrl: string,
+  secretToken?: string,
 ): Promise<{ ok: boolean; description?: string }> {
   return telegramRequest(botToken, "setWebhook", {
     url: webhookUrl,
     allowed_updates: ["message", "callback_query"],
     drop_pending_updates: true,
+    ...(secretToken ? { secret_token: secretToken } : {}),
   });
 }
 

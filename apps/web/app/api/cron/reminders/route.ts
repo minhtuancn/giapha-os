@@ -37,7 +37,7 @@ function formatDDMM(d: Date): string {
   return `${dd}/${mm}`;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 type SupabaseClient = any;
 
 interface BranchBot {
@@ -96,7 +96,7 @@ async function logReminder(
   status: "sent" | "failed" = "sent",
   errorMessage?: string,
 ): Promise<void> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   await (supabase.from("reminder_logs") as any).insert({
     branch_bot_id: branchBotId,
     reminder_type: reminderType,

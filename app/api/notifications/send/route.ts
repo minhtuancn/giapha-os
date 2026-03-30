@@ -69,7 +69,7 @@ interface GraveRow {
  * Compute the solar date for Tết Thanh Minh (3/3 âm lịch) in a given lunar year.
  */
 function getThanhMinhSolarDate(lunarYear: number): Date | null {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const LunarClass = Lunar as any;
   try {
     const l = LunarClass.fromYmd(lunarYear, 3, 3);
@@ -111,7 +111,7 @@ function nextSolarForLunar(
     fromDate.getDate(),
   );
   const currentLunarYear = todaySolar.getLunar().getYear();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const LunarClass = Lunar as any;
   for (let offset = 0; offset <= 2; offset++) {
     try {

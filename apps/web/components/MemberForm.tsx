@@ -3,7 +3,8 @@
 import { logAudit } from "@/utils/auditLog";
 import RichNoteEditor from "@/components/RichNoteEditor";
 import { Gender, Person, PrivacyLevel, Religion } from "@/types";
-import { createClient } from "@/utils/supabase/client";
+import { getClientStorage } from "@/lib/storage/client";
+import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import {
   AlertCircle,
@@ -23,8 +24,26 @@ import {
   Trash2,
   User,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+function CollapsibleSection({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border border-stone-200 dark:border-stone-700 rounded-xl overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between px-4 py-3 bg-stone-50 dark:bg-stone-800 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+      >
+        {title}
+        <span className={`transform transition-transform ${open ? "rotate-180" : ""}`}>▼</span>
+      </button>
+      {open && <div className="p-4 space-y-4 bg-white dark:bg-stone-800">{children}</div>}
+    </div>
+  );
+}
 
 interface MemberFormProps {
   initialData?: Person;
@@ -46,7 +65,9 @@ export default function MemberForm({
   onCancel,
 }: MemberFormProps) {
   const router = useRouter();
-  const supabase = createClient();
+  const t = useTranslations("members");
+  // Storage provider for avatar uploads
+  const storage = getClientStorage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -107,6 +128,15 @@ export default function MemberForm({
   const [avatarPreview, setAvatarPreview] = useState<string | null>(
     initialData?.avatar_url || null,
   );
+  const blobUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+      }
+    };
+  }, []);
 
   const [note, setNote] = useState(initialData?.note || "");
 
@@ -133,6 +163,20 @@ export default function MemberForm({
     initialData?.current_residence || "",
   );
 
+  // Extended fields (collapsible sections)
+  const [occupationDetail, setOccupationDetail] = useState(initialData?.occupation_detail || "");
+  const [company, setCompany] = useState(initialData?.company || "");
+  const [positionTitle, setPositionTitle] = useState(initialData?.position || "");
+  const [educationLevel, setEducationLevel] = useState(initialData?.education_level || "");
+  const [schoolName, setSchoolName] = useState(initialData?.school_name || "");
+  const [hobbies, setHobbies] = useState(initialData?.hobbies || "");
+  const [lastWords, setLastWords] = useState(initialData?.last_words || "");
+  const [address, setAddress] = useState(initialData?.address || "");
+  const [personalEmail, setPersonalEmail] = useState(initialData?.email || "");
+  const [socialFacebook, setSocialFacebook] = useState(initialData?.social_links?.facebook || "");
+  const [socialZalo, setSocialZalo] = useState(initialData?.social_links?.zalo || "");
+  const [socialTiktok, setSocialTiktok] = useState(initialData?.social_links?.tiktok || "");
+
   // Duplicate detection state
   type DuplicateResult = { id: string; full_name: string; birth_year: number | null; gender: string };
   const [duplicates, setDuplicates] = useState<DuplicateResult[]>([]);
@@ -148,25 +192,29 @@ export default function MemberForm({
     duplicateTimerRef.current = setTimeout(async () => {
       setCheckingDuplicates(true);
       try {
-        const client = createClient();
-        let query = client
-          .from("persons")
-          .select("id, full_name, birth_year, gender")
-          .ilike("full_name", `%${name.trim()}%`)
-          .limit(5);
+        const params = new URLSearchParams({
+          name: name.trim(),
+          ...(year !== "" && { year: String(year) }),
+        });
 
-        if (year !== "") {
-          query = query.or(
-            `birth_year.is.null,and(birth_year.gte.${Number(year) - 2},birth_year.lte.${Number(year) + 2})`
-          );
+        const response = await apiClient.get(
+          `/api/v1/persons/check-duplicate?${params.toString()}`
+        );
+
+        if (response.error) {
+          console.error("Error checking duplicates:", response.error);
+          setDuplicates([]);
+          return;
         }
 
+        let duplicates = (response.data as any)?.duplicates || [];
+
+        // Filter out self (when editing)
         if (initialData?.id) {
-          query = query.neq("id", initialData.id);
+          duplicates = duplicates.filter((d: any) => d.id !== initialData.id);
         }
 
-        const { data } = await query;
-        setDuplicates(data ?? []);
+        setDuplicates(duplicates);
       } finally {
         setCheckingDuplicates(false);
       }
@@ -229,26 +277,31 @@ export default function MemberForm({
     try {
       let finalAvatarUrl = avatarUrl;
 
-      // 0. Handle Avatar Upload if a new file is selected
+      // 0. Handle Avatar Upload if a new file is selected (still using Supabase Storage)
       if (avatarFile) {
+        // Delete old avatar from storage if it exists
+        if (initialData?.avatar_url) {
+          try {
+            const oldFileName = initialData.avatar_url.split("/").pop();
+            if (oldFileName) {
+              await storage.delete("avatars", [oldFileName]);
+            }
+          } catch (err) {
+            console.error("Failed to delete old avatar:", err);
+          }
+        }
+
         const fileExt = avatarFile.name.split(".").pop();
         const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
         const filePath = `${fileName}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from("avatars")
-          .upload(filePath, avatarFile);
+        const result = await storage.upload("avatars", filePath, avatarFile);
+        if (result.error) throw new Error(result.error);
 
-        if (uploadError) throw uploadError;
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("avatars").getPublicUrl(filePath);
-
-        finalAvatarUrl = publicUrl;
+        finalAvatarUrl = result.url!;
       }
 
-      // 1. Upsert public data
+      // 1. Prepare public data
       const personData = {
         full_name: fullName,
         gender,
@@ -280,16 +333,30 @@ export default function MemberForm({
         privacy_level: isDeceased ? "public" : privacyLevel,
         branch_id: branchId || null,
         ...(isAdmin && !isDeceased ? { national_id: nationalId || null } : {}),
+        occupation_detail: occupationDetail || null,
+        company: company || null,
+        position: positionTitle || null,
+        education_level: educationLevel || null,
+        school_name: schoolName || null,
+        hobbies: hobbies || null,
+        last_words: lastWords || null,
+        address: address || null,
+        email: personalEmail || null,
+        social_links: (socialFacebook || socialZalo || socialTiktok)
+          ? { facebook: socialFacebook || undefined, zalo: socialZalo || undefined, tiktok: socialTiktok || undefined }
+          : null,
       };
 
       let personId = initialData?.id;
 
       if (isEditing && personId) {
-        const { error: updateError } = await supabase
-          .from("persons")
-          .update(personData)
-          .eq("id", personId);
-        if (updateError) throw updateError;
+        // Use API client for UPDATE
+        const response = await apiClient.patch(
+          `/api/v1/persons/${personId}`,
+          personData
+        );
+        if (response.error) throw response.error;
+        
         await logAudit({
           personId,
           personName: fullName,
@@ -299,12 +366,13 @@ export default function MemberForm({
           newValue: fullName,
         });
       } else {
-        const { data: newPerson, error: createError } = await supabase
-          .from("persons")
-          .insert(personData)
-          .select()
-          .single();
-        if (createError) throw createError;
+        // Use API client for CREATE
+        const response = await apiClient.post("/api/v1/persons", personData);
+        if (response.error) throw response.error;
+        
+        const newPerson = (response.data as any)?.person;
+        if (!newPerson?.id) throw new Error("No person ID returned from API");
+        
         personId = newPerson.id;
         await logAudit({
           personId,
@@ -316,17 +384,19 @@ export default function MemberForm({
       // 2. Upsert private data (only if admin and personId exists)
       if (isAdmin && personId) {
         const privateData = {
-          person_id: personId,
           phone_number: phoneNumber || null,
           occupation: occupation || null,
           current_residence: currentResidence || null,
         };
 
-        const { error: privateError } = await supabase
-          .from("person_details_private")
-          .upsert(privateData); // Upsert works for both new and existing if we use person_id as unique key
+        const response = await apiClient.patch(
+          `/api/v1/persons/${personId}/details`,
+          privateData
+        );
 
-        if (privateError) throw privateError;
+        if (response.error) {
+          throw new Error("Failed to save private details: " + response.error.message);
+        }
       }
 
       // After save: use callback if provided, otherwise fall back to page navigation
@@ -356,7 +426,7 @@ export default function MemberForm({
   };
 
   const inputClasses =
-    "bg-white text-stone-900 placeholder-stone-500 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white text-sm px-4 py-3 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
@@ -364,7 +434,7 @@ export default function MemberForm({
         variants={formSectionVariants}
         initial="hidden"
         animate="show"
-        className="bg-white/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80"
+        className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
           <User className="size-5 text-amber-600" />
@@ -372,10 +442,11 @@ export default function MemberForm({
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="md:col-span-1">
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label htmlFor="field-fullname" className="block text-sm font-semibold text-stone-700 mb-1.5">
               Họ và Tên <span className="text-red-500">*</span>
             </label>
             <input
+              id="field-fullname"
               type="text"
               required
               value={fullName}
@@ -434,11 +505,12 @@ export default function MemberForm({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label htmlFor="field-gender" className="block text-sm font-semibold text-stone-700 mb-1.5">
               Giới tính <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <select
+                id="field-gender"
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
                 className={`${inputClasses} appearance-none`}
@@ -558,8 +630,13 @@ export default function MemberForm({
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
+                          if (blobUrlRef.current) {
+                            URL.revokeObjectURL(blobUrlRef.current);
+                          }
+                          const newBlobUrl = URL.createObjectURL(file);
+                          blobUrlRef.current = newBlobUrl;
                           setAvatarFile(file);
-                          setAvatarPreview(URL.createObjectURL(file));
+                          setAvatarPreview(newBlobUrl);
                         }
                       }}
                       className="absolute inset-0 w-full h-full opacity-0"
@@ -588,9 +665,7 @@ export default function MemberForm({
                               .pop();
                             if (fileName) {
                               const { error: removeError } =
-                                await supabase.storage
-                                  .from("avatars")
-                                  .remove([fileName]);
+                                await storage.delete("avatars", [fileName]);
                               if (removeError) {
                                 console.error(
                                   "Error removing avatar from storage:",
@@ -619,7 +694,7 @@ export default function MemberForm({
                 </div>
                 <p className="mt-2.5 text-xs text-stone-500 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5 text-stone-400" />
-                  Hỗ trợ PNG, JPG, GIF tối đa 2MB.
+                  Hỗ trợ PNG, JPG, GIF tối đa 5MB.
                 </p>
               </div>
             </div>
@@ -663,8 +738,12 @@ export default function MemberForm({
                 className={inputClasses}
               />
             </div>
-            <label className="block text-sm font-semibold text-stone-700 mt-3 mb-1.5">
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
               Ngày sinh âm lịch
+              <span className="text-xs font-normal text-stone-400 ml-1">(tùy chọn)</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -840,7 +919,7 @@ export default function MemberForm({
         initial="hidden"
         animate="show"
         transition={{ delay: 0.05 }}
-        className="bg-white/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80"
+        className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
           <BookOpen className="size-5 text-amber-600" />
@@ -946,6 +1025,184 @@ export default function MemberForm({
             />
           </div>
         </div>
+      </motion.div>
+
+      {/* Collapsible Extended Sections */}
+      <motion.div
+        variants={formSectionVariants}
+        initial="hidden"
+        animate="show"
+        transition={{ delay: 0.06 }}
+        className="space-y-4"
+      >
+        <CollapsibleSection title={t("sectionOccupation") || "Nghề nghiệp & Học vấn"}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Chi tiết nghề nghiệp
+              </label>
+              <input
+                type="text"
+                value={occupationDetail}
+                onChange={(e) => setOccupationDetail(e.target.value)}
+                className={inputClasses}
+                placeholder="Mô tả chi tiết nghề nghiệp..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Công ty / Tổ chức
+              </label>
+              <input
+                type="text"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                className={inputClasses}
+                placeholder="Tên công ty hoặc tổ chức..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Chức vụ
+              </label>
+              <input
+                type="text"
+                value={positionTitle}
+                onChange={(e) => setPositionTitle(e.target.value)}
+                className={inputClasses}
+                placeholder="Ví dụ: Trưởng phòng, Giám đốc..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Trình độ học vấn
+              </label>
+              <div className="relative">
+                <select
+                  value={educationLevel}
+                  onChange={(e) => setEducationLevel(e.target.value)}
+                  className={`${inputClasses} appearance-none`}
+                >
+                  <option value="">— Chọn trình độ —</option>
+                  <option value="Tiểu học">Tiểu học</option>
+                  <option value="THCS">THCS</option>
+                  <option value="THPT">THPT</option>
+                  <option value="Cao đẳng">Cao đẳng</option>
+                  <option value="Đại học">Đại học</option>
+                  <option value="Thạc sĩ">Thạc sĩ</option>
+                  <option value="Tiến sĩ">Tiến sĩ</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Trường học
+              </label>
+              <input
+                type="text"
+                value={schoolName}
+                onChange={(e) => setSchoolName(e.target.value)}
+                className={inputClasses}
+                placeholder="Tên trường đã học..."
+              />
+            </div>
+          </div>
+        </CollapsibleSection>
+
+        <CollapsibleSection title={t("sectionPersonal") || "Cá nhân"}>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Sở thích
+              </label>
+              <textarea
+                value={hobbies}
+                onChange={(e) => setHobbies(e.target.value)}
+                className={inputClasses}
+                rows={3}
+                placeholder="Sở thích, đam mê..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Lời dặn dò / Di ngôn
+              </label>
+              <textarea
+                value={lastWords}
+                onChange={(e) => setLastWords(e.target.value)}
+                className={inputClasses}
+                rows={3}
+                placeholder="Lời nhắn nhủ cho con cháu..."
+              />
+            </div>
+          </div>
+        </CollapsibleSection>
+
+        <CollapsibleSection title={t("sectionContact") || "Liên hệ & Mạng xã hội"}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Email cá nhân
+              </label>
+              <input
+                type="email"
+                value={personalEmail}
+                onChange={(e) => setPersonalEmail(e.target.value)}
+                className={inputClasses}
+                placeholder="email@example.com"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Địa chỉ
+              </label>
+              <input
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                className={inputClasses}
+                placeholder="Địa chỉ liên hệ..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Facebook
+              </label>
+              <input
+                type="text"
+                value={socialFacebook}
+                onChange={(e) => setSocialFacebook(e.target.value)}
+                className={inputClasses}
+                placeholder="Link Facebook..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                Zalo
+              </label>
+              <input
+                type="text"
+                value={socialZalo}
+                onChange={(e) => setSocialZalo(e.target.value)}
+                className={inputClasses}
+                placeholder="Số Zalo hoặc link..."
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                TikTok
+              </label>
+              <input
+                type="text"
+                value={socialTiktok}
+                onChange={(e) => setSocialTiktok(e.target.value)}
+                className={inputClasses}
+                placeholder="Link TikTok..."
+              />
+            </div>
+          </div>
+        </CollapsibleSection>
       </motion.div>
 
       {/* Private Information Section (Admin Only) */}

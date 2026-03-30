@@ -122,7 +122,7 @@ export default function SubscriptionManager() {
   return (
     <div className="space-y-6">
       {/* Current status */}
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm space-y-4">
+      <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CreditCard className="size-5 text-blue-600" />
@@ -138,7 +138,7 @@ export default function SubscriptionManager() {
         </div>
 
         {loading ? (
-          <div className="flex items-center gap-2 text-stone-500 text-sm">
+          <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 text-sm">
             <Loader2 className="size-4 animate-spin" />
             <span>Đang tải...</span>
           </div>
@@ -190,7 +190,7 @@ export default function SubscriptionManager() {
             <button
               onClick={handleResetQuota}
               disabled={resetting}
-              className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg border border-stone-200 hover:border-blue-300 hover:text-blue-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:border-blue-300 hover:text-blue-700 transition-colors disabled:opacity-50"
             >
               {resetting ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -201,7 +201,7 @@ export default function SubscriptionManager() {
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2 text-sm text-stone-500">
+          <div className="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
             <AlertCircle className="size-4 text-amber-500" />
             <span>Chưa có subscription. Đang dùng Free tier (không có AI).</span>
           </div>
@@ -221,7 +221,7 @@ export default function SubscriptionManager() {
 
       {/* Plan cards */}
       <div>
-        <h2 className="font-semibold text-stone-700 mb-3 text-sm uppercase tracking-wide">
+        <h2 className="font-semibold text-stone-700 dark:text-stone-200 mb-3 text-sm uppercase tracking-wide">
           Các gói dịch vụ
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -233,7 +233,7 @@ export default function SubscriptionManager() {
                 className={`rounded-xl border p-4 space-y-3 transition-all ${
                   isCurrent
                     ? "border-blue-400 bg-blue-50"
-                    : "border-stone-200 bg-white hover:border-stone-300"
+                    : "border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:border-stone-300"
                 }`}
               >
                 <div className="flex items-center justify-between">

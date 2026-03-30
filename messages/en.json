@@ -158,7 +158,9 @@
     "personalEmail": "Personal email",
     "sectionOccupation": "Occupation & Education",
     "sectionPersonal": "Personal",
-    "sectionContact": "Contact & Social Media"
+    "sectionContact": "Contact & Social Media",
+    "position": "Position",
+    "address": "Address"
   },
   "stats": {
     "title": "Family Statistics",

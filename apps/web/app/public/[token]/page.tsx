@@ -1,6 +1,7 @@
 import config from "@/app/config";
 import { maskName, shouldMask } from "@/utils/privacy";
-import { createPublicClient } from "@/utils/supabase/public";
+import { formatAgeCard } from "@/utils/ageHelpers";
+import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 import {
   Calendar,
@@ -46,15 +47,15 @@ export default async function PublicFamilyTreePage({
   const { page: pageParam, q } = await searchParams;
   const page = Math.max(1, parseInt(pageParam ?? "1", 10));
 
-  const supabase = createPublicClient();
+  const db = getDb();
 
-  const { data: tokenSetting } = await supabase
+  const { data: tokenSetting } = await db
     .from("family_settings")
     .select("setting_value")
     .eq("setting_key", "public_share_token")
     .maybeSingle();
 
-  const { data: enabledSetting } = await supabase
+  const { data: enabledSetting } = await db
     .from("family_settings")
     .select("setting_value")
     .eq("setting_key", "public_share_enabled")
@@ -69,8 +70,8 @@ export default async function PublicFamilyTreePage({
 
   if (!isEnabled || !isValidToken) {
     return (
-      <div className="min-h-screen bg-stone-50 flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full text-center bg-white rounded-2xl shadow-sm border border-stone-200 p-8">
+      <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
           <div className="w-14 h-14 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <TreePine className="size-7 text-stone-400" />
           </div>
@@ -89,7 +90,7 @@ export default async function PublicFamilyTreePage({
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  let query = supabase
+  let query = db
     .from("persons")
     .select(
       "id, full_name, gender, birth_year, death_year, is_deceased, is_in_law, generation, birth_order",
@@ -103,13 +104,13 @@ export default async function PublicFamilyTreePage({
     query = query.ilike("full_name", `%${q.trim()}%`);
   }
 
-  const { data: persons, count } = await query.range(from, to);
+  const { data: persons, count } = await query.range(from, to).execute();
 
   const totalPages = count ? Math.ceil(count / PAGE_SIZE) : 1;
 
   return (
-    <div className="min-h-screen bg-stone-50 flex flex-col">
-      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-stone-200">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col">
+      <header className="sticky top-0 z-20 bg-white/90 dark:bg-stone-800/90 backdrop-blur border-b border-stone-200 dark:border-stone-700">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <TreePine className="size-5 text-amber-600 shrink-0" />
@@ -124,6 +125,13 @@ export default async function PublicFamilyTreePage({
             >
               <TreePine className="size-3.5" />
               Sơ đồ cây
+            </Link>
+            <Link
+              href={`/public/${token}/kinship`}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-700 border border-violet-200/60 rounded-lg hover:bg-violet-100 font-medium transition-colors"
+            >
+              <Users className="size-3.5" />
+              Danh xưng
             </Link>
             <div className="flex items-center gap-1 text-stone-400">
               <Users className="size-3.5" />
@@ -141,7 +149,7 @@ export default async function PublicFamilyTreePage({
             name="q"
             defaultValue={q}
             placeholder="Tìm kiếm theo tên…"
-            className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-stone-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+            className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
           />
           {q && (
             <Link
@@ -159,7 +167,7 @@ export default async function PublicFamilyTreePage({
           </p>
         )}
 
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
           {persons && persons.length > 0 ? (
             <ul className="divide-y divide-stone-100">
               {(persons as PublicPerson[]).map((person) => (
@@ -174,7 +182,7 @@ export default async function PublicFamilyTreePage({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`font-medium text-stone-900 truncate ${person.is_deceased ? "line-through text-stone-400" : ""}`}
+                        className={`font-medium text-stone-900 dark:text-stone-100 truncate ${person.is_deceased ? "line-through text-stone-400" : ""}`}
                       >
                         {shouldMask(person.is_deceased) ? maskName(person.full_name) : person.full_name}
                       </span>
@@ -188,8 +196,7 @@ export default async function PublicFamilyTreePage({
                       {(person.birth_year || person.death_year) && (
                         <span className="flex items-center gap-1">
                           <Calendar className="size-3" />
-                          {person.birth_year ?? "?"}
-                          {person.is_deceased && ` – ${person.death_year ?? "?"}`}
+                          {formatAgeCard(person)}
                         </span>
                       )}
                       {person.generation && (
@@ -213,18 +220,18 @@ export default async function PublicFamilyTreePage({
             {page > 1 && (
               <Link
                 href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page - 1) })}`}
-                className="px-4 py-2 text-sm rounded-xl border border-stone-200 bg-white hover:bg-stone-50 transition-colors"
+                className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors"
               >
                 ← Trước
               </Link>
             )}
-            <span className="text-sm text-stone-500">
+            <span className="text-sm text-stone-500 dark:text-stone-400">
               Trang {page} / {totalPages}
             </span>
             {page < totalPages && (
               <Link
                 href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page + 1) })}`}
-                className="px-4 py-2 text-sm rounded-xl border border-stone-200 bg-white hover:bg-stone-50 transition-colors"
+                className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors"
               >
                 Tiếp →
               </Link>
@@ -233,7 +240,7 @@ export default async function PublicFamilyTreePage({
         )}
       </main>
 
-      <footer className="border-t border-stone-200 bg-white py-4 text-center text-xs text-stone-400">
+      <footer className="border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 py-4 text-center text-xs text-stone-400">
         {config.siteName} · Chế độ xem công khai
       </footer>
     </div>

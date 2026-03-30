@@ -58,21 +58,21 @@ export default function GraveTimeline({
           <div key={ev.id} className="flex gap-3 group">
             {/* Timeline line */}
             <div className="flex flex-col items-center">
-              <div className="w-8 h-8 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-base flex-shrink-0 shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 flex items-center justify-center text-base flex-shrink-0 shadow-sm">
                 {cfg.emoji}
               </div>
               {idx < events.length - 1 && (
-                <div className="w-px flex-1 bg-stone-200 my-1" />
+                <div className="w-px flex-1 bg-stone-200 dark:bg-stone-700 my-1" />
               )}
             </div>
             {/* Content */}
             <div className="pb-5 flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-semibold text-stone-800 text-sm">{cfg.label}</p>
-                  <p className="text-xs text-stone-500 mt-0.5">{formatEventDate(ev)}</p>
+                  <p className="font-semibold text-stone-800 dark:text-stone-100 text-sm">{cfg.label}</p>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{formatEventDate(ev)}</p>
                   {ev.notes && (
-                    <p className="text-sm text-stone-600 italic mt-1">{ev.notes}</p>
+                    <p className="text-sm text-stone-600 dark:text-stone-300 italic mt-1">{ev.notes}</p>
                   )}
                   {ev.conducted_by && (
                     <p className="text-xs text-stone-400 mt-0.5">Thực hiện: {ev.conducted_by}</p>
@@ -81,7 +81,7 @@ export default function GraveTimeline({
                 {canEdit && onDeleteEvent && (
                   <button
                     onClick={() => onDeleteEvent(ev.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-stone-400 hover:text-red-500 hover:bg-red-50 transition-all flex-shrink-0"
+                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all flex-shrink-0"
                     title="Xóa sự kiện"
                   >
                     <Trash2 className="size-3.5" />

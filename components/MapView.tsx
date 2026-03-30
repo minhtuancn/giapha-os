@@ -111,11 +111,11 @@ export default function MapView({ persons }: MapViewProps) {
           <Marker key={person.id} position={position}>
             <Popup>
               <div className="text-sm space-y-0.5 min-w-[160px]">
-                <p className="font-semibold text-stone-800">{person.full_name}</p>
+                <p className="font-semibold text-stone-800 dark:text-stone-100">{person.full_name}</p>
                 {person.birth_year && (
-                  <p className="text-stone-500">Sinh: {person.birth_year}</p>
+                  <p className="text-stone-500 dark:text-stone-400">Sinh: {person.birth_year}</p>
                 )}
-                <p className="text-stone-500 italic">{place}</p>
+                <p className="text-stone-500 dark:text-stone-400 italic">{place}</p>
               </div>
             </Popup>
           </Marker>

@@ -193,7 +193,7 @@ export default function GravePhotoGallery({
       {/* ── 360° Panorama section ── */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-semibold text-stone-700 flex items-center gap-2">
+          <h4 className="text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
             <Scan className="size-4 text-amber-500" />
             Ảnh toàn cảnh 360°
           </h4>
@@ -250,7 +250,7 @@ export default function GravePhotoGallery({
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-3 bg-stone-50 border border-dashed border-stone-300 px-4 py-4 rounded-xl text-sm text-stone-400 text-center justify-center">
+          <div className="flex items-center gap-3 bg-stone-50 dark:bg-stone-900 border border-dashed border-stone-300 px-4 py-4 rounded-xl text-sm text-stone-400 text-center justify-center">
             <Scan className="size-5 opacity-40" />
             <span>Chưa có ảnh 360°. {canEdit ? "Tải lên ảnh panorama equirectangular." : ""}</span>
           </div>
@@ -260,7 +260,7 @@ export default function GravePhotoGallery({
       {/* ── Normal photos ── */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-semibold text-stone-700 flex items-center gap-2">
+          <h4 className="text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
             <Camera className="size-4 text-amber-500" />
             Ảnh mộ phần ({normalPhotos.length})
           </h4>
@@ -305,7 +305,7 @@ export default function GravePhotoGallery({
             {normalPhotos.map((photo, idx) => (
               <div
                 key={photo.id}
-                className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200/60 shadow-sm bg-stone-100 cursor-pointer"
+                className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200/60 dark:border-stone-700/60 shadow-sm bg-stone-100 dark:bg-stone-700 cursor-pointer"
                 onClick={() => setLightboxIndex(idx)}
               >
                 <Image

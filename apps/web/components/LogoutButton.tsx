@@ -26,7 +26,7 @@ export default function LogoutButton() {
     <button
       onClick={handleLogout}
       disabled={isLoggingOut}
-      className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-medium text-stone-700 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+      className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-colors"
     >
       <LogOut className="size-4" />
       {isLoggingOut ? "Đang xử lý..." : "Đăng xuất"}

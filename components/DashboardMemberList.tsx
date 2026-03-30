@@ -367,6 +367,7 @@ export default function DashboardMemberList({
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
               <input
                 type="text"
+                aria-label="Tìm kiếm thành viên"
                 placeholder="Tìm theo tên, tên khác..."
                 className="bg-white/90 dark:bg-stone-800/90 text-stone-900 dark:text-stone-100 w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200/80 dark:border-stone-700/80 shadow-sm placeholder-stone-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 transition-all"
                 value={searchTerm}
@@ -551,6 +552,7 @@ export default function DashboardMemberList({
             <div className="flex items-center gap-1">
               <input
                 type="number"
+                aria-label="Năm sinh từ"
                 placeholder="Năm từ"
                 min={1000}
                 max={new Date().getFullYear()}
@@ -561,6 +563,7 @@ export default function DashboardMemberList({
               <span className="text-stone-400 text-xs">—</span>
               <input
                 type="number"
+                aria-label="Năm sinh đến"
                 placeholder="đến"
                 min={1000}
                 max={new Date().getFullYear()}

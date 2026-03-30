@@ -303,6 +303,7 @@ export default function DataImportExport() {
           <input
             type="file"
             accept=".json,.ged,.zip,.csv"
+            aria-label="Chọn file để nhập dữ liệu"
             className="hidden"
             ref={fileInputRef}
             onChange={handleFileChange}

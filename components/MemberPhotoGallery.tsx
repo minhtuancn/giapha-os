@@ -160,6 +160,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
             type="file"
             accept="image/*"
             multiple
+            aria-label="Tải ảnh thành viên"
             className="hidden"
             onChange={(e) => handleUpload(e.target.files)}
           />

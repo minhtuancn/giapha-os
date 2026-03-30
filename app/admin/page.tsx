@@ -1,5 +1,5 @@
 import { getProfile } from "@/utils/supabase/queries";
-import { Cpu, CreditCard, BarChart3, Bell, ChevronRight } from "lucide-react";
+import { Cpu, CreditCard, BarChart3, Bell, ChevronRight, Settings } from "lucide-react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
@@ -29,6 +29,14 @@ const ADMIN_LINKS = [
     bg: "bg-orange-50",
   },
   {
+    href: "/admin/system-settings",
+    icon: Settings,
+    title: "System Settings",
+    description: "Giới hạn gia phả theo plan và quản lý gia phả cộng đồng",
+    color: "text-stone-600",
+    bg: "bg-stone-100",
+  },
+  {
     href: "/admin/analytics",
     icon: BarChart3,
     title: "Usage Analytics",
@@ -47,8 +55,8 @@ export default async function AdminDashboardPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div>
-        <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">Super Admin</h1>
-        <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">Quản lý hệ thống Gia Phả OS</p>
+        <h1 className="text-2xl font-serif font-bold text-stone-900">Super Admin</h1>
+        <p className="text-sm text-stone-500 mt-1">Quản lý hệ thống Gia Phả OS</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-1">
@@ -56,7 +64,7 @@ export default async function AdminDashboardPage() {
           disabled ? (
             <div
               key={href}
-              className="flex items-center gap-4 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 opacity-50 cursor-not-allowed"
+              className="flex items-center gap-4 rounded-xl border border-stone-200 bg-white p-5 opacity-50 cursor-not-allowed"
             >
               <div className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${bg}`}>
                 <Icon className={`size-5 ${color}`} />
@@ -70,7 +78,7 @@ export default async function AdminDashboardPage() {
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-4 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
+              className="flex items-center gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
             >
               <div className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${bg}`}>
                 <Icon className={`size-5 ${color}`} />

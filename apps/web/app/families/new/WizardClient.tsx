@@ -3,9 +3,8 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { slugify } from '@/utils/familyAuth'
 import { createFamily, checkSlugAvailable } from './actions'
-import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, validateStep } from './wizardHelpers'
+import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, slugify, validateStep } from './wizardHelpers'
 import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react'
 
 const EMPTY_DATA: WizardData = {
@@ -41,6 +40,7 @@ export default function WizardClient({ userName }: { userName: string }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(WIZARD_DRAFT_KEY)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setData(JSON.parse(saved))
     } catch {}
   }, [])
@@ -55,17 +55,17 @@ export default function WizardClient({ userName }: { userName: string }) {
   // Auto-generate name when type changes
   useEffect(() => {
     if (!data.type) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setData(d => {
       if (d.name !== '') return d
       const suggested = getDefaultFamilyName(d.type, userName)
       return suggested ? { ...d, name: suggested, slug: slugify(suggested) } : d
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    // userName is a stable prop; data.name read inside setter to avoid stale closure
-  }, [data.type])
+  }, [data.type, userName])
 
   // Check slug availability with debounce
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!data.slug) { setSlugStatus('idle'); return }
     setSlugStatus('checking')
     const timer = setTimeout(async () => {

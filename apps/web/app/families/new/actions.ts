@@ -2,7 +2,8 @@
 'use server'
 
 import { getUser } from '@/utils/supabase/queries'
-import { getUserFamilies, getFamilyLimit, slugify, checkFamilyLimit } from '@/utils/familyAuth'
+import { getUserFamilies, getFamilyLimit, checkFamilyLimit } from '@/utils/familyAuth'
+import { slugify } from './wizardHelpers'
 import { createServiceRoleClient } from '@/utils/supabase/api'
 import { revalidatePath } from 'next/cache'
 

@@ -14,6 +14,11 @@ export interface WizardData {
 
 export const WIZARD_DRAFT_KEY = 'giapha_wizard_draft'
 
+/** Convert a display name to a URL-safe slug. */
+export function slugify(name: string): string {
+  return name.trim().toLowerCase().replace(/[\s-]+/g, '-').replace(/^-+|-+$/g, '')
+}
+
 const TYPE_PREFIXES: Record<string, string> = {
   noi: 'Họ nội',
   ngoai: 'Họ ngoại',

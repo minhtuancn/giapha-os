@@ -674,3 +674,30 @@ model LoginAttempt {
   @@index([ip_address, attempted_at(sort: Desc)])
   @@map("login_attempts")
 }
+
+model RefreshToken {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String   @db.Uuid
+  token_hash String
+  ip_address String?
+  user_agent String?
+  expires_at DateTime @db.Timestamptz
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  @@index([user_id])
+  @@index([token_hash])
+  @@index([expires_at])
+  @@map("refresh_tokens")
+}
+
+model SyncLog {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String    @db.Uuid
+  since_timestamp DateTime? @db.Timestamptz
+  rows_synced     Int       @default(0)
+  branch_id       String?   @db.Uuid
+  created_at      DateTime  @default(now()) @db.Timestamptz
+
+  @@index([user_id, created_at(sort: Desc)])
+  @@map("sync_logs")
+}

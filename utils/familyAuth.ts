@@ -96,7 +96,7 @@ export async function getUserFamilies(userId: string): Promise<FamilyWithRole[]>
   if (!data) return []
   return data
     .filter((d) => d.families)
-    .map((d) => ({ ...(d.families as Family), my_role: d.role as FamilyMemberRole }))
+    .map((d) => ({ ...(d.families as unknown as Family), my_role: d.role as FamilyMemberRole }))
 }
 
 /** Get the plan-based family limit for a user from system_settings. */

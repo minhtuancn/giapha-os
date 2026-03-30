@@ -12,12 +12,15 @@ interface UpgradePromptProps {
 
 export default function UpgradePrompt({ type, max, featureName, onClose }: UpgradePromptProps) {
   const t = useTranslations("pricing");
+  const ta = useTranslations("actions");
 
   const message = type === "members"
     ? t("maxMembers", { max: max ?? 0 })
     : type === "generations"
       ? t("maxGenerations", { max: max ?? 0 })
-      : `${featureName ?? ""} — ${t("proFeature")}`;
+      : featureName
+        ? `${featureName} — ${t("proFeature")}`
+        : t("proFeature");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -37,14 +40,12 @@ export default function UpgradePrompt({ type, max, featureName, onClose }: Upgra
           </h3>
           <p className="text-sm text-stone-500 dark:text-stone-400">{message}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400">{t("upgradeDesc")}</p>
-          <div className="flex gap-3 pt-2">
-            <button
-              onClick={onClose}
-              className="flex-1 py-3 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 font-medium hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors"
-            >
-              {t("comingSoon")}
-            </button>
-          </div>
+          <button
+            onClick={onClose}
+            className="mt-2 w-full py-3 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 font-medium hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors"
+          >
+            {ta("close")}
+          </button>
         </div>
       </div>
     </div>

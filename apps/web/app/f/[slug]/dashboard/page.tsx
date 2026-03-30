@@ -10,14 +10,16 @@ import {
   ArrowRight, Crown, Shield, Pencil, UserCheck
 } from 'lucide-react'
 
-const ROLE_LABELS: Record<string, string> = {
+import { FamilyMemberRole } from '@/types'
+
+const ROLE_LABELS: Record<FamilyMemberRole, string> = {
   owner: 'Chủ sở hữu',
   admin: 'Quản trị viên',
   editor: 'Biên tập viên',
   member: 'Thành viên',
 }
 
-const ROLE_ICONS: Record<string, ElementType> = {
+const ROLE_ICONS: Record<FamilyMemberRole, ElementType> = {
   owner: Crown,
   admin: Shield,
   editor: Pencil,
@@ -46,14 +48,14 @@ export default async function FamilyDashboardPage({ params }: Props) {
     .select('*', { count: 'exact', head: true })
     .eq('family_id', family.id)
 
-  const RoleIcon = ROLE_ICONS[membership.role] ?? UserCheck
+  const RoleIcon = ROLE_ICONS[membership.role]
 
   const navItems = [
-    { href: '/dashboard/members', icon: Users, label: 'Thành viên', desc: 'Quản lý nhân vật trong gia phả' },
-    { href: '/dashboard/lineage', icon: GitMerge, label: 'Cây gia phả', desc: 'Xem cây phả hệ đa thế hệ' },
-    { href: '/dashboard/events', icon: CalendarDays, label: 'Sự kiện', desc: 'Sinh nhật, ngày giỗ, lễ kỷ niệm' },
-    { href: '/dashboard/map', icon: Map, label: 'Bản đồ mộ phần', desc: 'Vị trí GPS các ngôi mộ' },
-    { href: '/dashboard/settings', icon: Settings, label: 'Cài đặt', desc: 'Bot, thông báo, quyền truy cập' },
+    { href: `/f/${slug}/dashboard/members`, icon: Users, label: 'Thành viên', desc: 'Quản lý nhân vật trong gia phả' },
+    { href: `/f/${slug}/dashboard/lineage`, icon: GitMerge, label: 'Cây gia phả', desc: 'Xem cây phả hệ đa thế hệ' },
+    { href: `/f/${slug}/dashboard/events`, icon: CalendarDays, label: 'Sự kiện', desc: 'Sinh nhật, ngày giỗ, lễ kỷ niệm' },
+    { href: `/f/${slug}/dashboard/map`, icon: Map, label: 'Bản đồ mộ phần', desc: 'Vị trí GPS các ngôi mộ' },
+    { href: `/f/${slug}/dashboard/settings`, icon: Settings, label: 'Cài đặt', desc: 'Bot, thông báo, quyền truy cập' },
   ]
 
   return (

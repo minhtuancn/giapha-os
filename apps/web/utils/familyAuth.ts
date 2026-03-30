@@ -68,7 +68,7 @@ export const getFamilyBySlug = cache(async (slug: string): Promise<Family | null
 })
 
 /** Get a user's membership record for a specific family. */
-export async function getFamilyMembership(
+export const getFamilyMembership = cache(async function getFamilyMembership(
   userId: string,
   familyId: string
 ): Promise<FamilyMember | null> {
@@ -82,7 +82,7 @@ export async function getFamilyMembership(
     .single()
   if (error && error.code !== 'PGRST116') console.error('getFamilyMembership error:', error)
   return data ?? null
-}
+})
 
 /** Get all active families for a user, including the user's role in each. */
 export async function getUserFamilies(userId: string): Promise<FamilyWithRole[]> {

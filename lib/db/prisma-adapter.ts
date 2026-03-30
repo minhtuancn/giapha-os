@@ -43,6 +43,9 @@ const TABLE_TO_MODEL: Record<string, string> = {
   subscriptions: "subscription",
   auth_users: "authUser",
   auth_sessions: "authSession",
+  families: "family",
+  family_members: "familyMember",
+  system_settings: "systemSettings",
 };
 
 function getModel(client: any, table: string): any {

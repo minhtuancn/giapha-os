@@ -1411,3 +1411,79 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_notification_tokens_token ON notification_
 ALTER TABLE notification_tokens ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users manage own tokens" ON notification_tokens
   FOR ALL USING (auth.uid() = user_id);
+
+-- ============================================================================
+-- Local Auth Tables (used when AUTH_PROVIDER=local)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.auth_users (
+  id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  email         TEXT        NOT NULL UNIQUE,
+  password_hash TEXT        NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.auth_sessions (
+  id                  UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id             UUID        NOT NULL REFERENCES public.auth_users(id) ON DELETE CASCADE,
+  refresh_token_hash  TEXT        NOT NULL,
+  expires_at          TIMESTAMPTZ NOT NULL,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_user_id ON public.auth_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_expires_at ON public.auth_sessions(expires_at);
+
+-- ============================================================================
+-- Family Management Tables
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.families (
+  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  name        TEXT        NOT NULL,
+  slug        TEXT        NOT NULL UNIQUE,
+  description TEXT,
+  created_by  UUID        NOT NULL,
+  is_public   BOOLEAN     NOT NULL DEFAULT FALSE,
+  is_template BOOLEAN     NOT NULL DEFAULT FALSE,
+  status      TEXT        NOT NULL DEFAULT 'active'
+                          CHECK (status IN ('active', 'archived', 'deleted')),
+  cloned_from UUID,
+  deleted_at  TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_families_slug ON public.families(slug);
+CREATE INDEX IF NOT EXISTS idx_families_status ON public.families(status);
+CREATE INDEX IF NOT EXISTS idx_families_template ON public.families(is_template, status)
+  WHERE is_template = TRUE;
+
+CREATE TABLE IF NOT EXISTS public.family_members (
+  id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  family_id  UUID        NOT NULL REFERENCES public.families(id) ON DELETE CASCADE,
+  user_id    UUID        NOT NULL,
+  role       TEXT        NOT NULL DEFAULT 'member'
+                         CHECK (role IN ('owner', 'admin', 'editor', 'member')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (family_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_family_members_user_id ON public.family_members(user_id);
+
+-- ============================================================================
+-- System Settings (key-value admin config)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.system_settings (
+  key        TEXT        PRIMARY KEY,
+  value      JSONB       NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO public.system_settings (key, value) VALUES
+  ('free_plan_max_families',       '{"count": 2}'),
+  ('pro_plan_max_families',        '{"count": 5}'),
+  ('enterprise_plan_max_families', '{"count": null}')
+ON CONFLICT (key) DO NOTHING;

@@ -47,18 +47,28 @@ export default function LoginPage() {
     setError(null);
     setSuccessMessage(null);
 
+    const authProvider = process.env.NEXT_PUBLIC_AUTH_PROVIDER || "supabase";
+
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          setError(error.message);
+        if (authProvider === "local") {
+          const res = await fetch("/api/v1/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setError(data.error || "Đăng nhập thất bại");
+          } else {
+            document.cookie = `access_token=${data.access_token}; path=/; max-age=900; SameSite=Strict`;
+            router.push("/dashboard");
+            router.refresh();
+          }
         } else {
-          router.push("/dashboard");
-          router.refresh();
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) setError(error.message);
+          else { router.push("/dashboard"); router.refresh(); }
         }
       } else {
         if (password !== confirmPassword) {
@@ -67,49 +77,43 @@ export default function LoginPage() {
           return;
         }
 
-        // 1. Try to sign up
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-        });
-
-        if (error) {
-          // Check if error is related to missing database schema/tables
-          if (
-            error.message.includes("relation") &&
-            error.message.includes("does not exist")
-          ) {
-            router.push("/setup");
-            return;
-          }
-
-          setError(error.message);
-        } else if (data.user?.identities && data.user.identities.length === 0) {
-          setError(
-            "Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.",
-          );
-        } else {
-          if (data.session) {
+        if (authProvider === "local") {
+          const res = await fetch("/api/v1/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setError(data.error || "Đăng ký thất bại");
+          } else if (data.access_token) {
+            document.cookie = `access_token=${data.access_token}; path=/; max-age=900; SameSite=Strict`;
             router.push("/dashboard");
             router.refresh();
           } else {
-            // Attempt to sign in immediately (catches auto-confirmed first admin)
+            setSuccessMessage("Đăng ký thành công! Vui lòng chờ admin kích hoạt tài khoản.");
+            setIsLogin(true);
+            setConfirmPassword("");
+            setPassword("");
+          }
+        } else {
+          const { data, error } = await supabase.auth.signUp({ email, password });
+          if (error) {
+            if (error.message.includes("relation") && error.message.includes("does not exist")) {
+              router.push("/setup"); return;
+            }
+            setError(error.message);
+          } else if (data.user?.identities && data.user.identities.length === 0) {
+            setError("Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.");
+          } else if (data.session) {
+            router.push("/dashboard"); router.refresh();
+          } else {
             const { data: signInData, error: signInError } =
-              await supabase.auth.signInWithPassword({
-                email,
-                password,
-              });
-
-            if (!signInError && signInData.session) {
-              router.push("/dashboard");
-              router.refresh();
-            } else {
-              setSuccessMessage(
-                "Đăng ký thành công! Vui lòng chờ admin kích hoạt tài khoản để xem nội dung.",
-              );
-              setIsLogin(true); // Switch back to login view
-              setConfirmPassword(""); // clear confirm password
-              setPassword(""); // clear password
+              await supabase.auth.signInWithPassword({ email, password });
+            if (!signInError && signInData.session) { router.push("/dashboard"); router.refresh(); }
+            else {
+              setSuccessMessage("Đăng ký thành công! Vui lòng chờ admin kích hoạt tài khoản để xem nội dung.");
+              setIsLogin(true); setConfirmPassword(""); setPassword("");
             }
           }
         }

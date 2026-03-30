@@ -18,6 +18,12 @@ export function getStorage(): StorageProvider {
       cachedProvider = new LocalStorageProvider();
       return cachedProvider!;
     }
+    case 'minio': {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { MinioStorageProvider } = require('./minio')
+      cachedProvider = new MinioStorageProvider()
+      return cachedProvider!
+    }
     default:
       throw new Error(`Unknown STORAGE_PROVIDER: ${provider}`);
   }

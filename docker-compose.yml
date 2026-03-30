@@ -5,9 +5,6 @@
 #   cp .env.example .env
 #   # Edit .env with your values
 #   docker compose up -d
-#
-# With local PostgreSQL (instead of Supabase):
-#   docker compose --profile localdb up -d
 # =============================================================================
 
 services:
@@ -20,7 +17,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
-      - "443:443/udp"   # HTTP/3 / QUIC
+      - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -38,27 +35,35 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
-        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+        NEXT_PUBLIC_APP_VERSION: ${NEXT_PUBLIC_APP_VERSION:-}
+        NEXT_PUBLIC_AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
     restart: unless-stopped
     expose:
-      - "3000"       # internal only — Caddy proxies externally
+      - "3000"
     environment:
       NODE_ENV: production
-      # --- Supabase (managed DB + auth) ---
-      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
-      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      # --- Database (local PostgreSQL) ---
+      DATABASE_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-giapha_os}
+      DIRECT_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-giapha_os}
+      DB_PROVIDER: prisma
+      # --- Auth (local JWT) ---
+      AUTH_PROVIDER: local
+      JWT_SECRET: ${JWT_SECRET}
+      NEXT_PUBLIC_AUTH_PROVIDER: local
+      # --- Storage (MinIO) ---
+      STORAGE_PROVIDER: minio
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: "9000"
+      MINIO_USE_SSL: "false"
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-giapha_minio}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_PUBLIC_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}/storage
       # --- Application ---
       SITE_NAME: ${SITE_NAME:-Gia Phả OS}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
       # --- Security ---
-      CRON_SECRET: ${CRON_SECRET:-}
+      CRON_SECRET: ${CRON_SECRET}
       API_CORS_ALLOWED_ORIGINS: ${API_CORS_ALLOWED_ORIGINS:-https://giapha.go7s.net}
       # --- Bots (optional) ---
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
@@ -68,18 +73,22 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       # --- Email (optional) ---
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
     networks:
       - giapha
 
   # ---------------------------------------------------------------------------
   # Cron — calls self-hosted cron API endpoints daily
-  # Only needed when NOT deploying on Vercel
   # ---------------------------------------------------------------------------
   cron:
     image: alpine:3.20
     restart: unless-stopped
     environment:
-      CRON_SECRET: ${CRON_SECRET:-}
+      CRON_SECRET: ${CRON_SECRET}
       SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
     volumes:
       - ./scripts/cron-jobs.sh:/cron-jobs.sh:ro
@@ -95,21 +104,20 @@ services:
       - giapha
 
   # ---------------------------------------------------------------------------
-  # PostgreSQL — only needed for fully self-hosted mode (without Supabase)
-  # Start with: docker compose --profile localdb up -d
+  # PostgreSQL — primary database
   # ---------------------------------------------------------------------------
-  db:
-    image: postgres:17-alpine
-    profiles: ["localdb"]
+  postgres:
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-giapha_os}
       POSTGRES_USER: ${POSTGRES_USER:-giapha}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_in_production}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
     ports:
-      - "${DB_PORT:-5433}:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docs/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-giapha} -d ${POSTGRES_DB:-giapha_os}"]
       interval: 10s
@@ -118,10 +126,53 @@ services:
     networks:
       - giapha
 
+  # ---------------------------------------------------------------------------
+  # MinIO — S3-compatible object storage
+  # ---------------------------------------------------------------------------
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-giapha_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+    ports:
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - giapha
+
+  # ---------------------------------------------------------------------------
+  # MinIO Init — creates default buckets on first run
+  # ---------------------------------------------------------------------------
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      sh -c "
+        mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-giapha_minio} ${MINIO_SECRET_KEY} &&
+        mc mb --ignore-existing local/avatars &&
+        mc mb --ignore-existing local/photos &&
+        mc mb --ignore-existing local/documents &&
+        mc anonymous set download local/avatars &&
+        mc anonymous set download local/photos
+      "
+    networks:
+      - giapha
+
 volumes:
   caddy_data:
   caddy_config:
   pgdata:
+  minio_data:
 
 networks:
   giapha:

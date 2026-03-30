@@ -701,3 +701,55 @@ model SyncLog {
   @@index([user_id, created_at(sort: Desc)])
   @@map("sync_logs")
 }
+
+// ============================================================================
+// Family Management (Plans 1-3)
+// ============================================================================
+
+model Family {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  slug        String    @unique
+  description String?
+  created_by  String    @db.Uuid
+  is_public   Boolean   @default(false)
+  is_template Boolean   @default(false)
+  status      String    @default("active")
+  cloned_from String?   @db.Uuid
+  deleted_at  DateTime? @db.Timestamptz
+  created_at  DateTime  @default(now()) @db.Timestamptz
+  updated_at  DateTime  @default(now()) @db.Timestamptz
+
+  members FamilyMember[]
+
+  @@index([slug])
+  @@index([status])
+  @@index([is_template, status])
+  @@map("families")
+}
+
+model FamilyMember {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  role       String   @default("member")
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  family Family @relation(fields: [family_id], references: [id], onDelete: Cascade)
+
+  @@unique([family_id, user_id])
+  @@index([user_id])
+  @@map("family_members")
+}
+
+// ============================================================================
+// System Settings (key-value store for admin configuration)
+// ============================================================================
+
+model SystemSettings {
+  key        String   @id
+  value      Json
+  updated_at DateTime @default(now()) @db.Timestamptz
+
+  @@map("system_settings")
+}

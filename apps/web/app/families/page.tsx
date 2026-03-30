@@ -1,18 +1,18 @@
 import { getUserFamilies } from '@/utils/familyAuth'
 import { getUser } from '@/utils/supabase/queries'
-import { FamilyWithRole } from '@/types'
+import { FamilyWithRole, FamilyMemberRole } from '@/types'
 import { PlusCircle, Users, Crown } from 'lucide-react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
-const ROLE_LABELS: Record<string, string> = {
+const ROLE_LABELS: Record<FamilyMemberRole, string> = {
   owner: 'Chủ sở hữu',
   admin: 'Quản trị',
   editor: 'Biên tập',
   member: 'Thành viên',
 }
 
-const ROLE_COLORS: Record<string, string> = {
+const ROLE_COLORS: Record<FamilyMemberRole, string> = {
   owner: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
   admin: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
   editor: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
@@ -23,7 +23,7 @@ function FamilyCard({ family }: { family: FamilyWithRole }) {
   return (
     <Link
       href={`/f/${family.slug}/dashboard`}
-      className="block bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-5 hover:border-amber-400 hover:shadow-md transition-all group"
+      className="flex flex-col h-full bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-5 hover:border-amber-400 hover:shadow-md transition-all group"
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <h3 className="font-semibold text-stone-800 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors line-clamp-2">

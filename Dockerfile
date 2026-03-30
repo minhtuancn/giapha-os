@@ -15,7 +15,7 @@ WORKDIR /app
 # Copy dependency manifests first for better layer caching
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
-COPY apps/web/package.json apps/web/ 2>/dev/null || true
+COPY apps/web/package.json apps/web/
 COPY packages/types/package.json packages/types/ 2>/dev/null || true
 COPY packages/api-client/package.json packages/api-client/ 2>/dev/null || true
 
@@ -49,7 +49,7 @@ ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_APP_VERSION
 ARG NEXT_PUBLIC_API_URL
 
-RUN pnpm build
+RUN pnpm build --webpack
 
 # ---------------------------------------------------------------------------
 # Stage 3: Production runner (minimal image)

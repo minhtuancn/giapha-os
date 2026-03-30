@@ -1,18 +1,106 @@
 # =============================================================================
 # Gia Pha OS — Docker Compose (self-hosted production)
 # =============================================================================
-# Usage:
+# Quick start:
 #   cp .env.example .env
 #   # Edit .env with your values
 #   docker compose up -d
+#
+# With local PostgreSQL (instead of Supabase):
+#   docker compose --profile localdb up -d
 # =============================================================================
 
 services:
   # ---------------------------------------------------------------------------
-  # PostgreSQL 17 Database
+  # Caddy — Reverse proxy + automatic HTTPS (Let's Encrypt)
+  # ---------------------------------------------------------------------------
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3 / QUIC
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    networks:
+      - giapha
+
+  # ---------------------------------------------------------------------------
+  # Next.js Application
+  # ---------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+    restart: unless-stopped
+    expose:
+      - "3000"       # internal only — Caddy proxies externally
+    environment:
+      NODE_ENV: production
+      # --- Supabase (managed DB + auth) ---
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      # --- Application ---
+      SITE_NAME: ${SITE_NAME:-Gia Phả OS}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+      # --- Security ---
+      CRON_SECRET: ${CRON_SECRET:-}
+      API_CORS_ALLOWED_ORIGINS: ${API_CORS_ALLOWED_ORIGINS:-https://giapha.go7s.net}
+      # --- Bots (optional) ---
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      ZALO_OA_SECRET: ${ZALO_OA_SECRET:-}
+      ZALO_APP_ID: ${ZALO_APP_ID:-}
+      # --- AI (optional) ---
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # --- Email (optional) ---
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    networks:
+      - giapha
+
+  # ---------------------------------------------------------------------------
+  # Cron — calls self-hosted cron API endpoints daily
+  # Only needed when NOT deploying on Vercel
+  # ---------------------------------------------------------------------------
+  cron:
+    image: alpine:3.20
+    restart: unless-stopped
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-}
+      SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
+    volumes:
+      - ./scripts/cron-jobs.sh:/cron-jobs.sh:ro
+    entrypoint: >
+      sh -c "
+        echo '0 7 * * * sh /cron-jobs.sh reminders' > /etc/crontabs/root &&
+        echo '0 2 * * * sh /cron-jobs.sh purge-families' >> /etc/crontabs/root &&
+        crond -f -l 6
+      "
+    depends_on:
+      - app
+    networks:
+      - giapha
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL — only needed for fully self-hosted mode (without Supabase)
+  # Start with: docker compose --profile localdb up -d
   # ---------------------------------------------------------------------------
   db:
     image: postgres:17-alpine
+    profiles: ["localdb"]
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-giapha_os}
@@ -27,66 +115,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
-    networks:
-      - giapha
-
-  # ---------------------------------------------------------------------------
-  # Next.js Application
-  # ---------------------------------------------------------------------------
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL:-}
-        - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}
-        - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
-        - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
-        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-}
-    restart: unless-stopped
-    ports:
-      - "${APP_PORT:-3000}:3000"
-    environment:
-      NODE_ENV: production
-      # --- Database ---
-      DATABASE_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme_in_production}@db:5432/${POSTGRES_DB:-giapha_os}
-      DIRECT_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme_in_production}@db:5432/${POSTGRES_DB:-giapha_os}
-      DB_PROVIDER: ${DB_PROVIDER:-prisma}
-      # --- Auth ---
-      AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
-      JWT_SECRET: ${JWT_SECRET:-}
-      # --- Supabase (optional, for Supabase-hosted mode) ---
-      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}
-      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
-      # --- Storage ---
-      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
-      # --- Application ---
-      SITE_NAME: ${SITE_NAME:-Gia Pha OS}
-      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
-      # --- Security ---
-      CRON_SECRET: ${CRON_SECRET:-}
-      API_CORS_ALLOWED_ORIGINS: ${API_CORS_ALLOWED_ORIGINS:-}
-      # --- Bots (optional) ---
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
-      ZALO_OA_SECRET: ${ZALO_OA_SECRET:-}
-      ZALO_APP_ID: ${ZALO_APP_ID:-}
-      # --- AI (optional) ---
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      # --- Email (optional) ---
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-    depends_on:
-      db:
-        condition: service_healthy
     networks:
       - giapha
 
 volumes:
+  caddy_data:
+  caddy_config:
   pgdata:
-    driver: local
 
 networks:
   giapha:

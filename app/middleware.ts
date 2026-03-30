@@ -1,6 +1,7 @@
 import { jwtVerify } from 'jose'
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb } from '@/lib/db'
+import type { UserRole } from '@/types'
 
 const PUBLIC_ROUTES = [
   '/login',
@@ -20,8 +21,6 @@ const EDITOR_ROUTES = [
   '/dashboard/events',
 ]
 
-type UserRole = 'admin' | 'editor' | 'member'
-
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || 'local-dev-secret-change-in-production'
 )
@@ -34,6 +33,22 @@ async function verifyLocalToken(token: string): Promise<{ id: string; email: str
   } catch {
     return null
   }
+}
+
+function roleRedirect(
+  pathname: string,
+  userRole: UserRole,
+  requestUrl: string
+): NextResponse | null {
+  if (ADMIN_ROUTES.some((r) => pathname.startsWith(r)) && userRole !== 'admin')
+    return NextResponse.redirect(new URL('/dashboard', requestUrl))
+  if (
+    EDITOR_ROUTES.some((r) => pathname.startsWith(r)) &&
+    userRole !== 'admin' &&
+    userRole !== 'editor'
+  )
+    return NextResponse.redirect(new URL('/dashboard', requestUrl))
+  return null
 }
 
 async function getProfileFromDb(userId: string) {
@@ -85,17 +100,8 @@ export async function middleware(request: NextRequest) {
     }
 
     const userRole: UserRole = (profile?.role as UserRole) || 'member'
-
-    if (ADMIN_ROUTES.some((r) => pathname.startsWith(r)) && userRole !== 'admin') {
-      return NextResponse.redirect(new URL('/dashboard', request.url))
-    }
-    if (
-      EDITOR_ROUTES.some((r) => pathname.startsWith(r)) &&
-      userRole !== 'admin' &&
-      userRole !== 'editor'
-    ) {
-      return NextResponse.redirect(new URL('/dashboard', request.url))
-    }
+    const roleCheck = roleRedirect(pathname, userRole, request.url)
+    if (roleCheck) return roleCheck
 
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set('x-user-id', tokenUser.id)
@@ -161,14 +167,8 @@ export async function middleware(request: NextRequest) {
     }
 
     const userRole: UserRole = (profile?.role as UserRole) || 'member'
-    if (ADMIN_ROUTES.some((r) => pathname.startsWith(r)) && userRole !== 'admin')
-      return NextResponse.redirect(new URL('/dashboard', request.url))
-    if (
-      EDITOR_ROUTES.some((r) => pathname.startsWith(r)) &&
-      userRole !== 'admin' &&
-      userRole !== 'editor'
-    )
-      return NextResponse.redirect(new URL('/dashboard', request.url))
+    const roleCheck = roleRedirect(pathname, userRole, request.url)
+    if (roleCheck) return roleCheck
 
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set('x-user-id', tokenUser.id)
@@ -192,14 +192,8 @@ export async function middleware(request: NextRequest) {
   }
 
   const userRole: UserRole = (profile?.role as UserRole) || 'member'
-  if (ADMIN_ROUTES.some((r) => pathname.startsWith(r)) && userRole !== 'admin')
-    return NextResponse.redirect(new URL('/dashboard', request.url))
-  if (
-    EDITOR_ROUTES.some((r) => pathname.startsWith(r)) &&
-    userRole !== 'admin' &&
-    userRole !== 'editor'
-  )
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+  const roleCheck = roleRedirect(pathname, userRole, request.url)
+  if (roleCheck) return roleCheck
 
   const finalResponse = NextResponse.next({
     request: { headers: new Headers(request.headers) },

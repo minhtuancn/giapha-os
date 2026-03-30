@@ -1,7 +1,5 @@
 import { cache } from 'react'
-import { createClient } from '@/utils/supabase/server'
-import { createServiceRoleClient } from '@/utils/supabase/api'
-import { cookies } from 'next/headers'
+import { getDb } from '@/lib/db'
 import { Family, FamilyMember, FamilyMemberRole, FamilyWithRole } from '@/types'
 
 // ── Role weights ──────────────────────────────────────────────────────────────
@@ -13,12 +11,8 @@ const ROLE_WEIGHTS: Record<FamilyMemberRole, number> = {
   member: 1,
 }
 
-// ── Pure helpers (testable without Supabase) ──────────────────────────────────
+// ── Pure helpers ──────────────────────────────────────────────────────────────
 
-/**
- * Returns true if userRole meets or exceeds minRole.
- * Example: hasMinRole('admin', 'editor') → true
- */
 export function hasMinRole(
   userRole: FamilyMemberRole,
   minRole: FamilyMemberRole
@@ -26,10 +20,6 @@ export function hasMinRole(
   return ROLE_WEIGHTS[userRole] >= ROLE_WEIGHTS[minRole]
 }
 
-/**
- * Returns true if the user can create another family.
- * maxFamilies=null means unlimited.
- */
 export function checkFamilyLimit(
   currentCount: number,
   maxFamilies: number | null
@@ -38,11 +28,6 @@ export function checkFamilyLimit(
   return currentCount < maxFamilies
 }
 
-/**
- * Converts a display name to a URL-friendly slug.
- * Preserves Vietnamese characters.
- * Example: "Họ Nguyễn Ninh Bình" → "họ-nguyễn-ninh-bình"
- */
 export function slugify(name: string): string {
   return name
     .trim()
@@ -51,83 +36,84 @@ export function slugify(name: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-// ── Supabase queries ──────────────────────────────────────────────────────────
+// ── DB queries ────────────────────────────────────────────────────────────────
 
-/** Look up a family by its URL slug. Returns null if not found or archived/deleted. */
 export const getFamilyBySlug = cache(async (slug: string): Promise<Family | null> => {
-  const cookieStore = await cookies()
-  const supabase = createClient(cookieStore)
-  const { data, error } = await supabase
+  const db = getDb()
+  const { data, error } = await db
     .from('families')
     .select('*')
     .eq('slug', slug)
     .eq('status', 'active')
     .single()
-  if (error && error.code !== 'PGRST116') console.error('getFamilyBySlug error:', error)
-  return data ?? null
+  if (error && error !== 'No rows found') console.error('getFamilyBySlug error:', error)
+  return data as Family | null
 })
 
-/**
- * Like getFamilyBySlug but fetches families of any status.
- * Used in delete/restore flows where the family may be archived.
- * Uses service role to bypass RLS on non-active families.
- */
 export const getFamilyBySlugForManagement = cache(async function getFamilyBySlugForManagement(
   slug: string
 ): Promise<Family | null> {
-  const db = createServiceRoleClient()
+  const db = getDb()
   const { data, error } = await db
     .from('families')
     .select('*')
     .eq('slug', slug)
     .maybeSingle()
-  if (error && error.code !== 'PGRST116') console.error('[getFamilyBySlugForManagement]', error)
+  if (error) console.error('[getFamilyBySlugForManagement]', error)
   return data as Family | null
 })
 
-/** Get a user's membership record for a specific family. */
 export const getFamilyMembership = cache(async function getFamilyMembership(
   userId: string,
   familyId: string
 ): Promise<FamilyMember | null> {
-  const cookieStore = await cookies()
-  const supabase = createClient(cookieStore)
-  const { data, error } = await supabase
+  const db = getDb()
+  const { data, error } = await db
     .from('family_members')
     .select('*')
     .eq('user_id', userId)
     .eq('family_id', familyId)
     .single()
-  if (error && error.code !== 'PGRST116') console.error('getFamilyMembership error:', error)
-  return data ?? null
+  if (error && error !== 'No rows found') console.error('getFamilyMembership error:', error)
+  return data as FamilyMember | null
 })
 
-/** Get all active families for a user, including the user's role in each. */
 export async function getUserFamilies(userId: string): Promise<FamilyWithRole[]> {
-  const cookieStore = await cookies()
-  const supabase = createClient(cookieStore)
-  const { data, error } = await supabase
+  const db = getDb()
+  const { data, error } = await db
     .from('family_members')
-    .select('role, families!inner(*)')
+    .select('role, family_id')
     .eq('user_id', userId)
-    .eq('families.status', 'active')
-  if (error && error.code !== 'PGRST116') console.error('getUserFamilies error:', error)
-  if (!data) return []
-  return data
-    .filter((d) => d.families)
-    .map((d) => ({ ...(d.families as unknown as Family), my_role: d.role as FamilyMemberRole }))
+    .execute()
+  if (error) console.error('getUserFamilies error:', error)
+  if (!data?.length) return []
+
+  const familyIds = (data as { family_id: string; role: string }[]).map((d) => d.family_id)
+  const { data: families } = await db
+    .from('families')
+    .select('*')
+    .in('id', familyIds)
+    .eq('status', 'active')
+    .execute()
+
+  if (!families?.length) return []
+  return (families as Family[]).map((family) => {
+    const membership = (data as { family_id: string; role: string }[]).find(
+      (d) => d.family_id === family.id
+    )
+    return { ...family, my_role: (membership?.role ?? 'member') as FamilyMemberRole }
+  })
 }
 
-/** Get the plan-based family limit for a user from system_settings. */
 export async function getFamilyLimit(plan: string): Promise<number | null> {
-  const supabase = createServiceRoleClient()
+  const db = getDb()
   const key = `${plan}_plan_max_families`
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('system_settings')
     .select('value')
     .eq('key', key)
     .single()
-  if (error && error.code !== 'PGRST116') console.error('getFamilyLimit error:', error)
-  if (!data) return 2 // safe default
+  if (error && error !== 'No rows found') console.error('getFamilyLimit error:', error)
+  if (!data) return 2
   return (data.value as { count: number | null }).count
 }

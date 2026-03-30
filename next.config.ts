@@ -21,11 +21,11 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      // Supabase API + storage + realtime
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.resend.com",
-      // Next.js runtime + Vercel analytics
+      // API connections (Supabase kept for fallback mode, MinIO via same-origin /storage/*)
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.resend.com https://api.telegram.org https://openapi.zalo.me https://oauth.zaloapp.com",
+      // Next.js runtime
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-      // Tailwind inline styles + avatar images from Supabase Storage
+      // Tailwind inline styles
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://*.supabase.co",
       "font-src 'self'",

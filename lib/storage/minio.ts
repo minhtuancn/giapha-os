@@ -6,27 +6,28 @@ import {
   type ObjectIdentifier,
 } from '@aws-sdk/client-s3'
 
-function getClient(): S3Client {
-  const ssl = process.env.MINIO_USE_SSL === 'true'
-  return new S3Client({
-    endpoint: `http${ssl ? 's' : ''}://${process.env.MINIO_ENDPOINT || 'localhost'}:${process.env.MINIO_PORT || '9000'}`,
-    region: 'us-east-1',
-    credentials: {
-      accessKeyId: process.env.MINIO_ACCESS_KEY || '',
-      secretAccessKey: process.env.MINIO_SECRET_KEY || '',
-    },
-    forcePathStyle: true,
-  })
-}
-
 export class MinioStorageProvider implements StorageProvider {
+  private readonly client: S3Client
+
+  constructor() {
+    const ssl = process.env.MINIO_USE_SSL === 'true'
+    this.client = new S3Client({
+      endpoint: `http${ssl ? 's' : ''}://${process.env.MINIO_ENDPOINT || 'localhost'}:${process.env.MINIO_PORT || '9000'}`,
+      region: 'us-east-1',
+      credentials: {
+        accessKeyId: process.env.MINIO_ACCESS_KEY || '',
+        secretAccessKey: process.env.MINIO_SECRET_KEY || '',
+      },
+      forcePathStyle: true,
+    })
+  }
+
   async upload(
     bucket: string,
     filePath: string,
     file: File | Buffer
   ): Promise<{ url?: string; error?: string }> {
     try {
-      const client = getClient()
       const buffer = Buffer.isBuffer(file)
         ? file
         : Buffer.from(await (file as File).arrayBuffer())
@@ -34,7 +35,7 @@ export class MinioStorageProvider implements StorageProvider {
         ? 'application/octet-stream'
         : (file as File).type
 
-      await client.send(
+      await this.client.send(
         new PutObjectCommand({
           Bucket: bucket,
           Key: filePath,
@@ -51,9 +52,8 @@ export class MinioStorageProvider implements StorageProvider {
 
   async delete(bucket: string, paths: string[]): Promise<{ error?: string }> {
     try {
-      const client = getClient()
       const objects: ObjectIdentifier[] = paths.map((Key) => ({ Key }))
-      await client.send(
+      await this.client.send(
         new DeleteObjectsCommand({
           Bucket: bucket,
           Delete: { Objects: objects, Quiet: true },

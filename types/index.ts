@@ -47,6 +47,22 @@ export interface SystemSetting {
   updated_at: string
 }
 
+// ── Administrative Units ─────────────────────────────────────────────────────
+
+export interface Province {
+  id:   number;
+  name: string;
+  code: string;
+}
+
+export interface Commune {
+  id:          number;
+  province_id: number;
+  name:        string;
+  code:        string;
+  type:        'xa' | 'phuong' | 'thi-tran';
+}
+
 export type FamilyWithRole = Family & { my_role: FamilyMemberRole }
 
 export type MaritalStatus = "single" | "married" | "divorced" | "widowed" | "unknown";

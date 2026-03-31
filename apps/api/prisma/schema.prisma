@@ -98,6 +98,17 @@ model Person {
   generation     Int?
   other_names    String?
   place_of_birth String?
+  // Administrative unit linkage (Plan C)
+  birth_province_id     Int?     @db.SmallInt
+  birth_commune_id      Int?
+  residence_province_id Int?     @db.SmallInt
+  residence_commune_id  Int?
+
+  birthProvince     Province? @relation("PersonBirthProvince",     fields: [birth_province_id],     references: [id])
+  birthCommune      Commune?  @relation("PersonBirthCommune",      fields: [birth_commune_id],      references: [id])
+  residenceProvince Province? @relation("PersonResidenceProvince", fields: [residence_province_id], references: [id])
+  residenceCommune  Commune?  @relation("PersonResidenceCommune",  fields: [residence_commune_id],  references: [id])
+
   avatar_url     String?
   note           String?
 
@@ -773,4 +784,36 @@ model AiUsageEvent {
   @@index([created_at])
   @@index([request_type])
   @@map("ai_usage_events")
+}
+
+// ============================================================================
+// Administrative Units (Plan C — 2026-03-30)
+// ============================================================================
+
+model Province {
+  id       Int       @id @db.SmallInt
+  name     String
+  code     String    @unique
+  communes Commune[]
+
+  birthPersons     Person[] @relation("PersonBirthProvince")
+  residencePersons Person[] @relation("PersonResidenceProvince")
+
+  @@map("provinces")
+}
+
+model Commune {
+  id         Int      @id
+  provinceId Int      @map("province_id") @db.SmallInt
+  name       String
+  code       String
+  type       String
+
+  province Province @relation(fields: [provinceId], references: [id], onDelete: Cascade)
+
+  birthPersons     Person[] @relation("PersonBirthCommune")
+  residencePersons Person[] @relation("PersonResidenceCommune")
+
+  @@index([provinceId])
+  @@map("communes")
 }

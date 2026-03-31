@@ -1,0 +1,59 @@
+// app/admin/analytics/page.tsx
+import { getIsAdmin } from "@/utils/supabase/queries";
+import { redirect } from "next/navigation";
+import { BarChart3 } from "lucide-react";
+import AnalyticsClient from "./AnalyticsClient";
+import { getDb } from "@/lib/db";
+import { groupByDay, groupByMonth } from "@/lib/analytics/grouping";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminAnalyticsPage() {
+  const isAdmin = await getIsAdmin();
+  if (!isAdmin) redirect("/dashboard");
+
+  const db = getDb();
+  const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const since12m = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+
+  const [{ data: aiRows }, { data: userRows }, { data: reminderRows }, { data: familyRows }] =
+    await Promise.all([
+      db.from("ai_usage_events").select("created_at").gte("created_at", since30d).execute(),
+      db.from("profiles").select("created_at").gte("created_at", since12m).execute(),
+      db.from("reminder_logs").select("status").gte("created_at", since30d).execute(),
+      db.from("families").select("created_at").gte("created_at", since12m).execute(),
+    ]);
+
+  const aiByDay = groupByDay(aiRows ?? []);
+  const usersByMonth = groupByMonth(userRows ?? []);
+
+  const reminderStatusMap: Record<string, number> = {};
+  for (const row of reminderRows ?? []) {
+    const s = (row as { status: string }).status;
+    reminderStatusMap[s] = (reminderStatusMap[s] ?? 0) + 1;
+  }
+  const reminderStatus = Object.entries(reminderStatusMap).map(([name, value]) => ({
+    name,
+    value,
+  }));
+
+  const familiesByMonth = groupByMonth(familyRows ?? []);
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">
+      <div className="flex items-center gap-3">
+        <BarChart3 className="size-6 text-purple-600" />
+        <div>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">Usage Analytics</h1>
+          <p className="text-sm text-stone-500 mt-0.5">
+            Phân tích lượt sử dụng AI, bot và các tính năng
+          </p>
+        </div>
+      </div>
+
+      <AnalyticsClient
+        data={{ aiByDay, usersByMonth, reminderStatus, familiesByMonth }}
+      />
+    </div>
+  );
+}

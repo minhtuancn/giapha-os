@@ -12,7 +12,8 @@ export default async function AdminBotsPage() {
   if (!isAdmin) redirect("/dashboard");
 
   const db = getDb();
-  const since7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const now = new Date();
+  const since7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
   const [{ data: bots }, { data: failedLogs }] = await Promise.all([
     db.from("branch_bots")

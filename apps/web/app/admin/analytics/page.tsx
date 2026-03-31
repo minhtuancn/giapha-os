@@ -13,8 +13,9 @@ export default async function AdminAnalyticsPage() {
   if (!isAdmin) redirect("/dashboard");
 
   const db = getDb();
-  const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const since12m = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+  const now = new Date();
+  const since30d = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const since12m = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000).toISOString();
 
   const [{ data: aiRows }, { data: userRows }, { data: reminderRows }, { data: familyRows }] =
     await Promise.all([

@@ -89,8 +89,8 @@ export default async function AdminDashboardPage() {
   const db = getDb();
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-  const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const since7d  = new Date(Date.now() -  7 * 24 * 60 * 60 * 1000).toISOString();
+  const since30d = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const since7d  = new Date(now.getTime() -  7 * 24 * 60 * 60 * 1000).toISOString();
 
   const [
     { data: profiles },
@@ -148,7 +148,7 @@ export default async function AdminDashboardPage() {
   // Mini bar chart: last 7 days ai_usage_events
   const dayMap = new Map<string, number>();
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+    const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
     dayMap.set(d.toISOString().slice(0, 10), 0);
   }
   for (const row of aiLast7d ?? []) {

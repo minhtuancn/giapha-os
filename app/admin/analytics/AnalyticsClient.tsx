@@ -58,7 +58,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
             <YAxis tick={{ fontSize: 11, fill: "#78716c" }} allowDecimals={false} />
             <Tooltip
               contentStyle={{ fontSize: 12, borderRadius: 8 }}
-              labelFormatter={(l: string) => `Date: ${l}`}
+              labelFormatter={(l) => `Date: ${l}`}
             />
             <Bar dataKey="count" fill="#d97706" radius={[3, 3, 0, 0]} name="Requests" />
           </BarChart>
@@ -106,8 +106,8 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
               cx="50%"
               cy="50%"
               outerRadius={80}
-              label={({ name, percent }: { name: string; percent: number }) =>
-                `${name} ${(percent * 100).toFixed(0)}%`
+              label={({ name, percent }: { name?: string; percent?: number }) =>
+                `${name ?? ""} ${((percent ?? 0) * 100).toFixed(0)}%`
               }
               labelLine={false}
             >

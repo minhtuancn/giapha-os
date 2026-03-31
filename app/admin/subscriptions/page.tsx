@@ -1,14 +1,51 @@
-import { getProfile } from "@/utils/supabase/queries";
+// app/admin/subscriptions/page.tsx
+import { getIsAdmin } from "@/utils/supabase/queries";
 import { CreditCard } from "lucide-react";
 import { redirect } from "next/navigation";
+import { getDb } from "@/lib/db";
 import SubscriptionManager from "@/components/SubscriptionManager";
 
+export const dynamic = "force-dynamic";
+
+interface ResetEntry {
+  reset_by: string;
+  reset_at: string;
+  quota_at_reset: number;
+}
+
+interface SubscriptionRow {
+  id: string;
+  family_id: string | null;
+  plan: string;
+  ai_requests_used: number;
+  ai_requests_limit: number;
+  reset_history: ResetEntry[];
+}
+
 export default async function AdminSubscriptionsPage() {
-  const profile = await getProfile();
-  if (profile?.role !== "admin") redirect("/dashboard");
+  const isAdmin = await getIsAdmin();
+  if (!isAdmin) redirect("/dashboard");
+
+  const db = getDb();
+  const { data: subscriptions } = await db
+    .from("subscriptions")
+    .select("id, family_id, plan, ai_requests_used, ai_requests_limit, reset_history")
+    .execute();
+
+  // Flatten all reset history entries (with subscription context)
+  const allResets: Array<ResetEntry & { subscriptionId: string; plan: string }> = [];
+  for (const sub of (subscriptions ?? []) as SubscriptionRow[]) {
+    const history = Array.isArray(sub.reset_history) ? sub.reset_history : [];
+    for (const entry of history) {
+      allResets.push({ ...entry, subscriptionId: sub.id, plan: sub.plan });
+    }
+  }
+  allResets.sort(
+    (a, b) => new Date(b.reset_at).getTime() - new Date(a.reset_at).getTime(),
+  );
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 px-4 sm:px-6 py-8">
+    <div className="max-w-3xl mx-auto space-y-8 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
         <CreditCard className="size-6 text-blue-600" />
         <div>
@@ -18,6 +55,53 @@ export default async function AdminSubscriptionsPage() {
       </div>
 
       <SubscriptionManager />
+
+      {/* Reset History */}
+      <div className="space-y-3">
+        <h2 className="text-sm font-semibold text-stone-700 uppercase tracking-wide">
+          Quota Reset History
+        </h2>
+        {allResets.length === 0 ? (
+          <p className="text-sm text-stone-400 text-center py-6 border border-dashed border-stone-200 rounded-xl">
+            No quota resets recorded yet.
+          </p>
+        ) : (
+          <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-stone-50 border-b border-stone-200">
+                <tr>
+                  <th className="px-4 py-3 text-left font-medium text-stone-600">Reset At</th>
+                  <th className="px-4 py-3 text-left font-medium text-stone-600">Reset By</th>
+                  <th className="px-4 py-3 text-left font-medium text-stone-600">Plan</th>
+                  <th className="px-4 py-3 text-right font-medium text-stone-600">
+                    Quota At Reset
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {allResets.map((entry, i) => (
+                  <tr key={`${entry.subscriptionId}-${i}`} className="hover:bg-stone-50">
+                    <td className="px-4 py-3 text-stone-600">
+                      {new Date(entry.reset_at).toLocaleString("vi-VN")}
+                    </td>
+                    <td className="px-4 py-3 text-stone-700 font-mono text-xs">
+                      {entry.reset_by}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="rounded-full bg-blue-100 text-blue-700 px-2.5 py-0.5 text-xs font-medium">
+                        {entry.plan}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right text-stone-700 font-medium">
+                      {entry.quota_at_reset.toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

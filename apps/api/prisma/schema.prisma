@@ -631,6 +631,7 @@ model Subscription {
   reset_at          DateTime? @db.Timestamptz
   expires_at        DateTime? @db.Timestamptz
   is_active         Boolean?  @default(true)
+  reset_history     Json      @default("[]") @db.JsonB
   created_at        DateTime? @default(now()) @db.Timestamptz
   updated_at        DateTime? @default(now()) @db.Timestamptz
 

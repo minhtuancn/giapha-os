@@ -1,0 +1,84 @@
+// app/admin/users/page.tsx
+import { getIsAdmin } from "@/utils/supabase/queries";
+import { redirect } from "next/navigation";
+import { getDb } from "@/lib/db";
+import { Users } from "lucide-react";
+import UsersTableClient from "./UsersTableClient";
+
+export const dynamic = "force-dynamic";
+
+type FilterTab = "all" | "pending" | "blocked";
+
+interface PageProps {
+  searchParams: Promise<{ tab?: string }>;
+}
+
+export default async function AdminUsersPage({ searchParams }: PageProps) {
+  const isAdmin = await getIsAdmin();
+  if (!isAdmin) redirect("/dashboard");
+
+  const params = await searchParams;
+  const tab = (params.tab ?? "all") as FilterTab;
+
+  const db = getDb();
+
+  // Fetch profiles
+  const { data: profiles } = await db
+    .from("profiles")
+    .select("id, full_name, role, account_status, is_active, created_at")
+    .execute();
+
+  // Fetch auth_users for emails
+  const { data: authUsers } = await db
+    .from("auth_users")
+    .select("id, email, created_at")
+    .execute();
+
+  // Merge by id
+  const authMap = new Map(
+    (authUsers ?? []).map((u: { id: string; email: string; created_at: string }) => [u.id, u]),
+  );
+
+  const merged = (profiles ?? []).map(
+    (p: {
+      id: string;
+      full_name: string | null;
+      role: string;
+      account_status: string;
+      is_active: boolean;
+      created_at: string;
+    }) => ({
+      ...p,
+      email: authMap.get(p.id)?.email ?? "",
+    }),
+  );
+
+  // Apply tab filter
+  const filtered = merged.filter((u) => {
+    if (tab === "pending") return u.account_status === "pending";
+    if (tab === "blocked") return !u.is_active;
+    return true;
+  });
+
+  const counts = {
+    all:     merged.length,
+    pending: merged.filter((u) => u.account_status === "pending").length,
+    blocked: merged.filter((u) => !u.is_active).length,
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Users className="size-6 text-indigo-600" />
+          <div>
+            <h1 className="text-2xl font-serif font-bold text-stone-900">User Management</h1>
+            <p className="text-sm text-stone-500 mt-0.5">Quản lý tài khoản người dùng</p>
+          </div>
+        </div>
+      </div>
+
+      <UsersTableClient users={filtered} tab={tab} counts={counts} />
+    </div>
+  );
+}

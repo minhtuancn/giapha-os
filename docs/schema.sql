@@ -1238,6 +1238,7 @@ CREATE TABLE IF NOT EXISTS public.subscriptions (
   reset_at TIMESTAMPTZ DEFAULT (date_trunc('month', now()) + interval '1 month'),
   expires_at TIMESTAMPTZ,
   is_active BOOLEAN DEFAULT true,
+  reset_history JSONB NOT NULL DEFAULT '[]',
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -1255,6 +1256,49 @@ CREATE POLICY "Admins manage subscriptions" ON public.subscriptions
   FOR ALL TO authenticated
   USING (EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'))
   WITH CHECK (EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'));
+
+-- ============================================================
+-- v2.2.0: AI Usage Events
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.ai_usage_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  family_id UUID REFERENCES public.families(id) ON DELETE SET NULL,
+  model TEXT NOT NULL,
+  tokens_used INT NOT NULL DEFAULT 0,
+  request_type TEXT NOT NULL CHECK (request_type IN ('chat', 'summary', 'search', 'other')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ai_usage_events_user_id ON public.ai_usage_events(user_id);
+CREATE INDEX IF NOT EXISTS idx_ai_usage_events_family_id ON public.ai_usage_events(family_id);
+CREATE INDEX IF NOT EXISTS idx_ai_usage_events_created_at ON public.ai_usage_events(created_at);
+CREATE INDEX IF NOT EXISTS idx_ai_usage_events_request_type ON public.ai_usage_events(request_type);
+
+ALTER TABLE public.ai_usage_events ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "admin_read_ai_usage_events" ON public.ai_usage_events;
+CREATE POLICY "admin_read_ai_usage_events"
+  ON public.ai_usage_events FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE profiles.id = auth.uid()
+        AND profiles.role = 'admin'
+    )
+  );
+
+DROP POLICY IF EXISTS "user_read_own_ai_usage_events" ON public.ai_usage_events;
+CREATE POLICY "user_read_own_ai_usage_events"
+  ON public.ai_usage_events FOR SELECT
+  USING (user_id = auth.uid());
+
+DROP POLICY IF EXISTS "service_insert_ai_usage_events" ON public.ai_usage_events;
+CREATE POLICY "service_insert_ai_usage_events"
+  ON public.ai_usage_events FOR INSERT
+  TO authenticated
+  WITH CHECK (true);
 
 -- ============================================================
 -- Phase 10: Zalo OA Integration

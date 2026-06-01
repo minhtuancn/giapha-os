@@ -1,28 +1,8 @@
 {
-  "name": "@giapha-os/web",
+  "name": "@giapha-os/web-deprecated",
   "version": "1.7.0",
   "private": true,
-  "description": "Giapha OS Web Application",
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint . --ext .ts,.tsx",
-    "type-check": "tsc --noEmit",
-    "test": "jest",
-    "test:watch": "jest --watch"
-  },
-  "dependencies": {
-    "@giapha-os/api-client": "workspace:*",
-    "@giapha-os/types": "workspace:*",
-    "next": "16.1.6",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
-  },
-  "devDependencies": {
-    "@types/node": "^20.10.0",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "typescript": "^5.9.3"
-  }
+  "deprecated": true,
+  "description": "Deprecated — consolidated into root monorepo. See README.md.",
+  "scripts": {}
 }

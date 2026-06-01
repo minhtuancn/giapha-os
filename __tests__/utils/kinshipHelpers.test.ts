@@ -676,3 +676,65 @@ describe("Anh em cột chèo / Chị em dâu", () => {
     expect(result!.bCallsA).toBe("Chị em dâu");
   });
 });
+
+// ── termsMap override ─────────────────────────────────────────────────────────
+
+describe('computeKinship with custom termsMap', () => {
+  test('uses termsMap father/mother terms instead of hardcoded defaults', () => {
+    const father = makePerson({ id: 'father', full_name: 'Bố', gender: 'male' })
+    const son = makePerson({ id: 'son', full_name: 'Con', gender: 'male' })
+    const persons = [father, son]
+    const rels = [{ type: 'biological_child', person_a: 'father', person_b: 'son' }]
+
+    const termsMap = {
+      father: { male: 'Ba', female: 'Ba' },
+      mother: { male: 'Má', female: 'Má' },
+    }
+
+    const result = computeKinship(father, son, persons, rels, termsMap)
+    expect(result).not.toBeNull()
+    // son calls father "Ba" (from termsMap, not "Bố")
+    expect(result!.bCallsA).toBe('Ba')
+  })
+
+  test('uses termsMap mother term when person is female', () => {
+    const mother = makePerson({ id: 'mother', full_name: 'Mẹ', gender: 'female' })
+    const son = makePerson({ id: 'son', full_name: 'Con', gender: 'male' })
+    const persons = [mother, son]
+    const rels = [{ type: 'biological_child', person_a: 'mother', person_b: 'son' }]
+
+    const termsMap = {
+      father: { male: 'Ba', female: 'Ba' },
+      mother: { male: 'Má', female: 'Má' },
+    }
+
+    const result = computeKinship(mother, son, persons, rels, termsMap)
+    expect(result).not.toBeNull()
+    // son calls mother "Má"
+    expect(result!.bCallsA).toBe('Má')
+  })
+
+  test('falls back to default term when key not in termsMap', () => {
+    const father = makePerson({ id: 'father', full_name: 'Bố', gender: 'male' })
+    const son = makePerson({ id: 'son', full_name: 'Con', gender: 'male' })
+    const persons = [father, son]
+    const rels = [{ type: 'biological_child', person_a: 'father', person_b: 'son' }]
+
+    // Empty termsMap — all terms fall back to hardcoded defaults
+    const result = computeKinship(father, son, persons, rels, {})
+    expect(result).not.toBeNull()
+    expect(result!.bCallsA).toBe('Bố')
+  })
+
+  test('computeKinship without termsMap behaves exactly as before (regression)', () => {
+    const father = makePerson({ id: 'father', full_name: 'Bố', gender: 'male' })
+    const son = makePerson({ id: 'son', full_name: 'Con', gender: 'male' })
+    const persons = [father, son]
+    const rels = [{ type: 'biological_child', person_a: 'father', person_b: 'son' }]
+
+    const result = computeKinship(father, son, persons, rels)
+    expect(result).not.toBeNull()
+    expect(result!.bCallsA).toBe('Bố')
+    expect(result!.aCallsB).toBe('Con')
+  })
+})

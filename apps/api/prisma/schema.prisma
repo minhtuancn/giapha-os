@@ -87,10 +87,14 @@ model Person {
   death_day   Int?
 
   // Lunar dates (âm lịch)
-  lunar_birth_month Int? @db.SmallInt
-  lunar_birth_day   Int? @db.SmallInt
-  lunar_death_month Int? @db.SmallInt
-  lunar_death_day   Int? @db.SmallInt
+  lunar_birth_month        Int?     @db.SmallInt
+  lunar_birth_day          Int?     @db.SmallInt
+  lunar_birth_year         Int?     @db.SmallInt
+  lunar_birth_is_leap_month Boolean @default(false)
+  lunar_death_month        Int?     @db.SmallInt
+  lunar_death_day          Int?     @db.SmallInt
+  lunar_death_year         Int?     @db.SmallInt
+  lunar_death_is_leap_month Boolean @default(false)
 
   // Core fields
   is_deceased    Boolean @default(false)

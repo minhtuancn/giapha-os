@@ -1,0 +1,4 @@
+ALTER TABLE persons ADD COLUMN IF NOT EXISTS lunar_birth_year        SMALLINT;
+ALTER TABLE persons ADD COLUMN IF NOT EXISTS lunar_death_year        SMALLINT;
+ALTER TABLE persons ADD COLUMN IF NOT EXISTS lunar_birth_is_leap_month BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE persons ADD COLUMN IF NOT EXISTS lunar_death_is_leap_month BOOLEAN NOT NULL DEFAULT FALSE;

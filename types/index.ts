@@ -121,8 +121,12 @@ export interface Person {
   // Lunar date components (âm lịch)
   lunar_birth_month: number | null;
   lunar_birth_day: number | null;
+  lunar_birth_year: number | null;
+  lunar_birth_is_leap_month: boolean;
   lunar_death_month: number | null;
   lunar_death_day: number | null;
+  lunar_death_year: number | null;
+  lunar_death_is_leap_month: boolean;
 
   avatar_url: string | null;
   note: string | null;
@@ -459,3 +463,21 @@ export interface NotificationToken {
 
 export type KinshipRegion = 'bac' | 'trung' | 'nam' | 'default'
 export type KinshipTermsMap = Record<string, { male: string; female: string }>
+
+// ── Lunar / Solar calendar types ─────────────────────────────────────────────
+
+export interface LunarDate {
+  year: number
+  month: number
+  day: number
+  isLeapMonth: boolean
+  ganZhiYear: string
+  ganZhiMonth: string
+  ganZhiDay: string
+}
+
+export interface SolarDate {
+  year: number
+  month: number
+  day: number
+}

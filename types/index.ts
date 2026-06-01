@@ -69,6 +69,34 @@ export type MaritalStatus = "single" | "married" | "divorced" | "widowed" | "unk
 export type Religion = "buddhist" | "catholic" | "protestant" | "islam" | "cao_dai" | "hoa_hao" | "none" | "other";
 export type PrivacyLevel = "public" | "masked" | "private";
 
+export type PrivacyField =
+  | "full_name"
+  | "gender"
+  | "birth_date"
+  | "death_date"
+  | "avatar"
+  | "occupation"
+  | "address"
+  | "phone"
+  | "email";
+
+export const PRIVACY_FIELDS: PrivacyField[] = [
+  "full_name", "gender", "birth_date", "death_date",
+  "avatar", "occupation", "address", "phone", "email",
+];
+
+export const PRIVACY_FIELD_LABELS: Record<PrivacyField, string> = {
+  full_name: "Họ và tên",
+  gender: "Giới tính",
+  birth_date: "Ngày sinh",
+  death_date: "Ngày mất",
+  avatar: "Ảnh đại diện",
+  occupation: "Nghề nghiệp",
+  address: "Địa chỉ",
+  phone: "Số điện thoại",
+  email: "Email",
+};
+
 export interface Profile {
   id: string;
   role: UserRole;

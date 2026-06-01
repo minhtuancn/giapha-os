@@ -1,7 +1,47 @@
+import type { PrivacyField } from "@/types";
+
+export type { PrivacyField };
+
+// ── Field-level privacy (admin-configured) ──────────────────────────────────────
+
+export type FieldPrivacyLevel = "public" | "members" | "admin";
+
+export const FIELD_LEVELS: FieldPrivacyLevel[] = ["public", "members", "admin"];
+
+// Default privacy settings when not configured
+export const DEFAULT_FIELD_PRIVACY: Record<PrivacyField, FieldPrivacyLevel> = {
+  full_name: "public",
+  gender: "public",
+  birth_date: "members",
+  death_date: "members",
+  avatar: "public",
+  occupation: "members",
+  address: "admin",
+  phone: "admin",
+  email: "admin",
+};
+
 /**
- * Privacy utilities for masking sensitive personal information.
- * Applied on server-side / public views to protect living members' data.
+ * For a given field-level privacy setting, mask the value if the user's
+ * privacy level is insufficient.
  */
+export function maskFieldValue(
+  field: PrivacyField,
+  value: string | null | undefined,
+  userPrivacyLevel: FieldPrivacyLevel,
+  fieldPrivacy: FieldPrivacyLevel,
+): string | null {
+  if (value == null) return null;
+
+  // Field privacy is more restrictive than user → mask
+  if (FIELD_LEVELS.indexOf(fieldPrivacy) > FIELD_LEVELS.indexOf(userPrivacyLevel)) {
+    return "[Ẩn]";
+  }
+
+  return value;
+}
+
+// ── Person-level privacy (legacy, per-person) ───────────────────────────────────
 
 /**
  * Masks the last name segment of a Vietnamese full name.

@@ -6,7 +6,7 @@
 # =============================================================================
 
 services:
-  db:
+  postgres:
     ports:
       - "${DB_PORT:-5433}:5432"
 
@@ -26,5 +26,3 @@ services:
       NODE_ENV: development
     ports:
       - "${APP_PORT:-3000}:3000"
-      # Next.js HMR websocket
-      - "3001:3001"

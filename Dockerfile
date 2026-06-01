@@ -15,7 +15,6 @@ WORKDIR /app
 # Copy dependency manifests first for better layer caching
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
-COPY apps/web/package.json apps/web/
 COPY packages/types/package.json packages/types/ 2>/dev/null || true
 COPY packages/api-client/package.json packages/api-client/ 2>/dev/null || true
 
@@ -32,9 +31,8 @@ WORKDIR /app
 
 # Copy dependencies from deps stage
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules 2>/dev/null || true
 
-# Copy all source files
+# Copy all source files (exclude apps/web which was consolidated to root)
 COPY . .
 
 # Generate Prisma client (mirrors the prebuild script)
@@ -76,8 +74,8 @@ COPY --from=builder /app/public ./public
 
 # Copy Prisma generated client (needed at runtime)
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma 2>/dev/null || true
+COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma 2>/dev/null || true
 
 # Copy i18n messages (needed for next-intl)
 COPY --from=builder /app/messages ./messages

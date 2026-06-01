@@ -13,9 +13,9 @@ export default async function EventsPage() {
   const [personsRes, customEventsRes] = await Promise.all([
     supabase
       .from("persons")
-      .select(
-        "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, avatar_url",
-      ),
+    .select(
+      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, is_deceased, avatar_url",
+    ),
     supabase
       .from("custom_events")
       .select("id, name, content, event_date, location, created_by, lunar_month, lunar_day"),

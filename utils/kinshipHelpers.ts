@@ -1,3 +1,5 @@
+export type KinshipTermsMap = Record<string, { male: string; female: string }>
+
 export interface KinshipResult {
   /** Person A gọi Person B là gì */
   aCallsB: string;
@@ -93,8 +95,14 @@ function getDirectAncestorTerm(
   depth: number,
   gender: "male" | "female" | "other",
   isPaternal: boolean,
+  termsMap?: KinshipTermsMap,
 ): string {
-  if (depth === 1) return gender === "female" ? "Mẹ" : "Bố";
+  if (depth === 1) {
+    if (gender === "female") {
+      return termsMap?.["mother"]?.female ?? "Mẹ";
+    }
+    return termsMap?.["father"]?.male ?? "Bố";
+  }
   if (depth === 2) {
     const base = gender === "female" ? "Bà" : "Ông";
     return `${base} ${isPaternal ? "nội" : "ngoại"}`;
@@ -127,6 +135,7 @@ function resolveBloodTerms(
   personB: PersonNode,
   pathA: PersonNode[], // Từ A lên tới LCA (không bao gồm LCA)
   pathB: PersonNode[], // Từ B lên tới LCA (không bao gồm LCA)
+  termsMap?: KinshipTermsMap,
 ): [string, string, string] {
   const genderA = personA.gender;
   const genderB = personB.gender;
@@ -140,7 +149,7 @@ function resolveBloodTerms(
 
     const isPaternal = firstChildOfA.gender === "male";
 
-    const bCallsA = getDirectAncestorTerm(depthB, genderA, isPaternal);
+    const bCallsA = getDirectAncestorTerm(depthB, genderA, isPaternal, termsMap);
     const aCallsB = getDirectDescendantTerm(depthB);
     return [aCallsB, bCallsA, "Quan hệ Trực hệ"];
   }
@@ -152,7 +161,7 @@ function resolveBloodTerms(
 
     const isPaternal = firstChildOfB.gender === "male";
 
-    const aCallsB = getDirectAncestorTerm(depthA, genderB, isPaternal);
+    const aCallsB = getDirectAncestorTerm(depthA, genderB, isPaternal, termsMap);
     const bCallsA = getDirectDescendantTerm(depthA);
     return [aCallsB, bCallsA, "Quan hệ Trực hệ"];
   }
@@ -233,6 +242,7 @@ function resolveBloodTerms(
       personA,
       pathB,
       pathA,
+      termsMap,
     );
     return [aCallsB, bCallsA, desc];
   }
@@ -288,6 +298,7 @@ function resolveBloodTerms(
           personA,
           pathB,
           pathA,
+          termsMap,
         );
         return [aCallsB, bCallsA, desc];
       }
@@ -339,6 +350,7 @@ function findBloodKinship(
   personB: PersonNode,
   personsMap: Map<string, PersonNode>,
   parentMap: Map<string, string[]>,
+  termsMap?: KinshipTermsMap,
 ): KinshipResult | null {
   const ancA = getAncestryData(personA.id, parentMap, personsMap);
   const ancB = getAncestryData(personB.id, parentMap, personsMap);
@@ -368,6 +380,7 @@ function findBloodKinship(
     personB,
     dataA.path,
     dataB.path,
+    termsMap,
   );
 
   const lcaName = personsMap.get(lcaId)?.full_name ?? "Tổ tiên chung";
@@ -578,6 +591,7 @@ export function computeKinship(
   personB: PersonNode,
   persons: PersonNode[],
   relationships: RelEdge[],
+  termsMap?: KinshipTermsMap,
 ): KinshipResult | null {
   if (personA.id === personB.id) return null;
 
@@ -648,7 +662,7 @@ export function computeKinship(
   if (directResult) return directResult;
 
   // 1. Kiểm tra quan hệ huyết thống
-  const blood = findBloodKinship(personA, personB, personsMap, parentMap);
+  const blood = findBloodKinship(personA, personB, personsMap, parentMap, termsMap);
   if (blood) return blood;
 
   // 2. Kiểm tra quan hệ thông qua hôn nhân của A
@@ -656,7 +670,7 @@ export function computeKinship(
     if (sId === personB.id) continue; // Đã xử lý ở bước 0
     const spouseA = personsMap.get(sId);
     if (!spouseA) continue;
-    const res = findBloodKinship(spouseA, personB, personsMap, parentMap);
+    const res = findBloodKinship(spouseA, personB, personsMap, parentMap, termsMap);
 
     if (res) {
       let aCallsB = res.aCallsB;
@@ -759,7 +773,7 @@ export function computeKinship(
   for (const sId of spousesB) {
     const spouseB = personsMap.get(sId);
     if (!spouseB) continue;
-    const res = findBloodKinship(personA, spouseB, personsMap, parentMap);
+    const res = findBloodKinship(personA, spouseB, personsMap, parentMap, termsMap);
     if (res) {
       let aCallsB = res.aCallsB;
       let bCallsA = res.bCallsA;
@@ -857,7 +871,7 @@ export function computeKinship(
       const spouseB = personsMap.get(sIdB);
       if (!spouseB) continue;
 
-      const res = findBloodKinship(spouseA, spouseB, personsMap, parentMap);
+      const res = findBloodKinship(spouseA, spouseB, personsMap, parentMap, termsMap);
       if (res) {
         // res trả về cách gọi người thân của vợ/chồng mình (spouse) nên đổi ngôi
         const prefixA = personA.gender === "male" ? "Chồng" : "Vợ";

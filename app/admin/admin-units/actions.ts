@@ -23,10 +23,11 @@ export async function addCommune(
 
   const { error } = await db
     .from("communes")
-    .insert({ id, province_id: provinceId, name: name.trim(), code: code.trim(), type });
+    .insert({ id, province_id: provinceId, name: name.trim(), code: code.trim(), type })
+    .execute();
 
   if (error) throw new Error(error);
-  revalidateTag(`communes-province-${provinceId}`);
+  revalidateTag(`communes-province-${provinceId}`, { expire: 0 });
 }
 
 export async function updateCommune(
@@ -46,11 +47,12 @@ export async function updateCommune(
   const { error } = await db
     .from("communes")
     .update({ name: name.trim(), type })
-    .eq("id", id);
+    .eq("id", id)
+    .execute();
 
   if (error) throw new Error(error);
   if (existing?.province_id) {
-    revalidateTag(`communes-province-${existing.province_id}`);
+    revalidateTag(`communes-province-${existing.province_id}`, { expire: 0 });
   }
 }
 
@@ -67,11 +69,12 @@ export async function deleteCommune(id: number) {
   const { error } = await db
     .from("communes")
     .delete()
-    .eq("id", id);
+    .eq("id", id)
+    .execute();
 
   if (error) throw new Error(error);
   if (existing?.province_id) {
-    revalidateTag(`communes-province-${existing.province_id}`);
+    revalidateTag(`communes-province-${existing.province_id}`, { expire: 0 });
   }
 }
 
@@ -108,7 +111,7 @@ export async function importFromAPI(): Promise<{ imported: number; error?: strin
     for (const prov of provinces) {
       await db.from("provinces").upsert(
         { id: prov.code, name: prov.name, code: slugify(prov.name) },
-      );
+      ).execute();
 
       const rows = (prov.wards ?? []).map((w) => ({
         id: w.code,
@@ -119,14 +122,14 @@ export async function importFromAPI(): Promise<{ imported: number; error?: strin
       }));
 
       for (let i = 0; i < rows.length; i += 500) {
-        await db.from("communes").upsert(rows.slice(i, i + 500));
+        await db.from("communes").upsert(rows.slice(i, i + 500)).execute();
       }
 
       imported += rows.length;
-      revalidateTag(`communes-province-${prov.code}`);
+      revalidateTag(`communes-province-${prov.code}`, { expire: 0 });
     }
 
-    revalidateTag("provinces-all");
+    revalidateTag("provinces-all", { expire: 0 });
     return { imported };
   } catch (err) {
     return { imported: 0, error: (err as Error).message };

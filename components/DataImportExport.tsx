@@ -11,7 +11,9 @@ import PersonSelector from "./PersonSelector";
 export default function DataImportExport() {
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
+  const [isJsonImporting, setIsJsonImporting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const jsonInputRef = useRef<HTMLInputElement>(null);
   const [importStatus, setImportStatus] = useState<{
     type: "success" | "error";
     message: string | undefined;
@@ -98,6 +100,41 @@ export default function DataImportExport() {
       setTimeout(() => setExportError(null), 5000);
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const handleJsonImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.name.toLowerCase().endsWith(".json")) return;
+    setIsJsonImporting(true);
+    setImportStatus(null);
+    try {
+      const text = await file.text();
+      const payload = JSON.parse(text);
+      const response = await fetch("/api/v1/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          persons: payload.persons || [],
+          relationships: payload.relationships || [],
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "Import thất bại");
+      }
+      setImportStatus({
+        type: "success",
+        message: `Đã nhập ${result.personsImported} thành viên và ${result.relationshipsImported} quan hệ.`,
+      });
+    } catch (error: unknown) {
+      setImportStatus({
+        type: "error",
+        message: error instanceof Error ? error.message : "Import thất bại.",
+      });
+    } finally {
+      setIsJsonImporting(false);
+      if (jsonInputRef.current) jsonInputRef.current.value = "";
     }
   };
 
@@ -275,7 +312,7 @@ export default function DataImportExport() {
           </AnimatePresence>
         </div>
 
-        {/* Import Card */}
+        {/* Import / Restore Card */}
         <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative group">
           {/* Background Decor */}
           <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
@@ -314,6 +351,42 @@ export default function DataImportExport() {
             className="btn w-full"
           >
             {isImporting ? "Đang xử lý..." : "Chọn file phục hồi"}
+          </button>
+        </div>
+
+        {/* Branching Import Section — Merge JSON round-trip */}
+        <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative group">
+          <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-sky-200/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:bg-sky-300/30 transition-colors" />
+          </div>
+          <div className="flex items-start gap-4 mb-4 relative z-10">
+            <div className="p-3 bg-sky-50 rounded-xl text-sky-600">
+              <Upload className="size-6" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
+                Nhập thêm từ JSON
+              </h3>
+              <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
+                Thêm dữ liệu từ file JSON mà không xoá dữ liệu hiện có.
+                Phù hợp để nhập lại dữ liệu đã xuất (round-trip).
+              </p>
+            </div>
+          </div>
+          <input
+            type="file"
+            accept=".json"
+            aria-label="Chọn file JSON để nhập thêm"
+            className="hidden"
+            ref={jsonInputRef}
+            onChange={handleJsonImport}
+          />
+          <button
+            onClick={() => jsonInputRef.current?.click()}
+            disabled={isJsonImporting}
+            className="btn w-full bg-sky-50 hover:bg-sky-100 text-sky-700 font-medium border-sky-200"
+          >
+            {isJsonImporting ? "Đang xử lý..." : "Chọn file JSON"}
           </button>
         </div>
       </div>

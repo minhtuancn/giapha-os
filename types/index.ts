@@ -241,7 +241,10 @@ export interface Branch {
   description?: string | null;
   root_person_id?: string | null;
   display_order: number;
+  color?: string | null;
+  icon?: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 export interface UserPreferences {

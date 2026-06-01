@@ -70,6 +70,8 @@ export async function POST(request: NextRequest) {
       name,
       description: body.description || null,
       display_order: body.display_order || 0,
+      color: body.color || null,
+      icon: body.icon || null,
     }]).select("*").single();
 
     if (error) return errorResponse(request, "Failed to create branch", "DB_ERROR", 500);

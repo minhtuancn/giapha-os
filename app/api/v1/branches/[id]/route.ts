@@ -22,7 +22,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   try {
     const body = await request.json();
     const updates: Record<string, unknown> = {};
-    for (const key of ["name", "description", "display_order"]) {
+    for (const key of ["name", "description", "display_order", "color", "icon"]) {
       if (key in body) updates[key] = body[key];
     }
     const db = getDb();

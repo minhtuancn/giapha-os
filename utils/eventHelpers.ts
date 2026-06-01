@@ -1,4 +1,5 @@
 import { Lunar, Solar } from "lunar-javascript";
+import { getAnniversarySolarDate } from "@/lib/calendar/lunar";
 
 export type EventType = "birthday" | "death_anniversary" | "custom_event";
 
@@ -89,6 +90,9 @@ export function computeEvents(
     death_year: number | null;
     death_month: number | null;
     death_day: number | null;
+    lunar_death_year: number | null;
+    lunar_death_month: number | null;
+    lunar_death_day: number | null;
     is_deceased: boolean;
   }[],
   customEvents: CustomEventRecord[] = []
@@ -126,14 +130,31 @@ export function computeEvents(
     // ── Death anniversary (lunar) ────────────────────────────────────
     if (p.is_deceased && p.death_month && p.death_day) {
       try {
-        // Convert the solar death date to a lunar date
-        const deathYear = p.death_year ?? new Date().getFullYear();
-        const solar = Solar.fromYmd(deathYear, p.death_month, p.death_day);
-        const lunar = solar.getLunar();
-        const lMonth = Math.abs(lunar.getMonth()); // abs to handle leap month
-        const lDay = lunar.getDay();
+        let lunarMonth: number;
+        let lunarDay: number;
+        let next: Date | null = null;
 
-        const next = nextSolarForLunar(lMonth, lDay, today);
+        if (p.lunar_death_month && p.lunar_death_day) {
+          // Prefer stored lunar death fields
+          lunarMonth = p.lunar_death_month;
+          lunarDay = p.lunar_death_day;
+          const thisYear = today.getFullYear();
+          const solarAnniv = getAnniversarySolarDate(lunarMonth, lunarDay, thisYear);
+          next = new Date(solarAnniv.year, solarAnniv.month - 1, solarAnniv.day);
+          if (next < today) {
+            const nextSolarAnniv = getAnniversarySolarDate(lunarMonth, lunarDay, thisYear + 1);
+            next = new Date(nextSolarAnniv.year, nextSolarAnniv.month - 1, nextSolarAnniv.day);
+          }
+        } else {
+          // Fall back: convert solar death date to lunar
+          const deathYear = p.death_year ?? new Date().getFullYear();
+          const solar = Solar.fromYmd(deathYear, p.death_month, p.death_day);
+          const lunar = solar.getLunar();
+          lunarMonth = Math.abs(lunar.getMonth());
+          lunarDay = lunar.getDay();
+          next = nextSolarForLunar(lunarMonth, lunarDay, today);
+        }
+
         if (!next) continue;
 
         const daysUntil = Math.round(
@@ -146,7 +167,7 @@ export function computeEvents(
           type: "death_anniversary",
           nextOccurrence: next,
           daysUntil,
-          eventDateLabel: `${lDay.toString().padStart(2, "0")}/${lMonth.toString().padStart(2, "0")} ÂL`,
+          eventDateLabel: `${lunarDay.toString().padStart(2, "0")}/${lunarMonth.toString().padStart(2, "0")} ÂL`,
           originYear: p.death_year,
           isDeceased: p.is_deceased,
         });

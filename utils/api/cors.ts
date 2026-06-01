@@ -6,7 +6,6 @@ const HARDCODED_ORIGINS = [
   "https://www.giapha.os",
 ];
 
-const ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const ALLOWED_HEADERS = "Content-Type, Authorization, x-api-key, X-CSRF-Token";
 const MAX_AGE = "86400";
 

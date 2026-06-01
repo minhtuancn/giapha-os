@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation'
 import { Shield } from 'lucide-react'
 import PrivacySettingsClient from './PrivacySettingsClient'
 import { DEFAULT_FIELD_PRIVACY } from '@/utils/privacy'
-import type { PrivacyField } from '@/types'
 
 export const dynamic = 'force-dynamic'
 

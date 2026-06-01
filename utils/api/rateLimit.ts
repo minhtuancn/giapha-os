@@ -17,12 +17,6 @@ const DEFAULT_CONFIG: RateLimitConfig = {
   windowMs: 60_000,
 };
 
-const AUTH_CONFIG: RateLimitConfig = {
-  maxTokens: 10,
-  refillRate: 0.1667,
-  windowMs: 60_000,
-};
-
 function getKey(identifier: string, config: RateLimitConfig): string {
   const window = Math.floor(Date.now() / config.windowMs);
   return `${identifier}:${window}`;

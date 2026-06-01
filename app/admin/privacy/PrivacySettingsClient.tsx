@@ -79,7 +79,6 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
           <tbody className="divide-y divide-stone-100">
             {PRIVACY_FIELDS.map((field) => {
               const level = settings[field]
-              const Icon = LEVEL_ICONS[level] ?? Eye
               return (
                 <tr key={field} className="hover:bg-stone-50">
                   <td className="px-4 py-3">

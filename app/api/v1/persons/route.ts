@@ -1,3 +1,72 @@
+/**
+ * @swagger
+ * /api/v1/persons:
+ *   get:
+ *     tags: [Persons]
+ *     summary: Get all persons
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: family_id
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Filter by family ID
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 100
+ *         description: Maximum number of persons to return
+ *       - in: query
+ *         name: order_by
+ *         schema:
+ *           type: string
+ *           default: created_at
+ *         description: Field to sort by
+ *       - in: query
+ *         name: order_direction
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: asc
+ *         description: Sort direction
+ *     responses:
+ *       200:
+ *         description: List of persons
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 persons:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Person'
+ *       401:
+ *         description: Unauthorized
+ *   post:
+ *     tags: [Persons]
+ *     summary: Create a new person
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreatePerson'
+ *     responses:
+ *       201:
+ *         description: Person created
+ *       400:
+ *         description: Validation error
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden (member role) or plan limit reached
+ */
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";

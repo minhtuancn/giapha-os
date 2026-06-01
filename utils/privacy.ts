@@ -1,7 +1,5 @@
 import type { PrivacyField } from "@/types";
 
-export type { PrivacyField };
-
 // ── Field-level privacy (admin-configured) ──────────────────────────────────────
 
 export type FieldPrivacyLevel = "public" | "members" | "admin";

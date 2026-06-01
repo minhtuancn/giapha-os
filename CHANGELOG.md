@@ -5,6 +5,52 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi nhận t�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.2.0] - 2026-06-01
+
+### Thêm mới — Admin Dashboard (Plan A)
+- **Admin Dashboard overhaul** — Stat cards với active users, families, AI quota, reminders status
+- **Analytics page** — Recharts bar/line/pie/area charts cho AI usage 30 ngày, user growth, reminder status
+- **User Management** — Approve/block/set-role, filter tabs (all/pending/blocked), create user modal
+- **Family Management** — Status filter, template toggle, force delete
+- **Bot Management** — Failure count, retry action, active/inactive toggle
+- **Subscriptions page** — Reset history tracking, AI usage quota per subscription
+- **Analytics API** — Grouping helpers (groupByDay, groupByMonth) + API route
+
+### Thêm mới — Kinship Terms Editor (Plan B)
+- **Kinship terms DB** — Bảng `kinship_terms` với UNIQUE(region, term_key), 21 seed terms mặc định
+- **Region columns** — `kinship_region` trên families (default 'bac') và user_preferences (nullable)
+- **RLS policies** — Admin CRUD, authenticated user SELECT
+- **Prisma model** — `KinshipTerm` với @@unique([region, termKey])
+- **Core library** — `resolveKinshipRegion()`, `getKinshipTerms()` (cached 1h)
+- **computeKinship termsMap** — Optional param cho phép override xưng hô theo vùng
+- **Admin UI** — Trang `/admin/kinship-terms` với tabs Bắc/Trung/Nam, inline edit, reset button
+
+### Thêm mới — Admin Units (Plan C)
+- **Provinces/Communes DB** — 2-tier model (tỉnh → xã/phường, bỏ huyện theo cải cách 2025)
+- **Prisma models** — `Province` + `Commune` với relations đến `Person`
+- **API routes** — `/api/v1/provinces` và `/api/v1/communes` với 24h cache, CORS
+- **Seed script** — `scripts/seed-admin-units.ts` fetch từ provinces.open-api.vn
+- **LocationPicker** — Cascading province/commune selects với type prefix (Phường/Xã/Thị trấn)
+- **FamilyDistributionMap** — Leaflet map với circle markers sized by member count per province
+- **Admin units UI** — Expandable tree, add/edit/delete commune, import from API
+
+### Thêm mới — Lunar Calendar (Plan D)
+- **Lunar calendar lib** — `lib/calendar/lunar.ts`: solarToLunar, lunarToSolar, getAnniversarySolarDate, formatLunarDisplay
+- **Lunar year columns** — `lunar_birth_year`, `lunar_death_year`, leap-month flags on persons table
+- **DateInput component** — Dual-mode solar/lunar input với auto-conversion, Can Chi display
+- **LunarDateDisplay component** — Server component hiển thị âm lịch + Can Chi
+- **Cron reminders** — Sử dụng stored lunar death dates cho tính toán giỗ hàng năm
+- **GanZhi Vietnamese** — Tự động dịch Can Chi từ Hán (甲申) sang Việt (Giáp Thân)
+
+### Kỹ thuật
+- **377 tests** — Tất cả đều pass, tăng 90+ tests từ v1.9.5
+- **0 TypeScript errors** — Duy trì strict mode, zero errors
+- **CSS module declarations** — Hỗ trợ import leaflet CSS trong TypeScript
+- **DB adapter fixes** — `.execute()` pattern cho DatabaseAdapter insert/update/delete/upsert
+- **revalidateTag API** — Next.js 16 tương thích với options parameter
+
+---
+
 ## [1.9.5] - 2026-03-29
 
 ### Thêm mới (Phase 5 & 6)

@@ -1,6 +1,6 @@
 # Lộ trình phát triển — Gia Phả OS
 
-> Cập nhật lần cuối: 2026-03-29
+> Cập nhật lần cuối: 2026-06-01
 
 ## Tầm nhìn sản phẩm
 
@@ -66,6 +66,35 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 
 ---
 
+## ✅ v2.2.0 — Admin Dashboard & Reference Data *(Đã hoàn thành)*
+
+**Trạng thái:** Released  
+**Ngày:** 2026-06-01
+
+### Đã hoàn thành
+- [x] **Admin Dashboard overhaul** — Stat cards, CSS mini bar chart, navigation grid
+- [x] **Analytics page** — Recharts bar/line/pie/area charts cho AI usage, users, reminders
+- [x] **User management** — Approve/block/role, filter tabs, create user modal
+- [x] **Family management** — Status filter, template toggle, force delete
+- [x] **Bot management** — Failure count, retry action, active toggle
+- [x] **Subscriptions page** — Reset history tracking, AI quota usage
+- [x] **AI usage tracking** — `ai_usage_events` table + Prisma model
+- [x] **Kinship Terms Editor** — Configurable xưng hô theo vùng Bắc/Trung/Nam
+- [x] **Kinship terms DB** — `kinship_terms` table, `kinship_region` trên families/user_preferences
+- [x] **computeKinship termsMap** — Hỗ trợ optional termsMap parameter
+- [x] **Admin Units (tỉnh/xã)** — DB migration, Prisma models, seed script
+- [x] **Provinces/Communes API** — Cached endpoints (24h), CORS support
+- [x] **LocationPicker** — Cascading province/commune selects cho person form
+- [x] **FamilyDistributionMap** — Leaflet map với circle markers theo tỉnh
+- [x] **Lunar Calendar integration** — `lib/calendar/lunar.ts` với solar↔lunar conversion
+- [x] **DateInput** — Dual-mode solar/lunar date input với auto-conversion
+- [x] **LunarDateDisplay** — Server component hiển thị âm lịch + Can Chi
+- [x] **Cron reminders** — Sử dụng stored lunar death dates cho giỗ hàng năm
+- [x] **Lunar year columns** — `lunar_birth_year`, `lunar_death_year`, leap-month flags
+- [x] **GanZhi Vietnamese** — Tự động dịch Can Chi (Ất Tỵ, Giáp Thân...) từ Hán sang Việt
+
+---
+
 ## 🔧 v1.10.0 — Cải thiện kỹ thuật *(Q2 2026)*
 
 **Chủ đề:** Giảm nợ kỹ thuật + Nâng chất lượng developer experience
@@ -73,13 +102,14 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 ### Ưu tiên cao
 - [ ] **Consolidate mirror** — Gộp `components/` và `apps/web/components/` thành một nguồn duy nhất
 - [ ] **Fix ESLint** — Giải quyết lỗi pre-existing (ưu tiên `no-explicit-any`)
-- [ ] **Test coverage** — Đạt ngưỡng 80% (hiện tại ~70%)
+- [ ] **Test coverage** — Đạt ngưỡng 80% (hiện tại ~70% coverage, 377 tests)
 - [ ] **OpenAPI/Swagger docs** — Tự động generate từ route handlers
 
 ### Ưu tiên trung bình
 - [x] **Error boundary** — Graceful fallback khi component crash ✅
 - [ ] **Pagination API** — Cursor-based thay offset cho dataset lớn
 - [x] **Audit log** — Ghi lại các thao tác thêm/sửa/xóa quan trọng ✅
+- [ ] **Consolidate ESLint** — Còn ~200 lỗi pre-existing cần giải quyết
 
 ---
 
@@ -134,8 +164,8 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 
 | Chỉ số | Hiện tại | Mục tiêu v1.10 | Mục tiêu v2.0 |
 |--------|----------|---------------|--------------|
-| Test pass rate | 99% (187+) | 100% | 100% |
+| Test pass rate | 100% (377) | 100% | 100% |
 | Test coverage | ~70% | 80% | 85% |
 | Lighthouse score | — | >90 | >95 |
 | API response P95 | <200ms | <200ms | <100ms |
-| ESLint errors | ~200 | 100 | 0 |
+| TypeScript errors | 0 | 0 | 0 |

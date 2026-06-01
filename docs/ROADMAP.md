@@ -1,6 +1,6 @@
 # Giapha-OS — Lộ Trình Phát Triển (Roadmap)
 
-> Cập nhật lần cuối: 2026-03-28 — Phản ánh trạng thái sau Phase 13 polish & hardening (T1–T5, T7, T8, T10, T11 hoàn thành).
+> Cập nhật lần cuối: 2026-06-01 — Phản ánh trạng thái sau v2.2.0 (Admin Dashboard, Kinship Terms, Admin Units, Lunar Calendar).
 
 ---
 
@@ -90,6 +90,17 @@ Issue #74: Trang chủ công khai, thông báo ghim, dashboard nâng cao cho th�
 | T10 | **Docker Compose** | Docker Compose + Dockerfile cho toàn bộ stack self-hosted |
 | T11 | **Test audit** | 290 tests pass, 8% coverage baseline established |
 
+### v2.2.0 — Admin & Reference Data (✅ Xong) — 2026-06-01
+
+| Tính năng | Mô tả |
+|-----------|-------|
+| **Admin Dashboard** | Stat cards, analytics (Recharts), user/family/bot/subscriptions management |
+| **Kinship Terms Editor** | Configurable xưng hô theo vùng miền (Bắc/Trung/Nam), 21 seed terms |
+| **Admin Units** | Tỉnh/xã 2-tier, seed script, API routes (24h cache), LocationPicker, FamilyDistributionMap |
+| **Lunar Calendar** | `lib/calendar/lunar.ts`, DateInput dual-mode, LunarDateDisplay, cron cải tiến |
+| **Database mới** | `kinship_terms`, `provinces`, `communes`, `ai_usage_events`, lunar year columns |
+| **Tests** | 377 tests (tăng 87 so với v1.8), 0 TypeScript errors |
+
 ---
 
 ## 🚧 TODO — Ưu tiên CAO
@@ -166,7 +177,7 @@ Issue #74: Trang chủ công khai, thông báo ghim, dashboard nâng cao cho th�
 
 ---
 
-## Known Issues (2026-03-28)
+## Known Issues (2026-06-01)
 
 | Issue | Mức độ | Ghi chú |
 |-------|--------|---------|
@@ -179,13 +190,15 @@ Issue #74: Trang chủ công khai, thông báo ghim, dashboard nâng cao cho th�
 | Remaining direct Supabase imports (MemberDetailModal) | Low | Tech debt |
 | AI integration needs API key config | Low | Code exists, cần BYOK/platform key → T9 |
 | apps/mobile/ template only | Low | Needs full implementation → T6 |
-| Test coverage 8% (target 70%) | Medium | 290 tests pass, cần thêm tests → T11 |
+| Test coverage ~70% (target 80%) | Medium | 377 tests pass, cần thêm tests → T11 |
+| CORS headers cho v1/auth/*, v1/sync, v1/export | Low | Chưa implement |
+| Rate limiting cho GET endpoints | Low | Chưa implement |
 
 ---
 
 ## Ghi Chú Kỹ Thuật
 
-- **Stack:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase
+- **Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase
 - **RLS:** Mọi bảng mới cần RLS policies phù hợp với hệ thống vai trò (Admin/Editor/Member/anon)
 - **Service Role Key:** `SUPABASE_SERVICE_ROLE_KEY` cần được cấu hình khi sử dụng REST API
 - **PWA:** Service worker tại `public/sw.js`, manifest tại `public/manifest.json`

@@ -4,24 +4,51 @@ import { getDb } from "@/lib/db";
 import * as crypto from "crypto";
 
 /**
- * POST /api/v1/auth/login
- * Mobile authentication endpoint
- * 
- * Request:
- *   { email: string, password: string }
- * 
- * Response on success:
- *   {
- *     access_token: string,
- *     refresh_token: string,
- *     expires_in: 3600,
- *     token_type: "Bearer",
- *     user_id: string,
- *     user_role: "admin" | "editor" | "member"
- *   }
- * 
- * Response on error:
- *   { error: string, code: string }
+ * @swagger
+ * /api/v1/auth/login:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Đăng nhập
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *               password:
+ *                 type: string
+ *                 format: password
+ *     responses:
+ *       200:
+ *         description: Login successful
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 access_token:
+ *                   type: string
+ *                 refresh_token:
+ *                   type: string
+ *                 expires_in:
+ *                   type: integer
+ *                 token_type:
+ *                   type: string
+ *                 user_id:
+ *                   type: string
+ *                 user_role:
+ *                   type: string
+ *       400:
+ *         description: Invalid input
+ *       401:
+ *         description: Invalid credentials
+ *       429:
+ *         description: Rate limited
  */
 
 /**

@@ -49,6 +49,7 @@ const TABLE_TO_MODEL: Record<string, string> = {
   system_settings: "systemSettings",
   provinces: "province",
   communes:  "commune",
+  kinship_terms: "kinshipTerm",
 };
 
 function getModel(client: any, table: string): any {

@@ -1533,3 +1533,67 @@ INSERT INTO public.system_settings (key, value) VALUES
   ('pro_plan_max_families',        '{"count": 5}'),
   ('enterprise_plan_max_families', '{"count": null}')
 ON CONFLICT (key) DO NOTHING;
+
+-- ============================================================================
+-- Administrative Units (v2.2.0 — Plan C)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.provinces (
+  id   SMALLINT PRIMARY KEY,
+  name TEXT     NOT NULL,
+  code TEXT     NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS public.communes (
+  id          INTEGER  PRIMARY KEY,
+  province_id SMALLINT NOT NULL REFERENCES public.provinces(id) ON DELETE CASCADE,
+  name        TEXT     NOT NULL,
+  code        TEXT     NOT NULL,
+  type        TEXT     NOT NULL CHECK (type IN ('xa', 'phuong', 'thi-tran'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_communes_province_id ON public.communes (province_id);
+
+ALTER TABLE public.provinces ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.communes  ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "provinces_select_all" ON public.provinces FOR SELECT USING (true);
+CREATE POLICY "communes_select_all"  ON public.communes  FOR SELECT USING (true);
+
+-- ============================================================================
+-- Kinship Terms (v2.2.0 — Plan B)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.kinship_terms (
+  id          UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
+  region      TEXT        NOT NULL CHECK (region IN ('bac', 'trung', 'nam', 'default')),
+  term_key    TEXT        NOT NULL,
+  male_term   TEXT        NOT NULL,
+  female_term TEXT        NOT NULL,
+  description TEXT,
+  example     TEXT,
+  updated_at  TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (region, term_key)
+);
+
+ALTER TABLE public.kinship_terms ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Admin manages kinship_terms" ON public.kinship_terms FOR ALL
+  USING (EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin'));
+
+CREATE POLICY "Authenticated can read kinship_terms" ON public.kinship_terms FOR SELECT
+  USING (auth.uid() IS NOT NULL);
+
+-- ============================================================================
+-- Persons additional columns (v2.2.0 — lunar year + admin unit linkage)
+-- ============================================================================
+
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS lunar_birth_year          SMALLINT;
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS lunar_birth_is_leap_month  BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS lunar_death_year          SMALLINT;
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS lunar_death_is_leap_month  BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS birth_province_id         SMALLINT REFERENCES public.provinces(id);
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS birth_commune_id          INTEGER  REFERENCES public.communes(id);
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS residence_province_id     SMALLINT REFERENCES public.provinces(id);
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS residence_commune_id      INTEGER  REFERENCES public.communes(id);

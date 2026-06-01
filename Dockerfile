@@ -53,9 +53,11 @@ RUN pnpm build --webpack
 # ---------------------------------------------------------------------------
 # Stage 3: Production runner (minimal image)
 # ---------------------------------------------------------------------------
-FROM node:20-alpine AS runner
+FROM node:20-bookworm-slim AS runner
 
-RUN apk add --no-cache libc6-compat curl
+RUN apt-get update && apt-get install -y ca-certificates curl && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
 
 WORKDIR /app
 
@@ -75,7 +77,6 @@ COPY --from=builder /app/public ./public
 
 # Copy Prisma generated client (needed at runtime)
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 
 # Copy i18n messages (needed for next-intl)

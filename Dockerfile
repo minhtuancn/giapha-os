@@ -15,8 +15,9 @@ WORKDIR /app
 # Copy dependency manifests first for better layer caching
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
-COPY packages/types/package.json packages/types/ 2>/dev/null || true
-COPY packages/api-client/package.json packages/api-client/ 2>/dev/null || true
+RUN mkdir -p packages/types packages/api-client
+COPY packages/types/package.json packages/types/
+COPY packages/api-client/package.json packages/api-client/
 
 RUN pnpm install --frozen-lockfile
 
@@ -74,8 +75,8 @@ COPY --from=builder /app/public ./public
 
 # Copy Prisma generated client (needed at runtime)
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma 2>/dev/null || true
-COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma 2>/dev/null || true
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 
 # Copy i18n messages (needed for next-intl)
 COPY --from=builder /app/messages ./messages

@@ -1,5 +1,6 @@
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
+import { getCorsHeaders } from "@/utils/api/cors";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -8,15 +9,19 @@ import { NextRequest, NextResponse } from "next/server";
  * If rootId is provided, exports subtree from that person downward.
  * Otherwise exports all data.
  */
+export async function OPTIONS(req: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(req, "GET, OPTIONS") });
+}
+
 export async function GET(req: NextRequest) {
   const auth = await verifyAuth(req);
   if (!auth.valid) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: getCorsHeaders(req, "GET, OPTIONS") });
   }
 
   // Chỉ admin và editor mới được xuất dữ liệu
   if (!["admin", "editor"].includes(auth.userRole ?? "")) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: getCorsHeaders(req, "GET, OPTIONS") });
   }
 
   const rootId = req.nextUrl.searchParams.get("rootId");
@@ -32,7 +37,7 @@ export async function GET(req: NextRequest) {
   ]);
 
   if (personsRes.error || relsRes.error) {
-    return NextResponse.json({ error: "Lỗi khi truy vấn dữ liệu" }, { status: 500 });
+    return NextResponse.json({ error: "Lỗi khi truy vấn dữ liệu" }, { status: 500, headers: getCorsHeaders(req, "GET, OPTIONS") });
   }
 
   let persons = personsRes.data ?? [];
@@ -101,5 +106,5 @@ export async function GET(req: NextRequest) {
     family_events: familyEvents,
   };
 
-  return NextResponse.json(exportData);
+  return NextResponse.json(exportData, { headers: getCorsHeaders(req, "GET, OPTIONS") });
 }

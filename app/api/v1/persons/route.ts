@@ -73,6 +73,7 @@ import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { checkMemberLimit, checkGenerationLimit } from "@/lib/plan";
 import { parsePagination, buildPaginationMeta } from "@/lib/api/pagination";
+import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
@@ -87,6 +88,22 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rateLimit = rateLimitMiddleware(`persons:${ip}`);
+  if (!rateLimit.allowed) {
+    return Response.json(
+      { error: "Too many requests", code: "RATE_LIMITED" },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": "60",
+          "X-RateLimit-Remaining": String(rateLimit.remaining),
+          ...getCorsHeaders(request, "GET, POST, OPTIONS"),
+        },
+      },
+    );
+  }
+
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);

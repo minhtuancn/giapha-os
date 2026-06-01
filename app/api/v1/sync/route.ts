@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { verifyAuth } from "@/utils/api/auth";
+import { getCorsHeaders } from "@/utils/api/cors";
 
 /**
  * GET /api/v1/sync?since=timestamp&branch_id=uuid
@@ -41,6 +42,10 @@ function checkSyncRateLimit(userId: string, maxRequests: number = 100, windowSec
   return { allowed: true };
 }
 
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
+}
+
 export async function GET(request: NextRequest) {
   try {
     // Verify authentication
@@ -48,7 +53,7 @@ export async function GET(request: NextRequest) {
     if (!authResult.valid) {
       return NextResponse.json(
         { error: "Unauthorized", code: "UNAUTHORIZED" },
-        { status: 401 }
+        { status: 401, headers: getCorsHeaders(request, "GET, OPTIONS") }
       );
     }
 
@@ -68,6 +73,7 @@ export async function GET(request: NextRequest) {
           status: 429,
           headers: {
             "Retry-After": rateLimit.retryAfter?.toString() || "3600",
+            ...getCorsHeaders(request, "GET, OPTIONS"),
           },
         }
       );
@@ -86,7 +92,7 @@ export async function GET(request: NextRequest) {
     if (isNaN(since.getTime())) {
       return NextResponse.json(
         { error: "Invalid timestamp format", code: "INVALID_TIMESTAMP" },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "GET, OPTIONS") }
       );
     }
 
@@ -106,10 +112,10 @@ export async function GET(request: NextRequest) {
     } else if (userRole === "editor") {
       // Editors require branch_id parameter
       if (!branchIdParam) {
-        return NextResponse.json(
-          { error: "Editors must specify branch_id parameter", code: "MISSING_BRANCH_ID" },
-          { status: 400 }
-        );
+      return NextResponse.json(
+        { error: "Editors must specify branch_id parameter", code: "MISSING_BRANCH_ID" },
+        { status: 400, headers: getCorsHeaders(request, "GET, OPTIONS") }
+      );
       }
       personsQuery = personsQuery.eq("branch_id", branchIdParam);
     } else if (userRole === "admin") {
@@ -126,7 +132,7 @@ export async function GET(request: NextRequest) {
       console.error("Persons sync error:", personsError);
       return NextResponse.json(
         { error: "Failed to fetch persons", code: "SYNC_ERROR" },
-        { status: 500 }
+        { status: 500, headers: getCorsHeaders(request, "GET, OPTIONS") }
       );
     }
 
@@ -158,7 +164,7 @@ export async function GET(request: NextRequest) {
       console.error("Relationships sync error:", relationshipsError);
       return NextResponse.json(
         { error: "Failed to fetch relationships", code: "SYNC_ERROR" },
-        { status: 500 }
+        { status: 500, headers: getCorsHeaders(request, "GET, OPTIONS") }
       );
     }
 
@@ -227,6 +233,7 @@ export async function GET(request: NextRequest) {
         headers: {
           "Cache-Control": "no-cache, no-store, must-revalidate",
           "Content-Type": "application/json",
+          ...getCorsHeaders(request, "GET, OPTIONS"),
         },
       }
     );
@@ -234,7 +241,7 @@ export async function GET(request: NextRequest) {
     console.error("Sync endpoint error:", error);
     return NextResponse.json(
       { error: "Internal error", code: "INTERNAL_ERROR" },
-      { status: 500 }
+      { status: 500, headers: getCorsHeaders(request, "GET, OPTIONS") }
     );
   }
 }

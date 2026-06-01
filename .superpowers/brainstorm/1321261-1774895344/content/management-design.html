@@ -1,0 +1,183 @@
+<h2>Thiết kế — Các trang Quản lý</h2>
+<p class="subtitle">Phần 3/3: Users · Families · Bots · Subscriptions</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+  <!-- Users -->
+  <div class="mockup">
+    <div class="mockup-header">/admin/users</div>
+    <div class="mockup-body" style="font-size:12px;padding:14px;background:#f8f7f4;font-family:sans-serif">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-weight:600">Người dùng (42)</div>
+        <div style="display:flex;gap:6px">
+          <div style="background:#fff;border:1px solid #e5e0d8;border-radius:6px;padding:4px 8px;font-size:11px;color:#78716c">Tìm...</div>
+          <div style="background:#1c1917;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px">+ Tạo user</div>
+        </div>
+      </div>
+      <!-- Filter tabs -->
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <div style="background:#1c1917;color:#fff;border-radius:5px;padding:3px 8px;font-size:10px">Tất cả</div>
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:5px;padding:3px 8px;font-size:10px;color:#78716c">Chờ duyệt (3)</div>
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:5px;padding:3px 8px;font-size:10px;color:#78716c">Bị khoá</div>
+      </div>
+      <!-- Table -->
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 60px 60px 70px;gap:0;border-bottom:1px solid #f0ece6;padding:6px 8px;background:#faf8f5">
+          <div style="font-size:10px;color:#78716c;font-weight:500">Tên / Email</div>
+          <div style="font-size:10px;color:#78716c;font-weight:500">Role</div>
+          <div style="font-size:10px;color:#78716c;font-weight:500">Trạng thái</div>
+          <div style="font-size:10px;color:#78716c;font-weight:500">Thao tác</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 60px 60px 70px;border-bottom:1px solid #f5f0eb;padding:7px 8px;align-items:center">
+          <div><div style="font-weight:500;font-size:11px">Nguyễn Văn A</div><div style="font-size:10px;color:#78716c">admin@gmail.com</div></div>
+          <div><span style="background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 5px;font-size:10px">admin</span></div>
+          <div><span style="background:#dcfce7;color:#166534;border-radius:4px;padding:1px 5px;font-size:10px">active</span></div>
+          <div style="font-size:10px;color:#d97706;cursor:pointer">Sửa ↓</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 60px 60px 70px;border-bottom:1px solid #f5f0eb;padding:7px 8px;align-items:center">
+          <div><div style="font-weight:500;font-size:11px">Trần Thị B</div><div style="font-size:10px;color:#78716c">b@gmail.com</div></div>
+          <div><span style="background:#f0f9ff;color:#075985;border-radius:4px;padding:1px 5px;font-size:10px">editor</span></div>
+          <div><span style="background:#dcfce7;color:#166534;border-radius:4px;padding:1px 5px;font-size:10px">active</span></div>
+          <div style="font-size:10px;color:#d97706;cursor:pointer">Sửa ↓</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 60px 60px 70px;padding:7px 8px;align-items:center;background:#fffbeb">
+          <div><div style="font-weight:500;font-size:11px">Lê Văn C</div><div style="font-size:10px;color:#78716c">c@gmail.com</div></div>
+          <div><span style="background:#f5f0eb;color:#78716c;border-radius:4px;padding:1px 5px;font-size:10px">member</span></div>
+          <div><span style="background:#fef9c3;color:#854d0e;border-radius:4px;padding:1px 5px;font-size:10px">pending</span></div>
+          <div style="font-size:10px;color:#16a34a;cursor:pointer;font-weight:500">Duyệt</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Families -->
+  <div class="mockup">
+    <div class="mockup-header">/admin/families</div>
+    <div class="mockup-body" style="font-size:12px;padding:14px;background:#f8f7f4;font-family:sans-serif">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-weight:600">Gia phả (8)</div>
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:6px;padding:4px 8px;font-size:11px;color:#78716c">Tìm...</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <div style="background:#1c1917;color:#fff;border-radius:5px;padding:3px 8px;font-size:10px">Active (6)</div>
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:5px;padding:3px 8px;font-size:10px;color:#78716c">Archived (1)</div>
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:5px;padding:3px 8px;font-size:10px;color:#78716c">Xoá mềm (1)</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;overflow:hidden">
+        <div style="border-bottom:1px solid #f5f0eb;padding:8px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-weight:500;font-size:11px">Họ Nguyễn Bắc Giang</div>
+            <div style="font-size:10px;color:#78716c">45 thành viên · slug: ho-nguyen-bac-giang</div>
+          </div>
+          <div style="display:flex;gap:5px">
+            <span style="background:#f0fdf4;color:#166534;border-radius:4px;padding:1px 5px;font-size:10px">template</span>
+            <span style="font-size:10px;color:#d97706;cursor:pointer">Quản lý →</span>
+          </div>
+        </div>
+        <div style="border-bottom:1px solid #f5f0eb;padding:8px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-weight:500;font-size:11px">Họ Trần Hà Nội</div>
+            <div style="font-size:10px;color:#78716c">128 thành viên · slug: ho-tran-ha-noi</div>
+          </div>
+          <div style="font-size:10px;color:#d97706;cursor:pointer">Quản lý →</div>
+        </div>
+        <div style="padding:8px;display:flex;align-items:center;justify-content:space-between;opacity:0.5">
+          <div>
+            <div style="font-weight:500;font-size:11px">Họ Lê — <span style="color:#ef4444;font-size:10px">xoá mềm</span></div>
+            <div style="font-size:10px;color:#78716c">Xoá vĩnh viễn sau 18 ngày</div>
+          </div>
+          <span style="font-size:10px;color:#ef4444;cursor:pointer">Xoá ngay</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bots -->
+  <div class="mockup">
+    <div class="mockup-header">/admin/bots</div>
+    <div class="mockup-body" style="font-size:12px;padding:14px;background:#f8f7f4;font-family:sans-serif">
+      <div style="font-weight:600;margin-bottom:10px">Bot & Reminder (3 active)</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;padding:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:28px;height:28px;background:#e8f5e9;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px">Z</div>
+              <div>
+                <div style="font-weight:500;font-size:11px">Zalo — Họ Nguyễn</div>
+                <div style="font-size:10px;color:#78716c">Gửi lúc 7:00 · 12 reminder/tháng</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:4px">
+              <span style="background:#dcfce7;color:#166534;border-radius:4px;padding:1px 5px;font-size:10px">online</span>
+              <span style="font-size:10px;color:#d97706;cursor:pointer">Test</span>
+            </div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;padding:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:28px;height:28px;background:#e3f2fd;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px">T</div>
+              <div>
+                <div style="font-weight:500;font-size:11px">Telegram — Họ Trần</div>
+                <div style="font-size:10px;color:#78716c">2 failed tuần này</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:4px">
+              <span style="background:#fef2f2;color:#991b1b;border-radius:4px;padding:1px 5px;font-size:10px">2 lỗi</span>
+              <span style="font-size:10px;color:#16a34a;cursor:pointer;font-weight:500">Retry</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;padding:10px">
+        <div style="font-size:11px;font-weight:500;margin-bottom:6px">Failed reminders (2)</div>
+        <div style="font-size:10px;color:#78716c;border-bottom:1px solid #f5f0eb;padding-bottom:5px;margin-bottom:5px">Giỗ ông Nguyễn Văn X · Zalo · 25/03</div>
+        <div style="font-size:10px;color:#78716c">Sinh nhật cụ Trần Y · Telegram · 28/03</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscriptions -->
+  <div class="mockup">
+    <div class="mockup-header">/admin/subscriptions (enhanced)</div>
+    <div class="mockup-body" style="font-size:12px;padding:14px;background:#f8f7f4;font-family:sans-serif">
+      <div style="font-weight:600;margin-bottom:10px">Subscription & Quota</div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;padding:12px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <div>
+            <span style="background:#fef3c7;color:#92400e;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:500">Pro Plan</span>
+          </div>
+          <div style="font-size:10px;color:#78716c">Hết hạn: 30/06/2026</div>
+        </div>
+        <div style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">
+            <span>AI Requests</span><span style="font-weight:600">730 / 1000</span>
+          </div>
+          <div style="background:#f5f0eb;border-radius:99px;height:6px">
+            <div style="background:#d97706;border-radius:99px;height:6px;width:73%"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <div style="flex:1;background:#f5f0eb;border-radius:6px;padding:6px;text-align:center">
+            <div style="font-size:10px;color:#78716c">Reset quota</div>
+          </div>
+          <div style="flex:1;background:#1c1917;color:#fff;border-radius:6px;padding:6px;text-align:center">
+            <div style="font-size:10px">Nâng plan →</div>
+          </div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;padding:10px">
+        <div style="font-size:11px;font-weight:500;margin-bottom:6px">Lịch sử reset quota</div>
+        <div style="font-size:10px;color:#78716c;border-bottom:1px solid #f5f0eb;padding-bottom:4px;margin-bottom:4px">Reset bởi admin · 01/03/2026</div>
+        <div style="font-size:10px;color:#78716c;border-bottom:1px solid #f5f0eb;padding-bottom:4px;margin-bottom:4px">Reset bởi admin · 01/02/2026</div>
+        <div style="font-size:10px;color:#78716c">Auto reset · 01/01/2026</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:16px">
+  4 trang quản lý: <strong>/admin/users</strong> (list + filter + approve/block/role), <strong>/admin/families</strong> (list + xoá ngay / force-delete), <strong>/admin/bots</strong> (health + retry failed reminders), <strong>/admin/subscriptions</strong> (enhanced với reset history).
+</p>
+<p class="subtitle">Layout này ổn không? Cần thêm/bớt gì không?</p>

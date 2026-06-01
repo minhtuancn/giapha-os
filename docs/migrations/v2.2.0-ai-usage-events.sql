@@ -40,7 +40,7 @@ CREATE POLICY "user_read_own_ai_usage_events"
 CREATE POLICY "service_insert_ai_usage_events"
   ON ai_usage_events FOR INSERT
   TO authenticated
-  WITH CHECK (true);
+  WITH CHECK (auth.uid() = user_id);
 
 -- ============================================================
 -- 2. Alter subscriptions: add reset_history column

@@ -924,6 +924,8 @@ CREATE TABLE IF NOT EXISTS public.branches (
   description TEXT,
   root_person_id UUID REFERENCES public.persons(id) ON DELETE SET NULL,
   display_order INT DEFAULT 0,
+  color TEXT DEFAULT NULL,
+  icon TEXT DEFAULT NULL,
   created_by UUID REFERENCES public.profiles(id),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()

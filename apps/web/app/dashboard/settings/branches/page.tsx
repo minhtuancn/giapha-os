@@ -11,7 +11,7 @@ export default async function BranchesSettingsPage() {
 
   const { data: branches } = await supabase
     .from("branches")
-    .select("id, name, description, root_person_id, created_at")
+    .select("id, name, description, root_person_id, color, icon, created_at, updated_at")
     .order("created_at", { ascending: true });
 
   const { data: persons } = await supabase

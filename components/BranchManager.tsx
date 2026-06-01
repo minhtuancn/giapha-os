@@ -5,12 +5,24 @@ import { AnimatePresence, motion } from "framer-motion";
 import { GitBranch, Loader2, Plus, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 
+const BRANCH_COLORS = [
+  "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4",
+  "#3b82f6", "#8b5cf6", "#ec4899", "#78716c", "#1e293b",
+];
+const BRANCH_ICONS = [
+  "🌿", "🌳", "🌲", "🍃", "🌺", "🌸", "🌻", "🌾",
+  "⭐", "🌙", "☀️", "🪷", "🏔️", "🌊", "🔥", "💎",
+];
+
 interface Branch {
   id: string;
   name: string;
   description: string | null;
   root_person_id: string | null;
+  color: string | null;
+  icon: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 interface Person {
@@ -33,6 +45,8 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
   const [newName, setNewName] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [newRootPersonId, setNewRootPersonId] = useState("");
+  const [newColor, setNewColor] = useState(BRANCH_COLORS[0]);
+  const [newIcon, setNewIcon] = useState(BRANCH_ICONS[0]);
 
   const inputClasses =
     "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
@@ -47,6 +61,8 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
         name: newName.trim(),
         description: newDescription.trim() || null,
         root_person_id: newRootPersonId || null,
+        color: newColor,
+        icon: newIcon,
       });
 
       if (response.error) {
@@ -58,6 +74,8 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
       setNewName("");
       setNewDescription("");
       setNewRootPersonId("");
+      setNewColor(BRANCH_COLORS[0]);
+      setNewIcon(BRANCH_ICONS[0]);
       setIsAdding(false);
     } catch (err) {
       setError((err as Error).message);
@@ -111,11 +129,30 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
             exit={{ opacity: 0, scale: 0.97 }}
             className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-5 flex items-start gap-4"
           >
-            <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 shrink-0">
-              <GitBranch className="size-5" />
+            <div
+              className="p-2.5 rounded-xl shrink-0 flex items-center justify-center size-11"
+              style={{
+                backgroundColor: branch.color ? `${branch.color}18` : undefined,
+                borderColor: branch.color ?? undefined,
+                borderWidth: 1,
+              }}
+            >
+              {branch.icon ? (
+                <span className="text-lg leading-none">{branch.icon}</span>
+              ) : (
+                <GitBranch className="size-5" style={{ color: branch.color ?? undefined }} />
+              )}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-stone-900 dark:text-stone-100">{branch.name}</h3>
+              <h3 className="font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
+                {branch.name}
+                {branch.color && (
+                  <span
+                    className="inline-block size-3 rounded-full shrink-0"
+                    style={{ backgroundColor: branch.color }}
+                  />
+                )}
+              </h3>
               {branch.description && (
                 <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">{branch.description}</p>
               )}
@@ -193,10 +230,60 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
                 ))}
               </select>
             </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
+                Màu sắc (huy hiệu)
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {BRANCH_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setNewColor(c)}
+                    className={`size-7 rounded-full border-2 transition-all ${
+                      newColor === c ? "border-stone-800 scale-110 shadow-md" : "border-transparent"
+                    }`}
+                    style={{ backgroundColor: c }}
+                    title={c}
+                  />
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setNewColor("")}
+                  className={`size-7 rounded-full border-2 border-dashed flex items-center justify-center text-[10px] text-stone-400 transition-all ${
+                    !newColor ? "border-stone-800 scale-110" : "border-stone-300"
+                  }`}
+                  title="Không màu"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
+                Biểu tượng
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {BRANCH_ICONS.map((ic) => (
+                  <button
+                    key={ic}
+                    type="button"
+                    onClick={() => setNewIcon(ic)}
+                    className={`size-8 flex items-center justify-center rounded-lg border text-lg transition-all ${
+                      newIcon === ic
+                        ? "border-amber-500 bg-amber-50 scale-110 shadow-sm"
+                        : "border-transparent hover:border-stone-300"
+                    }`}
+                  >
+                    {ic}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex gap-3 justify-end pt-1">
               <button
                 type="button"
-                onClick={() => { setIsAdding(false); setNewName(""); setNewDescription(""); setNewRootPersonId(""); setError(null); }}
+                onClick={() => { setIsAdding(false); setNewName(""); setNewDescription(""); setNewRootPersonId(""); setNewColor(BRANCH_COLORS[0]); setNewIcon(BRANCH_ICONS[0]); setError(null); }}
                 className="btn"
               >
                 Hủy

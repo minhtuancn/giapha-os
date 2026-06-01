@@ -24,7 +24,7 @@ export default async function FamilyTreePage({ searchParams }: PageProps) {
     supabase.from("relationships").select("*"),
     supabase
       .from("branches")
-      .select("id, name, description, display_order, root_person_id, created_at")
+      .select("id, name, description, display_order, root_person_id, color, icon, created_at, updated_at")
       .order("display_order"),
     getUserPreferences().catch(() => null),
   ]);

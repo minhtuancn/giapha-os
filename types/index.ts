@@ -454,3 +454,8 @@ export interface NotificationToken {
   created_at?: string;
   updated_at?: string;
 }
+
+// ── Kinship terms types ───────────────────────────────────────────────────────
+
+export type KinshipRegion = 'bac' | 'trung' | 'nam' | 'default'
+export type KinshipTermsMap = Record<string, { male: string; female: string }>

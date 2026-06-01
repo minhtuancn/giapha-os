@@ -1,0 +1,107 @@
+<h2>Thiết kế — /admin Dashboard Home</h2>
+<p class="subtitle">Phần 1/3: Trang chủ admin mới</p>
+
+<div class="mockup">
+  <div class="mockup-header">http://localhost:3000/admin</div>
+  <div class="mockup-body" style="font-family:sans-serif;font-size:13px;color:#1c1917;padding:24px;background:#f8f7f4;min-height:400px">
+
+    <div style="margin-bottom:20px">
+      <h1 style="font-size:20px;font-weight:700;margin:0 0 4px">Super Admin</h1>
+      <p style="color:#78716c;font-size:12px;margin:0">Quản lý hệ thống Gia Phả OS · Cập nhật lúc 14:32</p>
+    </div>
+
+    <!-- Stat cards -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:14px">
+        <div style="font-size:10px;color:#78716c;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Người dùng</div>
+        <div style="font-size:24px;font-weight:700;color:#1c1917">42</div>
+        <div style="font-size:11px;color:#16a34a;margin-top:2px">↑ 3 tháng này</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:14px">
+        <div style="font-size:10px;color:#78716c;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Gia phả</div>
+        <div style="font-size:24px;font-weight:700;color:#1c1917">8</div>
+        <div style="font-size:11px;color:#78716c;margin-top:2px">312 thành viên</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:14px">
+        <div style="font-size:10px;color:#78716c;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">AI Quota</div>
+        <div style="font-size:24px;font-weight:700;color:#d97706">73%</div>
+        <div style="margin-top:6px;background:#f5f0eb;border-radius:99px;height:4px">
+          <div style="background:#d97706;border-radius:99px;height:4px;width:73%"></div>
+        </div>
+        <div style="font-size:10px;color:#78716c;margin-top:4px">730 / 1000 req</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:14px">
+        <div style="font-size:10px;color:#78716c;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Reminder</div>
+        <div style="font-size:24px;font-weight:700;color:#16a34a">98%</div>
+        <div style="font-size:11px;color:#78716c;margin-top:2px">↓ 2 lỗi tuần này</div>
+      </div>
+    </div>
+
+    <!-- Mini AI usage chart (last 7 days) -->
+    <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:16px;margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <div style="font-weight:600;font-size:13px">AI Usage — 7 ngày qua</div>
+          <div style="font-size:11px;color:#78716c">Số request theo ngày</div>
+        </div>
+        <a href="/admin/analytics" style="font-size:11px;color:#d97706;text-decoration:none">Xem chi tiết →</a>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:6px;height:60px">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#d97706;border-radius:3px 3px 0 0;width:100%;height:35px"></div>
+          <div style="font-size:9px;color:#a8a29e">T2</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#d97706;border-radius:3px 3px 0 0;width:100%;height:50px"></div>
+          <div style="font-size:9px;color:#a8a29e">T3</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#d97706;border-radius:3px 3px 0 0;width:100%;height:28px"></div>
+          <div style="font-size:9px;color:#a8a29e">T4</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#d97706;border-radius:3px 3px 0 0;width:100%;height:48px"></div>
+          <div style="font-size:9px;color:#a8a29e">T5</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#d97706;border-radius:3px 3px 0 0;width:100%;height:55px"></div>
+          <div style="font-size:9px;color:#a8a29e">T6</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#fcd34d;border-radius:3px 3px 0 0;width:100%;height:20px"></div>
+          <div style="font-size:9px;color:#a8a29e">T7</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="background:#fcd34d;border-radius:3px 3px 0 0;width:100%;height:15px"></div>
+          <div style="font-size:9px;color:#a8a29e">CN</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Existing admin links (compact) -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;background:#fef3c7;border-radius:8px;flex-shrink:0"></div>
+        <div><div style="font-weight:500;font-size:12px">AI Settings</div><div style="color:#78716c;font-size:11px">Cấu hình API key, model</div></div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;background:#dbeafe;border-radius:8px;flex-shrink:0"></div>
+        <div><div style="font-weight:500;font-size:12px">Subscriptions</div><div style="color:#78716c;font-size:11px">Plan & quota</div></div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;background:#fed7aa;border-radius:8px;flex-shrink:0"></div>
+        <div><div style="font-weight:500;font-size:12px">Reminder Logs</div><div style="color:#78716c;font-size:11px">Bot activity</div></div>
+      </div>
+      <div style="background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;background:#f3f4f6;border-radius:8px;flex-shrink:0"></div>
+        <div><div style="font-weight:500;font-size:12px">System Settings</div><div style="color:#78716c;font-size:11px">Plan limits, templates</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:16px">
+  Trang /admin được viết lại: 4 stat cards ở trên, mini bar chart AI usage (CSS), rồi link cards compact bên dưới. Dữ liệu fetch song song server-side. Mini chart dùng CSS (không cần Recharts), chỉ trang /admin/analytics mới cần Recharts.
+</p>
+<p class="subtitle">Phần này có ổn không?</p>

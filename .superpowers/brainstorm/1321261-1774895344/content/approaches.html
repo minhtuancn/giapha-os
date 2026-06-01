@@ -1,0 +1,118 @@
+<h2>Admin Dashboard — Chọn cách tổ chức</h2>
+<p class="subtitle">3 cách bố trí Overview Stats + Analytics</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Stat cards trên trang chủ /admin</h3>
+      <p>Thêm 4 stat cards (Users, Families, AI %, Reminders) ngay trên danh sách link hiện tại. Analytics là trang riêng <code>/admin/analytics</code> với full charts.</p>
+      <div style="margin-top:12px;padding:10px;background:#f8f7f4;border-radius:8px;font-size:12px;color:#666">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div style="background:#fff;border:1px solid #e5e0d8;border-radius:6px;padding:8px;text-align:center">
+            <div style="font-size:18px;font-weight:700;color:#1c1917">42</div>
+            <div style="color:#78716c;font-size:11px">Users</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e0d8;border-radius:6px;padding:8px;text-align:center">
+            <div style="font-size:18px;font-weight:700;color:#1c1917">8</div>
+            <div style="color:#78716c;font-size:11px">Families</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e0d8;border-radius:6px;padding:8px;text-align:center">
+            <div style="font-size:18px;font-weight:700;color:#d97706">73%</div>
+            <div style="color:#78716c;font-size:11px">AI Quota</div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e0d8;border-radius:6px;padding:8px;text-align:center">
+            <div style="font-size:18px;font-weight:700;color:#16a34a">98%</div>
+            <div style="color:#78716c;font-size:11px">Reminder OK</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="background:#fff;border:1px solid #e5e0d8;border-radius:6px;padding:8px;display:flex;align-items:center;gap:8px">
+            <div style="width:32px;height:32px;background:#fef3c7;border-radius:6px"></div>
+            <div><div style="font-weight:500;font-size:12px">AI Settings</div><div style="color:#78716c;font-size:10px">Cấu hình API key...</div></div>
+          </div>
+          <div style="background:#fff;border:1px solid #e5e0d8;border-radius:6px;padding:8px;display:flex;align-items:center;gap:8px">
+            <div style="width:32px;height:32px;background:#dbeafe;border-radius:6px"></div>
+            <div><div style="font-weight:500;font-size:12px">Analytics →</div><div style="color:#78716c;font-size:10px">Biểu đồ chi tiết...</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:8px">
+        <div class="pros"><h4>Ưu</h4><ul><li>Thay đổi nhỏ, không phá vỡ layout hiện tại</li><li>Stats luôn hiện ngay khi vào /admin</li></ul></div>
+        <div class="cons"><h4>Nhược</h4><ul><li>Trang chủ admin dài hơn</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Dashboard overview riêng + Analytics riêng</h3>
+      <p>Trang <code>/admin</code> thành dashboard thực sự: stats + mini charts. <code>/admin/analytics</code> là trang drill-down chi tiết hơn.</p>
+      <div style="margin-top:12px;padding:10px;background:#f8f7f4;border-radius:8px;font-size:12px;color:#666">
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;padding:10px">
+          <div style="font-weight:600;font-size:13px;color:#1c1917;margin-bottom:8px">Super Admin Dashboard</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px">
+            <div style="background:#f5f0eb;border-radius:5px;padding:6px;text-align:center"><div style="font-weight:700;color:#1c1917">42</div><div style="font-size:10px;color:#78716c">Users</div></div>
+            <div style="background:#f5f0eb;border-radius:5px;padding:6px;text-align:center"><div style="font-weight:700;color:#1c1917">8</div><div style="font-size:10px;color:#78716c">Families</div></div>
+            <div style="background:#fef9ee;border-radius:5px;padding:6px;text-align:center"><div style="font-weight:700;color:#d97706">73%</div><div style="font-size:10px;color:#78716c">AI</div></div>
+            <div style="background:#f0fdf4;border-radius:5px;padding:6px;text-align:center"><div style="font-weight:700;color:#16a34a">98%</div><div style="font-size:10px;color:#78716c">Bots</div></div>
+          </div>
+          <div style="background:#f5f0eb;border-radius:5px;padding:6px;margin-bottom:6px">
+            <div style="font-size:10px;color:#78716c;margin-bottom:4px">AI Usage — 30 ngày qua</div>
+            <div style="display:flex;align-items:flex-end;gap:2px;height:30px">
+              <div style="flex:1;background:#d97706;border-radius:2px 2px 0 0;height:40%"></div>
+              <div style="flex:1;background:#d97706;border-radius:2px 2px 0 0;height:60%"></div>
+              <div style="flex:1;background:#d97706;border-radius:2px 2px 0 0;height:45%"></div>
+              <div style="flex:1;background:#d97706;border-radius:2px 2px 0 0;height:80%"></div>
+              <div style="flex:1;background:#d97706;border-radius:2px 2px 0 0;height:55%"></div>
+              <div style="flex:1;background:#d97706;border-radius:2px 2px 0 0;height:90%"></div>
+              <div style="flex:1;background:#d97706;border-radius:2px 2px 0 0;height:70%"></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+            <div style="background:#f5f0eb;border-radius:5px;padding:6px;font-size:10px">→ Analytics đầy đủ</div>
+            <div style="background:#f5f0eb;border-radius:5px;padding:6px;font-size:10px">→ AI Settings</div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:8px">
+        <div class="pros"><h4>Ưu</h4><ul><li>Dashboard thực sự, chuyên nghiệp</li><li>Mini chart ngay trang chủ</li></ul></div>
+        <div class="cons"><h4>Nhược</h4><ul><li>Viết lại trang /admin nhiều hơn</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Tabs trên /admin — Overview | Analytics | Settings</h3>
+      <p>Trang <code>/admin</code> có tabs: <strong>Overview</strong> (stats + links), <strong>Analytics</strong> (charts), <strong>Quick Actions</strong>. Không cần trang analytics riêng.</p>
+      <div style="margin-top:12px;padding:10px;background:#f8f7f4;border-radius:8px;font-size:12px;color:#666">
+        <div style="background:#fff;border:1px solid #e5e0d8;border-radius:8px;overflow:hidden">
+          <div style="display:flex;border-bottom:1px solid #e5e0d8">
+            <div style="padding:6px 12px;background:#1c1917;color:#fff;font-size:11px;font-weight:500">Overview</div>
+            <div style="padding:6px 12px;color:#78716c;font-size:11px">Analytics</div>
+            <div style="padding:6px 12px;color:#78716c;font-size:11px">Quick Actions</div>
+          </div>
+          <div style="padding:10px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px">
+              <div style="background:#f5f0eb;border-radius:5px;padding:6px;text-align:center"><div style="font-weight:700">42</div><div style="font-size:10px;color:#78716c">Users</div></div>
+              <div style="background:#f5f0eb;border-radius:5px;padding:6px;text-align:center"><div style="font-weight:700">8</div><div style="font-size:10px;color:#78716c">Families</div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <div style="background:#f5f0eb;border-radius:4px;padding:5px;font-size:10px;display:flex;justify-content:space-between"><span>AI Settings</span><span>→</span></div>
+              <div style="background:#f5f0eb;border-radius:4px;padding:5px;font-size:10px;display:flex;justify-content:space-between"><span>System Settings</span><span>→</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:8px">
+        <div class="pros"><h4>Ưu</h4><ul><li>Gọn, không cần navigate nhiều trang</li><li>URL /admin duy nhất</li></ul></div>
+        <div class="cons"><h4>Nhược</h4><ul><li>Trang /admin trở nên phức tạp</li><li>Bookmark/share analytics khó hơn</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:16px">Khuyến nghị: <strong>B</strong> — Admin dashboard thực sự với mini chart + trang Analytics riêng để drill-down</p>

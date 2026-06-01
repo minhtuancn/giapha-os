@@ -1,0 +1,7 @@
+{"type":"server-started","port":53042,"host":"0.0.0.0","url_host":"localhost","url":"http://localhost:53042","screen_dir":"/home/dev/giapha-os/.superpowers/brainstorm/1321261-1774895344/content","state_dir":"/home/dev/giapha-os/.superpowers/brainstorm/1321261-1774895344/state"}
+{"type":"screen-added","file":"/home/dev/giapha-os/.superpowers/brainstorm/1321261-1774895344/content/approaches.html"}
+{"type":"screen-added","file":"/home/dev/giapha-os/.superpowers/brainstorm/1321261-1774895344/content/admin-home-design.html"}
+{"type":"screen-added","file":"/home/dev/giapha-os/.superpowers/brainstorm/1321261-1774895344/content/analytics-design.html"}
+{"type":"screen-added","file":"/home/dev/giapha-os/.superpowers/brainstorm/1321261-1774895344/content/management-design.html"}
+{"type":"screen-added","file":"/home/dev/giapha-os/.superpowers/brainstorm/1321261-1774895344/content/waiting-1.html"}
+{"type":"server-stopped","reason":"idle timeout"}

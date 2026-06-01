@@ -36,11 +36,20 @@ export async function GET(request: NextRequest) {
       .select("setting_key, setting_value")
       .execute();
 
+    const SENSITIVE_KEYS = new Set([
+      "api_key_value",
+      "telegram_bot_token",
+      "resend_api_key",
+      "public_share_token",
+    ]);
+
+    const filteredSettings = (settings ?? []).filter(
+      (s: any) => !SENSITIVE_KEYS.has(s.setting_key)
+    );
+
     const settingsMap: Record<string, string | null> = {};
-    if (settings) {
-      for (const s of settings) {
-        settingsMap[(s as { setting_key: string }).setting_key] = (s as { setting_value: string | null }).setting_value;
-      }
+    for (const s of filteredSettings) {
+      settingsMap[(s as { setting_key: string }).setting_key] = (s as { setting_value: string | null }).setting_value;
     }
 
     return jsonResponse(request, {

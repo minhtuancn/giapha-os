@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { getCorsHeaders } from "@/utils/api/cors";
 import * as crypto from "crypto";
 
 /**
@@ -115,6 +116,10 @@ async function checkRateLimit(
   }
 }
 
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
+}
+
 export async function POST(request: NextRequest) {
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || 
@@ -134,6 +139,7 @@ export async function POST(request: NextRequest) {
           status: 429,
           headers: {
             "Retry-After": rateLimit.retryAfter?.toString() || "300",
+            ...getCorsHeaders(request, "POST, OPTIONS"),
           },
         }
       );
@@ -149,7 +155,7 @@ export async function POST(request: NextRequest) {
           error: "Invalid JSON in request body",
           code: "INVALID_JSON",
         },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -162,7 +168,7 @@ export async function POST(request: NextRequest) {
           error: "Invalid email format",
           code: "INVALID_EMAIL",
         },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -172,7 +178,7 @@ export async function POST(request: NextRequest) {
           error: "Invalid password (minimum 8 characters)",
           code: "INVALID_PASSWORD",
         },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -189,7 +195,7 @@ export async function POST(request: NextRequest) {
           error: "Invalid email or password",
           code: "AUTH_FAILED",
         },
-        { status: 401 }
+        { status: 401, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -208,7 +214,7 @@ export async function POST(request: NextRequest) {
           error: "User profile not found",
           code: "PROFILE_NOT_FOUND",
         },
-        { status: 404 }
+        { status: 404, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -219,7 +225,7 @@ export async function POST(request: NextRequest) {
           error: "Account is deactivated",
           code: "ACCOUNT_DISABLED",
         },
-        { status: 403 }
+        { status: 403, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -229,7 +235,7 @@ export async function POST(request: NextRequest) {
           error: `Account status: ${profile.account_status}`,
           code: "ACCOUNT_INACTIVE",
         },
-        { status: 403 }
+        { status: 403, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -245,7 +251,7 @@ export async function POST(request: NextRequest) {
           error: "Failed to generate authentication tokens",
           code: "TOKEN_GENERATION_FAILED",
         },
-        { status: 500 }
+        { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -282,17 +288,18 @@ export async function POST(request: NextRequest) {
           "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
           Pragma: "no-cache",
           Expires: "0",
+          ...getCorsHeaders(request, "POST, OPTIONS"),
         },
       }
     );
   } catch (error) {
     console.error("Login endpoint error:", error);
-    return NextResponse.json(
-      {
-        error: "Internal server error",
-        code: "INTERNAL_ERROR",
-      },
-      { status: 500 }
-    );
+      return NextResponse.json(
+        {
+          error: "Internal server error",
+          code: "INTERNAL_ERROR",
+        },
+        { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") }
+      );
   }
 }

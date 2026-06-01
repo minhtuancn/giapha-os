@@ -72,6 +72,7 @@ import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { checkMemberLimit, checkGenerationLimit } from "@/lib/plan";
+import { parsePagination, buildPaginationMeta } from "@/lib/api/pagination";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
@@ -93,15 +94,26 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = new URL(request.url);
-    const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 10000);
     const SORTABLE_FIELDS = ["created_at", "full_name", "birth_year", "generation", "death_year", "birth_order"];
     const rawOrderBy = url.searchParams.get("order_by") || "created_at";
     const orderBy = SORTABLE_FIELDS.includes(rawOrderBy) ? rawOrderBy : "created_at";
     const orderDir = url.searchParams.get("order_direction") || "asc";
 
+    const { limit, cursorCreatedAt, cursorId } = parsePagination({
+      cursor: url.searchParams.get("cursor") || undefined,
+      limit: parseInt(url.searchParams.get("limit") || "50"),
+    });
+
     const db = getDb();
     const SAFE_FIELDS = "id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, is_in_law, birth_order, generation, other_names, place_of_birth, avatar_url, note, birth_name, common_name, saint_name, religion, religious_title, civil_title, career_description, privacy_level, branch_id, marital_status, occupation_detail, company, position, education_level, school_name, hobbies, created_at, updated_at";
     const query = db.from("persons").select(SAFE_FIELDS);
+
+    if (cursorCreatedAt && cursorId) {
+      const gtOp = orderDir === "desc" ? "lt" : "gt";
+      query.or(
+        `${orderBy}.${gtOp}.${cursorCreatedAt},and(${orderBy}.eq.${cursorCreatedAt},id.${gtOp}.${cursorId})`
+      );
+    }
 
     if (orderDir === "desc") {
       query.order(orderBy, { ascending: false });
@@ -109,15 +121,18 @@ export async function GET(request: NextRequest) {
       query.order(orderBy, { ascending: true });
     }
 
-    const { data: persons, error } = await query.limit(limit).execute();
+    const { data: persons, error } = await query.limit(limit + 1).execute();
 
     if (error) {
       console.error("DB error:", error);
       return errorResponse(request, "Failed to fetch persons", "DB_ERROR", 500);
     }
 
+    const pagination = buildPaginationMeta(persons || [], limit);
+    const data = pagination.hasMore ? (persons || []).slice(0, limit) : (persons || []);
+
     return Response.json(
-      { persons: persons || [] },
+      { persons: data, pagination },
       {
         status: 200,
         headers: {

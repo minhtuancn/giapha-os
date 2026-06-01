@@ -3,7 +3,7 @@ import { createServiceRoleClient } from '@/utils/supabase/api'
 
 function isAuthorized(req: NextRequest): boolean {
   const cronSecret = process.env.CRON_SECRET
-  if (!cronSecret) return true // dev mode — no secret required
+  if (!cronSecret) return false // always require secret
   const auth = req.headers.get('authorization')
   return auth === `Bearer ${cronSecret}`
 }

@@ -22,7 +22,9 @@ const EDITOR_ROUTES = [
 ]
 
 const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'local-dev-secret-change-in-production'
+  process.env.JWT_SECRET || (process.env.NODE_ENV === 'production'
+    ? (() => { throw new Error('JWT_SECRET must be set in production') })()
+    : 'local-dev-secret-change-in-production')
 )
 
 async function verifyLocalToken(token: string): Promise<{ id: string; email: string } | null> {

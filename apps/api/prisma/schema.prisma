@@ -58,6 +58,7 @@ model UserPreferences {
   default_root_person_id String?  @db.Uuid
   default_branch_id      String?  @db.Uuid
   tree_view_mode         String   @default("tree")
+  kinship_region         String?  @map("kinship_region")
   updated_at             DateTime @default(now()) @db.Timestamptz
 
   // Relations
@@ -728,9 +729,10 @@ model Family {
   is_template Boolean   @default(false)
   status      String    @default("active")
   cloned_from String?   @db.Uuid
-  deleted_at  DateTime? @db.Timestamptz
-  created_at  DateTime  @default(now()) @db.Timestamptz
-  updated_at  DateTime  @default(now()) @db.Timestamptz
+  deleted_at    DateTime? @db.Timestamptz
+  kinship_region String   @default("bac") @map("kinship_region")
+  created_at     DateTime  @default(now()) @db.Timestamptz
+  updated_at     DateTime  @default(now()) @db.Timestamptz
 
   members FamilyMember[]
 
@@ -784,6 +786,24 @@ model AiUsageEvent {
   @@index([created_at])
   @@index([request_type])
   @@map("ai_usage_events")
+}
+
+// ============================================================================
+// Kinship Terms (Plan B — 2026-06-01)
+// ============================================================================
+
+model KinshipTerm {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  region      String
+  termKey     String   @map("term_key")
+  maleTerm    String   @map("male_term")
+  femaleTerm  String   @map("female_term")
+  description String?
+  example     String?
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@unique([region, termKey])
+  @@map("kinship_terms")
 }
 
 // ============================================================================

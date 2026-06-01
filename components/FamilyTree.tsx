@@ -189,7 +189,10 @@ export default function FamilyTree({
     level: number = 0,
   ): React.ReactNode => {
     if (visited.has(personId)) return null; // cycle guard
-    visited.add(personId);
+
+    // Clone the visited Set per node so sibling branches don't interfere
+    const nextVisited = new Set(visited);
+    nextVisited.add(personId);
 
     const data = getTreeData(personId);
     if (!data.person) return null;
@@ -227,7 +230,7 @@ export default function FamilyTree({
           <ul>
             {data.children.map((child) => (
               <React.Fragment key={child.id}>
-                {renderTreeNode(child.id, visited, level + 1)}
+                {renderTreeNode(child.id, nextVisited, level + 1)}
               </React.Fragment>
             ))}
           </ul>

@@ -15,6 +15,7 @@ import {
   Bot,
   Languages,
   MapPin,
+  Shield,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,7 @@ const NAV_LINKS = [
   { href: "/admin/ai-settings",   icon: Cpu,        label: "AI Settings",   color: "text-amber-600",   bg: "bg-amber-50" },
   { href: "/admin/reminder-logs", icon: Bell,       label: "Reminders",     color: "text-rose-600",    bg: "bg-rose-50" },
   { href: "/admin/admin-units",   icon: MapPin,     label: "Admin Units",   color: "text-amber-600",   bg: "bg-amber-50" },
+  { href: "/admin/privacy",        icon: Shield,    label: "Privacy",       color: "text-indigo-600",  bg: "bg-indigo-50" },
   { href: "/admin/system-settings", icon: Settings, label: "System",        color: "text-stone-600",   bg: "bg-stone-100" },
 ];
 

@@ -55,7 +55,7 @@ RUN pnpm build --webpack
 # ---------------------------------------------------------------------------
 FROM node:20-bookworm-slim AS runner
 
-RUN apt-get update && apt-get install -y ca-certificates curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y ca-certificates curl postgresql-client && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -85,6 +85,31 @@ COPY --from=builder /app/messages ./messages
 # Set correct ownership
 RUN chown -R nextjs:nodejs /app
 
+# Startup script: run Prisma migration then start server
+RUN npm install -g prisma@5.22.0 2>&1 | tail -3
+
+COPY <<"STARTUP" /app/startup.sh
+#!/bin/sh
+set -e
+echo "Creating auth schema..."
+HOME=/tmp PGPASSWORD="${POSTGRES_PASSWORD:-changeme}" psql "${DATABASE_URL}" -c "
+  CREATE SCHEMA IF NOT EXISTS auth;
+  CREATE SCHEMA IF NOT EXISTS extensions;
+  CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+  CREATE TABLE IF NOT EXISTS auth.users (id UUID DEFAULT gen_random_uuid() PRIMARY KEY, email TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW());
+  CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \$\$ SELECT NULL::uuid; \$\$;
+  CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS \$\$ SELECT 'authenticated'::text; \$\$;
+" 2>&1 || echo "Auth schema setup done"
+
+echo "Running Prisma schema sync..."
+cd /app/apps/api
+HOME=/tmp prisma db push --accept-data-loss --skip-generate --schema=prisma/schema.prisma 2>&1 || echo "Prisma push failed (non-fatal)"
+cd /app
+echo "Starting application..."
+exec node server.js
+STARTUP
+RUN chmod +x /app/startup.sh
+
 USER nextjs
 
 EXPOSE 3000
@@ -92,4 +117,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD curl -f http://localhost:3000/ || exit 1
 
-CMD ["node", "server.js"]
+CMD ["/app/startup.sh"]

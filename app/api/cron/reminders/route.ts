@@ -2,6 +2,52 @@ import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { getDb } from "@/lib/db";
 import { computeEvents } from "@/utils/eventHelpers";
+import { getAnniversarySolarDate } from "@/lib/calendar/lunar";
+
+// ── Lunar anniversary helper ────────────────────────────────────────────────
+
+function getDeathAnniversarySolarDate(
+  person: {
+    death_year?: number | null;
+    death_month?: number | null;
+    death_day?: number | null;
+    lunar_death_year?: number | null;
+    lunar_death_month?: number | null;
+    lunar_death_day?: number | null;
+  },
+  targetYear: number,
+): Date | null {
+  // Path 1: use stored lunar death month/day
+  if (person.lunar_death_month && person.lunar_death_day) {
+    try {
+      const solar = getAnniversarySolarDate(
+        person.lunar_death_month,
+        person.lunar_death_day,
+        targetYear,
+      );
+      return new Date(solar.year, solar.month - 1, solar.day);
+    } catch {
+      // Fall through to Path 2
+    }
+  }
+
+  // Path 2: derive lunar from solar death date
+  if (person.death_year && person.death_month && person.death_day) {
+    try {
+      const { Solar } = require("lunar-javascript") as typeof import("lunar-javascript");
+      const solarObj = Solar.fromYmd(person.death_year, person.death_month, person.death_day);
+      const lunarObj = solarObj.getLunar();
+      const lMonth = Math.abs(lunarObj.getMonth());
+      const lDay = lunarObj.getDay();
+      const solar = getAnniversarySolarDate(lMonth, lDay, targetYear);
+      return new Date(solar.year, solar.month - 1, solar.day);
+    } catch {
+      // Fall through
+    }
+  }
+
+  return null;
+}
 
 // ── Auth helper ────────────────────────────────────────────────────────────
 
@@ -211,7 +257,7 @@ export async function GET(request: NextRequest) {
     const { data: persons, error: personsError } = await db
       .from("persons")
       .select(
-        "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased",
+        "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, is_deceased",
       )
       .execute();
 

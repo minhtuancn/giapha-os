@@ -37,6 +37,7 @@ interface EventsListProps {
     lunar_death_year: number | null;
     lunar_death_month: number | null;
     lunar_death_day: number | null;
+    lunar_death_is_leap_month: boolean;
     is_deceased: boolean;
   }[];
   customEvents?: CustomEventRecord[];

@@ -14,7 +14,7 @@ jest.mock("@/components/DashboardContext", () => ({
 }));
 
 jest.mock("@/utils/eventHelpers", () => ({
-  computeEvents: jest.fn(() => []),
+  computeEvents: jest.fn(),
   CustomEventRecord: {},
   FamilyEvent: {},
 }));
@@ -74,7 +74,7 @@ const mockEvents = [
 describe("EventsList", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    const { computeEvents } = require("@/utils/eventHelpers");
+    const { computeEvents } = jest.requireMock("@/utils/eventHelpers") as { computeEvents: jest.Mock };
     computeEvents.mockReturnValue(mockEvents);
   });
 

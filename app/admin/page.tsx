@@ -13,6 +13,7 @@ import {
   CreditCard,
   ChevronRight,
   Bot,
+  Languages,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -75,6 +76,7 @@ const NAV_LINKS = [
   { href: "/admin/users",         icon: Users,      label: "Users",         color: "text-indigo-600",  bg: "bg-indigo-50" },
   { href: "/admin/families",      icon: TreePine,   label: "Families",      color: "text-green-600",   bg: "bg-green-50" },
   { href: "/admin/bots",          icon: Bot,        label: "Bots",          color: "text-orange-600",  bg: "bg-orange-50" },
+  { href: "/admin/kinship-terms", icon: Languages,  label: "Kinship Terms", color: "text-teal-600",   bg: "bg-teal-50" },
   { href: "/admin/analytics",     icon: BarChart3,  label: "Analytics",     color: "text-purple-600",  bg: "bg-purple-50" },
   { href: "/admin/subscriptions", icon: CreditCard, label: "Subscriptions", color: "text-blue-600",    bg: "bg-blue-50" },
   { href: "/admin/ai-settings",   icon: Cpu,        label: "AI Settings",   color: "text-amber-600",   bg: "bg-amber-50" },

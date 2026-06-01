@@ -67,7 +67,7 @@ export default async function DashboardLaunchpad() {
   const { data: persons } = await supabase
     .from("persons")
     .select(
-      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, is_deceased, gender, created_at, avatar_url",
+      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, is_deceased, gender, created_at, avatar_url",
     );
 
   const { data: customEvents } = await supabase

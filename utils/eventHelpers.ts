@@ -1,5 +1,4 @@
 import { Lunar, Solar } from "lunar-javascript";
-import { getAnniversarySolarDate } from "@/lib/calendar/lunar";
 
 export type EventType = "birthday" | "death_anniversary" | "custom_event";
 
@@ -46,8 +45,8 @@ function nextSolarForLunar(
   lunarMonth: number,
   lunarDay: number,
   fromDate: Date,
+  isLeapMonth: boolean = false,
 ): Date | null {
-  // Derive the current lunar year by converting today's solar date to lunar
   const todaySolar = Solar.fromYmd(
     fromDate.getFullYear(),
     fromDate.getMonth() + 1,
@@ -55,21 +54,20 @@ function nextSolarForLunar(
   );
   const currentLunarYear = todaySolar.getLunar().getYear();
 
-  // Try this lunar year and the next two (to handle leap months & edge cases)
-   
+  const monthValue = isLeapMonth ? -lunarMonth : lunarMonth;
   const LunarClass = Lunar as any;
   for (let offset = 0; offset <= 2; offset++) {
     try {
       const l = LunarClass.fromYmd(
         currentLunarYear + offset,
-        lunarMonth,
+        monthValue,
         lunarDay,
       );
       const s = l.getSolar();
       const candidate = new Date(s.getYear(), s.getMonth() - 1, s.getDay());
       if (candidate >= fromDate) return candidate;
     } catch {
-      // lunar date may not exist in this year (e.g., leap month); try next
+      // lunar date may not exist in this year; try next
     }
   }
   return null;
@@ -93,6 +91,7 @@ export function computeEvents(
     lunar_death_year: number | null;
     lunar_death_month: number | null;
     lunar_death_day: number | null;
+    lunar_death_is_leap_month: boolean;
     is_deceased: boolean;
   }[],
   customEvents: CustomEventRecord[] = []
@@ -135,16 +134,10 @@ export function computeEvents(
         let next: Date | null = null;
 
         if (p.lunar_death_month && p.lunar_death_day) {
-          // Prefer stored lunar death fields
+          // Prefer stored lunar death fields with leap-month support
           lunarMonth = p.lunar_death_month;
           lunarDay = p.lunar_death_day;
-          const thisYear = today.getFullYear();
-          const solarAnniv = getAnniversarySolarDate(lunarMonth, lunarDay, thisYear);
-          next = new Date(solarAnniv.year, solarAnniv.month - 1, solarAnniv.day);
-          if (next < today) {
-            const nextSolarAnniv = getAnniversarySolarDate(lunarMonth, lunarDay, thisYear + 1);
-            next = new Date(nextSolarAnniv.year, nextSolarAnniv.month - 1, nextSolarAnniv.day);
-          }
+          next = nextSolarForLunar(lunarMonth, lunarDay, today, p.lunar_death_is_leap_month);
         } else {
           // Fall back: convert solar death date to lunar
           const deathYear = p.death_year ?? new Date().getFullYear();

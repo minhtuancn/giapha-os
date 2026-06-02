@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, ChevronDown, Compass, GitCommitVertical, History, Info, Landmark, Map, Network, Settings, Settings2, Shield, Star, UserCircle } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -97,6 +98,15 @@ export default function HeaderMenu() {
               >
                 <Landmark className="size-4" />
                 Bản đồ mộ phần
+              </Link>
+
+              <Link
+                href="/dashboard/gallery"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-stone-700 transition-colors"
+              >
+                <ImageIcon className="size-4" />
+                Thư viện
               </Link>
 
               <Link

@@ -62,7 +62,7 @@ export default function MarketingHomepage({ t, tp }: MarketingHomepageProps) {
             {t("feature1Desc")}
           </p>
           <Link
-            href="/register"
+            href="/login"
             className="group inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-2xl shadow-lg shadow-amber-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
           >
             {tp("startFree")}

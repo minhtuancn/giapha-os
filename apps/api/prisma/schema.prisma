@@ -862,3 +862,29 @@ model TuViChart {
   @@index([familyId])
   @@map("tuvi_charts")
 }
+
+// ============================================================================
+// Gallery (v2.4.0)
+// ============================================================================
+
+model GalleryItem {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familyId    String    @map("family_id") @db.Uuid
+  uploadedBy  String    @map("uploaded_by") @db.Uuid
+  title       String    @default("")
+  description String    @default("")
+  filename    String
+  storagePath String    @map("storage_path")
+  mimeType    String    @default("image/jpeg") @map("mime_type")
+  fileSize    Int       @default(0) @map("file_size")
+  width       Int       @default(0)
+  height      Int       @default(0)
+  eventDate   DateTime? @map("event_date") @db.Date
+  tags        String[]  @default([])
+  isPublic    Boolean   @default(false) @map("is_public")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([familyId])
+  @@map("gallery_items")
+}

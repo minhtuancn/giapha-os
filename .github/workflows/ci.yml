@@ -6,18 +6,28 @@ on:
   pull_request:
     branches: [main]
 
-env:
-  NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy-key
-
 jobs:
-  lint-and-test:
-    name: Lint & Test
+  quality:
+    name: Quality Check
     runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: giapha
+          POSTGRES_PASSWORD: changeme
+          POSTGRES_DB: giapha_os
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -27,42 +37,45 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run lint
-        run: pnpm lint
-        continue-on-error: true
-
       - name: Generate Prisma client
         run: cd apps/api && npx prisma generate
+        env:
+          DATABASE_URL: postgresql://giapha:changeme@localhost:5432/giapha_os
 
-      - name: Run tests
+      - name: Push Prisma schema
+        run: cd apps/api && npx prisma db push --accept-data-loss --skip-generate
+        env:
+          DATABASE_URL: postgresql://giapha:changeme@localhost:5432/giapha_os
+          DIRECT_URL: postgresql://giapha:changeme@localhost:5432/giapha_os
+
+      - name: Lint
+        run: pnpm lint
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy
+          AUTH_PROVIDER: local
+          JWT_SECRET: ci-test-secret-key
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy
+          AUTH_PROVIDER: local
+          JWT_SECRET: ci-test-secret-key
+
+      - name: Test
         run: pnpm test
-
-      - name: Run build
-        run: pnpm build
-
-  docker-build:
-    name: Docker Build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: false
-          build-args: |
-            NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co
-            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=dummy-key
+        env:
+          DATABASE_URL: postgresql://giapha:changeme@localhost:5432/giapha_os
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy
+          AUTH_PROVIDER: local
+          JWT_SECRET: ci-test-secret-key
+          DB_PROVIDER: supabase

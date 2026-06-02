@@ -842,3 +842,26 @@ model Commune {
   @@index([provinceId])
   @@map("communes")
 }
+
+// ============================================================================
+// Tử Vi Charts (v2.3.0)
+// ============================================================================
+
+model TuViChart {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  memberId     String    @map("member_id") @db.Uuid
+  familyId     String?   @map("family_id") @db.Uuid
+  chartData    Json      @map("chart_data") @db.JsonB
+  chartHash    String    @map("chart_hash")
+  aiAnalysis   Json?     @map("ai_analysis") @db.JsonB
+  aiAnalysisAt DateTime? @map("ai_analysis_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  member Person  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  family Family? @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId])
+  @@index([familyId])
+  @@map("tuvi_charts")
+}

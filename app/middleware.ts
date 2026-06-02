@@ -11,6 +11,9 @@ const PUBLIC_ROUTES = [
   '/public',
   '/join',
   '/memorial',
+  '/about',
+  '/docs',
+  '/families',
 ]
 
 const ADMIN_ROUTES = ['/dashboard/users', '/dashboard/settings/bots']

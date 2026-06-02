@@ -62,7 +62,7 @@ test.describe('B. Auth API', () => {
 
   test('B1. Login → tokens', async ({ request }) => {
     const r = await request.post(`${BASE}/api/v1/auth/login`, {
-      data: { email: 'vietkeynet@gmail.com', password: 'Vkn@1234561' },
+      data: { email: 'admin@giapha.test', password: 'admin12345' },
     });
     expect(r.status()).toBe(200);
     const b = await r.json();
@@ -72,7 +72,7 @@ test.describe('B. Auth API', () => {
 
   test('B2. Refresh token', async ({ request }) => {
     const login = await (await request.post(`${BASE}/api/v1/auth/login`, {
-      data: { email: 'vietkeynet@gmail.com', password: 'Vkn@1234561' },
+      data: { email: 'admin@giapha.test', password: 'admin12345' },
     })).json();
     const r = await request.post(`${BASE}/api/v1/auth/refresh`, {
       data: { refresh_token: login.refresh_token },
@@ -107,7 +107,7 @@ test.describe('C. Backend API', () => {
   // Get token from stored cookies
   async function getAuthHeader(request: any): Promise<Record<string, string>> {
     const r = await request.post(`${BASE}/api/v1/auth/login`, {
-      data: { email: 'vietkeynet@gmail.com', password: 'Vkn@1234561' },
+      data: { email: 'admin@giapha.test', password: 'admin12345' },
     });
     const { access_token } = await r.json();
     return { Authorization: `Bearer ${access_token}` };

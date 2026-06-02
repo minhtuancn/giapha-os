@@ -4,8 +4,8 @@ const BASE = 'http://localhost:3501';
 
 async function login(page: any) {
   await page.goto(`${BASE}/login`);
-  await page.fill('input[name="email"]', 'vietkeynet@gmail.com');
-  await page.fill('input[name="password"]', 'Vkn@1234561');
+  await page.fill('input[name="email"]', 'admin@giapha.test');
+  await page.fill('input[name="password"]', 'admin12345');
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/dashboard/, { timeout: 20000 });
 }
@@ -118,7 +118,7 @@ test.describe('Real Data Verification', () => {
 
   test('8. API returns correct data', async ({ request }) => {
     const login = await request.post(`${BASE}/api/v1/auth/login`, {
-      data: { email: 'vietkeynet@gmail.com', password: 'Vkn@1234561' },
+      data: { email: 'admin@giapha.test', password: 'admin12345' },
     });
     const { access_token } = await login.json();
     const h = { Authorization: `Bearer ${access_token}` };

@@ -6,7 +6,7 @@ let USER_ID = '';
 
 test.beforeAll(async ({ request }) => {
   const resp = await request.post(`${BASE}/api/v1/auth/login`, {
-    data: { email: 'vietkeynet@gmail.com', password: 'Vkn@1234561' },
+    data: { email: 'admin@giapha.test', password: 'admin12345' },
   });
   const body = await resp.json();
   TOKEN = body.access_token;
@@ -21,7 +21,7 @@ test.describe('D. Backend API Tests', () => {
 
   test('D1. Auth - Login returns valid tokens', async ({ request }) => {
     const resp = await request.post(`${BASE}/api/v1/auth/login`, {
-      data: { email: 'vietkeynet@gmail.com', password: 'Vkn@1234561' },
+      data: { email: 'admin@giapha.test', password: 'admin12345' },
     });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
@@ -35,7 +35,7 @@ test.describe('D. Backend API Tests', () => {
   test('D2. Auth - Refresh token', async ({ request }) => {
     // First login to get refresh token
     const loginResp = await request.post(`${BASE}/api/v1/auth/login`, {
-      data: { email: 'vietkeynet@gmail.com', password: 'Vkn@1234561' },
+      data: { email: 'admin@giapha.test', password: 'admin12345' },
     });
     const { refresh_token } = await loginResp.json();
 

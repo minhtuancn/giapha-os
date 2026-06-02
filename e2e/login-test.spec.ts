@@ -24,8 +24,8 @@ test.describe('Gia Phả OS - Full UI Test', () => {
     await page.goto(`${BASE_URL}/login`);
 
     // Fill in credentials
-    await page.fill('input[name="email"]', 'vietkeynet@gmail.com');
-    await page.fill('input[name="password"]', 'Vkn@1234561');
+    await page.fill('input[name="email"]', 'admin@giapha.test');
+    await page.fill('input[name="password"]', 'admin12345');
     await page.screenshot({ path: 'e2e/screenshots/03-login-filled.png', fullPage: true });
 
     // Click login button
@@ -51,8 +51,8 @@ test.describe('Gia Phả OS - Full UI Test', () => {
   test('4. Dashboard after login', async ({ page }) => {
     // Login first
     await page.goto(`${BASE_URL}/login`);
-    await page.fill('input[name="email"]', 'vietkeynet@gmail.com');
-    await page.fill('input[name="password"]', 'Vkn@1234561');
+    await page.fill('input[name="email"]', 'admin@giapha.test');
+    await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
     await page.waitForURL(/\/(dashboard|onboarding)/, { timeout: 15000 });
 
@@ -73,8 +73,8 @@ test.describe('Gia Phả OS - Full UI Test', () => {
   test('5. Navigate dashboard pages', async ({ page }) => {
     // Login
     await page.goto(`${BASE_URL}/login`);
-    await page.fill('input[name="email"]', 'vietkeynet@gmail.com');
-    await page.fill('input[name="password"]', 'Vkn@1234561');
+    await page.fill('input[name="email"]', 'admin@giapha.test');
+    await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
     await page.waitForURL(/\/(dashboard|onboarding)/, { timeout: 15000 });
 

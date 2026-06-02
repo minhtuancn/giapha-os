@@ -1,6 +1,6 @@
 import { test as setup } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3501';
+const BASE_URL = 'http://localhost:8765';
 
 setup('authenticate', async ({ page }) => {
   await page.goto(`${BASE_URL}/login`);

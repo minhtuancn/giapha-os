@@ -7,4 +7,5 @@ export {
   sinhKhac, ngayThangNamCanChi, canChiNgay, timHoaLinh, timThienKhoi,
   timThienQuanThienPhuc, timCoThan, timThienMa, timPhaToai, timTriet, timLuuTru,
 } from './amduong'
+export { cached, setCache, clearCache, getCacheSize } from './cache'
 export * from './types'

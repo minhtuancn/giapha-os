@@ -1,17 +1,10 @@
 // Zalo OA webhook signature verification using HMAC-SHA256.
 // Set ZALO_OA_SECRET env var (your OA App Secret from Zalo Developer Console).
 // If not set, signature verification is skipped (dev/migration mode).
-import { createClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
 import { sendZaloGroupMessage } from "@/utils/bot/zalo";
-
-function getServiceSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  );
-}
 
 interface ZaloEvent {
   event_name: string;
@@ -64,10 +57,10 @@ export async function POST(req: NextRequest) {
 
     if (!senderId) return NextResponse.json({ ok: true });
 
-    const supabase = getServiceSupabase();
+    const db = getDb();
 
     // Find active Zalo bot by OA ID (app_id matches zalo_oa_id)
-    const { data: bot } = await supabase
+    const { data: bot } = await db
       .from("branch_bots")
       .select("*")
       .eq("platform", "zalo")
@@ -114,12 +107,13 @@ export async function POST(req: NextRequest) {
       const next30 = new Date(today);
       next30.setDate(next30.getDate() + 30);
 
-      const { data: persons } = await supabase
+      const { data: persons } = await db
         .from("persons")
         .select("full_name, death_month, death_day, death_year")
         .not("death_year", "is", null)
         .not("death_month", "is", null)
-        .not("death_day", "is", null);
+        .not("death_day", "is", null)
+        .execute();
 
       if (!persons || persons.length === 0) {
         await sendZaloGroupMessage(bot.bot_token, senderId, "📅 Không có lịch giỗ trong 30 ngày tới.");
@@ -155,12 +149,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (text.startsWith("/sukien")) {
-      const { data: events } = await supabase
+      const { data: events } = await db
         .from("family_events")
         .select("title, event_date, event_type, location")
         .gte("event_date", new Date().toISOString().split("T")[0])
         .order("event_date")
-        .limit(5);
+        .limit(5)
+        .execute();
 
       if (!events || events.length === 0) {
         await sendZaloGroupMessage(bot.bot_token, senderId, "📅 Không có sự kiện họ tộc sắp tới.");
@@ -179,11 +174,12 @@ export async function POST(req: NextRequest) {
 
     if (text.startsWith("/giapha ")) {
       const query = text.replace("/giapha ", "").trim();
-      const { data: found } = await supabase
+      const { data: found } = await db
         .from("persons")
         .select("full_name, birth_year, death_year, generation")
         .ilike("full_name", `%${query}%`)
-        .limit(5);
+        .limit(5)
+        .execute();
 
       if (!found || found.length === 0) {
         await sendZaloGroupMessage(
@@ -219,7 +215,6 @@ export async function POST(req: NextRequest) {
           text,
           date: Math.floor(Date.now() / 1000),
         },
-        supabase,
       );
     } else {
       await sendZaloGroupMessage(

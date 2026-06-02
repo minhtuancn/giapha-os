@@ -1,6 +1,6 @@
 "use server";
 
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { getDb } from "@/lib/db";
 import { sendTelegramMessage } from "@/utils/bot/telegram";
 import type { TelegramMessage } from "@/utils/bot/telegram";
 import { checkRateLimit } from "@/utils/bot/rateLimiter";
@@ -10,15 +10,17 @@ interface AIMessage {
   content: string;
 }
 
-async function getPlatformAIKey(supabase: SupabaseClient): Promise<{
+async function getPlatformAIKey(): Promise<{
   apiKey: string;
   model: string;
   baseUrl: string;
 } | null> {
-  const { data } = await supabase
+  const db = getDb();
+  const { data } = await db
     .from("family_settings")
     .select("setting_key, setting_value")
-    .in("setting_key", ["platform_ai_api_key", "platform_ai_model", "platform_ai_base_url"]);
+    .in("setting_key", ["platform_ai_api_key", "platform_ai_model", "platform_ai_base_url"])
+    .execute();
 
   const map = Object.fromEntries(
     (data ?? []).map((r: { setting_key: string; setting_value: string | null }) => [
@@ -36,30 +38,33 @@ async function getPlatformAIKey(supabase: SupabaseClient): Promise<{
 }
 
 async function buildBranchContext(
-  supabase: SupabaseClient,
   branchId: string,
   botSystemPrompt: string | null,
 ): Promise<string> {
-  const { data: branch } = await supabase
+  const db = getDb();
+  const { data: branch } = await db
     .from("branches")
     .select("name, description")
     .eq("id", branchId)
     .single();
 
-  const { count: totalCount } = await supabase
-    .from("persons")
-    .select("*", { count: "exact", head: true });
-
-  const { count: livingCount } = await supabase
+  const { count: totalCount } = await db
     .from("persons")
     .select("*", { count: "exact", head: true })
-    .is("death_year", null);
+    .execute();
 
-  const { data: ancestors } = await supabase
+  const { count: livingCount } = await db
+    .from("persons")
+    .select("*", { count: "exact", head: true })
+    .is("death_year", null)
+    .execute();
+
+  const { data: ancestors } = await db
     .from("persons")
     .select("full_name, birth_year, death_year, generation")
     .order("generation", { ascending: true })
-    .limit(10);
+    .limit(10)
+    .execute();
 
   const ancestorList = (ancestors ?? [])
     .map(
@@ -160,7 +165,6 @@ export async function handleAIChat(
   bot: BranchBot,
   chatId: number | string,
   message: TelegramMessage,
-  supabase: SupabaseClient,
 ): Promise<void> {
   try {
     let apiKey: string;
@@ -172,7 +176,7 @@ export async function handleAIChat(
       model = bot.ai_model ?? "gpt-4o-mini";
       baseUrl = bot.ai_base_url ?? getDefaultBaseUrl(bot.ai_provider ?? "openai");
     } else {
-      const platformConfig = await getPlatformAIKey(supabase);
+      const platformConfig = await getPlatformAIKey();
       if (!platformConfig) {
         await sendTelegramMessage(
           bot.bot_token,
@@ -193,20 +197,21 @@ export async function handleAIChat(
       return;
     }
 
-    const { data: history } = await supabase
+    const db = getDb();
+    const { data: history } = await db
       .from("bot_conversations")
       .select("role, content")
       .eq("branch_bot_id", bot.id)
       .eq("telegram_chat_id", String(chatId))
       .order("created_at", { ascending: false })
-      .limit(10);
+      .limit(10)
+      .execute();
 
     const recentHistory: AIMessage[] = (history ?? [])
       .reverse()
       .map((h) => ({ role: h.role as "user" | "assistant", content: h.content }));
 
     const systemContent = await buildBranchContext(
-      supabase,
       bot.branch_id,
       bot.ai_system_prompt ?? null,
     );
@@ -221,7 +226,7 @@ export async function handleAIChat(
 
     await sendTelegramMessage(bot.bot_token, chatId, reply);
 
-    await supabase.from("bot_conversations").insert([
+    await db.from("bot_conversations").insert([
       {
         branch_bot_id: bot.id,
         telegram_chat_id: String(chatId),
@@ -238,7 +243,7 @@ export async function handleAIChat(
         content: reply,
         tokens_used: tokensUsed,
       },
-    ]);
+    ]).execute();
   } catch (e) {
     console.error("AI chat error:", e);
     try {

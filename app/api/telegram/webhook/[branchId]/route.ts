@@ -1,15 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
 import type { TelegramUpdate } from "@/utils/bot/telegram";
 import { sendTelegramMessage } from "@/utils/bot/telegram";
-
-// Use service role to bypass RLS for webhook processing
-function getServiceSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  );
-}
 
 export async function POST(
   req: NextRequest,
@@ -18,10 +10,10 @@ export async function POST(
   try {
     const { branchId } = await params;
 
-    const supabase = getServiceSupabase();
+    const db = getDb();
 
     // Load bot config for this branch (needed for secret_token verification)
-    const { data: bot } = await supabase
+    const { data: bot } = await db
       .from("branch_bots")
       .select("*")
       .eq("branch_id", branchId)
@@ -71,12 +63,13 @@ export async function POST(
       const next30 = new Date(today);
       next30.setDate(next30.getDate() + 30);
 
-      const { data: persons } = await supabase
+      const { data: persons } = await db
         .from("persons")
         .select("full_name, death_month, death_day, death_year")
         .not("death_year", "is", null)
         .not("death_month", "is", null)
-        .not("death_day", "is", null);
+        .not("death_day", "is", null)
+        .execute();
 
       if (!persons || persons.length === 0) {
         await sendTelegramMessage(bot.bot_token, chatId, "📅 Không có lịch giỗ trong 30 ngày tới.");
@@ -112,12 +105,13 @@ export async function POST(
     }
 
     if (text.startsWith("/sukien")) {
-      const { data: events } = await supabase
+      const { data: events } = await db
         .from("family_events")
         .select("title, event_date, event_type, location")
         .gte("event_date", new Date().toISOString().split("T")[0])
         .order("event_date")
-        .limit(5);
+        .limit(5)
+        .execute();
 
       if (!events || events.length === 0) {
         await sendTelegramMessage(bot.bot_token, chatId, "📅 Không có sự kiện họ tộc sắp tới.");
@@ -136,11 +130,12 @@ export async function POST(
 
     if (text.startsWith("/giapha ")) {
       const query = text.replace("/giapha ", "").trim();
-      const { data: found } = await supabase
+      const { data: found } = await db
         .from("persons")
         .select("full_name, birth_year, death_year, generation")
         .ilike("full_name", `%${query}%`)
-        .limit(5);
+        .limit(5)
+        .execute();
 
       if (!found || found.length === 0) {
         await sendTelegramMessage(
@@ -166,7 +161,7 @@ export async function POST(
     if (bot.ai_enabled) {
       // Dynamically import to avoid loading AI deps for non-AI requests
       const { handleAIChat } = await import("@/utils/bot/aiClient");
-      await handleAIChat(bot, chatId, message, supabase);
+      await handleAIChat(bot, chatId, message);
     } else {
       await sendTelegramMessage(
         bot.bot_token,

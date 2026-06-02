@@ -4,8 +4,8 @@ import { getDb } from "@/lib/db";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-// Keep getSupabase for backward compatibility — some files may still need it
-// Will be removed once all direct Supabase calls are migrated
+// getSupabase is used by files that need auth operations (getUser, etc.)
+// which the DatabaseAdapter does not cover.
 export const getSupabase = cache(async () => {
   const { createClient } = await import("@/utils/supabase/server");
   const cookieStore = await cookies();

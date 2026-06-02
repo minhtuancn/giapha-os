@@ -1,12 +1,5 @@
 "use server";
-import { createClient } from "@supabase/supabase-js";
-
-function getServiceSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  );
-}
+import { getDb } from "@/lib/db";
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -23,10 +16,10 @@ export interface RateLimitResult {
 export async function checkRateLimit(isByok: boolean): Promise<RateLimitResult> {
   if (isByok) return { allowed: true };
 
-  const supabase = getServiceSupabase();
+  const db = getDb();
 
   // Atomic check-and-increment via database function (prevents race condition)
-  const { data, error } = await supabase.rpc("check_and_increment_ai_quota");
+  const { data, error } = await db.rpc("check_and_increment_ai_quota");
 
   if (!error && data && Array.isArray(data) && data.length > 0) {
     const row = data[0] as { allowed: boolean; remaining: number; reason: string | null };
@@ -38,9 +31,9 @@ export async function checkRateLimit(isByok: boolean): Promise<RateLimitResult> 
   }
 
   // Fallback: non-atomic path (used before RPC is deployed)
-  console.warn("[rateLimiter] RPC check_and_increment_ai_quota unavailable, using fallback:", error?.message);
+  console.warn("[rateLimiter] RPC check_and_increment_ai_quota unavailable, using fallback:", error);
 
-  const { data: sub } = await supabase
+  const { data: sub } = await db
     .from("subscriptions")
     .select("*")
     .eq("is_active", true)
@@ -63,10 +56,11 @@ export async function checkRateLimit(isByok: boolean): Promise<RateLimitResult> 
     };
   }
 
-  await supabase
+  await db
     .from("subscriptions")
     .update({ ai_requests_used: sub.ai_requests_used + 1 })
-    .eq("id", sub.id);
+    .eq("id", sub.id)
+    .execute();
 
   return { allowed: true, remaining: sub.ai_requests_limit - sub.ai_requests_used - 1 };
 }

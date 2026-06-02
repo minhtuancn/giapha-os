@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, ChevronDown, GitCommitVertical, History, Info, Landmark, Map, Network, Settings, Settings2, Shield, Star, UserCircle } from "lucide-react";
+import { Calendar, ChevronDown, Compass, GitCommitVertical, History, Info, Landmark, Map, Network, Settings, Settings2, Shield, Star, UserCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -106,6 +106,15 @@ export default function HeaderMenu() {
               >
                 <Star className="size-4" />
                 Tử Vi
+              </Link>
+
+              <Link
+                href="/dashboard/fengshui"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
+              >
+                <Compass className="size-4" />
+                Phong Thủy
               </Link>
 
               <Link

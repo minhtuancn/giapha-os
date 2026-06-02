@@ -7,7 +7,7 @@ export async function DELETE(
 ) {
   const { id } = await params
   const db = getDb()
-  const { data, error } = await db
+  const { error } = await db
     .from('gallery_items')
     .delete()
     .eq('id', id)

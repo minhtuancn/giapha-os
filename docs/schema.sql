@@ -2,6 +2,10 @@
 -- GIAPHA-OS DATABASE SCHEMA
 -- ==========================================
 
+-- NOTE: This schema is for Supabase deployments.
+-- For self-hosted deployments, Prisma manages the schema automatically.
+-- See docs/DATABASE_SCHEMA.md for the reference documentation.
+
 -- NOTE: v1.9.3 added: persons.occupation_detail, company, position, education_level,
 -- school_name, achievements, hobbies, last_words, social_links, address, email
 -- grave_records.grave_type (standard/prepared)

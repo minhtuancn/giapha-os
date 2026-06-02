@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 
 const FamilyTree = dynamic(() => import("@/components/FamilyTree"));
 const MindmapTree = dynamic(() => import("@/components/MindmapTree"));
+const BubbleMapTree = dynamic(() => import("@/components/BubbleMapTree"));
 
 interface DashboardViewsProps {
   persons: Person[];
@@ -98,6 +99,21 @@ export default function DashboardViews({
               relationships={relationships}
               roots={roots}
               canEdit={canEdit}
+            />
+          )}
+          {currentView === "bubble" && (
+            <BubbleMapTree
+              members={persons.map(p => ({
+                id: p.id,
+                hoten: p.full_name,
+                nam_sinh: p.birth_year ?? undefined,
+                nam_mat: p.death_year ?? undefined,
+                gioi_tinh: p.gender === 'female' ? 'Nữ' : p.gender === 'male' ? 'Nam' : 'Khác',
+                avatar_url: p.avatar_url ?? undefined,
+              }))}
+              links={relationships
+                .filter(r => r.type === 'biological_child' || r.type === 'adopted_child')
+                .map(r => ({ source: r.person_a, target: r.person_b }))}
             />
           )}
         </div>

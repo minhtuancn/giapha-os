@@ -1,0 +1,53 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+
+export default function GioHoangDao({ date: initialDate }: { date?: string }) {
+  const [date, setDate] = useState(initialDate || new Date().toISOString().split('T')[0])
+  const [data, setData] = useState<{ hoangDao: any[]; hacDao: any[] } | null>(null)
+
+  useEffect(() => {
+    fetch(`/api/v1/calendar/hoang-dao?date=${date}`)
+      .then(r => r.json())
+      .then(d => setData(d))
+      .catch(() => setData(null))
+  }, [date])
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <label className="text-sm font-medium">Ngày:</label>
+        <input
+          type="date"
+          value={date}
+          onChange={e => setDate(e.target.value)}
+          className="border rounded px-2 py-1 text-sm"
+        />
+      </div>
+      {data && (
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+            <h4 className="text-sm font-bold text-green-700 mb-2">🟢 Hoàng Đạo ({data.hoangDao?.length || 0} giờ)</h4>
+            <div className="space-y-1">
+              {data.hoangDao?.map((h: any, i: number) => (
+                <div key={i} className="text-xs text-green-800">
+                  <span className="font-medium">{h.khung}:</span> {h.sao} — {h.gio}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="bg-red-50 rounded-lg p-3 border border-red-200">
+            <h4 className="text-sm font-bold text-red-700 mb-2">🔴 Hắc Đạo ({data.hacDao?.length || 0} giờ)</h4>
+            <div className="space-y-1">
+              {data.hacDao?.map((h: any, i: number) => (
+                <div key={i} className="text-xs text-red-800">
+                  <span className="font-medium">{h.khung}:</span> {h.sao} — {h.gio}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

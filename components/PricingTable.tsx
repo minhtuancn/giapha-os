@@ -66,7 +66,7 @@ export default function PricingTable({ t }: PricingTableProps) {
         </ul>
 
         <Link
-          href="/register"
+          href="/login"
           className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
         >
           {t("startFree")}

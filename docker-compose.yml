@@ -39,6 +39,8 @@ services:
         NEXT_PUBLIC_APP_VERSION: ${NEXT_PUBLIC_APP_VERSION:-}
         NEXT_PUBLIC_AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
     restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8765}:3000"
     expose:
       - "3000"
     environment:
@@ -117,7 +119,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-giapha}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
     ports:
-      - "${DB_PORT:-5433}:5432"
+      - "${DB_PORT:-9876}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -139,7 +141,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-giapha_minio}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
     ports:
-      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+      - "${MINIO_CONSOLE_PORT:-9003}:9001"
     volumes:
       - minio_data:/data
     healthcheck:

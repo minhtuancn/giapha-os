@@ -49,6 +49,7 @@ export function dichCung(cungBanDau: number, ...args: number[]): number {
     result += delta
   }
   result %= 12
+  if (result < 0) result += 12
   if (result === 0) result = 12
   return result
 }

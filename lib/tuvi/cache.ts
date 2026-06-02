@@ -3,7 +3,7 @@ type CacheEntry<T> = { data: T; expiresAt: number }
 const store = new Map<string, CacheEntry<unknown>>()
 const DEFAULT_TTL_MS = 30 * 60 * 1000 // 30 minutes
 
-export function cached<T>(key: string, ttlMs = DEFAULT_TTL_MS): T | null {
+export function cached<T>(key: string, _ttlMs?: number): T | null {
   const entry = store.get(key)
   if (!entry) return null
   if (Date.now() > entry.expiresAt) {

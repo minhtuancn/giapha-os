@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 interface ApiKey {
   id: string
@@ -23,15 +23,17 @@ export default function AdminApiKeysPage() {
   const [showCreate, setShowCreate] = useState(false)
   const [newKey, setNewKey] = useState<{ plainKey: string; family_id: string; name: string; quota_limit: number } | null>(null)
 
-  const loadKeys = async () => {
-    setLoading(true)
+  const loadKeys = useCallback(async () => {
     const res = await fetch('/api/v1/admin/api-keys')
     const json = await res.json()
-    setKeys(json.data || [])
-    setLoading(false)
-  }
+    return json.data || []
+  }, [])
 
-  useEffect(() => { loadKeys() }, [])
+  useEffect(() => {
+    let cancelled = false
+    loadKeys().then(data => { if (!cancelled) { setKeys(data); setLoading(false) } })
+    return () => { cancelled = true }
+  }, [loadKeys])
 
   const createKey = async (form: FormData) => {
     const res = await fetch('/api/v1/admin/api-keys', {

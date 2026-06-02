@@ -195,6 +195,8 @@
     "religionOther": "其他",
     "branchDistribution": "按支系分布",
     "branchNote": "仅统计已分配支系的成员",
+    "zodiacDistribution": "星座",
+    "chineseZodiacDistribution": "生肖",
     "ageStats": "寿命统计",
     "oldestLiving": "最年长（在世）",
     "youngestMember": "最年幼成员",

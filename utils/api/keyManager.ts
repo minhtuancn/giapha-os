@@ -1,4 +1,4 @@
-import { randomBytes, createHash, timingSafeEqual } from 'crypto'
+import { randomBytes, createHash } from 'crypto'
 import { getDb } from '@/lib/db'
 
 const KEY_LENGTH = 32 // 32 bytes → 64 hex chars

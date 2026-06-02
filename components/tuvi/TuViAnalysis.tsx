@@ -1,0 +1,47 @@
+'use client'
+
+import { useState } from 'react'
+
+export default function TuViAnalysis({ memberId }: { memberId: string }) {
+  const [analysis, setAnalysis] = useState<Record<string, string> | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  const loadAnalysis = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch('/api/v1/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: `Phân tích lá số tử vi cho member ${memberId}`,
+          memberId,
+        }),
+      })
+      const data = await res.json()
+      setAnalysis(data)
+    } catch {
+      setAnalysis(null)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <button
+        onClick={loadAnalysis}
+        disabled={loading}
+        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+      >
+        {loading ? 'Đang luận giải...' : '🤖 Luận giải AI'}
+      </button>
+      {analysis && (
+        <div className="space-y-2 text-sm">
+          {Object.entries(analysis).map(([key, val]) => (
+            <p key={key}><strong>{key}:</strong> {val}</p>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

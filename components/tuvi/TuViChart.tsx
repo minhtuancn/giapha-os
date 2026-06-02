@@ -1,0 +1,52 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import type { LaSoData } from '@/lib/tuvi'
+import TuViPalaceCard from './TuViPalaceCard'
+import TuViInfoPanel from './TuViInfoPanel'
+
+export default function TuViChart({ memberId }: { memberId?: string }) {
+  const [chart, setChart] = useState<LaSoData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!memberId) {
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    setError(null)
+    fetch('/api/v1/tuvi/chart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ memberId }),
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) setChart(data.chart)
+        else setError(data.error || 'Failed to load chart')
+      })
+      .catch(() => setError('Network error'))
+      .finally(() => setLoading(false))
+  }, [memberId])
+
+  if (!memberId) return <div className="text-center py-8 text-gray-500">Chọn một thành viên để xem lá số</div>
+  if (loading) return <div className="text-center py-8">Đang tính lá số...</div>
+  if (error) return <div className="text-red-500 text-center py-8">{error}</div>
+  if (!chart) return null
+
+  return (
+    <div className="grid grid-cols-4 gap-2 max-w-4xl mx-auto">
+      {chart.palaces.slice(0, 4).map(c => (
+        <TuViPalaceCard key={c.id} cung={c} />
+      ))}
+      {chart.palaces[4] && <TuViPalaceCard cung={chart.palaces[4]} />}
+      <TuViInfoPanel info={chart.info} />
+      {chart.palaces[5] && <TuViPalaceCard cung={chart.palaces[5]} />}
+      {chart.palaces.slice(6, 10).map(c => (
+        <TuViPalaceCard key={c.id} cung={c} />
+      ))}
+    </div>
+  )
+}

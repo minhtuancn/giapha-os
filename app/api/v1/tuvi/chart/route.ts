@@ -2,7 +2,7 @@ import { NextRequest } from "next/server"
 import { verifyAuth } from "@/utils/api/auth"
 import { getDb } from "@/lib/db"
 import { getCorsHeaders } from "@/utils/api/cors"
-import { lapLaSo } from '@/lib/tuvi'
+import { lapLaSo, cached, setCache } from '@/lib/tuvi'
 import type { LaSoData, GioiTinh } from '@/lib/tuvi'
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -48,14 +48,26 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "Member has no birth data", "VALIDATION_ERROR", 400)
     }
 
+    const chartKey = `tuvi:${memberId}`
+
+    // Check in-memory cache first (fastest)
     if (!forceRefresh) {
-      const { data: cached } = await db
+      const memCached = cached<LaSoData>(chartKey)
+      if (memCached) {
+        return jsonResponse(request, { success: true, chart: memCached, cached: true, source: 'memory' })
+      }
+    }
+
+    // Check DB cache (slower)
+    if (!forceRefresh) {
+      const { data: dbCached } = await db
         .from('tuvi_charts')
         .select('chart_data')
         .eq('member_id', memberId)
         .single()
-      if (cached && cached.chart_data) {
-        return jsonResponse(request, { success: true, chart: cached.chart_data, cached: true })
+      if (dbCached && dbCached.chart_data) {
+        setCache(chartKey, dbCached.chart_data as LaSoData, 3600000) // 1h memory cache
+        return jsonResponse(request, { success: true, chart: dbCached.chart_data, cached: true, source: 'db' })
       }
     }
 
@@ -71,14 +83,14 @@ export async function POST(request: NextRequest) {
       duongLich: true,
     })
 
-    const chartHash = `${m.birth_day}-${m.birth_month}-${m.birth_year}`
+    setCache(chartKey, chart, 3600000) // cache in memory for 1h
 
     await db
       .from('tuvi_charts')
       .upsert({
         member_id: memberId,
         chart_data: chart,
-        chart_hash: chartHash,
+        chart_hash: `${m.birth_day}-${m.birth_month}-${m.birth_year}`,
       }, { onConflict: 'member_id' })
       .execute()
 

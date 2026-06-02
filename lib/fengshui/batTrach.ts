@@ -1,4 +1,4 @@
-import type { CungPhiResult, HuongDanhGia, BatTrachResult } from './types'
+import type { CungPhiResult, BatTrachResult } from './types'
 
 const CUNG_PHI: Record<number, string> = {
   1: 'Khảm', 2: 'Khôn', 3: 'Chấn', 4: 'Tốn',
@@ -6,7 +6,7 @@ const CUNG_PHI: Record<number, string> = {
 }
 
 const DONG_MENH = [1, 3, 4, 9]
-const TAY_MENH = [2, 6, 7, 8]
+const _TAY_MENH = [2, 6, 7, 8]
 
 const HUONG_NAMES = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc']
 const HUONG_DEG = [0, 45, 90, 135, 180, 225, 270, 315]

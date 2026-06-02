@@ -14,15 +14,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      target: deps
-    command: sh -c "corepack enable && pnpm dev"
-    volumes:
-      # Mount source code for hot-reload
-      - .:/app
-      # Preserve node_modules from container (avoid OS mismatch)
-      - /app/node_modules
-      - /app/apps/api/node_modules
     environment:
-      NODE_ENV: development
+      NODE_ENV: production
     ports:
       - "${APP_PORT:-3000}:3000"

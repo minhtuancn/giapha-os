@@ -5,8 +5,8 @@ const BASE_URL = 'http://localhost:3501';
 // Helper: login and return authenticated page
 async function loginAndNavigate(page: any, path: string) {
   await page.goto(`${BASE_URL}/login`);
-  await page.fill('input[name="email"]', 'vietkeynet@gmail.com');
-  await page.fill('input[name="password"]', 'Vkn@1234561');
+  await page.fill('input[name="email"]', 'admin@giapha.test');
+  await page.fill('input[name="password"]', 'admin12345');
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/dashboard/, { timeout: 15000 });
   if (path !== '/dashboard') {

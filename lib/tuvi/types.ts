@@ -1,5 +1,6 @@
 export type NguHanh = 'Kim' | 'Mộc' | 'Thủy' | 'Hỏa' | 'Thổ'
 export type GioiTinh = 1 | -1 // 1 = Nam, -1 = Nữ
+export type ChiName = 'Tý' | 'Sửu' | 'Dần' | 'Mão' | 'Thìn' | 'Tỵ' | 'Ngọ' | 'Mùi' | 'Thân' | 'Dậu' | 'Tuất' | 'Hợi'
 
 export interface ThienCanEntry {
   id: number
@@ -25,7 +26,7 @@ export interface SaoDef {
   nguHanh: NguHanh
   loai: number
   phuongVi: string
-  amDuong: number
+  amDuong: 1 | -1
 }
 
 export interface SaoTrongCung {
@@ -38,7 +39,7 @@ export interface SaoTrongCung {
 export interface Cung {
   id: number
   ten: string
-  chi: string
+  chi: ChiName
   nguHanh: NguHanh
   sao: SaoTrongCung[]
   daiHan: string

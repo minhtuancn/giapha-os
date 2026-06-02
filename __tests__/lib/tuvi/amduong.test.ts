@@ -13,6 +13,8 @@ describe('amduong', () => {
     it('handles multiple moves', () => expect(dichCung(3, 2, -1)).toBe(4))
     it('handles wrapping backward (1-1=12)', () => expect(dichCung(1, -1)).toBe(12))
     it('wraps multiple times (11+5)', () => expect(dichCung(11, 5)).toBe(4))
+    it('handles large negative offset', () => expect(dichCung(11, -18)).toBe(5))
+    it('accumulates to large negative', () => expect(dichCung(1, 5, -8)).toBe(10))
   })
 
   describe('nguHanh', () => {

@@ -60,11 +60,11 @@ export class DiaBan {
   get cungPhucDuc(): number { return dichCung(this.cungMenh, 2) }
   get cungDienTrach(): number { return dichCung(this.cungMenh, 3) }
   get cungQuanLoc(): number { return dichCung(this.cungMenh, 4) }
-  get cungThienDi(): number { return dichCung(this.cungMenh, 5) }
-  get cungTaiBach(): number { return dichCung(this.cungMenh, 6) }
-  get cungTuTuc(): number { return dichCung(this.cungMenh, 7) }
-  get cungTheThiep(): number { return dichCung(this.cungMenh, 8) }
-  get cungHuynhDe(): number { return dichCung(this.cungMenh, 9) }
+  get cungThienDi(): number { return dichCung(this.cungMenh, 6) }
+  get cungTaiBach(): number { return dichCung(this.cungMenh, 8) }
+  get cungTuTuc(): number { return dichCung(this.cungMenh, 9) }
+  get cungTheThiep(): number { return dichCung(this.cungMenh, 10) }
+  get cungHuynhDe(): number { return dichCung(this.cungMenh, 11) }
 
   nhapSao(viTri: number, id: number, ten: string, nguHanh: NguHanh, trangThai = ''): void {
     this.thanhNhiCung[viTri].themSao(id, ten, nguHanh, trangThai)

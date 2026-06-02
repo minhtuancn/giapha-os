@@ -195,6 +195,8 @@
     "religionOther": "Khác",
     "branchDistribution": "Phân bố theo chi/nhánh",
     "branchNote": "Chỉ tính thành viên đã được gán chi/nhánh",
+    "zodiacDistribution": "Cung hoàng đạo",
+    "chineseZodiacDistribution": "Con giáp",
     "ageStats": "Thống kê tuổi thọ",
     "oldestLiving": "Cao tuổi nhất (còn sống)",
     "youngestMember": "Nhỏ tuổi nhất",

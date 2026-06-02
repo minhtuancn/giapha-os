@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
+import { getZodiacSign, getZodiacAnimal } from "@/utils/dateHelpers";
 
 interface BranchInfo {
   id: string;
@@ -219,6 +220,30 @@ export default function FamilyStats({
       .map(([id, count]) => ({ id, name: branchNameMap.get(id) ?? id, count }))
       .sort((a, b) => b.count - a.count);
 
+    // Zodiac signs
+    const zodiacCountMap = new Map<string, number>();
+    persons.forEach((p) => {
+      const sign = getZodiacSign(p.birth_day, p.birth_month);
+      if (sign) {
+        zodiacCountMap.set(sign, (zodiacCountMap.get(sign) ?? 0) + 1);
+      }
+    });
+    const zodiacBreakdown = Array.from(zodiacCountMap.entries())
+      .sort(([, a], [, b]) => b - a)
+      .map(([key, count]) => ({ key, count }));
+
+    // Chinese zodiac animals
+    const animalCountMap = new Map<string, number>();
+    persons.forEach((p) => {
+      const animal = getZodiacAnimal(p.birth_year, p.birth_month, p.birth_day);
+      if (animal) {
+        animalCountMap.set(animal, (animalCountMap.get(animal) ?? 0) + 1);
+      }
+    });
+    const zodiacAnimalBreakdown = Array.from(animalCountMap.entries())
+      .sort(([, a], [, b]) => b - a)
+      .map(([key, count]) => ({ key, count }));
+
     // Age stats: oldest living, youngest, average lifespan
     const livingWithBirth = persons.filter((p) => !p.is_deceased && p.birth_year);
     const oldestLiving = livingWithBirth.length > 0
@@ -258,6 +283,8 @@ export default function FamilyStats({
       maxAgeBracket,
       religionBreakdown,
       branchBreakdown,
+      zodiacBreakdown,
+      zodiacAnimalBreakdown,
       oldestLiving,
       youngestPerson,
       averageLifespan,
@@ -271,6 +298,66 @@ export default function FamilyStats({
     islam: ts("religionIslam"),
     none: ts("religionNone"),
     other: ts("religionOther"),
+  };
+
+  const zodiacEmoji: Record<string, string> = {
+    "Bạch Dương": "♈",
+    "Kim Ngưu": "♉",
+    "Song Tử": "♊",
+    "Cự Giải": "♋",
+    "Sư Tử": "♌",
+    "Xử Nữ": "♍",
+    "Thiên Bình": "♎",
+    "Thiên Yết": "♏",
+    "Nhân Mã": "♐",
+    "Ma Kết": "♑",
+    "Bảo Bình": "♒",
+    "Song Ngư": "♓",
+  };
+
+  const zodiacColors: Record<string, string> = {
+    "Bạch Dương": "bg-red-400",
+    "Kim Ngưu": "bg-emerald-400",
+    "Song Tử": "bg-yellow-400",
+    "Cự Giải": "bg-stone-400",
+    "Sư Tử": "bg-amber-400",
+    "Xử Nữ": "bg-brown-400",
+    "Thiên Bình": "bg-pink-400",
+    "Thiên Yết": "bg-rose-700",
+    "Nhân Mã": "bg-violet-400",
+    "Ma Kết": "bg-stone-600",
+    "Bảo Bình": "bg-sky-400",
+    "Song Ngư": "bg-indigo-300",
+  };
+
+  const animalEmoji: Record<string, string> = {
+    Tý: "🐀",
+    Sửu: "🐂",
+    Dần: "🐅",
+    Mão: "🐇",
+    Thìn: "🐉",
+    Tỵ: "🐍",
+    Ngọ: "🐎",
+    Mùi: "🐐",
+    Thân: "🐒",
+    Dậu: "🐓",
+    Tuất: "🐕",
+    Hợi: "🐖",
+  };
+
+  const animalColors: Record<string, string> = {
+    Tý: "bg-stone-400",
+    Sửu: "bg-amber-700",
+    Dần: "bg-orange-500",
+    Mão: "bg-green-300",
+    Thìn: "bg-yellow-500",
+    Tỵ: "bg-emerald-600",
+    Ngọ: "bg-red-500",
+    Mùi: "bg-stone-300",
+    Thân: "bg-amber-500",
+    Dậu: "bg-rose-400",
+    Tuất: "bg-teal-500",
+    Hợi: "bg-pink-300",
   };
 
   const cards = [
@@ -564,6 +651,72 @@ export default function FamilyStats({
           <p className="text-xs text-stone-400 mt-4 italic">
             * {ts("branchNote")}
           </p>
+        </motion.div>
+      )}
+
+      {/* Zodiac signs */}
+      {stats.zodiacBreakdown.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.95 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
+            <span className="text-base">♈</span>
+            {ts("zodiacDistribution")}
+          </h2>
+          <div className="space-y-3">
+            {stats.zodiacBreakdown.map(({ key, count }, i) => (
+              <div key={key} className="flex items-center gap-3">
+                <span className="text-xs text-stone-500 w-36 shrink-0 truncate">
+                  {zodiacEmoji[key] ?? "♈"} {key}
+                </span>
+                <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(count / stats.total) * 100}%` }}
+                    transition={{ duration: 0.6, delay: 1 + i * 0.06 }}
+                    className={`h-full rounded-full ${zodiacColors[key] ?? "bg-stone-400"}`}
+                  />
+                </div>
+                <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{count}</span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Chinese zodiac */}
+      {stats.zodiacAnimalBreakdown.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 1 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
+            <span className="text-base">🐉</span>
+            {ts("chineseZodiacDistribution")}
+          </h2>
+          <div className="space-y-3">
+            {stats.zodiacAnimalBreakdown.map(({ key, count }, i) => (
+              <div key={key} className="flex items-center gap-3">
+                <span className="text-xs text-stone-500 w-36 shrink-0 truncate">
+                  {animalEmoji[key] ?? "🐉"} {key}
+                </span>
+                <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(count / stats.total) * 100}%` }}
+                    transition={{ duration: 0.6, delay: 1.05 + i * 0.06 }}
+                    className={`h-full rounded-full ${animalColors[key] ?? "bg-stone-400"}`}
+                  />
+                </div>
+                <span className="text-sm font-bold text-stone-700 dark:text-stone-200 w-8 text-right">{count}</span>
+              </div>
+            ))}
+          </div>
         </motion.div>
       )}
 

@@ -195,6 +195,8 @@
     "religionOther": "Other",
     "branchDistribution": "Distribution by branch",
     "branchNote": "Only counts members assigned to a branch",
+    "zodiacDistribution": "Zodiac signs",
+    "chineseZodiacDistribution": "Chinese zodiac",
     "ageStats": "Longevity statistics",
     "oldestLiving": "Oldest living",
     "youngestMember": "Youngest member",

@@ -1,35 +1,42 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import type { LaSoData } from '@/lib/tuvi'
 import TuViPalaceCard from './TuViPalaceCard'
 import TuViInfoPanel from './TuViInfoPanel'
 
 export default function TuViChart({ memberId }: { memberId?: string }) {
   const [chart, setChart] = useState<LaSoData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!memberId) {
-      setLoading(false)
-      return
-    }
+  const loadChart = useCallback(async (id: string) => {
     setLoading(true)
     setError(null)
-    fetch('/api/v1/tuvi/chart', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ memberId }),
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) setChart(data.chart)
-        else setError(data.error || 'Failed to load chart')
+    try {
+      const res = await fetch('/api/v1/tuvi/chart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ memberId: id }),
       })
-      .catch(() => setError('Network error'))
-      .finally(() => setLoading(false))
-  }, [memberId])
+      const data = await res.json()
+      if (data.success) {
+        setChart(data.chart)
+      } else {
+        setError(data.error || 'Failed to load chart')
+      }
+    } catch {
+      setError('Network error')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (memberId) {
+      loadChart(memberId)
+    }
+  }, [memberId, loadChart])
 
   if (!memberId) return <div className="text-center py-8 text-gray-500">Chọn một thành viên để xem lá số</div>
   if (loading) return <div className="text-center py-8">Đang tính lá số...</div>

@@ -5,13 +5,13 @@ export default defineConfig({
   timeout: 30000,
   retries: 0,
   use: {
-    baseURL: "http://localhost:3501",
+    baseURL: "http://localhost:8765",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: "PORT=3501 pnpm start",
-    port: 3501,
+    command: "PORT=8765 pnpm start",
+    port: 8765,
     reuseExistingServer: true,
     timeout: 60000,
   },

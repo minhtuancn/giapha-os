@@ -858,9 +858,6 @@ model TuViChart {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  member Person  @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  family Family? @relation(fields: [familyId], references: [id], onDelete: Cascade)
-
   @@unique([memberId])
   @@index([familyId])
   @@map("tuvi_charts")

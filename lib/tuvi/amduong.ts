@@ -125,7 +125,7 @@ const THIEN_KHOI: (number | null)[] = [null, 2, 1, 12, 10, 8, 1, 8, 7, 6, 4]
 export function timThienKhoi(canNam: number): number {
   const val = THIEN_KHOI[canNam]
   if (val == null) throw new Error(`Invalid canNam value: ${canNam}`)
-  return val
+  return val as number
 }
 
 const THIEN_QUAN: (number | null)[] = [null, 8, 5, 6, 3, 4, 10, 12, 10, 11, 7]
@@ -134,10 +134,10 @@ const THIEN_PHUC: (number | null)[] = [null, 10, 9, 1, 12, 4, 3, 7, 6, 7, 6]
 export function timThienQuanThienPhuc(canNam: number): [number, number] {
   const quan = THIEN_QUAN[canNam]
   const phuc = THIEN_PHUC[canNam]
-  if (quan === undefined || phuc === undefined) {
+  if (quan == null || phuc == null) {
     throw new Error(`Invalid canNam value: ${canNam}`)
   }
-  return [quan, phuc]
+  return [quan as number, phuc as number]
 }
 
 export function timCoThan(chiNam: number): number {
@@ -177,13 +177,13 @@ const THIEN_TRU: (number | null)[] = [null, 6, 7, 1, 6, 7, 9, 3, 7, 10, 11]
 export function timLuuTru(canNam: number): [number, number] {
   const luu = LUU_HA[canNam]
   const tru = THIEN_TRU[canNam]
-  if (luu === undefined || tru === undefined) {
+  if (luu == null || tru == null) {
     throw new Error(`Invalid canNam value: ${canNam}`)
   }
-  return [luu, tru]
+  return [luu as number, tru as number]
 }
 
-const SINH_KHAC_MATRIX: (number | string)[][] = [
+const SINH_KHAC_MATRIX: (number | string | null)[][] = [
   [null, null, null, null, null, null],
   [null, 0, -1, 1, '-1j', '1j'],
   [null, '-1j', 0, '1j', 1, -1],
@@ -193,5 +193,6 @@ const SINH_KHAC_MATRIX: (number | string)[][] = [
 ]
 
 export function sinhKhac(hanh1: number, hanh2: number): number | string {
-  return SINH_KHAC_MATRIX[hanh1][hanh2]
+  const val = SINH_KHAC_MATRIX[hanh1][hanh2]
+  return val as number | string
 }

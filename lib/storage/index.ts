@@ -1,34 +1,26 @@
-import type { StorageProvider } from "./types";
+import { LocalStorageProvider } from "./local-storage";
+import { MinioStorageProvider } from "./minio";
 
-let cachedProvider: StorageProvider | null = null;
+let cached: any = null;
 
-export function getStorage(): StorageProvider {
-  if (cachedProvider) return cachedProvider;
-  const provider = process.env.STORAGE_PROVIDER || "supabase";
+export function getStorage() {
+  if (cached) return cached;
+  const provider = process.env.STORAGE_PROVIDER || "local";
   switch (provider) {
-    case "supabase": {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { SupabaseStorageProvider } = require("./supabase-storage");
-      cachedProvider = new SupabaseStorageProvider();
-      return cachedProvider!;
+    case "minio": {
+      const { MinioStorageProvider } = require("./minio");
+      cached = new MinioStorageProvider();
+      return cached;
     }
-    case "local": {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
+    case "local":
+    default: {
       const { LocalStorageProvider } = require("./local-storage");
-      cachedProvider = new LocalStorageProvider();
-      return cachedProvider!;
+      cached = new LocalStorageProvider();
+      return cached;
     }
-    case 'minio': {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { MinioStorageProvider } = require('./minio')
-      cachedProvider = new MinioStorageProvider()
-      return cachedProvider!
-    }
-    default:
-      throw new Error(`Unknown STORAGE_PROVIDER: ${provider}`);
   }
 }
 
 export function resetStorage(): void {
-  cachedProvider = null;
+  cached = null;
 }

@@ -39,6 +39,17 @@ export async function verifyLocalToken(
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET);
     if (!payload.sub || !payload.email) return null;
+
+    // Check Redis blacklist
+    try {
+      const { getRedis } = await import("@/lib/redis/client");
+      const redis = getRedis();
+      const blacklisted = await redis.get(`bl:${payload.sub}:${token.slice(-16)}`);
+      if (blacklisted) return null; // Token đã bị logout
+    } catch {
+      // Redis offline — fallback: cho phép đi tiếp
+    }
+
     return { id: payload.sub as string, email: payload.email as string };
   } catch {
     return null;

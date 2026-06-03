@@ -1,26 +1,11 @@
-import type { AuthProvider } from "./types";
+import { LocalAuthProvider } from "./local-auth";
 
-let cachedProvider: AuthProvider | null = null;
+let cachedProvider: LocalAuthProvider | null = null;
 
-export function getAuth(): AuthProvider {
+export function getAuth(): LocalAuthProvider {
   if (cachedProvider) return cachedProvider;
-  const provider = process.env.AUTH_PROVIDER || "supabase";
-  switch (provider) {
-    case "supabase": {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { SupabaseAuthProvider } = require("./supabase-auth");
-      cachedProvider = new SupabaseAuthProvider() as AuthProvider;
-      return cachedProvider!;
-    }
-    case "local": {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { LocalAuthProvider } = require("./local-auth");
-      cachedProvider = new LocalAuthProvider() as AuthProvider;
-      return cachedProvider!;
-    }
-    default:
-      throw new Error(`Unknown AUTH_PROVIDER: ${provider}`);
-  }
+  cachedProvider = new LocalAuthProvider();
+  return cachedProvider;
 }
 
 export function resetAuth(): void {

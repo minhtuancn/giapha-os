@@ -98,9 +98,21 @@ export class LocalAuthProvider implements AuthProvider {
     return { user: authUser, accessToken, refreshToken };
   }
 
-  async signOut(_token: string): Promise<void> {
-    // For local auth, we could invalidate sessions but for simplicity just return
-    // Full implementation would decode token, find session, delete it
+  async signOut(token: string): Promise<void> {
+    try {
+      const { payload } = await jwtVerify(token, JWT_SECRET_KEY);
+      if (payload.exp && payload.sub) {
+        const { getRedis } = await import("@/lib/redis/client");
+        const redis = getRedis();
+        // Blacklist token cho tới khi nó hết hạn
+        const ttl = Math.max(0, (payload.exp as number) - Math.floor(Date.now() / 1000));
+        if (ttl > 0) {
+          await redis.set(`bl:${payload.sub}:${token.slice(-16)}`, "1", "EX", ttl);
+        }
+      }
+    } catch {
+      // Silent fail — token không hợp lệ hoặc Redis offline
+    }
   }
 
   async getUser(

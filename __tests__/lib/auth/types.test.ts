@@ -1,3 +1,17 @@
+jest.mock("jose", () => ({
+  SignJWT: jest.fn().mockImplementation(() => ({
+    setProtectedHeader: jest.fn().mockReturnThis(),
+    setIssuedAt: jest.fn().mockReturnThis(),
+    setExpirationTime: jest.fn().mockReturnThis(),
+    sign: jest.fn().mockResolvedValue("mock-token"),
+  })),
+  jwtVerify: jest.fn(),
+}));
+
+jest.mock("@/lib/db", () => ({
+  getDb: jest.fn(),
+}));
+
 import type { AuthResult } from "@/lib/auth/types";
 import { getAuth, resetAuth } from "@/lib/auth";
 
@@ -17,25 +31,25 @@ describe("AuthProvider types", () => {
 });
 
 describe("getAuth factory", () => {
-  const originalEnv = process.env.AUTH_PROVIDER;
-
   afterEach(() => {
     resetAuth();
-    if (originalEnv === undefined) {
-      delete process.env.AUTH_PROVIDER;
-    } else {
-      process.env.AUTH_PROVIDER = originalEnv;
-    }
   });
 
-  test("returns SupabaseAuthProvider by default", () => {
-    delete process.env.AUTH_PROVIDER;
+  test("returns LocalAuthProvider", () => {
     const auth = getAuth();
-    expect(auth.constructor.name).toBe("SupabaseAuthProvider");
+    expect(auth.constructor.name).toBe("LocalAuthProvider");
   });
 
-  test("throws for unknown AUTH_PROVIDER", () => {
-    process.env.AUTH_PROVIDER = "unknown";
-    expect(() => getAuth()).toThrow("Unknown AUTH_PROVIDER: unknown");
+  test("getAuth is idempotent (returns same instance)", () => {
+    const a = getAuth();
+    const b = getAuth();
+    expect(a).toBe(b);
+  });
+
+  test("resetAuth clears cached instance", () => {
+    const a = getAuth();
+    resetAuth();
+    const b = getAuth();
+    expect(a).not.toBe(b);
   });
 });

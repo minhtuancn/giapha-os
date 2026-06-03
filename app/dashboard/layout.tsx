@@ -3,7 +3,7 @@ import DashboardHeader from "@/components/DashboardHeader";
 import Footer from "@/components/Footer";
 import LogoutButton from "@/components/LogoutButton";
 import { UserProvider } from "@/components/UserProvider";
-import { getProfile, getUser } from "@/utils/supabase/queries";
+import { getProfile, getUser } from "@/utils/auth/queries";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import React from "react";

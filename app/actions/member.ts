@@ -2,7 +2,7 @@
 
 import { getDb } from "@/lib/db";
 import { logAudit } from "@/utils/auditLog";
-import { getProfile } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 

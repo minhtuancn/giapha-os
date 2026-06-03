@@ -38,7 +38,7 @@ describe("DatabaseAdapter types", () => {
   });
 });
 
-import { getDb, resetDb } from "@/lib/db";
+import { getDb, resetDb , getDb} from "@/lib/db";
 
 describe("getDb factory", () => {
   const originalEnv = process.env.DB_PROVIDER;

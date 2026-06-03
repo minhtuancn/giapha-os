@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb } from '@/lib/db'
+import { getDb , getDb} from "@/lib/db"
 import { generateApiKey } from '@/utils/api/keyManager'
 
 export async function GET(request: NextRequest) {

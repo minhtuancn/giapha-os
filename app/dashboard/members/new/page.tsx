@@ -1,6 +1,6 @@
 import MemberForm from "@/components/MemberForm";
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/auth/queries";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 

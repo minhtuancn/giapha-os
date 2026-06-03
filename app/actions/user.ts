@@ -1,7 +1,8 @@
 "use server";
+import { getDb } from "@/lib/db";
 
 import { UserRole } from "@/types";
-import { getIsAdmin, getSupabase } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
 
 async function requireAdmin() {
@@ -11,7 +12,7 @@ async function requireAdmin() {
 
 export async function changeUserRole(userId: string, newRole: UserRole) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = await getSupabase();
+  const supabase = getDb();
   const { error } = await supabase.rpc("set_user_role", {
     target_user_id: userId,
     new_role: newRole,
@@ -28,7 +29,7 @@ export async function changeUserRole(userId: string, newRole: UserRole) {
 
 export async function deleteUser(userId: string) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = await getSupabase();
+  const supabase = getDb();
   const { error } = await supabase.rpc("delete_user", {
     target_user_id: userId,
   });
@@ -63,7 +64,7 @@ export async function adminCreateUser(formData: FormData) {
     return { error: "Mật khẩu phải có ít nhất 8 ký tự." };
   }
 
-  const supabase = await getSupabase();
+  const supabase = getDb();
 
   const { error } = await supabase.rpc("admin_create_user", {
     new_email: email,
@@ -83,7 +84,7 @@ export async function adminCreateUser(formData: FormData) {
 
 export async function toggleUserStatus(userId: string, newStatus: boolean) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = await getSupabase();
+  const supabase = getDb();
   const { error } = await supabase.rpc("set_user_active_status", {
     target_user_id: userId,
     new_status: newStatus,
@@ -100,7 +101,7 @@ export async function toggleUserStatus(userId: string, newStatus: boolean) {
 
 export async function approveUser(userId: string) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = await getSupabase();
+  const supabase = getDb();
   const { error } = await supabase
     .from("profiles")
     .update({
@@ -118,7 +119,7 @@ export async function approveUser(userId: string) {
 
 export async function rejectUser(userId: string) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = await getSupabase();
+  const supabase = getDb();
   const { error } = await supabase
     .from("profiles")
     .update({
@@ -136,7 +137,7 @@ export async function rejectUser(userId: string) {
 
 export async function batchApproveUsers(userIds: string[]) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = await getSupabase();
+  const supabase = getDb();
   const { error } = await supabase
     .from("profiles")
     .update({
@@ -154,7 +155,7 @@ export async function batchApproveUsers(userIds: string[]) {
 
 export async function linkUserToPerson(userId: string, personId: string | null) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = await getSupabase();
+  const supabase = getDb();
   const { error } = await supabase
     .from("profiles")
     .update({ linked_person_id: personId, updated_at: new Date().toISOString() })

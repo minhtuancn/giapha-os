@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/auth/queries";
 import { GitBranch } from "lucide-react";
 import { redirect } from "next/navigation";
 import BranchManager from "@/components/BranchManager";
@@ -9,7 +9,7 @@ export default async function BranchesSettingsPage() {
   if (profile?.role !== "admin") redirect("/dashboard");
 
   const db = getDb();
-  const supabase = await getSupabase();
+  const supabase = getDb();
 
   const { data: branches } = await supabase
     .from("branches")

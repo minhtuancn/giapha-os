@@ -2,7 +2,7 @@
 // Server-side only — uses unstable_cache for 1-hour caching.
 
 import { unstable_cache } from 'next/cache'
-import { getDb } from '@/lib/db'
+import { getDb , getDb} from "@/lib/db"
 import type { KinshipRegion, KinshipTermsMap } from '@/types'
 
 export type { KinshipRegion, KinshipTermsMap }

@@ -1,5 +1,5 @@
 import { buildReminderEmailHtml, sendEmail } from "@/utils/email/resend";
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {

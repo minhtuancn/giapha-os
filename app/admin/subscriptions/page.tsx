@@ -1,5 +1,5 @@
 // app/admin/subscriptions/page.tsx
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { CreditCard } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";

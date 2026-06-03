@@ -1,6 +1,6 @@
 // app/api/admin/analytics/route.ts
 import { NextResponse } from "next/server";
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { getDb } from "@/lib/db";
 import { groupByDay, groupByMonth } from "@/lib/analytics/grouping";
 

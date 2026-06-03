@@ -1,10 +1,11 @@
+import { getDb } from "@/lib/db";
 // apps/web/app/families/new/actions.ts
 'use server'
 
-import { getUser } from '@/utils/supabase/queries'
+import { getUser } from '@/utils/auth/queries'
 import { getUserFamilies, getFamilyLimit, checkFamilyLimit } from '@/utils/familyAuth'
 import { slugify } from './wizardHelpers'
-import { createServiceRoleClient } from '@/utils/supabase/api'
+import {} from '@/utils/supabase/api'
 import { revalidatePath } from 'next/cache'
 
 export interface CreateFamilyInput {
@@ -16,7 +17,7 @@ export interface CreateFamilyInput {
 export async function checkSlugAvailable(slug: string): Promise<boolean> {
   const user = await getUser()
   if (!user) return false
-  const db = createServiceRoleClient()
+  const db = getDb()
   const { data } = await db.from('families').select('id').eq('slug', slug).maybeSingle()
   return data === null
 }
@@ -32,7 +33,7 @@ export async function createFamily(
   if (trimmedName.length > 120) return { error: 'Tên gia phả quá dài' }
 
   // Check family creation limit
-  const db = createServiceRoleClient()
+  const db = getDb()
   const { data: subscription } = await db
     .from('subscriptions')
     .select('plan')

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getUser } from '@/utils/supabase/queries'
+import { getUser } from '@/utils/auth/queries'
 import { getFamilyBySlug, getFamilyMembership } from '@/utils/familyAuth'
 import React from 'react'
 

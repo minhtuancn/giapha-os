@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { getDb } from "@/lib/db";
 
 export async function POST(req: NextRequest) {

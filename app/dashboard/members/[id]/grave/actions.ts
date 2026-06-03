@@ -1,7 +1,7 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import { getUser as getAuthUser } from "@/utils/supabase/queries";
+import { getUser as getAuthUser } from "@/utils/auth/queries";
 import { getStorage } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
 import type { BurialType, GraveStatus, RemainsStatus, GraveEventType } from "@/types";

@@ -1,8 +1,8 @@
 // app/admin/system-settings/actions.ts
 'use server'
 
-import { getIsAdmin } from '@/utils/supabase/queries'
-import { getDb } from '@/lib/db'
+import { getIsAdmin } from '@/utils/auth/queries'
+import { getDb , getDb} from "@/lib/db"
 import { revalidatePath } from 'next/cache'
 
 export async function updatePlanLimit(

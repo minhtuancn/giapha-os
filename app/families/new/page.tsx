@@ -1,5 +1,5 @@
 // apps/web/app/families/new/page.tsx
-import { getUser } from '@/utils/supabase/queries'
+import { getUser } from '@/utils/auth/queries'
 import { redirect } from 'next/navigation'
 import WizardClient from './WizardClient'
 

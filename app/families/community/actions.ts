@@ -1,9 +1,10 @@
+import { getDb } from "@/lib/db";
 // apps/web/app/families/community/actions.ts
 'use server'
 
-import { getUser } from '@/utils/supabase/queries'
+import { getUser } from '@/utils/auth/queries'
 import { getUserFamilies, getFamilyLimit, checkFamilyLimit } from '@/utils/familyAuth'
-import { createServiceRoleClient } from '@/utils/supabase/api'
+import {} from '@/utils/supabase/api'
 import { revalidatePath } from 'next/cache'
 import { generateCloneSlug } from './cloneHelpers'
 
@@ -13,7 +14,7 @@ export async function cloneFamily(
   const user = await getUser()
   if (!user) return { error: 'Chưa đăng nhập' }
 
-  const db = createServiceRoleClient()
+  const db = getDb()
 
   // Verify template exists and is active
   const { data: template } = await db

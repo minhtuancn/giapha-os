@@ -1,4 +1,5 @@
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getProfile } from "@/utils/auth/queries";
 import { Bell, CheckCircle, XCircle, Clock, RefreshCw } from "lucide-react";
 import { redirect } from "next/navigation";
 import ReminderLogsTable from "@/components/ReminderLogsTable";
@@ -9,7 +10,7 @@ export default async function AdminReminderLogsPage() {
   const profile = await getProfile();
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const supabase = await getSupabase();
+  const supabase = getDb();
 
   const { data: logs } = await supabase
     .from("reminder_logs")

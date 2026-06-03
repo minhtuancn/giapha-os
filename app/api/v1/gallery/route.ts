@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb } from '@/lib/db'
+import { getDb , getDb} from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   const familyId = request.nextUrl.searchParams.get('family_id')

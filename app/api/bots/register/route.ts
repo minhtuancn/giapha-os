@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { getDb } from "@/lib/db";
 import { setWebhook, deleteWebhook, getBotInfo } from "@/utils/bot/telegram";
 

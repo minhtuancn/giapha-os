@@ -1,7 +1,7 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import { getIsAdmin, getUser } from "@/utils/supabase/queries";
+import { getIsAdmin, getUser } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
 
 function generateApiKey(): string {

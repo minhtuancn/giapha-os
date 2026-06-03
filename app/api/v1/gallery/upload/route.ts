@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb } from '@/lib/db'
+import { getDb , getDb} from "@/lib/db"
 import { writeFile, mkdir } from 'fs/promises'
 import { join } from 'path'
 

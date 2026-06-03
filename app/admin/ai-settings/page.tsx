@@ -1,4 +1,5 @@
-import { getProfile, getSupabase } from "@/utils/supabase/queries";
+import { getDb } from "@/lib/db";
+import { getProfile } from "@/utils/auth/queries";
 import { Cpu } from "lucide-react";
 import { redirect } from "next/navigation";
 import PlatformAIForm from "@/components/PlatformAIForm";
@@ -8,7 +9,7 @@ export default async function AdminAISettingsPage() {
   // TODO: restrict to super_admin role once that role is added
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const supabase = await getSupabase();
+  const supabase = getDb();
 
   const { data: settings } = await supabase
     .from("family_settings")

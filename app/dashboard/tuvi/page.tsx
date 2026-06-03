@@ -1,4 +1,4 @@
-import { getProfile } from '@/utils/supabase/queries'
+import { getProfile } from '@/utils/auth/queries'
 import TuViChart from '@/components/tuvi/TuViChart'
 
 export default async function TuViPage() {

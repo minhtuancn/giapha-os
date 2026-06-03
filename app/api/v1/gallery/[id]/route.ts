@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb } from '@/lib/db'
+import { getDb , getDb} from "@/lib/db"
 
 export async function DELETE(
   request: NextRequest,

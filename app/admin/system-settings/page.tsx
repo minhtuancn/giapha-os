@@ -1,6 +1,7 @@
+import { getDb } from "@/lib/db";
 // apps/web/app/admin/system-settings/page.tsx
-import { getIsAdmin } from '@/utils/supabase/queries'
-import { createServiceRoleClient } from '@/utils/supabase/api'
+import { getIsAdmin } from '@/utils/auth/queries'
+import {} from '@/utils/supabase/api'
 import { redirect } from 'next/navigation'
 import { Settings } from 'lucide-react'
 import SystemSettingsClient from './SystemSettingsClient'
@@ -19,7 +20,7 @@ type TemplateFamilySummary = {
 }
 
 async function getPlanLimits(): Promise<PlanLimits> {
-  const db = createServiceRoleClient()
+  const db = getDb()
   const { data } = await db
     .from('system_settings')
     .select('key, value')
@@ -34,7 +35,7 @@ async function getPlanLimits(): Promise<PlanLimits> {
 }
 
 async function getTemplateFamilies(): Promise<TemplateFamilySummary[]> {
-  const db = createServiceRoleClient()
+  const db = getDb()
   const { data: families } = await db
     .from('families')
     .select('id, name, slug')

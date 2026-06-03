@@ -34,6 +34,17 @@ async function verifyLocalToken(token: string): Promise<{ id: string; email: str
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET)
     if (!payload.sub || !payload.email) return null
+
+    // Check Redis blacklist (fallback silently in Edge Runtime)
+    try {
+      const { getRedis } = await import("@/lib/redis/client");
+      const redis = getRedis();
+      const blacklisted = await redis.get(`bl:${payload.sub}:${token.slice(-16)}`);
+      if (blacklisted) return null; // Token da bi logout
+    } catch {
+      // Redis offline or Edge Runtime — fallback, allow through
+    }
+
     return { id: payload.sub as string, email: payload.email as string }
   } catch {
     return null

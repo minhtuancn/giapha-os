@@ -52,20 +52,15 @@ describe("getDb factory", () => {
     }
   });
 
-  test("returns SupabaseAdapter by default", () => {
+  test("always returns PrismaAdapter", () => {
     delete process.env.DB_PROVIDER;
     const db = getDb();
-    expect(db.constructor.name).toBe("SupabaseAdapter");
+    expect(db.constructor.name).toBe("PrismaAdapter");
   });
 
-  test("returns SupabaseAdapter when DB_PROVIDER=supabase", () => {
+  test("returns PrismaAdapter regardless of DB_PROVIDER", () => {
     process.env.DB_PROVIDER = "supabase";
     const db = getDb();
-    expect(db.constructor.name).toBe("SupabaseAdapter");
-  });
-
-  test("throws for unknown DB_PROVIDER", () => {
-    process.env.DB_PROVIDER = "unknown";
-    expect(() => getDb()).toThrow("Unknown DB_PROVIDER: unknown");
+    expect(db.constructor.name).toBe("PrismaAdapter");
   });
 });

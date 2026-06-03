@@ -1,5 +1,5 @@
 // app/admin/page.tsx
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import Link from "next/link";

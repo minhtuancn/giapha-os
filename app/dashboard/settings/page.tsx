@@ -3,7 +3,7 @@ import PublicDashboardSettings from "@/components/PublicDashboardSettings";
 import ResendEmailSettings from "@/components/ResendEmailSettings";
 import TelegramSettings from "@/components/TelegramSettings";
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/auth/queries";
 import { GitBranch, Link2, Settings } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";

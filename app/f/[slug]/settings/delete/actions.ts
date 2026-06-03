@@ -1,9 +1,10 @@
+import { getDb } from "@/lib/db";
 // apps/web/app/f/[slug]/settings/delete/actions.ts
 'use server'
 
-import { getUser } from '@/utils/supabase/queries'
+import { getUser } from '@/utils/auth/queries'
 import { getFamilyMembership, getFamilyBySlugForManagement } from '@/utils/familyAuth'
-import { createServiceRoleClient } from '@/utils/supabase/api'
+import {} from '@/utils/supabase/api'
 import { revalidatePath } from 'next/cache'
 
 async function assertOwner(slug: string) {
@@ -29,7 +30,7 @@ export async function archiveFamily(slug: string): Promise<{ error?: string }> {
     return { error: 'Gia phả đã được archive' }
   }
 
-  const db = createServiceRoleClient()
+  const db = getDb()
 
   // Block if other active members exist
   const { count } = await db
@@ -68,7 +69,7 @@ export async function requestDeleteFamily(
     return { error: 'Tên gia phả không khớp, vui lòng nhập lại chính xác' }
   }
 
-  const db = createServiceRoleClient()
+  const db = getDb()
   const { error: dbError } = await db
     .from('families')
     .update({ status: 'deleted', deleted_at: new Date().toISOString() })
@@ -88,7 +89,7 @@ export async function restoreFamily(slug: string): Promise<{ error?: string }> {
     return { error: 'Chỉ có thể khôi phục gia phả đang ở trạng thái archive' }
   }
 
-  const db = createServiceRoleClient()
+  const db = getDb()
   const { error: dbError } = await db
     .from('families')
     .update({ status: 'active', archived_at: null })

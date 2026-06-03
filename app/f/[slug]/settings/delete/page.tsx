@@ -1,6 +1,6 @@
 // apps/web/app/f/[slug]/settings/delete/page.tsx
 import { getFamilyBySlug, getFamilyMembership } from '@/utils/familyAuth'
-import { getUser } from '@/utils/supabase/queries'
+import { getUser } from '@/utils/auth/queries'
 import { redirect } from 'next/navigation'
 import DeletePageClient from './DeletePageClient'
 

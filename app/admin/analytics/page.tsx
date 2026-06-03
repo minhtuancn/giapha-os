@@ -1,5 +1,5 @@
 // app/admin/analytics/page.tsx
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { BarChart3 } from "lucide-react";
 import AnalyticsClient from "./AnalyticsClient";

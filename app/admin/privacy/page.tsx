@@ -1,5 +1,6 @@
-import { getIsAdmin } from '@/utils/supabase/queries'
-import { createServiceRoleClient } from '@/utils/supabase/api'
+import { getDb } from "@/lib/db";
+import { getIsAdmin } from '@/utils/auth/queries'
+import {} from '@/utils/supabase/api'
 import { redirect } from 'next/navigation'
 import { Shield } from 'lucide-react'
 import PrivacySettingsClient from './PrivacySettingsClient'
@@ -11,7 +12,7 @@ export default async function AdminPrivacyPage() {
   const isAdmin = await getIsAdmin()
   if (!isAdmin) redirect('/dashboard')
 
-  const db = createServiceRoleClient()
+  const db = getDb()
   const { data: settings } = await db
     .from('system_settings')
     .select('key, value')

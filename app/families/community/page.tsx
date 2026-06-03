@@ -1,6 +1,7 @@
+import { getDb } from "@/lib/db";
 // apps/web/app/families/community/page.tsx
-import { createServiceRoleClient } from '@/utils/supabase/api'
-import { getUser } from '@/utils/supabase/queries'
+import {} from '@/utils/supabase/api'
+import { getUser } from '@/utils/auth/queries'
 import Link from 'next/link'
 import { Users, Eye } from 'lucide-react'
 import CloneFamilyButton from './CloneFamilyButton'
@@ -15,7 +16,7 @@ type TemplateFamilyRow = {
 }
 
 async function getTemplateFamilies(): Promise<TemplateFamilyRow[]> {
-  const db = createServiceRoleClient()
+  const db = getDb()
 
   const { data: families } = await db
     .from('families')

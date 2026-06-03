@@ -1,8 +1,8 @@
 // app/admin/kinship-terms/actions.ts
 'use server'
 
-import { getIsAdmin } from '@/utils/supabase/queries'
-import { getDb } from '@/lib/db'
+import { getIsAdmin } from '@/utils/auth/queries'
+import { getDb , getDb} from "@/lib/db"
 import { revalidateTag } from 'next/cache'
 import type { KinshipRegion } from '@/types'
 

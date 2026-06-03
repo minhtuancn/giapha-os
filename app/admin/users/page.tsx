@@ -1,5 +1,5 @@
 // app/admin/users/page.tsx
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { Users } from "lucide-react";

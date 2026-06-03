@@ -1,7 +1,7 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import { getUser } from "@/utils/supabase/queries";
+import { getUser } from "@/utils/auth/queries";
 
 export async function getUserPreferences() {
   const user = await getUser();

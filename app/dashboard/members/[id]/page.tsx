@@ -2,7 +2,7 @@ import DeleteMemberButton from "@/components/DeleteMemberButton";
 import MemberDetailContent from "@/components/MemberDetailContent";
 import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/auth/queries";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";

@@ -1,5 +1,5 @@
 import { getUserFamilies } from '@/utils/familyAuth'
-import { getUser } from '@/utils/supabase/queries'
+import { getUser } from '@/utils/auth/queries'
 import { FamilyWithRole, FamilyMemberRole } from '@/types'
 import { PlusCircle, Users, Crown } from 'lucide-react'
 import Link from 'next/link'

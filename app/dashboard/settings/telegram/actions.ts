@@ -2,7 +2,7 @@
 
 import { getDb } from "@/lib/db";
 import type { DatabaseAdapter } from "@/lib/db/types";
-import { getIsAdmin, getUser } from "@/utils/supabase/queries";
+import { getIsAdmin, getUser } from "@/utils/auth/queries";
 import { sendTelegramTest } from "@/utils/notifyTelegram";
 import { sendZaloTest } from "@/utils/notifyZalo";
 import { revalidatePath } from "next/cache";

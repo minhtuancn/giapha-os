@@ -9,7 +9,7 @@ import {
   WorkHistoryEntry,
   EducationHistoryEntry,
 } from "@/types";
-import { getIsAdmin } from "@/utils/supabase/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
 
 // ─── Types ────────────────────────────────────────────────────────────────────

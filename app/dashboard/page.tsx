@@ -1,7 +1,8 @@
+import { getDb } from "@/lib/db";
 import { getTodayLunar } from "@/utils/dateHelpers";
 import { computeEvents } from "@/utils/eventHelpers";
 import { getUserFamilies } from "@/utils/familyAuth";
-import { getIsAdmin, getSupabase, getUser } from "@/utils/supabase/queries";
+import { getIsAdmin, getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import {
   ArrowRight,
@@ -61,7 +62,7 @@ export default async function DashboardLaunchpad() {
   }
 
   const isAdmin = await getIsAdmin();
-  const supabase = await getSupabase();
+  const supabase = getDb();
 
   /* ── Fetch members + events data ─────────────────────────────── */
   const { data: persons } = await supabase

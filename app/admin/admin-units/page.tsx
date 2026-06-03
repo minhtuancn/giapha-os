@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/supabase/queries";
+import { getProfile } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import AdminUnitsClient from "./AdminUnitsClient";
 

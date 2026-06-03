@@ -1,4 +1,4 @@
-import { getDb } from '@/lib/db'
+import { getDb , getDb} from "@/lib/db"
 import GalleryGrid from '@/components/gallery/GalleryGrid'
 import GalleryUpload from '@/components/gallery/GalleryUpload'
 

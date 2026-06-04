@@ -1,7 +1,6 @@
 import { getDb } from "@/lib/db";
 // apps/web/app/admin/system-settings/page.tsx
 import { getIsAdmin } from '@/utils/auth/queries'
-import {} from '@/utils/supabase/api'
 import { redirect } from 'next/navigation'
 import { Settings } from 'lucide-react'
 import SystemSettingsClient from './SystemSettingsClient'
@@ -25,6 +24,7 @@ async function getPlanLimits(): Promise<PlanLimits> {
     .from('system_settings')
     .select('key, value')
     .in('key', ['free_plan_max_families', 'pro_plan_max_families', 'enterprise_plan_max_families'])
+    .execute()
 
   const map: Record<string, number | null> = { free: 2, pro: 5, enterprise: null }
   for (const row of data ?? []) {
@@ -41,21 +41,23 @@ async function getTemplateFamilies(): Promise<TemplateFamilySummary[]> {
     .select('id, name, slug')
     .eq('is_template', true)
     .order('name')
+    .execute()
 
   if (!families || families.length === 0) return []
 
-  const ids = families.map(f => f.id)
+  const ids = families.map((f: any) => f.id)
   const { data: memberRows } = await db
     .from('family_members')
     .select('family_id')
     .in('family_id', ids)
+    .execute()
 
-  const counts = (memberRows ?? []).reduce<Record<string, number>>((acc, r) => {
+  const counts = (memberRows ?? []).reduce<Record<string, number>>((acc: any, r: any) => {
     acc[r.family_id] = (acc[r.family_id] ?? 0) + 1
     return acc
   }, {})
 
-  return families.map(f => ({ ...f, memberCount: counts[f.id] ?? 0 }))
+  return families.map((f: any) => ({ ...f, memberCount: counts[f.id] ?? 0 }))
 }
 
 export default async function SystemSettingsPage() {

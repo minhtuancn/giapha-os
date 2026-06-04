@@ -70,7 +70,7 @@ export async function createFamily(
     .single()
 
   if (familyError || !family) {
-    return { error: familyError?.message ?? 'Lỗi tạo gia phả' }
+    return { error: familyError ?? 'Lỗi tạo gia phả' }
   }
 
   // Add creator as owner (service role bypasses RLS chicken-and-egg)
@@ -78,11 +78,11 @@ export async function createFamily(
     family_id: family.id,
     user_id: user.id,
     role: 'owner',
-  })
+  }).execute()
 
   if (memberError) {
     // Rollback family if membership insert fails
-    await db.from('families').delete().eq('id', family.id)
+    await db.from('families').delete().eq('id', family.id).execute()
     return { error: 'Lỗi thiết lập quyền sở hữu' }
   }
 

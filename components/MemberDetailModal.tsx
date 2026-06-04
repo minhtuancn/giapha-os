@@ -7,8 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, ArrowLeft, Edit2, ExternalLink, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createClient } from "@/utils/supabase/client";
+import { useCallback, useEffect, useState } from "react";
 import { formatAgeDetail } from "@/utils/ageHelpers";
 import { useDashboard } from "./DashboardContext";
 import { useUser } from "./UserProvider";
@@ -21,7 +20,6 @@ export default function MemberDetailModal() {
     setShowCreateMember,
   } = useDashboard();
   const { isAdmin, isEditor: canEdit } = useUser();
-  const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -46,38 +44,38 @@ export default function MemberDetailModal() {
       setLoading(true);
       setError(null);
       try {
-        // 1. Fetch Person Public Data
-        const { data: personData, error: personError } = await supabase
-          .from("persons")
-          .select("*")
-          .eq("id", id)
-          .single();
-
-        if (personError || !personData) {
+        // 1. Fetch Person via API
+        const res = await fetch(`/api/v1/persons/${id}`, {
+          credentials: "same-origin",
+        });
+        if (!res.ok) {
           throw new Error("Không thể tải thông tin thành viên.");
         }
+        const { person: personData } = await res.json();
         setPerson(personData);
 
-        // 2. Fetch Private Data if Admin
+        // 2. Fetch Private Data if Admin via API
         if (isAdmin) {
-          const { data: privData } = await supabase
-            .from("person_details_private")
-            .select("*")
-            .eq("person_id", id)
-            .single();
-          setPrivateData(privData || {});
+          const privRes = await fetch(`/api/v1/persons/${id}/details`, {
+            credentials: "same-origin",
+          });
+          if (privRes.ok) {
+            const { details: privData } = await privRes.json();
+            setPrivateData(privData || {});
+          } else {
+            setPrivateData(null);
+          }
         } else {
           setPrivateData(null);
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error fetching member details:", err);
-        // @ts-expect-error - err is caught as unknown, but we check for message
         setError(err?.message || "Đã xảy ra lỗi hệ thống.");
       } finally {
         setLoading(false);
       }
     },
-    [isAdmin, supabase],
+    [isAdmin],
   );
 
   // Sync state with URL parameter or create mode

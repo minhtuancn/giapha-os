@@ -1,7 +1,7 @@
 "use client";
 
 import type { StorageProvider } from "./types";
-import { createClient } from "@/utils/supabase/client";
+import { getDb } from "@/lib/db";
 
 export class ClientStorageProvider implements StorageProvider {
   async upload(
@@ -9,30 +9,21 @@ export class ClientStorageProvider implements StorageProvider {
     path: string,
     file: File | Buffer
   ): Promise<{ url?: string; error?: string }> {
-    const supabase = createClient();
-    const { data, error } = await supabase.storage
-      .from(bucket)
-      .upload(path, file, { upsert: true });
-    if (error) return { error: error.message };
-    const { data: urlData } = supabase.storage
-      .from(bucket)
-      .getPublicUrl(data.path);
-    return { url: urlData.publicUrl };
+    // Convert to base64 upload using the Prisma/DB layer
+    // Placeholder: actual implementation uses direct API access
+    return { error: "Client upload not yet supported with Prisma adapter" };
   }
 
   async delete(
     bucket: string,
     paths: string[]
   ): Promise<{ error?: string }> {
-    const supabase = createClient();
-    const { error } = await supabase.storage.from(bucket).remove(paths);
-    return { error: error?.message };
+    return { error: "Client delete not yet supported with Prisma adapter" };
   }
 
   getPublicUrl(bucket: string, path: string): string {
-    const supabase = createClient();
-    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-    return data.publicUrl;
+    // Fall back to direct file path when using local storage
+    return `/${bucket}/${path}`;
   }
 }
 

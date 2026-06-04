@@ -9,12 +9,12 @@ export default async function BranchesSettingsPage() {
   if (profile?.role !== "admin") redirect("/dashboard");
 
   const db = getDb();
-  const supabase = getDb();
 
-  const { data: branches } = await supabase
+  const { data: branches } = await db
     .from("branches")
     .select("id, name, description, root_person_id, color, icon, created_at, updated_at")
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .execute();
 
   const { data: persons } = await db
     .from("persons")

@@ -2,7 +2,6 @@ import { getDb } from "@/lib/db";
 // apps/web/app/f/[slug]/dashboard/page.tsx
 import { getFamilyBySlug, getFamilyMembership } from '@/utils/familyAuth'
 import { getUser } from '@/utils/auth/queries'
-import {} from '@/utils/supabase/api'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import type { ElementType } from 'react'
@@ -48,6 +47,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
     .from('family_members')
     .select('*', { count: 'exact', head: true })
     .eq('family_id', family.id)
+    .execute()
 
   const RoleIcon = ROLE_ICONS[membership.role]
 

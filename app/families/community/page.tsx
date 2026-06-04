@@ -1,6 +1,5 @@
 import { getDb } from "@/lib/db";
 // apps/web/app/families/community/page.tsx
-import {} from '@/lib/db'
 import { getUser } from '@/utils/auth/queries'
 import Link from 'next/link'
 import { Users, Eye } from 'lucide-react'
@@ -24,21 +23,23 @@ async function getTemplateFamilies(): Promise<TemplateFamilyRow[]> {
     .eq('is_template', true)
     .eq('status', 'active')
     .order('name')
+    .execute()
 
   if (!families || families.length === 0) return []
 
-  const familyIds = families.map(f => f.id)
+  const familyIds = families.map((f: any) => f.id)
   const { data: memberRows } = await db
     .from('family_members')
     .select('family_id')
     .in('family_id', familyIds)
+    .execute()
 
-  const memberCounts = (memberRows ?? []).reduce<Record<string, number>>((acc, row) => {
+  const memberCounts = (memberRows ?? []).reduce<Record<string, number>>((acc: any, row: any) => {
     acc[row.family_id] = (acc[row.family_id] ?? 0) + 1
     return acc
   }, {})
 
-  return families.map(f => ({ ...f, memberCount: memberCounts[f.id] ?? 0 }))
+  return families.map((f: any) => ({ ...f, memberCount: memberCounts[f.id] ?? 0 }))
 }
 
 export default async function CommunityPage() {

@@ -15,7 +15,7 @@ export default function Footer({
     >
       <div className="max-w-7xl mx-auto px-4">
         {showDisclaimer && (
-          <p className="mb-4 text-xs tracking-wide bg-amber-50 dark:bg-amber-900/30 inline-block px-3 py-1 rounded-full text-amber-800/80 dark:text-amber-200/80 border border-amber-200/50 dark:border-amber-700/50">
+          <p className="mb-4 text-xs tracking-wide bg-blue-50 dark:bg-blue-900/30 inline-block px-3 py-1 rounded-full text-blue-800/80 dark:text-blue-200/80 border border-blue-200/50 dark:border-blue-700/50">
             Nội dung có thể thiếu sót. Vui lòng đóng góp để gia phả chính xác
             hơn.
           </p>
@@ -25,7 +25,7 @@ export default function Footer({
             href="https://github.com/minhtuancn/giapha-os"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-stone-600 dark:text-stone-300 hover:text-amber-700 transition-colors inline-flex items-center gap-1.5"
+            className="font-semibold text-stone-600 dark:text-stone-300 hover:text-blue-700 transition-colors inline-flex items-center gap-1.5"
           >
             <svg
               viewBox="0 0 24 24"
@@ -47,7 +47,7 @@ export default function Footer({
           by
           <a
             href="mailto:vietkeynet@gmail.com"
-            className="font-semibold text-green-600 dark:text-green-400 hover:text-amber-700 transition-colors inline-flex items-center gap-1.5"
+            className="font-semibold text-green-600 dark:text-green-400 hover:text-blue-700 transition-colors inline-flex items-center gap-1.5"
           >
             Minh Tuấn
           </a>

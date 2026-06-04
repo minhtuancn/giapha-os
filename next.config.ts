@@ -49,7 +49,18 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  webpack: (config) => {
+  webpack: (config, { isServer }) => {
+    // Exclude ioredis from Edge middleware bundle
+    // It's only used via dynamic import with try/catch fallback
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        ioredis: false,
+        "node:diagnostics_channel": false,
+        "node:net": false,
+        "node:tls": false,
+      };
+    }
     // Exclude Supabase Edge Functions from Next.js build
     config.watchOptions = {
       ...config.watchOptions,

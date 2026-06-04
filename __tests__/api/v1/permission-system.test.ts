@@ -9,9 +9,9 @@
 
 import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 
-// Mock Supabase for testing
-jest.mock('@/utils/supabase/api', () => ({
-  createServiceRoleClient: jest.fn(() => ({
+// Mock DB for testing
+jest.mock('@/lib/db', () => ({
+  getDb: jest.fn(() => ({
     from: jest.fn((table: string) => ({
       select: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),

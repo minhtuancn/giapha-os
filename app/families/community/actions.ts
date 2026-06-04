@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 
 import { getUser } from '@/utils/auth/queries'
 import { getUserFamilies, getFamilyLimit, checkFamilyLimit } from '@/utils/familyAuth'
-import {} from '@/utils/supabase/api'
+import {} from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { generateCloneSlug } from './cloneHelpers'
 

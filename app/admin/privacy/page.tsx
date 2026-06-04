@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getIsAdmin } from '@/utils/auth/queries'
-import {} from '@/utils/supabase/api'
+import {} from '@/lib/db'
 import { redirect } from 'next/navigation'
 import { Shield } from 'lucide-react'
 import PrivacySettingsClient from './PrivacySettingsClient'

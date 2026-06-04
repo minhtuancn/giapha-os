@@ -61,6 +61,7 @@ export interface InsertBuilder<T = any> {
 export interface UpdateBuilder<T = any> {
   eq(column: string, value: any): UpdateBuilder<T>;
   neq(column: string, value: any): UpdateBuilder<T>;
+  in(column: string, values: any[]): UpdateBuilder<T>;
   gt(column: string, value: any): UpdateBuilder<T>;
   gte(column: string, value: any): UpdateBuilder<T>;
   lt(column: string, value: any): UpdateBuilder<T>;
@@ -74,6 +75,7 @@ export interface UpdateBuilder<T = any> {
 export interface DeleteBuilder<T = any> {
   eq(column: string, value: any): DeleteBuilder<T>;
   neq(column: string, value: any): DeleteBuilder<T>;
+  in(column: string, values: any[]): DeleteBuilder<T>;
   execute(): Promise<QueryResult<T>>;
 }
 

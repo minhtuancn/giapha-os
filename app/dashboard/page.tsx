@@ -69,19 +69,21 @@ export default async function DashboardLaunchpad() {
     .from("persons")
     .select(
       "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, is_deceased, gender, created_at, avatar_url",
-    );
+    )
+    .execute();
 
   const { data: customEvents } = await supabase
     .from("custom_events")
-    .select("id, name, content, event_date, location, created_by");
+    .select("id, name, content, event_date, location, created_by")
+    .execute();
 
   /* ── Quick stats ──────────────────────────────────────────────── */
   const totalMembers = persons?.length ?? 0;
-  const totalLiving = persons?.filter((p) => !p.is_deceased).length ?? 0;
-  const totalDeceased = persons?.filter((p) => p.is_deceased).length ?? 0;
+  const totalLiving = persons?.filter((p: any) => !p.is_deceased).length ?? 0;
+  const totalDeceased = persons?.filter((p: any) => p.is_deceased).length ?? 0;
   const generations = new Set(
     (persons ?? [])
-      .map((p) => (p as { generation?: number }).generation)
+      .map((p: any) => (p as { generation?: number }).generation)
       .filter(Boolean),
   );
 
@@ -91,7 +93,8 @@ export default async function DashboardLaunchpad() {
     const { count } = await supabase
       .from("profiles")
       .select("id", { count: "exact", head: true })
-      .eq("account_status", "pending");
+      .eq("account_status", "pending")
+      .execute();
     pendingCount = count ?? 0;
   }
 

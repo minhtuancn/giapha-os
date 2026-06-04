@@ -47,6 +47,57 @@ export interface SystemSetting {
   updated_at: string
 }
 
+// ── System Settings Config ───────────────────────────────────────────────────
+export interface SystemSettingsConfig {
+  general: {
+    site_name: string
+    timezone: string
+    theme: 'light' | 'dark' | 'system'
+  }
+  localization: {
+    locale: 'vi' | 'en' | 'zh'
+    date_format: 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD'
+    time_format: 'HH:mm' | 'hh:mm A'
+    number_format: 'vi' | 'us'
+  }
+  currency: {
+    code: 'VND' | 'USD'
+    decimal_places_vnd: number
+    decimal_places_default: number
+    symbol_position: 'prefix' | 'suffix'
+  }
+  calendar: {
+    default_view: 'solar' | 'lunar' | 'both_primary_solar' | 'both_primary_lunar'
+    lunar_enabled: boolean
+    lunar_region: 'VN' | 'CN'
+  }
+}
+
+export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsConfig = {
+  general: {
+    site_name: 'Gia Phả OS',
+    timezone: 'Asia/Ho_Chi_Minh',
+    theme: 'system',
+  },
+  localization: {
+    locale: 'vi',
+    date_format: 'DD/MM/YYYY',
+    time_format: 'HH:mm',
+    number_format: 'vi',
+  },
+  currency: {
+    code: 'VND',
+    decimal_places_vnd: 0,
+    decimal_places_default: 2,
+    symbol_position: 'suffix',
+  },
+  calendar: {
+    default_view: 'both_primary_solar',
+    lunar_enabled: true,
+    lunar_region: 'VN',
+  },
+}
+
 // ── Administrative Units ─────────────────────────────────────────────────────
 
 export interface Province {

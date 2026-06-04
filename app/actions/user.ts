@@ -12,15 +12,15 @@ async function requireAdmin() {
 
 export async function changeUserRole(userId: string, newRole: UserRole) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = getDb();
-  const { error } = await supabase.rpc("set_user_role", {
+  const db = getDb();
+  const { error } = await db.rpc("set_user_role", {
     target_user_id: userId,
     new_role: newRole,
   });
 
   if (error) {
     console.error("Failed to change user role:", error);
-    return { error: error.message };
+    return { error };
   }
 
   revalidatePath("/dashboard/users");
@@ -29,14 +29,14 @@ export async function changeUserRole(userId: string, newRole: UserRole) {
 
 export async function deleteUser(userId: string) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = getDb();
-  const { error } = await supabase.rpc("delete_user", {
+  const db = getDb();
+  const { error } = await db.rpc("delete_user", {
     target_user_id: userId,
   });
 
   if (error) {
     console.error("Failed to delete user:", error);
-    return { error: error.message };
+    return { error };
   }
 
   revalidatePath("/dashboard/users");
@@ -64,9 +64,9 @@ export async function adminCreateUser(formData: FormData) {
     return { error: "Mật khẩu phải có ít nhất 8 ký tự." };
   }
 
-  const supabase = getDb();
+  const db = getDb();
 
-  const { error } = await supabase.rpc("admin_create_user", {
+  const { error } = await db.rpc("admin_create_user", {
     new_email: email,
     new_password: password,
     new_role: role,
@@ -75,7 +75,7 @@ export async function adminCreateUser(formData: FormData) {
 
   if (error) {
     console.error("Failed to create user:", error);
-    return { error: error.message };
+    return { error };
   }
 
   revalidatePath("/dashboard/users");
@@ -84,15 +84,15 @@ export async function adminCreateUser(formData: FormData) {
 
 export async function toggleUserStatus(userId: string, newStatus: boolean) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = getDb();
-  const { error } = await supabase.rpc("set_user_active_status", {
+  const db = getDb();
+  const { error } = await db.rpc("set_user_active_status", {
     target_user_id: userId,
     new_status: newStatus,
   });
 
   if (error) {
     console.error("Failed to change user status:", error);
-    return { error: error.message };
+    return { error };
   }
 
   revalidatePath("/dashboard/users");
@@ -101,17 +101,18 @@ export async function toggleUserStatus(userId: string, newStatus: boolean) {
 
 export async function approveUser(userId: string) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = getDb();
-  const { error } = await supabase
+  const db = getDb();
+  const { error } = await db
     .from("profiles")
     .update({
       account_status: "active",
       is_active: true,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", userId);
+    .eq("id", userId)
+    .execute();
 
-  if (error) return { error: error.message };
+  if (error) return { error };
   revalidatePath("/dashboard/users");
   revalidatePath("/dashboard");
   return { success: true };
@@ -119,17 +120,18 @@ export async function approveUser(userId: string) {
 
 export async function rejectUser(userId: string) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = getDb();
-  const { error } = await supabase
+  const db = getDb();
+  const { error } = await db
     .from("profiles")
     .update({
       account_status: "rejected",
       is_active: false,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", userId);
+    .eq("id", userId)
+    .execute();
 
-  if (error) return { error: error.message };
+  if (error) return { error };
   revalidatePath("/dashboard/users");
   revalidatePath("/dashboard");
   return { success: true };
@@ -137,17 +139,18 @@ export async function rejectUser(userId: string) {
 
 export async function batchApproveUsers(userIds: string[]) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = getDb();
-  const { error } = await supabase
+  const db = getDb();
+  const { error } = await db
     .from("profiles")
     .update({
       account_status: "active",
       is_active: true,
       updated_at: new Date().toISOString(),
     })
-    .in("id", userIds);
+    .in("id", userIds)
+    .execute();
 
-  if (error) return { error: error.message };
+  if (error) return { error };
   revalidatePath("/dashboard/users");
   revalidatePath("/dashboard");
   return { success: true };
@@ -155,12 +158,13 @@ export async function batchApproveUsers(userIds: string[]) {
 
 export async function linkUserToPerson(userId: string, personId: string | null) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const supabase = getDb();
-  const { error } = await supabase
+  const db = getDb();
+  const { error } = await db
     .from("profiles")
     .update({ linked_person_id: personId, updated_at: new Date().toISOString() })
-    .eq("id", userId);
-  if (error) return { error: error.message };
+    .eq("id", userId)
+    .execute();
+  if (error) return { error };
   revalidatePath("/dashboard/users");
   return { success: true };
 }

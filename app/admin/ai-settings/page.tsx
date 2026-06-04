@@ -9,12 +9,13 @@ export default async function AdminAISettingsPage() {
   // TODO: restrict to super_admin role once that role is added
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const supabase = getDb();
+  const db = getDb();
 
-  const { data: settings } = await supabase
+  const { data: settings } = await db
     .from("family_settings")
     .select("setting_key, setting_value")
-    .in("setting_key", ["platform_ai_api_key", "platform_ai_model", "platform_ai_base_url"]);
+    .in("setting_key", ["platform_ai_api_key", "platform_ai_model", "platform_ai_base_url"])
+    .execute();
 
   const map = Object.fromEntries(
     (settings ?? []).map((r: { setting_key: string; setting_value: string | null }) => [

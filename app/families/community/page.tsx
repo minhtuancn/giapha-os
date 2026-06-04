@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 // apps/web/app/families/community/page.tsx
-import {} from '@/utils/supabase/api'
+import {} from '@/lib/db'
 import { getUser } from '@/utils/auth/queries'
 import Link from 'next/link'
 import { Users, Eye } from 'lucide-react'

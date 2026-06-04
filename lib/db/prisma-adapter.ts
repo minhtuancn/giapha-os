@@ -435,6 +435,10 @@ function createUpdateBuilder(client: any, table: string, data: Record<string, an
       where[column] = { not: value };
       return builder;
     },
+    in(column: string, values: any[]) {
+      where[column] = { in: values };
+      return builder;
+    },
     gt(column: string, value: any) {
       where[column] = { gt: value };
       return builder;
@@ -524,6 +528,10 @@ function createDeleteBuilder(client: any, table: string): DeleteBuilder {
     },
     neq(column: string, value: any) {
       where[column] = { not: value };
+      return builder;
+    },
+    in(column: string, values: any[]) {
+      where[column] = { in: values };
       return builder;
     },
     async execute(): Promise<QueryResult> {

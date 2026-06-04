@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { NextRequest, NextResponse } from 'next/server'
-import {} from '@/utils/supabase/api'
+import {} from '@/lib/db'
 
 function isAuthorized(req: NextRequest): boolean {
   const cronSecret = process.env.CRON_SECRET
@@ -28,10 +28,11 @@ export async function GET(req: NextRequest) {
     .select('id, name, slug, deleted_at')
     .eq('status', 'deleted')
     .lt('deleted_at', thirtyDaysAgo)
+    .execute();
 
   if (fetchError) {
     console.error('[purge-families] fetch error:', fetchError)
-    return NextResponse.json({ error: fetchError.message }, { status: 500 })
+    return NextResponse.json({ error: fetchError }, { status: 500 })
   }
 
   if (!toDelete || toDelete.length === 0) {
@@ -41,18 +42,19 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  const ids = toDelete.map(f => f.id)
+  const ids = toDelete.map((f: any) => f.id)
   const { error: deleteError } = await db
     .from('families')
     .delete()
     .in('id', ids)
+    .execute();
 
   if (deleteError) {
     console.error('[purge-families] delete error:', deleteError)
-    return NextResponse.json({ error: deleteError.message }, { status: 500 })
+    return NextResponse.json({ error: deleteError }, { status: 500 })
   }
 
-  const purged = toDelete.map(f => ({ id: f.id, slug: f.slug, deleted_at: f.deleted_at }))
+  const purged = toDelete.map((f: any) => ({ id: f.id, slug: f.slug, deleted_at: f.deleted_at }))
   console.log(`[purge-families] Purged ${purged.length} families:`, purged.map(f => f.slug))
 
   return NextResponse.json({

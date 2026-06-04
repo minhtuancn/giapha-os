@@ -1,5 +1,5 @@
 import { randomBytes, createHash } from 'crypto'
-import { getDb , getDb} from "@/lib/db"
+import { getDb} from "@/lib/db"
 
 const KEY_LENGTH = 32 // 32 bytes → 64 hex chars
 const PREFIX_LENGTH = 8

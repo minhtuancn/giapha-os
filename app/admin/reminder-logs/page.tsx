@@ -10,9 +10,9 @@ export default async function AdminReminderLogsPage() {
   const profile = await getProfile();
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const supabase = getDb();
+  const db = getDb();
 
-  const { data: logs } = await supabase
+  const { data: logs } = await db
     .from("reminder_logs")
     .select(`
       id,
@@ -30,22 +30,26 @@ export default async function AdminReminderLogsPage() {
       )
     `)
     .order("sent_at", { ascending: false })
-    .limit(200);
+    .limit(200)
+    .execute();
 
-  const { count: totalSent } = await supabase
+  const { count: totalSent } = await db
     .from("reminder_logs")
     .select("id", { count: "exact", head: true })
-    .eq("status", "sent");
+    .eq("status", "sent")
+    .execute();
 
-  const { count: totalFailed } = await supabase
+  const { count: totalFailed } = await db
     .from("reminder_logs")
     .select("id", { count: "exact", head: true })
-    .eq("status", "failed");
+    .eq("status", "failed")
+    .execute();
 
-  const { count: totalPending } = await supabase
+  const { count: totalPending } = await db
     .from("reminder_logs")
     .select("id", { count: "exact", head: true })
-    .eq("status", "pending");
+    .eq("status", "pending")
+    .execute();
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">

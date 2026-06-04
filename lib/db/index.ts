@@ -1,4 +1,3 @@
-import { getDb } from "@/lib/db";
 // lib/db/index.ts
 
 import { PrismaAdapter } from "./prisma-adapter";

@@ -1,7 +1,6 @@
 import { getDb } from "@/lib/db";
 // app/admin/kinship-terms/page.tsx
 import { getIsAdmin } from '@/utils/auth/queries'
-import {} from '@/utils/supabase/api'
 import { redirect } from 'next/navigation'
 import { Languages } from 'lucide-react'
 import KinshipTermsClient from './KinshipTermsClient'
@@ -9,12 +8,13 @@ import type { KinshipRegion } from '@/types'
 import type { KinshipTermRow } from './KinshipTermsClient'
 
 async function fetchTermsForRegion(region: KinshipRegion): Promise<KinshipTermRow[]> {
-  const supabase = getDb()
-  const { data } = await supabase
+  const db = getDb()
+  const { data } = await db
     .from('kinship_terms')
     .select('term_key, male_term, female_term, description')
     .eq('region', region)
     .order('term_key')
+    .execute()
   return (data ?? []) as KinshipTermRow[]
 }
 

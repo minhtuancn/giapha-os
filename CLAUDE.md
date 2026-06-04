@@ -51,20 +51,12 @@ pnpm test:coverage              # Coverage report (70% threshold)
 - `docs/migrations/` — Schema migration files
 
 ### Authentication & Authorization
-- Supabase Auth with email/password; JWT stored in cookies
-- Middleware (`app/middleware.ts`) validates JWT and enforces route guards
+- Local JWT auth (jose) — token stored in HTTP-only cookies
+- Middleware (`middleware.ts` at root) validates JWT and enforces route guards
+- Native PostgreSQL RLS for data-level permissions
 - Three roles: **admin** > **editor** > **member**
-- First registered user auto-becomes admin
-- All tables use Row-Level Security (RLS) policies
-- API routes require `SUPABASE_SERVICE_ROLE_KEY` to bypass RLS
-
-### Supabase Client Usage
-```typescript
-// Browser/Client Component:
-import { createClient } from '@/utils/supabase/client'
-// Server Component / Server Action:
-import { createClient } from '@/utils/supabase/server'
-```
+- Redis blacklist for token revocation on logout
+- API routes verify token via X-User-* headers set by middleware
 
 ### Path Aliases (tsconfig.json)
 - `@/*` → project root
@@ -88,10 +80,10 @@ import { createClient } from '@/utils/supabase/server'
 
 ## Critical Gotchas
 
-1. **Missing `SUPABASE_SERVICE_ROLE_KEY`** causes API routes to return 500 errors
-2. **RLS policies** must match exact role strings ('admin', 'editor', 'member') — mismatches silently block queries
+1. **Missing `JWT_SECRET` in production** throws build error — always set a 64+ char random hex string
+2. **Redis must be running** for token revocation on signOut
 3. **Only `NEXT_PUBLIC_` prefixed env vars** are available in browser code
 4. **Kinship calculation** handles up to 9 ancestor / 8 descendant levels only
 5. **Pre-build step** runs `cd apps/api && npx prisma generate` — Prisma client must be generated before build
-6. **Cron endpoint** `GET /api/cron/reminders` requires `CRON_SECRET` env var — missing value causes 401 errors on scheduled reminder processing
-7. **Backup scripts** in `scripts/` directory — run manually or via cron for database backups; ensure `SUPABASE_SERVICE_ROLE_KEY` is set
+6. **Cron endpoint** `GET /api/cron/reminders` requires `CRON_SECRET` env var
+7. **Native RLS** requires `app.current_user_id` and `app.current_user_role` context in PostgreSQL

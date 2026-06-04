@@ -67,7 +67,7 @@ export async function cloneFamily(
     .single()
 
   if (familyError || !family) {
-    return { error: familyError?.message ?? 'Lỗi tạo gia phả' }
+    return { error: familyError ?? 'Lỗi tạo gia phả' }
   }
 
   // Add creator as owner (service role bypasses RLS)
@@ -75,10 +75,10 @@ export async function cloneFamily(
     family_id: family.id,
     user_id: user.id,
     role: 'owner',
-  })
+  }).execute()
 
   if (memberError) {
-    await db.from('families').delete().eq('id', family.id)
+    await db.from('families').delete().eq('id', family.id).execute()
     return { error: 'Lỗi thiết lập quyền sở hữu' }
   }
 

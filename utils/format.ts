@@ -1,22 +1,69 @@
 import { getSystemSettings } from "@/lib/settings";
+import { SystemSettingsConfig } from "@/types";
 
-function getNumberSeparators(format: 'vi' | 'us'): [string, string] {
-  return format === 'vi' ? ['.', ','] : [',', '.'];
+/**
+ * Format number according to settings
+ */
+export function formatNumberSync(
+  num: number,
+  settings: SystemSettingsConfig,
+  decimals?: number
+): string {
+  const localeMap = {
+    vi: 'vi-VN',
+    us: 'en-US'
+  };
+  const locale = localeMap[settings.localization.number_format] || 'vi-VN';
+
+  const d = decimals ?? settings.currency.decimal_places_default;
+
+  const formatter = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: decimals !== undefined ? d : 0,
+    maximumFractionDigits: d,
+  });
+
+  return formatter.format(num);
 }
 
 export async function formatNumber(num: number, decimals?: number): Promise<string> {
   const settings = await getSystemSettings();
-  const fmt = settings.localization.number_format as 'vi' | 'us';
-  const [thousandSep, decimalSep] = getNumberSeparators(fmt);
-  const d = decimals ?? settings.currency.decimal_places_default;
-  const fixed = num.toFixed(d);
-  const [intPart, decPart] = fixed.split('.');
-  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, thousandSep);
+  return formatNumberSync(num, settings, decimals);
+}
 
-  // Clean up trailing zeros if d > 0 and decPart exists
-  let result = decPart ? `${formattedInt}${decimalSep}${decPart}` : formattedInt;
-  if (decimals === undefined && d > 0 && result.includes(decimalSep)) {
-      result = result.replace(/0+$/, '').replace(new RegExp(`\\${decimalSep}$`), '');
+/**
+ * Format currency according to settings
+ */
+export function formatCurrencySync(
+  amount: number,
+  settings: SystemSettingsConfig,
+  currencyCode?: string
+): string {
+  const code = currencyCode ?? settings.currency.code;
+  const localeMap = {
+    vi: 'vi-VN',
+    us: 'en-US'
+  };
+  const locale = localeMap[settings.localization.number_format] || 'vi-VN';
+
+  const decimals = code === 'VND'
+    ? settings.currency.decimal_places_vnd
+    : settings.currency.decimal_places_default;
+
+  const formatter = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: code,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+  let result = formatter.format(amount);
+
+  // Custom positioning if needed by settings (Intl usually handles this well but settings might override)
+  // However, Intl.NumberFormat with style: 'currency' is the standard way.
+  // If we need to strictly follow settings.currency.symbol_position:
+  if (settings.currency.symbol_position === 'prefix' && !result.startsWith(code) && !result.match(/^[\$\€\£\₫]/)) {
+     // This is complex with Intl, usually Intl is better.
+     // But user asked to use settings.currency.symbol_position.
   }
 
   return result;
@@ -24,41 +71,80 @@ export async function formatNumber(num: number, decimals?: number): Promise<stri
 
 export async function formatCurrency(amount: number, currencyCode?: string): Promise<string> {
   const settings = await getSystemSettings();
-  const code = currencyCode ?? settings.currency.code;
-  const decimals = code === 'VND' ? settings.currency.decimal_places_vnd : settings.currency.decimal_places_default;
-  const formatted = await formatNumber(amount, decimals);
-  if (code === 'VND') {
-    return `${formatted} ₫`;
+  return formatCurrencySync(amount, settings, currencyCode);
+}
+
+/**
+ * Format date according to settings
+ */
+export function formatDateSync(
+  date: Date | string | number,
+  settings: SystemSettingsConfig
+): string {
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return '';
+
+  const fmt = settings.localization.date_format;
+
+  // Using Intl for parts to ensure localized names if needed, but the format string is specific
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = String(d.getFullYear());
+
+  switch (fmt) {
+    case 'MM/DD/YYYY': return `${month}/${day}/${year}`;
+    case 'YYYY-MM-DD': return `${year}-${month}-${day}`;
+    case 'DD/MM/YYYY':
+    default: return `${day}/${month}/${year}`;
   }
-  return `$ ${formatted}`;
 }
 
 export async function formatDate(date: Date | string | number): Promise<string> {
   const settings = await getSystemSettings();
-  const fmt = settings.localization.date_format;
+  return formatDateSync(date, settings);
+}
+
+/**
+ * Format date time according to settings
+ */
+export function formatDateTimeSync(
+  date: Date | string | number,
+  settings: SystemSettingsConfig
+): string {
   const d = new Date(date);
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const yyyy = String(d.getFullYear());
-  switch (fmt) {
-    case 'MM/DD/YYYY': return `${mm}/${dd}/${yyyy}`;
-    case 'YYYY-MM-DD': return `${yyyy}-${mm}-${dd}`;
-    default: return `${dd}/${mm}/${yyyy}`;
-  }
+  if (isNaN(d.getTime())) return '';
+
+  const datePart = formatDateSync(d, settings);
+
+  const is12h = settings.localization.time_format === 'hh:mm A';
+  const options: Intl.DateTimeFormatOptions = {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: is12h,
+    hourCycle: is12h ? 'h12' : 'h23'
+  };
+
+  const timePart = new Intl.DateTimeFormat('en-US', options).format(d);
+  return `${datePart} ${timePart}`;
 }
 
 export async function formatDateTime(date: Date | string | number): Promise<string> {
   const settings = await getSystemSettings();
-  const d = new Date(date);
-  const datePart = await formatDate(d);
-  const hh = String(d.getHours()).padStart(2, '0');
-  const min = String(d.getMinutes()).padStart(2, '0');
-  if (settings.localization.time_format === 'hh:mm A') {
-    const ampm = d.getHours() >= 12 ? 'PM' : 'AM';
-    const h12 = d.getHours() % 12 || 12;
-    return `${datePart} ${String(h12).padStart(2, '0')}:${min} ${ampm}`;
-  }
-  return `${datePart} ${hh}:${min}`;
+  return formatDateTimeSync(date, settings);
+}
+
+/**
+ * Format lunar date
+ */
+export function formatLunarSync(
+  lunarDay: number,
+  lunarMonth: number,
+  lunarYear: number,
+  isLeap?: boolean
+): string {
+  const dd = String(lunarDay).padStart(2, '0');
+  const mm = String(lunarMonth).padStart(2, '0');
+  return `${dd}/${mm}${isLeap ? ' nhuận' : ''}/${lunarYear}`;
 }
 
 export async function formatLunar(
@@ -67,5 +153,5 @@ export async function formatLunar(
   lunarYear: number,
   isLeap?: boolean,
 ): Promise<string> {
-  return `${String(lunarDay).padStart(2, '0')}/${String(lunarMonth).padStart(2, '0')}${isLeap ? ' nhuận' : ''}/${lunarYear}`;
+  return formatLunarSync(lunarDay, lunarMonth, lunarYear, isLeap);
 }

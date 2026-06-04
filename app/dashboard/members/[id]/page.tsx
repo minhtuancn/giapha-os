@@ -3,9 +3,13 @@ import MemberDetailContent from "@/components/MemberDetailContent";
 import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import { ArrowLeft, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  DetailHeader,
+  DetailBreadcrumb,
+} from "@/components/detail";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -64,57 +68,75 @@ export default async function MemberDetailPage({ params }: PageProps) {
     cemeteryNames = names;
   }
 
+  const breadcrumbItems = [
+    { label: "Thành viên", href: "/dashboard/members" },
+    { label: person.full_name },
+  ];
+
   return (
-    <div className="flex-1 w-full relative flex flex-col pb-8">
-      {/* Decorative background blurs */}
-      {/* <div className="absolute -top-[20%] left-0 w-[500px] h-[500px] bg-amber-200/20 rounded-full blur-[120px] pointer-events-none" /> */}
-      {/* <div className="absolute top-[40%] right-0 w-[400px] h-[400px] bg-stone-300/20 rounded-full blur-[100px] pointer-events-none" /> */}
+    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6">
+      <DetailBreadcrumb items={breadcrumbItems} />
 
-      <div className="w-full relative z-20 py-4 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/dashboard/members"
-            className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors"
-            title="Quay lại danh sách"
-          >
-            <ArrowLeft className="size-5" />
-          </Link>
-          <h1 className="title">Chi Tiết Thành Viên</h1>
-        </div>
-        {canEdit && (
-          <div className="flex items-center gap-2.5">
-            <Link
-              href={`/dashboard/members/new?parent=${id}`}
-              className="flex items-center gap-1.5 px-3 py-2 bg-amber-50/80 text-amber-700 border border-amber-200/60 rounded-lg hover:bg-amber-100 font-medium text-sm transition-all shadow-sm"
-              title="Thêm con của thành viên này"
-            >
-              <UserPlus className="size-4" />
-              <span className="hidden sm:inline">Thêm con</span>
-            </Link>
-            <Link
-              href={`/dashboard/members/${id}/edit`}
-              className="px-4 py-2 bg-stone-100/80 text-stone-700 rounded-lg hover:bg-stone-200 hover:text-stone-900 font-medium text-sm transition-all shadow-sm"
-            >
-              Chỉnh sửa
-            </Link>
-            <DeleteMemberButton memberId={id} />
+      <DetailHeader
+        title={person.full_name}
+        subtitle={person.other_names ? `Tên khác: ${person.other_names}` : undefined}
+        canEdit={canEdit}
+        editHref={`/dashboard/members/${id}/edit`}
+        backHref="/dashboard/members"
+        badge={
+          <div className="flex gap-2 flex-wrap">
+            {person.is_deceased && (
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-stone-100 text-stone-700 border-stone-200">
+                Đã mất
+              </span>
+            )}
+            {person.is_in_law && (
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                person.gender === "female"
+                  ? "bg-rose-50 text-rose-700 border-rose-200"
+                  : "bg-sky-50 text-sky-700 border-sky-200"
+              }`}>
+                {person.gender === "female" ? "Dâu" : "Rể"}
+              </span>
+            )}
+            {person.birth_order != null && (
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200">
+                {person.birth_order === 1 ? "Con trưởng" : `Con thứ ${person.birth_order}`}
+              </span>
+            )}
+            {person.generation != null && (
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-emerald-50 text-emerald-700 border-emerald-200">
+                Đời thứ {person.generation}
+              </span>
+            )}
           </div>
-        )}
-      </div>
+        }
+        actions={
+          canEdit ? (
+            <>
+              <Link
+                href={`/dashboard/members/new?parent=${id}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md hover:bg-amber-100 font-medium text-sm transition-colors shadow-xs"
+                title="Thêm con của thành viên này"
+              >
+                <UserPlus className="size-4" />
+                <span className="hidden sm:inline">Thêm con</span>
+              </Link>
+              <DeleteMemberButton memberId={id} />
+            </>
+          ) : undefined
+        }
+      />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 w-full flex-1">
-        <div className="bg-white/60 dark:bg-stone-800/60 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden hover:shadow-md transition-shadow duration-300">
-          <MemberDetailContent
-            person={person}
-            privateData={privateData}
-            isAdmin={isAdmin}
-            canEdit={canEdit}
-            graveRecord={graveRecord}
-            persons={persons}
-            cemeteryNames={cemeteryNames}
-          />
-        </div>
-      </main>
+      <MemberDetailContent
+        person={person}
+        privateData={privateData}
+        isAdmin={isAdmin}
+        canEdit={canEdit}
+        graveRecord={graveRecord}
+        persons={persons}
+        cemeteryNames={cemeteryNames}
+      />
     </div>
   );
 }

@@ -41,10 +41,10 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
           className="flex items-center gap-2.5 group shrink-0"
           onClick={() => setMenuOpen(false)}
         >
-          <div className="size-9 rounded-xl bg-amber-500 flex items-center justify-center shadow-sm group-hover:bg-amber-600 transition-colors">
+          <div className="size-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition-colors">
             <TreeDeciduous className="size-5 text-white" />
           </div>
-          <span className="font-bold text-stone-800 dark:text-stone-200 font-serif text-lg leading-tight group-hover:text-amber-700 transition-colors hidden sm:block">
+          <span className="font-bold text-stone-800 dark:text-stone-200 font-serif text-lg leading-tight group-hover:text-blue-700 transition-colors hidden sm:block">
             {siteName}
           </span>
         </Link>
@@ -56,7 +56,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
               <Link
                 key={href}
                 href={href}
-                className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-amber-200 hover:-translate-y-0.5"
+                className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-blue-200 hover:-translate-y-0.5"
               >
                 <Icon className="size-4" />
                 {label}
@@ -65,7 +65,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
               <Link
                 key={href}
                 href={href}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-stone-600 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/30 text-sm font-medium transition-all duration-150"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-stone-600 dark:text-stone-300 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-sm font-medium transition-all duration-150"
               >
                 <Icon className="size-4 opacity-70" />
                 {label}
@@ -94,8 +94,8 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
               onClick={() => setMenuOpen(false)}
               className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 primary
-                  ? "bg-amber-500 text-white hover:bg-amber-600"
-                  : "text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 hover:text-amber-700"
+                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                  : "text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 hover:text-blue-700"
               }`}
             >
               <Icon className="size-4" />

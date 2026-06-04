@@ -761,6 +761,42 @@ model FamilyMember {
   @@map("family_members")
 }
 
+model FamilyPublicProfile {
+  family_id        String   @id @db.Uuid
+  display_name     String
+  region           String?
+  founder_name     String?
+  founding_year    Int?
+  avatar_url       String?
+  banner_color     String?  @default("#3b82f6")
+  is_listed_public Boolean  @default(false)
+  created_at       DateTime @default(now()) @db.Timestamptz
+  updated_at       DateTime @default(now()) @db.Timestamptz
+
+  family Family @relation(fields: [family_id], references: [id], onDelete: Cascade)
+
+  @@index([is_listed_public])
+  @@map("family_public_profiles")
+}
+
+model FamilyConnection {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requester_family_id String   @db.Uuid
+  target_family_id    String   @db.Uuid
+  status              String   @default("pending")
+  message             String?
+  created_at          DateTime @default(now()) @db.Timestamptz
+  updated_at          DateTime @default(now()) @db.Timestamptz
+
+  requester_family Family @relation("requester_family", fields: [requester_family_id], references: [id], onDelete: Cascade)
+  target_family    Family @relation("target_family", fields: [target_family_id], references: [id], onDelete: Cascade)
+
+  @@unique([requester_family_id, target_family_id])
+  @@index([requester_family_id])
+  @@index([target_family_id])
+  @@map("family_connections")
+}
+
 // ============================================================================
 // System Settings (key-value store for admin configuration)
 // ============================================================================

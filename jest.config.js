@@ -28,13 +28,14 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/__tests__/setup.ts'],
   testTimeout: 10000,
   verbose: true,
-  globals: {
-    'ts-jest': {
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', {
       tsconfig: {
         jsx: 'react-jsx',
         esModuleInterop: true,
         allowSyntheticDefaultImports: true
       }
-    }
-  }
+    }]
+  },
+  transformIgnorePatterns: ['node_modules/(?!(jose)/)'],
 };

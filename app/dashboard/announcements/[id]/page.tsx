@@ -1,0 +1,177 @@
+import { getDb } from "@/lib/db";
+import { getProfile } from "@/utils/auth/queries";
+import { redirect, notFound } from "next/navigation";
+import {
+  DetailHeader,
+  DetailSection,
+  DetailField,
+  DetailBreadcrumb
+} from "@/components/detail";
+import { formatDate } from "@/utils/format";
+import { Pin, Calendar, AlignLeft, Info, User } from "lucide-react";
+import Link from "next/link";
+
+export default async function AnnouncementDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const profile = await getProfile();
+  if (!profile) {
+    redirect("/dashboard");
+  }
+
+  const { id } = await params;
+  const db = getDb();
+
+  const { data: announcement, error } = await db
+    .from("announcements")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !announcement) {
+    notFound();
+  }
+
+  // Get creator name
+  let creatorName = null;
+  if (announcement.created_by) {
+    const { data: creator } = await db
+      .from("profiles")
+      .select("id")
+      .eq("id", announcement.created_by)
+      .maybeSingle();
+    if (creator) {
+      creatorName = creator.id;
+    }
+  }
+
+  const isExpired = announcement.expires_at && new Date(announcement.expires_at) < new Date();
+
+  const breadcrumbItems = [
+    { label: "Trang chủ", href: "/dashboard" },
+    { label: "Thông báo" }
+  ];
+
+  const formattedCreatedAt = await formatDate(announcement.created_at);
+  const formattedUpdatedAt = await formatDate(announcement.updated_at);
+  const formattedExpiresAt = announcement.expires_at
+    ? await formatDate(announcement.expires_at)
+    : null;
+
+  const canEdit = profile.role === "admin";
+
+  return (
+    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+      <DetailBreadcrumb items={breadcrumbItems} />
+
+      <DetailHeader
+        title={announcement.title}
+        subtitle="Thông báo dòng họ"
+        canEdit={canEdit}
+        editHref={`/dashboard/settings`}
+        backHref="/dashboard"
+        badge={
+          <div className="flex gap-2">
+            {announcement.is_pinned && (
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200">
+                <Pin className="w-3 h-3 fill-amber-500" />
+                Ghim
+              </span>
+            )}
+            {isExpired && (
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-red-50 text-red-700 border-red-200">
+                Hết hạn
+              </span>
+            )}
+          </div>
+        }
+      />
+
+      <div className="space-y-6">
+        <DetailSection
+          title="Nội dung thông báo"
+          icon={<Info className="w-5 h-5" />}
+        >
+          <div className="grid grid-cols-1">
+            <DetailField
+              label="Tiêu đề"
+              value={announcement.title}
+              colSpan={2}
+            />
+            <DetailField
+              label="Nội dung"
+              value={
+                <div className="prose prose-sm max-w-none dark:prose-invert">
+                  {announcement.content ? (
+                    announcement.content.split("\n").map((para: string, idx: number) => (
+                      <p key={idx} className="mb-2 last:mb-0">
+                        {para}
+                      </p>
+                    ))
+                  ) : (
+                    <span className="text-stone-400 italic">Không có nội dung</span>
+                  )}
+                </div>
+              }
+              icon={<AlignLeft className="w-4 h-4" />}
+              colSpan={2}
+            />
+          </div>
+        </DetailSection>
+
+        <DetailSection
+          title="Thông tin bổ sung"
+          icon={<Calendar className="w-5 h-5" />}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2">
+            <DetailField
+              label="Người đăng"
+              value={
+                announcement.created_by ? (
+                  <Link
+                    href={`/dashboard/users/${announcement.created_by}`}
+                    className="text-indigo-600 hover:underline"
+                  >
+                    {creatorName || announcement.created_by}
+                  </Link>
+                ) : (
+                  <span className="text-stone-400 italic">Hệ thống</span>
+                )
+              }
+              icon={<User className="w-4 h-4" />}
+            />
+            <DetailField
+              label="Ngày đăng"
+              value={formattedCreatedAt}
+              icon={<Calendar className="w-4 h-4" />}
+            />
+            <DetailField
+              label="Ngày hết hạn"
+              value={formattedExpiresAt}
+              icon={<Calendar className="w-4 h-4" />}
+            />
+            <DetailField
+              label="Cập nhật cuối"
+              value={formattedUpdatedAt}
+            />
+          </div>
+        </DetailSection>
+
+        <DetailSection
+          title="Thông tin hệ thống"
+          icon={<Calendar className="w-5 h-5" />}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2">
+            <DetailField
+              label="ID Thông báo"
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{announcement.id}</code>}
+              colSpan={2}
+            />
+          </div>
+        </DetailSection>
+      </div>
+    </div>
+  );
+}

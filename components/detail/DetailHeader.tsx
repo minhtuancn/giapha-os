@@ -1,0 +1,79 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { ChevronLeft, Edit, Trash2 } from 'lucide-react';
+
+interface DetailHeaderProps {
+  title: string;
+  subtitle?: string;
+  canEdit?: boolean;
+  editHref?: string;
+  canDelete?: boolean;
+  deleteId?: string;
+  onDelete?: (id: string) => void;
+  actions?: React.ReactNode;
+  backHref?: string;
+  badge?: React.ReactNode;
+}
+
+export const DetailHeader: React.FC<DetailHeaderProps> = ({
+  title,
+  subtitle,
+  canEdit,
+  editHref,
+  canDelete,
+  deleteId,
+  onDelete,
+  actions,
+  backHref,
+  badge,
+}) => {
+  return (
+    <div className="flex flex-col gap-4 pb-6 border-b border-gray-200 dark:border-gray-800 mb-6">
+      <div className="flex items-center gap-2">
+        <Link
+          href={backHref || '#'}
+          className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
+          aria-label="Back"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-500" />
+        </Link>
+        <div className="flex flex-col min-w-0">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white truncate">
+              {title}
+            </h1>
+            {badge}
+          </div>
+          {subtitle && (
+            <p className="text-sm text-gray-500 dark:text-gray-400 truncate mt-1">
+              {subtitle}
+            </p>
+          )}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          {actions}
+          {canEdit && editHref && (
+            <Link
+              href={editHref}
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors"
+            >
+              <Edit className="w-4 h-4" />
+              <span className="hidden sm:inline">Chỉnh sửa</span>
+            </Link>
+          )}
+          {canDelete && deleteId && onDelete && (
+            <button
+              onClick={() => onDelete(deleteId)}
+              className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md transition-colors"
+              aria-label="Delete"
+            >
+              <Trash2 className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

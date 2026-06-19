@@ -56,7 +56,7 @@ export function formatCurrencySync(
     maximumFractionDigits: decimals,
   });
 
-  let result = formatter.format(amount);
+  const result = formatter.format(amount);
 
   // Custom positioning if needed by settings (Intl usually handles this well but settings might override)
   // However, Intl.NumberFormat with style: 'currency' is the standard way.
@@ -117,6 +117,7 @@ export function formatDateTimeSync(
   const datePart = formatDateSync(d, settings);
 
   const is12h = settings.localization.time_format === 'hh:mm A';
+  const locale = settings.localization.locale || 'vi-VN';
   const options: Intl.DateTimeFormatOptions = {
     hour: '2-digit',
     minute: '2-digit',
@@ -124,7 +125,7 @@ export function formatDateTimeSync(
     hourCycle: is12h ? 'h12' : 'h23'
   };
 
-  const timePart = new Intl.DateTimeFormat('en-US', options).format(d);
+  const timePart = new Intl.DateTimeFormat(locale, options).format(d);
   return `${datePart} ${timePart}`;
 }
 

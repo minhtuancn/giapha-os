@@ -1,6 +1,6 @@
+"use server"
 import { getDb } from "@/lib/db";
 // apps/web/app/f/[slug]/settings/delete/actions.ts
-'use server'
 
 import { getUser } from '@/utils/auth/queries'
 import { getFamilyMembership, getFamilyBySlugForManagement } from '@/utils/familyAuth'

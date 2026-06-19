@@ -1,6 +1,6 @@
+"use server"
 import { getDb } from "@/lib/db";
 // apps/web/app/families/new/actions.ts
-'use server'
 
 import { getUser } from '@/utils/auth/queries'
 import { getUserFamilies, getFamilyLimit, checkFamilyLimit } from '@/utils/familyAuth'

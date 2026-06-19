@@ -219,7 +219,7 @@ export async function DELETE(request: NextRequest) {
       return errorResponse(request, "Failed to delete relationship", "DB_ERROR", 500);
     }
 
-    return jsonResponse(request, { success: true }, 204);
+    return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") });
   } catch (err) {
     console.error("Error deleting relationship:", err);
     return errorResponse(

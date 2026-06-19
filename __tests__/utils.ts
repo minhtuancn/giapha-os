@@ -95,3 +95,54 @@ export const mockFetch = (response: any = {}) => {
 
   return jest.fn().mockResolvedValue(defaultResponse);
 };
+
+/**
+ * Create a mock NextRequest for API route testing
+ */
+export function makeRequest(
+  method: string,
+  url: string,
+  body?: unknown,
+  headers?: Record<string, string>
+): any {
+  return {
+    method,
+    url,
+    headers: new Map(Object.entries({
+      'authorization': 'Bearer mock-token',
+      'content-type': 'application/json',
+      ...Object.fromEntries(
+        Object.entries(headers || {}).map(([k, v]) => [k.toLowerCase(), v])
+      ),
+    })),
+    json: async () => body,
+    nextUrl: new URL(url),
+  };
+}
+
+/**
+ * Create a mock database adapter for API route testing
+ */
+export function makeMockDb() {
+  const chain = {
+    select: jest.fn().mockReturnThis(),
+    eq: jest.fn().mockReturnThis(),
+    neq: jest.fn().mockReturnThis(),
+    in: jest.fn().mockReturnThis(),
+    or: jest.fn().mockReturnThis(),
+    order: jest.fn().mockReturnThis(),
+    limit: jest.fn().mockReturnThis(),
+    range: jest.fn().mockReturnThis(),
+    insert: jest.fn().mockReturnThis(),
+    update: jest.fn().mockReturnThis(),
+    delete: jest.fn().mockReturnThis(),
+    single: jest.fn().mockResolvedValue({ data: null, error: undefined }),
+    maybeSingle: jest.fn().mockResolvedValue({ data: null, error: undefined }),
+    execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+  };
+
+  return {
+    from: jest.fn(() => chain),
+    _chain: chain,
+  };
+}

@@ -1,7 +1,7 @@
 /**
  * Tests for JWT Route Middleware
  * Phase 3 - Route Guards & RBAC
- * 
+ *
  * Tests:
  * - JWT token validation
  * - Token expiration checking
@@ -9,110 +9,136 @@
  * - Route protection and redirects
  */
 
+import { makeRequest, makeMockDb } from '../../utils';
+
+jest.mock('@/lib/auth', () => ({
+  getAuth: jest.fn(),
+}));
+jest.mock('@/lib/db', () => ({
+  getDb: jest.fn(),
+}));
+
+import { verifyAuth } from '@/utils/api/auth';
+import { getAuth } from '@/lib/auth';
+import { getDb } from '@/lib/db';
+
+const mockGetAuth = getAuth as jest.MockedFunction<typeof getAuth>;
+const mockGetDb = getDb as jest.MockedFunction<typeof getDb>;
+
 describe("JWT Route Middleware", () => {
+  let mockDb: ReturnType<typeof makeMockDb>;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockDb = makeMockDb();
+    mockGetDb.mockReturnValue(mockDb as any);
+  });
+
   describe("Token Validation", () => {
-    it("should accept valid JWT tokens", () => {
-      expect(true).toBe(true);
+    it("should return valid:false when Authorization header is missing", async () => {
+      const req = makeRequest('GET', 'http://localhost:3000/api/test', undefined, {});
+      (req.headers as Map<string, string>).delete('authorization');
+
+      const result = await verifyAuth(req);
+
+      expect(result.valid).toBe(false);
+      expect(result.error).toContain('Authorization');
     });
 
-    it("should reject expired tokens", () => {
-      expect(true).toBe(true);
+    it("should return valid:false when token is empty", async () => {
+      const req = makeRequest('GET', 'http://localhost:3000/api/test', undefined, { 'Authorization': 'Bearer ' });
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: null, error: 'Empty token' }),
+      } as any);
+
+      const result = await verifyAuth(req);
+
+      expect(result.valid).toBe(false);
+      expect(result.error).toMatch(/empty|invalid/i);
     });
 
-    it("should reject malformed tokens", () => {
-      expect(true).toBe(true);
+    it("should return valid:false when auth.getUser fails", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: null, error: 'Invalid token' }),
+      } as any);
+
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
+
+      expect(result.valid).toBe(false);
+      expect(result.error).toMatch(/invalid|expired/i);
     });
 
-    it("should parse token payload correctly", () => {
-      expect(true).toBe(true);
+    it("should return valid:false when profile not found", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: { id: 'user-1', email: 'a@b.com' }, error: undefined }),
+      } as any);
+      mockDb._chain.single.mockResolvedValue({ data: null, error: undefined });
+
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
+
+      expect(result.valid).toBe(false);
+      expect(result.error).toMatch(/not found|active/i);
     });
 
-    it("should extract user info from token", () => {
-      expect(true).toBe(true);
-    });
-  });
+    it("should return valid:false when account_status is not active", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: { id: 'user-1', email: 'a@b.com' }, error: undefined }),
+      } as any);
+      mockDb._chain.single.mockResolvedValue({
+        data: { id: 'user-1', role: 'member', account_status: 'suspended' },
+        error: undefined,
+      });
 
-  describe("Route Protection", () => {
-    it("should allow authenticated users to /dashboard/*", () => {
-      expect(true).toBe(true);
-    });
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
 
-    it("should redirect unauthenticated users to /login", () => {
-      expect(true).toBe(true);
-    });
-
-    it("should allow public routes without auth", () => {
-      expect(true).toBe(true);
+      expect(result.valid).toBe(false);
+      expect(result.error).toMatch(/not found|active/i);
     });
 
-    it("should allow /login without authentication", () => {
-      expect(true).toBe(true);
-    });
+    it("should return valid:true with userId and userRole when all checks pass", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: { id: 'user-1', email: 'a@b.com' }, error: undefined }),
+      } as any);
+      mockDb._chain.single.mockResolvedValue({
+        data: { id: 'user-1', role: 'admin', account_status: 'active' },
+        error: undefined,
+      });
 
-    it("should allow /setup without authentication", () => {
-      expect(true).toBe(true);
-    });
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
 
-    it("should redirect to /missing-db-config if needed", () => {
-      expect(true).toBe(true);
-    });
-  });
-
-  describe("Role-Based Access Control", () => {
-    it("should allow admin users to /dashboard/*", () => {
-      expect(true).toBe(true);
-    });
-
-    it("should allow editor users to /dashboard/members", () => {
-      expect(true).toBe(true);
-    });
-
-    it("should deny member users from /dashboard/users", () => {
-      expect(true).toBe(true);
-    });
-
-    it("should deny non-admin from /admin/*", () => {
-      expect(true).toBe(true);
-    });
-
-    it("should support role hierarchy: admin > editor > member", () => {
-      expect(true).toBe(true);
-    });
-  });
-
-  describe("Request Headers", () => {
-    it("should inject user info into request headers", () => {
-      expect(true).toBe(true);
-    });
-
-    it("should pass userId in X-User-ID header", () => {
-      expect(true).toBe(true);
-    });
-
-    it("should pass role in X-User-Role header", () => {
-      expect(true).toBe(true);
-    });
-
-    it("should pass email in X-User-Email header", () => {
-      expect(true).toBe(true);
+      expect(result.valid).toBe(true);
+      expect(result.userId).toBe('user-1');
+      expect(result.userRole).toBe('admin');
     });
   });
 
-  describe("Token Expiration", () => {
-    it("should check token expiration (exp field)", () => {
-      expect(true).toBe(true);
+  describe("Role from profile", () => {
+    it("should use the role field from profile (not user_role)", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: { id: 'u-1', email: 'a@b.com' }, error: undefined }),
+      } as any);
+      mockDb._chain.single.mockResolvedValue({
+        data: { role: 'editor', account_status: 'active' },
+        error: undefined,
+      });
+
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
+
+      expect(result.userRole).toBe('editor');
     });
 
-    it("should reject tokens expiring before current time", () => {
-      expect(true).toBe(true);
-    });
+    it("should default to 'member' when profile.role is undefined", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: { id: 'u-1', email: 'a@b.com' }, error: undefined }),
+      } as any);
+      mockDb._chain.single.mockResolvedValue({
+        data: { account_status: 'active' },
+        error: undefined,
+      });
 
-    it("should accept tokens with future expiration", () => {
-      expect(true).toBe(true);
-    });
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
 
-    it("should handle missing exp field", () => {
-      expect(true).toBe(true);
+      expect(result.userRole).toBe('member');
     });
   });
 });

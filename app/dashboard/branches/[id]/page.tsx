@@ -7,7 +7,8 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { formatDate } from "@/utils/format";
+import { getSystemSettings } from "@/lib/settings";
+import { formatDateSync } from "@/utils/format";
 import { GitBranch, Calendar, User, Info, Settings } from "lucide-react";
 import Link from "next/link";
 
@@ -52,8 +53,9 @@ export default async function BranchDetailPage({
     { label: branch.name }
   ];
 
-  const formattedCreatedAt = await formatDate(branch.created_at);
-  const formattedUpdatedAt = await formatDate(branch.updated_at);
+  const settings = await getSystemSettings();
+  const formattedCreatedAt = formatDateSync(branch.created_at, settings);
+  const formattedUpdatedAt = formatDateSync(branch.updated_at, settings);
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">

@@ -7,7 +7,8 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { formatDate } from "@/utils/format";
+import { getSystemSettings } from "@/lib/settings";
+import { formatDateSync } from "@/utils/format";
 import { Pin, Calendar, AlignLeft, Info, User } from "lucide-react";
 import Link from "next/link";
 
@@ -20,6 +21,8 @@ export default async function AnnouncementDetailPage({
   if (!profile) {
     redirect("/dashboard");
   }
+
+  const settings = await getSystemSettings();
 
   const { id } = await params;
   const db = getDb();
@@ -39,11 +42,11 @@ export default async function AnnouncementDetailPage({
   if (announcement.created_by) {
     const { data: creator } = await db
       .from("profiles")
-      .select("id")
+      .select("full_name")
       .eq("id", announcement.created_by)
       .maybeSingle();
     if (creator) {
-      creatorName = creator.id;
+      creatorName = creator.full_name;
     }
   }
 
@@ -54,10 +57,10 @@ export default async function AnnouncementDetailPage({
     { label: "Thông báo" }
   ];
 
-  const formattedCreatedAt = await formatDate(announcement.created_at);
-  const formattedUpdatedAt = await formatDate(announcement.updated_at);
+  const formattedCreatedAt = formatDateSync(announcement.created_at, settings);
+  const formattedUpdatedAt = formatDateSync(announcement.updated_at, settings);
   const formattedExpiresAt = announcement.expires_at
-    ? await formatDate(announcement.expires_at)
+    ? formatDateSync(announcement.expires_at, settings)
     : null;
 
   const canEdit = profile.role === "admin";

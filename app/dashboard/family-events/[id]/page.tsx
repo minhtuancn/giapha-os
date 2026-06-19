@@ -7,7 +7,8 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { formatDate } from "@/utils/format";
+import { getSystemSettings } from "@/lib/settings";
+import { formatDateSync } from "@/utils/format";
 import { Calendar, User, GitBranch, MapPin, AlignLeft, Globe, Info, Users } from "lucide-react";
 import Link from "next/link";
 
@@ -83,9 +84,10 @@ export default async function FamilyEventDetailPage({
     { label: event.title }
   ];
 
-  const formattedEventDate = await formatDate(event.event_date);
-  const formattedCreatedAt = await formatDate(event.created_at);
-  const formattedUpdatedAt = await formatDate(event.updated_at);
+  const settings = await getSystemSettings();
+  const formattedEventDate = formatDateSync(event.event_date, settings);
+  const formattedCreatedAt = formatDateSync(event.created_at, settings);
+  const formattedUpdatedAt = formatDateSync(event.updated_at, settings);
 
   const canEdit = profile.role === "admin" || profile.role === "editor";
 

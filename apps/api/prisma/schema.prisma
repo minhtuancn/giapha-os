@@ -725,6 +725,7 @@ model SyncLog {
 // ============================================================================
 
 model Family {
+
   id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name        String
   slug        String    @unique
@@ -741,10 +742,15 @@ model Family {
 
   members FamilyMember[]
 
+  public_profile       FamilyPublicProfile?
+  sent_connections     FamilyConnection[] @relation("requester_family")
+  received_connections FamilyConnection[] @relation("target_family")
+
   @@index([slug])
   @@index([status])
   @@index([is_template, status])
   @@map("families")
+
 }
 
 model FamilyMember {

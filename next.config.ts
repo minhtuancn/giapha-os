@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { readFileSync } from "fs";
-import webpack from "webpack";
-
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const { version } = JSON.parse(readFileSync("./package.json", "utf-8"));
 
@@ -21,9 +19,6 @@ const nextConfig: NextConfig = {
         "node:tls": false,
         "node:fs": false,
       };
-      config.plugins.push(
-        new webpack.DefinePlugin({ "process.env.NEXT_RUNTIME": '"nodejs"' })
-      );
     }
     return config;
   },

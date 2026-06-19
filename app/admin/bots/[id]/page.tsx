@@ -8,7 +8,7 @@ import {
   DetailBreadcrumb
 } from "@/components/detail";
 import { formatDate } from "@/utils/format";
-import { Bot, MessageSquare, Shield, Info, Calendar, GitBranch, Settings, Key } from "lucide-react";
+import { Bot, MessageSquare, Shield, Calendar, GitBranch, Settings, Key } from "lucide-react";
 import Link from "next/link";
 
 export default async function BotDetailPage({

@@ -1,13 +1,12 @@
 "use client";
 
 import type { StorageProvider } from "./types";
-import { getDb } from "@/lib/db";
 
 export class ClientStorageProvider implements StorageProvider {
   async upload(
-    bucket: string,
-    path: string,
-    file: File | Buffer
+    _bucket: string,
+    _path: string,
+    _file: File | Buffer
   ): Promise<{ url?: string; error?: string }> {
     // Convert to base64 upload using the Prisma/DB layer
     // Placeholder: actual implementation uses direct API access
@@ -15,8 +14,8 @@ export class ClientStorageProvider implements StorageProvider {
   }
 
   async delete(
-    bucket: string,
-    paths: string[]
+    _bucket: string,
+    _paths: string[]
   ): Promise<{ error?: string }> {
     return { error: "Client delete not yet supported with Prisma adapter" };
   }

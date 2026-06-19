@@ -31,4 +31,10 @@ describe("getStorage factory", () => {
     const storage = getStorage();
     expect(storage.constructor.name).toBe("LocalStorageProvider");
   });
+
+  test("returns MinioStorageProvider when configured", () => {
+    process.env.STORAGE_PROVIDER = "minio";
+    const storage = getStorage();
+    expect(storage.constructor.name).toBe("MinioStorageProvider");
+  });
 });

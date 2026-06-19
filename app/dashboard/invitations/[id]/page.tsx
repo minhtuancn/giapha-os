@@ -7,8 +7,7 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync, formatDateTime } from "@/utils/format";
+import { formatDateTime } from "@/utils/format";
 import { Mail, GitBranch, User, Calendar, Key, Clock } from "lucide-react";
 import Link from "next/link";
 

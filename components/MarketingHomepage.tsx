@@ -1,8 +1,8 @@
 import Link from "next/link"
 import {
-  Network, Users, Bell, BarChart2, ArrowRight, Star, Calendar,
-  Compass, Image, Map, Bot, Search, Shield, CreditCard, Globe,
-  BookOpen, TreePine, Sparkles, Smartphone,
+  Users, Bell, BarChart2, ArrowRight, Star, Calendar,
+  Compass, Image, Map, Bot, Search, Globe,
+  TreePine, Sparkles,
 } from "lucide-react"
 import PricingTable from "./PricingTable"
 
@@ -11,7 +11,7 @@ interface MarketingHomepageProps {
   tp: (key: string) => string
 }
 
-export default function MarketingHomepage({ t, tp }: MarketingHomepageProps) {
+export default function MarketingHomepage({ t: _t, tp }: MarketingHomepageProps) {
   const FEATURES = [
     {
       icon: TreePine, title: "Cây gia phả 4 chế độ xem",

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import {
-  Network, Users, Bell, BarChart2, ArrowRight, Star, Calendar,
-  Compass, Image, Map, Bot, Search, Shield, CreditCard, Globe,
-  BookOpen, TreePine, Sparkles, Smartphone, Heart, UsersRound,
+  Users, Bell, BarChart2, ArrowRight, Star, Calendar,
+  Compass, Image, Map, Bot, Search, Globe,
+  TreePine, Sparkles, Heart, UsersRound,
 } from "lucide-react";
 import PricingTable from "./PricingTable";
 import LunarCalendarBadge from "./LunarCalendarBadge";
@@ -12,7 +12,7 @@ interface LandingPageProps {
   tp: (key: string) => string;
 }
 
-export default function LandingPage({ t, tp }: LandingPageProps) {
+export default function LandingPage({ t: _t, tp }: LandingPageProps) {
   const FEATURES = [
     {
       icon: TreePine, title: "Cây gia phả 4 chế độ xem",

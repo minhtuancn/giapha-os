@@ -25,17 +25,11 @@ import {
   Phone,
   Star,
   Users,
-  Heart,
-  Calendar,
   Leaf,
 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { FemaleIcon, MaleIcon } from "./GenderIcons";
-import {
-  DetailSection,
-  DetailField,
-} from "@/components/detail";
 
 interface MemberDetailContentProps {
   person: Person;

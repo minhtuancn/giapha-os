@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { MapPin, User, GitBranch, Info, Calendar, Camera, Globe } from "lucide-react";
+import { MapPin, User, GitBranch, Info, Calendar, Globe } from "lucide-react";
 import Link from "next/link";
 
 export default async function GraveDetailPage({

@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     // Generated/dist files:
     "packages/api-client/dist/**",
     "apps/api/dist/**",
+    ".claude/worktrees/**",
     // Coverage output:
     "coverage/**",
     // E2E tests (Playwright, not Jest):

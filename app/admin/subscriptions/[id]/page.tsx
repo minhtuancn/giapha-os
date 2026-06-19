@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { CreditCard, Calendar, Activity, ShieldCheck, Clock } from "lucide-react";
+import { CreditCard, Activity, Clock } from "lucide-react";
 
 export default async function SubscriptionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const profile = await getProfile();

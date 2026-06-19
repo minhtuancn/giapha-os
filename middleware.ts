@@ -42,10 +42,12 @@ export async function verifyLocalToken(
 
     // Check Redis blacklist
     try {
-      const { getRedis } = await import("@/lib/redis/client");
-      const redis = getRedis();
-      const blacklisted = await redis.get(`bl:${payload.sub}:${token.slice(-16)}`);
-      if (blacklisted) return null; // Token đã bị logout
+      if (process.env.NEXT_RUNTIME !== 'edge') {
+        const { getRedis } = await import("@/lib/redis/client");
+        const redis = getRedis();
+        const blacklisted = await redis.get(`bl:${payload.sub}:${token.slice(-16)}`);
+        if (blacklisted) return null; // Token đã bị logout
+      }
     } catch {
       // Redis offline — fallback: cho phép đi tiếp
     }

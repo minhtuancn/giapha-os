@@ -357,7 +357,38 @@
     "msgMerge": "Ghép nối gia phả",
     "msgForum": "Diễn đàn dòng họ",
     "joinCommunity": "Tham gia cộng đồng",
-    "browseAll": "Xem tất cả"
+    "browseAll": "Xem tất cả",
+    "admin": {
+      "subscriptions": {
+        "title": "Quản lý gói dịch vụ",
+        "detail": "Chi tiết gói dịch vụ",
+        "updatePlan": "Cập nhật Plan",
+        "renew": "Gia hạn",
+        "status": "Trạng thái",
+        "active": "Đang hoạt động",
+        "expired": "Hết hạn/Khóa",
+        "basicInfo": "Thông tin cơ bản",
+        "aiQuota": "Hạn mức AI",
+        "usage": "Đã sử dụng",
+        "resetAt": "Reset vào",
+        "history": "Lịch sử Reset"
+      },
+      "reminderLogs": {
+        "title": "Quản lý log nhắc nhở",
+        "detail": "Chi tiết log nhắc nhở",
+        "resend": "Gửi lại",
+        "delete": "Xóa",
+        "status": "Trạng thái",
+        "sent": "Đã gửi",
+        "failed": "Thất bại",
+        "pending": "Chờ gửi",
+        "info": "Thông tin nhắc nhở",
+        "sentAt": "Thời gian gửi",
+        "error": "Lỗi",
+        "bot": "Bot liên kết",
+        "subject": "Thông tin đối tượng"
+      }
+    }
   },
   "public": {
     "publicBadge": "Trang gia phả công khai",

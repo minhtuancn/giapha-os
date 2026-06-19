@@ -7,7 +7,8 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { formatDate } from "@/utils/format";
+import { getSystemSettings } from "@/lib/settings";
+import { formatDateSync } from "@/utils/format";
 import { User as UserIcon, Mail, Shield, CheckCircle, Calendar, Link2 } from "lucide-react";
 import Link from "next/link";
 
@@ -62,9 +63,10 @@ export default async function UserDetailPage({
     { label: userProfile.phone_number || userProfile.id }
   ];
 
-  const formattedCreatedAt = await formatDate(userProfile.created_at);
-  const formattedUpdatedAt = await formatDate(userProfile.updated_at);
-  const formattedApprovedAt = userProfile.approved_at ? await formatDate(userProfile.approved_at) : null;
+  const settings = await getSystemSettings();
+  const formattedCreatedAt = formatDateSync(userProfile.created_at, settings);
+  const formattedUpdatedAt = formatDateSync(userProfile.updated_at, settings);
+  const formattedApprovedAt = userProfile.approved_at ? formatDateSync(userProfile.approved_at, settings) : null;
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">

@@ -7,7 +7,8 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { formatDate } from "@/utils/format";
+import { getSystemSettings } from "@/lib/settings";
+import { formatDateSync } from "@/utils/format";
 import { Users, Globe, Info, Calendar, Tag, User, Shield } from "lucide-react";
 import Link from "next/link";
 
@@ -61,8 +62,9 @@ export default async function FamilyDetailPage({
     { label: family.name }
   ];
 
-  const formattedCreatedAt = await formatDate(family.created_at);
-  const formattedUpdatedAt = await formatDate(family.updated_at);
+  const settings = await getSystemSettings();
+  const formattedCreatedAt = formatDateSync(family.created_at, settings);
+  const formattedUpdatedAt = formatDateSync(family.updated_at, settings);
 
   const statusLabels: Record<string, string> = {
     active: "Đang hoạt động",

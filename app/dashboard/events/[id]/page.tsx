@@ -7,7 +7,8 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { formatDate, formatLunar } from "@/utils/format";
+import { getSystemSettings } from "@/lib/settings";
+import { formatDateSync, formatLunarSync } from "@/utils/format";
 import { Calendar, User, GitBranch, MapPin, AlignLeft, Info } from "lucide-react";
 import Link from "next/link";
 
@@ -65,11 +66,13 @@ export default async function CustomEventDetailPage({
     { label: event.name }
   ];
 
-  const formattedEventDate = event.event_date ? await formatDate(event.event_date) : null;
+  const settings = await getSystemSettings();
+
+  const formattedEventDate = event.event_date ? formatDateSync(event.event_date, settings) : null;
   const formattedLunarDate = (event.lunar_day && event.lunar_month)
-    ? await formatLunar(event.lunar_day, event.lunar_month, event.event_date ? new Date(event.event_date).getFullYear() : new Date().getFullYear())
+    ? formatLunarSync(event.lunar_day, event.lunar_month, event.event_date ? new Date(event.event_date).getFullYear() : new Date().getFullYear())
     : null;
-  const formattedCreatedAt = await formatDate(event.created_at);
+  const formattedCreatedAt = formatDateSync(event.created_at, settings);
 
   const canEdit = profile.role === "admin" || profile.role === "editor";
 

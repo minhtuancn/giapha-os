@@ -357,7 +357,38 @@
     "msgMerge": "家谱合并",
     "msgForum": "家族论坛",
     "joinCommunity": "加入社群",
-    "browseAll": "浏览全部"
+    "browseAll": "浏览全部",
+    "admin": {
+      "subscriptions": {
+        "title": "订阅管理",
+        "detail": "订阅详情",
+        "updatePlan": "更新计划",
+        "renew": "续订",
+        "status": "状态",
+        "active": "激活",
+        "expired": "过期/锁定",
+        "basicInfo": "基本信息",
+        "aiQuota": "AI限额",
+        "usage": "已用",
+        "resetAt": "重置时间",
+        "history": "重置历史"
+      },
+      "reminderLogs": {
+        "title": "提醒日志管理",
+        "detail": "提醒日志详情",
+        "resend": "重发",
+        "delete": "删除",
+        "status": "状态",
+        "sent": "已发送",
+        "failed": "失败",
+        "pending": "待发送",
+        "info": "提醒信息",
+        "sentAt": "发送时间",
+        "error": "错误",
+        "bot": "关联机器人",
+        "subject": "对象信息"
+      }
+    }
   },
   "public": {
     "publicBadge": "公开族谱页面",

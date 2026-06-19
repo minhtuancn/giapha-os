@@ -357,7 +357,38 @@
     "msgMerge": "Genealogy merge",
     "msgForum": "Family forum",
     "joinCommunity": "Join the community",
-    "browseAll": "Browse all"
+    "browseAll": "Browse all",
+    "admin": {
+      "subscriptions": {
+        "title": "Manage Subscriptions",
+        "detail": "Subscription Detail",
+        "updatePlan": "Update Plan",
+        "renew": "Renew",
+        "status": "Status",
+        "active": "Active",
+        "expired": "Expired/Locked",
+        "basicInfo": "Basic Info",
+        "aiQuota": "AI Quota",
+        "usage": "Usage",
+        "resetAt": "Reset at",
+        "history": "Reset history"
+      },
+      "reminderLogs": {
+        "title": "Manage Reminder Logs",
+        "detail": "Reminder Log Detail",
+        "resend": "Resend",
+        "delete": "Delete",
+        "status": "Status",
+        "sent": "Sent",
+        "failed": "Failed",
+        "pending": "Pending",
+        "info": "Reminder Info",
+        "sentAt": "Sent at",
+        "error": "Error",
+        "bot": "Linked Bot",
+        "subject": "Subject Info"
+      }
+    }
   },
   "public": {
     "publicBadge": "Public genealogy page",

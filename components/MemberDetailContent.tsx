@@ -13,7 +13,7 @@ import {
   getZodiacSign,
   getZodiacAnimal,
 } from "@/utils/dateHelpers";
-import { motion } from "framer-motion";
+import { motion, Variants } from "framer-motion";
 import {
   Briefcase,
   Camera,
@@ -27,6 +27,7 @@ import {
   Users,
   Heart,
   Calendar,
+  Leaf,
 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";

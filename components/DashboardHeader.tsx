@@ -9,11 +9,14 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, Bot } from "lucide-react";
+import AIChatModal from "@/components/AIChatModal";
+import { useState } from "react";
 
 export default function DashboardHeader() {
   const { theme, toggle } = useTheme();
   const t = useTranslations("common");
+  const [aiChatOpen, setAiChatOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-30 bg-white/80 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-700 shadow-sm transition-all duration-200">
@@ -40,6 +43,13 @@ export default function DashboardHeader() {
         <div className="flex items-center gap-3">
           <GlobalSearch />
           <AdvancedSearch />
+          <button
+            onClick={() => setAiChatOpen(true)}
+            title="Trợ lý AI"
+            className="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-700 text-violet-500 dark:text-violet-400 transition-colors"
+          >
+            <Bot className="size-5" />
+          </button>
           <LanguageSwitcher />
           <button
             onClick={toggle}
@@ -55,6 +65,7 @@ export default function DashboardHeader() {
           <HeaderMenu />
         </div>
       </div>
+      <AIChatModal open={aiChatOpen} onClose={() => setAiChatOpen(false)} />
     </header>
   );
 }

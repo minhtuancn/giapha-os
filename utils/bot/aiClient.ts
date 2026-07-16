@@ -97,7 +97,7 @@ Khi không có thông tin, hãy nói rõ là bạn không có dữ liệu đó.
 Trả lời bằng tiếng Việt, ngắn gọn, thân thiện.${customPrompt}`;
 }
 
-async function callAI(
+export async function callAI(
   apiKey: string,
   baseUrl: string,
   model: string,
@@ -135,6 +135,29 @@ async function callAI(
     data.choices?.[0]?.message?.content ?? "Xin lỗi, tôi không thể trả lời lúc này.";
   const tokensUsed = data.usage?.total_tokens ?? 0;
   return { content, tokensUsed };
+}
+
+/** Fetch decrypted family AI config from ai_configs table. Returns null if not configured. */
+export async function getFamilyAIConfig(
+  familyId: string,
+): Promise<{ apiKey: string; model: string; baseUrl: string } | null> {
+  if (!familyId) return null;
+  const db = getDb();
+  const { data } = await db
+    .from("ai_configs")
+    .select("provider, model, base_url, api_key_encrypted, is_active")
+    .eq("family_id", familyId)
+    .eq("is_active", true)
+    .single();
+
+  if (!data || !(data as any).api_key_encrypted) return null;
+
+  const { decrypt } = await import("@/utils/encryption");
+  return {
+    apiKey: decrypt((data as any).api_key_encrypted),
+    model: (data as any).model ?? "gpt-4o-mini",
+    baseUrl: (data as any).base_url ?? "https://api.openai.com/v1",
+  };
 }
 
 function getDefaultBaseUrl(provider: string): string {

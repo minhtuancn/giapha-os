@@ -43,7 +43,11 @@ export async function GET(req: NextRequest) {
     .eq("family_id", auth.familyId)
     .single()) as { data: { provider: OcrProviderName; api_key_hint: string | null; is_active: boolean } | null; error: unknown };
 
-  if (error || !data) {
+  if (error && !isMissingConfigError(error as DatabaseError)) {
+    return json({ error: "Failed to load OCR configuration" }, 500);
+  }
+
+  if (!data) {
     return json({ configured: false });
   }
 

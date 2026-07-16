@@ -87,6 +87,15 @@ describe("OCR config API", () => {
     expect(mockDb._chain.eq).toHaveBeenCalledWith("family_id", "family-1");
   });
 
+  it("returns 500 rather than configured false when the config lookup fails", async () => {
+    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: new Error("database unavailable") });
+
+    const response = await GET(makeRequest("GET", "http://localhost:3000/api/v1/ocr/config") as never);
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({ error: "Failed to load OCR configuration" });
+  });
+
   it("rejects initial Google Vision configuration without a key", async () => {
     mockDb._chain.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
 

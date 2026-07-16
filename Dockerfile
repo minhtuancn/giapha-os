@@ -55,7 +55,7 @@ RUN pnpm build --webpack
 # ---------------------------------------------------------------------------
 FROM node:20-bookworm-slim AS runner
 
-RUN apt-get update && apt-get install -y ca-certificates curl postgresql-client && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y ca-certificates curl postgresql-client tesseract-ocr-vie && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -78,6 +78,15 @@ COPY --from=builder /app/public ./public
 # Copy Prisma generated client (needed at runtime)
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+
+RUN mkdir -p /opt/tesseract/core /opt/tesseract/lang && \
+    cp /usr/share/tesseract-ocr/5/tessdata/vie.traineddata /opt/tesseract/lang/vie.traineddata
+COPY --from=builder /app/node_modules/tesseract.js/dist/worker.min.js /opt/tesseract/worker.min.js
+COPY --from=builder /app/node_modules/.pnpm/tesseract.js-core@7.0.0/node_modules/tesseract.js-core/tesseract-core.wasm.js /opt/tesseract/core/tesseract-core.wasm.js
+COPY --from=builder /app/node_modules/.pnpm/tesseract.js-core@7.0.0/node_modules/tesseract.js-core/tesseract-core.wasm /opt/tesseract/core/tesseract-core.wasm
+ENV TESSERACT_WORKER_PATH=/opt/tesseract/worker.min.js
+ENV TESSERACT_CORE_PATH=/opt/tesseract/core/tesseract-core.wasm.js
+ENV TESSERACT_LANG_PATH=/opt/tesseract/lang
 
 # Copy i18n messages (needed for next-intl)
 COPY --from=builder /app/messages ./messages

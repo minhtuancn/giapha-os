@@ -412,10 +412,10 @@ export default function GraveSection({
             <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={t("scanAction")} title={t("scanAction")} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors">
               <ScanText aria-hidden="true" className="size-3.5" />
             </button>
-            <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Chỉnh sửa">
+            <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" aria-label={t("edit")} title={t("edit")}>
               <Edit3 className="size-3.5" />
             </button>
-            <button onClick={handleDelete} className="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 transition-colors" title="Xóa thông tin mộ">
+            <button onClick={handleDelete} className="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 transition-colors" aria-label={t("delete")} title={t("delete")}>
               <Trash2 className="size-3.5" />
             </button>
           </div>

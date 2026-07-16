@@ -22,6 +22,7 @@ describe("GraveOcrDialog", () => {
     render(<GraveOcrDialog onClose={onClose} onApply={onApply} />);
 
     expect(screen.getByRole("dialog")).toHaveAttribute("aria-modal", "true");
+    expect(screen.getByRole("dialog")).toHaveClass("overscroll-contain");
     expect(screen.getByLabelText("close")).toBeInTheDocument();
   });
 

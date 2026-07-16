@@ -256,6 +256,8 @@
     "processing": "Đang xử lý...",
     "notConfigured": "OCR chưa được cấu hình.",
     "close": "Đóng",
+    "edit": "Chỉnh sửa thông tin mộ",
+    "delete": "Xóa thông tin mộ",
     "image": "Ảnh bia mộ",
     "invalidFile": "Vui lòng chọn tệp ảnh hợp lệ.",
     "scanFailed": "Không thể quét ảnh bia mộ.",

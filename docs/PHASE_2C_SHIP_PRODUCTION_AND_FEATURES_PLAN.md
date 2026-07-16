@@ -2,7 +2,7 @@
 
 **Created:** 2026-07-15
 **Version:** v2.3.0 (next release)
-**Status:** Ready to execute
+**Status:** Track A+B+C DONE — ready to ship v2.3.0
 
 ---
 
@@ -593,9 +593,9 @@ Track C1 ──→ C2 ──→ C3 ──→ C4 ──→ C5 (sequential AI)
 | B4: Branch badges | ✅ DONE | 4-6h | NICE |
 | B5: Drag & drop | ✅ DONE | Created components/ChildReorderList.tsx (dnd-kit sortable with save button). API PATCH /api/v1/persons/[id]/birth-order (auth guard admin/editor, verify child ownership, birth_order 1..N). Integrated into RelationshipManager "child" section (≥2 children). Added childReorder i18n keys (vi/en/zh). 6 API tests pass. Lint clean, 674 total tests pass. |
 | B6: Advanced search | ✅ DONE | Updated search API with death_year_min/max, generation_min/max, branch_id, sort_by, sort_direction. Enhanced AdvancedSearch component with 11 filter fields (birth/death year range, generation range, gender, status, branch, sort). Auto-fetches branches. Integrated into DashboardHeader. 12 API tests pass, 686 total tests pass. |
-| C1: AI chat UI | ⏳ TODO | 3-4h | SHOULD |
-| C2: Kinship Q&A | ⏳ TODO | 8-10h | NICE |
-| C3: Duplicate detection | ⏳ TODO | 4-6h | NICE |
+| C1: AI chat UI | ✅ DONE | 3-4h | SHOULD | Encrypted ai_configs, admin UI, test API, 11 API tests + 4 encryption tests |
+| C2: Kinship Q&A | ✅ DONE | 8-10h | NICE | Modal chat, per-user context (ancestors + immediate family), rate limit, 7 API tests |
+| C3: Duplicate detection | ✅ DONE | 4-6h | NICE | Levenshtein + Vietnamese metaphone (threshold 0.85), API + modal, 22 tests |
 | C4: AI relationship suggest | ⏳ TODO | 4-6h | NICE |
 | C5: OCR | ⏳ TODO | 6-8h | FUTURE |
 

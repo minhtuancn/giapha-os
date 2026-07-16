@@ -6,6 +6,7 @@ interface AuthResult {
   valid: boolean;
   userId?: string;
   userRole?: string;
+  familyId?: string;
   error?: string;
 }
 
@@ -63,6 +64,7 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
       valid: true,
       userId: user.id,
       userRole: profile?.role || "member",
+      familyId: (profile as any)?.family_id ?? undefined,
     };
   } catch (error) {
     console.error("Auth verification error:", error);

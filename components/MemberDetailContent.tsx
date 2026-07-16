@@ -35,6 +35,7 @@ interface MemberDetailContentProps {
   person: Person;
   privateData: Record<string, unknown> | null;
   isAdmin: boolean;
+  role: "admin" | "editor" | "member";
   canEdit?: boolean;
   graveRecord?: GraveRecord | null;
   persons?: Array<{ id: string; full_name: string }>;
@@ -45,6 +46,7 @@ export default function MemberDetailContent({
   person,
   privateData,
   isAdmin,
+  role,
   canEdit = false,
   graveRecord = null,
   persons = [],
@@ -536,7 +538,7 @@ export default function MemberDetailContent({
                   <GraveSection
                     personId={person.id}
                     initialRecord={graveRecord}
-                    canEdit={canEdit}
+                    role={role}
                     persons={persons}
                     cemeteryNames={cemeteryNames}
                   />

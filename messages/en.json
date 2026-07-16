@@ -247,6 +247,7 @@
   "graveOcr": {
     "title": "Scan grave marker with OCR",
     "scan": "Scan image",
+    "scanAction": "Scan grave marker",
     "config": "OCR configuration",
     "provider": "Provider",
     "rawText": "Raw OCR text",

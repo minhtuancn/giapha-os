@@ -561,5 +561,11 @@
     "dragHandle": "拖动以排序",
     "orderPrefix": "第 ",
     "error": "排序失败：{error}"
+  },
+  "aiRelationship": {
+    "suggest": "关系建议",
+    "analyzing": "分析中...",
+    "reset": "重置",
+    "aiExplanation": "AI 解释"
   }
 }

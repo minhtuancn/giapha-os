@@ -561,5 +561,11 @@
     "dragHandle": "Drag to reorder",
     "orderPrefix": "No. ",
     "error": "Failed to reorder: {error}"
+  },
+  "aiRelationship": {
+    "suggest": "Suggest relationship",
+    "analyzing": "Analyzing...",
+    "reset": "Reset",
+    "aiExplanation": "AI Explanation"
   }
 }

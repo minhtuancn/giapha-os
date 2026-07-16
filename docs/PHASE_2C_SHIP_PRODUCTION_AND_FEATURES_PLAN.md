@@ -596,7 +596,7 @@ Track C1 ──→ C2 ──→ C3 ──→ C4 ──→ C5 (sequential AI)
 | C1: AI chat UI | ✅ DONE | 3-4h | SHOULD | Encrypted ai_configs, admin UI, test API, 11 API tests + 4 encryption tests |
 | C2: Kinship Q&A | ✅ DONE | 8-10h | NICE | Modal chat, per-user context (ancestors + immediate family), rate limit, 7 API tests |
 | C3: Duplicate detection | ✅ DONE | 4-6h | NICE | Levenshtein + Vietnamese metaphone (threshold 0.85), API + modal, 22 tests |
-| C4: AI relationship suggest | ⏳ TODO | 4-6h | NICE |
+| C4: AI relationship suggest | ✅ DONE | 4-6h | NICE | Reuse computeKinship + AI config (C1); admin/editor page, 10 API tests |
 | C5: OCR | ⏳ TODO | 6-8h | FUTURE |
 
 ---

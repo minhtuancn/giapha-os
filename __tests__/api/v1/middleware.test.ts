@@ -110,6 +110,21 @@ describe("JWT Route Middleware", () => {
       expect(result.userId).toBe('user-1');
       expect(result.userRole).toBe('admin');
     });
+
+    it("should select and return the profile familyId", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: { id: 'user-1', email: 'a@b.com' }, error: undefined }),
+      } as any);
+      mockDb._chain.single.mockResolvedValue({
+        data: { role: 'admin', account_status: 'active', family_id: 'family-1' },
+        error: undefined,
+      });
+
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
+
+      expect(mockDb._chain.select).toHaveBeenCalledWith('role, account_status, family_id');
+      expect(result.familyId).toBe('family-1');
+    });
   });
 
   describe("Role from profile", () => {

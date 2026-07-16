@@ -51,6 +51,19 @@ describe("OCR config API", () => {
     expect(response.status).toBe(403);
   });
 
+  it.each(["GET", "PUT"])("rejects an admin %s without family context", async (method) => {
+    mockVerifyAuth.mockResolvedValue({ valid: true, userId: "user-1", userRole: "admin" });
+
+    const response = method === "GET"
+      ? await GET(makeRequest("GET", "http://localhost:3000/api/v1/ocr/config") as never)
+      : await PUT(
+        makeRequest("PUT", "http://localhost:3000/api/v1/ocr/config", { provider: "tesseract" }) as never,
+      );
+
+    expect(response.status).toBe(403);
+    expect(mockDb.from).not.toHaveBeenCalled();
+  });
+
   it("returns a configuration hint without encrypted or raw keys", async () => {
     mockDb._chain.single.mockResolvedValueOnce({
       data: {
@@ -138,5 +151,23 @@ describe("OCR config API", () => {
         api_key_hint: null,
       }),
     );
+  });
+
+  it.each([
+    { operation: "lookup", lookupResult: { data: null, error: new Error("lookup failed") } },
+    { operation: "update", lookupResult: { data: { id: "config-1", api_key_encrypted: null }, error: null }, writeResult: { data: null, error: new Error("update failed") } },
+    { operation: "insert", lookupResult: { data: null, error: null }, writeResult: { data: null, error: new Error("insert failed") } },
+  ])("returns 500 when the config $operation fails", async ({ lookupResult, writeResult }) => {
+    mockDb._chain.single.mockResolvedValueOnce(lookupResult as never);
+    if (writeResult) {
+      mockDb._chain.execute.mockResolvedValueOnce(writeResult as never);
+    }
+
+    const response = await PUT(
+      makeRequest("PUT", "http://localhost:3000/api/v1/ocr/config", { provider: "tesseract" }) as never,
+    );
+
+    expect(response.status).toBe(500);
+    await expect(response.json()).resolves.toEqual({ error: "Failed to save OCR configuration" });
   });
 });

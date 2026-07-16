@@ -1,3 +1,5 @@
+import "server-only";
+
 import { getDb } from "@/lib/db";
 import { GoogleVisionOcrProvider } from "@/lib/ocr/providers/google-vision";
 import { TesseractOcrProvider } from "@/lib/ocr/providers/tesseract";

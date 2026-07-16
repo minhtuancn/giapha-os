@@ -1,3 +1,5 @@
+jest.mock("server-only", () => ({}));
+
 import { getDb } from "@/lib/db";
 import { decrypt } from "@/utils/encryption";
 import { getFamilyOcrProvider } from "@/lib/ocr/getOcrProvider";

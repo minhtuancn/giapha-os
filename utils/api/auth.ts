@@ -48,7 +48,7 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
     const db = getDb();
     const { data: profile } = await db
       .from("profiles")
-      .select("role, account_status")
+      .select("role, account_status, family_id")
       .eq("id", user.id)
       .single();
 

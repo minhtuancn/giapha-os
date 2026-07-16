@@ -6,7 +6,11 @@ import { DashboardProvider } from "@/components/DashboardContext";
 import DashboardViews from "@/components/DashboardViews";
 import MemberDetailModal from "@/components/MemberDetailModal";
 import ViewToggle from "@/components/ViewToggle";
+import BatchPhotoUpload from "@/components/BatchPhotoUpload";
+import DuplicateResultsModal from "@/components/DuplicateResultsModal";
 import { useSearchParams } from "next/navigation";
+import { ShieldAlert } from "lucide-react";
+import type { DuplicateCandidate } from "@/components/DuplicateResultsModal";
 
 export default function FamilyTreePage() {
   const searchParams = useSearchParams();
@@ -20,6 +24,9 @@ export default function FamilyTreePage() {
   const [_userPrefs, setUserPrefs] = useState<any>(null);
   const [finalRootId, setFinalRootId] = useState<string | undefined>();
   const [canEdit, setCanEdit] = useState(false);
+  const [dupOpen, setDupOpen] = useState(false);
+  const [dupLoading, setDupLoading] = useState(false);
+  const [dupResults, setDupResults] = useState<DuplicateCandidate[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -120,9 +127,44 @@ export default function FamilyTreePage() {
     );
   }
 
+  const handleFindDuplicates = async () => {
+    setDupLoading(true);
+    try {
+      const res = await apiClient.post("/api/v1/persons/find-duplicates", { threshold: 0.85 });
+      if (res.error) {
+        throw new Error(res.error.message || "Failed to find duplicates");
+      }
+      setDupResults(((res.data as any)?.candidates as DuplicateCandidate[]) || []);
+      setDupOpen(true);
+    } catch (err) {
+      console.error(err);
+      alert("Lỗi khi tìm trùng lặp: " + (err as Error).message);
+    } finally {
+      setDupLoading(false);
+    }
+  };
+
   return (
     <DashboardProvider initialRootId={finalRootId}>
-      <ViewToggle />
+      <div className="flex items-center justify-between px-4 py-2">
+        <ViewToggle />
+        <div className="flex items-center gap-2">
+          {canEdit && (
+            <button
+              onClick={handleFindDuplicates}
+              disabled={dupLoading}
+              className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 disabled:opacity-50 transition-colors"
+            >
+              <ShieldAlert className="size-4" />
+              {dupLoading ? "Đang quét..." : "Tìm trùng lặp"}
+            </button>
+          )}
+          <BatchPhotoUpload
+            persons={persons.map((p: any) => ({ id: p.id, full_name: p.full_name, avatar_url: p.avatar_url }))}
+            onUploaded={() => {}}
+          />
+        </div>
+      </div>
       <DashboardViews
         persons={persons}
         relationships={relationships}
@@ -131,6 +173,11 @@ export default function FamilyTreePage() {
       />
 
       <MemberDetailModal />
+      <DuplicateResultsModal
+        open={dupOpen}
+        onClose={() => setDupOpen(false)}
+        candidates={dupResults}
+      />
     </DashboardProvider>
   );
 }

@@ -43,6 +43,16 @@ describe("LocalStorageProvider", () => {
     expect(result.error).toBe("Permission denied");
   });
 
+  test("rejects an oversized download before reading its contents", async () => {
+    mockFs.stat.mockResolvedValue({ size: 10 * 1024 * 1024 + 1 } as never);
+
+    await expect(storage.download("grave-photos", "grave/photo.jpg", { maxBytes: 10 * 1024 * 1024 })).rejects.toMatchObject({
+      code: "STORAGE_OBJECT_TOO_LARGE",
+    });
+
+    expect(mockFs.readFile).not.toHaveBeenCalled();
+  });
+
   test("delete removes files", async () => {
     const result = await storage.delete("avatars", ["a.jpg", "b.jpg"]);
     expect(mockFs.unlink).toHaveBeenCalledTimes(2);

@@ -1,4 +1,4 @@
-import type { StorageProvider } from './types'
+import { StorageObjectTooLargeError, type StorageDownloadOptions, type StorageProvider } from './types'
 import {
   S3Client,
   PutObjectCommand,
@@ -51,8 +51,11 @@ export class MinioStorageProvider implements StorageProvider {
     }
   }
 
-  async download(bucket: string, filePath: string) {
+  async download(bucket: string, filePath: string, options?: StorageDownloadOptions) {
     const result = await this.client.send(new GetObjectCommand({ Bucket: bucket, Key: filePath }));
+    if (options?.maxBytes !== undefined && result.ContentLength !== undefined && result.ContentLength > options.maxBytes) {
+      throw new StorageObjectTooLargeError();
+    }
     if (!result.Body || typeof result.Body.transformToWebStream !== "function") {
       throw new Error("Storage object has no readable body");
     }

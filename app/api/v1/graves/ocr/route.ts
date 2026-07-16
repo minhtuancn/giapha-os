@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { extractGraveDetails } from "@/lib/ocr/extractGraveDetails";
 import { getFamilyOcrProvider } from "@/lib/ocr/getOcrProvider";
 import { getStorage } from "@/lib/storage";
+import { StorageObjectTooLargeError } from "@/lib/storage/types";
 import { verifyAuth } from "@/utils/api/auth";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { checkRateLimit, getClientIp } from "@/utils/api/rateLimit";
@@ -74,7 +75,7 @@ async function findFamilyPhoto(gravePhotoId: string, familyId: string): Promise<
 }
 
 async function readSavedPhoto(photo: GravePhoto): Promise<OcrInput | null> {
-  const object = await getStorage().download("grave-photos", photo.storage_path);
+  const object = await getStorage().download("grave-photos", photo.storage_path, { maxBytes: MAX_IMAGE_BYTES });
   if ((object.contentType !== undefined && !isImageMimeType(object.contentType)) || (object.contentLength !== undefined && object.contentLength > MAX_IMAGE_BYTES)) {
     return null;
   }
@@ -120,7 +121,10 @@ export async function POST(request: NextRequest) {
       if (!photo) return json(request, { error: "Grave photo not found" }, 404);
       try {
         input = await readSavedPhoto(photo);
-      } catch {
+      } catch (error) {
+        if (error instanceof StorageObjectTooLargeError || (error as { code?: string }).code === "STORAGE_OBJECT_TOO_LARGE") {
+          return json(request, { error: "Invalid image" }, 400);
+        }
         return json(request, { error: "Unable to read grave photo" }, 502);
       }
     }

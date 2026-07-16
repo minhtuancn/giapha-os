@@ -69,3 +69,22 @@ Command:
 pnpm exec jest __tests__/lib/ocr/extractGraveDetails.test.ts --runInBand
 ```
 Result: PASS — 1 suite passed, 4 tests passed, 0 failed. Regression coverage includes colon/whitespace label delimiters, hyphenated dates, mixed OCR case/whitespace, and invalid English/punctuation fallback lines.
+
+## Final reviewer follow-up verification
+Command:
+```bash
+pnpm exec jest __tests__/lib/ocr/extractGraveDetails.test.ts --runInBand
+```
+Result: PASS — 1 suite passed, 5 tests passed, 0 failed.
+
+Command:
+```bash
+pnpm lint
+```
+Result: PASS — ESLint completed with zero warnings and zero errors.
+
+Command:
+```bash
+git diff --check
+```
+Result: PASS — no whitespace errors.

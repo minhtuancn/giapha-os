@@ -18,6 +18,14 @@ interface GraveOcrDialogProps {
 
 const FIELDS: Array<keyof GraveOcrDraft> = ["fullName", "birthDate", "deathDate", "cemetery", "section", "plot"];
 
+function setInert(element: Element, inert: boolean) {
+  if (inert) {
+    element.setAttribute("inert", "");
+  } else {
+    element.removeAttribute("inert");
+  }
+}
+
 export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps) {
   const t = useTranslations("graveOcr");
   const dialogRef = useRef<HTMLElement>(null);
@@ -35,7 +43,7 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const appRoot = document.getElementById("__next");
     const backgroundRoots = Array.from(document.body.children).filter((element) => element !== portalRef.current);
-    for (const backgroundRoot of backgroundRoots) backgroundRoot.inert = true;
+    for (const backgroundRoot of backgroundRoots) setInert(backgroundRoot, true);
     closeButtonRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -64,8 +72,8 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      if (appRoot) appRoot.inert = false;
-      for (const backgroundRoot of backgroundRoots) backgroundRoot.inert = false;
+      if (appRoot) setInert(appRoot, false);
+      for (const backgroundRoot of backgroundRoots) setInert(backgroundRoot, false);
       previousFocusRef.current?.focus();
     };
   }, [onClose]);

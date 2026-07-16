@@ -36,7 +36,7 @@ describe("GraveOcrDialog", () => {
     const scanButton = screen.getByRole("button", { name: "scan" });
 
     expect(closeButton).toHaveFocus();
-    expect(opener.inert).toBe(true);
+    expect(opener).toHaveAttribute("inert", "");
 
     scanButton.focus();
     fireEvent.keyDown(scanButton, { key: "Tab" });
@@ -50,6 +50,7 @@ describe("GraveOcrDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
 
     unmount();
+    expect(opener).not.toHaveAttribute("inert");
     expect(opener).toHaveFocus();
     opener.remove();
   });

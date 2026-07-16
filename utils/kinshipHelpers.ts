@@ -23,7 +23,7 @@ export interface PersonNode {
   is_in_law: boolean;
 }
 
-interface RelEdge {
+export interface RelEdge {
   type:
     | "marriage"
     | "biological_child"

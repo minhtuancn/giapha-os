@@ -1,0 +1,191 @@
+"use client";
+
+import { useState } from "react";
+import { apiClient } from "@/utils/api/client";
+import { useTranslations } from "next-intl";
+import { Brain, ChevronDown, RefreshCw } from "lucide-react";
+
+interface PersonOption {
+  id: string;
+  full_name: string;
+  gender: string | null;
+  birth_year: number | null;
+}
+
+interface RelationshipSuggestProps {
+  persons: PersonOption[];
+}
+
+export default function RelationshipSuggest({ persons }: RelationshipSuggestProps) {
+  const t = useTranslations("aiRelationship");
+  const [personAId, setPersonAId] = useState("");
+  const [personBId, setPersonBId] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<{
+    relationship: string;
+    aCallsB: string;
+    bCallsA: string;
+    description: string;
+    distance: number;
+    explanation: string;
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSuggest = async () => {
+    if (!personAId || !personBId) return;
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const res = await apiClient.post("/api/v1/ai/suggest-relationship", {
+        personAId,
+        personBId,
+      });
+      if (res.error) {
+        setError(res.error.message || "Lỗi khi gọi AI");
+        return;
+      }
+      setResult(res.data as any);
+    } catch (e) {
+      setError((e as Error).message || "Lỗi không xác định");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReset = () => {
+    setPersonAId("");
+    setPersonBId("");
+    setResult(null);
+    setError(null);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Person selection */}
+      <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <label
+              htmlFor="personA"
+              className="block text-sm font-medium text-stone-600 dark:text-stone-300"
+            >
+              Người A
+            </label>
+            <div className="relative">
+              <select
+                id="personA"
+                value={personAId}
+                onChange={(e) => setPersonAId(e.target.value)}
+                className="w-full appearance-none rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 pr-8 text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+              >
+                <option value="">-- Chọn người A --</option>
+                {persons.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.full_name}
+                    {p.birth_year ? ` (${p.birth_year})` : ""}
+                    {p.gender ? ` · ${p.gender === "male" ? "Nam" : p.gender === "female" ? "Nữ" : "Khác"}` : ""}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="personB"
+              className="block text-sm font-medium text-stone-600 dark:text-stone-300"
+            >
+              Người B
+            </label>
+            <div className="relative">
+              <select
+                id="personB"
+                value={personBId}
+                onChange={(e) => setPersonBId(e.target.value)}
+                className="w-full appearance-none rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 pr-8 text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+              >
+                <option value="">-- Chọn người B --</option>
+                {persons.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.full_name}
+                    {p.birth_year ? ` (${p.birth_year})` : ""}
+                    {p.gender ? ` · ${p.gender === "male" ? "Nam" : p.gender === "female" ? "Nữ" : "Khác"}` : ""}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleSuggest}
+            disabled={!personAId || !personBId || loading}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {loading ? (
+              <RefreshCw className="size-4 animate-spin" />
+            ) : (
+              <Brain className="size-4" />
+            )}
+            {loading ? t("analyzing") : t("suggest")}
+          </button>
+          <button
+            onClick={handleReset}
+            disabled={loading}
+            className="px-4 py-2.5 text-sm text-stone-500 hover:text-stone-700 transition-colors disabled:opacity-50"
+          >
+            {t("reset")}
+          </button>
+        </div>
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 text-sm text-red-700 dark:text-red-400">
+          {error}
+        </div>
+      )}
+
+      {/* Result */}
+      {result && (
+        <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
+          {/* Relationship badge */}
+          <div className="bg-gradient-to-r from-violet-50 to-violet-100 dark:from-violet-900/30 dark:to-indigo-900/30 px-6 py-5">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="px-3 py-1 rounded-full bg-violet-600 text-white text-sm font-bold">
+                {result.aCallsB}
+              </span>
+              <span className="text-stone-400 text-sm">↔</span>
+              <span className="px-3 py-1 rounded-full bg-indigo-600 text-white text-sm font-bold">
+                {result.bCallsA}
+              </span>
+            </div>
+            <p className="text-xs text-stone-500 dark:text-stone-400">
+              {result.description} · {result.distance} bậc
+            </p>
+          </div>
+
+          {/* AI explanation */}
+          <div className="px-6 py-5">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="size-6 rounded-full bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
+                <Brain className="size-3.5 text-violet-600 dark:text-violet-400" />
+              </div>
+              <span className="text-xs font-medium text-stone-400 uppercase tracking-wide">
+                {t("aiExplanation")}
+              </span>
+            </div>
+            <p className="text-stone-700 dark:text-stone-200 text-sm leading-relaxed">
+              {result.explanation}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

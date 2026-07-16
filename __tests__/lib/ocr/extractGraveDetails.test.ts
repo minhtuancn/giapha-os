@@ -23,3 +23,26 @@ test("returns only recognized fields for incomplete OCR text", () => {
     deathDate: "1992",
   });
 });
+
+test("extracts delimiter labels and preserves hyphenated OCR dates", () => {
+  expect(extractGraveDetails(`
+    sInH : 12-03-1940
+    mẤt   : 20-11-2020
+    kHu : A
+    MỘ SỐ : 18
+  `)).toEqual({
+    birthDate: "12-03-1940",
+    deathDate: "20-11-2020",
+    section: "A",
+    plot: "18",
+  });
+});
+
+test.each(["REST IN PEACE", "---"])(
+  "rejects invalid fallback name line %s",
+  (invalidLine) => {
+    expect(extractGraveDetails(`${invalidLine}\nMất: 1992`)).toEqual({
+      deathDate: "1992",
+    });
+  }
+);

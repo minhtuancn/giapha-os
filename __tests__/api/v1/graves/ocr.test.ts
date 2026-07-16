@@ -132,7 +132,7 @@ describe("POST /api/v1/graves/ocr", () => {
     expect(db.chains[0].eq).toHaveBeenCalledWith("id", "photo-1");
     expect(db.chains[1].eq).toHaveBeenCalledWith("id", "grave-1");
     expect(db.chains[2].eq).toHaveBeenCalledWith("id", "person-1");
-    expect(download).toHaveBeenCalledWith("grave-photos", "grave/photo.jpg");
+    expect(download).toHaveBeenCalledWith("grave-photos", "grave/photo.jpg", { maxBytes: 10 * 1024 * 1024 });
   });
 
   it("accepts a local saved JPEG when storage metadata is absent", async () => {
@@ -172,6 +172,23 @@ describe("POST /api/v1/graves/ocr", () => {
     mockGetDb.mockReturnValue(db as never);
     download.mockResolvedValue({ contentType: "text/plain", contentLength: 10, body: new ReadableStream() });
     expect((await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never)).status).toBe(400);
+    expect(recognize).not.toHaveBeenCalled();
+  });
+
+  it("returns 400 when local storage rejects an oversized saved photo before buffering", async () => {
+    const db = createSequentialDb([
+      { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
+      { data: { person_id: "person-1" } },
+      { data: { family_id: "family-1" } },
+    ]);
+    mockGetDb.mockReturnValue(db as never);
+    const error = Object.assign(new Error("Storage object exceeds maximum size"), { code: "STORAGE_OBJECT_TOO_LARGE" });
+    download.mockRejectedValue(error);
+
+    const response = await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never);
+
+    expect(response.status).toBe(400);
+    expect(download).toHaveBeenCalledWith("grave-photos", "grave/photo.jpg", { maxBytes: 10 * 1024 * 1024 });
     expect(recognize).not.toHaveBeenCalled();
   });
 

@@ -1,4 +1,4 @@
-import type { StorageProvider } from "./types";
+import { StorageObjectTooLargeError, type StorageDownloadOptions, type StorageProvider } from "./types";
 import fs from "fs/promises";
 import path from "path";
 
@@ -26,11 +26,16 @@ export class LocalStorageProvider implements StorageProvider {
     }
   }
 
-  async download(bucket: string, filePath: string) {
+  async download(bucket: string, filePath: string, options?: StorageDownloadOptions) {
     const fullPath = path.resolve(UPLOAD_DIR, bucket, filePath);
     const bucketPath = path.resolve(UPLOAD_DIR, bucket);
     if (!fullPath.startsWith(`${bucketPath}${path.sep}`)) {
       throw new Error("Invalid storage path");
+    }
+
+    const stats = await fs.stat(fullPath);
+    if (options?.maxBytes !== undefined && stats.size > options.maxBytes) {
+      throw new StorageObjectTooLargeError();
     }
 
     const file = await fs.readFile(fullPath);
@@ -41,7 +46,7 @@ export class LocalStorageProvider implements StorageProvider {
           controller.close();
         },
       }),
-      contentLength: file.length,
+      contentLength: stats.size,
     };
   }
 

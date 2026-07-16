@@ -140,3 +140,25 @@ pnpm lint
 ```
 
 Passed with zero warnings/errors.
+
+## Download Size Guard Remediation — 2026-07-16
+
+- Extended the backward-compatible `StorageProvider.download(bucket, path, options?)` contract with optional `maxBytes`; existing two-argument callers remain valid.
+- `LocalStorageProvider` now calls `fs.stat` and rejects over-limit objects with `StorageObjectTooLargeError` before `fs.readFile` can materialize them.
+- `MinioStorageProvider` checks and preserves S3 `ContentLength` before exposing the stream; unknown or incorrect lengths remain bounded by the OCR route stream reader.
+- Saved-photo OCR supplies its 10 MiB maximum to storage and maps an over-limit storage rejection to `400 Invalid image`, while preserving `502` for genuine storage failures.
+- Regression coverage proves a local over-limit object is rejected without `fs.readFile`, and that the OCR route returns `400` without invoking OCR when storage rejects the saved object for its configured maximum.
+
+### Verification rerun
+
+```bash
+pnpm exec jest __tests__/lib/storage/local-storage.test.ts __tests__/api/v1/graves/ocr.test.ts --runInBand
+```
+
+Passed — 2 suites, 21 tests, 0 failures.
+
+```bash
+pnpm lint
+```
+
+Passed with zero warnings/errors.

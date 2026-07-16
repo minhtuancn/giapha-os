@@ -23,6 +23,9 @@ export async function GET(
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
+  if (auth.userRole !== "admin" && auth.userRole !== "editor") {
+    return errorResponse(request, "Grave record not found", "NOT_FOUND", 404);
+  }
 
   try {
     const { graveId } = await params;
@@ -30,6 +33,34 @@ export async function GET(
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 1000);
 
     const db = getDb();
+    const { data: grave } = await db
+      .from("grave_records")
+      .select("person_id")
+      .eq("id", graveId)
+      .single();
+
+    if (!grave) {
+      return errorResponse(request, "Grave record not found", "NOT_FOUND", 404);
+    }
+
+    const { data: person } = await db
+      .from("persons")
+      .select("branch_id")
+      .eq("id", grave.person_id)
+      .single();
+
+    const { data: branch } = person
+      ? await db
+        .from("branches")
+        .select("family_id")
+        .eq("id", person.branch_id)
+        .single()
+      : { data: null };
+
+    if (!branch || !auth.familyId || branch.family_id !== auth.familyId) {
+      return errorResponse(request, "Grave record not found", "NOT_FOUND", 404);
+    }
+
     const { data: photos, error } = await db
       .from("grave_photos")
       .select("*")

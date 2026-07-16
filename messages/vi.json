@@ -272,7 +272,8 @@
     "existingPhoto": "Ảnh mộ hiện có",
     "chooseExistingPhoto": "Chọn ảnh mộ hiện có",
     "chooseOneSource": "Chỉ chọn một ảnh hiện có hoặc một tệp để tải lên.",
-    "personFieldsStaged": "Các trường hồ sơ người sau chưa được áp dụng vào mộ; hãy cập nhật riêng trong hồ sơ thành viên."
+    "personFieldsStaged": "Các trường hồ sơ người sau chưa được áp dụng vào mộ. Xác nhận riêng trước khi cập nhật hồ sơ thành viên.",
+    "applyPersonDraft": "Áp dụng vào hồ sơ thành viên"
   },
   "dashboard": {
     "welcome": "Chào mừng trở lại",

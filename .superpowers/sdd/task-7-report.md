@@ -77,3 +77,21 @@ The three requested documentation/environment/plan files are committed as a trut
 
 - No changes were made to `BatchPhotoUpload`, dependency audit findings, or their remediation.
 - The remaining typecheck failure is a base/worktree issue outside C5 OCR focus isolation.
+
+## Follow-up — Task 7 Documentation Corrections
+
+### Findings corrected
+
+- `docs/PHASE_2C_SHIP_PRODUCTION_AND_FEATURES_PLAN.md`
+  - Removed the obsolete claim that `Element.inert` blocks C5; the focus-isolation typecheck errors were fixed in commit `19c272a`.
+  - Retained the actual C5 blockers: the pre-existing `BatchPhotoUpload` typecheck/build failure, dependency audit findings, and the unexecuted production smoke test.
+- `docs/DEPLOYMENT.md`
+  - Corrected the Docker guidance: `TesseractOcrProvider` uses `tesseract.js` with its WASM worker and `vie` language data, not the system Tesseract executable.
+  - Clarified that `tesseract-ocr` and `tesseract-ocr-vie` are not runtime requirements of the current OCR implementation, even though the Dockerfile still installs them.
+
+### Follow-up verification
+
+| Command | Exit status | Exact result |
+|---|---:|---|
+| `git diff --check` | 0 | No whitespace errors. |
+| Documentation consistency check | 0 | Confirmed the plan retains BatchPhotoUpload, audit, and production-smoke-test blockers; deployment guidance identifies `tesseract.js`/WASM and `createWorker("vie")` without requiring system Tesseract packages. |

@@ -24,7 +24,7 @@ const mockExtractGraveDetails = extractGraveDetails as jest.MockedFunction<typeo
 const mockCheckRateLimit = checkRateLimit as jest.MockedFunction<typeof checkRateLimit>;
 const mockGetClientIp = getClientIp as jest.MockedFunction<typeof getClientIp>;
 
-const imageFile = new File([new Uint8Array([1, 2, 3])], "marker.jpg", { type: "image/jpeg" });
+const imageFile = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "marker.jpg", { type: "image/jpeg" });
 
 function fileRequest(file: File | null, gravePhotoId?: string) {
   const formData = new Map<string, FormDataEntryValue>();
@@ -92,8 +92,10 @@ describe("POST /api/v1/graves/ocr", () => {
 
   it.each([
     new File(["not an image"], "marker.txt", { type: "text/plain" }),
+    new File([new Uint8Array([1, 2, 3])], "marker.gif", { type: "image/gif" }),
+    new File([new Uint8Array([1, 2, 3])], "marker.jpg", { type: "image/jpeg" }),
     new File([new Uint8Array(10 * 1024 * 1024 + 1)], "marker.jpg", { type: "image/jpeg" }),
-  ])("returns 400 for non-image MIME or payload over 10 MiB", async (file) => {
+  ])("returns 400 for a non-allowlisted MIME, invalid image bytes, or payload over 10 MiB", async (file) => {
     expect((await POST(fileRequest(file) as never)).status).toBe(400);
     expect(recognize).not.toHaveBeenCalled();
   });
@@ -114,10 +116,11 @@ describe("POST /api/v1/graves/ocr", () => {
     expect(download).not.toHaveBeenCalled();
   });
 
-  it("reads an authorized saved image through storage and returns its normalized draft", async () => {
+  it("reads an authorized saved image through the grave person's branch family and returns its normalized draft", async () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
       { data: { person_id: "person-1" } },
+      { data: { branch_id: "branch-1" } },
       { data: { family_id: "family-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
@@ -128,10 +131,11 @@ describe("POST /api/v1/graves/ocr", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ rawText: "Nguyễn Văn An", confidence: 0.92, suggested: { fullName: "Nguyễn Văn An" } });
-    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_photos", "grave_records", "persons"]);
+    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_photos", "grave_records", "persons", "branches"]);
     expect(db.chains[0].eq).toHaveBeenCalledWith("id", "photo-1");
     expect(db.chains[1].eq).toHaveBeenCalledWith("id", "grave-1");
     expect(db.chains[2].eq).toHaveBeenCalledWith("id", "person-1");
+    expect(db.chains[3].eq).toHaveBeenCalledWith("id", "branch-1");
     expect(download).toHaveBeenCalledWith("grave-photos", "grave/photo.jpg", { maxBytes: 10 * 1024 * 1024 });
   });
 
@@ -139,6 +143,7 @@ describe("POST /api/v1/graves/ocr", () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
       { data: { person_id: "person-1" } },
+      { data: { branch_id: "branch-1" } },
       { data: { family_id: "family-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
@@ -153,6 +158,7 @@ describe("POST /api/v1/graves/ocr", () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
       { data: { person_id: "person-1" } },
+      { data: { branch_id: "branch-1" } },
       { data: { family_id: "family-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
@@ -167,6 +173,7 @@ describe("POST /api/v1/graves/ocr", () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
       { data: { person_id: "person-1" } },
+      { data: { branch_id: "branch-1" } },
       { data: { family_id: "family-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
@@ -179,6 +186,7 @@ describe("POST /api/v1/graves/ocr", () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
       { data: { person_id: "person-1" } },
+      { data: { branch_id: "branch-1" } },
       { data: { family_id: "family-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
@@ -197,6 +205,7 @@ describe("POST /api/v1/graves/ocr", () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
       { data: { person_id: "person-1" } },
+      { data: { branch_id: "branch-1" } },
       { data: { family_id: "family-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);

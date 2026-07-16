@@ -6,7 +6,16 @@ import { TesseractOcrProvider } from "@/lib/ocr/providers/tesseract";
 const createWorkerMock = createWorker as jest.MockedFunction<typeof createWorker>;
 
 describe("TesseractOcrProvider", () => {
+  beforeEach(() => {
+    process.env.TESSERACT_CORE_PATH = "/opt/tesseract/core";
+    process.env.TESSERACT_LANG_PATH = "/opt/tesseract/lang";
+    process.env.TESSERACT_WORKER_PATH = "/opt/tesseract/worker.min.js";
+  });
+
   afterEach(() => {
+    delete process.env.TESSERACT_CORE_PATH;
+    delete process.env.TESSERACT_LANG_PATH;
+    delete process.env.TESSERACT_WORKER_PATH;
     jest.clearAllMocks();
   });
 
@@ -24,7 +33,11 @@ describe("TesseractOcrProvider", () => {
       confidence: 0.84,
     });
 
-    expect(createWorkerMock).toHaveBeenCalledWith("vie");
+    expect(createWorkerMock).toHaveBeenCalledWith("vie", 1, {
+      corePath: "/opt/tesseract/core",
+      langPath: "/opt/tesseract/lang",
+      workerPath: "/opt/tesseract/worker.min.js",
+    });
     expect(recognize).toHaveBeenCalledWith(input.buffer);
     expect(terminate).toHaveBeenCalledTimes(1);
   });

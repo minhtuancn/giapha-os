@@ -111,19 +111,52 @@ describe("JWT Route Middleware", () => {
       expect(result.userRole).toBe('admin');
     });
 
-    it("should select and return the profile familyId", async () => {
+    it("resolves the canonical family role and context from family_members", async () => {
       mockGetAuth.mockReturnValue({
         getUser: jest.fn().mockResolvedValue({ user: { id: 'user-1', email: 'a@b.com' }, error: undefined }),
       } as any);
-      mockDb._chain.single.mockResolvedValue({
-        data: { role: 'admin', account_status: 'active', family_id: 'family-1' },
-        error: undefined,
-      });
+      mockDb._chain.single.mockResolvedValueOnce({ data: { role: 'member', account_status: 'active' }, error: undefined });
+      mockDb._chain.execute.mockResolvedValueOnce({ data: [{ family_id: 'family-1', role: 'editor' }], error: undefined });
 
       const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
 
-      expect(mockDb._chain.select).toHaveBeenCalledWith('role, account_status, family_id');
-      expect(result.familyId).toBe('family-1');
+      expect(mockDb.from).toHaveBeenNthCalledWith(1, 'profiles');
+      expect(mockDb._chain.select).toHaveBeenNthCalledWith(1, 'role, account_status');
+      expect(mockDb.from).toHaveBeenNthCalledWith(2, 'family_members');
+      expect(mockDb._chain.select).toHaveBeenNthCalledWith(2, 'family_id, role');
+      expect(mockDb._chain.execute).toHaveBeenCalledTimes(1);
+      expect(result).toMatchObject({ valid: true, familyId: 'family-1', userRole: 'editor' });
+    });
+
+    it("uses the requested canonical membership when a user belongs to multiple families", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: { id: 'user-1', email: 'a@b.com' }, error: undefined }),
+      } as any);
+      mockDb._chain.single.mockResolvedValueOnce({ data: { role: 'member', account_status: 'active' }, error: undefined });
+      mockDb._chain.execute.mockResolvedValueOnce({
+        data: [
+          { family_id: 'family-1', role: 'editor' },
+          { family_id: 'family-2', role: 'admin' },
+        ],
+        error: undefined,
+      });
+
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test', undefined, { 'x-family-id': 'family-2' }));
+
+      expect(result).toMatchObject({ valid: true, familyId: 'family-2', userRole: 'admin' });
+    });
+
+    it("keeps a valid account familyless when it has no canonical membership", async () => {
+      mockGetAuth.mockReturnValue({
+        getUser: jest.fn().mockResolvedValue({ user: { id: 'user-1', email: 'a@b.com' }, error: undefined }),
+      } as any);
+      mockDb._chain.single.mockResolvedValueOnce({ data: { role: 'admin', account_status: 'active' }, error: undefined });
+      mockDb._chain.execute.mockResolvedValueOnce({ data: [], error: undefined });
+
+      const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
+
+      expect(result).toMatchObject({ valid: true, userRole: 'admin' });
+      expect(result.familyId).toBeUndefined();
     });
   });
 

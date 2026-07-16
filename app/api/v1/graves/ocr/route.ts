@@ -13,15 +13,16 @@ const OCR_RATE_LIMIT = { maxTokens: 10, refillRate: 10 / 60, windowMs: 60_000 };
 
 type GravePhoto = { storage_path: string; grave_id: string };
 type GraveRecord = { person_id: string };
-type Person = { family_id?: string | null };
+type Person = { branch_id: string | null };
+type Branch = { family_id: string };
 type OcrInput = { buffer: Buffer; mimeType: string };
 
 function json(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "POST, OPTIONS") });
 }
 
-function isImageMimeType(mimeType: string | undefined) {
-  return mimeType?.startsWith("image/") ?? false;
+function isAllowedImageMimeType(mimeType: string | undefined): mimeType is "image/jpeg" | "image/png" | "image/webp" {
+  return mimeType === "image/jpeg" || mimeType === "image/png" || mimeType === "image/webp";
 }
 
 function detectImageMimeType(buffer: Buffer): "image/jpeg" | "image/png" | "image/webp" | null {
@@ -56,8 +57,11 @@ async function readStream(body: ReadableStream<Uint8Array>): Promise<Buffer | nu
 }
 
 async function readUploadedFile(file: File): Promise<OcrInput | null> {
-  if (!isImageMimeType(file.type) || file.size > MAX_IMAGE_BYTES) return null;
-  return { buffer: Buffer.from(await file.arrayBuffer()), mimeType: file.type };
+  if (!isAllowedImageMimeType(file.type) || file.size > MAX_IMAGE_BYTES) return null;
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const detectedMimeType = detectImageMimeType(buffer);
+  if (detectedMimeType !== file.type) return null;
+  return { buffer, mimeType: detectedMimeType };
 }
 
 async function findFamilyPhoto(gravePhotoId: string, familyId: string): Promise<GravePhoto | null> {
@@ -68,15 +72,18 @@ async function findFamilyPhoto(gravePhotoId: string, familyId: string): Promise<
   const { data: grave, error: graveError } = await db.from("grave_records").select("person_id").eq("id", photo.grave_id).single() as { data: GraveRecord | null; error?: string };
   if (graveError || !grave) return null;
 
-  const { data: person, error: personError } = await db.from("persons").select("family_id").eq("id", grave.person_id).single() as { data: Person | null; error?: string };
-  if (personError || !person || person.family_id !== familyId) return null;
+  const { data: person, error: personError } = await db.from("persons").select("branch_id").eq("id", grave.person_id).single() as { data: Person | null; error?: string };
+  if (personError || !person?.branch_id) return null;
+
+  const { data: branch, error: branchError } = await db.from("branches").select("family_id").eq("id", person.branch_id).single() as { data: Branch | null; error?: string };
+  if (branchError || !branch || branch.family_id !== familyId) return null;
 
   return photo;
 }
 
 async function readSavedPhoto(photo: GravePhoto): Promise<OcrInput | null> {
   const object = await getStorage().download("grave-photos", photo.storage_path, { maxBytes: MAX_IMAGE_BYTES });
-  if ((object.contentType !== undefined && !isImageMimeType(object.contentType)) || (object.contentLength !== undefined && object.contentLength > MAX_IMAGE_BYTES)) {
+  if ((object.contentType !== undefined && !isAllowedImageMimeType(object.contentType)) || (object.contentLength !== undefined && object.contentLength > MAX_IMAGE_BYTES)) {
     return null;
   }
 

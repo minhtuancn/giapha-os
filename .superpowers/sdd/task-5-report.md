@@ -162,3 +162,23 @@ pnpm lint
 ```
 
 Passed with zero warnings/errors.
+
+## Final Review Finding Remediation — 2026-07-16
+
+- Added direct `MinioStorageProvider.download()` regression coverage for a declared `ContentLength` above 10 MiB; it rejects before `transformToWebStream()` can materialize the body.
+- Added direct MinIO regression coverage for missing and incorrect (`10 MiB`) `ContentLength` metadata with a stream that exceeds 10 MiB; the bounded returned stream rejects with `StorageObjectTooLargeError`.
+- Updated the `StorageProvider` contract test and its mock to require `download()`.
+
+### Verification rerun
+
+```bash
+pnpm exec jest __tests__/lib/storage/minio.test.ts __tests__/lib/storage/local-storage.test.ts __tests__/lib/storage/types.test.ts __tests__/api/v1/graves/ocr.test.ts __tests__/lib/ocr --runInBand
+```
+
+Passed — 8 suites, 45 tests, 0 failures.
+
+```bash
+pnpm lint
+```
+
+Passed with zero warnings/errors.

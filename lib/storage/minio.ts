@@ -7,6 +7,38 @@ import {
   type ObjectIdentifier,
 } from '@aws-sdk/client-s3'
 
+function limitStreamSize(body: ReadableStream<Uint8Array>, maxBytes: number | undefined): ReadableStream<Uint8Array> {
+  if (maxBytes === undefined) return body
+
+  const reader = body.getReader()
+  let bytesRead = 0
+
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const { done, value } = await reader.read()
+      if (done) {
+        controller.close()
+        reader.releaseLock()
+        return
+      }
+
+      bytesRead += value.byteLength
+      if (bytesRead > maxBytes) {
+        await reader.cancel()
+        reader.releaseLock()
+        controller.error(new StorageObjectTooLargeError())
+        return
+      }
+
+      controller.enqueue(value)
+    },
+    async cancel(reason) {
+      await reader.cancel(reason)
+      reader.releaseLock()
+    },
+  })
+}
+
 export class MinioStorageProvider implements StorageProvider {
   private readonly client: S3Client
 
@@ -61,7 +93,7 @@ export class MinioStorageProvider implements StorageProvider {
     }
 
     return {
-      body: result.Body.transformToWebStream() as ReadableStream<Uint8Array>,
+      body: limitStreamSize(result.Body.transformToWebStream() as ReadableStream<Uint8Array>, options?.maxBytes),
       contentType: result.ContentType,
       contentLength: result.ContentLength,
     };

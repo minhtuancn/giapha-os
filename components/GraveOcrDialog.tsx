@@ -12,6 +12,7 @@ type OcrResponse = {
 };
 
 interface GraveOcrDialogProps {
+  graveId?: string;
   onClose: () => void;
   onApply: (draft: GraveOcrDraft) => void | Promise<void>;
 }
@@ -26,18 +27,28 @@ function setInert(element: Element, inert: boolean) {
   }
 }
 
-export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps) {
+export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDialogProps) {
   const t = useTranslations("graveOcr");
   const dialogRef = useRef<HTMLElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [gravePhotoId, setGravePhotoId] = useState("");
+  const [savedPhotos, setSavedPhotos] = useState<Array<{ id: string; caption: string | null }>>([]);
   const [draft, setDraft] = useState<GraveOcrDraft | null>(null);
   const [rawText, setRawText] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!graveId) return;
+    void fetch(`/api/v1/graves/${graveId}/photos?limit=100`)
+      .then(async (response) => response.ok ? response.json() as Promise<{ photos?: Array<{ id: string; caption: string | null }> }> : { photos: [] })
+      .then((result) => setSavedPhotos(result.photos ?? []))
+      .catch(() => setSavedPhotos([]));
+  }, [graveId]);
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -85,7 +96,15 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
   }, [onClose]);
 
   async function handleScan() {
-    if (!file || !file.type.startsWith("image/")) {
+    if (!file && !gravePhotoId) {
+      setError(t("invalidFile"));
+      return;
+    }
+    if (file && gravePhotoId) {
+      setError(t("chooseOneSource"));
+      return;
+    }
+    if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setError(t("invalidFile"));
       return;
     }
@@ -93,9 +112,17 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
     setIsProcessing(true);
     setError(null);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const response = await fetch("/api/v1/graves/ocr", { method: "POST", body: formData });
+      const response = file
+        ? await (() => {
+          const formData = new FormData();
+          formData.append("file", file);
+          return fetch("/api/v1/graves/ocr", { method: "POST", body: formData });
+        })()
+        : await fetch("/api/v1/graves/ocr", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ gravePhotoId }),
+        });
       const result = await response.json() as OcrResponse;
       if (!response.ok) throw new Error(result.error ?? t("scanFailed"));
       setRawText(result.rawText);
@@ -129,10 +156,19 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
         </div>
 
         <div className="mt-5 space-y-4">
-          <div>
-            <label htmlFor="grave-ocr-image" className="block text-sm font-medium text-stone-700 dark:text-stone-200">{t("image")}</label>
-            <input id="grave-ocr-image" aria-label={t("image")} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm" />
-          </div>
+           {graveId && savedPhotos.length > 0 && (
+             <div>
+               <label htmlFor="grave-ocr-existing-photo" className="block text-sm font-medium text-stone-700 dark:text-stone-200">{t("existingPhoto")}</label>
+               <select id="grave-ocr-existing-photo" aria-label={t("existingPhoto")} value={gravePhotoId} onChange={(event) => { setGravePhotoId(event.target.value); setFile(null); }} className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-900">
+                 <option value="">{t("chooseExistingPhoto")}</option>
+                 {savedPhotos.map((photo) => <option key={photo.id} value={photo.id}>{photo.caption || photo.id}</option>)}
+               </select>
+             </div>
+           )}
+           <div>
+             <label htmlFor="grave-ocr-image" className="block text-sm font-medium text-stone-700 dark:text-stone-200">{t("image")}</label>
+             <input id="grave-ocr-image" aria-label={t("image")} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setGravePhotoId(""); }} className="mt-1 block w-full text-sm" />
+           </div>
           <button type="button" onClick={handleScan} disabled={isProcessing} className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">
             {isProcessing ? t("processing") : t("scan")}
           </button>

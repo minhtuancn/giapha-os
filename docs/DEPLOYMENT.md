@@ -10,7 +10,7 @@ Copy `.env.production.example` to `.env` on the production host and replace ever
 
 OCR configuration is family-scoped. An administrator selects its provider in **Dashboard → Settings → OCR**:
 
-- **Tesseract:** enable it without entering an API key. The current implementation uses `tesseract.js` with its WASM worker and Vietnamese (`vie`) language data; it does not invoke the system Tesseract executable. Docker deployments therefore do not require `tesseract-ocr` or `tesseract-ocr-vie` for OCR. The current Dockerfile still installs those packages, but they are not a runtime requirement of this implementation.
+- **Tesseract:** enable it without entering an API key. It runs only with three explicitly configured local assets: `TESSERACT_WORKER_PATH`, `TESSERACT_CORE_PATH`, and `TESSERACT_LANG_PATH` (containing Vietnamese `vie.traineddata`). Mount or bake these assets into the runtime image at the configured paths. Missing paths fail closed before worker creation; the implementation has no implicit CDN fetch and does not invoke the system Tesseract executable.
 - **Google Vision:** select Google Vision and enter its API key in the dashboard. The server encrypts the key with `AI_CONFIG_SECRET`; later reads return only a masked hint and never the raw key.
 
 Only administrators can configure OCR. Only administrators and editors can request OCR for an authorized grave image, review the returned draft, and explicitly apply approved fields through the existing grave save flow. OCR processing does not persist the source image, raw OCR text, or draft automatically.

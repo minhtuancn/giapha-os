@@ -1,4 +1,5 @@
 import NotificationSettings from "@/components/NotificationSettings";
+import OcrSettings from "@/components/OcrSettings";
 import PublicDashboardSettings from "@/components/PublicDashboardSettings";
 import ResendEmailSettings from "@/components/ResendEmailSettings";
 import TelegramSettings from "@/components/TelegramSettings";
@@ -99,6 +100,8 @@ export default async function SettingsPage() {
         initialApiKey={settingsMap.resend_api_key ?? null}
         initialNotificationEmail={settingsMap.notification_email ?? null}
       />
+
+      <OcrSettings />
 
       {/* Branch / Chi Management quick link */}
       <Link

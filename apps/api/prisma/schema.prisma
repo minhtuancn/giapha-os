@@ -744,6 +744,8 @@ model Family {
 
   members FamilyMember[]
 
+  ai_config AiConfig?
+
   public_profile       FamilyPublicProfile?
   sent_connections     FamilyConnection[] @relation("requester_family")
   received_connections FamilyConnection[] @relation("target_family")
@@ -931,4 +933,28 @@ model GalleryItem {
 
   @@index([familyId])
   @@map("gallery_items")
+}
+
+// ============================================================================
+// AI Configuration (per-family, encrypted API key) — v2.7.0
+// ============================================================================
+
+model AiConfig {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familyId         String    @map("family_id") @db.Uuid
+  provider         String    @default("openai") // openai | anthropic | openrouter | custom
+  model            String    @default("gpt-4o-mini")
+  baseUrl          String    @map("base_url") @default("https://api.openai.com/v1")
+  apiKeyEncrypted  String    @map("api_key_encrypted")
+  apiKeyHint       String?   @map("api_key_hint") // last 4 chars for display
+  isActive         Boolean   @default(true) @map("is_active")
+  createdBy        String?   @map("created_by") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@unique([familyId])
+  @@index([familyId])
+  @@map("ai_configs")
 }

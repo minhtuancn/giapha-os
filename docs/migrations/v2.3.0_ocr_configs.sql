@@ -12,3 +12,17 @@ CREATE TABLE IF NOT EXISTS ocr_configs (
 );
 
 ALTER TABLE ocr_configs ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "ocr_configs_select" ON ocr_configs;
+CREATE POLICY "ocr_configs_select" ON ocr_configs
+  FOR SELECT USING (
+    family_id IN (SELECT public.get_my_family_ids())
+  );
+
+DROP POLICY IF EXISTS "ocr_configs_write" ON ocr_configs;
+CREATE POLICY "ocr_configs_write" ON ocr_configs
+  FOR ALL USING (
+    family_id IN (SELECT public.get_my_admin_family_ids())
+  ) WITH CHECK (
+    family_id IN (SELECT public.get_my_admin_family_ids())
+  );

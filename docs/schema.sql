@@ -1541,6 +1541,46 @@ CREATE TABLE IF NOT EXISTS public.family_members (
 
 CREATE INDEX IF NOT EXISTS idx_family_members_user_id ON public.family_members(user_id);
 
+CREATE OR REPLACE FUNCTION public.get_my_family_ids()
+RETURNS SETOF UUID LANGUAGE sql STABLE SECURITY DEFINER AS $$
+  SELECT family_id FROM public.family_members WHERE user_id = auth.uid()
+$$;
+
+CREATE OR REPLACE FUNCTION public.get_my_admin_family_ids()
+RETURNS SETOF UUID LANGUAGE sql STABLE SECURITY DEFINER AS $$
+  SELECT family_id FROM public.family_members
+  WHERE user_id = auth.uid() AND role IN ('owner', 'admin')
+$$;
+
+-- OCR Configuration (one encrypted provider key per family)
+CREATE TABLE IF NOT EXISTS public.ocr_configs (
+  id                UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  family_id         UUID        NOT NULL UNIQUE REFERENCES public.families(id) ON DELETE CASCADE,
+  provider          TEXT        NOT NULL,
+  api_key_encrypted TEXT,
+  api_key_hint      TEXT,
+  is_active         BOOLEAN     NOT NULL DEFAULT TRUE,
+  created_by        UUID        NOT NULL,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.ocr_configs ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "ocr_configs_select" ON public.ocr_configs;
+CREATE POLICY "ocr_configs_select" ON public.ocr_configs
+  FOR SELECT USING (
+    family_id IN (SELECT public.get_my_family_ids())
+  );
+
+DROP POLICY IF EXISTS "ocr_configs_write" ON public.ocr_configs;
+CREATE POLICY "ocr_configs_write" ON public.ocr_configs
+  FOR ALL USING (
+    family_id IN (SELECT public.get_my_admin_family_ids())
+  ) WITH CHECK (
+    family_id IN (SELECT public.get_my_admin_family_ids())
+  );
+
 -- ============================================================================
 -- System Settings (key-value admin config)
 -- ============================================================================

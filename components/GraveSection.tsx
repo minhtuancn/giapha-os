@@ -236,7 +236,7 @@ export default function GraveSection({
           <ScanText className="size-4" />
           {t("scanAction")}
         </button>
-        {isOcrOpen && <GraveOcrDialog graveId={record?.id} onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
+        {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
       </div>
     );
   }

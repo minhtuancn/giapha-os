@@ -7,6 +7,8 @@ import {
   deleteGraveEvent,
 } from "@/app/dashboard/members/[id]/grave/actions";
 import GraveEventForm from "@/components/GraveEventForm";
+import GraveOcrDialog from "@/components/GraveOcrDialog";
+import type { GraveOcrDraft } from "@/lib/ocr/types";
 import GravePhotoGallery from "@/components/GravePhotoGallery";
 import GraveTimeline from "@/components/GraveTimeline";
 import {
@@ -21,7 +23,7 @@ import type {
   GraveStatus,
   RemainsStatus,
 } from "@/types";
-import { MapPin, Edit3, Trash2, Plus } from "lucide-react";
+import { MapPin, Edit3, Trash2, Plus, ScanText } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 const BURIAL_OPTIONS: Array<{ value: BurialType; label: string }> = [
@@ -105,6 +107,7 @@ export default function GraveSection({
   const [showEventForm, setShowEventForm] = useState(false);
   const [form, setForm] = useState<FormData>(recordToForm(initialRecord));
   const [isSaving, setIsSaving] = useState(false);
+  const [isOcrOpen, setIsOcrOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadEvents = useCallback(async () => {
@@ -190,6 +193,16 @@ export default function GraveSection({
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
+  async function handleOcrApply(draft: GraveOcrDraft) {
+    setForm((prev) => ({
+      ...prev,
+      cemetery_name: draft.cemetery ?? prev.cemetery_name,
+      cemetery_address: [draft.section, draft.plot].filter(Boolean).join(", ") || prev.cemetery_address,
+      epitaph: draft.fullName ?? prev.epitaph,
+    }));
+    setIsEditing(true);
+  }
+
   const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
   const labelCls = "block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1";
 
@@ -205,13 +218,17 @@ export default function GraveSection({
   // ─── NO RECORD + can edit ────────────────────────────────────────────────────
   if (!record && !isEditing) {
     return (
-      <button
-        onClick={() => setIsEditing(true)}
-        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors"
-      >
-        <Plus className="size-4" />
-        Thêm thông tin mộ phần
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => setIsEditing(true)} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors">
+          <Plus className="size-4" />
+          Thêm thông tin mộ phần
+        </button>
+        <button type="button" onClick={() => setIsOcrOpen(true)} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-lg hover:bg-stone-100 transition-colors">
+          <ScanText className="size-4" />
+          Quét bia mộ
+        </button>
+        {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
+      </div>
     );
   }
 
@@ -303,13 +320,18 @@ export default function GraveSection({
         )}
 
         <div className="flex gap-2 pt-1">
-          <button type="button" onClick={() => { setIsEditing(false); setForm(recordToForm(record)); }} className="px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors">
-            Hủy
-          </button>
+            <button type="button" onClick={() => setIsOcrOpen(true)} className="px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors">
+              Quét bia mộ
+            </button>
+            <button type="button" onClick={() => { setIsEditing(false); setForm(recordToForm(record)); }} className="px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors">
+              Hủy
+            </button>
+
           <button type="submit" disabled={isSaving} className="px-4 py-2 text-sm font-medium text-white bg-amber-500 rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors">
             {isSaving ? "Đang lưu..." : "Lưu thông tin"}
           </button>
         </div>
+        {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
       </form>
     );
   }
@@ -336,6 +358,9 @@ export default function GraveSection({
         </div>
         {canEdit && (
           <div className="flex gap-1.5">
+            <button type="button" onClick={() => setIsOcrOpen(true)} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Quét bia mộ">
+              <ScanText className="size-3.5" />
+            </button>
             <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Chỉnh sửa">
               <Edit3 className="size-3.5" />
             </button>
@@ -433,6 +458,7 @@ export default function GraveSection({
           />
         </div>
       )}
+      {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
     </div>
   );
 }

@@ -23,6 +23,19 @@ function isImageMimeType(mimeType: string | undefined) {
   return mimeType?.startsWith("image/") ?? false;
 }
 
+function detectImageMimeType(buffer: Buffer): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    return "image/png";
+  }
+  if (buffer.length >= 12 && buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WEBP") {
+    return "image/webp";
+  }
+  return null;
+}
+
 async function readStream(body: ReadableStream<Uint8Array>): Promise<Buffer | null> {
   const reader = body.getReader();
   const chunks: Buffer[] = [];
@@ -62,13 +75,15 @@ async function findFamilyPhoto(gravePhotoId: string, familyId: string): Promise<
 
 async function readSavedPhoto(photo: GravePhoto): Promise<OcrInput | null> {
   const object = await getStorage().download("grave-photos", photo.storage_path);
-  if (!isImageMimeType(object.contentType) || (object.contentLength !== undefined && object.contentLength > MAX_IMAGE_BYTES)) {
+  if ((object.contentType !== undefined && !isImageMimeType(object.contentType)) || (object.contentLength !== undefined && object.contentLength > MAX_IMAGE_BYTES)) {
     return null;
   }
 
   const buffer = await readStream(object.body);
   if (!buffer) return null;
-  return { buffer, mimeType: object.contentType as string };
+  const detectedMimeType = detectImageMimeType(buffer);
+  if (!detectedMimeType) return null;
+  return { buffer, mimeType: detectedMimeType };
 }
 
 export async function OPTIONS(request: Request) {

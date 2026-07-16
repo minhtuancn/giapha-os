@@ -121,7 +121,8 @@ describe("POST /api/v1/graves/ocr", () => {
       { data: { family_id: "family-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
-    download.mockResolvedValue({ contentType: "image/png", contentLength: 3, body: new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array([1, 2, 3])); controller.close(); } }) });
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    download.mockResolvedValue({ contentType: "image/png", contentLength: png.length, body: new ReadableStream({ start(controller) { controller.enqueue(png); controller.close(); } }) });
 
     const response = await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never);
 
@@ -132,6 +133,34 @@ describe("POST /api/v1/graves/ocr", () => {
     expect(db.chains[1].eq).toHaveBeenCalledWith("id", "grave-1");
     expect(db.chains[2].eq).toHaveBeenCalledWith("id", "person-1");
     expect(download).toHaveBeenCalledWith("grave-photos", "grave/photo.jpg");
+  });
+
+  it("accepts a local saved JPEG when storage metadata is absent", async () => {
+    const db = createSequentialDb([
+      { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
+      { data: { person_id: "person-1" } },
+      { data: { family_id: "family-1" } },
+    ]);
+    mockGetDb.mockReturnValue(db as never);
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]);
+    download.mockResolvedValue({ contentType: undefined, contentLength: jpeg.length, body: new ReadableStream({ start(controller) { controller.enqueue(jpeg); controller.close(); } }) });
+
+    expect((await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never)).status).toBe(200);
+    expect(recognize).toHaveBeenCalledWith({ buffer: Buffer.from(jpeg), mimeType: "image/jpeg" });
+  });
+
+  it("rejects a saved object without image metadata or image magic bytes", async () => {
+    const db = createSequentialDb([
+      { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
+      { data: { person_id: "person-1" } },
+      { data: { family_id: "family-1" } },
+    ]);
+    mockGetDb.mockReturnValue(db as never);
+    const text = new TextEncoder().encode("not an image");
+    download.mockResolvedValue({ contentType: undefined, contentLength: text.length, body: new ReadableStream({ start(controller) { controller.enqueue(text); controller.close(); } }) });
+
+    expect((await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never)).status).toBe(400);
+    expect(recognize).not.toHaveBeenCalled();
   });
 
   it("rejects saved images with invalid MIME or an oversized content length before reading", async () => {

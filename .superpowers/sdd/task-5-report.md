@@ -120,3 +120,23 @@ pnpm exec tsc --noEmit
 ```
 
 Blocked only by pre-existing `app/dashboard/members/page.tsx(9,30)` missing `@/components/BatchPhotoUpload`; no Task 5 type errors remain.
+
+## Local Storage MIME Regression Remediation — 2026-07-16
+
+- Root cause: `LocalStorageProvider.download()` returns bytes and length without MIME metadata, while saved-photo OCR previously required `contentType` to begin with `image/`. This rejected every local saved grave photo.
+- Saved-photo OCR now retains an explicit non-image metadata rejection, reads bounded bytes, then derives the trusted MIME solely from JPEG, PNG, or WebP magic bytes. It neither trusts a missing metadata value nor defaults it to `image/jpeg`.
+- Added regression coverage for a local-style saved JPEG response with `{ contentType: undefined }`, which reaches OCR as `image/jpeg`, and an untyped non-image response, which returns `400` without invoking OCR.
+
+### Verification rerun
+
+```bash
+pnpm exec jest __tests__/api/v1/graves/ocr.test.ts --runInBand
+```
+
+Passed — 1 suite, 15 tests, 0 failures.
+
+```bash
+pnpm lint
+```
+
+Passed with zero warnings/errors.

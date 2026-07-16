@@ -15,11 +15,18 @@ function getLabelValue(line: string, label: string): string | undefined {
 }
 
 function extractDate(value: string | undefined): string | undefined {
-  return value?.match(/\d{1,2}\/\d{1,2}\/\d{4}|\d{4}/)?.[0];
+  return value?.match(/\d{1,2}[/-]\d{1,2}[/-]\d{4}|\d{4}/)?.[0];
 }
 
 function isFullNameCandidate(line: string): boolean {
-  return !labelPattern.test(line) && !/\d/.test(line) && line.split(/\s+/).length >= 2;
+  const tokens = line.match(/\p{L}+/gu) ?? [];
+  return (
+    !labelPattern.test(line) &&
+    !/\d/u.test(line) &&
+    tokens.length >= 2 &&
+    /[À-ỹ]/u.test(line) &&
+    tokens.join(" ") === line
+  );
 }
 
 export function extractGraveDetails(rawText: string): GraveOcrDraft {
@@ -39,10 +46,10 @@ export function extractGraveDetails(rawText: string): GraveOcrDraft {
     const cemetery = getLabelValue(line, "nghĩa\\s*trang");
     if (cemetery) draft.cemetery = cemetery;
 
-    const section = line.match(/\bkhu\s*([\p{L}\d]+)\b/iu)?.[1];
+    const section = line.match(/\bkhu\s*[:.-]?\s*([\p{L}\d]+)\b/iu)?.[1];
     if (section) draft.section = section;
 
-    const plot = line.match(/\bmộ\s*số\s*([\p{L}\d-]+)\b/iu)?.[1];
+    const plot = line.match(/\bmộ\s*số\s*[:.-]?\s*([\p{L}\d-]+)\b/iu)?.[1];
     if (plot) draft.plot = plot;
   }
 

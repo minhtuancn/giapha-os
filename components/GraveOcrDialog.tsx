@@ -85,7 +85,7 @@ export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDi
       window.removeEventListener("keydown", onKeyDown);
       for (const backgroundRoot of backgroundRoots) {
         const originalInert = originalInertAttributes.get(backgroundRoot);
-        if (originalInert === null) {
+        if (originalInert === null || originalInert === undefined) {
           setInert(backgroundRoot, false);
         } else {
           backgroundRoot.setAttribute("inert", originalInert);

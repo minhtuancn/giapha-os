@@ -79,6 +79,29 @@ describe("GraveOcrDialog", () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
+  it("lets a user choose an existing grave photo instead of uploading", async () => {
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ photos: [{ id: "photo-1", caption: "Bia mộ mặt trước" }] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ rawText: "Nguyễn Văn An", suggested: {} }),
+      });
+    render(<GraveOcrDialog graveId="grave-1" onClose={onClose} onApply={onApply} />);
+
+    expect(await screen.findByRole("option", { name: "Bia mộ mặt trước" })).toHaveValue("photo-1");
+    fireEvent.change(screen.getByLabelText("existingPhoto"), { target: { value: "photo-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "scan" }));
+
+    await waitFor(() => expect(global.fetch).toHaveBeenLastCalledWith("/api/v1/graves/ocr", expect.objectContaining({
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ gravePhotoId: "photo-1" }),
+    })));
+  });
+
   it("renders OCR text and editable suggestions without applying them", async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,

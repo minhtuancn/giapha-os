@@ -111,6 +111,7 @@ export default function GraveSection({
   const [form, setForm] = useState<FormData>(recordToForm(initialRecord));
   const [isSaving, setIsSaving] = useState(false);
   const [isOcrOpen, setIsOcrOpen] = useState(false);
+  const [stagedPersonDraft, setStagedPersonDraft] = useState<Pick<GraveOcrDraft, "fullName" | "birthDate" | "deathDate"> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadEvents = useCallback(async () => {
@@ -201,8 +202,13 @@ export default function GraveSection({
       ...prev,
       cemetery_name: draft.cemetery ?? prev.cemetery_name,
       cemetery_address: [draft.section, draft.plot].filter(Boolean).join(", ") || prev.cemetery_address,
-      epitaph: draft.fullName ?? prev.epitaph,
     }));
+    const personDraft = Object.fromEntries(
+      (["fullName", "birthDate", "deathDate"] as const)
+        .filter((field) => draft[field]?.trim())
+        .map((field) => [field, draft[field]]),
+    ) as Pick<GraveOcrDraft, "fullName" | "birthDate" | "deathDate">;
+    setStagedPersonDraft(Object.keys(personDraft).length > 0 ? personDraft : null);
     setIsEditing(true);
   }
 
@@ -230,7 +236,7 @@ export default function GraveSection({
           <ScanText className="size-4" />
           {t("scanAction")}
         </button>
-        {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
+        {isOcrOpen && <GraveOcrDialog graveId={record?.id} onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
       </div>
     );
   }
@@ -308,6 +314,13 @@ export default function GraveSection({
           <input type="text" value={form.cause_of_death} onChange={(e) => set("cause_of_death", e.target.value)} placeholder="Bệnh, tuổi già..." className={inputCls} />
         </div>
 
+        {stagedPersonDraft && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="font-medium">{t("personFieldsStaged")}</p>
+            {Object.entries(stagedPersonDraft).map(([field, value]) => <p key={field}>{t(field)}: {value}</p>)}
+          </div>
+        )}
+
         <div>
           <label className={labelCls}>Bia ký / Câu thơ tưởng nhớ</label>
           <textarea value={form.epitaph} onChange={(e) => set("epitaph", e.target.value)} rows={3} placeholder="Nhập câu thơ hoặc lời tưởng nhớ..." className={`${inputCls} resize-none`} />
@@ -334,7 +347,7 @@ export default function GraveSection({
             {isSaving ? "Đang lưu..." : "Lưu thông tin"}
           </button>
         </div>
-        {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
+        {isOcrOpen && <GraveOcrDialog graveId={record?.id} onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
       </form>
     );
   }
@@ -461,7 +474,7 @@ export default function GraveSection({
           />
         </div>
       )}
-      {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
+      {isOcrOpen && <GraveOcrDialog graveId={record?.id} onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
     </div>
   );
 }

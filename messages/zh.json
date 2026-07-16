@@ -268,7 +268,11 @@
     "apiKey": "API 密钥",
     "active": "启用 OCR",
     "save": "保存配置",
-    "configured": "已配置"
+    "configured": "已配置",
+    "existingPhoto": "现有墓地照片",
+    "chooseExistingPhoto": "选择现有墓地照片",
+    "chooseOneSource": "请选择现有照片或上传文件其中之一。",
+    "personFieldsStaged": "这些人员资料字段未应用到墓地；请在成员资料中单独更新。"
   },
   "dashboard": {
     "welcome": "欢迎回来",

@@ -50,7 +50,7 @@ describe("GraveSection OCR access", () => {
     expect(screen.queryByRole("button", { name: "scanAction" })).not.toBeInTheDocument();
   });
 
-  it("stages OCR data in the form without writing until Save is clicked", () => {
+  it("maps only supported grave fields and explicitly stages unsupported person fields", () => {
     render(<GraveSection {...props} role="editor" />);
 
     fireEvent.click(screen.getByRole("button", { name: "scanAction" }));
@@ -58,7 +58,8 @@ describe("GraveSection OCR access", () => {
 
     expect(screen.getByDisplayValue("Nghĩa trang")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Khu A, Lô 1")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("Nguyễn Văn An")).toBeInTheDocument();
+    expect(document.querySelector("textarea")).toHaveValue("");
+    expect(screen.getByText("fullName: Nguyễn Văn An")).toBeInTheDocument();
     expect(upsertGraveRecord).not.toHaveBeenCalled();
   });
 });

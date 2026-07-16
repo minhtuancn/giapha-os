@@ -55,6 +55,18 @@ describe("GraveOcrDialog", () => {
     opener.remove();
   });
 
+  it("preserves an initially inert background element after closing", () => {
+    const background = document.createElement("div");
+    background.setAttribute("inert", "");
+    document.body.appendChild(background);
+
+    const { unmount } = render(<GraveOcrDialog onClose={onClose} onApply={onApply} />);
+
+    unmount();
+    expect(background).toHaveAttribute("inert", "");
+    background.remove();
+  });
+
   it("validates the selected image before submitting", () => {
     render(<GraveOcrDialog onClose={onClose} onApply={onApply} />);
 

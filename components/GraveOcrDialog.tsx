@@ -41,8 +41,8 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
 
   useEffect(() => {
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const appRoot = document.getElementById("__next");
     const backgroundRoots = Array.from(document.body.children).filter((element) => element !== portalRef.current);
+    const originalInertAttributes = new Map(backgroundRoots.map((element) => [element, element.getAttribute("inert")]));
     for (const backgroundRoot of backgroundRoots) setInert(backgroundRoot, true);
     closeButtonRef.current?.focus();
 
@@ -72,8 +72,14 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      if (appRoot) setInert(appRoot, false);
-      for (const backgroundRoot of backgroundRoots) setInert(backgroundRoot, false);
+      for (const backgroundRoot of backgroundRoots) {
+        const originalInert = originalInertAttributes.get(backgroundRoot);
+        if (originalInert === null) {
+          setInert(backgroundRoot, false);
+        } else {
+          backgroundRoot.setAttribute("inert", originalInert);
+        }
+      }
       previousFocusRef.current?.focus();
     };
   }, [onClose]);

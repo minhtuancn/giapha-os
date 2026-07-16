@@ -95,3 +95,25 @@ The three requested documentation/environment/plan files are committed as a trut
 |---|---:|---|
 | `git diff --check` | 0 | No whitespace errors. |
 | Documentation consistency check | 0 | Confirmed the plan retains BatchPhotoUpload, audit, and production-smoke-test blockers; deployment guidance identifies `tesseract.js`/WASM and `createWorker("vie")` without requiring system Tesseract packages. |
+
+## Final Follow-up — Release Status and Inert Attribute Preservation
+
+### Findings corrected
+
+- `docs/PHASE_2C_SHIP_PRODUCTION_AND_FEATURES_PLAN.md`
+  - Replaced the contradictory ready-to-ship header with the accurate status: Track A, Track B, and C1-C4 are done; C5 remains in progress and blocked by the named BatchPhotoUpload typecheck/build fix, dependency-audit remediation, and production smoke test.
+- `components/GraveOcrDialog.tsx`
+  - Captures each background root's original `inert` attribute before isolating the dialog.
+  - Restores the original attribute value on cleanup, so a root that was already inert stays inert after the dialog closes.
+- `__tests__/components/GraveOcrDialog.test.tsx`
+  - Adds a regression test for an initially inert background root and verifies it remains inert after unmounting the dialog.
+
+### Final follow-up verification
+
+| Command | Exit status | Exact result |
+|---|---:|---|
+| `pnpm test --runInBand __tests__/components/GraveOcrDialog.test.tsx` (RED) | 1 | The new regression test expected `inert=""` after cleanup and received `null`, proving the prior cleanup removed pre-existing inert state. |
+| `pnpm test --runInBand __tests__/components/GraveOcrDialog.test.tsx` (GREEN) | 0 | `Test Suites: 1 passed, 1 total`; `Tests: 6 passed, 6 total`. |
+| `pnpm lint` | 0 | ESLint completed with `--max-warnings=0` and no output/errors. |
+| Plan status/docs check | 0 | No `ready-to-ship` claim remains; the header names C5's BatchPhotoUpload, dependency-audit, and production-smoke-test gates. |
+| `git diff --check` | 0 | No whitespace errors. |

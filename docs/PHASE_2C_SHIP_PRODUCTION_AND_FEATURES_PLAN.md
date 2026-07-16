@@ -2,7 +2,7 @@
 
 **Created:** 2026-07-15
 **Version:** v2.3.0 (next release)
-**Status:** Track A+B+C DONE — ready to ship v2.3.0
+**Status:** Track A, Track B, and Track C1-C4 DONE — C5 is in progress and blocked pending the BatchPhotoUpload typecheck/build fix, dependency-audit remediation, and production smoke test; v2.3.0 is not ready to ship.
 
 ---
 

@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Filter, Loader2, Search, User, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface SearchResult {
   id: string;
@@ -19,28 +19,47 @@ interface SearchResult {
 }
 
 interface AdvancedSearchProps {
-  branches: Branch[];
+  branches?: Branch[];
 }
 
-export default function AdvancedSearch({ branches }: AdvancedSearchProps) {
+export default function AdvancedSearch({ branches: propBranches }: AdvancedSearchProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [birthYearMin, setBirthYearMin] = useState("");
   const [birthYearMax, setBirthYearMax] = useState("");
-  const [generation, setGeneration] = useState("all");
+  const [deathYearMin, setDeathYearMin] = useState("");
+  const [deathYearMax, setDeathYearMax] = useState("");
+  const [generationMin, setGenerationMin] = useState("");
+  const [generationMax, setGenerationMax] = useState("");
   const [status, setStatus] = useState("all");
   const [gender, setGender] = useState("all");
   const [branchId, setBranchId] = useState("all");
+  const [sortBy, setSortBy] = useState("birth_year");
+  const [sortDir, setSortDir] = useState("desc");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [branches, setBranches] = useState<Branch[]>(propBranches || []);
+
+  useEffect(() => {
+    if (!open || branches.length > 0) return;
+    apiClient
+      .get("/api/v1/branches?limit=1000&order_by=display_order")
+      .then((res) => {
+        if (!res.error) {
+          setBranches((res.data as any)?.branches || []);
+        }
+      })
+      .catch((err) => console.error("Failed to load branches", err));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const hasFilters = useMemo(
-    () => query || birthYearMin || birthYearMax || generation !== "all" || status !== "all" || gender !== "all" || branchId !== "all",
-    [query, birthYearMin, birthYearMax, generation, status, gender, branchId],
+    () => query || birthYearMin || birthYearMax || deathYearMin || deathYearMax || generationMin || generationMax || status !== "all" || gender !== "all" || branchId !== "all",
+    [query, birthYearMin, birthYearMax, deathYearMin, deathYearMax, generationMin, generationMax, status, gender, branchId],
   );
 
   const doSearch = useCallback(async () => {
@@ -52,9 +71,15 @@ export default function AdvancedSearch({ branches }: AdvancedSearchProps) {
       if (query) params.set("q", query);
       if (birthYearMin) params.set("birth_year_min", birthYearMin);
       if (birthYearMax) params.set("birth_year_max", birthYearMax);
-      if (generation !== "all") params.set("generation", generation);
+      if (deathYearMin) params.set("death_year_min", deathYearMin);
+      if (deathYearMax) params.set("death_year_max", deathYearMax);
+      if (generationMin) params.set("generation_min", generationMin);
+      if (generationMax) params.set("generation_max", generationMax);
       if (status !== "all") params.set("is_deceased", status === "deceased" ? "true" : "false");
       if (gender !== "all") params.set("gender", gender);
+      if (branchId !== "all") params.set("branch_id", branchId);
+      params.set("sort_by", sortBy);
+      params.set("sort_direction", sortDir);
       params.set("limit", "200");
 
       const response = await apiClient.get(`/api/v1/persons/search?${params.toString()}`);
@@ -67,7 +92,7 @@ export default function AdvancedSearch({ branches }: AdvancedSearchProps) {
     } finally {
       setLoading(false);
     }
-  }, [query, birthYearMin, birthYearMax, generation, status, gender, hasFilters]);
+  }, [query, birthYearMin, birthYearMax, deathYearMin, deathYearMax, generationMin, generationMax, status, gender, branchId, sortBy, sortDir, hasFilters]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,10 +103,15 @@ export default function AdvancedSearch({ branches }: AdvancedSearchProps) {
     setQuery("");
     setBirthYearMin("");
     setBirthYearMax("");
-    setGeneration("all");
+    setDeathYearMin("");
+    setDeathYearMax("");
+    setGenerationMin("");
+    setGenerationMax("");
     setStatus("all");
     setGender("all");
     setBranchId("all");
+    setSortBy("birth_year");
+    setSortDir("desc");
     setResults([]);
     setSearched(false);
   };
@@ -90,12 +120,6 @@ export default function AdvancedSearch({ branches }: AdvancedSearchProps) {
     setOpen(false);
     router.push(`/dashboard/members/${person.id}`);
   };
-
-  const generations = useMemo(() => {
-    const gens = new Set<number>();
-    results.forEach((p) => { if (p.generation != null) gens.add(p.generation); });
-    return Array.from(gens).sort((a, b) => a - b);
-  }, [results]);
 
   const inputClasses =
     "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
@@ -172,17 +196,44 @@ export default function AdvancedSearch({ branches }: AdvancedSearchProps) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Thế hệ</label>
-                      <select
-                        value={generation}
-                        onChange={(e) => setGeneration(e.target.value)}
-                        className={`${inputClasses} appearance-none`}
-                      >
-                        <option value="all">Tất cả</option>
-                        {results.length > 0 && generations.map((g) => (
-                          <option key={g} value={g}>Đời {g}</option>
-                        ))}
-                      </select>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">Năm mất (từ)</label>
+                      <input
+                        type="number"
+                        value={deathYearMin}
+                        onChange={(e) => setDeathYearMin(e.target.value)}
+                        placeholder="Vd: 2010"
+                        className={inputClasses}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">Năm mất (đến)</label>
+                      <input
+                        type="number"
+                        value={deathYearMax}
+                        onChange={(e) => setDeathYearMax(e.target.value)}
+                        placeholder="Vd: 2020"
+                        className={inputClasses}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">Đời (từ)</label>
+                      <input
+                        type="number"
+                        value={generationMin}
+                        onChange={(e) => setGenerationMin(e.target.value)}
+                        placeholder="Vd: 1"
+                        className={inputClasses}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">Đời (đến)</label>
+                      <input
+                        type="number"
+                        value={generationMax}
+                        onChange={(e) => setGenerationMax(e.target.value)}
+                        placeholder="Vd: 5"
+                        className={inputClasses}
+                      />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-stone-500 mb-1">Giới tính</label>
@@ -222,6 +273,30 @@ export default function AdvancedSearch({ branches }: AdvancedSearchProps) {
                             {b.icon ?? ""} {b.name}
                           </option>
                         ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">Sắp xếp theo</label>
+                      <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className={`${inputClasses} appearance-none`}
+                      >
+                        <option value="birth_year">Năm sinh</option>
+                        <option value="death_year">Năm mất</option>
+                        <option value="generation">Đời</option>
+                        <option value="full_name">Tên</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">Thứ tự</label>
+                      <select
+                        value={sortDir}
+                        onChange={(e) => setSortDir(e.target.value)}
+                        className={`${inputClasses} appearance-none`}
+                      >
+                        <option value="desc">Giảm dần</option>
+                        <option value="asc">Tăng dần</option>
                       </select>
                     </div>
                   </div>

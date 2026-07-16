@@ -1,0 +1,231 @@
+"use client";
+
+import { Person } from "@/types";
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useTranslations } from "next-intl";
+import { CheckCircle2, Copy, GripVertical, Loader2 } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
+import DefaultAvatar from "./DefaultAvatar";
+
+interface ChildReorderListProps {
+  parentId: string;
+  items: Person[];
+  /** Called after successful reorder to update parent state */
+  onReordered?: (newOrder: Person[]) => void;
+}
+
+interface SortableChildItemProps {
+  child: Person;
+  index: number;
+  dragHandleLabel: string;
+  orderPrefix: string;
+}
+
+function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: SortableChildItemProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: child.id,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : "auto",
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center gap-3 p-3 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 shadow-sm transition-all ${
+        isDragging ? "shadow-lg ring-2 ring-amber-400 opacity-90" : "hover:shadow"
+      }`}
+    >
+      {/* Drag handle */}
+      <button
+        {...attributes}
+        {...listeners}
+        className="cursor-grab active:cursor-grabbing text-stone-300 hover:text-stone-500 touch-none flex items-center"
+        aria-label={dragHandleLabel}
+      >
+        <GripVertical className="size-4" />
+      </button>
+
+      {/* Order badge */}
+      <span className="shrink-0 size-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold">
+        {orderPrefix}{index + 1}
+      </span>
+
+      {/* Avatar */}
+      <div
+        className={`h-8 w-8 rounded-full flex items-center justify-center text-xs text-white overflow-hidden shrink-0 ${
+          child.gender === "male"
+            ? "bg-sky-700"
+            : child.gender === "female"
+              ? "bg-rose-700"
+              : "bg-stone-500"
+        }`}
+      >
+        {child.avatar_url ? (
+          <Image
+            unoptimized
+            src={child.avatar_url}
+            alt={child.full_name}
+            className="h-full w-full object-cover"
+            width={32}
+            height={32}
+          />
+        ) : (
+          <DefaultAvatar gender={child.gender} />
+        )}
+      </div>
+
+      {/* Name + info */}
+      <div className="flex-1 min-w-0">
+        <span className="text-stone-900 font-medium text-sm truncate">{child.full_name}</span>
+        <div className="flex items-center gap-2 text-xs text-stone-400">
+          {child.birth_year && <span>Sinh {child.birth_year}</span>}
+          {child.is_deceased && <span>· Đã mất</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ChildReorderList({ parentId, items: initItems, onReordered }: ChildReorderListProps) {
+  const t = useTranslations("childReorder");
+  const [items, setItems] = useState<Person[]>(initItems);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Sync external updates
+  if (initItems.length !== items.length) {
+    setItems(initItems);
+  }
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setItems((prev) => {
+      const oldIndex = prev.findIndex((p) => p.id === active.id);
+      const newIndex = prev.findIndex((p) => p.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      return arrayMove(prev, oldIndex, newIndex);
+    });
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError(null);
+    setSaved(false);
+    try {
+      const res = await fetch(`/api/v1/persons/${parentId}/birth-order`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ childIds: items.map((p) => p.id) }),
+      });
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `HTTP ${res.status}`);
+      }
+
+      const result = await res.json();
+      setSaved(true);
+      if (onReordered) onReordered(items);
+      setTimeout(() => setSaved(false), 3000);
+      void result;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Lỗi khi sắp xếp");
+      setTimeout(() => setError(null), 5000);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const hasChanged = items.some((p, i) => p.id !== initItems[i]?.id);
+
+  if (items.length < 2) {
+    return (
+      <p className="text-xs text-stone-400 italic">
+        {t("minChildren")}
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-stone-500 flex items-center gap-1.5">
+          <GripVertical className="size-3.5" />
+          {t("description")}
+        </p>
+        {hasChanged && (
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium hover:bg-amber-100 transition-colors disabled:opacity-50"
+          >
+            {saving ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : saved ? (
+              <CheckCircle2 className="size-3.5 text-emerald-600" />
+            ) : (
+              <Copy className="size-3.5" />
+            )}
+            {saving ? t("saving") : saved ? t("saved") : t("saveButton")}
+          </button>
+        )}
+      </div>
+
+      {error && (
+        <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg p-2">
+          {t("error", { error })}
+        </p>
+      )}
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext items={items.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+          <div className="space-y-2">
+            {items.map((child, index) => (
+              <SortableChildItem
+                key={child.id}
+                child={child}
+                index={index}
+                dragHandleLabel={t("dragHandle")}
+                orderPrefix={t("orderPrefix")}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+    </div>
+  );
+}

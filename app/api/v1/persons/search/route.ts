@@ -35,14 +35,21 @@ export async function GET(request: NextRequest) {
 
     const birthYearMin = url.searchParams.get("birth_year_min");
     const birthYearMax = url.searchParams.get("birth_year_max");
+    const deathYearMin = url.searchParams.get("death_year_min");
+    const deathYearMax = url.searchParams.get("death_year_max");
     const generation = url.searchParams.get("generation");
+    const generationMin = url.searchParams.get("generation_min");
+    const generationMax = url.searchParams.get("generation_max");
     const isDeceased = url.searchParams.get("is_deceased");
     const gender = url.searchParams.get("gender");
+    const branchId = url.searchParams.get("branch_id");
+    const sortBy = url.searchParams.get("sort_by") || "birth_year";
+    const sortDir = url.searchParams.get("sort_direction") === "asc" ? "asc" : "desc";
 
     const db = getDb();
     let query: QueryBuilder = db
       .from("persons")
-      .select("id, full_name, birth_year, gender, avatar_url, generation, is_deceased");
+      .select("id, full_name, birth_year, death_year, gender, avatar_url, generation, is_deceased, branch_id");
 
     if (q && q.trim().length > 0) {
       query = query.ilike("full_name", `%${q.trim()}%`);
@@ -54,8 +61,20 @@ export async function GET(request: NextRequest) {
     if (birthYearMax) {
       query = query.lte("birth_year", parseInt(birthYearMax));
     }
+    if (deathYearMin) {
+      query = query.gte("death_year", parseInt(deathYearMin));
+    }
+    if (deathYearMax) {
+      query = query.lte("death_year", parseInt(deathYearMax));
+    }
     if (generation && generation !== "all") {
       query = query.eq("generation", parseInt(generation));
+    }
+    if (generationMin) {
+      query = query.gte("generation", parseInt(generationMin));
+    }
+    if (generationMax) {
+      query = query.lte("generation", parseInt(generationMax));
     }
     if (isDeceased === "true" || isDeceased === "false") {
       query = query.eq("is_deceased", isDeceased === "true");
@@ -63,9 +82,15 @@ export async function GET(request: NextRequest) {
     if (gender && gender !== "all") {
       query = query.eq("gender", gender);
     }
+    if (branchId && branchId !== "all") {
+      query = query.eq("branch_id", branchId);
+    }
+
+    const allowedSort = ["birth_year", "death_year", "generation", "full_name", "created_at"];
+    const orderCol = allowedSort.includes(sortBy) ? sortBy : "birth_year";
 
     const { data: persons, error } = await query
-      .order("birth_year", { ascending: false, nullsFirst: false })
+      .order(orderCol, { ascending: sortDir === "asc", nullsFirst: false })
       .limit(limit)
       .execute();
 
@@ -76,7 +101,7 @@ export async function GET(request: NextRequest) {
 
     return jsonResponse(request, {
       query: q || null,
-      filters: { birthYearMin, birthYearMax, generation, isDeceased, gender },
+      filters: { birthYearMin, birthYearMax, deathYearMin, deathYearMax, generation, generationMin, generationMax, isDeceased, gender, branchId, sortBy, sortDir },
       count: persons?.length || 0,
       persons: persons || [],
     });

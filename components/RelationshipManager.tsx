@@ -8,6 +8,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
+import ChildReorderList from "@/components/ChildReorderList";
 
 interface RelationshipManagerProps {
   personId: string;
@@ -504,6 +505,19 @@ export default function RelationshipManager({
 
         if (items.length === 0 && !isAdmin) return null; // Hide empty sections for members? Or show empty state?
 
+        // Special handling for "child" group - use drag-and-drop reorder
+        if (group === "child" && items.length >= 2) {
+          const children = items.map((rel) => rel.targetPerson);
+          return (
+            <div key={group} className="border-b border-stone-100 pb-4 last:border-0">
+              <h4 className="font-bold text-stone-700 mb-3 flex justify-between items-center text-sm uppercase tracking-wide">
+                {title}
+              </h4>
+              <ChildReorderList parentId={personId} items={children} />
+            </div>
+          );
+        }
+
         return (
           <div
             key={group}
@@ -570,8 +584,10 @@ export default function RelationshipManager({
                             className="text-xs text-rose-600 border border-rose-200 rounded px-1 py-1 bg-white dark:bg-stone-800 cursor-pointer"
                             title="Thứ tự vợ/chồng"
                           >
-                            {[1,2,3,4,5].map(n => (
-                              <option key={n} value={n}>{n === 1 ? "1 (cả)" : n === 2 ? "2 (hai)" : n === 3 ? "3 (ba)" : n === 4 ? "4 (tư)" : "5 (năm)"}</option>
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <option key={n} value={n}>
+                                {n === 1 ? "1 (cả)" : n === 2 ? "2 (hai)" : n === 3 ? "3 (ba)" : n === 4 ? "4 (tư)" : "5 (năm)"}
+                              </option>
                             ))}
                           </select>
                         )}

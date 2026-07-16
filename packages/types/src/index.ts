@@ -39,8 +39,11 @@ export interface Branch {
   family_id: string;
   name: string;
   description: string | null;
+  root_person_id: string | null;
   display_order: number;
-  created_by: string;
+  color: string | null;
+  icon: string | null;
+  created_by: string | null;
   created_at: Date;
   updated_at: Date;
 }

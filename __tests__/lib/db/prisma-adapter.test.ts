@@ -56,15 +56,35 @@ describe("PrismaAdapter", () => {
     expect(result.error).toContain("unknown table");
   });
 
-  test("maps ocr_configs to the Prisma ocrConfig model", async () => {
+  test("maps ocr_configs reads and family_id upserts to the Prisma ocrConfig model", async () => {
     const ocrConfig = makeMockModel();
     const adapter = new PrismaAdapter({ ...mockPrismaClient, ocrConfig });
+    const config = {
+      family_id: "family-1",
+      provider: "google-vision",
+      api_key_encrypted: "encrypted-key",
+      api_key_hint: "...1234",
+      is_active: true,
+      created_by: "user-1",
+    };
     ocrConfig.findMany.mockResolvedValue([]);
+    ocrConfig.upsert.mockResolvedValue(config);
 
-    const result = await adapter.from("ocr_configs").select("*").execute();
+    const readResult = await adapter.from("ocr_configs").select("*").execute();
+    const writeResult = await adapter
+      .from("ocr_configs")
+      .upsert(config, { onConflict: "family_id" })
+      .single();
 
     expect(ocrConfig.findMany).toHaveBeenCalledWith({ where: {} });
-    expect(result.error).toBeUndefined();
+    expect(readResult.error).toBeUndefined();
+    expect(ocrConfig.upsert).toHaveBeenCalledWith({
+      where: { family_id: "family-1" },
+      create: config,
+      update: config,
+    });
+    expect(writeResult.data).toEqual(config);
+    expect(writeResult.error).toBeUndefined();
   });
 
   // ---- SELECT / execute ----

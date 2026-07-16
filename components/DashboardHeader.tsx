@@ -3,6 +3,7 @@
 import config from "@/app/config";
 import { useTheme } from "@/components/ThemeProvider";
 import GlobalSearch from "@/components/GlobalSearch";
+import AdvancedSearch from "@/components/AdvancedSearch";
 import HeaderMenu from "@/components/HeaderMenu";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useTranslations } from "next-intl";
@@ -38,6 +39,7 @@ export default function DashboardHeader() {
         </div>
         <div className="flex items-center gap-3">
           <GlobalSearch />
+          <AdvancedSearch />
           <LanguageSwitcher />
           <button
             onClick={toggle}

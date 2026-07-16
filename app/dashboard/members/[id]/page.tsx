@@ -132,6 +132,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
         person={person}
         privateData={privateData}
         isAdmin={isAdmin}
+        role={profile?.role === "admin" || profile?.role === "editor" ? profile.role : "member"}
         canEdit={canEdit}
         graveRecord={graveRecord}
         persons={persons}

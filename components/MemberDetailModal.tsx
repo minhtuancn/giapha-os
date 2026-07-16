@@ -19,7 +19,8 @@ export default function MemberDetailModal() {
     showCreateMember,
     setShowCreateMember,
   } = useDashboard();
-  const { isAdmin, isEditor: canEdit } = useUser();
+  const { isAdmin, isEditor: canEdit, profile } = useUser();
+  const role = profile?.role === "admin" || profile?.role === "editor" ? profile.role : "member";
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -278,6 +279,7 @@ export default function MemberDetailModal() {
                   person={person}
                   privateData={privateData}
                   isAdmin={isAdmin}
+                  role={role}
                   canEdit={canEdit}
                 />
                 {(() => {

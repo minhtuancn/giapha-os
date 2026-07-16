@@ -247,6 +247,7 @@
   "graveOcr": {
     "title": "Quét bia mộ bằng OCR",
     "scan": "Quét ảnh",
+    "scanAction": "Quét bia mộ",
     "config": "Cấu hình OCR",
     "provider": "Nhà cung cấp",
     "rawText": "Văn bản OCR gốc",

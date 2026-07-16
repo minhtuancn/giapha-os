@@ -101,7 +101,7 @@ export default async function SettingsPage() {
         initialNotificationEmail={settingsMap.notification_email ?? null}
       />
 
-      <OcrSettings />
+      <OcrSettings role="admin" />
 
       {/* Branch / Chi Management quick link */}
       <Link

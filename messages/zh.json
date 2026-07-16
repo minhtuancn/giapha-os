@@ -247,6 +247,7 @@
   "graveOcr": {
     "title": "使用 OCR 扫描墓碑",
     "scan": "扫描图片",
+    "scanAction": "扫描墓碑",
     "config": "OCR 配置",
     "provider": "服务提供商",
     "rawText": "原始 OCR 文本",

@@ -9,7 +9,11 @@ type OcrConfig = {
   is_active?: boolean;
 };
 
-export default function OcrSettings() {
+interface OcrSettingsProps {
+  role: "admin" | "editor" | "member";
+}
+
+export default function OcrSettings({ role }: OcrSettingsProps) {
   const t = useTranslations("graveOcr");
   const [config, setConfig] = useState<OcrConfig | null>(null);
   const [provider, setProvider] = useState<"google-vision" | "tesseract">("tesseract");
@@ -19,6 +23,7 @@ export default function OcrSettings() {
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    if (role !== "admin") return;
     void fetch("/api/v1/ocr/config")
       .then(async (response) => response.ok ? response.json() as Promise<OcrConfig> : null)
       .then((savedConfig) => {
@@ -27,9 +32,10 @@ export default function OcrSettings() {
         if (savedConfig.provider) setProvider(savedConfig.provider);
         if (savedConfig.is_active !== undefined) setIsActive(savedConfig.is_active);
       });
-  }, []);
+  }, [role]);
 
   async function handleSave() {
+    if (role !== "admin") return;
     setIsSaving(true);
     setMessage(null);
     try {
@@ -49,6 +55,8 @@ export default function OcrSettings() {
       setIsSaving(false);
     }
   }
+
+  if (role !== "admin") return null;
 
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-800">

@@ -25,6 +25,35 @@ describe("GraveOcrDialog", () => {
     expect(screen.getByLabelText("close")).toBeInTheDocument();
   });
 
+  it("traps focus, makes the background inert, restores opener focus, and preserves Escape", () => {
+    const opener = document.createElement("button");
+    opener.textContent = "Open OCR";
+    document.body.appendChild(opener);
+    opener.focus();
+
+    const { unmount } = render(<GraveOcrDialog onClose={onClose} onApply={onApply} />);
+    const closeButton = screen.getByLabelText("close");
+    const scanButton = screen.getByRole("button", { name: "scan" });
+
+    expect(closeButton).toHaveFocus();
+    expect(opener.inert).toBe(true);
+
+    scanButton.focus();
+    fireEvent.keyDown(scanButton, { key: "Tab" });
+    expect(closeButton).toHaveFocus();
+
+    closeButton.focus();
+    fireEvent.keyDown(closeButton, { key: "Tab", shiftKey: true });
+    expect(scanButton).toHaveFocus();
+
+    fireEvent.keyDown(closeButton, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    unmount();
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
+
   it("validates the selected image before submitting", () => {
     render(<GraveOcrDialog onClose={onClose} onApply={onApply} />);
 

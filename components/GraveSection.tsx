@@ -24,6 +24,7 @@ import type {
   RemainsStatus,
 } from "@/types";
 import { MapPin, Edit3, Trash2, Plus, ScanText } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 const BURIAL_OPTIONS: Array<{ value: BurialType; label: string }> = [
@@ -53,7 +54,7 @@ const REMAINS_OPTIONS: Array<{ value: RemainsStatus; label: string }> = [
 interface GraveSectionProps {
   personId: string;
   initialRecord: GraveRecord | null;
-  canEdit: boolean;
+  role: "admin" | "editor" | "member";
   persons: Array<{ id: string; full_name: string }>;
   cemeteryNames?: string[];
 }
@@ -97,10 +98,12 @@ function recordToForm(r: GraveRecord | null): FormData {
 export default function GraveSection({
   personId,
   initialRecord,
-  canEdit,
+  role,
   persons,
   cemeteryNames = [],
 }: GraveSectionProps) {
+  const t = useTranslations("graveOcr");
+  const canEdit = role === "admin" || role === "editor";
   const [record, setRecord] = useState<GraveRecord | null>(initialRecord);
   const [events, setEvents] = useState<GraveEvent[]>([]);
   const [isEditing, setIsEditing] = useState(false);
@@ -225,7 +228,7 @@ export default function GraveSection({
         </button>
         <button type="button" onClick={() => setIsOcrOpen(true)} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-lg hover:bg-stone-100 transition-colors">
           <ScanText className="size-4" />
-          Quét bia mộ
+          {t("scanAction")}
         </button>
         {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
       </div>
@@ -321,7 +324,7 @@ export default function GraveSection({
 
         <div className="flex gap-2 pt-1">
             <button type="button" onClick={() => setIsOcrOpen(true)} className="px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors">
-              Quét bia mộ
+              {t("scanAction")}
             </button>
             <button type="button" onClick={() => { setIsEditing(false); setForm(recordToForm(record)); }} className="px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors">
               Hủy
@@ -358,8 +361,8 @@ export default function GraveSection({
         </div>
         {canEdit && (
           <div className="flex gap-1.5">
-            <button type="button" onClick={() => setIsOcrOpen(true)} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Quét bia mộ">
-              <ScanText className="size-3.5" />
+            <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={t("scanAction")} title={t("scanAction")} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+              <ScanText aria-hidden="true" className="size-3.5" />
             </button>
             <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Chỉnh sửa">
               <Edit3 className="size-3.5" />

@@ -3,6 +3,7 @@
 import type { GraveOcrDraft } from "@/lib/ocr/types";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 type OcrResponse = {
   rawText: string;
@@ -19,7 +20,10 @@ const FIELDS: Array<keyof GraveOcrDraft> = ["fullName", "birthDate", "deathDate"
 
 export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps) {
   const t = useTranslations("graveOcr");
+  const dialogRef = useRef<HTMLElement>(null);
+  const portalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [draft, setDraft] = useState<GraveOcrDraft | null>(null);
   const [rawText, setRawText] = useState("");
@@ -28,12 +32,42 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const appRoot = document.getElementById("__next");
+    const backgroundRoots = Array.from(document.body.children).filter((element) => element !== portalRef.current);
+    for (const backgroundRoot of backgroundRoots) backgroundRoot.inert = true;
     closeButtonRef.current?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (appRoot) appRoot.inert = false;
+      for (const backgroundRoot of backgroundRoots) backgroundRoot.inert = false;
+      previousFocusRef.current?.focus();
+    };
   }, [onClose]);
 
   async function handleScan() {
@@ -72,9 +106,9 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
     }
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4" role="presentation">
-      <section role="dialog" aria-modal="true" aria-labelledby="grave-ocr-title" className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white p-5 shadow-xl dark:bg-stone-800">
+  return createPortal(
+    <div ref={portalRef} className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4" role="presentation">
+      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="grave-ocr-title" className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white p-5 shadow-xl dark:bg-stone-800">
         <div className="flex items-start justify-between gap-4">
           <h2 id="grave-ocr-title" className="text-lg font-semibold text-stone-900 dark:text-stone-100">{t("title")}</h2>
           <button ref={closeButtonRef} type="button" onClick={onClose} aria-label={t("close")} className="rounded p-1 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700">×</button>
@@ -112,6 +146,7 @@ export default function GraveOcrDialog({ onClose, onApply }: GraveOcrDialogProps
           )}
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

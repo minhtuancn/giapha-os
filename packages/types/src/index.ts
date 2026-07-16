@@ -34,6 +34,20 @@ export interface AuthToken {
 // Family Structure
 // ============================================================================
 
+export type OcrProviderName = "google-vision" | "tesseract";
+
+export interface OcrConfig {
+  id: string;
+  family_id: string;
+  provider: OcrProviderName;
+  api_key_encrypted: string | null;
+  api_key_hint: string | null;
+  is_active: boolean;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Branch {
   id: string;
   family_id: string;

@@ -56,6 +56,17 @@ describe("PrismaAdapter", () => {
     expect(result.error).toContain("unknown table");
   });
 
+  test("maps ocr_configs to the Prisma ocrConfig model", async () => {
+    const ocrConfig = makeMockModel();
+    const adapter = new PrismaAdapter({ ...mockPrismaClient, ocrConfig });
+    ocrConfig.findMany.mockResolvedValue([]);
+
+    const result = await adapter.from("ocr_configs").select("*").execute();
+
+    expect(ocrConfig.findMany).toHaveBeenCalledWith({ where: {} });
+    expect(result.error).toBeUndefined();
+  });
+
   // ---- SELECT / execute ----
   test("from('persons').select('*').execute() calls prisma.person.findMany()", async () => {
     mockPerson.findMany.mockResolvedValue([{ id: "1", full_name: "Nguyen Van A" }]);

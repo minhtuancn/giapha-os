@@ -50,6 +50,7 @@ const TABLE_TO_MODEL: Record<string, string> = {
   provinces: "province",
   communes:  "commune",
   kinship_terms: "kinshipTerm",
+  ocr_configs: "ocrConfig",
 };
 
 function getModel(client: any, table: string): any {

@@ -26,6 +26,25 @@ export class LocalStorageProvider implements StorageProvider {
     }
   }
 
+  async download(bucket: string, filePath: string) {
+    const fullPath = path.resolve(UPLOAD_DIR, bucket, filePath);
+    const bucketPath = path.resolve(UPLOAD_DIR, bucket);
+    if (!fullPath.startsWith(`${bucketPath}${path.sep}`)) {
+      throw new Error("Invalid storage path");
+    }
+
+    const file = await fs.readFile(fullPath);
+    return {
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(file);
+          controller.close();
+        },
+      }),
+      contentLength: file.length,
+    };
+  }
+
   async delete(bucket: string, paths: string[]): Promise<{ error?: string }> {
     try {
       for (const p of paths) {

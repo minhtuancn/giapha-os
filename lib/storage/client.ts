@@ -13,6 +13,10 @@ export class ClientStorageProvider implements StorageProvider {
     return { error: "Client upload not yet supported with Prisma adapter" };
   }
 
+  async download(_bucket: string, _path: string): Promise<never> {
+    throw new Error("Client storage download is not supported");
+  }
+
   async delete(
     _bucket: string,
     _paths: string[]

@@ -149,7 +149,7 @@ export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDi
 
   return createPortal(
     <div ref={portalRef} className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4" role="presentation">
-      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="grave-ocr-title" className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white p-5 shadow-xl dark:bg-stone-800">
+      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="grave-ocr-title" className="w-full max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-xl bg-white p-5 shadow-xl dark:bg-stone-800">
         <div className="flex items-start justify-between gap-4">
           <h2 id="grave-ocr-title" className="text-lg font-semibold text-stone-900 dark:text-stone-100">{t("title")}</h2>
           <button ref={closeButtonRef} type="button" onClick={onClose} aria-label={t("close")} className="rounded p-1 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700">×</button>

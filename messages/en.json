@@ -256,6 +256,8 @@
     "processing": "Processing...",
     "notConfigured": "OCR is not configured.",
     "close": "Close",
+    "edit": "Edit grave information",
+    "delete": "Delete grave information",
     "image": "Grave marker image",
     "invalidFile": "Please select a valid image file.",
     "scanFailed": "Unable to scan the grave marker image.",

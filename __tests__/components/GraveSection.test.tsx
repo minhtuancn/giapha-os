@@ -50,6 +50,33 @@ describe("GraveSection OCR access", () => {
     expect(screen.queryByRole("button", { name: "scanAction" })).not.toBeInTheDocument();
   });
 
+  it("labels the grave edit and delete icon buttons", () => {
+    render(<GraveSection {...props} initialRecord={{
+      id: "grave-1",
+      person_id: "person-1",
+      grave_status: "has_grave",
+      remains_status: "unknown",
+      burial_type: null,
+      grave_type: null,
+      cemetery_name: null,
+      cemetery_address: null,
+      gps_lat: null,
+      gps_lng: null,
+      cause_of_death: null,
+      epitaph: null,
+      caretaker_person_id: null,
+      branch_head_person_id: null,
+      panorama_url: null,
+      public_memorial: false,
+      is_prepared: false,
+      created_at: "2026-01-01T00:00:00.000Z",
+      updated_at: "2026-01-01T00:00:00.000Z",
+    }} role="editor" />);
+
+    expect(screen.getByRole("button", { name: "edit" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "delete" })).toBeInTheDocument();
+  });
+
   it("keeps reviewed person fields visible until an editor explicitly confirms their application", async () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: true });
     render(<GraveSection {...props} role="editor" />);

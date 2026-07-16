@@ -10,12 +10,22 @@ Copy `.env.production.example` to `.env` on the production host and replace ever
 
 OCR configuration is family-scoped. An administrator selects its provider in **Dashboard → Settings → OCR**:
 
-- **Tesseract:** enable it without entering an API key. It runs only with three explicitly configured local assets: `TESSERACT_WORKER_PATH`, `TESSERACT_CORE_PATH`, and `TESSERACT_LANG_PATH` (containing Vietnamese `vie.traineddata`). Mount or bake these assets into the runtime image at the configured paths. Missing paths fail closed before worker creation; the implementation has no implicit CDN fetch and does not invoke the system Tesseract executable.
+- **Tesseract:** enable it without entering an API key. The production Docker runner installs `tesseract-ocr-vie` and bakes exactly the three local assets required by the provider: `tesseract.js/dist/worker.min.js` at `/opt/tesseract/worker.min.js`, `tesseract.js-core/tesseract-core.wasm.js` and its required `tesseract-core.wasm` sidecar at `/opt/tesseract/core/`, and `vie.traineddata` at `/opt/tesseract/lang/vie.traineddata`. The image sets `TESSERACT_WORKER_PATH`, `TESSERACT_CORE_PATH`, and `TESSERACT_LANG_PATH` to those locations. Missing paths fail closed before worker creation; the implementation has no implicit CDN fetch and does not invoke the system Tesseract executable.
 - **Google Vision:** select Google Vision and enter its API key in the dashboard. The server encrypts the key with `AI_CONFIG_SECRET`; later reads return only a masked hint and never the raw key.
 
 Only administrators can configure OCR. Only administrators and editors can request OCR for an authorized grave image, review the returned draft, and explicitly apply approved fields through the existing grave save flow. OCR processing does not persist the source image, raw OCR text, or draft automatically.
 
 Selecting Tesseract keeps image processing in the deployed runtime. The application never falls back automatically from Tesseract to Google Vision: a Tesseract failure is returned as an error and does not send the image to a cloud provider. Selecting Google Vision is the administrator's explicit decision to send the requested image to that provider.
+
+### Docker asset verification
+
+The repository test `pnpm exec jest __tests__/deployment/docker-ocr-assets.test.ts --runInBand` verifies the Dockerfile copies the worker, core, and Vietnamese traineddata to the exact provider paths. After building an image, verify the baked files in the runner before enabling the provider:
+
+```bash
+docker compose run --rm --entrypoint sh app -c 'test -r "$TESSERACT_WORKER_PATH" && test -r "$TESSERACT_CORE_PATH" && test -r "${TESSERACT_CORE_PATH%.js}" && test -r "$TESSERACT_LANG_PATH/vie.traineddata"'
+```
+
+This check intentionally fails if any local asset is absent; do not substitute a CDN URL or enable a cloud fallback.
 
 ## Production smoke-test checklist
 

@@ -15,6 +15,33 @@ export async function OPTIONS(request: Request) {
   return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
 }
 
+async function getAuthorizedGrave(graveId: string, familyId: string | undefined) {
+  const db = getDb();
+  const { data: grave } = await db
+    .from("grave_records")
+    .select("person_id")
+    .eq("id", graveId)
+    .single();
+
+  if (!grave) return { db, authorized: false };
+
+  const { data: person } = await db
+    .from("persons")
+    .select("branch_id")
+    .eq("id", grave.person_id)
+    .single();
+
+  const { data: branch } = person
+    ? await db
+      .from("branches")
+      .select("family_id")
+      .eq("id", person.branch_id)
+      .single()
+    : { data: null };
+
+  return { db, authorized: Boolean(branch && familyId && branch.family_id === familyId) };
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ graveId: string }> }
@@ -32,32 +59,8 @@ export async function GET(
     const url = new URL(request.url);
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 1000);
 
-    const db = getDb();
-    const { data: grave } = await db
-      .from("grave_records")
-      .select("person_id")
-      .eq("id", graveId)
-      .single();
-
-    if (!grave) {
-      return errorResponse(request, "Grave record not found", "NOT_FOUND", 404);
-    }
-
-    const { data: person } = await db
-      .from("persons")
-      .select("branch_id")
-      .eq("id", grave.person_id)
-      .single();
-
-    const { data: branch } = person
-      ? await db
-        .from("branches")
-        .select("family_id")
-        .eq("id", person.branch_id)
-        .single()
-      : { data: null };
-
-    if (!branch || !auth.familyId || branch.family_id !== auth.familyId) {
+    const { db, authorized } = await getAuthorizedGrave(graveId, auth.familyId);
+    if (!authorized) {
       return errorResponse(request, "Grave record not found", "NOT_FOUND", 404);
     }
 
@@ -101,16 +104,8 @@ export async function POST(
       return errorResponse(request, "Missing required field: storage_path", "VALIDATION_ERROR", 400);
     }
 
-    const db = getDb();
-
-    // Verify grave exists
-    const { data: grave } = await db
-      .from("grave_records")
-      .select("id")
-      .eq("id", graveId)
-      .single();
-
-    if (!grave) {
+    const { db, authorized } = await getAuthorizedGrave(graveId, auth.familyId);
+    if (!authorized) {
       return errorResponse(request, "Grave record not found", "NOT_FOUND", 404);
     }
 

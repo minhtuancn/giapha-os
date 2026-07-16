@@ -256,6 +256,8 @@
     "processing": "处理中...",
     "notConfigured": "尚未配置 OCR。",
     "close": "关闭",
+    "edit": "编辑墓地信息",
+    "delete": "删除墓地信息",
     "image": "墓碑图片",
     "invalidFile": "请选择有效的图片文件。",
     "scanFailed": "无法扫描墓碑图片。",

@@ -272,7 +272,8 @@
     "existingPhoto": "Existing grave photo",
     "chooseExistingPhoto": "Choose an existing grave photo",
     "chooseOneSource": "Choose either an existing photo or an upload.",
-    "personFieldsStaged": "These person profile fields were not applied to the grave; update them separately in the member profile."
+    "personFieldsStaged": "These person profile fields were not applied to the grave. Confirm separately before updating the member profile.",
+    "applyPersonDraft": "Apply to member profile"
   },
   "dashboard": {
     "welcome": "Welcome back",

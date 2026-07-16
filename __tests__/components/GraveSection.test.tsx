@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import GraveSection from "@/components/GraveSection";
 
 const upsertGraveRecord = jest.fn();
@@ -50,7 +50,8 @@ describe("GraveSection OCR access", () => {
     expect(screen.queryByRole("button", { name: "scanAction" })).not.toBeInTheDocument();
   });
 
-  it("maps only supported grave fields and explicitly stages unsupported person fields", () => {
+  it("keeps reviewed person fields visible until an editor explicitly confirms their application", async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true });
     render(<GraveSection {...props} role="editor" />);
 
     fireEvent.click(screen.getByRole("button", { name: "scanAction" }));
@@ -60,6 +61,16 @@ describe("GraveSection OCR access", () => {
     expect(screen.getByDisplayValue("Khu A, Lô 1")).toBeInTheDocument();
     expect(document.querySelector("textarea")).toHaveValue("");
     expect(screen.getByText("fullName: Nguyễn Văn An")).toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "applyPersonDraft" }));
+
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledWith("/api/v1/persons/person-1", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ full_name: "Nguyễn Văn An" }),
+    }));
     expect(upsertGraveRecord).not.toHaveBeenCalled();
   });
 });

@@ -212,6 +212,38 @@ export default function GraveSection({
     setIsEditing(true);
   }
 
+  async function applyStagedPersonDraft() {
+    if (!stagedPersonDraft) return;
+    const update: Record<string, string | number> = {};
+    if (stagedPersonDraft.fullName) update.full_name = stagedPersonDraft.fullName;
+    for (const [date, prefix] of [[stagedPersonDraft.birthDate, "birth"], [stagedPersonDraft.deathDate, "death"]] as const) {
+      const parts = date?.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+      if (parts) {
+        update[`${prefix}_day`] = Number(parts[1]);
+        update[`${prefix}_month`] = Number(parts[2]);
+        update[`${prefix}_year`] = Number(parts[3]);
+      } else {
+        const year = date?.match(/\d{4}$/)?.[0];
+        if (year) update[`${prefix}_year`] = Number(year);
+      }
+    }
+    if (Object.keys(update).length === 0) return;
+
+    setError(null);
+    try {
+      const response = await fetch(`/api/v1/persons/${personId}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(update),
+      });
+      if (!response.ok) throw new Error("Không thể cập nhật hồ sơ thành viên");
+      setStagedPersonDraft(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không thể cập nhật hồ sơ thành viên");
+    }
+  }
+
   const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
   const labelCls = "block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1";
 
@@ -318,6 +350,9 @@ export default function GraveSection({
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <p className="font-medium">{t("personFieldsStaged")}</p>
             {Object.entries(stagedPersonDraft).map(([field, value]) => <p key={field}>{t(field)}: {value}</p>)}
+            <button type="button" onClick={applyStagedPersonDraft} className="mt-2 rounded-lg bg-amber-600 px-3 py-2 text-sm font-medium text-white hover:bg-amber-700">
+              {t("applyPersonDraft")}
+            </button>
           </div>
         )}
 

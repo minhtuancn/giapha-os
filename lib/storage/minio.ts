@@ -2,6 +2,7 @@ import type { StorageProvider } from './types'
 import {
   S3Client,
   PutObjectCommand,
+  GetObjectCommand,
   DeleteObjectsCommand,
   type ObjectIdentifier,
 } from '@aws-sdk/client-s3'
@@ -48,6 +49,19 @@ export class MinioStorageProvider implements StorageProvider {
     } catch (err) {
       return { error: err instanceof Error ? err.message : 'Upload failed' }
     }
+  }
+
+  async download(bucket: string, filePath: string) {
+    const result = await this.client.send(new GetObjectCommand({ Bucket: bucket, Key: filePath }));
+    if (!result.Body || typeof result.Body.transformToWebStream !== "function") {
+      throw new Error("Storage object has no readable body");
+    }
+
+    return {
+      body: result.Body.transformToWebStream() as ReadableStream<Uint8Array>,
+      contentType: result.ContentType,
+      contentLength: result.ContentLength,
+    };
   }
 
   async delete(bucket: string, paths: string[]): Promise<{ error?: string }> {

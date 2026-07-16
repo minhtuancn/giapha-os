@@ -10,41 +10,65 @@ import { checkRateLimit, getClientIp } from "@/utils/api/rateLimit";
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const OCR_RATE_LIMIT = { maxTokens: 10, refillRate: 10 / 60, windowMs: 60_000 };
 
-type GravePhoto = {
-  storage_path: string;
-  mime_type?: string | null;
-};
-
-type OcrInput = {
-  buffer: Buffer;
-  mimeType: string;
-};
+type GravePhoto = { storage_path: string; grave_id: string };
+type GraveRecord = { person_id: string };
+type Person = { family_id?: string | null };
+type OcrInput = { buffer: Buffer; mimeType: string };
 
 function json(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "POST, OPTIONS") });
 }
 
-function isImageMimeType(mimeType: string) {
-  return mimeType.startsWith("image/");
+function isImageMimeType(mimeType: string | undefined) {
+  return mimeType?.startsWith("image/") ?? false;
+}
+
+async function readStream(body: ReadableStream<Uint8Array>): Promise<Buffer | null> {
+  const reader = body.getReader();
+  const chunks: Buffer[] = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > MAX_IMAGE_BYTES) return null;
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, length);
 }
 
 async function readUploadedFile(file: File): Promise<OcrInput | null> {
   if (!isImageMimeType(file.type) || file.size > MAX_IMAGE_BYTES) return null;
-
   return { buffer: Buffer.from(await file.arrayBuffer()), mimeType: file.type };
 }
 
+async function findFamilyPhoto(gravePhotoId: string, familyId: string): Promise<GravePhoto | null> {
+  const db = getDb();
+  const { data: photo, error: photoError } = await db.from("grave_photos").select("storage_path, grave_id").eq("id", gravePhotoId).single() as { data: GravePhoto | null; error?: string };
+  if (photoError || !photo) return null;
+
+  const { data: grave, error: graveError } = await db.from("grave_records").select("person_id").eq("id", photo.grave_id).single() as { data: GraveRecord | null; error?: string };
+  if (graveError || !grave) return null;
+
+  const { data: person, error: personError } = await db.from("persons").select("family_id").eq("id", grave.person_id).single() as { data: Person | null; error?: string };
+  if (personError || !person || person.family_id !== familyId) return null;
+
+  return photo;
+}
+
 async function readSavedPhoto(photo: GravePhoto): Promise<OcrInput | null> {
-  const mimeType = photo.mime_type ?? "image/jpeg";
-  if (!isImageMimeType(mimeType)) return null;
+  const object = await getStorage().download("grave-photos", photo.storage_path);
+  if (!isImageMimeType(object.contentType) || (object.contentLength !== undefined && object.contentLength > MAX_IMAGE_BYTES)) {
+    return null;
+  }
 
-  const response = await fetch(getStorage().getPublicUrl("photos", photo.storage_path));
-  if (!response.ok) return null;
-
-  const buffer = Buffer.from(await response.arrayBuffer());
-  if (buffer.length > MAX_IMAGE_BYTES) return null;
-
-  return { buffer, mimeType };
+  const buffer = await readStream(object.body);
+  if (!buffer) return null;
+  return { buffer, mimeType: object.contentType as string };
 }
 
 export async function OPTIONS(request: Request) {
@@ -54,15 +78,11 @@ export async function OPTIONS(request: Request) {
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request);
   if (!auth.valid) return json(request, { error: "Unauthorized" }, 401);
-  if (auth.userRole !== "admin" && auth.userRole !== "editor") {
-    return json(request, { error: "Forbidden" }, 403);
-  }
+  if (auth.userRole !== "admin" && auth.userRole !== "editor") return json(request, { error: "Forbidden" }, 403);
   if (!auth.userId || !auth.familyId) return json(request, { error: "Forbidden" }, 403);
 
   const rateLimit = checkRateLimit(`grave-ocr:${auth.userId}:${getClientIp(request)}`, OCR_RATE_LIMIT);
-  if (!rateLimit.allowed) {
-    return json(request, { error: "Too many OCR requests", code: "RATE_LIMITED" }, 429);
-  }
+  if (!rateLimit.allowed) return json(request, { error: "Too many OCR requests", code: "RATE_LIMITED" }, 429);
 
   try {
     const contentType = request.headers.get("content-type") ?? "";
@@ -70,38 +90,36 @@ export async function POST(request: NextRequest) {
     const isJson = contentType.startsWith("application/json");
     if (!isMultipart && !isJson) return json(request, { error: "Expected JSON or multipart form data" }, 400);
 
-    let input: OcrInput | null = null;
-
+    let input: OcrInput | null;
     if (isMultipart) {
       const formData = await request.formData();
       const file = formData.get("file");
-      if (!(file instanceof File) || formData.has("gravePhotoId")) {
-        return json(request, { error: "Provide exactly one OCR input" }, 400);
-      }
+      if (!(file instanceof File) || formData.has("gravePhotoId")) return json(request, { error: "Provide exactly one OCR input" }, 400);
       input = await readUploadedFile(file);
     } else {
       const body = await request.json() as { gravePhotoId?: unknown };
       if (typeof body.gravePhotoId !== "string" || !body.gravePhotoId.trim() || Object.keys(body).length !== 1) {
         return json(request, { error: "Provide exactly one OCR input" }, 400);
       }
-
-      const { data: photo } = await getDb()
-        .from("grave_photos")
-        .select("storage_path, mime_type, grave_records!inner(persons!inner(family_id))")
-        .eq("id", body.gravePhotoId)
-        .eq("grave_records.persons.family_id", auth.familyId)
-        .single() as { data: GravePhoto | null };
-
+      const photo = await findFamilyPhoto(body.gravePhotoId, auth.familyId);
       if (!photo) return json(request, { error: "Grave photo not found" }, 404);
-      input = await readSavedPhoto(photo);
+      try {
+        input = await readSavedPhoto(photo);
+      } catch {
+        return json(request, { error: "Unable to read grave photo" }, 502);
+      }
     }
 
     if (!input) return json(request, { error: "Invalid image" }, 400);
-
     const provider = await getFamilyOcrProvider(auth.familyId);
     if (!provider) return json(request, { error: "OCR is not configured" }, 400);
 
-    const result = await provider.recognize(input);
+    let result;
+    try {
+      result = await provider.recognize(input);
+    } catch {
+      return json(request, { error: "OCR provider is unavailable" }, 502);
+    }
     return json(request, {
       rawText: result.rawText,
       ...(result.confidence === undefined ? {} : { confidence: result.confidence }),

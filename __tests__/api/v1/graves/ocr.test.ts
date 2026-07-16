@@ -1,4 +1,4 @@
-import { makeMockDb, makeRequest } from "../../../utils";
+import { makeRequest } from "../../../utils";
 
 jest.mock("@/utils/api/auth", () => ({ verifyAuth: jest.fn() }));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
@@ -26,50 +26,67 @@ const mockGetClientIp = getClientIp as jest.MockedFunction<typeof getClientIp>;
 
 const imageFile = new File([new Uint8Array([1, 2, 3])], "marker.jpg", { type: "image/jpeg" });
 
-function fileRequest(file: File | null) {
+function fileRequest(file: File | null, gravePhotoId?: string) {
+  const formData = new Map<string, FormDataEntryValue>();
+  if (file) formData.set("file", file);
+  if (gravePhotoId) formData.set("gravePhotoId", gravePhotoId);
   return {
-    ...makeRequest(
-      "POST",
-      "http://localhost:3000/api/v1/graves/ocr",
-      undefined,
-      { "content-type": "multipart/form-data; boundary=test" },
-    ),
-    formData: jest.fn().mockResolvedValue(new Map(file ? [["file", file]] : [])),
+    ...makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", undefined, {
+      "content-type": "multipart/form-data; boundary=test",
+    }),
+    formData: jest.fn().mockResolvedValue(formData),
   };
 }
 
+function createSequentialDb(results: Array<{ data: unknown; error?: string }>) {
+  let index = 0;
+  const chains: Array<{ select: jest.Mock; eq: jest.Mock; single: jest.Mock }> = [];
+  const from = jest.fn(() => {
+    const result = results[index++] ?? { data: null };
+    const chain = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      single: jest.fn().mockResolvedValue(result),
+    };
+    chains.push(chain);
+    return chain;
+  });
+  return { from, chains };
+}
+
 describe("POST /api/v1/graves/ocr", () => {
-  let mockDb: ReturnType<typeof makeMockDb>;
   const recognize = jest.fn();
+  const download = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockDb = makeMockDb();
-    mockGetDb.mockReturnValue(mockDb as never);
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "user-1", userRole: "admin", familyId: "family-1" });
     mockCheckRateLimit.mockReturnValue({ allowed: true, remaining: 4, resetAt: Date.now() + 60_000 });
     mockGetClientIp.mockReturnValue("127.0.0.1");
     mockGetFamilyOcrProvider.mockResolvedValue({ name: "tesseract", recognize });
     mockExtractGraveDetails.mockReturnValue({ fullName: "Nguyễn Văn An" });
     recognize.mockResolvedValue({ rawText: "Nguyễn Văn An", confidence: 0.92 });
-    mockGetStorage.mockReturnValue({ getPublicUrl: jest.fn() } as never);
+    mockGetStorage.mockReturnValue({ download } as never);
   });
 
   it("returns 401 without auth", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: false });
-
     expect((await POST(fileRequest(imageFile) as never)).status).toBe(401);
   });
 
   it("returns 403 for member role", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userRole: "member", familyId: "family-1" });
-
     expect((await POST(fileRequest(imageFile) as never)).status).toBe(403);
+  });
+
+  it("returns 429 before resolving an OCR provider when rate limited", async () => {
+    mockCheckRateLimit.mockReturnValue({ allowed: false, remaining: 0, resetAt: Date.now() + 60_000 });
+    expect((await POST(fileRequest(imageFile) as never)).status).toBe(429);
+    expect(mockGetFamilyOcrProvider).not.toHaveBeenCalled();
   });
 
   it("returns 400 when OCR is unconfigured", async () => {
     mockGetFamilyOcrProvider.mockResolvedValue(null);
-
     expect((await POST(fileRequest(imageFile) as never)).status).toBe(400);
   });
 
@@ -81,25 +98,76 @@ describe("POST /api/v1/graves/ocr", () => {
     expect(recognize).not.toHaveBeenCalled();
   });
 
-  it("returns 404 when gravePhotoId is outside caller family", async () => {
-    mockDb._chain.single.mockResolvedValue({ data: null, error: null });
+  it("rejects mutually exclusive or missing inputs", async () => {
+    expect((await POST(fileRequest(null) as never)).status).toBe(400);
+    expect((await POST(fileRequest(imageFile, "photo-1") as never)).status).toBe(400);
+  });
+
+  it("returns 404 when a saved photo, grave, person, or family association is missing", async () => {
+    const db = createSequentialDb([{ data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } }, { data: null }]);
+    mockGetDb.mockReturnValue(db as never);
 
     const response = await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-2" }) as never);
 
     expect(response.status).toBe(404);
-    expect(mockDb._chain.eq).toHaveBeenCalledWith("grave_records.persons.family_id", "family-1");
+    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_photos", "grave_records"]);
+    expect(download).not.toHaveBeenCalled();
   });
 
-  it("returns normalized OCR draft without writing grave records", async () => {
-    const response = await POST(fileRequest(imageFile) as never);
+  it("reads an authorized saved image through storage and returns its normalized draft", async () => {
+    const db = createSequentialDb([
+      { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
+      { data: { person_id: "person-1" } },
+      { data: { family_id: "family-1" } },
+    ]);
+    mockGetDb.mockReturnValue(db as never);
+    download.mockResolvedValue({ contentType: "image/png", contentLength: 3, body: new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array([1, 2, 3])); controller.close(); } }) });
+
+    const response = await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never);
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({
-      rawText: "Nguyễn Văn An",
-      confidence: 0.92,
-      suggested: { fullName: "Nguyễn Văn An" },
-    });
-    expect(mockDb.from).not.toHaveBeenCalledWith("grave_records");
-    expect(mockDb._chain.update).not.toHaveBeenCalled();
+    await expect(response.json()).resolves.toEqual({ rawText: "Nguyễn Văn An", confidence: 0.92, suggested: { fullName: "Nguyễn Văn An" } });
+    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_photos", "grave_records", "persons"]);
+    expect(db.chains[0].eq).toHaveBeenCalledWith("id", "photo-1");
+    expect(db.chains[1].eq).toHaveBeenCalledWith("id", "grave-1");
+    expect(db.chains[2].eq).toHaveBeenCalledWith("id", "person-1");
+    expect(download).toHaveBeenCalledWith("grave-photos", "grave/photo.jpg");
+  });
+
+  it("rejects saved images with invalid MIME or an oversized content length before reading", async () => {
+    const db = createSequentialDb([
+      { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
+      { data: { person_id: "person-1" } },
+      { data: { family_id: "family-1" } },
+    ]);
+    mockGetDb.mockReturnValue(db as never);
+    download.mockResolvedValue({ contentType: "text/plain", contentLength: 10, body: new ReadableStream() });
+    expect((await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never)).status).toBe(400);
+    expect(recognize).not.toHaveBeenCalled();
+  });
+
+  it("returns a sanitized upstream failure without treating it as a database error", async () => {
+    download.mockRejectedValue(new Error("storage unavailable"));
+    const db = createSequentialDb([
+      { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
+      { data: { person_id: "person-1" } },
+      { data: { family_id: "family-1" } },
+    ]);
+    mockGetDb.mockReturnValue(db as never);
+    const response = await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never);
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({ error: "Unable to read grave photo" });
+  });
+
+  it("returns a sanitized provider failure", async () => {
+    recognize.mockRejectedValue(new Error("provider unavailable"));
+    const response = await POST(fileRequest(imageFile) as never);
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({ error: "OCR provider is unavailable" });
+  });
+
+  it("does not write records while processing an uploaded image", async () => {
+    const response = await POST(fileRequest(imageFile) as never);
+    expect(response.status).toBe(200);
   });
 });

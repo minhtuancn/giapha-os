@@ -1,4 +1,13 @@
-import { resolveKinshipRegion } from '@/lib/kinship/terms'
+// Bypass unstable_cache for test isolation
+jest.mock('next/cache', () => ({
+  unstable_cache: jest.fn((fn) => fn),
+}))
+
+// Mock db
+const mockFrom = jest.fn()
+jest.mock('@/lib/db', () => ({ getDb: () => ({ from: mockFrom }) }))
+
+import { resolveKinshipRegion, getKinshipTerms } from '@/lib/kinship/terms'
 
 describe('resolveKinshipRegion', () => {
   test('returns user preference when valid', () => {
@@ -33,5 +42,82 @@ describe('resolveKinshipRegion', () => {
   test('returns family default when user preference is "default" (internal key)', () => {
     expect(resolveKinshipRegion('default', 'nam')).toBe('nam')
     expect(resolveKinshipRegion('default', 'trung')).toBe('trung')
+  })
+})
+
+describe('getKinshipTerms', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  test('returns terms for existing region', async () => {
+    mockFrom.mockReturnValue({
+      select: jest.fn().mockReturnValue({
+        eq: jest.fn().mockReturnValue({
+          execute: jest.fn().mockResolvedValue({
+            data: [
+              { term_key: 'father', male_term: 'Cha', female_term: 'Bố' },
+              { term_key: 'mother', male_term: 'Mẹ', female_term: 'Mẹ' },
+            ],
+            error: undefined,
+          }),
+        }),
+      }),
+    })
+
+    const terms = await getKinshipTerms('nam')
+
+    expect(terms).toHaveProperty('father')
+    expect((terms as any).father.male).toBe('Cha')
+    expect((terms as any).mother.female).toBe('Mẹ')
+  })
+
+  test('falls back to default region when no rows found', async () => {
+    mockFrom
+      .mockReturnValueOnce({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+          }),
+        }),
+      })
+      .mockReturnValueOnce({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            execute: jest.fn().mockResolvedValue({
+              data: [
+                { term_key: 'father', male_term: 'Cha', female_term: 'Bố' },
+              ],
+              error: undefined,
+            }),
+          }),
+        }),
+      })
+
+    const terms = await getKinshipTerms('nam')
+
+    expect((terms as any).father.male).toBe('Cha')
+  })
+
+  test('returns empty map when even default region has no rows', async () => {
+    mockFrom
+      .mockReturnValueOnce({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+          }),
+        }),
+      })
+      .mockReturnValueOnce({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            execute: jest.fn().mockResolvedValue({ data: null, error: undefined }),
+          }),
+        }),
+      })
+
+    const terms = await getKinshipTerms('trung')
+
+    expect(Object.keys(terms)).toHaveLength(0)
   })
 })

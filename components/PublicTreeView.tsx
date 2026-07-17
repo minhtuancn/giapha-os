@@ -1,7 +1,7 @@
 "use client";
 
 import { DashboardProvider } from "@/components/DashboardContext";
-import { Person, Relationship } from "@/types";
+import { Branch, Person, Relationship } from "@/types";
 import dynamic from "next/dynamic";
 import { Suspense, useMemo } from "react";
 
@@ -16,9 +16,10 @@ const FamilyTree = dynamic(() => import("@/components/FamilyTree"), {
 interface PublicTreeViewProps {
   persons: Person[];
   relationships: Relationship[];
+  branches?: Branch[];
 }
 
-function TreeInner({ persons, relationships }: PublicTreeViewProps) {
+function TreeInner({ persons, relationships, branches }: PublicTreeViewProps) {
   const personsMap = useMemo(() => {
     const m = new Map<string, Person>();
     persons.forEach((p) => m.set(p.id, p));
@@ -39,16 +40,17 @@ function TreeInner({ persons, relationships }: PublicTreeViewProps) {
       personsMap={personsMap}
       relationships={relationships}
       roots={roots}
+      branches={branches}
       canEdit={false}
     />
   );
 }
 
-export default function PublicTreeView({ persons, relationships }: PublicTreeViewProps) {
+export default function PublicTreeView({ persons, relationships, branches }: PublicTreeViewProps) {
   return (
     <Suspense>
       <DashboardProvider>
-        <TreeInner persons={persons} relationships={relationships} />
+        <TreeInner persons={persons} relationships={relationships} branches={branches} />
       </DashboardProvider>
     </Suspense>
   );

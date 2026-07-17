@@ -42,6 +42,16 @@ export default function DashboardMemberList({
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  // Build branches map for quick lookup
+  const branchesMap = useMemo(() => {
+    const m = new Map<string, Branch>();
+    for (const b of branches) m.set(b.id, b);
+    return m;
+  }, [branches]);
+
+  // Helper to get branch info for a person
+  const getBranch = (person: Person) => person.branch_id ? branchesMap.get(person.branch_id) : undefined;
+
   // Initialize state from URL params
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") ?? "");
   const [sortOption, setSortOption] = useState(() => searchParams.get("sort") ?? "generation_asc");
@@ -658,13 +668,13 @@ export default function DashboardMemberList({
                   {!isCollapsed && (
                     <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {/* Parent + Spouse cards */}
-                      <PersonCard person={head} showVerticalName={verticalName} />
+                      <PersonCard person={head} branch={getBranch(head)} showVerticalName={verticalName} />
                       {spouses.map((spouse) => (
-                        <PersonCard key={spouse.id} person={spouse} showVerticalName={verticalName} />
+                        <PersonCard key={spouse.id} person={spouse} branch={getBranch(spouse)} showVerticalName={verticalName} />
                       ))}
                       {/* Children */}
                       {children.map((child) => (
-                        <PersonCard key={child.id} person={child} showVerticalName={verticalName} />
+                        <PersonCard key={child.id} person={child} branch={getBranch(child)} showVerticalName={verticalName} />
                       ))}
                     </div>
                   )}
@@ -675,7 +685,7 @@ export default function DashboardMemberList({
             {familyGroups.standalone.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {familyGroups.standalone.map((person) => (
-                  <PersonCard key={person.id} person={person} showVerticalName={verticalName} />
+                  <PersonCard key={person.id} person={person} branch={getBranch(person)} showVerticalName={verticalName} />
                 ))}
               </div>
             )}
@@ -710,7 +720,7 @@ export default function DashboardMemberList({
                     )}
                   </div>
                 )}
-                <PersonCard person={person} showVerticalName={verticalName} />
+                <PersonCard person={person} branch={getBranch(person)} showVerticalName={verticalName} />
               </div>
             ))}
           </div>

@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb} from "@/lib/db"
 import { generateApiKey } from '@/utils/api/keyManager'
+import { getCorsHeaders } from "@/utils/api/cors"
+
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
+}
 
 export async function GET(request: NextRequest) {
   const familyId = request.nextUrl.searchParams.get('family_id')
@@ -12,8 +17,8 @@ export async function GET(request: NextRequest) {
   query = query.order('created_at', { ascending: false })
 
   const { data, error } = await query.execute()
-  if (error) return NextResponse.json({ error }, { status: 500 })
-  return NextResponse.json({ data })
+  if (error) return NextResponse.json({ error }, { status: 500, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
+  return NextResponse.json({ data }, { headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
 }
 
 export async function POST(request: NextRequest) {
@@ -22,7 +27,7 @@ export async function POST(request: NextRequest) {
     const { family_id, name, permissions, quota_limit, quota_period, expires_at } = body
 
     if (!family_id) {
-      return NextResponse.json({ error: 'family_id required' }, { status: 400 })
+      return NextResponse.json({ error: 'family_id required' }, { status: 400, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
     }
 
     const { plainKey, prefix, hash } = generateApiKey()
@@ -42,13 +47,9 @@ export async function POST(request: NextRequest) {
       })
       .execute()
 
-    if (error) return NextResponse.json({ error }, { status: 500 })
-    return NextResponse.json({ data, plainKey }, { status: 201 })
+    if (error) return NextResponse.json({ error }, { status: 500, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
+    return NextResponse.json({ data, plainKey }, { status: 201, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 })
+    return NextResponse.json({ error: e.message }, { status: 500, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
   }
-}
-
-export async function OPTIONS() {
-  return new Response(null, { status: 204 })
 }

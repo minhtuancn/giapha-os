@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb} from "@/lib/db"
+import { getCorsHeaders } from "@/utils/api/cors"
 import { writeFile, mkdir } from 'fs/promises'
 import { join } from 'path'
 
 export const runtime = 'nodejs'
+
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") })
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,7 +20,7 @@ export async function POST(request: NextRequest) {
     const tagsStr = (formData.get('tags') as string) || ''
 
     if (!file || !familyId || !uploadedBy) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") })
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
@@ -47,13 +52,9 @@ export async function POST(request: NextRequest) {
       })
       .execute()
 
-    if (error) return NextResponse.json({ error }, { status: 500 })
-    return NextResponse.json({ success: true, data })
+    if (error) return NextResponse.json({ error }, { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") })
+    return NextResponse.json({ success: true, data }, { headers: getCorsHeaders(request, "POST, OPTIONS") })
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500 })
+    return NextResponse.json({ error: e.message }, { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") })
   }
-}
-
-export async function OPTIONS() {
-  return new Response(null, { status: 204 })
 }

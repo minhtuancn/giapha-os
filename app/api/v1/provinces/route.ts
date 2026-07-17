@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { unstable_cache } from "next/cache";
 import { NextRequest } from "next/server";
+import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
 
 const getCachedProvinces = unstable_cache(
   async () => {
@@ -23,6 +24,18 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rateLimit = rateLimitMiddleware(`provinces:${ip}`);
+  if (!rateLimit.allowed) {
+    return Response.json(
+      { error: "Too many requests", code: "RATE_LIMITED" },
+      {
+        status: 429,
+        headers: { "Retry-After": "60", ...getCorsHeaders(request) },
+      },
+    );
+  }
+
   try {
     const provinces = await getCachedProvinces();
     return Response.json(provinces, {

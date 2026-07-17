@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { unstable_cache } from "next/cache";
 import { NextRequest } from "next/server";
+import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
 
 function getCachedCommunes(provinceId: number) {
   return unstable_cache(
@@ -26,6 +27,15 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rateLimit = rateLimitMiddleware(`communes:${ip}`);
+  if (!rateLimit.allowed) {
+    return Response.json(
+      { error: "Too many requests", code: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": "60", ...getCorsHeaders(request) } },
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const rawId = searchParams.get("province_id");
 

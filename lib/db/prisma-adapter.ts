@@ -44,6 +44,7 @@ const TABLE_TO_MODEL: Record<string, string> = {
   ai_usage_events: "aiUsageEvent",
   auth_users: "authUser",
   auth_sessions: "authSession",
+  refresh_tokens: "refreshToken",
   families: "family",
   family_members: "familyMember",
   system_settings: "systemSettings",

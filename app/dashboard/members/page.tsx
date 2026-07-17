@@ -159,10 +159,12 @@ export default function FamilyTreePage() {
               {dupLoading ? "Đang quét..." : "Tìm trùng lặp"}
             </button>
           )}
-          <BatchPhotoUpload
-            persons={persons.map((p: any) => ({ id: p.id, full_name: p.full_name, avatar_url: p.avatar_url }))}
-            onUploaded={() => {}}
-          />
+          {canEdit && (
+            <BatchPhotoUpload
+              persons={persons.map((p: any) => ({ id: p.id, full_name: p.full_name, avatar_url: p.avatar_url }))}
+              onUploaded={() => {}}
+            />
+          )}
         </div>
       </div>
       <DashboardViews

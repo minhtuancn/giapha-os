@@ -1,9 +1,9 @@
 # =============================================================================
 # Gia Pha OS — Caddyfile
-# Auto-provisions TLS via Let's Encrypt for giapha.go7s.net
+# Auto-provisions TLS via Let's Encrypt for CADDY_SITE_ADDRESS
 # =============================================================================
 
-giapha.go7s.net {
+{$CADDY_SITE_ADDRESS} {
     # Proxy storage requests to MinIO (before main reverse_proxy)
     handle /storage/* {
         uri strip_prefix /storage

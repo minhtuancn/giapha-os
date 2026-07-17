@@ -47,10 +47,12 @@ export class LocalAuthProvider implements AuthProvider {
     expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
 
     await db
-      .from("auth_sessions")
+      .from("refresh_tokens")
       .insert({
         user_id: user.id,
-        refresh_token_hash: refreshHash,
+        token_hash: refreshHash,
+        ip_address: this.getClientIp(),
+        user_agent: this.getUserAgent(),
         expires_at: expiresAt.toISOString(),
       })
       .execute();
@@ -87,10 +89,12 @@ export class LocalAuthProvider implements AuthProvider {
     expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
 
     await db
-      .from("auth_sessions")
+      .from("refresh_tokens")
       .insert({
         user_id: user.id,
-        refresh_token_hash: refreshHash,
+        token_hash: refreshHash,
+        ip_address: this.getClientIp(),
+        user_agent: this.getUserAgent(),
         expires_at: expiresAt.toISOString(),
       })
       .execute();
@@ -115,6 +119,16 @@ export class LocalAuthProvider implements AuthProvider {
     }
   }
 
+  private getClientIp(): string {
+    return process.env["X-Forwarded-For"]?.split(",")[0]?.trim()
+      || process.env["X-Real-IP"]
+      || "unknown";
+  }
+
+  private getUserAgent(): string {
+    return process.env["User-Agent"] || "unknown";
+  }
+
   async getUser(
     token: string
   ): Promise<{ user: AuthUser | null; error?: string }> {
@@ -132,38 +146,37 @@ export class LocalAuthProvider implements AuthProvider {
 
   async refreshToken(refreshToken: string): Promise<AuthResult> {
     const db = getDb();
-    const { data: sessions } = await db
-      .from("auth_sessions")
-      .select("id, user_id, refresh_token_hash, expires_at")
+    const { data: tokens } = await db
+      .from("refresh_tokens")
+      .select("id, user_id, token_hash, expires_at, revoked_at")
+      .is("revoked_at", null)
       .execute();
 
-    if (!sessions?.length) return { error: "Invalid refresh token" };
+    if (!tokens?.length) return { error: "Invalid refresh token" };
 
-    for (const session of sessions) {
-      if (new Date(session.expires_at) < new Date()) continue;
-      const valid = await bcrypt.compare(
-        refreshToken,
-        session.refresh_token_hash
-      );
+    for (const token of tokens) {
+      if (new Date(token.expires_at) < new Date()) continue;
+      const valid = await bcrypt.compare(refreshToken, token.token_hash);
       if (!valid) continue;
 
-      // Found valid session — get user
+      // Found valid token — get user
       const { data: user } = await db
         .from("auth_users")
         .select("id, email")
-        .eq("id", session.user_id)
+        .eq("id", token.user_id)
         .single();
 
       if (!user) return { error: "User not found" };
 
-      // Delete old session
-      await db
-        .from("auth_sessions")
-        .delete()
-        .eq("id", session.id)
+      const { error: revokeError } = await db
+        .from("refresh_tokens")
+        .update({ revoked_at: new Date().toISOString() })
+        .eq("id", token.id)
         .execute();
 
-      // Create new session
+      if (revokeError) return { error: "Unable to refresh token" };
+
+      // Create new token
       const authUser: AuthUser = { id: user.id, email: user.email };
       const newAccessToken = await generateAccessToken(authUser);
       const newRefreshToken = await generateRefreshToken();
@@ -171,14 +184,18 @@ export class LocalAuthProvider implements AuthProvider {
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
 
-      await db
-        .from("auth_sessions")
+      const { error: insertError } = await db
+        .from("refresh_tokens")
         .insert({
           user_id: user.id,
-          refresh_token_hash: newHash,
+          token_hash: newHash,
+          ip_address: this.getClientIp(),
+          user_agent: this.getUserAgent(),
           expires_at: expiresAt.toISOString(),
         })
         .execute();
+
+      if (insertError) return { error: "Unable to refresh token" };
 
       return {
         user: authUser,

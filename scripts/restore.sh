@@ -1,95 +1,108 @@
 #!/usr/bin/env bash
-# =============================================================================
-# restore.sh — Restore Gia Pha OS PostgreSQL database from a backup
-#
-# Usage:
-#   ./scripts/restore.sh <backup-file.dump>
-#
-# Reads DATABASE_URL from .env.local or .env in the project root.
-# Restores using pg_restore with --clean --if-exists to replace existing data.
-# Prompts for confirmation before proceeding.
-# =============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+DB_ONLY=false
+MINIO_ONLY=false
+AUTO_YES=false
+DRY_RUN=false
+BACKUP_PATH=""
+BACKUP_TYPE=""
 
-# ---------------------------------------------------------------------------
-# Read DATABASE_URL from environment files
-# ---------------------------------------------------------------------------
-load_database_url() {
-  local env_file=""
+fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-  if [[ -f "$PROJECT_ROOT/.env.local" ]]; then
-    env_file="$PROJECT_ROOT/.env.local"
-  elif [[ -f "$PROJECT_ROOT/.env" ]]; then
-    env_file="$PROJECT_ROOT/.env"
-  else
-    echo "ERROR: No .env.local or .env file found in $PROJECT_ROOT" >&2
-    exit 1
-  fi
-
-  DATABASE_URL="$(grep -E '^DATABASE_URL=' "$env_file" | sed 's/^DATABASE_URL=//' | sed 's/^["'"'"']//;s/["'"'"']$//')"
-
-  if [[ -z "${DATABASE_URL:-}" ]]; then
-    echo "ERROR: DATABASE_URL not found in $env_file" >&2
-    exit 1
-  fi
-
-  echo "Using DATABASE_URL from $env_file"
+parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --db-only) DB_ONLY=true; shift ;;
+      --minio-only) MINIO_ONLY=true; shift ;;
+      --yes) AUTO_YES=true; shift ;;
+      --dry-run) DRY_RUN=true; shift ;;
+      -h|--help) grep '^#' "$0" | cut -c4-; exit 0 ;;
+      -*) fail "Unknown option: $1" ;;
+      *) BACKUP_PATH="$1"; shift; break ;;
+    esac
+  done
+  [[ -n "$BACKUP_PATH" ]] || fail "Usage: $0 <backup-path> [--db-only|--minio-only] [--yes] [--dry-run]"
+  [[ $# -eq 0 ]] || fail "Unexpected argument: $1"
+  [[ "$DB_ONLY" == false || "$MINIO_ONLY" == false ]] || fail '--db-only and --minio-only cannot be combined'
 }
 
-# ---------------------------------------------------------------------------
-# Validate arguments
-# ---------------------------------------------------------------------------
-if [[ $# -lt 1 ]]; then
-  echo "Usage: $0 <backup-file.dump>" >&2
-  echo "" >&2
-  echo "Example:" >&2
-  echo "  $0 ./backups/backup-2026-03-29-143000.dump" >&2
-  exit 1
-fi
+load_env() {
+  local env_file="$PROJECT_ROOT/.env"
+  [[ -f "$env_file" ]] || env_file="$PROJECT_ROOT/.env.local"
+  [[ -f "$env_file" ]] || fail "No .env or .env.local file found in $PROJECT_ROOT"
+  set -a
+  source "$env_file"
+  set +a
+  [[ "${AUTH_PROVIDER:-}" == local && "${DB_PROVIDER:-}" == prisma ]] || fail 'This restore script supports self-hosted Docker mode only'
+}
 
-BACKUP_FILE="$1"
+validate_backup() {
+  [[ -e "$BACKUP_PATH" ]] || fail "Backup path not found: $BACKUP_PATH"
+  if [[ -f "$BACKUP_PATH" && "$BACKUP_PATH" == *.dump ]]; then
+    BACKUP_TYPE=db
+  elif [[ -d "$BACKUP_PATH" && -f "$BACKUP_PATH/MANIFEST.txt" ]]; then
+    BACKUP_TYPE=minio
+  elif [[ -d "$BACKUP_PATH" && -d "$BACKUP_PATH/db" && -d "$BACKUP_PATH/minio" ]]; then
+    BACKUP_TYPE=full
+  else
+    fail 'Backup path must be a .dump file, a minio snapshot directory, or a release directory containing db/ and minio/'
+  fi
+}
 
-if [[ ! -f "$BACKUP_FILE" ]]; then
-  echo "ERROR: Backup file not found: $BACKUP_FILE" >&2
-  exit 1
-fi
+confirm_restore() {
+  [[ "$AUTO_YES" == true || "$DRY_RUN" == true ]] && return
+  printf 'Restore %s backup from %s. This overwrites target data. Continue? (y/N): ' "$BACKUP_TYPE" "$BACKUP_PATH"
+  read -r answer
+  [[ "${answer,,}" == y ]] || exit 0
+}
 
-# ---------------------------------------------------------------------------
-# Confirm restore
-# ---------------------------------------------------------------------------
-BACKUP_SIZE="$(du -h "$BACKUP_FILE" | cut -f1)"
-echo "=== Gia Pha OS Database Restore ==="
-echo ""
-echo "  Backup file: $BACKUP_FILE"
-echo "  File size:   $BACKUP_SIZE"
-echo ""
-echo "WARNING: This will DROP and recreate existing tables/data in the target database."
-echo ""
-read -rp "Are you sure you want to restore? (y/N): " confirm
+latest_snapshot() {
+  find "$1" -mindepth 1 -maxdepth 1 -type d -name 'minio-*' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-
+}
 
-if [[ "${confirm,,}" != "y" ]]; then
-  echo "Restore cancelled."
-  exit 0
-fi
+latest_dump() {
+  find "$1" -mindepth 1 -maxdepth 1 -type f -name '*.dump' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-
+}
 
-# ---------------------------------------------------------------------------
-# Restore
-# ---------------------------------------------------------------------------
-load_database_url
+restore_database() {
+  local dump_file
+  if [[ "$BACKUP_TYPE" == db ]]; then dump_file="$BACKUP_PATH"; else dump_file="$(latest_dump "$BACKUP_PATH/db")"; fi
+  [[ -n "$dump_file" && -f "$dump_file" ]] || fail 'No database dump found'
+  if [[ "$DRY_RUN" == true ]]; then printf 'DRY RUN: pg_restore %q\n' "$dump_file"; return; fi
+  [[ -n "${DATABASE_URL:-}" ]] || fail 'DATABASE_URL is required for database restore'
+  pg_restore --format=custom --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" "$dump_file"
+}
 
-echo ""
-echo "Restoring from: $(basename "$BACKUP_FILE")"
-echo "This may take a while depending on database size..."
+require_storage_config() {
+  command -v mc >/dev/null 2>&1 || fail 'mc (MinIO Client) is required for storage restore'
+  [[ -n "${MINIO_ENDPOINT:-}" ]] || fail 'MINIO_ENDPOINT is required for storage restore'
+  [[ -n "${MINIO_ACCESS_KEY:-}" ]] || fail 'MINIO_ACCESS_KEY is required for storage restore'
+  [[ -n "${MINIO_SECRET_KEY:-}" ]] || fail 'MINIO_SECRET_KEY is required for storage restore'
+}
 
-if pg_restore --format=custom --clean --if-exists --no-owner --no-acl -d "$DATABASE_URL" "$BACKUP_FILE"; then
-  echo ""
-  echo "=== Restore completed successfully ==="
-else
-  echo ""
-  echo "ERROR: pg_restore failed. The database may be in an inconsistent state." >&2
-  echo "Check the error output above for details." >&2
-  exit 1
-fi
+restore_minio() {
+  local snapshot
+  if [[ "$BACKUP_TYPE" == minio ]]; then snapshot="$BACKUP_PATH"; else snapshot="$(latest_snapshot "$BACKUP_PATH/minio")"; fi
+  [[ -n "$snapshot" && -f "$snapshot/MANIFEST.txt" ]] || fail 'No valid MinIO snapshot found'
+  for bucket in avatars photos documents; do [[ -d "$snapshot/$bucket" ]] || fail "Snapshot is missing required bucket: $bucket"; done
+  require_storage_config
+  if [[ "$DRY_RUN" == true ]]; then printf 'DRY RUN: restore MinIO snapshot %s\n' "$snapshot"; return; fi
+  local alias_name=giapha-restore
+  mc alias set "$alias_name" "$MINIO_ENDPOINT" "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY" --api S3v4 >/dev/null
+  for bucket in avatars photos documents; do mc mirror "$snapshot/$bucket" "$alias_name/$bucket" --quiet --overwrite; done
+}
+
+main() {
+  parse_args "$@"
+  load_env
+  validate_backup
+  confirm_restore
+  [[ "$MINIO_ONLY" == true || "$BACKUP_TYPE" == minio ]] || restore_database
+  [[ "$DB_ONLY" == true || "$BACKUP_TYPE" == db ]] || restore_minio
+  [[ "$DRY_RUN" == true ]] && printf 'Dry-run complete\n' || printf 'Restore complete\n'
+}
+
+main "$@"

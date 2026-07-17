@@ -199,7 +199,7 @@ describe("Auth API Endpoints", () => {
       expect(response.status).toBe(200);
     });
 
-    it("should return 200 and delete token if refresh_token provided", async () => {
+    it("should return 200 and revoke token if refresh_token provided", async () => {
       mockDb._chain.execute.mockResolvedValue({ data: [], error: undefined });
 
       const req = makeRequest('POST', 'http://localhost:3000/api/v1/auth/logout', {
@@ -208,7 +208,36 @@ describe("Auth API Endpoints", () => {
       const response = await LOGOUT(req as any);
 
       expect(response.status).toBe(200);
-      expect(mockDb._chain.delete).toHaveBeenCalled();
+    });
+
+    it("revokes a matching refresh token without a valid access token", async () => {
+      const bcrypt = await import("bcryptjs");
+      const refreshToken = "refresh-token-to-revoke";
+      const tokenHash = await bcrypt.default.hash(refreshToken, 4);
+      const auth = { signOut: jest.fn(), getUser: jest.fn() };
+      mockGetAuth.mockReturnValue(auth as any);
+      (mockDb._chain as any).is = jest.fn().mockReturnValue(mockDb._chain);
+      mockDb._chain.execute
+        .mockResolvedValueOnce({
+          data: [{ id: "token-1", token_hash: tokenHash }],
+          error: undefined,
+        })
+        .mockResolvedValueOnce({ data: [], error: undefined });
+
+      const req = makeRequest(
+        "POST",
+        "http://localhost:3000/api/v1/auth/logout",
+        { refresh_token: refreshToken },
+        { authorization: "Bearer expired-access-token" }
+      );
+      const response = await LOGOUT(req as any);
+
+      expect(response.status).toBe(200);
+      expect(auth.getUser).not.toHaveBeenCalled();
+      expect(mockDb._chain.update).toHaveBeenCalledWith(
+        expect.objectContaining({ revoked_at: expect.any(String) })
+      );
+      expect(mockDb._chain.eq).toHaveBeenCalledWith("id", "token-1");
     });
   });
 

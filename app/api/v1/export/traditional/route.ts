@@ -1,0 +1,205 @@
+import { verifyAuth } from "@/utils/api/auth";
+import { getDb } from "@/lib/db";
+import { getCorsHeaders } from "@/utils/api/cors";
+import { NextRequest, NextResponse } from "next/server";
+import { buildTree, renderTreeText, paginateLines } from "@/lib/export/traditionalGiaPha";
+import type { Person, Relationship } from "@/types";
+
+export const runtime = "nodejs";
+
+/**
+ * GET /api/v1/export/traditional?rootId=xxx&familyName=xxx
+ *
+ * Generates a traditional Vietnamese genealogical tree layout PDF.
+ * Shows hierarchical structure with numbered generations, names,
+ * spouse relationships, and parent-child tree connectors.
+ */
+export async function OPTIONS(req: NextRequest) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(req, "GET, OPTIONS"),
+  });
+}
+
+export async function GET(req: NextRequest) {
+  const auth = await verifyAuth(req);
+  if (!auth.valid) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: getCorsHeaders(req, "GET, OPTIONS") }
+    );
+  }
+
+  // Only admin and editor can export
+  if (!["admin", "editor"].includes(auth.userRole ?? "")) {
+    return NextResponse.json(
+      { error: "Forbidden" },
+      { status: 403, headers: getCorsHeaders(req, "GET, OPTIONS") }
+    );
+  }
+
+  try {
+    const rootId = req.nextUrl.searchParams.get("rootId");
+    const familyName = req.nextUrl.searchParams.get("familyName") || "Gia Phả Dòng Họ";
+    const db = getDb();
+
+    // Fetch persons and relationships
+    const [personsRes, relsRes] = await Promise.all([
+      db.from("persons").select("*").execute(),
+      db.from("relationships").select("*").execute(),
+    ]);
+
+    if (personsRes.error || relsRes.error) {
+      return NextResponse.json(
+        { error: "Lỗi khi truy vấn dữ liệu" },
+        { status: 500, headers: getCorsHeaders(req, "GET, OPTIONS") }
+      );
+    }
+
+    let persons = (personsRes.data ?? []) as Person[];
+    let relationships = (relsRes.data ?? []) as Relationship[];
+
+    // Filter subtree if rootId provided
+    if (rootId) {
+      const childrenMap = new Map<string, string[]>();
+      const spouseMap = new Map<string, string[]>();
+      for (const r of relationships) {
+        if (r.type === "biological_child" || r.type === "adopted_child") {
+          (childrenMap.get(r.person_a) ?? childrenMap.set(r.person_a, []).get(r.person_a)!).push(r.person_b);
+        } else if (r.type === "marriage") {
+          (spouseMap.get(r.person_a) ?? spouseMap.set(r.person_a, []).get(r.person_a)!).push(r.person_b);
+          (spouseMap.get(r.person_b) ?? spouseMap.set(r.person_b, []).get(r.person_b)!).push(r.person_a);
+        }
+      }
+
+      const personIds = new Set<string>();
+      const queue = [rootId];
+      while (queue.length > 0 && personIds.size < 10_000) {
+        const current = queue.shift()!;
+        if (personIds.has(current)) continue;
+        personIds.add(current);
+        for (const sid of spouseMap.get(current) ?? []) {
+          if (!personIds.has(sid)) {
+            personIds.add(sid);
+            queue.push(sid);
+          }
+        }
+        for (const cid of childrenMap.get(current) ?? []) queue.push(cid);
+      }
+
+      persons = persons.filter((p) => personIds.has(p.id));
+      relationships = relationships.filter(
+        (r) => personIds.has(r.person_a) && personIds.has(r.person_b),
+      );
+    }
+
+    // Build tree structure
+    const tree = buildTree(persons, relationships);
+
+    // Render tree text lines
+    const lines = renderTreeText(tree);
+
+    // Generate PDF using jspdf
+    const { default: jsPDF } = await import("jspdf");
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+    const pageW = 210;
+    const pageH = 297;
+    const margin = 20;
+    const contentW = pageW - margin * 2;
+    let y = 0;
+
+    // ── Cover Page ──
+    doc.setFillColor(245, 240, 230);
+    doc.rect(0, 0, pageW, pageH, "F");
+
+    doc.setDrawColor(180, 140, 80);
+    doc.setLineWidth(0.8);
+    doc.rect(10, 10, pageW - 20, pageH - 20);
+    doc.setLineWidth(0.3);
+    doc.rect(13, 13, pageW - 26, pageH - 26);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(28);
+    doc.setTextColor(100, 70, 20);
+    doc.text(familyName, pageW / 2, 80, { align: "center" });
+
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(120, 90, 40);
+    doc.text("SO DO GIA PHA", pageW / 2, 96, { align: "center" });
+
+    doc.setFontSize(11);
+    doc.setTextColor(80, 60, 30);
+    const stats = [
+      `Tong so thanh vien: ${persons.length}`,
+      `So the he: ${new Set(persons.map((p) => p.generation).filter(Boolean)).size}`,
+      `So moi quan he: ${relationships.length}`,
+      `So goc: ${tree.length}`,
+    ];
+    stats.forEach((line, i) => {
+      doc.text(line, pageW / 2, 140 + i * 10, { align: "center" });
+    });
+
+    doc.setFontSize(10);
+    doc.setTextColor(140, 110, 60);
+    doc.text(`Xuat ngay: ${new Date().toLocaleDateString("vi-VN")}`, pageW / 2, pageH - 30, { align: "center" });
+
+    // ── Tree Pages ──
+    doc.addPage();
+    doc.setFillColor(180, 140, 80);
+    doc.rect(margin, 15, contentW, 8, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(255, 255, 255);
+    doc.text("SO DO CAY GIA PHA", margin + 4, 21);
+    y = 32;
+
+    const lineSpacing = 7; // mm between lines
+    const maxLinesPerPage = Math.floor((pageH - margin - y) / lineSpacing);
+    const pages = paginateLines(lines, maxLinesPerPage);
+
+    for (let pageIdx = 0; pageIdx < pages.length; pageIdx++) {
+      if (pageIdx > 0) {
+        doc.addPage();
+        y = 25;
+      }
+
+      const pageLines = pages[pageIdx];
+      doc.setFont("courier", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(40, 30, 10);
+
+      for (const line of pageLines) {
+        // Use monospace font for tree connectors to align properly
+        doc.text(line.text || "─", margin, y);
+        y += lineSpacing;
+      }
+
+      // Page number
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(160, 140, 100);
+      doc.text(`Trang ${pageIdx + 1}/${pages.length}`, pageW - margin, pageH - 8, { align: "right" });
+    }
+
+    // Return as PDF blob
+    const pdfBuffer = doc.output("arraybuffer");
+    const pdfBuffer2 = Buffer.from(pdfBuffer);
+
+    return new NextResponse(pdfBuffer2, {
+      status: 200,
+      headers: {
+        ...getCorsHeaders(req, "GET, OPTIONS"),
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="gia-pha-${new Date().toISOString().split("T")[0]}.pdf"`,
+      },
+    });
+  } catch (err) {
+    console.error("Traditional PDF export error:", err);
+    return NextResponse.json(
+      { error: "Lỗi khi xuất PDF" },
+      { status: 500, headers: getCorsHeaders(req, "GET, OPTIONS") }
+    );
+  }
+}

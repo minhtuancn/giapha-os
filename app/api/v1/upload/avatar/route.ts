@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getStorage } from "@/lib/storage";
+import { getCorsHeaders } from "@/utils/api/cors";
 import sharp from "sharp";
+
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
+}
 
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(
       { error: auth.error ?? "Unauthorized", code: "UNAUTHORIZED" },
-      { status: 401 }
+      { status: 401, headers: getCorsHeaders(request, "POST, OPTIONS") }
     );
   }
 
@@ -19,14 +24,14 @@ export async function POST(request: NextRequest) {
     if (!file) {
       return NextResponse.json(
         { error: "No file provided", code: "MISSING_FILE" },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
     if (!file.type.startsWith("image/")) {
       return NextResponse.json(
         { error: "File must be an image", code: "INVALID_TYPE" },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -34,7 +39,7 @@ export async function POST(request: NextRequest) {
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
         { error: "File too large (max 5 MB)", code: "FILE_TOO_LARGE" },
-        { status: 413 }
+        { status: 413, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
@@ -51,16 +56,16 @@ export async function POST(request: NextRequest) {
     if (error) {
       return NextResponse.json(
         { error: "Upload failed", code: "UPLOAD_ERROR" },
-        { status: 500 }
+        { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
     }
 
-    return NextResponse.json({ url }, { status: 200 });
+    return NextResponse.json({ url }, { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") });
   } catch (err) {
     console.error("Avatar upload error:", err);
     return NextResponse.json(
       { error: "Internal server error", code: "INTERNAL_ERROR" },
-      { status: 500 }
+      { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") }
     );
   }
 }

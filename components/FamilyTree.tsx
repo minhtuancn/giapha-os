@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { usePanZoom } from "@/hooks/usePanZoom";
-import { Person, Relationship } from "@/types";
+import { Branch, Person, Relationship } from "@/types";
 import { useDashboard } from "./DashboardContext";
 import FamilyNodeCard from "./FamilyNodeCard";
 import TreeToolbar from "./TreeToolbar";
@@ -14,11 +14,13 @@ export default function FamilyTree({
   personsMap,
   relationships,
   roots,
+  branches,
   canEdit,
 }: {
   personsMap: Map<string, Person>;
   relationships: Relationship[];
   roots: Person[];
+  branches?: Branch[];
   canEdit?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -28,6 +30,12 @@ export default function FamilyTree({
   const [hideFemales, setHideFemales] = useState(false);
 
   const { showAvatar } = useDashboard();
+
+  const branchesMap = useMemo(() => {
+    const m = new Map<string, Branch>();
+    if (branches) for (const b of branches) m.set(b.id, b);
+    return m;
+  }, [branches]);
 
   const {
     scale,
@@ -207,7 +215,7 @@ export default function FamilyTree({
           <div
             className={`flex relative z-10 items-stretch h-full${showAvatar ? " bg-white dark:bg-stone-800 rounded-2xl shadow-md border border-stone-200/80 dark:border-stone-700 transition-opacity" : ""}`}
           >
-            <FamilyNodeCard person={data.person} level={level} />
+            <FamilyNodeCard person={data.person} level={level} branchesMap={branchesMap} />
 
             {data.spouses.length > 0 &&
               data.spouses.map((spouseData, idx) => (
@@ -219,6 +227,7 @@ export default function FamilyTree({
                     role={spouseData.person.gender === "male" ? "Chồng" : "Vợ"}
                     note={spouseData.note}
                     level={level}
+                    branchesMap={branchesMap}
                   />
                 </div>
               ))}

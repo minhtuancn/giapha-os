@@ -1,30 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { verifyAuth } from "@/utils/api/auth";
+import { getCorsHeaders } from "@/utils/api/cors";
 
 /**
  * POST /api/v1/notifications/tokens
  * Register a push notification token
  */
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") });
+}
+
 export async function POST(request: NextRequest) {
   try {
     const authResult = await verifyAuth(request);
     if (!authResult.valid) {
       return NextResponse.json(
         { error: "Unauthorized", code: "UNAUTHORIZED" },
-        { status: 401 }
+        { status: 401, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
     const userId = authResult.userId!;
-     
+
     let body: any;
     try {
       body = await request.json();
     } catch {
       return NextResponse.json(
         { error: "Invalid JSON", code: "INVALID_JSON" },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
@@ -33,14 +38,14 @@ export async function POST(request: NextRequest) {
     if (!token || typeof token !== "string") {
       return NextResponse.json(
         { error: "Token required", code: "MISSING_TOKEN" },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
     if (!platform || !["ios", "android", "web"].includes(platform)) {
       return NextResponse.json(
         { error: "Valid platform required", code: "INVALID_PLATFORM" },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
@@ -67,7 +72,7 @@ export async function POST(request: NextRequest) {
       console.error("Token registration error:", error);
       return NextResponse.json(
         { error: "Failed to register token", code: "REGISTRATION_FAILED" },
-        { status: 500 }
+        { status: 500, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
@@ -78,13 +83,13 @@ export async function POST(request: NextRequest) {
         platform: data.platform,
         created_at: data.created_at,
       },
-      { status: 201 }
+      { status: 201, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
     );
   } catch (error) {
     console.error("Token endpoint error:", error);
     return NextResponse.json(
       { error: "Internal error", code: "INTERNAL_ERROR" },
-      { status: 500 }
+      { status: 500, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
     );
   }
 }
@@ -99,7 +104,7 @@ export async function GET(request: NextRequest) {
     if (!authResult.valid) {
       return NextResponse.json(
         { error: "Unauthorized", code: "UNAUTHORIZED" },
-        { status: 401 }
+        { status: 401, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
@@ -117,7 +122,7 @@ export async function GET(request: NextRequest) {
       console.error("Token list error:", error);
       return NextResponse.json(
         { error: "Failed to fetch tokens", code: "FETCH_FAILED" },
-        { status: 500 }
+        { status: 500, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
@@ -126,13 +131,13 @@ export async function GET(request: NextRequest) {
         tokens: data || [],
         count: data?.length || 0,
       },
-      { status: 200 }
+      { status: 200, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
     );
   } catch (error) {
     console.error("Get tokens error:", error);
     return NextResponse.json(
       { error: "Internal error", code: "INTERNAL_ERROR" },
-      { status: 500 }
+      { status: 500, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
     );
   }
 }
@@ -147,7 +152,7 @@ export async function DELETE(request: NextRequest) {
     if (!authResult.valid) {
       return NextResponse.json(
         { error: "Unauthorized", code: "UNAUTHORIZED" },
-        { status: 401 }
+        { status: 401, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
@@ -158,7 +163,7 @@ export async function DELETE(request: NextRequest) {
     if (!token) {
       return NextResponse.json(
         { error: "Token parameter required", code: "MISSING_TOKEN" },
-        { status: 400 }
+        { status: 400, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
@@ -175,19 +180,19 @@ export async function DELETE(request: NextRequest) {
       console.error("Token deletion error:", error);
       return NextResponse.json(
         { error: "Failed to delete token", code: "DELETION_FAILED" },
-        { status: 500 }
+        { status: 500, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
       );
     }
 
     return NextResponse.json(
       { message: "Token deleted successfully" },
-      { status: 200 }
+      { status: 200, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
     );
   } catch (error) {
     console.error("Delete token error:", error);
     return NextResponse.json(
       { error: "Internal error", code: "INTERNAL_ERROR" },
-      { status: 500 }
+      { status: 500, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
     );
   }
 }

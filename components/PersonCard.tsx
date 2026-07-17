@@ -1,6 +1,6 @@
 "use client";
 
-import { Person } from "@/types";
+import { Branch, Person } from "@/types";
 import { formatAgeCard } from "@/utils/ageHelpers";
 import Image from "next/image";
 import { useDashboard } from "./DashboardContext";
@@ -10,10 +10,11 @@ import { FemaleIcon, MaleIcon } from "./GenderIcons";
 
 interface PersonCardProps {
   person: Person;
+  branch?: Branch | null;
   showVerticalName?: boolean;
 }
 
-export default function PersonCard({ person, showVerticalName = false }: PersonCardProps) {
+export default function PersonCard({ person, branch = null, showVerticalName = false }: PersonCardProps) {
   const { setMemberModalId } = useDashboard();
 
   const isDeceased = person.is_deceased;
@@ -130,6 +131,20 @@ export default function PersonCard({ person, showVerticalName = false }: PersonC
               {person.generation != null && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 uppercase tracking-widest shadow-xs">
                   Đời thứ {person.generation}
+                </span>
+              )}
+              {branch && (branch.color || branch.icon) && (
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-widest shadow-xs border"
+                  style={{
+                    backgroundColor: branch.color ? `${branch.color}15` : undefined,
+                    borderColor: branch.color ?? undefined,
+                    color: branch.color ?? "#52525b",
+                  }}
+                  title={branch.name}
+                >
+                  {branch.icon && <span className="leading-none">{branch.icon}</span>}
+                  {branch.name}
                 </span>
               )}
             </div>

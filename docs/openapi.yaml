@@ -1,0 +1,449 @@
+openapi: "3.0.3"
+info:
+  title: Gia Phả OS API
+  version: 2.2.0
+  description: REST API for Gia Phả OS — Vietnamese family tree management
+servers:
+  - url: https://api.giapha.app/api/v1
+    description: Production
+  - url: http://localhost:3000/api/v1
+    description: Local dev
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string }
+      required: [error, code]
+    Person:
+      type: object
+      properties:
+        id: { type: string }
+        full_name: { type: string }
+        gender: { type: string, enum: [male, female, other] }
+        generation: { type: integer }
+        is_deceased: { type: boolean }
+    Relationship:
+      type: object
+      properties:
+        id: { type: string }
+        person_a_id: { type: string }
+        person_b_id: { type: string }
+        type: { type: string }
+    Branch:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        display_order: { type: integer }
+    Grave:
+      type: object
+      properties:
+        id: { type: string }
+        person_id: { type: string }
+        cemetery_name: { type: string }
+        gps_lat: { type: number, nullable: true }
+        gps_lng: { type: number, nullable: true }
+    Event:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        event_date: { type: string, format: date }
+    Invitation:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        status: { type: string, enum: [pending, accepted, expired] }
+        role: { type: string }
+    Stats:
+      type: object
+      properties:
+        total: { type: integer }
+        by_gender: { type: object }
+        by_generation: { type: object }
+        alive: { type: integer }
+        deceased: { type: integer }
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id: { type: string }
+            email: { type: string }
+            role: { type: string }
+        access_token: { type: string }
+        refresh_token: { type: string }
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                full_name: { type: string }
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        "401":
+          description: Invalid credentials
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh_token: { type: string }
+      responses:
+        "200":
+          description: Logged out
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        "200":
+          description: New tokens issued
+  /persons:
+    get:
+      tags: [Persons]
+      summary: List persons
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: branch_id
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Person list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Person'
+                  total: { type: integer }
+    post:
+      tags: [Persons]
+      summary: Create person
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name]
+              properties:
+                full_name: { type: string }
+                gender: { type: string, enum: [male, female, other] }
+                birth_year: { type: integer }
+                generation: { type: integer }
+                branch_id: { type: string }
+      responses:
+        "201":
+          description: Person created
+        "403":
+          description: Insufficient permissions
+  /persons/{id}:
+    get:
+      tags: [Persons]
+      summary: Get person by ID
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Person details
+        "404":
+          description: Not found
+    patch:
+      tags: [Persons]
+      summary: Update person
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated
+        "403":
+          description: Forbidden
+    delete:
+      tags: [Persons]
+      summary: Delete person
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+  /relationships:
+    get:
+      tags: [Relationships]
+      summary: List relationships
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Relationship list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Relationship'
+    post:
+      tags: [Relationships]
+      summary: Create relationship
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [person_a_id, person_b_id, type]
+              properties:
+                person_a_id: { type: string }
+                person_b_id: { type: string }
+                type: { type: string }
+      responses:
+        "201":
+          description: Created
+        "409":
+          description: Already exists
+    delete:
+      tags: [Relationships]
+      summary: Delete relationship by query params
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+  /branches:
+    get:
+      tags: [Branches]
+      summary: List branches
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Branch list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  branches:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Branch'
+    post:
+      tags: [Branches]
+      summary: Create branch
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                display_order: { type: integer }
+      responses:
+        "201":
+          description: Created
+        "403":
+          description: Insufficient permissions
+  /branches/{id}:
+    patch:
+      tags: [Branches]
+      summary: Update branch
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Updated
+    delete:
+      tags: [Branches]
+      summary: Delete branch
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Admin only
+  /graves:
+    get:
+      tags: [Graves]
+      summary: List graves
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: with_gps
+          in: query
+          schema: { type: boolean }
+        - name: person_id
+          in: query
+          schema: { type: string }
+        - name: cemetery_name
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Grave list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  graves:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Grave'
+  /events:
+    get:
+      tags: [Events]
+      summary: List custom events
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Event list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
+  /invitations:
+    get:
+      tags: [Invitations]
+      summary: List invitations (admin only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Invitation list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invitations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invitation'
+        "403":
+          description: Admin only
+  /stats:
+    get:
+      tags: [Stats]
+      summary: Get family statistics
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Aggregated statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'

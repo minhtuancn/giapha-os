@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb} from "@/lib/db"
+import { getCorsHeaders } from "@/utils/api/cors"
+
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") })
+}
 
 export async function DELETE(
   request: NextRequest,
@@ -13,8 +18,8 @@ export async function DELETE(
     .eq('id', id)
     .execute()
 
-  if (error) return NextResponse.json({ error }, { status: 500 })
-  return NextResponse.json({ success: true })
+  if (error) return NextResponse.json({ error }, { status: 500, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") })
+  return NextResponse.json({ success: true }, { headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") })
 }
 
 export async function PATCH(
@@ -30,10 +35,6 @@ export async function PATCH(
     .eq('id', id)
     .execute()
 
-  if (error) return NextResponse.json({ error }, { status: 500 })
-  return NextResponse.json({ data })
-}
-
-export async function OPTIONS() {
-  return new Response(null, { status: 204 })
+  if (error) return NextResponse.json({ error }, { status: 500, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") })
+  return NextResponse.json({ data }, { headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") })
 }

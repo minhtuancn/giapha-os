@@ -1,7 +1,7 @@
 "use client";
 
 import { Person, Relationship } from "@/types";
-import { BookOpen, ChevronDown, ChevronUp, Download, Loader2, Settings2 } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Download, Loader2, Settings2, TreePine } from "lucide-react";
 import { useState } from "react";
 
 interface Props {
@@ -37,6 +37,7 @@ function getSubtreeIds(rootId: string, relationships: Relationship[], maxDepth: 
 
 export default function FamilyBookExport({ persons, relationships, familyName = "Gia Phả Dòng Họ" }: Props) {
   const [loading, setLoading] = useState(false);
+  const [traditionalLoading, setTraditionalLoading] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
   const [rootPersonId, setRootPersonId] = useState<string>("");
   const [maxDepth, setMaxDepth] = useState<number>(99);
@@ -270,6 +271,44 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
     }
   };
 
+  /**
+   * B2: Traditional Gia Phả PDF — delegates to server-side route
+   * /api/v1/export/traditional which fetches data + renders the tree.
+   */
+  const handleTraditionalExport = async () => {
+    setTraditionalLoading(true);
+    try {
+      const params = new URLSearchParams();
+      params.set("familyName", familyName);
+      if (rootPersonId) params.set("rootId", rootPersonId);
+
+      const res = await fetch(`/api/v1/export/traditional?${params.toString()}`, {
+        method: "GET",
+        headers: { Accept: "application/pdf" },
+      });
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `HTTP ${res.status}`);
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `so-do-gia-pha-${new Date().toISOString().split("T")[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Traditional PDF export error:", err);
+      alert(err instanceof Error ? err.message : "Đã xảy ra lỗi khi xuất PDF truyền thống.");
+    } finally {
+      setTraditionalLoading(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-3">
       {/* Settings panel */}
@@ -329,7 +368,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
         onClick={handleExport}
         disabled={loading}
         className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-sm font-medium transition-colors shadow-sm w-fit"
-        title="Xuất Sách Gia Phả PDF"
+        title="Xuất Sách Gia Phả PDF (Danh sách thành viên)"
       >
         {loading ? (
           <Loader2 className="size-4 animate-spin" />
@@ -340,6 +379,23 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
           </>
         )}
         <span>{loading ? "Đang xuất..." : "Xuất PDF Gia Phả"}</span>
+      </button>
+
+      <button
+        onClick={handleTraditionalExport}
+        disabled={traditionalLoading}
+        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-700 hover:bg-stone-800 disabled:opacity-50 text-white text-sm font-medium transition-colors shadow-sm w-fit"
+        title="Xuất Sơ Đồ Cây Gia Phả Truyền Thống PDF"
+      >
+        {traditionalLoading ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : (
+          <>
+            <TreePine className="size-4" />
+            <Download className="size-3" />
+          </>
+        )}
+        <span>{traditionalLoading ? "Đang xuất..." : "Xuất Sơ Đồ Gia Phả"}</span>
       </button>
     </div>
   );

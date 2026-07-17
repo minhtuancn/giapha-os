@@ -90,6 +90,7 @@ export default function DashboardViews({
               personsMap={personsMap}
               relationships={relationships}
               roots={roots}
+              branches={branches}
               canEdit={canEdit}
             />
           )}

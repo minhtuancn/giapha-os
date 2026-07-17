@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
 import { sendTelegramMessage } from "@/utils/bot/telegram";
 import { sendEmail, buildReminderEmailHtml } from "@/utils/email/resend";
+import { getCorsHeaders } from "@/utils/api/cors";
 
 /**
  * POST /api/v1/notifications/send
@@ -89,6 +90,10 @@ function buildTelegramMessage(
 // Main handler
 // ---------------------------------------------------------------------------
 
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
+}
+
 export async function POST(request: NextRequest) {
   try {
     // ── Auth ────────────────────────────────────────────────────────────
@@ -99,13 +104,13 @@ export async function POST(request: NextRequest) {
       if (!timingSafeEqual(Buffer.from(cronToken), Buffer.from(cronSecret))) {
         return NextResponse.json(
           { error: "Unauthorized", code: "UNAUTHORIZED" },
-          { status: 401 },
+          { status: 401, headers: getCorsHeaders(request, "POST, OPTIONS") },
         );
       }
     } catch {
       return NextResponse.json(
         { error: "Unauthorized", code: "UNAUTHORIZED" },
-        { status: 401 },
+        { status: 401, headers: getCorsHeaders(request, "POST, OPTIONS") },
       );
     }
 
@@ -116,7 +121,7 @@ export async function POST(request: NextRequest) {
     } catch {
       return NextResponse.json(
         { error: "Invalid JSON", code: "INVALID_JSON" },
-        { status: 400 },
+        { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") },
       );
     }
 
@@ -124,7 +129,7 @@ export async function POST(request: NextRequest) {
     const isLegacy = "user_id" in body && "title" in body;
 
     if (isLegacy) {
-      return handleLegacy(body);
+      return handleLegacy(body, request);
     }
 
     const {
@@ -144,7 +149,7 @@ export async function POST(request: NextRequest) {
     if (!type || !person_name || !event_date) {
       return NextResponse.json(
         { error: "Missing required fields: type, person_name, event_date", code: "MISSING_FIELDS" },
-        { status: 400 },
+        { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") },
       );
     }
 
@@ -161,7 +166,7 @@ export async function POST(request: NextRequest) {
     if (settings && settings.enabled === false) {
       return NextResponse.json(
         { sent_email: 0, sent_telegram: 0, sent_push: 0, total: 0, skipped: "notifications_disabled" },
-        { status: 200 },
+        { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") },
       );
     }
 
@@ -179,7 +184,7 @@ export async function POST(request: NextRequest) {
       if (existing && existing.length > 0) {
         return NextResponse.json(
           { sent_email: 0, sent_telegram: 0, sent_push: 0, total: 0, skipped: "already_sent" },
-          { status: 200 },
+          { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") },
         );
       }
     }
@@ -337,13 +342,13 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       { sent_email, sent_telegram, sent_push, total },
-      { status: 200 },
+      { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") },
     );
   } catch (error) {
     console.error("Send notifications error:", error);
     return NextResponse.json(
       { error: "Internal error", code: "INTERNAL_ERROR" },
-      { status: 500 },
+      { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") },
     );
   }
 }
@@ -352,7 +357,10 @@ export async function POST(request: NextRequest) {
 // Legacy handler — keeps backwards compatibility with old payload format
 // ---------------------------------------------------------------------------
 
-async function handleLegacy(body: Record<string, unknown>) {
+async function handleLegacy(
+  body: Record<string, unknown>,
+  request: NextRequest,
+) {
   const {
     user_id,
     notification_type,
@@ -369,7 +377,7 @@ async function handleLegacy(body: Record<string, unknown>) {
   if (!user_id || !notification_type || !title) {
     return NextResponse.json(
       { error: "Missing required fields", code: "MISSING_FIELDS" },
-      { status: 400 },
+      { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") },
     );
   }
 
@@ -387,7 +395,7 @@ async function handleLegacy(body: Record<string, unknown>) {
     console.error("Failed to fetch tokens:", tokenError);
     return NextResponse.json(
       { error: "Failed to fetch tokens", code: "FETCH_ERROR" },
-      { status: 500 },
+      { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") },
     );
   }
 
@@ -412,7 +420,7 @@ async function handleLegacy(body: Record<string, unknown>) {
 
     return NextResponse.json(
       { sent: 0, failed: 0, skipped: 1 },
-      { status: 200 },
+      { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") },
     );
   }
 
@@ -497,6 +505,6 @@ async function handleLegacy(body: Record<string, unknown>) {
 
   return NextResponse.json(
     { sent, failed, total: tokens.length },
-    { status: 200 },
+    { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") },
   );
 }

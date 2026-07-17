@@ -40,9 +40,10 @@ export default async function PublicTreePage({ params }: PageProps) {
     );
   }
 
-  const [{ data: persons }, { data: relationships }] = await Promise.all([
+  const [{ data: persons }, { data: relationships }, { data: branches }] = await Promise.all([
     db.from("persons").select("*").order("generation", { ascending: true, nullsFirst: false }).execute(),
     db.from("relationships").select("*").execute(),
+    db.from("branches").select("*").order("display_order", { ascending: true }).execute(),
   ]);
 
   return (
@@ -71,10 +72,11 @@ export default async function PublicTreePage({ params }: PageProps) {
       </div>
 
       <main className="flex-1 relative overflow-hidden" style={{ height: "calc(100vh - 56px)" }}>
-        <PublicTreeView
-          persons={(persons ?? []) as Parameters<typeof PublicTreeView>[0]["persons"]}
-          relationships={relationships ?? []}
-        />
+<PublicTreeView
+         persons={(persons ?? []) as Parameters<typeof PublicTreeView>[0]["persons"]}
+         relationships={(relationships ?? []) as Parameters<typeof PublicTreeView>[0]["relationships"]}
+         branches={(branches ?? []) as Parameters<typeof PublicTreeView>[0]["branches"]}
+       />
       </main>
     </div>
   );

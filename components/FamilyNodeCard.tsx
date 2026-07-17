@@ -1,6 +1,6 @@
 "use client";
 
-import { Person } from "@/types";
+import { Branch, Person } from "@/types";
 import { Minus, Plus } from "lucide-react";
 import Image from "next/image";
 import { useDashboard } from "./DashboardContext";
@@ -10,6 +10,7 @@ interface FamilyNodeCardProps {
   person: Person;
   role?: string; // e.g., "Chồng", "Vợ"
   note?: string | null;
+  branchesMap?: Map<string, Branch>;
   onClickCard?: () => void;
   onClickName?: (e: React.MouseEvent) => void;
   isExpandable?: boolean;
@@ -21,6 +22,7 @@ interface FamilyNodeCardProps {
 
 export default function FamilyNodeCard({
   person,
+  branchesMap,
   onClickCard,
   onClickName,
   isExpandable = false,
@@ -32,6 +34,7 @@ export default function FamilyNodeCard({
   const { showAvatar, setMemberModalId, verticalName } = useDashboard();
 
   const isDeceased = person.is_deceased;
+  const branch = person.branch_id && branchesMap ? branchesMap.get(person.branch_id) : undefined;
 
   // Vertical writing mode: manual toggle OR auto for deep levels (>= 4) in compact mode
   const useVertical = !showAvatar && (verticalName || level >= 4);
@@ -56,6 +59,29 @@ export default function FamilyNodeCard({
           `}
         >
           <span className="leading-none">💍</span>
+        </div>
+      )}
+
+      {/* Branch Badge (top-right) */}
+      {branch && (branch.color || branch.icon) && (
+        <div
+          className={`absolute top-1 right-1 z-30 size-5 sm:size-6 rounded-full flex items-center justify-center text-[10px] sm:text-[11px] shadow-sm border ${
+            showAvatar ? "bg-white dark:bg-stone-800 border-stone-200/80 dark:border-stone-700" : ""
+          }`}
+          style={{
+            backgroundColor: branch.color ? `${branch.color}22` : undefined,
+            borderColor: branch.color ?? undefined,
+          }}
+          title={branch.name}
+        >
+          {branch.icon ? (
+            <span className="leading-none">{branch.icon}</span>
+          ) : (
+            <span
+              className="leading-none size-2.5 rounded-full"
+              style={{ backgroundColor: branch.color ?? "#94a3b8" }}
+            />
+          )}
         </div>
       )}
       {isPlusVisible && (

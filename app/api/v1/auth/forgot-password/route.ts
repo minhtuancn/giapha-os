@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
+import { logger } from "@/lib/logger";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
@@ -12,6 +14,16 @@ export async function OPTIONS(request: NextRequest) {
  * so this always returns a generic response to prevent user enumeration.
  */
 export async function POST(request: NextRequest) {
+  // Rate limit: 5 requests per 15 minutes per IP
+  const ip = getClientIp(request);
+  const rl = rateLimitMiddleware(`forgot-password:${ip}`, { maxTokens: 5, refillRate: 0.0056, windowMs: 900_000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests", code: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": "900", ...getCorsHeaders(request, "POST, OPTIONS") } }
+    );
+  }
+
   try {
     let body: { email?: string };
     try {
@@ -43,7 +55,7 @@ export async function POST(request: NextRequest) {
       { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") }
     );
   } catch (error) {
-    console.error("Forgot password error:", error);
+    logger.error("Forgot password error", { error: String(error) });
     // Still return success to prevent information leakage
     return NextResponse.json(
       {

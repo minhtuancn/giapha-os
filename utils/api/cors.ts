@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const HARDCODED_ORIGINS = [
   "http://localhost:3000",
+  "https://giapha.go7s.net",
   "https://giapha.os",
   "https://www.giapha.os",
 ];

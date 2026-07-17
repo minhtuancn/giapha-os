@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { logger } from "@/lib/logger";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
       { status: 200, headers: getCorsHeaders(request, "GET, OPTIONS") }
     );
   } catch (error) {
-    console.error("Get current user error:", error);
+    logger.error("Get current user error", { error: String(error), userId: auth.userId });
     return NextResponse.json(
       { error: "Internal server error", code: "INTERNAL_ERROR" },
       { status: 500, headers: getCorsHeaders(request, "GET, OPTIONS") }

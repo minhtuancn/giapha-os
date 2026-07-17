@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { verifyAuth } from "@/utils/api/auth";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { logger } from "@/lib/logger";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
       { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") }
     );
   } catch (error) {
-    console.error("Reset password error:", error);
+    logger.error("Reset password error", { error: String(error), userId: auth.userId });
     return NextResponse.json(
       { error: "Internal server error", code: "INTERNAL_ERROR" },
       { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") }

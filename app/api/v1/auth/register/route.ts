@@ -2,12 +2,24 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
+import { logger } from "@/lib/logger";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
 }
 
 export async function POST(request: NextRequest) {
+  // Rate limit: 5 registrations per 15 minutes per IP
+  const ip = getClientIp(request);
+  const rl = rateLimitMiddleware(`register:${ip}`, { maxTokens: 5, refillRate: 0.0056, windowMs: 900_000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many registration attempts", code: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": "900", ...getCorsHeaders(request, "POST, OPTIONS") } }
+    );
+  }
+
   try {
     const { email, password } = await request.json();
     if (!email || !password || password.length < 8) {
@@ -51,7 +63,7 @@ export async function POST(request: NextRequest) {
       account_status: accountStatus,
     }, { status: 201, headers: getCorsHeaders(request, "POST, OPTIONS") });
   } catch (err) {
-    console.error("Register error:", err);
+    logger.error("Register error", { error: String(err) });
     return NextResponse.json({ error: "Internal server error", code: "INTERNAL_ERROR" }, { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") });
   }
 }

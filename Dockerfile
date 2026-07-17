@@ -59,8 +59,6 @@ RUN apt-get update && apt-get install -y ca-certificates curl postgresql-client 
 
 WORKDIR /app
 
-WORKDIR /app
-
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
@@ -70,17 +68,19 @@ ENV PORT=3000
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
-# Copy standalone output
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
+# Copy standalone output with correct ownership (avoids slow chown -R)
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 # Copy Prisma generated client (needed at runtime)
-COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
-COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=builder --chown=nextjs:nodejs /app/apps/api/prisma ./apps/api/prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
 
+# Copy tesseract files (outside /app, chown separately)
 RUN mkdir -p /opt/tesseract/core /opt/tesseract/lang && \
-    cp /usr/share/tesseract-ocr/5/tessdata/vie.traineddata /opt/tesseract/lang/vie.traineddata
+    cp /usr/share/tesseract-ocr/5/tessdata/vie.traineddata /opt/tesseract/lang/vie.traineddata && \
+    chown -R nextjs:nodejs /opt/tesseract
 COPY --from=builder /app/node_modules/tesseract.js/dist/worker.min.js /opt/tesseract/worker.min.js
 COPY --from=builder /app/node_modules/.pnpm/tesseract.js-core@7.0.0/node_modules/tesseract.js-core/tesseract-core.wasm.js /opt/tesseract/core/tesseract-core.wasm.js
 COPY --from=builder /app/node_modules/.pnpm/tesseract.js-core@7.0.0/node_modules/tesseract.js-core/tesseract-core.wasm /opt/tesseract/core/tesseract-core.wasm
@@ -89,10 +89,7 @@ ENV TESSERACT_CORE_PATH=/opt/tesseract/core/tesseract-core.wasm.js
 ENV TESSERACT_LANG_PATH=/opt/tesseract/lang
 
 # Copy i18n messages (needed for next-intl)
-COPY --from=builder /app/messages ./messages
-
-# Set correct ownership
-RUN chown -R nextjs:nodejs /app
+COPY --from=builder --chown=nextjs:nodejs /app/messages ./messages
 
 # Startup script: run Prisma migration then start server
 RUN npm install -g prisma@5.22.0 2>&1 | tail -3

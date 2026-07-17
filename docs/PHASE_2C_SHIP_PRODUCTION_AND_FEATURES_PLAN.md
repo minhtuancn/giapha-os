@@ -1,8 +1,8 @@
 # Combined Implementation Plan — Ship Production + v1.11 + AI Features
 
 **Created:** 2026-07-15
-**Version:** v2.3.0 (next release)
-**Status:** Track A, Track B, and Track C1-C4 DONE — C5 is in progress and blocked pending the BatchPhotoUpload typecheck/build fix, dependency-audit remediation, and production smoke test; v2.3.0 is not ready to ship.
+**Version:** v2.4.0
+**Status:** Track A, Track B và Track C1-C5 đã hoàn thành. C5 đã qua final review; dependency audit hiện không còn critical/high. Release v2.4.0 chờ tag/push và bước deploy production có quyền ghi.
 
 ---
 

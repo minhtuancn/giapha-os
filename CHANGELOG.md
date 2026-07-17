@@ -5,6 +5,54 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi nhận t�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.4.0] - 2026-07-17
+
+### Thêm mới
+- **Grave Marker OCR (C5)** — Admin/editor có thể trích xuất bản nháp tên, ngày sinh/mất và vị trí từ ảnh bia mộ bằng Google Vision hoặc Tesseract cục bộ.
+- **OCR theo từng gia phả** — Cấu hình provider Google Vision được mã hóa, không trả về API key; Tesseract hoạt động cục bộ, không tự động gửi ảnh lên dịch vụ cloud.
+- **Luồng duyệt OCR an toàn** — Kết quả chỉ là bản nháp có thể chỉnh sửa; người dùng phải xác nhận rõ ràng trước khi áp dụng vào hồ sơ hoặc mộ phần.
+- **Xuất gia phả truyền thống PDF** — Bổ sung layout dạng cây cho bản in gia phả.
+
+### Thay đổi
+- **Auth self-hosted** — Refresh token được hash, luân chuyển và thu hồi an toàn; schema Prisma và migration được đồng bộ.
+- **Import/ảnh theo tenant** — JSON import, remap quan hệ và batch photo upload được giới hạn theo gia phả đang hoạt động.
+- **API và nhánh gia phả** — Chuẩn hóa API response, tăng regression coverage và giữ metadata màu/icon chi nhánh ở dashboard/cây công khai.
+- **Deployment** — Cập nhật Docker OCR assets, CI/CD, Caddy, tài liệu triển khai, backup và restore cho production.
+
+### Bảo mật
+- Nâng `@aws-sdk/client-s3` lên `3.1089.0`, loại bỏ chuỗi phụ thuộc XML dễ tổn thương cũ.
+- Pin `picomatch@4.0.4`, `form-data@4.0.6` và `ws@8.21.0` qua pnpm overrides để xử lý các advisory high có đường đi runtime/tooling.
+- Nâng Fastify ecosystem và bcrypt ở service API; duy trì kiểm tra quyền theo gia phả cho OCR, import và upload.
+
+### Kiểm thử
+- `pnpm audit`: **0 critical, 0 high**; còn 11 moderate và 6 low từ dependency upstream cần theo dõi.
+- Bộ test có **72 suites / 830 tests** pass; lint và TypeScript strict không lỗi.
+
+---
+
+## [2.3.0] - 2026-07-15
+
+### Bảo mật & Production Hardening (Phase 2C — Track A)
+- **A1: ESLint** — Đã clean, 0 warnings (max-warnings=0 enforcement)
+- **A2: CORS + Rate Limiting** — Tất cả 35+ API routes có CORS headers; thêm rate limiting cho 10 endpoints công khai (provinces, communes, calendar, fengshui)
+- **A2: Bug fix** — Loại bỏ duplicate code trong `notifications/send` (1007→510 dòng) và `notifications/tokens` (388→199 dòng)
+- **A3: refresh_tokens** — Migrate auth flow từ `auth_sessions` sang `refresh_tokens` (bcrypt hash, revoke thay delete, tracking ip/user_agent). Migration SQL: `docs/migrations/v2.6.0_refresh_tokens.sql`
+- **A4: CI/CD** — Redesign GitHub Actions: 6 jobs song song (lint, typecheck, test+postgres, build, audit, e2e). Docker build multi-platform (amd64/arm64) + push GHCR + Docker Hub
+- **A5: Backup/Restore** — Enhance `backup.sh` (DB + MinIO, dual-mode Supabase/Docker, retention count+days). Rewrite `restore.sh` (full/db/minio, --dry-run, --yes). Thêm `schedule-backup.sh` cron wrapper
+- **A6: Test Coverage** — Đạt **80.42% lines** (target 80%). Thêm ~80 tests mới cho `local-auth`, `middleware`, `kinship`, `storage`, `db`, `redis`, `prisma-adapter`. Tổng **634 tests pass**
+
+### Deployment
+- **docker-compose.yml** — Thêm Redis service (token revocation), healthchecks cho tất cả services
+- **.env.production.example** — Template env production với secure defaults + hướng dẫn Supabase cloud mode
+- **docs/DEPLOYMENT.md** — Canonical production deployment guide (self-hosted Docker + Supabase cloud)
+
+### Kỹ thuật
+- **634 tests** — Tất cả pass, coverage 80.42% lines
+- **0 ESLint warnings** — Strict enforcement
+- **Redis integration** — Token blacklist cho logout (revocation thay vì delete)
+
+---
+
 ## [2.2.0] - 2026-06-01
 
 ### Thêm mới — Admin Dashboard (Plan A)

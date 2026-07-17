@@ -112,7 +112,7 @@ HOME=/tmp PGPASSWORD="${POSTGRES_PASSWORD:-changeme}" psql "${DATABASE_URL}" -c 
 
 echo "Running Prisma schema sync..."
 cd /app/apps/api
-HOME=/tmp prisma db push --accept-data-loss --skip-generate --schema=prisma/schema.prisma 2>&1 || echo "Prisma push failed (non-fatal)"
+HOME=/tmp prisma db push --accept-data-loss --skip-generate --schema=prisma/schema.prisma
 cd /app
 echo "Starting application..."
 exec node server.js

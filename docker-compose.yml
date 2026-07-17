@@ -18,6 +18,8 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+    environment:
+      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:?Set CADDY_SITE_ADDRESS to the public DNS hostname, for example genealogy.example.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -39,8 +41,6 @@ services:
         NEXT_PUBLIC_APP_VERSION: ${NEXT_PUBLIC_APP_VERSION:-}
         NEXT_PUBLIC_AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
     restart: unless-stopped
-    ports:
-      - "${APP_PORT:-8765}:3000"
     expose:
       - "3000"
     environment:
@@ -61,6 +61,8 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-giapha_minio}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       MINIO_PUBLIC_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}/storage
+      # --- Redis (token revocation + cache) ---
+      REDIS_URL: redis://redis:6379
       # --- Application ---
       SITE_NAME: ${SITE_NAME:-Gia Phả OS}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
@@ -82,6 +84,8 @@ services:
       postgres:
         condition: service_healthy
       minio:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - giapha
@@ -118,8 +122,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-giapha_os}
       POSTGRES_USER: ${POSTGRES_USER:-giapha}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-    ports:
-      - "${DB_PORT:-9876}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -137,11 +139,11 @@ services:
     image: minio/minio:latest
     restart: unless-stopped
     command: server /data --console-address ":9001"
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
     environment:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-giapha_minio}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
-    ports:
-      - "${MINIO_CONSOLE_PORT:-9003}:9001"
     volumes:
       - minio_data:/data
     healthcheck:
@@ -172,11 +174,29 @@ services:
     networks:
       - giapha
 
+  # ---------------------------------------------------------------------------
+  # Redis — token revocation blacklist (logout) + cache
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - giapha
+
 volumes:
   caddy_data:
   caddy_config:
   pgdata:
   minio_data:
+  redis_data:
 
 networks:
   giapha:

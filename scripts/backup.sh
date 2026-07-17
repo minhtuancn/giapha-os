@@ -1,129 +1,101 @@
 #!/usr/bin/env bash
-# =============================================================================
-# backup.sh — Backup Gia Pha OS PostgreSQL database (Supabase)
-#
-# Usage:
-#   ./scripts/backup.sh
-#
-# Reads DATABASE_URL from .env.local or .env in the project root.
-# Creates compressed custom-format dumps in ./backups/.
-# Retains the last 7 backups and deletes older ones.
-# Optionally uploads to S3 if AWS_S3_BUCKET is set.
-# =============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 BACKUPS_DIR="$PROJECT_ROOT/backups"
-MAX_BACKUPS=7
+MAX_BACKUPS=10
+MAX_DAYS=30
+DB_ONLY=false
+MINIO_ONLY=false
+QUIET=false
+DEPLOYMENT_MODE=""
 
-# ---------------------------------------------------------------------------
-# Read DATABASE_URL from environment files
-# ---------------------------------------------------------------------------
-load_database_url() {
-  local env_file=""
+log() { [[ "$QUIET" == false ]] && printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
+fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-  if [[ -f "$PROJECT_ROOT/.env.local" ]]; then
-    env_file="$PROJECT_ROOT/.env.local"
-  elif [[ -f "$PROJECT_ROOT/.env" ]]; then
-    env_file="$PROJECT_ROOT/.env"
-  else
-    echo "ERROR: No .env.local or .env file found in $PROJECT_ROOT" >&2
-    exit 1
-  fi
-
-  DATABASE_URL="$(grep -E '^DATABASE_URL=' "$env_file" | sed 's/^DATABASE_URL=//' | sed 's/^["'"'"']//;s/["'"'"']$//')"
-
-  if [[ -z "${DATABASE_URL:-}" ]]; then
-    echo "ERROR: DATABASE_URL not found in $env_file" >&2
-    exit 1
-  fi
-
-  echo "Using DATABASE_URL from $env_file"
+parse_args() {
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --db-only) DB_ONLY=true; shift ;;
+      --minio-only) MINIO_ONLY=true; shift ;;
+      --retention-days) MAX_DAYS="${2:?missing retention days}"; shift 2 ;;
+      --retention-count) MAX_BACKUPS="${2:?missing retention count}"; shift 2 ;;
+      --output-dir) BACKUPS_DIR="${2:?missing output directory}"; shift 2 ;;
+      --quiet) QUIET=true; shift ;;
+      -h|--help) grep '^#' "$0" | cut -c4-; exit 0 ;;
+      *) fail "Unknown option: $1" ;;
+    esac
+  done
+  [[ "$MAX_DAYS" =~ ^[0-9]+$ && "$MAX_BACKUPS" =~ ^[0-9]+$ ]] || fail 'Retention values must be non-negative integers'
+  [[ "$DB_ONLY" == false || "$MINIO_ONLY" == false ]] || fail '--db-only and --minio-only cannot be combined'
 }
 
-# ---------------------------------------------------------------------------
-# Create backup
-# ---------------------------------------------------------------------------
-create_backup() {
-  mkdir -p "$BACKUPS_DIR"
-
-  local timestamp
-  timestamp="$(date +%Y-%m-%d-%H%M%S)"
-  local filename="backup-${timestamp}.dump"
-  local filepath="$BACKUPS_DIR/$filename"
-
-  echo "Starting backup: $filename"
-
-  if pg_dump --format=custom --no-owner --no-acl "$DATABASE_URL" > "$filepath"; then
-    local size
-    size="$(du -h "$filepath" | cut -f1)"
-    echo "Backup created successfully: $filepath ($size)"
-  else
-    echo "ERROR: pg_dump failed" >&2
-    rm -f "$filepath"
-    exit 1
-  fi
-
-  # Optional S3 upload
-  upload_to_s3 "$filepath" "$filename"
-
-  # Prune old backups
-  prune_old_backups
+load_env() {
+  local env_file="$PROJECT_ROOT/.env"
+  [[ -f "$env_file" ]] || env_file="$PROJECT_ROOT/.env.local"
+  [[ -f "$env_file" ]] || fail "No .env or .env.local file found in $PROJECT_ROOT"
+  set -a
+  source "$env_file"
+  set +a
+  [[ "${AUTH_PROVIDER:-}" == local && "${DB_PROVIDER:-}" == prisma ]] || fail 'This backup script supports self-hosted Docker mode only'
+  DEPLOYMENT_MODE=self-hosted
 }
 
-# ---------------------------------------------------------------------------
-# Upload to S3 (optional)
-# ---------------------------------------------------------------------------
-upload_to_s3() {
-  local filepath="$1"
-  local filename="$2"
-
-  if [[ -z "${AWS_S3_BUCKET:-}" ]]; then
-    return 0
-  fi
-
-  if ! command -v aws &>/dev/null; then
-    echo "WARNING: AWS_S3_BUCKET is set but 'aws' CLI not found. Skipping S3 upload." >&2
-    return 0
-  fi
-
-  local s3_path="s3://${AWS_S3_BUCKET}/backups/${filename}"
-  echo "Uploading to $s3_path ..."
-
-  if aws s3 cp "$filepath" "$s3_path"; then
-    echo "S3 upload successful: $s3_path"
-  else
-    echo "WARNING: S3 upload failed. Local backup is still available." >&2
-  fi
+require_storage_config() {
+  command -v mc >/dev/null 2>&1 || fail "mc (MinIO Client) is required for storage backup"
+  [[ -n "${MINIO_ENDPOINT:-}" ]] || fail 'MINIO_ENDPOINT is required for storage backup'
+  [[ -n "${MINIO_ACCESS_KEY:-}" ]] || fail 'MINIO_ACCESS_KEY is required for storage backup'
+  [[ -n "${MINIO_SECRET_KEY:-}" ]] || fail 'MINIO_SECRET_KEY is required for storage backup'
 }
 
-# ---------------------------------------------------------------------------
-# Prune old backups — keep only the most recent MAX_BACKUPS
-# ---------------------------------------------------------------------------
+backup_database() {
+  [[ -n "${DATABASE_URL:-}" ]] || fail 'DATABASE_URL is required for database backup'
+  mkdir -p "$BACKUPS_DIR/db"
+  local snapshot="$BACKUPS_DIR/db/db-$BACKUP_ID.dump"
+  pg_dump --format=custom --no-owner --no-acl --compress=9 "$DATABASE_URL" > "$snapshot" || { rm -f "$snapshot"; fail 'pg_dump failed'; }
+  printf '%s\n' "$snapshot" >> "$BACKUPS_DIR/.last_backup_manifest"
+  log "Database backup created: $snapshot"
+}
+
+backup_minio() {
+  require_storage_config
+  mkdir -p "$BACKUPS_DIR/minio"
+  local snapshot="$BACKUPS_DIR/minio/minio-$BACKUP_ID"
+  local alias_name=giapha-backup
+  mkdir -p "$snapshot"
+  mc alias set "$alias_name" "$MINIO_ENDPOINT" "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY" --api S3v4 >/dev/null
+  for bucket in avatars photos documents; do
+    mc ls "$alias_name/$bucket" >/dev/null || fail "Required MinIO bucket is unavailable: $bucket"
+    mc mirror "$alias_name/$bucket" "$snapshot/$bucket" --quiet
+  done
+  find "$snapshot" -type f -printf '%s %p\n' > "$snapshot/MANIFEST.txt"
+  printf '%s\n' "$snapshot" >> "$BACKUPS_DIR/.last_backup_manifest"
+  log "MinIO backup created: $snapshot"
+}
+
 prune_old_backups() {
-  local count
-  count="$(find "$BACKUPS_DIR" -maxdepth 1 -name 'backup-*.dump' -type f | wc -l)"
-
-  if (( count > MAX_BACKUPS )); then
-    local to_delete=$(( count - MAX_BACKUPS ))
-    echo "Pruning $to_delete old backup(s) (keeping last $MAX_BACKUPS)..."
-
-    find "$BACKUPS_DIR" -maxdepth 1 -name 'backup-*.dump' -type f -printf '%T@ %p\n' \
-      | sort -n \
-      | head -n "$to_delete" \
-      | awk '{print $2}' \
-      | while read -r file; do
-          echo "  Deleting: $(basename "$file")"
-          rm -f "$file"
-        done
-  fi
+  for dir in "$BACKUPS_DIR/db" "$BACKUPS_DIR/minio"; do
+    [[ -d "$dir" ]] || continue
+    mapfile -t entries < <(find "$dir" -mindepth 1 -maxdepth 1 \( -type f -name '*.dump' -o -type d -name 'minio-*' \) -printf '%T@ %p\n' | sort -n)
+    local excess=$(( ${#entries[@]} - MAX_BACKUPS ))
+    if (( excess > 0 )); then
+      for ((i=0; i<excess; i++)); do rm -rf "${entries[i]#* }"; done
+    fi
+  done
+  find "$BACKUPS_DIR" -mindepth 1 -maxdepth 2 \( -type f -name '*.dump' -o -type d -name 'minio-*' \) -mtime "+$MAX_DAYS" -exec rm -rf {} +
 }
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
-echo "=== Gia Pha OS Database Backup ==="
-load_database_url
-create_backup
-echo "=== Backup complete ==="
+main() {
+  parse_args "$@"
+  load_env
+  mkdir -p "$BACKUPS_DIR"
+  BACKUP_ID="$(date +%Y-%m-%d-%H%M%S)"
+  : > "$BACKUPS_DIR/.last_backup_manifest"
+  [[ "$MINIO_ONLY" == true ]] || backup_database
+  [[ "$DB_ONLY" == true ]] || backup_minio
+  prune_old_backups
+  log "Backup complete"
+}
+
+main "$@"

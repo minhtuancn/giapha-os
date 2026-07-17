@@ -5,77 +5,190 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch: {}
+
+env:
+  PNPM_VERSION: "10.31.0"
+  NODE_VERSION: "20"
 
 jobs:
-  quality:
-    name: Quality Check
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+        env:
+          AUTH_PROVIDER: local
+          JWT_SECRET: ci-test-secret-key-not-for-prod
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
+
+  typecheck:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npx tsc --noEmit
+        env:
+          AUTH_PROVIDER: local
+          JWT_SECRET: ci-test-secret-key-not-for-prod
+          DATABASE_URL: postgresql://giapha:ci@localhost:5432/giapha_os
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
+
+  test:
+    name: Test (Jest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: giapha
-          POSTGRES_PASSWORD: changeme
           POSTGRES_DB: giapha_os
+          POSTGRES_USER: giapha
+          POSTGRES_PASSWORD: ci-secret-pw
         options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        ports: ["5432:5432"]
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
-          version: 10.31.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate Prisma client
-        run: cd apps/api && npx prisma generate
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cd apps/api && npx prisma generate
+        env: { DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os }
+      - run: cd apps/api && npx prisma db push --accept-data-loss --skip-generate
         env:
-          DATABASE_URL: postgresql://giapha:changeme@localhost:5432/giapha_os
-
-      - name: Push Prisma schema
-        run: cd apps/api && npx prisma db push --accept-data-loss --skip-generate
+          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+      - run: pnpm test --coverage
         env:
-          DATABASE_URL: postgresql://giapha:changeme@localhost:5432/giapha_os
-          DIRECT_URL: postgresql://giapha:changeme@localhost:5432/giapha_os
-
-      - name: Lint
-        run: pnpm lint
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy
+          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
           AUTH_PROVIDER: local
-          JWT_SECRET: ci-test-secret-key
-
-      - name: TypeScript check
-        run: npx tsc --noEmit
-        env:
+          DB_PROVIDER: prisma
+          JWT_SECRET: ci-test-secret-key-not-for-prod
           NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy
-          AUTH_PROVIDER: local
-          JWT_SECRET: ci-test-secret-key
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: coverage-report, path: coverage/, retention-days: 7 }
 
-      - name: Test
-        run: pnpm test
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
         env:
-          DATABASE_URL: postgresql://giapha:changeme@localhost:5432/giapha_os
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy
           AUTH_PROVIDER: local
-          JWT_SECRET: ci-test-secret-key
-          DB_PROVIDER: supabase
+          JWT_SECRET: ci-test-secret-key-not-for-prod
+          DATABASE_URL: postgresql://giapha:ci@localhost:5432/giapha_os
+          DOCKER_BUILD: "1"
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
+
+  audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level=high
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: giapha_os
+          POSTGRES_USER: giapha
+          POSTGRES_PASSWORD: ci-secret-pw
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        ports: ["5432:5432"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npx playwright install --with-deps chromium
+      - run: cd apps/api && npx prisma generate
+        env: { DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os }
+      - run: cd apps/api && npx prisma db push --accept-data-loss --skip-generate
+        env:
+          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+      - run: pnpm build
+        env:
+          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          AUTH_PROVIDER: local
+          JWT_SECRET: ci-test-secret-key-not-for-prod
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
+      - run: pnpm test:e2e
+        env:
+          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          AUTH_PROVIDER: local
+          JWT_SECRET: ci-test-secret-key-not-for-prod
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

@@ -22,12 +22,32 @@ function makeMockModel() {
 
 const mockPerson = makeMockModel();
 
+const mockRefreshToken = makeMockModel();
+
 const mockPrismaClient: Record<string, any> = {
   person: mockPerson,
   profile: makeMockModel(),
   relationship: makeMockModel(),
+  refreshToken: mockRefreshToken,
   $queryRawUnsafe: jest.fn(),
 };
+
+
+test("maps refresh_tokens to the Prisma refreshToken model", async () => {
+  mockRefreshToken.findMany.mockResolvedValue([]);
+
+  const adapter = new PrismaAdapter(mockPrismaClient);
+  const result = await adapter
+    .from("refresh_tokens")
+    .select("*")
+    .is("revoked_at", null)
+    .execute();
+
+  expect(mockRefreshToken.findMany).toHaveBeenCalledWith({
+    where: { revoked_at: null },
+  });
+  expect(result.error).toBeUndefined();
+});
 
 // ---------------------------------------------------------------------------
 // Tests
@@ -222,6 +242,92 @@ describe("PrismaAdapter", () => {
     expect(mockPerson.findMany).toHaveBeenCalledWith({
       where: { full_name: { contains: "nguyen", mode: "insensitive" } },
     });
+  });
+
+  // ---- like ----
+  test("like translates to contains (case-sensitive)", async () => {
+    mockPerson.findMany.mockResolvedValue([]);
+
+    await adapter.from("persons").select("*").like("full_name", "%Nguyen%").execute();
+
+    expect(mockPerson.findMany).toHaveBeenCalledWith({
+      where: { full_name: { contains: "Nguyen" } },
+    });
+  });
+
+  // ---- gte / lt / lte ----
+  test("gte filter translates to { gte: value }", async () => {
+    mockPerson.findMany.mockResolvedValue([]);
+
+    await adapter.from("persons").select("*").gte("birth_year", 1990).execute();
+
+    expect(mockPerson.findMany).toHaveBeenCalledWith({
+      where: { birth_year: { gte: 1990 } },
+    });
+  });
+
+  test("lt filter translates to { lt: value }", async () => {
+    mockPerson.findMany.mockResolvedValue([]);
+
+    await adapter.from("persons").select("*").lt("birth_year", 2000).execute();
+
+    expect(mockPerson.findMany).toHaveBeenCalledWith({
+      where: { birth_year: { lt: 2000 } },
+    });
+  });
+
+  test("lte filter translates to { lte: value }", async () => {
+    mockPerson.findMany.mockResolvedValue([]);
+
+    await adapter.from("persons").select("*").lte("birth_year", 2000).execute();
+
+    expect(mockPerson.findMany).toHaveBeenCalledWith({
+      where: { birth_year: { lte: 2000 } },
+    });
+  });
+
+  // ---- is (not null) ----
+  test("is(column, 'null') translates to column: null", async () => {
+    mockPerson.findMany.mockResolvedValue([]);
+
+    await adapter.from("persons").select("*").is("death_year", null).execute();
+
+    expect(mockPerson.findMany).toHaveBeenCalledWith({
+      where: { death_year: null },
+    });
+  });
+
+  test("is(column, 'true') translates to column: true", async () => {
+    mockPerson.findMany.mockResolvedValue([]);
+
+    await adapter.from("persons").select("*").is("is_active", true as any).execute();
+
+    expect(mockPerson.findMany).toHaveBeenCalledWith({
+      where: { is_active: true },
+    });
+  });
+
+  // ---- or() with in() list containing commas ----
+  test("or() parses in() list with commas into Prisma OR", async () => {
+    mockPerson.findMany.mockResolvedValue([]);
+
+    await adapter
+      .from("persons")
+      .select("*")
+      .or("id.in.(a,b),gender.eq.male")
+      .execute();
+
+    expect(mockPerson.findMany).toHaveBeenCalledWith({
+      where: {
+        OR: [{ id: { in: ["a", "b"] } }, { gender: "male" }],
+      },
+    });
+  });
+
+  // ---- unknown table throws in getModel ----
+  test("from() with unknown table throws on execute", async () => {
+    const result = await adapter.from("totally_unknown_table").select("*").execute();
+    expect(result.error).toContain("unknown table");
   });
 
   // ---- in ----

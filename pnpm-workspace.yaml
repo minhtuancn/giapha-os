@@ -9,3 +9,9 @@ shamefully-hoist: true
 
 # Use frozen lockfile in CI
 # Update locally with: pnpm install
+
+overrides:
+  flatted: 3.4.2
+  handlebars: 4.7.9
+  picomatch: 4.0.3
+  fast-uri: 3.1.2

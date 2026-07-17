@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getStorage } from "@/lib/storage";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
 import sharp from "sharp";
 
 export async function OPTIONS(request: NextRequest) {
@@ -9,6 +10,16 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // Rate limit: 10 uploads per minute per IP
+  const ip = getClientIp(request);
+  const rl = rateLimitMiddleware(`avatar:${ip}`, { maxTokens: 10, refillRate: 0.17, windowMs: 60_000 });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many upload requests", code: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": "60", ...getCorsHeaders(request, "POST, OPTIONS") } }
+    );
+  }
+
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(

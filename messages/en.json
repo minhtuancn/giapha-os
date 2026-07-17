@@ -600,5 +600,18 @@
     "analyzing": "Analyzing...",
     "reset": "Reset",
     "aiExplanation": "AI Explanation"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "uploadButton": "Upload photos",
+    "uploadTitle": "Upload photos",
+    "uploadFailed": "Upload failed",
+    "authRequired": "Please sign in to upload photos",
+    "titlePlaceholder": "Title (optional)",
+    "tagsPlaceholder": "Tags (comma separated)",
+    "filesSelected": "{count} file(s) selected",
+    "dragOrClick": "Drag photos here or click to select",
+    "delete": "Delete",
+    "empty": "No photos yet"
   }
 }

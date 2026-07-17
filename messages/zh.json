@@ -600,5 +600,18 @@
     "analyzing": "分析中...",
     "reset": "重置",
     "aiExplanation": "AI 解释"
+  },
+  "gallery": {
+    "title": "照片墙",
+    "uploadButton": "上传照片",
+    "uploadTitle": "上传照片",
+    "uploadFailed": "上传失败",
+    "authRequired": "请登录后上传照片",
+    "titlePlaceholder": "标题（可选）",
+    "tagsPlaceholder": "标签（用逗号分隔）",
+    "filesSelected": "已选择 {count} 个文件",
+    "dragOrClick": "拖拽照片到此处或点击选择",
+    "delete": "删除",
+    "empty": "暂无照片"
   }
 }

@@ -951,6 +951,8 @@ model GalleryItem {
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   @@index([familyId])
+  @@index([uploadedBy])
+  @@index([createdAt])
   @@map("gallery_items")
 }
 

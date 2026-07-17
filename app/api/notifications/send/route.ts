@@ -316,9 +316,12 @@ function toISODate(date: Date): string {
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  // ── Auth ────────────────────────────────────────────────────────────────────
+  // ── Auth: prefer Authorization header, fallback to query param (deprecated) ─
   const cronSecret = process.env.CRON_SECRET;
-  const token = request.nextUrl.searchParams.get("token");
+  const authHeader = request.headers.get("authorization");
+  const headerToken = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : null;
+  const queryToken = request.nextUrl.searchParams.get("token");
+  const token = headerToken || queryToken;
 
   if (!cronSecret || !token) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

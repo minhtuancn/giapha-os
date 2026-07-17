@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb} from "@/lib/db"
+import { verifyAuth } from "@/utils/api/auth"
+import { getDb } from "@/lib/db"
 import { getCorsHeaders } from "@/utils/api/cors"
 
 export async function OPTIONS(request: NextRequest) {
@@ -10,8 +11,38 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const auth = await verifyAuth(request)
+  if (!auth.valid) {
+    return NextResponse.json(
+      { error: auth.error ?? "Unauthorized", code: "UNAUTHORIZED" },
+      { status: 401, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
   const { id } = await params
   const db = getDb()
+
+  // Verify item exists and belongs to user's family
+  const { data: item } = await db
+    .from('gallery_items')
+    .select('id, family_id')
+    .eq('id', id)
+    .single()
+
+  if (!item) {
+    return NextResponse.json(
+      { error: "Gallery item not found", code: "NOT_FOUND" },
+      { status: 404, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
+  if (auth.familyId && auth.familyId !== item.family_id) {
+    return NextResponse.json(
+      { error: "Access denied", code: "FORBIDDEN" },
+      { status: 403, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
   const { error } = await db
     .from('gallery_items')
     .delete()
@@ -26,12 +57,64 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const auth = await verifyAuth(request)
+  if (!auth.valid) {
+    return NextResponse.json(
+      { error: auth.error ?? "Unauthorized", code: "UNAUTHORIZED" },
+      { status: 401, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
+  // Only admin/editor can update gallery metadata
+  if (auth.userRole !== "admin" && auth.userRole !== "editor") {
+    return NextResponse.json(
+      { error: "Insufficient permissions", code: "FORBIDDEN" },
+      { status: 403, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
   const { id } = await params
   const body = await request.json()
   const db = getDb()
+
+  // Verify item belongs to user's family
+  const { data: item } = await db
+    .from('gallery_items')
+    .select('id, family_id')
+    .eq('id', id)
+    .single()
+
+  if (!item) {
+    return NextResponse.json(
+      { error: "Gallery item not found", code: "NOT_FOUND" },
+      { status: 404, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
+  if (auth.familyId && auth.familyId !== item.family_id) {
+    return NextResponse.json(
+      { error: "Access denied", code: "FORBIDDEN" },
+      { status: 403, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
+  // Whitelist allowed fields to prevent mass assignment
+  const allowedFields = ['title', 'description', 'tags', 'is_public', 'event_date']
+  const updateData: Record<string, unknown> = {}
+  for (const field of allowedFields) {
+    if (field in body) updateData[field] = body[field]
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    return NextResponse.json(
+      { error: "No valid fields to update", code: "EMPTY_UPDATE" },
+      { status: 400, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
   const { data, error } = await db
     .from('gallery_items')
-    .update(body)
+    .update(updateData)
     .eq('id', id)
     .execute()
 

@@ -1,0 +1,18 @@
+# Nginx Proxy Manager deployment overlay.
+# Start with:
+# CADDY_SITE_ADDRESS=giapha.go7s.net docker compose -f docker-compose.yml -f docker-compose.npm.yml up -d app cron postgres minio minio-init redis
+# Then configure a remote Nginx Proxy Manager to proxy giapha.go7s.net to
+# http://<this-host-private-ip>:6868. Restrict inbound TCP 6868 to the NPM host
+# with a firewall when its source IP is known.
+services:
+  app:
+    ports:
+      - "6868:3000"
+
+  # Nginx Proxy Manager owns public HTTP/HTTPS. Do not start the caddy service
+  # when using this overlay.
+  postgres:
+    ports: !reset []
+
+  minio:
+    ports: !reset []

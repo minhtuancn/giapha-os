@@ -41,10 +41,10 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
           className="flex items-center gap-2.5 group shrink-0"
           onClick={() => setMenuOpen(false)}
         >
-          <div className="size-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition-colors">
+          <div className="size-9 rounded-xl bg-amber-600 flex items-center justify-center shadow-sm group-hover:bg-amber-700 transition-colors">
             <TreeDeciduous className="size-5 text-white" />
           </div>
-          <span className="font-bold text-stone-800 dark:text-stone-200 font-serif text-lg leading-tight group-hover:text-blue-700 transition-colors hidden sm:block">
+          <span className="font-bold text-stone-800 dark:text-stone-200 font-serif text-lg leading-tight group-hover:text-amber-700 transition-colors hidden sm:block">
             {siteName}
           </span>
         </Link>

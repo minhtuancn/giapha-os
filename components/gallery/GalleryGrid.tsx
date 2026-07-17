@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import GalleryLightbox from './GalleryLightbox'
 
 interface GalleryItem {
@@ -18,26 +19,38 @@ interface GalleryItem {
 const API = '/api/v1/gallery'
 
 export default function GalleryGrid({ familyId }: { familyId: string }) {
+  const t = useTranslations('gallery')
+  const tCommon = useTranslations('common')
   const [items, setItems] = useState<GalleryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
 
   useEffect(() => {
     async function fetchItems() {
-      const res = await fetch(`${API}?family_id=${familyId}`)
-      const json = await res.json()
-      setItems(json.data || [])
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
+      const headers: Record<string, string> = {}
+      if (token) headers['Authorization'] = `Bearer ${token}`
+
+      const res = await fetch(`${API}?family_id=${familyId}`, { headers })
+      if (res.ok) {
+        const json = await res.json()
+        setItems(json.data || [])
+      }
       setLoading(false)
     }
     fetchItems()
   }, [familyId])
 
   const handleDelete = async (id: string) => {
-    await fetch(`${API}/${id}`, { method: 'DELETE' })
+    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
+    const headers: Record<string, string> = {}
+    if (token) headers['Authorization'] = `Bearer ${token}`
+
+    await fetch(`${API}/${id}`, { method: 'DELETE', headers })
     setItems(prev => prev.filter(i => i.id !== id))
   }
 
-  if (loading) return <div className="text-center py-8">Đang tải...</div>
+  if (loading) return <div className="text-center py-8">{tCommon('loading')}</div>
 
   return (
     <>
@@ -67,7 +80,7 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
               onClick={e => { e.stopPropagation(); handleDelete(item.id) }}
               className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
             >
-              Xóa
+              {t('delete')}
             </button>
           </div>
         ))}

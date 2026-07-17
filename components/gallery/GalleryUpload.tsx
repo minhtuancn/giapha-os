@@ -1,75 +1,106 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 
 export default function GalleryUpload({
-  familyId, userId, onUploaded,
+  familyId, onUploaded,
 }: {
   familyId: string
-  userId: string
   onUploaded: () => void
 }) {
+  const t = useTranslations('gallery')
+  const tActions = useTranslations('actions')
+  const tCommon = useTranslations('common')
   const [open, setOpen] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [title, setTitle] = useState('')
   const [tags, setTags] = useState('')
   const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
   const handleUpload = async () => {
     if (!files.length) return
     setUploading(true)
-    for (const file of files) {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('family_id', familyId)
-      formData.append('uploaded_by', userId)
-      formData.append('title', title)
-      formData.append('tags', tags)
-      await fetch(`${window.location.origin}/api/v1/gallery/upload`, {
-        method: 'POST',
-        body: formData,
-      })
+    setError('')
+
+    const token = localStorage.getItem('access_token')
+    if (!token) {
+      setError(t('authRequired'))
+      setUploading(false)
+      return
     }
-    setUploading(false)
-    setOpen(false)
-    setFiles([])
-    setTitle('')
-    setTags('')
-    onUploaded()
+
+    try {
+      for (const file of files) {
+        const formData = new FormData()
+        formData.append('file', file)
+        formData.append('family_id', familyId)
+        formData.append('title', title)
+        formData.append('tags', tags)
+
+        const res = await fetch(`${window.location.origin}/api/v1/gallery/upload`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData,
+        })
+
+        if (!res.ok) {
+          const data = await res.json()
+          throw new Error(data.error || t('uploadFailed'))
+        }
+      }
+
+      setOpen(false)
+      setFiles([])
+      setTitle('')
+      setTags('')
+      onUploaded()
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : t('uploadFailed')
+      setError(message)
+    } finally {
+      setUploading(false)
+    }
   }
 
   return (
     <>
       <button onClick={() => setOpen(true)}
-        className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
-        + Tải ảnh lên
+        className="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm hover:bg-amber-700 transition-colors">
+        + {t('uploadButton')}
       </button>
       {open && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" onClick={() => setOpen(false)}>
           <div className="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4" onClick={e => e.stopPropagation()}>
-            <h3 className="font-bold text-lg">Tải ảnh lên</h3>
-            <input type="text" placeholder="Tiêu đề (không bắt buộc)" value={title}
-              onChange={e => setTitle(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
-            <input type="text" placeholder="Tags (phân cách bằng dấu phẩy)" value={tags}
-              onChange={e => setTags(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" />
+            <h3 className="font-bold text-lg">{t('uploadTitle')}</h3>
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2 rounded-lg">
+                {error}
+              </div>
+            )}
+            <input type="text" placeholder={t('titlePlaceholder')} value={title}
+              onChange={e => setTitle(e.target.value)} className="input-base w-full" />
+            <input type="text" placeholder={t('tagsPlaceholder')} value={tags}
+              onChange={e => setTags(e.target.value)} className="input-base w-full" />
             <div
-              className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-blue-400"
+              className="border-2 border-dashed border-stone-300 rounded-xl p-8 text-center cursor-pointer hover:border-amber-400 transition-colors"
               onClick={() => inputRef.current?.click()}
             >
               {files.length ? (
-                <p className="text-sm text-gray-600">{files.length} file đã chọn</p>
+                <p className="text-sm text-stone-600">{t('filesSelected', { count: files.length })}</p>
               ) : (
-                <p className="text-sm text-gray-500">Kéo thả ảnh vào đây hoặc click để chọn</p>
+                <p className="text-sm text-stone-500">{t('dragOrClick')}</p>
               )}
               <input ref={inputRef} type="file" multiple accept="image/*" className="hidden"
                 onChange={e => setFiles(Array.from(e.target.files || []))} />
             </div>
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setOpen(false)} className="px-4 py-2 border rounded-lg text-sm">Hủy</button>
+              <button onClick={() => setOpen(false)} className="btn">{tActions('cancel')}</button>
               <button onClick={handleUpload} disabled={uploading || !files.length}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50">
-                {uploading ? 'Đang tải...' : 'Tải lên'}
+                className="btn-primary">
+                {uploading ? tCommon('loading') : tActions('upload')}
               </button>
             </div>
           </div>

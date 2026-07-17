@@ -600,5 +600,18 @@
     "analyzing": "Đang phân tích...",
     "reset": "Đặt lại",
     "aiExplanation": "Giải thích từ AI"
+  },
+  "gallery": {
+    "title": "Phòng trưng bày",
+    "uploadButton": "Tải ảnh lên",
+    "uploadTitle": "Tải ảnh lên",
+    "uploadFailed": "Tải lên thất bại",
+    "authRequired": "Vui lòng đăng nhập để tải ảnh lên",
+    "titlePlaceholder": "Tiêu đề (không bắt buộc)",
+    "tagsPlaceholder": "Tags (phân cách bằng dấu phẩy)",
+    "filesSelected": "{count} file đã chọn",
+    "dragOrClick": "Kéo thả ảnh vào đây hoặc click để chọn",
+    "delete": "Xóa",
+    "empty": "Chưa có ảnh nào"
   }
 }

@@ -21,6 +21,12 @@ apps/*/dist
 # IDE / editor
 .vscode
 .idea
+.claude
+.codex
+.opencode
+.codegraph
+.superpowers
+.agents
 *.swp
 *.swo
 
@@ -32,6 +38,9 @@ Thumbs.db
 __tests__
 e2e
 coverage
+test-results
+.turbo
+tsconfig.tsbuildinfo
 *.test.ts
 *.test.tsx
 *.spec.ts

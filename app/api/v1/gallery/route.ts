@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDb} from "@/lib/db"
+import { verifyAuth } from "@/utils/api/auth"
+import { getDb } from "@/lib/db"
 import { getCorsHeaders } from "@/utils/api/cors"
 
 export async function OPTIONS(request: NextRequest) {
@@ -7,9 +8,28 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth.valid) {
+    return NextResponse.json(
+      { error: auth.error ?? "Unauthorized", code: "UNAUTHORIZED" },
+      { status: 401, headers: getCorsHeaders(request, "GET, POST, OPTIONS") }
+    )
+  }
+
   const familyId = request.nextUrl.searchParams.get('family_id')
   if (!familyId) {
-    return NextResponse.json({ error: 'family_id required' }, { status: 400, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
+    return NextResponse.json(
+      { error: 'family_id required', code: "MISSING_FAMILY_ID" },
+      { status: 400, headers: getCorsHeaders(request, "GET, POST, OPTIONS") }
+    )
+  }
+
+  // Verify user belongs to this family
+  if (auth.familyId && auth.familyId !== familyId) {
+    return NextResponse.json(
+      { error: "Access denied to this family", code: "FORBIDDEN" },
+      { status: 403, headers: getCorsHeaders(request, "GET, POST, OPTIONS") }
+    )
   }
 
   const db = getDb()
@@ -25,10 +45,29 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request)
+  if (!auth.valid) {
+    return NextResponse.json(
+      { error: auth.error ?? "Unauthorized", code: "UNAUTHORIZED" },
+      { status: 401, headers: getCorsHeaders(request, "GET, POST, OPTIONS") }
+    )
+  }
+
   try {
     const body = await request.json()
     if (!body.family_id || !body.storage_path || !body.filename) {
-      return NextResponse.json({ error: 'family_id, storage_path, filename required' }, { status: 400, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
+      return NextResponse.json(
+        { error: 'family_id, storage_path, filename required', code: "MISSING_FIELDS" },
+        { status: 400, headers: getCorsHeaders(request, "GET, POST, OPTIONS") }
+      )
+    }
+
+    // Verify user belongs to this family
+    if (auth.familyId && auth.familyId !== body.family_id) {
+      return NextResponse.json(
+        { error: "Access denied to this family", code: "FORBIDDEN" },
+        { status: 403, headers: getCorsHeaders(request, "GET, POST, OPTIONS") }
+      )
     }
 
     const db = getDb()
@@ -36,7 +75,7 @@ export async function POST(request: NextRequest) {
       .from('gallery_items')
       .insert({
         family_id: body.family_id,
-        uploaded_by: body.uploaded_by,
+        uploaded_by: auth.userId,
         title: body.title || '',
         description: body.description || '',
         filename: body.filename,
@@ -53,7 +92,8 @@ export async function POST(request: NextRequest) {
 
     if (error) return NextResponse.json({ error }, { status: 500, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
     return NextResponse.json({ data }, { status: 201, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 500, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Internal server error"
+    return NextResponse.json({ error: message }, { status: 500, headers: getCorsHeaders(request, "GET, POST, OPTIONS") })
   }
 }

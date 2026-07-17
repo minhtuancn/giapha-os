@@ -62,7 +62,7 @@ services:
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       MINIO_PUBLIC_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}/storage
       # --- Redis (token revocation + cache) ---
-      REDIS_URL: redis://redis:6379
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       # --- Application ---
       SITE_NAME: ${SITE_NAME:-Gia Phả OS}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
@@ -168,8 +168,10 @@ services:
         mc mb --ignore-existing local/avatars &&
         mc mb --ignore-existing local/photos &&
         mc mb --ignore-existing local/documents &&
+        mc mb --ignore-existing local/gallery &&
         mc anonymous set download local/avatars &&
-        mc anonymous set download local/photos
+        mc anonymous set download local/photos &&
+        mc anonymous set download local/gallery
       "
     networks:
       - giapha
@@ -180,11 +182,11 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${REDIS_PASSWORD}"]
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5

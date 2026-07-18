@@ -1,11 +1,8 @@
 "use client";
 
 import { getZodiacSign } from "@/utils/dateHelpers";
-import {
-  computeEvents,
-  CustomEventRecord,
-  FamilyEvent,
-} from "@/utils/eventHelpers";
+import { computeEvents } from "@/utils/eventHelpers";
+import type { CustomEventRecord, FamilyEvent } from "@/utils/eventHelpers";
 import { motion } from "framer-motion";
 import {
   AlignLeft,
@@ -20,6 +17,7 @@ import {
 } from "lucide-react";
 import { Solar } from "lunar-javascript";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import CustomEventModal from "./CustomEventModal";
 import { useDashboard } from "./DashboardContext";
@@ -43,32 +41,20 @@ interface EventsListProps {
   customEvents?: CustomEventRecord[];
 }
 
-const DAY_LABELS: Record<number, string> = {
-  0: "Hôm nay",
-  1: "Ngày mai",
-};
-
-function daysUntilLabel(days: number): string {
-  if (days in DAY_LABELS) return DAY_LABELS[days];
-  if (days < 0) {
-    const abs = Math.abs(days);
-    if (abs <= 30) return `${abs} ngày trước`;
-    if (abs <= 60) return `${Math.ceil(abs / 7)} tuần trước`;
-    return `${Math.ceil(abs / 30)} tháng trước`;
-  }
-  if (days <= 30) return `${days} ngày nữa`;
-  if (days <= 60) return `${Math.ceil(days / 7)} tuần nữa`;
-  return `${Math.ceil(days / 30)} tháng nữa`;
-}
-
 function EventCard({
   event,
   index,
   onEditCustomEvent,
+  daysUntilLabel,
+  eventTypeLabel,
+  eventActionLabel,
 }: {
   event: FamilyEvent;
   index: number;
   onEditCustomEvent: (e: FamilyEvent) => void;
+  daysUntilLabel: (days: number) => string;
+  eventTypeLabel: (type: FamilyEvent["type"]) => string;
+  eventActionLabel: (event: FamilyEvent) => string;
 }) {
   const isBirthday = event.type === "birthday";
   const isCustom = event.type === "custom_event";
@@ -90,7 +76,16 @@ function EventCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: index * 0.04 }}
+      role="button"
+      tabIndex={0}
+      aria-label={eventActionLabel(event)}
       onClick={handleClick}
+      onKeyDown={(keyboardEvent) => {
+        if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
+          keyboardEvent.preventDefault();
+          handleClick();
+        }
+      }}
       className={`w-full text-left flex items-start gap-4 p-4 rounded-2xl border transition-all cursor-pointer hover:shadow-md group ${
         isToday
           ? "bg-amber-50 border-amber-300 shadow-sm"
@@ -142,11 +137,7 @@ function EventCard({
         <div className="flex flex-col gap-1 mt-1">
           <p className="text-sm text-stone-500 flex items-center gap-1.5 leading-tight">
             <CalendarDays className="size-3.5 shrink-0" />
-            {isBirthday
-              ? "Sinh nhật"
-              : isCustom
-                ? "Sự kiện"
-                : "Ngày giỗ"} —{" "}
+            {eventTypeLabel(event.type)} —{" "}
             <span className="font-medium text-stone-600">
               {event.eventDateLabel}
             </span>
@@ -200,6 +191,8 @@ export default function EventsList({
   customEvents = [],
 }: EventsListProps) {
   const router = useRouter();
+  const t = useTranslations("events");
+  const locale = useLocale();
   const [filter, setFilter] = useState<
     "all" | "birthday" | "death_anniversary" | "custom_event"
   >("all");
@@ -230,7 +223,7 @@ export default function EventsList({
 
   const [todayDate] = useState(() => {
     const today = new Date();
-    const solarStr = `Ngày ${today.getDate()} tháng ${today.getMonth() + 1} năm ${today.getFullYear()}`;
+    const solarStr = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(today);
     let lunarStr = "";
     try {
       const solar = Solar.fromYmd(
@@ -243,7 +236,7 @@ export default function EventsList({
       const isLeap = lMonthRaw < 0;
       const lMonth = Math.abs(lMonthRaw).toString().padStart(2, "0");
       const lDay = lunar.getDay().toString().padStart(2, "0");
-      lunarStr = `${lDay}/${lMonth}${isLeap ? " nhuận" : ""} ÂL`;
+      lunarStr = `${lDay}/${lMonth}${isLeap ? ` ${t("leapMonth")}` : ""} ${t("lunarAbbreviation")}`;
     } catch (e) {
       console.error(e);
     }
@@ -277,6 +270,31 @@ export default function EventsList({
     (e) => e.daysUntil > 0 && e.daysUntil <= 7,
   ).length;
 
+  const daysUntilLabel = (days: number): string => {
+    if (days === 0) return t("today");
+    if (days === 1) return t("tomorrow");
+    if (days < 0) {
+      const absoluteDays = Math.abs(days);
+      if (absoluteDays <= 30) return t("daysAgo", { count: absoluteDays });
+      if (absoluteDays <= 60) return t("weeksAgo", { count: Math.ceil(absoluteDays / 7) });
+      return t("monthsAgo", { count: Math.ceil(absoluteDays / 30) });
+    }
+    if (days <= 30) return t("daysUntil", { count: days });
+    if (days <= 60) return t("weeksUntil", { count: Math.ceil(days / 7) });
+    return t("monthsUntil", { count: Math.ceil(days / 30) });
+  };
+
+  const eventTypeLabel = (type: FamilyEvent["type"]): string => {
+    if (type === "birthday") return t("birthday");
+    if (type === "custom_event") return t("customEvent");
+    return t("anniversary");
+  };
+
+  const eventActionLabel = (event: FamilyEvent): string => t("openEvent", {
+    name: event.personName,
+    type: eventTypeLabel(event.type),
+  });
+
   return (
     <div className="space-y-5">
       {/* Summary banner */}
@@ -299,7 +317,7 @@ export default function EventsList({
             {todayDate.lunar && (
               <div className="mt-2.5 inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full bg-stone-50 border border-stone-100">
                 <span className="text-xs font-medium text-stone-500 uppercase tracking-wider">
-                  Âm lịch:
+                  {t("lunarCalendar")}
                 </span>
                 <span className="text-sm font-semibold text-stone-700">
                   {todayDate.lunar}
@@ -315,14 +333,14 @@ export default function EventsList({
                 <span className="flex flex-wrap items-center gap-1.5">
                   {todayCount > 0 && (
                     <span className="font-semibold text-stone-700">
-                      {todayCount} sự kiện hôm nay
+                      {t("todayEventCount", { count: todayCount })}
                     </span>
                   )}
                   {todayCount > 0 && soonCount > 0 && (
                     <span className="hidden sm:inline">·</span>
                   )}
                   {soonCount > 0 && (
-                    <span>{soonCount} sự kiện trong 7 ngày tới</span>
+                    <span>{t("upcomingWeekEventCount", { count: soonCount })}</span>
                   )}
                 </span>
               </p>
@@ -335,7 +353,7 @@ export default function EventsList({
           className="relative z-10 w-full sm:w-auto px-5 py-3 rounded-xl bg-stone-800 text-white font-semibold hover:bg-stone-900 active:scale-95 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
         >
           <Plus className="size-5 text-stone-300" />
-          <span>Thêm sự kiện</span>
+          <span>{t("addEvent")}</span>
         </button>
       </motion.div>
 
@@ -345,10 +363,10 @@ export default function EventsList({
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
-              { key: "all", label: "Tất cả" },
-              { key: "birthday", label: "Sinh nhật" },
-              { key: "death_anniversary", label: "Ngày giỗ" },
-              { key: "custom_event", label: "Tuỳ chỉnh" },
+              { key: "all", label: t("all") },
+              { key: "birthday", label: t("birthday") },
+              { key: "death_anniversary", label: t("anniversary") },
+              { key: "custom_event", label: t("customEvent") },
             ] as const
           ).map((tab) => (
             <button
@@ -364,7 +382,7 @@ export default function EventsList({
             </button>
           ))}
           <span className="ml-auto text-xs text-stone-400 self-center">
-            {filtered.length} sự kiện trong năm
+            {t("eventCountForYear", { count: filtered.length })}
           </span>
         </div>
 
@@ -377,7 +395,7 @@ export default function EventsList({
               onChange={(e) => setShowDeceasedBirthdays(e.target.checked)}
               className="rounded-md border-stone-300 text-amber-500 focus:ring-amber-500 size-4 transition-all"
             />
-            Hiển thị sinh nhật của người đã mất
+            {t("showDeceasedBirthdays")}
           </label>
         </div>
       </div>
@@ -386,9 +404,9 @@ export default function EventsList({
       {visible.length === 0 ? (
         <div className="text-center py-16 text-stone-400">
           <CalendarDays className="size-10 mx-auto mb-3 opacity-40" />
-          <p className="font-medium">Không có sự kiện nào</p>
+          <p className="font-medium">{t("emptyTitle")}</p>
           <p className="text-sm mt-1">
-            Hãy bổ sung ngày sinh hoặc ngày mất cho thành viên
+            {t("emptyHint")}
           </p>
         </div>
       ) : (
@@ -399,6 +417,9 @@ export default function EventsList({
               event={event}
               index={i}
               onEditCustomEvent={handleOpenEditModal}
+              daysUntilLabel={daysUntilLabel}
+              eventTypeLabel={eventTypeLabel}
+              eventActionLabel={eventActionLabel}
             />
           ))}
         </div>
@@ -410,7 +431,7 @@ export default function EventsList({
           onClick={() => setShowCount((n) => n + 20)}
           className="w-full py-3 text-sm font-semibold text-stone-500 hover:text-amber-600 transition-colors"
         >
-          Xem thêm {upcoming.length - showCount} sự kiện…
+          {t("loadMore", { count: upcoming.length - showCount })}
         </button>
       )}
 
@@ -418,7 +439,7 @@ export default function EventsList({
       {pastCustom.length > 0 && (
         <div className="mt-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-stone-400 mb-3 px-1">
-            Sự kiện đã qua
+            {t("pastEvents")}
           </p>
           <div className="space-y-2.5 opacity-60">
             {pastCustom.map((event, i) => (
@@ -427,6 +448,9 @@ export default function EventsList({
                 event={event}
                 index={i}
                 onEditCustomEvent={handleOpenEditModal}
+                daysUntilLabel={daysUntilLabel}
+                eventTypeLabel={eventTypeLabel}
+                eventActionLabel={eventActionLabel}
               />
             ))}
           </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import type { Province, Commune } from '@/types'
+import { useTranslations } from 'next-intl'
 
 export interface LocationPickerProps {
   label?:     string
@@ -12,12 +13,6 @@ export interface LocationPickerProps {
   className?: string
 }
 
-const COMMUNE_TYPE_LABELS: Record<string, string> = {
-  phuong:   'Phường',
-  xa:       'Xã',
-  'thi-tran': 'Thị trấn',
-}
-
 export default function LocationPicker({
   label,
   provinceId,
@@ -26,6 +21,7 @@ export default function LocationPicker({
   disabled = false,
   className = '',
 }: LocationPickerProps) {
+  const t = useTranslations('locationPicker')
   const [provinces, setProvinces] = useState<Province[]>([])
   const [communes, setCommunes] = useState<Commune[]>([])
   const [communeFetchId, setCommuneFetchId] = useState<number | null>(provinceId)
@@ -74,35 +70,35 @@ export default function LocationPicker({
   }
 
   return (
-    <div className={className}>
-      {label && <div>{label}</div>}
+    <fieldset className={className}>
+      {label && <legend>{label}</legend>}
       <select
-        aria-label="Tỉnh/Thành phố"
+        aria-label={t('provinceAria')}
         value={provinceId ?? ''}
         onChange={handleProvinceChange}
         disabled={disabled || loadingProvince}
       >
-        <option value="">Chọn tỉnh/thành phố</option>
+        <option value="">{t('selectProvince')}</option>
         {provinces.map(p => (
           <option key={p.id} value={p.id}>{p.name}</option>
         ))}
       </select>
       <select
-        aria-label="Xã/Phường"
+        aria-label={t('communeAria')}
         value={communeId ?? ''}
         onChange={handleCommuneChange}
         disabled={disabled || loadingCommune || !provinceId}
       >
-        <option value="">Chọn xã/phường</option>
+        <option value="">{t('selectCommune')}</option>
         {communes.map(c => (
           <option key={c.id} value={c.id}>
-            {(COMMUNE_TYPE_LABELS[c.type] ?? c.type) + ' — ' + c.name}
+            {t(`communeType.${c.type}`) + ' — ' + c.name}
           </option>
         ))}
       </select>
       {communes.map(c => (
         <span key={c.id} className="sr-only">{c.name}</span>
       ))}
-    </div>
+    </fieldset>
   )
 }

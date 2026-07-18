@@ -2,15 +2,18 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import EventsList from "@/components/EventsList";
+import { __setLocaleForTest } from "@/__tests__/mocks/next-intl";
+
+const mockSetMemberModalId = jest.fn();
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: jest.fn() }),
 }));
 
 jest.mock("@/components/DashboardContext", () => ({
-  useDashboard: () => ({ setMemberModalId: jest.fn() }),
+  useDashboard: () => ({ setMemberModalId: mockSetMemberModalId }),
 }));
 
 jest.mock("@/utils/eventHelpers", () => ({
@@ -73,6 +76,7 @@ const mockEvents = [
 
 describe("EventsList", () => {
   beforeEach(() => {
+    __setLocaleForTest("vi");
     jest.clearAllMocks();
     const { computeEvents } = jest.requireMock("@/utils/eventHelpers") as { computeEvents: jest.Mock };
     computeEvents.mockReturnValue(mockEvents);
@@ -81,6 +85,20 @@ describe("EventsList", () => {
   it("renders upcoming events", () => {
     render(<EventsList persons={[]} />);
     expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["vi", "Mở Sinh nhật của Nguyễn Văn A"],
+    ["en", "Open Birthday for Nguyễn Văn A"],
+    ["zh", "打开Nguyễn Văn A的生日"],
+  ] as const)("opens an upcoming event through its accessible keyboard control in %s", (locale, label) => {
+    __setLocaleForTest(locale);
+    render(<EventsList persons={[]} />);
+
+    const eventControl = screen.getByRole("button", { name: label });
+    fireEvent.keyDown(eventControl, { key: "Enter" });
+
+    expect(mockSetMemberModalId).toHaveBeenCalledWith("p1");
   });
 
   it("shows days until event", () => {

@@ -2,45 +2,49 @@
 
 import { motion } from "framer-motion";
 import { CircleDot, List, ListTree, Network } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useDashboard } from "./DashboardContext";
 
 export type ViewMode = "list" | "tree" | "mindmap" | "bubble";
 
 export default function ViewToggle() {
   const { view: currentView, setView } = useDashboard();
+  const t = useTranslations("viewToggle");
 
   const tabs = [
     {
       id: "list",
-      label: "Danh sách",
+      label: t("list"),
       icon: <List className="size-6 sm:size-4" />,
     },
     {
       id: "tree",
-      label: "Sơ đồ cây",
+      label: t("tree"),
       icon: <Network className="size-6 sm:size-4" />,
     },
     {
       id: "mindmap",
-      label: "Mindmap",
+      label: t("mindmap"),
       icon: <ListTree className="size-6 sm:size-4" />,
     },
     {
       id: "bubble",
-      label: "Bubble",
+      label: t("bubble"),
       icon: <CircleDot className="size-6 sm:size-4" />,
     },
   ] as const;
 
   return (
-    <div className="flex bg-stone-200/50 dark:bg-stone-700/50 p-1.5 rounded-full shadow-inner w-fit mx-auto mt-4 mb-2 relative border border-stone-200/60 dark:border-stone-700/60 backdrop-blur-sm z-10">
+    <div role="group" aria-label={t("label")} className="flex bg-stone-200/50 dark:bg-stone-700/50 p-1.5 rounded-full shadow-inner w-fit mx-auto mt-4 mb-2 relative border border-stone-200/60 dark:border-stone-700/60 backdrop-blur-sm z-10">
       {tabs.map((tab) => {
         const isActive = currentView === tab.id;
         return (
           <button
             key={tab.id}
+            aria-label={tab.label}
+            aria-pressed={isActive}
             onClick={() => setView(tab.id as ViewMode)}
-            className={`relative px-4 sm:px-6 py-1.5 sm:py-2.5 text-sm font-semibold rounded-full transition-colors duration-300 ease-in-out z-10 flex items-center gap-2 ${
+            className={`relative min-h-11 min-w-11 px-4 sm:px-6 py-1.5 sm:py-2.5 text-sm font-semibold rounded-full transition-colors duration-300 ease-in-out z-10 flex items-center gap-2 ${
               isActive
                 ? "text-stone-900 dark:text-stone-100"
                 : "text-stone-500 dark:text-stone-400 hover:text-stone-800"

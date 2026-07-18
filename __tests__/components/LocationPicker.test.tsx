@@ -4,6 +4,7 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import LocationPicker from "@/components/LocationPicker";
+import { __setLocaleForTest } from "@/__tests__/mocks/next-intl";
 
 const MOCK_PROVINCES = [
   { id: 1,  name: "Hà Nội",      code: "ha-noi" },
@@ -16,6 +17,7 @@ const MOCK_COMMUNES_HN = [
 ];
 
 beforeEach(() => {
+  __setLocaleForTest("vi");
   global.fetch = jest.fn((url: string) => {
     if (url.includes("/api/v1/provinces")) {
       return Promise.resolve({
@@ -38,6 +40,24 @@ afterEach(() => {
 });
 
 describe("LocationPicker", () => {
+  it.each([
+    ["vi", "Tỉnh/Thành phố"],
+    ["en", "Province / city"],
+    ["zh", "省 / 城市"],
+  ] as const)("renders the province control with an accessible %s label", async (locale, label) => {
+    __setLocaleForTest(locale);
+
+    render(
+      <LocationPicker
+        provinceId={null}
+        communeId={null}
+        onChange={jest.fn()}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByRole("combobox", { name: label })).toBeEnabled());
+  });
+
   it("renders province select with label", async () => {
     render(
       <LocationPicker

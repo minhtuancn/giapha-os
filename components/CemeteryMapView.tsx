@@ -5,6 +5,7 @@ import L from "leaflet";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import type { GraveStatus } from "@/types";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 // Fix Leaflet default marker icons
 L.Icon.Default.mergeOptions({
@@ -51,15 +52,15 @@ interface CemeteryMapViewProps {
   graves: GraveMapPoint[];
 }
 
-const STATUS_LABEL: Record<GraveStatus, string> = {
-  no_grave:     "Chưa có mộ",
-  has_grave:    "Đã xây mộ",
-  grave_moved:  "Đã cải táng",
-  cremated_urn: "Tro cốt",
-  unknown:      "Chưa rõ",
-};
-
 export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
+  const t = useTranslations("graves");
+  const statusLabels: Record<GraveStatus, string> = {
+    no_grave: t("status.noGrave"),
+    has_grave: t("status.hasGrave"),
+    grave_moved: t("status.graveMoved"),
+    cremated_urn: t("status.crematedUrn"),
+    unknown: t("status.unknown"),
+  };
   const center: [number, number] = graves.length > 0
     ? [graves[0].gps_lat, graves[0].gps_lng]
     : [21.0285, 105.8542]; // Hanoi default
@@ -83,18 +84,18 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
           <Popup>
             <div className="text-sm space-y-1 min-w-[180px]">
               <p className="font-semibold text-stone-800">
-                {g.persons?.full_name ?? "Không rõ tên"}
+                {g.persons?.full_name ?? t("unknownName")}
               </p>
               {g.persons?.death_year && (
-                <p className="text-xs text-stone-500">Mất: {g.persons.death_year}</p>
+                <p className="text-xs text-stone-500">{t("deathYear", { year: g.persons.death_year })}</p>
               )}
               <p className="text-xs">
-                <span className="font-medium">Trạng thái:</span>{" "}
-                {STATUS_LABEL[g.grave_status]}
+                <span className="font-medium">{t("statusLabel")}</span>{" "}
+                {statusLabels[g.grave_status]}
               </p>
               {g.cemetery_name && (
                 <p className="text-xs">
-                  <span className="font-medium">Nghĩa trang:</span> {g.cemetery_name}
+                  <span className="font-medium">{t("cemeteryLabel")}</span> {g.cemetery_name}
                 </p>
               )}
               {g.cemetery_address && (
@@ -104,7 +105,7 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
                 href={`/dashboard/members/${g.person_id}`}
                 className="block mt-2 text-xs font-medium text-amber-600 hover:text-amber-800"
               >
-                Xem chi tiết →
+                {t("viewDetails")}
               </Link>
             </div>
           </Popup>

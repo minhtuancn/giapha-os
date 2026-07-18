@@ -26,9 +26,9 @@ test.describe("Public route viewport regression", () => {
         const overflow = await page.evaluate(() => {
           return document.documentElement.scrollWidth - document.documentElement.clientWidth;
         });
-        // Overflow threshold records current baseline + margin for pre-existing landing page.
-        // Exceeding this indicates a new regression from recent changes.
-        expect(overflow).toBeLessThanOrEqual(140);
+        // Strict threshold: landing page overflow was 132px pre-fix, now 0px.
+        // Allow small margin for decorative borders/shadows.
+        expect(overflow).toBeLessThanOrEqual(10);
       });
     }
   }

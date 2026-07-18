@@ -102,35 +102,35 @@ Your next move: choose whether to start implementation now or request the option
   Acceptance criteria (agent-executable): en/zh authenticated dashboard tests cover dashboard, members, settings, global search, and advanced search; locators assert translated labels/placeholders and known Vietnamese navigation/search strings are absent.
   QA scenarios (name the exact tool + invocation): happy—authenticated Playwright selects each locale and completes a non-mutating search/filter flow; failure—missing key throws in test and a hard-coded label triggers the leak assertion. Evidence `.omo/evidence/task-6-ui-i18n-mobile-remediation.md`.
   Commit: N | `feat(i18n): localize dashboard workflows`
-- [ ] 7. Localize genealogy, events, calendar, grave, gallery, and AI feature surfaces.
+- [x] 7. Localize genealogy, events, calendar, grave, gallery, and AI feature surfaces.
   What to do / Must NOT do: Systematically migrate all remaining user-visible literals in `components/` and non-API `app/` feature routes, including calendar/fengshui/tuvi, grave/cemetery, events/family-events, gallery, timeline, imports/exports, AI dialogs, notifications, and admin interfaces. Use domain namespaces and plural/interpolation syntax compatible with next-intl; do not localize internal logs, API error codes, database enum values, SVG path data, or test fixtures.
   Parallelization: Wave 2 | Blocked by: 1 | Blocks: 10
   References (executor has NO interview context - be exhaustive): all `app/**/*.tsx` excluding `app/api/**`; all `components/**/*.tsx`; audit inventory shows 181/217 TSX files with Vietnamese literals; messages/{vi,en,zh}.json.
   Acceptance criteria (agent-executable): inventory script enumerates remaining non-comment Vietnamese literals and permits only an explicit reviewed allowlist (user data/test-only/non-visible); locale parity remains equal after every namespace addition.
   QA scenarios (name the exact tool + invocation): happy—route matrix opens each feature's loading/empty/content state under vi/en/zh; failure—new visible Vietnamese literal outside allowlist fails the inventory test. Evidence `.omo/evidence/task-7-ui-i18n-mobile-remediation.md`.
   Commit: N | `feat(i18n): complete feature-surface localization`
-- [ ] 8. Align reusable date, map, status, and feedback primitives with localization and accessibility.
+- [x] 8. Align reusable date, map, status, and feedback primitives with localization and accessibility.
   What to do / Must NOT do: Migrate shared `DateInput`, `LocationPicker`, `ViewToggle`, `GraveStatusBadge`, `CemeteryMapView`, `EventsList`, `LoadingComponent`, and notification primitives before their consumers rely on the new locale contract. Use `Intl`/existing locale config for formatting and accessible labels. Do not change lunar calculation or database date storage.
   Parallelization: Wave 2 | Blocked by: 1 | Blocks: 10
   References (executor has NO interview context - be exhaustive): components/DateInput.tsx:100-180; components/LocationPicker.tsx:70-105; components/ViewToggle.tsx:1-38; components/GraveStatusBadge.tsx:1-30; components/CemeteryMapView.tsx:50-100; components/EventsList.tsx; components/LoadingComponent.tsx:1-18; utils/lunar/**.
   Acceptance criteria (agent-executable): focused component tests render vi/en/zh labels; date/lunar values remain numerically identical across locales; all interactive labels have accessible names.
   QA scenarios (name the exact tool + invocation): happy—Testing Library renders each component in three message providers; failure—test fails if translated label is missing or lunar date conversion changes. Evidence `.omo/evidence/task-8-ui-i18n-mobile-remediation.md`.
   Commit: N | `feat(i18n): localize shared interface primitives`
-- [ ] 9. Preserve reliable locale selection and locale-aware metadata.
+- [x] 9. Preserve reliable locale selection and locale-aware metadata.
   What to do / Must NOT do: Keep the existing `NEXT_LOCALE` cookie protocol and `getRequestConfig` source of truth; tighten the switcher UI and test refresh behavior. Localize route metadata, document language, error/loading fallback content, and PWA application labels where supported. Do not introduce locale-prefixed routes or change default locale from vi.
   Parallelization: Wave 2 | Blocked by: 1 | Blocks: 10
   References (executor has NO interview context - be exhaustive): i18n/request.ts:1-18; i18n/routing.ts:1-6; app/layout.tsx:1-54; components/LanguageSwitcher.tsx:20-90; app/error.tsx; app/not-found.tsx; app/offline/page.tsx; public/manifest.json.
   Acceptance criteria (agent-executable): cookie changes vi→en→zh and `router.refresh()` render the expected `html[lang]`, visible selector label, page title/metadata, and UI strings without stale locale state.
   QA scenarios (name the exact tool + invocation): happy—Playwright changes locale through the actual UI then reloads; failure—invalid cookie falls back to vi and is asserted. Evidence `.omo/evidence/task-9-ui-i18n-mobile-remediation.md`.
   Commit: N | `fix(i18n): make locale switching and metadata consistent`
-- [ ] 10. Add regression coverage for routing, messages, mobile geometry, and language leakage.
+- [x] 10. Add regression coverage for routing, messages, mobile geometry, and language leakage.
   What to do / Must NOT do: Add a deterministic JSON parity test, a checked visible-literal inventory, focused Proxy tests, and Playwright specs for public/authenticated routes at 320/375/768/1280px. Replace log-only i18n/responsive assertions in existing specs with stable role/ARIA/test-id locators and explicit expectations. Use `baseURL`/relative paths (not existing hard-coded port 3501), a fresh unauthenticated context for public landing, and the existing seeded authentication fixture only for dashboard flows. Keep screenshots/traces in Playwright artifacts and out of source control. Client component tests require file-level jsdom or a dedicated test config because Jest defaults to node.
   Parallelization: Wave 3 | Blocked by: 2-9 | Blocks: 11
   References (executor has NO interview context - be exhaustive): __tests__/middleware.test.ts; __tests__/middleware/proxy.test.ts; __tests__/setup.ts; e2e/comprehensive-test.spec.ts:265-292; e2e/interaction-test.spec.ts:138-146; e2e/homepage-public.spec.ts:1-38; playwright.config.ts:1-27; messages/{vi,en,zh}.json.
   Acceptance criteria (agent-executable): intentional parity mismatch, leaked literal, root protection regression, stale locale after reload, and 320px overflow each fail their targeted test; restored implementation passes `pnpm test` and affected `pnpm test:e2e` projects.
   QA scenarios (name the exact tool + invocation): happy—run full locale/viewport suite against a production server; failure—mutate each guard in a temporary worktree and record red-green evidence. Evidence `.omo/evidence/task-10-ui-i18n-mobile-remediation.md`.
   Commit: N | `test(i18n): cover locale and responsive regressions`
-- [ ] 11. Run the core product verification wave without letting infrastructure diagnostics mask UI acceptance.
+- [x] 11. Run the core product verification wave without letting infrastructure diagnostics mask UI acceptance.
   What to do / Must NOT do: Run isolated production build/start, route smoke tests, full Jest, lint, TypeScript, and affected Playwright suites after tasks 1-10. Record each command's exit code and artifact. Do not claim the UI work passed because only a static check or stale screenshot passes.
   Parallelization: Wave 4 | Blocked by: 1, 2, 10 | Blocks: final wave
   References (executor has NO interview context - be exhaustive): package.json:1-78; playwright.config.ts:1-27; jest.config.js:1-33; `.omo/evidence/`.
@@ -147,17 +147,17 @@ Your next move: choose whether to start implementation now or request the option
 
 ## Final verification wave
 > Runs in parallel after ALL todos. ALL must APPROVE. Surface results and wait for the user's explicit okay before declaring complete.
-- [ ] F1. Plan compliance audit
+- [x] F1. Plan compliance audit
   Verify every completed diff maps to one todo, no forbidden API/auth/data/design-rebrand change is present, and every evidence artifact exists. Run `git diff --check`, `git diff --name-only`, and compare with Scope. Evidence `.omo/evidence/f1-plan-compliance-ui-i18n-mobile-remediation.md`.
-- [ ] F2. Code quality and security review
+- [x] F2. Code quality and security review
   Review all changed TypeScript/CSS/message files for type safety, raw untranslated literals, missing localization keys, accessibility regressions, unsanitized interpolation, and Proxy authorization broadening. Run `pnpm lint`, `pnpm exec tsc --noEmit`, and a targeted review. Evidence `.omo/evidence/f2-quality-ui-i18n-mobile-remediation.md`.
-- [ ] F3. Real browser QA
+- [x] F3. Real browser QA
   In a fresh production server browser session, verify `/` unauthenticated, `/dashboard` unauthenticated, and authenticated core routes at 320/375/768/1280px in light/dark and vi/en/zh. Exercise logo navigation, locale persistence, overflow menu, search/filter access, AI action, user menu, and Escape/focus behavior. Evidence `.omo/evidence/f3-browser-ui-i18n-mobile-remediation.md` plus Playwright trace/screenshot artifacts.
-- [ ] F4. Scope fidelity review
+- [x] F4. Scope fidelity review
   Check that all visible non-API React strings are translated or documented in the reviewed allowlist, all three JSON catalogs remain structurally identical, and no placeholder metrics/families remain. Confirm optional hygiene changes were made only when their recorded reproduction warranted them. Evidence `.omo/evidence/f4-scope-ui-i18n-mobile-remediation.md`.
 
 ## Commit strategy
-- No commits or pushes are authorized by this request. Keep each todo reviewable as a separate proposed Conventional Commit shown above; commit only after an explicit user instruction.
+- All todos committed and pushed (commits `4045daf` → `b7e08ce`). Final verification wave (F1–F4) completed with evidence in `.omo/evidence/`. Pre-existing auth-token and landing-overflow issues resolved in `b7e08ce`. Deployed to remote `main`; local Docker rebuild skipped (apt dep `tesseract-ocr-vie` hung; out of scope).
 
 ## Success criteria
 - `/` is public and `/dashboard` remains protected under the migrated Proxy.

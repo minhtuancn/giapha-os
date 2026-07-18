@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 
 import { Settings2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import UserPreferencesForm from "@/components/UserPreferencesForm";
 export default function PreferencesPage() {
+  const t = useTranslations("preferences");
   const [loading, setLoading] = useState(true);
   const [persons, setPersons] = useState<any[]>([]);
   const [branches, setBranches] = useState<any[]>([]);
@@ -65,15 +67,15 @@ export default function PreferencesPage() {
         <div className="flex items-center gap-3">
           <Settings2 className="size-6 text-amber-600" />
           <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900">Tùy chọn cá nhân</h1>
-            <p className="text-sm text-stone-500 mt-0.5">Lưu chế độ xem mặc định cho tài khoản của bạn</p>
+            <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
+            <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
           </div>
         </div>
         <div className="text-center py-8">
           <div className="inline-block">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
           </div>
-          <p className="text-sm text-stone-500 mt-3">Đang tải dữ liệu...</p>
+          <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
         </div>
       </div>
     );
@@ -85,8 +87,8 @@ export default function PreferencesPage() {
         <div className="flex items-center gap-3">
           <Settings2 className="size-6 text-amber-600" />
           <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900">Tùy chọn cá nhân</h1>
-            <p className="text-sm text-stone-500 mt-0.5">Lưu chế độ xem mặc định cho tài khoản của bạn</p>
+            <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
+            <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
           </div>
         </div>
         <div className="text-center py-8 bg-red-50 border border-red-200 rounded-lg p-4">
@@ -95,7 +97,7 @@ export default function PreferencesPage() {
             onClick={() => window.location.reload()}
             className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
           >
-            Thử lại
+            {t("retry")}
           </button>
         </div>
       </div>
@@ -107,8 +109,8 @@ export default function PreferencesPage() {
       <div className="flex items-center gap-3">
         <Settings2 className="size-6 text-amber-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Tùy chọn cá nhân</h1>
-          <p className="text-sm text-stone-500 mt-0.5">Lưu chế độ xem mặc định cho tài khoản của bạn</p>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
+          <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
         </div>
       </div>
 

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ChevronDown, ChevronRight, RefreshCw, Trash2, Edit2, Plus, X, Check, MapPin } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { addCommune, updateCommune, deleteCommune, importFromAPI } from "./actions";
 
 interface Province { id: number; name: string; code: string }
@@ -13,13 +14,8 @@ interface Props {
   countMap:  Record<number, number>;
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  phuong: "Phường",
-  xa: "Xã",
-  "thi-tran": "Thị trấn",
-};
-
 export default function AdminUnitsClient({ provinces, communes, countMap }: Props) {
+  const t = useTranslations("admin");
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [editId, setEditId] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
@@ -61,7 +57,7 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
   }
 
   function handleDelete(id: number) {
-    if (!confirm("Xoá xã/phường này?")) return;
+    if (!confirm(t("adminUnits.confirmDelete"))) return;
     startTransition(() => deleteCommune(id));
   }
 
@@ -79,8 +75,8 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
     setImportMsg(null);
     startTransition(async () => {
       const result = await importFromAPI();
-      if (result.error) setImportMsg(`Lỗi: ${result.error}`);
-      else setImportMsg(`Đã nhập ${result.imported} xã/phường`);
+      if (result.error) setImportMsg(t("adminUnits.importError", { error: result.error }));
+      else setImportMsg(t("adminUnits.importSuccess", { count: result.imported }));
     });
   }
 
@@ -90,10 +86,10 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 flex items-center gap-2">
             <MapPin className="size-6 text-amber-600" />
-            Đơn vị hành chính
+            {t("adminUnits.title")}
           </h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            {(provinces ?? []).length} tỉnh · {(communes ?? []).length} xã/phường
+            {t("adminUnits.summary", { provinces: provinces.length, communes: communes.length })}
           </p>
         </div>
         <button
@@ -102,7 +98,7 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
           className="flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50 transition-colors"
         >
           <RefreshCw className={`size-4 ${isPending ? "animate-spin" : ""}`} />
-          Nhập từ API
+          {t("adminUnits.importFromApi")}
         </button>
       </div>
 
@@ -130,7 +126,7 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
                   <span className="text-sm font-medium text-stone-800">{prov.name}</span>
                   <span className="text-xs text-stone-400">({prov.code})</span>
                 </div>
-                <span className="text-xs text-stone-500">{count} xã/phường</span>
+                <span className="text-xs text-stone-500">{t("adminUnits.communeCount", { count })}</span>
               </button>
 
               {isOpen && (
@@ -149,9 +145,9 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
                             onChange={(e) => setEditType(e.target.value as any)}
                             className="rounded border border-stone-300 px-2 py-1 text-sm"
                           >
-                            <option value="xa">Xã</option>
-                            <option value="phuong">Phường</option>
-                            <option value="thi-tran">Thị trấn</option>
+                            <option value="xa">{t("adminUnits.types.xa")}</option>
+                            <option value="phuong">{t("adminUnits.types.phuong")}</option>
+                            <option value="thi-tran">{t("adminUnits.types.thiTran")}</option>
                           </select>
                           <button onClick={handleSaveEdit} disabled={isPending} className="text-green-600 hover:text-green-800">
                             <Check className="size-4" />
@@ -163,7 +159,7 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
                       ) : (
                         <>
                           <span className="text-sm text-stone-700">
-                            <span className="text-xs text-stone-400 mr-1">{TYPE_LABELS[c.type] ?? c.type}</span>
+                            <span className="text-xs text-stone-400 mr-1">{t(`adminUnits.types.${c.type === "thi-tran" ? "thiTran" : c.type}`)}</span>
                             {c.name}
                           </span>
                           <div className="flex items-center gap-1">
@@ -182,13 +178,13 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
                   {addProvince === prov.id ? (
                     <div className="flex items-center gap-2 px-8 py-2">
                       <input
-                        placeholder="Tên"
+                        placeholder={t("adminUnits.namePlaceholder")}
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
                         className="flex-1 rounded border border-stone-300 px-2 py-1 text-sm"
                       />
                       <input
-                        placeholder="code"
+                        placeholder={t("adminUnits.codePlaceholder")}
                         value={newCode}
                         onChange={(e) => setNewCode(e.target.value)}
                         className="w-36 rounded border border-stone-300 px-2 py-1 text-sm"
@@ -198,9 +194,9 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
                         onChange={(e) => setNewType(e.target.value as any)}
                         className="rounded border border-stone-300 px-2 py-1 text-sm"
                       >
-                        <option value="xa">Xã</option>
-                        <option value="phuong">Phường</option>
-                        <option value="thi-tran">Thị trấn</option>
+                        <option value="xa">{t("adminUnits.types.xa")}</option>
+                        <option value="phuong">{t("adminUnits.types.phuong")}</option>
+                        <option value="thi-tran">{t("adminUnits.types.thiTran")}</option>
                       </select>
                       <button onClick={() => handleAdd(prov.id)} disabled={isPending || !newName || !newCode} className="text-amber-600 hover:text-amber-800 disabled:opacity-40">
                         <Check className="size-4" />
@@ -211,7 +207,7 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
                     </div>
                   ) : (
                     <button onClick={() => setAddProvince(prov.id)} className="flex items-center gap-1 px-8 py-2 text-xs text-stone-400 hover:text-amber-600 w-full">
-                      <Plus className="size-3" /> Thêm xã/phường
+                      <Plus className="size-3" /> {t("adminUnits.addCommune")}
                     </button>
                   )}
                 </div>

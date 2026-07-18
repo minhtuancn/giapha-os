@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { apiClient } from "@/utils/api/client";
 import LineageManager from "@/components/LineageManager";
 
 export default function LineagePage() {
+  const t = useTranslations("lineage");
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +25,7 @@ export default function LineagePage() {
         const meRes = await apiClient.get("/api/v1/me");
         const userRole = (meRes.data as any)?.profile?.role;
         if (userRole !== "admin") {
-          setError("Bạn cần quyền Quản trị viên để truy cập trang này.");
+          setError(t("adminRequired"));
           return;
         }
         setIsAdmin(true);
@@ -52,18 +54,18 @@ export default function LineagePage() {
     };
 
     fetchData();
-  }, [router]);
+  }, [router, t]);
 
   if (loading) {
     return (
       <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
         <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
           <div className="mb-8">
-            <h1 className="title">Thứ tự gia phả</h1>
+            <h1 className="title">{t("title")}</h1>
           </div>
           <div className="text-center py-8">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-            <p className="text-sm text-stone-500 mt-3">Đang tải dữ liệu gia phả...</p>
+            <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
           </div>
         </div>
       </main>
@@ -75,7 +77,7 @@ export default function LineagePage() {
       <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
         <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
           <div className="mb-8">
-            <h1 className="title">Thứ tự gia phả</h1>
+            <h1 className="title">{t("title")}</h1>
           </div>
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
             <p className="text-sm text-red-700">{error}</p>
@@ -83,7 +85,7 @@ export default function LineagePage() {
               onClick={() => window.location.reload()}
               className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
             >
-              Thử lại
+              {t("retry")}
             </button>
           </div>
         </div>
@@ -100,13 +102,9 @@ export default function LineagePage() {
       <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="title">Thứ tự gia phả</h1>
+          <h1 className="title">{t("title")}</h1>
           <p className="text-stone-500 dark:text-stone-400 mt-2 text-sm sm:text-base max-w-2xl">
-            Tự động tính toán và cập nhật{" "}
-            <strong className="text-stone-700 dark:text-stone-200">thế hệ</strong> (đời thứ mấy tính
-            từ tổ) và <strong className="text-stone-700 dark:text-stone-200">thứ tự sinh</strong>{" "}
-            (con trưởng, con thứ…) cho tất cả thành viên. Xem preview trước khi
-            áp dụng.
+            {t("description")}
           </p>
         </div>
 
@@ -117,12 +115,10 @@ export default function LineagePage() {
               <span className="text-2xl">🌳</span>
               <div>
                 <h3 className="font-bold text-stone-800 text-sm mb-1">
-                  Thế hệ (Generation)
+                  {t("generation.title")}
                 </h3>
                 <p className="text-stone-500 dark:text-stone-400 text-xs leading-relaxed">
-                  Dùng thuật toán BFS từ các tổ tiên gốc (người chưa có thông
-                  tin bố/mẹ trong hệ thống). Tổ tiên = Đời 1, con = Đời 2, cháu
-                  = Đời 3... Con dâu/rể kế thừa đời của người bạn đời.
+                  {t("generation.description")}
                 </p>
               </div>
             </div>
@@ -132,12 +128,10 @@ export default function LineagePage() {
               <span className="text-2xl">👶</span>
               <div>
                 <h3 className="font-bold text-stone-800 text-sm mb-1">
-                  Thứ tự sinh (Birth Order)
+                  {t("birthOrder.title")}
                 </h3>
                 <p className="text-stone-500 dark:text-stone-400 text-xs leading-relaxed">
-                  Trong danh sách anh/chị/em cùng cha, sắp xếp theo năm sinh
-                  tăng dần và gán số thứ tự 1, 2, 3... Con dâu/rể không được
-                  tính thứ tự.
+                  {t("birthOrder.description")}
                 </p>
               </div>
             </div>

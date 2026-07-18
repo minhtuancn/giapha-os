@@ -18,6 +18,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import { useTranslations } from "next-intl";
 
 interface DayBucket   { date: string; count: number }
 interface MonthBucket { month: string; count: number }
@@ -38,6 +39,7 @@ const PIE_COLORS: Record<string, string> = {
 const PIE_FALLBACK = "#94a3b8";
 
 export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
+  const t = useTranslations("admin");
   const { aiByDay, usersByMonth, reminderStatus, familiesByMonth } = data;
 
   return (
@@ -45,7 +47,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
       {/* 1. AI Requests by Day */}
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-stone-700 mb-4">
-          AI Requests — Last 30 Days
+          {t("analytics.charts.aiRequests")}
         </h2>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={aiByDay} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
@@ -58,9 +60,9 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
             <YAxis tick={{ fontSize: 11, fill: "#78716c" }} allowDecimals={false} />
             <Tooltip
               contentStyle={{ fontSize: 12, borderRadius: 8 }}
-              labelFormatter={(l) => `Date: ${l}`}
+              labelFormatter={(label) => t("analytics.charts.date", { date: label })}
             />
-            <Bar dataKey="count" fill="#d97706" radius={[3, 3, 0, 0]} name="Requests" />
+            <Bar dataKey="count" fill="#d97706" radius={[3, 3, 0, 0]} name={t("analytics.charts.requests")} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -68,7 +70,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
       {/* 2. User Growth by Month */}
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-stone-700 mb-4">
-          New Users — Last 12 Months
+          {t("analytics.charts.newUsers")}
         </h2>
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={usersByMonth} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
@@ -86,7 +88,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
               stroke="#0284c7"
               strokeWidth={2}
               dot={{ r: 3 }}
-              name="New Users"
+              name={t("analytics.charts.newUsersLegend")}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -95,7 +97,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
       {/* 3. Reminder Status Pie */}
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-stone-700 mb-4">
-          Reminder Status — Last 30 Days
+          {t("analytics.charts.reminderStatus")}
         </h2>
         <ResponsiveContainer width="100%" height={220}>
           <PieChart>
@@ -131,7 +133,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
       {/* 4. Families Created by Month */}
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-stone-700 mb-4">
-          Families Created — Last 12 Months
+          {t("analytics.charts.familiesCreated")}
         </h2>
         <ResponsiveContainer width="100%" height={220}>
           <AreaChart data={familiesByMonth} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
@@ -155,7 +157,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
               stroke="#7c3aed"
               strokeWidth={2}
               fill="url(#familiesGrad)"
-              name="Families"
+              name={t("analytics.charts.familiesLegend")}
             />
           </AreaChart>
         </ResponsiveContainer>

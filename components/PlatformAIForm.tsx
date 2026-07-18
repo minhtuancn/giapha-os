@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, ExternalLink } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type PlatformProvider = "openai" | "anthropic" | "openrouter" | "custom";
 
-const PROVIDER_OPTIONS: { value: PlatformProvider; label: string }[] = [
-  { value: "openai", label: "OpenAI" },
-  { value: "anthropic", label: "Anthropic (Claude)" },
-  { value: "openrouter", label: "OpenRouter" },
-  { value: "custom", label: "Custom / LiteLLM" },
+const PROVIDER_OPTIONS: { value: PlatformProvider; labelKey: string }[] = [
+  { value: "openai", labelKey: "platformAi.providers.openai" },
+  { value: "anthropic", labelKey: "platformAi.providers.anthropic" },
+  { value: "openrouter", labelKey: "platformAi.providers.openrouter" },
+  { value: "custom", labelKey: "platformAi.providers.custom" },
 ];
 
 const DEFAULT_BASE_URLS: Record<PlatformProvider, string> = {
@@ -44,6 +45,7 @@ export default function PlatformAIForm({
   initialModel,
   initialBaseUrl,
 }: PlatformAIFormProps) {
+  const t = useTranslations("admin");
   function detectProvider(baseUrl: string): PlatformProvider {
     if (baseUrl.includes("anthropic")) return "anthropic";
     if (baseUrl.includes("openrouter")) return "openrouter";
@@ -92,9 +94,9 @@ export default function PlatformAIForm({
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || json.error) {
-        setError(json.error ?? "Lưu thất bại.");
+        setError(json.error ?? t("platformAi.saveFailed"));
       } else {
-        setSuccess("✅ Đã lưu cài đặt platform AI.");
+        setSuccess(t("platformAi.saveSuccess"));
       }
     } catch (e) {
       setError(String(e));
@@ -107,11 +109,11 @@ export default function PlatformAIForm({
 
   return (
     <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-5 shadow-sm">
-      <h2 className="font-semibold text-stone-800 text-sm">Cấu hình API Key mặc định</h2>
+      <h2 className="font-semibold text-stone-800 text-sm">{t("platformAi.title")}</h2>
 
       {/* Provider */}
       <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">AI Provider</label>
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">{t("platformAi.provider")}</label>
         <select
           value={provider}
           onChange={(e) => handleProviderChange(e.target.value as PlatformProvider)}
@@ -119,7 +121,7 @@ export default function PlatformAIForm({
         >
           {PROVIDER_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              {opt.label}
+              {t(opt.labelKey)}
             </option>
           ))}
         </select>
@@ -127,7 +129,7 @@ export default function PlatformAIForm({
 
       {/* API Key */}
       <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">API Key</label>
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">{t("platformAi.apiKey")}</label>
         <div className="relative">
           <input
             type={showKey ? "text" : "password"}
@@ -140,14 +142,14 @@ export default function PlatformAIForm({
             type="button"
             onClick={() => setShowKey((v) => !v)}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
-            aria-label={showKey ? "Ẩn key" : "Hiện key"}
+            aria-label={t(showKey ? "platformAi.hideKey" : "platformAi.showKey")}
           >
             {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         </div>
         {keyLink && (
           <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-            Lấy key tại{" "}
+            {t("platformAi.getKeyAt")} {" "}
             <a
               href={keyLink.url}
               target="_blank"
@@ -162,7 +164,7 @@ export default function PlatformAIForm({
 
       {/* Model */}
       <div>
-        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">Model</label>
+        <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">{t("platformAi.model")}</label>
         <input
           type="text"
           value={model}
@@ -175,7 +177,7 @@ export default function PlatformAIForm({
       {/* Custom base URL */}
       {showBaseUrl && (
         <div>
-          <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">Base URL</label>
+          <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">{t("platformAi.baseUrl")}</label>
           <input
             type="url"
             value={baseUrl}
@@ -206,7 +208,7 @@ export default function PlatformAIForm({
         className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-        Lưu cài đặt
+        {t("platformAi.saveSettings")}
       </button>
     </div>
   );

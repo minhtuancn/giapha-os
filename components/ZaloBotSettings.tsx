@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ExternalLink, Copy, CheckCircle2, Loader2, Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface ZaloBotConfig {
   id?: string;
@@ -19,6 +20,7 @@ interface ZaloBotSettingsProps {
 }
 
 export default function ZaloBotSettings({ branchId, branchName, initialBot }: ZaloBotSettingsProps) {
+  const t = useTranslations("admin");
   const [accessToken, setAccessToken] = useState(initialBot?.bot_token ?? "");
   const [oaId, setOaId] = useState(initialBot?.zalo_oa_id ?? "");
   const [chatId, setChatId] = useState(initialBot?.chat_id ?? "");
@@ -52,9 +54,9 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || json.error) {
-        setError(json.error ?? "Đã xảy ra lỗi không xác định.");
+        setError(json.error ?? t("zalo.errors.unknown"));
       } else {
-        setSuccess("✅ Đã lưu cấu hình Zalo OA thành công.");
+        setSuccess(t("zalo.success.saved"));
       }
     } catch (e) {
       setError(String(e));
@@ -78,38 +80,39 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
             Z
           </div>
           <div>
-            <h2 className="font-semibold text-stone-800 dark:text-stone-100">Zalo OA Bot</h2>
+            <h2 className="font-semibold text-stone-800 dark:text-stone-100">{t("zalo.title")}</h2>
             <p className="text-xs text-stone-500 dark:text-stone-400">{branchName}</p>
           </div>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">Zalo OA ID</label>
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">{t("zalo.oaId.label")}</label>
             <input
               type="text"
               value={oaId}
               onChange={(e) => setOaId(e.target.value)}
-              placeholder="Nhập Zalo OA ID"
+              placeholder={t("zalo.oaId.placeholder")}
               className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-              Access Token
+              {t("zalo.accessToken.label")}
             </label>
             <div className="relative">
               <input
                 type={showToken ? "text" : "password"}
                 value={accessToken}
                 onChange={(e) => setAccessToken(e.target.value)}
-                placeholder="Zalo OA Access Token"
+                placeholder={t("zalo.accessToken.placeholder")}
                 className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
               />
               <button
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
+                aria-label={showToken ? t("zalo.accessToken.hide") : t("zalo.accessToken.show")}
                 className="absolute right-2 top-2 text-stone-400 hover:text-stone-600"
               >
                 {showToken ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -119,13 +122,13 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
 
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-              User ID mặc định (để test)
+              {t("zalo.chatId.label")}
             </label>
             <input
               type="text"
               value={chatId}
               onChange={(e) => setChatId(e.target.value)}
-              placeholder="Zalo user_id để nhận thông báo"
+              placeholder={t("zalo.chatId.placeholder")}
               className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
             />
           </div>
@@ -133,7 +136,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
           {/* Webhook URL */}
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-              Webhook URL
+              {t("zalo.webhookUrl")}
             </label>
             <div className="flex items-center gap-2">
               <code className="flex-1 truncate rounded-lg bg-stone-50 border border-stone-200 dark:border-stone-700 px-3 py-2 text-xs text-stone-700 dark:text-stone-200">
@@ -148,11 +151,11 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
                 ) : (
                   <Copy className="size-3.5" />
                 )}
-                {copied ? "Copied" : "Copy"}
+                {copied ? t("zalo.actions.copied") : t("zalo.actions.copy")}
               </button>
             </div>
             <p className="mt-1 text-xs text-stone-400">
-              Dán URL này vào phần Webhook trong Zalo Developer Portal
+              {t("zalo.webhookHelp")}
             </p>
           </div>
         </div>
@@ -164,7 +167,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
           >
             {loading ? <Loader2 className="size-3.5 animate-spin" /> : null}
-            Lưu cấu hình
+            {t("zalo.actions.save")}
           </button>
           <a
             href="https://developers.zalo.me/docs/api/official-account-api"
@@ -173,7 +176,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
             className="flex items-center gap-1.5 text-sm text-stone-500 dark:text-stone-400 hover:text-blue-600 transition-colors"
           >
             <ExternalLink className="size-3.5" />
-            Zalo Developer Portal
+            {t("zalo.developerPortal")}
           </a>
         </div>
 
@@ -190,12 +193,12 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
       </div>
 
       <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800 space-y-1">
-        <p className="font-medium">Lưu ý Zalo OA</p>
+        <p className="font-medium">{t("zalo.notes.title")}</p>
         <ul className="list-disc list-inside space-y-0.5 text-blue-700 text-xs">
-          <li>Zalo OA chỉ gửi được tin nhắn tới người dùng đã quan tâm (follow) OA.</li>
-          <li>Access Token có thời hạn — cần refresh định kỳ qua Zalo OAuth.</li>
+          <li>{t("zalo.notes.followOnly")}</li>
+          <li>{t("zalo.notes.tokenRefresh")}</li>
           <li>
-            Đăng ký Zalo OA tại{" "}
+            {t("zalo.notes.registerAt")} {" "}
             <a
               href="https://oa.zalo.me"
               target="_blank"
@@ -205,7 +208,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
               oa.zalo.me
             </a>
           </li>
-          <li>ZALO_APP_ID cần được cấu hình trong biến môi trường để refresh token.</li>
+          <li>{t("zalo.notes.appId")}</li>
         </ul>
       </div>
     </div>

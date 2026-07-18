@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
 interface Props {
   invitations: Invitation[];
@@ -27,6 +28,8 @@ const EMPTY_FORM = {
 };
 
 export default function InvitationManager({ invitations: init, branches, baseUrl }: Props) {
+  const t = useTranslations("invitations");
+  const locale = useLocale();
   const [invitations, setInvitations] = useState<Invitation[]>(init);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -63,7 +66,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       setShowForm(false);
       setForm(EMPTY_FORM);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Lỗi không xác định");
+      setError(err instanceof Error ? err.message : t("unknownError"));
     } finally {
       setSaving(false);
     }
@@ -97,7 +100,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
           className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-colors shadow-sm"
         >
           {showForm ? <X className="size-4" /> : <Plus className="size-4" />}
-          {showForm ? "Hủy" : "Tạo link mời"}
+          {showForm ? t("cancel") : t("createLink")}
         </button>
       </div>
 
@@ -107,19 +110,19 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
           onSubmit={handleCreate}
           className="bg-white dark:bg-stone-800 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4"
         >
-          <h3 className="font-semibold text-stone-800 mb-2">Tạo link mời mới</h3>
+          <h3 className="font-semibold text-stone-800 mb-2">{t("createTitle")}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {branches.length > 0 && (
               <div>
                 <label className="block text-xs font-semibold text-stone-600 mb-1">
-                  Chi nhánh
+                  {t("branch")}
                 </label>
                 <select
                   value={form.branch_id ?? ""}
                   onChange={(e) => setForm((f) => ({ ...f, branch_id: e.target.value || null }))}
                   className={inputCls}
                 >
-                  <option value="">Không gán chi nhánh</option>
+                  <option value="">{t("noBranch")}</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
@@ -128,32 +131,32 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
             )}
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Quyền hạn
+                {t("role")}
               </label>
               <select
                 value={form.role}
                 onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as "member" | "editor" }))}
                 className={inputCls}
               >
-                <option value="member">Thành viên</option>
-                <option value="editor">Biên tập viên</option>
+                <option value="member">{t("member")}</option>
+                <option value="editor">{t("editor")}</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Email (tuỳ chọn)
+                {t("emailOptional")}
               </label>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                 className={inputCls}
-                placeholder="Chỉ mời đúng email này"
+                placeholder={t("emailPlaceholder")}
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Số lượt dùng tối đa
+                {t("maxUses")}
               </label>
               <input
                 type="number"
@@ -166,7 +169,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Hết hạn sau (ngày)
+                {t("expiresAfterDays")}
               </label>
               <input
                 type="number"
@@ -174,7 +177,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                 value={form.expires_days ?? ""}
                 onChange={(e) => setForm((f) => ({ ...f, expires_days: e.target.value ? Number(e.target.value) : null }))}
                 className={inputCls}
-                placeholder="Không giới hạn"
+                placeholder={t("unlimited")}
               />
             </div>
           </div>
@@ -189,14 +192,14 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
               onClick={() => setShowForm(false)}
               className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
             >
-              Hủy
+              {t("cancel")}
             </button>
             <button
               type="submit"
               disabled={saving}
               className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors disabled:opacity-60"
             >
-              {saving ? "Đang tạo..." : "Tạo link mời"}
+              {saving ? t("creating") : t("createLink")}
             </button>
           </div>
         </form>
@@ -206,7 +209,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       {invitations.length === 0 ? (
         <div className="text-center py-12 text-stone-400">
           <Link2 className="size-10 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">Chưa có link mời nào.</p>
+          <p className="font-medium">{t("empty")}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -235,7 +238,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                             : "bg-stone-50 text-stone-500 border-stone-200"
                         }`}
                       >
-                        {isExpired ? "Hết hạn" : isFull ? "Đầy lượt" : "Đang hoạt động"}
+                        {isExpired ? t("expired") : isFull ? t("full") : t("active")}
                       </span>
                       <span className="text-xs text-stone-500 capitalize">{inv.role}</span>
                       {inv.email && (
@@ -248,9 +251,9 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                       {link}
                     </p>
                     <p className="text-xs text-stone-400 mt-1">
-                      {inv.uses_count}/{inv.max_uses} lượt dùng
+                      {t("uses", { used: inv.uses_count, total: inv.max_uses })}
                       {inv.expires_at &&
-                        ` · Hết hạn: ${new Date(inv.expires_at).toLocaleDateString("vi-VN")}`}
+                        t("expiresAt", { date: new Date(inv.expires_at).toLocaleDateString(locale) })}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -263,7 +266,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                       ) : (
                         <Copy className="size-3.5" />
                       )}
-                      {copiedToken === inv.token ? "Đã copy" : "Copy link"}
+                      {copiedToken === inv.token ? t("copied") : t("copyLink")}
                     </button>
                     <button
                       onClick={() => handleDelete(inv.id)}

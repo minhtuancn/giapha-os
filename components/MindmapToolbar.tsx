@@ -1,4 +1,5 @@
 import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import BaseToolbar, { BaseToolbarProps } from "./BaseToolbar";
 
 interface MindmapToolbarProps extends BaseToolbarProps {
@@ -9,6 +10,7 @@ export default function MindmapToolbar({
   setExpandSignal,
   ...baseProps
 }: MindmapToolbarProps) {
+  const t = useTranslations("tree");
   return (
     <BaseToolbar {...baseProps}>
       {/* Expand/Collapse Controls */}
@@ -16,18 +18,18 @@ export default function MindmapToolbar({
         <button
           onClick={() => setExpandSignal({ type: "collapse", ts: Date.now() })}
           className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium"
-          title="Thu gọn tất cả"
+          title={t("toolbar.collapseAll")}
         >
           <ChevronsDownUp className="size-4" />
-          <span className="hidden sm:inline text-xs sm:text-sm">Thu gọn</span>
+          <span className="hidden sm:inline text-xs sm:text-sm">{t("toolbar.collapse")}</span>
         </button>
         <button
           onClick={() => setExpandSignal({ type: "expand", ts: Date.now() })}
           className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium border-r border-stone-200/50 dark:border-stone-700/50"
-          title="Mở rộng tất cả"
+          title={t("toolbar.expandAll")}
         >
           <ChevronsUpDown className="size-4" />
-          <span className="hidden sm:inline text-xs sm:text-sm">Mở rộng</span>
+          <span className="hidden sm:inline text-xs sm:text-sm">{t("toolbar.expand")}</span>
         </button>
       </div>
     </BaseToolbar>

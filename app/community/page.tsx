@@ -3,8 +3,10 @@ import { getProfile } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Search, Users } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 export default async function CommunityPage() {
+  const t = await getTranslations("community");
   const profile = await getProfile();
   if (!profile) redirect("/login");
 
@@ -22,10 +24,10 @@ export default async function CommunityPage() {
     <div className="max-w-6xl mx-auto py-8 px-4 sm:px-6 space-y-8">
       <div>
         <h1 className="text-3xl font-serif font-bold text-slate-900 dark:text-slate-100">
-          Cộng đồng dòng họ
+          {t("publicTitle")}
         </h1>
         <p className="text-slate-500 mt-1">
-          Khám phá và kết nối với các dòng họ trên toàn quốc
+          {t("publicDescription")}
         </p>
       </div>
 
@@ -33,25 +35,25 @@ export default async function CommunityPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-slate-400" />
         <input
           type="text"
-          placeholder="Tìm kiếm dòng họ..."
+          placeholder={t("searchPlaceholder")}
           readOnly
           className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all"
         />
-        <p className="text-xs text-slate-400 mt-1">Tính năng đang phát triển</p>
+        <p className="text-xs text-slate-400 mt-1">{t("inDevelopment")}</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-blue-100 dark:border-slate-700 text-center">
           <div className="text-2xl font-bold text-blue-600">{familyCount}</div>
-          <div className="text-xs text-slate-500 mt-1">Dòng họ</div>
+          <div className="text-xs text-slate-500 mt-1">{t("families")}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-blue-100 dark:border-slate-700 text-center">
           <div className="text-2xl font-bold text-blue-600">∞</div>
-          <div className="text-xs text-slate-500 mt-1">Thành viên kết nối</div>
+          <div className="text-xs text-slate-500 mt-1">{t("connectedMembers")}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-blue-100 dark:border-slate-700 text-center col-span-2 sm:col-span-1">
           <div className="text-2xl font-bold text-blue-600">{families?.filter((f: any) => f.founder_name).length ?? 0}</div>
-          <div className="text-xs text-slate-500 mt-1">Có người sáng lập</div>
+          <div className="text-xs text-slate-500 mt-1">{t("withFounder")}</div>
         </div>
       </div>
 
@@ -69,17 +71,17 @@ export default async function CommunityPage() {
                 {fam.region && <div className="text-xs text-slate-400">{fam.region}</div>}
               </div>
               {fam.founder_name && (
-                <div className="text-xs text-slate-500">Sáng lập: {fam.founder_name}</div>
+                <div className="text-xs text-slate-500">{t("founder", { name: fam.founder_name })}</div>
               )}
               <div className="flex gap-2">
                 <button className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-blue-500 hover:bg-blue-600 rounded-lg transition-colors">
-                  Kết nối
+                  {t("connect")}
                 </button>
                 <Link
                   href={`/community/${fam.family_id}`}
                   className="flex-1 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 rounded-lg transition-colors text-center"
                 >
-                  Xem
+                  {t("view")}
                 </Link>
               </div>
             </div>
@@ -90,8 +92,8 @@ export default async function CommunityPage() {
       {(!families || families.length === 0) && (
         <div className="text-center py-12">
           <Users className="size-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-400">Chưa có dòng họ công khai nào.</p>
-          <p className="text-xs text-slate-300 mt-1">Hãy kích hoạt &quot;Hiển thị công khai&quot; trong cài đặt dòng họ của bạn.</p>
+          <p className="text-slate-400">{t("publicEmpty")}</p>
+          <p className="text-xs text-slate-300 mt-1">{t("publicEmptyHelp")}</p>
         </div>
       )}
     </div>

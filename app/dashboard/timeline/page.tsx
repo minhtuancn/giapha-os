@@ -6,9 +6,11 @@ import { apiClient } from "@/utils/api/client";
 import TimelineList, { TimelineEvent } from "@/components/TimelineList";
 import ActivityFeed from "@/components/ActivityFeed";
 import { GitCommitVertical } from "lucide-react";
-import { ActivityFeedItem } from "@/types";
+import { useTranslations } from "next-intl";
+import type { ActivityFeedItem } from "@/types";
 
 export default function TimelinePage() {
+  const t = useTranslations("timeline");
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export default function TimelinePage() {
             type: "birth",
             personId: p.id,
             personName: p.full_name,
-            detail: "Năm sinh",
+            detail: t("birthYear"),
             generation: p.generation ?? undefined,
           });
         }
@@ -64,7 +66,7 @@ export default function TimelinePage() {
             type: "death",
             personId: p.id,
             personName: p.full_name,
-            detail: "Năm mất",
+            detail: t("deathYear"),
             generation: p.generation ?? undefined,
           });
         }
@@ -109,7 +111,7 @@ export default function TimelinePage() {
     };
 
     fetchData();
-  }, [router]);
+  }, [router, t]);
 
   if (loading) {
     return (
@@ -117,7 +119,7 @@ export default function TimelinePage() {
         <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
           <div className="text-center py-8">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-            <p className="text-sm text-stone-500 mt-3">Đang tải dòng thời gian...</p>
+            <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
           </div>
         </div>
       </main>
@@ -134,7 +136,7 @@ export default function TimelinePage() {
               onClick={() => window.location.reload()}
               className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
             >
-              Thử lại
+              {t("retry")}
             </button>
           </div>
         </div>
@@ -149,10 +151,10 @@ export default function TimelinePage() {
         <div className="mb-8">
           <h1 className="title flex items-center gap-2">
             <GitCommitVertical className="size-6 text-stone-600" />
-            Dòng Thời Gian Gia Đình
+            {t("title")}
           </h1>
           <p className="text-stone-500 mt-2 text-sm sm:text-base">
-            Toàn bộ các sự kiện quan trọng trong gia đình theo trình tự thời gian.
+            {t("description")}
           </p>
         </div>
 
@@ -163,7 +165,7 @@ export default function TimelinePage() {
           <div className="mt-12">
             <h2 className="text-xl font-serif font-bold text-stone-700 mb-4 flex items-center gap-2">
               <span className="w-8 h-px bg-stone-300 rounded-full" />
-              Hoạt động gần đây
+              {t("recentActivity")}
             </h2>
             <ActivityFeed items={activityFeed} />
           </div>

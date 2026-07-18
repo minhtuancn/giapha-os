@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 
 interface RichNoteEditorProps {
   value: string;
@@ -11,9 +12,11 @@ interface RichNoteEditorProps {
 export default function RichNoteEditor({
   value,
   onChange,
-  placeholder = "Thêm thông tin bổ sung, tiểu sử...",
+  placeholder,
 }: RichNoteEditorProps) {
+  const t = useTranslations("featureUi");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const resolvedPlaceholder = placeholder ?? t("richNotePlaceholder");
 
   function insertAtCursor(before: string, after: string, defaultText: string) {
     const ta = textareaRef.current;
@@ -77,39 +80,39 @@ export default function RichNoteEditor({
       <div className="flex items-center gap-1.5 px-3 py-2 border-b border-stone-200 dark:border-stone-700 bg-stone-50/80">
         <button
           type="button"
-          title="Đậm (Bold)"
+          title={t("richNoteBoldTitle")}
           className={toolbarBtn}
           onMouseDown={(e) => {
             e.preventDefault();
-            insertAtCursor("**", "**", "văn bản đậm");
+            insertAtCursor("**", "**", t("richNoteBoldDefault"));
           }}
         >
           <strong>B</strong>
         </button>
         <button
           type="button"
-          title="Nghiêng (Italic)"
+          title={t("richNoteItalicTitle")}
           className={toolbarBtn}
           onMouseDown={(e) => {
             e.preventDefault();
-            insertAtCursor("*", "*", "văn bản nghiêng");
+            insertAtCursor("*", "*", t("richNoteItalicDefault"));
           }}
         >
           <em>I</em>
         </button>
         <button
           type="button"
-          title="Mục danh sách (List item)"
+          title={t("richNoteListTitle")}
           className={toolbarBtn}
           onMouseDown={(e) => {
             e.preventDefault();
             insertListItem();
           }}
         >
-          • Danh sách
+          • {t("richNoteList")}
         </button>
         <span className="ml-auto text-[11px] text-stone-400 leading-none">
-          Hỗ trợ Markdown
+          {t("richNoteMarkdownHelp")}
         </span>
       </div>
 
@@ -119,14 +122,14 @@ export default function RichNoteEditor({
         rows={4}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        aria-label={placeholder || "Ghi chú"}
+        placeholder={resolvedPlaceholder}
+        aria-label={placeholder ?? t("richNoteAriaLabel")}
         className="w-full resize-none bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 text-sm px-4 py-3 outline-none!"
       />
 
       {/* Footer: character count */}
       <div className="flex justify-end px-3 py-1.5 border-t border-stone-100 bg-stone-50/50">
-        <span className="text-[11px] text-stone-400">{value.length} ký tự</span>
+        <span className="text-[11px] text-stone-400">{t("characterCount", { count: value.length })}</span>
       </div>
     </div>
   );

@@ -7,17 +7,9 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getClientStorage } from "@/lib/storage/client";
 import PanoramaViewer from "@/components/PanoramaViewer";
+import { useTranslations } from "next-intl";
 
-const PHOTO_TAGS = [
-  { value: "current",      label: "Hiện tại" },
-  { value: "construction", label: "Xây dựng" },
-  { value: "front",        label: "Mặt trước" },
-  { value: "side",         label: "Mặt bên" },
-  { value: "aerial",       label: "Toàn cảnh" },
-  { value: "exhumation",   label: "Cải táng" },
-  { value: "detail",       label: "Chi tiết" },
-  { value: "other",        label: "Khác" },
-] as const;
+const PHOTO_TAGS = ["current", "construction", "front", "side", "aerial", "exhumation", "detail", "other"] as const;
 
 interface GravePhotoWithUrl extends GravePhoto {
   publicUrl: string;
@@ -36,6 +28,7 @@ export default function GravePhotoGallery({
   panoramaUrl,
   onPanoramaChange,
 }: GravePhotoGalleryProps) {
+  const t = useTranslations("graves");
   const storage = getClientStorage();
 
   const [photos, setPhotos] = useState<GravePhotoWithUrl[]>([]);
@@ -56,7 +49,7 @@ export default function GravePhotoGallery({
       const response = await apiClient.get(`/api/v1/graves/${graveId}/photos?limit=1000`);
       
       if (response.error) {
-        throw new Error(response.error.message || "Không thể tải ảnh mộ.");
+        throw new Error(response.error.message || t("errors.loadPhoto"));
       }
 
       const data = (response.data as any)?.photos || [];
@@ -66,11 +59,11 @@ export default function GravePhotoGallery({
       }));
       setPhotos(withUrls);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không thể tải ảnh mộ.");
+      setError(e instanceof Error ? e.message : t("errors.loadPhoto"));
     } finally {
       setLoading(false);
     }
-  }, [graveId, storage]);
+  }, [graveId, storage, t]);
 
   useEffect(() => {
     loadPhotos();
@@ -89,7 +82,7 @@ export default function GravePhotoGallery({
 
   async function uploadToStorage(file: File, folder: string): Promise<string> {
     const MAX_SIZE = 20 * 1024 * 1024;
-    if (file.size > MAX_SIZE) throw new Error(`Ảnh "${file.name}" vượt quá 20MB.`);
+    if (file.size > MAX_SIZE) throw new Error(t("errors.photoTooLarge", { name: file.name }));
 
     const ext = file.name.split(".").pop() ?? "jpg";
     const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
@@ -97,7 +90,7 @@ export default function GravePhotoGallery({
 
     const result = await storage.upload("grave-photos", storagePath, file);
 
-    if (result.error) throw new Error(`Lỗi tải lên: ${result.error}`);
+    if (result.error) throw new Error(t("errors.upload", { reason: result.error }));
     return storagePath;
   }
 
@@ -121,7 +114,7 @@ export default function GravePhotoGallery({
       }
       await loadPhotos();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Lỗi tải ảnh.");
+      setError(e instanceof Error ? e.message : t("errors.uploadPhoto"));
     } finally {
       setUploading(false);
     }
@@ -139,7 +132,7 @@ export default function GravePhotoGallery({
       // Use API instead of action to add grave photo
       const response = await apiClient.post(`/api/v1/graves/${graveId}/photos`, {
         storage_path: storagePath,
-        caption: "Ảnh 360° toàn cảnh mộ",
+        caption: t("panoramaCaption"),
         photo_tag: "panorama",
         is_panorama: true,
       });
@@ -150,7 +143,7 @@ export default function GravePhotoGallery({
       await loadPhotos();
       onPanoramaChange?.(publicUrl);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Lỗi tải ảnh 360°.");
+      setError(e instanceof Error ? e.message : t("errors.uploadPanorama"));
     } finally {
       setUploadingPano(false);
     }
@@ -170,7 +163,7 @@ export default function GravePhotoGallery({
         setLightboxIndex(photos.length > 1 ? photos.length - 2 : null);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Lỗi xóa ảnh.");
+      setError(e instanceof Error ? e.message : t("errors.deletePhoto"));
     }
   };
 
@@ -195,7 +188,7 @@ export default function GravePhotoGallery({
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
             <Scan className="size-4 text-amber-500" />
-            Ảnh toàn cảnh 360°
+            {t("panoramaTitle")}
           </h4>
           <div className="flex items-center gap-2">
             {activePanoUrl && (
@@ -203,7 +196,7 @@ export default function GravePhotoGallery({
                 onClick={() => setShowPanorama((v) => !v)}
                 className="text-xs px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-700 font-medium rounded-lg transition-colors"
               >
-                {showPanorama ? "Ẩn" : "Xem 360°"}
+                {showPanorama ? t("hide") : t("view360")}
               </button>
             )}
             {canEdit && (
@@ -212,7 +205,7 @@ export default function GravePhotoGallery({
                   ref={panoInputRef}
                   type="file"
                   accept="image/*"
-                  aria-label="Tải ảnh 360° toàn cảnh mộ"
+                  aria-label={t("uploadPanoramaAria")}
                   className="hidden"
                   onChange={(e) => handlePanoramaUpload(e.target.files)}
                 />
@@ -226,7 +219,7 @@ export default function GravePhotoGallery({
                   ) : (
                     <Scan className="size-3.5" />
                   )}
-                  {uploadingPano ? "Đang tải..." : panoramaPhoto ? "Thay thế" : "Tải 360°"}
+                  {uploadingPano ? t("uploading") : panoramaPhoto ? t("replace") : t("upload360")}
                 </button>
               </>
             )}
@@ -238,12 +231,12 @@ export default function GravePhotoGallery({
         ) : activePanoUrl ? (
           <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 px-4 py-3 rounded-xl text-sm text-amber-800">
             <Scan className="size-4 shrink-0" />
-            <span>Đã có ảnh 360°. Nhấn <strong>Xem 360°</strong> để hiển thị.</span>
+            <span>{t("panoramaAvailable")}</span>
             {canEdit && panoramaPhoto && (
               <button
                 onClick={() => handleDelete(panoramaPhoto, photos.indexOf(panoramaPhoto))}
                 className="ml-auto text-red-500 hover:text-red-700"
-                title="Xóa ảnh 360°"
+                title={t("deletePanorama")}
               >
                 <X className="size-4" />
               </button>
@@ -252,7 +245,7 @@ export default function GravePhotoGallery({
         ) : (
           <div className="flex items-center gap-3 bg-stone-50 dark:bg-stone-900 border border-dashed border-stone-300 px-4 py-4 rounded-xl text-sm text-stone-400 text-center justify-center">
             <Scan className="size-5 opacity-40" />
-            <span>Chưa có ảnh 360°. {canEdit ? "Tải lên ảnh panorama equirectangular." : ""}</span>
+            <span>{canEdit ? t("panoramaUploadHint") : t("noPanorama")}</span>
           </div>
         )}
       </div>
@@ -262,7 +255,7 @@ export default function GravePhotoGallery({
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
             <Camera className="size-4 text-amber-500" />
-            Ảnh mộ phần ({normalPhotos.length})
+            {t("photosTitle", { count: normalPhotos.length })}
           </h4>
           {canEdit && (
             <>
@@ -271,7 +264,7 @@ export default function GravePhotoGallery({
                 type="file"
                 accept="image/*"
                 multiple
-                aria-label="Tải ảnh mộ"
+                aria-label={t("uploadPhotoAria")}
                 className="hidden"
                 onChange={(e) => handleUpload(e.target.files)}
               />
@@ -285,7 +278,7 @@ export default function GravePhotoGallery({
                 ) : (
                   <Plus className="size-3.5" />
                 )}
-                {uploading ? "Đang tải..." : "Thêm ảnh"}
+                {uploading ? t("uploading") : t("addPhoto")}
               </button>
             </>
           )}
@@ -298,7 +291,7 @@ export default function GravePhotoGallery({
         ) : normalPhotos.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-stone-400 gap-2">
             <ImageIcon className="size-7 opacity-40" />
-            <p className="text-sm italic">Chưa có ảnh mộ nào.</p>
+            <p className="text-sm italic">{t("noPhotos")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -310,7 +303,7 @@ export default function GravePhotoGallery({
               >
                 <Image
                   src={photo.publicUrl}
-                  alt={photo.caption ?? `Ảnh ${idx + 1}`}
+                  alt={photo.caption ?? t("photoAlt", { index: idx + 1 })}
                   fill
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                   sizes="(max-width: 640px) 50vw, 33vw"
@@ -319,7 +312,7 @@ export default function GravePhotoGallery({
                 {/* Tag badge */}
                 {photo.photo_tag && photo.photo_tag !== "other" && (
                   <div className="absolute top-1.5 left-1.5 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded-md font-medium">
-                    {PHOTO_TAGS.find((t) => t.value === photo.photo_tag)?.label ?? photo.photo_tag}
+                    {PHOTO_TAGS.includes(photo.photo_tag as typeof PHOTO_TAGS[number]) ? t(`photoTag.${photo.photo_tag}`) : photo.photo_tag}
                   </div>
                 )}
                 {/* Caption */}
@@ -336,7 +329,7 @@ export default function GravePhotoGallery({
                       handleDelete(photo, idx);
                     }}
                     className="absolute top-1.5 right-1.5 size-6 flex items-center justify-center bg-black/50 hover:bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
-                    title="Xóa ảnh"
+                    title={t("deletePhoto")}
                   >
                     <X className="size-3.5" />
                   </button>
@@ -365,7 +358,7 @@ export default function GravePhotoGallery({
           >
             <Image
               src={normalPhotos[lightboxIndex].publicUrl}
-              alt={normalPhotos[lightboxIndex].caption ?? `Ảnh ${lightboxIndex + 1}`}
+              alt={normalPhotos[lightboxIndex].caption ?? t("photoAlt", { index: lightboxIndex + 1 })}
               width={1200}
               height={900}
               className="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl"

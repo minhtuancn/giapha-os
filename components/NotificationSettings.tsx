@@ -5,6 +5,7 @@ import {
   sendTestNotificationEmail,
 } from "@/app/dashboard/settings/actions";
 import { Bell, Loader2, Mail, Plus, Send, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 interface NotificationSettingsProps {
@@ -22,6 +23,7 @@ export default function NotificationSettings({
   initialEmailRecipients,
   initialThanhMinhEnabled = false,
 }: NotificationSettingsProps) {
+  const t = useTranslations("notifications");
   const [enabled, setEnabled] = useState(initialEnabled);
   const [daysBefore, setDaysBefore] = useState<number[]>(
     initialDaysBefore.length > 0 ? initialDaysBefore : [7],
@@ -64,18 +66,18 @@ export default function NotificationSettings({
     setSuccess(null);
     try {
       await saveNotificationSettings(enabled, daysBefore, emailRecipients, thanhMinhEnabled);
-      setSuccess("Đã lưu cài đặt thông báo.");
+      setSuccess(t("saveSuccess"));
       setTimeout(() => setSuccess(null), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Đã xảy ra lỗi");
+      setError(e instanceof Error ? e.message : t("genericError"));
     } finally {
       setSaving(false);
     }
-  }, [enabled, daysBefore, emailRecipients, thanhMinhEnabled]);
+  }, [enabled, daysBefore, emailRecipients, thanhMinhEnabled, t]);
 
   const handleTestEmail = useCallback(async () => {
     if (emailRecipients.length === 0) {
-      setError("Vui lòng thêm ít nhất một địa chỉ email trước khi gửi thử.");
+      setError(t("recipientRequired"));
       return;
     }
     setTesting(true);
@@ -83,14 +85,14 @@ export default function NotificationSettings({
     setSuccess(null);
     try {
       await sendTestNotificationEmail(emailRecipients);
-      setSuccess(`Email thử nghiệm đã được gửi tới ${emailRecipients.join(", ")}.`);
+      setSuccess(t("testSent", { recipients: emailRecipients.join(", ") }));
       setTimeout(() => setSuccess(null), 5000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Đã xảy ra lỗi khi gửi email");
+      setError(e instanceof Error ? e.message : t("sendError"));
     } finally {
       setTesting(false);
     }
-  }, [emailRecipients]);
+  }, [emailRecipients, t]);
 
   return (
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 space-y-6">
@@ -100,16 +102,17 @@ export default function NotificationSettings({
           <div className="flex items-center gap-2">
             <Bell className="size-4 text-stone-500 dark:text-stone-400" />
             <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-              Thông báo qua Email
+              {t("emailTitle")}
             </h2>
           </div>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            Nhận email nhắc nhở về sinh nhật và ngày giỗ sắp tới.
+            {t("emailDescription")}
           </p>
         </div>
 
         <button
           onClick={() => setEnabled((v) => !v)}
+          aria-label={t("emailToggleAria")}
           aria-pressed={enabled}
           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
             enabled ? "bg-amber-500" : "bg-stone-300"
@@ -139,7 +142,7 @@ export default function NotificationSettings({
           {/* Days Before */}
           <div className="space-y-2">
             <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
-              Nhắc nhở trước sự kiện
+              {t("reminderLeadTime")}
             </p>
             <div className="flex gap-2 flex-wrap">
               {DAYS_OPTIONS.map((day) => (
@@ -152,19 +155,19 @@ export default function NotificationSettings({
                       : "bg-stone-50 border-stone-200 dark:border-stone-700 text-stone-600 hover:bg-stone-100"
                   }`}
                 >
-                  {day} ngày
+                  {t("days", { count: day })}
                 </button>
               ))}
             </div>
             <p className="text-xs text-stone-400">
-              Chọn một hoặc nhiều mốc thời gian để nhận thông báo.
+              {t("leadTimeHelp")}
             </p>
           </div>
 
           {/* Email Recipients */}
           <div className="space-y-3">
             <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
-              Địa chỉ email nhận thông báo
+              {t("recipientLabel")}
             </p>
 
             {emailRecipients.length > 0 && (
@@ -181,7 +184,7 @@ export default function NotificationSettings({
                     <button
                       onClick={() => removeEmail(email)}
                       className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors text-stone-400 hover:text-red-500"
-                      title="Xoá email"
+                      title={t("deleteRecipient")}
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -193,7 +196,7 @@ export default function NotificationSettings({
             <div className="flex gap-2">
               <input
                 type="email"
-                aria-label="Email nhận thông báo"
+                aria-label={t("recipientAria")}
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addEmail()}
@@ -206,7 +209,7 @@ export default function NotificationSettings({
                 className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-xl bg-stone-100 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-200 transition-colors disabled:opacity-40"
               >
                 <Plus className="size-4" />
-                Thêm
+                {t("add")}
               </button>
             </div>
           </div>
@@ -214,12 +217,13 @@ export default function NotificationSettings({
           {/* Thanh Minh reminder */}
           <div className="flex items-center justify-between p-4 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50">
             <div>
-              <p className="text-sm font-medium text-stone-700 dark:text-stone-200">🌸 Nhắc Tết Thanh Minh</p>
-              <p className="text-xs text-stone-400 mt-0.5">Gửi email nhắc thăm mộ 7 ngày trước và vào ngày 3/3 âm lịch</p>
+              <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("qingmingTitle")}</p>
+              <p className="text-xs text-stone-400 mt-0.5">{t("qingmingDescription")}</p>
             </div>
             <button
               type="button"
               onClick={() => setThanhMinhEnabled((v) => !v)}
+              aria-label={t("qingmingToggleAria")}
               aria-pressed={thanhMinhEnabled}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${thanhMinhEnabled ? "bg-amber-500" : "bg-stone-300"}`}
             >
@@ -235,7 +239,7 @@ export default function NotificationSettings({
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-500 text-white hover:bg-amber-600 transition-colors disabled:opacity-50"
             >
               {saving && <Loader2 className="size-4 animate-spin" />}
-              Lưu cài đặt
+              {t("saveSettings")}
             </button>
 
             <button
@@ -248,21 +252,21 @@ export default function NotificationSettings({
               ) : (
                 <Send className="size-4" />
               )}
-              Gửi email thử
+              {t("sendTestEmail")}
             </button>
           </div>
 
           {/* Cron info */}
           <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 p-4 space-y-2 text-xs text-stone-500 dark:text-stone-400">
-            <p className="font-medium text-stone-600">Thiết lập cron job</p>
+            <p className="font-medium text-stone-600">{t("cronTitle")}</p>
             <p>
-              Để tự động gửi email mỗi ngày, hãy cấu hình cron gọi endpoint sau:
+              {t("cronDescription")}
             </p>
             <code className="block bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-3 py-2 font-mono text-stone-700 dark:text-stone-200 break-all">
               GET /api/notifications/send?token=CRON_SECRET
             </code>
             <p>
-              Với Vercel Cron: thêm vào{" "}
+              {t("vercelCronHelp")}{" "}
               <code className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded px-1">
                 vercel.json
               </code>
@@ -277,7 +281,7 @@ export default function NotificationSettings({
 
       {!enabled && (
         <p className="text-sm text-stone-400 italic">
-          Bật thông báo để cấu hình email nhắc nhở sự kiện gia đình.
+          {t("disabledHelp")}
         </p>
       )}
     </div>

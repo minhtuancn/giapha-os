@@ -4,12 +4,14 @@ import { Bot } from "lucide-react";
 import { redirect } from "next/navigation";
 import BotSettings from "@/components/BotSettings";
 import BotAISettings from "@/components/BotAISettings";
+import { getTranslations } from "next-intl/server";
 
 export default async function BotSettingsPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("branches");
   const profile = await getProfile();
   if (profile?.role !== "admin") redirect("/dashboard");
 
@@ -37,10 +39,10 @@ export default async function BotSettingsPage({
         <Bot className="size-6 text-amber-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">
-            Bot Telegram — {branch.name}
+            {t("botTitle", { name: branch.name })}
           </h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            Cấu hình bot Telegram cho chi/nhánh này
+            {t("telegramBotDescription")}
           </p>
         </div>
       </div>

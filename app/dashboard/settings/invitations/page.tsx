@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { apiClient } from "@/utils/api/client";
 import { Invitation, Branch } from "@/types";
 import InvitationManager from "./InvitationManager";
 
 export default function InvitationsPage() {
+  const t = useTranslations("invitations");
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,11 +66,11 @@ export default function InvitationsPage() {
     return (
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         <div className="mb-8">
-          <h1 className="title">Quản lý Lời mời</h1>
+          <h1 className="title">{t("title")}</h1>
         </div>
         <div className="text-center py-8">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-          <p className="text-sm text-stone-500 mt-3">Đang tải lời mời...</p>
+          <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
         </div>
       </main>
     );
@@ -78,7 +80,7 @@ export default function InvitationsPage() {
     return (
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         <div className="mb-8">
-          <h1 className="title">Quản lý Lời mời</h1>
+          <h1 className="title">{t("title")}</h1>
         </div>
         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
           <p className="text-sm text-red-700">{error}</p>
@@ -86,7 +88,7 @@ export default function InvitationsPage() {
             onClick={() => window.location.reload()}
             className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
           >
-            Thử lại
+            {t("retry")}
           </button>
         </div>
       </main>
@@ -100,9 +102,9 @@ export default function InvitationsPage() {
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
       <div className="mb-8">
-        <h1 className="title">Quản lý Lời mời</h1>
+        <h1 className="title">{t("title")}</h1>
         <p className="text-stone-500 mt-1 text-sm">
-          Tạo link mời để thành viên mới tham gia đúng nhánh dòng họ
+          {t("description")}
         </p>
       </div>
       <InvitationManager

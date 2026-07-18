@@ -3,6 +3,7 @@
 import { Person, Relationship } from "@/types";
 import { BookOpen, ChevronDown, ChevronUp, Download, Loader2, Settings2, TreePine } from "lucide-react";
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
 interface Props {
   persons: Person[];
@@ -35,7 +36,10 @@ function getSubtreeIds(rootId: string, relationships: Relationship[], maxDepth: 
   return visited;
 }
 
-export default function FamilyBookExport({ persons, relationships, familyName = "Gia Phả Dòng Họ" }: Props) {
+export default function FamilyBookExport({ persons, relationships, familyName }: Props) {
+  const t = useTranslations("familyBookExport");
+  const locale = useLocale();
+  const resolvedFamilyName = familyName ?? t("defaultFamilyName");
   const [loading, setLoading] = useState(false);
   const [traditionalLoading, setTraditionalLoading] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
@@ -86,12 +90,12 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
       doc.setFont("helvetica", "bold");
       doc.setFontSize(28);
       doc.setTextColor(100, 70, 20);
-      doc.text(familyName, pageW / 2, 80, { align: "center" });
+      doc.text(resolvedFamilyName, pageW / 2, 80, { align: "center" });
 
       doc.setFontSize(14);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(120, 90, 40);
-      doc.text("Ho So Gia Dinh", pageW / 2, 96, { align: "center" });
+      doc.text(t("familyProfile"), pageW / 2, 96, { align: "center" });
 
       // Stats summary on cover
       const totalLiving = filteredPersons.filter((p) => !p.is_deceased).length;
@@ -101,10 +105,10 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
       doc.setFontSize(11);
       doc.setTextColor(80, 60, 30);
       const stats = [
-        `Tong so thanh vien: ${filteredPersons.length}`,
-        `Con song: ${totalLiving}  |  Da mat: ${totalDeceased}`,
-        `So the he: ${generations.size}`,
-        `So moi quan he: ${filteredRelationships.length}`,
+        t("totalMembers", { count: filteredPersons.length }),
+        t("livingAndDeceased", { living: totalLiving, deceased: totalDeceased }),
+        t("generationTotal", { count: generations.size }),
+        t("relationshipTotal", { count: filteredRelationships.length }),
       ];
       stats.forEach((line, i) => {
         doc.text(line, pageW / 2, 140 + i * 10, { align: "center" });
@@ -112,8 +116,8 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
 
       doc.setFontSize(10);
       doc.setTextColor(140, 110, 60);
-      doc.text(`Xuat ngay: ${new Date().toLocaleDateString("vi-VN")}`, pageW / 2, pageH - 30, { align: "center" });
-      doc.text("Tao boi Giapha-OS  |  giapha-os-rose.vercel.app", pageW / 2, pageH - 22, { align: "center" });
+      doc.text(t("exportedOn", { date: new Date().toLocaleDateString(locale) }), pageW / 2, pageH - 30, { align: "center" });
+      doc.text(t("createdBy"), pageW / 2, pageH - 22, { align: "center" });
 
       // ── Member list pages ─────────────────────────────────────────────
       doc.addPage();
@@ -149,15 +153,15 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(8);
         doc.setTextColor(80, 60, 20);
-        doc.text("Ho va ten", margin + 2, yPos);
-        doc.text("Nam sinh", margin + 70, yPos);
-        doc.text("Gioi tinh", margin + 95, yPos);
-        doc.text("Tinh trang", margin + 120, yPos);
-        doc.text("The he", margin + 155, yPos);
+        doc.text(t("memberName"), margin + 2, yPos);
+        doc.text(t("birthYear"), margin + 70, yPos);
+        doc.text(t("gender"), margin + 95, yPos);
+        doc.text(t("status"), margin + 120, yPos);
+        doc.text(t("generation"), margin + 155, yPos);
         return yPos + 5;
       };
 
-      y = addPageHeader("DANH SACH THANH VIEN THEO THE HE");
+      y = addPageHeader(t("memberListByGeneration"));
       y = addTableHeader(y);
 
       let rowIndex = 0;
@@ -168,7 +172,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
         // Section header
         if (y > pageH - 40) {
           doc.addPage();
-          y = addPageHeader("DANH SACH THANH VIEN THEO THE HE (tiep)");
+          y = addPageHeader(t("memberListByGenerationContinued"));
           y = addTableHeader(y);
           rowIndex = 0;
         }
@@ -178,7 +182,9 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(9);
         doc.setTextColor(100, 70, 20);
-        const genLabel = gen === -1 ? "Chua xac dinh the he" : `The he ${gen}  (${members.length} nguoi)`;
+        const genLabel = gen === -1
+          ? t("unknownGeneration")
+          : t("generationMemberCount", { generation: gen, count: members.length });
         doc.text(genLabel, margin + 2, y + 1);
         y += 8;
 
@@ -186,7 +192,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
         for (const p of members.sort((a, b) => (a.birth_year ?? 9999) - (b.birth_year ?? 9999))) {
           if (y > pageH - 25) {
             doc.addPage();
-            y = addPageHeader("DANH SACH THANH VIEN (tiep)");
+            y = addPageHeader(t("memberListContinued"));
             y = addTableHeader(y);
             rowIndex = 0;
           }
@@ -204,8 +210,8 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
           const nameStr = p.full_name.length > 28 ? p.full_name.slice(0, 27) + "…" : p.full_name;
           doc.text(nameStr, margin + 2, y);
           doc.text(p.birth_year?.toString() ?? "—", margin + 70, y);
-          doc.text(p.gender === "male" ? "Nam" : p.gender === "female" ? "Nu" : "—", margin + 95, y);
-          doc.text(p.is_deceased ? "Da mat" : "Con song", margin + 120, y);
+          doc.text(p.gender === "male" ? t("male") : p.gender === "female" ? t("female") : "—", margin + 95, y);
+          doc.text(p.is_deceased ? t("deceased") : t("living"), margin + 120, y);
           doc.text(p.generation?.toString() ?? "—", margin + 155, y);
 
           y += 6.5;
@@ -224,17 +230,17 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
       doc.setTextColor(255, 255, 255);
-      doc.text("THONG KE TONG QUAN", margin + 4, 21);
+      doc.text(t("summaryStatistics"), margin + 4, 21);
 
       y = 38;
       const statItems = [
-        ["Tong so thanh vien", String(filteredPersons.length)],
-        ["Con song", String(totalLiving)],
-        ["Da mat", String(totalDeceased)],
-        ["So the he", String(generations.size)],
-        ["So moi quan he", String(filteredRelationships.length)],
-        ["Nam sinh som nhat", String(Math.min(...filteredPersons.map((p) => p.birth_year ?? 9999).filter((y) => y < 9999)) || "—")],
-        ["Nam sinh muon nhat", String(Math.max(...filteredPersons.map((p) => p.birth_year ?? 0).filter((y) => y > 0)) || "—")],
+        [t("totalMembersLabel"), String(filteredPersons.length)],
+        [t("living"), String(totalLiving)],
+        [t("deceased"), String(totalDeceased)],
+        [t("generationTotalLabel"), String(generations.size)],
+        [t("relationshipTotalLabel"), String(filteredRelationships.length)],
+        [t("earliestBirthYear"), String(Math.min(...filteredPersons.map((p) => p.birth_year ?? 9999).filter((y) => y < 9999)) || "—")],
+        [t("latestBirthYear"), String(Math.max(...filteredPersons.map((p) => p.birth_year ?? 0).filter((y) => y > 0)) || "—")],
       ];
 
       statItems.forEach(([label, value], i) => {
@@ -259,13 +265,13 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(8);
         doc.setTextColor(160, 140, 100);
-        doc.text(`Trang ${i} / ${totalPages}`, pageW - margin, pageH - 8, { align: "right" });
+        doc.text(t("pageNumber", { current: i, total: totalPages }), pageW - margin, pageH - 8, { align: "right" });
       }
 
       doc.save(`gia-pha-${new Date().toISOString().split("T")[0]}.pdf`);
     } catch (err) {
       console.error("PDF export error:", err);
-      alert("Đã xảy ra lỗi khi xuất PDF. Vui lòng thử lại.");
+      alert(t("pdfFailed"));
     } finally {
       setLoading(false);
     }
@@ -279,7 +285,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
     setTraditionalLoading(true);
     try {
       const params = new URLSearchParams();
-      params.set("familyName", familyName);
+      params.set("familyName", resolvedFamilyName);
       if (rootPersonId) params.set("rootId", rootPersonId);
 
       const res = await fetch(`/api/v1/export/traditional?${params.toString()}`, {
@@ -303,7 +309,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Traditional PDF export error:", err);
-      alert(err instanceof Error ? err.message : "Đã xảy ra lỗi khi xuất PDF truyền thống.");
+      alert(err instanceof Error ? err.message : t("traditionalPdfFailed"));
     } finally {
       setTraditionalLoading(false);
     }
@@ -319,7 +325,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
           className="flex items-center gap-1.5 text-xs text-stone-500 hover:text-stone-800 transition-colors"
         >
           <Settings2 className="size-3.5" />
-          <span>Tuỳ chọn xuất</span>
+          <span>{t("options")}</span>
           {showConfig ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
         </button>
 
@@ -327,20 +333,20 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
           <div className="mt-2 p-4 bg-stone-50 border border-stone-200 rounded-xl space-y-3 text-sm">
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Xuất từ người gốc (theo nhánh)
+                {t("exportFromRoot")}
               </label>
               <select
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
                 value={rootPersonId}
                 onChange={(e) => setRootPersonId(e.target.value)}
               >
-                <option value="">— Toàn bộ dòng họ —</option>
+                <option value="">{t("allFamily")}</option>
                 {persons
                   .slice()
                   .sort((a, b) => (a.generation ?? 99) - (b.generation ?? 99) || a.full_name.localeCompare(b.full_name))
                   .map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.full_name}{p.generation ? ` (Đ${p.generation})` : ""}
+                      {p.full_name}{p.generation ? ` (${t("generationAbbreviation", { generation: p.generation })})` : ""}
                       {p.birth_year ? ` — ${p.birth_year}` : ""}
                     </option>
                   ))}
@@ -348,7 +354,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Số đời xuất (tính từ người gốc)
+                {t("generationCount")}
               </label>
               <input
                 type="number"
@@ -356,7 +362,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
                 max={20}
                 className="w-28 rounded-lg border border-stone-300 px-3 py-2 text-sm text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none"
                 value={maxDepth === 99 ? "" : maxDepth}
-                placeholder="Không giới hạn"
+                placeholder={t("unlimited")}
                 onChange={(e) => setMaxDepth(e.target.value ? parseInt(e.target.value) : 99)}
               />
             </div>
@@ -368,7 +374,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
         onClick={handleExport}
         disabled={loading}
         className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-sm font-medium transition-colors shadow-sm w-fit"
-        title="Xuất Sách Gia Phả PDF (Danh sách thành viên)"
+        title={t("memberListPdfTitle")}
       >
         {loading ? (
           <Loader2 className="size-4 animate-spin" />
@@ -378,14 +384,14 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
             <Download className="size-3" />
           </>
         )}
-        <span>{loading ? "Đang xuất..." : "Xuất PDF Gia Phả"}</span>
+        <span>{loading ? t("exporting") : t("exportPdf")}</span>
       </button>
 
       <button
         onClick={handleTraditionalExport}
         disabled={traditionalLoading}
         className="flex items-center gap-2 px-4 py-2 rounded-lg bg-stone-700 hover:bg-stone-800 disabled:opacity-50 text-white text-sm font-medium transition-colors shadow-sm w-fit"
-        title="Xuất Sơ Đồ Cây Gia Phả Truyền Thống PDF"
+        title={t("traditionalTreePdfTitle")}
       >
         {traditionalLoading ? (
           <Loader2 className="size-4 animate-spin" />
@@ -395,7 +401,7 @@ export default function FamilyBookExport({ persons, relationships, familyName = 
             <Download className="size-3" />
           </>
         )}
-        <span>{traditionalLoading ? "Đang xuất..." : "Xuất Sơ Đồ Gia Phả"}</span>
+        <span>{traditionalLoading ? t("exporting") : t("exportTraditionalTree")}</span>
       </button>
     </div>
   );

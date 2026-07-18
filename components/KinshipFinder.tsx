@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
 import { FemaleIcon, MaleIcon } from "./GenderIcons";
@@ -66,6 +67,7 @@ function PersonSelector({
   persons: PersonNode[];
   disabledId?: string;
 }) {
+  const t = useTranslations("kinship");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -130,7 +132,7 @@ function PersonSelector({
         </div>
 
         <span className="font-semibold truncate">
-          {selected ? selected.full_name : "Chọn thành viên..."}
+          {selected ? selected.full_name : t("selector.placeholder")}
         </span>
         {selected?.birth_year && (
           <span className="text-xs text-stone-400 shrink-0">
@@ -153,8 +155,8 @@ function PersonSelector({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                 <input
                   autoFocus
-                  aria-label="Tìm thành viên để tính quan hệ"
-                  placeholder="Tìm tên..."
+                  aria-label={t("selector.searchAria")}
+                  placeholder={t("selector.searchPlaceholder")}
                   className="w-full pl-9 pr-4 py-2 text-base sm:text-sm rounded-xl border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-amber-400"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -164,7 +166,7 @@ function PersonSelector({
             <div className="max-h-52 overflow-y-auto">
               {filtered.length === 0 ? (
                 <p className="text-center py-6 text-sm text-stone-400">
-                  Không tìm thấy
+                  {t("selector.noResults")}
                 </p>
               ) : (
                 filtered.map((p) => (
@@ -216,7 +218,7 @@ function PersonSelector({
                     )}
                     {p.generation != null && (
                       <span className="text-xs text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md shrink-0">
-                        Đ.{p.generation}
+                        {t("generationShort", { generation: p.generation })}
                       </span>
                     )}
                   </button>
@@ -230,52 +232,9 @@ function PersonSelector({
   );
 }
 
-// ── Kinship reference table data ──────────────────────────────────────────────
-const KINSHIP_TERMS = [
-  {
-    relation: "Bố / Mẹ",
-    desc: "1 bậc trên (dòng trực hệ)",
-    example: "Bố, ba, má...",
-  },
-  {
-    relation: "Ông / Bà",
-    desc: "2 bậc trên (dòng trực hệ)",
-    example: "Ông nội, bà ngoại...",
-  },
-  {
-    relation: "Cụ / Kỵ / Sơ...",
-    desc: "3 bậc trên trở lên",
-    example: "Cụ cố, cụ kỵ...",
-  },
-  {
-    relation: "Con / Cháu / Chắt...",
-    desc: "Các bậc dưới trực hệ",
-    example: "Con, cháu, chắt, chít...",
-  },
-  {
-    relation: "Anh / Chị / Em họ",
-    desc: "Cùng thế hệ, khác nhánh",
-    example: "Dựa vào thứ bậc của nhánh bố/mẹ",
-  },
-  {
-    relation: "Bác / Chú / Cô",
-    desc: "Anh/chị/em của bố (Bên Nội)",
-    example: "Bác (anh), Chú (em trai), Cô (chị em gái)",
-  },
-  {
-    relation: "Cậu / Dì",
-    desc: "Anh/chị/em của mẹ (Bên Ngoại)",
-    example: "Cậu (anh em trai), Dì (chị em gái)",
-  },
-  {
-    relation: "Thím / Mợ / Dượng",
-    desc: "Vợ/chồng của chú, cậu, cô, dì",
-    example: "Thím (vợ chú), Mợ (vợ cậu), Dượng (chồng cô/dì)",
-  },
-];
-
 // ── Main component ────────────────────────────────────────────────────────────
 export default function KinshipFinder({ persons, relationships }: Props) {
+  const t = useTranslations("kinship");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -293,6 +252,16 @@ export default function KinshipFinder({ persons, relationships }: Props) {
   );
 
   const [showGuide, setShowGuide] = useState(false);
+  const referenceTerms = [
+    "parent",
+    "grandparent",
+    "ancestor",
+    "descendant",
+    "cousin",
+    "paternalAuntUncle",
+    "maternalAuntUncle",
+    "inLaw",
+  ] as const;
 
   const updateUrl = (p1Id: string | null, p2Id: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -320,7 +289,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
       <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-4 sm:p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row items-center sm:items-end gap-3 sm:gap-4">
           <PersonSelector
-            label="Thành viên A"
+            label={t("personA")}
             selected={personA}
             onSelect={(p) => updateUrl(p.id, p2Id)}
             persons={persons}
@@ -328,13 +297,13 @@ export default function KinshipFinder({ persons, relationships }: Props) {
           />
           <button
             onClick={swap}
-            title="Đổi chỗ"
+            title={t("swap")}
             className="size-10 shrink-0 sm:mb-0.5 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-amber-100 hover:text-amber-600 text-stone-500 dark:text-stone-400 transition-all border border-stone-200 dark:border-stone-700"
           >
             <ArrowLeftRight className="size-4 rotate-90 sm:rotate-0" />
           </button>
           <PersonSelector
-            label="Thành viên B"
+            label={t("personB")}
             selected={personB}
             onSelect={(p) => updateUrl(p1Id, p.id)}
             persons={persons}
@@ -354,11 +323,11 @@ export default function KinshipFinder({ persons, relationships }: Props) {
             className="text-center py-16 text-stone-400"
           >
             <Users className="size-12 mx-auto mb-3 opacity-30" />
-            <p className="font-medium">Chọn hai thành viên để tính quan hệ</p>
+            <p className="font-medium">{t("selectTwo")}</p>
           </motion.div>
         ) : result === null ? (
           <motion.div key="same" className="text-center py-8 text-stone-400">
-            Hãy chọn hai người khác nhau.
+            {t("selectDifferent")}
           </motion.div>
         ) : (
           <motion.div
@@ -386,7 +355,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 className="bg-white/90 dark:bg-stone-800/90 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-5 shadow-sm"
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">
-                  {personA.full_name} gọi {personB.full_name} là
+                  {t("callsRelation", { caller: personA.full_name, callee: personB.full_name })}
                 </p>
                 <p className="text-4xl font-serif font-bold text-amber-600 capitalize">
                   {result.aCallsB}
@@ -400,7 +369,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 className="bg-white/90 dark:bg-stone-800/90 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-5 shadow-sm"
               >
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">
-                  {personB.full_name} gọi {personA.full_name} là
+                  {t("callsRelation", { caller: personB.full_name, callee: personA.full_name })}
                 </p>
                 <p className="text-4xl font-serif font-bold text-amber-600 capitalize">
                   {result.bCallsA}
@@ -419,7 +388,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 <div className="flex items-center gap-2 mb-4">
                   <GitMerge className="size-4 text-stone-400" />
                   <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
-                    Phân tích con đường quan hệ
+                    {t("pathAnalysis")}
                   </p>
                 </div>
                 <div className="space-y-4">
@@ -443,8 +412,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
             {(result.aCallsB.includes("/") ||
               result.aCallsB.includes("họ hàng")) && (
               <p className="text-xs text-stone-400 italic px-1">
-                * Danh xưng chính xác dựa trên giới tính, thứ tự sinh của các
-                nhánh và vế Nội/Ngoại.
+                {t("disclaimer")}
               </p>
             )}
           </motion.div>
@@ -458,7 +426,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
           className="flex items-center gap-2 text-sm font-semibold text-stone-500 dark:text-stone-400 hover:text-amber-600 transition-colors"
         >
           <BookOpen className="size-4" />
-          {showGuide ? "Ẩn hướng dẫn" : "Hướng dẫn sử dụng & Bảng danh xưng"}
+          {showGuide ? t("hideGuide") : t("showGuide")}
         </button>
 
         <AnimatePresence>
@@ -475,34 +443,28 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5">
                   <p className="text-sm font-bold text-blue-700 flex items-center gap-2 mb-3">
                     <Info className="size-4" />
-                    Cách hoạt động
+                    {t("guide.howItWorks")}
                   </p>
                   <ol className="space-y-2 text-sm text-blue-800">
                     <li className="flex gap-2">
                       <span className="font-bold shrink-0">1.</span>
-                      Hệ thống xây dựng đồ thị gia phả từ toàn bộ quan hệ huyết
-                      thống và hôn nhân.
+                      {t("guide.steps.1")}
                     </li>
                     <li className="flex gap-2">
                       <span className="font-bold shrink-0">2.</span>
-                      Tìm <strong>Tổ tiên chung gần nhất (LCA)</strong> để xác
-                      định khoảng cách thế hệ.
+                      {t("guide.steps.2")}
                     </li>
                     <li className="flex gap-2">
                       <span className="font-bold shrink-0">3.</span>
-                      Xác định <strong>vế Nội/Ngoại</strong> dựa trên giới tính
-                      của tổ tiên tại điểm rẽ nhánh.
+                      {t("guide.steps.3")}
                     </li>
                     <li className="flex gap-2">
                       <span className="font-bold shrink-0">4.</span>
-                      So sánh <strong>thứ bậc (seniority)</strong> giữa các
-                      nhanh từ tổ tiên chung để quyết định quan hệ
-                      &quot;Anh/Em&quot; hoặc &quot;Bác/Chú&quot;.
+                      {t("guide.steps.4")}
                     </li>
                     <li className="flex gap-2">
                       <span className="font-bold shrink-0">5.</span>
-                      Tra bảng danh xưng tiếng Việt chuyên sâu bao gồm cả các
-                      mối quan hệ thông qua hôn nhân.
+                      {t("guide.steps.5")}
                     </li>
                   </ol>
                 </div>
@@ -511,23 +473,20 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 <div className="bg-amber-50/60 border border-amber-100 rounded-2xl p-5">
                   <p className="text-sm font-bold text-amber-700 flex items-center gap-2 mb-2">
                     <Info className="size-4" />
-                    Yêu cầu dữ liệu để kết quả chính xác
+                    {t("guide.dataRequirements")}
                   </p>
                   <ul className="space-y-1.5 text-sm text-amber-800">
                     <li className="flex gap-2">
                       <span className="text-amber-400 shrink-0">•</span>
-                      Nhập đầy đủ quan hệ <strong>Bố/Mẹ - Con</strong> và{" "}
-                      <strong>Kết hôn</strong>.
+                      {t("guide.requirements.parentChild")}
                     </li>
                     <li className="flex gap-2">
                       <span className="text-amber-400 shrink-0">•</span>
-                      <strong>Giới tính</strong> chính xác để phân biệt Cô/Dì,
-                      Chú/Cậu.
+                      {t("guide.requirements.gender")}
                     </li>
                     <li className="flex gap-2">
                       <span className="text-amber-400 shrink-0">•</span>
-                      <strong>Thứ tự sinh (Birth Order)</strong> là yếu tố then
-                      chốt để phân định thứ bậc Anh/Em trong dòng họ.
+                      {t("guide.requirements.birthOrder")}
                     </li>
                   </ul>
                 </div>
@@ -536,22 +495,22 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl overflow-hidden">
                   <div className="px-5 py-3 border-b border-stone-100 bg-stone-50/50">
                     <p className="text-sm font-bold text-stone-600">
-                      Bảng danh xưng tham khảo
+                      {t("reference.title")}
                     </p>
                   </div>
                   <div className="divide-y divide-stone-100">
-                    {KINSHIP_TERMS.map((row) => (
+                    {referenceTerms.map((term) => (
                       <div
-                        key={row.relation}
+                        key={term}
                         className="flex items-start gap-4 px-5 py-3"
                       >
                         <span className="text-sm font-bold text-amber-700 w-48 shrink-0">
-                          {row.relation}
+                          {t(`reference.${term}.relation`)}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-sm text-stone-600">{row.desc}</p>
+                          <p className="text-sm text-stone-600">{t(`reference.${term}.description`)}</p>
                           <p className="text-xs text-stone-400 mt-0.5">
-                            {row.example}
+                            {t(`reference.${term}.example`)}
                           </p>
                         </div>
                       </div>

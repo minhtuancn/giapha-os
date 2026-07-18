@@ -5,10 +5,12 @@ import { BarChart3 } from "lucide-react";
 import AnalyticsClient from "./AnalyticsClient";
 import { getDb } from "@/lib/db";
 import { groupByDay, groupByMonth } from "@/lib/analytics/grouping";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminAnalyticsPage() {
+  const t = await getTranslations("admin");
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -45,9 +47,9 @@ export default async function AdminAnalyticsPage() {
       <div className="flex items-center gap-3">
         <BarChart3 className="size-6 text-purple-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Usage Analytics</h1>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("analytics.title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            Phân tích lượt sử dụng AI, bot và các tính năng
+            {t("analytics.description")}
           </p>
         </div>
       </div>

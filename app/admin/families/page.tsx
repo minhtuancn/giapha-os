@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { TreePine, Trash2 } from "lucide-react";
 import { forceDeleteFamily, toggleFamilyTemplate, setFamilyStatus } from "./actions";
+import { getLocale, getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default async function AdminFamiliesPage({ searchParams }: PageProps) {
+  const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -64,8 +66,8 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
       <div className="flex items-center gap-3">
         <TreePine className="size-6 text-green-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Family Management</h1>
-          <p className="text-sm text-stone-500 mt-0.5">Quản lý các gia phả trong hệ thống</p>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("families.title")}</h1>
+          <p className="text-sm text-stone-500 mt-0.5">{t("families.description")}</p>
         </div>
       </div>
 
@@ -81,7 +83,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                 : "text-stone-500 hover:text-stone-800"
             }`}
           >
-            {s}
+            {t(`families.status.${s}`)}
           </a>
         ))}
       </div>
@@ -91,20 +93,20 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
         <table className="w-full text-sm">
           <thead className="bg-stone-50 border-b border-stone-200">
             <tr>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Name</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Slug</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Members</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Status</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Template</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Created</th>
-              <th className="px-4 py-3 text-right font-medium text-stone-600">Actions</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.name")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.slug")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.members")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.status")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.template")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.created")}</th>
+              <th className="px-4 py-3 text-right font-medium text-stone-600">{t("families.columns.actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
             {rows.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-stone-400">
-                  No families found
+                  {t("families.empty")}
                 </td>
               </tr>
             )}
@@ -115,7 +117,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                 <td className="px-4 py-3 text-stone-700">{f.memberCount}</td>
                 <td className="px-4 py-3">
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLORS[f.status] ?? "bg-stone-100 text-stone-700"}`}>
-                    {f.status}
+                    {t(`families.status.${f.status}`)}
                   </span>
                 </td>
                 <td className="px-4 py-3">
@@ -131,12 +133,12 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                           : "bg-stone-100 text-stone-500 hover:bg-stone-200"
                       }`}
                     >
-                      {f.is_template ? "Yes" : "No"}
+                      {f.is_template ? t("families.yes") : t("families.no")}
                     </button>
                   </form>
                 </td>
                 <td className="px-4 py-3 text-stone-500">
-                  {new Date(f.created_at).toLocaleDateString("vi-VN")}
+                  {new Date(f.created_at).toLocaleDateString(locale)}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
@@ -149,7 +151,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                           type="submit"
                           className="rounded-lg border border-amber-200 px-2.5 py-1 text-xs text-amber-700 hover:bg-amber-50 transition-colors"
                         >
-                          Suspend
+                          {t("families.suspend")}
                         </button>
                       </form>
                     )}
@@ -162,7 +164,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                           type="submit"
                           className="rounded-lg border border-green-200 px-2.5 py-1 text-xs text-green-700 hover:bg-green-50 transition-colors"
                         >
-                          Restore
+                          {t("families.restore")}
                         </button>
                       </form>
                     )}
@@ -174,7 +176,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                         <button
                           type="submit"
                           className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 transition-colors"
-                          title="Force delete (skip grace period)"
+                          title={t("families.forceDelete")}
                         >
                           <Trash2 className="size-3.5" />
                         </button>

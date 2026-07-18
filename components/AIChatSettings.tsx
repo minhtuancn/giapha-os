@@ -2,6 +2,7 @@
 
 import { apiClient } from "@/utils/api/client";
 import { Bot, CheckCircle2, Eye, EyeOff, Loader2, Save, TestTube2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 interface AIChatSettingsProps {
@@ -15,12 +16,7 @@ interface AIChatSettingsProps {
   } | null;
 }
 
-const PROVIDERS = [
-  { value: "openai", label: "OpenAI" },
-  { value: "anthropic", label: "Anthropic" },
-  { value: "openrouter", label: "OpenRouter" },
-  { value: "custom", label: "Custom (OpenAI-compatible)" },
-];
+const PROVIDERS = ["openai", "anthropic", "openrouter", "custom"];
 
 const MODEL_SUGGESTIONS: Record<string, string[]> = {
   openai: ["gpt-4o-mini", "gpt-4o", "gpt-4-turbo", "o1-mini"],
@@ -30,6 +26,7 @@ const MODEL_SUGGESTIONS: Record<string, string[]> = {
 };
 
 export default function AIChatSettings({ initial }: AIChatSettingsProps) {
+  const t = useTranslations("admin");
   const [provider, setProvider] = useState(initial?.provider ?? "openai");
   const [model, setModel] = useState(initial?.model ?? "gpt-4o-mini");
   const [baseUrl, setBaseUrl] = useState(
@@ -71,16 +68,16 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
         api_key: apiKey, // empty = keep existing
         is_active: isActive,
       });
-      if (res.error) throw new Error(res.error.message || "Save failed");
+      if (res.error) throw new Error(res.error.message || t("aiChat.errors.saveFailed"));
       setSuccess(true);
       setApiKey("");
       setTimeout(() => setSuccess(false), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Lưu thất bại");
+      setError(e instanceof Error ? e.message : t("aiChat.errors.saveFailed"));
     } finally {
       setSaving(false);
     }
-  }, [provider, model, baseUrl, apiKey, isActive]);
+  }, [apiKey, baseUrl, isActive, model, provider, t]);
 
   const handleTest = useCallback(async () => {
     setTesting(true);
@@ -88,21 +85,21 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
     setTestError(null);
     try {
       const res = await apiClient.post("/api/v1/ai/config/test", {});
-      if (res.error) throw new Error(res.error.message || "Test failed");
+      if (res.error) throw new Error(res.error.message || t("aiChat.errors.testFailed"));
       const data = res.data as { ok: boolean; error?: string };
       if (data.ok) {
         setTestResult("ok");
       } else {
         setTestResult("fail");
-        setTestError(data.error || "Connection failed");
+        setTestError(data.error || t("aiChat.errors.connectionFailed"));
       }
     } catch (e) {
       setTestResult("fail");
-      setTestError(e instanceof Error ? e.message : "Test failed");
+      setTestError(e instanceof Error ? e.message : t("aiChat.errors.testFailed"));
     } finally {
       setTesting(false);
     }
-  }, []);
+  }, [t]);
 
   return (
     <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
@@ -112,12 +109,12 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
         </div>
         <div>
           <h2 className="text-lg font-semibold text-stone-800 dark:text-stone-100">
-            Cấu hình AI Chat
+            {t("aiChat.title")}
           </h2>
           <p className="text-sm text-stone-500 dark:text-stone-400">
             {initial?.configured
-              ? `Đã cấu hình${initial.api_key_hint ? ` (${initial.api_key_hint})` : ""}`
-              : "Chưa cấu hình"}
+              ? t("aiChat.status.configured", { hint: initial.api_key_hint ?? "" })
+              : t("aiChat.status.notConfigured")}
           </p>
         </div>
       </div>
@@ -125,16 +122,16 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-stone-600 dark:text-stone-300 mb-1.5">
-            Provider
+            {t("aiChat.provider.label")}
           </label>
           <select
             value={provider}
             onChange={(e) => handleProviderChange(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none"
           >
-            {PROVIDERS.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
+            {PROVIDERS.map((providerOption) => (
+              <option key={providerOption} value={providerOption}>
+                {t(`aiChat.provider.options.${providerOption}`)}
               </option>
             ))}
           </select>
@@ -142,7 +139,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
 
         <div>
           <label className="block text-sm font-medium text-stone-600 dark:text-stone-300 mb-1.5">
-            Model
+            {t("aiChat.model.label")}
           </label>
           <input
             list="model-suggestions"
@@ -160,7 +157,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
 
         <div>
           <label className="block text-sm font-medium text-stone-600 dark:text-stone-300 mb-1.5">
-            Base URL
+            {t("aiChat.baseUrl.label")}
           </label>
           <input
             value={baseUrl}
@@ -172,7 +169,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
 
         <div>
           <label className="block text-sm font-medium text-stone-600 dark:text-stone-300 mb-1.5">
-            API Key {initial?.configured && <span className="text-stone-400">(để trống = giữ nguyên)</span>}
+            {t("aiChat.apiKey.label")} {initial?.configured && <span className="text-stone-400">{t("aiChat.apiKey.keepExisting")}</span>}
           </label>
           <div className="relative">
             <input
@@ -186,7 +183,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
               type="button"
               onClick={() => setShowKey(!showKey)}
               className="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-stone-600"
-              aria-label={showKey ? "Hide key" : "Show key"}
+              aria-label={showKey ? t("aiChat.apiKey.hide") : t("aiChat.apiKey.show")}
             >
               {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -202,7 +199,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             className="rounded border-stone-300 text-violet-600 focus:ring-violet-500"
           />
           <label htmlFor="ai-active" className="text-sm text-stone-600 dark:text-stone-300">
-            Kích hoạt AI Chat
+            {t("aiChat.enable")}
           </label>
         </div>
 
@@ -219,7 +216,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 transition-colors disabled:opacity-50"
           >
             {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-            Lưu
+            {t("aiChat.actions.save")}
           </button>
           <button
             onClick={handleTest}
@@ -227,19 +224,19 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             className="flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 dark:border-stone-600 text-stone-600 dark:text-stone-300 text-sm font-medium hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors disabled:opacity-50"
           >
             {testing ? <Loader2 className="size-4 animate-spin" /> : <TestTube2 className="size-4" />}
-            Test kết nối
+            {t("aiChat.actions.testConnection")}
           </button>
           {success && <CheckCircle2 className="size-5 text-emerald-500" />}
         </div>
 
         {testResult === "ok" && (
           <p className="text-sm text-emerald-600 flex items-center gap-1.5">
-            <CheckCircle2 className="size-4" /> Kết nối thành công!
+            <CheckCircle2 className="size-4" /> {t("aiChat.success.connection")}
           </p>
         )}
         {testResult === "fail" && (
           <p className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-lg p-2">
-            {testError || "Kết nối thất bại"}
+            {testError || t("aiChat.errors.connectionFailed")}
           </p>
         )}
       </div>

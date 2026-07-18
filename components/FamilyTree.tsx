@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { usePanZoom } from "@/hooks/usePanZoom";
 import { Branch, Person, Relationship } from "@/types";
@@ -23,6 +24,7 @@ export default function FamilyTree({
   branches?: Branch[];
   canEdit?: boolean;
 }) {
+  const t = useTranslations("tree");
   const containerRef = useRef<HTMLDivElement>(null);
   const [hideRes, setHideRes] = useState(false);
   const [hideDau, setHideDau] = useState(false);
@@ -224,7 +226,7 @@ export default function FamilyTree({
                     isRingVisible={idx === 0}
                     isPlusVisible={idx > 0}
                     person={spouseData.person}
-                    role={spouseData.person.gender === "male" ? "Chồng" : "Vợ"}
+                    role={spouseData.person.gender === "male" ? t("spouse.male") : t("spouse.female")}
                     note={spouseData.note}
                     level={level}
                     branchesMap={branchesMap}
@@ -271,7 +273,7 @@ export default function FamilyTree({
   if (roots.length === 0)
     return (
       <div className="text-center p-10 text-stone-500">
-        Không tìm thấy dữ liệu.
+        {t("noData")}
       </div>
     );
 
@@ -406,7 +408,7 @@ export default function FamilyTree({
                     className="generation-label text-xs font-bold text-amber-600/70 bg-amber-50/80 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap"
                     data-generation={gen}
                   >
-                    Đời {gen}
+                    {t("generation", { generation: gen })}
                   </div>
                 ))}
             </div>

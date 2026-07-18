@@ -10,6 +10,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
 type WizardStep = "upload" | "preview" | "importing" | "done";
@@ -40,6 +41,7 @@ interface ImportResult {
 }
 
 export default function JsonImport() {
+  const t = useTranslations("jsonImport");
   const [step, setStep] = useState<WizardStep>("upload");
   const [file, setFile] = useState<File | null>(null);
   const [fileContent, setFileContent] = useState<unknown>(null);
@@ -65,7 +67,7 @@ export default function JsonImport() {
     if (!selected) return;
 
     if (!selected.name.toLowerCase().endsWith(".json")) {
-      setError("Vui lòng chọn file .json hợp lệ.");
+      setError(t("invalidFile"));
       return;
     }
 
@@ -94,7 +96,7 @@ export default function JsonImport() {
       setPreview(previewData);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Không thể đọc file JSON.",
+        err instanceof Error ? err.message : t("fileReadFailed"),
       );
       setStep("upload");
     }
@@ -124,7 +126,7 @@ export default function JsonImport() {
       setResult(importResult);
       setStep("done");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Import thất bại.");
+      setError(err instanceof Error ? err.message : t("importFailed"));
       setStep("preview");
     }
   };
@@ -132,9 +134,9 @@ export default function JsonImport() {
   // ── Render helpers ──────────────────────────────────────────────────────────
 
   const steps: Array<{ key: WizardStep; label: string }> = [
-    { key: "upload", label: "1. Chọn file" },
-    { key: "preview", label: "2. Xem trước" },
-    { key: "done", label: "3. Hoàn tất" },
+    { key: "upload", label: `1. ${t("step1")}` },
+    { key: "preview", label: `2. ${t("step2")}` },
+    { key: "done", label: `3. ${t("step3")}` },
   ];
 
   const activeStepIndex = steps.findIndex((s) => s.key === step || (step === "importing" && s.key === "preview"));
@@ -148,11 +150,10 @@ export default function JsonImport() {
         </div>
         <div>
           <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
-            Nhập dữ liệu JSON (Round-Trip)
+            {t("title")}
           </h3>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-            Import file JSON đã xuất từ Gia Phả OS. Hỗ trợ xem trước, xử lý xung
-            đột, và tạo ID mới.
+            {t("subtitle")}
           </p>
         </div>
       </div>
@@ -207,7 +208,7 @@ export default function JsonImport() {
           <input
             type="file"
             accept=".json"
-            aria-label="Chọn file JSON để nhập"
+            aria-label={t("fileInputAriaLabel")}
             className="hidden"
             ref={fileInputRef}
             onChange={handleFileSelect}
@@ -218,10 +219,10 @@ export default function JsonImport() {
           >
             <Upload className="size-8" />
             <span className="text-sm font-medium">
-              Klik để chọn file JSON
+              {t("dropzone")}
             </span>
             <span className="text-xs text-stone-400">
-              File phải được xuất từ tính năng Sao lưu JSON
+              {t("dropzoneHint")}
             </span>
           </button>
         </div>
@@ -253,21 +254,21 @@ export default function JsonImport() {
           {/* Statistics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <StatCard
-              label="Tổng thành viên"
+              label={t("totalPersons")}
               value={preview.statistics.totalPersons}
             />
             <StatCard
-              label="Thành viên mới"
+              label={t("newPersons")}
               value={preview.statistics.newPersons}
               variant="success"
             />
             <StatCard
-              label="Xung đột"
+              label={t("conflicts")}
               value={preview.statistics.conflicts}
               variant={preview.statistics.conflicts > 0 ? "warning" : "default"}
             />
             <StatCard
-              label="Quan hệ"
+              label={t("totalRelationships")}
               value={preview.statistics.totalRelationships}
             />
           </div>
@@ -276,7 +277,7 @@ export default function JsonImport() {
           {preview.conflicts.length > 0 && (
             <div className="space-y-3">
               <h4 className="text-sm font-semibold text-stone-700 dark:text-stone-200">
-                Xung đột phát hiện ({preview.conflicts.length})
+                {t("conflictsTitle", { count: preview.conflicts.length })}
               </h4>
               <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
                 {preview.conflicts.slice(0, 20).map((c, i) => (
@@ -288,8 +289,8 @@ export default function JsonImport() {
                     <span className="text-stone-600 dark:text-stone-300">
                       <b>{c.importedName}</b>
                       {c.type === "duplicate_name"
-                        ? " — trùng tên và năm sinh"
-                        : " — khớp với"}
+                        ? ` ${t("conflictRule")}`
+                        : ` ${t("conflictMatch")}`}
                       {c.type !== "duplicate_name" && (
                         <>
                           {" "}
@@ -301,7 +302,7 @@ export default function JsonImport() {
                 ))}
                 {preview.conflicts.length > 20 && (
                   <p className="text-xs text-stone-400 px-2">
-                    ... và {preview.conflicts.length - 20} xung đột khác
+                    {t("moreConflicts", { count: preview.conflicts.length - 20 })}
                   </p>
                 )}
               </div>
@@ -309,24 +310,24 @@ export default function JsonImport() {
               {/* Conflict mode selector */}
               <div className="space-y-2">
                 <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200">
-                  Cách xử lý xung đột:
+                  {t("conflictModeLabel")}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {([
                     {
                       value: "skip" as const,
-                      label: "Bỏ qua",
-                      desc: "Giữ dữ liệu hiện tại",
+                      label: t("modeSkip"),
+                      desc: t("modeSkipDesc"),
                     },
                     {
                       value: "overwrite" as const,
-                      label: "Ghi đè",
-                      desc: "Thay thế bằng dữ liệu mới",
+                      label: t("modeOverwrite"),
+                      desc: t("modeOverwriteDesc"),
                     },
                     {
                       value: "duplicate" as const,
-                      label: "Tạo bản sao",
-                      desc: "Thêm bản ghi mới",
+                      label: t("modeDuplicate"),
+                      desc: t("modeDuplicateDesc"),
                     },
                   ]).map((opt) => (
                     <button
@@ -357,7 +358,7 @@ export default function JsonImport() {
               disabled={step === "importing"}
               className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors disabled:opacity-50"
             >
-              Hủy
+              {t("cancel")}
             </button>
             <button
               onClick={handleImport}
@@ -367,11 +368,11 @@ export default function JsonImport() {
               {step === "importing" ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  <span>Đang nhập...</span>
+                  <span>{t("importing")}</span>
                 </>
               ) : (
                 <>
-                  <span>Xác nhận nhập</span>
+                  <span>{t("confirmImport")}</span>
                   <ArrowRight className="size-4" />
                 </>
               )}
@@ -389,11 +390,13 @@ export default function JsonImport() {
             </div>
             <div className="text-center">
               <h4 className="text-lg font-bold text-stone-800 dark:text-stone-100">
-                Nhập dữ liệu thành công!
+                {t("successTitle")}
               </h4>
               <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                Đã nhập {result.personsImported} thành viên và{" "}
-                {result.relationshipsImported} quan hệ.
+                {t("successMsg", {
+                  persons: result.personsImported,
+                  relationships: result.relationshipsImported,
+                })}
               </p>
             </div>
           </div>
@@ -401,7 +404,7 @@ export default function JsonImport() {
           {result.errors.length > 0 && (
             <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
               <p className="text-sm font-semibold text-amber-700 dark:text-amber-400 mb-2">
-                Cảnh báo ({result.errors.length}):
+                {t("warnings", { count: result.errors.length })}
               </p>
               <ul className="space-y-1 max-h-32 overflow-y-auto">
                 {result.errors.slice(0, 10).map((e, i) => (
@@ -411,7 +414,7 @@ export default function JsonImport() {
                 ))}
                 {result.errors.length > 10 && (
                   <li className="text-xs text-amber-500">
-                    ... và {result.errors.length - 10} lỗi khác
+                    {t("moreErrors", { count: result.errors.length - 10 })}
                   </li>
                 )}
               </ul>
@@ -422,7 +425,7 @@ export default function JsonImport() {
             onClick={reset}
             className="w-full px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors"
           >
-            Nhập file khác
+            {t("importAnother")}
           </button>
         </div>
       )}

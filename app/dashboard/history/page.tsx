@@ -3,14 +3,9 @@ import { getProfile } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { History } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
 
 const PAGE_SIZE = 25;
-
-const ACTION_LABELS: Record<string, string> = {
-  create: "Tạo mới",
-  update: "Cập nhật",
-  delete: "Xoá",
-};
 
 const ACTION_BADGE: Record<string, string> = {
   create: "bg-green-100 text-green-800",
@@ -40,6 +35,8 @@ interface PageProps {
 }
 
 export default async function AuditHistoryPage({ searchParams }: PageProps) {
+  const t = await getTranslations("history");
+  const locale = await getLocale();
   const profile = await getProfile();
 
   if (profile?.role !== "admin") {
@@ -96,10 +93,10 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
           <div>
             <h1 className="title flex items-center gap-2">
               <History className="size-6 text-stone-600" />
-              Lịch sử chỉnh sửa
+              {t("title")}
             </h1>
             <p className="text-stone-500 mt-2 text-sm sm:text-base">
-              Nhật ký tất cả các thao tác thêm, sửa, xoá thành viên trong hệ thống.
+              {t("description")}
             </p>
           </div>
         </div>
@@ -112,20 +109,20 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
         >
           <div className="flex flex-col gap-1">
             <label htmlFor="person" className="text-xs font-medium text-stone-500 uppercase tracking-wide">
-              Tìm thành viên
+              {t("memberSearch")}
             </label>
             <input
               id="person"
               name="person"
               type="text"
               defaultValue={personFilter}
-              placeholder="Tên thành viên..."
+              placeholder={t("memberPlaceholder")}
               className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
             />
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="action" className="text-xs font-medium text-stone-500 uppercase tracking-wide">
-              Loại hành động
+              {t("actionType")}
             </label>
             <select
               id="action"
@@ -133,10 +130,10 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               defaultValue={actionFilter}
               className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
             >
-              <option value="">Tất cả</option>
-              <option value="create">Tạo mới</option>
-              <option value="update">Cập nhật</option>
-              <option value="delete">Xoá</option>
+              <option value="">{t("all")}</option>
+              <option value="create">{t("actions.create")}</option>
+              <option value="update">{t("actions.update")}</option>
+              <option value="delete">{t("actions.delete")}</option>
             </select>
           </div>
           <input type="hidden" name="page" value="1" />
@@ -144,14 +141,14 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
             type="submit"
             className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm"
           >
-            Lọc
+            {t("filter")}
           </button>
           {(actionFilter || personFilter) && (
             <Link
               href="/dashboard/history"
               className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium rounded-lg transition-colors"
             >
-              Xóa bộ lọc
+              {t("clearFilters")}
             </Link>
           )}
         </form>
@@ -161,19 +158,19 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
           {entries.length === 0 ? (
             <div className="py-20 text-center text-stone-400">
               <History className="size-12 mx-auto mb-3 opacity-30" />
-              <p className="text-base font-medium">Chưa có lịch sử chỉnh sửa nào.</p>
+              <p className="text-base font-medium">{t("empty")}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-stone-50 dark:bg-stone-900 border-b border-stone-200 dark:border-stone-700">
                   <tr>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">Thành viên</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">Hành động</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">Trường</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">Giá trị cũ → Mới</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">Người thực hiện</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">Thời gian</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.member")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.action")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.field")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.oldToNew")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.actor")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.time")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
@@ -199,7 +196,13 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${ACTION_BADGE[entry.action] ?? "bg-stone-100 text-stone-700"}`}
                         >
-                          {ACTION_LABELS[entry.action] ?? entry.action}
+                          {entry.action === "create"
+                            ? t("actions.create")
+                            : entry.action === "update"
+                              ? t("actions.update")
+                              : entry.action === "delete"
+                                ? t("actions.delete")
+                                : entry.action}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-stone-600">
@@ -230,7 +233,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                         {entry.changed_by_email ?? <span className="text-stone-300">—</span>}
                       </td>
                       <td className="px-4 py-3 text-stone-500 text-xs whitespace-nowrap">
-                        {new Date(entry.changed_at).toLocaleString("vi-VN", {
+                        {new Date(entry.changed_at).toLocaleString(locale, {
                           year: "numeric",
                           month: "2-digit",
                           day: "2-digit",
@@ -250,7 +253,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
         {totalPages > 1 && (
           <div className="mt-6 flex items-center justify-between gap-4">
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              Trang {page} / {totalPages} &middot; {count} bản ghi
+              {t("pageSummary", { page, totalPages, count: count ?? 0 })}
             </p>
             <div className="flex items-center gap-2">
               {page > 1 && (
@@ -258,7 +261,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                   href={buildUrl({ page: page - 1 })}
                   className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
                 >
-                  ← Trước
+                  {t("previous")}
                 </Link>
               )}
               {page < totalPages && (
@@ -266,7 +269,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                   href={buildUrl({ page: page + 1 })}
                   className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
                 >
-                  Tiếp →
+                  {t("next")}
                 </Link>
               )}
             </div>

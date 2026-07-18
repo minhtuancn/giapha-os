@@ -2,6 +2,7 @@
 
 import { apiClient } from "@/utils/api/client";
 import { Loader2, Save } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 interface Person {
@@ -33,6 +34,7 @@ export default function UserPreferencesForm({
   branches,
   initialPrefs,
 }: UserPreferencesFormProps) {
+  const t = useTranslations("preferences");
   const [rootPersonId, setRootPersonId] = useState(initialPrefs?.default_root_person_id ?? "");
   const [branchId, setBranchId] = useState(initialPrefs?.default_branch_id ?? "");
   const [generationFrom, setGenerationFrom] = useState<number | "">(
@@ -75,20 +77,20 @@ export default function UserPreferencesForm({
     <form onSubmit={handleSubmit} className="bg-white/80 dark:bg-stone-800/80 p-6 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm space-y-6">
       <div>
         <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-          Người gốc mặc định khi xem cây gia phả
+          {t("defaultRootPerson")}
         </label>
-        <p className="text-xs text-stone-400 mb-2">Cây sẽ bắt đầu từ người này khi bạn vào xem</p>
+        <p className="text-xs text-stone-400 mb-2">{t("rootPersonHelp")}</p>
         <select
           value={rootPersonId}
           onChange={(e) => setRootPersonId(e.target.value)}
           className={`${inputClasses} appearance-none`}
         >
-          <option value="">— Mặc định hệ thống (người đời đầu tiên) —</option>
+          <option value="">{t("systemDefaultRoot")}</option>
           {persons.map((p) => (
             <option key={p.id} value={p.id}>
               {p.full_name}
               {p.birth_year ? ` (${p.birth_year})` : ""}
-              {p.generation != null ? ` — Đời ${p.generation}` : ""}
+              {p.generation != null ? t("generation", { generation: p.generation }) : ""}
             </option>
           ))}
         </select>
@@ -97,15 +99,15 @@ export default function UserPreferencesForm({
       {branches.length > 0 && (
         <div>
           <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-            Chi / Nhánh mặc định
+            {t("defaultBranch")}
           </label>
-          <p className="text-xs text-stone-400 mb-2">Chỉ xem thành viên thuộc chi này</p>
+          <p className="text-xs text-stone-400 mb-2">{t("branchHelp")}</p>
           <select
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
             className={`${inputClasses} appearance-none`}
           >
-            <option value="">— Xem tất cả chi —</option>
+            <option value="">{t("allBranches")}</option>
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
             ))}
@@ -115,15 +117,15 @@ export default function UserPreferencesForm({
 
       <div>
         <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-          Hiển thị từ đời thứ (tùy chọn)
+          {t("startGeneration")}
         </label>
-        <p className="text-xs text-stone-400 mb-2">Ẩn các đời trước đời này — ví dụ nhập 3 để chỉ xem từ đời thứ 3</p>
+        <p className="text-xs text-stone-400 mb-2">{t("startGenerationHelp")}</p>
         <input
           type="number"
           min="1"
           value={generationFrom}
           onChange={(e) => setGenerationFrom(e.target.value === "" ? "" : Number(e.target.value))}
-          placeholder="Nhập số đời muốn bắt đầu hiển thị..."
+          placeholder={t("startGenerationPlaceholder")}
           className={inputClasses}
         />
       </div>
@@ -134,11 +136,11 @@ export default function UserPreferencesForm({
 
       <div className="flex items-center justify-between pt-2">
         {saved && (
-          <p className="text-emerald-600 text-sm font-medium">✓ Đã lưu tùy chọn</p>
+          <p className="text-emerald-600 text-sm font-medium">✓ {t("saveSuccess")}</p>
         )}
         <button type="submit" disabled={loading} className="btn-primary ml-auto">
           {loading ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-          Lưu tùy chọn
+          {t("save")}
         </button>
       </div>
     </form>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { UserPlus, MoreVertical } from "lucide-react";
 import CreateUserForm from "./CreateUserForm";
 import { approveUser, setUserRole, blockUser, unblockUser } from "./actions";
+import { useLocale, useTranslations } from "next-intl";
 
 interface User {
   id: string;
@@ -37,13 +38,15 @@ interface Props {
   counts: Record<FilterTab, number>;
 }
 
-const TABS: { key: FilterTab; label: string }[] = [
-  { key: "all",     label: "All" },
-  { key: "pending", label: "Pending" },
-  { key: "blocked", label: "Blocked" },
+const TABS: { key: FilterTab }[] = [
+  { key: "all" },
+  { key: "pending" },
+  { key: "blocked" },
 ];
 
 export default function UsersTableClient({ users, tab, counts }: Props) {
+  const t = useTranslations("admin");
+  const locale = useLocale();
   const router = useRouter();
   const [createOpen, setCreateOpen] = useState(false);
   const [openMenu, setOpenMenu]     = useState<string | null>(null);
@@ -65,7 +68,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
       <div className="flex items-center justify-between">
         {/* Tabs */}
         <div className="flex gap-1 rounded-lg border border-stone-200 bg-stone-50 p-1">
-          {TABS.map(({ key, label }) => (
+          {TABS.map(({ key }) => (
             <button
               key={key}
               onClick={() => switchTab(key)}
@@ -75,7 +78,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
                   : "text-stone-500 hover:text-stone-800"
               }`}
             >
-              {label}
+              {t(`users.tabs.${key}`)}
               <span className="ml-1.5 text-xs text-stone-400">({counts[key]})</span>
             </button>
           ))}
@@ -86,7 +89,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
           className="flex items-center gap-2 rounded-lg bg-amber-500 px-3 py-2 text-sm font-medium text-white hover:bg-amber-600 transition-colors"
         >
           <UserPlus className="size-4" />
-          Create User
+          {t("users.create.button")}
         </button>
       </div>
 
@@ -95,18 +98,18 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
         <table className="w-full text-sm">
           <thead className="bg-stone-50 border-b border-stone-200">
             <tr>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Name / Email</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Role</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Status</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">Joined</th>
-              <th className="px-4 py-3 text-right font-medium text-stone-600">Actions</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("users.columns.nameEmail")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("users.columns.role")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("users.columns.status")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("users.columns.joined")}</th>
+              <th className="px-4 py-3 text-right font-medium text-stone-600">{t("users.columns.actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
             {users.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-stone-400">
-                  No users found
+                  {t("users.empty")}
                 </td>
               </tr>
             )}
@@ -115,21 +118,21 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
               return (
                 <tr key={u.id} className="hover:bg-stone-50 transition-colors">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-stone-800">{u.full_name ?? "(no name)"}</p>
+                    <p className="font-medium text-stone-800">{u.full_name ?? t("users.noName")}</p>
                     <p className="text-xs text-stone-500">{u.email}</p>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${ROLE_COLORS[u.role] ?? "bg-stone-100 text-stone-700"}`}>
-                      {u.role}
+                      {t(`users.roles.${u.role}`)}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLORS[statusLabel] ?? "bg-stone-100 text-stone-700"}`}>
-                      {statusLabel}
+                      {t(`users.status.${statusLabel}`)}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-stone-500">
-                    {new Date(u.created_at).toLocaleDateString("vi-VN")}
+                    {new Date(u.created_at).toLocaleDateString(locale)}
                   </td>
                   <td className="px-4 py-3 text-right relative">
                     <button
@@ -146,7 +149,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
                             onClick={() => runAction(() => approveUser(u.id), u.id)}
                             className="w-full px-4 py-2 text-left text-sm text-green-700 hover:bg-green-50"
                           >
-                            Approve
+                            {t("users.approve")}
                           </button>
                         )}
                         {(["admin", "editor", "member"] as const).filter((r) => r !== u.role).map((r) => (
@@ -155,7 +158,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
                             onClick={() => runAction(() => setUserRole(u.id, r), u.id)}
                             className="w-full px-4 py-2 text-left text-sm text-stone-700 hover:bg-stone-50"
                           >
-                            Set role: {r}
+                            {t("users.setRole", { role: t(`users.roles.${r}`) })}
                           </button>
                         ))}
                         {u.is_active ? (
@@ -163,14 +166,14 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
                             onClick={() => runAction(() => blockUser(u.id), u.id)}
                             className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50"
                           >
-                            Block
+                            {t("users.block")}
                           </button>
                         ) : (
                           <button
                             onClick={() => runAction(() => unblockUser(u.id), u.id)}
                             className="w-full px-4 py-2 text-left text-sm text-green-700 hover:bg-green-50"
                           >
-                            Unblock
+                            {t("users.unblock")}
                           </button>
                         )}
                       </div>

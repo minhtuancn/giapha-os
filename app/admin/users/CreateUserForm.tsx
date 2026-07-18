@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface Props {
   open: boolean;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function CreateUserForm({ open, onClose }: Props) {
+  const t = useTranslations("admin");
   const [email, setEmail]       = useState("");
   const [fullName, setFullName] = useState("");
   const [role, setRole]         = useState<"admin" | "editor" | "member">("member");
@@ -30,12 +32,12 @@ export default function CreateUserForm({ open, onClose }: Props) {
       });
       if (!res.ok) {
         const json = await res.json() as { error?: string };
-        throw new Error(json.error ?? "Lỗi tạo user");
+        throw new Error(json.error ?? t("users.create.error"));
       }
       onClose();
       window.location.reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
+      setError(err instanceof Error ? err.message : t("users.create.unknownError"));
     } finally {
       setLoading(false);
     }
@@ -47,17 +49,17 @@ export default function CreateUserForm({ open, onClose }: Props) {
         <button
           onClick={onClose}
           className="absolute right-4 top-4 text-stone-400 hover:text-stone-600"
-          aria-label="Close"
+          aria-label={t("users.create.close")}
         >
           <X className="size-4" />
         </button>
 
-        <h2 className="text-lg font-semibold text-stone-800 mb-5">Tạo tài khoản mới</h2>
+        <h2 className="text-lg font-semibold text-stone-800 mb-5">{t("users.create.title")}</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-stone-700 mb-1">
-              Email <span className="text-red-500">*</span>
+              {t("users.create.email")} <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
@@ -71,27 +73,27 @@ export default function CreateUserForm({ open, onClose }: Props) {
 
           <div>
             <label className="block text-sm font-medium text-stone-700 mb-1">
-              Họ và tên
+              {t("users.create.fullName")}
             </label>
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none"
-              placeholder="Nguyễn Văn A"
+              placeholder={t("users.create.namePlaceholder")}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-stone-700 mb-1">Vai trò</label>
+            <label className="block text-sm font-medium text-stone-700 mb-1">{t("users.create.role")}</label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as "admin" | "editor" | "member")}
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none bg-white"
             >
-              <option value="member">Member</option>
-              <option value="editor">Editor</option>
-              <option value="admin">Admin</option>
+              <option value="member">{t("users.roles.member")}</option>
+              <option value="editor">{t("users.roles.editor")}</option>
+              <option value="admin">{t("users.roles.admin")}</option>
             </select>
           </div>
 
@@ -107,14 +109,14 @@ export default function CreateUserForm({ open, onClose }: Props) {
               onClick={onClose}
               className="flex-1 rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
             >
-              Hủy
+              {t("users.create.cancel")}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="flex-1 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 disabled:opacity-50"
             >
-              {loading ? "Đang tạo..." : "Tạo tài khoản"}
+              {loading ? t("users.create.creating") : t("users.create.submit")}
             </button>
           </div>
         </form>

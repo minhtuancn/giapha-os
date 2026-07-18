@@ -1,14 +1,21 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+
+function PanoramaLoading() {
+  const t = useTranslations("featureUi");
+
+  return (
+    <div className="flex items-center justify-center bg-stone-100 dark:bg-stone-700 rounded-xl" style={{ height: 400 }}>
+      <span className="text-stone-400 text-sm">{t("panoramaLoading")}</span>
+    </div>
+  );
+}
 
 const PanoramaViewerInner = dynamic(
   () => import("@/components/PanoramaViewerInner"),
-  { ssr: false, loading: () => (
-    <div className="flex items-center justify-center bg-stone-100 dark:bg-stone-700 rounded-xl" style={{ height: 400 }}>
-      <span className="text-stone-400 text-sm">Đang tải toàn cảnh 360°...</span>
-    </div>
-  ) }
+  { ssr: false, loading: PanoramaLoading }
 );
 
 interface PanoramaViewerProps {

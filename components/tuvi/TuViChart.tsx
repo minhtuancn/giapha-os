@@ -4,8 +4,10 @@ import { useState, useEffect, useCallback } from 'react'
 import type { LaSoData } from '@/lib/tuvi'
 import TuViPalaceCard from './TuViPalaceCard'
 import TuViInfoPanel from './TuViInfoPanel'
+import { useTranslations } from 'next-intl'
 
 export default function TuViChart({ memberId }: { memberId?: string }) {
+  const t = useTranslations('tuVi')
   const [chart, setChart] = useState<LaSoData | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -23,14 +25,14 @@ export default function TuViChart({ memberId }: { memberId?: string }) {
       if (data.success) {
         setChart(data.chart)
       } else {
-        setError(data.error || 'Failed to load chart')
+        setError(t('loadError'))
       }
     } catch {
-      setError('Network error')
+      setError(t('networkError'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     if (memberId) {
@@ -38,8 +40,8 @@ export default function TuViChart({ memberId }: { memberId?: string }) {
     }
   }, [memberId, loadChart])
 
-  if (!memberId) return <div className="text-center py-8 text-gray-500">Chọn một thành viên để xem lá số</div>
-  if (loading) return <div className="text-center py-8">Đang tính lá số...</div>
+  if (!memberId) return <div className="text-center py-8 text-gray-500">{t('selectMember')}</div>
+  if (loading) return <div className="text-center py-8">{t('loadingChart')}</div>
   if (error) return <div className="text-red-500 text-center py-8">{error}</div>
   if (!chart) return null
 

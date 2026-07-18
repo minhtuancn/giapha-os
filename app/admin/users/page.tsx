@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { Users } from "lucide-react";
 import UsersTableClient from "./UsersTableClient";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ interface PageProps {
 }
 
 export default async function AdminUsersPage({ searchParams }: PageProps) {
+  const t = await getTranslations("admin");
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -72,8 +74,8 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
         <div className="flex items-center gap-3">
           <Users className="size-6 text-indigo-600" />
           <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900">User Management</h1>
-            <p className="text-sm text-stone-500 mt-0.5">Quản lý tài khoản người dùng</p>
+            <h1 className="text-2xl font-serif font-bold text-stone-900">{t("users.title")}</h1>
+            <p className="text-sm text-stone-500 mt-0.5">{t("users.description")}</p>
           </div>
         </div>
       </div>

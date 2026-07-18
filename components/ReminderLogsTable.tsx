@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle, XCircle, Clock, AlertCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 interface ReminderLog {
   id: string;
@@ -25,18 +26,24 @@ const STATUS_ICON = {
   pending: <Clock className="size-4 text-amber-500" />,
 };
 
-const TYPE_LABEL: Record<string, string> = {
-  anniversary_7: "Giỗ 7 ngày trước",
-  anniversary_3: "Giỗ 3 ngày trước",
-  anniversary_1: "Giỗ ngày mai",
-  anniversary_0: "Giỗ hôm nay",
-  event: "Sự kiện",
-  birthday: "Sinh nhật",
+const TYPE_LABEL_KEYS: Record<string, string> = {
+  anniversary_7: "reminderLogs.types.anniversary7",
+  anniversary_3: "reminderLogs.types.anniversary3",
+  anniversary_1: "reminderLogs.types.anniversary1",
+  anniversary_0: "reminderLogs.types.anniversary0",
+  event: "reminderLogs.types.event",
+  birthday: "reminderLogs.types.birthday",
 };
 
-function formatDate(iso: string | null): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleString("vi-VN", {
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  sent: "reminderLogs.statuses.sent",
+  failed: "reminderLogs.statuses.failed",
+  pending: "reminderLogs.statuses.pending",
+};
+
+function formatDate(iso: string | null, locale: string, emptyValue: string): string {
+  if (!iso) return emptyValue;
+  return new Date(iso).toLocaleString(locale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -46,11 +53,14 @@ function formatDate(iso: string | null): string {
 }
 
 export default function ReminderLogsTable({ logs }: Props) {
+  const t = useTranslations("admin");
+  const locale = useLocale();
+  const emptyValue = t("common.emptyValue");
   if (logs.length === 0) {
     return (
       <div className="py-16 text-center">
         <AlertCircle className="size-8 text-stone-300 mx-auto mb-2" />
-        <p className="text-stone-500 text-sm">Chưa có log nhắc nhở nào.</p>
+        <p className="text-stone-500 text-sm">{t("reminderLogs.empty")}</p>
       </div>
     );
   }
@@ -60,12 +70,12 @@ export default function ReminderLogsTable({ logs }: Props) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-stone-100 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs text-stone-500 dark:text-stone-400 uppercase tracking-wide">
-            <th className="px-4 py-2.5 text-left">Trạng thái</th>
-            <th className="px-4 py-2.5 text-left">Loại</th>
-            <th className="px-4 py-2.5 text-left">Nền tảng</th>
-            <th className="px-4 py-2.5 text-left">Ngày lên lịch</th>
-            <th className="px-4 py-2.5 text-left">Gửi lúc</th>
-            <th className="px-4 py-2.5 text-left">Lỗi</th>
+            <th className="px-4 py-2.5 text-left">{t("reminderLogs.statusLabel")}</th>
+            <th className="px-4 py-2.5 text-left">{t("reminderLogs.type")}</th>
+            <th className="px-4 py-2.5 text-left">{t("reminderLogs.platform")}</th>
+            <th className="px-4 py-2.5 text-left">{t("reminderLogs.scheduledDate")}</th>
+            <th className="px-4 py-2.5 text-left">{t("reminderLogs.sentAt")}</th>
+            <th className="px-4 py-2.5 text-left">{t("reminderLogs.error")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-stone-50 dark:divide-stone-800">
@@ -85,28 +95,36 @@ export default function ReminderLogsTable({ logs }: Props) {
                           : "text-amber-700"
                     }
                   >
-                    {log.status ?? "—"}
+                    {log.status
+                      ? STATUS_LABEL_KEYS[log.status]
+                        ? t(STATUS_LABEL_KEYS[log.status])
+                        : log.status
+                      : emptyValue}
                   </span>
                 </div>
               </td>
               <td className="px-4 py-3 text-stone-700 dark:text-stone-200">
-                {TYPE_LABEL[log.reminder_type ?? ""] ?? log.reminder_type ?? "—"}
+                {log.reminder_type
+                  ? TYPE_LABEL_KEYS[log.reminder_type]
+                    ? t(TYPE_LABEL_KEYS[log.reminder_type])
+                    : log.reminder_type
+                  : emptyValue}
                 {log.days_before !== null && (
                   <span className="ml-1.5 text-xs text-stone-400">
-                    ({log.days_before}d trước)
+                    {t("reminderLogs.daysBefore", { days: log.days_before })}
                   </span>
                 )}
               </td>
               <td className="px-4 py-3">
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 capitalize">
-                  {(Array.isArray(log.branch_bots) ? log.branch_bots[0] : log.branch_bots)?.platform ?? "—"}
+                  {(Array.isArray(log.branch_bots) ? log.branch_bots[0] : log.branch_bots)?.platform ?? emptyValue}
                 </span>
               </td>
               <td className="px-4 py-3 text-stone-600 dark:text-stone-300">
-                {log.scheduled_date ?? "—"}
+                {log.scheduled_date ?? emptyValue}
               </td>
               <td className="px-4 py-3 text-stone-500 dark:text-stone-400 text-xs">
-                {formatDate(log.sent_at)}
+                {formatDate(log.sent_at, locale, emptyValue)}
               </td>
               <td className="px-4 py-3 max-w-xs">
                 {log.error_message ? (
@@ -114,7 +132,7 @@ export default function ReminderLogsTable({ logs }: Props) {
                     {log.error_message}
                   </span>
                 ) : (
-                  <span className="text-stone-300">—</span>
+                  <span className="text-stone-300">{emptyValue}</span>
                 )}
               </td>
             </tr>

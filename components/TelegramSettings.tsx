@@ -8,6 +8,7 @@ import {
   testZaloConnection,
 } from "@/app/dashboard/settings/telegram/actions";
 import { Bell, CheckCircle2, Send, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 interface Props {
@@ -33,6 +34,7 @@ export default function TelegramSettings({
   initialZalo,
   initialTriggers,
 }: Props) {
+  const t = useTranslations("admin");
   const [tgEnabled, setTgEnabled] = useState(initialTelegram.enabled);
   const [tgToken, setTgToken] = useState(initialTelegram.botToken);
   const [tgChatId, setTgChatId] = useState(initialTelegram.chatId);
@@ -68,7 +70,7 @@ export default function TelegramSettings({
       setTgStatus("ok");
     } catch (e) {
       setTgStatus("error");
-      setTgError(e instanceof Error ? e.message : "Lỗi lưu cài đặt");
+      setTgError(e instanceof Error ? e.message : t("telegram.saveError"));
     } finally {
       setSavingTg(false);
     }
@@ -83,7 +85,7 @@ export default function TelegramSettings({
         setTgStatus("ok");
       } else {
         setTgStatus("error");
-        setTgError(result.error ?? "Lỗi kết nối Telegram");
+        setTgError(result.error ?? t("telegram.connectionError"));
       }
     } finally {
       setTestingTg(false);
@@ -98,7 +100,7 @@ export default function TelegramSettings({
       setZaloStatus("ok");
     } catch (e) {
       setZaloStatus("error");
-      setZaloError(e instanceof Error ? e.message : "Lỗi lưu cài đặt");
+      setZaloError(e instanceof Error ? e.message : t("telegram.saveError"));
     } finally {
       setSavingZalo(false);
     }
@@ -113,7 +115,7 @@ export default function TelegramSettings({
         setZaloStatus("ok");
       } else {
         setZaloStatus("error");
-        setZaloError(result.error ?? "Lỗi kết nối Zalo webhook");
+        setZaloError(result.error ?? t("telegram.zaloConnectionError"));
       }
     } finally {
       setTestingZalo(false);
@@ -142,10 +144,10 @@ export default function TelegramSettings({
         </div>
         <div>
           <h2 className="font-semibold text-stone-800 dark:text-stone-100">
-            Thông báo Telegram &amp; Zalo
+            {t("telegram.title")}
           </h2>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Nhận thông báo tự động qua Telegram bot và nhóm Zalo
+            {t("telegram.description")}
           </p>
         </div>
       </div>
@@ -155,11 +157,11 @@ export default function TelegramSettings({
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-medium text-stone-700 dark:text-stone-200 flex items-center gap-2">
-              <span>🤖</span> Telegram Bot
+              <span>🤖</span> {t("telegram.botTitle")}
             </h3>
             <label className="flex items-center gap-2 cursor-pointer">
               <span className="text-sm text-stone-500 dark:text-stone-400">
-                {tgEnabled ? "Đang bật" : "Tắt"}
+                {t(tgEnabled ? "telegram.enabled" : "telegram.disabled")}
               </span>
               <button
                 type="button"
@@ -180,7 +182,7 @@ export default function TelegramSettings({
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-stone-600 mb-1">
-                Bot Token
+                {t("telegram.botToken")}
               </label>
               <input
                 type="password"
@@ -192,7 +194,7 @@ export default function TelegramSettings({
             </div>
             <div>
               <label className="block text-xs font-medium text-stone-600 mb-1">
-                Chat ID (group / channel)
+                {t("telegram.chatId")}
               </label>
               <input
                 type="text"
@@ -204,7 +206,7 @@ export default function TelegramSettings({
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-stone-600 mb-1">
-                Số điện thoại liên kết (không bắt buộc)
+                {t("telegram.phone")}
               </label>
               <input
                 type="tel"
@@ -217,8 +219,8 @@ export default function TelegramSettings({
           </div>
 
           <p className="text-xs text-stone-400">
-            Tạo bot qua <strong>@BotFather</strong> trên Telegram. Thêm bot vào nhóm và lấy Chat ID
-            bằng cách gửi tin nhắn rồi gọi{" "}
+            {t("telegram.setupHelpPrefix")} <strong>@BotFather</strong> {t("telegram.setupHelpMiddle")}
+            {t("telegram.setupHelpSuffix")} {" "}
             <code className="bg-stone-100 px-1 rounded">
               getUpdates
             </code>
@@ -227,7 +229,7 @@ export default function TelegramSettings({
 
           {tgStatus === "ok" && (
             <p className="flex items-center gap-1.5 text-sm text-emerald-600">
-              <CheckCircle2 className="size-4" /> Thành công!
+              <CheckCircle2 className="size-4" /> {t("common.success")}
             </p>
           )}
           {tgStatus === "error" && (
@@ -243,7 +245,7 @@ export default function TelegramSettings({
               disabled={savingTg}
               className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
             >
-              {savingTg ? "Đang lưu…" : "Lưu cài đặt"}
+              {t(savingTg ? "common.saving" : "common.saveSettings")}
             </button>
             <button
               type="button"
@@ -252,7 +254,7 @@ export default function TelegramSettings({
               className="flex items-center gap-1.5 px-4 py-1.5 text-sm border border-blue-300 text-blue-600 rounded-lg hover:bg-blue-50 disabled:opacity-40 transition-colors"
             >
               <Send className="size-3.5" />
-              {testingTg ? "Đang gửi…" : "Gửi thử"}
+              {t(testingTg ? "telegram.sending" : "telegram.sendTest")}
             </button>
           </div>
         </section>
@@ -263,11 +265,11 @@ export default function TelegramSettings({
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-medium text-stone-700 dark:text-stone-200 flex items-center gap-2">
-              <span>💬</span> Zalo Nhóm (Webhook)
+              <span>💬</span> {t("telegram.zaloTitle")}
             </h3>
             <label className="flex items-center gap-2 cursor-pointer">
               <span className="text-sm text-stone-500 dark:text-stone-400">
-                {zaloEnabled ? "Đang bật" : "Tắt"}
+                {t(zaloEnabled ? "telegram.enabled" : "telegram.disabled")}
               </span>
               <button
                 type="button"
@@ -287,7 +289,7 @@ export default function TelegramSettings({
 
           <div>
             <label className="block text-xs font-medium text-stone-600 mb-1">
-              Webhook URL
+              {t("telegram.webhookUrl")}
             </label>
             <input
               type="url"
@@ -299,14 +301,12 @@ export default function TelegramSettings({
           </div>
 
           <p className="text-xs text-stone-400">
-            Sử dụng Zalo OA Webhook hoặc dịch vụ tích hợp như{" "}
-            <strong>n8n</strong> / <strong>Make</strong> để chuyển tiếp vào
-            nhóm Zalo. Webhook phải là HTTPS.
+            {t("telegram.zaloHelpPrefix")} <strong>n8n</strong> / <strong>Make</strong> {t("telegram.zaloHelpSuffix")}
           </p>
 
           {zaloStatus === "ok" && (
             <p className="flex items-center gap-1.5 text-sm text-emerald-600">
-              <CheckCircle2 className="size-4" /> Thành công!
+              <CheckCircle2 className="size-4" /> {t("common.success")}
             </p>
           )}
           {zaloStatus === "error" && (
@@ -322,7 +322,7 @@ export default function TelegramSettings({
               disabled={savingZalo}
               className="px-4 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition-colors"
             >
-              {savingZalo ? "Đang lưu…" : "Lưu cài đặt"}
+              {t(savingZalo ? "common.saving" : "common.saveSettings")}
             </button>
             <button
               type="button"
@@ -331,7 +331,7 @@ export default function TelegramSettings({
               className="flex items-center gap-1.5 px-4 py-1.5 text-sm border border-emerald-300 text-emerald-600 rounded-lg hover:bg-emerald-50 disabled:opacity-40 transition-colors"
             >
               <Send className="size-3.5" />
-              {testingZalo ? "Đang gửi…" : "Gửi thử"}
+              {t(testingZalo ? "telegram.sending" : "telegram.sendTest")}
             </button>
           </div>
         </section>
@@ -340,41 +340,41 @@ export default function TelegramSettings({
 
         {/* ── Triggers ── */}
         <section className="space-y-3">
-          <h3 className="font-medium text-stone-700 dark:text-stone-200">Khi nào gửi thông báo</h3>
+          <h3 className="font-medium text-stone-700 dark:text-stone-200">{t("telegram.triggersTitle")}</h3>
           {(
             [
               {
                 key: "onMemberAdded" as const,
-                label: "Thêm thành viên mới",
-                desc: "Gửi khi admin/editor thêm một thành viên mới vào gia phả",
+                labelKey: "telegram.triggers.memberAdded.label",
+                descriptionKey: "telegram.triggers.memberAdded.description",
               },
               {
                 key: "onFamilyEvent" as const,
-                label: "Sự kiện họ tộc mới",
-                desc: "Gửi khi tạo sự kiện như giỗ họ, họp mặt, đám cưới…",
+                labelKey: "telegram.triggers.familyEvent.label",
+                descriptionKey: "telegram.triggers.familyEvent.description",
               },
               {
                 key: "onBirthday" as const,
-                label: "Sinh nhật & ngày giỗ sắp tới",
-                desc: "Gửi mỗi sáng nếu có sinh nhật / giỗ trong ngày hôm đó",
+                labelKey: "telegram.triggers.birthday.label",
+                descriptionKey: "telegram.triggers.birthday.description",
               },
             ] as const
-          ).map((t) => (
+          ).map((trigger) => (
             <label
-              key={t.key}
+              key={trigger.key}
               className="flex items-start gap-3 p-3 rounded-xl border border-stone-100 hover:border-amber-200 cursor-pointer transition-colors"
             >
               <input
                 type="checkbox"
-                checked={triggers[t.key]}
+                checked={triggers[trigger.key]}
                 onChange={(e) =>
-                  setTriggers((prev) => ({ ...prev, [t.key]: e.target.checked }))
+                  setTriggers((prev) => ({ ...prev, [trigger.key]: e.target.checked }))
                 }
                 className="mt-0.5 accent-amber-600"
               />
               <div>
-                <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t.label}</p>
-                <p className="text-xs text-stone-400 mt-0.5">{t.desc}</p>
+                <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t(trigger.labelKey)}</p>
+                <p className="text-xs text-stone-400 mt-0.5">{t(trigger.descriptionKey)}</p>
               </div>
             </label>
           ))}
@@ -386,11 +386,11 @@ export default function TelegramSettings({
               disabled={savingTriggers}
               className="px-4 py-1.5 text-sm bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 transition-colors"
             >
-              {savingTriggers ? "Đang lưu…" : "Lưu cấu hình"}
+              {t(savingTriggers ? "common.saving" : "telegram.saveConfiguration")}
             </button>
             {triggersStatus === "ok" && (
               <p className="flex items-center gap-1 text-sm text-emerald-600">
-                <CheckCircle2 className="size-4" /> Đã lưu
+                <CheckCircle2 className="size-4" /> {t("common.saved")}
               </p>
             )}
           </div>

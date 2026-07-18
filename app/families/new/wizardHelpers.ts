@@ -19,34 +19,32 @@ export function slugify(name: string): string {
   return name.trim().toLowerCase().replace(/[\s-]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
-const TYPE_PREFIXES: Record<string, string> = {
-  noi: 'Họ nội',
-  ngoai: 'Họ ngoại',
-  vo_chong: 'Gia phả',
-}
-
 /**
  * Generate a suggested family name based on type + user's display name.
  * Returns '' for 'custom' type or when userName is empty.
  */
-export function getDefaultFamilyName(type: string, userName: string): string {
+export function getDefaultFamilyName(
+  type: WizardData['type'],
+  userName: string,
+  prefixes: Partial<Record<WizardData['type'], string>>,
+): string {
   if (!userName || type === 'custom') return ''
-  const prefix = TYPE_PREFIXES[type]
+  const prefix = prefixes[type]
   if (!prefix) return ''
   return `${prefix} - ${userName}`
 }
 
 /**
- * Validate wizard step data. Returns error message string or null if valid.
+ * Validate wizard step data. Returns a locale-independent error code or null.
  */
-export function validateStep(step: number, data: WizardData): string | null {
+export function validateStep(step: number, data: WizardData): 'typeRequired' | 'nameRequired' | 'nameTooShort' | null {
   if (step === 1) {
-    if (!data.type) return 'Vui lòng chọn loại gia phả'
+    if (!data.type) return 'typeRequired'
     return null
   }
   if (step === 2) {
-    if (!data.name.trim()) return 'Tên gia phả không được để trống'
-    if (data.name.trim().length < 3) return 'Tên gia phả phải có ít nhất 3 ký tự'
+    if (!data.name.trim()) return 'nameRequired'
+    if (data.name.trim().length < 3) return 'nameTooShort'
     return null
   }
   // Steps 3 and 4 are fully optional

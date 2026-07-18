@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface LineageManagerProps {
   persons: Person[];
@@ -199,6 +200,7 @@ export default function LineageManager({
   persons,
   relationships,
 }: LineageManagerProps) {
+  const t = useTranslations("lineage");
   const [updates, setUpdates] = useState<ComputedUpdate[] | null>(null);
   const [computing, setComputing] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -242,7 +244,7 @@ export default function LineageManager({
 
       setUpdates(result);
     } catch (err) {
-      setError((err as Error).message || "Lỗi tính toán.");
+      setError((err as Error).message || t("calculationError"));
     } finally {
       setComputing(false);
     }
@@ -267,13 +269,13 @@ export default function LineageManager({
       });
 
       if (response.error) {
-        setError(response.error.message || "Lỗi khi cập nhật dữ liệu.");
+        setError(response.error.message || t("updateError"));
         return;
       }
 
       setApplied(true);
     } catch (err) {
-      setError((err as Error).message || "Lỗi khi cập nhật dữ liệu.");
+      setError((err as Error).message || t("updateError"));
     } finally {
       setApplying(false);
     }
@@ -298,7 +300,7 @@ export default function LineageManager({
           ) : (
             <Sparkles className="size-4" />
           )}
-          {computing ? "Đang tính..." : "Tính toán"}
+          {computing ? t("computing") : t("compute")}
         </button>
 
         {updates && changedCount > 0 && !applied && (
@@ -313,8 +315,8 @@ export default function LineageManager({
               <RefreshCw className="size-4" />
             )}
             {applying
-              ? "Đang cập nhật..."
-              : `Áp dụng (${changedCount} thay đổi)`}
+              ? t("applying")
+              : t("apply", { count: changedCount })}
           </button>
         )}
       </div>
@@ -344,8 +346,7 @@ export default function LineageManager({
             className="flex items-center gap-3 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl p-4 text-sm font-semibold"
           >
             <CheckCircle2 className="size-5 shrink-0" />
-            Đã áp dụng thành công {changedCount} thay đổi! Tải lại trang để xem
-            kết quả.
+            {t("applySuccess", { count: changedCount })}
           </motion.div>
         )}
       </AnimatePresence>
@@ -356,11 +357,11 @@ export default function LineageManager({
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm text-stone-500 dark:text-stone-400 font-medium">
               <span className="text-stone-800 font-bold">{changedCount}</span>{" "}
-              thành viên sẽ được cập nhật /&nbsp;
+              {t("membersWillUpdate")} /&nbsp;
               <span className="text-stone-800 font-bold">
                 {updates.length}
               </span>{" "}
-              tổng
+              {t("total")}
             </p>
           </div>
 
@@ -370,16 +371,16 @@ export default function LineageManager({
                 <thead>
                   <tr className="bg-stone-50 border-b border-stone-200/80 dark:border-stone-700/80">
                     <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">
-                      Tên
+                      {t("table.name")}
                     </th>
                     <th className="text-center px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">
-                      Thế hệ (cũ → mới)
+                      {t("table.generation")}
                     </th>
                     <th className="text-center px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">
-                      Thứ tự sinh (cũ → mới)
+                      {t("table.birthOrder")}
                     </th>
                     <th className="text-center px-4 py-3 font-semibold text-stone-600">
-                      Trạng thái
+                      {t("table.status")}
                     </th>
                   </tr>
                 </thead>
@@ -423,11 +424,11 @@ export default function LineageManager({
                       <td className="px-4 py-3 text-center">
                         {u.changed ? (
                           <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-200/60">
-                            Cập nhật
+                            {t("updated")}
                           </span>
                         ) : (
                           <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-400 border border-stone-200/60 dark:border-stone-700/60">
-                            Không đổi
+                            {t("unchanged")}
                           </span>
                         )}
                       </td>
@@ -445,12 +446,11 @@ export default function LineageManager({
             >
               {showAll ? (
                 <>
-                  <ChevronUp className="size-4" /> Thu gọn
+                  <ChevronUp className="size-4" /> {t("collapse")}
                 </>
               ) : (
                 <>
-                  <ChevronDown className="size-4" /> Xem tất cả {updates.length}{" "}
-                  thành viên
+                  <ChevronDown className="size-4" /> {t("showAll", { count: updates.length })}
                 </>
               )}
             </button>

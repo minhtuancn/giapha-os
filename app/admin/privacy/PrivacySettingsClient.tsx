@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { Save, Eye, EyeOff, Users } from 'lucide-react'
-import { PRIVACY_FIELDS, PRIVACY_FIELD_LABELS } from '@/types'
+import { PRIVACY_FIELDS } from '@/types'
 import type { PrivacyField } from '@/types'
 import { saveFieldPrivacy } from './actions'
+import { useTranslations } from 'next-intl'
 
 interface Props {
   defaultSettings: Record<PrivacyField, string>
@@ -17,12 +18,6 @@ const LEVEL_ICONS: Record<string, typeof Eye> = {
   admin: EyeOff,
 }
 
-const LEVEL_LABELS: Record<string, string> = {
-  public: 'Công khai',
-  members: 'Thành viên',
-  admin: 'Chỉ admin',
-}
-
 const LEVEL_COLORS: Record<string, string> = {
   public: 'text-green-700 bg-green-50 border-green-200',
   members: 'text-amber-700 bg-amber-50 border-amber-200',
@@ -30,6 +25,7 @@ const LEVEL_COLORS: Record<string, string> = {
 }
 
 export default function PrivacySettingsClient({ defaultSettings, currentSettings }: Props) {
+  const t = useTranslations('admin')
   const [settings, setSettings] = useState<Record<string, string>>(() => {
     const merged: Record<string, string> = {}
     for (const field of PRIVACY_FIELDS) {
@@ -49,9 +45,9 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
     setMessage(null)
     const result = await saveFieldPrivacy(settings)
     if (result.error) {
-      setMessage({ type: 'error', text: 'Lỗi khi lưu cài đặt' })
+      setMessage({ type: 'error', text: t('privacy.saveError') })
     } else {
-      setMessage({ type: 'success', text: 'Đã lưu cài đặt quyền riêng tư' })
+      setMessage({ type: 'success', text: t('privacy.saveSuccess') })
     }
     setSaving(false)
   }
@@ -72,8 +68,8 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
         <table className="w-full text-sm">
           <thead className="bg-stone-50 border-b border-stone-200">
             <tr>
-              <th className="text-left px-4 py-3 font-medium text-stone-600">Trường dữ liệu</th>
-              <th className="text-left px-4 py-3 font-medium text-stone-600">Mức hiển thị</th>
+              <th className="text-left px-4 py-3 font-medium text-stone-600">{t('privacy.columns.field')}</th>
+              <th className="text-left px-4 py-3 font-medium text-stone-600">{t('privacy.columns.visibility')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
@@ -82,7 +78,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
               return (
                 <tr key={field} className="hover:bg-stone-50">
                   <td className="px-4 py-3">
-                    <span className="text-stone-800">{PRIVACY_FIELD_LABELS[field]}</span>
+                    <span className="text-stone-800">{t(`privacy.fields.${field}`)}</span>
                     <span className="text-xs text-stone-400 ml-2 font-mono">({field})</span>
                   </td>
                   <td className="px-4 py-3">
@@ -102,7 +98,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
                             }`}
                           >
                             <IconBtn className="size-3.5" />
-                            {LEVEL_LABELS[opt]}
+                            {t(`privacy.levels.${opt}`)}
                           </button>
                         )
                       })}
@@ -123,7 +119,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
           className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
         >
           <Save className="size-4" />
-          {saving ? 'Đang lưu...' : 'Lưu cài đặt'}
+          {saving ? t('privacy.saving') : t('privacy.save')}
         </button>
       </div>
     </div>

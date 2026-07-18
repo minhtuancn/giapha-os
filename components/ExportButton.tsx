@@ -14,10 +14,12 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import apiClient from "@/utils/api/client";
 import { useDashboard } from "./DashboardContext";
 
 export default function ExportButton() {
+  const t = useTranslations("exportButton");
   const { rootId } = useDashboard();
   const [isExporting, setIsExporting] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
@@ -43,7 +45,7 @@ export default function ExportButton() {
         ? `/api/v1/export?rootId=${encodeURIComponent(rootId)}`
         : "/api/v1/export";
       const res = await apiClient.get<unknown>(endpoint);
-      if (res.error) throw new Error("Lỗi khi xuất dữ liệu");
+      if (res.error) throw new Error(t("exportDataFailed"));
       const blob = new Blob([JSON.stringify(res.data, null, 2)], {
         type: "application/json",
       });
@@ -60,7 +62,7 @@ export default function ExportButton() {
       }
     } catch (err) {
       console.error("Export JSON error:", err);
-      setError("Đã xảy ra lỗi khi xuất dữ liệu. Vui lòng thử lại.");
+      setError(t("exportRetry"));
       setTimeout(() => setError(null), 5000);
     } finally {
       setIsExporting(false);
@@ -77,7 +79,7 @@ export default function ExportButton() {
       await new Promise((resolve) => setTimeout(resolve, 100));
 
       const element = document.getElementById("export-container");
-      if (!element) throw new Error("Không tìm thấy vùng dữ liệu để xuất.");
+      if (!element) throw new Error(t("exportAreaNotFound"));
 
       element.classList.add("exporting");
 
@@ -123,7 +125,7 @@ export default function ExportButton() {
       }
     } catch (err) {
       console.error("Export error:", err);
-      setError("Đã xảy ra lỗi khi xuất file. Vui lòng thử lại.");
+      setError(t("exportFileRetry"));
       setTimeout(() => setError(null), 5000);
     } finally {
       const element = document.getElementById("export-container");
@@ -143,7 +145,7 @@ export default function ExportButton() {
       await new Promise((resolve) => setTimeout(resolve, 100));
 
       const element = document.getElementById("export-container");
-      if (!element) throw new Error("Không tìm thấy vùng dữ liệu để xuất.");
+      if (!element) throw new Error(t("exportAreaNotFound"));
 
       element.classList.add("exporting");
 
@@ -176,7 +178,7 @@ export default function ExportButton() {
       }
     } catch (err) {
       console.error("SVG export error:", err);
-      setError("Xuất SVG thất bại. Vui lòng thử lại.");
+      setError(t("exportSvgFailed"));
       setTimeout(() => setError(null), 5000);
     } finally {
       const element = document.getElementById("export-container");
@@ -200,7 +202,7 @@ export default function ExportButton() {
           <Download className="size-4 shrink-0" />
         )}
         <span className="tracking-wide min-w-max">
-          {isExporting ? "Đang xuất..." : "Xuất file"}
+          {isExporting ? t("exporting") : t("exportFile")}
         </span>
       </button>
 
@@ -218,14 +220,14 @@ export default function ExportButton() {
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <FileImage className="size-4" />
-              Lưu thành Ảnh (PNG)
+              {t("savePng")}
             </button>
             <button
               onClick={() => handleExport("pdf")}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <FileText className="size-4" />
-              Lưu thành PDF
+              {t("savePdf")}
             </button>
             <button
               onClick={handleExportSvg}
@@ -240,7 +242,7 @@ export default function ExportButton() {
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
               <Database className="size-4" />
-              {rootId ? "Xuất nhánh (JSON)" : "Xuất tất cả (JSON)"}
+              {rootId ? t("exportBranchJson") : t("exportAllJson")}
             </button>
           </motion.div>
         )}

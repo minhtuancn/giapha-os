@@ -43,12 +43,12 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
         personBId,
       });
       if (res.error) {
-        setError(res.error.message || "Lỗi khi gọi AI");
+        setError(res.error.message || t("requestError"));
         return;
       }
       setResult(res.data as any);
     } catch (e) {
-      setError((e as Error).message || "Lỗi không xác định");
+      setError((e as Error).message || t("unknownError"));
     } finally {
       setLoading(false);
     }
@@ -71,7 +71,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               htmlFor="personA"
               className="block text-sm font-medium text-stone-600 dark:text-stone-300"
             >
-              Người A
+              {t("personA")}
             </label>
             <div className="relative">
               <select
@@ -80,12 +80,12 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
                 onChange={(e) => setPersonAId(e.target.value)}
                 className="w-full appearance-none rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 pr-8 text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
               >
-                <option value="">-- Chọn người A --</option>
+                <option value="">{t("selectPersonA")}</option>
                 {persons.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.full_name}
                     {p.birth_year ? ` (${p.birth_year})` : ""}
-                    {p.gender ? ` · ${p.gender === "male" ? "Nam" : p.gender === "female" ? "Nữ" : "Khác"}` : ""}
+                    {p.gender ? ` · ${p.gender === "male" ? t("male") : p.gender === "female" ? t("female") : t("other")}` : ""}
                   </option>
                 ))}
               </select>
@@ -98,7 +98,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               htmlFor="personB"
               className="block text-sm font-medium text-stone-600 dark:text-stone-300"
             >
-              Người B
+              {t("personB")}
             </label>
             <div className="relative">
               <select
@@ -107,12 +107,12 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
                 onChange={(e) => setPersonBId(e.target.value)}
                 className="w-full appearance-none rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 pr-8 text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
               >
-                <option value="">-- Chọn người B --</option>
+                <option value="">{t("selectPersonB")}</option>
                 {persons.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.full_name}
                     {p.birth_year ? ` (${p.birth_year})` : ""}
-                    {p.gender ? ` · ${p.gender === "male" ? "Nam" : p.gender === "female" ? "Nữ" : "Khác"}` : ""}
+                    {p.gender ? ` · ${p.gender === "male" ? t("male") : p.gender === "female" ? t("female") : t("other")}` : ""}
                   </option>
                 ))}
               </select>
@@ -166,7 +166,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               </span>
             </div>
             <p className="text-xs text-stone-500 dark:text-stone-400">
-              {result.description} · {result.distance} bậc
+              {result.description} · {t("distance", { count: result.distance })}
             </p>
           </div>
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CreditCard, RefreshCw, CheckCircle, Loader2, AlertCircle, Zap } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 interface Subscription {
   id: string;
@@ -13,13 +14,6 @@ interface Subscription {
   is_active: boolean;
 }
 
-const PLAN_LABELS: Record<string, string> = {
-  free: "Free",
-  basic: "Basic",
-  pro: "Pro",
-  enterprise: "Enterprise",
-};
-
 const PLAN_COLORS: Record<string, string> = {
   free: "bg-stone-100 text-stone-700",
   basic: "bg-blue-100 text-blue-700",
@@ -30,65 +24,43 @@ const PLAN_COLORS: Record<string, string> = {
 const PLANS = [
   {
     id: "free",
-    label: "Free",
-    limit: 0,
-    price: "Miễn phí",
-    features: ["Gia phả cơ bản", "Tối đa 50 thành viên", "Bot Telegram (không AI)"],
+    featureKeys: ["basicGenealogy", "upTo50Members", "telegramBotNoAi"],
   },
   {
     id: "basic",
-    label: "Basic",
-    limit: 100,
-    price: "Liên hệ",
-    features: ["100 AI requests/tháng", "Tối đa 200 thành viên", "Bot Telegram + AI", "Nhắc lịch giỗ"],
+    featureKeys: ["hundredAiRequests", "upTo200Members", "telegramBotAi", "anniversaryReminders"],
   },
   {
     id: "pro",
-    label: "Pro",
-    limit: 1000,
-    price: "Liên hệ",
-    features: [
-      "1.000 AI requests/tháng",
-      "Thành viên không giới hạn",
-      "Bot Telegram + Zalo + AI",
-      "Nhắc giỗ, sự kiện tự động",
-      "Export dữ liệu",
-    ],
+    featureKeys: ["thousandAiRequests", "unlimitedMembers", "multiBotAi", "automatedReminders", "dataExport"],
   },
   {
     id: "enterprise",
-    label: "Enterprise",
-    limit: -1,
-    price: "Liên hệ",
-    features: [
-      "AI requests không giới hạn",
-      "Thành viên không giới hạn",
-      "Tất cả nền tảng bot",
-      "Custom AI model/endpoint",
-      "Hỗ trợ ưu tiên",
-    ],
+    featureKeys: ["unlimitedAiRequests", "unlimitedMembers", "allBotPlatforms", "customAiEndpoint", "prioritySupport"],
   },
-];
+] as const;
 
 export default function SubscriptionManager() {
+  const t = useTranslations("admin");
+  const locale = useLocale();
   const [sub, setSub] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetting, setResetting] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function loadSub() {
+  const loadSub = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/subscriptions");
       const json = (await res.json()) as { subscription?: Subscription; error?: string };
       setSub(json.subscription ?? null);
     } catch {
-      setError("Không thể tải thông tin subscription.");
+      setError(t("subscription.loadError"));
     } finally {
       setLoading(false);
     }
-  }
+  }, [t]);
 
   async function handleResetQuota() {
     setResetting(true);
@@ -98,13 +70,13 @@ export default function SubscriptionManager() {
       const res = await fetch("/api/admin/subscriptions", { method: "PUT" });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (json.ok) {
-        setMessage("✅ Đã reset quota thành công.");
+        setMessage(t("subscription.resetSuccess"));
         await loadSub();
       } else {
-        setError(json.error ?? "Lỗi khi reset quota.");
+        setError(json.error ?? t("subscription.resetError"));
       }
     } catch {
-      setError("Lỗi kết nối.");
+      setError(t("subscription.connectionError"));
     } finally {
       setResetting(false);
     }
@@ -112,7 +84,7 @@ export default function SubscriptionManager() {
 
   useEffect(() => {
     loadSub();
-  }, []);
+  }, [loadSub]);
 
   const usedPercent =
     sub && sub.ai_requests_limit > 0
@@ -126,13 +98,13 @@ export default function SubscriptionManager() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CreditCard className="size-5 text-blue-600" />
-            <h2 className="font-semibold text-stone-800">Gói hiện tại</h2>
+            <h2 className="font-semibold text-stone-800">{t("subscription.currentPlan")}</h2>
           </div>
           {sub && (
             <span
               className={`text-xs font-semibold px-2.5 py-1 rounded-full ${PLAN_COLORS[sub.plan] ?? PLAN_COLORS.free}`}
             >
-              {PLAN_LABELS[sub.plan] ?? sub.plan}
+              {t(`subscription.plans.${sub.plan}`)}
             </span>
           )}
         </div>
@@ -140,19 +112,19 @@ export default function SubscriptionManager() {
         {loading ? (
           <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 text-sm">
             <Loader2 className="size-4 animate-spin" />
-            <span>Đang tải...</span>
+            <span>{t("common.loading")}</span>
           </div>
         ) : sub ? (
           <div className="space-y-3">
             {sub.ai_requests_limit === -1 ? (
               <div className="flex items-center gap-2 text-sm text-purple-700">
                 <Zap className="size-4" />
-                <span>AI requests không giới hạn (Enterprise)</span>
+                <span>{t("subscription.unlimitedAiRequests")}</span>
               </div>
             ) : (
               <div className="space-y-1.5">
                 <div className="flex justify-between text-sm text-stone-600">
-                  <span>AI requests tháng này</span>
+                  <span>{t("subscription.aiRequestsThisMonth")}</span>
                   <span className="font-medium">
                     {sub.ai_requests_used} / {sub.ai_requests_limit}
                   </span>
@@ -165,8 +137,8 @@ export default function SubscriptionManager() {
                 </div>
                 {sub.reset_at && (
                   <p className="text-xs text-stone-400">
-                    Reset vào:{" "}
-                    {new Date(sub.reset_at).toLocaleDateString("vi-VN", {
+                    {t("subscription.resetAt")}{" "}
+                    {new Date(sub.reset_at).toLocaleDateString(locale, {
                       day: "2-digit",
                       month: "2-digit",
                       year: "numeric",
@@ -178,8 +150,8 @@ export default function SubscriptionManager() {
 
             {sub.expires_at && (
               <p className="text-xs text-stone-500">
-                Hết hạn:{" "}
-                {new Date(sub.expires_at).toLocaleDateString("vi-VN", {
+                {t("subscription.expiresAt")}{" "}
+                {new Date(sub.expires_at).toLocaleDateString(locale, {
                   day: "2-digit",
                   month: "2-digit",
                   year: "numeric",
@@ -197,13 +169,13 @@ export default function SubscriptionManager() {
               ) : (
                 <RefreshCw className="size-3.5" />
               )}
-              Reset quota thủ công
+              {t("subscription.resetQuota")}
             </button>
           </div>
         ) : (
           <div className="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
             <AlertCircle className="size-4 text-amber-500" />
-            <span>Chưa có subscription. Đang dùng Free tier (không có AI).</span>
+            <span>{t("subscription.noSubscription")}</span>
           </div>
         )}
 
@@ -222,7 +194,7 @@ export default function SubscriptionManager() {
       {/* Plan cards */}
       <div>
         <h2 className="font-semibold text-stone-700 dark:text-stone-200 mb-3 text-sm uppercase tracking-wide">
-          Các gói dịch vụ
+          {t("subscription.availablePlans")}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {PLANS.map((plan) => {
@@ -237,23 +209,23 @@ export default function SubscriptionManager() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-stone-800">{plan.label}</span>
+                  <span className="font-semibold text-stone-800">{t(`subscription.plans.${plan.id}`)}</span>
                   <div className="flex items-center gap-1.5">
                     {isCurrent && <CheckCircle className="size-4 text-blue-600" />}
-                    <span className="text-sm text-stone-500">{plan.price}</span>
+                    <span className="text-sm text-stone-500">{t(`subscription.prices.${plan.id}`)}</span>
                   </div>
                 </div>
                 <ul className="space-y-1">
-                  {plan.features.map((f) => (
-                    <li key={f} className="text-xs text-stone-600 flex items-start gap-1.5">
+                  {plan.featureKeys.map((featureKey) => (
+                    <li key={featureKey} className="text-xs text-stone-600 flex items-start gap-1.5">
                       <span className="mt-0.5 text-stone-400">•</span>
-                      {f}
+                      {t(`subscription.features.${featureKey}`)}
                     </li>
                   ))}
                 </ul>
                 {!isCurrent && (
                   <p className="text-xs text-stone-400 italic">
-                    Liên hệ để nâng cấp lên {plan.label}
+                    {t("subscription.contactToUpgrade", { plan: t(`subscription.plans.${plan.id}`) })}
                   </p>
                 )}
               </div>

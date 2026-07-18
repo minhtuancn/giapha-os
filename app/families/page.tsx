@@ -4,13 +4,7 @@ import { FamilyWithRole, FamilyMemberRole } from '@/types'
 import { PlusCircle, Users, Crown } from 'lucide-react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-
-const ROLE_LABELS: Record<FamilyMemberRole, string> = {
-  owner: 'Chủ sở hữu',
-  admin: 'Quản trị',
-  editor: 'Biên tập',
-  member: 'Thành viên',
-}
+import { getTranslations } from 'next-intl/server'
 
 const ROLE_COLORS: Record<FamilyMemberRole, string> = {
   owner: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
@@ -19,7 +13,7 @@ const ROLE_COLORS: Record<FamilyMemberRole, string> = {
   member: 'bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300',
 }
 
-function FamilyCard({ family }: { family: FamilyWithRole }) {
+function FamilyCard({ family, roleLabel }: { family: FamilyWithRole; roleLabel: string }) {
   return (
     <Link
       href={`/f/${family.slug}/dashboard`}
@@ -30,7 +24,7 @@ function FamilyCard({ family }: { family: FamilyWithRole }) {
           {family.name}
         </h3>
         <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${ROLE_COLORS[family.my_role]}`}>
-          {ROLE_LABELS[family.my_role]}
+          {roleLabel}
         </span>
       </div>
       {family.description && (
@@ -47,6 +41,13 @@ function FamilyCard({ family }: { family: FamilyWithRole }) {
 }
 
 export default async function MyFamiliesPage() {
+  const t = await getTranslations('families')
+  const roleLabels: Record<FamilyMemberRole, string> = {
+    owner: t('roleOwner'),
+    admin: t('roleAdmin'),
+    editor: t('roleEditor'),
+    member: t('roleMember'),
+  }
   const user = await getUser()
   if (!user) redirect('/login')
 
@@ -65,10 +66,10 @@ export default async function MyFamiliesPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">
-              Gia phả của tôi
+              {t('myFamilies')}
             </h1>
             <p className="text-stone-500 dark:text-stone-400 text-sm mt-1">
-              {families.length} gia phả đang tham gia
+              {t('participatingCount', { count: families.length })}
             </p>
           </div>
           <Link
@@ -76,17 +77,17 @@ export default async function MyFamiliesPage() {
             className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
           >
             <PlusCircle size={16} />
-            Tạo gia phả mới
+            {t('createNew')}
           </Link>
         </div>
 
         {myFamilies.length > 0 && (
           <section className="mb-8">
             <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">
-              <Crown size={12} /> Gia phả tôi quản lý
+              <Crown size={12} /> {t('managedFamilies')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {myFamilies.map(f => <FamilyCard key={f.id} family={f} />)}
+              {myFamilies.map(f => <FamilyCard key={f.id} family={f} roleLabel={roleLabels[f.my_role]} />)}
             </div>
           </section>
         )}
@@ -94,10 +95,10 @@ export default async function MyFamiliesPage() {
         {joinedFamilies.length > 0 && (
           <section>
             <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">
-              <Users size={12} /> Gia phả đã tham gia
+              <Users size={12} /> {t('joinedFamilies')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {joinedFamilies.map(f => <FamilyCard key={f.id} family={f} />)}
+              {joinedFamilies.map(f => <FamilyCard key={f.id} family={f} roleLabel={roleLabels[f.my_role]} />)}
             </div>
           </section>
         )}

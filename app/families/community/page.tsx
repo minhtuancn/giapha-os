@@ -4,6 +4,7 @@ import { getUser } from '@/utils/auth/queries'
 import Link from 'next/link'
 import { Users, Eye } from 'lucide-react'
 import CloneFamilyButton from './CloneFamilyButton'
+import { getTranslations } from 'next-intl/server'
 
 type TemplateFamilyRow = {
   id: string
@@ -43,6 +44,7 @@ async function getTemplateFamilies(): Promise<TemplateFamilyRow[]> {
 }
 
 export default async function CommunityPage() {
+  const t = await getTranslations('community')
   const [families, user] = await Promise.all([getTemplateFamilies(), getUser()])
 
   return (
@@ -51,24 +53,24 @@ export default async function CommunityPage() {
         <div className="flex items-start justify-between mb-8">
           <div>
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">
-              Gia phả cộng đồng
+              {t('title')}
             </h1>
             <p className="text-stone-500 dark:text-stone-400 text-sm mt-1">
-              Khám phá các gia phả mẫu — xem tự do, hoặc clone về tài khoản của bạn
+              {t('description')}
             </p>
           </div>
           <Link
             href="/families"
             className="text-xs text-stone-400 hover:text-amber-600 transition-colors shrink-0"
           >
-            ← Gia phả của tôi
+            {t('backToMyFamilies')}
           </Link>
         </div>
 
         {families.length === 0 ? (
           <div className="text-center py-20 text-stone-400 dark:text-stone-500">
-            <p className="text-lg">Chưa có gia phả cộng đồng nào.</p>
-            <p className="text-sm mt-1">Hệ thống Admin sẽ thêm các gia phả mẫu tại đây.</p>
+            <p className="text-lg">{t('empty')}</p>
+            <p className="text-sm mt-1">{t('emptyDescription')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -87,14 +89,14 @@ export default async function CommunityPage() {
                 )}
                 <div className="flex items-center gap-1 text-xs text-stone-400 mt-auto mb-4">
                   <Users size={12} aria-hidden="true" />
-                  <span>{family.memberCount} thành viên</span>
+                  <span>{t('members', { count: family.memberCount })}</span>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <Link
                     href={`/public/${family.slug}/tree`}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-700 hover:bg-stone-200 dark:hover:bg-stone-600 rounded-lg transition-colors"
                   >
-                    <Eye size={12} aria-hidden="true" /> Xem
+                    <Eye size={12} aria-hidden="true" /> {t('view')}
                   </Link>
                   {user ? (
                     <CloneFamilyButton slug={family.slug} />
@@ -103,7 +105,7 @@ export default async function CommunityPage() {
                       href="/login"
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 rounded-lg transition-colors"
                     >
-                      Đăng nhập để clone
+                      {t('loginToClone')}
                     </Link>
                   )}
                 </div>

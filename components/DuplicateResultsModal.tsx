@@ -2,6 +2,7 @@
 
 import { Copy, ShieldAlert, X } from "lucide-react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 export interface DuplicateCandidate {
   a: { id: string; full_name: string; birth_year: number | null; gender: string | null };
@@ -23,6 +24,7 @@ export default function DuplicateResultsModal({
   candidates,
   onIgnore,
 }: DuplicateResultsModalProps) {
+  const t = useTranslations("featureUi");
   const [ignored, setIgnored] = useState<Set<string>>(new Set());
 
   if (!open) return null;
@@ -44,13 +46,13 @@ export default function DuplicateResultsModal({
           <div className="flex items-center gap-2">
             <ShieldAlert className="size-5 text-amber-600" />
             <span className="font-semibold text-stone-800 dark:text-stone-100">
-              Thành viên trùng lặp tiềm năng ({visible.length})
+              {t("duplicateTitle", { count: visible.length })}
             </span>
           </div>
           <button
             onClick={onClose}
             className="text-stone-400 hover:text-stone-600 transition-colors"
-            aria-label="Đóng"
+            aria-label={t("close")}
           >
             <X className="size-5" />
           </button>
@@ -59,7 +61,7 @@ export default function DuplicateResultsModal({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
           {visible.length === 0 ? (
             <p className="text-center text-stone-400 text-sm py-10">
-              Không tìm thấy cặp nào có độ tương đồng ≥ ngưỡng.
+              {t("noDuplicatePairs")}
             </p>
           ) : (
             visible.map((c) => (
@@ -99,7 +101,7 @@ export default function DuplicateResultsModal({
                     }}
                     className="text-xs text-stone-400 hover:text-stone-600 flex items-center gap-1"
                   >
-                    <Copy className="size-3" /> Bỏ qua cặp này
+                    <Copy className="size-3" /> {t("ignoreDuplicatePair")}
                   </button>
                 )}
               </div>

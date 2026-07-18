@@ -3,18 +3,10 @@
 import { addGraveEvent } from "@/app/dashboard/members/[id]/grave/actions";
 import type { GraveEventType } from "@/types";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-const EVENT_TYPE_OPTIONS: Array<{ value: GraveEventType; label: string }> = [
-  { value: "burial",             label: "⚰️ Chôn cất" },
-  { value: "exhumation",         label: "🏚️ Bốc mộ" },
-  { value: "grave_construction", label: "🏗️ Xây mộ" },
-  { value: "grave_renovation",   label: "🔨 Tu sửa mộ" },
-  { value: "cremation",          label: "🔥 Hỏa táng" },
-  { value: "urn_placement",      label: "🏺 Đặt bình tro cốt" },
-  { value: "cleaning",           label: "🧹 Vệ sinh mộ" },
-  { value: "other",              label: "📌 Khác" },
-];
+const EVENT_TYPES: GraveEventType[] = ["burial", "exhumation", "grave_construction", "grave_renovation", "cremation", "urn_placement", "cleaning", "other"];
 
 interface GraveEventFormProps {
   graveId: string;
@@ -29,6 +21,8 @@ export default function GraveEventForm({
   onClose,
   onSaved,
 }: GraveEventFormProps) {
+  const t = useTranslations("graves");
+  const tActions = useTranslations("actions");
   const [eventType, setEventType] = useState<GraveEventType>("burial");
   const [eventDate, setEventDate] = useState("");
   const [notes, setNotes] = useState("");
@@ -49,7 +43,7 @@ export default function GraveEventForm({
       });
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Lỗi không xác định");
+      setError(err instanceof Error ? err.message : t("unknownError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -62,7 +56,7 @@ export default function GraveEventForm({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl w-full max-w-md">
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-700">
-          <h3 className="font-semibold text-stone-800 dark:text-stone-100">Thêm Sự Kiện Mộ Phần</h3>
+          <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t("addEventTitle")}</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors">
             <X className="size-4" />
           </button>
@@ -70,21 +64,21 @@ export default function GraveEventForm({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
-            <label className={labelCls}>Loại sự kiện *</label>
+            <label className={labelCls}>{t("eventTypeLabel")}</label>
             <select
               value={eventType}
               onChange={(e) => setEventType(e.target.value as GraveEventType)}
               className={inputCls}
               required
             >
-              {EVENT_TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              {EVENT_TYPES.map((eventTypeOption) => (
+                <option key={eventTypeOption} value={eventTypeOption}>{t(`eventType.${eventTypeOption}`)}</option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className={labelCls}>Ngày (dương lịch)</label>
+            <label className={labelCls}>{t("eventDateLabel")}</label>
             <input
               type="date"
               value={eventDate}
@@ -94,23 +88,23 @@ export default function GraveEventForm({
           </div>
 
           <div>
-            <label className={labelCls}>Ghi chú</label>
+            <label className={labelCls}>{t("notesLabel")}</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              placeholder="Mô tả thêm về sự kiện..."
+              placeholder={t("eventNotesPlaceholder")}
               className={`${inputCls} resize-none`}
             />
           </div>
 
           <div>
-            <label className={labelCls}>Người thực hiện</label>
+            <label className={labelCls}>{t("conductedByLabel")}</label>
             <input
               type="text"
               value={conductedBy}
               onChange={(e) => setConductedBy(e.target.value)}
-              placeholder="Tên người/đơn vị thực hiện"
+              placeholder={t("conductedByPlaceholder")}
               className={inputCls}
             />
           </div>
@@ -125,14 +119,14 @@ export default function GraveEventForm({
               onClick={onClose}
               className="flex-1 px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
             >
-              Hủy
+              {tActions("cancel")}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="flex-1 px-4 py-2 text-sm font-medium text-white bg-amber-500 rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors"
             >
-              {isSubmitting ? "Đang lưu..." : "Lưu"}
+              {isSubmitting ? tActions("saving") : tActions("save")}
             </button>
           </div>
         </form>

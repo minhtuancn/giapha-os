@@ -11,12 +11,14 @@ import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
 import { GitBranch, Calendar, User, Info, Settings } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function BranchDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("branches");
   const profile = await getProfile();
   if (!profile || (profile.role !== "admin" && profile.role !== "editor")) {
     redirect("/dashboard");
@@ -48,8 +50,8 @@ export default async function BranchDetailPage({
   }
 
   const breadcrumbItems = [
-    { label: "Cài đặt", href: "/dashboard/settings" },
-    { label: "Chi nhánh", href: "/dashboard/settings/branches" },
+    { label: t("settings"), href: "/dashboard/settings" },
+    { label: t("title"), href: "/dashboard/settings/branches" },
     { label: branch.name }
   ];
 
@@ -63,7 +65,7 @@ export default async function BranchDetailPage({
 
       <DetailHeader
         title={branch.name}
-        subtitle={branch.description || "Chưa có mô tả"}
+        subtitle={branch.description || t("noDescription")}
         canEdit={profile.role === "admin"}
         editHref={`/dashboard/settings/branches`}
         backHref="/dashboard/settings/branches"
@@ -76,7 +78,7 @@ export default async function BranchDetailPage({
               borderColor: `${branch.color}30`
             }}
           >
-            {branch.icon || "Biểu tượng chưa đặt"}
+            {branch.icon || t("noIcon")}
           </span>
         }
         actions={
@@ -85,24 +87,24 @@ export default async function BranchDetailPage({
             className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md hover:bg-stone-50 transition-colors"
           >
             <Settings className="w-4 h-4" />
-            <span className="hidden sm:inline">Cấu hình Bot</span>
+            <span className="hidden sm:inline">{t("configureBot")}</span>
           </Link>
         }
       />
 
       <div className="space-y-6">
         <DetailSection
-          title="Thông tin chung"
+          title={t("generalInfo")}
           icon={<Info className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Tên chi/nhánh"
+              label={t("name")}
               value={branch.name}
               icon={<GitBranch className="w-4 h-4" />}
             />
             <DetailField
-              label="Trưởng chi/nhánh"
+              label={t("leader")}
               value={rootPersonName ? (
                 <Link
                   href={`/dashboard/members/${branch.root_person_id}`}
@@ -114,12 +116,12 @@ export default async function BranchDetailPage({
               icon={<User className="w-4 h-4" />}
             />
             <DetailField
-              label="Mô tả"
+              label={t("descriptionLabel")}
               value={branch.description}
               colSpan={2}
             />
             <DetailField
-              label="Màu sắc (Color)"
+              label={t("color")}
               value={
                 <div className="flex items-center gap-2">
                   <div
@@ -131,23 +133,23 @@ export default async function BranchDetailPage({
               }
             />
             <DetailField
-              label="Biểu tượng (Icon)"
+              label={t("icon")}
               value={branch.icon}
             />
           </div>
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("systemInfo")}
           icon={<Calendar className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Ngày tạo"
+              label={t("createdAt")}
               value={formattedCreatedAt}
             />
             <DetailField
-              label="Cập nhật lần cuối"
+              label={t("updatedAt")}
               value={formattedUpdatedAt}
             />
             <DetailField

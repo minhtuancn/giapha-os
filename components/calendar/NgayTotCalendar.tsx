@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 
 export default function NgayTotCalendar() {
+  const t = useTranslations('calendarTools')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
   const [data, setData] = useState<{ truc: string; danhGia: Record<string, { diem: number; nhanXet: string }> } | null>(null)
 
@@ -16,12 +18,12 @@ export default function NgayTotCalendar() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <label className="text-sm font-medium">Ngày:</label>
+        <label className="text-sm font-medium">{t('dateLabel')}</label>
         <input type="date" value={date} onChange={e => setDate(e.target.value)} className="border rounded px-2 py-1 text-sm" />
       </div>
       {data && (
         <div>
-          <p className="text-sm mb-2"><strong>Trực:</strong> {data.truc}</p>
+          <p className="text-sm mb-2"><strong>{t('dutyLabel')}</strong> {data.truc}</p>
           <div className="grid grid-cols-2 gap-2">
             {Object.entries(data.danhGia || {}).map(([event, dg]: [string, any]) => (
               <div key={event} className={`rounded-lg border p-2 text-xs ${dg.diem === 5 ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>

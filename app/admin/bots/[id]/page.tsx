@@ -10,12 +10,14 @@ import {
 import { formatDate } from "@/utils/format";
 import { Bot, MessageSquare, Shield, Calendar, GitBranch, Settings, Key } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function BotDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("admin");
   const profile = await getProfile();
   if (!profile || profile.role !== "admin") {
     redirect("/dashboard");
@@ -46,8 +48,8 @@ export default async function BotDetailPage({
   }
 
   const breadcrumbItems = [
-    { label: "Quản trị", href: "/admin/analytics" },
-    { label: "Cấu hình Bot", href: "/admin/bots" },
+    { label: t("botDetail.breadcrumb.admin"), href: "/admin/analytics" },
+    { label: t("botDetail.breadcrumb.bots"), href: "/admin/bots" },
     { label: bot.bot_username || bot.platform }
   ];
 
@@ -59,8 +61,8 @@ export default async function BotDetailPage({
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
-        title={bot.bot_username ? `@${bot.bot_username}` : "Cấu hình Bot"}
-        subtitle={`Nền tảng: ${bot.platform.toUpperCase()}`}
+        title={bot.bot_username ? `@${bot.bot_username}` : t("botDetail.title")}
+        subtitle={t("botDetail.platform", { platform: bot.platform.toUpperCase() })}
         canEdit={true}
         editHref={`/dashboard/settings/branches/${bot.branch_id}/bot`}
         backHref="/admin/bots"
@@ -72,28 +74,28 @@ export default async function BotDetailPage({
                 : "bg-red-50 text-red-700 border-red-200"
             }`}
           >
-            {bot.is_active ? "Đang hoạt động" : "Ngừng hoạt động"}
+            {bot.is_active ? t("botDetail.active") : t("botDetail.inactive")}
           </span>
         }
       />
 
       <div className="space-y-6">
         <DetailSection
-          title="Thông tin chung"
+          title={t("botDetail.sections.general")}
           icon={<Bot className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Nền tảng"
+              label={t("botDetail.fields.platform")}
               value={bot.platform.toUpperCase()}
               icon={<MessageSquare className="w-4 h-4" />}
             />
             <DetailField
-              label="Tên người dùng Bot"
+              label={t("botDetail.fields.username")}
               value={bot.bot_username ? `@${bot.bot_username}` : null}
             />
             <DetailField
-              label="Chi / Nhánh phụ trách"
+              label={t("botDetail.fields.branch")}
               value={
                 bot.branch_id ? (
                   <Link
@@ -101,48 +103,48 @@ export default async function BotDetailPage({
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
                     <GitBranch className="w-4 h-4" />
-                    {branchName || "Xem chi nhánh"}
+                    {branchName || t("botDetail.viewBranch")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">Dùng chung hệ thống</span>
+                  <span className="text-stone-400 italic">{t("botDetail.systemWide")}</span>
                 )
               }
             />
             <DetailField
-              label="Chat ID"
+              label={t("botDetail.fields.chatId")}
               value={bot.chat_id ? <code className="text-xs">{bot.chat_id}</code> : null}
             />
             <DetailField
-              label="Webhook"
-              value={bot.webhook_registered ? "Đã đăng ký" : "Chưa đăng ký"}
+              label={t("botDetail.fields.webhook")}
+              value={bot.webhook_registered ? t("botDetail.registered") : t("botDetail.notRegistered")}
               icon={<Settings className="w-4 h-4" />}
             />
           </div>
         </DetailSection>
 
         <DetailSection
-          title="Cấu hình AI"
+          title={t("botDetail.sections.ai")}
           icon={<Shield className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Kích hoạt AI"
-              value={bot.ai_enabled ? "Bật" : "Tắt"}
+              label={t("botDetail.fields.aiEnabled")}
+              value={bot.ai_enabled ? t("botDetail.enabled") : t("botDetail.disabled")}
             />
             <DetailField
-              label="Nhà cung cấp AI"
+              label={t("botDetail.fields.aiProvider")}
               value={bot.ai_provider}
             />
             <DetailField
-              label="Model AI"
+              label={t("botDetail.fields.aiModel")}
               value={bot.ai_model}
             />
             <DetailField
-              label="API Base URL"
-              value={bot.ai_base_url || "Mặc định"}
+              label={t("botDetail.fields.aiBaseUrl")}
+              value={bot.ai_base_url || t("botDetail.default")}
             />
             <DetailField
-              label="System Prompt"
+              label={t("botDetail.fields.systemPrompt")}
               value={bot.ai_system_prompt}
               colSpan={2}
             />
@@ -150,32 +152,32 @@ export default async function BotDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Bảo mật & Token"
+          title={t("botDetail.sections.security")}
           icon={<Key className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1">
             <DetailField
-              label="Bot Token"
+              label={t("botDetail.fields.botToken")}
               value={
                 bot.bot_token ? (
                   <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all">
-                    {bot.bot_token.substring(0, 10)}... (Đã ẩn)
+                    {t("botDetail.maskedToken", { token: bot.bot_token.substring(0, 10) })}
                   </code>
                 ) : (
-                  <span className="text-stone-400 italic">Chưa đặt</span>
+                  <span className="text-stone-400 italic">{t("botDetail.notSet")}</span>
                 )
               }
               colSpan={2}
             />
             <DetailField
-              label="AI API Key"
+              label={t("botDetail.fields.aiApiKey")}
               value={
                 bot.ai_api_key ? (
                   <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all">
-                    {bot.ai_api_key.substring(0, 10)}... (Đã ẩn)
+                    {t("botDetail.maskedToken", { token: bot.ai_api_key.substring(0, 10) })}
                   </code>
                 ) : (
-                  <span className="text-stone-400 italic">Sử dụng key hệ thống</span>
+                  <span className="text-stone-400 italic">{t("botDetail.usingSystemKey")}</span>
                 )
               }
               colSpan={2}
@@ -184,20 +186,20 @@ export default async function BotDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("botDetail.sections.system")}
           icon={<Calendar className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Ngày tạo"
+              label={t("botDetail.fields.createdAt")}
               value={formattedCreatedAt}
             />
             <DetailField
-              label="Cập nhật lần cuối"
+              label={t("botDetail.fields.updatedAt")}
               value={formattedUpdatedAt}
             />
             <DetailField
-              label="ID Bản ghi"
+              label={t("botDetail.fields.recordId")}
               value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{bot.id}</code>}
               colSpan={2}
             />

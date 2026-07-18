@@ -4,10 +4,12 @@ import { promises as fs } from "fs";
 import { ArrowLeft, CheckCircle2, Database, Download, ExternalLink, LogIn, Play, XCircle } from "lucide-react";
 import Link from "next/link";
 import path from "path";
+import { getTranslations } from "next-intl/server";
 import CollapsibleSection from "./CollapsibleSection";
 import CopyButton from "./CopyButton";
 
 export default async function SetupPage() {
+  const t = await getTranslations("setup");
   let schemaContent = "";
   try {
     const schemaPath = path.join(process.cwd(), "docs", "schema.sql");
@@ -15,7 +17,7 @@ export default async function SetupPage() {
   } catch (error) {
     console.error("Error reading schema.sql:", error);
     schemaContent =
-      "-- Lỗi: Không thể đọc file docs/schema.sql. Vui lòng kiểm tra lại mã nguồn.";
+      t("schemaReadError");
   }
 
   const migrations = await checkMigrationStatus();
@@ -46,13 +48,13 @@ export default async function SetupPage() {
             <div className="flex items-start gap-3 px-5 py-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm mb-6">
               <XCircle className="size-5 text-red-500 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold">Chưa tạo bảng dữ liệu — bạn chưa thể đăng nhập</p>
+                <p className="font-semibold">{t("databaseNotReady")}</p>
                 <p className="mt-0.5 font-normal text-red-700">
-                  Hãy sao chép SQL bên dưới, chạy trong{" "}
+                  {t("databaseNotReadyBefore")}{" "}
                   <a href={sqlEditorUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline hover:text-red-900">
                     Supabase SQL Editor
                   </a>
-                  {" "}rồi tải lại trang này để kiểm tra.
+                  {" "}{t("databaseNotReadyAfter")}
                 </p>
               </div>
             </div>
@@ -62,11 +64,11 @@ export default async function SetupPage() {
             <div className="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800 text-sm mb-6">
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="size-5 text-teal-600 shrink-0" />
-                <p className="font-semibold">Database đã sẵn sàng! Bạn có thể đăng nhập.</p>
+                <p className="font-semibold">{t("databaseReady")}</p>
               </div>
               <Link href="/login" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm whitespace-nowrap transition-colors">
                 <LogIn className="size-4" />
-                Đăng nhập
+                {t("login")}
               </Link>
             </div>
           )}
@@ -77,10 +79,10 @@ export default async function SetupPage() {
             </div>
             <div className="min-w-0">
               <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
-                Thiết lập cơ sở dữ liệu
+                {t("title")}
               </h2>
               <p className="text-stone-500 dark:text-stone-400 font-medium mt-1">
-                Kiểm tra trạng thái schema Supabase của bạn
+                {t("description")}
               </p>
             </div>
           </div>
@@ -99,10 +101,10 @@ export default async function SetupPage() {
               <XCircle className="size-5 text-amber-500 shrink-0" />
             )}
             <span>
-              {installedCount}/{migrations.length} bảng đã được tạo
+              {t("tablesCreated", { installed: installedCount, total: migrations.length })}
               {allInstalled
-                ? " — Database đã sẵn sàng! 🎉"
-                : ` — Còn ${missingMigrations.length} bảng chưa được tạo`}
+                ? t("readySummary")
+                : t("missingTables", { count: missingMigrations.length })}
             </span>
           </div>
 
@@ -136,7 +138,7 @@ export default async function SetupPage() {
                         : "bg-amber-100 text-amber-700"
                     }`}
                   >
-                    {m.exists ? "✅ Đã cài đặt" : "⚠️ Chưa cài đặt"}
+                    {m.exists ? t("installed") : t("notInstalled")}
                   </span>
                 </div>
               </div>
@@ -149,7 +151,7 @@ export default async function SetupPage() {
               <div className="flex items-center justify-between gap-4">
                 <h3 className="font-semibold text-stone-800 flex items-center gap-2">
                   <Play className="size-4 text-amber-500" />
-                  SQL còn thiếu — chạy trong Supabase SQL Editor
+                  {t("missingSqlTitle")}
                 </h3>
                 <CopyButton content={missingSql} />
               </div>
@@ -170,10 +172,10 @@ export default async function SetupPage() {
               </div>
               <ol className="list-decimal list-inside space-y-2 text-stone-600 text-sm bg-stone-50 border border-stone-200 rounded-2xl p-5">
                 <li className="leading-relaxed">
-                  Bấm nút <strong className="text-indigo-600">Copy Mã SQL</strong> ở trên để sao chép SQL còn thiếu.
+                  {t("copyStep", { button: t("copySql") })}
                 </li>
                 <li className="leading-relaxed">
-                  Mở{" "}
+                  {t("openStepBefore")}{" "}
                   <a
                     href={sqlEditorUrl}
                     target="_blank"
@@ -181,14 +183,14 @@ export default async function SetupPage() {
                     className="text-amber-600 font-semibold hover:underline inline-flex items-center gap-1"
                   >
                     Supabase SQL Editor <ExternalLink className="size-3 inline" />
-                  </a>{" "}
-                  trong dự án của bạn.
+                  </a>
+                  {" "}{t("openStepAfter")}
                 </li>
                 <li className="leading-relaxed">
-                  <strong>Dán (Paste)</strong> mã vừa copy và bấm <strong>RUN</strong>.
+                  {t("pasteStep")}
                 </li>
                 <li className="leading-relaxed">
-                  Quay lại đây và <strong>tải lại trang</strong> để kiểm tra lại trạng thái.
+                  {t("reloadStep")}
                 </li>
               </ol>
             </div>
@@ -197,7 +199,7 @@ export default async function SetupPage() {
 
         {/* Collapsible full schema */}
         <div className="w-full">
-          <CollapsibleSection title="📄 Xem toàn bộ schema (docs/schema.sql)">
+          <CollapsibleSection title={t("viewSchema")}>
             <div className="bg-[#1e1e1e] flex flex-col max-h-[500px]">
               <div className="p-4 overflow-y-auto flex-grow custom-scrollbar">
                 <pre className="text-xs sm:text-sm font-mono text-stone-300 leading-relaxed whitespace-pre">
@@ -206,7 +208,7 @@ export default async function SetupPage() {
               </div>
               <div className="bg-[#2d2d2d] px-4 py-3 border-t border-stone-700 flex items-center justify-between gap-3">
                 <span className="text-stone-400 text-xs font-mono">
-                  docs/schema.sql — {schemaContent.split("\n").length} dòng
+                  {t("lineCount", { count: schemaContent.split("\n").length })}
                 </span>
                 <div className="flex items-center gap-2">
                   <a
@@ -215,7 +217,7 @@ export default async function SetupPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
                   >
                     <Download className="size-3.5" />
-                    Tải về .sql
+                    {t("downloadSql")}
                   </a>
                   <CopyButton content={schemaContent} />
                 </div>
@@ -230,7 +232,7 @@ export default async function SetupPage() {
         className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md"
       >
         <ArrowLeft className="size-4" />
-        Quay lại Đăng nhập
+        {t("backToLogin")}
       </Link>
 
       <Footer className="bg-transparent border-none mt-auto relative z-10" />

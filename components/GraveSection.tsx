@@ -27,29 +27,9 @@ import { MapPin, Edit3, Trash2, Plus, ScanText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
-const BURIAL_OPTIONS: Array<{ value: BurialType; label: string }> = [
-  { value: "burial",        label: "Địa táng" },
-  { value: "cremation",     label: "Hỏa táng" },
-  { value: "cremation_urn", label: "Hỏa táng (bình)" },
-  { value: "sea_burial",    label: "Thủy táng" },
-  { value: "other",         label: "Khác" },
-];
-
-const STATUS_OPTIONS: Array<{ value: GraveStatus; label: string }> = [
-  { value: "unknown",      label: "Chưa rõ" },
-  { value: "no_grave",     label: "Chưa có mộ" },
-  { value: "has_grave",    label: "Đã xây mộ" },
-  { value: "grave_moved",  label: "Đã cải táng" },
-  { value: "cremated_urn", label: "Tro cốt" },
-];
-
-const REMAINS_OPTIONS: Array<{ value: RemainsStatus; label: string }> = [
-  { value: "unknown",         label: "Chưa rõ" },
-  { value: "in_ground",       label: "Còn trong đất" },
-  { value: "exhumed",         label: "Đã bốc mộ" },
-  { value: "cremated_ashes",  label: "Tro cốt" },
-  { value: "urn_home",        label: "Bình tại nhà" },
-];
+const BURIAL_OPTIONS: BurialType[] = ["burial", "cremation", "cremation_urn", "sea_burial", "other"];
+const STATUS_OPTIONS: GraveStatus[] = ["unknown", "no_grave", "has_grave", "grave_moved", "cremated_urn"];
+const REMAINS_OPTIONS: RemainsStatus[] = ["unknown", "in_ground", "exhumed", "cremated_ashes", "urn_home"];
 
 interface GraveSectionProps {
   personId: string;
@@ -102,7 +82,9 @@ export default function GraveSection({
   persons,
   cemeteryNames = [],
 }: GraveSectionProps) {
-  const t = useTranslations("graveOcr");
+  const t = useTranslations("graves");
+  const tActions = useTranslations("actions");
+  const tOcr = useTranslations("graveOcr");
   const canEdit = role === "admin" || role === "editor";
   const [record, setRecord] = useState<GraveRecord | null>(initialRecord);
   const [events, setEvents] = useState<GraveEvent[]>([]);
@@ -173,14 +155,14 @@ export default function GraveSection({
       }));
       setIsEditing(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Lỗi không xác định");
+      setError(err instanceof Error ? err.message : t("unknownError"));
     } finally {
       setIsSaving(false);
     }
   }
 
   async function handleDelete() {
-    if (!confirm("Xóa toàn bộ thông tin mộ phần? Thao tác không thể hoàn tác.")) return;
+    if (!confirm(t("confirmDeleteRecord"))) return;
     await deleteGraveRecord(personId);
     setRecord(null);
     setEvents([]);
@@ -188,7 +170,7 @@ export default function GraveSection({
   }
 
   async function handleDeleteEvent(eventId: string) {
-    if (!confirm("Xóa sự kiện này?")) return;
+    if (!confirm(t("confirmDeleteEvent"))) return;
     await deleteGraveEvent(eventId, personId);
     setEvents((prev) => prev.filter((e) => e.id !== eventId));
   }
@@ -237,10 +219,10 @@ export default function GraveSection({
         credentials: "same-origin",
         body: JSON.stringify(update),
       });
-      if (!response.ok) throw new Error("Không thể cập nhật hồ sơ thành viên");
+      if (!response.ok) throw new Error(t("updateMemberFailed"));
       setStagedPersonDraft(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Không thể cập nhật hồ sơ thành viên");
+      setError(err instanceof Error ? err.message : t("updateMemberFailed"));
     }
   }
 
@@ -251,7 +233,7 @@ export default function GraveSection({
   if (!record && !canEdit) {
     return (
       <p className="text-sm text-stone-400 italic">
-        Chưa có thông tin mộ phần.
+        {t("noRecord")}
       </p>
     );
   }
@@ -262,11 +244,11 @@ export default function GraveSection({
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setIsEditing(true)} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors">
           <Plus className="size-4" />
-          Thêm thông tin mộ phần
+          {t("addGrave")}
         </button>
         <button type="button" onClick={() => setIsOcrOpen(true)} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-lg hover:bg-stone-100 transition-colors">
           <ScanText className="size-4" />
-          {t("scanAction")}
+          {tOcr("scanAction")}
         </button>
         {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
       </div>
@@ -279,91 +261,91 @@ export default function GraveSection({
       <form onSubmit={handleSave} className="space-y-4">
         <label className="flex items-center gap-2 cursor-pointer p-3 rounded-lg border border-violet-200 bg-violet-50 dark:bg-violet-950/30 dark:border-violet-800">
           <input type="checkbox" checked={form.is_prepared} onChange={(e) => set("is_prepared", e.target.checked)} className="rounded border-stone-300 text-violet-500 focus:ring-violet-400" />
-          <span className="text-sm font-medium text-violet-700 dark:text-violet-300">Sinh phần (mộ chuẩn bị cho người còn sống)</span>
+          <span className="text-sm font-medium text-violet-700 dark:text-violet-300">{t("preparedDescription")}</span>
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={labelCls}>Loại an táng</label>
+            <label className={labelCls}>{t("burialTypeLabel")}</label>
             <select value={form.burial_type} onChange={(e) => set("burial_type", e.target.value)} className={inputCls}>
-              <option value="">— Chọn —</option>
-              {BURIAL_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              <option value="">{t("selectPlaceholder")}</option>
+              {BURIAL_OPTIONS.map((option) => <option key={option} value={option}>{t(`burialType.${option}`)}</option>)}
             </select>
           </div>
           <div>
-            <label className={labelCls}>Trạng thái mộ</label>
+            <label className={labelCls}>{t("graveStatus")}</label>
             <select value={form.grave_status} onChange={(e) => set("grave_status", e.target.value as GraveStatus)} className={inputCls}>
-              {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {STATUS_OPTIONS.map((option) => <option key={option} value={option}>{t(`status.${option}`)}</option>)}
             </select>
           </div>
           <div>
-            <label className={labelCls}>Tình trạng hài cốt</label>
+            <label className={labelCls}>{t("remainsStatusLabel")}</label>
             <select value={form.remains_status} onChange={(e) => set("remains_status", e.target.value as RemainsStatus)} className={inputCls}>
-              {REMAINS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {REMAINS_OPTIONS.map((option) => <option key={option} value={option}>{t(`remainsStatus.${option}`)}</option>)}
             </select>
           </div>
           <div>
-            <label className={labelCls}>Loại mộ (vật liệu)</label>
-            <input type="text" value={form.grave_type} onChange={(e) => set("grave_type", e.target.value)} placeholder="Đá hoa cương, gạch, đất..." className={inputCls} />
+            <label className={labelCls}>{t("graveTypeLabel")}</label>
+            <input type="text" value={form.grave_type} onChange={(e) => set("grave_type", e.target.value)} placeholder={t("graveTypePlaceholder")} className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>Tên nghĩa trang</label>
-            <input list="cemetery-names" type="text" value={form.cemetery_name} onChange={(e) => set("cemetery_name", e.target.value)} placeholder="Nghĩa trang Văn Điển" className={inputCls} />
+            <label className={labelCls}>{t("cemeteryName")}</label>
+            <input list="cemetery-names" type="text" value={form.cemetery_name} onChange={(e) => set("cemetery_name", e.target.value)} placeholder={t("cemeteryNamePlaceholder")} className={inputCls} />
             <datalist id="cemetery-names">
               {cemeteryNames.map((name) => <option key={name} value={name} />)}
             </datalist>
           </div>
           <div>
-            <label className={labelCls}>Địa chỉ nghĩa trang</label>
-            <input type="text" value={form.cemetery_address} onChange={(e) => set("cemetery_address", e.target.value)} placeholder="Khu A, lô 15, Hà Nội" className={inputCls} />
+            <label className={labelCls}>{t("cemeteryAddressLabel")}</label>
+            <input type="text" value={form.cemetery_address} onChange={(e) => set("cemetery_address", e.target.value)} placeholder={t("cemeteryAddressPlaceholder")} className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>GPS — Vĩ độ (Latitude)</label>
+            <label className={labelCls}>{t("latitudeLabel")}</label>
             <input type="number" step="any" value={form.gps_lat} onChange={(e) => set("gps_lat", e.target.value)} placeholder="21.0285" className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>GPS — Kinh độ (Longitude)</label>
+            <label className={labelCls}>{t("longitudeLabel")}</label>
             <input type="number" step="any" value={form.gps_lng} onChange={(e) => set("gps_lng", e.target.value)} placeholder="105.8542" className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>Người chăm mộ</label>
+            <label className={labelCls}>{t("caretakerLabel")}</label>
             <select value={form.caretaker_person_id} onChange={(e) => set("caretaker_person_id", e.target.value)} className={inputCls}>
-              <option value="">— Chọn —</option>
+              <option value="">{t("selectPlaceholder")}</option>
               {persons.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
             </select>
           </div>
           <div>
-            <label className={labelCls}>Trưởng họ / Trưởng ngành</label>
+            <label className={labelCls}>{t("branchHeadLabel")}</label>
             <select value={form.branch_head_person_id} onChange={(e) => set("branch_head_person_id", e.target.value)} className={inputCls}>
-              <option value="">— Chọn —</option>
+              <option value="">{t("selectPlaceholder")}</option>
               {persons.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
             </select>
           </div>
         </div>
 
         <div>
-          <label className={labelCls}>Nguyên nhân mất</label>
-          <input type="text" value={form.cause_of_death} onChange={(e) => set("cause_of_death", e.target.value)} placeholder="Bệnh, tuổi già..." className={inputCls} />
+          <label className={labelCls}>{t("causeOfDeathLabel")}</label>
+          <input type="text" value={form.cause_of_death} onChange={(e) => set("cause_of_death", e.target.value)} placeholder={t("causeOfDeathPlaceholder")} className={inputCls} />
         </div>
 
         {stagedPersonDraft && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            <p className="font-medium">{t("personFieldsStaged")}</p>
-            {Object.entries(stagedPersonDraft).map(([field, value]) => <p key={field}>{t(field)}: {value}</p>)}
+            <p className="font-medium">{tOcr("personFieldsStaged")}</p>
+            {Object.entries(stagedPersonDraft).map(([field, value]) => <p key={field}>{tOcr(field)}: {value}</p>)}
             <button type="button" onClick={applyStagedPersonDraft} className="mt-2 rounded-lg bg-amber-600 px-3 py-2 text-sm font-medium text-white hover:bg-amber-700">
-              {t("applyPersonDraft")}
+              {tOcr("applyPersonDraft")}
             </button>
           </div>
         )}
 
         <div>
-          <label className={labelCls}>Bia ký / Câu thơ tưởng nhớ</label>
-          <textarea value={form.epitaph} onChange={(e) => set("epitaph", e.target.value)} rows={3} placeholder="Nhập câu thơ hoặc lời tưởng nhớ..." className={`${inputCls} resize-none`} />
+          <label className={labelCls}>{t("epitaphLabel")}</label>
+          <textarea value={form.epitaph} onChange={(e) => set("epitaph", e.target.value)} rows={3} placeholder={t("epitaphPlaceholder")} className={`${inputCls} resize-none`} />
         </div>
 
         <label className="flex items-center gap-2 cursor-pointer">
           <input type="checkbox" checked={form.public_memorial} onChange={(e) => set("public_memorial", e.target.checked)} className="rounded border-stone-300 text-amber-500 focus:ring-amber-400" />
-          <span className="text-sm text-stone-700">Bật trang tưởng nhớ công khai (<code className="text-xs">/memorial/{personId.slice(0, 8)}...</code>)</span>
+          <span className="text-sm text-stone-700">{t("publicMemorialDescription")} (<code className="text-xs">/memorial/{personId.slice(0, 8)}...</code>)</span>
         </label>
 
         {error && (
@@ -372,14 +354,14 @@ export default function GraveSection({
 
         <div className="flex gap-2 pt-1">
             <button type="button" onClick={() => setIsOcrOpen(true)} className="px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors">
-              {t("scanAction")}
+              {tOcr("scanAction")}
             </button>
             <button type="button" onClick={() => { setIsEditing(false); setForm(recordToForm(record)); }} className="px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors">
-              Hủy
+              {tActions("cancel")}
             </button>
 
           <button type="submit" disabled={isSaving} className="px-4 py-2 text-sm font-medium text-white bg-amber-500 rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors">
-            {isSaving ? "Đang lưu..." : "Lưu thông tin"}
+            {isSaving ? tActions("saving") : t("saveInfo")}
           </button>
         </div>
         {isOcrOpen && <GraveOcrDialog graveId={record?.id} onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
@@ -398,12 +380,12 @@ export default function GraveSection({
           {record!.remains_status && <RemainsStatusBadge status={record!.remains_status} />}
           {record!.is_prepared && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/40 dark:text-violet-300 dark:border-violet-700">
-              Sinh phần
+              {t("prepared")}
             </span>
           )}
           {record!.public_memorial && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-violet-100 text-violet-700 border-violet-200">
-              🌐 Công khai
+              🌐 {t("public")}
             </span>
           )}
         </div>
@@ -426,25 +408,25 @@ export default function GraveSection({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         {record!.grave_type && (
           <div>
-            <span className="text-xs text-stone-400">Loại mộ</span>
+            <span className="text-xs text-stone-400">{t("graveTypeLabel")}</span>
             <p className="font-medium text-stone-700 dark:text-stone-200">{record!.grave_type}</p>
           </div>
         )}
         {record!.cemetery_name && (
           <div>
-            <span className="text-xs text-stone-400">Nghĩa trang</span>
+            <span className="text-xs text-stone-400">{t("cemeteryLabel")}</span>
             <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cemetery_name}</p>
           </div>
         )}
         {record!.cemetery_address && (
           <div className="sm:col-span-2">
-            <span className="text-xs text-stone-400">Địa chỉ</span>
+            <span className="text-xs text-stone-400">{t("addressLabel")}</span>
             <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cemetery_address}</p>
           </div>
         )}
         {(record!.gps_lat != null && record!.gps_lng != null) && (
           <div className="sm:col-span-2">
-            <span className="text-xs text-stone-400">Toạ độ GPS</span>
+            <span className="text-xs text-stone-400">{t("gpsCoords")}</span>
             <a
               href={`https://www.openstreetmap.org/?mlat=${record!.gps_lat}&mlon=${record!.gps_lng}#map=17/${record!.gps_lat}/${record!.gps_lng}`}
               target="_blank"
@@ -452,13 +434,13 @@ export default function GraveSection({
               className="flex items-center gap-1 font-medium text-amber-600 hover:text-amber-800 transition-colors"
             >
               <MapPin className="size-3.5" />
-              {record!.gps_lat}, {record!.gps_lng} (xem bản đồ)
+              {t("viewOnMap", { coordinates: `${record!.gps_lat}, ${record!.gps_lng}` })}
             </a>
           </div>
         )}
         {record!.cause_of_death && (
           <div className="sm:col-span-2">
-            <span className="text-xs text-stone-400">Nguyên nhân mất</span>
+            <span className="text-xs text-stone-400">{t("causeOfDeathLabel")}</span>
             <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cause_of_death}</p>
           </div>
         )}
@@ -473,7 +455,7 @@ export default function GraveSection({
 
       {/* Timeline */}
       <div>
-        <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-3">Lịch sử an táng</h4>
+        <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-3">{t("burialHistory")}</h4>
         <GraveTimeline
           events={events}
           canEdit={canEdit}
@@ -498,7 +480,7 @@ export default function GraveSection({
       {record && (
         <div>
           <hr className="border-stone-100 mb-4" />
-          <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">Ảnh mộ phần</h4>
+          <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">{t("photoSectionTitle")}</h4>
           <GravePhotoGallery
             graveId={record.id}
             canEdit={canEdit}

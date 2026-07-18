@@ -10,12 +10,14 @@ import {
 import { formatDateTime } from "@/utils/format";
 import { Mail, GitBranch, User, Calendar, Key, Clock } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function InvitationDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("invitations");
   const profile = await getProfile();
   if (!profile || profile.role !== "admin") {
     redirect("/dashboard");
@@ -62,9 +64,9 @@ export default async function InvitationDetailPage({
   const isExhausted = invitation.uses_count >= invitation.max_uses;
 
   const breadcrumbItems = [
-    { label: "Cài đặt", href: "/dashboard/settings" },
-    { label: "Lời mời", href: "/dashboard/settings/invitations" },
-    { label: "Chi tiết lời mời" }
+    { label: t("settings"), href: "/dashboard/settings" },
+    { label: t("title"), href: "/dashboard/settings/invitations" },
+    { label: t("detail") }
   ];
 
   const formattedCreatedAt = await formatDateTime(invitation.created_at);
@@ -73,9 +75,9 @@ export default async function InvitationDetailPage({
     : null;
 
   const roleLabels: Record<string, string> = {
-    admin: "Quản trị viên",
-    editor: "Biên tập viên",
-    member: "Thành viên"
+    admin: t("roleAdmin"),
+    editor: t("editor"),
+    member: t("member")
   };
 
   return (
@@ -83,8 +85,8 @@ export default async function InvitationDetailPage({
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
-        title="Chi tiết lời mời tham gia"
-        subtitle={invitation.email || "Không có email"}
+        title={t("detailTitle")}
+        subtitle={invitation.email || t("noEmail")}
         backHref="/dashboard/settings/invitations"
         badge={
           <span
@@ -96,29 +98,29 @@ export default async function InvitationDetailPage({
                 : "bg-green-50 text-green-700 border-green-200"
             }`}
           >
-            {isExpired ? "Đã hết hạn" : isExhausted ? "Đã dùng hết" : "Đang hoạt động"}
+            {isExpired ? t("expired") : isExhausted ? t("exhausted") : t("active")}
           </span>
         }
       />
 
       <div className="space-y-6">
         <DetailSection
-          title="Thông tin lời mời"
+          title={t("invitationInfo")}
           icon={<Mail className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Email được mời"
+              label={t("invitedEmail")}
               value={invitation.email}
               icon={<Mail className="w-4 h-4" />}
             />
             <DetailField
-              label="Vai trò được cấp"
+              label={t("grantedRole")}
               value={roleLabels[invitation.role] || invitation.role}
               icon={<User className="w-4 h-4" />}
             />
             <DetailField
-              label="Chi / Nhánh được mời"
+              label={t("invitedBranch")}
               value={
                 invitation.branch_id ? (
                   <Link
@@ -126,33 +128,33 @@ export default async function InvitationDetailPage({
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
                     <GitBranch className="w-4 h-4" />
-                    {branchName || "Xem chi nhánh"}
+                    {branchName || t("viewBranch")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">Tất cả các chi</span>
+                  <span className="text-stone-400 italic">{t("allBranches")}</span>
                 )
               }
             />
             <DetailField
-              label="Số lần sử dụng"
+              label={t("usageCount")}
               value={`${invitation.uses_count} / ${invitation.max_uses}`}
               icon={<User className="w-4 h-4" />}
             />
             <DetailField
-              label="Ngày hết hạn"
+              label={t("expirationDate")}
               value={
                 formattedExpiresAt ? (
                   <span className={isExpired ? "text-red-600 font-medium" : undefined}>
                     {formattedExpiresAt}
                   </span>
                 ) : (
-                  <span className="text-stone-400 italic">Không giới hạn</span>
+                  <span className="text-stone-400 italic">{t("unlimited")}</span>
                 )
               }
               icon={<Clock className="w-4 h-4" />}
             />
             <DetailField
-              label="Người gửi lời mời"
+              label={t("sender")}
               value={
                 invitation.invited_by ? (
                   <Link
@@ -162,7 +164,7 @@ export default async function InvitationDetailPage({
                     {inviterName || invitation.invited_by}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">Hệ thống</span>
+                  <span className="text-stone-400 italic">{t("system")}</span>
                 )
               }
             />
@@ -170,7 +172,7 @@ export default async function InvitationDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Token & Kết nối"
+          title={t("tokenConnection")}
           icon={<Key className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
@@ -184,10 +186,10 @@ export default async function InvitationDetailPage({
                 </div>
               }
               colSpan={2}
-              helpText="Dùng token này để xác thực đăng ký"
+              helpText={t("tokenHelp")}
             />
             <DetailField
-              label="Link đăng ký"
+              label={t("registrationLink")}
               value={
                 <code className="text-xs bg-stone-50 border border-stone-200 px-2 py-1 rounded break-all max-w-[280px]">
                   {`${process.env.NEXT_PUBLIC_APP_URL || "https://giapha.app"}/join?token=${invitation.token}`}
@@ -199,16 +201,16 @@ export default async function InvitationDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("systemInfo")}
           icon={<Calendar className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Ngày tạo"
+              label={t("createdAt")}
               value={formattedCreatedAt}
             />
             <DetailField
-              label="ID Lời mời"
+              label={t("invitationId")}
               value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{invitation.id}</code>}
               colSpan={2}
             />

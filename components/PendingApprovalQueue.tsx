@@ -3,6 +3,7 @@
 import { approveUser, batchApproveUsers, rejectUser } from "@/app/actions/user";
 import { AdminUserData } from "@/types";
 import { CheckCheck, Loader2, UserCheck, UserX, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 interface PendingApprovalQueueProps {
@@ -12,6 +13,8 @@ interface PendingApprovalQueueProps {
 export default function PendingApprovalQueue({
   pendingUsers: initialUsers,
 }: PendingApprovalQueueProps) {
+  const t = useTranslations("admin");
+  const locale = useLocale();
   const [users, setUsers] = useState<AdminUserData[]>(initialUsers);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -33,7 +36,7 @@ export default function PendingApprovalQueue({
     } else {
       setUsers((prev) => prev.filter((u) => u.id !== userId));
       setSelected((prev) => { prev.delete(userId); return new Set(prev); });
-      notify("Đã phê duyệt tài khoản thành công.", "success");
+      notify(t("approvals.approved"), "success");
     }
     setLoadingId(null);
   };
@@ -46,7 +49,7 @@ export default function PendingApprovalQueue({
     } else {
       setUsers((prev) => prev.filter((u) => u.id !== userId));
       setSelected((prev) => { prev.delete(userId); return new Set(prev); });
-      notify("Đã từ chối tài khoản.", "success");
+      notify(t("approvals.rejected"), "success");
     }
     setLoadingId(null);
   };
@@ -61,7 +64,7 @@ export default function PendingApprovalQueue({
     } else {
       setUsers((prev) => prev.filter((u) => !selected.has(u.id)));
       setSelected(new Set());
-      notify(`Đã phê duyệt ${ids.length} tài khoản.`, "success");
+      notify(t("approvals.bulkApproved", { count: ids.length }), "success");
     }
     setBatchLoading(false);
   };
@@ -96,10 +99,10 @@ export default function PendingApprovalQueue({
           </div>
           <div>
             <h2 className="font-semibold text-amber-900 text-sm">
-              Tài khoản chờ phê duyệt
+              {t("approvals.title")}
             </h2>
             <p className="text-xs text-amber-700/70">
-              Xem xét và phê duyệt các tài khoản mới đăng ký
+              {t("approvals.description")}
             </p>
           </div>
         </div>
@@ -114,7 +117,7 @@ export default function PendingApprovalQueue({
             ) : (
               <CheckCheck className="size-3.5" />
             )}
-            Duyệt {selected.size} tài khoản
+            {t("approvals.approveCount", { count: selected.size })}
           </button>
         )}
       </div>
@@ -145,7 +148,7 @@ export default function PendingApprovalQueue({
           id="select-all-pending"
         />
         <label htmlFor="select-all-pending" className="text-xs font-medium text-amber-700 cursor-pointer">
-          Chọn tất cả
+          {t("approvals.selectAll")}
         </label>
       </div>
 
@@ -167,7 +170,9 @@ export default function PendingApprovalQueue({
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-stone-800 truncate">{user.email}</p>
               <p className="text-xs text-stone-400">
-                Đăng ký: {new Date(user.created_at).toLocaleDateString("vi-VN")}
+                {t("approvals.registeredAt", {
+                  date: new Date(user.created_at).toLocaleDateString(locale),
+                })}
                 {" · "}{user.role}
               </p>
             </div>
@@ -182,7 +187,7 @@ export default function PendingApprovalQueue({
                 ) : (
                   <UserCheck className="size-3" />
                 )}
-                Duyệt
+                {t("approvals.approve")}
               </button>
               <button
                 onClick={() => handleReject(user.id)}
@@ -194,7 +199,7 @@ export default function PendingApprovalQueue({
                 ) : (
                   <UserX className="size-3" />
                 )}
-                Từ chối
+                {t("approvals.reject")}
               </button>
             </div>
           </li>

@@ -2,6 +2,7 @@
 
 import { saveResendEmailSettings } from "@/app/dashboard/settings/actions";
 import { Check, KeyRound, Loader2, Mail, Send, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function ResendEmailSettings({ initialApiKey, initialNotificationEmail }: Props) {
+  const t = useTranslations("admin");
   const [apiKey, setApiKey] = useState(initialApiKey ?? "");
   const [email, setEmail] = useState(initialNotificationEmail ?? "");
   const [saving, setSaving] = useState(false);
@@ -26,9 +28,9 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
     setSaving(true);
     try {
       await saveResendEmailSettings(apiKey.trim(), email.trim());
-      showMsg("success", "Đã lưu cấu hình email!");
+      showMsg("success", t("resend.saveSuccess"));
     } catch (err) {
-      showMsg("error", err instanceof Error ? err.message : "Lỗi khi lưu");
+      showMsg("error", err instanceof Error ? err.message : t("resend.saveError"));
     } finally {
       setSaving(false);
     }
@@ -36,7 +38,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
 
   const handleTest = async () => {
     if (!apiKey.trim() || !email.trim()) {
-      showMsg("error", "Cần nhập API Key và email để kiểm tra");
+      showMsg("error", t("resend.missingFields"));
       return;
     }
     setTesting(true);
@@ -48,12 +50,12 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
       });
       const data = await res.json() as { ok?: boolean; error?: string };
       if (data.ok) {
-        showMsg("success", `Email thử nghiệm đã gửi tới ${email}`);
+        showMsg("success", t("resend.testSuccess", { email }));
       } else {
-        showMsg("error", data.error ?? "Gửi thất bại");
+        showMsg("error", data.error ?? t("resend.sendFailed"));
       }
     } catch (err) {
-      showMsg("error", err instanceof Error ? err.message : "Lỗi kết nối");
+      showMsg("error", err instanceof Error ? err.message : t("resend.connectionError"));
     } finally {
       setTesting(false);
     }
@@ -66,9 +68,9 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
           <Mail className="size-4" />
         </div>
         <div>
-          <h3 className="font-semibold text-stone-800 dark:text-stone-100 text-sm">Email thông báo (Resend)</h3>
+          <h3 className="font-semibold text-stone-800 dark:text-stone-100 text-sm">{t("resend.title")}</h3>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Gửi email nhắc nhở sinh nhật/ngày giỗ qua Resend API
+            {t("resend.description")}
           </p>
         </div>
       </div>
@@ -78,7 +80,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
         <div>
           <label className="block text-xs font-semibold text-stone-600 mb-1.5 flex items-center gap-1.5">
             <KeyRound className="size-3.5" />
-            Resend API Key
+            {t("resend.apiKey")}
           </label>
           <div className="relative">
             <input
@@ -93,15 +95,15 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
               onClick={() => setShowKey((v) => !v)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600"
             >
-              {showKey ? "Ẩn" : "Hiện"}
+              {t(showKey ? "resend.hideKey" : "resend.showKey")}
             </button>
           </div>
           <p className="text-xs text-stone-400 mt-1">
-            Lấy tại{" "}
+            {t("resend.getKeyAt")} {" "}
             <a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-amber-600 hover:underline">
               resend.com/api-keys
             </a>
-            . Miễn phí 100 email/ngày.
+            {t("resend.freeTier")}
           </p>
         </div>
 
@@ -109,7 +111,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
         <div>
           <label className="block text-xs font-semibold text-stone-600 mb-1.5 flex items-center gap-1.5">
             <Mail className="size-3.5" />
-            Email nhận thông báo
+            {t("resend.notificationEmail")}
           </label>
           <input
             type="email"
@@ -119,7 +121,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
             className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
           />
           <p className="text-xs text-stone-400 mt-1">
-            Email sẽ nhận thông báo mỗi khi cron chạy và có sự kiện trong 3 ngày tới.
+            {t("resend.notificationEmailHelp")}
           </p>
         </div>
 
@@ -143,7 +145,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
             className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors"
           >
             {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-            Lưu cài đặt
+            {t("resend.saveSettings")}
           </button>
           <button
             onClick={handleTest}
@@ -151,7 +153,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
             className="flex items-center gap-2 px-4 py-2 border border-stone-200 dark:border-stone-700 hover:border-stone-300 disabled:opacity-40 text-stone-700 dark:text-stone-200 rounded-xl text-sm font-medium transition-colors"
           >
             {testing ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-            Gửi thử
+            {t("resend.sendTest")}
           </button>
         </div>
       </div>

@@ -5,6 +5,7 @@ import L from "leaflet";
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import type { Person } from "@/types";
+import { useTranslations } from "next-intl";
 
 // Fix Leaflet's broken default marker icons in webpack/Next.js
 L.Icon.Default.mergeOptions({
@@ -43,6 +44,7 @@ interface MapViewProps {
 }
 
 export default function MapView({ persons }: MapViewProps) {
+  const t = useTranslations("map");
   const [coords, setCoords] = useState<Record<string, [number, number]>>({});
 
   useEffect(() => {
@@ -113,7 +115,7 @@ export default function MapView({ persons }: MapViewProps) {
               <div className="text-sm space-y-0.5 min-w-[160px]">
                 <p className="font-semibold text-stone-800 dark:text-stone-100">{person.full_name}</p>
                 {person.birth_year && (
-                  <p className="text-stone-500 dark:text-stone-400">Sinh: {person.birth_year}</p>
+                  <p className="text-stone-500 dark:text-stone-400">{t("birthYear", { year: person.birth_year })}</p>
                 )}
                 <p className="text-stone-500 dark:text-stone-400 italic">{place}</p>
               </div>

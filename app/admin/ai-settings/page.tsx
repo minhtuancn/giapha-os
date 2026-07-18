@@ -2,9 +2,11 @@ import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
 import { Cpu } from "lucide-react";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import PlatformAIForm from "@/components/PlatformAIForm";
 
 export default async function AdminAISettingsPage() {
+  const t = await getTranslations("admin");
   const profile = await getProfile();
   // TODO: restrict to super_admin role once that role is added
   if (profile?.role !== "admin") redirect("/dashboard");
@@ -29,9 +31,9 @@ export default async function AdminAISettingsPage() {
       <div className="flex items-center gap-3">
         <Cpu className="size-6 text-amber-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Platform AI Settings</h1>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("aiSettings.title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            Cấu hình API key AI mặc định cho toàn hệ thống
+            {t("aiSettings.description")}
           </p>
         </div>
       </div>
@@ -43,16 +45,15 @@ export default async function AdminAISettingsPage() {
       />
 
       <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800 space-y-1">
-        <p className="font-medium">Lưu ý</p>
+        <p className="font-medium">{t("aiSettings.noteTitle")}</p>
         <ul className="list-disc list-inside space-y-0.5 text-blue-700">
-          <li>Platform key được dùng khi branch bot chưa có BYOK key riêng.</li>
+          <li>{t("aiSettings.notes.platformKey")}</li>
           <li>
-            API key được lưu trong <code>family_settings</code>. Đảm bảo RLS bảo vệ bảng này.
+            {t("aiSettings.notes.storagePrefix")} <code>family_settings</code>. {t("aiSettings.notes.storageSuffix")}
           </li>
-          <li>Branch admin có thể ghi đè bằng BYOK key trong phần cài đặt bot.</li>
+          <li>{t("aiSettings.notes.override")}</li>
         </ul>
       </div>
     </div>
   );
 }
-

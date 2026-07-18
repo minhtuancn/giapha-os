@@ -5,8 +5,10 @@ import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/co
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
 import { CreditCard, Activity, Clock } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 export default async function SubscriptionDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations("admin");
   const profile = await getProfile();
   if (profile?.role !== "admin") redirect("/dashboard");
   const { id } = await params;
@@ -25,52 +27,52 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
         ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
         : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
     }`}>
-      {sub.is_active ? "Đang hoạt động" : "Hết hạn/Khóa"}
+      {sub.is_active ? t("subscriptionDetail.active") : t("subscriptionDetail.inactive")}
     </span>
   );
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 space-y-6">
       <DetailBreadcrumb items={[
-        { label: "Admin", href: "/admin" },
-        { label: "Gói dịch vụ", href: "/admin/subscriptions" },
-        { label: "Chi tiết" }
+        { label: t("subscriptionDetail.breadcrumb.admin"), href: "/admin" },
+        { label: t("subscriptionDetail.breadcrumb.subscriptions"), href: "/admin/subscriptions" },
+        { label: t("subscriptionDetail.breadcrumb.detail") }
       ]} />
 
       <DetailHeader
-        title={`Gói dịch vụ ${sub.id.slice(0, 8)}`}
-        subtitle="Quản lý thông tin đăng ký và hạn mức AI"
+        title={t("subscriptionDetail.title", { id: sub.id.slice(0, 8) })}
+        subtitle={t("subscriptionDetail.description")}
         backHref="/admin/subscriptions"
         badge={statusBadge}
         actions={
           <div className="flex gap-2">
             <button className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-sm transition-colors">
-              Gia hạn
+              {t("subscriptionDetail.extend")}
             </button>
             <button className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm transition-colors">
-              Cập nhật Plan
+              {t("subscriptionDetail.updatePlan")}
             </button>
           </div>
         }
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <DetailSection title="Thông tin cơ bản" icon={<CreditCard className="size-5" />}>
-          <DetailField label="Loại gói" value={<span className="font-bold uppercase">{sub.plan}</span>} />
-          <DetailField label="Ngày tạo" value={createdAt} />
-          <DetailField label="Ngày hết hạn" value={expiresAt} />
-          <DetailField label="Trạng thái" value={sub.is_active ? "Kích hoạt" : "Vô hiệu hóa"} />
+        <DetailSection title={t("subscriptionDetail.sections.general")} icon={<CreditCard className="size-5" />}>
+          <DetailField label={t("subscriptionDetail.fields.planType")} value={<span className="font-bold uppercase">{sub.plan}</span>} />
+          <DetailField label={t("subscriptionDetail.fields.createdAt")} value={createdAt} />
+          <DetailField label={t("subscriptionDetail.fields.expiresAt")} value={expiresAt} />
+          <DetailField label={t("subscriptionDetail.fields.status")} value={sub.is_active ? t("subscriptionDetail.enabled") : t("subscriptionDetail.disabled")} />
         </DetailSection>
 
-        <DetailSection title="Hạn mức AI" icon={<Activity className="size-5" />}>
+        <DetailSection title={t("subscriptionDetail.sections.aiQuota")} icon={<Activity className="size-5" />}>
           <DetailField
-            label="Đã sử dụng"
+            label={t("subscriptionDetail.fields.used")}
             value={`${sub.ai_requests_used} / ${sub.ai_requests_limit}`}
-            helpText={`Reset vào: ${resetAt}`}
+            helpText={t("subscriptionDetail.resetAt", { date: resetAt })}
           />
-          <DetailField label="Hạn mức" value={sub.ai_requests_limit} />
+          <DetailField label={t("subscriptionDetail.fields.limit")} value={sub.ai_requests_limit} />
           <DetailField
-            label="Tiến độ"
+            label={t("subscriptionDetail.fields.progress")}
             value={
               <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-2">
                 <div
@@ -83,11 +85,11 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
         </DetailSection>
       </div>
 
-      <DetailSection title="Lịch sử Reset" icon={<Clock className="size-5" />}>
+      <DetailSection title={t("subscriptionDetail.sections.resetHistory")} icon={<Clock className="size-5" />}>
         <div className="p-6 text-sm text-slate-500 italic">
           {Array.isArray(sub.reset_history) && sub.reset_history.length > 0
             ? JSON.stringify(sub.reset_history)
-            : "Chưa có lịch sử reset hạn mức."}
+            : t("subscriptionDetail.noResetHistory")}
         </div>
       </DetailSection>
     </div>

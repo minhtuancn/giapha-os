@@ -2,6 +2,7 @@
 
 import { Person, Relationship } from "@/types";
 import { Share2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useDashboard } from "./DashboardContext";
 import { MindmapContextData, MindmapNode } from "./MindmapNode";
@@ -22,6 +23,7 @@ export default function MindmapTree({
   roots,
   canEdit,
 }: MindmapTreeProps) {
+  const t = useTranslations("tree");
   const { showAvatar, setMemberModalId } = useDashboard();
   const [hideRes, setHideRes] = useState(false);
   const [hideDau, setHideDau] = useState(false);
@@ -66,7 +68,7 @@ export default function MindmapTree({
           <Share2 className="size-8 text-stone-300" />
         </div>
         <p className="text-stone-500 dark:text-stone-400 font-medium tracking-wide">
-          Gia phả trống
+          {t("empty")}
         </p>
       </div>
     );

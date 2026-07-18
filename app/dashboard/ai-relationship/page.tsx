@@ -1,9 +1,11 @@
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import RelationshipSuggest from "@/components/RelationshipSuggest";
 
 export default async function AIRelationshipPage() {
+  const t = await getTranslations("aiRelationship");
   const profile = await getProfile();
   if (profile?.role !== "admin" && profile?.role !== "editor") {
     redirect("/dashboard");
@@ -38,10 +40,10 @@ export default async function AIRelationshipPage() {
         </div>
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
-            Gợi ý quan hệ AI
+            {t("title")}
           </h1>
           <p className="text-sm text-stone-500 dark:text-stone-400">
-            Chọn 2 người để AI giải thích mối quan hệ giữa họ
+            {t("description")}
           </p>
         </div>
       </div>

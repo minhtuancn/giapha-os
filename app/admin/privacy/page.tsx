@@ -5,10 +5,12 @@ import { redirect } from 'next/navigation'
 import { Shield } from 'lucide-react'
 import PrivacySettingsClient from './PrivacySettingsClient'
 import { DEFAULT_FIELD_PRIVACY } from '@/utils/privacy'
+import { getTranslations } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminPrivacyPage() {
+  const t = await getTranslations('admin')
   const isAdmin = await getIsAdmin()
   if (!isAdmin) redirect('/dashboard')
 
@@ -34,9 +36,9 @@ export default async function AdminPrivacyPage() {
       <div className="flex items-center gap-3">
         <Shield className="size-6 text-indigo-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Quyền riêng tư</h1>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">{t('privacy.title')}</h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            Cấu hình hiển thị thông tin thành viên ở trang công khai
+            {t('privacy.description')}
           </p>
         </div>
       </div>

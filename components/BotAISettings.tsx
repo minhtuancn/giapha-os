@@ -12,6 +12,7 @@ import {
   Sparkles,
   FlaskConical,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 type AIProvider = "openai" | "anthropic" | "openrouter" | "litellm" | "custom";
 
@@ -31,12 +32,12 @@ interface BotAISettingsProps {
   initialBot: BotAIConfig | null;
 }
 
-const PROVIDER_OPTIONS: { value: AIProvider; label: string }[] = [
-  { value: "openai", label: "OpenAI (GPT-4, GPT-4o…)" },
-  { value: "anthropic", label: "Anthropic (Claude)" },
-  { value: "openrouter", label: "OpenRouter" },
-  { value: "litellm", label: "LiteLLM (self-hosted)" },
-  { value: "custom", label: "Custom / Other" },
+const PROVIDER_OPTIONS: AIProvider[] = [
+  "openai",
+  "anthropic",
+  "openrouter",
+  "litellm",
+  "custom",
 ];
 
 const MODEL_EXAMPLES: Record<AIProvider, string> = {
@@ -54,6 +55,7 @@ const API_KEY_LINKS: Partial<Record<AIProvider, { label: string; url: string }>>
 };
 
 export default function BotAISettings({ branchId, branchName, initialBot }: BotAISettingsProps) {
+  const t = useTranslations("admin");
   const [aiEnabled, setAiEnabled] = useState(initialBot?.ai_enabled ?? false);
   const [provider, setProvider] = useState<AIProvider>(
     (initialBot?.ai_provider as AIProvider) ?? "openai",
@@ -91,9 +93,9 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || json.error) {
-        setError(json.error ?? "Lưu thất bại.");
+        setError(json.error ?? t("botAi.errors.saveFailed"));
       } else {
-        setSuccess("✅ Đã lưu cài đặt AI.");
+        setSuccess(t("botAi.success.saved"));
       }
     } catch (e) {
       setError(String(e));
@@ -115,7 +117,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
       const testModel = model || MODEL_EXAMPLES[provider];
 
       if (!testApiKey) {
-        setSuccess("⚠️ Không có BYOK API key — sẽ dùng platform key khi nhận tin nhắn thực.");
+        setSuccess(t("botAi.success.usingPlatformKey"));
         setTesting(false);
         return;
       }
@@ -137,16 +139,16 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
 
       if (!res.ok) {
         const txt = await res.text();
-        setError(`❌ AI trả lỗi ${res.status}: ${txt.slice(0, 150)}`);
+        setError(t("botAi.errors.apiResponse", { status: res.status, message: txt.slice(0, 150) }));
       } else {
         const data = (await res.json()) as {
           choices?: Array<{ message: { content: string } }>;
         };
-        const reply = data.choices?.[0]?.message?.content ?? "(không có phản hồi)";
-        setSuccess(`✅ Test thành công! AI trả lời: "${reply.slice(0, 100)}"`);
+        const reply = data.choices?.[0]?.message?.content ?? t("botAi.errors.noResponse");
+        setSuccess(t("botAi.success.tested", { reply: reply.slice(0, 100) }));
       }
     } catch (e) {
-      setError(`❌ Lỗi kết nối: ${String(e)}`);
+      setError(t("botAi.errors.connection", { error: String(e) }));
     } finally {
       setTesting(false);
     }
@@ -157,12 +159,12 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
           <Sparkles className="size-4 text-amber-600" />
-          Cài đặt AI Chat — {branchName}
+          {t("botAi.title", { branchName })}
         </h2>
 
         {/* Enable toggle */}
         <label className="flex items-center gap-2 cursor-pointer select-none">
-          <span className="text-sm text-stone-600">Bật AI Chat</span>
+          <span className="text-sm text-stone-600">{t("botAi.enable")}</span>
           <button
             type="button"
             role="switch"
@@ -186,7 +188,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           {/* Provider */}
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
-              AI Provider
+              {t("botAi.provider.label")}
             </label>
             <select
               value={provider}
@@ -196,9 +198,9 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               }}
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
             >
-              {PROVIDER_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+              {PROVIDER_OPTIONS.map((providerOption) => (
+                <option key={providerOption} value={providerOption}>
+                  {t(`botAi.provider.options.${providerOption}`)}
                 </option>
               ))}
             </select>
@@ -207,7 +209,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           {/* Model */}
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
-              Model
+              {t("botAi.model.label")}
             </label>
             <input
               type="text"
@@ -217,7 +219,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
             />
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              Ví dụ: <code className="rounded bg-stone-100 px-1">{MODEL_EXAMPLES[provider]}</code>
+              {t("botAi.model.example")}: <code className="rounded bg-stone-100 px-1">{MODEL_EXAMPLES[provider]}</code>
             </p>
           </div>
 
@@ -225,7 +227,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           {showBaseUrl && (
             <div>
               <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
-                Base URL
+                {t("botAi.baseUrl.label")}
               </label>
               <input
                 type="url"
@@ -235,8 +237,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
               />
               <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                URL gốc của LiteLLM/proxy (không cần đường dẫn{" "}
-                <code className="rounded bg-stone-100 px-1">/chat/completions</code>)
+                {t("botAi.baseUrl.description")}
               </p>
             </div>
           )}
@@ -244,7 +245,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           {/* BYOK API Key */}
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
-              API Key (BYOK — tuỳ chọn)
+              {t("botAi.apiKey.label")}
             </label>
             <div className="relative">
               <input
@@ -258,17 +259,17 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 type="button"
                 onClick={() => setShowKey((v) => !v)}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
-                aria-label={showKey ? "Ẩn key" : "Hiện key"}
+                aria-label={showKey ? t("botAi.apiKey.hide") : t("botAi.apiKey.show")}
               >
                 {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              Nếu để trống, bot sẽ dùng platform key do super admin cấu hình.
+              {t("botAi.apiKey.description")}
               {API_KEY_LINKS[provider] && (
                 <>
                   {" "}
-                  Lấy key tại{" "}
+                  {" "}{t("botAi.apiKey.getFrom")} {" "}
                   <a
                     href={API_KEY_LINKS[provider]!.url}
                     target="_blank"
@@ -285,17 +286,17 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           {/* System prompt */}
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
-              System Prompt tuỳ chỉnh (tuỳ chọn)
+              {t("botAi.systemPrompt.label")}
             </label>
             <textarea
               value={systemPrompt}
               onChange={(e) => setSystemPrompt(e.target.value)}
               rows={4}
-              placeholder="Ví dụ: Bạn là trợ lý thân thiện của dòng họ Nguyễn tại Hà Nội. Luôn xưng hô trang trọng với người dùng…"
+              placeholder={t("botAi.systemPrompt.placeholder")}
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200 resize-none"
             />
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              Thêm hướng dẫn đặc biệt cho bot. Hệ thống sẽ tự động bổ sung thông tin dòng họ.
+              {t("botAi.systemPrompt.description")}
             </p>
           </div>
         </div>
@@ -323,7 +324,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Bot className="size-4" />}
-          Lưu cài đặt AI
+          {t("botAi.actions.save")}
         </button>
 
         {aiEnabled && (
@@ -337,7 +338,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
             ) : (
               <FlaskConical className="size-4" />
             )}
-            Test AI
+            {t("botAi.actions.test")}
           </button>
         )}
       </div>

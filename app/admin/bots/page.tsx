@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { Bot, RefreshCw } from "lucide-react";
 import { retryReminderLog, toggleBotActive } from "./actions";
+import { getLocale, getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminBotsPage() {
+  const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -40,33 +42,33 @@ export default async function AdminBotsPage() {
       <div className="flex items-center gap-3">
         <Bot className="size-6 text-orange-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Bot Management</h1>
-          <p className="text-sm text-stone-500 mt-0.5">Quản lý bot và nhắc nhở thất bại</p>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("bots.title")}</h1>
+          <p className="text-sm text-stone-500 mt-0.5">{t("bots.description")}</p>
         </div>
       </div>
 
       {/* Bots List */}
       <div className="space-y-3">
         <h2 className="text-sm font-semibold text-stone-700 uppercase tracking-wide">
-          Registered Bots ({(bots ?? []).length})
+          {t("bots.registered", { count: (bots ?? []).length })}
         </h2>
         <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-stone-50 border-b border-stone-200">
               <tr>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">Platform</th>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">Branch</th>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">Status</th>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">Failures (7d)</th>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">Created</th>
-                <th className="px-4 py-3 text-right font-medium text-stone-600">Toggle</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.columns.platform")}</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.columns.branch")}</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.columns.status")}</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.columns.failures")}</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.columns.created")}</th>
+                <th className="px-4 py-3 text-right font-medium text-stone-600">{t("bots.columns.toggle")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {(bots ?? []).length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-stone-400">
-                    No bots configured
+                    {t("bots.empty")}
                   </td>
                 </tr>
               )}
@@ -89,7 +91,7 @@ export default async function AdminBotsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${bot.is_active ? "bg-green-100 text-green-700" : "bg-stone-100 text-stone-500"}`}>
-                        {bot.is_active ? "Active" : "Inactive"}
+                        {bot.is_active ? t("bots.status.active") : t("bots.status.inactive")}
                       </span>
                     </td>
                     <td className="px-4 py-3">
@@ -100,7 +102,7 @@ export default async function AdminBotsPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-stone-500">
-                      {new Date(bot.created_at).toLocaleDateString("vi-VN")}
+                      {new Date(bot.created_at).toLocaleDateString(locale)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <form action={async () => {
@@ -115,7 +117,7 @@ export default async function AdminBotsPage() {
                               : "border border-green-200 text-green-700 hover:bg-green-50"
                           }`}
                         >
-                          {bot.is_active ? "Deactivate" : "Activate"}
+                          {bot.is_active ? t("bots.deactivate") : t("bots.activate")}
                         </button>
                       </form>
                     </td>
@@ -130,24 +132,24 @@ export default async function AdminBotsPage() {
       {/* Failed Reminders */}
       <div className="space-y-3">
         <h2 className="text-sm font-semibold text-stone-700 uppercase tracking-wide">
-          Failed Reminders — Last 7 Days ({(failedLogs ?? []).length})
+          {t("bots.failedReminders", { count: (failedLogs ?? []).length })}
         </h2>
         <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-stone-50 border-b border-stone-200">
               <tr>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">ID</th>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">Event Type</th>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">Error</th>
-                <th className="px-4 py-3 text-left font-medium text-stone-600">Failed At</th>
-                <th className="px-4 py-3 text-right font-medium text-stone-600">Retry</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.failureColumns.id")}</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.failureColumns.eventType")}</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.failureColumns.error")}</th>
+                <th className="px-4 py-3 text-left font-medium text-stone-600">{t("bots.failureColumns.failedAt")}</th>
+                <th className="px-4 py-3 text-right font-medium text-stone-600">{t("bots.failureColumns.retry")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {(failedLogs ?? []).length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-stone-400">
-                    No failures this week
+                    {t("bots.noFailures")}
                   </td>
                 </tr>
               )}
@@ -168,7 +170,7 @@ export default async function AdminBotsPage() {
                       {l.error_message ?? "—"}
                     </td>
                     <td className="px-4 py-3 text-stone-500">
-                      {new Date(l.created_at).toLocaleString("vi-VN")}
+                      {new Date(l.created_at).toLocaleString(locale)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <form action={async () => {
@@ -180,7 +182,7 @@ export default async function AdminBotsPage() {
                           className="flex items-center gap-1.5 ml-auto rounded-lg border border-blue-200 px-2.5 py-1 text-xs text-blue-700 hover:bg-blue-50 transition-colors"
                         >
                           <RefreshCw className="size-3" />
-                          Retry
+                          {t("bots.retry")}
                         </button>
                       </form>
                     </td>

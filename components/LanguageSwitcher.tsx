@@ -1,10 +1,10 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Globe } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { locales, type Locale } from "@/i18n/routing";
+import { locales, resolveLocale, type Locale } from "@/i18n/routing";
 
 const LOCALE_LABELS: Record<Locale, string> = {
   vi: "Tiếng Việt",
@@ -12,21 +12,11 @@ const LOCALE_LABELS: Record<Locale, string> = {
   zh: "漢字",
 };
 
-function getCurrentLocale(): Locale {
-  if (typeof document === "undefined") return "vi";
-  const match = document.cookie
-    .split("; ")
-    .find((row) => row.startsWith("NEXT_LOCALE="));
-  const value = match?.split("=")[1];
-  return value && (locales as readonly string[]).includes(value)
-    ? (value as Locale)
-    : "vi";
-}
-
 export default function LanguageSwitcher() {
   const t = useTranslations("common");
   const router = useRouter();
-  const [current, setCurrent] = useState<Locale>("vi");
+  const requestLocale = resolveLocale(useLocale());
+  const [current, setCurrent] = useState<Locale>(requestLocale);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -40,8 +30,8 @@ export default function LanguageSwitcher() {
   };
 
   useEffect(() => {
-    setCurrent(getCurrentLocale());
-  }, []);
+    setCurrent(requestLocale);
+  }, [requestLocale]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {

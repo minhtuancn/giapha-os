@@ -3,6 +3,7 @@
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { GitBranch, Loader2, Plus, Trash2, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 const BRANCH_COLORS = [
@@ -37,6 +38,7 @@ interface BranchManagerProps {
 }
 
 export default function BranchManager({ initialBranches, persons }: BranchManagerProps) {
+  const t = useTranslations("admin");
   const [branches, setBranches] = useState<Branch[]>(initialBranches);
   const [isAdding, setIsAdding] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -66,7 +68,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
       });
 
       if (response.error) {
-        throw new Error(response.error.message || "Lỗi thêm chi");
+        throw new Error(response.error.message || t("branches.addError"));
       }
 
       const newBranch = response.data as Branch;
@@ -85,13 +87,13 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Xoá chi "${name}"? Hành động này không thể hoàn tác.`)) return;
+    if (!confirm(t("branches.deleteConfirm", { name }))) return;
     setLoading(true);
     setError(null);
     try {
       const response = await apiClient.delete(`/api/v1/branches/${id}`);
       if (response.error) {
-        throw new Error(response.error.message || "Lỗi xoá chi");
+        throw new Error(response.error.message || t("branches.deleteError"));
       }
       setBranches((prev) => prev.filter((b) => b.id !== id));
     } catch (err) {
@@ -114,8 +116,8 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
       {branches.length === 0 && !isAdding && (
         <div className="text-center py-12 text-stone-400 bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-stone-700 border-dashed">
           <GitBranch className="size-10 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">Chưa có chi/nhánh nào</p>
-          <p className="text-sm mt-1">Tạo chi đầu tiên để phân chia dòng họ</p>
+          <p className="font-medium">{t("branches.empty")}</p>
+          <p className="text-sm mt-1">{t("branches.emptyDescription")}</p>
         </div>
       )}
 
@@ -159,7 +161,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
               {branch.root_person_id && (
                 <p className="text-xs text-stone-400 mt-1 flex items-center gap-1">
                   <Users className="size-3" />
-                  Gốc chi: {rootPersonMap[branch.root_person_id] ?? branch.root_person_id}
+                  {t("branches.rootPerson")}: {rootPersonMap[branch.root_person_id] ?? branch.root_person_id}
                 </p>
               )}
             </div>
@@ -167,7 +169,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
               onClick={() => handleDelete(branch.id, branch.name)}
               disabled={loading}
               className="text-stone-300 hover:text-rose-500 transition-colors shrink-0"
-              title="Xoá chi"
+              title={t("branches.delete")}
             >
               <Trash2 className="size-4" />
             </button>
@@ -186,43 +188,43 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
             className="bg-amber-50/60 border border-amber-200/60 rounded-2xl p-5 space-y-4"
           >
             <h4 className="font-semibold text-amber-900 flex items-center gap-2">
-              <Plus className="size-4" /> Thêm chi mới
+              <Plus className="size-4" /> {t("branches.addNew")}
             </h4>
             <div>
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
-                Tên chi <span className="text-red-500">*</span>
+                {t("branches.name")} <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="Ví dụ: Chi trưởng, Chi hai, Chi Bắc..."
+                placeholder={t("branches.namePlaceholder")}
                 className={inputClasses}
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
-                Mô tả
+                {t("branches.description")}
               </label>
               <input
                 type="text"
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
-                placeholder="Mô tả ngắn về chi này..."
+                placeholder={t("branches.descriptionPlaceholder")}
                 className={inputClasses}
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
-                Người gốc chi (tùy chọn)
+                {t("branches.rootPersonOptional")}
               </label>
               <select
                 value={newRootPersonId}
                 onChange={(e) => setNewRootPersonId(e.target.value)}
                 className={`${inputClasses} appearance-none`}
               >
-                <option value="">— Chọn người gốc chi —</option>
+                <option value="">{t("branches.selectRootPerson")}</option>
                 {persons.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.full_name}{p.birth_year ? ` (${p.birth_year})` : ""}
@@ -232,7 +234,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
-                Màu sắc (huy hiệu)
+                {t("branches.color")}
               </label>
               <div className="flex flex-wrap gap-2">
                 {BRANCH_COLORS.map((c) => (
@@ -253,7 +255,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
                   className={`size-7 rounded-full border-2 border-dashed flex items-center justify-center text-[10px] text-stone-400 transition-all ${
                     !newColor ? "border-stone-800 scale-110" : "border-stone-300"
                   }`}
-                  title="Không màu"
+                  title={t("branches.noColor")}
                 >
                   ✕
                 </button>
@@ -261,7 +263,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
-                Biểu tượng
+                {t("branches.icon")}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {BRANCH_ICONS.map((ic) => (
@@ -286,11 +288,11 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
                 onClick={() => { setIsAdding(false); setNewName(""); setNewDescription(""); setNewRootPersonId(""); setNewColor(BRANCH_COLORS[0]); setNewIcon(BRANCH_ICONS[0]); setError(null); }}
                 className="btn"
               >
-                Hủy
+                {t("common.cancel")}
               </button>
               <button type="submit" disabled={loading} className="btn-primary">
                 {loading ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
-                Thêm chi
+                {t("branches.add")}
               </button>
             </div>
           </motion.form>
@@ -303,7 +305,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
             className="w-full py-3 border-2 border-dashed border-stone-200 rounded-2xl text-stone-400 hover:border-amber-300 hover:text-amber-600 transition-colors text-sm font-medium flex items-center justify-center gap-2"
           >
             <Plus className="size-4" />
-            Thêm chi mới
+            {t("branches.addNew")}
           </motion.button>
         )}
       </AnimatePresence>

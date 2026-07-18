@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Announcement } from "@/types";
 import { Bell, Pin, Plus, Trash2, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 interface AnnouncementManagerProps {
   announcements: Announcement[];
@@ -20,6 +21,8 @@ export default function AnnouncementManager({
   onCreate,
   onDelete,
 }: AnnouncementManagerProps) {
+  const t = useTranslations("announcements");
+  const locale = useLocale();
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -63,14 +66,14 @@ export default function AnnouncementManager({
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
           <Bell className="size-4 text-amber-500" />
-          Thông báo công khai
+          {t("publicTitle")}
         </h3>
         <button
           onClick={() => setShowForm(!showForm)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-sm font-medium transition-colors"
         >
           {showForm ? <X className="size-4" /> : <Plus className="size-4" />}
-          {showForm ? "Hủy" : "Thêm thông báo"}
+          {showForm ? t("cancel") : t("add")}
         </button>
       </div>
 
@@ -81,25 +84,25 @@ export default function AnnouncementManager({
         >
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-              Tiêu đề *
+              {t("title")} *
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Tiêu đề thông báo..."
+              placeholder={t("titlePlaceholder")}
               className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
               required
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-              Nội dung
+              {t("content")}
             </label>
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Nội dung thông báo..."
+              placeholder={t("contentPlaceholder")}
               rows={3}
               className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
             />
@@ -114,12 +117,12 @@ export default function AnnouncementManager({
               />
               <span className="text-sm text-stone-600 flex items-center gap-1">
                 <Pin className="size-3.5" />
-                Ghim lên đầu
+                {t("pin")}
               </span>
             </label>
             <div className="flex items-center gap-2 flex-1 min-w-[200px]">
               <label className="text-sm text-stone-600 whitespace-nowrap">
-                Hết hạn:
+                {t("expiresAt")}:
               </label>
               <input
                 type="date"
@@ -135,14 +138,14 @@ export default function AnnouncementManager({
               onClick={() => setShowForm(false)}
               className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
             >
-              Hủy
+              {t("cancel")}
             </button>
             <button
               type="submit"
               disabled={saving || !title.trim()}
               className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors disabled:opacity-50"
             >
-              {saving ? "Đang lưu..." : "Đăng thông báo"}
+              {saving ? t("saving") : t("publish")}
             </button>
           </div>
         </form>
@@ -150,7 +153,7 @@ export default function AnnouncementManager({
 
       {announcements.length === 0 ? (
         <p className="text-sm text-stone-400 text-center py-4">
-          Chưa có thông báo nào.
+          {t("empty")}
         </p>
       ) : (
         <div className="space-y-2">
@@ -176,16 +179,16 @@ export default function AnnouncementManager({
                   </p>
                 )}
                 <p className="text-xs text-stone-400 mt-1">
-                  {new Date(ann.created_at).toLocaleDateString("vi-VN")}
+                  {new Date(ann.created_at).toLocaleDateString(locale)}
                   {ann.expires_at &&
-                    ` · Hết hạn: ${new Date(ann.expires_at).toLocaleDateString("vi-VN")}`}
+                    ` · ${t("expiredPrefix")}: ${new Date(ann.expires_at).toLocaleDateString(locale)}`}
                 </p>
               </div>
               <button
                 onClick={() => handleDelete(ann.id)}
                 disabled={deletingId === ann.id}
                 className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50"
-                title="Xóa thông báo"
+                title={t("delete")}
               >
                 <Trash2 className="size-3.5" />
               </button>

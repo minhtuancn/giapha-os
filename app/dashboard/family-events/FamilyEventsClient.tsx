@@ -1,6 +1,6 @@
 "use client";
 
-import { FamilyEvent, FamilyEventType, Branch } from "@/types";
+import type { Branch, FamilyEvent, FamilyEventType } from "@/types";
 import {
   createFamilyEvent,
   deleteFamilyEvent,
@@ -17,14 +17,15 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
-const EVENT_TYPE_LABELS: Record<FamilyEventType, string> = {
-  gio_ho: "🕯️ Giỗ họ",
-  wedding: "💍 Đám cưới",
-  funeral: "🪷 Tang lễ",
-  reunion: "🤝 Họp họ",
-  ceremony: "🎋 Lễ tế",
-  other: "📅 Khác",
+const EVENT_TYPE_ICONS: Record<FamilyEventType, string> = {
+  gio_ho: "🕯️",
+  wedding: "💍",
+  funeral: "🪷",
+  reunion: "🤝",
+  ceremony: "🎋",
+  other: "📅",
 };
 
 const EVENT_TYPE_COLORS: Record<FamilyEventType, string> = {
@@ -57,6 +58,8 @@ export default function FamilyEventsClient({
   branches,
   isAdmin,
 }: Props) {
+  const t = useTranslations("familyEvents");
+  const locale = useLocale();
   const [events, setEvents] = useState<FamilyEvent[]>(initialEvents);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -119,7 +122,7 @@ export default function FamilyEventsClient({
       setShowForm(false);
       setEditingId(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Lỗi không xác định");
+      setError(err instanceof Error ? err.message : t("unknownError"));
     } finally {
       setSaving(false);
     }
@@ -148,7 +151,7 @@ export default function FamilyEventsClient({
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-colors shadow-sm"
           >
             <Plus className="size-4" />
-            Thêm sự kiện
+            {t("add")}
           </button>
         </div>
       )}
@@ -161,7 +164,7 @@ export default function FamilyEventsClient({
         >
           <div className="flex items-center justify-between mb-1">
             <h3 className="font-semibold text-stone-800">
-              {editingId ? "Chỉnh sửa sự kiện" : "Thêm sự kiện mới"}
+              {editingId ? t("editTitle") : t("createTitle")}
             </h3>
             <button
               type="button"
@@ -174,7 +177,7 @@ export default function FamilyEventsClient({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Tiêu đề *
+                {t("title")} *
               </label>
               <input
                 type="text"
@@ -182,26 +185,26 @@ export default function FamilyEventsClient({
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                 className={inputCls}
                 required
-                placeholder="Ví dụ: Giỗ tổ họ Đoàn năm 2025"
+                placeholder={t("titlePlaceholder")}
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Loại sự kiện
+                {t("eventType")}
               </label>
               <select
                 value={form.event_type}
                 onChange={(e) => setForm((f) => ({ ...f, event_type: e.target.value as FamilyEventType }))}
                 className={inputCls}
               >
-                {Object.entries(EVENT_TYPE_LABELS).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
+                {(Object.keys(EVENT_TYPE_ICONS) as FamilyEventType[]).map((type) => (
+                  <option key={type} value={type}>{EVENT_TYPE_ICONS[type]} {t(`types.${type}`)}</option>
                 ))}
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Ngày diễn ra *
+                {t("eventDate")} *
               </label>
               <input
                 type="date"
@@ -213,27 +216,27 @@ export default function FamilyEventsClient({
             </div>
             <div>
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Địa điểm
+                {t("location")}
               </label>
               <input
                 type="text"
                 value={form.location}
                 onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
                 className={inputCls}
-                placeholder="Địa chỉ tổ chức..."
+                placeholder={t("locationPlaceholder")}
               />
             </div>
             {branches.length > 0 && (
               <div>
                 <label className="block text-xs font-semibold text-stone-600 mb-1">
-                  Chi nhánh (tuỳ chọn)
+                  {t("branchOptional")}
                 </label>
                 <select
                   value={form.branch_id ?? ""}
                   onChange={(e) => setForm((f) => ({ ...f, branch_id: e.target.value || null }))}
                   className={inputCls}
                 >
-                  <option value="">Tất cả chi nhánh</option>
+                  <option value="">{t("allBranches")}</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
@@ -242,14 +245,14 @@ export default function FamilyEventsClient({
             )}
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-stone-600 mb-1">
-                Mô tả
+                {t("description")}
               </label>
               <textarea
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 className={`${inputCls} resize-none`}
                 rows={3}
-                placeholder="Nội dung, chương trình sự kiện..."
+                placeholder={t("descriptionPlaceholder")}
               />
             </div>
             <div className="sm:col-span-2 flex items-center gap-2">
@@ -261,7 +264,7 @@ export default function FamilyEventsClient({
                 className="rounded accent-amber-500"
               />
               <label htmlFor="is_public" className="text-sm text-stone-600 cursor-pointer">
-                Hiển thị công khai trên trang chủ
+                {t("showPublic")}
               </label>
             </div>
           </div>
@@ -276,14 +279,14 @@ export default function FamilyEventsClient({
               onClick={() => setShowForm(false)}
               className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
             >
-              Hủy
+              {t("cancel")}
             </button>
             <button
               type="submit"
               disabled={saving}
               className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors disabled:opacity-60"
             >
-              {saving ? "Đang lưu..." : editingId ? "Cập nhật" : "Tạo sự kiện"}
+              {saving ? t("saving") : editingId ? t("update") : t("create")}
             </button>
           </div>
         </form>
@@ -293,9 +296,9 @@ export default function FamilyEventsClient({
       {events.length === 0 ? (
         <div className="text-center py-16 text-stone-400">
           <Calendar className="size-12 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">Chưa có sự kiện họ tộc nào.</p>
+          <p className="font-medium">{t("empty")}</p>
           {isAdmin && (
-            <p className="text-sm mt-1">Nhấn &ldquo;Thêm sự kiện&rdquo; để bắt đầu.</p>
+            <p className="text-sm mt-1">{t("emptyHint")}</p>
           )}
         </div>
       ) : (
@@ -313,14 +316,14 @@ export default function FamilyEventsClient({
                   onClick={() => setExpandedId(isExpanded ? null : evt.id)}
                 >
                   <div className={`shrink-0 px-2.5 py-1 rounded-lg border text-xs font-semibold ${colorCls}`}>
-                    {EVENT_TYPE_LABELS[evt.event_type]}
+                    {EVENT_TYPE_ICONS[evt.event_type]} {t(`types.${evt.event_type}`)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-stone-800 truncate">{evt.title}</p>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
                       <span className="flex items-center gap-1 text-xs text-stone-500">
                         <Calendar className="size-3" />
-                        {new Date(evt.event_date).toLocaleDateString("vi-VN")}
+                        {new Date(evt.event_date).toLocaleDateString(locale)}
                       </span>
                       {evt.location && (
                         <span className="flex items-center gap-1 text-xs text-stone-500">

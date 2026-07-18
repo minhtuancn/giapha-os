@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createFamily, checkSlugAvailable } from './actions'
 import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, slugify, validateStep } from './wizardHelpers'
 import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 const EMPTY_DATA: WizardData = {
   type: '',
@@ -19,16 +20,15 @@ const EMPTY_DATA: WizardData = {
   inviteEmails: '',
 }
 
-const TYPE_OPTIONS = [
-  { value: 'noi',      label: 'Họ nội',         desc: 'Dòng họ bên nội (cha)' },
-  { value: 'ngoai',    label: 'Họ ngoại',        desc: 'Dòng họ bên ngoại (mẹ)' },
-  { value: 'vo_chong', label: 'Họ vợ/chồng',    desc: 'Dòng họ bên vợ hoặc chồng' },
-  { value: 'custom',   label: 'Tùy chỉnh',       desc: 'Nhập tên gia phả tự do' },
-]
-
-const STEP_LABELS = ['Loại gia phả', 'Thông tin', 'Thủy tổ', 'Mời thành viên']
-
 export default function WizardClient({ userName }: { userName: string }) {
+  const t = useTranslations('families.create')
+  const typeOptions = [
+    { value: 'noi', label: t('typeNoi'), desc: t('typeNoiDescription') },
+    { value: 'ngoai', label: t('typeNgoai'), desc: t('typeNgoaiDescription') },
+    { value: 'vo_chong', label: t('typeSpouse'), desc: t('typeSpouseDescription') },
+    { value: 'custom', label: t('typeCustom'), desc: t('typeCustomDescription') },
+  ]
+  const stepLabels = [t('stepType'), t('stepDetails'), t('stepFounder'), t('stepInvite')]
   const router = useRouter()
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [data, setData] = useState<WizardData>(EMPTY_DATA)
@@ -58,10 +58,14 @@ export default function WizardClient({ userName }: { userName: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setData(d => {
       if (d.name !== '') return d
-      const suggested = getDefaultFamilyName(d.type, userName)
+      const suggested = getDefaultFamilyName(d.type, userName, {
+        noi: t('typeNoi'),
+        ngoai: t('typeNgoai'),
+        vo_chong: t('typeSpouse'),
+      })
       return suggested ? { ...d, name: suggested, slug: slugify(suggested) } : d
     })
-  }, [data.type, userName])
+  }, [data.type, t, userName])
 
   // Check slug availability with debounce
   useEffect(() => {
@@ -89,7 +93,7 @@ export default function WizardClient({ userName }: { userName: string }) {
 
   function goNext() {
     const err = validateStep(step, data)
-    if (err) { setError(err); return }
+    if (err) { setError(t(err)); return }
     setError('')
     setStep(s => (s + 1) as typeof step)
   }
@@ -101,9 +105,9 @@ export default function WizardClient({ userName }: { userName: string }) {
 
   async function handleSubmit() {
     const err = validateStep(step, data)
-    if (err) { setError(err); return }
-    if (slugStatus === 'taken') { setError('Địa chỉ URL đã được sử dụng'); return }
-    if (slugStatus === 'checking') { setError('Đang kiểm tra địa chỉ URL, vui lòng đợi'); return }
+    if (err) { setError(t(err)); return }
+    if (slugStatus === 'taken') { setError(t('urlTaken')); return }
+    if (slugStatus === 'checking') { setError(t('urlCheckingError')); return }
 
     setLoading(true)
     const result = await createFamily({
@@ -124,7 +128,7 @@ export default function WizardClient({ userName }: { userName: string }) {
       <div className="w-full max-w-lg">
         {/* Progress */}
         <div className="flex items-center gap-2 mb-8">
-          {STEP_LABELS.map((label, i) => (
+          {stepLabels.map((label, i) => (
             <div key={label} className="flex items-center gap-2 flex-1">
               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                 step > i + 1 ? 'bg-green-500 text-white' :
@@ -145,10 +149,10 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Step 1 */}
           {step === 1 && (
             <div>
-              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">Loại gia phả</h2>
-              <p className="text-sm text-stone-500 mb-6">Chọn loại gia phả bạn muốn tạo</p>
+              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('typeTitle')}</h2>
+              <p className="text-sm text-stone-500 mb-6">{t('typeDescription')}</p>
               <div className="grid grid-cols-2 gap-3">
-                {TYPE_OPTIONS.map(opt => (
+                {typeOptions.map(opt => (
                   <button
                     type="button"
                     key={opt.value}
@@ -170,25 +174,25 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Step 2 */}
           {step === 2 && (
             <div>
-              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">Thông tin gia phả</h2>
-              <p className="text-sm text-stone-500 mb-6">Đặt tên và địa chỉ URL cho gia phả</p>
+              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('detailsTitle')}</h2>
+              <p className="text-sm text-stone-500 mb-6">{t('detailsDescription')}</p>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Tên gia phả *</label>
+                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('name')}</label>
                   <input
                     type="text"
                     value={data.name}
                     onChange={e => update('name', e.target.value)}
-                    placeholder="VD: Họ Nguyễn - Ninh Bình"
+                    placeholder={t('namePlaceholder')}
                     className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                    Địa chỉ URL
-                    {slugStatus === 'checking' && <span className="ml-2 text-xs text-stone-400">Đang kiểm tra…</span>}
-                    {slugStatus === 'free' && <span className="ml-2 text-xs text-green-600">✓ Có thể dùng</span>}
-                    {slugStatus === 'taken' && <span className="ml-2 text-xs text-red-500">✗ Đã được dùng</span>}
+                    {t('url')}
+                    {slugStatus === 'checking' && <span className="ml-2 text-xs text-stone-400">{t('urlChecking')}</span>}
+                    {slugStatus === 'free' && <span className="ml-2 text-xs text-green-600">{t('urlAvailable')}</span>}
+                    {slugStatus === 'taken' && <span className="ml-2 text-xs text-red-500">{t('urlUsed')}</span>}
                   </label>
                   <div className="flex items-center gap-1">
                     <span className="text-sm text-stone-400 shrink-0">/f/</span>
@@ -201,12 +205,12 @@ export default function WizardClient({ userName }: { userName: string }) {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Mô tả ngắn</label>
+                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('shortDescription')}</label>
                   <textarea
                     value={data.description}
                     onChange={e => update('description', e.target.value)}
                     rows={2}
-                    placeholder="Giới thiệu ngắn về dòng họ…"
+                    placeholder={t('descriptionPlaceholder')}
                     className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
                   />
                 </div>
@@ -217,34 +221,34 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Step 3 */}
           {step === 3 && (
             <div>
-              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">Người sáng lập (Thủy tổ)</h2>
-              <p className="text-sm text-stone-500 mb-6">Tùy chọn — có thể thêm sau trong dashboard</p>
+              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('founderTitle')}</h2>
+              <p className="text-sm text-stone-500 mb-6">{t('founderDescription')}</p>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Họ và tên</label>
+                  <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('fullName')}</label>
                   <input
                     type="text"
                     value={data.founderName}
                     onChange={e => update('founderName', e.target.value)}
-                    placeholder="Tên người sáng lập dòng họ"
+                    placeholder={t('founderPlaceholder')}
                     className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Giới tính</label>
+                    <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('gender')}</label>
                     <select
                       value={data.founderGender}
                       onChange={e => update('founderGender', e.target.value)}
                       className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
                     >
                       <option value="">--</option>
-                      <option value="male">Nam</option>
-                      <option value="female">Nữ</option>
+                      <option value="male">{t('male')}</option>
+                      <option value="female">{t('female')}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Năm sinh</label>
+                    <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('birthYear')}</label>
                     <input
                       type="number"
                       value={data.founderBirthYear}
@@ -255,7 +259,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">Năm mất</label>
+                    <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('deathYear')}</label>
                     <input
                       type="number"
                       value={data.founderDeathYear}
@@ -273,11 +277,11 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Step 4 */}
           {step === 4 && (
             <div>
-              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">Mời thành viên</h2>
-              <p className="text-sm text-stone-500 mb-6">Tùy chọn — có thể mời sau trong cài đặt</p>
+              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('inviteTitle')}</h2>
+              <p className="text-sm text-stone-500 mb-6">{t('inviteDescription')}</p>
               <div>
                 <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
-                  Địa chỉ email (mỗi dòng một địa chỉ)
+                  {t('emails')}
                 </label>
                 <textarea
                   value={data.inviteEmails}
@@ -288,7 +292,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                 />
               </div>
               <p className="text-xs text-stone-400 mt-2">
-                Lời mời sẽ được gửi qua email sau khi gia phả được tạo (tính năng sắp ra mắt).
+                {t('inviteHelp')}
               </p>
             </div>
           )}
@@ -308,7 +312,7 @@ export default function WizardClient({ userName }: { userName: string }) {
               className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
             >
               <ArrowLeft size={16} />
-              {step === 1 ? 'Hủy' : 'Quay lại'}
+              {step === 1 ? t('cancel') : t('back')}
             </button>
 
             {step < 4 ? (
@@ -317,7 +321,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                 onClick={goNext}
                 className="flex items-center gap-2 px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
               >
-                Tiếp theo <ArrowRight size={16} />
+                {t('next')} <ArrowRight size={16} />
               </button>
             ) : (
               <button
@@ -327,7 +331,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                 className="flex items-center gap-2 px-5 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
               >
                 {loading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
-                {loading ? 'Đang tạo…' : 'Tạo gia phả'}
+                {loading ? t('creating') : t('submit')}
               </button>
             )}
           </div>
@@ -340,7 +344,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                 onClick={step === 4 ? handleSubmit : goNext}
                 className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 underline"
               >
-                {step === 4 ? 'Bỏ qua và tạo gia phả' : 'Bỏ qua bước này'}
+                {step === 4 ? t('skipAndCreate') : t('skip')}
               </button>
             </div>
           )}

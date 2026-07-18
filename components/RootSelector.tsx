@@ -3,6 +3,7 @@
 import { Person } from "@/types";
 import { useDashboard } from "./DashboardContext";
 import PersonSelector from "./PersonSelector";
+import { useTranslations } from "next-intl";
 
 export default function RootSelector({
   persons,
@@ -11,6 +12,7 @@ export default function RootSelector({
   persons: Person[];
   currentRootId: string;
 }) {
+  const t = useTranslations("featureUi");
   const { setRootId } = useDashboard();
 
   return (
@@ -20,8 +22,8 @@ export default function RootSelector({
       onSelect={(id) => {
         if (id) setRootId(id);
       }}
-      placeholder="Chọn người..."
-      label="Gốc hiển thị"
+      placeholder={t("rootSelectorPlaceholder")}
+      label={t("rootSelectorLabel")}
       className="w-full sm:w-72"
     />
   );

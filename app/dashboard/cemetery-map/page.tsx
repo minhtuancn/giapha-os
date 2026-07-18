@@ -5,14 +5,7 @@ import { apiClient } from "@/utils/api/client";
 import CemeteryMapWrapper from "@/components/CemeteryMapWrapper";
 import type { GraveStatus } from "@/types";
 import type { GraveMapPoint } from "@/components/CemeteryMapView";
-
-const STATUS_LABEL: Record<GraveStatus, string> = {
-  no_grave:     "Chưa có mộ",
-  has_grave:    "Đã xây mộ",
-  grave_moved:  "Đã cải táng",
-  cremated_urn: "Tro cốt",
-  unknown:      "Chưa rõ",
-};
+import { useTranslations } from "next-intl";
 
 const STATUS_DOT: Record<GraveStatus, string> = {
   no_grave:     "bg-red-500",
@@ -23,6 +16,8 @@ const STATUS_DOT: Record<GraveStatus, string> = {
 };
 
 export default function CemeteryMapPage() {
+  const t = useTranslations("graves");
+  const tCommon = useTranslations("common");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [graves, setGraves] = useState<GraveMapPoint[]>([]);
@@ -44,7 +39,7 @@ export default function CemeteryMapPage() {
         
         // Group by cemetery
         const grouped: Record<string, GraveMapPoint[]> = gravesList.reduce((acc: Record<string, GraveMapPoint[]>, g: GraveMapPoint) => {
-          const key = g.cemetery_name ?? "Không rõ nghĩa trang";
+          const key = g.cemetery_name ?? t("unknownCemetery");
           (acc[key] ??= []).push(g);
           return acc;
         }, {});
@@ -53,21 +48,21 @@ export default function CemeteryMapPage() {
         setByCemetery(grouped);
       } catch (err) {
         console.error("Error fetching graves:", err);
-        setError((err as Error).message || "Failed to load cemetery map");
+        setError((err as Error).message || t("loadMapFailed"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, []);
+  }, [t]);
 
   if (loading) {
     return (
       <div className="flex h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden items-center justify-center">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-          <p className="text-sm text-stone-500 mt-3">Đang tải bản đồ mộ phần...</p>
+          <p className="text-sm text-stone-500 mt-3">{t("mapLoading")}</p>
         </div>
       </div>
     );
@@ -82,7 +77,7 @@ export default function CemeteryMapPage() {
             onClick={() => window.location.reload()}
             className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
           >
-            Thử lại
+            {tCommon("retry")}
           </button>
         </div>
       </div>
@@ -90,14 +85,21 @@ export default function CemeteryMapPage() {
   }
 
   const statuses: GraveStatus[] = ["has_grave", "no_grave", "grave_moved", "cremated_urn", "unknown"];
+  const statusLabels: Record<GraveStatus, string> = {
+    no_grave: t("status.noGrave"),
+    has_grave: t("status.hasGrave"),
+    grave_moved: t("status.graveMoved"),
+    cremated_urn: t("status.crematedUrn"),
+    unknown: t("status.unknown"),
+  };
 
   return (
     <div className="flex flex-col md:flex-row h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden">
       {/* Sidebar */}
       <aside className="w-full md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
         <div className="px-4 py-3 border-b border-stone-100 bg-stone-50/50">
-          <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-200">🪦 Bản đồ mộ phần</h2>
-          <p className="text-xs text-stone-400 mt-0.5">{graves.length} mộ có toạ độ GPS</p>
+          <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-200">🪦 {t("mapSidebarTitle")}</h2>
+          <p className="text-xs text-stone-400 mt-0.5">{t("gpsGraveCount", { count: graves.length })}</p>
         </div>
 
         {/* Legend */}
@@ -105,7 +107,7 @@ export default function CemeteryMapPage() {
           {statuses.map((s) => (
             <span key={s} className="flex items-center gap-1.5 text-xs text-stone-600">
               <span className={`w-2.5 h-2.5 rounded-full ${STATUS_DOT[s]}`} />
-              {STATUS_LABEL[s]}
+              {statusLabels[s]}
             </span>
           ))}
         </div>
@@ -125,10 +127,10 @@ export default function CemeteryMapPage() {
                     <span className={`w-2 h-2 rounded-full flex-shrink-0 ${STATUS_DOT[g.grave_status]}`} />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-stone-800 truncate">
-                        {g.persons?.full_name ?? "Không rõ"}
+                        {g.persons?.full_name ?? tCommon("unknown")}
                       </p>
                       {g.persons?.death_year && (
-                        <p className="text-xs text-stone-400">Mất: {g.persons.death_year}</p>
+                        <p className="text-xs text-stone-400">{t("deathYear", { year: g.persons.death_year })}</p>
                       )}
                     </div>
                   </li>
@@ -138,8 +140,8 @@ export default function CemeteryMapPage() {
           ))}
           {graves.length === 0 && (
             <div className="px-4 py-8 text-center text-sm text-stone-400 italic">
-              <p>Chưa có mộ nào được thêm toạ độ GPS.</p>
-              <p className="mt-1 text-xs">Nhập GPS trong phần &ldquo;Mộ phần&rdquo; của từng thành viên.</p>
+              <p>{t("noGpsGraves")}</p>
+              <p className="mt-1 text-xs">{t("gpsEntryHint")}</p>
             </div>
           )}
         </div>
@@ -148,9 +150,9 @@ export default function CemeteryMapPage() {
       {/* Map */}
       <main className="flex-1 min-w-0 flex flex-col">
         <div className="mb-3">
-          <h1 className="text-xl font-bold text-stone-800">🗺️ Bản đồ nghĩa trang</h1>
+          <h1 className="text-xl font-bold text-stone-800">🗺️ {t("cemeteryMapTitle")}</h1>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            Hiển thị vị trí mộ phần của các thành viên đã mất
+            {t("cemeteryMapDescription")}
           </p>
         </div>
         <div className="flex-1 min-h-0">

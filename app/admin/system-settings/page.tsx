@@ -4,6 +4,7 @@ import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import SystemSettingsForm from "@/components/settings/SystemSettingsForm";
 import { Settings } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 type PlanLimits = {
   free: number | null;
@@ -61,6 +62,7 @@ async function getTemplateFamilies(): Promise<TemplateFamilySummary[]> {
 }
 
 export default async function SystemSettingsPage() {
+  const t = await getTranslations("admin");
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -76,10 +78,10 @@ export default async function SystemSettingsPage() {
         <Settings className="size-6 text-stone-600 dark:text-stone-400" aria-hidden="true" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
-            Cài đặt hệ thống
+            {t("systemSettings.title")}
           </h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            Quản lý giao diện, ngôn ngữ, định dạng, lịch hiển thị và cấu hình hệ thống
+            {t("systemSettings.description")}
           </p>
         </div>
       </div>

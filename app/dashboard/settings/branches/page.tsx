@@ -3,8 +3,10 @@ import { getProfile } from "@/utils/auth/queries";
 import { GitBranch } from "lucide-react";
 import { redirect } from "next/navigation";
 import BranchManager from "@/components/BranchManager";
+import { getTranslations } from "next-intl/server";
 
 export default async function BranchesSettingsPage() {
+  const t = await getTranslations("branches");
   const profile = await getProfile();
   if (profile?.role !== "admin") redirect("/dashboard");
 
@@ -27,9 +29,9 @@ export default async function BranchesSettingsPage() {
       <div className="flex items-center gap-3">
         <GitBranch className="size-6 text-amber-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Quản lý Chi / Nhánh</h1>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            Phân chia dòng họ theo các chi, nhánh để dễ quản lý
+            {t("description")}
           </p>
         </div>
       </div>

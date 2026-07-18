@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import type { Province } from "@/types";
 
 const PROVINCE_COORDS: Record<number, [number, number]> = {
@@ -79,6 +80,7 @@ export default function FamilyDistributionMap({
   provinces,
   height = "400px",
 }: FamilyDistributionMapProps) {
+  const t = useTranslations("featureUi");
   const mapRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<any>(null);
 
@@ -136,9 +138,9 @@ export default function FamilyDistributionMap({
           fillOpacity: opacity,
         });
 
-        const provinceName = nameMap[id] ?? `Tỉnh ${id}`;
+        const provinceName = nameMap[id] ?? t("provinceFallback", { id });
         circle.bindTooltip(
-          `<strong>${provinceName}</strong><br/>${count} thành viên`,
+          `<strong>${provinceName}</strong><br/>${t("memberCount", { count })}`,
           { direction: "top", sticky: true },
         );
 
@@ -154,7 +156,7 @@ export default function FamilyDistributionMap({
         instanceRef.current = null;
       }
     };
-  }, [members, provinces]);
+  }, [members, provinces, t]);
 
   return (
     <div

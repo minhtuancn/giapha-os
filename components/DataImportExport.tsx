@@ -5,11 +5,13 @@ import { apiClient } from "@/utils/api/client";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Download, Upload } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import PersonSelector from "./PersonSelector";
 import JsonImport from "./JsonImport";
 
 export default function DataImportExport() {
+  const t = useTranslations("dataManagement");
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -94,7 +96,7 @@ export default function DataImportExport() {
       URL.revokeObjectURL(url);
     } catch (error: unknown) {
       setExportError(
-        error instanceof Error ? error.message : "Tải xuống thất bại.",
+        error instanceof Error ? error.message : t("downloadFailed"),
       );
       setTimeout(() => setExportError(null), 5000);
     } finally {
@@ -110,7 +112,7 @@ export default function DataImportExport() {
         setImportStatus({
           type: "error",
           message:
-            "Vui lòng phục hồi bằng file .zip được tạo ra từ chức năng Xuất CSV.",
+            t("csvRestoreRequiresZip"),
         });
         return;
       }
@@ -122,7 +124,7 @@ export default function DataImportExport() {
       ) {
         setImportStatus({
           type: "error",
-          message: "Vui lòng chọn file .json, .ged, hoặc .zip hợp lệ.",
+          message: t("invalidRestoreFile"),
         });
         return;
       }
@@ -154,7 +156,7 @@ export default function DataImportExport() {
 
       if (!payload.persons || !payload.relationships) {
         throw new Error(
-          "File không chứa cấu trúc dữ liệu hợp lệ (thiếu persons hoặc relationships).",
+          t("invalidRestorePayload"),
         );
       }
 
@@ -176,7 +178,10 @@ export default function DataImportExport() {
 
       setImportStatus({
         type: "success",
-        message: `Phục hồi thành công! Đã nhập ${result.imported?.persons} thành viên và ${result.imported?.relationships} quan hệ.`,
+        message: t("restoreSuccess", {
+          persons: result.imported?.persons ?? 0,
+          relationships: result.imported?.relationships ?? 0,
+        }),
       });
       setShowConfirm(false);
       setSelectedFile(null);
@@ -187,7 +192,7 @@ export default function DataImportExport() {
         message:
           error instanceof Error
             ? error.message
-            : "Quá trình phục hồi đã xảy ra lỗi.",
+            : t("restoreFailed"),
       });
       setShowConfirm(false);
       setSelectedFile(null);
@@ -213,12 +218,10 @@ export default function DataImportExport() {
             </div>
             <div>
               <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
-                Sao lưu dữ liệu
+                {t("backupTitle")}
               </h3>
               <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                Tải xuống định dạng file JSON, GEDCOM hoặc CSV (Zip). Chọn một
-                điểm gốc bên dưới để chỉ sao lưu nhánh gia đình đó, hoặc chọn
-                &quot;Toàn bộ&quot; để xuất toàn bộ cây.
+                {t("backupDescription")}
               </p>
             </div>
           </div>
@@ -228,10 +231,10 @@ export default function DataImportExport() {
               persons={persons}
               selectedId={exportRootId}
               onSelect={setExportRootId}
-              label="Điểm gốc (Root) để xuất dữ liệu"
+              label={t("exportRootLabel")}
               className="w-full sm:w-80"
               showAllOption={true}
-              allOptionLabel="Toàn bộ dữ liệu"
+              allOptionLabel={t("allData")}
             />
           </div>
 
@@ -241,21 +244,21 @@ export default function DataImportExport() {
               disabled={isExporting}
               className="btn-primary w-full"
             >
-              {isExporting ? "Đang xử lý..." : "Xuất JSON"}
+              {isExporting ? t("processing") : t("exportJson")}
             </button>
             <button
               onClick={() => handleExport("gedcom")}
               disabled={isExporting}
               className="btn w-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium"
             >
-              {isExporting ? "Đang xử lý..." : "Xuất GEDCOM"}
+              {isExporting ? t("processing") : t("exportGedcom")}
             </button>
             <button
               onClick={() => handleExport("csv")}
               disabled={isExporting}
               className="btn w-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium sm:col-span-2 lg:col-span-1"
             >
-              {isExporting ? "Đang xử lý..." : "Xuất CSV (Zip)"}
+              {isExporting ? t("processing") : t("exportCsvZip")}
             </button>
           </div>
 
@@ -289,13 +292,12 @@ export default function DataImportExport() {
             </div>
             <div>
               <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
-                Phục hồi dữ liệu
+                {t("restoreTitle")}
               </h3>
               <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                Khôi phục cây gia phả từ file đã sao lưu (.json, .ged, hoặc
-                .zip).
+                {t("restoreDescription")}
                 <span className="font-semibold text-rose-600 ml-1">
-                  Cảnh báo: Tác vụ này sẽ xoá toàn bộ dữ liệu hiện tại!
+                  {t("restoreWarning")}
                 </span>
               </p>
             </div>
@@ -304,7 +306,7 @@ export default function DataImportExport() {
           <input
             type="file"
             accept=".json,.ged,.zip,.csv"
-            aria-label="Chọn file để nhập dữ liệu"
+            aria-label={t("restoreFileAriaLabel")}
             className="hidden"
             ref={fileInputRef}
             onChange={handleFileChange}
@@ -314,7 +316,7 @@ export default function DataImportExport() {
             disabled={isImporting}
             className="btn w-full"
           >
-            {isImporting ? "Đang xử lý..." : "Chọn file phục hồi"}
+            {isImporting ? t("processing") : t("selectRestoreFile")}
           </button>
         </div>
 
@@ -345,19 +347,15 @@ export default function DataImportExport() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
-                    Xác nhận phục hồi
+                    {t("confirmRestoreTitle")}
                   </h3>
                   <p className="text-sm text-stone-600 mt-2 leading-relaxed">
-                    Hệ thống sẽ xoá{" "}
-                    <b>toàn bộ dữ liệu thành viên và mối quan hệ hiện tại</b> để
-                    thay thế bằng dữ liệu từ file{" "}
-                    <span className="font-mono text-xs bg-stone-100 px-1 rounded">
-                      {selectedFile?.name}
-                    </span>
-                    .
+                    {t("confirmRestoreDescription", {
+                      fileName: selectedFile?.name ?? "",
+                    })}
                   </p>
                   <p className="text-sm text-rose-600 font-semibold mt-2">
-                    Hành động này không thể hoàn tác. Bạn đã chắc chắn?
+                    {t("irreversibleWarning")}
                   </p>
                 </div>
               </div>
@@ -368,14 +366,14 @@ export default function DataImportExport() {
                   disabled={isImporting}
                   className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors"
                 >
-                  Huỷ bỏ
+                  {t("cancel")}
                 </button>
                 <button
                   onClick={handleConfirmImport}
                   disabled={isImporting}
                   className="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-sm disabled:opacity-50"
                 >
-                  {isImporting ? "Đang phục hồi..." : "Vẫn tiếp tục"}
+                  {isImporting ? t("restoring") : t("continueRestore")}
                 </button>
               </div>
             </motion.div>

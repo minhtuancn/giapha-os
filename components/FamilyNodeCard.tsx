@@ -2,6 +2,7 @@
 
 import { Branch, Person } from "@/types";
 import { Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useDashboard } from "./DashboardContext";
 import DefaultAvatar from "./DefaultAvatar";
@@ -31,6 +32,7 @@ export default function FamilyNodeCard({
   isPlusVisible = false,
   level,
 }: FamilyNodeCardProps) {
+  const t = useTranslations("tree");
   const { showAvatar, setMemberModalId, verticalName } = useDashboard();
 
   const isDeceased = person.is_deceased;
@@ -98,7 +100,7 @@ export default function FamilyNodeCard({
       {/* Generation Badge */}
       {person.generation != null && (
         <div className="absolute top-1 left-1 z-20 text-[9px] font-bold text-emerald-700 bg-emerald-50/80 border border-emerald-200/60 rounded px-1 leading-tight">
-          Đ{person.generation}
+          {t("generationShort", { generation: person.generation })}
         </div>
       )}
 

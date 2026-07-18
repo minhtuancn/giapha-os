@@ -4,6 +4,7 @@ import { CreditCard } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import SubscriptionManager from "@/components/SubscriptionManager";
+import { getLocale, getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ interface SubscriptionRow {
 }
 
 export default async function AdminSubscriptionsPage() {
+  const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -49,8 +51,8 @@ export default async function AdminSubscriptionsPage() {
       <div className="flex items-center gap-3">
         <CreditCard className="size-6 text-blue-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">Subscription Management</h1>
-          <p className="text-sm text-stone-500 mt-0.5">Quản lý gói dịch vụ và quota AI</p>
+          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("subscriptions.title")}</h1>
+          <p className="text-sm text-stone-500 mt-0.5">{t("subscriptions.description")}</p>
         </div>
       </div>
 
@@ -59,22 +61,22 @@ export default async function AdminSubscriptionsPage() {
       {/* Reset History */}
       <div className="space-y-3">
         <h2 className="text-sm font-semibold text-stone-700 uppercase tracking-wide">
-          Quota Reset History
+          {t("subscriptions.resetHistory")}
         </h2>
         {allResets.length === 0 ? (
           <p className="text-sm text-stone-400 text-center py-6 border border-dashed border-stone-200 rounded-xl">
-            No quota resets recorded yet.
+            {t("subscriptions.noResets")}
           </p>
         ) : (
           <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-stone-50 border-b border-stone-200">
                 <tr>
-                  <th className="px-4 py-3 text-left font-medium text-stone-600">Reset At</th>
-                  <th className="px-4 py-3 text-left font-medium text-stone-600">Reset By</th>
-                  <th className="px-4 py-3 text-left font-medium text-stone-600">Plan</th>
+                  <th className="px-4 py-3 text-left font-medium text-stone-600">{t("subscriptions.columns.resetAt")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-stone-600">{t("subscriptions.columns.resetBy")}</th>
+                  <th className="px-4 py-3 text-left font-medium text-stone-600">{t("subscriptions.columns.plan")}</th>
                   <th className="px-4 py-3 text-right font-medium text-stone-600">
-                    Quota At Reset
+                    {t("subscriptions.columns.quotaAtReset")}
                   </th>
                 </tr>
               </thead>
@@ -82,7 +84,7 @@ export default async function AdminSubscriptionsPage() {
                 {allResets.map((entry, i) => (
                   <tr key={`${entry.subscriptionId}-${i}`} className="hover:bg-stone-50">
                     <td className="px-4 py-3 text-stone-600">
-                      {new Date(entry.reset_at).toLocaleString("vi-VN")}
+                      {new Date(entry.reset_at).toLocaleString(locale)}
                     </td>
                     <td className="px-4 py-3 text-stone-700 font-mono text-xs">
                       {entry.reset_by}

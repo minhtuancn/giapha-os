@@ -2,19 +2,20 @@
 
 import type { GraveEvent, GraveEventType } from "@/types";
 import { Trash2, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-const EVENT_CONFIG: Record<GraveEventType, { emoji: string; label: string }> = {
-  burial:             { emoji: "⚰️", label: "Chôn cất" },
-  exhumation:         { emoji: "🏚️", label: "Bốc mộ" },
-  grave_construction: { emoji: "🏗️", label: "Xây mộ" },
-  grave_renovation:   { emoji: "🔨", label: "Tu sửa mộ" },
-  cremation:          { emoji: "🔥", label: "Hỏa táng" },
-  urn_placement:      { emoji: "🏺", label: "Đặt bình tro cốt" },
-  cleaning:           { emoji: "🧹", label: "Vệ sinh mộ" },
-  other:              { emoji: "📌", label: "Khác" },
+const EVENT_CONFIG: Record<GraveEventType, { emoji: string }> = {
+  burial:             { emoji: "⚰️" },
+  exhumation:         { emoji: "🏚️" },
+  grave_construction: { emoji: "🏗️" },
+  grave_renovation:   { emoji: "🔨" },
+  cremation:          { emoji: "🔥" },
+  urn_placement:      { emoji: "🏺" },
+  cleaning:           { emoji: "🧹" },
+  other:              { emoji: "📌" },
 };
 
-function formatEventDate(ev: GraveEvent): string {
+function formatEventDate(ev: GraveEvent, t: ReturnType<typeof useTranslations>): string {
   if (ev.event_date) {
     return new Date(ev.event_date).toLocaleDateString("vi-VN", {
       day: "2-digit",
@@ -25,10 +26,9 @@ function formatEventDate(ev: GraveEvent): string {
   if (ev.event_lunar_year) {
     const day = ev.event_lunar_day ?? "?";
     const month = ev.event_lunar_month ?? "?";
-    const leap = ev.event_lunar_is_leap ? " (nhuận)" : "";
-    return `Mùng ${day} tháng ${month}${leap} năm ${ev.event_lunar_year} (âm)`;
+    return t("lunarEventDate", { day, month, year: ev.event_lunar_year, isLeap: ev.event_lunar_is_leap ? t("leapMonth") : "" });
   }
-  return "Không rõ ngày";
+  return t("unknownEventDate");
 }
 
 interface GraveTimelineProps {
@@ -44,9 +44,10 @@ export default function GraveTimeline({
   onAddEvent,
   onDeleteEvent,
 }: GraveTimelineProps) {
+  const t = useTranslations("graves");
   if (events.length === 0 && !canEdit) {
     return (
-      <p className="text-sm text-stone-400 italic">Chưa có sự kiện nào được ghi nhận.</p>
+      <p className="text-sm text-stone-400 italic">{t("noEvents")}</p>
     );
   }
 
@@ -69,20 +70,20 @@ export default function GraveTimeline({
             <div className="pb-5 flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-semibold text-stone-800 dark:text-stone-100 text-sm">{cfg.label}</p>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{formatEventDate(ev)}</p>
+                  <p className="font-semibold text-stone-800 dark:text-stone-100 text-sm">{t(`eventType.${ev.event_type}`)}</p>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{formatEventDate(ev, t)}</p>
                   {ev.notes && (
                     <p className="text-sm text-stone-600 dark:text-stone-300 italic mt-1">{ev.notes}</p>
                   )}
                   {ev.conducted_by && (
-                    <p className="text-xs text-stone-400 mt-0.5">Thực hiện: {ev.conducted_by}</p>
+                    <p className="text-xs text-stone-400 mt-0.5">{t("conductedBy", { name: ev.conducted_by })}</p>
                   )}
                 </div>
                 {canEdit && onDeleteEvent && (
                   <button
                     onClick={() => onDeleteEvent(ev.id)}
                     className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all flex-shrink-0"
-                    title="Xóa sự kiện"
+                    title={t("deleteEvent")}
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -99,7 +100,7 @@ export default function GraveTimeline({
           className="flex items-center gap-1.5 text-sm text-amber-600 hover:text-amber-800 font-medium mt-2 transition-colors"
         >
           <Plus className="size-4" />
-          Thêm sự kiện
+          {t("addEvent")}
         </button>
       )}
     </div>

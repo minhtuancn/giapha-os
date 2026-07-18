@@ -5,8 +5,10 @@ import { apiClient } from "@/utils/api/client";
 import { DashboardProvider } from "@/components/DashboardContext";
 import EventsList from "@/components/EventsList";
 import MemberDetailModal from "@/components/MemberDetailModal";
+import { useTranslations } from "next-intl";
 
 export default function EventsPage() {
+  const t = useTranslations("eventsPage");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
@@ -48,12 +50,12 @@ export default function EventsPage() {
       <DashboardProvider>
         <div className="flex-1 w-full relative flex flex-col pb-12">
           <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
-            <h1 className="title">Sự kiện gia phả</h1>
+            <h1 className="title">{t("title")}</h1>
           </div>
           <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex items-center justify-center">
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-              <p className="text-sm text-stone-500 mt-3">Đang tải sự kiện...</p>
+              <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
             </div>
           </main>
         </div>
@@ -66,7 +68,7 @@ export default function EventsPage() {
       <DashboardProvider>
         <div className="flex-1 w-full relative flex flex-col pb-12">
           <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
-            <h1 className="title">Sự kiện gia phả</h1>
+            <h1 className="title">{t("title")}</h1>
           </div>
           <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -75,7 +77,7 @@ export default function EventsPage() {
                 onClick={() => window.location.reload()}
                 className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
               >
-                Thử lại
+                {t("retry")}
               </button>
             </div>
           </main>
@@ -88,9 +90,9 @@ export default function EventsPage() {
     <DashboardProvider>
       <div className="flex-1 w-full relative flex flex-col pb-12">
         <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
-          <h1 className="title">Sự kiện gia phả</h1>
+          <h1 className="title">{t("title")}</h1>
           <p className="text-stone-500 mt-1 text-sm">
-            Sinh nhật, ngày giỗ (âm lịch) và các sự kiện tuỳ chỉnh
+            {t("description")}
           </p>
         </div>
 

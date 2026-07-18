@@ -4,6 +4,7 @@ import { Person, Relationship } from "@/types";
 import { formatDisplayDate } from "@/utils/dateHelpers";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { memo, useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
@@ -44,6 +45,7 @@ export const MindmapNode = memo(
     isLast?: boolean;
     ctx: MindmapContextData;
   }) => {
+    const t = useTranslations("tree");
     const data = getTreeData(personId, ctx);
     const [isExpanded, setIsExpanded] = useState(level < 2);
     const [lastSignalTs, setLastSignalTs] = useState(0);
@@ -90,7 +92,7 @@ export const MindmapNode = memo(
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 className="size-5 flex items-center justify-center bg-white dark:bg-stone-800 hover:bg-amber-50 border border-stone-200 dark:border-stone-700 rounded shadow-sm text-stone-500 dark:text-stone-400 hover:text-amber-600 focus:outline-none transition-colors"
-                aria-label={isExpanded ? "Thu gọn" : "Mở rộng"}
+                aria-label={isExpanded ? t("collapse") : t("expand")}
               >
                 {isExpanded ? (
                   <ChevronDown strokeWidth={2.5} className="w-3.5 h-3.5" />
@@ -188,10 +190,10 @@ export const MindmapNode = memo(
                               }`}
                             >
                               {data.person.gender === "male"
-                                ? "Rể"
+                                ? t("inLaw.male")
                                 : data.person.gender === "female"
-                                  ? "Dâu"
-                                  : "Khách"}
+                                  ? t("inLaw.female")
+                                  : t("inLaw.other")}
                             </span>
                           )}
                         </div>
@@ -215,8 +217,8 @@ export const MindmapNode = memo(
                             title={
                               spouseData.note ||
                               (spouseData.person.gender === "male"
-                                ? "Chồng"
-                                : "Vợ")
+                                ? t("spouse.male")
+                                : t("spouse.female"))
                             }
                           >
                             {ctx.showAvatar && (

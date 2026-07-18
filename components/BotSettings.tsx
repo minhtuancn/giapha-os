@@ -13,6 +13,7 @@ import {
   Webhook,
   WifiOff,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface BotConfig {
   id?: string;
@@ -31,6 +32,7 @@ interface BotSettingsProps {
 }
 
 export default function BotSettings({ branchId, branchName, initialBot }: BotSettingsProps) {
+  const t = useTranslations("admin");
   const [botToken, setBotToken] = useState(initialBot?.bot_token ?? "");
   const [chatId, setChatId] = useState(initialBot?.chat_id ?? "");
   const [showToken, setShowToken] = useState(false);
@@ -62,18 +64,18 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
         webhookUrl?: string;
       };
       if (!res.ok || json.error) {
-        setError(json.error ?? "Đã xảy ra lỗi không xác định.");
+        setError(json.error ?? t("bot.errors.unknown"));
       } else {
         if (action === "register") {
           setWebhookRegistered(true);
           setBotUsername(json.username ?? "");
           setWebhookUrl(json.webhookUrl ?? "");
-          setSuccess(`✅ Đăng ký webhook thành công! Bot: @${json.username}`);
+          setSuccess(t("bot.success.webhookRegistered", { username: json.username ?? "" }));
         } else {
           setWebhookRegistered(false);
           setBotUsername("");
           setWebhookUrl("");
-          setSuccess("✅ Đã huỷ đăng ký webhook.");
+          setSuccess(t("bot.success.webhookDeregistered"));
         }
       }
     } catch (e) {
@@ -90,13 +92,13 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
         {webhookRegistered ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">
             <CheckCircle2 className="size-4" />
-            Webhook đã đăng ký
+            {t("bot.status.registered")}
             {botUsername && <span className="font-normal opacity-75">· @{botUsername}</span>}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-600">
             <WifiOff className="size-4" />
-            Chưa đăng ký webhook
+            {t("bot.status.notRegistered")}
           </span>
         )}
       </div>
@@ -105,14 +107,14 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
       <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-5 shadow-sm">
         <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
           <Bot className="size-4 text-amber-600" />
-          Cấu hình Bot — {branchName}
+          {t("bot.title", { branchName })}
         </h2>
 
         <div className="space-y-4">
           {/* Bot token */}
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
-              Bot Token
+              {t("bot.token.label")}
               <span className="ml-1 text-red-500">*</span>
             </label>
             <div className="relative">
@@ -127,13 +129,13 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
-                aria-label={showToken ? "Ẩn token" : "Hiện token"}
+                aria-label={showToken ? t("bot.token.hide") : t("bot.token.show")}
               >
                 {showToken ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              Lấy từ{" "}
+              {t("bot.token.getFrom")} {" "}
               <a
                 href="https://t.me/BotFather"
                 target="_blank"
@@ -148,7 +150,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           {/* Chat ID */}
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
-              Chat ID (Group/Channel)
+              {t("bot.chatId.label")}
             </label>
             <input
               type="text"
@@ -158,7 +160,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
             />
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              ID của nhóm/kênh Telegram mà bot được thêm vào. Thường có dạng{" "}
+              {t("bot.chatId.description")} {" "}
               <code className="rounded bg-stone-100 px-1">-100xxxxxxxxxx</code>
             </p>
           </div>
@@ -169,7 +171,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
               <Webhook className="inline size-3.5 mr-1" />
-              Webhook URL
+              {t("bot.webhookUrl")}
             </label>
             <input
               readOnly
@@ -205,7 +207,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
             ) : (
               <Webhook className="size-4" />
             )}
-            {webhookRegistered ? "Cập nhật Webhook" : "Đăng ký Webhook"}
+            {webhookRegistered ? t("bot.actions.updateWebhook") : t("bot.actions.registerWebhook")}
           </button>
 
           {webhookRegistered && (
@@ -215,7 +217,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               className="inline-flex items-center gap-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <WifiOff className="size-4" />
-              Huỷ Webhook
+              {t("bot.actions.deregisterWebhook")}
             </button>
           )}
         </div>
@@ -225,7 +227,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
       <div className="rounded-xl border border-blue-100 bg-blue-50 p-5 space-y-4">
         <h3 className="font-semibold text-blue-800 flex items-center gap-2 text-sm">
           <Info className="size-4" />
-          Hướng dẫn thiết lập Bot Telegram
+          {t("bot.instructions.title")}
         </h3>
 
         <ol className="space-y-3 text-sm text-blue-900">
@@ -234,7 +236,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               1
             </span>
             <span>
-              Mở Telegram và nhắn tin cho{" "}
+              {t("bot.instructions.step1.beforeLink")} {" "}
               <a
                 href="https://t.me/BotFather"
                 target="_blank"
@@ -243,8 +245,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               >
                 @BotFather
               </a>
-              . Gõ <code className="rounded bg-blue-100 px-1">/newbot</code> và làm theo hướng dẫn
-              để tạo bot mới. Bạn sẽ nhận được <strong>Bot Token</strong>.
+              {" "}{t("bot.instructions.step1.afterLink")}
             </span>
           </li>
 
@@ -253,8 +254,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               2
             </span>
             <span>
-              Tạo nhóm Telegram cho dòng họ (hoặc dùng nhóm đã có). Thêm bot vào nhóm và{" "}
-              <strong>cấp quyền Admin</strong> để bot có thể gửi tin nhắn.
+              {t("bot.instructions.step2")}
             </span>
           </li>
 
@@ -263,7 +263,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               3
             </span>
             <span>
-              Lấy Chat ID của nhóm: thêm bot{" "}
+              {t("bot.instructions.step3.beforeFirstLink")} {" "}
               <a
                 href="https://t.me/userinfobot"
                 target="_blank"
@@ -272,8 +272,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               >
                 @userinfobot
               </a>{" "}
-              vào nhóm, nó sẽ gửi Chat ID (dạng{" "}
-              <code className="rounded bg-blue-100 px-1">-100xxxxxxxxxx</code>). Hoặc dùng{" "}
+              {" "}{t("bot.instructions.step3.betweenLinks")} {" "}
               <a
                 href="https://t.me/getidsbot"
                 target="_blank"
@@ -282,7 +281,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               >
                 @getidsbot
               </a>
-              .
+              {t("bot.instructions.step3.afterSecondLink")}
             </span>
           </li>
 
@@ -291,27 +290,27 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               4
             </span>
             <span>
-              Điền <strong>Bot Token</strong> và <strong>Chat ID</strong> ở trên, sau đó nhấn{" "}
-              <strong>Đăng ký Webhook</strong>. Hệ thống sẽ tự động kết nối bot với ứng dụng.
+              {t("bot.instructions.step4")}
             </span>
           </li>
         </ol>
 
         <div className="rounded-lg border border-blue-200 bg-white dark:bg-stone-800 px-3 py-2.5 text-xs text-blue-700">
-          <strong>Lưu ý bảo mật:</strong> Bot Token được lưu trữ an toàn trong cơ sở dữ liệu với
-          Row Level Security. Chỉ admin mới có thể xem và chỉnh sửa cấu hình bot.
+          {t("bot.instructions.securityNote")}
         </div>
       </div>
 
       {/* Commands reference */}
       <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 space-y-3 shadow-sm">
-        <h3 className="font-semibold text-stone-800 dark:text-stone-100 text-sm">📋 Lệnh Bot hỗ trợ</h3>
+        <h3 className="font-semibold text-stone-800 dark:text-stone-100 text-sm">
+          {t("bot.commands.title")}
+        </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
           {[
-            { cmd: "/start, /help", desc: "Hiển thị trợ giúp" },
-            { cmd: "/lichgio", desc: "Lịch giỗ 30 ngày tới" },
-            { cmd: "/sukien", desc: "Sự kiện họ tộc sắp diễn ra" },
-            { cmd: "/giapha [tên]", desc: "Tìm kiếm thành viên gia phả" },
+            { cmd: "/start, /help", desc: t("bot.commands.help") },
+            { cmd: "/lichgio", desc: t("bot.commands.deathAnniversaries") },
+            { cmd: "/sukien", desc: t("bot.commands.events") },
+            { cmd: t("bot.commands.searchSyntax"), desc: t("bot.commands.search") },
           ].map(({ cmd, desc }) => (
             <div
               key={cmd}

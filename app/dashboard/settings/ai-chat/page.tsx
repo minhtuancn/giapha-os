@@ -2,8 +2,10 @@ import AIChatSettings from "@/components/AIChatSettings";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 export default async function AIChatSettingsPage() {
+  const t = await getTranslations("aiChat");
   const profile = await getProfile();
   if (profile?.role !== "admin") {
     redirect("/dashboard");
@@ -30,7 +32,7 @@ export default async function AIChatSettingsPage() {
   return (
     <div className="max-w-2xl mx-auto py-8 px-4">
       <h1 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-6">
-        Cài đặt AI Chat
+        {t("settingsTitle")}
       </h1>
       <AIChatSettings initial={initial} />
     </div>

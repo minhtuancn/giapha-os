@@ -11,6 +11,7 @@ import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
 import { MapPin, User, GitBranch, Info, Calendar, Globe } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function GraveDetailPage({
   params,
@@ -18,6 +19,8 @@ export default async function GraveDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const profile = await getProfile();
+  const t = await getTranslations("graves");
+  const tCommon = await getTranslations("common");
   if (!profile) {
     redirect("/dashboard");
   }
@@ -65,8 +68,8 @@ export default async function GraveDetailPage({
   }
 
   const breadcrumbItems = [
-    { label: "Bản đồ mộ phần", href: "/dashboard/cemetery-map" },
-    { label: person?.full_name || "Mộ phần" }
+    { label: t("cemeteryMapTitle"), href: "/dashboard/cemetery-map" },
+    { label: person?.full_name || t("title") }
   ];
 
   const settings = await getSystemSettings();
@@ -74,19 +77,19 @@ export default async function GraveDetailPage({
   const formattedUpdatedAt = formatDateSync(grave.updated_at, settings);
 
   const statusLabels: Record<string, string> = {
-    has_grave: "Đã có mộ",
-    no_grave: "Chưa có mộ",
-    grave_moved: "Đã di dời",
-    cremated_urn: "Lưu giữ tro cốt",
-    unknown: "Chưa rõ"
+    has_grave: t("status.hasGrave"),
+    no_grave: t("status.noGrave"),
+    grave_moved: t("status.graveMoved"),
+    cremated_urn: t("status.crematedUrn"),
+    unknown: t("status.unknown")
   };
 
   const burialTypeLabels: Record<string, string> = {
-    burial: "Hung táng / Chôn cất",
-    cremation: "Hoả táng",
-    cremation_urn: "Cải táng / Sang cát",
-    sea_burial: "Thuỷ táng",
-    other: "Khác"
+    burial: t("burialType.burial"),
+    cremation: t("burialType.cremation"),
+    cremation_urn: t("burialType.cremationUrn"),
+    sea_burial: t("burialType.seaBurial"),
+    other: t("burialType.other")
   };
 
   const canEdit = profile.role === "admin" || profile.role === "editor";
@@ -96,8 +99,8 @@ export default async function GraveDetailPage({
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
-        title={person?.full_name ? `Mộ phần: ${person.full_name}` : "Thông tin mộ phần"}
-        subtitle={grave.cemetery_name || "Vị trí chưa xác định"}
+        title={person?.full_name ? t("detailTitle", { name: person.full_name }) : t("detailTitleFallback")}
+        subtitle={grave.cemetery_name || t("locationUnknown")}
         canEdit={canEdit}
         editHref={`/dashboard/members/${grave.person_id}/grave`}
         backHref="/dashboard/cemetery-map"
@@ -116,29 +119,29 @@ export default async function GraveDetailPage({
 
       <div className="space-y-6">
         <DetailSection
-          title="Vị trí & Quy cách"
+          title={t("locationAndSpecification")}
           icon={<MapPin className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Nghĩa trang / Khu mộ"
+              label={t("cemeteryAreaLabel")}
               value={grave.cemetery_name}
               icon={<MapPin className="w-4 h-4" />}
             />
             <DetailField
-              label="Địa chỉ chi tiết"
+              label={t("detailedAddress")}
               value={grave.cemetery_address}
             />
             <DetailField
-              label="Quy cách chôn cất"
+              label={t("burialSpecification")}
               value={burialTypeLabels[grave.burial_type] || grave.burial_type}
             />
             <DetailField
-              label="Loại mộ / Kiểu dáng"
+              label={t("graveStyle")}
               value={grave.grave_type}
             />
             <DetailField
-              label="Toạ độ GPS (Lat, Lng)"
+              label={t("gpsCoordinates")}
               value={
                 grave.gps_lat && grave.gps_lng
                   ? `${grave.gps_lat}, ${grave.gps_lng}`
@@ -147,53 +150,53 @@ export default async function GraveDetailPage({
               icon={<Globe className="w-4 h-4" />}
             />
             <DetailField
-              label="Chuẩn bị trước (Sinh phần)"
-              value={grave.is_prepared ? "Có" : "Không"}
+              label={t("preparedLabel")}
+              value={grave.is_prepared ? tCommon("yes") : tCommon("no")}
             />
           </div>
         </DetailSection>
 
         <DetailSection
-          title="Thông tin quản lý & Tưởng niệm"
+          title={t("managementAndMemorial")}
           icon={<Info className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Thành viên"
+              label={t("memberLabel")}
               value={
                 <Link
                   href={`/dashboard/members/${grave.person_id}`}
                   className="text-indigo-600 hover:underline flex items-center gap-1"
                 >
                   <User className="w-4 h-4" />
-                  {person?.full_name || "Xem thành viên"}
+                  {person?.full_name || t("viewMember")}
                 </Link>
               }
             />
             <DetailField
-              label="Chi / Nhánh"
+              label={t("branchLabel")}
               value={branchName}
               icon={<GitBranch className="w-4 h-4" />}
             />
             <DetailField
-              label="Người chăm sóc"
+              label={t("caretaker")}
               value={
                 grave.caretaker_person_id ? (
                   <Link
                     href={`/dashboard/members/${grave.caretaker_person_id}`}
                     className="text-indigo-600 hover:underline"
                   >
-                    {caretakerName || "Xem người chăm sóc"}
+                    {caretakerName || t("viewCaretaker")}
                   </Link>
                 ) : null
               }
             />
             <DetailField
-              label="Công khai tưởng niệm"
-              value={grave.public_memorial ? "Công khai" : "Nội bộ"}
+              label={t("publicMemorial")}
+              value={grave.public_memorial ? t("public") : t("private")}
             />
             <DetailField
-              label="Lời minh chí (Epitaph)"
+              label={t("epitaph")}
               value={grave.epitaph}
               colSpan={2}
             />
@@ -201,20 +204,20 @@ export default async function GraveDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("systemInformation")}
           icon={<Calendar className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Ngày tạo"
+              label={t("createdAt")}
               value={formattedCreatedAt}
             />
             <DetailField
-              label="Cập nhật lần cuối"
+              label={t("updatedAt")}
               value={formattedUpdatedAt}
             />
             <DetailField
-              label="ID Bản ghi"
+              label={t("recordId")}
               value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{grave.id}</code>}
               colSpan={2}
             />

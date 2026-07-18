@@ -9,6 +9,7 @@ import {
 } from "@/app/dashboard/settings/actions";
 import AnnouncementManager from "@/components/AnnouncementManager";
 import { Globe, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface PublicDashboardSettingsProps {
   initialEnabled: boolean;
@@ -19,6 +20,7 @@ export default function PublicDashboardSettings({
   initialEnabled,
   initialAnnouncements,
 }: PublicDashboardSettingsProps) {
+  const t = useTranslations("admin");
   const [enabled, setEnabled] = useState(initialEnabled);
   const [announcements, setAnnouncements] =
     useState<Announcement[]>(initialAnnouncements);
@@ -34,7 +36,7 @@ export default function PublicDashboardSettings({
         await togglePublicDashboard(newVal);
       } catch (e) {
         setEnabled(!newVal);
-        setError(e instanceof Error ? e.message : "Lỗi không xác định");
+        setError(e instanceof Error ? e.message : t("publicDashboard.unknownError"));
       }
     });
   };
@@ -76,10 +78,10 @@ export default function PublicDashboardSettings({
         </div>
         <div>
           <h2 className="font-semibold text-stone-800 text-lg">
-            Trang chủ công khai
+            {t("publicDashboard.title")}
           </h2>
           <p className="text-sm text-stone-500 dark:text-stone-400">
-            Hiển thị thống kê và thông báo cho người chưa đăng nhập
+            {t("publicDashboard.description")}
           </p>
         </div>
       </div>
@@ -88,10 +90,10 @@ export default function PublicDashboardSettings({
       <div className="flex items-center justify-between p-4 rounded-xl bg-stone-50 border border-stone-100">
         <div>
           <p className="font-medium text-stone-800 text-sm">
-            Bật trang chủ công khai
+            {t("publicDashboard.enable")}
           </p>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-            Cho phép khách truy cập xem thống kê gia tộc tại trang chủ
+            {t("publicDashboard.labelHelp")}
           </p>
         </div>
         <button
@@ -100,7 +102,7 @@ export default function PublicDashboardSettings({
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-60 ${
             enabled ? "bg-blue-500" : "bg-stone-200"
           }`}
-          aria-label="Toggle public dashboard"
+          aria-label={t("publicDashboard.toggleAriaLabel")}
         >
           {isPending ? (
             <Loader2 className="size-4 text-white absolute inset-0 m-auto animate-spin" />

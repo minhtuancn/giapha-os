@@ -6,6 +6,7 @@ import { Languages } from 'lucide-react'
 import KinshipTermsClient from './KinshipTermsClient'
 import type { KinshipRegion } from '@/types'
 import type { KinshipTermRow } from './KinshipTermsClient'
+import { getTranslations } from 'next-intl/server'
 
 async function fetchTermsForRegion(region: KinshipRegion): Promise<KinshipTermRow[]> {
   const db = getDb()
@@ -19,6 +20,7 @@ async function fetchTermsForRegion(region: KinshipRegion): Promise<KinshipTermRo
 }
 
 export default async function KinshipTermsPage() {
+  const t = await getTranslations('admin')
   const isAdmin = await getIsAdmin()
   if (!isAdmin) redirect('/dashboard')
 
@@ -44,10 +46,10 @@ export default async function KinshipTermsPage() {
         </div>
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">
-            Danh xưng quan hệ
+            {t('kinshipTerms.title')}
           </h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            Cấu hình từ xưng hô theo vùng miền (Bắc / Trung / Nam)
+            {t('kinshipTerms.description')}
           </p>
         </div>
       </div>

@@ -23,7 +23,8 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/$1',
     '^@/components/(.*)$': '<rootDir>/components/$1',
     '^@/utils/(.*)$': '<rootDir>/utils/$1',
-    '^@/app/(.*)$': '<rootDir>/app/$1'
+    '^@/app/(.*)$': '<rootDir>/app/$1',
+    '^next-intl$': '<rootDir>/__tests__/mocks/next-intl.ts'
   },
   setupFilesAfterEnv: ['<rootDir>/__tests__/setup.ts'],
   testTimeout: 10000,

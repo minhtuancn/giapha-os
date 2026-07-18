@@ -2,8 +2,10 @@
 
 import { Check, ClipboardCopy } from "lucide-react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 export default function CopyButton({ content }: { content: string }) {
+  const t = useTranslations("setup");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,7 +17,7 @@ export default function CopyButton({ content }: { content: string }) {
     } catch (err) {
       console.error("Failed to copy text: ", err);
       setError(
-        "Không thể copy. Trình duyệt của bạn có thể không hỗ trợ tính năng này.",
+        t("copyUnavailable"),
       );
       setTimeout(() => setError(null), 3000);
     }
@@ -34,12 +36,12 @@ export default function CopyButton({ content }: { content: string }) {
         {copied ? (
           <>
             <Check className="size-5" />
-            Đã Copy thành công!
+            {t("copySuccess")}
           </>
         ) : (
           <>
             <ClipboardCopy className="size-5" />
-            Copy Mã SQL
+            {t("copySql")}
           </>
         )}
       </button>

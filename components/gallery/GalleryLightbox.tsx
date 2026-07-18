@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+
 interface GalleryItem {
   id: string
   storage_path: string
@@ -15,17 +17,18 @@ export default function GalleryLightbox({
   onClose: () => void
   onNavigate: (idx: number) => void
 }) {
+  const t = useTranslations('gallery')
   const item = items[currentIndex]
 
   return (
     <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center" onClick={onClose}>
-      <button onClick={onClose} className="absolute top-4 right-4 text-white text-2xl">&times;</button>
+      <button aria-label={t('closeLightbox')} onClick={onClose} className="absolute top-4 right-4 text-white text-2xl">&times;</button>
       {currentIndex > 0 && (
-        <button onClick={e => { e.stopPropagation(); onNavigate(currentIndex - 1) }}
+        <button aria-label={t('previousImage')} onClick={e => { e.stopPropagation(); onNavigate(currentIndex - 1) }}
           className="absolute left-4 text-white text-3xl hover:text-gray-300">&lsaquo;</button>
       )}
       {currentIndex < items.length - 1 && (
-        <button onClick={e => { e.stopPropagation(); onNavigate(currentIndex + 1) }}
+        <button aria-label={t('nextImage')} onClick={e => { e.stopPropagation(); onNavigate(currentIndex + 1) }}
           className="absolute right-4 text-white text-3xl hover:text-gray-300">&rsaquo;</button>
       )}
       <div onClick={e => e.stopPropagation()} className="max-w-[90vw] max-h-[90vh]">

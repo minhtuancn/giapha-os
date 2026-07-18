@@ -11,12 +11,14 @@ import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync, formatLunarSync } from "@/utils/format";
 import { Calendar, User, GitBranch, MapPin, AlignLeft, Info } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function CustomEventDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("eventDetail");
   const profile = await getProfile();
   if (!profile) {
     redirect("/dashboard");
@@ -62,7 +64,7 @@ export default async function CustomEventDetailPage({
   }
 
   const breadcrumbItems = [
-    { label: "Sự kiện gia phả", href: "/dashboard/events" },
+    { label: t("breadcrumb"), href: "/dashboard/events" },
     { label: event.name }
   ];
 
@@ -82,7 +84,7 @@ export default async function CustomEventDetailPage({
 
       <DetailHeader
         title={event.name}
-        subtitle="Sự kiện gia phả cá nhân"
+        subtitle={t("subtitle")}
         canEdit={canEdit}
         editHref={`/dashboard/events`}
         backHref="/dashboard/events"
@@ -90,33 +92,33 @@ export default async function CustomEventDetailPage({
 
       <div className="space-y-6">
         <DetailSection
-          title="Thông tin sự kiện"
+          title={t("eventInfo")}
           icon={<Info className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Tên sự kiện"
+              label={t("name")}
               value={event.name}
               icon={<Calendar className="w-4 h-4" />}
             />
             <DetailField
-              label="Địa điểm tổ chức"
+              label={t("location")}
               value={event.location}
               icon={<MapPin className="w-4 h-4" />}
             />
             <DetailField
-              label="Ngày Dương lịch"
+              label={t("solarDate")}
               value={formattedEventDate}
               icon={<Calendar className="w-4 h-4" />}
             />
             <DetailField
-              label="Ngày Âm lịch"
+              label={t("lunarDate")}
               value={formattedLunarDate}
               icon={<Calendar className="w-4 h-4" />}
-              helpText={formattedLunarDate ? "Định dạng: Ngày/Tháng/Năm" : undefined}
+              helpText={formattedLunarDate ? t("lunarFormat") : undefined}
             />
             <DetailField
-              label="Thành viên liên quan"
+              label={t("relatedPerson")}
               value={
                 event.person_id ? (
                   <Link
@@ -124,15 +126,15 @@ export default async function CustomEventDetailPage({
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
                     <User className="w-4 h-4" />
-                    {personName || "Xem thành viên"}
+                    {personName || t("viewMember")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">Chưa gắn với thành viên</span>
+                  <span className="text-stone-400 italic">{t("unassignedPerson")}</span>
                 )
               }
             />
             <DetailField
-              label="Chi / Nhánh dòng họ"
+              label={t("branch")}
               value={
                 event.branch_id ? (
                   <Link
@@ -140,15 +142,15 @@ export default async function CustomEventDetailPage({
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
                     <GitBranch className="w-4 h-4" />
-                    {branchName || "Xem chi nhánh"}
+                    {branchName || t("viewBranch")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">Chưa gắn với chi nhánh</span>
+                  <span className="text-stone-400 italic">{t("unassignedBranch")}</span>
                 )
               }
             />
             <DetailField
-              label="Nội dung chi tiết"
+              label={t("details")}
               value={event.content}
               icon={<AlignLeft className="w-4 h-4" />}
               colSpan={2}
@@ -157,16 +159,16 @@ export default async function CustomEventDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("systemInfo")}
           icon={<Calendar className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Ngày tạo"
+              label={t("createdAt")}
               value={formattedCreatedAt}
             />
             <DetailField
-              label="ID Sự kiện"
+              label={t("id")}
               value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{event.id}</code>}
             />
           </div>

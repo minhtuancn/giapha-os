@@ -11,12 +11,14 @@ import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
 import { Calendar, User, GitBranch, MapPin, AlignLeft, Globe, Info, Users } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function FamilyEventDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("familyEventDetail");
   const profile = await getProfile();
   if (!profile) {
     redirect("/dashboard");
@@ -70,17 +72,8 @@ export default async function FamilyEventDetailPage({
 
   const attendeeCount = attendees?.length || 0;
 
-  const eventTypeLabels: Record<string, string> = {
-    gio_ho: "Giỗ họ",
-    wedding: "Đám cưới",
-    funeral: "Tang lễ",
-    reunion: "Họp họ",
-    ceremony: "Lễ nghi",
-    other: "Khác"
-  };
-
   const breadcrumbItems = [
-    { label: "Sự kiện họ tộc", href: "/dashboard/family-events" },
+    { label: t("breadcrumb"), href: "/dashboard/family-events" },
     { label: event.title }
   ];
 
@@ -97,7 +90,19 @@ export default async function FamilyEventDetailPage({
 
       <DetailHeader
         title={event.title}
-        subtitle={eventTypeLabels[event.event_type] || event.event_type}
+        subtitle={event.event_type === "gio_ho"
+          ? t("types.gioHo")
+          : event.event_type === "wedding"
+            ? t("types.wedding")
+            : event.event_type === "funeral"
+              ? t("types.funeral")
+              : event.event_type === "reunion"
+                ? t("types.reunion")
+                : event.event_type === "ceremony"
+                  ? t("types.ceremony")
+                  : event.event_type === "other"
+                    ? t("types.other")
+                    : event.event_type}
         canEdit={canEdit}
         editHref={`/dashboard/family-events`}
         backHref="/dashboard/family-events"
@@ -109,29 +114,29 @@ export default async function FamilyEventDetailPage({
                 : "bg-stone-50 text-stone-500 border-stone-200"
             }`}
           >
-            {event.is_public ? "Công khai" : "Riêng tư"}
+            {event.is_public ? t("public") : t("private")}
           </span>
         }
       />
 
       <div className="space-y-6">
         <DetailSection
-          title="Thông tin sự kiện"
+          title={t("eventInfo")}
           icon={<Info className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Ngày diễn ra"
+              label={t("eventDate")}
               value={formattedEventDate}
               icon={<Calendar className="w-4 h-4" />}
             />
             <DetailField
-              label="Địa điểm"
+              label={t("location")}
               value={event.location}
               icon={<MapPin className="w-4 h-4" />}
             />
             <DetailField
-              label="Người phụ trách"
+              label={t("organizer")}
               value={
                 event.organizer_person_id ? (
                   <Link
@@ -139,18 +144,18 @@ export default async function FamilyEventDetailPage({
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
                     <User className="w-4 h-4" />
-                    {organizerName || "Xem thành viên"}
+                    {organizerName || t("viewMember")}
                   </Link>
                 ) : null
               }
             />
             <DetailField
-              label="Số người tham gia"
-              value={attendeeCount > 0 ? `${attendeeCount} người` : null}
+              label={t("attendeeCount")}
+              value={attendeeCount > 0 ? t("attendeeCountValue", { count: attendeeCount }) : null}
               icon={<Users className="w-4 h-4" />}
             />
             <DetailField
-              label="Chi / Nhánh liên quan"
+              label={t("relatedBranch")}
               value={
                 event.branch_id ? (
                   <Link
@@ -158,18 +163,18 @@ export default async function FamilyEventDetailPage({
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
                     <GitBranch className="w-4 h-4" />
-                    {branchName || "Xem chi nhánh"}
+                    {branchName || t("viewBranch")}
                   </Link>
                 ) : null
               }
             />
             <DetailField
-              label="Phạm vi"
-              value={event.is_public ? "Công khai" : "Nội bộ"}
+              label={t("scope")}
+              value={event.is_public ? t("public") : t("internal")}
               icon={<Globe className="w-4 h-4" />}
             />
             <DetailField
-              label="Mô tả chi tiết"
+              label={t("details")}
               value={event.description}
               icon={<AlignLeft className="w-4 h-4" />}
               colSpan={2}
@@ -178,24 +183,24 @@ export default async function FamilyEventDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("systemInfo")}
           icon={<Calendar className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Ngày tạo"
+              label={t("createdAt")}
               value={formattedCreatedAt}
             />
             <DetailField
-              label="Cập nhật lần cuối"
+              label={t("updatedAt")}
               value={formattedUpdatedAt}
             />
             <DetailField
-              label="ID Sự kiện"
+              label={t("eventId")}
               value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{event.id}</code>}
             />
             <DetailField
-              label="ID Người tạo"
+              label={t("creatorId")}
               value={event.created_by ? (
                 <code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{event.created_by}</code>
               ) : null}

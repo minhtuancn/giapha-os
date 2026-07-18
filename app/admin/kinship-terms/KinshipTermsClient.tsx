@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { upsertKinshipTerm, resetRegionTerms } from './actions'
 import { Save, Loader2, RotateCcw } from 'lucide-react'
 import type { KinshipRegion } from '@/types'
+import { useTranslations } from 'next-intl'
 
 export type KinshipTermRow = {
   term_key: string
@@ -18,15 +19,10 @@ interface Props {
   defaultTerms: KinshipTermRow[]
 }
 
-const REGION_LABELS: Record<string, string> = {
-  bac: 'Bắc',
-  trung: 'Trung',
-  nam: 'Nam',
-}
-
 const EDITABLE_REGIONS: KinshipRegion[] = ['bac', 'trung', 'nam']
 
 export default function KinshipTermsClient({ initialTermsByRegion, defaultTerms }: Props) {
+  const t = useTranslations('admin')
   const [activeRegion, setActiveRegion] = useState<KinshipRegion>('bac')
 
   return (
@@ -43,7 +39,7 @@ export default function KinshipTermsClient({ initialTermsByRegion, defaultTerms 
                 : 'border-transparent text-stone-500 hover:text-stone-700'
             }`}
           >
-            Miền {REGION_LABELS[region]}
+            {t('kinshipTerms.region', { region: t(`kinshipTerms.regions.${region}`) })}
           </button>
         ))}
       </div>
@@ -53,6 +49,7 @@ export default function KinshipTermsClient({ initialTermsByRegion, defaultTerms 
         region={activeRegion}
         regionTerms={initialTermsByRegion[activeRegion] ?? []}
         defaultTerms={defaultTerms}
+        t={t}
       />
     </div>
   )
@@ -64,9 +61,10 @@ interface RegionTabProps {
   region: KinshipRegion
   regionTerms: KinshipTermRow[]
   defaultTerms: KinshipTermRow[]
+  t: ReturnType<typeof useTranslations>
 }
 
-function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
+function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps) {
   const merged: KinshipTermRow[] = defaultTerms.map((dt) => {
     const override = regionTerms.find((r) => r.term_key === dt.term_key)
     return override ?? dt
@@ -93,7 +91,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
     if (result.error) {
       setMessage({ type: 'error', text: result.error })
     } else {
-      setMessage({ type: 'success', text: `Đã lưu "${termKey}"` })
+      setMessage({ type: 'success', text: t('kinshipTerms.saveSuccess', { term: termKey }) })
     }
   }
 
@@ -105,7 +103,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
         setMessage({ type: 'error', text: result.error })
       } else {
         setRows(defaultTerms)
-        setMessage({ type: 'success', text: 'Đã reset về mặc định' })
+        setMessage({ type: 'success', text: t('kinshipTerms.resetSuccess') })
       }
     })
   }
@@ -126,8 +124,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
 
       <div className="flex justify-between items-center">
         <p className="text-sm text-stone-500">
-          Chỉnh sửa trực tiếp rồi nhấn{' '}
-          <span className="font-medium text-stone-700">Lưu</span> từng dòng.
+          {t('kinshipTerms.instructions')}
         </p>
         <button
           type="button"
@@ -140,7 +137,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
           ) : (
             <RotateCcw className="size-4" />
           )}
-          Reset về mặc định
+          {t('kinshipTerms.reset')}
         </button>
       </div>
 
@@ -148,9 +145,9 @@ function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-stone-50 border-b border-stone-200">
-              <th className="text-left px-4 py-3 font-medium text-stone-600 w-1/3">Từ khóa</th>
-              <th className="text-left px-4 py-3 font-medium text-stone-600 w-1/4">Nam</th>
-              <th className="text-left px-4 py-3 font-medium text-stone-600 w-1/4">Nữ</th>
+              <th className="text-left px-4 py-3 font-medium text-stone-600 w-1/3">{t('kinshipTerms.columns.key')}</th>
+              <th className="text-left px-4 py-3 font-medium text-stone-600 w-1/4">{t('kinshipTerms.columns.male')}</th>
+              <th className="text-left px-4 py-3 font-medium text-stone-600 w-1/4">{t('kinshipTerms.columns.female')}</th>
               <th className="px-4 py-3 w-16" />
             </tr>
           </thead>
@@ -169,7 +166,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
                     value={row.male_term}
                     onChange={(e) => handleChange(row.term_key, 'male_term', e.target.value)}
                     className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
-                    aria-label={`Nam term for ${row.term_key}`}
+                    aria-label={t('kinshipTerms.maleTermAria', { term: row.term_key })}
                   />
                 </td>
                 <td className="px-4 py-2.5">
@@ -178,7 +175,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
                     value={row.female_term}
                     onChange={(e) => handleChange(row.term_key, 'female_term', e.target.value)}
                     className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
-                    aria-label={`Nữ term for ${row.term_key}`}
+                    aria-label={t('kinshipTerms.femaleTermAria', { term: row.term_key })}
                   />
                 </td>
                 <td className="px-4 py-2.5 text-right">
@@ -187,14 +184,14 @@ function RegionTermsTab({ region, regionTerms, defaultTerms }: RegionTabProps) {
                     onClick={() => handleSaveRow(row.term_key)}
                     disabled={saving === row.term_key}
                     className="flex items-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white px-2.5 py-1.5 text-xs font-medium transition-colors"
-                    aria-label={`Lưu ${row.term_key}`}
+                    aria-label={t('kinshipTerms.saveAria', { term: row.term_key })}
                   >
                     {saving === row.term_key ? (
                       <Loader2 className="size-3.5 animate-spin" />
                     ) : (
                       <Save className="size-3.5" />
                     )}
-                    Lưu
+                    {t('kinshipTerms.save')}
                   </button>
                 </td>
               </tr>

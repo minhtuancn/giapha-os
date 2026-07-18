@@ -2,10 +2,21 @@
 
 import { useState } from 'react'
 import { get24Sons, timSon24 } from '@/lib/fengshui/laBan'
+import { useTranslations } from 'next-intl'
 
-const HUONG_NAMES = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc']
+const DIRECTIONS = [
+  { key: 'north', value: 'Bắc' },
+  { key: 'northEast', value: 'Đông Bắc' },
+  { key: 'east', value: 'Đông' },
+  { key: 'southEast', value: 'Đông Nam' },
+  { key: 'south', value: 'Nam' },
+  { key: 'southWest', value: 'Tây Nam' },
+  { key: 'west', value: 'Tây' },
+  { key: 'northWest', value: 'Tây Bắc' },
+] as const
 
 export default function LaBanSVG() {
+  const t = useTranslations('fengShui')
   const [degree, setDegree] = useState(0)
   const son = timSon24(degree)
   const sonList = get24Sons()
@@ -62,21 +73,21 @@ export default function LaBanSVG() {
         })}
 
         {/* Main directions (outer ring) */}
-        {HUONG_NAMES.map((name, i) => {
+        {DIRECTIONS.map(({ key, value }, i) => {
           const angle = i * 45
           const pos = polarToCartesian(angle, OUTER_R - 15)
           return (
             <text
-              key={name}
+              key={key}
               x={pos.x}
               y={pos.y}
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={13}
               fontWeight="bold"
-              fill={son.huongChinh === name ? '#C62828' : '#3E2723'}
+              fill={son.huongChinh === value ? '#C62828' : '#3E2723'}
             >
-              {name}
+              {t(`directions.${key}`)}
             </text>
           )
         })}
@@ -114,7 +125,7 @@ export default function LaBanSVG() {
       {/* Controls */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <label className="text-sm font-medium">Hướng (°):</label>
+          <label className="text-sm font-medium">{t('bearingLabel')}</label>
           <input
             type="range"
             min={0}
@@ -137,7 +148,7 @@ export default function LaBanSVG() {
       {/* Result display */}
       <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 p-4 w-full max-w-sm text-center">
         <div className="text-lg font-bold text-amber-900">{son.huongChinh || '—'}</div>
-        <div className="text-sm text-amber-700">24 Sơn: {son.son || '—'} | Bát Quái: {son.batQuai || '—'}</div>
+        <div className="text-sm text-amber-700">{t('sonBaguaSummary', { son: son.son || '—', bagua: son.batQuai || '—' })}</div>
       </div>
     </div>
   )

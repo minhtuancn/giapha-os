@@ -17,6 +17,7 @@ import {
   MapPin,
   Shield,
 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -47,9 +48,7 @@ function StatCard({
       <p className="text-xs font-medium text-stone-500 uppercase tracking-wide">{label}</p>
       <p className={`text-3xl font-bold ${accentClass}`}>{value}</p>
       {sub && <p className="text-sm text-stone-500">{sub}</p>}
-      {delta && (
-        <p className="text-xs text-green-600 font-medium">+{delta} this month</p>
-      )}
+      {delta && <p className="text-xs text-green-600 font-medium">{delta}</p>}
       {children}
     </div>
   );
@@ -75,20 +74,21 @@ function MiniBarChart({ bars }: { bars: { date: string; count: number }[] }) {
 }
 
 const NAV_LINKS = [
-  { href: "/admin/users",         icon: Users,      label: "Users",         color: "text-indigo-600",  bg: "bg-indigo-50" },
-  { href: "/admin/families",      icon: TreePine,   label: "Families",      color: "text-green-600",   bg: "bg-green-50" },
-  { href: "/admin/bots",          icon: Bot,        label: "Bots",          color: "text-orange-600",  bg: "bg-orange-50" },
-  { href: "/admin/kinship-terms", icon: Languages,  label: "Kinship Terms", color: "text-teal-600",   bg: "bg-teal-50" },
-  { href: "/admin/analytics",     icon: BarChart3,  label: "Analytics",     color: "text-purple-600",  bg: "bg-purple-50" },
-  { href: "/admin/subscriptions", icon: CreditCard, label: "Subscriptions", color: "text-blue-600",    bg: "bg-blue-50" },
-  { href: "/admin/ai-settings",   icon: Cpu,        label: "AI Settings",   color: "text-amber-600",   bg: "bg-amber-50" },
-  { href: "/admin/reminder-logs", icon: Bell,       label: "Reminders",     color: "text-rose-600",    bg: "bg-rose-50" },
-  { href: "/admin/admin-units",   icon: MapPin,     label: "Admin Units",   color: "text-amber-600",   bg: "bg-amber-50" },
-  { href: "/admin/privacy",        icon: Shield,    label: "Privacy",       color: "text-indigo-600",  bg: "bg-indigo-50" },
-  { href: "/admin/system-settings", icon: Settings, label: "System",        color: "text-stone-600",   bg: "bg-stone-100" },
+  { href: "/admin/users",         icon: Users,      key: "users",         color: "text-indigo-600",  bg: "bg-indigo-50" },
+  { href: "/admin/families",      icon: TreePine,   key: "families",      color: "text-green-600",   bg: "bg-green-50" },
+  { href: "/admin/bots",          icon: Bot,        key: "bots",          color: "text-orange-600",  bg: "bg-orange-50" },
+  { href: "/admin/kinship-terms", icon: Languages,  key: "kinshipTerms",  color: "text-teal-600",   bg: "bg-teal-50" },
+  { href: "/admin/analytics",     icon: BarChart3,  key: "analytics",     color: "text-purple-600",  bg: "bg-purple-50" },
+  { href: "/admin/subscriptions", icon: CreditCard, key: "subscriptions", color: "text-blue-600",    bg: "bg-blue-50" },
+  { href: "/admin/ai-settings",   icon: Cpu,        key: "aiSettings",    color: "text-amber-600",   bg: "bg-amber-50" },
+  { href: "/admin/reminder-logs", icon: Bell,       key: "reminders",     color: "text-rose-600",    bg: "bg-rose-50" },
+  { href: "/admin/admin-units",   icon: MapPin,     key: "adminUnits",    color: "text-amber-600",   bg: "bg-amber-50" },
+  { href: "/admin/privacy",       icon: Shield,     key: "privacy",       color: "text-indigo-600",  bg: "bg-indigo-50" },
+  { href: "/admin/system-settings", icon: Settings, key: "system",        color: "text-stone-600",   bg: "bg-stone-100" },
 ];
 
 export default async function AdminDashboardPage() {
+  const t = await getTranslations("admin");
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -167,30 +167,30 @@ export default async function AdminDashboardPage() {
     <div className="max-w-5xl mx-auto space-y-8 px-4 sm:px-6 py-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-serif font-bold text-stone-900">Super Admin</h1>
-        <p className="text-sm text-stone-500 mt-1">Quản lý hệ thống Gia Phả OS</p>
+        <h1 className="text-2xl font-serif font-bold text-stone-900">{t("dashboard.title")}</h1>
+        <p className="text-sm text-stone-500 mt-1">{t("dashboard.description")}</p>
       </div>
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard
-          label="Active Users"
+          label={t("dashboard.stats.activeUsers")}
           value={activeUsers}
-          delta={newThisMonth > 0 ? String(newThisMonth) : undefined}
+          delta={newThisMonth > 0 ? t("dashboard.stats.newThisMonth", { count: newThisMonth }) : undefined}
           accent="blue"
         />
 
         <StatCard
-          label="Families"
+          label={t("dashboard.stats.families")}
           value={activeFamilies.length}
-          sub={`${totalPersons.toLocaleString()} persons total`}
+          sub={t("dashboard.stats.personsTotal", { count: totalPersons })}
           accent="green"
         />
 
         <StatCard
-          label="AI Quota"
+          label={t("dashboard.stats.aiQuota")}
           value={`${quotaPct}%`}
-          sub={`${totalUsed.toLocaleString()} / ${totalLimit.toLocaleString()} requests`}
+          sub={t("dashboard.stats.requests", { used: totalUsed, limit: totalLimit })}
           accent={quotaPct >= 90 ? "red" : "amber"}
         >
           <div className="h-2 rounded-full bg-stone-100 overflow-hidden mt-1">
@@ -202,9 +202,9 @@ export default async function AdminDashboardPage() {
         </StatCard>
 
         <StatCard
-          label="Reminders (30d)"
+          label={t("dashboard.stats.reminders")}
           value={`${successRate}%`}
-          sub={`${failedThisWeek} failures this week`}
+          sub={t("dashboard.stats.failuresThisWeek", { count: failedThisWeek })}
           accent={failedThisWeek > 5 ? "red" : "green"}
         />
       </div>
@@ -212,14 +212,14 @@ export default async function AdminDashboardPage() {
       {/* AI Usage Mini Bar Chart */}
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
         <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3">
-          AI Requests — Last 7 Days
+          {t("dashboard.aiRequestsLast7Days")}
         </p>
         <MiniBarChart bars={miniBarData} />
       </div>
 
       {/* Navigation Grid */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {NAV_LINKS.map(({ href, icon: Icon, label, color, bg }) => (
+        {NAV_LINKS.map(({ href, icon: Icon, key, color, bg }) => (
           <Link
             key={href}
             href={href}
@@ -229,7 +229,7 @@ export default async function AdminDashboardPage() {
               <Icon className={`size-4 ${color}`} />
             </div>
             <span className="text-sm font-medium text-stone-800 group-hover:text-amber-700 transition-colors flex-1">
-              {label}
+              {t(`dashboard.navigation.${key}`)}
             </span>
             <ChevronRight className="size-3.5 text-stone-400 group-hover:text-amber-500 shrink-0" />
           </Link>

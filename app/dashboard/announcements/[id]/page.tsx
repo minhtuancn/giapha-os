@@ -11,12 +11,14 @@ import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
 import { Pin, Calendar, AlignLeft, Info, User } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function AnnouncementDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("announcementDetail");
   const profile = await getProfile();
   if (!profile) {
     redirect("/dashboard");
@@ -53,8 +55,8 @@ export default async function AnnouncementDetailPage({
   const isExpired = announcement.expires_at && new Date(announcement.expires_at) < new Date();
 
   const breadcrumbItems = [
-    { label: "Trang chủ", href: "/dashboard" },
-    { label: "Thông báo" }
+    { label: t("home"), href: "/dashboard" },
+    { label: t("breadcrumb") }
   ];
 
   const formattedCreatedAt = formatDateSync(announcement.created_at, settings);
@@ -71,7 +73,7 @@ export default async function AnnouncementDetailPage({
 
       <DetailHeader
         title={announcement.title}
-        subtitle="Thông báo dòng họ"
+        subtitle={t("subtitle")}
         canEdit={canEdit}
         editHref={`/dashboard/settings`}
         backHref="/dashboard"
@@ -80,12 +82,12 @@ export default async function AnnouncementDetailPage({
             {announcement.is_pinned && (
               <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200">
                 <Pin className="w-3 h-3 fill-amber-500" />
-                Ghim
+                {t("pinned")}
               </span>
             )}
             {isExpired && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-red-50 text-red-700 border-red-200">
-                Hết hạn
+                {t("expired")}
               </span>
             )}
           </div>
@@ -94,17 +96,17 @@ export default async function AnnouncementDetailPage({
 
       <div className="space-y-6">
         <DetailSection
-          title="Nội dung thông báo"
+          title={t("contentInfo")}
           icon={<Info className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1">
             <DetailField
-              label="Tiêu đề"
+              label={t("title")}
               value={announcement.title}
               colSpan={2}
             />
             <DetailField
-              label="Nội dung"
+              label={t("content")}
               value={
                 <div className="prose prose-sm max-w-none dark:prose-invert">
                   {announcement.content ? (
@@ -114,7 +116,7 @@ export default async function AnnouncementDetailPage({
                       </p>
                     ))
                   ) : (
-                    <span className="text-stone-400 italic">Không có nội dung</span>
+                    <span className="text-stone-400 italic">{t("emptyContent")}</span>
                   )}
                 </div>
               }
@@ -125,12 +127,12 @@ export default async function AnnouncementDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Thông tin bổ sung"
+          title={t("additionalInfo")}
           icon={<Calendar className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Người đăng"
+              label={t("author")}
               value={
                 announcement.created_by ? (
                   <Link
@@ -140,35 +142,35 @@ export default async function AnnouncementDetailPage({
                     {creatorName || announcement.created_by}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">Hệ thống</span>
+                  <span className="text-stone-400 italic">{t("system")}</span>
                 )
               }
               icon={<User className="w-4 h-4" />}
             />
             <DetailField
-              label="Ngày đăng"
+              label={t("postedAt")}
               value={formattedCreatedAt}
               icon={<Calendar className="w-4 h-4" />}
             />
             <DetailField
-              label="Ngày hết hạn"
+              label={t("expiresAt")}
               value={formattedExpiresAt}
               icon={<Calendar className="w-4 h-4" />}
             />
             <DetailField
-              label="Cập nhật cuối"
+              label={t("updatedAt")}
               value={formattedUpdatedAt}
             />
           </div>
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("systemInfo")}
           icon={<Calendar className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="ID Thông báo"
+              label={t("id")}
               value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{announcement.id}</code>}
               colSpan={2}
             />

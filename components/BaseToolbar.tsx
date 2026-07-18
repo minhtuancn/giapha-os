@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Filter } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDashboard } from "./DashboardContext";
@@ -31,6 +32,7 @@ export default function BaseToolbar({
   setHideFemales,
   children,
 }: BaseToolbarProps) {
+  const t = useTranslations("tree");
   const { showAvatar, setShowAvatar, verticalName, setVerticalName } = useDashboard();
   const [showFilters, setShowFilters] = useState(false);
   const filtersRef = useRef<HTMLDivElement>(null);
@@ -82,7 +84,7 @@ export default function BaseToolbar({
           }`}
         >
           <Filter className="size-4" />
-          <span className="hidden sm:inline">Hiển thị</span>
+          <span className="hidden sm:inline">{t("toolbar.display")}</span>
         </button>
 
         <AnimatePresence>
@@ -95,7 +97,7 @@ export default function BaseToolbar({
               className="absolute top-full right-0 mt-2 w-48 bg-white/95 dark:bg-stone-800/95 backdrop-blur-xl shadow-xl border border-stone-200/60 dark:border-stone-700 rounded-2xl p-4 flex flex-col gap-3 z-50"
             >
               <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                HIỂN THỊ
+                {t("toolbar.displayOptions")}
               </div>
               <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
                 <input
@@ -104,7 +106,7 @@ export default function BaseToolbar({
                   onChange={(e) => setShowAvatar(!e.target.checked)}
                   className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                 />
-                Tối giản
+                {t("toolbar.minimal")}
               </label>
               <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
                 <input
@@ -113,12 +115,12 @@ export default function BaseToolbar({
                   onChange={(e) => setVerticalName(e.target.checked)}
                   className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                 />
-                Tên dọc
+                {t("toolbar.verticalName")}
               </label>
 
               <div className="h-px w-full bg-stone-100 my-1 font-bold text-stone-400 uppercase tracking-wider flex items-center gap-2"></div>
               <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                LỌC DỮ LIỆU
+                {t("toolbar.dataFilters")}
               </div>
               <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
                 <input
@@ -127,7 +129,7 @@ export default function BaseToolbar({
                   onChange={(e) => setHideRes(e.target.checked)}
                   className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                 />
-                Ẩn rể
+                {t("toolbar.hideInLawMale")}
               </label>
               <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
                 <input
@@ -136,7 +138,7 @@ export default function BaseToolbar({
                   onChange={(e) => setHideDau(e.target.checked)}
                   className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                 />
-                Ẩn dâu
+                {t("toolbar.hideInLawFemale")}
               </label>
               <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
                 <input
@@ -145,7 +147,7 @@ export default function BaseToolbar({
                   onChange={(e) => setHideMales(e.target.checked)}
                   className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                 />
-                Ẩn nam
+                {t("toolbar.hideMale")}
               </label>
               <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
                 <input
@@ -164,11 +166,11 @@ export default function BaseToolbar({
                   }}
                   className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                 />
-                Ẩn nữ
+                {t("toolbar.hideFemale")}
               </label>
               {hideFemales && (
                 <p className="text-xs text-stone-400 ml-6 -mt-1">
-                  Chỉ hiện nam (đinh) trong họ
+                  {t("toolbar.maleOnlyHint")}
                 </p>
               )}
             </motion.div>

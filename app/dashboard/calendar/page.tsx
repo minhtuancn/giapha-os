@@ -2,29 +2,32 @@ import GioHoangDao from '@/components/calendar/GioHoangDao'
 import NgayTotCalendar from '@/components/calendar/NgayTotCalendar'
 import TuoiHopPanel from '@/components/calendar/TuoiHopPanel'
 import NguHanhPanel from '@/components/calendar/NguHanhPanel'
+import { getTranslations } from 'next-intl/server'
 
-export default function CalendarPage() {
+export default async function CalendarPage() {
+  const t = await getTranslations('calendarTools')
+
   return (
     <div className="max-w-5xl mx-auto py-6 space-y-8">
-      <h1 className="text-2xl font-bold">Chọn Ngày Tốt</h1>
+      <h1 className="text-2xl font-bold">{t('title')}</h1>
 
       <section>
-        <h2 className="text-lg font-semibold mb-3">🕐 Giờ Hoàng Đạo</h2>
+        <h2 className="text-lg font-semibold mb-3">🕐 {t('auspiciousHoursSection')}</h2>
         <GioHoangDao />
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold mb-3">📅 Đánh giá ngày</h2>
+        <h2 className="text-lg font-semibold mb-3">📅 {t('dayAssessmentSection')}</h2>
         <NgayTotCalendar />
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold mb-3">🤝 Tuổi hợp / xung</h2>
+        <h2 className="text-lg font-semibold mb-3">🤝 {t('zodiacCompatibilitySection')}</h2>
         <TuoiHopPanel />
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold mb-3">🌿 Ngũ Hành tương sinh / tương khắc</h2>
+        <h2 className="text-lg font-semibold mb-3">🌿 {t('fiveElementsSection')}</h2>
         <NguHanhPanel />
       </section>
     </div>

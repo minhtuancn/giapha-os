@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface CustomEventModalProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ export default function CustomEventModal({
   onSuccess,
   eventToEdit,
 }: CustomEventModalProps) {
+  const t = useTranslations("customEvents");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,7 +101,7 @@ export default function CustomEventModal({
       }
 
       if (response.error) {
-        throw new Error(response.error.message || "Đã xảy ra lỗi khi lưu sự kiện.");
+        throw new Error(response.error.message || t("saveError"));
       }
 
       onSuccess();
@@ -107,9 +109,9 @@ export default function CustomEventModal({
     } catch (err) {
       console.error(err);
       if (err instanceof Error) {
-        setError(err.message || "Đã xảy ra lỗi khi lưu sự kiện.");
+        setError(err.message || t("saveError"));
       } else {
-        setError("Đã xảy ra lỗi khi lưu sự kiện.");
+        setError(t("saveError"));
       }
     } finally {
       setLoading(false);
@@ -118,7 +120,7 @@ export default function CustomEventModal({
 
   const handleDelete = async () => {
     if (!eventToEdit) return;
-    if (!window.confirm("Bạn có chắc chắn muốn xoá sự kiện này?")) return;
+    if (!window.confirm(t("deleteConfirmation"))) return;
 
     setLoading(true);
     setError(null);
@@ -126,7 +128,7 @@ export default function CustomEventModal({
       const response = await apiClient.delete(`/api/v1/events/${eventToEdit.id}`);
 
       if (response.error) {
-        throw new Error(response.error.message || "Đã xảy ra lỗi khi xoá sự kiện.");
+        throw new Error(response.error.message || t("deleteError"));
       }
 
       onSuccess();
@@ -134,9 +136,9 @@ export default function CustomEventModal({
     } catch (err) {
       console.error(err);
       if (err instanceof Error) {
-        setError(err.message || "Đã xảy ra lỗi khi xoá sự kiện.");
+        setError(err.message || t("deleteError"));
       } else {
-        setError("Đã xảy ra lỗi khi xoá sự kiện.");
+        setError(t("deleteError"));
       }
     } finally {
       setLoading(false);
@@ -182,7 +184,7 @@ export default function CustomEventModal({
                 type="button"
                 onClick={onClose}
                 className="size-10 flex items-center justify-center bg-stone-100/80 text-stone-600 rounded-full hover:bg-stone-200 hover:text-stone-900 shadow-sm border border-stone-200/50 transition-colors"
-                aria-label="Đóng"
+                aria-label={t("close")}
               >
                 <X className="size-5" />
               </button>
@@ -190,7 +192,7 @@ export default function CustomEventModal({
 
             <div className="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-8 pt-16 pb-8">
               <h2 className="text-xl font-serif font-bold text-stone-800 dark:text-stone-100 mb-6">
-                {eventToEdit ? "Sửa Sự Kiện" : "Thêm Sự Kiện Tuỳ Chỉnh"}
+                {eventToEdit ? t("editTitle") : t("createTitle")}
               </h2>
 
               <AnimatePresence>
@@ -216,13 +218,13 @@ export default function CustomEventModal({
                 >
                   <div>
                     <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                      Tên sự kiện <span className="text-red-500">*</span>
+                      {t("name")} <span className="text-red-500">*</span>
                     </label>
                     <input
                       required
                       type="text"
                       className={inputClasses}
-                      placeholder="VD: Lễ Tảo Mộ Kỷ Tỵ"
+                      placeholder={t("namePlaceholder")}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                     />
@@ -238,51 +240,51 @@ export default function CustomEventModal({
                         className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                       />
                       <Moon className="size-4 text-indigo-500" />
-                      Ngày âm lịch (lặp lại hàng năm)
+                      {t("repeatLunar")}
                     </label>
                   </div>
 
                   {isLunar ? (
                     <div>
                       <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                        Ngày âm lịch <span className="text-red-500">*</span>
+                        {t("lunarDate")} <span className="text-red-500">*</span>
                       </label>
                       <div className="flex gap-3">
                         <div className="flex-1">
-                          <label className="block text-xs text-stone-500 mb-1">Tháng ÂL (1–12)</label>
+                          <label className="block text-xs text-stone-500 mb-1">{t("lunarMonth")}</label>
                           <input
                             required={isLunar}
                             type="number"
                             min={1}
                             max={12}
                             className={inputClasses}
-                            placeholder="Tháng"
+                            placeholder={t("month")}
                             value={lunarMonth}
                             onChange={(e) => setLunarMonth(e.target.value)}
                           />
                         </div>
                         <div className="flex-1">
-                          <label className="block text-xs text-stone-500 mb-1">Ngày ÂL (1–30)</label>
+                          <label className="block text-xs text-stone-500 mb-1">{t("lunarDay")}</label>
                           <input
                             required={isLunar}
                             type="number"
                             min={1}
                             max={30}
                             className={inputClasses}
-                            placeholder="Ngày"
+                            placeholder={t("day")}
                             value={lunarDay}
                             onChange={(e) => setLunarDay(e.target.value)}
                           />
                         </div>
                       </div>
                       <p className="text-xs text-stone-400 mt-1.5">
-                        Sự kiện sẽ tự động tính ngày dương lịch tương ứng mỗi năm.
+                        {t("lunarDateHelp")}
                       </p>
                     </div>
                   ) : (
                     <div>
                       <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                        Ngày diễn ra (Dương lịch){" "}
+                        {t("solarDate")}{" "}
                         <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
@@ -300,14 +302,14 @@ export default function CustomEventModal({
 
                   <div>
                     <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                      Địa điểm
+                      {t("location")}
                     </label>
                     <div className="relative">
                       <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                       <input
                         type="text"
                         className={`${inputClasses} pl-11`}
-                        placeholder="VD: Khu lăng mộ dòng họ"
+                        placeholder={t("locationPlaceholder")}
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                       />
@@ -316,14 +318,14 @@ export default function CustomEventModal({
 
                   <div>
                     <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                      Nội dung chi tiết
+                      {t("details")}
                     </label>
                     <div className="relative">
                       <AlignLeft className="absolute left-4 top-4 size-4 text-stone-400" />
                       <textarea
                         rows={3}
                         className={`${inputClasses} pl-11 resize-none custom-scrollbar`}
-                        placeholder="Ghi chú thêm về sự kiện..."
+                        placeholder={t("detailsPlaceholder")}
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
                       />
@@ -345,7 +347,7 @@ export default function CustomEventModal({
                       disabled={loading}
                       className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors disabled:opacity-50 border border-rose-200/50"
                     >
-                      Xoá sự kiện
+                      {t("delete")}
                     </button>
                   ) : (
                     <div /> /* Empty div to push right buttons to end */
@@ -358,7 +360,7 @@ export default function CustomEventModal({
                       disabled={loading}
                       className="btn"
                     >
-                      Huỷ bỏ
+                      {t("cancel")}
                     </button>
                     <button
                       type="submit"
@@ -366,7 +368,7 @@ export default function CustomEventModal({
                       className="btn-primary"
                     >
                       {loading && <Loader2 className="size-4 animate-spin" />}
-                      {loading ? "Đang lưu..." : "Lưu sự kiện"}
+                      {loading ? t("saving") : t("save")}
                     </button>
                   </div>
                 </motion.div>

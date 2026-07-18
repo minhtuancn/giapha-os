@@ -11,6 +11,7 @@ import config from "@/app/config";
 import { AdminUserData, UserRole } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { Trash } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 interface PersonOption {
@@ -36,6 +37,8 @@ export default function AdminUserList({
   currentUserId,
   persons = [],
 }: AdminUserListProps) {
+  const t = useTranslations("admin");
+  const locale = useLocale();
   const [users, setUsers] = useState<AdminUserData[]>(initialUsers);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -60,7 +63,7 @@ export default function AdminUserList({
   const handleRoleChange = async (userId: string, newRole: UserRole) => {
     if (isDemo) {
       showNotification(
-        "Đây là tài khoản demo cho mọi người sử dụng, vui lòng không thay đổi thông tin này.",
+        t("users.demoAccountLocked"),
         "info",
       );
       return;
@@ -77,12 +80,12 @@ export default function AdminUserList({
       setUsers(
         users.map((u) => (u.id === userId ? { ...u, role: newRole } : u)),
       );
-      showNotification("Đã cập nhật vai trò người dùng thành công.", "success");
+      showNotification(t("users.roleUpdateSuccess"), "success");
     } catch (error: unknown) {
       const msg =
         error instanceof Error
           ? error.message
-          : "Lỗi không xác định khi đổi quyền";
+          : t("users.roleUpdateError");
       showNotification(msg, "error");
     } finally {
       setLoadingId(null);
@@ -92,7 +95,7 @@ export default function AdminUserList({
   const handleStatusChange = async (userId: string, newStatus: boolean) => {
     if (isDemo) {
       showNotification(
-        "Đây là tài khoản demo cho mọi người sử dụng, vui lòng không thay đổi thông tin này.",
+        t("users.demoAccountLocked"),
         "info",
       );
       return;
@@ -112,14 +115,14 @@ export default function AdminUserList({
         ),
       );
       showNotification(
-        `Đã ${newStatus ? "duyệt" : "khoá"} người dùng thành công.`,
+        t(newStatus ? "users.approveSuccess" : "users.lockSuccess"),
         "success",
       );
     } catch (error: unknown) {
       const msg =
         error instanceof Error
           ? error.message
-          : "Lỗi không xác định khi đổi trạng thái";
+          : t("users.statusUpdateError");
       showNotification(msg, "error");
     } finally {
       setLoadingId(null);
@@ -129,14 +132,14 @@ export default function AdminUserList({
   const handleDelete = async (userId: string) => {
     if (isDemo) {
       showNotification(
-        "Đây là tài khoản demo cho mọi người sử dụng, vui lòng không thay đổi thông tin này.",
+        t("users.demoAccountLocked"),
         "info",
       );
       return;
     }
     if (
       !confirm(
-        "Bạn có chắc chắn muốn xóa user này khỏi hệ thống vĩnh viễn không?",
+        t("users.deleteConfirm"),
       )
     )
       return;
@@ -150,12 +153,12 @@ export default function AdminUserList({
       }
 
       setUsers(users.filter((u) => u.id !== userId));
-      showNotification("Đã xóa người dùng thành công.", "success");
+      showNotification(t("users.deleteSuccess"), "success");
     } catch (error: unknown) {
       const msg =
         error instanceof Error
           ? error.message
-          : "Lỗi không xác định khi xoá user";
+          : t("users.deleteError");
       showNotification(msg, "error");
     } finally {
       setLoadingId(null);
@@ -168,9 +171,9 @@ export default function AdminUserList({
       const result = await linkUserToPerson(userId, personId);
       if (result?.error) { showNotification(result.error, "error"); return; }
       setUsers(users.map((u) => u.id === userId ? { ...u, linked_person_id: personId } : u));
-      showNotification(personId ? "Đã liên kết thành công." : "Đã bỏ liên kết.", "success");
+      showNotification(t(personId ? "users.linkSuccess" : "users.unlinkSuccess"), "success");
     } catch (error: unknown) {
-      showNotification(error instanceof Error ? error.message : "Lỗi không xác định", "error");
+      showNotification(error instanceof Error ? error.message : t("common.unknownError"), "error");
     } finally {
       setLoadingId(null);
     }
@@ -180,7 +183,7 @@ export default function AdminUserList({
     e.preventDefault();
     if (isDemo) {
       showNotification(
-        "Đây là trang demo, chức năng tạo người dùng bị hạn chế.",
+        t("users.demoCreateRestricted"),
         "info",
       );
       setIsCreateModalOpen(false);
@@ -197,7 +200,7 @@ export default function AdminUserList({
       }
 
       showNotification(
-        "Tạo người dùng thành công! Họ có thể đăng nhập ngay bây giờ.",
+        t("users.createSuccess"),
         "success",
       );
       setIsCreateModalOpen(false);
@@ -206,7 +209,7 @@ export default function AdminUserList({
       const msg =
         error instanceof Error
           ? error.message
-          : "Lỗi không xác định khi tạo user";
+          : t("users.createError");
       showNotification(msg, "error");
     } finally {
       setIsCreating(false);
@@ -297,7 +300,7 @@ export default function AdminUserList({
               d="M12 4v16m8-8H4"
             />
           </svg>
-          Thêm người dùng
+          {t("users.add")}
         </button>
       </div>
 
@@ -310,19 +313,19 @@ export default function AdminUserList({
                   Email
                 </th>
                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
-                  Vai trò
+                  {t("users.role")}
                 </th>
                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
-                  Trạng thái
+                  {t("users.statusLabel")}
                 </th>
                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
-                  Ngày tạo
+                  {t("users.createdAt")}
                 </th>
                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
-                  Thành viên liên kết
+                  {t("users.linkedMember")}
                 </th>
                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs text-right">
-                  Thao tác
+                  {t("common.actions")}
                 </th>
               </tr>
             </thead>
@@ -357,9 +360,9 @@ export default function AdminUserList({
                         disabled={loadingId === user.id}
                         className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none"
                       >
-                        <option value="admin">Admin</option>
-                        <option value="editor">Editor</option>
-                        <option value="member">Member</option>
+                        <option value="admin">{t("users.roles.admin")}</option>
+                        <option value="editor">{t("users.roles.editor")}</option>
+                        <option value="member">{t("users.roles.member")}</option>
                       </select>
                     )}
                   </td>
@@ -383,16 +386,16 @@ export default function AdminUserList({
                       title={
                         user.id !== currentUserId
                           ? user.is_active
-                            ? "Nhấn để khoá"
-                            : "Nhấn để duyệt"
-                          : "Không thể thay đổi trạng thái của chính bạn"
+                            ? t("users.clickToLock")
+                            : t("users.clickToApprove")
+                          : t("users.cannotChangeOwnStatus")
                       }
                     >
-                      {user.is_active ? "Đã duyệt" : "Chờ duyệt"}
+                      {t(user.is_active ? "users.active" : "users.pending")}
                     </button>
                   </td>
                   <td className="px-6 py-4 text-stone-500 dark:text-stone-400">
-                    {new Date(user.created_at).toLocaleDateString("vi-VN")}
+                    {new Date(user.created_at).toLocaleDateString(locale)}
                   </td>
                   <td className="px-6 py-4">
                     {persons.length > 0 ? (
@@ -402,10 +405,10 @@ export default function AdminUserList({
                         disabled={loadingId === user.id}
                         className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none max-w-[180px]"
                       >
-                        <option value="">— Chưa liên kết —</option>
+                        <option value="">{t("users.notLinked")}</option>
                         {persons.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {p.full_name}{p.birth_year ? ` (${p.birth_year})` : ""}{p.generation != null ? ` Đ${p.generation}` : ""}
+                            {p.full_name}{p.birth_year ? ` (${p.birth_year})` : ""}{p.generation != null ? ` ${t("users.generation", { generation: p.generation })}` : ""}
                           </option>
                         ))}
                       </select>
@@ -417,7 +420,7 @@ export default function AdminUserList({
                     {user.id !== currentUserId && (
                       <div className="flex justify-end items-center gap-2">
                         <button
-                          title="Xoá người dùng"
+                          title={t("users.delete")}
                           disabled={loadingId === user.id}
                           onClick={() => handleDelete(user.id)}
                           className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
@@ -427,7 +430,7 @@ export default function AdminUserList({
                       </div>
                     )}
                     {user.id === currentUserId && (
-                      <span className="text-stone-400 italic text-xs">Bạn</span>
+                      <span className="text-stone-400 italic text-xs">{t("users.you")}</span>
                     )}
                   </td>
                 </tr>
@@ -438,7 +441,7 @@ export default function AdminUserList({
                     colSpan={4}
                     className="px-6 py-8 text-center text-stone-500 dark:text-stone-400"
                   >
-                    Không tìm thấy người dùng nào.
+                    {t("users.empty")}
                   </td>
                 </tr>
               )}
@@ -453,7 +456,7 @@ export default function AdminUserList({
           <div className="bg-white/95 dark:bg-stone-800/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-stone-200/60 dark:border-stone-700/60 w-full max-w-md overflow-hidden transform transition-all">
             <div className="px-6 py-5 border-b border-stone-100/80 flex justify-between items-center bg-stone-50/50">
               <h3 className="text-xl font-serif font-bold text-stone-800">
-                Tạo Người Dùng Mới
+                {t("users.createTitle")}
               </h3>
               <button
                 onClick={() => setIsCreateModalOpen(false)}
@@ -492,7 +495,7 @@ export default function AdminUserList({
 
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-                    Mật khẩu <span className="text-red-500">*</span>
+                    {t("users.password")} <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="password"
@@ -500,36 +503,36 @@ export default function AdminUserList({
                     required
                     minLength={6}
                     className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
-                    placeholder="Ít nhất 6 ký tự"
+                    placeholder={t("users.passwordPlaceholder")}
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-                    Vai trò
+                    {t("users.role")}
                   </label>
                   <select
                     name="role"
                     className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
                     defaultValue="member"
                   >
-                    <option value="member">Thành viên (Member)</option>
-                    <option value="editor">Biên tập (Editor)</option>
-                    <option value="admin">Quản trị viên (Admin)</option>
+                    <option value="member">{t("users.roles.member")}</option>
+                    <option value="editor">{t("users.roles.editor")}</option>
+                    <option value="admin">{t("users.roles.admin")}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-                    Trạng thái
+                    {t("users.statusLabel")}
                   </label>
                   <select
                     name="is_active"
                     className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
                     defaultValue="true"
                   >
-                    <option value="true">Đã duyệt (Active)</option>
-                    <option value="false">Chờ duyệt (Pending)</option>
+                    <option value="true">{t("users.active")}</option>
+                    <option value="false">{t("users.pending")}</option>
                   </select>
                 </div>
               </div>
@@ -540,14 +543,14 @@ export default function AdminUserList({
                   onClick={() => setIsCreateModalOpen(false)}
                   className="btn"
                 >
-                  Hủy
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={isCreating}
                   className="btn-primary"
                 >
-                  {isCreating ? "Đang tạo..." : "Tạo người dùng"}
+                  {t(isCreating ? "users.create.creating" : "users.create.submit")}
                 </button>
               </div>
             </form>

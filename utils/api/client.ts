@@ -16,6 +16,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 interface ApiErrorResponse {
   error: string;
   message: string;
+  code?: string;
   status?: number;
 }
 
@@ -23,6 +24,22 @@ interface ApiResponse<T> {
   data?: T;
   error?: ApiErrorResponse;
   status: number;
+}
+
+/**
+ * Normalize any API error response into ApiErrorResponse
+ */
+function normalizeError(data: any, status: number): ApiErrorResponse {
+  const errData = data?.error || data;
+  if (typeof errData === 'string') {
+    return { error: errData, message: errData, code: data?.code, status };
+  }
+  return {
+    error: errData?.message || errData?.error || 'Request failed',
+    message: errData?.message || errData?.error || 'Request failed',
+    code: errData?.code || data?.code,
+    status,
+  };
 }
 
 class ApiClient {
@@ -171,7 +188,7 @@ class ApiClient {
 
       if (!response.ok) {
         return {
-          error: data?.error || 'Request failed',
+          error: normalizeError(data, response.status),
           status: response.status,
         };
       }
@@ -211,7 +228,7 @@ class ApiClient {
 
       if (!response.ok) {
         return {
-          error: data?.error || 'Request failed',
+          error: normalizeError(data, response.status),
           status: response.status,
         };
       }
@@ -251,7 +268,7 @@ class ApiClient {
 
       if (!response.ok) {
         return {
-          error: data?.error || 'Request failed',
+          error: normalizeError(data, response.status),
           status: response.status,
         };
       }
@@ -286,7 +303,7 @@ class ApiClient {
 
       if (!response.ok) {
         return {
-          error: data?.error || 'Request failed',
+          error: normalizeError(data, response.status),
           status: response.status,
         };
       }
@@ -326,7 +343,7 @@ class ApiClient {
 
       if (!response.ok) {
         return {
-          error: data?.error || 'Request failed',
+          error: normalizeError(data, response.status),
           status: response.status,
         };
       }

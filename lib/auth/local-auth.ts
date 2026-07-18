@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db";
 const JWT_SECRET_KEY = new TextEncoder().encode(
   process.env.JWT_SECRET || "local-dev-secret-change-in-production"
 );
-const ACCESS_TOKEN_EXPIRY = "15m";
+const ACCESS_TOKEN_EXPIRY = "7d";
 const REFRESH_TOKEN_EXPIRY_DAYS = 30;
 const BCRYPT_ROUNDS = 12;
 
@@ -146,10 +146,14 @@ export class LocalAuthProvider implements AuthProvider {
 
   async refreshToken(refreshToken: string): Promise<AuthResult> {
     const db = getDb();
+
+    // Load all non-expired, non-revoked refresh tokens (limit to avoid O(n) bcrypt on large tables)
     const { data: tokens } = await db
       .from("refresh_tokens")
       .select("id, user_id, token_hash, expires_at, revoked_at")
       .is("revoked_at", null)
+      .gt("expires_at", new Date().toISOString())
+      .limit(100)
       .execute();
 
     if (!tokens?.length) return { error: "Invalid refresh token" };

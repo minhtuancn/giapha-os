@@ -52,6 +52,21 @@ function setupDbFrom(handlers: Record<string, any>) {
     // default no-op
     return {
       select: jest.fn().mockReturnValue({
+        is: jest.fn().mockReturnValue({
+          gt: jest.fn().mockReturnValue({
+            limit: jest.fn().mockReturnValue({
+              single: jest.fn().mockResolvedValue({ data: null, error: undefined }),
+              execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+            }),
+            single: jest.fn().mockResolvedValue({ data: null, error: undefined }),
+            execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+          }),
+          eq: jest.fn().mockReturnValue({
+            single: jest.fn().mockResolvedValue({ data: null, error: undefined }),
+            execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+          }),
+          execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+        }),
         eq: jest.fn().mockReturnValue({
           single: jest.fn().mockResolvedValue({ data: null, error: undefined }),
           execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
@@ -366,15 +381,19 @@ describe("LocalAuthProvider", () => {
 
       const selectMock = jest.fn().mockReturnValue({
         is: jest.fn().mockReturnValue({
-          execute: jest.fn().mockResolvedValue({
-            data: [{
-              id: "rt1",
-              user_id: "u1",
-              token_hash: refreshHash,
-              expires_at: futureDate.toISOString(),
-              revoked_at: null,
-            }],
-            error: undefined,
+          gt: jest.fn().mockReturnValue({
+            limit: jest.fn().mockReturnValue({
+              execute: jest.fn().mockResolvedValue({
+                data: [{
+                  id: "rt1",
+                  user_id: "u1",
+                  token_hash: refreshHash,
+                  expires_at: futureDate.toISOString(),
+                  revoked_at: null,
+                }],
+                error: undefined,
+              }),
+            }),
           }),
         }),
       });
@@ -437,15 +456,19 @@ describe("LocalAuthProvider", () => {
         "refresh_tokens": {
           select: jest.fn().mockReturnValue({
             is: jest.fn().mockReturnValue({
-              execute: jest.fn().mockResolvedValue({
-                data: [{
-                  id: "rt1",
-                  user_id: "u1",
-                  token_hash: refreshHash,
-                  expires_at: futureDate.toISOString(),
-                  revoked_at: null,
-                }],
-                error: undefined,
+              gt: jest.fn().mockReturnValue({
+                limit: jest.fn().mockReturnValue({
+                  execute: jest.fn().mockResolvedValue({
+                    data: [{
+                      id: "rt1",
+                      user_id: "u1",
+                      token_hash: refreshHash,
+                      expires_at: futureDate.toISOString(),
+                      revoked_at: null,
+                    }],
+                    error: undefined,
+                  }),
+                }),
               }),
             }),
           }),
@@ -483,15 +506,19 @@ describe("LocalAuthProvider", () => {
         "refresh_tokens": {
           select: jest.fn().mockReturnValue({
             is: jest.fn().mockReturnValue({
-              execute: jest.fn().mockResolvedValue({
-                data: [{
-                  id: "rt1",
-                  user_id: "u1",
-                  token_hash: refreshHash,
-                  expires_at: futureDate.toISOString(),
-                  revoked_at: null,
-                }],
-                error: undefined,
+              gt: jest.fn().mockReturnValue({
+                limit: jest.fn().mockReturnValue({
+                  execute: jest.fn().mockResolvedValue({
+                    data: [{
+                      id: "rt1",
+                      user_id: "u1",
+                      token_hash: refreshHash,
+                      expires_at: futureDate.toISOString(),
+                      revoked_at: null,
+                    }],
+                    error: undefined,
+                  }),
+                }),
               }),
             }),
           }),
@@ -526,7 +553,11 @@ describe("LocalAuthProvider", () => {
         "refresh_tokens": {
           select: jest.fn().mockReturnValue({
             is: jest.fn().mockReturnValue({
-              execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+              gt: jest.fn().mockReturnValue({
+                limit: jest.fn().mockReturnValue({
+                  execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+                }),
+              }),
             }),
           }),
         },
@@ -546,15 +577,19 @@ describe("LocalAuthProvider", () => {
         "refresh_tokens": {
           select: jest.fn().mockReturnValue({
             is: jest.fn().mockReturnValue({
-              execute: jest.fn().mockResolvedValue({
-                data: [{
-                  id: "rt1",
-                  user_id: "u1",
-                  token_hash: refreshHash,
-                  expires_at: pastDate.toISOString(),
-                  revoked_at: null,
-                }],
-                error: undefined,
+              gt: jest.fn().mockReturnValue({
+                limit: jest.fn().mockReturnValue({
+                  execute: jest.fn().mockResolvedValue({
+                    data: [{
+                      id: "rt1",
+                      user_id: "u1",
+                      token_hash: refreshHash,
+                      expires_at: pastDate.toISOString(),
+                      revoked_at: null,
+                    }],
+                    error: undefined,
+                  }),
+                }),
               }),
             }),
           }),
@@ -568,9 +603,11 @@ describe("LocalAuthProvider", () => {
     test("skips revoked tokens via SQL filter (is revoked_at null)", async () => {
       // Revoked tokens are excluded by the .is("revoked_at", null) SQL filter,
       // so the query returns no rows even if a revoked token hash matches.
-      const isMock = jest.fn().mockReturnValue({
+      const limitMock = jest.fn().mockReturnValue({
         execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
       });
+      const gtMock = jest.fn().mockReturnValue({ limit: limitMock });
+      const isMock = jest.fn().mockReturnValue({ gt: gtMock });
       const selectMock = jest.fn().mockReturnValue({ is: isMock });
 
       setupDbFrom({
@@ -596,15 +633,19 @@ describe("LocalAuthProvider", () => {
         "refresh_tokens": {
           select: jest.fn().mockReturnValue({
             is: jest.fn().mockReturnValue({
-              execute: jest.fn().mockResolvedValue({
-                data: [{
-                  id: "rt1",
-                  user_id: "u1",
-                  token_hash: refreshHash,
-                  expires_at: futureDate.toISOString(),
-                  revoked_at: null,
-                }],
-                error: undefined,
+              gt: jest.fn().mockReturnValue({
+                limit: jest.fn().mockReturnValue({
+                  execute: jest.fn().mockResolvedValue({
+                    data: [{
+                      id: "rt1",
+                      user_id: "u1",
+                      token_hash: refreshHash,
+                      expires_at: futureDate.toISOString(),
+                      revoked_at: null,
+                    }],
+                    error: undefined,
+                  }),
+                }),
               }),
             }),
           }),

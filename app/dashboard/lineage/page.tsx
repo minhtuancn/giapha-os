@@ -23,7 +23,7 @@ export default function LineagePage() {
         const meRes = await apiClient.get("/api/v1/me");
         const userRole = (meRes.data as any)?.profile?.role;
         if (userRole !== "admin") {
-          router.push("/dashboard");
+          setError("Bạn cần quyền Quản trị viên để truy cập trang này.");
           return;
         }
         setIsAdmin(true);

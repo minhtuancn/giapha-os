@@ -52,11 +52,11 @@ export default async function FamilyDashboardPage({ params }: Props) {
   const RoleIcon = ROLE_ICONS[membership.role]
 
   const navItems = [
-    { href: `/f/${slug}/dashboard/members`, icon: Users, label: 'Thành viên', desc: 'Quản lý nhân vật trong gia phả' },
-    { href: `/f/${slug}/dashboard/lineage`, icon: GitMerge, label: 'Cây gia phả', desc: 'Xem cây phả hệ đa thế hệ' },
-    { href: `/f/${slug}/dashboard/events`, icon: CalendarDays, label: 'Sự kiện', desc: 'Sinh nhật, ngày giỗ, lễ kỷ niệm' },
-    { href: `/f/${slug}/dashboard/map`, icon: Map, label: 'Bản đồ mộ phần', desc: 'Vị trí GPS các ngôi mộ' },
-    { href: `/f/${slug}/dashboard/settings`, icon: Settings, label: 'Cài đặt', desc: 'Bot, thông báo, quyền truy cập' },
+    { href: `/dashboard/members`, icon: Users, label: 'Thành viên', desc: 'Quản lý nhân vật trong gia phả' },
+    { href: `/dashboard/lineage`, icon: GitMerge, label: 'Cây gia phả', desc: 'Xem cây phả hệ đa thế hệ' },
+    { href: `/dashboard/events`, icon: CalendarDays, label: 'Sự kiện', desc: 'Sinh nhật, ngày giỗ, lễ kỷ niệm' },
+    { href: `/dashboard/map`, icon: Map, label: 'Bản đồ mộ phần', desc: 'Vị trí GPS các ngôi mộ' },
+    { href: `/dashboard/settings`, icon: Settings, label: 'Cài đặt', desc: 'Bot, thông báo, quyền truy cập' },
   ]
 
   return (

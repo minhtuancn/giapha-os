@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
-import * as crypto from "crypto";
 
 /**
  * @swagger
@@ -241,7 +240,7 @@ export async function POST(request: NextRequest) {
 
     const userRole = profile.role || "member";
 
-    // Use tokens from auth provider
+    // Use tokens from auth provider (signIn already stored a refresh token)
     const accessToken = authResult.accessToken;
     const refreshToken = authResult.refreshToken;
 
@@ -253,21 +252,6 @@ export async function POST(request: NextRequest) {
         },
         { status: 500, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
-    }
-
-    // Store refresh token in refresh_tokens table for rotation tracking
-    const { error: tokenError } = await db.from("refresh_tokens").insert([
-      {
-        user_id: userId,
-        token_hash: crypto.createHash("sha256").update(refreshToken).digest("hex"),
-        ip_address: ip,
-        user_agent: request.headers.get("user-agent") || "unknown",
-        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-      },
-    ]).execute();
-
-    if (tokenError) {
-      console.error("Failed to store refresh token:", tokenError);
     }
 
     // Return token response

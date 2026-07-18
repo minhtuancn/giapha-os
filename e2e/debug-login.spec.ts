@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3501';
 
 test('Debug login flow', async ({ page }) => {
   // Enable console logging
@@ -12,7 +11,7 @@ test('Debug login flow', async ({ page }) => {
   });
 
   // Go to login
-  await page.goto(`${BASE_URL}/login`);
+  await page.goto(`/login`);
 
   // Fill and submit
   await page.fill('input[name="email"]', 'admin@giapha.test');
@@ -38,7 +37,7 @@ test('Debug login flow', async ({ page }) => {
   // Now try to go to dashboard directly
   if (!url.includes('/dashboard')) {
     console.log('Not on dashboard, trying manual navigation...');
-    await page.goto(`${BASE_URL}/dashboard`);
+    await page.goto(`/dashboard`);
     await page.waitForTimeout(3000);
     console.log(`After goto dashboard: ${page.url()}`);
     await page.screenshot({ path: 'e2e/screenshots/debug-dashboard.png', fullPage: true });
@@ -46,7 +45,7 @@ test('Debug login flow', async ({ page }) => {
 
   // Try members
   console.log('Navigating to members...');
-  const resp = await page.goto(`${BASE_URL}/dashboard/members`, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(e => {
+  const resp = await page.goto(`/dashboard/members`, { waitUntil: 'domcontentloaded', timeout: 10000 }).catch(e => {
     console.log(`Members navigation error: ${e.message}`);
     return null;
   });

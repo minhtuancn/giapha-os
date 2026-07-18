@@ -1,11 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-const BASE = 'http://localhost:3501';
 let TOKEN = '';
 let USER_ID = '';
 
 test.beforeAll(async ({ request }) => {
-  const resp = await request.post(`${BASE}/api/v1/auth/login`, {
+  const resp = await request.post(`/api/v1/auth/login`, {
     data: { email: 'admin@giapha.test', password: 'admin12345' },
   });
   const body = await resp.json();
@@ -20,7 +19,7 @@ function authHeaders() {
 test.describe('D. Backend API Tests', () => {
 
   test('D1. Auth - Login returns valid tokens', async ({ request }) => {
-    const resp = await request.post(`${BASE}/api/v1/auth/login`, {
+    const resp = await request.post(`/api/v1/auth/login`, {
       data: { email: 'admin@giapha.test', password: 'admin12345' },
     });
     expect(resp.status()).toBe(200);
@@ -34,12 +33,12 @@ test.describe('D. Backend API Tests', () => {
 
   test('D2. Auth - Refresh token', async ({ request }) => {
     // First login to get refresh token
-    const loginResp = await request.post(`${BASE}/api/v1/auth/login`, {
+    const loginResp = await request.post(`/api/v1/auth/login`, {
       data: { email: 'admin@giapha.test', password: 'admin12345' },
     });
     const { refresh_token } = await loginResp.json();
 
-    const resp = await request.post(`${BASE}/api/v1/auth/refresh`, {
+    const resp = await request.post(`/api/v1/auth/refresh`, {
       data: { refresh_token },
     });
     expect(resp.status()).toBe(200);
@@ -49,7 +48,7 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D3. Auth - Wrong credentials rejected', async ({ request }) => {
-    const resp = await request.post(`${BASE}/api/v1/auth/login`, {
+    const resp = await request.post(`/api/v1/auth/login`, {
       data: { email: 'wrong@test.com', password: 'wrongpassword' },
     });
     expect(resp.status()).toBe(401);
@@ -59,13 +58,13 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D4. Auth - Missing token rejected', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/me`);
+    const resp = await request.get(`/api/v1/me`);
     expect(resp.status()).toBe(401);
     console.log('D4: No-auth request rejected');
   });
 
   test('D5. GET /api/v1/me', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/me`, { headers: authHeaders() });
+    const resp = await request.get(`/api/v1/me`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body.profile.role).toBe('admin');
@@ -74,7 +73,7 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D6. GET /api/v1/persons', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/persons`, { headers: authHeaders() });
+    const resp = await request.get(`/api/v1/persons`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body.persons).toBeInstanceOf(Array);
@@ -90,7 +89,7 @@ test.describe('D. Backend API Tests', () => {
 
   test('D7. GET /api/v1/persons with ordering', async ({ request }) => {
     const resp = await request.get(
-      `${BASE}/api/v1/persons?order_by=birth_year&order_direction=desc&limit=3`,
+      `/api/v1/persons?order_by=birth_year&order_direction=desc&limit=3`,
       { headers: authHeaders() }
     );
     expect(resp.status()).toBe(200);
@@ -100,7 +99,7 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D8. GET /api/v1/relationships', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/relationships`, { headers: authHeaders() });
+    const resp = await request.get(`/api/v1/relationships`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body.relationships).toBeInstanceOf(Array);
@@ -115,7 +114,7 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D9. GET /api/v1/branches', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/branches`, { headers: authHeaders() });
+    const resp = await request.get(`/api/v1/branches`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body.branches).toBeInstanceOf(Array);
@@ -124,18 +123,18 @@ test.describe('D. Backend API Tests', () => {
 
   test('D10. GET /api/v1/persons/:id', async ({ request }) => {
     // Get first person
-    const listResp = await request.get(`${BASE}/api/v1/persons`, { headers: authHeaders() });
+    const listResp = await request.get(`/api/v1/persons`, { headers: authHeaders() });
     const { persons } = await listResp.json();
     const personId = persons[0].id;
 
-    const resp = await request.get(`${BASE}/api/v1/persons/${personId}`, { headers: authHeaders() });
+    const resp = await request.get(`/api/v1/persons/${personId}`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     console.log(`D10: Person detail - ${body.data?.full_name || body.person?.full_name || 'found'}`);
   });
 
   test('D11. GET /api/v1/export', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/export`, { headers: authHeaders() });
+    const resp = await request.get(`/api/v1/export`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body).toHaveProperty('persons');
@@ -145,7 +144,7 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D12. GET /api/v1/sync', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/sync`, { headers: authHeaders() });
+    const resp = await request.get(`/api/v1/sync`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body).toHaveProperty('timestamp');
@@ -155,13 +154,13 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D13. GET /api/v1/persons/search', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/persons/search?q=Nguyen`, { headers: authHeaders() });
+    const resp = await request.get(`/api/v1/persons/search?q=Nguyen`, { headers: authHeaders() });
     // This endpoint uses validateApiKey, may fail with JWT
     console.log(`D13: Search status=${resp.status()}`);
   });
 
   test('D14. GET /api/v1/docs', async ({ request }) => {
-    const resp = await request.get(`${BASE}/api/v1/docs`);
+    const resp = await request.get(`/api/v1/docs`);
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body).toHaveProperty('title');
@@ -169,7 +168,7 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D15. POST /api/v1/persons - Create person', async ({ request }) => {
-    const resp = await request.post(`${BASE}/api/v1/persons`, {
+    const resp = await request.post(`/api/v1/persons`, {
       headers: authHeaders(),
       data: {
         full_name: 'Test Playwright Person',
@@ -188,7 +187,7 @@ test.describe('D. Backend API Tests', () => {
   });
 
   test('D16. CORS headers present', async ({ request }) => {
-    const resp = await request.fetch(`${BASE}/api/v1/persons`, {
+    const resp = await request.fetch(`/api/v1/persons`, {
       method: 'OPTIONS',
     });
     const headers = resp.headers();
@@ -198,7 +197,7 @@ test.describe('D. Backend API Tests', () => {
 
   test('D17. Rate limiting on login', async ({ request }) => {
     // Don't actually trigger rate limit, just verify format
-    const resp = await request.post(`${BASE}/api/v1/auth/login`, {
+    const resp = await request.post(`/api/v1/auth/login`, {
       data: { email: 'x', password: 'short' },
     });
     // Should get validation error, not rate limited

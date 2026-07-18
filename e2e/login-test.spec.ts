@@ -1,11 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3501';
 
 test.describe('Gia Phả OS - Full UI Test', () => {
 
   test('1. Homepage loads correctly', async ({ page }) => {
-    await page.goto(BASE_URL);
+    await page.goto("/");
     await expect(page).toHaveTitle(/Gia Phả/);
     // Take screenshot
     await page.screenshot({ path: 'e2e/screenshots/01-homepage.png', fullPage: true });
@@ -13,7 +12,7 @@ test.describe('Gia Phả OS - Full UI Test', () => {
   });
 
   test('2. Login page loads', async ({ page }) => {
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await expect(page.locator('input[name="email"]')).toBeVisible();
     await expect(page.locator('input[name="password"]')).toBeVisible();
     await page.screenshot({ path: 'e2e/screenshots/02-login-page.png', fullPage: true });
@@ -21,7 +20,7 @@ test.describe('Gia Phả OS - Full UI Test', () => {
   });
 
   test('3. Login with valid credentials', async ({ page }) => {
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
 
     // Fill in credentials
     await page.fill('input[name="email"]', 'admin@giapha.test');
@@ -50,7 +49,7 @@ test.describe('Gia Phả OS - Full UI Test', () => {
 
   test('4. Dashboard after login', async ({ page }) => {
     // Login first
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'admin@giapha.test');
     await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
@@ -72,7 +71,7 @@ test.describe('Gia Phả OS - Full UI Test', () => {
 
   test('5. Navigate dashboard pages', async ({ page }) => {
     // Login
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'admin@giapha.test');
     await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
@@ -91,7 +90,7 @@ test.describe('Gia Phả OS - Full UI Test', () => {
     ];
 
     for (const p of pages) {
-      await page.goto(`${BASE_URL}${p.path}`);
+      await page.goto(p.path);
       await page.waitForLoadState('networkidle');
       const status = page.url().includes(p.path) ? '✓' : '✗ redirected';
       console.log(`${status} ${p.name}: ${page.url()}`);
@@ -101,14 +100,14 @@ test.describe('Gia Phả OS - Full UI Test', () => {
   });
 
   test('6. About page', async ({ page }) => {
-    await page.goto(`${BASE_URL}/about`);
+    await page.goto(`/about`);
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: 'e2e/screenshots/07-about.png', fullPage: true });
     console.log('✓ About page loaded');
   });
 
   test('7. Login with wrong credentials shows error', async ({ page }) => {
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'wrong@example.com');
     await page.fill('input[name="password"]', 'wrongpassword');
     await page.click('button[type="submit"]');

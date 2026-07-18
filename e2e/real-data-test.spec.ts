@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const BASE = 'http://localhost:3501';
 
 async function login(page: any) {
-  await page.goto(`${BASE}/login`);
+  await page.goto(`/login`);
   await page.fill('input[name="email"]', 'admin@giapha.test');
   await page.fill('input[name="password"]', 'admin12345');
   await page.click('button[type="submit"]');
@@ -13,7 +12,7 @@ async function login(page: any) {
 test.describe('Real Data Verification', () => {
 
   test('1. Homepage marketing (no login)', async ({ page }) => {
-    await page.goto(BASE);
+    await page.goto("/");
     await page.waitForLoadState('domcontentloaded');
     const content = await page.textContent('body');
     // Should NOT show family data anymore (marketing page)
@@ -35,7 +34,7 @@ test.describe('Real Data Verification', () => {
 
   test('3. Members list with tuổi mụ', async ({ page }) => {
     await login(page);
-    await page.goto(`${BASE}/dashboard/members`);
+    await page.goto(`/dashboard/members`);
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
@@ -57,7 +56,7 @@ test.describe('Real Data Verification', () => {
 
   test('4. Family tree view with 4 generations', async ({ page }) => {
     await login(page);
-    await page.goto(`${BASE}/dashboard/members`);
+    await page.goto(`/dashboard/members`);
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(2000);
 
@@ -74,7 +73,7 @@ test.describe('Real Data Verification', () => {
 
   test('5. Stats with real data', async ({ page }) => {
     await login(page);
-    await page.goto(`${BASE}/dashboard/stats`);
+    await page.goto(`/dashboard/stats`);
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
     await page.screenshot({ path: 'e2e/screenshots/real-05-stats.png', fullPage: true });
@@ -86,7 +85,7 @@ test.describe('Real Data Verification', () => {
 
   test('6. Member detail click', async ({ page }) => {
     await login(page);
-    await page.goto(`${BASE}/dashboard/members`);
+    await page.goto(`/dashboard/members`);
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
@@ -109,7 +108,7 @@ test.describe('Real Data Verification', () => {
       await page.waitForTimeout(1000);
       await page.screenshot({ path: 'e2e/screenshots/real-07-dark-dashboard.png', fullPage: true });
 
-      await page.goto(`${BASE}/dashboard/members`);
+      await page.goto(`/dashboard/members`);
       await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(2000);
       await page.screenshot({ path: 'e2e/screenshots/real-08-dark-members.png', fullPage: true });
@@ -117,13 +116,13 @@ test.describe('Real Data Verification', () => {
   });
 
   test('8. API returns correct data', async ({ request }) => {
-    const login = await request.post(`${BASE}/api/v1/auth/login`, {
+    const login = await request.post(`/api/v1/auth/login`, {
       data: { email: 'admin@giapha.test', password: 'admin12345' },
     });
     const { access_token } = await login.json();
     const h = { Authorization: `Bearer ${access_token}` };
 
-    const persons = await (await request.get(`${BASE}/api/v1/persons`, { headers: h })).json();
+    const persons = await (await request.get(`/api/v1/persons`, { headers: h })).json();
     expect(persons.persons.length).toBe(8);
     console.log(`API: ${persons.persons.length} persons`);
 
@@ -139,7 +138,7 @@ test.describe('Real Data Verification', () => {
     expect(to.death_year).toBe(1990);
     expect(to.is_deceased).toBe(true);
 
-    const rels = await (await request.get(`${BASE}/api/v1/relationships`, { headers: h })).json();
+    const rels = await (await request.get(`/api/v1/relationships`, { headers: h })).json();
     expect(rels.relationships.length).toBe(7);
     console.log(`API: ${rels.relationships.length} relationships`);
   });

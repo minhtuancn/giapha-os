@@ -1,17 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3501';
 
 test.describe('Gia Phả OS - Full Feature Test', () => {
 
   test('1. Homepage', async ({ page }) => {
-    await page.goto(BASE_URL);
+    await page.goto("/");
     await expect(page).toHaveTitle(/Gia Phả/);
     await page.screenshot({ path: 'e2e/screenshots/full-01-homepage.png', fullPage: true });
   });
 
   test('2. Login + Dashboard', async ({ page }) => {
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'admin@giapha.test');
     await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
@@ -25,14 +24,14 @@ test.describe('Gia Phả OS - Full Feature Test', () => {
 
   test('3. Members page loads persons', async ({ page }) => {
     // Login
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'admin@giapha.test');
     await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
     await page.waitForURL(/\/dashboard/, { timeout: 15000 });
 
     // Go to members
-    await page.goto(`${BASE_URL}/dashboard/members`);
+    await page.goto(`/dashboard/members`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(3000); // Wait for client-side data fetch
     await page.screenshot({ path: 'e2e/screenshots/full-03-members.png', fullPage: true });
@@ -43,13 +42,13 @@ test.describe('Gia Phả OS - Full Feature Test', () => {
   });
 
   test('4. Lineage page (admin)', async ({ page }) => {
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'admin@giapha.test');
     await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
     await page.waitForURL(/\/dashboard/, { timeout: 15000 });
 
-    await page.goto(`${BASE_URL}/dashboard/lineage`);
+    await page.goto(`/dashboard/lineage`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(3000);
     await page.screenshot({ path: 'e2e/screenshots/full-04-lineage.png', fullPage: true });
@@ -61,13 +60,13 @@ test.describe('Gia Phả OS - Full Feature Test', () => {
   });
 
   test('5. Stats page', async ({ page }) => {
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'admin@giapha.test');
     await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
     await page.waitForURL(/\/dashboard/, { timeout: 15000 });
 
-    await page.goto(`${BASE_URL}/dashboard/stats`);
+    await page.goto(`/dashboard/stats`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(3000);
     await page.screenshot({ path: 'e2e/screenshots/full-05-stats.png', fullPage: true });
@@ -77,13 +76,13 @@ test.describe('Gia Phả OS - Full Feature Test', () => {
   });
 
   test('6. Settings page', async ({ page }) => {
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'admin@giapha.test');
     await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
     await page.waitForURL(/\/dashboard/, { timeout: 15000 });
 
-    await page.goto(`${BASE_URL}/dashboard/settings`);
+    await page.goto(`/dashboard/settings`);
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: 'e2e/screenshots/full-06-settings.png', fullPage: true });
 
@@ -93,13 +92,13 @@ test.describe('Gia Phả OS - Full Feature Test', () => {
   });
 
   test('7. Family Events page', async ({ page }) => {
-    await page.goto(`${BASE_URL}/login`);
+    await page.goto(`/login`);
     await page.fill('input[name="email"]', 'admin@giapha.test');
     await page.fill('input[name="password"]', 'admin12345');
     await page.click('button[type="submit"]');
     await page.waitForURL(/\/dashboard/, { timeout: 15000 });
 
-    await page.goto(`${BASE_URL}/dashboard/family-events`);
+    await page.goto(`/dashboard/family-events`);
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: 'e2e/screenshots/full-07-events.png', fullPage: true });
 
@@ -108,7 +107,7 @@ test.describe('Gia Phả OS - Full Feature Test', () => {
   });
 
   test('8. About page', async ({ page }) => {
-    await page.goto(`${BASE_URL}/about`);
+    await page.goto(`/about`);
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: 'e2e/screenshots/full-08-about.png', fullPage: true });
   });

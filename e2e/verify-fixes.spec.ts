@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = 'http://localhost:3501';
 
 async function login(page: any) {
-  await page.goto(`${BASE_URL}/login`);
+  await page.goto(`/login`);
   await page.fill('input[name="email"]', 'admin@giapha.test');
   await page.fill('input[name="password"]', 'admin12345');
   await page.click('button[type="submit"]');
@@ -83,7 +82,7 @@ test.describe('Verify Dark Mode Fix', () => {
     expect(bgColor).not.toBe('rgb(255, 255, 255)');
 
     // Navigate to members in dark mode
-    await page.goto(`${BASE_URL}/dashboard/members`);
+    await page.goto(`/dashboard/members`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/verify-dark-members.png', fullPage: true });

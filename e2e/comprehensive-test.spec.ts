@@ -261,29 +261,31 @@ test.describe('D. Dashboard Pages', () => {
 // E. i18n (uses shared auth)
 // ═══════════════════════════════════════════════════════
 test.describe('E. i18n', () => {
-  test('E1. English dashboard', async ({ page }) => {
-    await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', url: 'http://localhost:8765' }]);
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
-
-    // Language switcher shows "English" label
-    await expect(page.getByRole('button', { name: /language/i })).toContainText('English');
-  });
-
-  test('E2. Chinese dashboard', async ({ page }) => {
-    await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'zh', url: 'http://localhost:8765' }]);
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
-
-    await expect(page.getByRole('button', { name: /语言/i })).toContainText('漢字');
-  });
-
-  test('E3. English homepage', async ({ page }) => {
+  test('E1. English public homepage', async ({ page }) => {
     await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', url: 'http://localhost:8765' }]);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    await expect(page.getByRole('button', { name: /language/i })).toContainText('English');
+    // Language switcher shows the current locale label
+    await expect(page.getByText('English')).toBeVisible();
+  });
+
+  test('E2. Chinese public homepage', async ({ page }) => {
+    await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'zh', url: 'http://localhost:8765' }]);
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.getByText('漢字')).toBeVisible();
+  });
+
+  test('E3. English login page loads', async ({ page }) => {
+    await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', url: 'http://localhost:8765' }]);
+    const resp = await page.goto('/login');
+    await page.waitForLoadState('networkidle');
+
+    // Login page returns 200 and contains a login form
+    expect(resp?.status()).toBe(200);
+    await expect(page.locator('input[name="email"]')).toBeVisible();
   });
 });
 

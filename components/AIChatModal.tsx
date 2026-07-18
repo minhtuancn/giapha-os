@@ -2,6 +2,7 @@
 
 import { apiClient } from "@/utils/api/client";
 import { Bot, Loader2, Send, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface ChatMessage {
@@ -16,6 +17,7 @@ interface AIChatModalProps {
 }
 
 export default function AIChatModal({ open, onClose, contextName }: AIChatModalProps) {
+  const t = useTranslations("dashboardWorkflow");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -50,15 +52,15 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
       const data = res.data as { reply: string };
       setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Có lỗi xảy ra");
+      setError(e instanceof Error ? e.message : t("unexpectedError"));
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "⚠️ Xin lỗi, tôi không thể trả lời lúc này." },
+        { role: "assistant", content: t("assistantUnavailable") },
       ]);
     } finally {
       setLoading(false);
     }
-  }, [input, loading]);
+  }, [input, loading, t]);
 
   if (!open) return null;
 
@@ -73,7 +75,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
           <div className="flex items-center gap-2">
             <Bot className="size-5 text-violet-600" />
             <span className="font-semibold text-stone-800 dark:text-stone-100">
-              Trợ lý Gia Phả AI
+              {t("assistantTitle")}
             </span>
             {contextName && (
               <span className="text-xs text-stone-400">· {contextName}</span>
@@ -82,7 +84,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
           <button
             onClick={onClose}
             className="text-stone-400 hover:text-stone-600 transition-colors"
-            aria-label="Đóng"
+            aria-label={t("closeDialog")}
           >
             <X className="size-5" />
           </button>
@@ -92,7 +94,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
           {messages.length === 0 && !loading && (
             <div className="text-center text-stone-400 text-sm py-10">
-              Hỏi tôi về lịch sử dòng họ, quan hệ gia đình, hoặc sự kiện...
+              {t("assistantPrompt")}
             </div>
           )}
           {messages.map((m, i) => (
@@ -130,14 +132,14 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-              placeholder="Nhập câu hỏi..."
+              placeholder={t("askQuestion")}
               className="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none"
             />
             <button
               onClick={handleSend}
               disabled={loading || !input.trim()}
               className="p-2 rounded-xl bg-violet-600 text-white hover:bg-violet-700 transition-colors disabled:opacity-50"
-              aria-label="Gửi"
+              aria-label={t("sendMessage")}
             >
               <Send className="size-4" />
             </button>

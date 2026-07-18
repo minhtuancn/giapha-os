@@ -4,13 +4,19 @@ import { DashboardProvider } from "@/components/DashboardContext";
 import { Branch, Person, Relationship } from "@/types";
 import dynamic from "next/dynamic";
 import { Suspense, useMemo } from "react";
+import { useTranslations } from "next-intl";
+
+function TreeLoading() {
+  const t = useTranslations("public");
+  return (
+    <div className="flex items-center justify-center h-64 text-stone-400">
+      {t("treeLoading")}
+    </div>
+  );
+}
 
 const FamilyTree = dynamic(() => import("@/components/FamilyTree"), {
-  loading: () => (
-    <div className="flex items-center justify-center h-64 text-stone-400">
-      Đang tải sơ đồ...
-    </div>
-  ),
+  loading: TreeLoading,
 });
 
 interface PublicTreeViewProps {

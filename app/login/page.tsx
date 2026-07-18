@@ -14,10 +14,13 @@ import {
   UserPlus,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function LoginPage() {
+  const t = useTranslations("auth");
+  const tNav = useTranslations("nav");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -56,7 +59,7 @@ export default function LoginPage() {
         });
 
         if (response.error) {
-          setError(response.error.message || "Login failed");
+          setError(response.error.message || t("loginError"));
         } else {
           const data = response.data as any;
           const token = data.access_token || data.accessToken;
@@ -68,7 +71,7 @@ export default function LoginPage() {
       } else {
         // Register/Signup
         if (password !== confirmPassword) {
-          setError("Mật khẩu xác nhận không khớp.");
+          setError(t("passwordMismatch"));
           setLoading(false);
           return;
         }
@@ -79,7 +82,7 @@ export default function LoginPage() {
         });
 
         if (response.error) {
-          setError(response.error.message || "Registration failed");
+          setError(response.error.message || t("unexpectedError"));
         } else {
           const data = response.data as any;
           
@@ -93,7 +96,7 @@ export default function LoginPage() {
           } else {
             // Account pending approval
             setSuccessMessage(
-              "Đăng ký thành công! Vui lòng chờ admin kích hoạt tài khoản để xem nội dung."
+              t("registrationPending")
             );
             setIsLogin(true);
             setConfirmPassword("");
@@ -102,7 +105,7 @@ export default function LoginPage() {
         }
       }
     } catch (err) {
-      setError("An unexpected error occurred");
+      setError(t("unexpectedError"));
       console.error(err);
     } finally {
       setLoading(false);
@@ -137,12 +140,12 @@ export default function LoginPage() {
               <Shield className="size-8 text-amber-600" />
             </Link>
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight">
-              {isLogin ? "Đăng nhập" : "Đăng ký"}
+              {isLogin ? t("login") : t("registerTitle")}
             </h2>
             <p className="mt-3 text-sm text-stone-500 dark:text-stone-400 font-medium tracking-wide">
               {isLogin
-                ? "Đăng nhập để truy cập gia phả."
-                : "Tạo tài khoản thành viên mới."}
+                ? t("loginDescription")
+                : t("registerDescription")}
             </p>
             {isDemo && (
               <motion.div
@@ -151,7 +154,7 @@ export default function LoginPage() {
                 className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/30 border border-amber-200/60 dark:border-amber-700/60 rounded-xl"
               >
                 <p className="text-[13px] font-semibold text-amber-800 dark:text-amber-200">
-                  Website Demo. Dữ liệu đều không có thật.
+                  {t("demoNotice")}
                 </p>
               </motion.div>
             )}
@@ -187,7 +190,7 @@ export default function LoginPage() {
                   htmlFor="password"
                   className="block text-[13px] font-semibold text-stone-600 dark:text-stone-300 mb-1.5 ml-1"
                 >
-                  Mật khẩu
+                  {t("password")}
                 </label>
                 <div className="relative flex items-center group">
                   <KeyRound className="absolute left-3.5 size-5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
@@ -198,7 +201,7 @@ export default function LoginPage() {
                     autoComplete={isLogin ? "current-password" : "new-password"}
                     required
                     className="bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] focus:border-amber-400 focus:ring-amber-400 focus:bg-white dark:focus:bg-stone-600 pl-11 pr-4 py-3.5 transition-all duration-200 outline-none"
-                    placeholder="Nhập mật khẩu"
+                    placeholder={t("passwordPlaceholder")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -218,7 +221,7 @@ export default function LoginPage() {
                       htmlFor="confirmPassword"
                       className="block text-[13px] font-semibold text-stone-600 dark:text-stone-300 mb-1.5 ml-1"
                     >
-                      Xác nhận mật khẩu
+                      {t("confirmPassword")}
                     </label>
                     <div className="relative flex items-center group">
                       <KeyRound className="absolute left-3.5 size-5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
@@ -229,7 +232,7 @@ export default function LoginPage() {
                         autoComplete="new-password"
                         required={!isLogin}
                         className="bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] focus:border-amber-400 focus:ring-amber-400 focus:bg-white dark:focus:bg-stone-600 pl-11 pr-4 py-3.5 transition-all duration-200 outline-none"
-                        placeholder="Nhập lại mật khẩu"
+                        placeholder={t("confirmPasswordPlaceholder")}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                       />
@@ -290,11 +293,11 @@ export default function LoginPage() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    Đang xử lý...
+                    {t("processing")}
                   </span>
                 ) : (
                   <>
-                    {isLogin ? "Đăng nhập" : "Tạo tài khoản"}
+                    {isLogin ? t("loginButton") : t("createAccount")}
                     {!isLogin && <UserPlus className="size-4 ml-1" />}
                   </>
                 )}
@@ -303,7 +306,7 @@ export default function LoginPage() {
               <div className="relative flex items-center py-2 opacity-60">
                 <div className="grow border-t border-stone-200 dark:border-stone-600"></div>
                 <span className="shrink-0 mx-4 text-stone-400 dark:text-stone-500 text-[11px] uppercase tracking-wider font-bold">
-                  Hoặc
+                  {t("or")}
                 </span>
                 <div className="grow border-t border-stone-200 dark:border-stone-600"></div>
               </div>
@@ -313,7 +316,7 @@ export default function LoginPage() {
                 onClick={() => {
                   if (isLogin && isDemo) {
                     setError(
-                      "Đây là trang demo, bạn không cần phải tạo tài khoản. Hãy sử dụng tài khoản demo để truy cập với toàn bộ quyền."
+                      t("demoRegistrationBlocked")
                     );
                     return;
                   }
@@ -324,8 +327,8 @@ export default function LoginPage() {
                 className="w-full text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white dark:bg-stone-700 hover:bg-stone-50 dark:hover:bg-stone-600 border border-stone-200/80 dark:border-stone-600 py-3.5 rounded-xl shadow-[0_2px_8px_-3px_rgba(0,0,0,0.05)] focus:outline-none transition-all duration-200"
               >
                 {isLogin
-                  ? "Chưa có tài khoản? Đăng ký ngay"
-                  : "Đã có tài khoản? Đăng nhập"}
+                  ? t("switchToRegister")
+                  : t("switchToLogin")}
               </button>
             </div>
           </form>
@@ -337,7 +340,7 @@ export default function LoginPage() {
         className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 font-semibold text-sm transition-all duration-300 group bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 dark:hover:border-stone-600 hover:shadow-md"
       >
         <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" />
-        Trang chủ
+        {t("home")}
       </Link>
 
       <Link
@@ -345,7 +348,7 @@ export default function LoginPage() {
         className="absolute top-6 right-6 z-20 flex items-center gap-2 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 font-semibold text-sm transition-all duration-300 group bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 dark:hover:border-stone-600 hover:shadow-md"
       >
         <Info className="size-4 group-hover:scale-110 transition-transform" />
-        Giới thiệu
+        {tNav("about")}
       </Link>
 
       <Footer className="bg-transparent relative z-10 border-none mt-auto" />

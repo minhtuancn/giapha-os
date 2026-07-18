@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useDashboard } from "./DashboardContext";
 import PrintMemberList from "./PrintMemberList";
@@ -37,6 +38,11 @@ export default function DashboardMemberList({
   canEdit?: boolean;
   relationships?: Relationship[];
 }) {
+  const t = useTranslations("dashboardWorkflow");
+  const tMembers = useTranslations("members");
+  const tCommon = useTranslations("common");
+  const tStats = useTranslations("stats");
+  const tActions = useTranslations("actions");
   const { setShowCreateMember, verticalName, setVerticalName } = useDashboard();
   const { isAdmin } = useUser();
   const router = useRouter();
@@ -243,7 +249,7 @@ export default function DashboardMemberList({
     if (ids.length === 0) return;
     if (
       !window.confirm(
-        `Bạn có chắc muốn xoá ${ids.length} thành viên đã chọn? Hành động này không thể hoàn tác.`
+        t("deleteSelectedConfirm", { count: ids.length })
       )
     )
       return;
@@ -255,16 +261,16 @@ export default function DashboardMemberList({
         const failedCount = result.failed.length;
 
         if (deletedCount > 0 && failedCount === 0) {
-          showToast("success", `Đã xoá thành công ${deletedCount} thành viên.`);
+          showToast("success", t("deleteSuccess", { count: deletedCount }));
         } else if (deletedCount > 0 && failedCount > 0) {
           showToast(
             "error",
-            `Đã xoá ${deletedCount} thành viên. ${failedCount} thành viên không thể xoá (có mối quan hệ gia đình).`
+            t("deletePartial", { deleted: deletedCount, failed: failedCount })
           );
         } else {
           showToast(
             "error",
-            `Không thể xoá thành viên. ${result.failed[0]?.error ?? "Vui lòng thử lại."}`
+            t("deleteFailed", { reason: result.failed[0]?.error ?? t("tryAgain") })
           );
         }
 
@@ -272,10 +278,10 @@ export default function DashboardMemberList({
         setLastSelectedIndex(null);
         router.refresh();
       } catch {
-        showToast("error", "Đã xảy ra lỗi. Vui lòng thử lại.");
+        showToast("error", t("unexpectedError"));
       }
     });
-  }, [selectedIds, router, showToast]);
+  }, [selectedIds, router, showToast, t]);
 
   const handleBulkExport = useCallback(() => {
     const ids = selectedIds;
@@ -377,8 +383,8 @@ export default function DashboardMemberList({
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
               <input
                 type="text"
-                aria-label="Tìm kiếm thành viên"
-                placeholder="Tìm theo tên, tên khác..."
+                aria-label={t("memberSearch")}
+                placeholder={t("memberSearchPlaceholder")}
                 className="bg-white/90 dark:bg-stone-800/90 text-stone-900 dark:text-stone-100 w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200/80 dark:border-stone-700/80 shadow-sm placeholder-stone-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 transition-all"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -391,7 +397,7 @@ export default function DashboardMemberList({
                   className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600 text-sm font-medium shadow-sm transition-all no-print"
                 >
                   <CheckSquare className="size-4" />
-                  Chọn nhiều
+                  {t("selectMultiple")}
                 </button>
               )}
               <button
@@ -399,12 +405,12 @@ export default function DashboardMemberList({
                 className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600 text-sm font-medium shadow-sm transition-all no-print"
               >
                 <Printer className="size-4" />
-                <span className="hidden sm:inline">In danh sách</span>
+                <span className="hidden sm:inline">{t("printList")}</span>
               </button>
               {/* Family group view toggle */}
               <button
                 onClick={() => setGroupByFamily(!groupByFamily)}
-                title={groupByFamily ? "Chuyển về danh sách phẳng" : "Nhóm theo gia đình"}
+                title={groupByFamily ? t("flatList") : t("groupByFamily")}
                 className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-sm font-medium shadow-sm transition-all no-print ${
                   groupByFamily
                     ? "border-amber-400 bg-amber-50 text-amber-700"
@@ -412,12 +418,12 @@ export default function DashboardMemberList({
                 }`}
               >
                 {groupByFamily ? <LayoutList className="size-4" /> : <Users className="size-4" />}
-                <span className="hidden sm:inline">{groupByFamily ? "Danh sách" : "Theo gia đình"}</span>
+                <span className="hidden sm:inline">{groupByFamily ? t("list") : t("byFamily")}</span>
               </button>
               {/* Vertical names toggle */}
               <button
                 onClick={() => setVerticalName(!verticalName)}
-                title={verticalName ? "Hiển thị tên ngang" : "Hiển thị tên dọc"}
+                title={verticalName ? t("horizontalNames") : t("verticalNames")}
                 className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-sm font-medium shadow-sm transition-all no-print ${
                   verticalName
                     ? "border-amber-400 bg-amber-50 text-amber-700"
@@ -425,7 +431,7 @@ export default function DashboardMemberList({
                 }`}
               >
                 <Type className="size-4" />
-                <span className="hidden sm:inline">{verticalName ? "Tên ngang" : "Tên dọc"}</span>
+                <span className="hidden sm:inline">{verticalName ? t("nameHorizontal") : t("nameVertical")}</span>
               </button>
               {canEdit && (
                 <button
@@ -433,7 +439,7 @@ export default function DashboardMemberList({
                   className="btn-primary no-print"
                 >
                   <Plus className="size-4" strokeWidth={2.5} />
-                  Thêm thành viên
+                  {t("addMember")}
                 </button>
               )}
             </div>
@@ -443,16 +449,14 @@ export default function DashboardMemberList({
           {canEdit && bulkMode && (
             <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-stone-200/60">
               <span className="text-sm font-medium text-stone-700">
-                Đã chọn{" "}
-                <span className="font-bold text-amber-600">{selectedIds.size}</span>{" "}
-                thành viên
+                {t("selectedMembers", { count: selectedIds.size })}
               </span>
 
               <button
                 onClick={handleSelectAll}
                 className="text-xs px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 font-medium transition-colors"
               >
-                Chọn tất cả ({sortedPersons.length})
+                {t("selectAll", { count: sortedPersons.length })}
               </button>
 
               {selectedIds.size > 0 && (
@@ -460,7 +464,7 @@ export default function DashboardMemberList({
                   onClick={handleDeselectAll}
                   className="text-xs px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 font-medium transition-colors"
                 >
-                  Bỏ chọn tất cả
+                  {t("deselectAll")}
                 </button>
               )}
 
@@ -471,7 +475,7 @@ export default function DashboardMemberList({
                     className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium border border-blue-200 transition-colors"
                   >
                     <Download className="size-3.5" />
-                    Xuất {selectedIds.size} thành viên
+                    {t("exportSelected", { count: selectedIds.size })}
                   </button>
 
                   {isAdmin && (
@@ -481,7 +485,7 @@ export default function DashboardMemberList({
                     className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-medium border border-red-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="size-3.5" />
-                    {isPending ? "Đang xoá..." : `Xoá ${selectedIds.size} thành viên`}
+                    {isPending ? t("saving") : t("deleteSelected", { count: selectedIds.size })}
                   </button>
                   )}
                 </>
@@ -492,7 +496,7 @@ export default function DashboardMemberList({
                 className="ml-auto flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg text-stone-500 hover:text-stone-700 hover:bg-stone-100 font-medium transition-colors"
               >
                 <X className="size-3.5" />
-                Huỷ
+                {t("cancel")}
               </button>
             </div>
           )}
@@ -507,14 +511,14 @@ export default function DashboardMemberList({
                 value={filterOption}
                 onChange={(e) => setFilterOption(e.target.value)}
               >
-                <option value="all">Tất cả</option>
-                <option value="alive">Còn sống</option>
-                <option value="deceased">Đã mất</option>
-                <option value="male">Nam</option>
-                <option value="female">Nữ</option>
-                <option value="in_law_female">Dâu</option>
-                <option value="in_law_male">Rể</option>
-                <option value="first_child">Con trưởng</option>
+                <option value="all">{tCommon("all")}</option>
+                <option value="alive">{tStats("living")}</option>
+                <option value="deceased">{tMembers("isDeceased")}</option>
+                <option value="male">{tMembers("male")}</option>
+                <option value="female">{tMembers("female")}</option>
+                <option value="in_law_female">{tStats("daughterInLaw")}</option>
+                <option value="in_law_male">{tStats("sonInLaw")}</option>
+                <option value="first_child">{tStats("firstborn")}</option>
               </select>
               {chevronDown}
             </div>
@@ -528,10 +532,10 @@ export default function DashboardMemberList({
                   value={generationFilter}
                   onChange={(e) => setGenerationFilter(e.target.value)}
                 >
-                  <option value="all">Tất cả thế hệ</option>
+                  <option value="all">{t("allGenerations")}</option>
                   {generations.map((g) => (
                     <option key={g} value={String(g)}>
-                      Đời thứ {g}
+                      {t("generation", { value: g })}
                     </option>
                   ))}
                 </select>
@@ -548,8 +552,8 @@ export default function DashboardMemberList({
                   value={branchFilter}
                   onChange={(e) => setBranchFilter(e.target.value)}
                 >
-                  <option value="all">Tất cả chi/nhánh</option>
-                  <option value="none">Chưa phân chi</option>
+                  <option value="all">{t("allBranches")}</option>
+                  <option value="none">{t("unassignedBranch")}</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
@@ -562,8 +566,8 @@ export default function DashboardMemberList({
             <div className="flex items-center gap-1">
               <input
                 type="number"
-                aria-label="Năm sinh từ"
-                placeholder="Năm từ"
+                aria-label={t("birthYearFrom")}
+                placeholder={t("birthYearStart")}
                 min={1000}
                 max={new Date().getFullYear()}
                 className="bg-white/90 text-stone-700 w-24 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-sm transition-all"
@@ -573,8 +577,8 @@ export default function DashboardMemberList({
               <span className="text-stone-400 text-xs">—</span>
               <input
                 type="number"
-                aria-label="Năm sinh đến"
-                placeholder="đến"
+                aria-label={t("birthYearTo")}
+                placeholder={t("to")}
                 min={1000}
                 max={new Date().getFullYear()}
                 className="bg-white/90 text-stone-700 w-20 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-sm transition-all"
@@ -591,14 +595,14 @@ export default function DashboardMemberList({
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
               >
-                <option value="birth_asc">Năm sinh (Tăng dần)</option>
-                <option value="birth_desc">Năm sinh (Giảm dần)</option>
-                <option value="name_asc">Tên (A-Z)</option>
-                <option value="name_desc">Tên (Z-A)</option>
-                <option value="updated_desc">Cập nhật (Mới nhất)</option>
-                <option value="updated_asc">Cập nhật (Cũ nhất)</option>
-                <option value="generation_asc">Theo thế hệ (Tăng dần)</option>
-                <option value="generation_desc">Theo thế hệ (Giảm dần)</option>
+                <option value="birth_asc">{tMembers("birthYear")} A–Z</option>
+                <option value="birth_desc">{tMembers("birthYear")} Z–A</option>
+                <option value="name_asc">{tMembers("fullName")} A–Z</option>
+                <option value="name_desc">{tMembers("fullName")} Z–A</option>
+                <option value="updated_desc">{tActions("update")} Z–A</option>
+                <option value="updated_asc">{tActions("update")} A–Z</option>
+                <option value="generation_asc">{tMembers("generation")} A–Z</option>
+                <option value="generation_desc">{tMembers("generation")} Z–A</option>
               </select>
               {chevronDown}
             </div>
@@ -612,7 +616,7 @@ export default function DashboardMemberList({
                 {isFiltered && (
                   <span className="text-stone-400"> / {initialPersons.length}</span>
                 )}{" "}
-                thành viên
+                {tStats("person")}
               </span>
               {isFiltered && (
                 <button
@@ -626,7 +630,7 @@ export default function DashboardMemberList({
                   }}
                   className="text-xs text-amber-600 hover:text-amber-700 font-semibold hover:underline transition-colors"
                 >
-                  Xoá bộ lọc
+                  {t("resetFilters")}
                 </button>
               )}
             </div>
@@ -657,13 +661,13 @@ export default function DashboardMemberList({
                   >
                     {isCollapsed ? <ChevronRight className="size-4 text-stone-400 shrink-0" /> : <ChevronDown className="size-4 text-amber-500 shrink-0" />}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
-                      <span className="font-semibold text-stone-800 text-sm">GĐ {head.full_name}</span>
+                      <span className="font-semibold text-stone-800 text-sm">{head.full_name}</span>
                       {spouseNames && (
                         <span className="text-xs text-stone-400">& {spouseNames}</span>
                       )}
                     </div>
-                    {head.generation && <span className="text-xs text-stone-400 shrink-0">Đ{head.generation}</span>}
-                    <span className="ml-auto text-xs text-stone-400 shrink-0">{children.length} con</span>
+                    {head.generation && <span className="text-xs text-stone-400 shrink-0">{t("generation", { value: head.generation })}</span>}
+                    <span className="ml-auto text-xs text-stone-400 shrink-0">{t("membersCount", { count: children.length })}</span>
                   </button>
                   {!isCollapsed && (
                     <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -728,8 +732,8 @@ export default function DashboardMemberList({
       ) : (
         <div className="text-center py-12 text-stone-400 italic">
           {initialPersons.length > 0
-            ? "Không tìm thấy thành viên phù hợp."
-            : "Chưa có thành viên nào. Hãy thêm thành viên đầu tiên."}
+            ? t("noMatchingMembers")
+            : t("noMembersYet")}
         </div>
       )}
 

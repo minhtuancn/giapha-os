@@ -65,7 +65,8 @@ export default function MemberForm({
   onCancel,
 }: MemberFormProps) {
   const router = useRouter();
-  const t = useTranslations("members");
+  const t = useTranslations("dashboardWorkflow");
+  const memberT = useTranslations("members");
   // Storage provider for avatar uploads
   const storage = getClientStorage();
   const [loading, setLoading] = useState(false);
@@ -252,13 +253,13 @@ export default function MemberForm({
     };
 
     if (!isValidDate(birthDay, birthMonth, birthYear)) {
-      setError("Ngày sinh không hợp lệ. Vui lòng kiểm tra lại.");
+      setError(t("invalidBirthDate"));
       setLoading(false);
       return;
     }
 
     if (isDeceased && !isValidDate(deathDay, deathMonth, deathYear)) {
-      setError("Ngày mất không hợp lệ. Vui lòng kiểm tra lại.");
+      setError(t("invalidDeathDate"));
       setLoading(false);
       return;
     }
@@ -269,7 +270,7 @@ export default function MemberForm({
       deathYear !== "" &&
       deathYear < birthYear
     ) {
-      setError("Năm mất phải lớn hơn hoặc bằng năm sinh.");
+      setError(t("invalidDeathYear"));
       setLoading(false);
       return;
     }
@@ -401,7 +402,7 @@ export default function MemberForm({
 
       // After save: use callback if provided, otherwise fall back to page navigation
       if (!personId)
-        throw new Error("Không lấy được ID thành viên sau khi lưu.");
+        throw new Error(t("missingMemberId"));
       if (onSuccess) {
         onSuccess(personId);
       } else {
@@ -438,12 +439,12 @@ export default function MemberForm({
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
           <User className="size-5 text-amber-600" />
-          Thông tin chung
+          {t("generalInformation")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="md:col-span-1">
             <label htmlFor="field-fullname" className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Họ và Tên <span className="text-red-500">*</span>
+              {memberT("fullName")} <span className="text-red-500">*</span>
             </label>
             <input
               id="field-fullname"
@@ -453,19 +454,19 @@ export default function MemberForm({
               onChange={(e) => setFullName(e.target.value)}
               onBlur={(e) => checkDuplicates(e.target.value, birthYear)}
               className={inputClasses}
-              placeholder="Nhập họ và tên..."
+              placeholder={t("enterFullName")}
             />
             {checkingDuplicates && (
               <p className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-400">
                 <Loader2 className="size-3 animate-spin" />
-                Đang kiểm tra trùng lặp...
+                {t("checkingDuplicates")}
               </p>
             )}
             {!checkingDuplicates && duplicates.length > 0 && (
               <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
                 <p className="flex items-center gap-1.5 font-semibold text-amber-800 mb-2">
                   <AlertTriangle className="size-4 shrink-0" />
-                  Có thể trùng lặp: tìm thấy {duplicates.length} thành viên tương tự:
+                  {t("possibleDuplicates", { count: duplicates.length })}
                 </p>
                 <ul className="space-y-1.5">
                   {duplicates.map((d) => (
@@ -480,7 +481,7 @@ export default function MemberForm({
                         target="_blank"
                         rel="noopener noreferrer"
                         className="shrink-0 text-amber-600 hover:text-amber-800"
-                        title="Xem chi tiết"
+                        title={t("viewDetails")}
                       >
                         <ExternalLink className="size-3.5" />
                       </a>
@@ -493,20 +494,20 @@ export default function MemberForm({
 
           <div className="md:col-span-1">
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Tên gọi khác
+              {t("otherNames")}
             </label>
             <input
               type="text"
               value={otherNames}
               onChange={(e) => setOtherNames(e.target.value)}
               className={inputClasses}
-              placeholder="Nickname, tên thánh, bí danh..."
+              placeholder={t("otherNamesPlaceholder")}
             />
           </div>
 
           <div>
             <label htmlFor="field-gender" className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Giới tính <span className="text-red-500">*</span>
+              {memberT("gender")} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <select
@@ -515,9 +516,9 @@ export default function MemberForm({
                 onChange={(e) => setGender(e.target.value as Gender)}
                 className={`${inputClasses} appearance-none`}
               >
-                <option value="male">Nam</option>
-                <option value="female">Nữ</option>
-                <option value="other">Khác</option>
+                <option value="male">{memberT("male")}</option>
+                <option value="female">{memberT("female")}</option>
+                <option value="other">{memberT("other")}</option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-stone-500">
                 <Settings2 className="size-4" />
@@ -556,19 +557,19 @@ export default function MemberForm({
                 </div>
               </div>
               <span className="text-sm font-semibold text-stone-700 group-hover:text-amber-700 transition-colors">
-                Là con Dâu hoặc con Rể
+                {t("inLaw")}
               </span>
             </label>
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Thứ tự sinh trong gia đình
+              {t("birthOrder")}
             </label>
             <input
               type="number"
               min="1"
-              placeholder="Ví dụ: 1 (con trưởng), 2 (con thứ hai)..."
+              placeholder={t("birthOrderPlaceholder")}
               value={birthOrder}
               onChange={(e) =>
                 setBirthOrder(e.target.value ? Number(e.target.value) : "")
@@ -576,18 +577,18 @@ export default function MemberForm({
               className={inputClasses}
             />
             <p className="mt-1.5 text-xs text-stone-400 flex items-center gap-1">
-              <span>💡</span> Để trống nếu không rõ
+              <AlertCircle className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
             </p>
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Thuộc đời thứ
+              {t("generationNumber")}
             </label>
             <input
               type="number"
               min="1"
-              placeholder="Ví dụ: 1, 2, 3..."
+              placeholder={t("generationPlaceholder")}
               value={generation}
               onChange={(e) =>
                 setGeneration(e.target.value ? Number(e.target.value) : "")
@@ -595,13 +596,13 @@ export default function MemberForm({
               className={inputClasses}
             />
             <p className="mt-1.5 text-xs text-stone-400 flex items-center gap-1">
-              <span>💡</span> Để trống nếu không rõ
+              <AlertCircle className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
             </p>
           </div>
 
           <div className="md:col-span-2 mt-2">
             <label className="block text-sm font-semibold text-stone-700 mb-2.5">
-              Ảnh đại diện
+              {t("avatar")}
             </label>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 bg-stone-50/50 p-4 rounded-xl border border-stone-100">
               <div
@@ -612,7 +613,7 @@ export default function MemberForm({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={avatarPreview}
-                    alt="Avatar preview"
+                    alt={t("avatar")}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -646,7 +647,7 @@ export default function MemberForm({
                       className="flex items-center gap-2 text-sm font-medium px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200/50 hover:bg-amber-100 hover:border-amber-300 transition-colors rounded-lg"
                     >
                       <ImageIcon className="size-4" />
-                      Chọn ảnh mới
+                      {t("chooseNewAvatar")}
                     </button>
                   </div>
                   {avatarPreview && (
@@ -688,13 +689,13 @@ export default function MemberForm({
                       className="flex items-center gap-2 text-sm text-rose-600 hover:text-rose-700 font-medium px-4 py-2 border border-rose-200 rounded-lg bg-rose-50 hover:bg-rose-100 transition-colors"
                     >
                       <Trash2 className="size-4" />
-                      Xóa ảnh
+                      {t("removeAvatar")}
                     </button>
                   )}
                 </div>
                 <p className="mt-2.5 text-xs text-stone-500 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5 text-stone-400" />
-                  Hỗ trợ PNG, JPG, GIF tối đa 5MB.
+                  {t("avatarHint")}
                 </p>
               </div>
             </div>
@@ -702,12 +703,12 @@ export default function MemberForm({
 
           <div className="md:col-span-2">
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Ngày sinh dương lịch
+              {t("solarBirthDate")}
             </label>
             <div className="grid grid-cols-3 gap-3">
               <input
                 type="number"
-                placeholder="Ngày"
+                placeholder={t("day")}
                 min="1"
                 max="31"
                 value={birthDay}
@@ -718,7 +719,7 @@ export default function MemberForm({
               />
               <input
                 type="number"
-                placeholder="Tháng"
+                placeholder={t("month")}
                 min="1"
                 max="12"
                 value={birthMonth}
@@ -729,7 +730,7 @@ export default function MemberForm({
               />
               <input
                 type="number"
-                placeholder="Năm"
+                placeholder={t("year")}
                 value={birthYear}
                 onChange={(e) =>
                   setBirthYear(e.target.value ? Number(e.target.value) : "")
@@ -742,13 +743,13 @@ export default function MemberForm({
 
           <div className="md:col-span-2">
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Ngày sinh âm lịch
-              <span className="text-xs font-normal text-stone-400 ml-1">(tùy chọn)</span>
+              {t("lunarBirthDate")}
+              <span className="text-xs font-normal text-stone-400 ml-1">({t("optional")})</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
               <input
                 type="number"
-                placeholder="Ngày âm"
+                placeholder={t("lunarDay")}
                 min="1"
                 max="30"
                 value={lunarBirthDay}
@@ -759,7 +760,7 @@ export default function MemberForm({
               />
               <input
                 type="number"
-                placeholder="Tháng âm"
+                placeholder={t("lunarMonth")}
                 min="1"
                 max="12"
                 value={lunarBirthMonth}
@@ -812,7 +813,7 @@ export default function MemberForm({
                   </div>
                 </div>
                 <span className="text-sm font-semibold text-stone-700 group-hover:text-stone-900 transition-colors">
-                  Đã qua đời
+                  {t("deceased")}
                 </span>
               </label>
             </div>
@@ -826,12 +827,12 @@ export default function MemberForm({
                   className="overflow-hidden"
                 >
                   <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                    Ngày mất
+                    {t("deathDate")}
                   </label>
                   <div className="grid grid-cols-3 gap-3 pt-1">
                     <input
                       type="number"
-                      placeholder="Ngày"
+                      placeholder={t("day")}
                       min="1"
                       max="31"
                       value={deathDay}
@@ -844,7 +845,7 @@ export default function MemberForm({
                     />
                     <input
                       type="number"
-                      placeholder="Tháng"
+                      placeholder={t("month")}
                       min="1"
                       max="12"
                       value={deathMonth}
@@ -857,7 +858,7 @@ export default function MemberForm({
                     />
                     <input
                       type="number"
-                      placeholder="Năm"
+                      placeholder={t("year")}
                       value={deathYear}
                       onChange={(e) =>
                         setDeathYear(
@@ -869,12 +870,12 @@ export default function MemberForm({
                   </div>
 
                   <label className="block text-sm font-semibold text-stone-700 mt-4 mb-1.5">
-                    Ngày mất âm lịch (ngày giỗ)
+                    {t("lunarDeathDate")}
                   </label>
                   <div className="grid grid-cols-2 gap-3">
                     <input
                       type="number"
-                      placeholder="Ngày âm"
+                      placeholder={t("lunarDay")}
                       min="1"
                       max="30"
                       value={lunarDeathDay}
@@ -885,7 +886,7 @@ export default function MemberForm({
                     />
                     <input
                       type="number"
-                      placeholder="Tháng âm"
+                      placeholder={t("lunarMonth")}
                       min="1"
                       max="12"
                       value={lunarDeathMonth}
@@ -902,12 +903,12 @@ export default function MemberForm({
 
           <div className="md:col-span-2">
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Ghi chú
+              {memberT("notes")}
             </label>
             <RichNoteEditor
               value={note}
               onChange={setNote}
-              placeholder="Thêm thông tin bổ sung, tiểu sử..."
+              placeholder={t("notesPlaceholder")}
             />
           </div>
         </div>
@@ -923,37 +924,37 @@ export default function MemberForm({
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
           <BookOpen className="size-5 text-amber-600" />
-          Hồ sơ mở rộng
+          {t("extendedProfile")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Tên khai sinh
+              {memberT("birthName")}
             </label>
             <input
               type="text"
               value={birthName}
               onChange={(e) => setBirthName(e.target.value)}
               className={inputClasses}
-              placeholder="Tên đầy đủ theo giấy khai sinh..."
+              placeholder={t("memberForm.birthNamePlaceholder")}
             />
           </div>
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Tên gọi thường
+              {memberT("commonName")}
             </label>
             <input
               type="text"
               value={commonName}
               onChange={(e) => setCommonName(e.target.value)}
               className={inputClasses}
-              placeholder="Tên thường gọi trong gia đình..."
+              placeholder={t("memberForm.commonNamePlaceholder")}
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              <span className="flex items-center gap-1.5"><Cross className="size-3.5" />Tôn giáo</span>
+              <span className="flex items-center gap-1.5"><Cross className="size-3.5" />{memberT("religion")}</span>
             </label>
             <div className="relative">
               <select
@@ -961,14 +962,14 @@ export default function MemberForm({
                 onChange={(e) => setReligion(e.target.value as Religion)}
                 className={`${inputClasses} appearance-none`}
               >
-                <option value="none">Không theo tôn giáo</option>
-                <option value="buddhist">Phật giáo</option>
-                <option value="catholic">Công giáo (Thiên Chúa)</option>
-                <option value="protestant">Tin lành</option>
-                <option value="islam">Hồi giáo</option>
-                <option value="cao_dai">Cao Đài</option>
-                <option value="hoa_hao">Hòa Hảo</option>
-                <option value="other">Tôn giáo khác</option>
+                <option value="none">{t("religionNone")}</option>
+                <option value="buddhist">{memberT("buddhist")}</option>
+                <option value="catholic">{memberT("catholic")}</option>
+                <option value="protestant">{memberT("protestant")}</option>
+                <option value="islam">{memberT("islam")}</option>
+                <option value="cao_dai">{memberT("caoDai")}</option>
+                <option value="hoa_hao">{memberT("hoaHao")}</option>
+                <option value="other">{memberT("otherReligion")}</option>
               </select>
             </div>
           </div>
@@ -976,52 +977,52 @@ export default function MemberForm({
           {religion === "catholic" && (
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Tên thánh
+                {memberT("saintName")}
               </label>
               <input
                 type="text"
                 value={saintName}
                 onChange={(e) => setSaintName(e.target.value)}
                 className={inputClasses}
-                placeholder="Ví dụ: Maria, Giuse, Gioan..."
+                placeholder={t("memberForm.saintNamePlaceholder")}
               />
             </div>
           )}
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              <span className="flex items-center gap-1.5"><Star className="size-3.5" />Chức sắc tôn giáo</span>
+              <span className="flex items-center gap-1.5"><Star className="size-3.5" />{memberT("religiousTitle")}</span>
             </label>
             <input
               type="text"
               value={religiousTitle}
               onChange={(e) => setReligiousTitle(e.target.value)}
               className={inputClasses}
-              placeholder="Ví dụ: Linh mục, Hòa thượng, Mục sư..."
+              placeholder={t("memberForm.religiousTitlePlaceholder")}
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              <span className="flex items-center gap-1.5"><Briefcase className="size-3.5" />Chức danh / Chức vụ</span>
+              <span className="flex items-center gap-1.5"><Briefcase className="size-3.5" />{memberT("civilTitle")}</span>
             </label>
             <input
               type="text"
               value={civilTitle}
               onChange={(e) => setCivilTitle(e.target.value)}
               className={inputClasses}
-              placeholder="Ví dụ: Cán bộ, Bộ trưởng, Giáo viên..."
+              placeholder={t("memberForm.civilTitlePlaceholder")}
             />
           </div>
 
           <div className="md:col-span-2">
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              Mô tả sự nghiệp / Tiểu sử cuộc đời
+              {memberT("biography")}
             </label>
             <RichNoteEditor
               value={careerDescription}
               onChange={setCareerDescription}
-              placeholder="Quá trình công tác, thành tích, đóng góp..."
+              placeholder={t("memberForm.biographyPlaceholder")}
             />
           </div>
         </div>
@@ -1035,47 +1036,47 @@ export default function MemberForm({
         transition={{ delay: 0.06 }}
         className="space-y-4"
       >
-        <CollapsibleSection title={t("sectionOccupation") || "Nghề nghiệp & Học vấn"}>
+        <CollapsibleSection title={memberT("sectionOccupation")}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Chi tiết nghề nghiệp
+                {memberT("occupationDetail")}
               </label>
               <input
                 type="text"
                 value={occupationDetail}
                 onChange={(e) => setOccupationDetail(e.target.value)}
                 className={inputClasses}
-                placeholder="Mô tả chi tiết nghề nghiệp..."
+                placeholder={t("memberForm.occupationDetailPlaceholder")}
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Công ty / Tổ chức
+                {memberT("company")}
               </label>
               <input
                 type="text"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 className={inputClasses}
-                placeholder="Tên công ty hoặc tổ chức..."
+                placeholder={t("memberForm.companyPlaceholder")}
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Chức vụ
+                {memberT("positionTitle")}
               </label>
               <input
                 type="text"
                 value={positionTitle}
                 onChange={(e) => setPositionTitle(e.target.value)}
                 className={inputClasses}
-                placeholder="Ví dụ: Trưởng phòng, Giám đốc..."
+                placeholder={t("memberForm.positionPlaceholder")}
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Trình độ học vấn
+                {memberT("educationLevel")}
               </label>
               <div className="relative">
                 <select
@@ -1083,67 +1084,67 @@ export default function MemberForm({
                   onChange={(e) => setEducationLevel(e.target.value)}
                   className={`${inputClasses} appearance-none`}
                 >
-                  <option value="">— Chọn trình độ —</option>
-                  <option value="Tiểu học">Tiểu học</option>
-                  <option value="THCS">THCS</option>
-                  <option value="THPT">THPT</option>
-                  <option value="Cao đẳng">Cao đẳng</option>
-                  <option value="Đại học">Đại học</option>
-                  <option value="Thạc sĩ">Thạc sĩ</option>
-                  <option value="Tiến sĩ">Tiến sĩ</option>
-                  <option value="Khác">Khác</option>
+                  <option value="">— {t("selectEducation")} —</option>
+                  <option value="Tiểu học">{t("memberForm.education.elementary")}</option>
+                  <option value="THCS">{t("memberForm.education.middleSchool")}</option>
+                  <option value="THPT">{t("memberForm.education.highSchool")}</option>
+                  <option value="Cao đẳng">{t("memberForm.education.college")}</option>
+                  <option value="Đại học">{t("memberForm.education.university")}</option>
+                  <option value="Thạc sĩ">{t("memberForm.education.masters")}</option>
+                  <option value="Tiến sĩ">{t("memberForm.education.doctorate")}</option>
+                  <option value="Khác">{memberT("other")}</option>
                 </select>
               </div>
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Trường học
+                {memberT("schoolName")}
               </label>
               <input
                 type="text"
                 value={schoolName}
                 onChange={(e) => setSchoolName(e.target.value)}
                 className={inputClasses}
-                placeholder="Tên trường đã học..."
+                placeholder={t("memberForm.schoolPlaceholder")}
               />
             </div>
           </div>
         </CollapsibleSection>
 
-        <CollapsibleSection title={t("sectionPersonal") || "Cá nhân"}>
+        <CollapsibleSection title={memberT("sectionPersonal")}>
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Sở thích
+                {memberT("hobbies")}
               </label>
               <textarea
                 value={hobbies}
                 onChange={(e) => setHobbies(e.target.value)}
                 className={inputClasses}
                 rows={3}
-                placeholder="Sở thích, đam mê..."
+                placeholder={t("memberForm.hobbiesPlaceholder")}
               />
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Lời dặn dò / Di ngôn
+                {memberT("lastWords")}
               </label>
               <textarea
                 value={lastWords}
                 onChange={(e) => setLastWords(e.target.value)}
                 className={inputClasses}
                 rows={3}
-                placeholder="Lời nhắn nhủ cho con cháu..."
+                placeholder={t("memberForm.lastWordsPlaceholder")}
               />
             </div>
           </div>
         </CollapsibleSection>
 
-        <CollapsibleSection title={t("sectionContact") || "Liên hệ & Mạng xã hội"}>
+        <CollapsibleSection title={memberT("sectionContact")}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Email cá nhân
+                {memberT("personalEmail")}
               </label>
               <input
                 type="email"
@@ -1155,14 +1156,14 @@ export default function MemberForm({
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-                Địa chỉ
+                {memberT("address")}
               </label>
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 className={inputClasses}
-                placeholder="Địa chỉ liên hệ..."
+                placeholder={t("memberForm.addressPlaceholder")}
               />
             </div>
             <div>
@@ -1174,7 +1175,7 @@ export default function MemberForm({
                 value={socialFacebook}
                 onChange={(e) => setSocialFacebook(e.target.value)}
                 className={inputClasses}
-                placeholder="Link Facebook..."
+                placeholder={t("memberForm.facebookPlaceholder")}
               />
             </div>
             <div>
@@ -1186,7 +1187,7 @@ export default function MemberForm({
                 value={socialZalo}
                 onChange={(e) => setSocialZalo(e.target.value)}
                 className={inputClasses}
-                placeholder="Số Zalo hoặc link..."
+                placeholder={t("memberForm.zaloPlaceholder")}
               />
             </div>
             <div>
@@ -1198,7 +1199,7 @@ export default function MemberForm({
                 value={socialTiktok}
                 onChange={(e) => setSocialTiktok(e.target.value)}
                 className={inputClasses}
-                placeholder="Link TikTok..."
+                placeholder={t("memberForm.tiktokPlaceholder")}
               />
             </div>
           </div>
@@ -1221,54 +1222,54 @@ export default function MemberForm({
             <span className="p-1.5 bg-amber-100/80 text-amber-700 rounded-lg shadow-xs">
               <Lock className="size-4" />
             </span>
-            <span>Thông tin riêng tư</span>
+            <span>{t("privateInformation")}</span>
             <span className="text-[10px] ml-auto sm:ml-2 font-bold bg-amber-200/80 text-amber-800 uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs border border-amber-300/60">
-              Chỉ Admin
+              {t("adminOnly")}
             </span>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
             <div>
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                <Phone className="size-4" /> Số điện thoại
+                <Phone className="size-4" /> {memberT("phone")}
               </label>
               <input
                 type="tel"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 disabled={isDeceased}
-                placeholder="Ví dụ: 0912345678"
+                placeholder={t("memberForm.phonePlaceholder")}
                 className={`${inputClasses} disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed`}
               />
               {isDeceased && (
                 <p className="text-[11px] font-medium text-rose-500 mt-1.5 flex items-center gap-1">
                   <AlertCircle className="size-3" />
-                  Không thể nhập SĐT cho người đã mất
+                  {t("memberForm.deceasedPhoneDisabled")}
                 </p>
               )}
             </div>
 
             <div>
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                <Briefcase className="size-4" /> Nghề nghiệp
+                <Briefcase className="size-4" /> {memberT("occupation")}
               </label>
               <input
                 type="text"
                 value={occupation}
                 onChange={(e) => setOccupation(e.target.value)}
-                placeholder="Ví dụ: Kỹ sư, Bác sĩ..."
+                placeholder={t("memberForm.occupationPlaceholder")}
                 className={inputClasses}
               />
             </div>
 
             <div className="md:col-span-2">
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                <MapPin className="size-4" /> Nơi ở hiện tại
+                <MapPin className="size-4" /> {memberT("residence")}
               </label>
               <input
                 type="text"
                 value={currentResidence}
                 onChange={(e) => setCurrentResidence(e.target.value)}
-                placeholder="Địa chỉ cư trú..."
+                placeholder={t("memberForm.residencePlaceholder")}
                 className={inputClasses}
               />
             </div>
@@ -1276,7 +1277,7 @@ export default function MemberForm({
             {branches.length > 0 && (
               <div className="md:col-span-2">
                 <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                  Chi / Nhánh
+                  {memberT("branch")}
                 </label>
                 <div className="relative">
                   <select
@@ -1284,7 +1285,7 @@ export default function MemberForm({
                     onChange={(e) => setBranchId(e.target.value)}
                     className={`${inputClasses} appearance-none`}
                   >
-                    <option value="">— Chưa phân chi —</option>
+                    <option value="">— {memberT("noBranch")} —</option>
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>{b.name}</option>
                     ))}
@@ -1295,7 +1296,7 @@ export default function MemberForm({
 
             <div className="md:col-span-2">
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                <Eye className="size-4" /> Chế độ hiển thị công khai
+                <Eye className="size-4" /> {t("publicVisibility")}
               </label>
               <div className="relative">
                 <select
@@ -1304,15 +1305,15 @@ export default function MemberForm({
                   disabled={isDeceased}
                   className={`${inputClasses} appearance-none disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed`}
                 >
-                  <option value="public">Công khai — Hiển thị đầy đủ tên</option>
-                  <option value="masked">Ẩn một phần — Che phần cuối tên (mặc định)</option>
-                  <option value="private">Riêng tư — Ẩn hoàn toàn với khách</option>
+                  <option value="public">{t("visibilityPublic")}</option>
+                  <option value="masked">{t("visibilityMasked")}</option>
+                  <option value="private">{t("visibilityPrivate")}</option>
                 </select>
               </div>
               {isDeceased && (
                 <p className="text-[11px] font-medium text-amber-700 mt-1.5 flex items-center gap-1">
                   <AlertCircle className="size-3" />
-                  Người đã mất luôn hiển thị công khai
+                  {t("deceasedAlwaysPublic")}
                 </p>
               )}
             </div>
@@ -1320,18 +1321,18 @@ export default function MemberForm({
             {!isDeceased && (
               <div className="md:col-span-2">
                 <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                  <span className="text-amber-700 font-bold text-xs">🪪</span> Số CCCD / CMND
+                  <Lock className="size-4 text-amber-700" aria-hidden="true" /> {memberT("nationalId")}
                 </label>
                 <input
                   type="text"
                   value={nationalId}
                   onChange={(e) => setNationalId(e.target.value.replace(/\D/g, "").slice(0, 12))}
-                  placeholder="Nhập số CCCD (9–12 chữ số)"
+                  placeholder={t("memberForm.nationalIdPlaceholder")}
                   maxLength={12}
                   className={inputClasses}
                 />
                 <p className="text-[11px] text-stone-400 mt-1">
-                  Dùng làm mã định danh duy nhất. Không hiển thị công khai.
+                  {t("nationalIdHint")}
                 </p>
               </div>
             )}
@@ -1365,15 +1366,15 @@ export default function MemberForm({
           onClick={() => (onCancel ? onCancel() : router.back())}
           className="btn"
         >
-          Hủy bỏ
+          {t("cancel")}
         </button>
         <button type="submit" disabled={loading} className="btn-primary">
           {loading && <Loader2 className="size-4 animate-spin" />}
           {loading
-            ? "Đang lưu..."
+            ? t("saving")
             : isEditing
-              ? "Lưu thay đổi"
-              : "Thêm thành viên"}
+              ? t("saveChanges")
+              : t("addMember")}
         </button>
       </motion.div>
     </form>

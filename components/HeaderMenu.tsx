@@ -5,33 +5,83 @@ import { Calendar, ChevronDown, Compass, GitCommitVertical, History, Info, Landm
 import { Image as ImageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import LogoutButton from "./LogoutButton";
 import { useUser } from "./UserProvider";
 
 export default function HeaderMenu() {
   const { user, isAdmin } = useUser();
   const t = useTranslations();
+  const dashboardT = useTranslations("dashboardWorkflow");
   const userEmail = user?.email;
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  const closeMenu = (restoreFocus = false) => {
+    setIsOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => triggerRef.current?.focus());
+    }
+  };
 
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
+        closeMenu(true);
       }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
+    panelRef.current?.querySelector<HTMLElement>('[role="menuitem"], button:not([disabled])')?.focus();
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isOpen]);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && isOpen) {
+        event.preventDefault();
+        closeMenu(true);
+      }
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isOpen]);
+
+  const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Tab") return;
+
+    const focusable = Array.from(
+      panelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"], button:not([disabled])') ?? [],
+    );
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if (!first || !last) return;
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   return (
     <div className="relative" ref={menuRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full hover:bg-stone-100 transition-all duration-200 border border-transparent hover:border-stone-200"
+        ref={triggerRef}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-transparent px-2 transition-all duration-200 hover:border-stone-200 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:bg-stone-800"
+        aria-label={t("common.account")}
+        aria-controls={menuId}
+        aria-expanded={isOpen}
       >
         <div className="size-8 rounded-full bg-linear-to-br from-amber-200 to-amber-100 text-amber-800 flex items-center justify-center font-bold shadow-sm ring-1 ring-amber-300/50">
           {userEmail ? (
@@ -48,11 +98,16 @@ export default function HeaderMenu() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
             className="absolute right-0 mt-2 w-56 bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 py-2 z-50 overflow-hidden"
+            id={menuId}
+            role="menu"
+            aria-label={t("common.account")}
+            onKeyDown={handleMenuKeyDown}
           >
             <div className="px-4 py-3 border-b border-stone-100 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-900/50">
               <p className="text-xs font-semibold text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-0.5">
@@ -66,7 +121,8 @@ export default function HeaderMenu() {
             <div className="py-1">
               <Link
                 href="/dashboard"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Network className="size-4" />
@@ -75,7 +131,8 @@ export default function HeaderMenu() {
 
               <Link
                 href="/dashboard/timeline"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-sky-700 hover:bg-sky-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <GitCommitVertical className="size-4" />
@@ -84,7 +141,8 @@ export default function HeaderMenu() {
 
               <Link
                 href="/dashboard/map"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Map className="size-4" />
@@ -93,64 +151,71 @@ export default function HeaderMenu() {
 
               <Link
                 href="/dashboard/cemetery-map"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Landmark className="size-4" />
-                Bản đồ mộ phần
+                {dashboardT("headerMenu.cemeteryMap")}
               </Link>
 
               <Link
                 href="/dashboard/gallery"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <ImageIcon className="size-4" />
-                Thư viện
+                {dashboardT("headerMenu.gallery")}
               </Link>
 
               <Link
                 href="/dashboard/tuvi"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-yellow-700 hover:bg-yellow-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Star className="size-4" />
-                Tử Vi
+                {dashboardT("headerMenu.astrology")}
               </Link>
 
               <Link
                 href="/dashboard/fengshui"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Compass className="size-4" />
-                Phong Thủy
+                {dashboardT("headerMenu.fengShui")}
               </Link>
 
               <Link
                 href="/dashboard/calendar"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Calendar className="size-4" />
-                Lịch tốt
+                {dashboardT("headerMenu.calendar")}
               </Link>
 
               {isAdmin && (
                 <Link
                   href="/admin"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => closeMenu()}
+                  role="menuitem"
                   className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-stone-700 transition-colors"
                 >
                   <Shield className="size-4" />
-                  Super Admin
+                  {dashboardT("headerMenu.superAdmin")}
                 </Link>
               )}
 
               {isAdmin && (
                 <Link
                   href="/dashboard/history"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => closeMenu()}
+                  role="menuitem"
                   className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-violet-700 hover:bg-violet-50 dark:hover:bg-stone-700 transition-colors"
                 >
                   <History className="size-4" />
@@ -161,7 +226,8 @@ export default function HeaderMenu() {
               {isAdmin && (
                 <Link
                   href="/dashboard/settings"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => closeMenu()}
+                  role="menuitem"
                   className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-stone-700 transition-colors"
                 >
                   <Settings className="size-4" />
@@ -171,16 +237,18 @@ export default function HeaderMenu() {
 
               <Link
                 href="/dashboard/preferences"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Settings2 className="size-4" />
-                Tùy chọn cá nhân
+                {dashboardT("headerMenu.preferences")}
               </Link>
 
               <Link
                 href="/about"
-                onClick={() => setIsOpen(false)}
+                onClick={() => closeMenu()}
+                role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Info className="size-4" />

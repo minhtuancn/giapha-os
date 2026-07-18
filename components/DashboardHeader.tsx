@@ -1,14 +1,13 @@
 "use client";
 
-import config from "@/app/config";
 import { useTheme } from "@/components/ThemeProvider";
 import GlobalSearch from "@/components/GlobalSearch";
 import AdvancedSearch from "@/components/AdvancedSearch";
 import HeaderMenu from "@/components/HeaderMenu";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import BrandLogo from "@/components/BrandLogo";
+import DashboardOverflowMenu from "@/components/DashboardOverflowMenu";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
-import Link from "next/link";
 import { Moon, Sun, Bot } from "lucide-react";
 import AIChatModal from "@/components/AIChatModal";
 import { useState } from "react";
@@ -16,52 +15,62 @@ import { useState } from "react";
 export default function DashboardHeader() {
   const { theme, toggle } = useTheme();
   const t = useTranslations("common");
+  const tWorkflow = useTranslations("dashboardWorkflow");
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-30 bg-white/80 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-700 shadow-sm transition-all duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <Link
-            href="/dashboard"
-            className="group flex items-center gap-2 sm:gap-3"
-          >
-            <div className="relative size-8 rounded-lg overflow-hidden shrink-0 border border-stone-200/50 transition-all">
-              <Image
-                src="/icon.png"
-                alt="Logo"
-                fill
-                className="object-contain"
-                sizes="32px"
-              />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-serif font-bold text-stone-800 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
-              {config.siteName}
-            </h1>
-          </Link>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-4 sm:gap-3 sm:px-6 lg:px-8">
+        <div className="min-w-0">
+          <BrandLogo variant="dashboard" />
         </div>
-        <div className="flex items-center gap-3">
-          <GlobalSearch />
-          <AdvancedSearch />
-          <button
-            onClick={() => setAiChatOpen(true)}
-            title="Trợ lý AI"
-            className="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-700 text-violet-500 dark:text-violet-400 transition-colors"
-          >
-            <Bot className="size-5" />
-          </button>
-          <LanguageSwitcher />
-          <button
-            onClick={toggle}
-            title={theme === "dark" ? t("lightMode") : t("darkMode")}
-            className="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-500 dark:text-stone-400 transition-colors"
-          >
-            {theme === "dark" ? (
-              <Sun className="size-5" />
-            ) : (
-              <Moon className="size-5" />
-            )}
-          </button>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
+          <div className="hidden min-w-0 items-center gap-1 lg:flex lg:gap-2">
+            <GlobalSearch />
+            <AdvancedSearch />
+            <button
+              type="button"
+              onClick={() => setAiChatOpen(true)}
+              title={tWorkflow("aiAssistant")}
+              aria-label={tWorkflow("aiAssistant")}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-violet-500 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-violet-400 dark:hover:bg-stone-700"
+            >
+              <Bot className="size-5" aria-hidden="true" />
+            </button>
+            <LanguageSwitcher />
+            <button
+              type="button"
+              onClick={toggle}
+              title={theme === "dark" ? t("lightMode") : t("darkMode")}
+              aria-label={theme === "dark" ? t("lightMode") : t("darkMode")}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-500 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-400 dark:hover:bg-stone-700"
+            >
+              {theme === "dark" ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
+            </button>
+          </div>
+          <DashboardOverflowMenu>
+            <GlobalSearch />
+            <AdvancedSearch />
+            <button
+              type="button"
+              onClick={() => setAiChatOpen(true)}
+              aria-label={tWorkflow("aiAssistant")}
+              className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-violet-500 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-violet-400 dark:hover:bg-stone-700"
+            >
+              <Bot className="size-5 shrink-0" aria-hidden="true" />
+              <span>{tWorkflow("aiAssistant")}</span>
+            </button>
+            <LanguageSwitcher />
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={theme === "dark" ? t("lightMode") : t("darkMode")}
+              className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-300 dark:hover:bg-stone-700"
+            >
+              {theme === "dark" ? <Sun className="size-5 shrink-0" aria-hidden="true" /> : <Moon className="size-5 shrink-0" aria-hidden="true" />}
+              <span>{theme === "dark" ? t("lightMode") : t("darkMode")}</span>
+            </button>
+          </DashboardOverflowMenu>
           <HeaderMenu />
         </div>
       </div>

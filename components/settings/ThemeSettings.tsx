@@ -1,19 +1,20 @@
 "use client";
 
 import { Sun, Moon, Monitor } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface ThemeSettingsProps {
   value: 'light' | 'dark' | 'system';
   onChange: (value: 'light' | 'dark' | 'system') => void;
 }
 
-const themes = [
-  { value: 'light' as const, label: 'Sáng', icon: Sun },
-  { value: 'dark' as const, label: 'Tối', icon: Moon },
-  { value: 'system' as const, label: 'Tự động', icon: Monitor },
-];
-
 export default function ThemeSettings({ value, onChange }: ThemeSettingsProps) {
+  const t = useTranslations("dashboardWorkflow");
+  const themes = [
+    { value: "light" as const, label: t("light"), icon: Sun },
+    { value: "dark" as const, label: t("dark"), icon: Moon },
+    { value: "system" as const, label: t("system"), icon: Monitor },
+  ];
   return (
     <div className="flex gap-3">
       {themes.map(({ value: v, label, icon: Icon }) => (

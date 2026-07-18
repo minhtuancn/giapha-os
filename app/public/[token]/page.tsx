@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 const PAGE_SIZE = 50;
 
@@ -31,11 +32,11 @@ interface PublicPerson {
   birth_order: number | null;
 }
 
-function GenderIcon({ gender }: { gender: "male" | "female" | "other" }) {
+function GenderIcon({ gender, maleLabel, femaleLabel }: { gender: "male" | "female" | "other"; maleLabel: string; femaleLabel: string }) {
   if (gender === "male")
-    return <span className="text-sky-500" title="Nam">♂</span>;
+    return <span className="text-sky-500" title={maleLabel}>♂</span>;
   if (gender === "female")
-    return <span className="text-rose-400" title="Nữ">♀</span>;
+    return <span className="text-rose-400" title={femaleLabel}>♀</span>;
   return <User className="size-3.5 text-stone-400" />;
 }
 
@@ -45,6 +46,8 @@ export default async function PublicFamilyTreePage({
 }: PageProps) {
   const { token } = await params;
   const { page: pageParam, q } = await searchParams;
+  const t = await getTranslations("public");
+  const tSearch = await getTranslations("search");
   const page = Math.max(1, parseInt(pageParam ?? "1", 10));
 
   const db = getDb();
@@ -69,11 +72,10 @@ export default async function PublicFamilyTreePage({
             <TreePine className="size-7 text-stone-400" />
           </div>
           <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">
-            Liên kết không hợp lệ
+            {t("invalidLinkTitle")}
           </h1>
           <p className="text-stone-500 text-sm">
-            Liên kết này không hợp lệ hoặc đã bị vô hiệu hoá. Vui lòng liên hệ
-            quản trị viên để được cấp link mới.
+            {t("invalidLinkContactDescription")}
           </p>
         </div>
       </div>
@@ -117,18 +119,18 @@ export default async function PublicFamilyTreePage({
               className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-lg hover:bg-amber-100 font-medium transition-colors"
             >
               <TreePine className="size-3.5" />
-              Sơ đồ cây
+              {t("tree")}
             </Link>
             <Link
               href={`/public/${token}/kinship`}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-700 border border-violet-200/60 rounded-lg hover:bg-violet-100 font-medium transition-colors"
             >
               <Users className="size-3.5" />
-              Danh xưng
+              {t("kinship")}
             </Link>
             <div className="flex items-center gap-1 text-stone-400">
               <Users className="size-3.5" />
-              <span>{count ?? 0} thành viên</span>
+              <span>{t("memberCount", { count: count ?? 0 })}</span>
             </div>
           </div>
         </div>
@@ -141,7 +143,7 @@ export default async function PublicFamilyTreePage({
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="Tìm kiếm theo tên…"
+            placeholder={tSearch("publicMemberPlaceholder")}
             className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
           />
           {q && (
@@ -149,14 +151,14 @@ export default async function PublicFamilyTreePage({
               href="?"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600"
             >
-              Xoá
+              {t("clear")}
             </Link>
           )}
         </form>
 
         {q && (
           <p className="text-sm text-stone-500">
-            Kết quả cho &ldquo;<strong>{q}</strong>&rdquo;: {count ?? 0} người
+            {t("searchResults", { query: q, count: count ?? 0 })}
           </p>
         )}
 
@@ -169,7 +171,7 @@ export default async function PublicFamilyTreePage({
                   className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 transition-colors"
                 >
                   <div className="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center shrink-0 text-lg">
-                    <GenderIcon gender={person.gender} />
+                        <GenderIcon gender={person.gender} maleLabel={t("male")} femaleLabel={t("female")} />
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -181,7 +183,7 @@ export default async function PublicFamilyTreePage({
                       </span>
                       {person.is_in_law && (
                         <span className="text-xs bg-purple-50 text-purple-600 border border-purple-100 px-1.5 py-0.5 rounded-full">
-                          Dâu/Rể
+                          {t("inLaw")}
                         </span>
                       )}
                     </div>
@@ -193,7 +195,7 @@ export default async function PublicFamilyTreePage({
                         </span>
                       )}
                       {person.generation && (
-                        <span>Đời {person.generation}</span>
+                        <span>{t("generation", { generation: person.generation })}</span>
                       )}
                     </div>
                   </div>
@@ -203,7 +205,7 @@ export default async function PublicFamilyTreePage({
           ) : (
             <div className="text-center py-12 text-stone-400">
               <Users className="size-10 mx-auto mb-3 opacity-40" />
-              <p className="text-sm">Không tìm thấy thành viên nào.</p>
+              <p className="text-sm">{t("noMembers")}</p>
             </div>
           )}
         </div>
@@ -215,18 +217,18 @@ export default async function PublicFamilyTreePage({
                 href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page - 1) })}`}
                 className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors"
               >
-                ← Trước
+                ← {t("previous")}
               </Link>
             )}
             <span className="text-sm text-stone-500 dark:text-stone-400">
-              Trang {page} / {totalPages}
+              {t("pageOf", { page, total: totalPages })}
             </span>
             {page < totalPages && (
               <Link
                 href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page + 1) })}`}
                 className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors"
               >
-                Tiếp →
+                {t("next")} →
               </Link>
             )}
           </nav>
@@ -234,7 +236,7 @@ export default async function PublicFamilyTreePage({
       </main>
 
       <footer className="border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 py-4 text-center text-xs text-stone-400">
-        {config.siteName} · Chế độ xem công khai
+        {config.siteName} · {t("publicView")}
       </footer>
     </div>
   );

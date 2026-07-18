@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 export interface FooterProps {
   className?: string;
   showDisclaimer?: boolean;
@@ -9,6 +13,8 @@ export default function Footer({
   className = "",
   showDisclaimer = false,
 }: FooterProps) {
+  const t = useTranslations("public");
+
   return (
     <footer
       className={`py-8 text-center text-sm text-stone-500 dark:text-stone-400 ${className} backdrop-blur-sm`}
@@ -16,8 +22,7 @@ export default function Footer({
       <div className="max-w-7xl mx-auto px-4">
         {showDisclaimer && (
           <p className="mb-4 text-xs tracking-wide bg-blue-50 dark:bg-blue-900/30 inline-block px-3 py-1 rounded-full text-blue-800/80 dark:text-blue-200/80 border border-blue-200/50 dark:border-blue-700/50">
-            Nội dung có thể thiếu sót. Vui lòng đóng góp để gia phả chính xác
-            hơn.
+            {t("footerDisclaimer")}
           </p>
         )}
         <p className="flex items-center justify-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
@@ -44,7 +49,7 @@ export default function Footer({
           <span className="text-stone-400 dark:text-stone-500 text-xs font-mono bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded">
             v{APP_VERSION}
           </span>
-          by
+          {t("footerBy")}
           <a
             href="mailto:vietkeynet@gmail.com"
             className="font-semibold text-green-600 dark:text-green-400 hover:text-blue-700 transition-colors inline-flex items-center gap-1.5"

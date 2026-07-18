@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Check, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-interface PricingTableProps {
-  t: (key: string) => string;
+export function StartFreeLabel() {
+  const t = useTranslations("pricing");
+  return <>{t("startFree")}</>;
 }
 
-export default function PricingTable({ t }: PricingTableProps) {
+function PricingTable() {
+  const t = useTranslations("pricing");
   const freeFeatures = [
     { key: "freeGen", included: true },
     { key: "freeMembers", included: true },
@@ -17,7 +20,7 @@ export default function PricingTable({ t }: PricingTableProps) {
     { key: "proBot", included: false },
     { key: "proExport", included: false },
     { key: "proGallery", included: false },
-  ];
+  ] as const;
 
   const proFeatures = [
     { key: "proUnlimitedGen" },
@@ -27,7 +30,7 @@ export default function PricingTable({ t }: PricingTableProps) {
     { key: "proExport" },
     { key: "proGallery" },
     { key: "proPriority" },
-  ];
+  ] as const;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
@@ -69,7 +72,7 @@ export default function PricingTable({ t }: PricingTableProps) {
           href="/login"
           className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
         >
-          {t("startFree")}
+          <StartFreeLabel />
         </Link>
       </div>
 
@@ -100,3 +103,5 @@ export default function PricingTable({ t }: PricingTableProps) {
     </div>
   );
 }
+
+export default PricingTable;

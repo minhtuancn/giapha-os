@@ -8,12 +8,14 @@ import { getProfile } from "@/utils/auth/queries";
 import { GitBranch, Link2, Settings } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getNotificationSettings } from "./actions";
 import { getTelegramZaloSettings } from "./telegram/actions";
 import ApiKeySettings from "./ApiKeySettings";
 import PublicShareSettings from "./PublicShareSettings";
 
 export default async function SettingsPage() {
+  const t = await getTranslations("dashboardWorkflow");
   const profile = await getProfile();
 
   if (profile?.role !== "admin") {
@@ -62,9 +64,9 @@ export default async function SettingsPage() {
         </div>
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
-            Cài đặt
+            {t("headerMenu.preferences")}
           </h1>
-          <p className="text-sm text-stone-500 dark:text-stone-400">Quản lý cài đặt hệ thống</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">{t("settingsDescription")}</p>
         </div>
       </div>
 
@@ -112,9 +114,9 @@ export default async function SettingsPage() {
           <GitBranch className="size-5" />
         </div>
         <div>
-          <p className="font-semibold text-stone-800 dark:text-stone-100">Quản lý Chi / Nhánh</p>
+          <p className="font-semibold text-stone-800 dark:text-stone-100">{t("settingsPage.branchManagement")}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            Phân chia dòng họ theo các chi, nhánh để dễ quản lý thành viên
+            {t("settingsPage.branchManagementDescription")}
           </p>
         </div>
         <span className="ml-auto text-stone-300 group-hover:text-amber-500 transition-colors">→</span>
@@ -129,9 +131,9 @@ export default async function SettingsPage() {
           <Link2 className="size-5" />
         </div>
         <div>
-          <p className="font-semibold text-stone-800 dark:text-stone-100">Quản lý Lời mời</p>
+          <p className="font-semibold text-stone-800 dark:text-stone-100">{t("settingsPage.invitationManagement")}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            Tạo link mời để thành viên mới tham gia đúng nhánh dòng họ
+            {t("settingsPage.invitationManagementDescription")}
           </p>
         </div>
         <span className="ml-auto text-stone-300 group-hover:text-emerald-500 transition-colors">→</span>

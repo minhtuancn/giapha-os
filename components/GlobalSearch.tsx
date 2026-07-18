@@ -4,6 +4,7 @@ import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Search, User, X } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -39,6 +40,7 @@ function scoreMatch(text: string, normQuery: string): number {
 }
 
 export default function GlobalSearch() {
+  const t = useTranslations("dashboardWorkflow");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -135,11 +137,12 @@ export default function GlobalSearch() {
     <>
       <button
         onClick={openSearch}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-stone-500 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition-colors"
-        title="Tìm kiếm (Ctrl+K)"
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        title={t("search.globalTrigger")}
+        aria-label={t("search.globalLabel")}
       >
         <Search className="size-4" />
-        <span className="hidden sm:inline text-stone-400">Tìm kiếm...</span>
+        <span className="hidden sm:inline text-stone-400">{t("search.globalPlaceholder")}</span>
         <kbd className="hidden sm:inline text-[10px] font-mono bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 rounded px-1 py-0.5 text-stone-400">
           ⌘K
         </kbd>
@@ -173,8 +176,8 @@ export default function GlobalSearch() {
                   <input
                     ref={inputRef}
                     type="text"
-                    aria-label="Tìm kiếm thành viên trong gia phả"
-                    placeholder="Tìm tên, tên khác, năm sinh... (có/không dấu)"
+                    aria-label={t("search.globalInputLabel")}
+                    placeholder={t("search.globalInputPlaceholder")}
                     className="flex-1 text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-transparent outline-none text-base"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
@@ -200,10 +203,10 @@ export default function GlobalSearch() {
                   {results.length === 0 && !loading ? (
                     <div className="py-10 text-center space-y-1">
                       <p className="text-stone-400 dark:text-stone-500 text-sm">
-                        Không tìm thấy kết quả cho &quot;{query}&quot;
+                        {t("search.noResultsFor", { query })}
                       </p>
                       <p className="text-stone-300 text-xs">
-                        Thử tìm không dấu: &quot;{normalize(query)}&quot;
+                        {t("search.tryNormalized", { query: normalize(query) })}
                       </p>
                     </div>
                   ) : (
@@ -211,7 +214,7 @@ export default function GlobalSearch() {
                       {!query && (
                         <li className="px-4 py-1.5">
                           <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-                            Thành viên ({persons.length})
+                            {t("search.members", { count: persons.length })}
                           </span>
                         </li>
                       )}
@@ -251,14 +254,14 @@ export default function GlobalSearch() {
                                   <span>
                                     {person.other_names && "· "}
                                     {person.birth_year}
-                                    {person.is_deceased ? " (đã mất)" : ""}
+                                    {person.is_deceased ? ` ${t("search.deceased")}` : ""}
                                   </span>
                                 )}
                               </p>
                             </div>
                             {person.generation && (
                               <span className="shrink-0 text-[10px] font-bold text-stone-400 bg-stone-100 border border-stone-200 rounded-md px-1.5 py-0.5">
-                                Đời {person.generation}
+                                {t("search.generation", { value: person.generation })}
                               </span>
                             )}
                           </button>
@@ -271,17 +274,17 @@ export default function GlobalSearch() {
                 <div className="px-4 py-2 border-t border-stone-100 flex items-center gap-4 text-[11px] text-stone-400">
                   <span>
                     <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1">↑↓</kbd>{" "}
-                    di chuyển
+                    {t("search.move")}
                   </span>
                   <span>
                     <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1">↵</kbd>{" "}
-                    chọn
+                    {t("search.select")}
                   </span>
                   <span>
                     <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1">Esc</kbd>{" "}
-                    đóng
+                    {t("search.close")}
                   </span>
-                  <span className="ml-auto">{results.length} kết quả</span>
+                  <span className="ml-auto">{t("search.results", { count: results.length })}</span>
                 </div>
               </div>
             </motion.div>
@@ -323,4 +326,3 @@ function highlightMatch(text: string, query: string) {
     </>
   );
 }
-

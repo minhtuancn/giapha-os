@@ -4,6 +4,7 @@ import { timingSafeEqual } from "crypto";
 import { ArrowLeft, TreePine } from "lucide-react";
 import Link from "next/link";
 import KinshipFinder from "@/components/KinshipFinder";
+import { getTranslations } from "next-intl/server";
 
 interface PageProps {
   params: Promise<{ token: string }>;
@@ -11,6 +12,7 @@ interface PageProps {
 
 export default async function PublicKinshipPage({ params }: PageProps) {
   const { token } = await params;
+  const t = await getTranslations("public");
 
   const db = getDb();
 
@@ -31,9 +33,9 @@ export default async function PublicKinshipPage({ params }: PageProps) {
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
           <TreePine className="size-8 text-stone-300 mx-auto mb-4" />
-          <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">Liên kết không hợp lệ</h1>
+          <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">{t("invalidLinkTitle")}</h1>
           <p className="text-stone-500 text-sm">
-            Liên kết này không hợp lệ hoặc đã bị vô hiệu hoá.
+            {t("invalidLinkDescription")}
           </p>
         </div>
       </div>
@@ -63,7 +65,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
               className="flex items-center gap-1.5 text-stone-500 hover:text-stone-700 transition-colors"
             >
               <ArrowLeft className="size-4" />
-              Danh sách
+              {t("list")}
             </Link>
           </div>
         </div>
@@ -71,9 +73,9 @@ export default async function PublicKinshipPage({ params }: PageProps) {
 
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 sm:px-6 py-6">
         <div className="mb-6">
-          <h2 className="text-xl font-serif font-bold text-stone-800">Tra cứu danh xưng</h2>
+          <h2 className="text-xl font-serif font-bold text-stone-800">{t("kinshipTitle")}</h2>
           <p className="text-stone-500 dark:text-stone-400 mt-1 text-sm">
-            Chọn hai thành viên để tự động tính cách gọi theo quan hệ gia phả
+            {t("kinshipDescription")}
           </p>
         </div>
 
@@ -84,7 +86,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
       </main>
 
       <footer className="border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 py-4 text-center text-xs text-stone-400">
-        {config.siteName} · Chế độ xem công khai
+        {config.siteName} · {t("publicView")}
       </footer>
     </div>
   );

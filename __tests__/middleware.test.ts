@@ -1,11 +1,11 @@
 /**
- * Tests for root middleware.ts (Next.js Edge/Node middleware)
+ * Tests for root proxy.ts (Next.js request interception)
  * Phase 2C - A6: Test Coverage
  *
  * Tests:
  * - roleRedirect logic (admin/editor route guards)
  * - verifyLocalToken (valid/invalid/blacklisted)
- * - middleware function (public/api routes, auth flow, inactive accounts)
+ * - proxy function (public/api routes, auth flow, inactive accounts)
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -32,7 +32,7 @@ jest.mock("@/lib/redis/client", () => ({
   closeRedis: jest.fn(),
 }));
 
-import { middleware, roleRedirect, verifyLocalToken } from "@/middleware";
+import { proxy, roleRedirect, verifyLocalToken } from "@/proxy";
 import type { UserRole } from "@/types";
 
 function makeRequest(
@@ -57,7 +57,7 @@ function makeRequestWithCookie(pathname: string, cookieValue: string): NextReque
   return req;
 }
 
-describe("middleware.ts", () => {
+describe("proxy.ts", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockJwtVerify.mockReset();
@@ -140,34 +140,34 @@ describe("middleware.ts", () => {
     });
   });
 
-  describe("middleware", () => {
+  describe("proxy", () => {
     test("allows public routes", async () => {
       const req = makeRequest("/login");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(200);
     });
 
     test("allows memorial public route", async () => {
       const req = makeRequest("/memorial/abc");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(200);
     });
 
     test("allows API routes without token", async () => {
       const req = makeRequest("/api/v1/persons");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(200);
     });
 
     test("allows static assets", async () => {
       const req = makeRequest("/logo.png");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(200);
     });
 
     test("redirects to login when no token", async () => {
       const req = makeRequest("/dashboard");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(307);
       expect(res.headers.get("location")).toContain("/login");
     });
@@ -175,7 +175,7 @@ describe("middleware.ts", () => {
     test("redirects to login when token invalid", async () => {
       mockJwtVerify.mockRejectedValue(new Error("Invalid"));
       const req = makeRequest("/dashboard", "invalid-token");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(307);
       expect(res.headers.get("location")).toContain("/login");
     });
@@ -196,7 +196,7 @@ describe("middleware.ts", () => {
       });
 
       const req = makeRequest("/dashboard", "valid-token");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(307);
       expect(res.headers.get("location")).toContain("/login");
     });
@@ -217,7 +217,7 @@ describe("middleware.ts", () => {
       });
 
       const req = makeRequest("/dashboard", "valid-token");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(307);
       expect(res.headers.get("location")).toContain("/login");
     });
@@ -238,7 +238,7 @@ describe("middleware.ts", () => {
       });
 
       const req = makeRequest("/dashboard/users", "valid-token");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(307);
       expect(res.headers.get("location")).toContain("/dashboard");
     });
@@ -259,7 +259,7 @@ describe("middleware.ts", () => {
       });
 
       const req = makeRequest("/dashboard", "valid-token");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(200);
     });
 
@@ -279,7 +279,7 @@ describe("middleware.ts", () => {
       });
 
       const req = makeRequestWithCookie("/dashboard", "valid-token");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(200);
     });
 
@@ -297,7 +297,7 @@ describe("middleware.ts", () => {
 
       // member role default → /dashboard/tree should pass
       const req = makeRequest("/dashboard/tree", "valid-token");
-      const res = await middleware(req);
+      const res = await proxy(req);
       expect(res.status).toBe(200);
     });
   });

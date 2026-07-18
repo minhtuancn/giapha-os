@@ -1,9 +1,9 @@
 /**
- * Tests for proxy.ts middleware
+ * Tests for proxy.ts request interception
  * Covers:
  * - verifyLocalToken (valid, invalid, missing sub/email)
  * - roleRedirect (admin/editor/member access to protected paths)
- * - middleware() entry point: public routes bypass, redirect on missing token,
+ * - proxy() entry point: public routes bypass, redirect on missing token,
  *   role check, headers injection
  *
  * Notes:
@@ -28,7 +28,7 @@ jest.mock("@/lib/db", () => ({
   getDb: () => mockDb,
 }));
 
-import { middleware, roleRedirect, verifyLocalToken } from "@/middleware";
+import { proxy, roleRedirect, verifyLocalToken } from "@/proxy";
 
 const ADMIN_ROUTES = ["/dashboard/users", "/dashboard/settings/bots"];
 const EDITOR_ROUTES = [
@@ -162,30 +162,37 @@ describe("roleRedirect", () => {
 });
 
 // ---------------------------------------------------------------------------
-// middleware() — public routes bypass
+// proxy() — public routes bypass
 // ---------------------------------------------------------------------------
 
-describe("middleware() public routes", () => {
+describe("proxy() public routes", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
+  test("allows the exact root landing route without a token", async () => {
+    const res = await proxy(makeRequest("/"));
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
+  });
+
   test("/login is public and returns next", async () => {
-    const res = await middleware(makeRequest("/login"));
+    const res = await proxy(makeRequest("/login"));
     expect(res.status).toBe(200);
   });
 
   test("/setup is public and returns next", async () => {
-    const res = await middleware(makeRequest("/setup"));
+    const res = await proxy(makeRequest("/setup"));
     expect(res.status).toBe(200);
   });
 });
 
 // ---------------------------------------------------------------------------
-// middleware() — protected route with no token redirects to /login
+// proxy() — protected route with no token redirects to /login
 // ---------------------------------------------------------------------------
 
-describe("middleware() protected routes redirect when missing token", () => {
+describe("proxy() protected routes redirect when missing token", () => {
   beforeEach(() => {
     process.env.AUTH_PROVIDER = "local";
   });
@@ -195,7 +202,7 @@ describe("middleware() protected routes redirect when missing token", () => {
   });
 
   test("redirects to /login when no auth header or cookie", async () => {
-    const res = await middleware(makeRequest("/dashboard"));
+    const res = await proxy(makeRequest("/dashboard"));
     // NextResponse.redirect returns 307/302/308 depending on config
     expect([302, 303, 307, 308]).toContain(res.status);
     expect(res.headers.get("location")).toContain("/login");
@@ -203,10 +210,10 @@ describe("middleware() protected routes redirect when missing token", () => {
 });
 
 // ---------------------------------------------------------------------------
-// middleware() — protected route with valid token injects x-user-* headers
+// proxy() — protected route with valid token injects x-user-* headers
 // ---------------------------------------------------------------------------
 
-describe("middleware() valid token flow", () => {
+describe("proxy() valid token flow", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     process.env.AUTH_PROVIDER = "local";
@@ -237,7 +244,7 @@ describe("middleware() valid token flow", () => {
       }),
     });
 
-    const res = await middleware(
+    const res = await proxy(
       makeRequest("/dashboard", { authHeader: "Bearer good-token" })
     );
 
@@ -264,7 +271,7 @@ describe("middleware() valid token flow", () => {
       }),
     });
 
-    const res = await middleware(
+    const res = await proxy(
       makeRequest("/dashboard/users", { authHeader: "Bearer good-token" })
     );
 
@@ -274,17 +281,17 @@ describe("middleware() valid token flow", () => {
 });
 
 // ---------------------------------------------------------------------------
-// middleware() — static asset bypass
+// proxy() — static asset bypass
 // ---------------------------------------------------------------------------
 
-describe("middleware() static asset bypass", () => {
+describe("proxy() static asset bypass", () => {
   test("passes .js through without auth check", async () => {
-    const res = await middleware(makeRequest("/static/app.js"));
+    const res = await proxy(makeRequest("/static/app.js"));
     expect(res.status).toBe(200);
   });
 
   test("passes /api through", async () => {
-    const res = await middleware(makeRequest("/api/v1/persons"));
+    const res = await proxy(makeRequest("/api/v1/persons"));
     expect(res.status).toBe(200);
   });
 });

@@ -10,9 +10,11 @@ import BatchPhotoUpload from "@/components/BatchPhotoUpload";
 import DuplicateResultsModal from "@/components/DuplicateResultsModal";
 import { useSearchParams } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { DuplicateCandidate } from "@/components/DuplicateResultsModal";
 
 export default function FamilyTreePage() {
+  const t = useTranslations("dashboardWorkflow");
   const searchParams = useSearchParams();
   const rootId = searchParams.get("rootId");
   
@@ -105,7 +107,7 @@ export default function FamilyTreePage() {
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-          <p className="text-sm text-stone-500 mt-3">Đang tải cây gia phả...</p>
+          <p className="text-sm text-stone-500 mt-3">{t("familyTree.loading")}</p>
         </div>
       </div>
     );
@@ -120,7 +122,7 @@ export default function FamilyTreePage() {
             onClick={() => window.location.reload()}
             className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
           >
-            Thử lại
+            {t("tryAgain")}
           </button>
         </div>
       </div>
@@ -138,7 +140,7 @@ export default function FamilyTreePage() {
       setDupOpen(true);
     } catch (err) {
       console.error(err);
-      alert("Lỗi khi tìm trùng lặp: " + (err as Error).message);
+      alert(t("familyTree.duplicateSearchError", { reason: (err as Error).message }));
     } finally {
       setDupLoading(false);
     }
@@ -156,7 +158,7 @@ export default function FamilyTreePage() {
               className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 disabled:opacity-50 transition-colors"
             >
               <ShieldAlert className="size-4" />
-              {dupLoading ? "Đang quét..." : "Tìm trùng lặp"}
+              {dupLoading ? t("familyTree.scanningDuplicates") : t("familyTree.findDuplicates")}
             </button>
           )}
           {canEdit && (

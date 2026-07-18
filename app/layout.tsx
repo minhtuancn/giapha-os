@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import Script from "next/script";
 import config from "./config";
 import ThemeProvider from "@/components/ThemeProvider";
 import "./globals.css";
@@ -28,8 +29,22 @@ export default async function RootLayout({
   const messages = await getMessages();
   return (
     <html lang={locale} suppressHydrationWarning>
-      <head>
-        <link rel="manifest" href="/manifest.json" />
+        <head>
+          {process.env.NODE_ENV === "development" ? (
+            <>
+              <Script
+                src="https://unpkg.com/react-scan@0.5.7/dist/auto.global.js"
+                strategy="beforeInteractive"
+                crossOrigin="anonymous"
+              />
+              <Script
+                src="https://unpkg.com/react-grab@0.1.48/dist/index.global.js"
+                strategy="beforeInteractive"
+                crossOrigin="anonymous"
+              />
+            </>
+          ) : null}
+          <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#d97706" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />

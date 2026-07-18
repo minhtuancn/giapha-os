@@ -5,6 +5,7 @@ import { Branch } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { Filter, Loader2, Search, User, X } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -23,6 +24,7 @@ interface AdvancedSearchProps {
 }
 
 export default function AdvancedSearch({ branches: propBranches }: AdvancedSearchProps) {
+  const t = useTranslations("dashboardWorkflow");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -128,11 +130,12 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-stone-500 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition-colors"
-        title="Tìm kiếm nâng cao"
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        title={t("search.advancedTrigger")}
+        aria-label={t("search.advancedTrigger")}
       >
         <Filter className="size-4" />
-        <span className="hidden sm:inline">Bộ lọc</span>
+        <span className="hidden sm:inline">{t("search.filters")}</span>
       </button>
 
       <AnimatePresence>
@@ -158,8 +161,8 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                     <input
                       ref={inputRef}
                       type="text"
-                      aria-label="Tìm kiếm nâng cao"
-                      placeholder="Tên thành viên..."
+                      aria-label={t("search.advancedTrigger")}
+                      placeholder={t("search.memberNamePlaceholder")}
                       className="flex-1 text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-transparent outline-none text-base"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
@@ -169,6 +172,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       type="button"
                       onClick={() => setOpen(false)}
                       className="text-stone-400 hover:text-stone-600 transition-colors ml-1"
+                      aria-label={t("search.close")}
                     >
                       <X className="size-4" />
                     </button>
@@ -176,98 +180,98 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
 
                   <div className="px-4 py-3 border-b border-stone-100 grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Năm sinh (từ)</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.birthYearFrom")}</label>
                       <input
                         type="number"
                         value={birthYearMin}
                         onChange={(e) => setBirthYearMin(e.target.value)}
-                        placeholder="Vd: 1950"
+                        placeholder={t("search.birthYearFromPlaceholder")}
                         className={inputClasses}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Năm sinh (đến)</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.birthYearTo")}</label>
                       <input
                         type="number"
                         value={birthYearMax}
                         onChange={(e) => setBirthYearMax(e.target.value)}
-                        placeholder="Vd: 2000"
+                        placeholder={t("search.birthYearToPlaceholder")}
                         className={inputClasses}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Năm mất (từ)</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.deathYearFrom")}</label>
                       <input
                         type="number"
                         value={deathYearMin}
                         onChange={(e) => setDeathYearMin(e.target.value)}
-                        placeholder="Vd: 2010"
+                        placeholder={t("search.deathYearFromPlaceholder")}
                         className={inputClasses}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Năm mất (đến)</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.deathYearTo")}</label>
                       <input
                         type="number"
                         value={deathYearMax}
                         onChange={(e) => setDeathYearMax(e.target.value)}
-                        placeholder="Vd: 2020"
+                        placeholder={t("search.deathYearToPlaceholder")}
                         className={inputClasses}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Đời (từ)</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.generationFrom")}</label>
                       <input
                         type="number"
                         value={generationMin}
                         onChange={(e) => setGenerationMin(e.target.value)}
-                        placeholder="Vd: 1"
+                        placeholder={t("search.generationFromPlaceholder")}
                         className={inputClasses}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Đời (đến)</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.generationTo")}</label>
                       <input
                         type="number"
                         value={generationMax}
                         onChange={(e) => setGenerationMax(e.target.value)}
-                        placeholder="Vd: 5"
+                        placeholder={t("search.generationToPlaceholder")}
                         className={inputClasses}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Giới tính</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.gender")}</label>
                       <select
                         value={gender}
                         onChange={(e) => setGender(e.target.value)}
                         className={`${inputClasses} appearance-none`}
                       >
-                        <option value="all">Tất cả</option>
-                        <option value="male">Nam</option>
-                        <option value="female">Nữ</option>
-                        <option value="other">Khác</option>
+                        <option value="all">{t("search.all")}</option>
+                        <option value="male">{t("search.male")}</option>
+                        <option value="female">{t("search.female")}</option>
+                        <option value="other">{t("search.other")}</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Tình trạng</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.status")}</label>
                       <select
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
                         className={`${inputClasses} appearance-none`}
                       >
-                        <option value="all">Tất cả</option>
-                        <option value="alive">Còn sống</option>
-                        <option value="deceased">Đã mất</option>
+                        <option value="all">{t("search.all")}</option>
+                        <option value="alive">{t("search.alive")}</option>
+                        <option value="deceased">{t("search.deceasedPlain")}</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Chi/nhánh</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.branch")}</label>
                       <select
                         value={branchId}
                         onChange={(e) => setBranchId(e.target.value)}
                         className={`${inputClasses} appearance-none`}
                       >
-                        <option value="all">Tất cả</option>
+                        <option value="all">{t("search.all")}</option>
                         {branches.map((b) => (
                           <option key={b.id} value={b.id}>
                             {b.icon ?? ""} {b.name}
@@ -276,27 +280,27 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Sắp xếp theo</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.sortBy")}</label>
                       <select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
                         className={`${inputClasses} appearance-none`}
                       >
-                        <option value="birth_year">Năm sinh</option>
-                        <option value="death_year">Năm mất</option>
-                        <option value="generation">Đời</option>
-                        <option value="full_name">Tên</option>
+                        <option value="birth_year">{t("search.birthYear")}</option>
+                        <option value="death_year">{t("search.deathYear")}</option>
+                        <option value="generation">{t("search.generationLabel")}</option>
+                        <option value="full_name">{t("search.name")}</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">Thứ tự</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.order")}</label>
                       <select
                         value={sortDir}
                         onChange={(e) => setSortDir(e.target.value)}
                         className={`${inputClasses} appearance-none`}
                       >
-                        <option value="desc">Giảm dần</option>
-                        <option value="asc">Tăng dần</option>
+                        <option value="desc">{t("search.descending")}</option>
+                        <option value="asc">{t("search.ascending")}</option>
                       </select>
                     </div>
                   </div>
@@ -308,7 +312,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       className="btn-primary text-sm"
                     >
                       {loading ? <Loader2 className="size-4 animate-spin mr-1 inline" /> : <Search className="size-4 mr-1 inline" />}
-                      Tìm kiếm
+                      {t("search.submit")}
                     </button>
                     {searched && (
                       <button
@@ -316,11 +320,11 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                         onClick={clearFilters}
                         className="text-xs text-stone-400 hover:text-stone-600 ml-2"
                       >
-                        Xoá bộ lọc
+                        {t("search.clearFilters")}
                       </button>
                     )}
                     <span className="ml-auto text-xs text-stone-400">
-                      {searched ? `${results.length} kết quả` : ""}
+                      {searched ? t("search.results", { count: results.length }) : ""}
                     </span>
                   </div>
                 </form>
@@ -332,8 +336,8 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                     </div>
                   ) : searched && results.length === 0 ? (
                     <div className="py-10 text-center space-y-1">
-                      <p className="text-stone-400 text-sm">Không tìm thấy kết quả</p>
-                      <p className="text-stone-300 text-xs">Thử thay đổi bộ lọc</p>
+                      <p className="text-stone-400 text-sm">{t("search.noResults")}</p>
+                      <p className="text-stone-300 text-xs">{t("search.adjustFilters")}</p>
                     </div>
                   ) : (
                     <ul className="py-2">
@@ -365,8 +369,8 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                               <p className="font-semibold text-sm truncate">{person.full_name}</p>
                               <p className="text-xs text-stone-400 truncate flex items-center gap-2">
                                 {person.birth_year && <span>S. {person.birth_year}</span>}
-                                {person.generation && <span>· Đời {person.generation}</span>}
-                                {person.is_deceased && <span>· Đã mất</span>}
+                                {person.generation && <span>· {t("search.generation", { value: person.generation })}</span>}
+                                {person.is_deceased && <span>· {t("search.deceasedPlain")}</span>}
                               </p>
                             </div>
                             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
@@ -376,7 +380,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                                 ? "text-pink-600 bg-pink-50"
                                 : "text-stone-400 bg-stone-100"
                             }`}>
-                              {person.gender === "male" ? "Nam" : person.gender === "female" ? "Nữ" : "Khác"}
+                              {person.gender === "male" ? t("search.male") : person.gender === "female" ? t("search.female") : t("search.other")}
                             </span>
                           </button>
                         </li>

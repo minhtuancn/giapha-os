@@ -255,7 +255,7 @@ export default function MarketingHomepage({ t: _t, tp }: MarketingHomepageProps)
 
       {/* ── PRICING ── */}
       <section className="max-w-6xl mx-auto px-4">
-        <PricingTable t={tp} />
+        <PricingTable />
       </section>
     </div>
   )

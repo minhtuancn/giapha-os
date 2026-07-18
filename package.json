@@ -13,6 +13,7 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:debug": "node --inspect-brk node_modules/.bin/jest --runInBand",
+    "audit:react-doctor": "pnpm dlx react-doctor@0.7.8",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },

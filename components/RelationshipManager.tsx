@@ -5,6 +5,7 @@ import { Person, RelationshipType } from "@/types";
 import { formatDisplayDate } from "@/utils/dateHelpers";
 import { apiClient } from "@/utils/api/client";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
@@ -44,6 +45,7 @@ export default function RelationshipManager({
   personGender,
   personGeneration,
 }: RelationshipManagerProps) {
+  const t = useTranslations("dashboardWorkflow");
   const dashboardContext = useContext(DashboardContext);
   const { setMemberModalId } = useDashboard();
   const router = useRouter();
@@ -240,7 +242,7 @@ export default function RelationshipManager({
       });
 
       if (response.error) {
-        setError("Không thể thêm mối quan hệ: " + response.error.message);
+        setError(t("relationships.addFailed", { reason: response.error.message }));
         setTimeout(() => setError(null), 5000);
         return;
       }
@@ -253,7 +255,7 @@ export default function RelationshipManager({
       router.refresh();
     } catch (err: unknown) {
       const e = err as Error;
-      setError("Không thể thêm mối quan hệ: " + e.message);
+      setError(t("relationships.addFailed", { reason: e.message }));
       setTimeout(() => setError(null), 5000);
     } finally {
       setProcessing(false);
@@ -263,7 +265,7 @@ export default function RelationshipManager({
   const handleBulkAdd = async () => {
     const validChildren = bulkChildren.filter((c) => c.name.trim() !== "");
     if (validChildren.length === 0) {
-      setError("Vui lòng nhập ít nhất tên của 1 người con.");
+      setError(t("relationships.childNameRequired"));
       setTimeout(() => setError(null), 5000);
       return;
     }
@@ -324,7 +326,7 @@ export default function RelationshipManager({
         router.refresh();
       } else {
         setError(
-          `Đã xảy ra lỗi. Chỉ lưu thành công ${successCount}/${validChildren.length} người.`,
+          t("relationships.bulkPartial", { saved: successCount, total: validChildren.length }),
         );
         setTimeout(() => setError(null), 5000);
         fetchRelationships();
@@ -332,7 +334,7 @@ export default function RelationshipManager({
       }
     } catch (err: unknown) {
       const e = err as Error;
-      setError("Không thể thêm danh sách con: " + e.message);
+      setError(t("relationships.bulkAddFailed", { reason: e.message }));
       setTimeout(() => setError(null), 5000);
     } finally {
       setProcessing(false);
@@ -341,7 +343,7 @@ export default function RelationshipManager({
 
   const handleQuickAddSpouse = async () => {
     if (!newSpouseName.trim()) {
-      setError("Vui lòng nhập tên Vợ/Chồng.");
+      setError(t("relationships.spouseNameRequired"));
       setTimeout(() => setError(null), 5000);
       return;
     }
@@ -364,14 +366,14 @@ export default function RelationshipManager({
       });
 
       if (personResponse.error) {
-        setError("Không thể thêm vợ/chồng: " + personResponse.error.message);
+        setError(t("relationships.spouseAddFailed", { reason: personResponse.error.message }));
         setTimeout(() => setError(null), 5000);
         return;
       }
 
       const newSpouseId = (personResponse.data as any)?.person?.id;
       if (!newSpouseId) {
-        setError("Không thể lấy ID của vợ/chồng mới.");
+        setError(t("relationships.spouseIdMissing"));
         return;
       }
 
@@ -387,7 +389,7 @@ export default function RelationshipManager({
       });
 
       if (relResponse.error) {
-        setError("Không thể thêm vợ/chồng: " + relResponse.error.message);
+        setError(t("relationships.spouseAddFailed", { reason: relResponse.error.message }));
         setTimeout(() => setError(null), 5000);
         return;
       }
@@ -403,7 +405,7 @@ export default function RelationshipManager({
       router.refresh();
     } catch (err: unknown) {
       const e = err as Error;
-      setError("Không thể thêm vợ/chồng: " + e.message);
+      setError(t("relationships.spouseAddFailed", { reason: e.message }));
       setTimeout(() => setError(null), 5000);
     } finally {
       setProcessing(false);
@@ -411,14 +413,14 @@ export default function RelationshipManager({
   };
 
   const handleDelete = async (relId: string) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa mối quan hệ này?")) return;
+    if (!confirm(t("deleteRelationshipConfirm"))) return;
     try {
       const response = await apiClient.delete(
         `/api/v1/relationships/${relId}`
       );
 
       if (response.error) {
-        setError("Không thể xóa: " + response.error.message);
+        setError(t("relationships.deleteFailed", { reason: response.error.message }));
         setTimeout(() => setError(null), 5000);
         return;
       }
@@ -427,7 +429,7 @@ export default function RelationshipManager({
       router.refresh();
     } catch (err: unknown) {
       const e = err as Error;
-      setError("Không thể xóa: " + e.message);
+      setError(t("relationships.deleteFailed", { reason: e.message }));
       setTimeout(() => setError(null), 5000);
     }
   };
@@ -446,7 +448,7 @@ export default function RelationshipManager({
       await fetchRelationships();
     } catch (err: unknown) {
       const e = err as Error;
-      setError("Không thể cập nhật thứ tự: " + e.message);
+      setError(t("relationships.orderUpdateFailed", { reason: e.message }));
       setTimeout(() => setError(null), 5000);
     }
   };
@@ -471,7 +473,7 @@ export default function RelationshipManager({
   if (loading)
     return (
       <div className="text-stone-500 text-sm">
-        Đang tải thông tin gia đình...
+        {t("relationshipLoading")}
       </div>
     );
 
@@ -492,16 +494,16 @@ export default function RelationshipManager({
       ].map((group) => {
         const items = groupByType(group);
         let title = "";
-        if (group === "parent") title = "Bố / Mẹ";
-        if (group === "step_parent") title = "Cha dượng / Mẹ kế";
-        if (group === "spouse") title = "Vợ / Chồng";
-        if (group === "child") title = "Con cái";
-        if (group === "step_child") title = "Con riêng";
-        if (group === "child_in_law") title = "Con dâu / Con rể";
-        if (group === "sibling") title = "Anh/Chị/Em";
-        if (group === "half_sibling") title = "Anh/Chị/Em cùng cha khác mẹ";
-        if (group === "godparent") title = "Cha/Mẹ đỡ đầu";
-        if (group === "godchild") title = "Con đỡ đầu";
+        if (group === "parent") title = t("relationships.groups.parent");
+        if (group === "step_parent") title = t("relationships.groups.stepParent");
+        if (group === "spouse") title = t("relationships.groups.spouse");
+        if (group === "child") title = t("relationships.groups.child");
+        if (group === "step_child") title = t("relationships.groups.stepChild");
+        if (group === "child_in_law") title = t("relationships.groups.childInLaw");
+        if (group === "sibling") title = t("relationships.groups.sibling");
+        if (group === "half_sibling") title = t("relationships.groups.halfSibling");
+        if (group === "godparent") title = t("relationships.groups.godparent");
+        if (group === "godchild") title = t("relationships.groups.godchild");
 
         if (items.length === 0 && !isAdmin) return null; // Hide empty sections for members? Or show empty state?
 
@@ -560,7 +562,7 @@ export default function RelationshipManager({
                         </span>
                         {rel.direction === "spouse" && rel.marriage_order != null && (
                           <span className="text-xs text-rose-500 font-medium mt-0.5">
-                            {"Thứ " + (rel.marriage_order === 1 ? "cả" : rel.marriage_order === 2 ? "hai" : rel.marriage_order === 3 ? "ba" : rel.marriage_order === 4 ? "tư" : String(rel.marriage_order))}
+                            {t("relationships.marriageOrder", { order: rel.marriage_order })}
                           </span>
                         )}
                         {rel.note && (
@@ -570,7 +572,7 @@ export default function RelationshipManager({
                         )}
                         {rel.type === "adopted_child" && (
                           <span className="text-xs text-stone-400 italic mt-0.5">
-                            (Con nuôi)
+                            ({t("relationships.adoptedChild")})
                           </span>
                         )}
                       </div>
@@ -582,11 +584,11 @@ export default function RelationshipManager({
                             value={rel.marriage_order ?? 1}
                             onChange={(e) => handleUpdateMarriageOrder(rel.id, parseInt(e.target.value))}
                             className="text-xs text-rose-600 border border-rose-200 rounded px-1 py-1 bg-white dark:bg-stone-800 cursor-pointer"
-                            title="Thứ tự vợ/chồng"
+                            title={t("relationships.marriageOrderLabel")}
                           >
                             {[1, 2, 3, 4, 5].map((n) => (
                               <option key={n} value={n}>
-                                {n === 1 ? "1 (cả)" : n === 2 ? "2 (hai)" : n === 3 ? "3 (ba)" : n === 4 ? "4 (tư)" : "5 (năm)"}
+                                {t("relationships.marriageOrderOption", { order: n })}
                               </option>
                             ))}
                           </select>
@@ -594,8 +596,8 @@ export default function RelationshipManager({
                         <button
                           onClick={() => handleDelete(rel.id)}
                           className="text-stone-300 hover:text-red-500 hover:bg-red-50 p-2 sm:p-2.5 rounded-lg transition-colors flex items-center justify-center"
-                          title="Xóa mối quan hệ"
-                          aria-label="Xóa mối quan hệ"
+                          title={t("relationships.delete")}
+                          aria-label={t("relationships.delete")}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -622,7 +624,7 @@ export default function RelationshipManager({
               </ul>
             ) : (
               <p className="text-xs text-stone-400 italic">
-                Chưa có thông tin.
+                {t("relationshipEmpty")}
               </p>
             )}
           </div>
@@ -636,21 +638,21 @@ export default function RelationshipManager({
             onClick={() => setIsAdding(true)}
             className="flex-1 py-3 border-2 border-dashed border-stone-200 bg-stone-50/50 hover:bg-stone-50 rounded-xl sm:rounded-2xl text-stone-500 font-medium text-sm hover:border-amber-400 hover:text-amber-700 transition-all duration-200"
           >
-            + Thêm Quan Hệ
+            + {t("addRelationship")}
           </button>
 
           <button
             onClick={() => setIsAddingBulk(true)}
             className="flex-1 py-3 border-2 border-dashed border-stone-200 bg-stone-50/50 hover:bg-stone-50 rounded-xl sm:rounded-2xl text-stone-500 font-medium text-sm hover:border-sky-400 hover:text-sky-700 transition-all duration-200"
           >
-            + Thêm Con
+            + {t("addChild")}
           </button>
 
           <button
             onClick={() => setIsAddingSpouse(true)}
             className="flex-1 py-3 border-2 border-dashed border-stone-200 bg-stone-50/50 hover:bg-stone-50 rounded-xl sm:rounded-2xl text-stone-500 font-medium text-sm hover:border-rose-400 hover:text-rose-700 transition-all duration-200"
           >
-            + Thêm Vợ/Chồng
+            + {t("addSpouse")}
           </button>
         </div>
       )}
@@ -698,17 +700,17 @@ export default function RelationshipManager({
       {canEdit && isAdding && (
         <div className="mt-4 bg-stone-50/50 p-4 sm:p-5 rounded-xl border border-stone-200 shadow-sm">
           <h4 className="font-bold text-stone-800 mb-3 text-sm">
-            Thêm Quan Hệ Mới
+            {t("relationships.addNew")}
           </h4>
 
           <div className="space-y-3">
             <div>
               <label className="block text-xs font-medium text-stone-500 mb-1">
-                Ghi chú mối quan hệ (tuỳ chọn)
+                {t("relationships.note")}
               </label>
               <input
                 type="text"
-                placeholder="VD: Vợ cả, Vợ hai, Chồng trước..."
+                placeholder={t("relationships.notePlaceholder")}
                 value={newRelNote}
                 onChange={(e) => setNewRelNote(e.target.value)}
                 className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border mb-3 transition-colors"
@@ -717,7 +719,7 @@ export default function RelationshipManager({
 
             <div>
               <label className="block text-xs font-medium text-stone-500 mb-1">
-                Loại quan hệ
+                {t("relationships.type")}
               </label>
               <div className="flex gap-2">
                 <select
@@ -738,29 +740,29 @@ export default function RelationshipManager({
                   }
                   className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
                 >
-                  <optgroup label="Quan hệ chính">
-                    <option value="parent">Người này là Con của...</option>
-                    <option value="spouse">Người này là Vợ/Chồng của...</option>
-                    <option value="child">Người này là Bố/Mẹ của...</option>
+                  <optgroup label={t("relationships.primaryGroup")}>
+                    <option value="parent">{t("relationships.direction.parent")}</option>
+                    <option value="spouse">{t("relationships.direction.spouse")}</option>
+                    <option value="child">{t("relationships.direction.child")}</option>
                   </optgroup>
-                  <optgroup label="Quan hệ khác">
+                  <optgroup label={t("relationships.otherGroup")}>
                     <option value="step_parent">
-                      Người này là Con riêng của...
+                      {t("relationships.direction.stepParent")}
                     </option>
                     <option value="step_child">
-                      Người này là Cha dượng/Mẹ kế của...
+                      {t("relationships.direction.stepChild")}
                     </option>
                     <option value="sibling">
-                      Người này là Anh/Chị/Em của...
+                      {t("relationships.direction.sibling")}
                     </option>
                     <option value="half_sibling">
-                      Người này là Anh/Chị/Em cùng cha khác mẹ của...
+                      {t("relationships.direction.halfSibling")}
                     </option>
                     <option value="godparent">
-                      Người này là Con đỡ đầu của...
+                      {t("relationships.direction.godparent")}
                     </option>
                     <option value="godchild">
-                      Người này là Cha/Mẹ đỡ đầu của...
+                      {t("relationships.direction.godchild")}
                     </option>
                   </optgroup>
                 </select>
@@ -771,7 +773,7 @@ export default function RelationshipManager({
             {(newRelDirection === "child" || newRelDirection === "parent") && (
               <div>
                 <label className="block text-xs font-medium text-stone-500 mb-1">
-                  Chi tiết
+                  {t("relationships.details")}
                 </label>
                 <select
                   value={newRelType}
@@ -780,19 +782,19 @@ export default function RelationshipManager({
                   }
                   className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
                 >
-                  <option value="biological_child">Con ruột</option>
-                  <option value="adopted_child">Con nuôi</option>
+                  <option value="biological_child">{t("relationships.biologicalChild")}</option>
+                  <option value="adopted_child">{t("relationships.adoptedChild")}</option>
                 </select>
               </div>
             )}
 
             <div>
               <label className="block text-xs font-medium text-stone-500 mb-1">
-                Tìm người thân
+                {t("relationships.findRelative")}
               </label>
               <input
                 type="text"
-                placeholder="Nhập tên để tìm..."
+                placeholder={t("relationships.findRelativePlaceholder")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
@@ -805,8 +807,8 @@ export default function RelationshipManager({
                 <div className="mt-2 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-md shadow-lg max-h-[250px] overflow-y-auto">
                   <div className="px-3 py-1.5 bg-stone-100 text-[10px] font-bold text-stone-500 uppercase tracking-wide border-b border-stone-200 sticky top-0 z-10">
                     {searchResults.length > 0
-                      ? "Kết quả tìm kiếm"
-                      : "Thành viên vừa thêm gần đây"}
+                      ? t("relationships.searchResults")
+                      : t("relationships.recentMembers")}
                   </div>
                   {(searchResults.length > 0
                     ? searchResults
@@ -855,7 +857,7 @@ export default function RelationshipManager({
               )}
               {selectedTargetId && (
                 <p className="text-xs text-green-600 mt-1">
-                  Đã chọn: {searchTerm}
+                  {t("relationships.selected", { name: searchTerm })}
                 </p>
               )}
             </div>
@@ -866,7 +868,7 @@ export default function RelationshipManager({
                 disabled={!selectedTargetId || processing}
                 className="flex-1 bg-amber-700 text-white py-2 sm:py-2.5 rounded-md sm:rounded-lg text-sm font-medium hover:bg-amber-800 disabled:opacity-50 transition-colors"
               >
-                {processing ? "Đang lưu..." : "Lưu"}
+                {processing ? t("saving") : t("relationships.save")}
               </button>
               <button
                 onClick={() => {
@@ -877,7 +879,7 @@ export default function RelationshipManager({
                 }}
                 className="px-4 py-2 sm:py-2.5 bg-white dark:bg-stone-800 border border-stone-300 text-stone-700 dark:text-stone-200 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
               >
-                Hủy
+                {t("cancel")}
               </button>
             </div>
           </div>
@@ -888,13 +890,13 @@ export default function RelationshipManager({
       {canEdit && isAddingBulk && (
         <div className="mt-4 bg-sky-50/50 p-4 sm:p-5 rounded-xl border border-sky-200 shadow-sm">
           <h4 className="font-bold text-sky-800 mb-3 text-sm">
-            Thêm Nhanh Nhiều Con
+            {t("relationships.quickAddChildren")}
           </h4>
 
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-stone-500 mb-1">
-                Chọn người mẹ/cha còn lại
+                {t("relationships.otherParent")}
               </label>
               <select
                 value={selectedSpouseId}
@@ -902,7 +904,7 @@ export default function RelationshipManager({
                 className="flex-1 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 sm:p-2.5 border transition-colors"
               >
                 <option value="unknown">
-                  Không rõ (hoặc Vợ/Chồng khác chưa thêm)
+                  {t("relationships.unknownOtherParent")}
                 </option>
                 {groupByType("spouse").map((rel) => (
                   <option key={rel.id} value={rel.targetPerson.id}>
@@ -915,7 +917,7 @@ export default function RelationshipManager({
 
             <div className="space-y-2">
               <label className="block text-xs font-medium text-stone-500 mb-1">
-                Danh sách các con
+                {t("relationships.childrenList")}
               </label>
               {bulkChildren.map((child, index) => (
                 <div key={index} className="flex gap-2 items-center">
@@ -924,7 +926,7 @@ export default function RelationshipManager({
                   </span>
                   <input
                     type="text"
-                    placeholder="Họ và tên..."
+                    placeholder={t("enterFullName")}
                     value={child.name}
                     onChange={(e) => {
                       const newBulk = [...bulkChildren];
@@ -945,13 +947,13 @@ export default function RelationshipManager({
                     }}
                     className="flex-1 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 text-sm rounded-md border-stone-300 shadow-sm focus:border-sky-500 focus:ring-sky-500 p-2 border"
                   >
-                    <option value="male">Nam</option>
-                    <option value="female">Nữ</option>
-                    <option value="other">Khác</option>
+                    <option value="male">{t("search.male")}</option>
+                    <option value="female">{t("search.female")}</option>
+                    <option value="other">{t("search.other")}</option>
                   </select>
                   <input
                     type="number"
-                    placeholder="Năm sinh"
+                    placeholder={t("search.birthYear")}
                     value={child.birthYear}
                     onChange={(e) => {
                       const newBulk = [...bulkChildren];
@@ -997,7 +999,7 @@ export default function RelationshipManager({
                 }}
                 className="text-sky-600 text-xs font-semibold hover:text-sky-800 mt-2 px-6"
               >
-                + Thêm dòng
+                + {t("relationships.addRow")}
               </button>
             </div>
 
@@ -1009,7 +1011,7 @@ export default function RelationshipManager({
                 }
                 className="flex-1 bg-sky-600 text-white py-2 sm:py-2.5 rounded-md sm:rounded-lg text-sm font-medium hover:bg-sky-700 disabled:opacity-50 transition-colors"
               >
-                {processing ? "Đang lưu..." : "Lưu Tất Cả"}
+                {processing ? t("saving") : t("relationships.saveAll")}
               </button>
               <button
                 onClick={() => {
@@ -1026,7 +1028,7 @@ export default function RelationshipManager({
                 }}
                 className="px-4 py-2 sm:py-2.5 bg-white dark:bg-stone-800 border border-stone-300 text-stone-700 dark:text-stone-200 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
               >
-                Hủy
+                {t("cancel")}
               </button>
             </div>
           </div>
@@ -1037,17 +1039,17 @@ export default function RelationshipManager({
       {canEdit && isAddingSpouse && (
         <div className="mt-4 bg-rose-50/50 p-4 sm:p-5 rounded-xl border border-rose-200 shadow-sm">
           <h4 className="font-bold text-rose-800 mb-3 text-sm">
-            Thêm Nhanh Vợ/Chồng
+            {t("relationships.quickAddSpouse")}
           </h4>
 
           <div className="space-y-3">
             <div>
               <label className="block text-xs font-medium text-rose-700 mb-1">
-                Họ và Tên *
+                {t("relationships.fullNameRequired")}
               </label>
               <input
                 type="text"
-                placeholder="Nhập họ và tên..."
+                placeholder={t("enterFullName")}
                 value={newSpouseName}
                 onChange={(e) => setNewSpouseName(e.target.value)}
                 className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
@@ -1056,11 +1058,11 @@ export default function RelationshipManager({
 
             <div>
               <label className="block text-xs font-medium text-rose-700 mb-1">
-                Năm sinh (Tuỳ chọn)
+                {t("relationships.birthYearOptional")}
               </label>
               <input
                 type="number"
-                placeholder="VD: 1980"
+                placeholder={t("relationships.birthYearExample")}
                 value={newSpouseBirthYear}
                 onChange={(e) => setNewSpouseBirthYear(e.target.value)}
                 className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
@@ -1069,11 +1071,11 @@ export default function RelationshipManager({
 
             <div>
               <label className="block text-xs font-medium text-rose-700 mb-1">
-                Ghi chú mối quan hệ (Ví dụ: Vợ cả, Chồng thứ...)
+                {t("relationships.spouseNote")}
               </label>
               <input
                 type="text"
-                placeholder="Tuỳ chọn..."
+                placeholder={t("relationships.optionalPlaceholder")}
                 value={newSpouseNote}
                 onChange={(e) => setNewSpouseNote(e.target.value)}
                 className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
@@ -1082,28 +1084,28 @@ export default function RelationshipManager({
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-xs font-medium text-rose-700 mb-1">Thứ tự</label>
+                <label className="block text-xs font-medium text-rose-700 mb-1">{t("relationships.order")}</label>
                 <select
                   value={newSpouseMarriageOrder}
                   onChange={(e) => setNewSpouseMarriageOrder(parseInt(e.target.value))}
                   className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
                 >
                   {[1,2,3,4,5].map(n => (
-                    <option key={n} value={n}>{n === 1 ? 'Cả' : n === 2 ? 'Hai' : n === 3 ? 'Ba' : n === 4 ? 'Tư' : 'Năm'}</option>
+                    <option key={n} value={n}>{t("relationships.marriageOrderOption", { order: n })}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-rose-700 mb-1">Năm kết hôn</label>
-                <input type="number" placeholder="VD: 1990"
+                <label className="block text-xs font-medium text-rose-700 mb-1">{t("relationships.marriageStartYear")}</label>
+                <input type="number" placeholder={t("relationships.marriageStartYearExample")}
                   value={newSpouseMarriageStartYear}
                   onChange={(e) => setNewSpouseMarriageStartYear(e.target.value)}
                   className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-rose-700 mb-1">Năm kết thúc</label>
-                <input type="number" placeholder="Nếu có"
+                <label className="block text-xs font-medium text-rose-700 mb-1">{t("relationships.marriageEndYear")}</label>
+                <input type="number" placeholder={t("relationships.ifApplicable")}
                   value={newSpouseMarriageEndYear}
                   onChange={(e) => setNewSpouseMarriageEndYear(e.target.value)}
                   className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 border transition-colors"
@@ -1112,13 +1114,9 @@ export default function RelationshipManager({
             </div>
 
             <p className="text-xs text-stone-500 italic mt-1">
-              * Giới tính sẽ tự động gán là{" "}
-              {personGender === "male"
-                ? "Nữ"
-                : personGender === "female"
-                  ? "Nam"
-                  : "Nữ"}{" "}
-              (dựa theo giới tính người hiện tại).
+              {t("relationships.autoAssignedGender", {
+                gender: personGender === "male" ? t("search.female") : personGender === "female" ? t("search.male") : t("search.female"),
+              })}
             </p>
 
             <div className="flex gap-2 pt-2">
@@ -1127,7 +1125,7 @@ export default function RelationshipManager({
                 disabled={!newSpouseName.trim() || processing}
                 className="flex-1 bg-rose-600 text-white py-2 sm:py-2.5 rounded-md sm:rounded-lg text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors"
               >
-                {processing ? "Đang lưu..." : "Lưu"}
+                {processing ? t("saving") : t("relationships.save")}
               </button>
               <button
                 onClick={() => {
@@ -1141,7 +1139,7 @@ export default function RelationshipManager({
                 }}
                 className="px-4 py-2 sm:py-2.5 bg-white dark:bg-stone-800 border border-stone-300 text-stone-700 dark:text-stone-200 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
               >
-                Hủy
+                {t("cancel")}
               </button>
             </div>
             {error && (

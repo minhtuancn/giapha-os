@@ -1,11 +1,11 @@
-import config from "@/app/config";
+import BrandLogo from "@/components/BrandLogo";
 import DashboardHeader from "@/components/DashboardHeader";
 import Footer from "@/components/Footer";
 import LogoutButton from "@/components/LogoutButton";
 import { UserProvider } from "@/components/UserProvider";
 import { getProfile, getUser } from "@/utils/auth/queries";
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import React from "react";
 
 export default async function DashboardLayout({
@@ -14,6 +14,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await getUser();
+  const t = await getTranslations("dashboardWorkflow");
 
   if (!user) {
     redirect("/login");
@@ -27,11 +28,7 @@ export default async function DashboardLayout({
         <header className="sticky top-0 z-30 bg-white/80 dark:bg-stone-800/80 border-b border-stone-200 dark:border-stone-700 shadow-sm transition-all duration-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link href="/" className="group flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-serif font-bold text-stone-800 group-hover:text-amber-700 transition-colors">
-                  {config.siteName}
-                </h1>
-              </Link>
+              <BrandLogo variant="compact" />
             </div>
             <div className="w-32">
               <LogoutButton />
@@ -56,16 +53,13 @@ export default async function DashboardLayout({
               </svg>
             </div>
             <h2 className="text-2xl font-serif font-bold text-stone-800 mb-2">
-              Tài khoản chờ duyệt
+              {t("pendingApprovalTitle")}
             </h2>
             <p className="text-stone-600">
-              Tài khoản của bạn đã được đăng ký thành công. Tuy nhiên, hệ thống
-              yêu cầu Quản trị viên kích hoạt tài khoản của bạn trước khi bạn có
-              thể xem các thông tin gia đình.
+              {t("pendingApprovalDescription")}
             </p>
             <p className="text-stone-500 text-sm mt-4 italic">
-              Vui lòng liên hệ lại với người quản trị dòng họ để được cấp quyền
-              sớm nhất.
+              {t("pendingApprovalContact")}
             </p>
           </div>
         </main>

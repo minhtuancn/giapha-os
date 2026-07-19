@@ -155,7 +155,7 @@ export default function FamilyStats({
     const marriedIds = new Set<string>();
     const spouseCountMap = new Map<string, number>();
     relationships
-      .filter((r) => r.type === "marriage")
+      .filter((r) => r.type === "marriage" || r.type === "spouse")
       .forEach((r) => {
         marriedIds.add(r.person_a);
         marriedIds.add(r.person_b);

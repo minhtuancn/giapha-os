@@ -22,8 +22,8 @@ export default function LineagePage() {
         setError(null);
 
         // Check admin status
-        const meRes = await apiClient.get("/api/v1/me");
-        const userRole = (meRes.data as any)?.profile?.role;
+        const meRes = await apiClient.get("/api/v1/auth/me");
+        const userRole = (meRes.data as any)?.user?.role;
         if (userRole !== "admin") {
           setError(t("adminRequired"));
           return;

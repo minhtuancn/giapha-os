@@ -42,7 +42,7 @@ function computeGenerations(
   const parentChildren = new Map<string, string[]>();
 
   for (const r of relationships) {
-    if (r.type === "biological_child" || r.type === "adopted_child") {
+    if (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child") {
       // person_a = parent, person_b = child
       if (!childParents.has(r.person_b)) childParents.set(r.person_b, []);
       childParents.get(r.person_b)!.push(r.person_a);
@@ -55,7 +55,7 @@ function computeGenerations(
   // Build marriage map: person → spouses
   const spouseMap = new Map<string, string[]>();
   for (const r of relationships) {
-    if (r.type === "marriage") {
+    if (r.type === "marriage" || r.type === "spouse") {
       if (!spouseMap.has(r.person_a)) spouseMap.set(r.person_a, []);
       spouseMap.get(r.person_a)!.push(r.person_b);
       if (!spouseMap.has(r.person_b)) spouseMap.set(r.person_b, []);
@@ -155,7 +155,7 @@ function computeBirthOrders(
   const parentChildren = new Map<string, Set<string>>();
 
   for (const r of relationships) {
-    if (r.type === "biological_child" || r.type === "adopted_child") {
+    if (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child") {
       if (!parentChildren.has(r.person_a))
         parentChildren.set(r.person_a, new Set());
       parentChildren.get(r.person_a)!.add(r.person_b);

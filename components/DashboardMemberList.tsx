@@ -325,9 +325,9 @@ export default function DashboardMemberList({
     const parentToChildren = new Map<string, string[]>();
     const spouseMap = new Map<string, string[]>();
     for (const r of relationships) {
-      if (r.type === "biological_child" || r.type === "adopted_child") {
+      if (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child") {
         (parentToChildren.get(r.person_a) ?? (parentToChildren.set(r.person_a, []), parentToChildren.get(r.person_a)!)).push(r.person_b);
-      } else if (r.type === "marriage") {
+      } else if (r.type === "marriage" || r.type === "spouse") {
         (spouseMap.get(r.person_a) ?? (spouseMap.set(r.person_a, []), spouseMap.get(r.person_a)!)).push(r.person_b);
         (spouseMap.get(r.person_b) ?? (spouseMap.set(r.person_b, []), spouseMap.get(r.person_b)!)).push(r.person_a);
       }

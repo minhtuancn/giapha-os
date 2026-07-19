@@ -34,7 +34,7 @@ export default function DashboardViews({
     const childIds = new Set(
       relationships
         .filter(
-          (r) => r.type === "biological_child" || r.type === "adopted_child",
+          (r) => r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
         )
         .map((r) => r.person_b),
     );
@@ -113,7 +113,7 @@ export default function DashboardViews({
                 avatar_url: p.avatar_url ?? undefined,
               }))}
               links={relationships
-                .filter(r => r.type === 'biological_child' || r.type === 'adopted_child')
+                .filter(r => r.type === 'biological_child' || r.type === 'adopted_child' || r.type === 'parent_child')
                 .map(r => ({ source: r.person_a, target: r.person_b }))}
             />
           )}

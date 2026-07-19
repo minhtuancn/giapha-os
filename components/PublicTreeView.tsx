@@ -35,7 +35,7 @@ function TreeInner({ persons, relationships, branches }: PublicTreeViewProps) {
   const roots = useMemo(() => {
     const childIds = new Set(
       relationships
-        .filter((r) => r.type === "biological_child" || r.type === "adopted_child")
+        .filter((r) => r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child")
         .map((r) => r.person_b),
     );
     return persons.filter((p) => !childIds.has(p.id));

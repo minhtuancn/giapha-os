@@ -6,7 +6,9 @@ export type RelationshipType =
   | "step_parent"
   | "sibling"
   | "half_sibling"
-  | "godparent";
+  | "godparent"
+  | "parent_child"
+  | "spouse";
 export type UserRole = "admin" | "editor" | "member";
 
 // ── Multi-family types ────────────────────────────────────────────────────────

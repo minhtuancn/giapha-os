@@ -37,8 +37,7 @@ export async function GET(
     const { data: relsA, error: errA } = await db
       .from("relationships")
       .select(
-        `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year,
-          personB:persons!person_b(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
+        `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year`
       )
       .eq("person_a", id)
       .execute();
@@ -46,11 +45,26 @@ export async function GET(
     const { data: relsB, error: errB } = await db
       .from("relationships")
       .select(
-        `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year,
-         personA:persons!person_a(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
+        `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year`
       )
       .eq("person_b", id)
       .execute();
+
+    // Collect all person IDs to fetch their details
+    const personIds = new Set<string>();
+    (relsA || []).forEach((r) => personIds.add(r.person_b));
+    (relsB || []).forEach((r) => personIds.add(r.person_a));
+
+    const { data: personsData, error: personsErr } = await db
+      .from("persons")
+      .select("id, full_name, gender, generation, avatar_url, birth_year, is_in_law")
+      .in("id", Array.from(personIds))
+      .execute();
+
+    if (personsErr) throw new Error(personsErr);
+
+    const personMap = new Map<string, any>();
+    (personsData || []).forEach((p: any) => personMap.set(p.id, p));
 
     if (errA || errB) {
       throw new Error(errA || errB);
@@ -74,7 +88,7 @@ export async function GET(
         id: r.id,
         type: r.type,
         direction,
-        targetPerson: r.personB,
+        targetPerson: personMap.get(r.person_b) || null,
         note: r.note,
         marriage_order: isSpouse ? r.marriage_order : undefined,
         marriage_start_year: isSpouse ? r.marriage_start_year : undefined,
@@ -98,7 +112,7 @@ export async function GET(
         id: r.id,
         type: r.type,
         direction,
-        targetPerson: r.personA,
+        targetPerson: personMap.get(r.person_a) || null,
         note: r.note,
         marriage_order: isSpouse2 ? r.marriage_order : undefined,
         marriage_start_year: isSpouse2 ? r.marriage_start_year : undefined,
@@ -106,19 +120,15 @@ export async function GET(
       });
     });
 
-    // Fetch in-laws (spouses of children) using a separate query
+    // Fetch in-laws (spouses of children) using already-fetched personMap
     const childrenIds = formattedRels
       .filter((r) => r.direction === "child")
-      .map((r) => r.targetPerson.id);
+      .map((r) => r.targetPerson?.id);
 
     if (childrenIds.length > 0) {
       const { data: childrenMarriages } = await db
         .from("relationships")
-        .select(
-          `id, person_a, person_b, type, note, marriage_order,
-           person_a_data:persons!person_a(id, full_name, gender),
-           person_b_data:persons!person_b(id, full_name, gender)`
-        )
+        .select(`id, person_a, person_b, type, note, marriage_order`)
         .eq("type", "spouse")
         .or(
           `person_a.in.(${childrenIds.join(",")}),person_b.in.(${childrenIds.join(",")})`
@@ -128,8 +138,9 @@ export async function GET(
       if (childrenMarriages) {
         childrenMarriages.forEach((m: any) => {
           const isAChild = childrenIds.includes(m.person_a);
-          const childPerson = isAChild ? m.person_a_data : m.person_b_data;
-          const spousePerson = isAChild ? m.person_b_data : m.person_a_data;
+          const childPerson = isAChild ? personMap.get(m.person_a) : personMap.get(m.person_b);
+          const spouseId = isAChild ? m.person_b : m.person_a;
+          const spousePerson = personMap.get(spouseId);
 
           if (spousePerson && childPerson) {
             const spouseGender = spousePerson.gender;

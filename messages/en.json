@@ -1,20 +1,25 @@
 {
   "nav": {
-    "dashboard": "Dashboard",
-    "members": "Members",
-    "tree": "Family Tree",
-    "timeline": "Timeline",
-    "map": "Map",
-    "history": "History",
-    "settings": "Settings",
-    "events": "Events",
     "about": "About",
+    "dashboard": "Dashboard",
+    "events": "Events",
+    "eventsDesc": "Birthdays, anniversaries, memorial days",
     "familyEvents": "Family Events",
-    "users": "System Users",
     "graves": "Graves",
-    "stats": "Statistics",
+    "history": "History",
+    "home": "Home",
     "logout": "Logout",
-    "home": "Home"
+    "map": "Map",
+    "mapDesc": "GPS locations of graves",
+    "members": "Members",
+    "membersDesc": "Manage members in the family tree",
+    "settings": "Settings",
+    "settingsDesc": "Bots, notifications, access rights",
+    "stats": "Statistics",
+    "timeline": "Timeline",
+    "tree": "Family Tree",
+    "treeDesc": "View multi-generation family tree",
+    "users": "System Users"
   },
   "actions": {
     "save": "Save",
@@ -247,7 +252,28 @@
     "noEvents": "No events yet",
     "anniversary": "Anniversary",
     "birthday": "Birthday",
-    "customEvent": "Event", "today": "Today", "tomorrow": "Tomorrow", "daysAgo": "{count} days ago", "weeksAgo": "{count} weeks ago", "monthsAgo": "{count} months ago", "daysUntil": "in {count} days", "weeksUntil": "in {count} weeks", "monthsUntil": "in {count} months", "leapMonth": "leap", "lunarAbbreviation": "lunar", "lunarCalendar": "Lunar calendar:", "todayEventCount": "{count} events today", "upcomingWeekEventCount": "{count} events in the next 7 days", "all": "All", "eventCountForYear": "{count} events this year", "showDeceasedBirthdays": "Show birthdays of deceased members", "emptyTitle": "No events", "emptyHint": "Add a birth or death date for a member", "loadMore": "Show {count} more events…", "pastEvents": "Past events", "openEvent": "Open {type} for {name}"
+    "customEvent": "Event",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "daysAgo": "{count} days ago",
+    "weeksAgo": "{count} weeks ago",
+    "monthsAgo": "{count} months ago",
+    "daysUntil": "in {count} days",
+    "weeksUntil": "in {count} weeks",
+    "monthsUntil": "in {count} months",
+    "leapMonth": "leap",
+    "lunarAbbreviation": "lunar",
+    "lunarCalendar": "Lunar calendar:",
+    "todayEventCount": "{count} events today",
+    "upcomingWeekEventCount": "{count} events in the next 7 days",
+    "all": "All",
+    "eventCountForYear": "{count} events this year",
+    "showDeceasedBirthdays": "Show birthdays of deceased members",
+    "emptyTitle": "No events",
+    "emptyHint": "Add a birth or death date for a member",
+    "loadMore": "Show {count} more events…",
+    "pastEvents": "Past events",
+    "openEvent": "Open {type} for {name}"
   },
   "settings": {
     "title": "Settings",
@@ -334,24 +360,188 @@
     "mapLoading": "Loading cemetery map...",
     "mapSidebarTitle": "Cemetery map",
     "gpsGraveCount": "{count} graves have GPS coordinates",
-    "status": { "noGrave": "No grave", "hasGrave": "Grave built", "graveMoved": "Relocated", "crematedUrn": "Cremated remains", "unknown": "Unknown" },
+    "status": {
+      "noGrave": "No grave",
+      "hasGrave": "Grave built",
+      "graveMoved": "Relocated",
+      "crematedUrn": "Cremated remains",
+      "unknown": "Unknown"
+    },
     "deathYear": "Died: {year}",
     "noGpsGraves": "No graves have GPS coordinates yet.",
     "gpsEntryHint": "Add GPS coordinates in the grave record.",
     "cemeteryMapTitle": "Cemetery map",
     "cemeteryMapDescription": "View the GPS locations of family graves.",
-    "unknownName": "Unknown name", "statusLabel": "Status:", "cemeteryLabel": "Cemetery:", "viewDetails": "View details →",
-    "burialType": { "burial": "Burial", "cremation": "Cremation", "cremation_urn": "Cremation (urn)", "sea_burial": "Sea burial", "other": "Other" },
-    "remainsStatus": { "unknown": "Unknown", "in_ground": "In ground", "exhumed": "Exhumed", "cremated_ashes": "Cremated ashes", "urn_home": "Urn at home" },
-    "unknownError": "An unknown error occurred.", "confirmDeleteRecord": "Delete all grave information? This cannot be undone.", "confirmDeleteEvent": "Delete this event?", "updateMemberFailed": "Could not update the member profile.", "noRecord": "No grave information is available.", "preparedDescription": "Prepared grave (for a living person)", "burialTypeLabel": "Burial type", "selectPlaceholder": "— Select —", "remainsStatusLabel": "Remains status", "graveTypeLabel": "Grave type (material)", "graveTypePlaceholder": "Granite, brick, earth...", "cemeteryNamePlaceholder": "Van Dien Cemetery", "cemeteryAddressLabel": "Cemetery address", "cemeteryAddressPlaceholder": "Zone A, plot 15, Hanoi", "latitudeLabel": "GPS — Latitude", "longitudeLabel": "GPS — Longitude", "caretakerLabel": "Grave caretaker", "branchHeadLabel": "Family / branch head", "causeOfDeathLabel": "Cause of death", "causeOfDeathPlaceholder": "Illness, old age...", "epitaphLabel": "Epitaph / memorial verse", "epitaphPlaceholder": "Enter a verse or memorial message...", "publicMemorialDescription": "Enable the public memorial page", "saveInfo": "Save information", "public": "Public", "addressLabel": "Address", "viewOnMap": "{coordinates} (view map)", "burialHistory": "Burial history", "photoSectionTitle": "Grave photos",
-    "addEventTitle": "Add grave event", "eventTypeLabel": "Event type *", "eventDateLabel": "Date (solar calendar)", "notesLabel": "Notes", "eventNotesPlaceholder": "Add details about the event...", "conductedByLabel": "Conducted by", "conductedByPlaceholder": "Person or organization", "eventType": { "burial": "Burial", "exhumation": "Exhumation", "grave_construction": "Grave construction", "grave_renovation": "Grave renovation", "cremation": "Cremation", "urn_placement": "Urn placement", "cleaning": "Grave cleaning", "other": "Other" }, "lunarEventDate": "Day {day}, month {month}{isLeap}, year {year} (lunar)", "leapMonth": " (leap)", "unknownEventDate": "Unknown date", "noEvents": "No events have been recorded.", "conductedBy": "Conducted by: {name}", "deleteEvent": "Delete event", "addEvent": "Add event",
-    "errors": { "loadPhoto": "Could not load grave photos.", "photoTooLarge": "Photo \"{name}\" exceeds 20 MB.", "upload": "Upload error: {reason}", "uploadPhoto": "Could not upload the photo.", "uploadPanorama": "Could not upload the 360° photo.", "deletePhoto": "Could not delete the photo." }, "panoramaCaption": "360° grave panorama", "panoramaTitle": "360° panorama", "hide": "Hide", "view360": "View 360°", "uploadPanoramaAria": "Upload a 360° grave panorama", "uploading": "Uploading...", "replace": "Replace", "upload360": "Upload 360°", "panoramaAvailable": "A 360° photo is available. Select View 360° to display it.", "deletePanorama": "Delete 360° photo", "noPanorama": "No 360° photo is available.", "panoramaUploadHint": "No 360° photo is available. Upload an equirectangular panorama.", "photosTitle": "Grave photos ({count})", "uploadPhotoAria": "Upload grave photos", "addPhoto": "Add photo", "noPhotos": "No grave photos yet.", "photoAlt": "Photo {index}", "photoTag": { "current": "Current", "construction": "Construction", "front": "Front", "side": "Side", "aerial": "Aerial", "exhumation": "Exhumation", "detail": "Detail", "other": "Other" }, "deletePhoto": "Delete photo",
-    "detailTitle": "Grave: {name}", "detailTitleFallback": "Grave information", "locationUnknown": "Location not specified", "locationAndSpecification": "Location & specifications", "cemeteryAreaLabel": "Cemetery / grave area", "detailedAddress": "Detailed address", "burialSpecification": "Burial specification", "graveStyle": "Grave type / style", "gpsCoordinates": "GPS coordinates (Lat, Lng)", "preparedLabel": "Prepared grave", "managementAndMemorial": "Management & memorial", "memberLabel": "Member", "viewMember": "View member", "branchLabel": "Branch", "caretaker": "Caretaker", "viewCaretaker": "View caretaker", "publicMemorial": "Memorial visibility", "private": "Private", "epitaph": "Epitaph", "systemInformation": "System information", "createdAt": "Created at", "updatedAt": "Last updated", "recordId": "Record ID"
+    "unknownName": "Unknown name",
+    "statusLabel": "Status:",
+    "cemeteryLabel": "Cemetery:",
+    "viewDetails": "View details →",
+    "burialType": {
+      "burial": "Burial",
+      "cremation": "Cremation",
+      "cremation_urn": "Cremation (urn)",
+      "sea_burial": "Sea burial",
+      "other": "Other"
+    },
+    "remainsStatus": {
+      "unknown": "Unknown",
+      "in_ground": "In ground",
+      "exhumed": "Exhumed",
+      "cremated_ashes": "Cremated ashes",
+      "urn_home": "Urn at home"
+    },
+    "unknownError": "An unknown error occurred.",
+    "confirmDeleteRecord": "Delete all grave information? This cannot be undone.",
+    "confirmDeleteEvent": "Delete this event?",
+    "updateMemberFailed": "Could not update the member profile.",
+    "noRecord": "No grave information is available.",
+    "preparedDescription": "Prepared grave (for a living person)",
+    "burialTypeLabel": "Burial type",
+    "selectPlaceholder": "— Select —",
+    "remainsStatusLabel": "Remains status",
+    "graveTypeLabel": "Grave type (material)",
+    "graveTypePlaceholder": "Granite, brick, earth...",
+    "cemeteryNamePlaceholder": "Van Dien Cemetery",
+    "cemeteryAddressLabel": "Cemetery address",
+    "cemeteryAddressPlaceholder": "Zone A, plot 15, Hanoi",
+    "latitudeLabel": "GPS — Latitude",
+    "longitudeLabel": "GPS — Longitude",
+    "caretakerLabel": "Grave caretaker",
+    "branchHeadLabel": "Family / branch head",
+    "causeOfDeathLabel": "Cause of death",
+    "causeOfDeathPlaceholder": "Illness, old age...",
+    "epitaphLabel": "Epitaph / memorial verse",
+    "epitaphPlaceholder": "Enter a verse or memorial message...",
+    "publicMemorialDescription": "Enable the public memorial page",
+    "saveInfo": "Save information",
+    "public": "Public",
+    "addressLabel": "Address",
+    "viewOnMap": "{coordinates} (view map)",
+    "burialHistory": "Burial history",
+    "photoSectionTitle": "Grave photos",
+    "addEventTitle": "Add grave event",
+    "eventTypeLabel": "Event type *",
+    "eventDateLabel": "Date (solar calendar)",
+    "notesLabel": "Notes",
+    "eventNotesPlaceholder": "Add details about the event...",
+    "conductedByLabel": "Conducted by",
+    "conductedByPlaceholder": "Person or organization",
+    "eventType": {
+      "burial": "Burial",
+      "exhumation": "Exhumation",
+      "grave_construction": "Grave construction",
+      "grave_renovation": "Grave renovation",
+      "cremation": "Cremation",
+      "urn_placement": "Urn placement",
+      "cleaning": "Grave cleaning",
+      "other": "Other"
+    },
+    "lunarEventDate": "Day {day}, month {month}{isLeap}, year {year} (lunar)",
+    "leapMonth": " (leap)",
+    "unknownEventDate": "Unknown date",
+    "noEvents": "No events have been recorded.",
+    "conductedBy": "Conducted by: {name}",
+    "deleteEvent": "Delete event",
+    "addEvent": "Add event",
+    "errors": {
+      "loadPhoto": "Could not load grave photos.",
+      "photoTooLarge": "Photo \"{name}\" exceeds 20 MB.",
+      "upload": "Upload error: {reason}",
+      "uploadPhoto": "Could not upload the photo.",
+      "uploadPanorama": "Could not upload the 360° photo.",
+      "deletePhoto": "Could not delete the photo."
+    },
+    "panoramaCaption": "360° grave panorama",
+    "panoramaTitle": "360° panorama",
+    "hide": "Hide",
+    "view360": "View 360°",
+    "uploadPanoramaAria": "Upload a 360° grave panorama",
+    "uploading": "Uploading...",
+    "replace": "Replace",
+    "upload360": "Upload 360°",
+    "panoramaAvailable": "A 360° photo is available. Select View 360° to display it.",
+    "deletePanorama": "Delete 360° photo",
+    "noPanorama": "No 360° photo is available.",
+    "panoramaUploadHint": "No 360° photo is available. Upload an equirectangular panorama.",
+    "photosTitle": "Grave photos ({count})",
+    "uploadPhotoAria": "Upload grave photos",
+    "addPhoto": "Add photo",
+    "noPhotos": "No grave photos yet.",
+    "photoAlt": "Photo {index}",
+    "photoTag": {
+      "current": "Current",
+      "construction": "Construction",
+      "front": "Front",
+      "side": "Side",
+      "aerial": "Aerial",
+      "exhumation": "Exhumation",
+      "detail": "Detail",
+      "other": "Other"
+    },
+    "deletePhoto": "Delete photo",
+    "detailTitle": "Grave: {name}",
+    "detailTitleFallback": "Grave information",
+    "locationUnknown": "Location not specified",
+    "locationAndSpecification": "Location & specifications",
+    "cemeteryAreaLabel": "Cemetery / grave area",
+    "detailedAddress": "Detailed address",
+    "burialSpecification": "Burial specification",
+    "graveStyle": "Grave type / style",
+    "gpsCoordinates": "GPS coordinates (Lat, Lng)",
+    "preparedLabel": "Prepared grave",
+    "managementAndMemorial": "Management & memorial",
+    "memberLabel": "Member",
+    "viewMember": "View member",
+    "branchLabel": "Branch",
+    "caretaker": "Caretaker",
+    "viewCaretaker": "View caretaker",
+    "publicMemorial": "Memorial visibility",
+    "private": "Private",
+    "epitaph": "Epitaph",
+    "systemInformation": "System information",
+    "createdAt": "Created at",
+    "updatedAt": "Last updated",
+    "recordId": "Record ID"
   },
-  "locationPicker": { "provinceAria": "Province / city", "selectProvince": "Select a province or city", "communeAria": "Commune / ward", "selectCommune": "Select a commune or ward", "communeType": { "phuong": "Ward", "xa": "Commune", "thi-tran": "Township" } },
-  "dateInput": { "calendarType": "Calendar type", "solar": "Solar calendar", "lunar": "Lunar calendar", "day": "Day", "month": "Month", "year": "Year", "ganZhiYear": "Year {year}", "lunarLabel": "Lunar:", "solarLabel": "Solar:", "leapMonth": "Leap month", "readOnlyLunarDay": "Lunar day (read-only)", "readOnlyLunarMonth": "Lunar month (read-only)", "readOnlyLunarYear": "Lunar year (read-only)", "readOnlySolarDay": "Solar day (read-only)", "readOnlySolarMonth": "Solar month (read-only)", "readOnlySolarYear": "Solar year (read-only)" },
-  "viewToggle": { "label": "Choose a view", "list": "List", "tree": "Tree", "mindmap": "Mind map", "bubble": "Bubble" },
-  "loadingComponent": { "familyData": "Loading family data..." },
+  "locationPicker": {
+    "provinceAria": "Province / city",
+    "selectProvince": "Select a province or city",
+    "communeAria": "Commune / ward",
+    "selectCommune": "Select a commune or ward",
+    "communeType": {
+      "phuong": "Ward",
+      "xa": "Commune",
+      "thi-tran": "Township"
+    }
+  },
+  "dateInput": {
+    "calendarType": "Calendar type",
+    "solar": "Solar calendar",
+    "lunar": "Lunar calendar",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "ganZhiYear": "Year {year}",
+    "lunarLabel": "Lunar:",
+    "solarLabel": "Solar:",
+    "leapMonth": "Leap month",
+    "readOnlyLunarDay": "Lunar day (read-only)",
+    "readOnlyLunarMonth": "Lunar month (read-only)",
+    "readOnlyLunarYear": "Lunar year (read-only)",
+    "readOnlySolarDay": "Solar day (read-only)",
+    "readOnlySolarMonth": "Solar month (read-only)",
+    "readOnlySolarYear": "Solar year (read-only)"
+  },
+  "viewToggle": {
+    "label": "Choose a view",
+    "list": "List",
+    "tree": "Tree",
+    "mindmap": "Mind map",
+    "bubble": "Bubble"
+  },
+  "loadingComponent": {
+    "familyData": "Loading family data..."
+  },
   "errors": {
     "notFound": "Page not found",
     "unauthorized": "Access denied",
@@ -500,7 +690,14 @@
     "thirtyDays": "30 days",
     "year": "Year {year}",
     "born": "Born {year}",
-    "decade": "{decade}s", "birthYear": "Birth year", "deathYear": "Death year", "loading": "Loading timeline...", "retry": "Try again", "title": "Family timeline", "description": "All important family events in chronological order.", "recentActivity": "Recent activity"
+    "decade": "{decade}s",
+    "birthYear": "Birth year",
+    "deathYear": "Death year",
+    "loading": "Loading timeline...",
+    "retry": "Try again",
+    "title": "Family timeline",
+    "description": "All important family events in chronological order.",
+    "recentActivity": "Recent activity"
   },
   "timeline": {
     "search": "Search",
@@ -821,9 +1018,48 @@
     "copyLink": "Copy link",
     "member": "Member",
     "editor": "Editor",
-    "detail": "Invitation details", "detailTitle": "Invitation details", "noEmail": "No email", "exhausted": "Exhausted", "invitationInfo": "Invitation information", "invitedEmail": "Invited email", "grantedRole": "Granted role", "invitedBranch": "Invited branch", "viewBranch": "View branch", "allBranches": "All branches", "usageCount": "Usage count", "expirationDate": "Expiration date", "sender": "Invitation sender", "system": "System", "tokenConnection": "Token & connection", "tokenHelp": "Use this token to verify registration", "registrationLink": "Registration link", "systemInfo": "System information", "createdAt": "Created at", "invitationId": "Invitation ID", "settings": "Settings", "roleAdmin": "Administrator"
+    "detail": "Invitation details",
+    "detailTitle": "Invitation details",
+    "noEmail": "No email",
+    "exhausted": "Exhausted",
+    "invitationInfo": "Invitation information",
+    "invitedEmail": "Invited email",
+    "grantedRole": "Granted role",
+    "invitedBranch": "Invited branch",
+    "viewBranch": "View branch",
+    "allBranches": "All branches",
+    "usageCount": "Usage count",
+    "expirationDate": "Expiration date",
+    "sender": "Invitation sender",
+    "system": "System",
+    "tokenConnection": "Token & connection",
+    "tokenHelp": "Use this token to verify registration",
+    "registrationLink": "Registration link",
+    "systemInfo": "System information",
+    "createdAt": "Created at",
+    "invitationId": "Invitation ID",
+    "settings": "Settings",
+    "roleAdmin": "Administrator"
   },
-  "branches": { "title": "Branch management", "description": "Organize the family tree into branches for easier management", "settings": "Settings", "noDescription": "No description", "noIcon": "No icon set", "configureBot": "Configure bot", "generalInfo": "General information", "name": "Branch name", "leader": "Branch leader", "descriptionLabel": "Description", "color": "Color", "icon": "Icon", "systemInfo": "System information", "createdAt": "Created at", "updatedAt": "Last updated", "botTitle": "Telegram bot — {name}", "telegramBotDescription": "Configure the Telegram bot for this branch" },
+  "branches": {
+    "title": "Branch management",
+    "description": "Organize the family tree into branches for easier management",
+    "settings": "Settings",
+    "noDescription": "No description",
+    "noIcon": "No icon set",
+    "configureBot": "Configure bot",
+    "generalInfo": "General information",
+    "name": "Branch name",
+    "leader": "Branch leader",
+    "descriptionLabel": "Description",
+    "color": "Color",
+    "icon": "Icon",
+    "systemInfo": "System information",
+    "createdAt": "Created at",
+    "updatedAt": "Last updated",
+    "botTitle": "Telegram bot — {name}",
+    "telegramBotDescription": "Configure the Telegram bot for this branch"
+  },
   "families": {
     "roleOwner": "Owner",
     "roleAdmin": "Administrator",
@@ -833,10 +1069,57 @@
     "participatingCount": "Participating in {count} family trees",
     "createNew": "Create a family tree",
     "managedFamilies": "Family trees I manage",
-    "joinedFamilies": "Family trees I joined"
-    ,"create": {
-      "typeNoi": "Paternal family", "typeNoiDescription": "Family on the father's side", "typeNgoai": "Maternal family", "typeNgoaiDescription": "Family on the mother's side", "typeSpouse": "Spouse's family", "typeSpouseDescription": "Family on either spouse's side", "typeCustom": "Custom", "typeCustomDescription": "Enter a family tree name freely",
-      "stepType": "Family type", "stepDetails": "Details", "stepFounder": "Founder", "stepInvite": "Invite members", "typeRequired": "Please choose a family tree type", "nameRequired": "A family tree name is required", "nameTooShort": "The family tree name must have at least 3 characters", "urlTaken": "This URL is already in use", "urlCheckingError": "Checking the URL, please wait", "typeTitle": "Family type", "typeDescription": "Choose the type of family tree you want to create", "detailsTitle": "Family tree details", "detailsDescription": "Set the name and URL for the family tree", "name": "Family tree name *", "namePlaceholder": "Example: Nguyễn family — Ninh Bình", "url": "URL address", "urlChecking": "Checking…", "urlAvailable": "✓ Available", "urlUsed": "✗ Already used", "shortDescription": "Short description", "descriptionPlaceholder": "A short introduction to the family tree…", "founderTitle": "Founder", "founderDescription": "Optional — you can add this later in the dashboard", "fullName": "Full name", "founderPlaceholder": "Name of the family founder", "gender": "Gender", "male": "Male", "female": "Female", "birthYear": "Birth year", "deathYear": "Death year", "inviteTitle": "Invite members", "inviteDescription": "Optional — you can invite members later in settings", "emails": "Email addresses (one per line)", "inviteHelp": "Invitations will be emailed after the family tree is created (coming soon).", "cancel": "Cancel", "back": "Back", "next": "Next", "creating": "Creating…", "submit": "Create family tree", "skipAndCreate": "Skip and create family tree", "skip": "Skip this step"
+    "joinedFamilies": "Family trees I joined",
+    "create": {
+      "typeNoi": "Paternal family",
+      "typeNoiDescription": "Family on the father's side",
+      "typeNgoai": "Maternal family",
+      "typeNgoaiDescription": "Family on the mother's side",
+      "typeSpouse": "Spouse's family",
+      "typeSpouseDescription": "Family on either spouse's side",
+      "typeCustom": "Custom",
+      "typeCustomDescription": "Enter a family tree name freely",
+      "stepType": "Family type",
+      "stepDetails": "Details",
+      "stepFounder": "Founder",
+      "stepInvite": "Invite members",
+      "typeRequired": "Please choose a family tree type",
+      "nameRequired": "A family tree name is required",
+      "nameTooShort": "The family tree name must have at least 3 characters",
+      "urlTaken": "This URL is already in use",
+      "urlCheckingError": "Checking the URL, please wait",
+      "typeTitle": "Family type",
+      "typeDescription": "Choose the type of family tree you want to create",
+      "detailsTitle": "Family tree details",
+      "detailsDescription": "Set the name and URL for the family tree",
+      "name": "Family tree name *",
+      "namePlaceholder": "Example: Nguyễn family — Ninh Bình",
+      "url": "URL address",
+      "urlChecking": "Checking…",
+      "urlAvailable": "✓ Available",
+      "urlUsed": "✗ Already used",
+      "shortDescription": "Short description",
+      "descriptionPlaceholder": "A short introduction to the family tree…",
+      "founderTitle": "Founder",
+      "founderDescription": "Optional — you can add this later in the dashboard",
+      "fullName": "Full name",
+      "founderPlaceholder": "Name of the family founder",
+      "gender": "Gender",
+      "male": "Male",
+      "female": "Female",
+      "birthYear": "Birth year",
+      "deathYear": "Death year",
+      "inviteTitle": "Invite members",
+      "inviteDescription": "Optional — you can invite members later in settings",
+      "emails": "Email addresses (one per line)",
+      "inviteHelp": "Invitations will be emailed after the family tree is created (coming soon).",
+      "cancel": "Cancel",
+      "back": "Back",
+      "next": "Next",
+      "creating": "Creating…",
+      "submit": "Create family tree",
+      "skipAndCreate": "Skip and create family tree",
+      "skip": "Skip this step"
     }
   },
   "community": {
@@ -1143,7 +1426,18 @@
       "spouseIdMissing": "The new spouse ID was not returned.",
       "deleteFailed": "Could not delete: {reason}",
       "orderUpdateFailed": "Could not update the order: {reason}",
-      "groups": { "parent": "Parents", "stepParent": "Step-parents", "spouse": "Spouse", "child": "Children", "stepChild": "Stepchildren", "childInLaw": "Children-in-law", "sibling": "Siblings", "halfSibling": "Half-siblings", "godparent": "Godparents", "godchild": "Godchildren" },
+      "groups": {
+        "parent": "Parents",
+        "stepParent": "Step-parents",
+        "spouse": "Spouse",
+        "child": "Children",
+        "stepChild": "Stepchildren",
+        "childInLaw": "Children-in-law",
+        "sibling": "Siblings",
+        "halfSibling": "Half-siblings",
+        "godparent": "Godparents",
+        "godchild": "Godchildren"
+      },
       "marriageOrder": "Marriage {order}",
       "marriageOrderLabel": "Spouse order",
       "marriageOrderOption": "Marriage {order}",
@@ -1155,7 +1449,17 @@
       "type": "Relationship type",
       "primaryGroup": "Primary relationships",
       "otherGroup": "Other relationships",
-      "direction": { "parent": "This person is a child of...", "spouse": "This person is the spouse of...", "child": "This person is a parent of...", "stepParent": "This person is a stepchild of...", "stepChild": "This person is a step-parent of...", "sibling": "This person is a sibling of...", "halfSibling": "This person is a half-sibling of...", "godparent": "This person is a godchild of...", "godchild": "This person is a godparent of..." },
+      "direction": {
+        "parent": "This person is a child of...",
+        "spouse": "This person is the spouse of...",
+        "child": "This person is a parent of...",
+        "stepParent": "This person is a stepchild of...",
+        "stepChild": "This person is a step-parent of...",
+        "sibling": "This person is a sibling of...",
+        "halfSibling": "This person is a half-sibling of...",
+        "godparent": "This person is a godchild of...",
+        "godchild": "This person is a godparent of..."
+      },
       "details": "Details",
       "biologicalChild": "Biological child",
       "findRelative": "Find a relative",
@@ -1185,23 +1489,67 @@
     },
     "dashboardHome": {
       "features": {
-        "familyTree": { "title": "Family tree", "description": "View and interact with the family diagram" },
-        "familyEvents": { "title": "Family events", "description": "Memorials, reunions, weddings, and family events" },
-        "kinship": { "title": "Kinship lookup", "description": "Accurately identify family relationships" },
-        "statistics": { "title": "Family statistics", "description": "Data overview and analytical charts" },
-        "timeline": { "title": "Timeline", "description": "Family history in chronological order" },
-        "map": { "title": "Geographic map", "description": "Hometowns and current locations of members" },
-        "cemeteryMap": { "title": "Cemetery map", "description": "GPS locations and cemetery information" }
+        "familyTree": {
+          "title": "Family tree",
+          "description": "View and interact with the family diagram"
+        },
+        "familyEvents": {
+          "title": "Family events",
+          "description": "Memorials, reunions, weddings, and family events"
+        },
+        "kinship": {
+          "title": "Kinship lookup",
+          "description": "Accurately identify family relationships"
+        },
+        "statistics": {
+          "title": "Family statistics",
+          "description": "Data overview and analytical charts"
+        },
+        "timeline": {
+          "title": "Timeline",
+          "description": "Family history in chronological order"
+        },
+        "map": {
+          "title": "Geographic map",
+          "description": "Hometowns and current locations of members"
+        },
+        "cemeteryMap": {
+          "title": "Cemetery map",
+          "description": "GPS locations and cemetery information"
+        }
       },
       "adminFeatures": {
-        "users": { "title": "User management", "description": "Approve accounts and manage permissions" },
-        "lineage": { "title": "Family order", "description": "Arrange and view the system structure" },
-        "data": { "title": "Backup & restore", "description": "Import and export all system data" },
-        "settings": { "title": "System settings", "description": "Permissions, API keys, and public sharing" },
-        "bot": { "title": "Gia Phả bot", "description": "Configure Telegram / Zalo bots and AI chat" },
-        "superAdmin": { "title": "Super administrator", "description": "Manage AI platforms, subscriptions, and limits" }
+        "users": {
+          "title": "User management",
+          "description": "Approve accounts and manage permissions"
+        },
+        "lineage": {
+          "title": "Family order",
+          "description": "Arrange and view the system structure"
+        },
+        "data": {
+          "title": "Backup & restore",
+          "description": "Import and export all system data"
+        },
+        "settings": {
+          "title": "System settings",
+          "description": "Permissions, API keys, and public sharing"
+        },
+        "bot": {
+          "title": "Gia Phả bot",
+          "description": "Configure Telegram / Zalo bots and AI chat"
+        },
+        "superAdmin": {
+          "title": "Super administrator",
+          "description": "Manage AI platforms, subscriptions, and limits"
+        }
       },
-      "stats": { "members": "Members", "living": "Living", "deceased": "Deceased", "generations": "Generations" },
+      "stats": {
+        "members": "Members",
+        "living": "Living",
+        "deceased": "Deceased",
+        "generations": "Generations"
+      },
       "pendingApproval": "{count} accounts pending approval",
       "pendingApprovalDescription": "View and approve new members",
       "lunarCalendar": "Lunar calendar",
@@ -1218,67 +1566,1325 @@
       "administration": "Administration"
     },
     "search": {
-      "globalTrigger": "Search (Ctrl+K)", "globalLabel": "Search", "globalPlaceholder": "Search...", "globalInputLabel": "Search family members", "globalInputPlaceholder": "Search names, alternate names, or birth years...", "noResultsFor": "No results found for \"{query}\"", "tryNormalized": "Try searching without accents: \"{query}\"", "members": "Members ({count})", "deceased": "(deceased)", "generation": "Generation {value}", "move": "move", "select": "select", "close": "close", "results": "{count} results", "advancedTrigger": "Advanced search", "filters": "Filters", "memberNamePlaceholder": "Member name...", "birthYearFromPlaceholder": "For example: 1950", "birthYearToPlaceholder": "For example: 2000", "deathYearFromPlaceholder": "For example: 2010", "deathYearToPlaceholder": "For example: 2020", "generationFromPlaceholder": "For example: 1", "generationToPlaceholder": "For example: 5", "birthYearFrom": "Birth year (from)", "birthYearTo": "Birth year (to)", "deathYearFrom": "Death year (from)", "deathYearTo": "Death year (to)", "generationFrom": "Generation (from)", "generationTo": "Generation (to)", "gender": "Gender", "all": "All", "male": "Male", "female": "Female", "other": "Other", "status": "Status", "alive": "Living", "deceasedPlain": "Deceased", "branch": "Branch", "sortBy": "Sort by", "birthYear": "Birth year", "deathYear": "Death year", "generationLabel": "Generation", "name": "Name", "order": "Order", "descending": "Descending", "ascending": "Ascending", "submit": "Search", "clearFilters": "Clear filters", "noResults": "No results found", "adjustFilters": "Try changing the filters"
+      "globalTrigger": "Search (Ctrl+K)",
+      "globalLabel": "Search",
+      "globalPlaceholder": "Search...",
+      "globalInputLabel": "Search family members",
+      "globalInputPlaceholder": "Search names, alternate names, or birth years...",
+      "noResultsFor": "No results found for \"{query}\"",
+      "tryNormalized": "Try searching without accents: \"{query}\"",
+      "members": "Members ({count})",
+      "deceased": "(deceased)",
+      "generation": "Generation {value}",
+      "move": "move",
+      "select": "select",
+      "close": "close",
+      "results": "{count} results",
+      "advancedTrigger": "Advanced search",
+      "filters": "Filters",
+      "memberNamePlaceholder": "Member name...",
+      "birthYearFromPlaceholder": "For example: 1950",
+      "birthYearToPlaceholder": "For example: 2000",
+      "deathYearFromPlaceholder": "For example: 2010",
+      "deathYearToPlaceholder": "For example: 2020",
+      "generationFromPlaceholder": "For example: 1",
+      "generationToPlaceholder": "For example: 5",
+      "birthYearFrom": "Birth year (from)",
+      "birthYearTo": "Birth year (to)",
+      "deathYearFrom": "Death year (from)",
+      "deathYearTo": "Death year (to)",
+      "generationFrom": "Generation (from)",
+      "generationTo": "Generation (to)",
+      "gender": "Gender",
+      "all": "All",
+      "male": "Male",
+      "female": "Female",
+      "other": "Other",
+      "status": "Status",
+      "alive": "Living",
+      "deceasedPlain": "Deceased",
+      "branch": "Branch",
+      "sortBy": "Sort by",
+      "birthYear": "Birth year",
+      "deathYear": "Death year",
+      "generationLabel": "Generation",
+      "name": "Name",
+      "order": "Order",
+      "descending": "Descending",
+      "ascending": "Ascending",
+      "submit": "Search",
+      "clearFilters": "Clear filters",
+      "noResults": "No results found",
+      "adjustFilters": "Try changing the filters"
     },
-    "headerMenu": { "cemeteryMap": "Cemetery map", "gallery": "Gallery", "astrology": "Astrology", "fengShui": "Feng shui", "calendar": "Auspicious calendar", "preferences": "Personal preferences", "superAdmin": "Super administrator" },
-    "familyTree": { "loading": "Loading family tree...", "duplicateSearchError": "Could not find duplicates: {reason}", "scanningDuplicates": "Scanning...", "findDuplicates": "Find duplicates" },
-    "settingsPage": { "branchManagement": "Branch management", "branchManagementDescription": "Organize the family tree into branches for easier member management", "invitationManagement": "Invitation management", "invitationManagementDescription": "Create invitation links so new members join the correct family branch" },
-    "systemSettings": { "tabs": { "general": "General", "localization": "Language & format", "calendar": "Calendar & dates", "limits": "Family limits", "community": "Community families" }, "generalTitle": "General settings", "siteName": "Site name", "invalidPlanLimit": "Invalid value for the {plan} plan", "planLimitSaved": "Saved successfully. It takes effect immediately.", "planLimits": "Family limits", "planLimitsDescription": "The maximum number of family trees each user can create. Leave blank for no limit.", "unlimited": "∞ no limit", "saveSettings": "Save settings", "communityFamilies": "Community families", "communityDescription": "Family trees currently shown on the community page", "communityInstructions": "To add a family tree to the community, open its management page and enable the", "noCommunityFamilies": "No community family trees yet.", "openDashboard": "Open dashboard", "removeFromCommunity": "Remove from community" }
+    "headerMenu": {
+      "cemeteryMap": "Cemetery map",
+      "gallery": "Gallery",
+      "astrology": "Astrology",
+      "fengShui": "Feng shui",
+      "calendar": "Auspicious calendar",
+      "preferences": "Personal preferences",
+      "superAdmin": "Super administrator"
+    },
+    "familyTree": {
+      "loading": "Loading family tree...",
+      "duplicateSearchError": "Could not find duplicates: {reason}",
+      "scanningDuplicates": "Scanning...",
+      "findDuplicates": "Find duplicates"
+    },
+    "settingsPage": {
+      "branchManagement": "Branch management",
+      "branchManagementDescription": "Organize the family tree into branches for easier member management",
+      "invitationManagement": "Invitation management",
+      "invitationManagementDescription": "Create invitation links so new members join the correct family branch"
+    },
+    "systemSettings": {
+      "tabs": {
+        "general": "General",
+        "localization": "Language & format",
+        "calendar": "Calendar & dates",
+        "limits": "Family limits",
+        "community": "Community families"
+      },
+      "generalTitle": "General settings",
+      "siteName": "Site name",
+      "invalidPlanLimit": "Invalid value for the {plan} plan",
+      "planLimitSaved": "Saved successfully. It takes effect immediately.",
+      "planLimits": "Family limits",
+      "planLimitsDescription": "The maximum number of family trees each user can create. Leave blank for no limit.",
+      "unlimited": "∞ no limit",
+      "saveSettings": "Save settings",
+      "communityFamilies": "Community families",
+      "communityDescription": "Family trees currently shown on the community page",
+      "communityInstructions": "To add a family tree to the community, open its management page and enable the",
+      "noCommunityFamilies": "No community family trees yet.",
+      "openDashboard": "Open dashboard",
+      "removeFromCommunity": "Remove from community"
+    }
   },
-  "calendarTools": { "title": "Choose an auspicious day", "auspiciousHoursSection": "Auspicious hours", "dayAssessmentSection": "Day assessment", "zodiacCompatibilitySection": "Zodiac compatibility / conflict", "fiveElementsSection": "Five element compatibility", "dateLabel": "Date:", "auspiciousHours": "Auspicious hours ({count} hours)", "inauspiciousHours": "Inauspicious hours ({count} hours)", "dutyLabel": "Duty:", "firstZodiac": "Zodiac 1", "secondZodiac": "Zodiac 2", "lookup": "Look up", "zodiac": { "1": "Rat", "2": "Ox", "3": "Tiger", "4": "Cat", "5": "Dragon", "6": "Snake", "7": "Horse", "8": "Goat", "9": "Monkey", "10": "Rooster", "11": "Dog", "12": "Pig" }, "firstBirthYear": "Birth year 1", "secondBirthYear": "Birth year 2", "firstElement": "Element 1:", "secondElement": "Element 2:", "compatibleColors": "Compatible colors for {year}:", "compatibleDirections": "Compatible directions:" },
-  "fengShui": { "title": "Feng shui & eight mansions", "compassSection": "Feng shui compass", "eightMansionsSection": "Eight mansions", "graveDirectionSection": "Grave direction", "birthYear": "Birth year", "gender": "Gender", "male": "Male", "female": "Female", "lookup": "Look up", "lifeGua": "Life gua: {name} ({group})", "favorableDirections": "Favorable directions", "unfavorableDirections": "Unfavorable directions", "graveDirectionTitle": "Grave direction", "bearingLabel": "Bearing (°):", "direction": "Direction", "twentyFourMountains": "24 Mountains", "bagua": "Bagua", "sonBaguaSummary": "24 Mountains: {son} | Bagua: {bagua}", "directions": { "north": "North", "northEast": "Northeast", "east": "East", "southEast": "Southeast", "south": "South", "southWest": "Southwest", "west": "West", "northWest": "Northwest" } },
-  "tuVi": { "title": "Tử Vi chart", "compareTitle": "Compare charts", "selectMember": "Select a member to view their chart", "loadingChart": "Calculating chart...", "loadError": "Unable to load the chart.", "networkError": "Network error.", "analysisLoading": "Analyzing...", "aiAnalysis": "AI analysis", "majorLimitAbbreviation": "Major limit:", "tuan": "Tuan", "triet": "Triet", "bodyPalace": "Body palace", "firstMemberId": "Member ID 1", "secondMemberId": "Member ID 2", "comparing": "Comparing...", "compare": "Compare", "element": "Element:", "heavenlyStemsEarthlyBranches": "Heavenly stems & earthly branches:", "spouse": "Spouse:", "overview": "Overview:", "solarBirth": "Born:", "solarAbbreviation": "Solar", "lunarBirth": "Lunar calendar:", "birthHour": "Birth hour:", "rulingElement": "Ruling element:", "rulingBody": "Ruling body:", "natalElement": "Natal element:" },
-  "eventsPage": { "title": "Family events", "loading": "Loading events...", "retry": "Try again", "description": "Birthdays, lunar death anniversaries, and custom events" },
-  "familyEventsPage": { "title": "Family events", "loading": "Loading events...", "retry": "Try again", "description": "Memorial ceremonies, weddings, reunions, and important family events" },
-  "map": { "title": "Family map", "description": "Show members' birthplaces and residences", "memberList": "Member list", "withLocation": "With location ({count})", "withoutLocation": "Without location ({count})", "noMembersWithLocation": "No members yet", "birthYear": "Born: {year}", "allMembersLocated": "All members have a location" },
-  "customEvents": { "saveError": "An error occurred while saving the event.", "deleteError": "An error occurred while deleting the event.", "deleteConfirmation": "Are you sure you want to delete this event?", "close": "Close", "editTitle": "Edit event", "createTitle": "Add custom event", "name": "Event name", "namePlaceholder": "Example: Tomb sweeping ceremony", "repeatLunar": "Lunar date (repeats yearly)", "lunarDate": "Lunar date", "lunarMonth": "Lunar month (1–12)", "lunarDay": "Lunar day (1–30)", "month": "Month", "day": "Day", "lunarDateHelp": "The matching solar date will be calculated automatically each year.", "solarDate": "Event date (solar)", "location": "Location", "locationPlaceholder": "Example: Family cemetery", "details": "Details", "detailsPlaceholder": "Add event notes...", "delete": "Delete event", "cancel": "Cancel", "saving": "Saving...", "save": "Save event" },
-  "familyEvents": { "unknownError": "Unknown error", "add": "Add event", "editTitle": "Edit event", "createTitle": "Add new event", "title": "Title", "titlePlaceholder": "Example: Đoàn family memorial in 2025", "eventType": "Event type", "eventDate": "Event date", "location": "Location", "locationPlaceholder": "Event address...", "branchOptional": "Branch (optional)", "allBranches": "All branches", "description": "Description", "descriptionPlaceholder": "Event content or agenda...", "showPublic": "Show publicly on the home page", "cancel": "Cancel", "saving": "Saving...", "update": "Update", "create": "Create event", "empty": "No family events yet.", "emptyHint": "Click “Add event” to get started.", "types": { "gio_ho": "Ancestral commemoration", "wedding": "Wedding", "funeral": "Funeral", "reunion": "Reunion", "ceremony": "Ceremony", "other": "Other" } },
-  "eventDetail": { "breadcrumb": "Family events", "subtitle": "Personal family event", "eventInfo": "Event information", "name": "Event name", "location": "Event location", "solarDate": "Solar date", "lunarDate": "Lunar date", "lunarFormat": "Format: Day/Month/Year", "relatedPerson": "Related member", "viewMember": "View member", "unassignedPerson": "No member assigned", "branch": "Family branch", "viewBranch": "View branch", "unassignedBranch": "No branch assigned", "details": "Details", "systemInfo": "System information", "createdAt": "Created at", "id": "Event ID" },
-  "familyEventDetail": { "breadcrumb": "Family events", "public": "Public", "private": "Private", "internal": "Internal", "eventInfo": "Event information", "eventDate": "Event date", "location": "Location", "organizer": "Organizer", "viewMember": "View member", "attendeeCount": "Attendees", "attendeeCountValue": "{count} people", "relatedBranch": "Related branch", "viewBranch": "View branch", "scope": "Visibility", "details": "Detailed description", "systemInfo": "System information", "createdAt": "Created at", "updatedAt": "Last updated", "eventId": "Event ID", "creatorId": "Creator ID", "types": { "gioHo": "Ancestral commemoration", "wedding": "Wedding", "funeral": "Funeral", "reunion": "Reunion", "ceremony": "Ceremony", "other": "Other" } },
-  "history": { "title": "Edit history", "description": "A log of all member additions, edits, and deletions in the system.", "memberSearch": "Search members", "memberPlaceholder": "Member name...", "actionType": "Action type", "all": "All", "filter": "Filter", "clearFilters": "Clear filters", "empty": "No edit history yet.", "pageSummary": "Page {page} / {totalPages} · {count} records", "previous": "← Previous", "next": "Next →", "actions": { "create": "Created", "update": "Updated", "delete": "Deleted" }, "columns": { "member": "Member", "action": "Action", "field": "Field", "oldToNew": "Old value → New value", "actor": "Performed by", "time": "Time" } },
-  "announcements": { "publicTitle": "Public announcements", "cancel": "Cancel", "add": "Add announcement", "title": "Title", "titlePlaceholder": "Announcement title...", "content": "Content", "contentPlaceholder": "Announcement content...", "pin": "Pin to top", "expiresAt": "Expires", "saving": "Saving...", "publish": "Publish announcement", "empty": "No announcements yet.", "expiredPrefix": "Expires", "delete": "Delete announcement" },
-  "announcementDetail": { "home": "Home", "breadcrumb": "Announcements", "subtitle": "Family announcement", "pinned": "Pinned", "expired": "Expired", "contentInfo": "Announcement content", "title": "Title", "content": "Content", "emptyContent": "No content", "additionalInfo": "Additional information", "author": "Posted by", "system": "System", "postedAt": "Posted at", "expiresAt": "Expires at", "updatedAt": "Last updated", "systemInfo": "System information", "id": "Announcement ID" },
+  "calendarTools": {
+    "title": "Choose an auspicious day",
+    "auspiciousHoursSection": "Auspicious hours",
+    "dayAssessmentSection": "Day assessment",
+    "zodiacCompatibilitySection": "Zodiac compatibility / conflict",
+    "fiveElementsSection": "Five element compatibility",
+    "dateLabel": "Date:",
+    "auspiciousHours": "Auspicious hours ({count} hours)",
+    "inauspiciousHours": "Inauspicious hours ({count} hours)",
+    "dutyLabel": "Duty:",
+    "firstZodiac": "Zodiac 1",
+    "secondZodiac": "Zodiac 2",
+    "lookup": "Look up",
+    "zodiac": {
+      "1": "Rat",
+      "2": "Ox",
+      "3": "Tiger",
+      "4": "Cat",
+      "5": "Dragon",
+      "6": "Snake",
+      "7": "Horse",
+      "8": "Goat",
+      "9": "Monkey",
+      "10": "Rooster",
+      "11": "Dog",
+      "12": "Pig"
+    },
+    "firstBirthYear": "Birth year 1",
+    "secondBirthYear": "Birth year 2",
+    "firstElement": "Element 1:",
+    "secondElement": "Element 2:",
+    "compatibleColors": "Compatible colors for {year}:",
+    "compatibleDirections": "Compatible directions:"
+  },
+  "fengShui": {
+    "title": "Feng shui & eight mansions",
+    "compassSection": "Feng shui compass",
+    "eightMansionsSection": "Eight mansions",
+    "graveDirectionSection": "Grave direction",
+    "birthYear": "Birth year",
+    "gender": "Gender",
+    "male": "Male",
+    "female": "Female",
+    "lookup": "Look up",
+    "lifeGua": "Life gua: {name} ({group})",
+    "favorableDirections": "Favorable directions",
+    "unfavorableDirections": "Unfavorable directions",
+    "graveDirectionTitle": "Grave direction",
+    "bearingLabel": "Bearing (°):",
+    "direction": "Direction",
+    "twentyFourMountains": "24 Mountains",
+    "bagua": "Bagua",
+    "sonBaguaSummary": "24 Mountains: {son} | Bagua: {bagua}",
+    "directions": {
+      "north": "North",
+      "northEast": "Northeast",
+      "east": "East",
+      "southEast": "Southeast",
+      "south": "South",
+      "southWest": "Southwest",
+      "west": "West",
+      "northWest": "Northwest"
+    }
+  },
+  "tuVi": {
+    "title": "Tử Vi chart",
+    "compareTitle": "Compare charts",
+    "selectMember": "Select a member to view their chart",
+    "loadingChart": "Calculating chart...",
+    "loadError": "Unable to load the chart.",
+    "networkError": "Network error.",
+    "analysisLoading": "Analyzing...",
+    "aiAnalysis": "AI analysis",
+    "majorLimitAbbreviation": "Major limit:",
+    "tuan": "Tuan",
+    "triet": "Triet",
+    "bodyPalace": "Body palace",
+    "firstMemberId": "Member ID 1",
+    "secondMemberId": "Member ID 2",
+    "comparing": "Comparing...",
+    "compare": "Compare",
+    "element": "Element:",
+    "heavenlyStemsEarthlyBranches": "Heavenly stems & earthly branches:",
+    "spouse": "Spouse:",
+    "overview": "Overview:",
+    "solarBirth": "Born:",
+    "solarAbbreviation": "Solar",
+    "lunarBirth": "Lunar calendar:",
+    "birthHour": "Birth hour:",
+    "rulingElement": "Ruling element:",
+    "rulingBody": "Ruling body:",
+    "natalElement": "Natal element:"
+  },
+  "eventsPage": {
+    "title": "Family events",
+    "loading": "Loading events...",
+    "retry": "Try again",
+    "description": "Birthdays, lunar death anniversaries, and custom events"
+  },
+  "familyEventsPage": {
+    "title": "Family events",
+    "loading": "Loading events...",
+    "retry": "Try again",
+    "description": "Memorial ceremonies, weddings, reunions, and important family events"
+  },
+  "map": {
+    "title": "Family map",
+    "description": "Show members' birthplaces and residences",
+    "memberList": "Member list",
+    "withLocation": "With location ({count})",
+    "withoutLocation": "Without location ({count})",
+    "noMembersWithLocation": "No members yet",
+    "birthYear": "Born: {year}",
+    "allMembersLocated": "All members have a location"
+  },
+  "customEvents": {
+    "saveError": "An error occurred while saving the event.",
+    "deleteError": "An error occurred while deleting the event.",
+    "deleteConfirmation": "Are you sure you want to delete this event?",
+    "close": "Close",
+    "editTitle": "Edit event",
+    "createTitle": "Add custom event",
+    "name": "Event name",
+    "namePlaceholder": "Example: Tomb sweeping ceremony",
+    "repeatLunar": "Lunar date (repeats yearly)",
+    "lunarDate": "Lunar date",
+    "lunarMonth": "Lunar month (1–12)",
+    "lunarDay": "Lunar day (1–30)",
+    "month": "Month",
+    "day": "Day",
+    "lunarDateHelp": "The matching solar date will be calculated automatically each year.",
+    "solarDate": "Event date (solar)",
+    "location": "Location",
+    "locationPlaceholder": "Example: Family cemetery",
+    "details": "Details",
+    "detailsPlaceholder": "Add event notes...",
+    "delete": "Delete event",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "save": "Save event"
+  },
+  "familyEvents": {
+    "unknownError": "Unknown error",
+    "add": "Add event",
+    "editTitle": "Edit event",
+    "createTitle": "Add new event",
+    "title": "Title",
+    "titlePlaceholder": "Example: Đoàn family memorial in 2025",
+    "eventType": "Event type",
+    "eventDate": "Event date",
+    "location": "Location",
+    "locationPlaceholder": "Event address...",
+    "branchOptional": "Branch (optional)",
+    "allBranches": "All branches",
+    "description": "Description",
+    "descriptionPlaceholder": "Event content or agenda...",
+    "showPublic": "Show publicly on the home page",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "update": "Update",
+    "create": "Create event",
+    "empty": "No family events yet.",
+    "emptyHint": "Click “Add event” to get started.",
+    "types": {
+      "gio_ho": "Ancestral commemoration",
+      "wedding": "Wedding",
+      "funeral": "Funeral",
+      "reunion": "Reunion",
+      "ceremony": "Ceremony",
+      "other": "Other"
+    }
+  },
+  "eventDetail": {
+    "breadcrumb": "Family events",
+    "subtitle": "Personal family event",
+    "eventInfo": "Event information",
+    "name": "Event name",
+    "location": "Event location",
+    "solarDate": "Solar date",
+    "lunarDate": "Lunar date",
+    "lunarFormat": "Format: Day/Month/Year",
+    "relatedPerson": "Related member",
+    "viewMember": "View member",
+    "unassignedPerson": "No member assigned",
+    "branch": "Family branch",
+    "viewBranch": "View branch",
+    "unassignedBranch": "No branch assigned",
+    "details": "Details",
+    "systemInfo": "System information",
+    "createdAt": "Created at",
+    "id": "Event ID"
+  },
+  "familyEventDetail": {
+    "breadcrumb": "Family events",
+    "public": "Public",
+    "private": "Private",
+    "internal": "Internal",
+    "eventInfo": "Event information",
+    "eventDate": "Event date",
+    "location": "Location",
+    "organizer": "Organizer",
+    "viewMember": "View member",
+    "attendeeCount": "Attendees",
+    "attendeeCountValue": "{count} people",
+    "relatedBranch": "Related branch",
+    "viewBranch": "View branch",
+    "scope": "Visibility",
+    "details": "Detailed description",
+    "systemInfo": "System information",
+    "createdAt": "Created at",
+    "updatedAt": "Last updated",
+    "eventId": "Event ID",
+    "creatorId": "Creator ID",
+    "types": {
+      "gioHo": "Ancestral commemoration",
+      "wedding": "Wedding",
+      "funeral": "Funeral",
+      "reunion": "Reunion",
+      "ceremony": "Ceremony",
+      "other": "Other"
+    }
+  },
+  "history": {
+    "title": "Edit history",
+    "description": "A log of all member additions, edits, and deletions in the system.",
+    "memberSearch": "Search members",
+    "memberPlaceholder": "Member name...",
+    "actionType": "Action type",
+    "all": "All",
+    "filter": "Filter",
+    "clearFilters": "Clear filters",
+    "empty": "No edit history yet.",
+    "pageSummary": "Page {page} / {totalPages} · {count} records",
+    "previous": "← Previous",
+    "next": "Next →",
+    "actions": {
+      "create": "Created",
+      "update": "Updated",
+      "delete": "Deleted"
+    },
+    "columns": {
+      "member": "Member",
+      "action": "Action",
+      "field": "Field",
+      "oldToNew": "Old value → New value",
+      "actor": "Performed by",
+      "time": "Time"
+    }
+  },
+  "announcements": {
+    "publicTitle": "Public announcements",
+    "cancel": "Cancel",
+    "add": "Add announcement",
+    "title": "Title",
+    "titlePlaceholder": "Announcement title...",
+    "content": "Content",
+    "contentPlaceholder": "Announcement content...",
+    "pin": "Pin to top",
+    "expiresAt": "Expires",
+    "saving": "Saving...",
+    "publish": "Publish announcement",
+    "empty": "No announcements yet.",
+    "expiredPrefix": "Expires",
+    "delete": "Delete announcement"
+  },
+  "announcementDetail": {
+    "home": "Home",
+    "breadcrumb": "Announcements",
+    "subtitle": "Family announcement",
+    "pinned": "Pinned",
+    "expired": "Expired",
+    "contentInfo": "Announcement content",
+    "title": "Title",
+    "content": "Content",
+    "emptyContent": "No content",
+    "additionalInfo": "Additional information",
+    "author": "Posted by",
+    "system": "System",
+    "postedAt": "Posted at",
+    "expiresAt": "Expires at",
+    "updatedAt": "Last updated",
+    "systemInfo": "System information",
+    "id": "Announcement ID"
+  },
   "admin": {
-    "common": { "actions": "Actions", "cancel": "Cancel", "emptyValue": "—", "loading": "Loading...", "no": "No", "saved": "Saved successfully.", "saving": "Saving...", "saveSettings": "Save settings", "success": "Success", "unknownError": "Unknown error", "yes": "Yes" },
-    "approvals": { "approved": "Account approved successfully.", "rejected": "Account rejected.", "bulkApproved": "Approved {count} accounts.", "title": "Accounts pending approval", "description": "Review and approve newly registered accounts", "approveCount": "Approve {count} accounts", "selectAll": "Select all", "registeredAt": "Registered: {date}", "approve": "Approve", "reject": "Reject" },
-    "publicDashboard": { "unknownError": "Unknown error", "title": "Public home page", "description": "Show statistics and announcements to signed-out visitors", "enable": "Enable public home page", "labelHelp": "Allow visitors to view family statistics on the home page", "toggleAriaLabel": "Toggle public home page" },
-    "dashboard": { "title": "Administrator dashboard", "description": "Overview of platform activity", "aiRequestsLast7Days": "AI requests in the last 7 days", "stats": { "activeUsers": "Active users", "newThisMonth": "New this month", "families": "Families", "personsTotal": "Total members", "aiQuota": "AI quota", "requests": "requests", "reminders": "Reminders", "failuresThisWeek": "Failures this week" }, "navigation": { "users": "Users", "families": "Families", "bots": "Bots", "kinshipTerms": "Kinship terms", "analytics": "Analytics", "subscriptions": "Subscriptions", "aiSettings": "AI settings", "reminders": "Reminder logs", "adminUnits": "Administrative units", "privacy": "Privacy", "system": "System settings" } },
-    "adminUnits": { "title": "Administrative units", "summary": "{provinces} provinces · {communes} communes", "importFromApi": "Import from API", "importError": "Import failed: {error}", "importSuccess": "Imported {count} communes successfully.", "communeCount": "{count} communes", "confirmDelete": "Delete this commune?", "namePlaceholder": "Commune name", "codePlaceholder": "Code", "addCommune": "Add commune", "types": { "xa": "Commune", "phuong": "Ward", "thiTran": "Town" } },
-    "aiChat": { "title": "AI chat settings", "enable": "Enable AI chat", "status": { "configured": "Configured", "notConfigured": "Not configured" }, "provider": { "label": "Provider", "options": { "openai": "OpenAI", "anthropic": "Anthropic", "openrouter": "OpenRouter", "custom": "Custom" } }, "model": { "label": "Model" }, "baseUrl": { "label": "Base URL" }, "apiKey": { "label": "API key", "keepExisting": "Leave blank to keep the existing key", "hide": "Hide", "show": "Show" }, "actions": { "save": "Save settings", "testConnection": "Test connection" }, "success": { "connection": "Connection successful." }, "errors": { "saveFailed": "Could not save settings.", "testFailed": "Connection test failed.", "connectionFailed": "Could not connect to the AI provider." } },
-    "platformAi": { "title": "Platform AI settings", "provider": "Provider", "apiKey": "API key", "getKeyAt": "Get an API key at", "model": "Model", "baseUrl": "Base URL", "hideKey": "Hide API key", "showKey": "Show API key", "saveSettings": "Save settings", "saveSuccess": "Settings saved successfully.", "saveFailed": "Could not save settings.", "providers": { "openai": "OpenAI", "anthropic": "Anthropic", "openrouter": "OpenRouter", "custom": "Custom" } },
-    "botAi": { "title": "Bot AI settings", "enable": "Enable AI for this bot", "provider": { "label": "Provider", "options": { "openai": "OpenAI", "anthropic": "Anthropic", "openrouter": "OpenRouter", "litellm": "LiteLLM", "custom": "Custom" } }, "model": { "label": "Model", "example": "For example: gpt-4o-mini" }, "baseUrl": { "label": "Base URL", "description": "Optional for compatible API providers." }, "apiKey": { "label": "API key", "hide": "Hide", "show": "Show", "description": "Leave blank to use the platform API key.", "getFrom": "Get an API key at" }, "systemPrompt": { "label": "System prompt", "placeholder": "You are a helpful genealogy assistant...", "description": "Instructions that guide the bot's AI responses." }, "actions": { "save": "Save settings", "test": "Test connection" }, "success": { "saved": "Settings saved successfully.", "tested": "Connection test successful.", "usingPlatformKey": "Using the platform API key." }, "errors": { "saveFailed": "Could not save settings.", "apiResponse": "Unexpected API response.", "noResponse": "No response received from the AI provider.", "connection": "Could not connect to the AI provider." } },
-    "bot": { "title": "Telegram bot settings", "webhookUrl": "Webhook URL", "status": { "registered": "Webhook registered", "notRegistered": "Webhook not registered" }, "token": { "label": "Bot token", "hide": "Hide", "show": "Show", "getFrom": "Get a token from" }, "chatId": { "label": "Chat ID", "description": "The chat that receives reminders." }, "actions": { "registerWebhook": "Register webhook", "updateWebhook": "Update webhook", "deregisterWebhook": "Deregister webhook" }, "success": { "webhookRegistered": "Webhook registered successfully.", "webhookDeregistered": "Webhook deregistered successfully." }, "errors": { "unknown": "An unknown error occurred." }, "instructions": { "title": "Setup instructions", "step1": { "beforeLink": "Open", "afterLink": "and create a new bot." }, "step2": "Copy the bot token and paste it above.", "step3": { "beforeFirstLink": "Open", "betweenLinks": "or", "afterSecondLink": "to find your chat ID." }, "step4": "Register the webhook to activate reminders.", "securityNote": "Keep your bot token private. Anyone with it can control your bot." }, "commands": { "title": "Available commands", "help": "Show help", "deathAnniversaries": "View upcoming death anniversaries", "events": "View upcoming events", "searchSyntax": "/search <name>", "search": "Search family members" } },
-    "zalo": { "title": "Zalo OA settings", "webhookUrl": "Webhook URL", "webhookHelp": "Configure this URL in the Zalo Developer Portal.", "developerPortal": "Open Zalo Developer Portal", "oaId": { "label": "Official Account ID", "placeholder": "Enter your OA ID" }, "accessToken": { "label": "Access token", "placeholder": "Enter your access token", "hide": "Hide", "show": "Show" }, "chatId": { "label": "Recipient ID", "placeholder": "Enter the recipient ID" }, "actions": { "save": "Save settings", "copy": "Copy", "copied": "Copied" }, "success": { "saved": "Settings saved successfully." }, "errors": { "unknown": "An unknown error occurred." }, "notes": { "title": "Important notes", "followOnly": "The user must follow your Official Account before receiving messages.", "tokenRefresh": "Refresh access tokens before they expire.", "registerAt": "Register your application at", "appId": "Use your application ID in the Developer Portal." } },
-    "telegram": { "title": "Telegram and Zalo notifications", "description": "Configure notification channels for platform events.", "botTitle": "Telegram bot", "botToken": "Bot token", "chatId": "Chat ID", "phone": "Phone number", "webhookUrl": "Webhook URL", "triggersTitle": "Notification triggers", "zaloTitle": "Zalo notifications", "setupHelpPrefix": "Create a bot with", "setupHelpMiddle": "then use the Telegram", "setupHelpSuffix": "endpoint to obtain your chat ID:", "zaloHelpPrefix": "You can connect this webhook through", "zaloHelpSuffix": "to automate Zalo notifications.", "saveError": "Could not save Telegram settings.", "connectionError": "Could not connect to Telegram.", "zaloConnectionError": "Could not connect to Zalo.", "disabled": "Disabled", "enabled": "Enabled", "saveConfiguration": "Save configuration", "sendTest": "Send test", "sending": "Sending..." },
-    "resend": { "title": "Email settings", "description": "Configure Resend for email notifications.", "apiKey": "Resend API key", "hideKey": "Hide API key", "showKey": "Show API key", "getKeyAt": "Get an API key at", "freeTier": "The Resend free tier includes a monthly email allowance.", "notificationEmail": "Notification email", "notificationEmailHelp": "This address receives platform notifications.", "saveSettings": "Save settings", "sendTest": "Send test email", "saveSuccess": "Settings saved successfully.", "saveError": "Could not save settings.", "missingFields": "Please complete all required fields.", "testSuccess": "Test email sent successfully.", "sendFailed": "Could not send the test email.", "connectionError": "Could not connect to Resend." },
-    "branches": { "empty": "No family branches yet.", "emptyDescription": "Create a branch to organize members.", "rootPerson": "Root member", "delete": "Delete", "addNew": "Add branch", "name": "Branch name", "namePlaceholder": "Enter a branch name", "description": "Description", "descriptionPlaceholder": "Optional description", "rootPersonOptional": "Root member (optional)", "selectRootPerson": "Select a root member", "color": "Color", "noColor": "No color", "icon": "Icon", "add": "Add branch", "addError": "Could not add the branch.", "deleteConfirm": "Delete this branch?", "deleteError": "Could not delete the branch." },
-    "reminderLogs": { "title": "Reminder logs", "metaTitle": "Reminder logs", "description": "View recently scheduled and sent reminders.", "recentRecords": "Recent records", "failureNotice": "Some reminders failed this week.", "empty": "No reminder logs found.", "statusLabel": "Status", "type": "Type", "platform": "Platform", "scheduledDate": "Scheduled date", "sentAt": "Sent at", "error": "Error", "daysBefore": "{count} days before", "status": { "sent": "Sent", "failed": "Failed", "pending": "Pending" } },
-    "reminderLogDetail": { "title": "Reminder log details", "description": "Details for this reminder delivery.", "delete": "Delete", "resend": "Resend", "days": "days", "breadcrumb": { "admin": "Administration", "reminders": "Reminder logs", "detail": "Details" }, "sections": { "reminder": "Reminder", "status": "Delivery status", "bot": "Bot", "subject": "Subject" }, "fields": { "type": "Type", "platform": "Platform", "scheduledDate": "Scheduled date", "daysBefore": "Days before", "status": "Status", "sentAt": "Sent at", "error": "Error", "botId": "Bot ID", "chatId": "Chat ID", "active": "Active", "subjectId": "Subject ID", "branchBotId": "Branch bot ID" } },
-    "subscription": { "loadError": "Could not load subscription.", "connectionError": "Connection error.", "currentPlan": "Current plan", "unlimitedAiRequests": "Unlimited AI requests", "aiRequestsThisMonth": "AI requests this month", "resetAt": "Resets at {date}", "expiresAt": "Expires {date}", "resetQuota": "Reset quota", "noSubscription": "No subscription found.", "availablePlans": "Available plans", "contactToUpgrade": "Contact us to upgrade to the {plan} plan.", "resetSuccess": "Quota reset successfully.", "resetError": "Could not reset quota.", "plans": { "free": "Free", "basic": "Basic", "pro": "Professional", "enterprise": "Enterprise" }, "prices": { "free": "Free", "basic": "Contact us", "pro": "Contact us", "enterprise": "Contact us" }, "features": { "basicGenealogy": "Basic genealogy", "upTo50Members": "Up to 50 members", "telegramBotNoAi": "Telegram bot without AI", "hundredAiRequests": "100 AI requests per month", "upTo200Members": "Up to 200 members", "telegramBotAi": "Telegram bot with AI", "anniversaryReminders": "Death anniversary reminders", "thousandAiRequests": "1,000 AI requests per month", "unlimitedMembers": "Unlimited members", "multiBotAi": "Multiple AI-enabled bots", "automatedReminders": "Automated reminders", "dataExport": "Data export", "unlimitedAiRequests": "Unlimited AI requests", "allBotPlatforms": "All bot platforms", "customAiEndpoint": "Custom AI endpoint", "prioritySupport": "Priority support" } },
-    "subscriptions": { "title": "Subscriptions", "description": "Manage subscription usage and reset history.", "resetHistory": "Reset history", "noResets": "No resets recorded.", "columns": { "resetAt": "Reset at", "resetBy": "Reset by", "plan": "Plan", "quotaAtReset": "Quota at reset" } },
-    "subscriptionDetail": { "title": "Subscription details", "description": "View and manage this subscription.", "active": "Active", "inactive": "Inactive", "enabled": "Enabled", "disabled": "Disabled", "extend": "Extend subscription", "updatePlan": "Update plan", "resetAt": "Resets at", "noResetHistory": "No reset history.", "breadcrumb": { "admin": "Administration", "subscriptions": "Subscriptions", "detail": "Details" }, "sections": { "general": "General", "aiQuota": "AI quota", "resetHistory": "Reset history" }, "fields": { "planType": "Plan type", "createdAt": "Created at", "expiresAt": "Expires at", "status": "Status", "used": "Used", "limit": "Limit", "progress": "Usage progress" } },
-    "bots": { "title": "Bots", "description": "Manage registered platform bots.", "registered": "Registered bots ({count})", "empty": "No bots registered.", "activate": "Activate", "deactivate": "Deactivate", "failedReminders": "Failed reminders ({count})", "noFailures": "No recent failures.", "retry": "Retry", "columns": { "platform": "Platform", "branch": "Branch", "status": "Status", "failures": "Failures", "created": "Created", "toggle": "Toggle" }, "failureColumns": { "id": "ID", "eventType": "Event type", "error": "Error", "failedAt": "Failed at", "retry": "Retry" }, "status": { "active": "Active", "inactive": "Inactive" } },
-    "botDetail": { "title": "Bot details", "platform": "Platform", "active": "Active", "inactive": "Inactive", "registered": "Registered", "notRegistered": "Not registered", "enabled": "Enabled", "disabled": "Disabled", "default": "Default", "systemWide": "System-wide", "viewBranch": "View branch", "maskedToken": "••••••••", "notSet": "Not set", "usingSystemKey": "Using system key", "breadcrumb": { "admin": "Administration", "bots": "Bots" }, "sections": { "general": "General", "ai": "AI configuration", "security": "Security", "system": "System information" }, "fields": { "platform": "Platform", "username": "Username", "branch": "Branch", "chatId": "Chat ID", "webhook": "Webhook", "aiEnabled": "AI enabled", "aiProvider": "AI provider", "aiModel": "AI model", "aiBaseUrl": "AI base URL", "systemPrompt": "System prompt", "botToken": "Bot token", "aiApiKey": "AI API key", "createdAt": "Created at", "updatedAt": "Updated at", "recordId": "Record ID" } },
-    "aiSettings": { "title": "AI settings", "description": "Configure platform-wide AI settings.", "noteTitle": "How platform AI keys work", "notes": { "platformKey": "The platform key is used when a bot has no custom key.", "storagePrefix": "Keys are stored securely", "storageSuffix": "and are never shown after saving.", "override": "Bot-specific settings override the platform defaults." } },
-    "analytics": { "title": "Analytics", "description": "Platform activity and usage trends.", "charts": { "aiRequests": "AI requests", "date": "Date", "requests": "Requests", "newUsers": "New users", "newUsersLegend": "New users", "reminderStatus": "Reminder status", "familiesCreated": "Families created", "familiesLegend": "Families created" } },
-    "families": { "title": "Families", "description": "Manage family trees on the platform.", "empty": "No families found.", "yes": "Yes", "no": "No", "suspend": "Suspend", "restore": "Restore", "forceDelete": "Delete permanently", "columns": { "name": "Name", "slug": "Slug", "members": "Members", "status": "Status", "template": "Template", "created": "Created", "actions": "Actions" }, "status": { "active": "Active", "suspended": "Suspended", "deleted": "Deleted" } },
-    "users": { "title": "Users", "description": "Manage platform users and permissions.", "add": "Add user", "role": "Role", "statusLabel": "Status", "createdAt": "Created at", "linkedMember": "Linked member", "generation": "Generation {generation}", "notLinked": "Not linked", "you": "You", "empty": "No users found.", "active": "Active", "pending": "Pending approval", "approve": "Approve", "approveSuccess": "User approved successfully.", "block": "Block", "unblock": "Unblock", "setRole": "Set role", "noName": "No name", "clickToLock": "Click to lock", "clickToApprove": "Click to approve", "cannotChangeOwnStatus": "You cannot change your own account status.", "delete": "Delete", "deleteConfirm": "Delete this user?", "deleteSuccess": "User deleted successfully.", "deleteError": "Could not delete user.", "demoAccountLocked": "Demo accounts cannot be changed.", "demoCreateRestricted": "Creating users is disabled in demo mode.", "roleUpdateSuccess": "Role updated successfully.", "roleUpdateError": "Could not update the role.", "statusUpdateError": "Could not update the account status.", "linkSuccess": "User linked successfully.", "lockSuccess": "User account locked successfully.", "unlinkSuccess": "User unlinked successfully.", "createTitle": "Create user", "createSuccess": "User created successfully.", "createError": "Could not create user.", "password": "Password", "passwordPlaceholder": "Enter a password", "roles": { "admin": "Administrator", "editor": "Editor", "member": "Member" }, "tabs": { "all": "All", "pending": "Pending", "blocked": "Blocked" }, "status": { "active": "Active", "pending": "Pending approval", "blocked": "Blocked" }, "columns": { "nameEmail": "Name / email", "role": "Role", "status": "Status", "joined": "Joined", "actions": "Actions" }, "create": { "button": "Create user", "close": "Close", "title": "Create user", "email": "Email", "fullName": "Full name", "namePlaceholder": "Enter full name", "role": "Role", "cancel": "Cancel", "creating": "Creating...", "submit": "Create user", "error": "Could not create user.", "unknownError": "An unknown error occurred." } },
-    "apiKeys": { "title": "API keys", "loading": "Loading API keys...", "createNew": "Create API key", "familyIdPlaceholder": "Family ID", "namePlaceholder": "Key name", "create": "Create key", "createdNotice": "Copy this key now", "createdWarning": "You will not be able to see this key again.", "copied": "Done", "enable": "Enable", "disable": "Disable", "status": { "active": "Active", "inactive": "Inactive" }, "columns": { "name": "Name", "family": "Family", "key": "Key", "quota": "Quota", "status": "Status", "actions": "Actions" } },
-    "privacy": { "title": "Privacy settings", "description": "Control the visibility of family data.", "save": "Save", "saving": "Saving...", "saveSuccess": "Privacy settings saved successfully.", "saveError": "Could not save privacy settings.", "columns": { "field": "Field", "visibility": "Visibility" }, "fields": { "full_name": "Full name", "gender": "Gender", "birth_date": "Birth date", "death_date": "Date of death", "avatar": "Profile photo", "occupation": "Occupation", "address": "Address", "phone": "Phone number", "email": "Email" }, "levels": { "public": "Public", "members": "Members", "admin": "Administrators", "masked": "Masked", "private": "Private" } },
-    "kinshipTerms": { "title": "Kinship terms", "description": "Customize kinship terminology for your region.", "instructions": "Edit the terms below and save your changes.", "region": "Region: {region}", "regions": { "bac": "Northern", "trung": "Central", "nam": "Southern" }, "save": "Save", "saving": "Saving...", "reset": "Reset", "saveSuccess": "Terms saved successfully.", "resetSuccess": "Terms reset successfully.", "maleTermAria": "Male kinship term", "femaleTermAria": "Female kinship term", "saveAria": "Save kinship terms", "columns": { "key": "Key", "male": "Male term", "female": "Female term" } },
-    "systemSettings": { "title": "System settings", "description": "Configure platform-wide settings.", "familySummary": "{members} members", "limitsDescription": "Set limits for each subscription plan.", "unlimitedPlaceholder": "Leave blank for unlimited", "invalidPlanLimit": "Invalid limit for the {plan} plan.", "save": "Save settings", "saving": "Saving...", "saveSuccess": "Settings saved successfully.", "noCommunityFamilies": "No community families yet.", "openDashboard": "Open dashboard", "removeFromCommunity": "Remove from community", "communityDescriptionPrefix": "Choose families shown in the", "communityDescriptionSuffix": "community directory.", "tabs": { "limits": "Limits", "community": "Community" }, "plans": { "free": "Free", "pro": "Pro", "enterprise": "Enterprise" } }
+    "common": {
+      "actions": "Actions",
+      "cancel": "Cancel",
+      "emptyValue": "—",
+      "loading": "Loading...",
+      "no": "No",
+      "saved": "Saved successfully.",
+      "saving": "Saving...",
+      "saveSettings": "Save settings",
+      "success": "Success",
+      "unknownError": "Unknown error",
+      "yes": "Yes"
+    },
+    "approvals": {
+      "approved": "Account approved successfully.",
+      "rejected": "Account rejected.",
+      "bulkApproved": "Approved {count} accounts.",
+      "title": "Accounts pending approval",
+      "description": "Review and approve newly registered accounts",
+      "approveCount": "Approve {count} accounts",
+      "selectAll": "Select all",
+      "registeredAt": "Registered: {date}",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "publicDashboard": {
+      "unknownError": "Unknown error",
+      "title": "Public home page",
+      "description": "Show statistics and announcements to signed-out visitors",
+      "enable": "Enable public home page",
+      "labelHelp": "Allow visitors to view family statistics on the home page",
+      "toggleAriaLabel": "Toggle public home page"
+    },
+    "dashboard": {
+      "title": "Administrator dashboard",
+      "description": "Overview of platform activity",
+      "aiRequestsLast7Days": "AI requests in the last 7 days",
+      "stats": {
+        "activeUsers": "Active users",
+        "newThisMonth": "New this month",
+        "families": "Families",
+        "personsTotal": "Total members",
+        "aiQuota": "AI quota",
+        "requests": "requests",
+        "reminders": "Reminders",
+        "failuresThisWeek": "Failures this week"
+      },
+      "navigation": {
+        "users": "Users",
+        "families": "Families",
+        "bots": "Bots",
+        "kinshipTerms": "Kinship terms",
+        "analytics": "Analytics",
+        "subscriptions": "Subscriptions",
+        "aiSettings": "AI settings",
+        "reminders": "Reminder logs",
+        "adminUnits": "Administrative units",
+        "privacy": "Privacy",
+        "system": "System settings"
+      }
+    },
+    "adminUnits": {
+      "title": "Administrative units",
+      "summary": "{provinces} provinces · {communes} communes",
+      "importFromApi": "Import from API",
+      "importError": "Import failed: {error}",
+      "importSuccess": "Imported {count} communes successfully.",
+      "communeCount": "{count} communes",
+      "confirmDelete": "Delete this commune?",
+      "namePlaceholder": "Commune name",
+      "codePlaceholder": "Code",
+      "addCommune": "Add commune",
+      "types": {
+        "xa": "Commune",
+        "phuong": "Ward",
+        "thiTran": "Town"
+      }
+    },
+    "aiChat": {
+      "title": "AI chat settings",
+      "enable": "Enable AI chat",
+      "status": {
+        "configured": "Configured",
+        "notConfigured": "Not configured"
+      },
+      "provider": {
+        "label": "Provider",
+        "options": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "openrouter": "OpenRouter",
+          "custom": "Custom"
+        }
+      },
+      "model": {
+        "label": "Model"
+      },
+      "baseUrl": {
+        "label": "Base URL"
+      },
+      "apiKey": {
+        "label": "API key",
+        "keepExisting": "Leave blank to keep the existing key",
+        "hide": "Hide",
+        "show": "Show"
+      },
+      "actions": {
+        "save": "Save settings",
+        "testConnection": "Test connection"
+      },
+      "success": {
+        "connection": "Connection successful."
+      },
+      "errors": {
+        "saveFailed": "Could not save settings.",
+        "testFailed": "Connection test failed.",
+        "connectionFailed": "Could not connect to the AI provider."
+      }
+    },
+    "platformAi": {
+      "title": "Platform AI settings",
+      "provider": "Provider",
+      "apiKey": "API key",
+      "getKeyAt": "Get an API key at",
+      "model": "Model",
+      "baseUrl": "Base URL",
+      "hideKey": "Hide API key",
+      "showKey": "Show API key",
+      "saveSettings": "Save settings",
+      "saveSuccess": "Settings saved successfully.",
+      "saveFailed": "Could not save settings.",
+      "providers": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "openrouter": "OpenRouter",
+        "custom": "Custom"
+      }
+    },
+    "botAi": {
+      "title": "Bot AI settings",
+      "enable": "Enable AI for this bot",
+      "provider": {
+        "label": "Provider",
+        "options": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "openrouter": "OpenRouter",
+          "litellm": "LiteLLM",
+          "custom": "Custom"
+        }
+      },
+      "model": {
+        "label": "Model",
+        "example": "For example: gpt-4o-mini"
+      },
+      "baseUrl": {
+        "label": "Base URL",
+        "description": "Optional for compatible API providers."
+      },
+      "apiKey": {
+        "label": "API key",
+        "hide": "Hide",
+        "show": "Show",
+        "description": "Leave blank to use the platform API key.",
+        "getFrom": "Get an API key at"
+      },
+      "systemPrompt": {
+        "label": "System prompt",
+        "placeholder": "You are a helpful genealogy assistant...",
+        "description": "Instructions that guide the bot's AI responses."
+      },
+      "actions": {
+        "save": "Save settings",
+        "test": "Test connection"
+      },
+      "success": {
+        "saved": "Settings saved successfully.",
+        "tested": "Connection test successful.",
+        "usingPlatformKey": "Using the platform API key."
+      },
+      "errors": {
+        "saveFailed": "Could not save settings.",
+        "apiResponse": "Unexpected API response.",
+        "noResponse": "No response received from the AI provider.",
+        "connection": "Could not connect to the AI provider."
+      }
+    },
+    "bot": {
+      "title": "Telegram bot settings",
+      "webhookUrl": "Webhook URL",
+      "status": {
+        "registered": "Webhook registered",
+        "notRegistered": "Webhook not registered"
+      },
+      "token": {
+        "label": "Bot token",
+        "hide": "Hide",
+        "show": "Show",
+        "getFrom": "Get a token from"
+      },
+      "chatId": {
+        "label": "Chat ID",
+        "description": "The chat that receives reminders."
+      },
+      "actions": {
+        "registerWebhook": "Register webhook",
+        "updateWebhook": "Update webhook",
+        "deregisterWebhook": "Deregister webhook"
+      },
+      "success": {
+        "webhookRegistered": "Webhook registered successfully.",
+        "webhookDeregistered": "Webhook deregistered successfully."
+      },
+      "errors": {
+        "unknown": "An unknown error occurred."
+      },
+      "instructions": {
+        "title": "Setup instructions",
+        "step1": {
+          "beforeLink": "Open",
+          "afterLink": "and create a new bot."
+        },
+        "step2": "Copy the bot token and paste it above.",
+        "step3": {
+          "beforeFirstLink": "Open",
+          "betweenLinks": "or",
+          "afterSecondLink": "to find your chat ID."
+        },
+        "step4": "Register the webhook to activate reminders.",
+        "securityNote": "Keep your bot token private. Anyone with it can control your bot."
+      },
+      "commands": {
+        "title": "Available commands",
+        "help": "Show help",
+        "deathAnniversaries": "View upcoming death anniversaries",
+        "events": "View upcoming events",
+        "searchSyntax": "/search <name>",
+        "search": "Search family members"
+      }
+    },
+    "zalo": {
+      "title": "Zalo OA settings",
+      "webhookUrl": "Webhook URL",
+      "webhookHelp": "Configure this URL in the Zalo Developer Portal.",
+      "developerPortal": "Open Zalo Developer Portal",
+      "oaId": {
+        "label": "Official Account ID",
+        "placeholder": "Enter your OA ID"
+      },
+      "accessToken": {
+        "label": "Access token",
+        "placeholder": "Enter your access token",
+        "hide": "Hide",
+        "show": "Show"
+      },
+      "chatId": {
+        "label": "Recipient ID",
+        "placeholder": "Enter the recipient ID"
+      },
+      "actions": {
+        "save": "Save settings",
+        "copy": "Copy",
+        "copied": "Copied"
+      },
+      "success": {
+        "saved": "Settings saved successfully."
+      },
+      "errors": {
+        "unknown": "An unknown error occurred."
+      },
+      "notes": {
+        "title": "Important notes",
+        "followOnly": "The user must follow your Official Account before receiving messages.",
+        "tokenRefresh": "Refresh access tokens before they expire.",
+        "registerAt": "Register your application at",
+        "appId": "Use your application ID in the Developer Portal."
+      }
+    },
+    "telegram": {
+      "title": "Telegram and Zalo notifications",
+      "description": "Configure notification channels for platform events.",
+      "botTitle": "Telegram bot",
+      "botToken": "Bot token",
+      "chatId": "Chat ID",
+      "phone": "Phone number",
+      "webhookUrl": "Webhook URL",
+      "triggersTitle": "Notification triggers",
+      "zaloTitle": "Zalo notifications",
+      "setupHelpPrefix": "Create a bot with",
+      "setupHelpMiddle": "then use the Telegram",
+      "setupHelpSuffix": "endpoint to obtain your chat ID:",
+      "zaloHelpPrefix": "You can connect this webhook through",
+      "zaloHelpSuffix": "to automate Zalo notifications.",
+      "saveError": "Could not save Telegram settings.",
+      "connectionError": "Could not connect to Telegram.",
+      "zaloConnectionError": "Could not connect to Zalo.",
+      "disabled": "Disabled",
+      "enabled": "Enabled",
+      "saveConfiguration": "Save configuration",
+      "sendTest": "Send test",
+      "sending": "Sending..."
+    },
+    "resend": {
+      "title": "Email settings",
+      "description": "Configure Resend for email notifications.",
+      "apiKey": "Resend API key",
+      "hideKey": "Hide API key",
+      "showKey": "Show API key",
+      "getKeyAt": "Get an API key at",
+      "freeTier": "The Resend free tier includes a monthly email allowance.",
+      "notificationEmail": "Notification email",
+      "notificationEmailHelp": "This address receives platform notifications.",
+      "saveSettings": "Save settings",
+      "sendTest": "Send test email",
+      "saveSuccess": "Settings saved successfully.",
+      "saveError": "Could not save settings.",
+      "missingFields": "Please complete all required fields.",
+      "testSuccess": "Test email sent successfully.",
+      "sendFailed": "Could not send the test email.",
+      "connectionError": "Could not connect to Resend."
+    },
+    "branches": {
+      "empty": "No family branches yet.",
+      "emptyDescription": "Create a branch to organize members.",
+      "rootPerson": "Root member",
+      "delete": "Delete",
+      "addNew": "Add branch",
+      "name": "Branch name",
+      "namePlaceholder": "Enter a branch name",
+      "description": "Description",
+      "descriptionPlaceholder": "Optional description",
+      "rootPersonOptional": "Root member (optional)",
+      "selectRootPerson": "Select a root member",
+      "color": "Color",
+      "noColor": "No color",
+      "icon": "Icon",
+      "add": "Add branch",
+      "addError": "Could not add the branch.",
+      "deleteConfirm": "Delete this branch?",
+      "deleteError": "Could not delete the branch."
+    },
+    "reminderLogs": {
+      "title": "Reminder logs",
+      "metaTitle": "Reminder logs",
+      "description": "View recently scheduled and sent reminders.",
+      "recentRecords": "Recent records",
+      "failureNotice": "Some reminders failed this week.",
+      "empty": "No reminder logs found.",
+      "statusLabel": "Status",
+      "type": "Type",
+      "platform": "Platform",
+      "scheduledDate": "Scheduled date",
+      "sentAt": "Sent at",
+      "error": "Error",
+      "daysBefore": "{count} days before",
+      "status": {
+        "sent": "Sent",
+        "failed": "Failed",
+        "pending": "Pending"
+      }
+    },
+    "reminderLogDetail": {
+      "title": "Reminder log details",
+      "description": "Details for this reminder delivery.",
+      "delete": "Delete",
+      "resend": "Resend",
+      "days": "days",
+      "breadcrumb": {
+        "admin": "Administration",
+        "reminders": "Reminder logs",
+        "detail": "Details"
+      },
+      "sections": {
+        "reminder": "Reminder",
+        "status": "Delivery status",
+        "bot": "Bot",
+        "subject": "Subject"
+      },
+      "fields": {
+        "type": "Type",
+        "platform": "Platform",
+        "scheduledDate": "Scheduled date",
+        "daysBefore": "Days before",
+        "status": "Status",
+        "sentAt": "Sent at",
+        "error": "Error",
+        "botId": "Bot ID",
+        "chatId": "Chat ID",
+        "active": "Active",
+        "subjectId": "Subject ID",
+        "branchBotId": "Branch bot ID"
+      }
+    },
+    "subscription": {
+      "loadError": "Could not load subscription.",
+      "connectionError": "Connection error.",
+      "currentPlan": "Current plan",
+      "unlimitedAiRequests": "Unlimited AI requests",
+      "aiRequestsThisMonth": "AI requests this month",
+      "resetAt": "Resets at {date}",
+      "expiresAt": "Expires {date}",
+      "resetQuota": "Reset quota",
+      "noSubscription": "No subscription found.",
+      "availablePlans": "Available plans",
+      "contactToUpgrade": "Contact us to upgrade to the {plan} plan.",
+      "resetSuccess": "Quota reset successfully.",
+      "resetError": "Could not reset quota.",
+      "plans": {
+        "free": "Free",
+        "basic": "Basic",
+        "pro": "Professional",
+        "enterprise": "Enterprise"
+      },
+      "prices": {
+        "free": "Free",
+        "basic": "Contact us",
+        "pro": "Contact us",
+        "enterprise": "Contact us"
+      },
+      "features": {
+        "basicGenealogy": "Basic genealogy",
+        "upTo50Members": "Up to 50 members",
+        "telegramBotNoAi": "Telegram bot without AI",
+        "hundredAiRequests": "100 AI requests per month",
+        "upTo200Members": "Up to 200 members",
+        "telegramBotAi": "Telegram bot with AI",
+        "anniversaryReminders": "Death anniversary reminders",
+        "thousandAiRequests": "1,000 AI requests per month",
+        "unlimitedMembers": "Unlimited members",
+        "multiBotAi": "Multiple AI-enabled bots",
+        "automatedReminders": "Automated reminders",
+        "dataExport": "Data export",
+        "unlimitedAiRequests": "Unlimited AI requests",
+        "allBotPlatforms": "All bot platforms",
+        "customAiEndpoint": "Custom AI endpoint",
+        "prioritySupport": "Priority support"
+      }
+    },
+    "subscriptions": {
+      "title": "Subscriptions",
+      "description": "Manage subscription usage and reset history.",
+      "resetHistory": "Reset history",
+      "noResets": "No resets recorded.",
+      "columns": {
+        "resetAt": "Reset at",
+        "resetBy": "Reset by",
+        "plan": "Plan",
+        "quotaAtReset": "Quota at reset"
+      }
+    },
+    "subscriptionDetail": {
+      "title": "Subscription details",
+      "description": "View and manage this subscription.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "extend": "Extend subscription",
+      "updatePlan": "Update plan",
+      "resetAt": "Resets at",
+      "noResetHistory": "No reset history.",
+      "breadcrumb": {
+        "admin": "Administration",
+        "subscriptions": "Subscriptions",
+        "detail": "Details"
+      },
+      "sections": {
+        "general": "General",
+        "aiQuota": "AI quota",
+        "resetHistory": "Reset history"
+      },
+      "fields": {
+        "planType": "Plan type",
+        "createdAt": "Created at",
+        "expiresAt": "Expires at",
+        "status": "Status",
+        "used": "Used",
+        "limit": "Limit",
+        "progress": "Usage progress"
+      }
+    },
+    "bots": {
+      "title": "Bots",
+      "description": "Manage registered platform bots.",
+      "registered": "Registered bots ({count})",
+      "empty": "No bots registered.",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "failedReminders": "Failed reminders ({count})",
+      "noFailures": "No recent failures.",
+      "retry": "Retry",
+      "columns": {
+        "platform": "Platform",
+        "branch": "Branch",
+        "status": "Status",
+        "failures": "Failures",
+        "created": "Created",
+        "toggle": "Toggle"
+      },
+      "failureColumns": {
+        "id": "ID",
+        "eventType": "Event type",
+        "error": "Error",
+        "failedAt": "Failed at",
+        "retry": "Retry"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      }
+    },
+    "botDetail": {
+      "title": "Bot details",
+      "platform": "Platform",
+      "active": "Active",
+      "inactive": "Inactive",
+      "registered": "Registered",
+      "notRegistered": "Not registered",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "default": "Default",
+      "systemWide": "System-wide",
+      "viewBranch": "View branch",
+      "maskedToken": "••••••••",
+      "notSet": "Not set",
+      "usingSystemKey": "Using system key",
+      "breadcrumb": {
+        "admin": "Administration",
+        "bots": "Bots"
+      },
+      "sections": {
+        "general": "General",
+        "ai": "AI configuration",
+        "security": "Security",
+        "system": "System information"
+      },
+      "fields": {
+        "platform": "Platform",
+        "username": "Username",
+        "branch": "Branch",
+        "chatId": "Chat ID",
+        "webhook": "Webhook",
+        "aiEnabled": "AI enabled",
+        "aiProvider": "AI provider",
+        "aiModel": "AI model",
+        "aiBaseUrl": "AI base URL",
+        "systemPrompt": "System prompt",
+        "botToken": "Bot token",
+        "aiApiKey": "AI API key",
+        "createdAt": "Created at",
+        "updatedAt": "Updated at",
+        "recordId": "Record ID"
+      }
+    },
+    "aiSettings": {
+      "title": "AI settings",
+      "description": "Configure platform-wide AI settings.",
+      "noteTitle": "How platform AI keys work",
+      "notes": {
+        "platformKey": "The platform key is used when a bot has no custom key.",
+        "storagePrefix": "Keys are stored securely",
+        "storageSuffix": "and are never shown after saving.",
+        "override": "Bot-specific settings override the platform defaults."
+      }
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Platform activity and usage trends.",
+      "charts": {
+        "aiRequests": "AI requests",
+        "date": "Date",
+        "requests": "Requests",
+        "newUsers": "New users",
+        "newUsersLegend": "New users",
+        "reminderStatus": "Reminder status",
+        "familiesCreated": "Families created",
+        "familiesLegend": "Families created"
+      }
+    },
+    "families": {
+      "title": "Families",
+      "description": "Manage family trees on the platform.",
+      "empty": "No families found.",
+      "yes": "Yes",
+      "no": "No",
+      "suspend": "Suspend",
+      "restore": "Restore",
+      "forceDelete": "Delete permanently",
+      "columns": {
+        "name": "Name",
+        "slug": "Slug",
+        "members": "Members",
+        "status": "Status",
+        "template": "Template",
+        "created": "Created",
+        "actions": "Actions"
+      },
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "deleted": "Deleted"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "description": "Manage platform users and permissions.",
+      "add": "Add user",
+      "role": "Role",
+      "statusLabel": "Status",
+      "createdAt": "Created at",
+      "linkedMember": "Linked member",
+      "generation": "Generation {generation}",
+      "notLinked": "Not linked",
+      "you": "You",
+      "empty": "No users found.",
+      "active": "Active",
+      "pending": "Pending approval",
+      "approve": "Approve",
+      "approveSuccess": "User approved successfully.",
+      "block": "Block",
+      "unblock": "Unblock",
+      "setRole": "Set role",
+      "noName": "No name",
+      "clickToLock": "Click to lock",
+      "clickToApprove": "Click to approve",
+      "cannotChangeOwnStatus": "You cannot change your own account status.",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this user?",
+      "deleteSuccess": "User deleted successfully.",
+      "deleteError": "Could not delete user.",
+      "demoAccountLocked": "Demo accounts cannot be changed.",
+      "demoCreateRestricted": "Creating users is disabled in demo mode.",
+      "roleUpdateSuccess": "Role updated successfully.",
+      "roleUpdateError": "Could not update the role.",
+      "statusUpdateError": "Could not update the account status.",
+      "linkSuccess": "User linked successfully.",
+      "lockSuccess": "User account locked successfully.",
+      "unlinkSuccess": "User unlinked successfully.",
+      "createTitle": "Create user",
+      "createSuccess": "User created successfully.",
+      "createError": "Could not create user.",
+      "password": "Password",
+      "passwordPlaceholder": "Enter a password",
+      "roles": {
+        "admin": "Administrator",
+        "editor": "Editor",
+        "member": "Member"
+      },
+      "tabs": {
+        "all": "All",
+        "pending": "Pending",
+        "blocked": "Blocked"
+      },
+      "status": {
+        "active": "Active",
+        "pending": "Pending approval",
+        "blocked": "Blocked"
+      },
+      "columns": {
+        "nameEmail": "Name / email",
+        "role": "Role",
+        "status": "Status",
+        "joined": "Joined",
+        "actions": "Actions"
+      },
+      "create": {
+        "button": "Create user",
+        "close": "Close",
+        "title": "Create user",
+        "email": "Email",
+        "fullName": "Full name",
+        "namePlaceholder": "Enter full name",
+        "role": "Role",
+        "cancel": "Cancel",
+        "creating": "Creating...",
+        "submit": "Create user",
+        "error": "Could not create user.",
+        "unknownError": "An unknown error occurred."
+      }
+    },
+    "apiKeys": {
+      "title": "API keys",
+      "loading": "Loading API keys...",
+      "createNew": "Create API key",
+      "familyIdPlaceholder": "Family ID",
+      "namePlaceholder": "Key name",
+      "create": "Create key",
+      "createdNotice": "Copy this key now",
+      "createdWarning": "You will not be able to see this key again.",
+      "copied": "Done",
+      "enable": "Enable",
+      "disable": "Disable",
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "columns": {
+        "name": "Name",
+        "family": "Family",
+        "key": "Key",
+        "quota": "Quota",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "privacy": {
+      "title": "Privacy settings",
+      "description": "Control the visibility of family data.",
+      "save": "Save",
+      "saving": "Saving...",
+      "saveSuccess": "Privacy settings saved successfully.",
+      "saveError": "Could not save privacy settings.",
+      "columns": {
+        "field": "Field",
+        "visibility": "Visibility"
+      },
+      "fields": {
+        "full_name": "Full name",
+        "gender": "Gender",
+        "birth_date": "Birth date",
+        "death_date": "Date of death",
+        "avatar": "Profile photo",
+        "occupation": "Occupation",
+        "address": "Address",
+        "phone": "Phone number",
+        "email": "Email"
+      },
+      "levels": {
+        "public": "Public",
+        "members": "Members",
+        "admin": "Administrators",
+        "masked": "Masked",
+        "private": "Private"
+      }
+    },
+    "kinshipTerms": {
+      "title": "Kinship terms",
+      "description": "Customize kinship terminology for your region.",
+      "instructions": "Edit the terms below and save your changes.",
+      "region": "Region: {region}",
+      "regions": {
+        "bac": "Northern",
+        "trung": "Central",
+        "nam": "Southern"
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "reset": "Reset",
+      "saveSuccess": "Terms saved successfully.",
+      "resetSuccess": "Terms reset successfully.",
+      "maleTermAria": "Male kinship term",
+      "femaleTermAria": "Female kinship term",
+      "saveAria": "Save kinship terms",
+      "columns": {
+        "key": "Key",
+        "male": "Male term",
+        "female": "Female term"
+      }
+    },
+    "systemSettings": {
+      "title": "System settings",
+      "description": "Configure platform-wide settings.",
+      "familySummary": "{members} members",
+      "limitsDescription": "Set limits for each subscription plan.",
+      "unlimitedPlaceholder": "Leave blank for unlimited",
+      "invalidPlanLimit": "Invalid limit for the {plan} plan.",
+      "save": "Save settings",
+      "saving": "Saving...",
+      "saveSuccess": "Settings saved successfully.",
+      "noCommunityFamilies": "No community families yet.",
+      "openDashboard": "Open dashboard",
+      "removeFromCommunity": "Remove from community",
+      "communityDescriptionPrefix": "Choose families shown in the",
+      "communityDescriptionSuffix": "community directory.",
+      "tabs": {
+        "limits": "Limits",
+        "community": "Community"
+      },
+      "plans": {
+        "free": "Free",
+        "pro": "Pro",
+        "enterprise": "Enterprise"
+      }
+    }
   },
   "kinship": {
-    "title": "Kinship lookup", "loading": "Loading data...", "retry": "Try again", "description": "Choose two members to automatically determine their kinship term", "personA": "Member A", "personB": "Member B", "swap": "Swap", "selectTwo": "Choose two members to calculate their relationship", "selectDifferent": "Choose two different people.", "callsRelation": "{caller} calls {callee}", "pathAnalysis": "Relationship path analysis", "disclaimer": "* The exact term depends on gender, birth order, and paternal or maternal side.", "hideGuide": "Hide guide", "showGuide": "Usage guide & term reference", "generationShort": "G.{generation}",
-    "selector": { "placeholder": "Choose a member...", "searchAria": "Search members to calculate kinship", "searchPlaceholder": "Search by name...", "noResults": "No results found" },
-    "guide": { "howItWorks": "How it works", "dataRequirements": "Data requirements for accurate results", "steps": { "1": "The system builds a family graph from all blood and marriage relationships.", "2": "It finds the nearest common ancestor (LCA) to determine generational distance.", "3": "It determines the paternal or maternal side from the ancestor's gender at the branching point.", "4": "It compares seniority across branches from the common ancestor to determine the relationship.", "5": "It looks up an in-depth kinship term reference, including relationships through marriage." }, "requirements": { "parentChild": "Enter complete parent-child and marriage relationships.", "gender": "Accurate gender is needed to distinguish kinship terms.", "birthOrder": "Birth order is essential for determining seniority within the family." } },
-    "reference": { "title": "Kinship term reference", "parent": { "relation": "Parents", "description": "One generation above (direct line)", "example": "Father, mother..." }, "grandparent": { "relation": "Grandparents", "description": "Two generations above (direct line)", "example": "Paternal or maternal grandparents..." }, "ancestor": { "relation": "Great-grandparents and beyond", "description": "Three or more generations above", "example": "Great-grandparents..." }, "descendant": { "relation": "Children and descendants", "description": "Direct-line descendants", "example": "Children, grandchildren..." }, "cousin": { "relation": "Cousins", "description": "Same generation, different branch", "example": "Based on the seniority of the parental branch" }, "paternalAuntUncle": { "relation": "Paternal aunts and uncles", "description": "Siblings of the father", "example": "Older uncle, younger uncle, aunt" }, "maternalAuntUncle": { "relation": "Maternal aunts and uncles", "description": "Siblings of the mother", "example": "Maternal uncle, aunt" }, "inLaw": { "relation": "Relations by marriage", "description": "Spouses of aunts and uncles", "example": "Aunt or uncle by marriage" } }
+    "title": "Kinship lookup",
+    "loading": "Loading data...",
+    "retry": "Try again",
+    "description": "Choose two members to automatically determine their kinship term",
+    "personA": "Member A",
+    "personB": "Member B",
+    "swap": "Swap",
+    "selectTwo": "Choose two members to calculate their relationship",
+    "selectDifferent": "Choose two different people.",
+    "callsRelation": "{caller} calls {callee}",
+    "pathAnalysis": "Relationship path analysis",
+    "disclaimer": "* The exact term depends on gender, birth order, and paternal or maternal side.",
+    "hideGuide": "Hide guide",
+    "showGuide": "Usage guide & term reference",
+    "generationShort": "G.{generation}",
+    "selector": {
+      "placeholder": "Choose a member...",
+      "searchAria": "Search members to calculate kinship",
+      "searchPlaceholder": "Search by name...",
+      "noResults": "No results found"
+    },
+    "guide": {
+      "howItWorks": "How it works",
+      "dataRequirements": "Data requirements for accurate results",
+      "steps": {
+        "1": "The system builds a family graph from all blood and marriage relationships.",
+        "2": "It finds the nearest common ancestor (LCA) to determine generational distance.",
+        "3": "It determines the paternal or maternal side from the ancestor's gender at the branching point.",
+        "4": "It compares seniority across branches from the common ancestor to determine the relationship.",
+        "5": "It looks up an in-depth kinship term reference, including relationships through marriage."
+      },
+      "requirements": {
+        "parentChild": "Enter complete parent-child and marriage relationships.",
+        "gender": "Accurate gender is needed to distinguish kinship terms.",
+        "birthOrder": "Birth order is essential for determining seniority within the family."
+      }
+    },
+    "reference": {
+      "title": "Kinship term reference",
+      "parent": {
+        "relation": "Parents",
+        "description": "One generation above (direct line)",
+        "example": "Father, mother..."
+      },
+      "grandparent": {
+        "relation": "Grandparents",
+        "description": "Two generations above (direct line)",
+        "example": "Paternal or maternal grandparents..."
+      },
+      "ancestor": {
+        "relation": "Great-grandparents and beyond",
+        "description": "Three or more generations above",
+        "example": "Great-grandparents..."
+      },
+      "descendant": {
+        "relation": "Children and descendants",
+        "description": "Direct-line descendants",
+        "example": "Children, grandchildren..."
+      },
+      "cousin": {
+        "relation": "Cousins",
+        "description": "Same generation, different branch",
+        "example": "Based on the seniority of the parental branch"
+      },
+      "paternalAuntUncle": {
+        "relation": "Paternal aunts and uncles",
+        "description": "Siblings of the father",
+        "example": "Older uncle, younger uncle, aunt"
+      },
+      "maternalAuntUncle": {
+        "relation": "Maternal aunts and uncles",
+        "description": "Siblings of the mother",
+        "example": "Maternal uncle, aunt"
+      },
+      "inLaw": {
+        "relation": "Relations by marriage",
+        "description": "Spouses of aunts and uncles",
+        "example": "Aunt or uncle by marriage"
+      }
+    }
   },
   "lineage": {
-    "title": "Family order", "loading": "Loading family data...", "retry": "Try again", "adminRequired": "Administrator permission is required to access this page.", "description": "Automatically calculate and update generations and birth order for all members. Review the preview before applying.", "calculationError": "Calculation failed.", "updateError": "Could not update data.", "computing": "Calculating...", "compute": "Calculate", "applying": "Updating...", "apply": "Apply ({count} changes)", "applySuccess": "Successfully applied {count} changes. Reload the page to view the result.", "membersWillUpdate": "members will be updated", "total": "total", "updated": "Updated", "unchanged": "Unchanged", "collapse": "Collapse", "showAll": "Show all {count} members", "generation": { "title": "Generation", "description": "Uses BFS from root ancestors with no parent information. Roots are generation 1, their children generation 2, and so on. In-laws inherit their spouse's generation." }, "birthOrder": { "title": "Birth order", "description": "Siblings with the same parent are sorted by birth year and assigned order 1, 2, 3... In-laws are excluded." }, "table": { "name": "Name", "generation": "Generation (old → new)", "birthOrder": "Birth order (old → new)", "status": "Status" }
+    "title": "Family order",
+    "loading": "Loading family data...",
+    "retry": "Try again",
+    "adminRequired": "Administrator permission is required to access this page.",
+    "description": "Automatically calculate and update generations and birth order for all members. Review the preview before applying.",
+    "calculationError": "Calculation failed.",
+    "updateError": "Could not update data.",
+    "computing": "Calculating...",
+    "compute": "Calculate",
+    "applying": "Updating...",
+    "apply": "Apply ({count} changes)",
+    "applySuccess": "Successfully applied {count} changes. Reload the page to view the result.",
+    "membersWillUpdate": "members will be updated",
+    "total": "total",
+    "updated": "Updated",
+    "unchanged": "Unchanged",
+    "collapse": "Collapse",
+    "showAll": "Show all {count} members",
+    "generation": {
+      "title": "Generation",
+      "description": "Uses BFS from root ancestors with no parent information. Roots are generation 1, their children generation 2, and so on. In-laws inherit their spouse's generation."
+    },
+    "birthOrder": {
+      "title": "Birth order",
+      "description": "Siblings with the same parent are sorted by birth year and assigned order 1, 2, 3... In-laws are excluded."
+    },
+    "table": {
+      "name": "Name",
+      "generation": "Generation (old → new)",
+      "birthOrder": "Birth order (old → new)",
+      "status": "Status"
+    }
   },
   "tree": {
-    "empty": "Family tree is empty", "noData": "No data found.", "collapse": "Collapse", "expand": "Expand", "generation": "Generation {generation}", "generationShort": "G{generation}", "spouse": { "male": "Husband", "female": "Wife" }, "inLaw": { "male": "Son-in-law", "female": "Daughter-in-law", "other": "Guest" }, "toolbar": { "display": "Display", "displayOptions": "DISPLAY", "minimal": "Minimal", "verticalName": "Vertical names", "dataFilters": "DATA FILTERS", "hideInLawMale": "Hide sons-in-law", "hideInLawFemale": "Hide daughters-in-law", "hideMale": "Hide males", "hideFemale": "Hide females", "maleOnlyHint": "Only male family members are shown", "zoomOut": "Zoom out", "resetZoom": "Reset", "zoomIn": "Zoom in", "print": "Print family tree", "printShort": "Print", "collapse": "Collapse", "expand": "Expand", "collapseAll": "Collapse all", "expandAll": "Expand all" }
+    "empty": "Family tree is empty",
+    "noData": "No data found.",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "generation": "Generation {generation}",
+    "generationShort": "G{generation}",
+    "spouse": {
+      "male": "Husband",
+      "female": "Wife"
+    },
+    "inLaw": {
+      "male": "Son-in-law",
+      "female": "Daughter-in-law",
+      "other": "Guest"
+    },
+    "toolbar": {
+      "display": "Display",
+      "displayOptions": "DISPLAY",
+      "minimal": "Minimal",
+      "verticalName": "Vertical names",
+      "dataFilters": "DATA FILTERS",
+      "hideInLawMale": "Hide sons-in-law",
+      "hideInLawFemale": "Hide daughters-in-law",
+      "hideMale": "Hide males",
+      "hideFemale": "Hide females",
+      "maleOnlyHint": "Only male family members are shown",
+      "zoomOut": "Zoom out",
+      "resetZoom": "Reset",
+      "zoomIn": "Zoom in",
+      "print": "Print family tree",
+      "printShort": "Print",
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "collapseAll": "Collapse all",
+      "expandAll": "Expand all"
+    }
   },
   "featureUi": {
     "panoramaLoading": "Loading 360° panorama...",

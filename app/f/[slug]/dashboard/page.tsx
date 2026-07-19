@@ -9,15 +9,9 @@ import {
   Users, GitMerge, CalendarDays, Map, Settings,
   ArrowRight, Crown, Shield, Pencil, UserCheck
 } from 'lucide-react'
+import { getTranslations } from "next-intl/server";
 
 import { FamilyMemberRole } from '@/types'
-
-const ROLE_LABELS: Record<FamilyMemberRole, string> = {
-  owner: 'Chủ sở hữu',
-  admin: 'Quản trị viên',
-  editor: 'Biên tập viên',
-  member: 'Thành viên',
-}
 
 const ROLE_ICONS: Record<FamilyMemberRole, ElementType> = {
   owner: Crown,
@@ -32,8 +26,10 @@ interface Props {
 
 export default async function FamilyDashboardPage({ params }: Props) {
   const { slug } = await params
-  const user = await getUser()
-  if (!user) redirect('/login')
+  const user = await getUser();
+  if (!user) redirect('/login');
+
+  const tNav = await getTranslations("nav");
 
   const family = await getFamilyBySlug(slug)
   if (!family) redirect('/families')
@@ -51,12 +47,19 @@ export default async function FamilyDashboardPage({ params }: Props) {
 
   const RoleIcon = ROLE_ICONS[membership.role]
 
+  const roleLabels: Record<FamilyMemberRole, string> = {
+    owner: tNav("roleOwner"),
+    admin: tNav("roleAdmin"),
+    editor: tNav("roleEditor"),
+    member: tNav("roleMember"),
+  }
+
   const navItems = [
-    { href: `/f/${slug}/members`, icon: Users, label: 'Thành viên', desc: 'Quản lý nhân vật trong gia phả' },
-    { href: `/f/${slug}/tree`, icon: GitMerge, label: 'Cây gia phả', desc: 'Xem cây phả hệ đa thế hệ' },
-    { href: `/f/${slug}/events`, icon: CalendarDays, label: 'Sự kiện', desc: 'Sinh nhật, ngày giỗ, lễ kỷ niệm' },
-    { href: `/f/${slug}/map`, icon: Map, label: 'Bản đồ mộ phần', desc: 'Vị trí GPS các ngôi mộ' },
-    { href: `/f/${slug}/settings`, icon: Settings, label: 'Cài đặt', desc: 'Bot, thông báo, quyền truy cập' },
+    { href: `/f/${slug}/members`, icon: Users, label: tNav("members"), desc: tNav("membersDesc") },
+    { href: `/f/${slug}/tree`, icon: GitMerge, label: tNav("tree"), desc: tNav("treeDesc") },
+    { href: `/f/${slug}/events`, icon: CalendarDays, label: tNav("events"), desc: tNav("eventsDesc") },
+    { href: `/f/${slug}/map`, icon: Map, label: tNav("map"), desc: tNav("mapDesc") },
+    { href: `/f/${slug}/settings`, icon: Settings, label: tNav("settings"), desc: tNav("settingsDesc") },
   ]
 
   return (
@@ -75,7 +78,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
               <div className="flex items-center gap-3 mt-3">
                 <span className="flex items-center gap-1.5 text-xs text-stone-500 bg-stone-100 dark:bg-stone-700 px-2.5 py-1 rounded-full">
                   <RoleIcon size={11} />
-                  {ROLE_LABELS[membership.role]}
+                  {roleLabels[membership.role]}
                 </span>
                 <span className="flex items-center gap-1 text-xs text-stone-400">
                   <Users size={11} />

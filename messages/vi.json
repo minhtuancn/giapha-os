@@ -1,20 +1,25 @@
 {
   "nav": {
-    "dashboard": "Tổng quan",
-    "members": "Thành viên",
-    "tree": "Cây gia phả",
-    "timeline": "Dòng thời gian",
-    "map": "Bản đồ",
-    "history": "Lịch sử",
-    "settings": "Cài đặt",
-    "events": "Sự kiện",
     "about": "Giới thiệu",
+    "dashboard": "Tổng quan",
+    "events": "Sự kiện",
+    "eventsDesc": "Sinh nhật, ngày giỗ, lễ kỷ niệm",
     "familyEvents": "Sự kiện họ tộc",
-    "users": "Thành viên hệ thống",
     "graves": "Mồ mả",
-    "stats": "Thống kê",
+    "history": "Lịch sử",
+    "home": "Trang chủ",
     "logout": "Đăng xuất",
-    "home": "Trang chủ"
+    "map": "Bản đồ",
+    "mapDesc": "Vị trí GPS các ngôi mộ",
+    "members": "Thành viên",
+    "membersDesc": "Quản lý nhân vật trong gia phả",
+    "settings": "Cài đặt",
+    "settingsDesc": "Bot, thông báo, quyền truy cập",
+    "stats": "Thống kê",
+    "timeline": "Dòng thời gian",
+    "tree": "Cây gia phả",
+    "treeDesc": "Xem cây phả hệ đa thế hệ",
+    "users": "Thành viên hệ thống"
   },
   "actions": {
     "save": "Lưu",
@@ -355,7 +360,13 @@
     "mapLoading": "Đang tải bản đồ mộ phần...",
     "mapSidebarTitle": "Bản đồ mộ phần",
     "gpsGraveCount": "{count} mộ có tọa độ GPS",
-    "status": { "noGrave": "Chưa có mộ", "hasGrave": "Đã xây mộ", "graveMoved": "Đã cải táng", "crematedUrn": "Tro cốt", "unknown": "Chưa rõ" },
+    "status": {
+      "noGrave": "Chưa có mộ",
+      "hasGrave": "Đã xây mộ",
+      "graveMoved": "Đã cải táng",
+      "crematedUrn": "Tro cốt",
+      "unknown": "Chưa rõ"
+    },
     "deathYear": "Mất: {year}",
     "noGpsGraves": "Chưa có mộ nào có tọa độ GPS.",
     "gpsEntryHint": "Hãy nhập tọa độ GPS trong thông tin mộ phần.",
@@ -365,8 +376,20 @@
     "statusLabel": "Trạng thái:",
     "cemeteryLabel": "Nghĩa trang:",
     "viewDetails": "Xem chi tiết →",
-    "burialType": { "burial": "Địa táng", "cremation": "Hỏa táng", "cremation_urn": "Hỏa táng (bình)", "sea_burial": "Thủy táng", "other": "Khác" },
-    "remainsStatus": { "unknown": "Chưa rõ", "in_ground": "Còn trong đất", "exhumed": "Đã bốc mộ", "cremated_ashes": "Tro cốt", "urn_home": "Bình tại nhà" },
+    "burialType": {
+      "burial": "Địa táng",
+      "cremation": "Hỏa táng",
+      "cremation_urn": "Hỏa táng (bình)",
+      "sea_burial": "Thủy táng",
+      "other": "Khác"
+    },
+    "remainsStatus": {
+      "unknown": "Chưa rõ",
+      "in_ground": "Còn trong đất",
+      "exhumed": "Đã bốc mộ",
+      "cremated_ashes": "Tro cốt",
+      "urn_home": "Bình tại nhà"
+    },
     "unknownError": "Lỗi không xác định.",
     "confirmDeleteRecord": "Xóa toàn bộ thông tin mộ phần? Thao tác không thể hoàn tác.",
     "confirmDeleteEvent": "Xóa sự kiện này?",
@@ -403,7 +426,16 @@
     "eventNotesPlaceholder": "Mô tả thêm về sự kiện...",
     "conductedByLabel": "Người thực hiện",
     "conductedByPlaceholder": "Tên người/đơn vị thực hiện",
-    "eventType": { "burial": "Chôn cất", "exhumation": "Bốc mộ", "grave_construction": "Xây mộ", "grave_renovation": "Tu sửa mộ", "cremation": "Hỏa táng", "urn_placement": "Đặt bình tro cốt", "cleaning": "Vệ sinh mộ", "other": "Khác" },
+    "eventType": {
+      "burial": "Chôn cất",
+      "exhumation": "Bốc mộ",
+      "grave_construction": "Xây mộ",
+      "grave_renovation": "Tu sửa mộ",
+      "cremation": "Hỏa táng",
+      "urn_placement": "Đặt bình tro cốt",
+      "cleaning": "Vệ sinh mộ",
+      "other": "Khác"
+    },
     "lunarEventDate": "Mùng {day} tháng {month}{isLeap} năm {year} (âm)",
     "leapMonth": " (nhuận)",
     "unknownEventDate": "Không rõ ngày",
@@ -411,7 +443,14 @@
     "conductedBy": "Thực hiện: {name}",
     "deleteEvent": "Xóa sự kiện",
     "addEvent": "Thêm sự kiện",
-    "errors": { "loadPhoto": "Không thể tải ảnh mộ.", "photoTooLarge": "Ảnh \"{name}\" vượt quá 20MB.", "upload": "Lỗi tải lên: {reason}", "uploadPhoto": "Lỗi tải ảnh.", "uploadPanorama": "Lỗi tải ảnh 360°.", "deletePhoto": "Lỗi xóa ảnh." },
+    "errors": {
+      "loadPhoto": "Không thể tải ảnh mộ.",
+      "photoTooLarge": "Ảnh \"{name}\" vượt quá 20MB.",
+      "upload": "Lỗi tải lên: {reason}",
+      "uploadPhoto": "Lỗi tải ảnh.",
+      "uploadPanorama": "Lỗi tải ảnh 360°.",
+      "deletePhoto": "Lỗi xóa ảnh."
+    },
     "panoramaCaption": "Ảnh 360° toàn cảnh mộ",
     "panoramaTitle": "Ảnh toàn cảnh 360°",
     "hide": "Ẩn",
@@ -429,7 +468,16 @@
     "addPhoto": "Thêm ảnh",
     "noPhotos": "Chưa có ảnh mộ nào.",
     "photoAlt": "Ảnh {index}",
-    "photoTag": { "current": "Hiện tại", "construction": "Xây dựng", "front": "Mặt trước", "side": "Mặt bên", "aerial": "Toàn cảnh", "exhumation": "Cải táng", "detail": "Chi tiết", "other": "Khác" },
+    "photoTag": {
+      "current": "Hiện tại",
+      "construction": "Xây dựng",
+      "front": "Mặt trước",
+      "side": "Mặt bên",
+      "aerial": "Toàn cảnh",
+      "exhumation": "Cải táng",
+      "detail": "Chi tiết",
+      "other": "Khác"
+    },
     "deletePhoto": "Xóa ảnh",
     "detailTitle": "Mộ phần: {name}",
     "detailTitleFallback": "Thông tin mộ phần",
@@ -455,10 +503,45 @@
     "updatedAt": "Cập nhật lần cuối",
     "recordId": "ID bản ghi"
   },
-  "locationPicker": { "provinceAria": "Tỉnh/Thành phố", "selectProvince": "Chọn tỉnh/thành phố", "communeAria": "Xã/Phường", "selectCommune": "Chọn xã/phường", "communeType": { "phuong": "Phường", "xa": "Xã", "thi-tran": "Thị trấn" } },
-  "dateInput": { "calendarType": "Loại lịch", "solar": "Dương lịch", "lunar": "Âm lịch", "day": "Ngày", "month": "Tháng", "year": "Năm", "ganZhiYear": "Năm {year}", "lunarLabel": "Âm lịch:", "solarLabel": "Dương lịch:", "leapMonth": "Tháng nhuận", "readOnlyLunarDay": "Ngày âm lịch (chỉ đọc)", "readOnlyLunarMonth": "Tháng âm lịch (chỉ đọc)", "readOnlyLunarYear": "Năm âm lịch (chỉ đọc)", "readOnlySolarDay": "Ngày dương lịch (chỉ đọc)", "readOnlySolarMonth": "Tháng dương lịch (chỉ đọc)", "readOnlySolarYear": "Năm dương lịch (chỉ đọc)" },
-  "viewToggle": { "label": "Chọn chế độ xem", "list": "Danh sách", "tree": "Sơ đồ cây", "mindmap": "Sơ đồ tư duy", "bubble": "Bong bóng" },
-  "loadingComponent": { "familyData": "Đang tải dữ liệu gia phả..." },
+  "locationPicker": {
+    "provinceAria": "Tỉnh/Thành phố",
+    "selectProvince": "Chọn tỉnh/thành phố",
+    "communeAria": "Xã/Phường",
+    "selectCommune": "Chọn xã/phường",
+    "communeType": {
+      "phuong": "Phường",
+      "xa": "Xã",
+      "thi-tran": "Thị trấn"
+    }
+  },
+  "dateInput": {
+    "calendarType": "Loại lịch",
+    "solar": "Dương lịch",
+    "lunar": "Âm lịch",
+    "day": "Ngày",
+    "month": "Tháng",
+    "year": "Năm",
+    "ganZhiYear": "Năm {year}",
+    "lunarLabel": "Âm lịch:",
+    "solarLabel": "Dương lịch:",
+    "leapMonth": "Tháng nhuận",
+    "readOnlyLunarDay": "Ngày âm lịch (chỉ đọc)",
+    "readOnlyLunarMonth": "Tháng âm lịch (chỉ đọc)",
+    "readOnlyLunarYear": "Năm âm lịch (chỉ đọc)",
+    "readOnlySolarDay": "Ngày dương lịch (chỉ đọc)",
+    "readOnlySolarMonth": "Tháng dương lịch (chỉ đọc)",
+    "readOnlySolarYear": "Năm dương lịch (chỉ đọc)"
+  },
+  "viewToggle": {
+    "label": "Chọn chế độ xem",
+    "list": "Danh sách",
+    "tree": "Sơ đồ cây",
+    "mindmap": "Sơ đồ tư duy",
+    "bubble": "Bong bóng"
+  },
+  "loadingComponent": {
+    "familyData": "Đang tải dữ liệu gia phả..."
+  },
   "errors": {
     "notFound": "Không tìm thấy trang",
     "unauthorized": "Không có quyền truy cập",
@@ -935,9 +1018,48 @@
     "copyLink": "Copy link",
     "member": "Thành viên",
     "editor": "Biên tập viên",
-    "detail": "Chi tiết lời mời", "detailTitle": "Chi tiết lời mời tham gia", "noEmail": "Không có email", "exhausted": "Đã dùng hết", "invitationInfo": "Thông tin lời mời", "invitedEmail": "Email được mời", "grantedRole": "Vai trò được cấp", "invitedBranch": "Chi / Nhánh được mời", "viewBranch": "Xem chi nhánh", "allBranches": "Tất cả các chi", "usageCount": "Số lần sử dụng", "expirationDate": "Ngày hết hạn", "sender": "Người gửi lời mời", "system": "Hệ thống", "tokenConnection": "Token & Kết nối", "tokenHelp": "Dùng token này để xác thực đăng ký", "registrationLink": "Link đăng ký", "systemInfo": "Thông tin hệ thống", "createdAt": "Ngày tạo", "invitationId": "ID Lời mời", "settings": "Cài đặt", "roleAdmin": "Quản trị viên"
+    "detail": "Chi tiết lời mời",
+    "detailTitle": "Chi tiết lời mời tham gia",
+    "noEmail": "Không có email",
+    "exhausted": "Đã dùng hết",
+    "invitationInfo": "Thông tin lời mời",
+    "invitedEmail": "Email được mời",
+    "grantedRole": "Vai trò được cấp",
+    "invitedBranch": "Chi / Nhánh được mời",
+    "viewBranch": "Xem chi nhánh",
+    "allBranches": "Tất cả các chi",
+    "usageCount": "Số lần sử dụng",
+    "expirationDate": "Ngày hết hạn",
+    "sender": "Người gửi lời mời",
+    "system": "Hệ thống",
+    "tokenConnection": "Token & Kết nối",
+    "tokenHelp": "Dùng token này để xác thực đăng ký",
+    "registrationLink": "Link đăng ký",
+    "systemInfo": "Thông tin hệ thống",
+    "createdAt": "Ngày tạo",
+    "invitationId": "ID Lời mời",
+    "settings": "Cài đặt",
+    "roleAdmin": "Quản trị viên"
   },
-  "branches": { "title": "Quản lý Chi / Nhánh", "description": "Phân chia dòng họ theo các chi, nhánh để dễ quản lý", "settings": "Cài đặt", "noDescription": "Chưa có mô tả", "noIcon": "Biểu tượng chưa đặt", "configureBot": "Cấu hình Bot", "generalInfo": "Thông tin chung", "name": "Tên chi/nhánh", "leader": "Trưởng chi/nhánh", "descriptionLabel": "Mô tả", "color": "Màu sắc", "icon": "Biểu tượng", "systemInfo": "Thông tin hệ thống", "createdAt": "Ngày tạo", "updatedAt": "Cập nhật lần cuối", "botTitle": "Bot Telegram — {name}", "telegramBotDescription": "Cấu hình bot Telegram cho chi/nhánh này" },
+  "branches": {
+    "title": "Quản lý Chi / Nhánh",
+    "description": "Phân chia dòng họ theo các chi, nhánh để dễ quản lý",
+    "settings": "Cài đặt",
+    "noDescription": "Chưa có mô tả",
+    "noIcon": "Biểu tượng chưa đặt",
+    "configureBot": "Cấu hình Bot",
+    "generalInfo": "Thông tin chung",
+    "name": "Tên chi/nhánh",
+    "leader": "Trưởng chi/nhánh",
+    "descriptionLabel": "Mô tả",
+    "color": "Màu sắc",
+    "icon": "Biểu tượng",
+    "systemInfo": "Thông tin hệ thống",
+    "createdAt": "Ngày tạo",
+    "updatedAt": "Cập nhật lần cuối",
+    "botTitle": "Bot Telegram — {name}",
+    "telegramBotDescription": "Cấu hình bot Telegram cho chi/nhánh này"
+  },
   "families": {
     "roleOwner": "Chủ sở hữu",
     "roleAdmin": "Quản trị",
@@ -947,10 +1069,57 @@
     "participatingCount": "{count} gia phả đang tham gia",
     "createNew": "Tạo gia phả mới",
     "managedFamilies": "Gia phả tôi quản lý",
-    "joinedFamilies": "Gia phả đã tham gia"
-    ,"create": {
-      "typeNoi": "Họ nội", "typeNoiDescription": "Dòng họ bên nội (cha)", "typeNgoai": "Họ ngoại", "typeNgoaiDescription": "Dòng họ bên ngoại (mẹ)", "typeSpouse": "Họ vợ/chồng", "typeSpouseDescription": "Dòng họ bên vợ hoặc chồng", "typeCustom": "Tùy chỉnh", "typeCustomDescription": "Nhập tên gia phả tự do",
-      "stepType": "Loại gia phả", "stepDetails": "Thông tin", "stepFounder": "Thủy tổ", "stepInvite": "Mời thành viên", "typeRequired": "Vui lòng chọn loại gia phả", "nameRequired": "Tên gia phả không được để trống", "nameTooShort": "Tên gia phả phải có ít nhất 3 ký tự", "urlTaken": "Địa chỉ URL đã được sử dụng", "urlCheckingError": "Đang kiểm tra địa chỉ URL, vui lòng đợi", "typeTitle": "Loại gia phả", "typeDescription": "Chọn loại gia phả bạn muốn tạo", "detailsTitle": "Thông tin gia phả", "detailsDescription": "Đặt tên và địa chỉ URL cho gia phả", "name": "Tên gia phả *", "namePlaceholder": "VD: Họ Nguyễn - Ninh Bình", "url": "Địa chỉ URL", "urlChecking": "Đang kiểm tra…", "urlAvailable": "✓ Có thể dùng", "urlUsed": "✗ Đã được dùng", "shortDescription": "Mô tả ngắn", "descriptionPlaceholder": "Giới thiệu ngắn về dòng họ…", "founderTitle": "Người sáng lập (Thủy tổ)", "founderDescription": "Tùy chọn — có thể thêm sau trong dashboard", "fullName": "Họ và tên", "founderPlaceholder": "Tên người sáng lập dòng họ", "gender": "Giới tính", "male": "Nam", "female": "Nữ", "birthYear": "Năm sinh", "deathYear": "Năm mất", "inviteTitle": "Mời thành viên", "inviteDescription": "Tùy chọn — có thể mời sau trong cài đặt", "emails": "Địa chỉ email (mỗi dòng một địa chỉ)", "inviteHelp": "Lời mời sẽ được gửi qua email sau khi gia phả được tạo (tính năng sắp ra mắt).", "cancel": "Hủy", "back": "Quay lại", "next": "Tiếp theo", "creating": "Đang tạo…", "submit": "Tạo gia phả", "skipAndCreate": "Bỏ qua và tạo gia phả", "skip": "Bỏ qua bước này"
+    "joinedFamilies": "Gia phả đã tham gia",
+    "create": {
+      "typeNoi": "Họ nội",
+      "typeNoiDescription": "Dòng họ bên nội (cha)",
+      "typeNgoai": "Họ ngoại",
+      "typeNgoaiDescription": "Dòng họ bên ngoại (mẹ)",
+      "typeSpouse": "Họ vợ/chồng",
+      "typeSpouseDescription": "Dòng họ bên vợ hoặc chồng",
+      "typeCustom": "Tùy chỉnh",
+      "typeCustomDescription": "Nhập tên gia phả tự do",
+      "stepType": "Loại gia phả",
+      "stepDetails": "Thông tin",
+      "stepFounder": "Thủy tổ",
+      "stepInvite": "Mời thành viên",
+      "typeRequired": "Vui lòng chọn loại gia phả",
+      "nameRequired": "Tên gia phả không được để trống",
+      "nameTooShort": "Tên gia phả phải có ít nhất 3 ký tự",
+      "urlTaken": "Địa chỉ URL đã được sử dụng",
+      "urlCheckingError": "Đang kiểm tra địa chỉ URL, vui lòng đợi",
+      "typeTitle": "Loại gia phả",
+      "typeDescription": "Chọn loại gia phả bạn muốn tạo",
+      "detailsTitle": "Thông tin gia phả",
+      "detailsDescription": "Đặt tên và địa chỉ URL cho gia phả",
+      "name": "Tên gia phả *",
+      "namePlaceholder": "VD: Họ Nguyễn - Ninh Bình",
+      "url": "Địa chỉ URL",
+      "urlChecking": "Đang kiểm tra…",
+      "urlAvailable": "✓ Có thể dùng",
+      "urlUsed": "✗ Đã được dùng",
+      "shortDescription": "Mô tả ngắn",
+      "descriptionPlaceholder": "Giới thiệu ngắn về dòng họ…",
+      "founderTitle": "Người sáng lập (Thủy tổ)",
+      "founderDescription": "Tùy chọn — có thể thêm sau trong dashboard",
+      "fullName": "Họ và tên",
+      "founderPlaceholder": "Tên người sáng lập dòng họ",
+      "gender": "Giới tính",
+      "male": "Nam",
+      "female": "Nữ",
+      "birthYear": "Năm sinh",
+      "deathYear": "Năm mất",
+      "inviteTitle": "Mời thành viên",
+      "inviteDescription": "Tùy chọn — có thể mời sau trong cài đặt",
+      "emails": "Địa chỉ email (mỗi dòng một địa chỉ)",
+      "inviteHelp": "Lời mời sẽ được gửi qua email sau khi gia phả được tạo (tính năng sắp ra mắt).",
+      "cancel": "Hủy",
+      "back": "Quay lại",
+      "next": "Tiếp theo",
+      "creating": "Đang tạo…",
+      "submit": "Tạo gia phả",
+      "skipAndCreate": "Bỏ qua và tạo gia phả",
+      "skip": "Bỏ qua bước này"
     }
   },
   "community": {
@@ -1257,7 +1426,18 @@
       "spouseIdMissing": "Không thể lấy ID của vợ/chồng mới.",
       "deleteFailed": "Không thể xóa: {reason}",
       "orderUpdateFailed": "Không thể cập nhật thứ tự: {reason}",
-      "groups": { "parent": "Bố / Mẹ", "stepParent": "Cha dượng / Mẹ kế", "spouse": "Vợ / Chồng", "child": "Con cái", "stepChild": "Con riêng", "childInLaw": "Con dâu / Con rể", "sibling": "Anh/Chị/Em", "halfSibling": "Anh/Chị/Em cùng cha khác mẹ", "godparent": "Cha/Mẹ đỡ đầu", "godchild": "Con đỡ đầu" },
+      "groups": {
+        "parent": "Bố / Mẹ",
+        "stepParent": "Cha dượng / Mẹ kế",
+        "spouse": "Vợ / Chồng",
+        "child": "Con cái",
+        "stepChild": "Con riêng",
+        "childInLaw": "Con dâu / Con rể",
+        "sibling": "Anh/Chị/Em",
+        "halfSibling": "Anh/Chị/Em cùng cha khác mẹ",
+        "godparent": "Cha/Mẹ đỡ đầu",
+        "godchild": "Con đỡ đầu"
+      },
       "marriageOrder": "Thứ {order}",
       "marriageOrderLabel": "Thứ tự vợ/chồng",
       "marriageOrderOption": "Thứ {order}",
@@ -1269,7 +1449,17 @@
       "type": "Loại quan hệ",
       "primaryGroup": "Quan hệ chính",
       "otherGroup": "Quan hệ khác",
-      "direction": { "parent": "Người này là con của...", "spouse": "Người này là vợ/chồng của...", "child": "Người này là bố/mẹ của...", "stepParent": "Người này là con riêng của...", "stepChild": "Người này là cha dượng/mẹ kế của...", "sibling": "Người này là anh/chị/em của...", "halfSibling": "Người này là anh/chị/em cùng cha khác mẹ của...", "godparent": "Người này là con đỡ đầu của...", "godchild": "Người này là cha/mẹ đỡ đầu của..." },
+      "direction": {
+        "parent": "Người này là con của...",
+        "spouse": "Người này là vợ/chồng của...",
+        "child": "Người này là bố/mẹ của...",
+        "stepParent": "Người này là con riêng của...",
+        "stepChild": "Người này là cha dượng/mẹ kế của...",
+        "sibling": "Người này là anh/chị/em của...",
+        "halfSibling": "Người này là anh/chị/em cùng cha khác mẹ của...",
+        "godparent": "Người này là con đỡ đầu của...",
+        "godchild": "Người này là cha/mẹ đỡ đầu của..."
+      },
       "details": "Chi tiết",
       "biologicalChild": "Con ruột",
       "findRelative": "Tìm người thân",
@@ -1299,23 +1489,67 @@
     },
     "dashboardHome": {
       "features": {
-        "familyTree": { "title": "Cây gia phả", "description": "Xem và tương tác với sơ đồ dòng họ" },
-        "familyEvents": { "title": "Sự kiện họ tộc", "description": "Giỗ họ, họp họ, đám cưới và các sự kiện gia tộc" },
-        "kinship": { "title": "Tra cứu danh xưng", "description": "Hệ thống gọi tên họ hàng chuẩn xác" },
-        "statistics": { "title": "Thống kê gia phả", "description": "Tổng quan dữ liệu và biểu đồ phân tích" },
-        "timeline": { "title": "Dòng thời gian", "description": "Lịch sử gia tộc theo trình tự thời gian" },
-        "map": { "title": "Bản đồ địa lý", "description": "Vị trí quê quán và nơi định cư của thành viên" },
-        "cemeteryMap": { "title": "Bản đồ mộ phần", "description": "Vị trí GPS và thông tin mộ phần dòng họ" }
+        "familyTree": {
+          "title": "Cây gia phả",
+          "description": "Xem và tương tác với sơ đồ dòng họ"
+        },
+        "familyEvents": {
+          "title": "Sự kiện họ tộc",
+          "description": "Giỗ họ, họp họ, đám cưới và các sự kiện gia tộc"
+        },
+        "kinship": {
+          "title": "Tra cứu danh xưng",
+          "description": "Hệ thống gọi tên họ hàng chuẩn xác"
+        },
+        "statistics": {
+          "title": "Thống kê gia phả",
+          "description": "Tổng quan dữ liệu và biểu đồ phân tích"
+        },
+        "timeline": {
+          "title": "Dòng thời gian",
+          "description": "Lịch sử gia tộc theo trình tự thời gian"
+        },
+        "map": {
+          "title": "Bản đồ địa lý",
+          "description": "Vị trí quê quán và nơi định cư của thành viên"
+        },
+        "cemeteryMap": {
+          "title": "Bản đồ mộ phần",
+          "description": "Vị trí GPS và thông tin mộ phần dòng họ"
+        }
       },
       "adminFeatures": {
-        "users": { "title": "Quản lý người dùng", "description": "Phê duyệt tài khoản và phân quyền" },
-        "lineage": { "title": "Thứ tự gia phả", "description": "Sắp xếp và xem cấu trúc hệ thống" },
-        "data": { "title": "Sao lưu & phục hồi", "description": "Xuất/nhập dữ liệu toàn hệ thống" },
-        "settings": { "title": "Cài đặt hệ thống", "description": "Phân quyền, API key, chia sẻ công khai" },
-        "bot": { "title": "Bot Gia Phả", "description": "Cài đặt Telegram / Zalo bot và AI chat" },
-        "superAdmin": { "title": "Quản trị cấp cao", "description": "Quản lý AI platform, thuê bao, giới hạn" }
+        "users": {
+          "title": "Quản lý người dùng",
+          "description": "Phê duyệt tài khoản và phân quyền"
+        },
+        "lineage": {
+          "title": "Thứ tự gia phả",
+          "description": "Sắp xếp và xem cấu trúc hệ thống"
+        },
+        "data": {
+          "title": "Sao lưu & phục hồi",
+          "description": "Xuất/nhập dữ liệu toàn hệ thống"
+        },
+        "settings": {
+          "title": "Cài đặt hệ thống",
+          "description": "Phân quyền, API key, chia sẻ công khai"
+        },
+        "bot": {
+          "title": "Bot Gia Phả",
+          "description": "Cài đặt Telegram / Zalo bot và AI chat"
+        },
+        "superAdmin": {
+          "title": "Quản trị cấp cao",
+          "description": "Quản lý AI platform, thuê bao, giới hạn"
+        }
       },
-      "stats": { "members": "Thành viên", "living": "Còn sống", "deceased": "Đã mất", "generations": "Thế hệ" },
+      "stats": {
+        "members": "Thành viên",
+        "living": "Còn sống",
+        "deceased": "Đã mất",
+        "generations": "Thế hệ"
+      },
       "pendingApproval": "{count} tài khoản chờ phê duyệt",
       "pendingApprovalDescription": "Nhấp để xem và phê duyệt thành viên mới",
       "lunarCalendar": "Âm lịch",
@@ -1332,85 +1566,1325 @@
       "administration": "Quản trị viên"
     },
     "search": {
-      "globalTrigger": "Tìm kiếm (Ctrl+K)", "globalLabel": "Tìm kiếm", "globalPlaceholder": "Tìm kiếm...", "globalInputLabel": "Tìm kiếm thành viên trong gia phả", "globalInputPlaceholder": "Tìm tên, tên khác, năm sinh... (có/không dấu)", "noResultsFor": "Không tìm thấy kết quả cho \"{query}\"", "tryNormalized": "Thử tìm không dấu: \"{query}\"", "members": "Thành viên ({count})", "deceased": "(đã mất)", "generation": "Đời {value}", "move": "di chuyển", "select": "chọn", "close": "đóng", "results": "{count} kết quả", "advancedTrigger": "Tìm kiếm nâng cao", "filters": "Bộ lọc", "memberNamePlaceholder": "Tên thành viên...", "birthYearFromPlaceholder": "Ví dụ: 1950", "birthYearToPlaceholder": "Ví dụ: 2000", "deathYearFromPlaceholder": "Ví dụ: 2010", "deathYearToPlaceholder": "Ví dụ: 2020", "generationFromPlaceholder": "Ví dụ: 1", "generationToPlaceholder": "Ví dụ: 5", "birthYearFrom": "Năm sinh (từ)", "birthYearTo": "Năm sinh (đến)", "deathYearFrom": "Năm mất (từ)", "deathYearTo": "Năm mất (đến)", "generationFrom": "Đời (từ)", "generationTo": "Đời (đến)", "gender": "Giới tính", "all": "Tất cả", "male": "Nam", "female": "Nữ", "other": "Khác", "status": "Tình trạng", "alive": "Còn sống", "deceasedPlain": "Đã mất", "branch": "Chi/nhánh", "sortBy": "Sắp xếp theo", "birthYear": "Năm sinh", "deathYear": "Năm mất", "generationLabel": "Đời", "name": "Tên", "order": "Thứ tự", "descending": "Giảm dần", "ascending": "Tăng dần", "submit": "Tìm kiếm", "clearFilters": "Xoá bộ lọc", "noResults": "Không tìm thấy kết quả", "adjustFilters": "Thử thay đổi bộ lọc"
+      "globalTrigger": "Tìm kiếm (Ctrl+K)",
+      "globalLabel": "Tìm kiếm",
+      "globalPlaceholder": "Tìm kiếm...",
+      "globalInputLabel": "Tìm kiếm thành viên trong gia phả",
+      "globalInputPlaceholder": "Tìm tên, tên khác, năm sinh... (có/không dấu)",
+      "noResultsFor": "Không tìm thấy kết quả cho \"{query}\"",
+      "tryNormalized": "Thử tìm không dấu: \"{query}\"",
+      "members": "Thành viên ({count})",
+      "deceased": "(đã mất)",
+      "generation": "Đời {value}",
+      "move": "di chuyển",
+      "select": "chọn",
+      "close": "đóng",
+      "results": "{count} kết quả",
+      "advancedTrigger": "Tìm kiếm nâng cao",
+      "filters": "Bộ lọc",
+      "memberNamePlaceholder": "Tên thành viên...",
+      "birthYearFromPlaceholder": "Ví dụ: 1950",
+      "birthYearToPlaceholder": "Ví dụ: 2000",
+      "deathYearFromPlaceholder": "Ví dụ: 2010",
+      "deathYearToPlaceholder": "Ví dụ: 2020",
+      "generationFromPlaceholder": "Ví dụ: 1",
+      "generationToPlaceholder": "Ví dụ: 5",
+      "birthYearFrom": "Năm sinh (từ)",
+      "birthYearTo": "Năm sinh (đến)",
+      "deathYearFrom": "Năm mất (từ)",
+      "deathYearTo": "Năm mất (đến)",
+      "generationFrom": "Đời (từ)",
+      "generationTo": "Đời (đến)",
+      "gender": "Giới tính",
+      "all": "Tất cả",
+      "male": "Nam",
+      "female": "Nữ",
+      "other": "Khác",
+      "status": "Tình trạng",
+      "alive": "Còn sống",
+      "deceasedPlain": "Đã mất",
+      "branch": "Chi/nhánh",
+      "sortBy": "Sắp xếp theo",
+      "birthYear": "Năm sinh",
+      "deathYear": "Năm mất",
+      "generationLabel": "Đời",
+      "name": "Tên",
+      "order": "Thứ tự",
+      "descending": "Giảm dần",
+      "ascending": "Tăng dần",
+      "submit": "Tìm kiếm",
+      "clearFilters": "Xoá bộ lọc",
+      "noResults": "Không tìm thấy kết quả",
+      "adjustFilters": "Thử thay đổi bộ lọc"
     },
-    "headerMenu": { "cemeteryMap": "Bản đồ mộ phần", "gallery": "Thư viện", "astrology": "Tử Vi", "fengShui": "Phong Thủy", "calendar": "Lịch tốt", "preferences": "Tùy chọn cá nhân", "superAdmin": "Quản trị cấp cao" },
-    "familyTree": { "loading": "Đang tải cây gia phả...", "duplicateSearchError": "Không thể tìm bản ghi trùng lặp: {reason}", "scanningDuplicates": "Đang quét...", "findDuplicates": "Tìm trùng lặp" },
-    "settingsPage": { "branchManagement": "Quản lý chi / nhánh", "branchManagementDescription": "Phân chia dòng họ theo các chi, nhánh để dễ quản lý thành viên", "invitationManagement": "Quản lý lời mời", "invitationManagementDescription": "Tạo link mời để thành viên mới tham gia đúng nhánh dòng họ" },
-    "systemSettings": { "tabs": { "general": "Chung", "localization": "Ngôn ngữ & Định dạng", "calendar": "Lịch & Ngày tháng", "limits": "Giới hạn gia phả", "community": "Gia phả cộng đồng" }, "generalTitle": "Cài đặt chung", "siteName": "Tên trang", "invalidPlanLimit": "Giá trị không hợp lệ cho gói {plan}", "planLimitSaved": "Đã lưu thành công. Có hiệu lực ngay.", "planLimits": "Giới hạn gia phả", "planLimitsDescription": "Số gia phả tối đa mỗi người dùng được tạo. Để trống = không giới hạn.", "unlimited": "∞ không giới hạn", "saveSettings": "Lưu cài đặt", "communityFamilies": "Gia phả cộng đồng", "communityDescription": "Danh sách gia phả đang hiển thị trong trang cộng đồng", "communityInstructions": "Để thêm gia phả vào cộng đồng, vào trang quản lý của gia phả đó và bật cờ", "noCommunityFamilies": "Chưa có gia phả cộng đồng nào.", "openDashboard": "Mở dashboard", "removeFromCommunity": "Bỏ khỏi cộng đồng" }
+    "headerMenu": {
+      "cemeteryMap": "Bản đồ mộ phần",
+      "gallery": "Thư viện",
+      "astrology": "Tử Vi",
+      "fengShui": "Phong Thủy",
+      "calendar": "Lịch tốt",
+      "preferences": "Tùy chọn cá nhân",
+      "superAdmin": "Quản trị cấp cao"
+    },
+    "familyTree": {
+      "loading": "Đang tải cây gia phả...",
+      "duplicateSearchError": "Không thể tìm bản ghi trùng lặp: {reason}",
+      "scanningDuplicates": "Đang quét...",
+      "findDuplicates": "Tìm trùng lặp"
+    },
+    "settingsPage": {
+      "branchManagement": "Quản lý chi / nhánh",
+      "branchManagementDescription": "Phân chia dòng họ theo các chi, nhánh để dễ quản lý thành viên",
+      "invitationManagement": "Quản lý lời mời",
+      "invitationManagementDescription": "Tạo link mời để thành viên mới tham gia đúng nhánh dòng họ"
+    },
+    "systemSettings": {
+      "tabs": {
+        "general": "Chung",
+        "localization": "Ngôn ngữ & Định dạng",
+        "calendar": "Lịch & Ngày tháng",
+        "limits": "Giới hạn gia phả",
+        "community": "Gia phả cộng đồng"
+      },
+      "generalTitle": "Cài đặt chung",
+      "siteName": "Tên trang",
+      "invalidPlanLimit": "Giá trị không hợp lệ cho gói {plan}",
+      "planLimitSaved": "Đã lưu thành công. Có hiệu lực ngay.",
+      "planLimits": "Giới hạn gia phả",
+      "planLimitsDescription": "Số gia phả tối đa mỗi người dùng được tạo. Để trống = không giới hạn.",
+      "unlimited": "∞ không giới hạn",
+      "saveSettings": "Lưu cài đặt",
+      "communityFamilies": "Gia phả cộng đồng",
+      "communityDescription": "Danh sách gia phả đang hiển thị trong trang cộng đồng",
+      "communityInstructions": "Để thêm gia phả vào cộng đồng, vào trang quản lý của gia phả đó và bật cờ",
+      "noCommunityFamilies": "Chưa có gia phả cộng đồng nào.",
+      "openDashboard": "Mở dashboard",
+      "removeFromCommunity": "Bỏ khỏi cộng đồng"
+    }
   },
-  "calendarTools": { "title": "Chọn ngày tốt", "auspiciousHoursSection": "Giờ hoàng đạo", "dayAssessmentSection": "Đánh giá ngày", "zodiacCompatibilitySection": "Tuổi hợp / xung", "fiveElementsSection": "Ngũ hành tương sinh / tương khắc", "dateLabel": "Ngày:", "auspiciousHours": "Giờ hoàng đạo ({count} giờ)", "inauspiciousHours": "Giờ hắc đạo ({count} giờ)", "dutyLabel": "Trực:", "firstZodiac": "Tuổi 1", "secondZodiac": "Tuổi 2", "lookup": "Tra cứu", "zodiac": { "1": "Tý", "2": "Sửu", "3": "Dần", "4": "Mão", "5": "Thìn", "6": "Tỵ", "7": "Ngọ", "8": "Mùi", "9": "Thân", "10": "Dậu", "11": "Tuất", "12": "Hợi" }, "firstBirthYear": "Năm sinh 1", "secondBirthYear": "Năm sinh 2", "firstElement": "Mệnh 1:", "secondElement": "Mệnh 2:", "compatibleColors": "Màu hợp mệnh {year}:", "compatibleDirections": "Hướng hợp:" },
-  "fengShui": { "title": "Phong thủy & Bát trạch", "compassSection": "La bàn phong thủy", "eightMansionsSection": "Bát trạch", "graveDirectionSection": "Hướng mộ phần", "birthYear": "Năm sinh", "gender": "Giới tính", "male": "Nam", "female": "Nữ", "lookup": "Tra cứu", "lifeGua": "Cung phi: {name} ({group})", "favorableDirections": "Hướng tốt", "unfavorableDirections": "Hướng xấu", "graveDirectionTitle": "Hướng mộ phần", "bearingLabel": "Tọa hướng (°):", "direction": "Hướng", "twentyFourMountains": "24 Sơn", "bagua": "Bát quái", "sonBaguaSummary": "24 Sơn: {son} | Bát quái: {bagua}", "directions": { "north": "Bắc", "northEast": "Đông Bắc", "east": "Đông", "southEast": "Đông Nam", "south": "Nam", "southWest": "Tây Nam", "west": "Tây", "northWest": "Tây Bắc" } },
-  "tuVi": { "title": "Lá số Tử vi", "compareTitle": "So sánh lá số", "selectMember": "Chọn một thành viên để xem lá số", "loadingChart": "Đang tính lá số...", "loadError": "Không thể tải lá số.", "networkError": "Lỗi kết nối mạng.", "analysisLoading": "Đang luận giải...", "aiAnalysis": "Luận giải AI", "majorLimitAbbreviation": "ĐH:", "tuan": "Tuần", "triet": "Triệt", "bodyPalace": "Thân", "firstMemberId": "Mã thành viên 1", "secondMemberId": "Mã thành viên 2", "comparing": "Đang so sánh...", "compare": "So sánh", "element": "Mệnh:", "heavenlyStemsEarthlyBranches": "Can Chi:", "spouse": "Phu Thê:", "overview": "Tổng quan:", "solarBirth": "Sinh:", "solarAbbreviation": "DL", "lunarBirth": "Âm lịch:", "birthHour": "Giờ:", "rulingElement": "Mệnh chủ:", "rulingBody": "Thân chủ:", "natalElement": "Bản mệnh:" },
-  "eventsPage": { "title": "Sự kiện gia phả", "loading": "Đang tải sự kiện...", "retry": "Thử lại", "description": "Sinh nhật, ngày giỗ (âm lịch) và các sự kiện tùy chỉnh" },
-  "familyEventsPage": { "title": "Sự kiện họ tộc", "loading": "Đang tải sự kiện...", "retry": "Thử lại", "description": "Lễ giỗ họ, đám cưới, họp họ và các sự kiện quan trọng của gia tộc" },
-  "map": { "title": "Bản đồ gia phả", "description": "Hiển thị nơi sinh và nơi ở của các thành viên", "memberList": "Danh sách thành viên", "withLocation": "Có vị trí ({count})", "withoutLocation": "Chưa có vị trí ({count})", "noMembersWithLocation": "Chưa có thành viên nào", "birthYear": "Sinh: {year}", "allMembersLocated": "Tất cả thành viên đã có vị trí" },
+  "calendarTools": {
+    "title": "Chọn ngày tốt",
+    "auspiciousHoursSection": "Giờ hoàng đạo",
+    "dayAssessmentSection": "Đánh giá ngày",
+    "zodiacCompatibilitySection": "Tuổi hợp / xung",
+    "fiveElementsSection": "Ngũ hành tương sinh / tương khắc",
+    "dateLabel": "Ngày:",
+    "auspiciousHours": "Giờ hoàng đạo ({count} giờ)",
+    "inauspiciousHours": "Giờ hắc đạo ({count} giờ)",
+    "dutyLabel": "Trực:",
+    "firstZodiac": "Tuổi 1",
+    "secondZodiac": "Tuổi 2",
+    "lookup": "Tra cứu",
+    "zodiac": {
+      "1": "Tý",
+      "2": "Sửu",
+      "3": "Dần",
+      "4": "Mão",
+      "5": "Thìn",
+      "6": "Tỵ",
+      "7": "Ngọ",
+      "8": "Mùi",
+      "9": "Thân",
+      "10": "Dậu",
+      "11": "Tuất",
+      "12": "Hợi"
+    },
+    "firstBirthYear": "Năm sinh 1",
+    "secondBirthYear": "Năm sinh 2",
+    "firstElement": "Mệnh 1:",
+    "secondElement": "Mệnh 2:",
+    "compatibleColors": "Màu hợp mệnh {year}:",
+    "compatibleDirections": "Hướng hợp:"
+  },
+  "fengShui": {
+    "title": "Phong thủy & Bát trạch",
+    "compassSection": "La bàn phong thủy",
+    "eightMansionsSection": "Bát trạch",
+    "graveDirectionSection": "Hướng mộ phần",
+    "birthYear": "Năm sinh",
+    "gender": "Giới tính",
+    "male": "Nam",
+    "female": "Nữ",
+    "lookup": "Tra cứu",
+    "lifeGua": "Cung phi: {name} ({group})",
+    "favorableDirections": "Hướng tốt",
+    "unfavorableDirections": "Hướng xấu",
+    "graveDirectionTitle": "Hướng mộ phần",
+    "bearingLabel": "Tọa hướng (°):",
+    "direction": "Hướng",
+    "twentyFourMountains": "24 Sơn",
+    "bagua": "Bát quái",
+    "sonBaguaSummary": "24 Sơn: {son} | Bát quái: {bagua}",
+    "directions": {
+      "north": "Bắc",
+      "northEast": "Đông Bắc",
+      "east": "Đông",
+      "southEast": "Đông Nam",
+      "south": "Nam",
+      "southWest": "Tây Nam",
+      "west": "Tây",
+      "northWest": "Tây Bắc"
+    }
+  },
+  "tuVi": {
+    "title": "Lá số Tử vi",
+    "compareTitle": "So sánh lá số",
+    "selectMember": "Chọn một thành viên để xem lá số",
+    "loadingChart": "Đang tính lá số...",
+    "loadError": "Không thể tải lá số.",
+    "networkError": "Lỗi kết nối mạng.",
+    "analysisLoading": "Đang luận giải...",
+    "aiAnalysis": "Luận giải AI",
+    "majorLimitAbbreviation": "ĐH:",
+    "tuan": "Tuần",
+    "triet": "Triệt",
+    "bodyPalace": "Thân",
+    "firstMemberId": "Mã thành viên 1",
+    "secondMemberId": "Mã thành viên 2",
+    "comparing": "Đang so sánh...",
+    "compare": "So sánh",
+    "element": "Mệnh:",
+    "heavenlyStemsEarthlyBranches": "Can Chi:",
+    "spouse": "Phu Thê:",
+    "overview": "Tổng quan:",
+    "solarBirth": "Sinh:",
+    "solarAbbreviation": "DL",
+    "lunarBirth": "Âm lịch:",
+    "birthHour": "Giờ:",
+    "rulingElement": "Mệnh chủ:",
+    "rulingBody": "Thân chủ:",
+    "natalElement": "Bản mệnh:"
+  },
+  "eventsPage": {
+    "title": "Sự kiện gia phả",
+    "loading": "Đang tải sự kiện...",
+    "retry": "Thử lại",
+    "description": "Sinh nhật, ngày giỗ (âm lịch) và các sự kiện tùy chỉnh"
+  },
+  "familyEventsPage": {
+    "title": "Sự kiện họ tộc",
+    "loading": "Đang tải sự kiện...",
+    "retry": "Thử lại",
+    "description": "Lễ giỗ họ, đám cưới, họp họ và các sự kiện quan trọng của gia tộc"
+  },
+  "map": {
+    "title": "Bản đồ gia phả",
+    "description": "Hiển thị nơi sinh và nơi ở của các thành viên",
+    "memberList": "Danh sách thành viên",
+    "withLocation": "Có vị trí ({count})",
+    "withoutLocation": "Chưa có vị trí ({count})",
+    "noMembersWithLocation": "Chưa có thành viên nào",
+    "birthYear": "Sinh: {year}",
+    "allMembersLocated": "Tất cả thành viên đã có vị trí"
+  },
   "customEvents": {
-    "saveError": "Đã xảy ra lỗi khi lưu sự kiện.", "deleteError": "Đã xảy ra lỗi khi xoá sự kiện.", "deleteConfirmation": "Bạn có chắc chắn muốn xoá sự kiện này?", "close": "Đóng", "editTitle": "Sửa sự kiện", "createTitle": "Thêm sự kiện tuỳ chỉnh", "name": "Tên sự kiện", "namePlaceholder": "VD: Lễ Tảo Mộ Kỷ Tỵ", "repeatLunar": "Ngày âm lịch (lặp lại hàng năm)", "lunarDate": "Ngày âm lịch", "lunarMonth": "Tháng ÂL (1–12)", "lunarDay": "Ngày ÂL (1–30)", "month": "Tháng", "day": "Ngày", "lunarDateHelp": "Sự kiện sẽ tự động tính ngày dương lịch tương ứng mỗi năm.", "solarDate": "Ngày diễn ra (Dương lịch)", "location": "Địa điểm", "locationPlaceholder": "VD: Khu lăng mộ dòng họ", "details": "Nội dung chi tiết", "detailsPlaceholder": "Ghi chú thêm về sự kiện...", "delete": "Xoá sự kiện", "cancel": "Huỷ bỏ", "saving": "Đang lưu...", "save": "Lưu sự kiện"
+    "saveError": "Đã xảy ra lỗi khi lưu sự kiện.",
+    "deleteError": "Đã xảy ra lỗi khi xoá sự kiện.",
+    "deleteConfirmation": "Bạn có chắc chắn muốn xoá sự kiện này?",
+    "close": "Đóng",
+    "editTitle": "Sửa sự kiện",
+    "createTitle": "Thêm sự kiện tuỳ chỉnh",
+    "name": "Tên sự kiện",
+    "namePlaceholder": "VD: Lễ Tảo Mộ Kỷ Tỵ",
+    "repeatLunar": "Ngày âm lịch (lặp lại hàng năm)",
+    "lunarDate": "Ngày âm lịch",
+    "lunarMonth": "Tháng ÂL (1–12)",
+    "lunarDay": "Ngày ÂL (1–30)",
+    "month": "Tháng",
+    "day": "Ngày",
+    "lunarDateHelp": "Sự kiện sẽ tự động tính ngày dương lịch tương ứng mỗi năm.",
+    "solarDate": "Ngày diễn ra (Dương lịch)",
+    "location": "Địa điểm",
+    "locationPlaceholder": "VD: Khu lăng mộ dòng họ",
+    "details": "Nội dung chi tiết",
+    "detailsPlaceholder": "Ghi chú thêm về sự kiện...",
+    "delete": "Xoá sự kiện",
+    "cancel": "Huỷ bỏ",
+    "saving": "Đang lưu...",
+    "save": "Lưu sự kiện"
   },
   "familyEvents": {
-    "unknownError": "Lỗi không xác định", "add": "Thêm sự kiện", "editTitle": "Chỉnh sửa sự kiện", "createTitle": "Thêm sự kiện mới", "title": "Tiêu đề", "titlePlaceholder": "Ví dụ: Giỗ tổ họ Đoàn năm 2025", "eventType": "Loại sự kiện", "eventDate": "Ngày diễn ra", "location": "Địa điểm", "locationPlaceholder": "Địa chỉ tổ chức...", "branchOptional": "Chi nhánh (tuỳ chọn)", "allBranches": "Tất cả chi nhánh", "description": "Mô tả", "descriptionPlaceholder": "Nội dung, chương trình sự kiện...", "showPublic": "Hiển thị công khai trên trang chủ", "cancel": "Hủy", "saving": "Đang lưu...", "update": "Cập nhật", "create": "Tạo sự kiện", "empty": "Chưa có sự kiện họ tộc nào.", "emptyHint": "Nhấn “Thêm sự kiện” để bắt đầu.",
-    "types": { "gio_ho": "Giỗ họ", "wedding": "Đám cưới", "funeral": "Tang lễ", "reunion": "Họp họ", "ceremony": "Lễ tế", "other": "Khác" }
+    "unknownError": "Lỗi không xác định",
+    "add": "Thêm sự kiện",
+    "editTitle": "Chỉnh sửa sự kiện",
+    "createTitle": "Thêm sự kiện mới",
+    "title": "Tiêu đề",
+    "titlePlaceholder": "Ví dụ: Giỗ tổ họ Đoàn năm 2025",
+    "eventType": "Loại sự kiện",
+    "eventDate": "Ngày diễn ra",
+    "location": "Địa điểm",
+    "locationPlaceholder": "Địa chỉ tổ chức...",
+    "branchOptional": "Chi nhánh (tuỳ chọn)",
+    "allBranches": "Tất cả chi nhánh",
+    "description": "Mô tả",
+    "descriptionPlaceholder": "Nội dung, chương trình sự kiện...",
+    "showPublic": "Hiển thị công khai trên trang chủ",
+    "cancel": "Hủy",
+    "saving": "Đang lưu...",
+    "update": "Cập nhật",
+    "create": "Tạo sự kiện",
+    "empty": "Chưa có sự kiện họ tộc nào.",
+    "emptyHint": "Nhấn “Thêm sự kiện” để bắt đầu.",
+    "types": {
+      "gio_ho": "Giỗ họ",
+      "wedding": "Đám cưới",
+      "funeral": "Tang lễ",
+      "reunion": "Họp họ",
+      "ceremony": "Lễ tế",
+      "other": "Khác"
+    }
   },
   "eventDetail": {
-    "breadcrumb": "Sự kiện gia phả", "subtitle": "Sự kiện gia phả cá nhân", "eventInfo": "Thông tin sự kiện", "name": "Tên sự kiện", "location": "Địa điểm tổ chức", "solarDate": "Ngày Dương lịch", "lunarDate": "Ngày Âm lịch", "lunarFormat": "Định dạng: Ngày/Tháng/Năm", "relatedPerson": "Thành viên liên quan", "viewMember": "Xem thành viên", "unassignedPerson": "Chưa gắn với thành viên", "branch": "Chi / Nhánh dòng họ", "viewBranch": "Xem chi nhánh", "unassignedBranch": "Chưa gắn với chi nhánh", "details": "Nội dung chi tiết", "systemInfo": "Thông tin hệ thống", "createdAt": "Ngày tạo", "id": "ID Sự kiện"
+    "breadcrumb": "Sự kiện gia phả",
+    "subtitle": "Sự kiện gia phả cá nhân",
+    "eventInfo": "Thông tin sự kiện",
+    "name": "Tên sự kiện",
+    "location": "Địa điểm tổ chức",
+    "solarDate": "Ngày Dương lịch",
+    "lunarDate": "Ngày Âm lịch",
+    "lunarFormat": "Định dạng: Ngày/Tháng/Năm",
+    "relatedPerson": "Thành viên liên quan",
+    "viewMember": "Xem thành viên",
+    "unassignedPerson": "Chưa gắn với thành viên",
+    "branch": "Chi / Nhánh dòng họ",
+    "viewBranch": "Xem chi nhánh",
+    "unassignedBranch": "Chưa gắn với chi nhánh",
+    "details": "Nội dung chi tiết",
+    "systemInfo": "Thông tin hệ thống",
+    "createdAt": "Ngày tạo",
+    "id": "ID Sự kiện"
   },
   "familyEventDetail": {
-    "breadcrumb": "Sự kiện họ tộc", "public": "Công khai", "private": "Riêng tư", "internal": "Nội bộ", "eventInfo": "Thông tin sự kiện", "eventDate": "Ngày diễn ra", "location": "Địa điểm", "organizer": "Người phụ trách", "viewMember": "Xem thành viên", "attendeeCount": "Số người tham gia", "attendeeCountValue": "{count} người", "relatedBranch": "Chi / Nhánh liên quan", "viewBranch": "Xem chi nhánh", "scope": "Phạm vi", "details": "Mô tả chi tiết", "systemInfo": "Thông tin hệ thống", "createdAt": "Ngày tạo", "updatedAt": "Cập nhật lần cuối", "eventId": "ID Sự kiện", "creatorId": "ID Người tạo",
-    "types": { "gioHo": "Giỗ họ", "wedding": "Đám cưới", "funeral": "Tang lễ", "reunion": "Họp họ", "ceremony": "Lễ nghi", "other": "Khác" }
+    "breadcrumb": "Sự kiện họ tộc",
+    "public": "Công khai",
+    "private": "Riêng tư",
+    "internal": "Nội bộ",
+    "eventInfo": "Thông tin sự kiện",
+    "eventDate": "Ngày diễn ra",
+    "location": "Địa điểm",
+    "organizer": "Người phụ trách",
+    "viewMember": "Xem thành viên",
+    "attendeeCount": "Số người tham gia",
+    "attendeeCountValue": "{count} người",
+    "relatedBranch": "Chi / Nhánh liên quan",
+    "viewBranch": "Xem chi nhánh",
+    "scope": "Phạm vi",
+    "details": "Mô tả chi tiết",
+    "systemInfo": "Thông tin hệ thống",
+    "createdAt": "Ngày tạo",
+    "updatedAt": "Cập nhật lần cuối",
+    "eventId": "ID Sự kiện",
+    "creatorId": "ID Người tạo",
+    "types": {
+      "gioHo": "Giỗ họ",
+      "wedding": "Đám cưới",
+      "funeral": "Tang lễ",
+      "reunion": "Họp họ",
+      "ceremony": "Lễ nghi",
+      "other": "Khác"
+    }
   },
   "history": {
-    "title": "Lịch sử chỉnh sửa", "description": "Nhật ký tất cả các thao tác thêm, sửa, xoá thành viên trong hệ thống.", "memberSearch": "Tìm thành viên", "memberPlaceholder": "Tên thành viên...", "actionType": "Loại hành động", "all": "Tất cả", "filter": "Lọc", "clearFilters": "Xóa bộ lọc", "empty": "Chưa có lịch sử chỉnh sửa nào.", "pageSummary": "Trang {page} / {totalPages} · {count} bản ghi", "previous": "← Trước", "next": "Tiếp →",
-    "actions": { "create": "Tạo mới", "update": "Cập nhật", "delete": "Xoá" },
-    "columns": { "member": "Thành viên", "action": "Hành động", "field": "Trường", "oldToNew": "Giá trị cũ → Mới", "actor": "Người thực hiện", "time": "Thời gian" }
+    "title": "Lịch sử chỉnh sửa",
+    "description": "Nhật ký tất cả các thao tác thêm, sửa, xoá thành viên trong hệ thống.",
+    "memberSearch": "Tìm thành viên",
+    "memberPlaceholder": "Tên thành viên...",
+    "actionType": "Loại hành động",
+    "all": "Tất cả",
+    "filter": "Lọc",
+    "clearFilters": "Xóa bộ lọc",
+    "empty": "Chưa có lịch sử chỉnh sửa nào.",
+    "pageSummary": "Trang {page} / {totalPages} · {count} bản ghi",
+    "previous": "← Trước",
+    "next": "Tiếp →",
+    "actions": {
+      "create": "Tạo mới",
+      "update": "Cập nhật",
+      "delete": "Xoá"
+    },
+    "columns": {
+      "member": "Thành viên",
+      "action": "Hành động",
+      "field": "Trường",
+      "oldToNew": "Giá trị cũ → Mới",
+      "actor": "Người thực hiện",
+      "time": "Thời gian"
+    }
   },
   "announcements": {
-    "publicTitle": "Thông báo công khai", "cancel": "Hủy", "add": "Thêm thông báo", "title": "Tiêu đề", "titlePlaceholder": "Tiêu đề thông báo...", "content": "Nội dung", "contentPlaceholder": "Nội dung thông báo...", "pin": "Ghim lên đầu", "expiresAt": "Hết hạn", "saving": "Đang lưu...", "publish": "Đăng thông báo", "empty": "Chưa có thông báo nào.", "expiredPrefix": "Hết hạn", "delete": "Xóa thông báo"
+    "publicTitle": "Thông báo công khai",
+    "cancel": "Hủy",
+    "add": "Thêm thông báo",
+    "title": "Tiêu đề",
+    "titlePlaceholder": "Tiêu đề thông báo...",
+    "content": "Nội dung",
+    "contentPlaceholder": "Nội dung thông báo...",
+    "pin": "Ghim lên đầu",
+    "expiresAt": "Hết hạn",
+    "saving": "Đang lưu...",
+    "publish": "Đăng thông báo",
+    "empty": "Chưa có thông báo nào.",
+    "expiredPrefix": "Hết hạn",
+    "delete": "Xóa thông báo"
   },
   "announcementDetail": {
-    "home": "Trang chủ", "breadcrumb": "Thông báo", "subtitle": "Thông báo dòng họ", "pinned": "Ghim", "expired": "Hết hạn", "contentInfo": "Nội dung thông báo", "title": "Tiêu đề", "content": "Nội dung", "emptyContent": "Không có nội dung", "additionalInfo": "Thông tin bổ sung", "author": "Người đăng", "system": "Hệ thống", "postedAt": "Ngày đăng", "expiresAt": "Ngày hết hạn", "updatedAt": "Cập nhật cuối", "systemInfo": "Thông tin hệ thống", "id": "ID Thông báo"
+    "home": "Trang chủ",
+    "breadcrumb": "Thông báo",
+    "subtitle": "Thông báo dòng họ",
+    "pinned": "Ghim",
+    "expired": "Hết hạn",
+    "contentInfo": "Nội dung thông báo",
+    "title": "Tiêu đề",
+    "content": "Nội dung",
+    "emptyContent": "Không có nội dung",
+    "additionalInfo": "Thông tin bổ sung",
+    "author": "Người đăng",
+    "system": "Hệ thống",
+    "postedAt": "Ngày đăng",
+    "expiresAt": "Ngày hết hạn",
+    "updatedAt": "Cập nhật cuối",
+    "systemInfo": "Thông tin hệ thống",
+    "id": "ID Thông báo"
   },
   "admin": {
-    "approvals": { "approved": "Đã phê duyệt tài khoản thành công.", "rejected": "Đã từ chối tài khoản.", "bulkApproved": "Đã phê duyệt {count} tài khoản.", "title": "Tài khoản chờ phê duyệt", "description": "Xem xét và phê duyệt các tài khoản mới đăng ký", "approveCount": "Duyệt {count} tài khoản", "selectAll": "Chọn tất cả", "registeredAt": "Đăng ký: {date}", "approve": "Duyệt", "reject": "Từ chối" },
-    "publicDashboard": { "unknownError": "Lỗi không xác định", "title": "Trang chủ công khai", "description": "Hiển thị thống kê và thông báo cho người chưa đăng nhập", "enable": "Bật trang chủ công khai", "labelHelp": "Cho phép khách truy cập xem thống kê gia tộc tại trang chủ", "toggleAriaLabel": "Bật hoặc tắt trang chủ công khai" },
-    "common": { "actions": "Thao tác", "cancel": "Hủy", "emptyValue": "—", "loading": "Đang tải...", "no": "Không", "saved": "Đã lưu", "saveSettings": "Lưu cài đặt", "saving": "Đang lưu...", "success": "Thành công", "unknownError": "Lỗi không xác định", "yes": "Có" },
-    "adminUnits": { "title": "Đơn vị hành chính", "summary": "Quản lý xã, phường và thị trấn", "addCommune": "Thêm đơn vị", "importFromApi": "Nhập từ API", "importSuccess": "Đã nhập {count} đơn vị hành chính.", "importError": "Không thể nhập dữ liệu đơn vị hành chính.", "confirmDelete": "Bạn có chắc muốn xóa đơn vị này?", "communeCount": "{count} đơn vị", "namePlaceholder": "Tên đơn vị", "codePlaceholder": "Mã đơn vị", "types": { "xa": "Xã", "phuong": "Phường", "thiTran": "Thị trấn" } },
-    "aiChat": { "title": "Cài đặt AI Chat", "enable": "Bật AI Chat", "apiKey": { "label": "API key", "show": "Hiện API key", "hide": "Ẩn API key", "keepExisting": "Để trống để giữ API key hiện có" }, "baseUrl": { "label": "URL cơ sở" }, "model": { "label": "Mô hình" }, "provider": { "label": "Nhà cung cấp", "options": { "openai": "OpenAI", "anthropic": "Anthropic", "openrouter": "OpenRouter", "custom": "Tùy chỉnh" } }, "actions": { "save": "Lưu cài đặt", "testConnection": "Kiểm tra kết nối" }, "status": { "configured": "Đã cấu hình", "notConfigured": "Chưa cấu hình" }, "success": { "connection": "Kết nối thành công." }, "errors": { "connectionFailed": "Kết nối thất bại.", "saveFailed": "Không thể lưu cài đặt.", "testFailed": "Không thể kiểm tra kết nối." } },
-    "aiSettings": { "title": "Cài đặt AI nền tảng", "description": "Cấu hình API AI dùng chung cho toàn hệ thống.", "noteTitle": "Lưu ý", "notes": { "platformKey": "API key nền tảng sẽ được dùng khi bot không có key riêng.", "override": "Cấu hình riêng của bot sẽ được ưu tiên.", "storagePrefix": "API key được lưu", "storageSuffix": "một cách an toàn." } },
-    "analytics": { "title": "Phân tích hệ thống", "description": "Theo dõi hoạt động và xu hướng của hệ thống.", "charts": { "aiRequests": "Yêu cầu AI", "date": "Ngày", "familiesCreated": "Gia phả mới", "familiesLegend": "Gia phả", "newUsers": "Người dùng mới", "newUsersLegend": "Người dùng", "reminderStatus": "Trạng thái nhắc nhở", "requests": "Yêu cầu" } },
-    "apiKeys": { "title": "API key", "loading": "Đang tải API key...", "create": "Tạo API key", "createNew": "Tạo API key mới", "namePlaceholder": "Tên API key", "familyIdPlaceholder": "ID gia phả", "createdNotice": "Hãy sao chép API key ngay bây giờ. Bạn sẽ không thể xem lại sau.", "createdWarning": "Không chia sẻ API key này với bất kỳ ai.", "copied": "Đã sao chép", "enable": "Kích hoạt", "disable": "Vô hiệu hóa", "columns": { "actions": "Thao tác", "family": "Gia phả", "key": "Khóa", "name": "Tên", "quota": "Hạn mức", "status": "Trạng thái" }, "status": { "active": "Đang hoạt động", "inactive": "Không hoạt động" } },
-    "bot": { "title": "Cài đặt bot", "webhookUrl": "URL webhook", "token": { "label": "Bot token", "show": "Hiện token", "hide": "Ẩn token", "getFrom": "Lấy token từ" }, "chatId": { "label": "Chat ID", "description": "ID cuộc trò chuyện nhận thông báo." }, "actions": { "registerWebhook": "Đăng ký webhook", "updateWebhook": "Cập nhật webhook", "deregisterWebhook": "Hủy đăng ký webhook" }, "status": { "registered": "Đã đăng ký", "notRegistered": "Chưa đăng ký" }, "success": { "webhookRegistered": "Đã đăng ký webhook.", "webhookDeregistered": "Đã hủy đăng ký webhook." }, "errors": { "unknown": "Đã xảy ra lỗi không xác định." }, "commands": { "title": "Lệnh hỗ trợ", "help": "Xem trợ giúp", "events": "Xem sự kiện", "deathAnniversaries": "Xem ngày giỗ", "search": "Tìm thành viên", "searchSyntax": "Dùng /search <tên> để tìm kiếm." }, "instructions": { "title": "Hướng dẫn thiết lập", "step1": { "beforeLink": "Mở", "afterLink": "và tạo bot mới." }, "step2": "Sao chép token của bot vào trường Bot token.", "step3": { "beforeFirstLink": "Mở", "betweenLinks": "rồi gửi", "afterSecondLink": "để lấy Chat ID." }, "step4": "Lưu cài đặt và đăng ký webhook.", "securityNote": "Không chia sẻ bot token với người khác." } },
-    "botAi": { "title": "AI cho bot", "enable": "Bật AI cho bot", "apiKey": { "label": "API key", "description": "API key riêng cho bot này.", "show": "Hiện API key", "hide": "Ẩn API key", "getFrom": "Lấy API key từ" }, "baseUrl": { "label": "URL cơ sở", "description": "Để trống để dùng URL mặc định của nhà cung cấp." }, "model": { "label": "Mô hình", "example": "Ví dụ: {model}" }, "provider": { "label": "Nhà cung cấp", "options": { "openai": "OpenAI", "anthropic": "Anthropic", "openrouter": "OpenRouter", "litellm": "LiteLLM", "custom": "Tùy chỉnh" } }, "systemPrompt": { "label": "Lời nhắc hệ thống", "description": "Hướng dẫn AI cách phản hồi.", "placeholder": "Bạn là trợ lý gia phả thân thiện..." }, "actions": { "save": "Lưu cài đặt", "test": "Kiểm tra AI" }, "success": { "saved": "Đã lưu cài đặt AI.", "tested": "Kiểm tra AI thành công.", "usingPlatformKey": "Đang dùng API key nền tảng." }, "errors": { "apiResponse": "API trả về lỗi.", "connection": "Không thể kết nối tới nhà cung cấp AI.", "noResponse": "AI không phản hồi.", "saveFailed": "Không thể lưu cài đặt AI." } },
-    "botDetail": { "title": "Chi tiết bot", "active": "Hoạt động", "inactive": "Không hoạt động", "enabled": "Đã bật", "disabled": "Đã tắt", "default": "Mặc định", "platform": "Nền tảng", "registered": "Đã đăng ký", "notRegistered": "Chưa đăng ký", "notSet": "Chưa thiết lập", "maskedToken": "Đã che", "systemWide": "Toàn hệ thống", "usingSystemKey": "Dùng API key hệ thống", "viewBranch": "Xem chi nhánh", "breadcrumb": { "admin": "Quản trị", "bots": "Bots" }, "sections": { "general": "Thông tin chung", "ai": "Cài đặt AI", "security": "Bảo mật", "system": "Hệ thống" }, "fields": { "recordId": "ID bản ghi", "platform": "Nền tảng", "branch": "Chi nhánh", "username": "Tên người dùng", "chatId": "Chat ID", "webhook": "Webhook", "botToken": "Bot token", "aiEnabled": "Bật AI", "aiProvider": "Nhà cung cấp AI", "aiModel": "Mô hình AI", "aiApiKey": "API key AI", "aiBaseUrl": "URL cơ sở AI", "systemPrompt": "Lời nhắc hệ thống", "createdAt": "Ngày tạo", "updatedAt": "Cập nhật lần cuối" } },
-    "bots": { "title": "Bots", "description": "Quản lý bot và theo dõi việc gửi nhắc nhở.", "empty": "Chưa có bot nào.", "registered": "Đã đăng ký", "failedReminders": "Nhắc nhở thất bại", "noFailures": "Không có lần gửi thất bại.", "activate": "Kích hoạt", "deactivate": "Vô hiệu hóa", "retry": "Thử lại", "columns": { "branch": "Chi nhánh", "created": "Ngày tạo", "failures": "Lỗi", "platform": "Nền tảng", "status": "Trạng thái", "toggle": "Bật/tắt" }, "failureColumns": { "id": "ID", "eventType": "Loại sự kiện", "failedAt": "Thời điểm lỗi", "error": "Lỗi", "retry": "Thử lại" }, "status": { "active": "Đang hoạt động", "inactive": "Không hoạt động" } },
-    "branches": { "add": "Thêm chi nhánh", "addNew": "Thêm chi nhánh mới", "addError": "Không thể thêm chi nhánh.", "delete": "Xóa", "deleteConfirm": "Bạn có chắc muốn xóa chi nhánh này?", "deleteError": "Không thể xóa chi nhánh.", "description": "Quản lý các chi, nhánh trong dòng họ.", "empty": "Chưa có chi nhánh nào.", "emptyDescription": "Tạo chi nhánh đầu tiên để bắt đầu tổ chức dòng họ.", "name": "Tên chi nhánh", "namePlaceholder": "Ví dụ: Chi trưởng", "descriptionPlaceholder": "Mô tả chi nhánh", "rootPerson": "Thành viên gốc", "rootPersonOptional": "Thành viên gốc (không bắt buộc)", "selectRootPerson": "Chọn thành viên gốc", "color": "Màu sắc", "noColor": "Không chọn màu", "icon": "Biểu tượng" },
-    "dashboard": { "title": "Tổng quan quản trị", "description": "Theo dõi nhanh tình trạng toàn hệ thống.", "aiRequestsLast7Days": "Yêu cầu AI trong 7 ngày qua", "stats": { "activeUsers": "Người dùng hoạt động", "newThisMonth": "Người dùng mới tháng này", "families": "Gia phả", "personsTotal": "Tổng thành viên", "aiQuota": "Hạn mức AI", "requests": "{used} / {limit} yêu cầu", "reminders": "Nhắc nhở đã gửi", "failuresThisWeek": "{count} lỗi trong tuần này" }, "navigation": { "users": "Người dùng", "families": "Gia phả", "bots": "Bots", "kinshipTerms": "Danh xưng", "analytics": "Phân tích", "subscriptions": "Thuê bao", "aiSettings": "Cài đặt AI", "reminders": "Nhật ký nhắc nhở", "adminUnits": "Đơn vị hành chính", "privacy": "Quyền riêng tư", "system": "Cài đặt hệ thống" } },
-    "families": { "title": "Quản lý gia phả", "description": "Quản lý trạng thái các gia phả trong hệ thống.", "empty": "Chưa có gia phả nào.", "suspend": "Tạm ngưng", "restore": "Khôi phục", "forceDelete": "Xóa vĩnh viễn", "yes": "Có", "no": "Không", "columns": { "actions": "Thao tác", "created": "Ngày tạo", "members": "Thành viên", "name": "Tên", "slug": "Slug", "status": "Trạng thái", "template": "Mẫu" }, "status": { "active": "Đang hoạt động", "suspended": "Tạm ngưng", "deleted": "Đã xóa" } },
-    "kinshipTerms": { "title": "Danh xưng họ hàng", "description": "Tùy chỉnh danh xưng theo vùng miền.", "instructions": "Chọn vùng miền và chỉnh sửa cách xưng hô phù hợp.", "region": "Vùng: {region}", "regions": { "bac": "Miền Bắc", "trung": "Miền Trung", "nam": "Miền Nam" }, "save": "Lưu", "saving": "Đang lưu...", "saveSuccess": "Đã lưu danh xưng.", "reset": "Khôi phục mặc định", "resetSuccess": "Đã khôi phục danh xưng mặc định.", "maleTermAria": "Danh xưng nam cho {key}", "femaleTermAria": "Danh xưng nữ cho {key}", "saveAria": "Lưu danh xưng", "columns": { "key": "Khóa", "male": "Nam", "female": "Nữ" } },
-    "platformAi": { "title": "AI nền tảng", "provider": "Nhà cung cấp", "model": "Mô hình", "apiKey": "API key", "baseUrl": "URL cơ sở", "getKeyAt": "Lấy API key tại", "hideKey": "Ẩn API key", "showKey": "Hiện API key", "saveSettings": "Lưu cài đặt", "saveSuccess": "Đã lưu cài đặt AI nền tảng.", "saveFailed": "Không thể lưu cài đặt AI nền tảng.", "providers": { "openai": "OpenAI", "anthropic": "Anthropic", "openrouter": "OpenRouter", "custom": "Tùy chỉnh" } },
-    "privacy": { "title": "Cài đặt quyền riêng tư", "description": "Chọn mức hiển thị mặc định cho từng trường thông tin thành viên.", "save": "Lưu thay đổi", "saving": "Đang lưu...", "saveSuccess": "Đã lưu cài đặt quyền riêng tư.", "saveError": "Không thể lưu cài đặt quyền riêng tư.", "columns": { "field": "Trường thông tin", "visibility": "Mức hiển thị" }, "fields": { "full_name": "Họ và tên", "gender": "Giới tính", "birth_date": "Ngày sinh", "death_date": "Ngày mất", "avatar": "Ảnh đại diện", "occupation": "Nghề nghiệp", "address": "Địa chỉ", "phone": "Số điện thoại", "email": "Email" }, "levels": { "public": "Công khai", "members": "Thành viên", "admin": "Quản trị viên", "masked": "Che bớt", "private": "Riêng tư" } },
-    "reminderLogs": { "title": "Nhật ký nhắc nhở", "metaTitle": "Nhật ký nhắc nhở | Quản trị", "description": "Theo dõi các nhắc nhở đã lên lịch và đã gửi.", "recentRecords": "Bản ghi gần đây", "empty": "Chưa có nhật ký nhắc nhở.", "failureNotice": "Có {count} lần gửi thất bại cần chú ý.", "platform": "Nền tảng", "type": "Loại", "statusLabel": "Trạng thái", "scheduledDate": "Ngày dự kiến", "sentAt": "Đã gửi lúc", "daysBefore": "Trước {count} ngày", "error": "Lỗi", "status": { "sent": "Đã gửi", "failed": "Thất bại", "pending": "Đang chờ" } },
-    "reminderLogDetail": { "title": "Chi tiết nhật ký nhắc nhở", "description": "Thông tin chi tiết về lần gửi nhắc nhở.", "days": "{count} ngày", "delete": "Xóa nhật ký", "resend": "Gửi lại", "breadcrumb": { "admin": "Quản trị", "reminders": "Nhật ký nhắc nhở", "detail": "Chi tiết" }, "sections": { "reminder": "Thông tin nhắc nhở", "status": "Trạng thái", "bot": "Bot", "subject": "Đối tượng" }, "fields": { "type": "Loại", "daysBefore": "Số ngày báo trước", "scheduledDate": "Ngày dự kiến", "sentAt": "Thời điểm gửi", "status": "Trạng thái", "error": "Lỗi", "botId": "ID bot", "branchBotId": "ID bot chi nhánh", "platform": "Nền tảng", "chatId": "Chat ID", "subjectId": "ID đối tượng", "active": "Đang hoạt động" } },
-    "resend": { "title": "Cài đặt Resend", "description": "Cấu hình email gửi thông báo qua Resend.", "apiKey": "Resend API key", "getKeyAt": "Lấy API key tại", "hideKey": "Ẩn API key", "showKey": "Hiện API key", "notificationEmail": "Email nhận thông báo", "notificationEmailHelp": "Email này sẽ nhận các thông báo hệ thống.", "freeTier": "Gói miễn phí của Resend có giới hạn gửi email.", "saveSettings": "Lưu cài đặt", "saveSuccess": "Đã lưu cài đặt Resend.", "saveError": "Không thể lưu cài đặt Resend.", "sendTest": "Gửi email thử", "testSuccess": "Đã gửi email thử.", "sendFailed": "Không thể gửi email thử.", "connectionError": "Không thể kết nối tới Resend.", "missingFields": "Vui lòng điền đầy đủ các trường bắt buộc." },
-    "subscription": { "currentPlan": "Gói hiện tại", "availablePlans": "Các gói có sẵn", "noSubscription": "Chưa có gói thuê bao.", "aiRequestsThisMonth": "Yêu cầu AI tháng này", "unlimitedAiRequests": "Không giới hạn yêu cầu AI", "resetQuota": "Đặt lại hạn mức", "resetSuccess": "Đã đặt lại hạn mức AI.", "resetError": "Không thể đặt lại hạn mức AI.", "loadError": "Không thể tải thông tin thuê bao.", "connectionError": "Lỗi kết nối.", "resetAt": "Đặt lại vào {date}", "expiresAt": "Hết hạn {date}", "contactToUpgrade": "Liên hệ để nâng cấp lên gói {plan}.", "plans": { "free": "Miễn phí", "basic": "Cơ bản", "pro": "Chuyên nghiệp", "enterprise": "Doanh nghiệp" }, "prices": { "free": "Miễn phí", "basic": "Liên hệ", "pro": "Liên hệ", "enterprise": "Liên hệ" }, "features": { "basicGenealogy": "Gia phả cơ bản", "upTo50Members": "Tối đa 50 thành viên", "telegramBotNoAi": "Bot Telegram không AI", "hundredAiRequests": "100 yêu cầu AI/tháng", "upTo200Members": "Tối đa 200 thành viên", "telegramBotAi": "Bot Telegram có AI", "anniversaryReminders": "Nhắc ngày giỗ", "thousandAiRequests": "1.000 yêu cầu AI/tháng", "unlimitedMembers": "Không giới hạn thành viên", "multiBotAi": "Nhiều bot có AI", "automatedReminders": "Nhắc nhở tự động", "dataExport": "Xuất dữ liệu", "unlimitedAiRequests": "Không giới hạn yêu cầu AI", "allBotPlatforms": "Tất cả nền tảng bot", "customAiEndpoint": "Điểm cuối AI tùy chỉnh", "prioritySupport": "Hỗ trợ ưu tiên" } },
-    "subscriptions": { "title": "Lịch sử thuê bao", "description": "Theo dõi lịch sử đặt lại hạn mức AI.", "resetHistory": "Lịch sử đặt lại", "noResets": "Chưa có lần đặt lại nào.", "columns": { "plan": "Gói", "quotaAtReset": "Hạn mức khi đặt lại", "resetAt": "Thời điểm đặt lại", "resetBy": "Người đặt lại" } },
-    "subscriptionDetail": { "title": "Chi tiết thuê bao", "description": "Thông tin chi tiết về thuê bao của gia phả.", "active": "Đang hoạt động", "inactive": "Không hoạt động", "enabled": "Đã bật", "disabled": "Đã tắt", "extend": "Gia hạn", "updatePlan": "Cập nhật gói", "resetAt": "Đặt lại lúc {date}", "noResetHistory": "Chưa có lịch sử đặt lại.", "breadcrumb": { "admin": "Quản trị", "subscriptions": "Thuê bao", "detail": "Chi tiết" }, "sections": { "general": "Thông tin chung", "aiQuota": "Hạn mức AI", "resetHistory": "Lịch sử đặt lại" }, "fields": { "planType": "Loại gói", "status": "Trạng thái", "createdAt": "Ngày tạo", "expiresAt": "Ngày hết hạn", "limit": "Hạn mức", "used": "Đã dùng", "progress": "Tiến độ" } },
-    "systemSettings": { "title": "Cài đặt hệ thống", "description": "Quản lý giới hạn và gia phả cộng đồng.", "limitsDescription": "Thiết lập số gia phả tối đa cho mỗi gói.", "invalidPlanLimit": "Giá trị không hợp lệ cho gói {plan}.", "unlimitedPlaceholder": "Để trống = không giới hạn", "save": "Lưu cài đặt", "saving": "Đang lưu...", "saveSuccess": "Đã lưu cài đặt.", "familySummary": "{members} thành viên", "noCommunityFamilies": "Chưa có gia phả cộng đồng nào.", "communityDescriptionPrefix": "Các gia phả này xuất hiện tại", "communityDescriptionSuffix": "trang cộng đồng.", "openDashboard": "Mở dashboard", "removeFromCommunity": "Xóa khỏi cộng đồng", "tabs": { "limits": "Giới hạn", "community": "Cộng đồng" }, "plans": { "free": "Miễn phí", "pro": "Chuyên nghiệp", "enterprise": "Doanh nghiệp" } },
-    "telegram": { "title": "Cài đặt Telegram", "description": "Cấu hình bot Telegram để nhận nhắc nhở.", "botTitle": "Bot Telegram", "botToken": "Bot token", "chatId": "Chat ID", "phone": "Số điện thoại", "webhookUrl": "URL webhook", "triggersTitle": "Các sự kiện kích hoạt", "disabled": "Đã tắt", "enabled": "Đã bật", "saveConfiguration": "Lưu cấu hình", "sendTest": "Gửi thử", "sending": "Đang gửi...", "setupHelpPrefix": "Tạo bot qua", "setupHelpMiddle": "sau đó gửi tin nhắn cho bot để lấy", "setupHelpSuffix": "Chat ID.", "saveError": "Không thể lưu cài đặt Telegram.", "connectionError": "Không thể kết nối Telegram.", "zaloTitle": "Cài đặt Zalo", "zaloHelpPrefix": "Kết nối tài khoản Zalo OA tại", "zaloHelpSuffix": "để nhận thông báo.", "zaloConnectionError": "Không thể kết nối Zalo." },
-    "users": { "title": "Người dùng", "description": "Quản lý tài khoản, vai trò và trạng thái người dùng.", "add": "Thêm người dùng", "active": "Đang hoạt động", "pending": "Chờ phê duyệt", "approve": "Phê duyệt", "approveSuccess": "Đã phê duyệt người dùng.", "block": "Chặn", "lockSuccess": "Đã khóa người dùng.", "unblock": "Bỏ chặn", "linkSuccess": "Đã liên kết với thành viên.", "unlinkSuccess": "Đã hủy liên kết với thành viên.", "role": "Vai trò", "statusLabel": "Trạng thái", "createdAt": "Ngày tạo", "linkedMember": "Thành viên liên kết", "notLinked": "Chưa liên kết", "generation": "Đời {generation}", "noName": "Chưa có tên", "you": "Bạn", "empty": "Chưa có người dùng.", "delete": "Xóa", "deleteConfirm": "Bạn có chắc muốn xóa người dùng này?", "deleteSuccess": "Đã xóa người dùng.", "deleteError": "Không thể xóa người dùng.", "roleUpdateSuccess": "Đã cập nhật vai trò.", "roleUpdateError": "Không thể cập nhật vai trò.", "statusUpdateError": "Không thể cập nhật trạng thái.", "clickToLock": "Nhấp để khóa", "clickToApprove": "Nhấp để phê duyệt", "cannotChangeOwnStatus": "Bạn không thể thay đổi trạng thái của chính mình.", "demoAccountLocked": "Không thể thao tác với tài khoản trong chế độ demo.", "demoCreateRestricted": "Không thể tạo tài khoản trong chế độ demo.", "createTitle": "Tạo người dùng mới", "createSuccess": "Đã tạo người dùng.", "createError": "Không thể tạo người dùng.", "password": "Mật khẩu", "passwordPlaceholder": "Ít nhất 6 ký tự", "setRole": "Đặt vai trò: {role}", "roles": { "admin": "Quản trị viên", "editor": "Biên tập viên", "member": "Thành viên" }, "tabs": { "all": "Tất cả", "pending": "Chờ duyệt", "blocked": "Đã chặn" }, "columns": { "nameEmail": "Tên / Email", "role": "Vai trò", "status": "Trạng thái", "joined": "Ngày tham gia", "actions": "Thao tác" }, "create": { "title": "Tạo người dùng", "fullName": "Họ và tên", "email": "Email", "role": "Vai trò", "namePlaceholder": "Nhập họ và tên", "submit": "Tạo người dùng", "button": "Tạo", "cancel": "Hủy", "close": "Đóng", "creating": "Đang tạo...", "error": "Không thể tạo người dùng.", "unknownError": "Lỗi không xác định" }, "status": { "active": "Đang hoạt động", "pending": "Chờ phê duyệt", "blocked": "Đã chặn" } },
-    "zalo": { "title": "Cài đặt Zalo OA", "developerPortal": "Cổng nhà phát triển Zalo", "webhookUrl": "URL webhook", "webhookHelp": "Cấu hình URL này trong cổng Zalo OA.", "oaId": { "label": "OA ID", "placeholder": "Nhập OA ID" }, "chatId": { "label": "Chat ID", "placeholder": "Nhập Chat ID" }, "accessToken": { "label": "Access token", "placeholder": "Nhập access token", "show": "Hiện access token", "hide": "Ẩn access token" }, "actions": { "save": "Lưu cài đặt", "copy": "Sao chép", "copied": "Đã sao chép" }, "success": { "saved": "Đã lưu cài đặt Zalo." }, "errors": { "unknown": "Lỗi không xác định." }, "notes": { "title": "Lưu ý", "appId": "Cần tạo ứng dụng Zalo OA.", "registerAt": "Đăng ký tại cổng nhà phát triển Zalo.", "tokenRefresh": "Access token cần được làm mới định kỳ.", "followOnly": "Chỉ có thể gửi tin cho người đã theo dõi OA." } }
+    "approvals": {
+      "approved": "Đã phê duyệt tài khoản thành công.",
+      "rejected": "Đã từ chối tài khoản.",
+      "bulkApproved": "Đã phê duyệt {count} tài khoản.",
+      "title": "Tài khoản chờ phê duyệt",
+      "description": "Xem xét và phê duyệt các tài khoản mới đăng ký",
+      "approveCount": "Duyệt {count} tài khoản",
+      "selectAll": "Chọn tất cả",
+      "registeredAt": "Đăng ký: {date}",
+      "approve": "Duyệt",
+      "reject": "Từ chối"
+    },
+    "publicDashboard": {
+      "unknownError": "Lỗi không xác định",
+      "title": "Trang chủ công khai",
+      "description": "Hiển thị thống kê và thông báo cho người chưa đăng nhập",
+      "enable": "Bật trang chủ công khai",
+      "labelHelp": "Cho phép khách truy cập xem thống kê gia tộc tại trang chủ",
+      "toggleAriaLabel": "Bật hoặc tắt trang chủ công khai"
+    },
+    "common": {
+      "actions": "Thao tác",
+      "cancel": "Hủy",
+      "emptyValue": "—",
+      "loading": "Đang tải...",
+      "no": "Không",
+      "saved": "Đã lưu",
+      "saveSettings": "Lưu cài đặt",
+      "saving": "Đang lưu...",
+      "success": "Thành công",
+      "unknownError": "Lỗi không xác định",
+      "yes": "Có"
+    },
+    "adminUnits": {
+      "title": "Đơn vị hành chính",
+      "summary": "Quản lý xã, phường và thị trấn",
+      "addCommune": "Thêm đơn vị",
+      "importFromApi": "Nhập từ API",
+      "importSuccess": "Đã nhập {count} đơn vị hành chính.",
+      "importError": "Không thể nhập dữ liệu đơn vị hành chính.",
+      "confirmDelete": "Bạn có chắc muốn xóa đơn vị này?",
+      "communeCount": "{count} đơn vị",
+      "namePlaceholder": "Tên đơn vị",
+      "codePlaceholder": "Mã đơn vị",
+      "types": {
+        "xa": "Xã",
+        "phuong": "Phường",
+        "thiTran": "Thị trấn"
+      }
+    },
+    "aiChat": {
+      "title": "Cài đặt AI Chat",
+      "enable": "Bật AI Chat",
+      "apiKey": {
+        "label": "API key",
+        "show": "Hiện API key",
+        "hide": "Ẩn API key",
+        "keepExisting": "Để trống để giữ API key hiện có"
+      },
+      "baseUrl": {
+        "label": "URL cơ sở"
+      },
+      "model": {
+        "label": "Mô hình"
+      },
+      "provider": {
+        "label": "Nhà cung cấp",
+        "options": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "openrouter": "OpenRouter",
+          "custom": "Tùy chỉnh"
+        }
+      },
+      "actions": {
+        "save": "Lưu cài đặt",
+        "testConnection": "Kiểm tra kết nối"
+      },
+      "status": {
+        "configured": "Đã cấu hình",
+        "notConfigured": "Chưa cấu hình"
+      },
+      "success": {
+        "connection": "Kết nối thành công."
+      },
+      "errors": {
+        "connectionFailed": "Kết nối thất bại.",
+        "saveFailed": "Không thể lưu cài đặt.",
+        "testFailed": "Không thể kiểm tra kết nối."
+      }
+    },
+    "aiSettings": {
+      "title": "Cài đặt AI nền tảng",
+      "description": "Cấu hình API AI dùng chung cho toàn hệ thống.",
+      "noteTitle": "Lưu ý",
+      "notes": {
+        "platformKey": "API key nền tảng sẽ được dùng khi bot không có key riêng.",
+        "override": "Cấu hình riêng của bot sẽ được ưu tiên.",
+        "storagePrefix": "API key được lưu",
+        "storageSuffix": "một cách an toàn."
+      }
+    },
+    "analytics": {
+      "title": "Phân tích hệ thống",
+      "description": "Theo dõi hoạt động và xu hướng của hệ thống.",
+      "charts": {
+        "aiRequests": "Yêu cầu AI",
+        "date": "Ngày",
+        "familiesCreated": "Gia phả mới",
+        "familiesLegend": "Gia phả",
+        "newUsers": "Người dùng mới",
+        "newUsersLegend": "Người dùng",
+        "reminderStatus": "Trạng thái nhắc nhở",
+        "requests": "Yêu cầu"
+      }
+    },
+    "apiKeys": {
+      "title": "API key",
+      "loading": "Đang tải API key...",
+      "create": "Tạo API key",
+      "createNew": "Tạo API key mới",
+      "namePlaceholder": "Tên API key",
+      "familyIdPlaceholder": "ID gia phả",
+      "createdNotice": "Hãy sao chép API key ngay bây giờ. Bạn sẽ không thể xem lại sau.",
+      "createdWarning": "Không chia sẻ API key này với bất kỳ ai.",
+      "copied": "Đã sao chép",
+      "enable": "Kích hoạt",
+      "disable": "Vô hiệu hóa",
+      "columns": {
+        "actions": "Thao tác",
+        "family": "Gia phả",
+        "key": "Khóa",
+        "name": "Tên",
+        "quota": "Hạn mức",
+        "status": "Trạng thái"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "inactive": "Không hoạt động"
+      }
+    },
+    "bot": {
+      "title": "Cài đặt bot",
+      "webhookUrl": "URL webhook",
+      "token": {
+        "label": "Bot token",
+        "show": "Hiện token",
+        "hide": "Ẩn token",
+        "getFrom": "Lấy token từ"
+      },
+      "chatId": {
+        "label": "Chat ID",
+        "description": "ID cuộc trò chuyện nhận thông báo."
+      },
+      "actions": {
+        "registerWebhook": "Đăng ký webhook",
+        "updateWebhook": "Cập nhật webhook",
+        "deregisterWebhook": "Hủy đăng ký webhook"
+      },
+      "status": {
+        "registered": "Đã đăng ký",
+        "notRegistered": "Chưa đăng ký"
+      },
+      "success": {
+        "webhookRegistered": "Đã đăng ký webhook.",
+        "webhookDeregistered": "Đã hủy đăng ký webhook."
+      },
+      "errors": {
+        "unknown": "Đã xảy ra lỗi không xác định."
+      },
+      "commands": {
+        "title": "Lệnh hỗ trợ",
+        "help": "Xem trợ giúp",
+        "events": "Xem sự kiện",
+        "deathAnniversaries": "Xem ngày giỗ",
+        "search": "Tìm thành viên",
+        "searchSyntax": "Dùng /search <tên> để tìm kiếm."
+      },
+      "instructions": {
+        "title": "Hướng dẫn thiết lập",
+        "step1": {
+          "beforeLink": "Mở",
+          "afterLink": "và tạo bot mới."
+        },
+        "step2": "Sao chép token của bot vào trường Bot token.",
+        "step3": {
+          "beforeFirstLink": "Mở",
+          "betweenLinks": "rồi gửi",
+          "afterSecondLink": "để lấy Chat ID."
+        },
+        "step4": "Lưu cài đặt và đăng ký webhook.",
+        "securityNote": "Không chia sẻ bot token với người khác."
+      }
+    },
+    "botAi": {
+      "title": "AI cho bot",
+      "enable": "Bật AI cho bot",
+      "apiKey": {
+        "label": "API key",
+        "description": "API key riêng cho bot này.",
+        "show": "Hiện API key",
+        "hide": "Ẩn API key",
+        "getFrom": "Lấy API key từ"
+      },
+      "baseUrl": {
+        "label": "URL cơ sở",
+        "description": "Để trống để dùng URL mặc định của nhà cung cấp."
+      },
+      "model": {
+        "label": "Mô hình",
+        "example": "Ví dụ: {model}"
+      },
+      "provider": {
+        "label": "Nhà cung cấp",
+        "options": {
+          "openai": "OpenAI",
+          "anthropic": "Anthropic",
+          "openrouter": "OpenRouter",
+          "litellm": "LiteLLM",
+          "custom": "Tùy chỉnh"
+        }
+      },
+      "systemPrompt": {
+        "label": "Lời nhắc hệ thống",
+        "description": "Hướng dẫn AI cách phản hồi.",
+        "placeholder": "Bạn là trợ lý gia phả thân thiện..."
+      },
+      "actions": {
+        "save": "Lưu cài đặt",
+        "test": "Kiểm tra AI"
+      },
+      "success": {
+        "saved": "Đã lưu cài đặt AI.",
+        "tested": "Kiểm tra AI thành công.",
+        "usingPlatformKey": "Đang dùng API key nền tảng."
+      },
+      "errors": {
+        "apiResponse": "API trả về lỗi.",
+        "connection": "Không thể kết nối tới nhà cung cấp AI.",
+        "noResponse": "AI không phản hồi.",
+        "saveFailed": "Không thể lưu cài đặt AI."
+      }
+    },
+    "botDetail": {
+      "title": "Chi tiết bot",
+      "active": "Hoạt động",
+      "inactive": "Không hoạt động",
+      "enabled": "Đã bật",
+      "disabled": "Đã tắt",
+      "default": "Mặc định",
+      "platform": "Nền tảng",
+      "registered": "Đã đăng ký",
+      "notRegistered": "Chưa đăng ký",
+      "notSet": "Chưa thiết lập",
+      "maskedToken": "Đã che",
+      "systemWide": "Toàn hệ thống",
+      "usingSystemKey": "Dùng API key hệ thống",
+      "viewBranch": "Xem chi nhánh",
+      "breadcrumb": {
+        "admin": "Quản trị",
+        "bots": "Bots"
+      },
+      "sections": {
+        "general": "Thông tin chung",
+        "ai": "Cài đặt AI",
+        "security": "Bảo mật",
+        "system": "Hệ thống"
+      },
+      "fields": {
+        "recordId": "ID bản ghi",
+        "platform": "Nền tảng",
+        "branch": "Chi nhánh",
+        "username": "Tên người dùng",
+        "chatId": "Chat ID",
+        "webhook": "Webhook",
+        "botToken": "Bot token",
+        "aiEnabled": "Bật AI",
+        "aiProvider": "Nhà cung cấp AI",
+        "aiModel": "Mô hình AI",
+        "aiApiKey": "API key AI",
+        "aiBaseUrl": "URL cơ sở AI",
+        "systemPrompt": "Lời nhắc hệ thống",
+        "createdAt": "Ngày tạo",
+        "updatedAt": "Cập nhật lần cuối"
+      }
+    },
+    "bots": {
+      "title": "Bots",
+      "description": "Quản lý bot và theo dõi việc gửi nhắc nhở.",
+      "empty": "Chưa có bot nào.",
+      "registered": "Đã đăng ký",
+      "failedReminders": "Nhắc nhở thất bại",
+      "noFailures": "Không có lần gửi thất bại.",
+      "activate": "Kích hoạt",
+      "deactivate": "Vô hiệu hóa",
+      "retry": "Thử lại",
+      "columns": {
+        "branch": "Chi nhánh",
+        "created": "Ngày tạo",
+        "failures": "Lỗi",
+        "platform": "Nền tảng",
+        "status": "Trạng thái",
+        "toggle": "Bật/tắt"
+      },
+      "failureColumns": {
+        "id": "ID",
+        "eventType": "Loại sự kiện",
+        "failedAt": "Thời điểm lỗi",
+        "error": "Lỗi",
+        "retry": "Thử lại"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "inactive": "Không hoạt động"
+      }
+    },
+    "branches": {
+      "add": "Thêm chi nhánh",
+      "addNew": "Thêm chi nhánh mới",
+      "addError": "Không thể thêm chi nhánh.",
+      "delete": "Xóa",
+      "deleteConfirm": "Bạn có chắc muốn xóa chi nhánh này?",
+      "deleteError": "Không thể xóa chi nhánh.",
+      "description": "Quản lý các chi, nhánh trong dòng họ.",
+      "empty": "Chưa có chi nhánh nào.",
+      "emptyDescription": "Tạo chi nhánh đầu tiên để bắt đầu tổ chức dòng họ.",
+      "name": "Tên chi nhánh",
+      "namePlaceholder": "Ví dụ: Chi trưởng",
+      "descriptionPlaceholder": "Mô tả chi nhánh",
+      "rootPerson": "Thành viên gốc",
+      "rootPersonOptional": "Thành viên gốc (không bắt buộc)",
+      "selectRootPerson": "Chọn thành viên gốc",
+      "color": "Màu sắc",
+      "noColor": "Không chọn màu",
+      "icon": "Biểu tượng"
+    },
+    "dashboard": {
+      "title": "Tổng quan quản trị",
+      "description": "Theo dõi nhanh tình trạng toàn hệ thống.",
+      "aiRequestsLast7Days": "Yêu cầu AI trong 7 ngày qua",
+      "stats": {
+        "activeUsers": "Người dùng hoạt động",
+        "newThisMonth": "Người dùng mới tháng này",
+        "families": "Gia phả",
+        "personsTotal": "Tổng thành viên",
+        "aiQuota": "Hạn mức AI",
+        "requests": "{used} / {limit} yêu cầu",
+        "reminders": "Nhắc nhở đã gửi",
+        "failuresThisWeek": "{count} lỗi trong tuần này"
+      },
+      "navigation": {
+        "users": "Người dùng",
+        "families": "Gia phả",
+        "bots": "Bots",
+        "kinshipTerms": "Danh xưng",
+        "analytics": "Phân tích",
+        "subscriptions": "Thuê bao",
+        "aiSettings": "Cài đặt AI",
+        "reminders": "Nhật ký nhắc nhở",
+        "adminUnits": "Đơn vị hành chính",
+        "privacy": "Quyền riêng tư",
+        "system": "Cài đặt hệ thống"
+      }
+    },
+    "families": {
+      "title": "Quản lý gia phả",
+      "description": "Quản lý trạng thái các gia phả trong hệ thống.",
+      "empty": "Chưa có gia phả nào.",
+      "suspend": "Tạm ngưng",
+      "restore": "Khôi phục",
+      "forceDelete": "Xóa vĩnh viễn",
+      "yes": "Có",
+      "no": "Không",
+      "columns": {
+        "actions": "Thao tác",
+        "created": "Ngày tạo",
+        "members": "Thành viên",
+        "name": "Tên",
+        "slug": "Slug",
+        "status": "Trạng thái",
+        "template": "Mẫu"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "suspended": "Tạm ngưng",
+        "deleted": "Đã xóa"
+      }
+    },
+    "kinshipTerms": {
+      "title": "Danh xưng họ hàng",
+      "description": "Tùy chỉnh danh xưng theo vùng miền.",
+      "instructions": "Chọn vùng miền và chỉnh sửa cách xưng hô phù hợp.",
+      "region": "Vùng: {region}",
+      "regions": {
+        "bac": "Miền Bắc",
+        "trung": "Miền Trung",
+        "nam": "Miền Nam"
+      },
+      "save": "Lưu",
+      "saving": "Đang lưu...",
+      "saveSuccess": "Đã lưu danh xưng.",
+      "reset": "Khôi phục mặc định",
+      "resetSuccess": "Đã khôi phục danh xưng mặc định.",
+      "maleTermAria": "Danh xưng nam cho {key}",
+      "femaleTermAria": "Danh xưng nữ cho {key}",
+      "saveAria": "Lưu danh xưng",
+      "columns": {
+        "key": "Khóa",
+        "male": "Nam",
+        "female": "Nữ"
+      }
+    },
+    "platformAi": {
+      "title": "AI nền tảng",
+      "provider": "Nhà cung cấp",
+      "model": "Mô hình",
+      "apiKey": "API key",
+      "baseUrl": "URL cơ sở",
+      "getKeyAt": "Lấy API key tại",
+      "hideKey": "Ẩn API key",
+      "showKey": "Hiện API key",
+      "saveSettings": "Lưu cài đặt",
+      "saveSuccess": "Đã lưu cài đặt AI nền tảng.",
+      "saveFailed": "Không thể lưu cài đặt AI nền tảng.",
+      "providers": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "openrouter": "OpenRouter",
+        "custom": "Tùy chỉnh"
+      }
+    },
+    "privacy": {
+      "title": "Cài đặt quyền riêng tư",
+      "description": "Chọn mức hiển thị mặc định cho từng trường thông tin thành viên.",
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu...",
+      "saveSuccess": "Đã lưu cài đặt quyền riêng tư.",
+      "saveError": "Không thể lưu cài đặt quyền riêng tư.",
+      "columns": {
+        "field": "Trường thông tin",
+        "visibility": "Mức hiển thị"
+      },
+      "fields": {
+        "full_name": "Họ và tên",
+        "gender": "Giới tính",
+        "birth_date": "Ngày sinh",
+        "death_date": "Ngày mất",
+        "avatar": "Ảnh đại diện",
+        "occupation": "Nghề nghiệp",
+        "address": "Địa chỉ",
+        "phone": "Số điện thoại",
+        "email": "Email"
+      },
+      "levels": {
+        "public": "Công khai",
+        "members": "Thành viên",
+        "admin": "Quản trị viên",
+        "masked": "Che bớt",
+        "private": "Riêng tư"
+      }
+    },
+    "reminderLogs": {
+      "title": "Nhật ký nhắc nhở",
+      "metaTitle": "Nhật ký nhắc nhở | Quản trị",
+      "description": "Theo dõi các nhắc nhở đã lên lịch và đã gửi.",
+      "recentRecords": "Bản ghi gần đây",
+      "empty": "Chưa có nhật ký nhắc nhở.",
+      "failureNotice": "Có {count} lần gửi thất bại cần chú ý.",
+      "platform": "Nền tảng",
+      "type": "Loại",
+      "statusLabel": "Trạng thái",
+      "scheduledDate": "Ngày dự kiến",
+      "sentAt": "Đã gửi lúc",
+      "daysBefore": "Trước {count} ngày",
+      "error": "Lỗi",
+      "status": {
+        "sent": "Đã gửi",
+        "failed": "Thất bại",
+        "pending": "Đang chờ"
+      }
+    },
+    "reminderLogDetail": {
+      "title": "Chi tiết nhật ký nhắc nhở",
+      "description": "Thông tin chi tiết về lần gửi nhắc nhở.",
+      "days": "{count} ngày",
+      "delete": "Xóa nhật ký",
+      "resend": "Gửi lại",
+      "breadcrumb": {
+        "admin": "Quản trị",
+        "reminders": "Nhật ký nhắc nhở",
+        "detail": "Chi tiết"
+      },
+      "sections": {
+        "reminder": "Thông tin nhắc nhở",
+        "status": "Trạng thái",
+        "bot": "Bot",
+        "subject": "Đối tượng"
+      },
+      "fields": {
+        "type": "Loại",
+        "daysBefore": "Số ngày báo trước",
+        "scheduledDate": "Ngày dự kiến",
+        "sentAt": "Thời điểm gửi",
+        "status": "Trạng thái",
+        "error": "Lỗi",
+        "botId": "ID bot",
+        "branchBotId": "ID bot chi nhánh",
+        "platform": "Nền tảng",
+        "chatId": "Chat ID",
+        "subjectId": "ID đối tượng",
+        "active": "Đang hoạt động"
+      }
+    },
+    "resend": {
+      "title": "Cài đặt Resend",
+      "description": "Cấu hình email gửi thông báo qua Resend.",
+      "apiKey": "Resend API key",
+      "getKeyAt": "Lấy API key tại",
+      "hideKey": "Ẩn API key",
+      "showKey": "Hiện API key",
+      "notificationEmail": "Email nhận thông báo",
+      "notificationEmailHelp": "Email này sẽ nhận các thông báo hệ thống.",
+      "freeTier": "Gói miễn phí của Resend có giới hạn gửi email.",
+      "saveSettings": "Lưu cài đặt",
+      "saveSuccess": "Đã lưu cài đặt Resend.",
+      "saveError": "Không thể lưu cài đặt Resend.",
+      "sendTest": "Gửi email thử",
+      "testSuccess": "Đã gửi email thử.",
+      "sendFailed": "Không thể gửi email thử.",
+      "connectionError": "Không thể kết nối tới Resend.",
+      "missingFields": "Vui lòng điền đầy đủ các trường bắt buộc."
+    },
+    "subscription": {
+      "currentPlan": "Gói hiện tại",
+      "availablePlans": "Các gói có sẵn",
+      "noSubscription": "Chưa có gói thuê bao.",
+      "aiRequestsThisMonth": "Yêu cầu AI tháng này",
+      "unlimitedAiRequests": "Không giới hạn yêu cầu AI",
+      "resetQuota": "Đặt lại hạn mức",
+      "resetSuccess": "Đã đặt lại hạn mức AI.",
+      "resetError": "Không thể đặt lại hạn mức AI.",
+      "loadError": "Không thể tải thông tin thuê bao.",
+      "connectionError": "Lỗi kết nối.",
+      "resetAt": "Đặt lại vào {date}",
+      "expiresAt": "Hết hạn {date}",
+      "contactToUpgrade": "Liên hệ để nâng cấp lên gói {plan}.",
+      "plans": {
+        "free": "Miễn phí",
+        "basic": "Cơ bản",
+        "pro": "Chuyên nghiệp",
+        "enterprise": "Doanh nghiệp"
+      },
+      "prices": {
+        "free": "Miễn phí",
+        "basic": "Liên hệ",
+        "pro": "Liên hệ",
+        "enterprise": "Liên hệ"
+      },
+      "features": {
+        "basicGenealogy": "Gia phả cơ bản",
+        "upTo50Members": "Tối đa 50 thành viên",
+        "telegramBotNoAi": "Bot Telegram không AI",
+        "hundredAiRequests": "100 yêu cầu AI/tháng",
+        "upTo200Members": "Tối đa 200 thành viên",
+        "telegramBotAi": "Bot Telegram có AI",
+        "anniversaryReminders": "Nhắc ngày giỗ",
+        "thousandAiRequests": "1.000 yêu cầu AI/tháng",
+        "unlimitedMembers": "Không giới hạn thành viên",
+        "multiBotAi": "Nhiều bot có AI",
+        "automatedReminders": "Nhắc nhở tự động",
+        "dataExport": "Xuất dữ liệu",
+        "unlimitedAiRequests": "Không giới hạn yêu cầu AI",
+        "allBotPlatforms": "Tất cả nền tảng bot",
+        "customAiEndpoint": "Điểm cuối AI tùy chỉnh",
+        "prioritySupport": "Hỗ trợ ưu tiên"
+      }
+    },
+    "subscriptions": {
+      "title": "Lịch sử thuê bao",
+      "description": "Theo dõi lịch sử đặt lại hạn mức AI.",
+      "resetHistory": "Lịch sử đặt lại",
+      "noResets": "Chưa có lần đặt lại nào.",
+      "columns": {
+        "plan": "Gói",
+        "quotaAtReset": "Hạn mức khi đặt lại",
+        "resetAt": "Thời điểm đặt lại",
+        "resetBy": "Người đặt lại"
+      }
+    },
+    "subscriptionDetail": {
+      "title": "Chi tiết thuê bao",
+      "description": "Thông tin chi tiết về thuê bao của gia phả.",
+      "active": "Đang hoạt động",
+      "inactive": "Không hoạt động",
+      "enabled": "Đã bật",
+      "disabled": "Đã tắt",
+      "extend": "Gia hạn",
+      "updatePlan": "Cập nhật gói",
+      "resetAt": "Đặt lại lúc {date}",
+      "noResetHistory": "Chưa có lịch sử đặt lại.",
+      "breadcrumb": {
+        "admin": "Quản trị",
+        "subscriptions": "Thuê bao",
+        "detail": "Chi tiết"
+      },
+      "sections": {
+        "general": "Thông tin chung",
+        "aiQuota": "Hạn mức AI",
+        "resetHistory": "Lịch sử đặt lại"
+      },
+      "fields": {
+        "planType": "Loại gói",
+        "status": "Trạng thái",
+        "createdAt": "Ngày tạo",
+        "expiresAt": "Ngày hết hạn",
+        "limit": "Hạn mức",
+        "used": "Đã dùng",
+        "progress": "Tiến độ"
+      }
+    },
+    "systemSettings": {
+      "title": "Cài đặt hệ thống",
+      "description": "Quản lý giới hạn và gia phả cộng đồng.",
+      "limitsDescription": "Thiết lập số gia phả tối đa cho mỗi gói.",
+      "invalidPlanLimit": "Giá trị không hợp lệ cho gói {plan}.",
+      "unlimitedPlaceholder": "Để trống = không giới hạn",
+      "save": "Lưu cài đặt",
+      "saving": "Đang lưu...",
+      "saveSuccess": "Đã lưu cài đặt.",
+      "familySummary": "{members} thành viên",
+      "noCommunityFamilies": "Chưa có gia phả cộng đồng nào.",
+      "communityDescriptionPrefix": "Các gia phả này xuất hiện tại",
+      "communityDescriptionSuffix": "trang cộng đồng.",
+      "openDashboard": "Mở dashboard",
+      "removeFromCommunity": "Xóa khỏi cộng đồng",
+      "tabs": {
+        "limits": "Giới hạn",
+        "community": "Cộng đồng"
+      },
+      "plans": {
+        "free": "Miễn phí",
+        "pro": "Chuyên nghiệp",
+        "enterprise": "Doanh nghiệp"
+      }
+    },
+    "telegram": {
+      "title": "Cài đặt Telegram",
+      "description": "Cấu hình bot Telegram để nhận nhắc nhở.",
+      "botTitle": "Bot Telegram",
+      "botToken": "Bot token",
+      "chatId": "Chat ID",
+      "phone": "Số điện thoại",
+      "webhookUrl": "URL webhook",
+      "triggersTitle": "Các sự kiện kích hoạt",
+      "disabled": "Đã tắt",
+      "enabled": "Đã bật",
+      "saveConfiguration": "Lưu cấu hình",
+      "sendTest": "Gửi thử",
+      "sending": "Đang gửi...",
+      "setupHelpPrefix": "Tạo bot qua",
+      "setupHelpMiddle": "sau đó gửi tin nhắn cho bot để lấy",
+      "setupHelpSuffix": "Chat ID.",
+      "saveError": "Không thể lưu cài đặt Telegram.",
+      "connectionError": "Không thể kết nối Telegram.",
+      "zaloTitle": "Cài đặt Zalo",
+      "zaloHelpPrefix": "Kết nối tài khoản Zalo OA tại",
+      "zaloHelpSuffix": "để nhận thông báo.",
+      "zaloConnectionError": "Không thể kết nối Zalo."
+    },
+    "users": {
+      "title": "Người dùng",
+      "description": "Quản lý tài khoản, vai trò và trạng thái người dùng.",
+      "add": "Thêm người dùng",
+      "active": "Đang hoạt động",
+      "pending": "Chờ phê duyệt",
+      "approve": "Phê duyệt",
+      "approveSuccess": "Đã phê duyệt người dùng.",
+      "block": "Chặn",
+      "lockSuccess": "Đã khóa người dùng.",
+      "unblock": "Bỏ chặn",
+      "linkSuccess": "Đã liên kết với thành viên.",
+      "unlinkSuccess": "Đã hủy liên kết với thành viên.",
+      "role": "Vai trò",
+      "statusLabel": "Trạng thái",
+      "createdAt": "Ngày tạo",
+      "linkedMember": "Thành viên liên kết",
+      "notLinked": "Chưa liên kết",
+      "generation": "Đời {generation}",
+      "noName": "Chưa có tên",
+      "you": "Bạn",
+      "empty": "Chưa có người dùng.",
+      "delete": "Xóa",
+      "deleteConfirm": "Bạn có chắc muốn xóa người dùng này?",
+      "deleteSuccess": "Đã xóa người dùng.",
+      "deleteError": "Không thể xóa người dùng.",
+      "roleUpdateSuccess": "Đã cập nhật vai trò.",
+      "roleUpdateError": "Không thể cập nhật vai trò.",
+      "statusUpdateError": "Không thể cập nhật trạng thái.",
+      "clickToLock": "Nhấp để khóa",
+      "clickToApprove": "Nhấp để phê duyệt",
+      "cannotChangeOwnStatus": "Bạn không thể thay đổi trạng thái của chính mình.",
+      "demoAccountLocked": "Không thể thao tác với tài khoản trong chế độ demo.",
+      "demoCreateRestricted": "Không thể tạo tài khoản trong chế độ demo.",
+      "createTitle": "Tạo người dùng mới",
+      "createSuccess": "Đã tạo người dùng.",
+      "createError": "Không thể tạo người dùng.",
+      "password": "Mật khẩu",
+      "passwordPlaceholder": "Ít nhất 6 ký tự",
+      "setRole": "Đặt vai trò: {role}",
+      "roles": {
+        "admin": "Quản trị viên",
+        "editor": "Biên tập viên",
+        "member": "Thành viên"
+      },
+      "tabs": {
+        "all": "Tất cả",
+        "pending": "Chờ duyệt",
+        "blocked": "Đã chặn"
+      },
+      "columns": {
+        "nameEmail": "Tên / Email",
+        "role": "Vai trò",
+        "status": "Trạng thái",
+        "joined": "Ngày tham gia",
+        "actions": "Thao tác"
+      },
+      "create": {
+        "title": "Tạo người dùng",
+        "fullName": "Họ và tên",
+        "email": "Email",
+        "role": "Vai trò",
+        "namePlaceholder": "Nhập họ và tên",
+        "submit": "Tạo người dùng",
+        "button": "Tạo",
+        "cancel": "Hủy",
+        "close": "Đóng",
+        "creating": "Đang tạo...",
+        "error": "Không thể tạo người dùng.",
+        "unknownError": "Lỗi không xác định"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "pending": "Chờ phê duyệt",
+        "blocked": "Đã chặn"
+      }
+    },
+    "zalo": {
+      "title": "Cài đặt Zalo OA",
+      "developerPortal": "Cổng nhà phát triển Zalo",
+      "webhookUrl": "URL webhook",
+      "webhookHelp": "Cấu hình URL này trong cổng Zalo OA.",
+      "oaId": {
+        "label": "OA ID",
+        "placeholder": "Nhập OA ID"
+      },
+      "chatId": {
+        "label": "Chat ID",
+        "placeholder": "Nhập Chat ID"
+      },
+      "accessToken": {
+        "label": "Access token",
+        "placeholder": "Nhập access token",
+        "show": "Hiện access token",
+        "hide": "Ẩn access token"
+      },
+      "actions": {
+        "save": "Lưu cài đặt",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép"
+      },
+      "success": {
+        "saved": "Đã lưu cài đặt Zalo."
+      },
+      "errors": {
+        "unknown": "Lỗi không xác định."
+      },
+      "notes": {
+        "title": "Lưu ý",
+        "appId": "Cần tạo ứng dụng Zalo OA.",
+        "registerAt": "Đăng ký tại cổng nhà phát triển Zalo.",
+        "tokenRefresh": "Access token cần được làm mới định kỳ.",
+        "followOnly": "Chỉ có thể gửi tin cho người đã theo dõi OA."
+      }
+    }
   },
   "kinship": {
-    "title": "Tra cứu danh xưng", "loading": "Đang tải dữ liệu...", "retry": "Thử lại", "description": "Chọn hai thành viên để tự động tính cách gọi theo quan hệ gia phả", "personA": "Thành viên A", "personB": "Thành viên B", "swap": "Đổi chỗ", "selectTwo": "Chọn hai thành viên để tính quan hệ", "selectDifferent": "Hãy chọn hai người khác nhau.", "callsRelation": "{caller} gọi {callee} là", "pathAnalysis": "Phân tích con đường quan hệ", "disclaimer": "* Danh xưng chính xác dựa trên giới tính, thứ tự sinh của các nhánh và vế Nội/Ngoại.", "hideGuide": "Ẩn hướng dẫn", "showGuide": "Hướng dẫn sử dụng & Bảng danh xưng", "generationShort": "Đ.{generation}",
-    "selector": { "placeholder": "Chọn thành viên...", "searchAria": "Tìm thành viên để tính quan hệ", "searchPlaceholder": "Tìm tên...", "noResults": "Không tìm thấy" },
-    "guide": { "howItWorks": "Cách hoạt động", "dataRequirements": "Yêu cầu dữ liệu để kết quả chính xác", "steps": { "1": "Hệ thống xây dựng đồ thị gia phả từ toàn bộ quan hệ huyết thống và hôn nhân.", "2": "Tìm tổ tiên chung gần nhất (LCA) để xác định khoảng cách thế hệ.", "3": "Xác định vế Nội/Ngoại dựa trên giới tính của tổ tiên tại điểm rẽ nhánh.", "4": "So sánh thứ bậc giữa các nhánh từ tổ tiên chung để quyết định quan hệ Anh/Em hoặc Bác/Chú.", "5": "Tra bảng danh xưng tiếng Việt chuyên sâu bao gồm cả các mối quan hệ thông qua hôn nhân." }, "requirements": { "parentChild": "Nhập đầy đủ quan hệ Bố/Mẹ - Con và Kết hôn.", "gender": "Giới tính chính xác để phân biệt Cô/Dì, Chú/Cậu.", "birthOrder": "Thứ tự sinh là yếu tố then chốt để phân định thứ bậc Anh/Em trong dòng họ." } },
-    "reference": { "title": "Bảng danh xưng tham khảo", "parent": { "relation": "Bố / Mẹ", "description": "1 bậc trên (dòng trực hệ)", "example": "Bố, ba, má..." }, "grandparent": { "relation": "Ông / Bà", "description": "2 bậc trên (dòng trực hệ)", "example": "Ông nội, bà ngoại..." }, "ancestor": { "relation": "Cụ / Kỵ / Sơ...", "description": "3 bậc trên trở lên", "example": "Cụ cố, cụ kỵ..." }, "descendant": { "relation": "Con / Cháu / Chắt...", "description": "Các bậc dưới trực hệ", "example": "Con, cháu, chắt, chít..." }, "cousin": { "relation": "Anh / Chị / Em họ", "description": "Cùng thế hệ, khác nhánh", "example": "Dựa vào thứ bậc của nhánh bố/mẹ" }, "paternalAuntUncle": { "relation": "Bác / Chú / Cô", "description": "Anh/chị/em của bố (Bên Nội)", "example": "Bác (anh), Chú (em trai), Cô (chị em gái)" }, "maternalAuntUncle": { "relation": "Cậu / Dì", "description": "Anh/chị/em của mẹ (Bên Ngoại)", "example": "Cậu (anh em trai), Dì (chị em gái)" }, "inLaw": { "relation": "Thím / Mợ / Dượng", "description": "Vợ/chồng của chú, cậu, cô, dì", "example": "Thím (vợ chú), Mợ (vợ cậu), Dượng (chồng cô/dì)" } }
+    "title": "Tra cứu danh xưng",
+    "loading": "Đang tải dữ liệu...",
+    "retry": "Thử lại",
+    "description": "Chọn hai thành viên để tự động tính cách gọi theo quan hệ gia phả",
+    "personA": "Thành viên A",
+    "personB": "Thành viên B",
+    "swap": "Đổi chỗ",
+    "selectTwo": "Chọn hai thành viên để tính quan hệ",
+    "selectDifferent": "Hãy chọn hai người khác nhau.",
+    "callsRelation": "{caller} gọi {callee} là",
+    "pathAnalysis": "Phân tích con đường quan hệ",
+    "disclaimer": "* Danh xưng chính xác dựa trên giới tính, thứ tự sinh của các nhánh và vế Nội/Ngoại.",
+    "hideGuide": "Ẩn hướng dẫn",
+    "showGuide": "Hướng dẫn sử dụng & Bảng danh xưng",
+    "generationShort": "Đ.{generation}",
+    "selector": {
+      "placeholder": "Chọn thành viên...",
+      "searchAria": "Tìm thành viên để tính quan hệ",
+      "searchPlaceholder": "Tìm tên...",
+      "noResults": "Không tìm thấy"
+    },
+    "guide": {
+      "howItWorks": "Cách hoạt động",
+      "dataRequirements": "Yêu cầu dữ liệu để kết quả chính xác",
+      "steps": {
+        "1": "Hệ thống xây dựng đồ thị gia phả từ toàn bộ quan hệ huyết thống và hôn nhân.",
+        "2": "Tìm tổ tiên chung gần nhất (LCA) để xác định khoảng cách thế hệ.",
+        "3": "Xác định vế Nội/Ngoại dựa trên giới tính của tổ tiên tại điểm rẽ nhánh.",
+        "4": "So sánh thứ bậc giữa các nhánh từ tổ tiên chung để quyết định quan hệ Anh/Em hoặc Bác/Chú.",
+        "5": "Tra bảng danh xưng tiếng Việt chuyên sâu bao gồm cả các mối quan hệ thông qua hôn nhân."
+      },
+      "requirements": {
+        "parentChild": "Nhập đầy đủ quan hệ Bố/Mẹ - Con và Kết hôn.",
+        "gender": "Giới tính chính xác để phân biệt Cô/Dì, Chú/Cậu.",
+        "birthOrder": "Thứ tự sinh là yếu tố then chốt để phân định thứ bậc Anh/Em trong dòng họ."
+      }
+    },
+    "reference": {
+      "title": "Bảng danh xưng tham khảo",
+      "parent": {
+        "relation": "Bố / Mẹ",
+        "description": "1 bậc trên (dòng trực hệ)",
+        "example": "Bố, ba, má..."
+      },
+      "grandparent": {
+        "relation": "Ông / Bà",
+        "description": "2 bậc trên (dòng trực hệ)",
+        "example": "Ông nội, bà ngoại..."
+      },
+      "ancestor": {
+        "relation": "Cụ / Kỵ / Sơ...",
+        "description": "3 bậc trên trở lên",
+        "example": "Cụ cố, cụ kỵ..."
+      },
+      "descendant": {
+        "relation": "Con / Cháu / Chắt...",
+        "description": "Các bậc dưới trực hệ",
+        "example": "Con, cháu, chắt, chít..."
+      },
+      "cousin": {
+        "relation": "Anh / Chị / Em họ",
+        "description": "Cùng thế hệ, khác nhánh",
+        "example": "Dựa vào thứ bậc của nhánh bố/mẹ"
+      },
+      "paternalAuntUncle": {
+        "relation": "Bác / Chú / Cô",
+        "description": "Anh/chị/em của bố (Bên Nội)",
+        "example": "Bác (anh), Chú (em trai), Cô (chị em gái)"
+      },
+      "maternalAuntUncle": {
+        "relation": "Cậu / Dì",
+        "description": "Anh/chị/em của mẹ (Bên Ngoại)",
+        "example": "Cậu (anh em trai), Dì (chị em gái)"
+      },
+      "inLaw": {
+        "relation": "Thím / Mợ / Dượng",
+        "description": "Vợ/chồng của chú, cậu, cô, dì",
+        "example": "Thím (vợ chú), Mợ (vợ cậu), Dượng (chồng cô/dì)"
+      }
+    }
   },
   "lineage": {
-    "title": "Thứ tự gia phả", "loading": "Đang tải dữ liệu gia phả...", "retry": "Thử lại", "adminRequired": "Bạn cần quyền Quản trị viên để truy cập trang này.", "description": "Tự động tính toán và cập nhật thế hệ (đời thứ mấy tính từ tổ) và thứ tự sinh (con trưởng, con thứ…) cho tất cả thành viên. Xem preview trước khi áp dụng.", "calculationError": "Lỗi tính toán.", "updateError": "Lỗi khi cập nhật dữ liệu.", "computing": "Đang tính...", "compute": "Tính toán", "applying": "Đang cập nhật...", "apply": "Áp dụng ({count} thay đổi)", "applySuccess": "Đã áp dụng thành công {count} thay đổi! Tải lại trang để xem kết quả.", "membersWillUpdate": "thành viên sẽ được cập nhật", "total": "tổng", "updated": "Cập nhật", "unchanged": "Không đổi", "collapse": "Thu gọn", "showAll": "Xem tất cả {count} thành viên", "generation": { "title": "Thế hệ (Generation)", "description": "Dùng thuật toán BFS từ các tổ tiên gốc (người chưa có thông tin bố/mẹ trong hệ thống). Tổ tiên = Đời 1, con = Đời 2, cháu = Đời 3... Con dâu/rể kế thừa đời của người bạn đời." }, "birthOrder": { "title": "Thứ tự sinh (Birth Order)", "description": "Trong danh sách anh/chị/em cùng cha, sắp xếp theo năm sinh tăng dần và gán số thứ tự 1, 2, 3... Con dâu/rể không được tính thứ tự." }, "table": { "name": "Tên", "generation": "Thế hệ (cũ → mới)", "birthOrder": "Thứ tự sinh (cũ → mới)", "status": "Trạng thái" }
+    "title": "Thứ tự gia phả",
+    "loading": "Đang tải dữ liệu gia phả...",
+    "retry": "Thử lại",
+    "adminRequired": "Bạn cần quyền Quản trị viên để truy cập trang này.",
+    "description": "Tự động tính toán và cập nhật thế hệ (đời thứ mấy tính từ tổ) và thứ tự sinh (con trưởng, con thứ…) cho tất cả thành viên. Xem preview trước khi áp dụng.",
+    "calculationError": "Lỗi tính toán.",
+    "updateError": "Lỗi khi cập nhật dữ liệu.",
+    "computing": "Đang tính...",
+    "compute": "Tính toán",
+    "applying": "Đang cập nhật...",
+    "apply": "Áp dụng ({count} thay đổi)",
+    "applySuccess": "Đã áp dụng thành công {count} thay đổi! Tải lại trang để xem kết quả.",
+    "membersWillUpdate": "thành viên sẽ được cập nhật",
+    "total": "tổng",
+    "updated": "Cập nhật",
+    "unchanged": "Không đổi",
+    "collapse": "Thu gọn",
+    "showAll": "Xem tất cả {count} thành viên",
+    "generation": {
+      "title": "Thế hệ (Generation)",
+      "description": "Dùng thuật toán BFS từ các tổ tiên gốc (người chưa có thông tin bố/mẹ trong hệ thống). Tổ tiên = Đời 1, con = Đời 2, cháu = Đời 3... Con dâu/rể kế thừa đời của người bạn đời."
+    },
+    "birthOrder": {
+      "title": "Thứ tự sinh (Birth Order)",
+      "description": "Trong danh sách anh/chị/em cùng cha, sắp xếp theo năm sinh tăng dần và gán số thứ tự 1, 2, 3... Con dâu/rể không được tính thứ tự."
+    },
+    "table": {
+      "name": "Tên",
+      "generation": "Thế hệ (cũ → mới)",
+      "birthOrder": "Thứ tự sinh (cũ → mới)",
+      "status": "Trạng thái"
+    }
   },
   "tree": {
-    "empty": "Gia phả trống", "noData": "Không tìm thấy dữ liệu.", "collapse": "Thu gọn", "expand": "Mở rộng", "generation": "Đời {generation}", "generationShort": "Đ{generation}", "spouse": { "male": "Chồng", "female": "Vợ" }, "inLaw": { "male": "Rể", "female": "Dâu", "other": "Khách" }, "toolbar": { "display": "Hiển thị", "displayOptions": "HIỂN THỊ", "minimal": "Tối giản", "verticalName": "Tên dọc", "dataFilters": "LỌC DỮ LIỆU", "hideInLawMale": "Ẩn rể", "hideInLawFemale": "Ẩn dâu", "hideMale": "Ẩn nam", "hideFemale": "Ẩn nữ", "maleOnlyHint": "Chỉ hiện nam (đinh) trong họ", "zoomOut": "Thu nhỏ", "resetZoom": "Đặt lại", "zoomIn": "Phóng to", "print": "In cây gia phả", "printShort": "In", "collapse": "Thu gọn", "expand": "Mở rộng", "collapseAll": "Thu gọn tất cả", "expandAll": "Mở rộng tất cả" }
+    "empty": "Gia phả trống",
+    "noData": "Không tìm thấy dữ liệu.",
+    "collapse": "Thu gọn",
+    "expand": "Mở rộng",
+    "generation": "Đời {generation}",
+    "generationShort": "Đ{generation}",
+    "spouse": {
+      "male": "Chồng",
+      "female": "Vợ"
+    },
+    "inLaw": {
+      "male": "Rể",
+      "female": "Dâu",
+      "other": "Khách"
+    },
+    "toolbar": {
+      "display": "Hiển thị",
+      "displayOptions": "HIỂN THỊ",
+      "minimal": "Tối giản",
+      "verticalName": "Tên dọc",
+      "dataFilters": "LỌC DỮ LIỆU",
+      "hideInLawMale": "Ẩn rể",
+      "hideInLawFemale": "Ẩn dâu",
+      "hideMale": "Ẩn nam",
+      "hideFemale": "Ẩn nữ",
+      "maleOnlyHint": "Chỉ hiện nam (đinh) trong họ",
+      "zoomOut": "Thu nhỏ",
+      "resetZoom": "Đặt lại",
+      "zoomIn": "Phóng to",
+      "print": "In cây gia phả",
+      "printShort": "In",
+      "collapse": "Thu gọn",
+      "expand": "Mở rộng",
+      "collapseAll": "Thu gọn tất cả",
+      "expandAll": "Mở rộng tất cả"
+    }
   },
   "featureUi": {
     "panoramaLoading": "Đang tải toàn cảnh 360°...",

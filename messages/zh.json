@@ -1,20 +1,25 @@
 {
   "nav": {
-    "dashboard": "总览",
-    "members": "族员",
-    "tree": "家谱图",
-    "timeline": "年表",
-    "map": "地图",
-    "history": "历史",
-    "settings": "设置",
-    "events": "事件",
     "about": "简介",
+    "dashboard": "总览",
+    "events": "事件",
+    "eventsDesc": "生日、忌日、纪念日",
     "familyEvents": "族事活动",
-    "users": "系统用户",
     "graves": "墓地",
-    "stats": "统计",
+    "history": "历史",
+    "home": "首页",
     "logout": "退出",
-    "home": "首页"
+    "map": "地图",
+    "mapDesc": "墓穴的GPS位置",
+    "members": "族员",
+    "membersDesc": "管理家族树中的成员",
+    "settings": "设置",
+    "settingsDesc": "机器人、通知、访问权限",
+    "stats": "统计",
+    "timeline": "年表",
+    "tree": "家谱图",
+    "treeDesc": "查看多代家族树",
+    "users": "系统用户"
   },
   "actions": {
     "save": "保存",
@@ -247,7 +252,28 @@
     "noEvents": "暂无活动",
     "anniversary": "忌日",
     "birthday": "生日",
-    "customEvent": "事件", "today": "今天", "tomorrow": "明天", "daysAgo": "{count} 天前", "weeksAgo": "{count} 周前", "monthsAgo": "{count} 个月前", "daysUntil": "{count} 天后", "weeksUntil": "{count} 周后", "monthsUntil": "{count} 个月后", "leapMonth": "闰月", "lunarAbbreviation": "农历", "lunarCalendar": "农历：", "todayEventCount": "今天有 {count} 个事件", "upcomingWeekEventCount": "未来 7 天有 {count} 个事件", "all": "全部", "eventCountForYear": "今年有 {count} 个事件", "showDeceasedBirthdays": "显示已故成员的生日", "emptyTitle": "没有事件", "emptyHint": "请为成员补充出生或去世日期", "loadMore": "查看更多 {count} 个事件…", "pastEvents": "过往事件", "openEvent": "打开{name}的{type}"
+    "customEvent": "事件",
+    "today": "今天",
+    "tomorrow": "明天",
+    "daysAgo": "{count} 天前",
+    "weeksAgo": "{count} 周前",
+    "monthsAgo": "{count} 个月前",
+    "daysUntil": "{count} 天后",
+    "weeksUntil": "{count} 周后",
+    "monthsUntil": "{count} 个月后",
+    "leapMonth": "闰月",
+    "lunarAbbreviation": "农历",
+    "lunarCalendar": "农历：",
+    "todayEventCount": "今天有 {count} 个事件",
+    "upcomingWeekEventCount": "未来 7 天有 {count} 个事件",
+    "all": "全部",
+    "eventCountForYear": "今年有 {count} 个事件",
+    "showDeceasedBirthdays": "显示已故成员的生日",
+    "emptyTitle": "没有事件",
+    "emptyHint": "请为成员补充出生或去世日期",
+    "loadMore": "查看更多 {count} 个事件…",
+    "pastEvents": "过往事件",
+    "openEvent": "打开{name}的{type}"
   },
   "settings": {
     "title": "设置",
@@ -334,24 +360,188 @@
     "mapLoading": "正在加载墓园地图...",
     "mapSidebarTitle": "墓园地图",
     "gpsGraveCount": "{count} 座墓有 GPS 坐标",
-    "status": { "noGrave": "暂无墓位", "hasGrave": "已建墓", "graveMoved": "已迁葬", "crematedUrn": "骨灰", "unknown": "未知" },
+    "status": {
+      "noGrave": "暂无墓位",
+      "hasGrave": "已建墓",
+      "graveMoved": "已迁葬",
+      "crematedUrn": "骨灰",
+      "unknown": "未知"
+    },
     "deathYear": "逝世：{year}",
     "noGpsGraves": "暂无墓位有 GPS 坐标。",
     "gpsEntryHint": "请在墓地记录中填写 GPS 坐标。",
     "cemeteryMapTitle": "墓园地图",
     "cemeteryMapDescription": "查看家族墓地的 GPS 位置。",
-    "unknownName": "姓名未知", "statusLabel": "状态：", "cemeteryLabel": "墓园：", "viewDetails": "查看详情 →",
-    "burialType": { "burial": "土葬", "cremation": "火葬", "cremation_urn": "火葬（骨灰盒）", "sea_burial": "海葬", "other": "其他" },
-    "remainsStatus": { "unknown": "未知", "in_ground": "仍在土中", "exhumed": "已迁葬", "cremated_ashes": "骨灰", "urn_home": "骨灰盒在家中" },
-    "unknownError": "发生未知错误。", "confirmDeleteRecord": "删除所有墓地信息？此操作无法撤销。", "confirmDeleteEvent": "删除此事件？", "updateMemberFailed": "无法更新成员档案。", "noRecord": "暂无墓地信息。", "preparedDescription": "预备墓（为在世者准备）", "burialTypeLabel": "安葬方式", "selectPlaceholder": "— 请选择 —", "remainsStatusLabel": "遗骸状态", "graveTypeLabel": "墓型（材料）", "graveTypePlaceholder": "花岗岩、砖、土...", "cemeteryNamePlaceholder": "文典墓园", "cemeteryAddressLabel": "墓园地址", "cemeteryAddressPlaceholder": "A区，15号地块，河内", "latitudeLabel": "GPS — 纬度", "longitudeLabel": "GPS — 经度", "caretakerLabel": "守墓人", "branchHeadLabel": "家族 / 支系负责人", "causeOfDeathLabel": "死因", "causeOfDeathPlaceholder": "疾病、高龄...", "epitaphLabel": "墓志铭 / 纪念诗", "epitaphPlaceholder": "输入诗句或纪念留言...", "publicMemorialDescription": "启用公开纪念页面", "saveInfo": "保存信息", "public": "公开", "addressLabel": "地址", "viewOnMap": "{coordinates}（查看地图）", "burialHistory": "安葬历史", "photoSectionTitle": "墓地照片",
-    "addEventTitle": "添加墓地事件", "eventTypeLabel": "事件类型 *", "eventDateLabel": "日期（阳历）", "notesLabel": "备注", "eventNotesPlaceholder": "添加事件说明...", "conductedByLabel": "执行人", "conductedByPlaceholder": "人员或机构名称", "eventType": { "burial": "安葬", "exhumation": "迁葬", "grave_construction": "建墓", "grave_renovation": "修缮墓地", "cremation": "火葬", "urn_placement": "安放骨灰盒", "cleaning": "清扫墓地", "other": "其他" }, "lunarEventDate": "农历{year}年{month}月{day}日{isLeap}", "leapMonth": "（闰月）", "unknownEventDate": "日期未知", "noEvents": "尚未记录任何事件。", "conductedBy": "执行人：{name}", "deleteEvent": "删除事件", "addEvent": "添加事件",
-    "errors": { "loadPhoto": "无法加载墓地照片。", "photoTooLarge": "照片\"{name}\"超过 20MB。", "upload": "上传错误：{reason}", "uploadPhoto": "无法上传照片。", "uploadPanorama": "无法上传 360° 照片。", "deletePhoto": "无法删除照片。" }, "panoramaCaption": "墓地 360° 全景图", "panoramaTitle": "360° 全景图", "hide": "隐藏", "view360": "查看 360°", "uploadPanoramaAria": "上传墓地 360° 全景图", "uploading": "正在上传...", "replace": "替换", "upload360": "上传 360°", "panoramaAvailable": "已有 360° 照片。选择“查看 360°”以显示。", "deletePanorama": "删除 360° 照片", "noPanorama": "暂无 360° 照片。", "panoramaUploadHint": "暂无 360° 照片。请上传等距柱状全景图。", "photosTitle": "墓地照片（{count}）", "uploadPhotoAria": "上传墓地照片", "addPhoto": "添加照片", "noPhotos": "暂无墓地照片。", "photoAlt": "照片 {index}", "photoTag": { "current": "现状", "construction": "建造", "front": "正面", "side": "侧面", "aerial": "全景", "exhumation": "迁葬", "detail": "细节", "other": "其他" }, "deletePhoto": "删除照片",
-    "detailTitle": "墓地：{name}", "detailTitleFallback": "墓地信息", "locationUnknown": "位置未指定", "locationAndSpecification": "位置与规格", "cemeteryAreaLabel": "墓园 / 墓区", "detailedAddress": "详细地址", "burialSpecification": "安葬规格", "graveStyle": "墓型 / 样式", "gpsCoordinates": "GPS 坐标（纬度、经度）", "preparedLabel": "预备墓", "managementAndMemorial": "管理与纪念", "memberLabel": "成员", "viewMember": "查看成员", "branchLabel": "支系", "caretaker": "守墓人", "viewCaretaker": "查看守墓人", "publicMemorial": "纪念页可见性", "private": "内部", "epitaph": "墓志铭", "systemInformation": "系统信息", "createdAt": "创建时间", "updatedAt": "最后更新", "recordId": "记录 ID"
+    "unknownName": "姓名未知",
+    "statusLabel": "状态：",
+    "cemeteryLabel": "墓园：",
+    "viewDetails": "查看详情 →",
+    "burialType": {
+      "burial": "土葬",
+      "cremation": "火葬",
+      "cremation_urn": "火葬（骨灰盒）",
+      "sea_burial": "海葬",
+      "other": "其他"
+    },
+    "remainsStatus": {
+      "unknown": "未知",
+      "in_ground": "仍在土中",
+      "exhumed": "已迁葬",
+      "cremated_ashes": "骨灰",
+      "urn_home": "骨灰盒在家中"
+    },
+    "unknownError": "发生未知错误。",
+    "confirmDeleteRecord": "删除所有墓地信息？此操作无法撤销。",
+    "confirmDeleteEvent": "删除此事件？",
+    "updateMemberFailed": "无法更新成员档案。",
+    "noRecord": "暂无墓地信息。",
+    "preparedDescription": "预备墓（为在世者准备）",
+    "burialTypeLabel": "安葬方式",
+    "selectPlaceholder": "— 请选择 —",
+    "remainsStatusLabel": "遗骸状态",
+    "graveTypeLabel": "墓型（材料）",
+    "graveTypePlaceholder": "花岗岩、砖、土...",
+    "cemeteryNamePlaceholder": "文典墓园",
+    "cemeteryAddressLabel": "墓园地址",
+    "cemeteryAddressPlaceholder": "A区，15号地块，河内",
+    "latitudeLabel": "GPS — 纬度",
+    "longitudeLabel": "GPS — 经度",
+    "caretakerLabel": "守墓人",
+    "branchHeadLabel": "家族 / 支系负责人",
+    "causeOfDeathLabel": "死因",
+    "causeOfDeathPlaceholder": "疾病、高龄...",
+    "epitaphLabel": "墓志铭 / 纪念诗",
+    "epitaphPlaceholder": "输入诗句或纪念留言...",
+    "publicMemorialDescription": "启用公开纪念页面",
+    "saveInfo": "保存信息",
+    "public": "公开",
+    "addressLabel": "地址",
+    "viewOnMap": "{coordinates}（查看地图）",
+    "burialHistory": "安葬历史",
+    "photoSectionTitle": "墓地照片",
+    "addEventTitle": "添加墓地事件",
+    "eventTypeLabel": "事件类型 *",
+    "eventDateLabel": "日期（阳历）",
+    "notesLabel": "备注",
+    "eventNotesPlaceholder": "添加事件说明...",
+    "conductedByLabel": "执行人",
+    "conductedByPlaceholder": "人员或机构名称",
+    "eventType": {
+      "burial": "安葬",
+      "exhumation": "迁葬",
+      "grave_construction": "建墓",
+      "grave_renovation": "修缮墓地",
+      "cremation": "火葬",
+      "urn_placement": "安放骨灰盒",
+      "cleaning": "清扫墓地",
+      "other": "其他"
+    },
+    "lunarEventDate": "农历{year}年{month}月{day}日{isLeap}",
+    "leapMonth": "（闰月）",
+    "unknownEventDate": "日期未知",
+    "noEvents": "尚未记录任何事件。",
+    "conductedBy": "执行人：{name}",
+    "deleteEvent": "删除事件",
+    "addEvent": "添加事件",
+    "errors": {
+      "loadPhoto": "无法加载墓地照片。",
+      "photoTooLarge": "照片\"{name}\"超过 20MB。",
+      "upload": "上传错误：{reason}",
+      "uploadPhoto": "无法上传照片。",
+      "uploadPanorama": "无法上传 360° 照片。",
+      "deletePhoto": "无法删除照片。"
+    },
+    "panoramaCaption": "墓地 360° 全景图",
+    "panoramaTitle": "360° 全景图",
+    "hide": "隐藏",
+    "view360": "查看 360°",
+    "uploadPanoramaAria": "上传墓地 360° 全景图",
+    "uploading": "正在上传...",
+    "replace": "替换",
+    "upload360": "上传 360°",
+    "panoramaAvailable": "已有 360° 照片。选择“查看 360°”以显示。",
+    "deletePanorama": "删除 360° 照片",
+    "noPanorama": "暂无 360° 照片。",
+    "panoramaUploadHint": "暂无 360° 照片。请上传等距柱状全景图。",
+    "photosTitle": "墓地照片（{count}）",
+    "uploadPhotoAria": "上传墓地照片",
+    "addPhoto": "添加照片",
+    "noPhotos": "暂无墓地照片。",
+    "photoAlt": "照片 {index}",
+    "photoTag": {
+      "current": "现状",
+      "construction": "建造",
+      "front": "正面",
+      "side": "侧面",
+      "aerial": "全景",
+      "exhumation": "迁葬",
+      "detail": "细节",
+      "other": "其他"
+    },
+    "deletePhoto": "删除照片",
+    "detailTitle": "墓地：{name}",
+    "detailTitleFallback": "墓地信息",
+    "locationUnknown": "位置未指定",
+    "locationAndSpecification": "位置与规格",
+    "cemeteryAreaLabel": "墓园 / 墓区",
+    "detailedAddress": "详细地址",
+    "burialSpecification": "安葬规格",
+    "graveStyle": "墓型 / 样式",
+    "gpsCoordinates": "GPS 坐标（纬度、经度）",
+    "preparedLabel": "预备墓",
+    "managementAndMemorial": "管理与纪念",
+    "memberLabel": "成员",
+    "viewMember": "查看成员",
+    "branchLabel": "支系",
+    "caretaker": "守墓人",
+    "viewCaretaker": "查看守墓人",
+    "publicMemorial": "纪念页可见性",
+    "private": "内部",
+    "epitaph": "墓志铭",
+    "systemInformation": "系统信息",
+    "createdAt": "创建时间",
+    "updatedAt": "最后更新",
+    "recordId": "记录 ID"
   },
-  "locationPicker": { "provinceAria": "省 / 城市", "selectProvince": "选择省或城市", "communeAria": "乡 / 坊", "selectCommune": "选择乡或坊", "communeType": { "phuong": "坊", "xa": "乡", "thi-tran": "市镇" } },
-  "dateInput": { "calendarType": "历法类型", "solar": "阳历", "lunar": "阴历", "day": "日", "month": "月", "year": "年", "ganZhiYear": "{year}年", "lunarLabel": "阴历：", "solarLabel": "阳历：", "leapMonth": "闰月", "readOnlyLunarDay": "阴历日（只读）", "readOnlyLunarMonth": "阴历月（只读）", "readOnlyLunarYear": "阴历年（只读）", "readOnlySolarDay": "阳历日（只读）", "readOnlySolarMonth": "阳历月（只读）", "readOnlySolarYear": "阳历年（只读）" },
-  "viewToggle": { "label": "选择视图", "list": "列表", "tree": "树状图", "mindmap": "思维导图", "bubble": "气泡图" },
-  "loadingComponent": { "familyData": "正在加载家谱数据..." },
+  "locationPicker": {
+    "provinceAria": "省 / 城市",
+    "selectProvince": "选择省或城市",
+    "communeAria": "乡 / 坊",
+    "selectCommune": "选择乡或坊",
+    "communeType": {
+      "phuong": "坊",
+      "xa": "乡",
+      "thi-tran": "市镇"
+    }
+  },
+  "dateInput": {
+    "calendarType": "历法类型",
+    "solar": "阳历",
+    "lunar": "阴历",
+    "day": "日",
+    "month": "月",
+    "year": "年",
+    "ganZhiYear": "{year}年",
+    "lunarLabel": "阴历：",
+    "solarLabel": "阳历：",
+    "leapMonth": "闰月",
+    "readOnlyLunarDay": "阴历日（只读）",
+    "readOnlyLunarMonth": "阴历月（只读）",
+    "readOnlyLunarYear": "阴历年（只读）",
+    "readOnlySolarDay": "阳历日（只读）",
+    "readOnlySolarMonth": "阳历月（只读）",
+    "readOnlySolarYear": "阳历年（只读）"
+  },
+  "viewToggle": {
+    "label": "选择视图",
+    "list": "列表",
+    "tree": "树状图",
+    "mindmap": "思维导图",
+    "bubble": "气泡图"
+  },
+  "loadingComponent": {
+    "familyData": "正在加载家谱数据..."
+  },
   "errors": {
     "notFound": "页面未找到",
     "unauthorized": "无访问权限",
@@ -500,7 +690,14 @@
     "thirtyDays": "30天",
     "year": "{year}年",
     "born": "生于{year}年",
-    "decade": "{decade}年代", "birthYear": "出生年份", "deathYear": "去世年份", "loading": "正在加载时间线...", "retry": "重试", "title": "家族时间线", "description": "按时间顺序展示所有重要家族事件。", "recentActivity": "近期活动"
+    "decade": "{decade}年代",
+    "birthYear": "出生年份",
+    "deathYear": "去世年份",
+    "loading": "正在加载时间线...",
+    "retry": "重试",
+    "title": "家族时间线",
+    "description": "按时间顺序展示所有重要家族事件。",
+    "recentActivity": "近期活动"
   },
   "timeline": {
     "search": "搜索",
@@ -821,9 +1018,48 @@
     "copyLink": "复制链接",
     "member": "成员",
     "editor": "编辑员",
-    "detail": "邀请详情", "detailTitle": "加入邀请详情", "noEmail": "无邮箱", "exhausted": "已用完", "invitationInfo": "邀请信息", "invitedEmail": "受邀邮箱", "grantedRole": "授予的角色", "invitedBranch": "受邀支系", "viewBranch": "查看支系", "allBranches": "所有支系", "usageCount": "使用次数", "expirationDate": "到期日期", "sender": "邀请发送人", "system": "系统", "tokenConnection": "令牌与连接", "tokenHelp": "使用此令牌验证注册", "registrationLink": "注册链接", "systemInfo": "系统信息", "createdAt": "创建时间", "invitationId": "邀请 ID", "settings": "设置", "roleAdmin": "管理员"
+    "detail": "邀请详情",
+    "detailTitle": "加入邀请详情",
+    "noEmail": "无邮箱",
+    "exhausted": "已用完",
+    "invitationInfo": "邀请信息",
+    "invitedEmail": "受邀邮箱",
+    "grantedRole": "授予的角色",
+    "invitedBranch": "受邀支系",
+    "viewBranch": "查看支系",
+    "allBranches": "所有支系",
+    "usageCount": "使用次数",
+    "expirationDate": "到期日期",
+    "sender": "邀请发送人",
+    "system": "系统",
+    "tokenConnection": "令牌与连接",
+    "tokenHelp": "使用此令牌验证注册",
+    "registrationLink": "注册链接",
+    "systemInfo": "系统信息",
+    "createdAt": "创建时间",
+    "invitationId": "邀请 ID",
+    "settings": "设置",
+    "roleAdmin": "管理员"
   },
-  "branches": { "title": "支系管理", "description": "按支系整理家谱，便于管理", "settings": "设置", "noDescription": "暂无描述", "noIcon": "未设置图标", "configureBot": "配置机器人", "generalInfo": "基本信息", "name": "支系名称", "leader": "支系负责人", "descriptionLabel": "描述", "color": "颜色", "icon": "图标", "systemInfo": "系统信息", "createdAt": "创建时间", "updatedAt": "最后更新", "botTitle": "Telegram 机器人 — {name}", "telegramBotDescription": "为此支系配置 Telegram 机器人" },
+  "branches": {
+    "title": "支系管理",
+    "description": "按支系整理家谱，便于管理",
+    "settings": "设置",
+    "noDescription": "暂无描述",
+    "noIcon": "未设置图标",
+    "configureBot": "配置机器人",
+    "generalInfo": "基本信息",
+    "name": "支系名称",
+    "leader": "支系负责人",
+    "descriptionLabel": "描述",
+    "color": "颜色",
+    "icon": "图标",
+    "systemInfo": "系统信息",
+    "createdAt": "创建时间",
+    "updatedAt": "最后更新",
+    "botTitle": "Telegram 机器人 — {name}",
+    "telegramBotDescription": "为此支系配置 Telegram 机器人"
+  },
   "families": {
     "roleOwner": "所有者",
     "roleAdmin": "管理员",
@@ -833,10 +1069,57 @@
     "participatingCount": "正在参与 {count} 个家谱",
     "createNew": "创建家谱",
     "managedFamilies": "我管理的家谱",
-    "joinedFamilies": "我加入的家谱"
-    ,"create": {
-      "typeNoi": "父系家族", "typeNoiDescription": "父亲一方的家族", "typeNgoai": "母系家族", "typeNgoaiDescription": "母亲一方的家族", "typeSpouse": "配偶家族", "typeSpouseDescription": "配偶一方的家族", "typeCustom": "自定义", "typeCustomDescription": "自由输入家谱名称",
-      "stepType": "家谱类型", "stepDetails": "信息", "stepFounder": "始祖", "stepInvite": "邀请成员", "typeRequired": "请选择家谱类型", "nameRequired": "家谱名称不能为空", "nameTooShort": "家谱名称至少需要 3 个字符", "urlTaken": "此 URL 已被使用", "urlCheckingError": "正在检查 URL，请稍候", "typeTitle": "家谱类型", "typeDescription": "选择要创建的家谱类型", "detailsTitle": "家谱信息", "detailsDescription": "设置家谱名称和 URL", "name": "家谱名称 *", "namePlaceholder": "例如：阮氏家族 — 宁平", "url": "URL 地址", "urlChecking": "正在检查…", "urlAvailable": "✓ 可用", "urlUsed": "✗ 已使用", "shortDescription": "简短描述", "descriptionPlaceholder": "家谱的简短介绍…", "founderTitle": "创始人（始祖）", "founderDescription": "可选——稍后可在管理面板中添加", "fullName": "姓名", "founderPlaceholder": "家族创始人的姓名", "gender": "性别", "male": "男", "female": "女", "birthYear": "出生年份", "deathYear": "去世年份", "inviteTitle": "邀请成员", "inviteDescription": "可选——稍后可在设置中邀请成员", "emails": "邮箱地址（每行一个）", "inviteHelp": "家谱创建后将通过电子邮件发送邀请（即将推出）。", "cancel": "取消", "back": "返回", "next": "下一步", "creating": "正在创建…", "submit": "创建家谱", "skipAndCreate": "跳过并创建家谱", "skip": "跳过此步骤"
+    "joinedFamilies": "我加入的家谱",
+    "create": {
+      "typeNoi": "父系家族",
+      "typeNoiDescription": "父亲一方的家族",
+      "typeNgoai": "母系家族",
+      "typeNgoaiDescription": "母亲一方的家族",
+      "typeSpouse": "配偶家族",
+      "typeSpouseDescription": "配偶一方的家族",
+      "typeCustom": "自定义",
+      "typeCustomDescription": "自由输入家谱名称",
+      "stepType": "家谱类型",
+      "stepDetails": "信息",
+      "stepFounder": "始祖",
+      "stepInvite": "邀请成员",
+      "typeRequired": "请选择家谱类型",
+      "nameRequired": "家谱名称不能为空",
+      "nameTooShort": "家谱名称至少需要 3 个字符",
+      "urlTaken": "此 URL 已被使用",
+      "urlCheckingError": "正在检查 URL，请稍候",
+      "typeTitle": "家谱类型",
+      "typeDescription": "选择要创建的家谱类型",
+      "detailsTitle": "家谱信息",
+      "detailsDescription": "设置家谱名称和 URL",
+      "name": "家谱名称 *",
+      "namePlaceholder": "例如：阮氏家族 — 宁平",
+      "url": "URL 地址",
+      "urlChecking": "正在检查…",
+      "urlAvailable": "✓ 可用",
+      "urlUsed": "✗ 已使用",
+      "shortDescription": "简短描述",
+      "descriptionPlaceholder": "家谱的简短介绍…",
+      "founderTitle": "创始人（始祖）",
+      "founderDescription": "可选——稍后可在管理面板中添加",
+      "fullName": "姓名",
+      "founderPlaceholder": "家族创始人的姓名",
+      "gender": "性别",
+      "male": "男",
+      "female": "女",
+      "birthYear": "出生年份",
+      "deathYear": "去世年份",
+      "inviteTitle": "邀请成员",
+      "inviteDescription": "可选——稍后可在设置中邀请成员",
+      "emails": "邮箱地址（每行一个）",
+      "inviteHelp": "家谱创建后将通过电子邮件发送邀请（即将推出）。",
+      "cancel": "取消",
+      "back": "返回",
+      "next": "下一步",
+      "creating": "正在创建…",
+      "submit": "创建家谱",
+      "skipAndCreate": "跳过并创建家谱",
+      "skip": "跳过此步骤"
     }
   },
   "community": {
@@ -1143,7 +1426,18 @@
       "spouseIdMissing": "未返回新配偶的 ID。",
       "deleteFailed": "无法删除：{reason}",
       "orderUpdateFailed": "无法更新顺序：{reason}",
-      "groups": { "parent": "父母", "stepParent": "继父母", "spouse": "配偶", "child": "子女", "stepChild": "继子女", "childInLaw": "姻亲子女", "sibling": "兄弟姐妹", "halfSibling": "同父异母或同母异父兄弟姐妹", "godparent": "教父母", "godchild": "教子女" },
+      "groups": {
+        "parent": "父母",
+        "stepParent": "继父母",
+        "spouse": "配偶",
+        "child": "子女",
+        "stepChild": "继子女",
+        "childInLaw": "姻亲子女",
+        "sibling": "兄弟姐妹",
+        "halfSibling": "同父异母或同母异父兄弟姐妹",
+        "godparent": "教父母",
+        "godchild": "教子女"
+      },
       "marriageOrder": "第 {order} 段婚姻",
       "marriageOrderLabel": "配偶顺序",
       "marriageOrderOption": "第 {order} 段婚姻",
@@ -1155,7 +1449,17 @@
       "type": "关系类型",
       "primaryGroup": "主要关系",
       "otherGroup": "其他关系",
-      "direction": { "parent": "此人是以下成员的子女...", "spouse": "此人是以下成员的配偶...", "child": "此人是以下成员的父母...", "stepParent": "此人是以下成员的继子女...", "stepChild": "此人是以下成员的继父母...", "sibling": "此人是以下成员的兄弟姐妹...", "halfSibling": "此人是以下成员的半兄弟姐妹...", "godparent": "此人是以下成员的教子女...", "godchild": "此人是以下成员的教父母..." },
+      "direction": {
+        "parent": "此人是以下成员的子女...",
+        "spouse": "此人是以下成员的配偶...",
+        "child": "此人是以下成员的父母...",
+        "stepParent": "此人是以下成员的继子女...",
+        "stepChild": "此人是以下成员的继父母...",
+        "sibling": "此人是以下成员的兄弟姐妹...",
+        "halfSibling": "此人是以下成员的半兄弟姐妹...",
+        "godparent": "此人是以下成员的教子女...",
+        "godchild": "此人是以下成员的教父母..."
+      },
       "details": "详情",
       "biologicalChild": "亲生子女",
       "findRelative": "查找亲属",
@@ -1185,23 +1489,67 @@
     },
     "dashboardHome": {
       "features": {
-        "familyTree": { "title": "家谱树", "description": "查看和交互家族关系图" },
-        "familyEvents": { "title": "家族活动", "description": "祭祖、团聚、婚礼及家族活动" },
-        "kinship": { "title": "亲属称谓查询", "description": "准确识别亲属关系称谓" },
-        "statistics": { "title": "家谱统计", "description": "数据概览和分析图表" },
-        "timeline": { "title": "时间线", "description": "按时间顺序展示家族历史" },
-        "map": { "title": "地理地图", "description": "成员的家乡和居住地" },
-        "cemeteryMap": { "title": "墓园地图", "description": "GPS 位置和墓园信息" }
+        "familyTree": {
+          "title": "家谱树",
+          "description": "查看和交互家族关系图"
+        },
+        "familyEvents": {
+          "title": "家族活动",
+          "description": "祭祖、团聚、婚礼及家族活动"
+        },
+        "kinship": {
+          "title": "亲属称谓查询",
+          "description": "准确识别亲属关系称谓"
+        },
+        "statistics": {
+          "title": "家谱统计",
+          "description": "数据概览和分析图表"
+        },
+        "timeline": {
+          "title": "时间线",
+          "description": "按时间顺序展示家族历史"
+        },
+        "map": {
+          "title": "地理地图",
+          "description": "成员的家乡和居住地"
+        },
+        "cemeteryMap": {
+          "title": "墓园地图",
+          "description": "GPS 位置和墓园信息"
+        }
       },
       "adminFeatures": {
-        "users": { "title": "用户管理", "description": "审核账户并管理权限" },
-        "lineage": { "title": "家谱顺序", "description": "排列并查看系统结构" },
-        "data": { "title": "备份与恢复", "description": "导入和导出全部系统数据" },
-        "settings": { "title": "系统设置", "description": "权限、API 密钥和公开分享" },
-        "bot": { "title": "Gia Phả 机器人", "description": "配置 Telegram / Zalo 机器人和 AI 对话" },
-        "superAdmin": { "title": "超级管理员", "description": "管理 AI 平台、订阅和限制" }
+        "users": {
+          "title": "用户管理",
+          "description": "审核账户并管理权限"
+        },
+        "lineage": {
+          "title": "家谱顺序",
+          "description": "排列并查看系统结构"
+        },
+        "data": {
+          "title": "备份与恢复",
+          "description": "导入和导出全部系统数据"
+        },
+        "settings": {
+          "title": "系统设置",
+          "description": "权限、API 密钥和公开分享"
+        },
+        "bot": {
+          "title": "Gia Phả 机器人",
+          "description": "配置 Telegram / Zalo 机器人和 AI 对话"
+        },
+        "superAdmin": {
+          "title": "超级管理员",
+          "description": "管理 AI 平台、订阅和限制"
+        }
       },
-      "stats": { "members": "成员", "living": "在世", "deceased": "已故", "generations": "世代" },
+      "stats": {
+        "members": "成员",
+        "living": "在世",
+        "deceased": "已故",
+        "generations": "世代"
+      },
       "pendingApproval": "{count} 个账户待审核",
       "pendingApprovalDescription": "查看并审核新成员",
       "lunarCalendar": "农历",
@@ -1218,26 +1566,386 @@
       "administration": "管理"
     },
     "search": {
-      "globalTrigger": "搜索 (Ctrl+K)", "globalLabel": "搜索", "globalPlaceholder": "搜索...", "globalInputLabel": "搜索家族成员", "globalInputPlaceholder": "搜索姓名、别名或出生年份...", "noResultsFor": "未找到 \"{query}\" 的结果", "tryNormalized": "尝试无音调搜索：\"{query}\"", "members": "成员（{count}）", "deceased": "（已故）", "generation": "第 {value} 代", "move": "移动", "select": "选择", "close": "关闭", "results": "{count} 个结果", "advancedTrigger": "高级搜索", "filters": "筛选", "memberNamePlaceholder": "成员姓名...", "birthYearFromPlaceholder": "例如：1950", "birthYearToPlaceholder": "例如：2000", "deathYearFromPlaceholder": "例如：2010", "deathYearToPlaceholder": "例如：2020", "generationFromPlaceholder": "例如：1", "generationToPlaceholder": "例如：5", "birthYearFrom": "出生年份（从）", "birthYearTo": "出生年份（至）", "deathYearFrom": "去世年份（从）", "deathYearTo": "去世年份（至）", "generationFrom": "世代（从）", "generationTo": "世代（至）", "gender": "性别", "all": "全部", "male": "男", "female": "女", "other": "其他", "status": "状态", "alive": "在世", "deceasedPlain": "已故", "branch": "支系", "sortBy": "排序方式", "birthYear": "出生年份", "deathYear": "去世年份", "generationLabel": "世代", "name": "姓名", "order": "顺序", "descending": "降序", "ascending": "升序", "submit": "搜索", "clearFilters": "清除筛选", "noResults": "未找到结果", "adjustFilters": "请调整筛选条件"
+      "globalTrigger": "搜索 (Ctrl+K)",
+      "globalLabel": "搜索",
+      "globalPlaceholder": "搜索...",
+      "globalInputLabel": "搜索家族成员",
+      "globalInputPlaceholder": "搜索姓名、别名或出生年份...",
+      "noResultsFor": "未找到 \"{query}\" 的结果",
+      "tryNormalized": "尝试无音调搜索：\"{query}\"",
+      "members": "成员（{count}）",
+      "deceased": "（已故）",
+      "generation": "第 {value} 代",
+      "move": "移动",
+      "select": "选择",
+      "close": "关闭",
+      "results": "{count} 个结果",
+      "advancedTrigger": "高级搜索",
+      "filters": "筛选",
+      "memberNamePlaceholder": "成员姓名...",
+      "birthYearFromPlaceholder": "例如：1950",
+      "birthYearToPlaceholder": "例如：2000",
+      "deathYearFromPlaceholder": "例如：2010",
+      "deathYearToPlaceholder": "例如：2020",
+      "generationFromPlaceholder": "例如：1",
+      "generationToPlaceholder": "例如：5",
+      "birthYearFrom": "出生年份（从）",
+      "birthYearTo": "出生年份（至）",
+      "deathYearFrom": "去世年份（从）",
+      "deathYearTo": "去世年份（至）",
+      "generationFrom": "世代（从）",
+      "generationTo": "世代（至）",
+      "gender": "性别",
+      "all": "全部",
+      "male": "男",
+      "female": "女",
+      "other": "其他",
+      "status": "状态",
+      "alive": "在世",
+      "deceasedPlain": "已故",
+      "branch": "支系",
+      "sortBy": "排序方式",
+      "birthYear": "出生年份",
+      "deathYear": "去世年份",
+      "generationLabel": "世代",
+      "name": "姓名",
+      "order": "顺序",
+      "descending": "降序",
+      "ascending": "升序",
+      "submit": "搜索",
+      "clearFilters": "清除筛选",
+      "noResults": "未找到结果",
+      "adjustFilters": "请调整筛选条件"
     },
-    "headerMenu": { "cemeteryMap": "墓园地图", "gallery": "相册", "astrology": "紫微斗数", "fengShui": "风水", "calendar": "黄历", "preferences": "个人偏好", "superAdmin": "超级管理员" },
-    "familyTree": { "loading": "正在加载家谱树...", "duplicateSearchError": "无法查找重复记录：{reason}", "scanningDuplicates": "正在扫描...", "findDuplicates": "查找重复记录" },
-    "settingsPage": { "branchManagement": "支系管理", "branchManagementDescription": "按支系整理家谱，便于管理成员", "invitationManagement": "邀请管理", "invitationManagementDescription": "创建邀请链接，让新成员加入正确的家族支系" },
-    "systemSettings": { "tabs": { "general": "常规", "localization": "语言与格式", "calendar": "日历与日期", "limits": "家谱限制", "community": "社区家谱" }, "generalTitle": "常规设置", "siteName": "站点名称", "invalidPlanLimit": "{plan} 套餐的值无效", "planLimitSaved": "保存成功，立即生效。", "planLimits": "家谱限制", "planLimitsDescription": "每个用户最多可创建的家谱数量。留空表示不限制。", "unlimited": "∞ 不限制", "saveSettings": "保存设置", "communityFamilies": "社区家谱", "communityDescription": "当前展示在社区页面的家谱列表", "communityInstructions": "要将家谱加入社区，请打开其管理页面并启用", "noCommunityFamilies": "暂无社区家谱。", "openDashboard": "打开管理面板", "removeFromCommunity": "移出社区" }
+    "headerMenu": {
+      "cemeteryMap": "墓园地图",
+      "gallery": "相册",
+      "astrology": "紫微斗数",
+      "fengShui": "风水",
+      "calendar": "黄历",
+      "preferences": "个人偏好",
+      "superAdmin": "超级管理员"
+    },
+    "familyTree": {
+      "loading": "正在加载家谱树...",
+      "duplicateSearchError": "无法查找重复记录：{reason}",
+      "scanningDuplicates": "正在扫描...",
+      "findDuplicates": "查找重复记录"
+    },
+    "settingsPage": {
+      "branchManagement": "支系管理",
+      "branchManagementDescription": "按支系整理家谱，便于管理成员",
+      "invitationManagement": "邀请管理",
+      "invitationManagementDescription": "创建邀请链接，让新成员加入正确的家族支系"
+    },
+    "systemSettings": {
+      "tabs": {
+        "general": "常规",
+        "localization": "语言与格式",
+        "calendar": "日历与日期",
+        "limits": "家谱限制",
+        "community": "社区家谱"
+      },
+      "generalTitle": "常规设置",
+      "siteName": "站点名称",
+      "invalidPlanLimit": "{plan} 套餐的值无效",
+      "planLimitSaved": "保存成功，立即生效。",
+      "planLimits": "家谱限制",
+      "planLimitsDescription": "每个用户最多可创建的家谱数量。留空表示不限制。",
+      "unlimited": "∞ 不限制",
+      "saveSettings": "保存设置",
+      "communityFamilies": "社区家谱",
+      "communityDescription": "当前展示在社区页面的家谱列表",
+      "communityInstructions": "要将家谱加入社区，请打开其管理页面并启用",
+      "noCommunityFamilies": "暂无社区家谱。",
+      "openDashboard": "打开管理面板",
+      "removeFromCommunity": "移出社区"
+    }
   },
-  "calendarTools": { "title": "择吉日", "auspiciousHoursSection": "吉时", "dayAssessmentSection": "日子评估", "zodiacCompatibilitySection": "生肖相合 / 相冲", "fiveElementsSection": "五行相生 / 相克", "dateLabel": "日期：", "auspiciousHours": "吉时（{count} 时）", "inauspiciousHours": "凶时（{count} 时）", "dutyLabel": "值日：", "firstZodiac": "生肖 1", "secondZodiac": "生肖 2", "lookup": "查询", "zodiac": { "1": "鼠", "2": "牛", "3": "虎", "4": "猫", "5": "龙", "6": "蛇", "7": "马", "8": "羊", "9": "猴", "10": "鸡", "11": "狗", "12": "猪" }, "firstBirthYear": "出生年份 1", "secondBirthYear": "出生年份 2", "firstElement": "命理 1：", "secondElement": "命理 2：", "compatibleColors": "{year} 年适合的颜色：", "compatibleDirections": "适合的方位：" },
-  "fengShui": { "title": "风水与八宅", "compassSection": "风水罗盘", "eightMansionsSection": "八宅", "graveDirectionSection": "墓向", "birthYear": "出生年份", "gender": "性别", "male": "男", "female": "女", "lookup": "查询", "lifeGua": "命卦：{name}（{group}）", "favorableDirections": "吉方", "unfavorableDirections": "凶方", "graveDirectionTitle": "墓向", "bearingLabel": "坐向（°）：", "direction": "方位", "twentyFourMountains": "二十四山", "bagua": "八卦", "sonBaguaSummary": "二十四山：{son} | 八卦：{bagua}", "directions": { "north": "北", "northEast": "东北", "east": "东", "southEast": "东南", "south": "南", "southWest": "西南", "west": "西", "northWest": "西北" } },
-  "tuVi": { "title": "紫微斗数命盘", "compareTitle": "命盘对比", "selectMember": "选择成员以查看命盘", "loadingChart": "正在计算命盘...", "loadError": "无法加载命盘。", "networkError": "网络错误。", "analysisLoading": "正在解读...", "aiAnalysis": "AI 解读", "majorLimitAbbreviation": "大限：", "tuan": "旬", "triet": "截", "bodyPalace": "身宫", "firstMemberId": "成员 ID 1", "secondMemberId": "成员 ID 2", "comparing": "正在对比...", "compare": "对比", "element": "命理：", "heavenlyStemsEarthlyBranches": "天干地支：", "spouse": "夫妻：", "overview": "概览：", "solarBirth": "出生：", "solarAbbreviation": "阳历", "lunarBirth": "农历：", "birthHour": "出生时辰：", "rulingElement": "命主：", "rulingBody": "身主：", "natalElement": "本命：" },
-  "eventsPage": { "title": "家谱事件", "loading": "正在加载事件...", "retry": "重试", "description": "生日、农历忌日和自定义事件" },
-  "familyEventsPage": { "title": "家族活动", "loading": "正在加载事件...", "retry": "重试", "description": "祭祖、婚礼、聚会和重要家族活动" },
-  "map": { "title": "家谱地图", "description": "显示成员的出生地和居住地", "memberList": "成员列表", "withLocation": "有位置（{count}）", "withoutLocation": "无位置（{count}）", "noMembersWithLocation": "暂无成员", "birthYear": "出生：{year}", "allMembersLocated": "所有成员均已有位置" },
-  "customEvents": { "saveError": "保存事件时发生错误。", "deleteError": "删除事件时发生错误。", "deleteConfirmation": "确定要删除此事件吗？", "close": "关闭", "editTitle": "编辑事件", "createTitle": "添加自定义事件", "name": "事件名称", "namePlaceholder": "例如：清明扫墓", "repeatLunar": "农历日期（每年重复）", "lunarDate": "农历日期", "lunarMonth": "农历月份（1–12）", "lunarDay": "农历日期（1–30）", "month": "月份", "day": "日期", "lunarDateHelp": "每年将自动计算对应的阳历日期。", "solarDate": "事件日期（阳历）", "location": "地点", "locationPlaceholder": "例如：家族墓园", "details": "详细内容", "detailsPlaceholder": "添加事件备注...", "delete": "删除事件", "cancel": "取消", "saving": "正在保存...", "save": "保存事件" },
-  "familyEvents": { "unknownError": "未知错误", "add": "添加事件", "editTitle": "编辑事件", "createTitle": "添加新事件", "title": "标题", "titlePlaceholder": "例如：2025 年 Đoàn 家族祭祖", "eventType": "事件类型", "eventDate": "事件日期", "location": "地点", "locationPlaceholder": "活动地址...", "branchOptional": "支系（可选）", "allBranches": "所有支系", "description": "描述", "descriptionPlaceholder": "事件内容或议程...", "showPublic": "在首页公开显示", "cancel": "取消", "saving": "正在保存...", "update": "更新", "create": "创建事件", "empty": "暂无家族活动。", "emptyHint": "点击“添加事件”开始。", "types": { "gio_ho": "祭祖", "wedding": "婚礼", "funeral": "葬礼", "reunion": "团聚", "ceremony": "典礼", "other": "其他" } },
-  "eventDetail": { "breadcrumb": "家谱事件", "subtitle": "个人家谱事件", "eventInfo": "事件信息", "name": "事件名称", "location": "举办地点", "solarDate": "阳历日期", "lunarDate": "农历日期", "lunarFormat": "格式：日/月/年", "relatedPerson": "相关成员", "viewMember": "查看成员", "unassignedPerson": "未关联成员", "branch": "家族支系", "viewBranch": "查看支系", "unassignedBranch": "未关联支系", "details": "详细内容", "systemInfo": "系统信息", "createdAt": "创建时间", "id": "事件 ID" },
-  "familyEventDetail": { "breadcrumb": "家族活动", "public": "公开", "private": "私密", "internal": "内部", "eventInfo": "事件信息", "eventDate": "事件日期", "location": "地点", "organizer": "负责人", "viewMember": "查看成员", "attendeeCount": "参与人数", "attendeeCountValue": "{count} 人", "relatedBranch": "相关支系", "viewBranch": "查看支系", "scope": "范围", "details": "详细描述", "systemInfo": "系统信息", "createdAt": "创建时间", "updatedAt": "最后更新", "eventId": "事件 ID", "creatorId": "创建者 ID", "types": { "gioHo": "祭祖", "wedding": "婚礼", "funeral": "葬礼", "reunion": "团聚", "ceremony": "典礼", "other": "其他" } },
-  "history": { "title": "编辑历史", "description": "系统中所有成员新增、编辑和删除操作的日志。", "memberSearch": "搜索成员", "memberPlaceholder": "成员姓名...", "actionType": "操作类型", "all": "全部", "filter": "筛选", "clearFilters": "清除筛选", "empty": "暂无编辑历史。", "pageSummary": "第 {page} / {totalPages} 页 · {count} 条记录", "previous": "← 上一页", "next": "下一页 →", "actions": { "create": "新建", "update": "更新", "delete": "删除" }, "columns": { "member": "成员", "action": "操作", "field": "字段", "oldToNew": "旧值 → 新值", "actor": "操作人", "time": "时间" } },
-  "announcements": { "publicTitle": "公开公告", "cancel": "取消", "add": "添加公告", "title": "标题", "titlePlaceholder": "公告标题...", "content": "内容", "contentPlaceholder": "公告内容...", "pin": "置顶", "expiresAt": "到期", "saving": "正在保存...", "publish": "发布公告", "empty": "暂无公告。", "expiredPrefix": "到期", "delete": "删除公告" },
-  "announcementDetail": { "home": "首页", "breadcrumb": "公告", "subtitle": "家族公告", "pinned": "置顶", "expired": "已过期", "contentInfo": "公告内容", "title": "标题", "content": "内容", "emptyContent": "没有内容", "additionalInfo": "附加信息", "author": "发布者", "system": "系统", "postedAt": "发布时间", "expiresAt": "到期时间", "updatedAt": "最后更新", "systemInfo": "系统信息", "id": "公告 ID" },
+  "calendarTools": {
+    "title": "择吉日",
+    "auspiciousHoursSection": "吉时",
+    "dayAssessmentSection": "日子评估",
+    "zodiacCompatibilitySection": "生肖相合 / 相冲",
+    "fiveElementsSection": "五行相生 / 相克",
+    "dateLabel": "日期：",
+    "auspiciousHours": "吉时（{count} 时）",
+    "inauspiciousHours": "凶时（{count} 时）",
+    "dutyLabel": "值日：",
+    "firstZodiac": "生肖 1",
+    "secondZodiac": "生肖 2",
+    "lookup": "查询",
+    "zodiac": {
+      "1": "鼠",
+      "2": "牛",
+      "3": "虎",
+      "4": "猫",
+      "5": "龙",
+      "6": "蛇",
+      "7": "马",
+      "8": "羊",
+      "9": "猴",
+      "10": "鸡",
+      "11": "狗",
+      "12": "猪"
+    },
+    "firstBirthYear": "出生年份 1",
+    "secondBirthYear": "出生年份 2",
+    "firstElement": "命理 1：",
+    "secondElement": "命理 2：",
+    "compatibleColors": "{year} 年适合的颜色：",
+    "compatibleDirections": "适合的方位："
+  },
+  "fengShui": {
+    "title": "风水与八宅",
+    "compassSection": "风水罗盘",
+    "eightMansionsSection": "八宅",
+    "graveDirectionSection": "墓向",
+    "birthYear": "出生年份",
+    "gender": "性别",
+    "male": "男",
+    "female": "女",
+    "lookup": "查询",
+    "lifeGua": "命卦：{name}（{group}）",
+    "favorableDirections": "吉方",
+    "unfavorableDirections": "凶方",
+    "graveDirectionTitle": "墓向",
+    "bearingLabel": "坐向（°）：",
+    "direction": "方位",
+    "twentyFourMountains": "二十四山",
+    "bagua": "八卦",
+    "sonBaguaSummary": "二十四山：{son} | 八卦：{bagua}",
+    "directions": {
+      "north": "北",
+      "northEast": "东北",
+      "east": "东",
+      "southEast": "东南",
+      "south": "南",
+      "southWest": "西南",
+      "west": "西",
+      "northWest": "西北"
+    }
+  },
+  "tuVi": {
+    "title": "紫微斗数命盘",
+    "compareTitle": "命盘对比",
+    "selectMember": "选择成员以查看命盘",
+    "loadingChart": "正在计算命盘...",
+    "loadError": "无法加载命盘。",
+    "networkError": "网络错误。",
+    "analysisLoading": "正在解读...",
+    "aiAnalysis": "AI 解读",
+    "majorLimitAbbreviation": "大限：",
+    "tuan": "旬",
+    "triet": "截",
+    "bodyPalace": "身宫",
+    "firstMemberId": "成员 ID 1",
+    "secondMemberId": "成员 ID 2",
+    "comparing": "正在对比...",
+    "compare": "对比",
+    "element": "命理：",
+    "heavenlyStemsEarthlyBranches": "天干地支：",
+    "spouse": "夫妻：",
+    "overview": "概览：",
+    "solarBirth": "出生：",
+    "solarAbbreviation": "阳历",
+    "lunarBirth": "农历：",
+    "birthHour": "出生时辰：",
+    "rulingElement": "命主：",
+    "rulingBody": "身主：",
+    "natalElement": "本命："
+  },
+  "eventsPage": {
+    "title": "家谱事件",
+    "loading": "正在加载事件...",
+    "retry": "重试",
+    "description": "生日、农历忌日和自定义事件"
+  },
+  "familyEventsPage": {
+    "title": "家族活动",
+    "loading": "正在加载事件...",
+    "retry": "重试",
+    "description": "祭祖、婚礼、聚会和重要家族活动"
+  },
+  "map": {
+    "title": "家谱地图",
+    "description": "显示成员的出生地和居住地",
+    "memberList": "成员列表",
+    "withLocation": "有位置（{count}）",
+    "withoutLocation": "无位置（{count}）",
+    "noMembersWithLocation": "暂无成员",
+    "birthYear": "出生：{year}",
+    "allMembersLocated": "所有成员均已有位置"
+  },
+  "customEvents": {
+    "saveError": "保存事件时发生错误。",
+    "deleteError": "删除事件时发生错误。",
+    "deleteConfirmation": "确定要删除此事件吗？",
+    "close": "关闭",
+    "editTitle": "编辑事件",
+    "createTitle": "添加自定义事件",
+    "name": "事件名称",
+    "namePlaceholder": "例如：清明扫墓",
+    "repeatLunar": "农历日期（每年重复）",
+    "lunarDate": "农历日期",
+    "lunarMonth": "农历月份（1–12）",
+    "lunarDay": "农历日期（1–30）",
+    "month": "月份",
+    "day": "日期",
+    "lunarDateHelp": "每年将自动计算对应的阳历日期。",
+    "solarDate": "事件日期（阳历）",
+    "location": "地点",
+    "locationPlaceholder": "例如：家族墓园",
+    "details": "详细内容",
+    "detailsPlaceholder": "添加事件备注...",
+    "delete": "删除事件",
+    "cancel": "取消",
+    "saving": "正在保存...",
+    "save": "保存事件"
+  },
+  "familyEvents": {
+    "unknownError": "未知错误",
+    "add": "添加事件",
+    "editTitle": "编辑事件",
+    "createTitle": "添加新事件",
+    "title": "标题",
+    "titlePlaceholder": "例如：2025 年 Đoàn 家族祭祖",
+    "eventType": "事件类型",
+    "eventDate": "事件日期",
+    "location": "地点",
+    "locationPlaceholder": "活动地址...",
+    "branchOptional": "支系（可选）",
+    "allBranches": "所有支系",
+    "description": "描述",
+    "descriptionPlaceholder": "事件内容或议程...",
+    "showPublic": "在首页公开显示",
+    "cancel": "取消",
+    "saving": "正在保存...",
+    "update": "更新",
+    "create": "创建事件",
+    "empty": "暂无家族活动。",
+    "emptyHint": "点击“添加事件”开始。",
+    "types": {
+      "gio_ho": "祭祖",
+      "wedding": "婚礼",
+      "funeral": "葬礼",
+      "reunion": "团聚",
+      "ceremony": "典礼",
+      "other": "其他"
+    }
+  },
+  "eventDetail": {
+    "breadcrumb": "家谱事件",
+    "subtitle": "个人家谱事件",
+    "eventInfo": "事件信息",
+    "name": "事件名称",
+    "location": "举办地点",
+    "solarDate": "阳历日期",
+    "lunarDate": "农历日期",
+    "lunarFormat": "格式：日/月/年",
+    "relatedPerson": "相关成员",
+    "viewMember": "查看成员",
+    "unassignedPerson": "未关联成员",
+    "branch": "家族支系",
+    "viewBranch": "查看支系",
+    "unassignedBranch": "未关联支系",
+    "details": "详细内容",
+    "systemInfo": "系统信息",
+    "createdAt": "创建时间",
+    "id": "事件 ID"
+  },
+  "familyEventDetail": {
+    "breadcrumb": "家族活动",
+    "public": "公开",
+    "private": "私密",
+    "internal": "内部",
+    "eventInfo": "事件信息",
+    "eventDate": "事件日期",
+    "location": "地点",
+    "organizer": "负责人",
+    "viewMember": "查看成员",
+    "attendeeCount": "参与人数",
+    "attendeeCountValue": "{count} 人",
+    "relatedBranch": "相关支系",
+    "viewBranch": "查看支系",
+    "scope": "范围",
+    "details": "详细描述",
+    "systemInfo": "系统信息",
+    "createdAt": "创建时间",
+    "updatedAt": "最后更新",
+    "eventId": "事件 ID",
+    "creatorId": "创建者 ID",
+    "types": {
+      "gioHo": "祭祖",
+      "wedding": "婚礼",
+      "funeral": "葬礼",
+      "reunion": "团聚",
+      "ceremony": "典礼",
+      "other": "其他"
+    }
+  },
+  "history": {
+    "title": "编辑历史",
+    "description": "系统中所有成员新增、编辑和删除操作的日志。",
+    "memberSearch": "搜索成员",
+    "memberPlaceholder": "成员姓名...",
+    "actionType": "操作类型",
+    "all": "全部",
+    "filter": "筛选",
+    "clearFilters": "清除筛选",
+    "empty": "暂无编辑历史。",
+    "pageSummary": "第 {page} / {totalPages} 页 · {count} 条记录",
+    "previous": "← 上一页",
+    "next": "下一页 →",
+    "actions": {
+      "create": "新建",
+      "update": "更新",
+      "delete": "删除"
+    },
+    "columns": {
+      "member": "成员",
+      "action": "操作",
+      "field": "字段",
+      "oldToNew": "旧值 → 新值",
+      "actor": "操作人",
+      "time": "时间"
+    }
+  },
+  "announcements": {
+    "publicTitle": "公开公告",
+    "cancel": "取消",
+    "add": "添加公告",
+    "title": "标题",
+    "titlePlaceholder": "公告标题...",
+    "content": "内容",
+    "contentPlaceholder": "公告内容...",
+    "pin": "置顶",
+    "expiresAt": "到期",
+    "saving": "正在保存...",
+    "publish": "发布公告",
+    "empty": "暂无公告。",
+    "expiredPrefix": "到期",
+    "delete": "删除公告"
+  },
+  "announcementDetail": {
+    "home": "首页",
+    "breadcrumb": "公告",
+    "subtitle": "家族公告",
+    "pinned": "置顶",
+    "expired": "已过期",
+    "contentInfo": "公告内容",
+    "title": "标题",
+    "content": "内容",
+    "emptyContent": "没有内容",
+    "additionalInfo": "附加信息",
+    "author": "发布者",
+    "system": "系统",
+    "postedAt": "发布时间",
+    "expiresAt": "到期时间",
+    "updatedAt": "最后更新",
+    "systemInfo": "系统信息",
+    "id": "公告 ID"
+  },
   "admin": {
     "approvals": {
       "approved": "账户已审核通过。",
@@ -1290,30 +1998,44 @@
       }
     },
     "aiChat": {
-      "actions": { "save": "保存设置", "testConnection": "测试连接" },
+      "actions": {
+        "save": "保存设置",
+        "testConnection": "测试连接"
+      },
       "apiKey": {
         "hide": "隐藏 API 密钥",
         "keepExisting": "（留空以保留现有密钥）",
         "label": "API 密钥",
         "show": "显示 API 密钥"
       },
-      "baseUrl": { "label": "基础 URL" },
+      "baseUrl": {
+        "label": "基础 URL"
+      },
       "enable": "启用 AI 聊天",
       "errors": {
         "connectionFailed": "连接失败。",
         "saveFailed": "无法保存设置。",
         "testFailed": "无法测试连接。"
       },
-      "model": { "label": "模型" },
+      "model": {
+        "label": "模型"
+      },
       "provider": {
         "label": "提供商",
-        "options": { "anthropic": "Anthropic", "custom": "自定义", "openai": "OpenAI", "openrouter": "OpenRouter" }
+        "options": {
+          "anthropic": "Anthropic",
+          "custom": "自定义",
+          "openai": "OpenAI",
+          "openrouter": "OpenRouter"
+        }
       },
       "status": {
         "configured": "已配置（{hint}）",
         "notConfigured": "尚未配置"
       },
-      "success": { "connection": "连接成功。" },
+      "success": {
+        "connection": "连接成功。"
+      },
       "title": "AI 聊天设置"
     },
     "analytics": {
@@ -1378,7 +2100,11 @@
       "restore": "恢复",
       "suspend": "暂停",
       "yes": "是",
-      "status": { "active": "已启用", "deleted": "已删除", "suspended": "已暂停" },
+      "status": {
+        "active": "已启用",
+        "deleted": "已删除",
+        "suspended": "已暂停"
+      },
       "columns": {
         "actions": "操作",
         "created": "创建时间",
@@ -1399,9 +2125,25 @@
       "registered": "已注册 {count} 个机器人",
       "retry": "重试",
       "title": "机器人管理",
-      "columns": { "branch": "支系", "created": "创建时间", "failures": "失败次数", "platform": "平台", "status": "状态", "toggle": "切换" },
-      "failureColumns": { "error": "错误", "eventType": "事件类型", "failedAt": "失败时间", "id": "ID", "retry": "重试" },
-      "status": { "active": "已启用", "inactive": "已停用" }
+      "columns": {
+        "branch": "支系",
+        "created": "创建时间",
+        "failures": "失败次数",
+        "platform": "平台",
+        "status": "状态",
+        "toggle": "切换"
+      },
+      "failureColumns": {
+        "error": "错误",
+        "eventType": "事件类型",
+        "failedAt": "失败时间",
+        "id": "ID",
+        "retry": "重试"
+      },
+      "status": {
+        "active": "已启用",
+        "inactive": "已停用"
+      }
     },
     "botDetail": {
       "active": "已启用",
@@ -1418,8 +2160,16 @@
       "title": "机器人详情",
       "usingSystemKey": "正在使用系统密钥",
       "viewBranch": "查看支系",
-      "breadcrumb": { "admin": "管理", "bots": "机器人" },
-      "sections": { "ai": "AI 设置", "general": "基本信息", "security": "安全", "system": "系统信息" },
+      "breadcrumb": {
+        "admin": "管理",
+        "bots": "机器人"
+      },
+      "sections": {
+        "ai": "AI 设置",
+        "general": "基本信息",
+        "security": "安全",
+        "system": "系统信息"
+      },
       "fields": {
         "aiApiKey": "AI API 密钥",
         "aiBaseUrl": "AI 基础 URL",
@@ -1457,7 +2207,10 @@
       "familyIdPlaceholder": "家族 ID",
       "loading": "加载中…",
       "namePlaceholder": "密钥名称（可选）",
-      "status": { "active": "已启用", "inactive": "已禁用" },
+      "status": {
+        "active": "已启用",
+        "inactive": "已禁用"
+      },
       "title": "API 密钥管理"
     },
     "bot": {
@@ -1466,7 +2219,10 @@
         "registerWebhook": "注册 Webhook",
         "updateWebhook": "更新 Webhook"
       },
-      "chatId": { "description": "发送 /start 给机器人以获取聊天 ID。", "label": "聊天 ID" },
+      "chatId": {
+        "description": "发送 /start 给机器人以获取聊天 ID。",
+        "label": "聊天 ID"
+      },
       "commands": {
         "deathAnniversaries": "查看即将到来的忌日",
         "events": "查看即将到来的活动",
@@ -1475,10 +2231,15 @@
         "searchSyntax": "/tim <姓名>",
         "title": "可用命令"
       },
-      "errors": { "unknown": "发生未知错误。" },
+      "errors": {
+        "unknown": "发生未知错误。"
+      },
       "instructions": {
         "securityNote": "请妥善保管机器人令牌，切勿分享给他人。",
-        "step1": { "afterLink": "并创建一个新机器人。", "beforeLink": "在 Telegram 中打开" },
+        "step1": {
+          "afterLink": "并创建一个新机器人。",
+          "beforeLink": "在 Telegram 中打开"
+        },
         "step2": "复制 BotFather 提供的机器人令牌。",
         "step3": {
           "afterSecondLink": "以设置 Webhook。",
@@ -1488,7 +2249,10 @@
         "step4": "在 Telegram 中向您的机器人发送 /start。",
         "title": "设置说明"
       },
-      "status": { "notRegistered": "Webhook 未注册", "registered": "Webhook 已注册" },
+      "status": {
+        "notRegistered": "Webhook 未注册",
+        "registered": "Webhook 已注册"
+      },
       "success": {
         "webhookDeregistered": "Webhook 已取消注册。",
         "webhookRegistered": "Webhook 已为 @{username} 注册。"
@@ -1503,7 +2267,10 @@
       "webhookUrl": "Webhook URL"
     },
     "botAi": {
-      "actions": { "save": "保存", "test": "测试 AI" },
+      "actions": {
+        "save": "保存",
+        "test": "测试 AI"
+      },
       "apiKey": {
         "description": "将安全地加密保存。",
         "getFrom": "获取 API 密钥",
@@ -1511,7 +2278,10 @@
         "label": "API 密钥",
         "show": "显示 API 密钥"
       },
-      "baseUrl": { "description": "仅适用于自定义或兼容 OpenAI 的端点。", "label": "基础 URL" },
+      "baseUrl": {
+        "description": "仅适用于自定义或兼容 OpenAI 的端点。",
+        "label": "基础 URL"
+      },
       "enable": "启用机器人 AI",
       "errors": {
         "apiResponse": "API 返回错误（{status}）：{message}",
@@ -1519,10 +2289,19 @@
         "noResponse": "AI 未返回回复。",
         "saveFailed": "无法保存设置。"
       },
-      "model": { "example": "示例", "label": "模型" },
+      "model": {
+        "example": "示例",
+        "label": "模型"
+      },
       "provider": {
         "label": "提供商",
-        "options": { "anthropic": "Anthropic", "custom": "自定义", "litellm": "LiteLLM", "openai": "OpenAI", "openrouter": "OpenRouter" }
+        "options": {
+          "anthropic": "Anthropic",
+          "custom": "自定义",
+          "litellm": "LiteLLM",
+          "openai": "OpenAI",
+          "openrouter": "OpenRouter"
+        }
       },
       "success": {
         "saved": "AI 设置已保存。",
@@ -1559,12 +2338,20 @@
     "kinshipTerms": {
       "description": "按地区管理亲属称谓。",
       "title": "亲属称谓设置",
-      "columns": { "female": "女性称谓", "key": "关系", "male": "男性称谓" },
+      "columns": {
+        "female": "女性称谓",
+        "key": "关系",
+        "male": "男性称谓"
+      },
       "femaleTermAria": "编辑 {term} 的女性称谓",
       "instructions": "为每个地区自定义亲属称谓。留空将使用默认称谓。",
       "maleTermAria": "编辑 {term} 的男性称谓",
       "region": "{region} 地区",
-      "regions": { "bac": "北部", "trung": "中部", "nam": "南部" },
+      "regions": {
+        "bac": "北部",
+        "trung": "中部",
+        "nam": "南部"
+      },
       "reset": "恢复默认",
       "resetSuccess": "已恢复该地区的默认称谓。",
       "save": "保存",
@@ -1579,7 +2366,12 @@
       "hideKey": "隐藏 API 密钥",
       "model": "模型",
       "provider": "提供商",
-      "providers": { "anthropic": "Anthropic", "custom": "自定义", "openai": "OpenAI", "openrouter": "OpenRouter" },
+      "providers": {
+        "anthropic": "Anthropic",
+        "custom": "自定义",
+        "openai": "OpenAI",
+        "openrouter": "OpenRouter"
+      },
       "saveFailed": "无法保存设置。",
       "saveSettings": "保存设置",
       "saveSuccess": "设置已保存。",
@@ -1589,9 +2381,28 @@
     "privacy": {
       "description": "控制家族资料字段的可见性。",
       "title": "隐私设置",
-      "columns": { "field": "字段", "visibility": "可见性" },
-      "fields": { "address": "地址", "avatar": "头像", "birth_date": "出生日期", "death_date": "逝世日期", "email": "邮箱", "full_name": "姓名", "gender": "性别", "occupation": "职业", "phone": "电话号码" },
-      "levels": { "admin": "管理员", "masked": "部分隐藏", "members": "成员", "private": "私密", "public": "公开" },
+      "columns": {
+        "field": "字段",
+        "visibility": "可见性"
+      },
+      "fields": {
+        "address": "地址",
+        "avatar": "头像",
+        "birth_date": "出生日期",
+        "death_date": "逝世日期",
+        "email": "邮箱",
+        "full_name": "姓名",
+        "gender": "性别",
+        "occupation": "职业",
+        "phone": "电话号码"
+      },
+      "levels": {
+        "admin": "管理员",
+        "masked": "部分隐藏",
+        "members": "成员",
+        "private": "私密",
+        "public": "公开"
+      },
       "save": "保存隐私设置",
       "saveError": "无法保存隐私设置。",
       "saveSuccess": "隐私设置已保存。",
@@ -1611,7 +2422,11 @@
       "statusLabel": "状态",
       "title": "提醒日志",
       "type": "类型",
-      "status": { "failed": "失败", "pending": "待处理", "sent": "已发送" }
+      "status": {
+        "failed": "失败",
+        "pending": "待处理",
+        "sent": "已发送"
+      }
     },
     "reminderLogDetail": {
       "days": "提前 {count} 天",
@@ -1619,8 +2434,17 @@
       "description": "查看提醒发送记录详情。",
       "resend": "重新发送",
       "title": "提醒记录 {id}",
-      "breadcrumb": { "admin": "管理", "detail": "详情", "reminders": "提醒日志" },
-      "sections": { "bot": "机器人", "reminder": "提醒信息", "status": "发送状态", "subject": "关联对象" },
+      "breadcrumb": {
+        "admin": "管理",
+        "detail": "详情",
+        "reminders": "提醒日志"
+      },
+      "sections": {
+        "bot": "机器人",
+        "reminder": "提醒信息",
+        "status": "发送状态",
+        "subject": "关联对象"
+      },
       "fields": {
         "active": "已启用",
         "botId": "机器人 ID",
@@ -1669,8 +2493,18 @@
       "resetQuota": "重置配额",
       "resetSuccess": "配额已重置。",
       "unlimitedAiRequests": "无限 AI 请求",
-      "plans": { "free": "免费", "basic": "基础版", "pro": "专业版", "enterprise": "企业版" },
-      "prices": { "free": "免费", "basic": "每月 99,000 ₫", "pro": "每月 299,000 ₫", "enterprise": "联系我们" },
+      "plans": {
+        "free": "免费",
+        "basic": "基础版",
+        "pro": "专业版",
+        "enterprise": "企业版"
+      },
+      "prices": {
+        "free": "免费",
+        "basic": "每月 99,000 ₫",
+        "pro": "每月 299,000 ₫",
+        "enterprise": "联系我们"
+      },
       "features": {
         "basicGenealogy": "基础家谱功能",
         "upTo50Members": "最多 50 位成员",
@@ -1695,7 +2529,12 @@
       "description": "查看订阅和配额重置历史。",
       "noResets": "暂无配额重置记录。",
       "resetHistory": "配额重置历史",
-      "columns": { "plan": "套餐", "quotaAtReset": "重置时的配额", "resetAt": "重置时间", "resetBy": "重置人" }
+      "columns": {
+        "plan": "套餐",
+        "quotaAtReset": "重置时的配额",
+        "resetAt": "重置时间",
+        "resetBy": "重置人"
+      }
     },
     "subscriptionDetail": {
       "active": "已启用",
@@ -1708,9 +2547,25 @@
       "resetAt": "重置时间：{date}",
       "title": "订阅 {id}",
       "updatePlan": "更新套餐",
-      "breadcrumb": { "admin": "管理", "detail": "详情", "subscriptions": "订阅" },
-      "sections": { "aiQuota": "AI 配额", "general": "基本信息", "resetHistory": "重置历史" },
-      "fields": { "createdAt": "创建时间", "expiresAt": "到期时间", "limit": "限制", "planType": "套餐类型", "progress": "使用进度", "status": "状态", "used": "已使用" }
+      "breadcrumb": {
+        "admin": "管理",
+        "detail": "详情",
+        "subscriptions": "订阅"
+      },
+      "sections": {
+        "aiQuota": "AI 配额",
+        "general": "基本信息",
+        "resetHistory": "重置历史"
+      },
+      "fields": {
+        "createdAt": "创建时间",
+        "expiresAt": "到期时间",
+        "limit": "限制",
+        "planType": "套餐类型",
+        "progress": "使用进度",
+        "status": "状态",
+        "used": "已使用"
+      }
     },
     "systemSettings": {
       "communityDescriptionPrefix": "在公开社区页面显示此家族",
@@ -1724,8 +2579,15 @@
       "save": "保存设置",
       "saveSuccess": "系统设置已保存。",
       "saving": "保存中…",
-      "plans": { "free": "免费版", "pro": "专业版", "enterprise": "企业版" },
-      "tabs": { "community": "社区", "limits": "限制" },
+      "plans": {
+        "free": "免费版",
+        "pro": "专业版",
+        "enterprise": "企业版"
+      },
+      "tabs": {
+        "community": "社区",
+        "limits": "限制"
+      },
       "description": "配置全平台设置和订阅限制。",
       "title": "系统设置",
       "unlimitedPlaceholder": "无限制"
@@ -1763,7 +2625,13 @@
       "cannotChangeOwnStatus": "不能更改自己的状态",
       "clickToApprove": "点击通过",
       "clickToLock": "点击锁定",
-      "columns": { "actions": "操作", "joined": "加入时间", "nameEmail": "姓名 / 邮箱", "role": "角色", "status": "状态" },
+      "columns": {
+        "actions": "操作",
+        "joined": "加入时间",
+        "nameEmail": "姓名 / 邮箱",
+        "role": "角色",
+        "status": "状态"
+      },
       "create": {
         "button": "创建用户",
         "cancel": "取消",
@@ -1799,14 +2667,26 @@
       "passwordPlaceholder": "输入密码",
       "pending": "待审核",
       "role": "角色",
-      "roles": { "admin": "管理员", "editor": "编辑者", "member": "成员" },
+      "roles": {
+        "admin": "管理员",
+        "editor": "编辑者",
+        "member": "成员"
+      },
       "roleUpdateError": "无法更新用户角色。",
       "roleUpdateSuccess": "用户角色已更新。",
       "lockSuccess": "用户状态已更新。",
       "setRole": "设为 {role}",
       "statusLabel": "状态",
-      "status": { "active": "已启用", "blocked": "已封锁", "pending": "待审核" },
-      "tabs": { "all": "全部", "blocked": "已封锁", "pending": "待审核" },
+      "status": {
+        "active": "已启用",
+        "blocked": "已封锁",
+        "pending": "待审核"
+      },
+      "tabs": {
+        "all": "全部",
+        "blocked": "已封锁",
+        "pending": "待审核"
+      },
       "title": "用户管理",
       "statusUpdateError": "无法更新用户状态。",
       "unblock": "解除封锁",
@@ -1814,11 +2694,25 @@
       "you": "您"
     },
     "zalo": {
-      "accessToken": { "hide": "隐藏访问令牌", "label": "访问令牌", "placeholder": "输入 Zalo OA 访问令牌", "show": "显示访问令牌" },
-      "actions": { "copied": "已复制", "copy": "复制", "save": "保存设置" },
-      "chatId": { "label": "聊天 ID", "placeholder": "输入测试聊天 ID" },
+      "accessToken": {
+        "hide": "隐藏访问令牌",
+        "label": "访问令牌",
+        "placeholder": "输入 Zalo OA 访问令牌",
+        "show": "显示访问令牌"
+      },
+      "actions": {
+        "copied": "已复制",
+        "copy": "复制",
+        "save": "保存设置"
+      },
+      "chatId": {
+        "label": "聊天 ID",
+        "placeholder": "输入测试聊天 ID"
+      },
       "developerPortal": "打开 Zalo 开发者门户",
-      "errors": { "unknown": "发生未知错误。" },
+      "errors": {
+        "unknown": "发生未知错误。"
+      },
       "notes": {
         "appId": "在 Zalo Developer 中配置 OA 应用 ID。",
         "followOnly": "只能向关注 OA 的用户发送消息。",
@@ -1826,24 +2720,171 @@
         "title": "重要说明",
         "tokenRefresh": "访问令牌会过期，需要定期刷新。"
       },
-      "oaId": { "label": "OA ID", "placeholder": "输入 Zalo OA ID" },
-      "success": { "saved": "Zalo 设置已保存。" },
+      "oaId": {
+        "label": "OA ID",
+        "placeholder": "输入 Zalo OA ID"
+      },
+      "success": {
+        "saved": "Zalo 设置已保存。"
+      },
       "title": "Zalo OA 设置",
       "webhookHelp": "将此 URL 复制到 Zalo Developer Portal 的 Webhook 配置中。",
       "webhookUrl": "Webhook URL"
     }
   },
   "kinship": {
-    "title": "亲属称谓查询", "loading": "正在加载数据...", "retry": "重试", "description": "选择两位成员以自动计算亲属称谓", "personA": "成员 A", "personB": "成员 B", "swap": "交换", "selectTwo": "选择两位成员以计算关系", "selectDifferent": "请选择两位不同的人。", "callsRelation": "{caller} 称呼 {callee} 为", "pathAnalysis": "关系路径分析", "disclaimer": "* 准确称谓取决于性别、出生顺序以及父系或母系。", "hideGuide": "隐藏指南", "showGuide": "使用指南与称谓表", "generationShort": "第{generation}代",
-    "selector": { "placeholder": "选择成员...", "searchAria": "搜索成员以计算亲属关系", "searchPlaceholder": "按姓名搜索...", "noResults": "未找到结果" },
-    "guide": { "howItWorks": "工作原理", "dataRequirements": "获得准确结果的数据要求", "steps": { "1": "系统根据所有血缘和婚姻关系构建家谱图。", "2": "系统查找最近共同祖先（LCA）以确定代际距离。", "3": "系统根据分支点祖先的性别确定父系或母系。", "4": "系统比较共同祖先各分支的长幼顺序来确定关系。", "5": "系统查阅包含婚姻关系的详细亲属称谓表。" }, "requirements": { "parentChild": "请完整录入父母子女和婚姻关系。", "gender": "需要准确的性别信息以区分亲属称谓。", "birthOrder": "出生顺序是确定家族长幼的重要依据。" } },
-    "reference": { "title": "亲属称谓参考", "parent": { "relation": "父母", "description": "直系上一代", "example": "父亲、母亲..." }, "grandparent": { "relation": "祖父母", "description": "直系上两代", "example": "祖父母、外祖父母..." }, "ancestor": { "relation": "曾祖辈及以上", "description": "三代或以上", "example": "曾祖父母..." }, "descendant": { "relation": "子女与后代", "description": "直系后代", "example": "子女、孙辈..." }, "cousin": { "relation": "堂表兄弟姐妹", "description": "同辈不同支系", "example": "取决于父母支系的长幼顺序" }, "paternalAuntUncle": { "relation": "父系姑叔伯", "description": "父亲的兄弟姐妹", "example": "伯父、叔父、姑母" }, "maternalAuntUncle": { "relation": "母系舅姨", "description": "母亲的兄弟姐妹", "example": "舅舅、阿姨" }, "inLaw": { "relation": "姻亲", "description": "姑叔伯舅姨的配偶", "example": "姻亲长辈" } }
+    "title": "亲属称谓查询",
+    "loading": "正在加载数据...",
+    "retry": "重试",
+    "description": "选择两位成员以自动计算亲属称谓",
+    "personA": "成员 A",
+    "personB": "成员 B",
+    "swap": "交换",
+    "selectTwo": "选择两位成员以计算关系",
+    "selectDifferent": "请选择两位不同的人。",
+    "callsRelation": "{caller} 称呼 {callee} 为",
+    "pathAnalysis": "关系路径分析",
+    "disclaimer": "* 准确称谓取决于性别、出生顺序以及父系或母系。",
+    "hideGuide": "隐藏指南",
+    "showGuide": "使用指南与称谓表",
+    "generationShort": "第{generation}代",
+    "selector": {
+      "placeholder": "选择成员...",
+      "searchAria": "搜索成员以计算亲属关系",
+      "searchPlaceholder": "按姓名搜索...",
+      "noResults": "未找到结果"
+    },
+    "guide": {
+      "howItWorks": "工作原理",
+      "dataRequirements": "获得准确结果的数据要求",
+      "steps": {
+        "1": "系统根据所有血缘和婚姻关系构建家谱图。",
+        "2": "系统查找最近共同祖先（LCA）以确定代际距离。",
+        "3": "系统根据分支点祖先的性别确定父系或母系。",
+        "4": "系统比较共同祖先各分支的长幼顺序来确定关系。",
+        "5": "系统查阅包含婚姻关系的详细亲属称谓表。"
+      },
+      "requirements": {
+        "parentChild": "请完整录入父母子女和婚姻关系。",
+        "gender": "需要准确的性别信息以区分亲属称谓。",
+        "birthOrder": "出生顺序是确定家族长幼的重要依据。"
+      }
+    },
+    "reference": {
+      "title": "亲属称谓参考",
+      "parent": {
+        "relation": "父母",
+        "description": "直系上一代",
+        "example": "父亲、母亲..."
+      },
+      "grandparent": {
+        "relation": "祖父母",
+        "description": "直系上两代",
+        "example": "祖父母、外祖父母..."
+      },
+      "ancestor": {
+        "relation": "曾祖辈及以上",
+        "description": "三代或以上",
+        "example": "曾祖父母..."
+      },
+      "descendant": {
+        "relation": "子女与后代",
+        "description": "直系后代",
+        "example": "子女、孙辈..."
+      },
+      "cousin": {
+        "relation": "堂表兄弟姐妹",
+        "description": "同辈不同支系",
+        "example": "取决于父母支系的长幼顺序"
+      },
+      "paternalAuntUncle": {
+        "relation": "父系姑叔伯",
+        "description": "父亲的兄弟姐妹",
+        "example": "伯父、叔父、姑母"
+      },
+      "maternalAuntUncle": {
+        "relation": "母系舅姨",
+        "description": "母亲的兄弟姐妹",
+        "example": "舅舅、阿姨"
+      },
+      "inLaw": {
+        "relation": "姻亲",
+        "description": "姑叔伯舅姨的配偶",
+        "example": "姻亲长辈"
+      }
+    }
   },
   "lineage": {
-    "title": "家谱顺序", "loading": "正在加载家谱数据...", "retry": "重试", "adminRequired": "需要管理员权限才能访问此页面。", "description": "自动计算并更新所有成员的世代和出生顺序。应用前请先查看预览。", "calculationError": "计算失败。", "updateError": "无法更新数据。", "computing": "正在计算...", "compute": "计算", "applying": "正在更新...", "apply": "应用（{count} 项变更）", "applySuccess": "已成功应用 {count} 项变更。请重新加载页面查看结果。", "membersWillUpdate": "位成员将被更新", "total": "总计", "updated": "已更新", "unchanged": "未变更", "collapse": "收起", "showAll": "查看全部 {count} 位成员", "generation": { "title": "世代", "description": "从没有父母信息的根祖先开始使用 BFS。根祖先为第 1 代，子女为第 2 代，依此类推；姻亲继承其配偶的世代。" }, "birthOrder": { "title": "出生顺序", "description": "同一父母的兄弟姐妹按出生年份排序，并赋予 1、2、3 等顺序；姻亲不计入。" }, "table": { "name": "姓名", "generation": "世代（旧 → 新）", "birthOrder": "出生顺序（旧 → 新）", "status": "状态" }
+    "title": "家谱顺序",
+    "loading": "正在加载家谱数据...",
+    "retry": "重试",
+    "adminRequired": "需要管理员权限才能访问此页面。",
+    "description": "自动计算并更新所有成员的世代和出生顺序。应用前请先查看预览。",
+    "calculationError": "计算失败。",
+    "updateError": "无法更新数据。",
+    "computing": "正在计算...",
+    "compute": "计算",
+    "applying": "正在更新...",
+    "apply": "应用（{count} 项变更）",
+    "applySuccess": "已成功应用 {count} 项变更。请重新加载页面查看结果。",
+    "membersWillUpdate": "位成员将被更新",
+    "total": "总计",
+    "updated": "已更新",
+    "unchanged": "未变更",
+    "collapse": "收起",
+    "showAll": "查看全部 {count} 位成员",
+    "generation": {
+      "title": "世代",
+      "description": "从没有父母信息的根祖先开始使用 BFS。根祖先为第 1 代，子女为第 2 代，依此类推；姻亲继承其配偶的世代。"
+    },
+    "birthOrder": {
+      "title": "出生顺序",
+      "description": "同一父母的兄弟姐妹按出生年份排序，并赋予 1、2、3 等顺序；姻亲不计入。"
+    },
+    "table": {
+      "name": "姓名",
+      "generation": "世代（旧 → 新）",
+      "birthOrder": "出生顺序（旧 → 新）",
+      "status": "状态"
+    }
   },
   "tree": {
-    "empty": "家谱为空", "noData": "未找到数据。", "collapse": "收起", "expand": "展开", "generation": "第 {generation} 代", "generationShort": "第{generation}代", "spouse": { "male": "丈夫", "female": "妻子" }, "inLaw": { "male": "女婿", "female": "儿媳", "other": "客人" }, "toolbar": { "display": "显示", "displayOptions": "显示", "minimal": "精简", "verticalName": "竖排姓名", "dataFilters": "数据筛选", "hideInLawMale": "隐藏女婿", "hideInLawFemale": "隐藏儿媳", "hideMale": "隐藏男性", "hideFemale": "隐藏女性", "maleOnlyHint": "仅显示家族中的男性成员", "zoomOut": "缩小", "resetZoom": "重置", "zoomIn": "放大", "print": "打印家谱", "printShort": "打印", "collapse": "收起", "expand": "展开", "collapseAll": "全部收起", "expandAll": "全部展开" }
+    "empty": "家谱为空",
+    "noData": "未找到数据。",
+    "collapse": "收起",
+    "expand": "展开",
+    "generation": "第 {generation} 代",
+    "generationShort": "第{generation}代",
+    "spouse": {
+      "male": "丈夫",
+      "female": "妻子"
+    },
+    "inLaw": {
+      "male": "女婿",
+      "female": "儿媳",
+      "other": "客人"
+    },
+    "toolbar": {
+      "display": "显示",
+      "displayOptions": "显示",
+      "minimal": "精简",
+      "verticalName": "竖排姓名",
+      "dataFilters": "数据筛选",
+      "hideInLawMale": "隐藏女婿",
+      "hideInLawFemale": "隐藏儿媳",
+      "hideMale": "隐藏男性",
+      "hideFemale": "隐藏女性",
+      "maleOnlyHint": "仅显示家族中的男性成员",
+      "zoomOut": "缩小",
+      "resetZoom": "重置",
+      "zoomIn": "放大",
+      "print": "打印家谱",
+      "printShort": "打印",
+      "collapse": "收起",
+      "expand": "展开",
+      "collapseAll": "全部收起",
+      "expandAll": "全部展开"
+    }
   },
   "featureUi": {
     "panoramaLoading": "正在加载 360° 全景图...",

@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
     // Fetch user profile with role
     const { data: profile, error: profileError } = await db
       .from("profiles")
-      .select("id, role, is_active, account_status")
+      .select("id, role, is_active, account_status, linked_person_id")
       .eq("id", userId)
       .single();
 
@@ -254,6 +254,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Derive full_name from linked_person (if any)
+    let full_name: string | null = null;
+    if (profile.linked_person_id) {
+      const { data: person } = await db
+        .from("persons")
+        .select("full_name")
+        .eq("id", profile.linked_person_id)
+        .single();
+      full_name = person?.full_name ?? null;
+    }
+
     // Return token response
     return NextResponse.json(
       {
@@ -263,8 +274,8 @@ export async function POST(request: NextRequest) {
         token_type: "Bearer",
         user_id: userId,
         user_role: userRole,
-        user_email: profile.email,
-        user_name: profile.full_name,
+        user_email: authResult.user?.email ?? null,
+        user_name: full_name,
       },
       {
         status: 200,

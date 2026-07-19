@@ -11,6 +11,9 @@ export async function OPTIONS(request: NextRequest) {
 /**
  * GET /api/v1/auth/me
  * Returns the current authenticated user's profile.
+ *
+ * Profile fields live in `profiles` table; email lives in `auth_users`.
+ * full_name and avatar_url are derived from linked_person → persons, or null.
  */
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request);
@@ -23,20 +26,44 @@ export async function GET(request: NextRequest) {
 
   try {
     const db = getDb();
-    const { data: profile, error } = await db
+
+    // 1. Fetch profile (only columns that exist in Prisma Profile model)
+    const { data: profile, error: profileError } = await db
       .from("profiles")
-      .select("id, email, full_name, role, is_active, account_status, avatar_url, phone, created_at, updated_at")
+      .select("id, role, is_active, account_status, phone_number, linked_person_id, onboarding_completed, created_at, updated_at")
       .eq("id", auth.userId)
       .single();
 
-    if (error || !profile) {
+    if (profileError || !profile) {
       return NextResponse.json(
         { error: "Profile not found", code: "PROFILE_NOT_FOUND" },
         { status: 404, headers: getCorsHeaders(request, "GET, OPTIONS") }
       );
     }
 
-    // Fetch family memberships
+    // 2. Fetch email from auth_users
+    const { data: authUser } = await db
+      .from("auth_users")
+      .select("email")
+      .eq("id", auth.userId)
+      .single();
+
+    // 3. Derive full_name + avatar from linked_person (if any)
+    let full_name: string | null = null;
+    let avatar_url: string | null = null;
+    if (profile.linked_person_id) {
+      const { data: person } = await db
+        .from("persons")
+        .select("full_name, avatar_url")
+        .eq("id", profile.linked_person_id)
+        .single();
+      if (person) {
+        full_name = person.full_name ?? null;
+        avatar_url = person.avatar_url ?? null;
+      }
+    }
+
+    // 4. Fetch family memberships
     const { data: memberships } = await db
       .from("family_members")
       .select("family_id, role, joined_at")
@@ -47,13 +74,13 @@ export async function GET(request: NextRequest) {
       {
         user: {
           id: profile.id,
-          email: profile.email,
-          full_name: profile.full_name,
+          email: authUser?.email ?? null,
+          full_name,
           role: profile.role || "member",
           is_active: profile.is_active,
           account_status: profile.account_status,
-          avatar_url: profile.avatar_url,
-          phone: profile.phone,
+          avatar_url,
+          phone: profile.phone_number ?? null,
           created_at: profile.created_at,
           updated_at: profile.updated_at,
         },

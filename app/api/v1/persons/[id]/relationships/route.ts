@@ -1,26 +1,32 @@
+import { NextRequest } from "next/server";
 import { validateApiKey } from "@/utils/validateApiKey";
+import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
-function jsonResponse(request: Request, data: unknown, status = 200) {
+function jsonResponse(request: NextRequest, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-function errorResponse(request: Request, error: string, code: string, status: number) {
+function errorResponse(request: NextRequest, error: string, code: string, status: number) {
   return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-export async function OPTIONS(request: Request) {
+export async function OPTIONS(request: NextRequest) {
   return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await validateApiKey(request);
-  if (!auth.valid) {
-    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  // Support both API key and JWT auth
+  const apiKeyAuth = await validateApiKey(request);
+  if (!apiKeyAuth.valid) {
+    const auth = await verifyAuth(request);
+    if (!auth.valid) {
+      return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    }
   }
 
   try {
@@ -113,7 +119,7 @@ export async function GET(
            person_a_data:persons!person_a(id, full_name, gender),
            person_b_data:persons!person_b(id, full_name, gender)`
         )
-        .eq("type", "marriage")
+        .eq("type", "spouse")
         .or(
           `person_a.in.(${childrenIds.join(",")}),person_b.in.(${childrenIds.join(",")})`
         )

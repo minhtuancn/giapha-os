@@ -38,7 +38,7 @@ export async function GET(
       .from("relationships")
       .select(
         `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year,
-         target:persons!person_b(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
+          personB:persons!person_b(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
       )
       .eq("person_a", id)
       .execute();
@@ -47,7 +47,7 @@ export async function GET(
       .from("relationships")
       .select(
         `id, type, person_a, person_b, note, marriage_order, marriage_start_year, marriage_end_year,
-         target:persons!person_a(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
+         personA:persons!person_a(id, full_name, gender, generation, avatar_url, birth_year, is_in_law)`
       )
       .eq("person_b", id)
       .execute();
@@ -74,7 +74,7 @@ export async function GET(
         id: r.id,
         type: r.type,
         direction,
-        targetPerson: r.target,
+        targetPerson: r.personB,
         note: r.note,
         marriage_order: isSpouse ? r.marriage_order : undefined,
         marriage_start_year: isSpouse ? r.marriage_start_year : undefined,
@@ -98,7 +98,7 @@ export async function GET(
         id: r.id,
         type: r.type,
         direction,
-        targetPerson: r.target,
+        targetPerson: r.personA,
         note: r.note,
         marriage_order: isSpouse2 ? r.marriage_order : undefined,
         marriage_start_year: isSpouse2 ? r.marriage_start_year : undefined,

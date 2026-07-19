@@ -30,10 +30,12 @@ export function DashboardProvider({ children, initialRootId }: { children: React
   const [showAvatar, setShowAvatar] = useState<boolean>(true);
   const [verticalName, setVerticalName] = useState<boolean>(false);
   const [view, setViewState] = useState<ViewMode>("list");
-  const [rootId, setRootIdState] = useState<string | null>(null);
+  // Initialize rootId directly from the initialRootId prop so a deferred
+  // initialRootId (set after members finish fetching) is picked up on mount.
+  const [rootId, setRootIdState] = useState<string | null>(initialRootId ?? null);
 
-  // Initialize from URL once on mount (or when searchParams actually change from server init)
-  // We use a ref or just simple effect
+  // Initialize URL params (avatar, view, memberModalId) once on mount.
+  // rootId sync is handled by the dedicated effect below.
   useEffect(() => {
     const avatarParam = searchParams.get("avatar");
     setShowAvatar(avatarParam !== "hide");
@@ -41,11 +43,10 @@ export function DashboardProvider({ children, initialRootId }: { children: React
     const viewParam = searchParams.get("view") as ViewMode;
     if (viewParam) setViewState(viewParam);
 
+    // URL rootId takes priority over initialRootId when present
     const rootIdParam = searchParams.get("rootId");
     if (rootIdParam) {
       setRootIdState(rootIdParam);
-    } else if (initialRootId) {
-      setRootIdState(initialRootId);
     }
 
     // We intentionally ignore memberModalId in the Next.js router loop
@@ -60,6 +61,15 @@ export function DashboardProvider({ children, initialRootId }: { children: React
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Sync rootId from initialRootId when it changes (e.g. members fetch completes).
+  // Only set if we don't already have a rootId, so we never override the user's
+  // RootSelector choice.
+  useEffect(() => {
+    if (initialRootId && !rootId) {
+      setRootIdState(initialRootId);
+    }
+  }, [initialRootId, rootId]);
 
   // Sync to URL silently
   const updateModalId = (id: string | null) => {

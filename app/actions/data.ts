@@ -481,7 +481,7 @@ export async function exportData(
       exportRels
         .filter(
           (r) =>
-            (r.type === "biological_child" || r.type === "adopted_child") &&
+            (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child") &&
             r.person_a === parentId,
         )
         .forEach((r) => {
@@ -499,7 +499,7 @@ export async function exportData(
       exportRels
         .filter(
           (r) =>
-            r.type === "marriage" &&
+            (r.type === "marriage" || r.type === "spouse") &&
             (r.person_a === personId || r.person_b === personId),
         )
         .forEach((r) => {

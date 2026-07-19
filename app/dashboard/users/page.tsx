@@ -24,14 +24,15 @@ export default function AdminUsersPage() {
         setError(null);
 
         // Check admin status
-        const meRes = await apiClient.get("/api/v1/me");
-        const userRole = (meRes.data as any)?.profile?.role;
+        const meRes = await apiClient.get("/api/v1/auth/me");
+        const user = (meRes.data as any)?.user;
+        const userRole = user?.role;
         if (userRole !== "admin") {
           router.push("/dashboard");
           return;
         }
         setIsAdmin(true);
-        setCurrentUserId((meRes.data as any)?.profile?.id ?? "");
+        setCurrentUserId(user?.id ?? "");
 
         // Fetch all users, persons, and profiles in parallel
         const [usersRes, personsRes, profilesRes] = await Promise.all([

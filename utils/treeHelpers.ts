@@ -32,7 +32,7 @@ export function buildAdjacencyLists(
   const children = new Map<string, Person[]>();
 
   relationships.forEach((r) => {
-    if (r.type === "marriage") {
+    if (r.type === "marriage" || r.type === "spouse") {
       if (!spouses.has(r.person_a)) spouses.set(r.person_a, []);
       if (!spouses.has(r.person_b)) spouses.set(r.person_b, []);
 
@@ -41,7 +41,7 @@ export function buildAdjacencyLists(
 
       const pA = personsMap.get(r.person_a);
       if (pA) spouses.get(r.person_b)!.push({ person: pA, note: r.note, marriage_order: r.marriage_order });
-    } else if (r.type === "biological_child" || r.type === "adopted_child") {
+    } else if (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child") {
       if (!children.has(r.person_a)) children.set(r.person_a, []);
       const child = personsMap.get(r.person_b);
       if (child) children.get(r.person_a)!.push(child);

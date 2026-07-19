@@ -37,11 +37,11 @@ export function buildTree(
   const spouseMap = new Map<string, string[]>();
 
   for (const r of relationships) {
-    if (r.type === "biological_child" || r.type === "adopted_child") {
+    if (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child") {
       const children = childrenMap.get(r.person_a) ?? [];
       children.push(r.person_b);
       childrenMap.set(r.person_a, children);
-    } else if (r.type === "marriage") {
+    } else if (r.type === "marriage" || r.type === "spouse") {
       const a = spouseMap.get(r.person_a) ?? [];
       a.push(r.person_b);
       spouseMap.set(r.person_a, a);

@@ -55,46 +55,48 @@ export async function GET(
     // Process relationships where this person is A
     (relsA || []).forEach((r) => {
       let direction: string = "spouse";
-      if (r.type === "marriage") direction = "spouse";
-      else if (r.type === "biological_child" || r.type === "adopted_child")
+      if (r.type === "marriage" || r.type === "spouse") direction = "spouse";
+      else if (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child")
         direction = "child";
       else if (r.type === "step_parent") direction = "step_child";
       else if (r.type === "sibling") direction = "sibling";
       else if (r.type === "half_sibling") direction = "half_sibling";
       else if (r.type === "godparent") direction = "godchild";
 
+      const isSpouse = r.type === "marriage" || r.type === "spouse";
       formattedRels.push({
         id: r.id,
         type: r.type,
         direction,
         targetPerson: r.target,
         note: r.note,
-        marriage_order: r.type === "marriage" ? r.marriage_order : undefined,
-        marriage_start_year: r.type === "marriage" ? r.marriage_start_year : undefined,
-        marriage_end_year: r.type === "marriage" ? r.marriage_end_year : undefined,
+        marriage_order: isSpouse ? r.marriage_order : undefined,
+        marriage_start_year: isSpouse ? r.marriage_start_year : undefined,
+        marriage_end_year: isSpouse ? r.marriage_end_year : undefined,
       });
     });
 
     // Process relationships where this person is B
     (relsB || []).forEach((r) => {
       let direction: string = "spouse";
-      if (r.type === "marriage") direction = "spouse";
-      else if (r.type === "biological_child" || r.type === "adopted_child")
+      if (r.type === "marriage" || r.type === "spouse") direction = "spouse";
+      else if (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child")
         direction = "parent";
       else if (r.type === "step_parent") direction = "step_parent";
       else if (r.type === "sibling") direction = "sibling";
       else if (r.type === "half_sibling") direction = "half_sibling";
       else if (r.type === "godparent") direction = "godparent";
 
+      const isSpouse2 = r.type === "marriage" || r.type === "spouse";
       formattedRels.push({
         id: r.id,
         type: r.type,
         direction,
         targetPerson: r.target,
         note: r.note,
-        marriage_order: r.type === "marriage" ? r.marriage_order : undefined,
-        marriage_start_year: r.type === "marriage" ? r.marriage_start_year : undefined,
-        marriage_end_year: r.type === "marriage" ? r.marriage_end_year : undefined,
+        marriage_order: isSpouse2 ? r.marriage_order : undefined,
+        marriage_start_year: isSpouse2 ? r.marriage_start_year : undefined,
+        marriage_end_year: isSpouse2 ? r.marriage_end_year : undefined,
       });
     });
 

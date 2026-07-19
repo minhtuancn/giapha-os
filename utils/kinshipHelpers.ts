@@ -620,7 +620,7 @@ export function computeKinship(
         personB: r.person_b,
         type: r.type,
       });
-    } else if (r.type === "marriage") {
+    } else if (r.type === "marriage" || r.type === "spouse") {
       const sA = spouseMap.get(r.person_a) ?? [];
       sA.push(r.person_b);
       spouseMap.set(r.person_a, sA);

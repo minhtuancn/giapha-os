@@ -157,9 +157,9 @@ export function exportToGedcom(data: {
 
   // Export Families
   let familyCounter = 1;
-  const marriages = data.relationships.filter((r) => r.type === "marriage");
+  const marriages = data.relationships.filter((r) => r.type === "marriage" || r.type === "spouse");
   const childrenRels = data.relationships.filter(
-    (r) => r.type === "biological_child" || r.type === "adopted_child",
+    (r) => r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
   );
 
   const families: {

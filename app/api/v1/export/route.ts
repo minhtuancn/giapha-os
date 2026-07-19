@@ -51,10 +51,10 @@ export async function GET(req: NextRequest) {
     const spouseMap = new Map<string, string[]>();
     const childrenMap = new Map<string, string[]>();
     for (const r of relationships) {
-      if (r.type === "marriage") {
+      if (r.type === "marriage" || r.type === "spouse") {
         (spouseMap.get(r.person_a) ?? (spouseMap.set(r.person_a, []), spouseMap.get(r.person_a)!)).push(r.person_b);
         (spouseMap.get(r.person_b) ?? (spouseMap.set(r.person_b, []), spouseMap.get(r.person_b)!)).push(r.person_a);
-      } else if (r.type === "biological_child" || r.type === "adopted_child") {
+      } else if (r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child") {
         (childrenMap.get(r.person_a) ?? (childrenMap.set(r.person_a, []), childrenMap.get(r.person_a)!)).push(r.person_b);
       }
     }

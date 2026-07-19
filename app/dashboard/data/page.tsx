@@ -15,8 +15,8 @@ export default function DataManagementPage() {
   useEffect(() => {
     const checkAdmin = async () => {
       try {
-        const response = await apiClient.get("/api/v1/me");
-        const userRole = (response.data as any)?.profile?.role;
+        const response = await apiClient.get("/api/v1/auth/me");
+        const userRole = (response.data as any)?.user?.role;
         if (userRole !== "admin") {
           router.push("/dashboard");
           return;

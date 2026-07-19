@@ -40,7 +40,7 @@ export default function FamilyTreePage() {
           apiClient.get("/api/v1/persons?limit=10000&order_by=birth_year&order_direction=asc"),
           apiClient.get("/api/v1/relationships?limit=10000"),
           apiClient.get("/api/v1/branches?limit=1000&order_by=display_order"),
-          apiClient.get("/api/v1/me"),
+          apiClient.get("/api/v1/auth/me"),
         ]);
 
         if (personsRes.error) {
@@ -58,7 +58,7 @@ export default function FamilyTreePage() {
         const branchesList = (branchesRes.data as any)?.branches || [];
 
         const meData = meRes.data as any;
-        const profile = meData?.profile;
+        const user = meData?.user;
         const preferences = meData?.preferences;
 
         setPersons(personsList);
@@ -73,12 +73,12 @@ export default function FamilyTreePage() {
         const childIds = new Set(
           relsList
             .filter(
-              (r: any) => r.type === "biological_child" || r.type === "adopted_child",
+              (r: any) => r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
             )
             .map((r: any) => r.person_b),
         );
 
-        let finalId = rootId ?? preferences?.default_root_person_id ?? profile?.linked_person_id ?? undefined;
+        let finalId = rootId ?? preferences?.default_root_person_id ?? user?.linked_person_id ?? undefined;
 
         if (!finalId || !personsMap.has(finalId)) {
           const rootsFallback = personsList.filter((p: any) => !childIds.has(p.id));
@@ -90,7 +90,7 @@ export default function FamilyTreePage() {
         }
 
         setFinalRootId(finalId);
-        setCanEdit(profile?.role === "admin" || profile?.role === "editor");
+        setCanEdit(user?.role === "admin" || user?.role === "editor");
       } catch (err) {
         console.error("Error fetching family tree data:", err);
         setError((err as Error).message || "Failed to load family tree");

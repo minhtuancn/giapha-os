@@ -55,10 +55,13 @@ export function setTokens(accessToken: string, refreshToken: string): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-  // Also set as cookies so Next.js middleware can read them server-side
+  // Also set as cookies so Next.js proxy can read them server-side
+  // SameSite=Lax: allows cookie on top-level navigation (address bar, link clicks)
+  // while still blocking cross-site API/fetch requests (CSRF protection)
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `access_token=${accessToken}; path=/; max-age=3600; SameSite=Strict${secure}`;
-  document.cookie = `refresh_token=${refreshToken}; path=/; max-age=${7 * 24 * 3600}; SameSite=Strict${secure}`;
+  const maxAge7d = 7 * 24 * 3600; // 7 days — matches refresh token lifetime
+  document.cookie = `access_token=${accessToken}; path=/; max-age=${maxAge7d}; SameSite=Lax${secure}`;
+  document.cookie = `refresh_token=${refreshToken}; path=/; max-age=${maxAge7d}; SameSite=Lax${secure}`;
 }
 
 /**

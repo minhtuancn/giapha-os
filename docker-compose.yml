@@ -1,37 +1,4 @@
-# =============================================================================
-# Gia Pha OS — Docker Compose (self-hosted production)
-# =============================================================================
-# Quick start:
-#   cp .env.example .env
-#   # Edit .env with your values
-#   docker compose up -d
-# =============================================================================
-
 services:
-  # ---------------------------------------------------------------------------
-  # Caddy — Reverse proxy + automatic HTTPS (Let's Encrypt)
-  # ---------------------------------------------------------------------------
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    environment:
-      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:?Set CADDY_SITE_ADDRESS to the public DNS hostname, for example genealogy.example.com}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - app
-    networks:
-      - giapha
-
-  # ---------------------------------------------------------------------------
-  # Next.js Application
-  # ---------------------------------------------------------------------------
   app:
     build:
       context: .
@@ -42,43 +9,33 @@ services:
         NEXT_PUBLIC_AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
     restart: unless-stopped
     expose:
-      - "3000"
+    - '3000'
     environment:
       NODE_ENV: production
-      # --- Database (local PostgreSQL) ---
       DATABASE_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-giapha_os}
       DIRECT_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-giapha_os}
       DB_PROVIDER: prisma
-      # --- Auth (local JWT) ---
       AUTH_PROVIDER: local
       JWT_SECRET: ${JWT_SECRET}
       NEXT_PUBLIC_AUTH_PROVIDER: local
-      # --- Storage (MinIO) ---
       STORAGE_PROVIDER: minio
       MINIO_ENDPOINT: minio
-      MINIO_PORT: "9000"
-      MINIO_USE_SSL: "false"
+      MINIO_PORT: '9000'
+      MINIO_USE_SSL: 'false'
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-giapha_minio}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       MINIO_PUBLIC_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}/storage
-      # --- Redis (token revocation + cache) ---
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
-      # --- Application ---
-      SITE_NAME: ${SITE_NAME:-Gia Phả OS}
+      SITE_NAME: "${SITE_NAME:-Gia Ph\u1EA3 OS}"
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
-      # --- Supabase (dummy for self-hosted mode) ---
       NEXT_PUBLIC_SUPABASE_URL: http://not-configured
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: not-configured
-      # --- Security ---
       CRON_SECRET: ${CRON_SECRET}
       API_CORS_ALLOWED_ORIGINS: ${API_CORS_ALLOWED_ORIGINS:-https://giapha.go7s.net}
-      # --- Bots (optional) ---
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       ZALO_OA_SECRET: ${ZALO_OA_SECRET:-}
       ZALO_APP_ID: ${ZALO_APP_ID:-}
-      # --- AI (optional) ---
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      # --- Email (optional) ---
       RESEND_API_KEY: ${RESEND_API_KEY:-}
     depends_on:
       postgres:
@@ -88,11 +45,7 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - giapha
-
-  # ---------------------------------------------------------------------------
-  # Cron — calls self-hosted cron API endpoints daily
-  # ---------------------------------------------------------------------------
+    - giapha
   cron:
     image: alpine:3.20
     restart: unless-stopped
@@ -100,21 +53,14 @@ services:
       CRON_SECRET: ${CRON_SECRET}
       SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
     volumes:
-      - ./scripts/cron-jobs.sh:/cron-jobs.sh:ro
-    entrypoint: >
-      sh -c "
-        echo '0 7 * * * sh /cron-jobs.sh reminders' > /etc/crontabs/root &&
-        echo '0 2 * * * sh /cron-jobs.sh purge-families' >> /etc/crontabs/root &&
-        crond -f -l 6
-      "
+    - ./scripts/cron-jobs.sh:/cron-jobs.sh:ro
+    entrypoint: "sh -c \"\n  echo '0 7 * * * sh /cron-jobs.sh reminders' > /etc/crontabs/root\
+      \ &&\n  echo '0 2 * * * sh /cron-jobs.sh purge-families' >> /etc/crontabs/root\
+      \ &&\n  crond -f -l 6\n\"\n"
     depends_on:
-      - app
+    - app
     networks:
-      - giapha
-
-  # ---------------------------------------------------------------------------
-  # PostgreSQL — primary database
-  # ---------------------------------------------------------------------------
+    - giapha
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -123,83 +69,82 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-giapha}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+    - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-giapha} -d ${POSTGRES_DB:-giapha_os}"]
+      test:
+      - CMD-SHELL
+      - pg_isready -U ${POSTGRES_USER:-giapha} -d ${POSTGRES_DB:-giapha_os}
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - giapha
-
-  # ---------------------------------------------------------------------------
-  # MinIO — S3-compatible object storage
-  # ---------------------------------------------------------------------------
+    - giapha
   minio:
     image: minio/minio:latest
     restart: unless-stopped
     command: server /data --console-address ":9001"
     ports:
-      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+    - 127.0.0.1:${MINIO_PORT:-9000}:9000
     environment:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-giapha_minio}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
     volumes:
-      - minio_data:/data
+    - minio_data:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test:
+      - CMD
+      - mc
+      - ready
+      - local
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - giapha
-
-  # ---------------------------------------------------------------------------
-  # MinIO Init — creates default buckets on first run
-  # ---------------------------------------------------------------------------
+    - giapha
   minio-init:
     image: minio/mc:latest
     depends_on:
       minio:
         condition: service_healthy
-    entrypoint: >
-      sh -c "
-        mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-giapha_minio} ${MINIO_SECRET_KEY} &&
-        mc mb --ignore-existing local/avatars &&
-        mc mb --ignore-existing local/photos &&
-        mc mb --ignore-existing local/documents &&
-        mc mb --ignore-existing local/gallery &&
-        mc anonymous set download local/avatars &&
-        mc anonymous set download local/photos &&
-        mc anonymous set download local/gallery
-      "
+    entrypoint: "sh -c \"\n  mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-giapha_minio}\
+      \ ${MINIO_SECRET_KEY} &&\n  mc mb --ignore-existing local/avatars &&\n  mc mb\
+      \ --ignore-existing local/photos &&\n  mc mb --ignore-existing local/documents\
+      \ &&\n  mc mb --ignore-existing local/gallery &&\n  mc anonymous set download\
+      \ local/avatars &&\n  mc anonymous set download local/photos &&\n  mc anonymous\
+      \ set download local/gallery\n\"\n"
     networks:
-      - giapha
-
-  # ---------------------------------------------------------------------------
-  # Redis — token revocation blacklist (logout) + cache
-  # ---------------------------------------------------------------------------
+    - giapha
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${REDIS_PASSWORD}"]
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+    - --maxmemory
+    - 256mb
+    - --maxmemory-policy
+    - allkeys-lru
+    - --requirepass
+    - ${REDIS_PASSWORD}
     volumes:
-      - redis_data:/data
+    - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      test:
+      - CMD
+      - redis-cli
+      - -a
+      - ${REDIS_PASSWORD}
+      - ping
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - giapha
-
+    - giapha
 volumes:
-  caddy_data:
-  caddy_config:
-  pgdata:
-  minio_data:
-  redis_data:
-
+  pgdata: null
+  minio_data: null
+  redis_data: null
 networks:
   giapha:
     driver: bridge

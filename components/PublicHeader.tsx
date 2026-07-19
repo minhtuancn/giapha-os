@@ -6,7 +6,8 @@ import BrandLogo from "@/components/BrandLogo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Menu, X, LogIn, Info } from "lucide-react";
+import { Menu, X, LogIn, Info, Users } from "lucide-react";
+import { useJWT } from "@/hooks/useJWT";
 
 interface PublicHeaderProps {
   siteName: string;
@@ -15,12 +16,18 @@ interface PublicHeaderProps {
 export default function PublicHeader({ siteName }: PublicHeaderProps) {
   const tNav = useTranslations("nav");
   const tAuth = useTranslations("auth");
+  const { hasValidToken } = useJWT();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const mobileNavRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const mobileNavId = useId();
+
+  useEffect(() => {
+    setIsLoggedIn(hasValidToken());
+  }, [hasValidToken]);
 
   const closeMenu = (restoreFocus = false) => {
     setMenuOpen(false);
@@ -77,10 +84,15 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
     }
   };
 
-  const navLinks = [
-    { href: "/about", label: tNav("about"), icon: Info },
-    { href: "/login", label: tAuth("login"), icon: LogIn, primary: true },
-  ];
+  const navLinks = isLoggedIn
+    ? [
+        { href: "/families", label: tNav("families") || "Gia phả", icon: Users },
+        { href: "/login", label: tAuth("logout") || "Đăng xuất", icon: LogIn },
+      ]
+    : [
+        { href: "/about", label: tNav("about"), icon: Info },
+        { href: "/login", label: tAuth("login"), icon: LogIn, primary: true },
+      ];
 
   return (
     <header

@@ -23,13 +23,13 @@ export const DashboardContext = createContext<DashboardState | undefined>(
   undefined,
 );
 
-export function DashboardProvider({ children, initialRootId }: { children: React.ReactNode; initialRootId?: string | null }) {
+export function DashboardProvider({ children, initialRootId, initialView }: { children: React.ReactNode; initialRootId?: string | null; initialView?: ViewMode }) {
   const searchParams = useSearchParams();
   const [memberModalId, setMemberModalId] = useState<string | null>(null);
   const [showCreateMember, setShowCreateMember] = useState(false);
   const [showAvatar, setShowAvatar] = useState<boolean>(true);
   const [verticalName, setVerticalName] = useState<boolean>(false);
-  const [view, setViewState] = useState<ViewMode>("list");
+  const [view, setViewState] = useState<ViewMode>(initialView ?? "list");
   // Initialize rootId directly from the initialRootId prop so a deferred
   // initialRootId (set after members finish fetching) is picked up on mount.
   const [rootId, setRootIdState] = useState<string | null>(initialRootId ?? null);
@@ -42,6 +42,7 @@ export function DashboardProvider({ children, initialRootId }: { children: React
 
     const viewParam = searchParams.get("view") as ViewMode;
     if (viewParam) setViewState(viewParam);
+    else if (initialView) setViewState(initialView);
 
     // URL rootId takes priority over initialRootId when present
     const rootIdParam = searchParams.get("rootId");

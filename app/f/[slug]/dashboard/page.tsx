@@ -53,7 +53,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
 
   const navItems = [
     { href: `/dashboard/members`, icon: Users, label: 'Thành viên', desc: 'Quản lý nhân vật trong gia phả' },
-    { href: `/dashboard/lineage`, icon: GitMerge, label: 'Cây gia phả', desc: 'Xem cây phả hệ đa thế hệ' },
+    { href: `/f/${slug}/tree`, icon: GitMerge, label: 'Cây gia phả', desc: 'Xem cây phả hệ đa thế hệ' },
     { href: `/dashboard/events`, icon: CalendarDays, label: 'Sự kiện', desc: 'Sinh nhật, ngày giỗ, lễ kỷ niệm' },
     { href: `/dashboard/map`, icon: Map, label: 'Bản đồ mộ phần', desc: 'Vị trí GPS các ngôi mộ' },
     { href: `/dashboard/settings`, icon: Settings, label: 'Cài đặt', desc: 'Bot, thông báo, quyền truy cập' },

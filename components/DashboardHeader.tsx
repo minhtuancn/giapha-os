@@ -20,7 +20,7 @@ export default function DashboardHeader() {
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/80 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-700 shadow-sm transition-all duration-200">
+    <header className="sticky top-0 z-30 glass-panel transition-all duration-300">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-4 sm:gap-3 sm:px-6 lg:px-8">
         <div className="min-w-0 flex items-center gap-4">
           <BrandLogo variant="dashboard" />

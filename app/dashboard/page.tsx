@@ -266,16 +266,17 @@ export default async function DashboardLaunchpad() {
           { label: t("dashboardHome.stats.living"), value: totalLiving, icon: Heart, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-100" },
           { label: t("dashboardHome.stats.deceased"), value: totalDeceased, icon: Flower2, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-100" },
           { label: t("dashboardHome.stats.generations"), value: generations.size, icon: Layers, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
-        ].map((s) => (
+        ].map((s, idx) => (
           <div
             key={s.label}
-            className={`flex flex-col items-center gap-2 p-4 rounded-2xl bg-white border ${s.border} shadow-sm`}
+            className="flex flex-col items-center gap-2 p-4 rounded-2xl glass-panel hover-lift fade-in"
+            style={{ animationDelay: `${idx * 100}ms` }}
           >
             <div className={`p-2 rounded-xl ${s.bg}`}>
               <s.icon className={`size-4 ${s.color}`} />
             </div>
-            <span className="text-2xl font-bold text-stone-800">{s.value}</span>
-            <span className="text-xs text-stone-500 font-medium">{s.label}</span>
+            <span className="text-2xl font-bold text-stone-800 dark:text-stone-100">{s.value}</span>
+            <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">{s.label}</span>
           </div>
         ))}
       </div>
@@ -309,7 +310,8 @@ export default async function DashboardLaunchpad() {
       {/* ── Today's Date & Upcoming Events ─────────────────── */}
       <Link
         href="/dashboard/events"
-        className="group relative block overflow-hidden rounded-3xl bg-white border border-stone-200/60 shadow-sm hover:shadow-stone-100 hover:border-stone-400 mb-10 transition-all duration-300 hover:-translate-y-1"
+        className="group relative block overflow-hidden rounded-3xl glass-panel hover-lift fade-in mb-10"
+        style={{ animationDelay: '400ms' }}
       >
         {/* Subtle background flair */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none opacity-50"></div>
@@ -409,8 +411,8 @@ export default async function DashboardLaunchpad() {
 
       {/* ── Recent Members ────────────────────────────────── */}
       {recentMembers.length > 0 && (
-        <div className="bg-white rounded-2xl border border-stone-200/60 shadow-sm overflow-hidden mb-10">
-          <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div className="glass-panel rounded-2xl overflow-hidden mb-10 fade-in" style={{ animationDelay: '500ms' }}>
+          <div className="px-5 py-4 border-b border-stone-100/50 flex items-center justify-between">
             <h2 className="font-semibold text-stone-800 text-sm flex items-center gap-2">
               <Users className="size-4 text-stone-400" />
               {t("dashboardHome.recentMembers")}
@@ -467,11 +469,12 @@ export default async function DashboardLaunchpad() {
             Chức năng chung
           </h3> */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {publicFeatures.map((feat) => (
+            {publicFeatures.map((feat, idx) => (
               <Link
                 key={feat.href}
                 href={feat.href}
-                className={`group flex flex-col p-6 rounded-2xl bg-white border ${feat.borderColor} ${feat.hoverColor} transition-all duration-300 hover:-translate-y-1 shadow-sm`}
+                className="group flex flex-col p-6 rounded-2xl glass-panel hover-lift fade-in"
+                style={{ animationDelay: `${(idx + 6) * 100}ms` }}
               >
                 <div
                   className={`size-14 rounded-xl flex items-center justify-center mb-5 ${feat.bgColor} transition-colors duration-300 group-hover:bg-white border border-transparent group-hover:${feat.borderColor}`}
@@ -496,11 +499,12 @@ export default async function DashboardLaunchpad() {
               {t("dashboardHome.administration")}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-              {adminFeatures.map((feat) => (
+              {adminFeatures.map((feat, idx) => (
                 <Link
                   key={feat.href}
                   href={feat.href}
-                  className={`group flex flex-col p-6 rounded-2xl bg-white border ${feat.borderColor} ${feat.hoverColor} transition-all duration-300 hover:-translate-y-1 shadow-sm`}
+                  className="group flex flex-col p-6 rounded-2xl glass-panel hover-lift fade-in"
+                  style={{ animationDelay: `${(idx + publicFeatures.length + 6) * 100}ms` }}
                 >
                   <div
                     className={`size-14 rounded-xl flex items-center justify-center mb-5 ${feat.bgColor} transition-colors duration-300 group-hover:bg-white border border-transparent group-hover:${feat.borderColor}`}

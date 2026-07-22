@@ -1,9 +1,10 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import TreeView from '../../src/components/tree/TreeView';
 
 export default function TabIndex() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Home Tab</Text>
+      <TreeView />
     </View>
   );
 }
@@ -11,11 +12,6 @@ export default function TabIndex() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    backgroundColor: '#F3F4F6',
   },
 });

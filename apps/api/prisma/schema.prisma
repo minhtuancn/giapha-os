@@ -177,6 +177,8 @@ model Person {
   event_attendances        FamilyEventAttendee[]
   stories                  Story[]               @relation("person_stories")
   verifications            PersonVerification[]  @relation("person_verifications")
+  source_person_links      FamilyLink[]          @relation("source_person_links")
+  target_person_links      FamilyLink[]          @relation("target_person_links")
   family                   Family?               @relation("family_persons", fields: [family_id], references: [id], onDelete: Cascade)
 
   @@index([family_id])
@@ -831,9 +833,9 @@ model Family {
   ai_config  AiConfig?
   ocr_config OcrConfig?
 
-  public_profile       FamilyPublicProfile?
-  sent_connections     FamilyConnection[]   @relation("requester_family")
-  received_connections FamilyConnection[]   @relation("target_family")
+  public_profile      FamilyPublicProfile?
+  source_family_links FamilyLink[]         @relation("source_family_links")
+  target_family_links FamilyLink[]         @relation("target_family_links")
 
   persons       Person[]       @relation("family_persons")
   branches      Branch[]       @relation("family_branches")
@@ -898,22 +900,27 @@ model FamilyPublicProfile {
   @@map("family_public_profiles")
 }
 
-model FamilyConnection {
-  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  requester_family_id String   @db.Uuid
-  target_family_id    String   @db.Uuid
-  status              String   @default("pending")
-  message             String?
-  created_at          DateTime @default(now()) @db.Timestamptz
-  updated_at          DateTime @default(now()) @db.Timestamptz
+model FamilyLink {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  source_family_id String   @db.Uuid
+  source_person_id String   @db.Uuid
+  target_family_id String?  @db.Uuid
+  target_person_id String?  @db.Uuid
+  connection_type  String
+  invite_code      String   @unique
+  status           String   @default("pending")
+  created_at       DateTime @default(now()) @db.Timestamptz
+  updated_at       DateTime @default(now()) @db.Timestamptz
 
-  requester_family Family @relation("requester_family", fields: [requester_family_id], references: [id], onDelete: Cascade)
-  target_family    Family @relation("target_family", fields: [target_family_id], references: [id], onDelete: Cascade)
+  source_family Family  @relation("source_family_links", fields: [source_family_id], references: [id], onDelete: Cascade)
+  source_person Person  @relation("source_person_links", fields: [source_person_id], references: [id], onDelete: Cascade)
+  target_family Family? @relation("target_family_links", fields: [target_family_id], references: [id], onDelete: Cascade)
+  target_person Person? @relation("target_person_links", fields: [target_person_id], references: [id], onDelete: Cascade)
 
-  @@unique([requester_family_id, target_family_id])
-  @@index([requester_family_id])
+  @@index([source_family_id])
   @@index([target_family_id])
-  @@map("family_connections")
+  @@index([invite_code])
+  @@map("family_links")
 }
 
 // ============================================================================

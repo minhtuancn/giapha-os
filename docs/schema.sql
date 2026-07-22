@@ -1660,3 +1660,64 @@ ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS birth_province_id         SM
 ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS birth_commune_id          INTEGER  REFERENCES public.communes(id);
 ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS residence_province_id     SMALLINT REFERENCES public.provinces(id);
 ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS residence_commune_id      INTEGER  REFERENCES public.communes(id);
+
+-- ============================================================================
+-- Federation (Liên thông gia phả - Family Links)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.family_links (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  
+  -- Gia phả chủ động tạo liên kết
+  source_family_id UUID NOT NULL REFERENCES public.families(id) ON DELETE CASCADE,
+  source_person_id UUID NOT NULL REFERENCES public.persons(id) ON DELETE CASCADE,
+  
+  -- Gia phả chấp nhận liên kết
+  target_family_id UUID REFERENCES public.families(id) ON DELETE CASCADE,
+  target_person_id UUID REFERENCES public.persons(id) ON DELETE CASCADE,
+  
+  -- Thông tin phụ
+  connection_type VARCHAR(50) NOT NULL,
+  invite_code VARCHAR(20) UNIQUE NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_family_links_source_family_id ON public.family_links(source_family_id);
+CREATE INDEX IF NOT EXISTS idx_family_links_target_family_id ON public.family_links(target_family_id);
+CREATE INDEX IF NOT EXISTS idx_family_links_invite_code ON public.family_links(invite_code);
+
+ALTER TABLE public.family_links ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Admins can manage family_links" ON public.family_links;
+CREATE POLICY "Admins can manage family_links"
+  ON public.family_links FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.family_members fm 
+      WHERE fm.user_id = auth.uid() 
+      AND fm.role = 'admin' 
+      AND (fm.family_id = source_family_id OR fm.family_id = target_family_id)
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.family_members fm 
+      WHERE fm.user_id = auth.uid() 
+      AND fm.role = 'admin' 
+      AND (fm.family_id = source_family_id OR fm.family_id = target_family_id)
+    )
+  );
+
+DROP POLICY IF EXISTS "Members can view family_links" ON public.family_links;
+CREATE POLICY "Members can view family_links"
+  ON public.family_links FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.family_members fm 
+      WHERE fm.user_id = auth.uid() 
+      AND (fm.family_id = source_family_id OR fm.family_id = target_family_id)
+    )
+  );

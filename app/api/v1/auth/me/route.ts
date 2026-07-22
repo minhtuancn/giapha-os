@@ -16,6 +16,7 @@ export async function OPTIONS(request: NextRequest) {
  * full_name and avatar_url are derived from linked_person → persons, or null.
  */
 export async function GET(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const db = getDb();
+    const db = getDb(familyId);
 
     // 1. Fetch profile (only columns that exist in Prisma Profile model)
     const { data: profile, error: profileError } = await db

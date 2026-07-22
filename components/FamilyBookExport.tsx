@@ -4,6 +4,7 @@ import { Person, Relationship } from "@/types";
 import { BookOpen, ChevronDown, ChevronUp, Download, Loader2, Settings2, TreePine } from "lucide-react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 interface Props {
   persons: Person[];
@@ -288,7 +289,7 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
       params.set("familyName", resolvedFamilyName);
       if (rootPersonId) params.set("rootId", rootPersonId);
 
-      const res = await fetch(`/api/v1/export/traditional?${params.toString()}`, {
+      const res = await customFetch(`/api/v1/export/traditional?${params.toString()}`, {
         method: "GET",
         headers: { Accept: "application/pdf" },
       });

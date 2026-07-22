@@ -103,6 +103,7 @@ describe("LocationPicker", () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringContaining("/api/v1/communes?province_id=1"),
+        expect.anything()
       );
     });
   });

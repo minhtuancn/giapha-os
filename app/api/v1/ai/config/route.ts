@@ -18,18 +18,20 @@ function json(data: unknown, status = 200) {
 }
 
 export async function OPTIONS() {
+  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(new Request("http://localhost"), "GET, PUT, OPTIONS") });
 }
 
 /** GET /api/v1/ai/config → returns config WITHOUT raw key */
 export async function GET(req: NextRequest) {
+  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
   if (auth.userRole !== "admin") {
     return json({ error: "Forbidden: admin only" }, 403);
   }
 
-  const db = getDb();
+  const db = getDb(familyId);
   const { data, error } = (await db
     .from("ai_configs")
     .select("id, provider, model, base_url, api_key_hint, is_active")
@@ -52,6 +54,7 @@ export async function GET(req: NextRequest) {
 
 /** PUT /api/v1/ai/config → upsert encrypted config */
 export async function PUT(req: NextRequest) {
+  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
   if (auth.userRole !== "admin") {
@@ -71,8 +74,8 @@ export async function PUT(req: NextRequest) {
     return json({ error: "Invalid provider" }, 400);
   }
 
-  const db = getDb();
-  const familyId = auth.familyId ?? "";
+  const db = getDb(familyId);
+  const _authFamilyId = auth.familyId ?? "";
 
   const existing = await db
     .from("ai_configs")

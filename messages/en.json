@@ -714,7 +714,8 @@
     "clearFilters": "Clear filters",
     "eventCount": "{count} events",
     "noEvents": "No events found.",
-    "decade": "{decade}s"
+    "decade": "{decade}s",
+    "loading": "Loading..."
   },
   "pricing": {
     "title": "Pricing",
@@ -2247,7 +2248,21 @@
       "enabled": "Enabled",
       "saveConfiguration": "Save configuration",
       "sendTest": "Send test",
-      "sending": "Sending..."
+      "sending": "Sending...",
+      "triggers": {
+        "memberAdded": {
+          "label": "New member added",
+          "description": "Notify when a new member joins the family"
+        },
+        "familyEvent": {
+          "label": "Family event",
+          "description": "Notify about upcoming family events and anniversaries"
+        },
+        "birthday": {
+          "label": "Birthday reminder",
+          "description": "Notify on members' birthdays"
+        }
+      }
     },
     "resend": {
       "title": "Email settings",

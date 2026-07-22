@@ -714,7 +714,8 @@
     "clearFilters": "清除筛选",
     "eventCount": "{count}个事件",
     "noEvents": "未找到任何事件。",
-    "decade": "{decade}年代"
+    "decade": "{decade}年代",
+    "loading": "加载中..."
   },
   "pricing": {
     "title": "价格",
@@ -2614,7 +2615,21 @@
       "zaloConnectionError": "无法连接 Zalo。",
       "zaloHelpPrefix": "使用",
       "zaloHelpSuffix": "配置 Zalo 自动化流程。",
-      "zaloTitle": "Zalo 通知"
+      "zaloTitle": "Zalo 通知",
+      "triggers": {
+        "memberAdded": {
+          "label": "新成员加入",
+          "description": "当有新成员加入家谱时发送通知"
+        },
+        "familyEvent": {
+          "label": "家族事件",
+          "description": "提醒即将到来的祭祖、生日和家族活动"
+        },
+        "birthday": {
+          "label": "生日提醒",
+          "description": "在成员生日时发送祝贺通知"
+        }
+      }
     },
     "users": {
       "active": "已启用",

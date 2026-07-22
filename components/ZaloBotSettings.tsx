@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ExternalLink, Copy, CheckCircle2, Loader2, Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 interface ZaloBotConfig {
   id?: string;
@@ -40,7 +41,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
     setError("");
     setSuccess("");
     try {
-      const res = await fetch("/api/bots/register", {
+      const res = await customFetch("/api/bots/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

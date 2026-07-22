@@ -14,6 +14,7 @@ export async function OPTIONS(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: getCorsHeaders(req, "GET, OPTIONS") });
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
   }
 
   const rootId = req.nextUrl.searchParams.get("rootId");
-  const db = getDb();
+  const db = getDb(familyId);
 
   // Fetch all persons, relationships, graves, grave_events, and family_events
   const [personsRes, relsRes, gravesRes, graveEventsRes, familyEventsRes] = await Promise.all([

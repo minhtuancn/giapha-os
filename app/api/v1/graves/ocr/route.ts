@@ -65,7 +65,7 @@ async function readUploadedFile(file: File): Promise<OcrInput | null> {
 }
 
 async function findFamilyPhoto(gravePhotoId: string, familyId: string): Promise<GravePhoto | null> {
-  const db = getDb();
+  const db = getDb(familyId);
   const { data: photo, error: photoError } = await db.from("grave_photos").select("storage_path, grave_id").eq("id", gravePhotoId).single() as { data: GravePhoto | null; error?: string };
   if (photoError || !photo) return null;
 
@@ -99,6 +99,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
+  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return json(request, { error: "Unauthorized" }, 401);
   if (auth.userRole !== "admin" && auth.userRole !== "editor") return json(request, { error: "Forbidden" }, 403);

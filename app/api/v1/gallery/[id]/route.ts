@@ -11,6 +11,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return NextResponse.json(
@@ -20,7 +21,7 @@ export async function DELETE(
   }
 
   const { id } = await params
-  const db = getDb()
+  const db = getDb(familyId)
 
   // Verify item exists and belongs to user's family
   const { data: item } = await db
@@ -57,6 +58,7 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return NextResponse.json(
@@ -75,7 +77,7 @@ export async function PATCH(
 
   const { id } = await params
   const body = await request.json()
-  const db = getDb()
+  const db = getDb(familyId)
 
   // Verify item belongs to user's family
   const { data: item } = await db

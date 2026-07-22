@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export default function GalleryUpload({
   familyId, onUploaded,
@@ -40,7 +41,7 @@ export default function GalleryUpload({
         formData.append('title', title)
         formData.append('tags', tags)
 
-        const res = await fetch(`${window.location.origin}/api/v1/gallery/upload`, {
+        const res = await customFetch(`${window.location.origin}/api/v1/gallery/upload`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` },
           body: formData,

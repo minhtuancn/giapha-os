@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import apiClient from "@/utils/api/client";
 import { useDashboard } from "./DashboardContext";
+import { customFetch } from "@/utils/api/fetch";
 
 export default function ExportButton() {
   const t = useTranslations("exportButton");
@@ -163,7 +164,7 @@ export default function ExportButton() {
         },
       });
 
-      const res = await fetch(svgDataUrl);
+      const res = await customFetch(svgDataUrl);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       try {

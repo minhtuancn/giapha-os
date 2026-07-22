@@ -250,7 +250,7 @@ describe("Person API Endpoints", () => {
       const json = await response.json();
 
       expect(response.status).toBe(200);
-      expect(json.full_name).toBe('Nguyen Van A');
+      expect(json.person.full_name).toBe('Nguyen Van A');
     });
   });
 

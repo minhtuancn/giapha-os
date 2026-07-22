@@ -31,6 +31,9 @@ import Image from "next/image";
 import { useState } from "react";
 import { FemaleIcon, MaleIcon } from "./GenderIcons";
 
+import MemberStories from "@/components/MemberStories";
+import PersonVerificationButton from "@/components/PersonVerificationButton";
+
 interface MemberDetailContentProps {
   person: Person;
   privateData: Record<string, unknown> | null;
@@ -40,6 +43,7 @@ interface MemberDetailContentProps {
   graveRecord?: GraveRecord | null;
   persons?: Array<{ id: string; full_name: string }>;
   cemeteryNames?: string[];
+  currentUserId?: string;
 }
 
 export default function MemberDetailContent({
@@ -51,6 +55,7 @@ export default function MemberDetailContent({
   graveRecord = null,
   persons = [],
   cemeteryNames = [],
+  currentUserId,
 }: MemberDetailContentProps) {
   const [isNoteExpanded, setIsNoteExpanded] = useState(false);
   const [isCareerExpanded, setIsCareerExpanded] = useState(false);
@@ -185,11 +190,16 @@ export default function MemberDetailContent({
               {person.birth_order != null && (
                 <span className="text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-amber-700 bg-amber-50/60 border-amber-200/60 uppercase tracking-wider">
                   {person.birth_order === 1
-                    ? "Con trưởng"
+                    ? "Trưởng nữ/Nam"
                     : `Con thứ ${person.birth_order}`}
                 </span>
               )}
-              {person.generation != null && (
+              
+            <PersonVerificationButton
+              personId={person.id}
+              verifications={(person as any).verifications || []}
+              currentUserId={currentUserId}
+            />  {person.generation != null && (
                 <span className="text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-emerald-700 bg-emerald-50/60 border-emerald-200/60 uppercase tracking-wider">
                   Đời thứ {person.generation}
                 </span>
@@ -527,6 +537,10 @@ export default function MemberDetailContent({
                 <MemberPhotoGallery personId={person.id} canEdit={canEdit} />
               </div>
             </motion.section>
+
+            <motion.div variants={itemVariants}>
+              <MemberStories personId={person.id} canEdit={canEdit} currentUserId={currentUserId} />
+            </motion.div>
 
             {(person.is_deceased || isDeceased) && (
               <motion.section variants={itemVariants}>

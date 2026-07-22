@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 interface Props {
   open: boolean;
@@ -25,7 +26,7 @@ export default function CreateUserForm({ open, onClose }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/admin/users", {
+      const res = await customFetch("/api/v1/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, full_name: fullName, role }),

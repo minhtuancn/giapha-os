@@ -18,13 +18,14 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   try {
-    const db = getDb();
+    const db = getDb(familyId);
 
     const [profileRes, prefsRes] = await Promise.all([
       db
@@ -55,6 +56,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -72,7 +74,7 @@ export async function PATCH(request: NextRequest) {
       return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
     const { error } = await db.from("profiles").update(updates).eq("id", auth.userId).execute();
     if (error) {
       return errorResponse(request, "Update failed", "DB_ERROR", 500);

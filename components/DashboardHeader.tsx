@@ -7,6 +7,7 @@ import HeaderMenu from "@/components/HeaderMenu";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import BrandLogo from "@/components/BrandLogo";
 import DashboardOverflowMenu from "@/components/DashboardOverflowMenu";
+import FamilySelector from "@/components/FamilySelector";
 import { useTranslations } from "next-intl";
 import { Moon, Sun, Bot } from "lucide-react";
 import AIChatModal from "@/components/AIChatModal";
@@ -21,8 +22,11 @@ export default function DashboardHeader() {
   return (
     <header className="sticky top-0 z-30 bg-white/80 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-700 shadow-sm transition-all duration-200">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-4 sm:gap-3 sm:px-6 lg:px-8">
-        <div className="min-w-0">
+        <div className="min-w-0 flex items-center gap-4">
           <BrandLogo variant="dashboard" />
+          <div className="hidden sm:block">
+            <FamilySelector />
+          </div>
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
           <div className="hidden min-w-0 items-center gap-1 lg:flex lg:gap-2">
@@ -49,6 +53,9 @@ export default function DashboardHeader() {
             </button>
           </div>
           <DashboardOverflowMenu>
+            <div className="mb-2 px-3 sm:hidden">
+              <FamilySelector />
+            </div>
             <GlobalSearch />
             <AdvancedSearch />
             <button

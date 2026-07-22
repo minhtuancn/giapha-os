@@ -714,7 +714,8 @@
     "clearFilters": "Xóa bộ lọc",
     "eventCount": "{count} sự kiện",
     "noEvents": "Không tìm thấy sự kiện nào.",
-    "decade": "Thập niên {decade}"
+    "decade": "Thập niên {decade}",
+    "loading": "Đang tải..."
   },
   "pricing": {
     "title": "Bảng giá",
@@ -2601,6 +2602,20 @@
       "phone": "Số điện thoại",
       "webhookUrl": "URL webhook",
       "triggersTitle": "Các sự kiện kích hoạt",
+      "triggers": {
+        "memberAdded": {
+          "label": "Thành viên mới",
+          "description": "Gửi thông báo khi có thành viên mới được thêm vào gia phả"
+        },
+        "familyEvent": {
+          "label": "Sự kiện gia tộc",
+          "description": "Nhắc nhở về giỗ họ, sinh nhật và các sự kiện gia đình sắp tới"
+        },
+        "birthday": {
+          "label": "Sinh nhật",
+          "description": "Gửi thông báo chúc mừng sinh nhật thành viên"
+        }
+      },
       "disabled": "Đã tắt",
       "enabled": "Đã bật",
       "saveConfiguration": "Lưu cấu hình",

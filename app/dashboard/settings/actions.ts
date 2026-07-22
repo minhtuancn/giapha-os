@@ -3,6 +3,7 @@
 import { getDb } from "@/lib/db";
 import { getIsAdmin, getUser } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
+import { customFetch } from "@/utils/api/fetch";
 
 function generateApiKey(): string {
   const bytes = new Uint8Array(16);
@@ -237,7 +238,7 @@ export async function sendTestNotificationEmail(
   <p style="color: #78716c; font-size: 13px;">Gia Phả OS — Hệ thống quản lý gia phả</p>
 </div>`;
 
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await customFetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${resendApiKey}`,
@@ -355,4 +356,24 @@ export async function saveResendEmailSettings(
   }
 
   revalidatePath("/dashboard/settings");
+}
+
+export async function updateThemeTemplate(theme: string) {
+  const isAdmin = await getIsAdmin();
+  if (!isAdmin) throw new Error("Unauthorized");
+
+  const db = getDb();
+  
+  // First ensure FamilyPublicProfile exists
+  const { data: existing } = await db.from("family_public_profiles").select("*").maybeSingle();
+  
+  if (!existing) {
+    await db.from("family_public_profiles").insert({
+      display_name: "Gia Phả",
+      theme_template: theme,
+      is_listed_public: false
+    });
+  } else {
+    await db.from("family_public_profiles").update({ theme_template: theme }).eq("family_id", existing.family_id);
+  }
 }

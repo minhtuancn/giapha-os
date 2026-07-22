@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "active_work_id": "ui-i18n-mobile-remediation",
+  "works": {
+    "ui-i18n-mobile-remediation": {
+      "work_id": "ui-i18n-mobile-remediation",
+      "active_plan": ".omo/plans/ui-i18n-mobile-remediation.md",
+      "plan_name": "ui-i18n-mobile-remediation",
+      "session_ids": ["codex:root"],
+      "status": "active",
+      "worktree_path": null
+    }
+  }
+}

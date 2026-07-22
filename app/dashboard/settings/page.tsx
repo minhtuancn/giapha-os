@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getNotificationSettings } from "./actions";
 import { getTelegramZaloSettings } from "./telegram/actions";
+import ThemeTemplateSettings from "./ThemeTemplateSettings";
 import ApiKeySettings from "./ApiKeySettings";
 import PublicShareSettings from "./PublicShareSettings";
 
@@ -23,6 +24,16 @@ export default async function SettingsPage() {
   }
 
   const db = getDb();
+  
+  // We need to know which family is currently active to get its slug
+  // For the server component, we just fetch the active family the user is in context of
+  const { data: family } = await db.from("families").select("id, slug").maybeSingle();
+
+  const { data: publicProfile } = await db
+    .from("family_public_profiles")
+    .select("theme_template, is_listed_public")
+    .maybeSingle();
+
   const { data: settings } = await db
     .from("family_settings")
     .select("setting_key, setting_value")
@@ -73,6 +84,12 @@ export default async function SettingsPage() {
       <PublicShareSettings
         initialEnabled={settingsMap.public_share_enabled === "true"}
         initialToken={settingsMap.public_share_token ?? null}
+      />
+
+      <ThemeTemplateSettings 
+        initialTheme={publicProfile?.theme_template || "classic"} 
+        slug={family?.slug}
+        isListedPublic={publicProfile?.is_listed_public || false}
       />
 
       <PublicDashboardSettings

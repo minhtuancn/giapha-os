@@ -579,3 +579,37 @@ export interface SolarDate {
   month: number
   day: number
 }
+
+// ============================================================
+// Stories and Comments (v2.0.0)
+// ============================================================
+
+export interface Story {
+  id: string;
+  person_id: string;
+  title: string | null;
+  content: string;
+  author_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StoryComment {
+  id: string;
+  story_id: string;
+  content: string;
+  author_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+// ============================================================
+// Information Verification (v2.0.0)
+// ============================================================
+
+export interface PersonVerification {
+  id: string;
+  person_id: string;
+  verifier_id: string;
+  created_at: string;
+}

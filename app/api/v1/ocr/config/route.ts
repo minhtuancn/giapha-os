@@ -25,6 +25,7 @@ function isOcrProvider(value: unknown): value is OcrProviderName {
 }
 
 export async function OPTIONS() {
+  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, {
     status: 204,
     headers: getCorsHeaders(new Request("http://localhost"), "GET, PUT, OPTIONS"),
@@ -32,12 +33,13 @@ export async function OPTIONS() {
 }
 
 export async function GET(req: NextRequest) {
+  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
   if (auth.userRole !== "admin") return json({ error: "Forbidden: admin only" }, 403);
   if (!auth.familyId) return json({ error: "Forbidden: family context required" }, 403);
 
-  const { data, error } = (await getDb()
+  const { data, error } = (await getDb(familyId)
     .from("ocr_configs")
     .select("provider, api_key_hint, is_active")
     .eq("family_id", auth.familyId)
@@ -86,7 +88,7 @@ export async function PUT(req: NextRequest) {
 
   try {
     const familyId = auth.familyId;
-    const db = getDb();
+    const db = getDb(familyId);
     const { data: existing, error: lookupError } = (await db
       .from("ocr_configs")
       .select("id, api_key_encrypted")

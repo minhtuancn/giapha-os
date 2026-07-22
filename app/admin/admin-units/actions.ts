@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { customFetch } from "@/utils/api/fetch";
 
 async function requireAdmin() {
   const profile = await getProfile();
@@ -82,7 +83,7 @@ export async function importFromAPI(): Promise<{ imported: number; error?: strin
   await requireAdmin();
 
   try {
-    const res = await fetch("https://provinces.open-api.vn/api/?depth=2", {
+    const res = await customFetch("https://provinces.open-api.vn/api/?depth=2", {
       signal: AbortSignal.timeout(20_000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

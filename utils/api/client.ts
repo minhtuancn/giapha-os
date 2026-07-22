@@ -133,6 +133,13 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    if (typeof window !== 'undefined') {
+      const familyId = localStorage.getItem("current_family_id");
+      if (familyId) {
+        headers['x-family-id'] = familyId;
+      }
+    }
+
     return headers;
   }
 

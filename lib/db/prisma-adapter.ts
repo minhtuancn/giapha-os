@@ -570,11 +570,13 @@ function createDeleteBuilder(client: any, table: string): DeleteBuilder {
  */
 export class PrismaAdapter implements DatabaseAdapter {
   private client: any;
+  private tenantId?: string;
 
-  constructor(client?: any) {
+  constructor(client?: any, tenantId?: string) {
     if (client) {
       this.client = client;
     }
+    this.tenantId = tenantId;
   }
 
   private getClient(): any {
@@ -597,16 +599,40 @@ export class PrismaAdapter implements DatabaseAdapter {
 
   from(table: string) {
     const client = this.getClient();
+    const tenantId = this.tenantId;
+    
+    // Tables that require tenant isolation
+    const TENANT_TABLES = [
+      "persons", "branches", "relationships", "family_events", "grave_records", "stories", "person_verifications"
+    ];
+    
+    const applyTenantSelect = (qb: QueryBuilder) => {
+      if (tenantId && TENANT_TABLES.includes(table)) {
+        return qb.eq("family_id", tenantId);
+      }
+      return qb;
+    };
+    
+    const applyTenantInsert = (data: any) => {
+      if (tenantId && TENANT_TABLES.includes(table)) {
+        if (Array.isArray(data)) {
+          return data.map(item => ({ ...item, family_id: item.family_id || tenantId }));
+        }
+        return { ...data, family_id: data.family_id || tenantId };
+      }
+      return data;
+    };
+
     return {
       select(columns?: string, options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }): QueryBuilder {
         const qb = createQueryBuilder(client, table);
-        return qb.select(columns ?? "*", options);
+        return applyTenantSelect(qb.select(columns ?? "*", options));
       },
       insert(data: Record<string, any> | Record<string, any>[]): InsertBuilder {
-        return createInsertBuilder(client, table, data);
+        return createInsertBuilder(client, table, applyTenantInsert(data));
       },
       update(data: Record<string, any>): UpdateBuilder {
-        return createUpdateBuilder(client, table, data);
+        return createUpdateBuilder(client, table, data); // Typically update is scoped by ID or we can append eq("family_id", tenantId)
       },
       delete(): DeleteBuilder {
         return createDeleteBuilder(client, table);
@@ -615,7 +641,7 @@ export class PrismaAdapter implements DatabaseAdapter {
         data: Record<string, any> | Record<string, any>[],
         options?: { onConflict: string }
       ): InsertBuilder {
-        return createInsertBuilder(client, table, data, true, options?.onConflict);
+        return createInsertBuilder(client, table, applyTenantInsert(data), true, options?.onConflict);
       },
     };
   }

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import GalleryLightbox from './GalleryLightbox'
+import { customFetch } from "@/utils/api/fetch";
 
 interface GalleryItem {
   id: string
@@ -31,7 +32,7 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
       const headers: Record<string, string> = {}
       if (token) headers['Authorization'] = `Bearer ${token}`
 
-      const res = await fetch(`${API}?family_id=${familyId}`, { headers })
+      const res = await customFetch(`${API}?family_id=${familyId}`, { headers })
       if (res.ok) {
         const json = await res.json()
         setItems(json.data || [])
@@ -46,7 +47,7 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
     const headers: Record<string, string> = {}
     if (token) headers['Authorization'] = `Bearer ${token}`
 
-    await fetch(`${API}/${id}`, { method: 'DELETE', headers })
+    await customFetch(`${API}/${id}`, { method: 'DELETE', headers })
     setItems(prev => prev.filter(i => i.id !== id))
   }
 

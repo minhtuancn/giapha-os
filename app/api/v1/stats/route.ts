@@ -13,6 +13,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Try JWT auth first (web dashboard), then fall back to API key (external clients)
   const jwtAuth = await verifyAuth(request);
   if (!jwtAuth.valid) {
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const db = getDb();
+  const db = getDb(familyId);
 
   const { data: persons, error } = await db
     .from("persons")

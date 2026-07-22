@@ -48,6 +48,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Support both API key and JWT auth
   const apiKeyAuth = await validateApiKey(request);
   if (!apiKeyAuth.valid) {
@@ -59,11 +60,11 @@ export async function GET(
 
   try {
     const { id } = await params;
-    const db = getDb();
+    const db = getDb(familyId);
 
     const { data: person, error } = await db
       .from("persons")
-      .select("*")
+      .select("*, verifications:person_verifications(id, verifier_id)")
       .eq("id", id)
       .single();
 
@@ -71,7 +72,7 @@ export async function GET(
       return errorResponse(request, "Person not found", "NOT_FOUND", 404);
     }
 
-    return jsonResponse(request, person);
+    return jsonResponse(request, { person });
   } catch (err) {
     console.error("Error fetching person:", err);
     return errorResponse(
@@ -87,6 +88,7 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -122,7 +124,7 @@ export async function PATCH(
       updateData.full_name = (updateData.full_name as string).trim();
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     const { data: updated, error } = await db
       .from("persons")
@@ -156,6 +158,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -167,7 +170,7 @@ export async function DELETE(
   const { id } = await params;
 
   try {
-    const db = getDb();
+    const db = getDb(familyId);
 
     // Cleanup avatar from storage if it exists
     try {

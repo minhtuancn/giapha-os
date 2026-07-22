@@ -8,8 +8,9 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.nextUrl.searchParams.get('family_id')
-  const db = getDb()
+  const headerFamilyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
+  const familyId = headerFamilyId || request.nextUrl.searchParams.get('family_id');
+  const db = getDb(familyId || undefined);
 
   let query = db.from('api_keys').select('id, family_id, name, key_prefix, permissions, quota_limit, quota_used, quota_period, is_active, expires_at, last_used_at, created_at')
 
@@ -22,6 +23,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     const body = await request.json()
     const { family_id, name, permissions, quota_limit, quota_period, expires_at } = body
@@ -31,7 +33,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { plainKey, prefix, hash } = generateApiKey()
-    const db = getDb()
+    const db = getDb(familyId)
 
     const { data, error } = await db
       .from('api_keys')

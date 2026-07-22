@@ -12,6 +12,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     const authResult = await verifyAuth(request);
     if (!authResult.valid) {
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     const { data, error } = await db
       .from("notification_tokens")
@@ -99,6 +100,7 @@ export async function POST(request: NextRequest) {
  * List all notification tokens
  */
 export async function GET(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     const authResult = await verifyAuth(request);
     if (!authResult.valid) {
@@ -109,7 +111,7 @@ export async function GET(request: NextRequest) {
     }
 
     const userId = authResult.userId!;
-    const db = getDb();
+    const db = getDb(familyId);
 
     const { data, error } = await db
       .from("notification_tokens")
@@ -147,6 +149,7 @@ export async function GET(request: NextRequest) {
  * Unregister a token
  */
 export async function DELETE(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     const authResult = await verifyAuth(request);
     if (!authResult.valid) {
@@ -167,7 +170,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     const { error } = await db
       .from("notification_tokens")

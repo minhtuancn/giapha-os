@@ -13,6 +13,7 @@ import {
   FlaskConical,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 type AIProvider = "openai" | "anthropic" | "openrouter" | "litellm" | "custom";
 
@@ -78,7 +79,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
     setError("");
     setSuccess("");
     try {
-      const res = await fetch("/api/bots/ai-settings", {
+      const res = await customFetch("/api/bots/ai-settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -123,7 +124,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
       }
 
       const cleanBase = testBaseUrl.replace(/\/$/, "");
-      const res = await fetch(`${cleanBase}/chat/completions`, {
+      const res = await customFetch(`${cleanBase}/chat/completions`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

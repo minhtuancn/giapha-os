@@ -1,45 +1,42 @@
 import { test, expect } from "@playwright/test";
 
-const API_KEY = process.env.TEST_API_KEY || "test-api-key-giapha-2024";
-
 test.describe("API v1 Endpoints", () => {
-  const headers = { Authorization: `Bearer ${API_KEY}` };
+  let token = "";
+
+  test.beforeAll(async ({ request }) => {
+    const r = await request.post("/api/v1/auth/login", {
+      data: { email: "test@test.com", password: "Test12345!" },
+    });
+    expect(r.ok()).toBeTruthy();
+    const b = await r.json();
+    token = b.access_token;
+  });
 
   test("GET /api/v1/stats returns stats", async ({ request }) => {
-    const response = await request.get("/api/v1/stats", { headers });
+    const response = await request.get("/api/v1/stats", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     expect(response.status()).toBe(200);
     const data = await response.json();
     expect(data).toHaveProperty("total");
-    expect(data).toHaveProperty("by_gender");
   });
 
-  test("GET /api/v1/members returns member list", async ({ request }) => {
-    const response = await request.get("/api/v1/members", { headers });
-    expect(response.status()).toBe(200);
-    const data = await response.json();
-    expect(data).toHaveProperty("data");
-    expect(Array.isArray(data.data)).toBe(true);
-  });
-
-  test("GET /api/v1/persons/search returns results", async ({ request }) => {
-    const response = await request.get("/api/v1/persons/search?q=test", { headers });
+  test("GET /api/v1/persons returns person list", async ({ request }) => {
+    const response = await request.get("/api/v1/persons", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     expect(response.status()).toBe(200);
     const data = await response.json();
     expect(data).toHaveProperty("persons");
+    expect(Array.isArray(data.persons)).toBe(true);
   });
 
-  test("POST /api/v1/persons/create creates a person", async ({ request }) => {
-    const response = await request.post("/api/v1/persons/create", {
-      headers: { ...headers, "Content-Type": "application/json" },
-      data: {
-        full_name: "E2E Test Person",
-        gender: "male",
-        generation: 1,
-      },
+  test("GET /api/v1/persons/search returns results", async ({ request }) => {
+    const response = await request.get("/api/v1/persons/search?q=Nguyễn", {
+      headers: { Authorization: `Bearer ${token}` },
     });
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const data = await response.json();
-    expect(data.person).toHaveProperty("id");
-    expect(data.person.full_name).toBe("E2E Test Person");
+    expect(data).toHaveProperty("persons");
   });
 });

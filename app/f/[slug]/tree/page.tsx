@@ -28,21 +28,30 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
 
   const db = getDb();
 
-  // Fetch persons for this family, ordered by birth year (earliest first)
+  // Fetch all branches for this family to get their IDs
+  const { data: branches } = await db
+    .from("branches")
+    .select("id")
+    .eq("family_id", family.id)
+    .execute();
+  const branchIds = branches?.map((b) => b.id) ?? [];
+
+  // Fetch persons belonging to any of these branches, ordered by birth year
   const { data: persons, error: personsErr } = await db
     .from("persons")
     .select("*")
-    .eq("family_id", family.id)
+    .in("branch_id", branchIds)
     .order("birth_year", { ascending: true })
     .execute();
 
   if (personsErr) throw personsErr;
 
-  // Fetch relationships for this family
+  // Fetch relationships that involve the persons in this family
+  const personIds = persons?.map((p) => p.id) ?? [];
   const { data: relationships, error: relsErr } = await db
     .from("relationships")
     .select("*")
-    .eq("family_id", family.id)
+    .in("person_a", personIds)
     .execute();
 
   if (relsErr) throw relsErr;

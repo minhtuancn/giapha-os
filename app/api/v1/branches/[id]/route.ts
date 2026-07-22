@@ -14,6 +14,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   if (auth.userRole === "member") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
@@ -25,7 +26,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     for (const key of ["name", "description", "display_order", "color", "icon"]) {
       if (key in body) updates[key] = body[key];
     }
-    const db = getDb();
+    const db = getDb(familyId);
     const { data, error } = await db.from("branches").update(updates).eq("id", id).select("*").single();
     if (error) return errorResponse(request, "Failed to update branch", "DB_ERROR", 500);
     return jsonResponse(request, { branch: data });
@@ -35,13 +36,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   if (auth.userRole !== "admin") return errorResponse(request, "Admin only", "FORBIDDEN", 403);
 
   const { id } = await params;
   try {
-    const db = getDb();
+    const db = getDb(familyId);
     const { error } = await db.from("branches").delete().eq("id", id).execute();
     if (error) return errorResponse(request, "Failed to delete branch", "DB_ERROR", 500);
     return new Response(null, { status: 204, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });

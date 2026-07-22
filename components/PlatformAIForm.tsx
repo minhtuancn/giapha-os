@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 type PlatformProvider = "openai" | "anthropic" | "openrouter" | "custom";
 
@@ -83,7 +84,7 @@ export default function PlatformAIForm({
 
       // Use the existing Next.js API or call a server action
       // We'll POST to a dedicated route
-      const res = await fetch("/api/admin/platform-ai", {
+      const res = await customFetch("/api/admin/platform-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

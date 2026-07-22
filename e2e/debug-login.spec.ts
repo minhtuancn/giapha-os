@@ -14,8 +14,8 @@ test('Debug login flow', async ({ page }) => {
   await page.goto(`/login`);
 
   // Fill and submit
-  await page.fill('input[name="email"]', 'admin@giapha.test');
-  await page.fill('input[name="password"]', 'admin12345');
+  await page.fill('input[name="email"]', 'test@test.com');
+  await page.fill('input[name="password"]', 'Test12345!');
   await page.click('button[type="submit"]');
 
   // Wait a bit for the API call

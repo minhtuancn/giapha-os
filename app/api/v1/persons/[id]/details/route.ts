@@ -19,6 +19,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -30,7 +31,7 @@ export async function GET(
   try {
     const { id } = await params;
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     const { data: details, error } = await db
       .from("person_details_private")
@@ -59,6 +60,7 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -80,7 +82,7 @@ export async function PATCH(
       if (key in body) filteredBody[key] = body[key];
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     // Upsert person_details_private (insert if not exists, update if exists)
     const { data: result, error } = await db

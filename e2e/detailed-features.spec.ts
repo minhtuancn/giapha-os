@@ -1,17 +1,11 @@
 import { test, expect } from '@playwright/test';
 
-
-async function login(page: any) {
-  await page.goto(`/login`);
-  await page.fill('input[name="email"]', 'admin@giapha.test');
-  await page.fill('input[name="password"]', 'admin12345');
-  await page.click('button[type="submit"]');
-  await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-}
+// All tests use global storageState from auth.setup.ts — no browser login needed.
 
 test.describe('A. Ngôn ngữ / i18n', () => {
   test('A1. Chuyển sang English', async ({ page }) => {
-    await login(page);
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
     // Click language button
     const langBtn = page.locator('button:has-text("Tiếng Việt")');
     await langBtn.click();
@@ -28,7 +22,8 @@ test.describe('A. Ngôn ngữ / i18n', () => {
   });
 
   test('A2. Chuyển sang 中文', async ({ page }) => {
-    await login(page);
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
     const langBtn = page.locator('button:has-text("Tiếng Việt"), button:has-text("English")');
     await langBtn.first().click();
     await page.waitForTimeout(500);
@@ -45,7 +40,8 @@ test.describe('A. Ngôn ngữ / i18n', () => {
   test('A3. Quay lại Tiếng Việt', async ({ page }) => {
     // Set to English first via cookie
     await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', url: 'http://localhost:8765' }]);
-    await login(page);
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
 
     const langBtn = page.locator('button:has-text("English")');
     await langBtn.click();
@@ -63,7 +59,8 @@ test.describe('A. Ngôn ngữ / i18n', () => {
 
 test.describe('B. Giao diện / UI', () => {
   test('B1. Dark mode', async ({ page }) => {
-    await login(page);
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
     // Find and click dark mode toggle (moon icon button)
     const toggle = page.locator('button').filter({ has: page.locator('svg.lucide-moon, svg.lucide-sun') });
     if (await toggle.count() > 0) {
@@ -75,7 +72,7 @@ test.describe('B. Giao diện / UI', () => {
       await page.screenshot({ path: 'e2e/screenshots/ui-01-dark.png', fullPage: true });
 
       // Go to members in dark mode
-      await page.goto(`/dashboard/members`);
+      await page.goto('/dashboard/members');
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(2000);
       await page.screenshot({ path: 'e2e/screenshots/ui-02-dark-members.png', fullPage: true });
@@ -84,10 +81,11 @@ test.describe('B. Giao diện / UI', () => {
 
   test('B2. Mobile 375px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await login(page);
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
     await page.screenshot({ path: 'e2e/screenshots/ui-03-mobile-dashboard.png', fullPage: true });
 
-    await page.goto(`/dashboard/members`);
+    await page.goto('/dashboard/members');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/ui-04-mobile-members.png', fullPage: true });
@@ -95,10 +93,11 @@ test.describe('B. Giao diện / UI', () => {
 
   test('B3. Tablet 768px', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await login(page);
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
     await page.screenshot({ path: 'e2e/screenshots/ui-05-tablet-dashboard.png', fullPage: true });
 
-    await page.goto(`/dashboard/members`);
+    await page.goto('/dashboard/members');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/ui-06-tablet-members.png', fullPage: true });
@@ -106,10 +105,11 @@ test.describe('B. Giao diện / UI', () => {
 
   test('B4. Desktop 1920px', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await login(page);
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
     await page.screenshot({ path: 'e2e/screenshots/ui-07-desktop-dashboard.png', fullPage: true });
 
-    await page.goto(`/dashboard/members`);
+    await page.goto('/dashboard/members');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/ui-08-desktop-members.png', fullPage: true });
@@ -118,8 +118,7 @@ test.describe('B. Giao diện / UI', () => {
 
 test.describe('C. Chi tiết tính năng', () => {
   test('C1. Members - 3 views (Danh sách, Sơ đồ, Mindmap)', async ({ page }) => {
-    await login(page);
-    await page.goto(`/dashboard/members`);
+    await page.goto('/dashboard/members');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
 
@@ -144,8 +143,7 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C2. Members - Filter & Search', async ({ page }) => {
-    await login(page);
-    await page.goto(`/dashboard/members`);
+    await page.goto('/dashboard/members');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
 
@@ -173,8 +171,7 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C3. Stats - Charts render', async ({ page }) => {
-    await login(page);
-    await page.goto(`/dashboard/stats`);
+    await page.goto('/dashboard/stats');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(3000);
     await page.screenshot({ path: 'e2e/screenshots/feat-05-stats.png', fullPage: true });
@@ -186,8 +183,7 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C4. Timeline - Events display', async ({ page }) => {
-    await login(page);
-    await page.goto(`/dashboard/timeline`);
+    await page.goto('/dashboard/timeline');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/feat-06-timeline.png', fullPage: true });
@@ -198,8 +194,7 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C5. Kinship - Lookup tool', async ({ page }) => {
-    await login(page);
-    await page.goto(`/dashboard/kinship`);
+    await page.goto('/dashboard/kinship');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
 
@@ -219,8 +214,7 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C6. Family Events', async ({ page }) => {
-    await login(page);
-    await page.goto(`/dashboard/family-events`);
+    await page.goto('/dashboard/family-events');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/feat-08-family-events.png', fullPage: true });
@@ -230,8 +224,7 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C7. Settings - All tabs', async ({ page }) => {
-    await login(page);
-    await page.goto(`/dashboard/settings`);
+    await page.goto('/dashboard/settings');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1000);
     await page.screenshot({ path: 'e2e/screenshots/feat-09-settings.png', fullPage: true });
@@ -252,8 +245,7 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C8. Lineage management', async ({ page }) => {
-    await login(page);
-    await page.goto(`/dashboard/lineage`);
+    await page.goto('/dashboard/lineage');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(3000);
     await page.screenshot({ path: 'e2e/screenshots/feat-11-lineage.png', fullPage: true });
@@ -264,7 +256,7 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C9. PWA manifest check', async ({ page }) => {
-    const resp = await page.goto(`/manifest.json`);
+    const resp = await page.goto('/manifest.json');
     const manifest = await resp?.json();
     console.log(`PWA name: ${manifest?.name}`);
     console.log(`PWA display: ${manifest?.display}`);

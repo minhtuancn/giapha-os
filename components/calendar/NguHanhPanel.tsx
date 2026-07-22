@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export default function NguHanhPanel() {
   const t = useTranslations('calendarTools')
@@ -10,7 +11,7 @@ export default function NguHanhPanel() {
   const [result, setResult] = useState<any>(null)
 
   const traCuu = async () => {
-    const r = await fetch(`/api/v1/calendar/ngu-hanh?nam1=${nam1}&nam2=${nam2}`).then(r => r.json())
+    const r = await customFetch(`/api/v1/calendar/ngu-hanh?nam1=${nam1}&nam2=${nam2}`).then(r => r.json())
     setResult(r)
   }
 

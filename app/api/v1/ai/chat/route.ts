@@ -15,6 +15,7 @@ function json(data: unknown, status = 200) {
 }
 
 export async function OPTIONS() {
+  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(new Request("http://localhost"), "POST, OPTIONS") });
 }
 
@@ -23,7 +24,7 @@ async function buildUserContext(
   familyId: string,
   userId: string,
 ): Promise<string> {
-  const db = getDb();
+  const db = getDb(familyId);
 
   // Find the member record for this user (if linked)
   const { data: myProfile } = await db
@@ -103,9 +104,11 @@ Nếu không có thông tin, hãy nói rõ bạn không có dữ liệu đó.`;
 
 /** POST /api/v1/ai/chat → Kinship Q&A */
 export async function POST(req: NextRequest) {
+
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
   if (!auth.familyId) return json({ error: "No family context" }, 400);
+  const familyId = auth.familyId;
 
   let body: { message?: string; conversation_id?: string };
   try {
@@ -128,8 +131,8 @@ export async function POST(req: NextRequest) {
     return json({ error: reason }, 429);
   }
 
-  const db = getDb();
-  const familyId = auth.familyId;
+  const db = getDb(familyId);
+
   const userId = auth.userId ?? "";
 
   // Load last 10 messages for this user in this family
@@ -146,7 +149,7 @@ export async function POST(req: NextRequest) {
     .reverse()
     .map((h: any) => ({ role: h.role as "user" | "assistant", content: h.content }));
 
-  const systemContent = await buildUserContext(familyId, userId);
+  const systemContent = await buildUserContext(familyId ?? "", userId);
 
   const messages: AIMessage[] = [
     { role: "system", content: systemContent },

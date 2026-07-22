@@ -26,6 +26,7 @@ import type {
 import { MapPin, Edit3, Trash2, Plus, ScanText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { customFetch } from "@/utils/api/fetch";
 
 const BURIAL_OPTIONS: BurialType[] = ["burial", "cremation", "cremation_urn", "sea_burial", "other"];
 const STATUS_OPTIONS: GraveStatus[] = ["unknown", "no_grave", "has_grave", "grave_moved", "cremated_urn"];
@@ -213,7 +214,7 @@ export default function GraveSection({
 
     setError(null);
     try {
-      const response = await fetch(`/api/v1/persons/${personId}`, {
+      const response = await customFetch(`/api/v1/persons/${personId}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         credentials: "same-origin",

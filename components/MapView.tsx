@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import type { Person } from "@/types";
 import { useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 // Fix Leaflet's broken default marker icons in webpack/Next.js
 L.Icon.Default.mergeOptions({
@@ -25,7 +26,7 @@ interface NominatimResult {
 async function geocodePlace(place: string): Promise<[number, number] | null> {
   try {
     const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(place)}&format=json&limit=1`;
-    const res = await fetch(url, {
+    const res = await customFetch(url, {
       headers: {
         "User-Agent": "GiaphaOS/1.0 (genealogy app)",
       },

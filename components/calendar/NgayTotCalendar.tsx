@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export default function NgayTotCalendar() {
   const t = useTranslations('calendarTools')
@@ -9,7 +10,7 @@ export default function NgayTotCalendar() {
   const [data, setData] = useState<{ truc: string; danhGia: Record<string, { diem: number; nhanXet: string }> } | null>(null)
 
   useEffect(() => {
-    fetch(`/api/v1/calendar/ngay-tot?date=${date}`)
+    customFetch(`/api/v1/calendar/ngay-tot?date=${date}`)
       .then(r => r.json())
       .then(setData)
       .catch(() => setData(null))

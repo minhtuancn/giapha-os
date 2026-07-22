@@ -29,7 +29,10 @@ export default async function FamilyDashboardPage({ params }: Props) {
   const user = await getUser();
   if (!user) redirect('/login');
 
-  const tNav = await getTranslations("nav");
+  const [tNav, tFam] = await Promise.all([
+    getTranslations("nav"),
+    getTranslations("families"),
+  ]);
 
   const family = await getFamilyBySlug(slug)
   if (!family) redirect('/families')
@@ -48,10 +51,10 @@ export default async function FamilyDashboardPage({ params }: Props) {
   const RoleIcon = ROLE_ICONS[membership.role]
 
   const roleLabels: Record<FamilyMemberRole, string> = {
-    owner: tNav("roleOwner"),
-    admin: tNav("roleAdmin"),
-    editor: tNav("roleEditor"),
-    member: tNav("roleMember"),
+    owner: tFam("roleOwner"),
+    admin: tFam("roleAdmin"),
+    editor: tFam("roleEditor"),
+    member: tFam("roleMember"),
   }
 
   const navItems = [

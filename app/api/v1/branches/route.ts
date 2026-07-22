@@ -16,6 +16,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 10000);
     const orderBy = url.searchParams.get("order_by") || "display_order";
 
-    const db = getDb();
+    const db = getDb(familyId);
     const { data: branches, error } = await db
       .from("branches")
       .select("*")
@@ -56,6 +57,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   if (auth.userRole === "member") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
@@ -65,7 +67,7 @@ export async function POST(request: NextRequest) {
     const { name } = body;
     if (!name) return errorResponse(request, "Branch name required", "VALIDATION_ERROR", 400);
 
-    const db = getDb();
+    const db = getDb(familyId);
     const { data, error } = await db.from("branches").insert([{
       name,
       description: body.description || null,

@@ -89,14 +89,39 @@ async function getProfileFromDb(userId: string) {
     | null;
 }
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  console.log(`[PROXY] pathname=${pathname}, method=${request.method}, hasCookie=${!!request.cookies.get("access_token")?.value}`);
 
   if (pathname === "/") {
     return NextResponse.next();
   }
 
   if (PUBLIC_ROUTES.some((route) => pathname.startsWith(route))) {
+    // For public routes, still verify token and set auth headers
+    // so Server Components that call getUser() work for logged-in users
+    const authHeader = request.headers.get("authorization");
+    const token =
+      authHeader?.replace("Bearer ", "") ||
+      request.cookies.get("access_token")?.value;
+
+    if (token) {
+      const tokenUser = await verifyLocalToken(token);
+      if (tokenUser) {
+        const profile = await getProfileFromDb(tokenUser.id);
+        if (profile && profile.is_active && profile.account_status === "active") {
+          const userRole: UserRole = (profile.role as UserRole) || "member";
+          const requestHeaders = new Headers(request.headers);
+          requestHeaders.set("x-user-id", tokenUser.id);
+          requestHeaders.set("x-user-email", tokenUser.email);
+          requestHeaders.set("x-user-role", userRole);
+          console.log(`[PROXY] ALLOWED (public, auth): ${pathname} user=${tokenUser.email} role=${userRole}`);
+          return NextResponse.next({ request: { headers: requestHeaders } });
+        }
+      }
+    }
+    console.log(`[PROXY] ALLOWED (public, no auth): ${pathname}`);
     return NextResponse.next();
   }
 
@@ -113,10 +138,18 @@ export async function proxy(request: NextRequest) {
     authHeader?.replace("Bearer ", "") ||
     request.cookies.get("access_token")?.value;
 
-  if (!token) return NextResponse.redirect(new URL("/login", request.url));
+  console.log(`[PROXY] token=${token ? "PRESENT (len=" + token.length + ")" : "MISSING"}`);
+
+  if (!token) {
+    console.log(`[PROXY] REDIRECT to /login (no token)`);
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
   const tokenUser = await verifyLocalToken(token);
-  if (!tokenUser) return NextResponse.redirect(new URL("/login", request.url));
+  if (!tokenUser) {
+    console.log(`[PROXY] REDIRECT to /login (invalid token)`);
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
   const profile = await getProfileFromDb(tokenUser.id);
   if (
@@ -124,6 +157,7 @@ export async function proxy(request: NextRequest) {
     (!profile.is_active ||
       (profile.account_status && profile.account_status !== "active"))
   ) {
+    console.log(`[PROXY] REDIRECT to /login (profile inactive)`);
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -135,13 +169,16 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-user-id", tokenUser.id);
   requestHeaders.set("x-user-email", tokenUser.email);
   requestHeaders.set("x-user-role", userRole);
+  console.log(`[PROXY] ALLOWED: ${pathname} user=${tokenUser.email} role=${userRole}`);
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {
   matcher: [
+    "/dashboard",
     "/dashboard/:path*",
+    "/admin",
     "/admin/:path*",
-    "/((?!api|_next|static|public|login|setup|offline|missing-db-config|join|memorial|families).*)",
+    "/((?!api|_next|static|public|login|setup|offline|missing-db-config|join|memorial).*)",
   ],
 };

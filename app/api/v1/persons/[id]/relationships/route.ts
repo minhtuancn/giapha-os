@@ -20,6 +20,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Support both API key and JWT auth
   const apiKeyAuth = await validateApiKey(request);
   if (!apiKeyAuth.valid) {
@@ -31,7 +32,7 @@ export async function GET(
 
   try {
     const { id } = await params;
-    const db = getDb();
+    const db = getDb(familyId);
 
     // Get all relationships where this person is involved (both directions)
     const { data: relsA, error: errA } = await db

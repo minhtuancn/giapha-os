@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CreditCard, RefreshCw, CheckCircle, Loader2, AlertCircle, Zap } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 interface Subscription {
   id: string;
@@ -52,7 +53,7 @@ export default function SubscriptionManager() {
   const loadSub = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/subscriptions");
+      const res = await customFetch("/api/admin/subscriptions");
       const json = (await res.json()) as { subscription?: Subscription; error?: string };
       setSub(json.subscription ?? null);
     } catch {
@@ -67,7 +68,7 @@ export default function SubscriptionManager() {
     setMessage("");
     setError("");
     try {
-      const res = await fetch("/api/admin/subscriptions", { method: "PUT" });
+      const res = await customFetch("/api/admin/subscriptions", { method: "PUT" });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (json.ok) {
         setMessage(t("subscription.resetSuccess"));

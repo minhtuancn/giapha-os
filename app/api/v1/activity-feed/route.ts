@@ -16,6 +16,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "30"), 100);
 
-    const db = getDb();
+    const db = getDb(familyId);
     const { data: activities, error } = await db
       .from("activity_feed")
       .select("*")

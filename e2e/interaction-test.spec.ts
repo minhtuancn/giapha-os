@@ -1,24 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-
-// Helper: login and return authenticated page
-async function loginAndNavigate(page: any, path: string) {
-  await page.goto(`/login`);
-  await page.fill('input[name="email"]', 'admin@giapha.test');
-  await page.fill('input[name="password"]', 'admin12345');
-  await page.click('button[type="submit"]');
-  await page.waitForURL(/\/dashboard/, { timeout: 15000 });
-  if (path !== '/dashboard') {
-    await page.goto(path);
-  }
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(2000);
-}
+// All tests use global storageState from auth.setup.ts — no browser login needed.
 
 test.describe('Feature Interactions', () => {
 
   test('1. Members - view toggle (list/card/tree)', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard/members');
+    await page.goto('/dashboard/members');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
 
     // Check for view toggle buttons
     const buttons = await page.locator('button, [role="tab"]').allTextContents();
@@ -37,7 +26,9 @@ test.describe('Feature Interactions', () => {
   });
 
   test('2. Members - search', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard/members');
+    await page.goto('/dashboard/members');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
 
     // Find search input
     const searchInput = page.locator('input[placeholder*="Tìm"], input[placeholder*="tìm"], input[type="search"]');
@@ -55,7 +46,9 @@ test.describe('Feature Interactions', () => {
   });
 
   test('3. Member detail modal', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard/members');
+    await page.goto('/dashboard/members');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
 
     // Click on first member card/row
     const memberLink = page.locator('a[href*="/dashboard/members/"], [data-person-id], .cursor-pointer').first();
@@ -70,7 +63,8 @@ test.describe('Feature Interactions', () => {
   });
 
   test('4. Dark mode toggle', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard');
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
 
     // Find dark mode toggle
     const darkToggle = page.locator('button[aria-label*="dark"], button[aria-label*="theme"], button:has(svg.lucide-moon), button:has(svg.lucide-sun)');
@@ -85,7 +79,8 @@ test.describe('Feature Interactions', () => {
   });
 
   test('5. Language switcher', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard');
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
 
     // Find language selector
     const langBtn = page.locator('button:has-text("Tiếng Việt"), button:has-text("VI"), [data-lang]');
@@ -100,21 +95,27 @@ test.describe('Feature Interactions', () => {
   });
 
   test('6. Timeline page', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard/timeline');
+    await page.goto('/dashboard/timeline');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/int-06-timeline.png', fullPage: true });
     const content = await page.textContent('body');
     console.log(`Timeline content length: ${content?.length}`);
   });
 
   test('7. Kinship lookup', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard/kinship');
+    await page.goto('/dashboard/kinship');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/int-07-kinship.png', fullPage: true });
     const url = page.url();
     console.log(`Kinship URL: ${url}`);
   });
 
   test('8. Family events page', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard/family-events');
+    await page.goto('/dashboard/family-events');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/int-08-family-events.png', fullPage: true });
     const content = await page.textContent('body');
     const hasEvents = content?.includes('Sự kiện') || content?.includes('event');
@@ -122,7 +123,8 @@ test.describe('Feature Interactions', () => {
   });
 
   test('9. User profile dropdown', async ({ page }) => {
-    await loginAndNavigate(page, '/dashboard');
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle');
 
     // Click user avatar/menu
     const avatar = page.locator('.rounded-full, [aria-label*="user"], [aria-label*="menu"]').last();
@@ -136,7 +138,9 @@ test.describe('Feature Interactions', () => {
 
   test('10. Responsive - mobile view', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await loginAndNavigate(page, '/dashboard/members');
+    await page.goto('/dashboard/members');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
     await page.screenshot({ path: 'e2e/screenshots/int-10-mobile.png', fullPage: true });
     console.log('Mobile view captured');
   });

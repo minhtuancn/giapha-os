@@ -14,6 +14,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 interface BotConfig {
   id?: string;
@@ -52,7 +53,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
     setError("");
     setSuccess("");
     try {
-      const res = await fetch("/api/bots/register", {
+      const res = await customFetch("/api/bots/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ branchId, botToken, action }),

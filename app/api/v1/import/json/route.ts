@@ -381,6 +381,7 @@ export async function OPTIONS(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) {
     return NextResponse.json(
@@ -424,7 +425,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const db = getDb();
+    const db = getDb(familyId);
     const persons = (body.persons ?? []).map(normalizePerson);
     const authorizedBranchIds = await getAuthorizedBranchIds(db, auth.familyId);
     const branchError = validatePersonBranches(persons, authorizedBranchIds);

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export default function TuViAnalysis({ memberId }: { memberId: string }) {
   const t = useTranslations('tuVi')
@@ -11,7 +12,7 @@ export default function TuViAnalysis({ memberId }: { memberId: string }) {
   const loadAnalysis = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/v1/ai/chat', {
+      const res = await customFetch('/api/v1/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

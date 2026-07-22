@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export default function TuViCompare() {
   const t = useTranslations('tuVi')
@@ -14,7 +15,7 @@ export default function TuViCompare() {
     if (!id1 || !id2) return
     setLoading(true)
     try {
-      const res = await fetch('/api/v1/tuvi/compare', {
+      const res = await customFetch('/api/v1/tuvi/compare', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ memberId1: id1, memberId2: id2 }),

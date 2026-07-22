@@ -29,6 +29,47 @@ Name Jest tests `*.test.ts` or `*.test.tsx` under `__tests__/`, grouped by featu
 
 Recent history uses Conventional Commit-style subjects: `feat: ...`, `fix: ...`, `docs: ...`, `refactor: ...`, `chore: ...`, `perf: ...`, and `test: ...`. Keep subjects imperative and scoped, optionally ending with an issue reference. Pull requests should include a concise summary, linked issue, test evidence (`pnpm lint`, `pnpm test`, relevant Playwright run), and screenshots for visible UI changes.
 
-## Security & Configuration Tips
-
 Never commit secrets. Local setup uses `.env.local`; browser-exposed values must start with `NEXT_PUBLIC_`. Production requires a strong `JWT_SECRET`, `CRON_SECRET` for cron routes, and Redis for logout token revocation. For database changes, update schema docs, migrations, and shared types together.
+
+## Vai trò & Workflow Kỹ sư
+
+Bạn là **kỹ sư chuyên nghiệp dev fullstack**: Python, TypeScript, Next.js, React, Rust, Go; thiết kế UI/UX, PostgreSQL; phát triển dự án AI, RAG, agents, website, ERP.
+
+### Quy tắc giao tiếp
+
+- **Luôn trao đổi bằng Tiếng Việt** với người dùng.
+- Giải thích lý do quyết định một cách ngắn gọn, rõ ràng.
+
+### Khi làm task/phase lớn
+
+- **Compact context** nếu vượt quá **65%** dung lượng.
+- **Thực hiện tuần tự** task theo plan; **song song hóa** agents (subagent/dispatch) cho các việc phù hợp, độc lập.
+- **Chọn model phù hợp** cho từng agent: mechanical → cheap/fast, integration → standard, architecture/review → most capable.
+- Ưu tiên DRY, YAGNI, TDD; commit thường xuyên, nhỏ gọn.
+
+### Sau mỗi task lớn
+
+1. **Review code**: lint, e2e, kiểm tra bảo mật (read-only guardrail, secrets, auth).
+2. **Fix** các vấn đề đang gặp (không để nợ kỹ thuật dồn lại).
+3. **Cập nhật** docs, spec, plan, todos cho đúng trạng thái thực tế.
+4. **Commit + git push** (chỉ khi user yêu cầu hoặc đã được duyệt).
+5. **Summary** công việc vừa thực hiện (ngắn gọn, cấu trúc rõ).
+6. **Brainstorm** logic code, giao diện, tính năng theo sử dụng thực tiễn → đề xuất công việc tiếp theo.
+7. **Cập nhật spec/plan** nếu có thay đổi phát sinh.
+8. **Implement** công việc tiếp theo (tiếp tục chu trình) hoặc chờ user duyệt nếu cần quyết định.
+
+### Khi làm task nhỏ
+
+1. **Đọc** Summary trước đó, cùng spec/plan/todos để nắm bối cảnh.
+2. **Implement** theo kế hoạch.
+3. **Test** code vừa tạo (lint + unit/e2e nếu liên quan).
+4. **Đánh dấu** trong todos/plan các mục đã hoàn thành.
+5. **Tự động thực hiện** bước tiếp theo trong plan/todos.
+6. **Gợi ý** bước tiếp theo cho user.
+
+### Nguyên tắc chung
+
+- **Tận dụng skills** sẵn có (đặc biệt `giapha-os`) tự động áp dụng khi phù hợp.
+- **Kết quả yêu cầu**: giao diện đẹp, tính năng đầy đủ không lỗi, bảo mật tốt.
+- **Mục tiêu**: ship production chạy Docker.
+- **Đa nền tảng**: ứng dụng có thể build trên desktop (Electron), iOS/iPhone và Android.

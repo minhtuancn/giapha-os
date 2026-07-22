@@ -1,111 +1,34 @@
-# C5 Task 4 Report — Family OCR Provider Resolver and Config API
+# Task 4 Report — Fix Bug 3: /f/[slug]/tree route for family tree visualization
 
-## Status
-Completed on `feature/grave-marker-ocr`. Scope is limited to the family-scoped OCR provider resolver, admin OCR configuration route, and their tests.
+**Status:** DONE
 
-## Changed files
-- `lib/ocr/getOcrProvider.ts`
-  - Resolves the active `ocr_configs` row only by `family_id`.
-  - Returns `null` for missing/inactive configuration and active Google Vision configuration without a stored encrypted key.
-  - Creates Tesseract directly; decrypts only the Google Vision encrypted key server-side.
-  - Rejects an unknown stored provider with a sanitized error and no fallback.
-- `app/api/v1/ocr/config/route.ts`
-  - Adds admin-only GET/PUT/OPTIONS OCR config API.
-  - GET returns only provider, active state, and hint; it never selects or returns encrypted/raw key material.
-  - PUT accepts only `google-vision` and `tesseract`, scopes reads/writes by `auth.familyId`, encrypts Google keys, and stores `null` key fields for Tesseract.
-  - Google Vision requires a supplied key whenever the existing configuration has no encrypted key, including a Tesseract-to-Google switch.
-- `__tests__/lib/ocr/getOcrProvider.test.ts`
-  - Covers missing/inactive, Tesseract, Google decryption, missing Google key, and unknown provider/no fallback.
-- `__tests__/api/v1/ocr/config.test.ts`
-  - Covers unauthorized/forbidden access, secret-free GET, initial Google validation, provider switch validation, encrypted Google storage, and null Tesseract key storage.
+## Commits
+- `beb3455` feat: add /f/[slug]/tree route for family tree visualization; update dashboard nav
 
-## TDD evidence
-### RED — resolver
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/getOcrProvider.test.ts --runInBand
-```
-Result: FAIL as expected. Jest could not locate `@/lib/ocr/getOcrProvider`; 1 suite failed and 0 tests ran.
+  Files changed (4):
+  - `app/f/[slug]/tree/page.tsx` (new) — server component: auth + family lookup + DB fetch of `persons`/`relationships` + default root computation + renders tree
+  - `app/f/[slug]/tree/DashboardTreeClient.tsx` (new) — `'use client'` wrapper that reads `?view=`/default and renders `DashboardProvider` + `DashboardViews` with header + back link
+  - `app/f/[slug]/dashboard/page.tsx` (modified) — nav item "Cây gia phả" href `/dashboard/lineage` → `/f/${slug}/tree`
+  - `components/DashboardContext.tsx` (modified) — added `initialView` prop to `DashboardProvider` so the tree route can default to "mindmap" without relying solely on URL `?view=`
 
-### GREEN — resolver
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/getOcrProvider.test.ts --runInBand
-```
-Result: PASS — 1 suite passed, 6 tests passed.
+## What was implemented
+1. **Route** `app/f/[slug]/tree/page.tsx` (server component):
+   - `getUser()`, `getFamilyBySlug(slug)`, `getFamilyMembership(user.id, family.id)` reused from dashboard.
+   - Redirects: `/login` if no user; `/families` if family missing or no membership.
+   - Fetches `persons` (filter `family_id`, order `birth_year` asc) and `relationships` (filter `family_id`) via `getDb()`.
+   - Computes `defaultRootId`: person with no parent (not `person_b` in any `parent_child` relationship), fallback `persons[0]?.id`.
+   - Reads `searchParams.view` (defaults to `"mindmap"`), passes `initialView` to the client provider so the tree renders as MindmapTree by default.
+   - Renders `<DashboardProvider initialRootId={defaultRootId} initialView={view}>` → `<DashboardViews persons relationships canEdit />` inside a header with a back-link to `/f/${slug}/dashboard` and "Cây gia phả" title.
 
-### RED — config route
-Command:
-```bash
-pnpm exec jest __tests__/api/v1/ocr/config.test.ts --runInBand
-```
-Result: FAIL as expected. Jest could not locate `@/app/api/v1/ocr/config/route`; 1 suite failed and 0 tests ran.
+2. **Nav update** in dashboard page.tsx: "Cây gia phả" now points to `/f/${slug}/tree`.
 
-### RED — provider switch guard
-Command:
-```bash
-pnpm exec jest __tests__/api/v1/ocr/config.test.ts --runInBand
-```
-Result: FAIL as expected — expected 400, received 200 when switching a keyless Tesseract configuration to Google Vision.
+## Test / Verification Summary
+- **Structure script** `/tmp/verify-tree-route.sh`: PASS (`app/f/[slug]/tree/page.tsx` exists, imports `getFamilyBySlug`, fetches `persons`/`relationships`, dashboard nav contains `/tree`).
+- **`pnpm lint`**: 0 warnings (max-warnings=0 enforced).
+- **`npx tsc --noEmit`**: 0 errors.
+- Manual E2E (click through the running app) NOT performed in this environment (no running Docker / browser available here); the logic mirrors the working `/dashboard/members` tree rendering path.
 
-### GREEN — final targeted tests
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/getOcrProvider.test.ts __tests__/api/v1/ocr/config.test.ts --runInBand
-```
-Result: PASS — 2 suites passed, 13 tests passed, 0 failed.
-
-## Verification
-Command:
-```bash
-pnpm lint
-```
-Result: PASS — ESLint completed with zero warnings and zero errors.
-
-Command:
-```bash
-pnpm exec tsc --noEmit
-```
-Result: blocked by pre-existing unrelated error: `app/dashboard/members/page.tsx(9,30)` cannot resolve `@/components/BatchPhotoUpload`. No Task 4 file was reported.
-
-## Self-review
-- Every database read/write in the resolver and route filters by the selected family ID.
-- GET selects only allowlisted non-secret columns and response construction excludes encrypted/raw keys.
-- The resolver only calls `decrypt` for active Google Vision configuration with a non-empty encrypted key.
-- Unknown provider values throw a static sanitized error; no provider fallback exists.
-- Route validates provider, key, and active-state input before persistence.
-- No unrelated implementation, migration, schema, UI, or provider files were changed.
-
-## Review findings remediation
-
-### Root cause
-- `verifyAuth` declared `familyId` but the profile projection omitted `family_id`, so valid authentication never propagated the family context.
-- The OCR config route substituted a missing family context with an empty scope and did not inspect database errors from its lookup or persistence operations.
-
-### RED — review regression tests
-Command:
-```bash
-pnpm exec jest __tests__/api/v1/middleware.test.ts __tests__/api/v1/ocr/config.test.ts --runInBand
-```
-Result: FAIL as expected — 6 failures: profile projection was `role, account_status`; GET/PUT accepted missing family context; and lookup/update/insert failures returned `200` instead of `500`.
-
-### GREEN — review regression tests
-Command:
-```bash
-pnpm exec jest __tests__/api/v1/middleware.test.ts __tests__/api/v1/ocr/config.test.ts __tests__/lib/ocr/getOcrProvider.test.ts --runInBand
-```
-Result: PASS — 3 suites passed, 27 tests passed, 0 failed.
-
-### Changes
-- `utils/api/auth.ts` now selects `family_id` alongside role and account status, allowing its existing `AuthResult.familyId` return field to propagate the actual profile context.
-- `app/api/v1/ocr/config/route.ts` rejects authenticated admins without `familyId` with `403` before querying; it never substitutes an empty family scope.
-- OCR config PUT now returns a sanitized `500` for lookup errors other than the explicit no-row code (`PGRST116`), plus update, insert, and thrown database failures. It only returns `{ ok: true }` when the write reports no error.
-- `lib/ocr/getOcrProvider.ts` now imports `server-only`; its focused Jest suite mocks the marker.
-- Regression tests cover real `verifyAuth` projection/propagation, both config methods with missing family context, and lookup/update/insert database errors.
-
-### Final verification
-Command:
-```bash
-pnpm lint
-```
-Result: PASS — ESLint completed with zero warnings and zero errors.
+## Concerns / Notes
+- The brief's inline snippet rendered `<DashboardProvider initialRootId={defaultRootId}>` and relied on the URL `?view=mindmap` for default view. Since the page is a server component, the `?view=mindmap` cannot be appended server-side; instead I introduced a small `'use client'` wrapper (`DashboardTreeClient`) and an `initialView` prop on `DashboardProvider`. This achieves the same result (MindmapTree is the default for the tree route) and is more robust than depending on a `?view` query param always being present. `DashboardProvider` still honors an explicit `?view=` param if provided in the URL, so behavior is backward compatible with the existing `/dashboard/members` flow.
+- `DashboardProvider`'s `initialView` only seeds the initial `view` state; explicit URL `?view=` still wins (handled in the mount effect). The `useDashboard()` no-op fallback also defaults to `"list"`, which is fine for standalone usages.
+- Relationship `type` filtering for default root uses `"parent_child"` per the brief's DB column values; note `DashboardViews` additionally matches `"biological_child"`/`"adopted_child"` for its internal root fallback — both layers agree on the `parent_child` set used by this route.

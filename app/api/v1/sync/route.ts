@@ -47,6 +47,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     // Verify authentication
     const authResult = await verifyAuth(request);
@@ -96,7 +97,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     // Fetch changed persons since timestamp (with role-based filtering)
     let personsQuery = db

@@ -16,7 +16,7 @@ export async function OPTIONS(request: Request) {
 }
 
 async function getAuthorizedGrave(graveId: string, familyId: string | undefined) {
-  const db = getDb();
+  const db = getDb(familyId);
   const { data: grave } = await db
     .from("grave_records")
     .select("person_id")
@@ -46,6 +46,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ graveId: string }> }
 ) {
+  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -87,6 +88,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ graveId: string }> }
 ) {
+  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);

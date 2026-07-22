@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export default function BatTrachPanel() {
   const t = useTranslations('fengShui')
@@ -10,7 +11,7 @@ export default function BatTrachPanel() {
   const [result, setResult] = useState<any>(null)
 
   const traCuu = async () => {
-    const res = await fetch(`/api/v1/fengshui/bat-trach?namSinh=${namSinh}&gioiTinh=${gioiTinh}`)
+    const res = await customFetch(`/api/v1/fengshui/bat-trach?namSinh=${namSinh}&gioiTinh=${gioiTinh}`)
     const data = await res.json()
     setResult(data)
   }

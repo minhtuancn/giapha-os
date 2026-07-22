@@ -4,6 +4,7 @@ import { saveResendEmailSettings } from "@/app/dashboard/settings/actions";
 import { Check, KeyRound, Loader2, Mail, Send, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { customFetch } from "@/utils/api/fetch";
 
 interface Props {
   initialApiKey: string | null;
@@ -43,7 +44,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
     }
     setTesting(true);
     try {
-      const res = await fetch("/api/email/test", {
+      const res = await customFetch("/api/email/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ apiKey: apiKey.trim(), to: email.trim() }),

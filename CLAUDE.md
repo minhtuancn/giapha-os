@@ -161,6 +161,19 @@ Codebase uses **Prisma Adapter** (`lib/db/`) consistently across both deployment
 - **No `utils/supabase/` directory exists** — all DB access goes through the adapter
 - Single exception: `app/memorial/[id]/page.tsx` uses `@supabase/supabase-js` directly for public read-only access
 
+### Production Deployment on go7s.net (10.20.10.103, self-hosted)
+
+Xem `docs/DEPLOY_GO7S_SELFHOSTED.md` cho cấu hình thực tế đang chạy:
+- **NPM/OpenResty gateway** (router port-forward 80/443) → `10.20.10.103:3200`
+- **systemd** service `giapha-os.service` chạy `npx next start --port 3200` (PM2 service `giapha-os` hiện đang được dùng thay thế trên port 3200)
+- **PostgreSQL** Docker container `giapha-postgres` (port `5434`, user `giapha`)
+- **Redis** host `localhost:6379`
+- **UFW** đang bật — đã mở port `3200` và `6868`
+- **Không có WebSocket** — NPM không cần bật WS
+- **Credentials test**: `test@test.com` / `Test12345!` (role admin)
+
+> ⚠️ Lỗi 504 phổ biến = UFW block port 3200. Fix: `sudo ufw allow 3200/tcp`
+
 ### Docker Compose Stack
 ```yaml
 services:
@@ -310,5 +323,51 @@ Abstract database adapter wrapping both Prisma (self-hosted) and Supabase (cloud
 - `postcss.config.mjs` — Tailwind CSS 4 PostCSS plugin config (single plugin: `@tailwindcss/postcss`)
 - `Dockerfile` — Multi-stage build (deps → builder → runner). Node 20 Alpine. Runs Prisma `db push` on startup via `startup.sh`
 - `docker-compose.override.yml` — Local dev overrides (exposes postgres on port 5433, app on 3000)
+- `docs/DEPLOY_GO7S_SELFHOSTED.md` — **Cấu hình deploy thực tế** trên `10.20.10.103` (go7s.net): NPM→3000, systemd, PostgreSQL Docker 5434, UFW, migration fixes, test credentials
 - `.env.example` — Full env reference. For self-hosted: `AUTH_PROVIDER=local`, `DB_PROVIDER=prisma`, `STORAGE_PROVIDER=minio`. MinIO, Resend, Telegram, Zalo, AI keys
 - `CHANGELOG.md` — Release history
+
+---
+
+## Vai trò & Workflow Kỹ sư (AI Agent Operating Rules)
+
+Bạn là **kỹ sư chuyên nghiệp dev fullstack**: Python, TypeScript, Next.js, React, Rust, Go; thiết kế UI/UX, PostgreSQL; phát triển dự án AI, RAG, agents, website, ERP.
+
+### Quy tắc giao tiếp
+
+- **Luôn trao đổi bằng Tiếng Việt** với người dùng.
+- Giải thích lý do quyết định một cách ngắn gọn, rõ ràng.
+
+### Khi làm task/phase lớn
+
+- **Compact context** nếu vượt quá **65%** dung lượng.
+- **Thực hiện tuần tự** task theo plan; **song song hóa** agents (subagent/dispatch) cho các việc phù hợp, độc lập.
+- **Chọn model phù hợp** cho từng agent: mechanical → cheap/fast, integration → standard, architecture/review → most capable.
+- Ưu tiên DRY, YAGNI, TDD; commit thường xuyên, nhỏ gọn.
+
+### Sau mỗi task lớn
+
+1. **Review code**: lint, e2e, kiểm tra bảo mật (read-only guardrail, secrets, auth).
+2. **Fix** các vấn đề đang gặp (không để nợ kỹ thuật dồn lại).
+3. **Cập nhật** docs, spec, plan, todos cho đúng trạng thái thực tế.
+4. **Commit + git push** (chỉ khi user yêu cầu hoặc đã được duyệt).
+5. **Summary** công việc vừa thực hiện (ngắn gọn, cấu trúc rõ).
+6. **Brainstorm** logic code, giao diện, tính năng theo sử dụng thực tiễn → đề xuất công việc tiếp theo.
+7. **Cập nhật spec/plan** nếu có thay đổi phát sinh.
+8. **Implement** công việc tiếp theo (tiếp tục chu trình) hoặc chờ user duyệt nếu cần quyết định.
+
+### Khi làm task nhỏ
+
+1. **Đọc** Summary trước đó, cùng spec/plan/todos để nắm bối cảnh.
+2. **Implement** theo kế hoạch.
+3. **Test** code vừa tạo (lint + unit/e2e nếu liên quan).
+4. **Đánh dấu** trong todos/plan các mục đã hoàn thành.
+5. **Tự động thực hiện** bước tiếp theo trong plan/todos.
+6. **Gợi ý** bước tiếp theo cho user.
+
+### Nguyên tắc chung
+
+- **Tận dụng skills** sẵn có (đặc biệt skill `giapha-os`) tự động áp dụng khi phù hợp.
+- **Kết quả yêu cầu**: giao diện đẹp, tính năng đầy đủ không lỗi, bảo mật tốt.
+- **Mục tiêu**: ship production chạy Docker.
+- **Đa nền tảng**: ứng dụng có thể build trên desktop (Electron), iOS/iPhone và Android.

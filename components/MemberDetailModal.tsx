@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import { formatAgeDetail } from "@/utils/ageHelpers";
 import { useDashboard } from "./DashboardContext";
 import { useUser } from "./UserProvider";
+import { customFetch } from "@/utils/api/fetch";
 
 export default function MemberDetailModal() {
   const t = useTranslations("dashboardWorkflow");
@@ -51,7 +52,7 @@ export default function MemberDetailModal() {
       setError(null);
       try {
         // 1. Fetch Person via API
-        const res = await fetch(`/api/v1/persons/${id}`, {
+        const res = await customFetch(`/api/v1/persons/${id}`, {
           credentials: "same-origin",
         });
         if (!res.ok) {
@@ -62,7 +63,7 @@ export default function MemberDetailModal() {
 
         // 2. Fetch Private Data if Admin via API
         if (isAdmin) {
-          const privRes = await fetch(`/api/v1/persons/${id}/details`, {
+          const privRes = await customFetch(`/api/v1/persons/${id}/details`, {
             credentials: "same-origin",
           });
           if (privRes.ok) {
@@ -286,6 +287,7 @@ export default function MemberDetailModal() {
                   isAdmin={isAdmin}
                   role={role}
                   canEdit={canEdit}
+                  currentUserId={profile?.id}
                 />
                 {(() => {
                   const age = formatAgeDetail(person);

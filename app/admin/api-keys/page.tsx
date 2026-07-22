@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 interface ApiKey {
   id: string
@@ -26,7 +27,7 @@ export default function AdminApiKeysPage() {
   const [newKey, setNewKey] = useState<{ plainKey: string; family_id: string; name: string; quota_limit: number } | null>(null)
 
   const loadKeys = useCallback(async () => {
-    const res = await fetch('/api/v1/admin/api-keys')
+    const res = await customFetch('/api/v1/admin/api-keys')
     const json = await res.json()
     return json.data || []
   }, [])
@@ -38,7 +39,7 @@ export default function AdminApiKeysPage() {
   }, [loadKeys])
 
   const createKey = async (form: FormData) => {
-    const res = await fetch('/api/v1/admin/api-keys', {
+    const res = await customFetch('/api/v1/admin/api-keys', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -56,7 +57,7 @@ export default function AdminApiKeysPage() {
   }
 
   const toggleKey = async (id: string, active: boolean) => {
-    await fetch(`/api/v1/admin/api-keys/${id}`, {
+    await customFetch(`/api/v1/admin/api-keys/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ is_active: active }),

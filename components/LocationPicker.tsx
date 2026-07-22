@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import type { Province, Commune } from '@/types'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export interface LocationPickerProps {
   label?:     string
@@ -33,7 +34,7 @@ export default function LocationPicker({
   }, [provinceId])
 
   useEffect(() => {
-    fetch('/api/v1/provinces')
+    customFetch('/api/v1/provinces')
       .then(res => res.json())
       .then(data => {
         setProvinces(data)
@@ -48,7 +49,7 @@ export default function LocationPicker({
       return
     }
     setLoadingCommune(true)
-    fetch(`/api/v1/communes?province_id=${communeFetchId}`)
+    customFetch(`/api/v1/communes?province_id=${communeFetchId}`)
       .then(res => res.json())
       .then(data => {
         setCommunes(data)

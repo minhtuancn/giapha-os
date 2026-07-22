@@ -8,6 +8,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const headerFamilyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return NextResponse.json(
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const familyId = request.nextUrl.searchParams.get('family_id')
+  const familyId = headerFamilyId || request.nextUrl.searchParams.get('family_id');
   if (!familyId) {
     return NextResponse.json(
       { error: 'family_id required', code: "MISSING_FAMILY_ID" },
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const db = getDb()
+  const db = getDb(familyId)
   const { data, error } = await db
     .from('gallery_items')
     .select('*')
@@ -45,6 +46,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return NextResponse.json(
@@ -70,7 +72,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const db = getDb()
+    const db = getDb(familyId)
     const { data, error } = await db
       .from('gallery_items')
       .insert({

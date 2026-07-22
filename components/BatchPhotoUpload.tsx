@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { getAccessToken } from "@/utils/auth/jwt";
+import { customFetch } from "@/utils/api/fetch";
 
 interface Person {
   id: string;
@@ -131,7 +132,7 @@ export default function BatchPhotoUpload({
       formData.append("personIds", JSON.stringify(personIds));
 
       const token = getAccessToken();
-      const response = await fetch("/api/v1/photos/batch-upload", {
+      const response = await customFetch("/api/v1/photos/batch-upload", {
         method: "POST",
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,

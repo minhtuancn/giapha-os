@@ -23,6 +23,7 @@ import { CheckCircle2, Copy, GripVertical, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
+import { customFetch } from "@/utils/api/fetch";
 
 interface ChildReorderListProps {
   parentId: string;
@@ -142,7 +143,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
     setError(null);
     setSaved(false);
     try {
-      const res = await fetch(`/api/v1/persons/${parentId}/birth-order`, {
+      const res = await customFetch(`/api/v1/persons/${parentId}/birth-order`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ childIds: items.map((p) => p.id) }),

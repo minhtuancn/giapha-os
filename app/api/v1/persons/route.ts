@@ -88,6 +88,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const ip = getClientIp(request);
   const rateLimit = rateLimitMiddleware(`persons:${ip}`);
   if (!rateLimit.allowed) {
@@ -121,7 +122,7 @@ export async function GET(request: NextRequest) {
       limit: parseInt(url.searchParams.get("limit") || "50"),
     });
 
-    const db = getDb();
+    const db = getDb(familyId);
     const SAFE_FIELDS = "id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, is_in_law, birth_order, generation, other_names, place_of_birth, avatar_url, note, birth_name, common_name, saint_name, religion, religious_title, civil_title, career_description, privacy_level, branch_id, marital_status, occupation_detail, company, position, education_level, school_name, hobbies, created_at, updated_at";
     const query = db.from("persons").select(SAFE_FIELDS);
 
@@ -192,6 +193,7 @@ function pickAllowed(body: Record<string, unknown>): Record<string, unknown> {
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -244,7 +246,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     const { data: newPerson, error } = await db
       .from("persons")

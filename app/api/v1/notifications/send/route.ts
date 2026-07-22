@@ -95,6 +95,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     // ── Auth ────────────────────────────────────────────────────────────
     const cronToken = request.headers.get("x-cron-secret") || "";
@@ -153,7 +154,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     // ── Check notification_settings.enabled ─────────────────────────────
     const { data: settings } = await db
@@ -361,6 +362,7 @@ async function handleLegacy(
   body: Record<string, unknown>,
   request: NextRequest,
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const {
     user_id,
     notification_type,
@@ -381,7 +383,7 @@ async function handleLegacy(
     );
   }
 
-  const db = getDb();
+  const db = getDb(familyId);
 
   // Fetch all active tokens for user
   const { data: tokens, error: tokenError } = await db

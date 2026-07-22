@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 const CHI_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const
 
@@ -12,7 +13,7 @@ export default function TuoiHopPanel() {
   const [result, setResult] = useState<any>(null)
 
   const traCuu = async () => {
-    const r = await fetch(`/api/v1/calendar/tuoi-hop?chi1=${chi1}&chi2=${chi2}`).then(r => r.json())
+    const r = await customFetch(`/api/v1/calendar/tuoi-hop?chi1=${chi1}&chi2=${chi2}`).then(r => r.json())
     setResult(r)
   }
 

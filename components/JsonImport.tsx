@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
+import { customFetch } from "@/utils/api/fetch";
 
 type WizardStep = "upload" | "preview" | "importing" | "done";
 type ConflictMode = "skip" | "overwrite" | "duplicate";
@@ -81,7 +82,7 @@ export default function JsonImport() {
 
       // Immediately run dry-run preview
       setStep("preview");
-      const res = await fetch("/api/v1/import/json?dryRun=true", {
+      const res = await customFetch("/api/v1/import/json?dryRun=true", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed),
@@ -108,7 +109,7 @@ export default function JsonImport() {
     setError(null);
 
     try {
-      const res = await fetch(
+      const res = await customFetch(
         `/api/v1/import/json?mode=${conflictMode}`,
         {
           method: "POST",

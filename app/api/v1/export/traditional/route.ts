@@ -22,6 +22,7 @@ export async function OPTIONS(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) {
     return NextResponse.json(
@@ -41,7 +42,7 @@ export async function GET(req: NextRequest) {
   try {
     const rootId = req.nextUrl.searchParams.get("rootId");
     const familyName = req.nextUrl.searchParams.get("familyName") || "Gia Phả Dòng Họ";
-    const db = getDb();
+    const db = getDb(familyId);
 
     // Fetch persons and relationships
     const [personsRes, relsRes] = await Promise.all([

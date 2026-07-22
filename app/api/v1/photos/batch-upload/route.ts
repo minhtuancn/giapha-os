@@ -19,7 +19,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 async function hasAuthorizedPersons(personIds: string[], familyId: string): Promise<boolean> {
-  const db = getDb();
+  const db = getDb(familyId);
   const uniquePersonIds = [...new Set(personIds)];
   const { data: persons, error: personsError } = await db
     .from("persons")
@@ -43,6 +43,7 @@ async function hasAuthorizedPersons(personIds: string[], familyId: string): Prom
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(
@@ -113,7 +114,7 @@ export async function POST(request: NextRequest) {
     }
 
     const storage = getStorage();
-    const db = getDb();
+    const db = getDb(familyId);
     const created: unknown[] = [];
     const errors: { index: number; error: string }[] = [];
 

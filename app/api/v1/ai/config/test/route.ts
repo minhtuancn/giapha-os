@@ -10,18 +10,20 @@ function json(data: unknown, status = 200) {
 }
 
 export async function OPTIONS() {
+  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(new Request("http://localhost"), "POST, OPTIONS") });
 }
 
 /** POST /api/v1/ai/config/test → verify AI connection */
 export async function POST(req: NextRequest) {
+  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
   if (auth.userRole !== "admin") {
     return json({ error: "Forbidden: admin only" }, 403);
   }
 
-  const db = getDb();
+  const db = getDb(familyId);
   const { data: config } = await db
     .from("ai_configs")
     .select("provider, model, base_url, api_key_encrypted, is_active")

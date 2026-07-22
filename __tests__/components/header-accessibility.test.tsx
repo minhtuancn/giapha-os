@@ -11,6 +11,7 @@ const refresh = jest.fn();
 
 jest.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
+  useLocale: () => "vi",
 }));
 
 jest.mock("next/navigation", () => ({

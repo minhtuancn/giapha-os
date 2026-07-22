@@ -5,6 +5,7 @@ import type { LaSoData } from '@/lib/tuvi'
 import TuViPalaceCard from './TuViPalaceCard'
 import TuViInfoPanel from './TuViInfoPanel'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export default function TuViChart({ memberId }: { memberId?: string }) {
   const t = useTranslations('tuVi')
@@ -16,7 +17,7 @@ export default function TuViChart({ memberId }: { memberId?: string }) {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/v1/tuvi/chart', {
+      const res = await customFetch('/api/v1/tuvi/chart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ memberId: id }),

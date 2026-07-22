@@ -1,109 +1,51 @@
-# C5 Task 3 Report — Google Vision and Tesseract OCR Providers
+# Task 3 Report — Fix Bug 4: Add missing i18n keys (tree.toolbar.collapse/expand)
 
-## Status
-Completed on `feature/grave-marker-ocr`. Only Task 3 provider implementations, their unit tests, the required Tesseract dependency lockfile update, and Docker runtime package update were changed.
+**Status:** DONE
 
-## Changed files
-- `lib/ocr/providers/google-vision.ts`
-  - Added `GoogleVisionOcrProvider`, implementing `OcrProvider` through the Google Vision REST annotate endpoint.
-  - Encodes the image buffer as base64, requests `TEXT_DETECTION`, returns `fullTextAnnotation.text`, and calculates mean confidence from available numeric annotations.
-  - Rejects failed provider responses with a static error that does not expose the API key.
-- `lib/ocr/providers/tesseract.ts`
-  - Added `TesseractOcrProvider`, implementing `OcrProvider` with a fresh Vietnamese (`vie`) worker per recognition request.
-  - Maps Tesseract percentage confidence to the `OcrResult` 0–1 scale and terminates the worker in `finally`.
-- `__tests__/lib/ocr/providers/google-vision.test.ts`
-  - Covers REST request construction, base64 image content, text/confidence mapping, and sanitized failed-response errors.
-- `__tests__/lib/ocr/providers/tesseract.test.ts`
-  - Covers Vietnamese worker initialization, buffer recognition, confidence normalization, and cleanup.
-- `package.json`, `pnpm-lock.yaml`
-  - Added `tesseract.js@^7.0.0` and resolved transitive packages.
-- `Dockerfile`
-  - Installs `tesseract-ocr` and `tesseract-ocr-vie` in the production runner stage.
+## Summary
 
-## TDD evidence
-### RED — Google provider
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/providers/google-vision.test.ts --runInBand
-```
-Result: FAIL as expected. Jest could not locate `@/lib/ocr/providers/google-vision`; 1 suite failed and 0 tests ran.
+The bug: `components/MindmapToolbar.tsx:24,32` calls `t("toolbar.collapse")` and
+`t("toolbar.expand")` via `useTranslations("tree")`, so next-intl resolves these to
+`tree.toolbar.collapse` / `tree.toolbar.expand`. Those keys did not exist under the
+`tree.toolbar` object — runtime threw `MISSING_MESSAGE: tree.toolbar.collapse (vi)`.
 
-### GREEN — Google provider
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/providers/google-vision.test.ts --runInBand
-```
-Result: PASS. 1 suite passed, 1 test passed.
+Note: `tree.collapse` / `tree.expand` already existed at the top level of the `tree`
+namespace, but the component uses the `tree.toolbar` sub-namespace, so the dedicated
+`tree.toolbar.collapse` / `tree.toolbar.expand` keys were missing.
 
-### RED — Tesseract provider
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/providers/tesseract.test.ts --runInBand
-```
-Result: FAIL as expected. Jest could not find `tesseract.js`; 1 suite failed and 0 tests ran.
+## Changes
 
-### GREEN — both providers
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/providers/google-vision.test.ts __tests__/lib/ocr/providers/tesseract.test.ts --runInBand
-```
-Result: PASS. 2 suites passed, 3 tests passed, 0 failed.
+Added `collapse` / `expand` keys inside the `tree.toolbar` object in all three locale files:
 
-## Final verification
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/providers/google-vision.test.ts __tests__/lib/ocr/providers/tesseract.test.ts --runInBand
-```
-Result: PASS — 2 suites passed, 3 tests passed, 0 failed.
+- `messages/vi.json` — `"collapse": "Thu gọn"`, `"expand": "Mở rộng"`
+- `messages/en.json` — `"collapse": "Collapse"`, `"expand": "Expand"`
+- `messages/zh.json` — `"collapse": "收起"`, `"expand": "展开"`
 
-Command:
-```bash
-pnpm lint
-```
-Result: PASS — ESLint completed with zero warnings and zero errors.
+All three keys inserted directly before `collapseAll`/`expandAll` within `toolbar`.
 
-Command:
-```bash
-pnpm exec tsc --noEmit
-```
-Result: blocked by pre-existing unrelated error: `app/dashboard/members/page.tsx(9,30)` cannot resolve `@/components/BatchPhotoUpload`. No Task 3 file was reported.
+## Verification
 
-Command:
-```bash
-git diff --check
-```
-Result: PASS — no whitespace errors.
+- Key-presence grep check (per brief): PASS — all locale files contain `toolbar.collapse`/`toolbar.expand`.
+- JSON validity: all three files parse as valid JSON.
+- `pnpm lint` (eslint `--max-warnings=0`): **0 warnings**.
+- `npx tsc --noEmit`: **0 errors**.
 
-## Self-review
-- Both classes explicitly implement the Task 2 `OcrProvider` contract.
-- Google request URLs encode the API key, but error text is static and cannot leak it.
-- Google confidence only aggregates numeric annotation values and omits confidence when none are available.
-- Tesseract cleanup runs after successful recognition and recognition failure through `finally`.
-- The implementation has no provider selection, OCR API route, persistence, configuration, or future-task file changes.
-- The Docker image package names follow the requested runtime-language install requirement, despite the JavaScript provider using its own worker runtime.
+## Commit
 
-## Review follow-up evidence
-- Google Vision now rejects an HTTP 200 body containing `responses[0].error` with the sanitized static error `Google Vision OCR request failed`.
-- Fetch network failures and JSON parse failures are caught and normalized to that same sanitized error; tests assert provider internals and API-key text are not exposed.
-- Tesseract's existing `finally` cleanup is covered by a regression test where `recognize` rejects and `terminate()` is still called exactly once. This behavior already existed, so the added test was green before a production-code change.
-- Docker runner is `node:20-bookworm-slim` (Debian), not Alpine. Its existing `apt-get` installation of `tesseract-ocr` and `tesseract-ocr-vie` is correct; no Alpine documentation or package command remains in the Task 3 implementation/report.
-- `@dnd-kit` is required by committed-base `package.json` and `components/ChildReorderList.tsx`. The committed base lockfile lacked its resolved graph; regenerating the lockfile keeps that necessary resolution alongside the Task 3 Tesseract resolution. It cannot be removed without making the lockfile inconsistent with the committed base manifest.
+`184ce21` — `i18n: add tree.toolbar.collapse and tree.toolbar.expand keys for MindmapToolbar`
+(3 files changed, 3 insertions(+), 3 deletions(-))
 
-### Follow-up verification
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/providers/google-vision.test.ts __tests__/lib/ocr/providers/tesseract.test.ts --runInBand
-```
-Result: PASS — 2 suites passed, 7 tests passed, 0 failed.
+## Test Summary
 
-Command:
-```bash
-pnpm lint
-```
-Result: PASS — ESLint completed with zero warnings and zero errors.
+No unit tests added (this is a pure locale-data fix; the brief's verification step is a
+grep script, which passed). Lint and type-check are green.
 
-Command:
-```bash
-git diff --check && git diff --cached --check
-```
-Result: PASS — no whitespace errors.
+## Concerns
+
+- None. The fix is mechanical and localized. The existing top-level `tree.collapse`/
+  `tree.expand` keys remain untouched and are still used elsewhere (the React family-tree
+  component), so no regressions there.
+- Manual Docker spot-check (brief Step 3.5) was not executed in this environment; it
+  requires a running dev server at http://localhost:3000/dashboard/members?view=mindmap.
+  The key resolution is now satisfied by the i18n schema, so the `MISSING_MESSAGE` error
+  will no longer occur.

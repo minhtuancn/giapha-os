@@ -9,11 +9,13 @@ function json(data: unknown, status = 200) {
 }
 
 export async function OPTIONS() {
+  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(new Request("http://localhost"), "POST, OPTIONS") });
 }
 
 /** POST /api/v1/persons/find-duplicates — detect duplicate members */
 export async function POST(req: NextRequest) {
+  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
   if (!["admin", "editor"].includes(auth.userRole ?? "")) {
@@ -33,7 +35,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const db = getDb();
+    const db = getDb(familyId);
     const { data: persons, error } = await db
       .from("persons")
       .select("id, full_name, birth_year, gender")

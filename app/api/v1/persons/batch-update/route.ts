@@ -16,6 +16,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -50,7 +51,7 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
     let successCount = 0;
     const errors: Array<{ id: string; error: string }> = [];
 

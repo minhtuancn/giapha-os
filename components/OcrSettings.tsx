@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { customFetch } from "@/utils/api/fetch";
 
 type OcrConfig = {
   configured: boolean;
@@ -24,7 +25,7 @@ export default function OcrSettings({ role }: OcrSettingsProps) {
 
   useEffect(() => {
     if (role !== "admin") return;
-    void fetch("/api/v1/ocr/config")
+    void customFetch("/api/v1/ocr/config")
       .then(async (response) => response.ok ? response.json() as Promise<OcrConfig> : null)
       .then((savedConfig) => {
         if (!savedConfig) return;
@@ -39,7 +40,7 @@ export default function OcrSettings({ role }: OcrSettingsProps) {
     setIsSaving(true);
     setMessage(null);
     try {
-      const response = await fetch("/api/v1/ocr/config", {
+      const response = await customFetch("/api/v1/ocr/config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ provider, api_key: apiKey || undefined, is_active: isActive }),

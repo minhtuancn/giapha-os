@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
+import { customFetch } from "@/utils/api/fetch";
 
 export default function GioHoangDao({ date: initialDate }: { date?: string }) {
   const t = useTranslations('calendarTools')
@@ -9,7 +10,7 @@ export default function GioHoangDao({ date: initialDate }: { date?: string }) {
   const [data, setData] = useState<{ hoangDao: any[]; hacDao: any[] } | null>(null)
 
   useEffect(() => {
-    fetch(`/api/v1/calendar/hoang-dao?date=${date}`)
+    customFetch(`/api/v1/calendar/hoang-dao?date=${date}`)
       .then(r => r.json())
       .then(d => setData(d))
       .catch(() => setData(null))

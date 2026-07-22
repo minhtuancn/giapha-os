@@ -39,6 +39,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401)
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "Both memberId1 and memberId2 required", "VALIDATION_ERROR", 400)
     }
 
-    const db = getDb()
+    const db = getDb(familyId)
     const [chart1, chart2] = await Promise.all([
       getMemberChart(db, memberId1),
       getMemberChart(db, memberId2),

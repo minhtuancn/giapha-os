@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 
 async function loginAsAdmin(page: any) {
   await page.goto('/login');
-  await page.getByLabel(/email/i).fill('admin@giapha.test');
-  await page.getByLabel(/mật khẩu/i).fill('admin12345');
+  await page.getByLabel(/email/i).fill('test@test.com');
+  await page.getByLabel(/mật khẩu/i).fill('Test12345!');
   await page.getByRole('button', { name: /đăng nhập/i }).click();
   await page.waitForURL(/dashboard/, { timeout: 15000 });
 }

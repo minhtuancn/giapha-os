@@ -9,6 +9,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     const body = await request.json().catch(() => ({}));
     const refreshToken = body.refresh_token;
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (typeof refreshToken === "string" && refreshToken.length > 0 && refreshToken.length <= 512) {
-      const db = getDb();
+      const db = getDb(familyId);
       const { data: tokens } = await db
         .from("refresh_tokens")
         .select("id, token_hash")

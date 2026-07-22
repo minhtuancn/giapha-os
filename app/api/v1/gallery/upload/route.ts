@@ -17,6 +17,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Rate limit: 20 uploads per minute per IP
   const ip = getClientIp(request)
   const rl = rateLimitMiddleware(`gallery-upload:${ip}`, { maxTokens: 20, refillRate: 0.33, windowMs: 60_000 })
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const db = getDb()
+    const db = getDb(familyId)
     const tags = tagsStr ? tagsStr.split(',').map((t: string) => t.trim()).filter(Boolean) : []
     const { data, error } = await db
       .from('gallery_items')

@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Smoke Tests", () => {
+  test.use({ storageState: { cookies: [], origins: [] } }); // No auth
+
   test("homepage loads and shows title", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Gia Phả/i);

@@ -9,6 +9,7 @@ import { updatePlanLimit, setFamilyTemplate } from "@/app/admin/system-settings/
 import { Save, Loader2, Trash2, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { customFetch } from "@/utils/api/fetch";
 
 type PlanLimits = { free: number | null; pro: number | null; enterprise: number | null };
 type TemplateFamilySummary = { id: string; name: string; slug: string; memberCount: number };
@@ -44,7 +45,7 @@ export default function SystemSettingsForm({
     setSaving(true);
     setStatus(null);
     try {
-      const res = await fetch('/api/v1/settings', {
+      const res = await customFetch('/api/v1/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ category, values: { [field]: value } }),

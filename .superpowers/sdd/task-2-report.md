@@ -1,90 +1,35 @@
-# C5 Task 2 Report — Provider-neutral OCR Contracts and Vietnamese Grave Extraction
+# Task 2 Report — Fix Bug 2: DashboardProvider sync rootId from initialRootId prop
 
-## Status
-Completed on `feature/grave-marker-ocr`. The implementation consumes OCR text only and has no database or network dependencies.
+## Status: DONE
 
-## Changed files
-- `lib/ocr/types.ts`
-  - Added provider-neutral OCR image, result, provider, and grave-draft contracts.
-- `lib/ocr/extractGraveDetails.ts`
-  - Added pure Vietnamese marker-text extraction with whitespace normalization, labeled-field extraction, location parsing, and safe fallback name detection.
-- `__tests__/lib/ocr/extractGraveDetails.test.ts`
-  - Added the two Task 2 parser behavior tests.
+## Commits
+- `607211d` fix: sync rootId from initialRootId prop in DashboardProvider
 
-## TDD evidence
-### RED
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/extractGraveDetails.test.ts --runInBand
+## Changes
+- `components/DashboardContext.tsx`
+  - Line 33: init `rootId` state directly from `initialRootId ?? null` (was `null`).
+  - Split the old single mount effect: Effect 1 now only reads URL params (avatar, view, URL `rootId`, memberModalId) with `[]` deps. The `initialRootId` branch was removed from effect 1.
+  - Added Effect 2: `useEffect(() => { if (initialRootId && !rootId) setRootIdState(initialRootId); }, [initialRootId, rootId])` — syncs `rootId` from a deferred `initialRootId` (e.g. set after members fetch completes) without overriding an already-set root (user's RootSelector choice).
+- `__tests__/components/DashboardContext.test.tsx` (new)
+  - Mocks `next/navigation` `useSearchParams` (returns `new URLSearchParams()`) since the component uses it but the test runs outside the Next.js router.
+  - Test 1: `rootId` initialized from `initialRootId` prop → expects `"root-123"`.
+  - Test 2: after user calls `setRootId("user-choice")`, re-rendering with a new `initialRootId="new-initial-root"` does NOT override → still `"user-choice"`.
+
+## Test Summary
 ```
-Result: failed as expected before implementation. Jest could not locate `@/lib/ocr/extractGraveDetails`, because the parser module did not yet exist. Test suites: 1 failed; tests: 0 run.
-
-### GREEN
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/extractGraveDetails.test.ts --runInBand
+PASS __tests__/components/DashboardContext.test.tsx
+  DashboardProvider rootId sync
+    ✓ initializes rootId from initialRootId prop
+    ✓ does not override rootId when initialRootId changes after user sets root
+Tests: 2 passed, 2 total
 ```
-Result: PASS — 1 suite passed, 2 tests passed, 0 failed.
 
-## Final verification
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/extractGraveDetails.test.ts --runInBand
-```
-Result: PASS — 1 suite passed, 2 tests passed, 0 failed.
+Verification commands:
+- `pnpm test __tests__/components/DashboardContext.test.tsx` → PASS (2/2)
+- `pnpm lint` → 0 warnings
+- `npx tsc --noEmit` → 0 errors
 
-Command:
-```bash
-pnpm lint
-```
-Result: PASS — ESLint completed with zero warnings and zero errors.
-
-Command:
-```bash
-git diff --check
-```
-Result: PASS — no whitespace errors.
-
-## Self-review
-- `OcrProvider` is intentionally constrained to the two required provider names and only accepts an in-memory image buffer plus MIME type.
-- The parser only processes the supplied text and does not perform I/O, calendar conversion, persistence, or provider dispatch.
-- Parsed date values are preserved exactly as OCR-recognized `DD/MM/YYYY` or year text; no inferred date conversions are introduced.
-- Field labels support case-insensitive Vietnamese forms for `Họ tên`, `Sinh`, `Mất`, `Nghĩa trang`, `Khu`, and `Mộ số`.
-- The fallback name heuristic requires the first non-label, digit-free line to contain at least two tokens, preventing a year or location line from being selected as a name.
-- Only Task 2 parser tests, implementation, and this evidence report are staged for the follow-up commit.
-- No secrets, credentials, database code, or network dependencies were added.
-
-## Reviewer findings follow-up
-
-### RED
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/extractGraveDetails.test.ts --runInBand
-```
-Result: FAIL — 1 suite failed; 2 tests failed and 2 passed. Delimiter labels did not extract `section` or `plot`; hyphenated dates were reduced to their year; `REST IN PEACE` was incorrectly selected as the fallback name.
-
-### GREEN
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/extractGraveDetails.test.ts --runInBand
-```
-Result: PASS — 1 suite passed, 4 tests passed, 0 failed. Regression coverage includes colon/whitespace label delimiters, hyphenated dates, mixed OCR case/whitespace, and invalid English/punctuation fallback lines.
-
-## Final reviewer follow-up verification
-Command:
-```bash
-pnpm exec jest __tests__/lib/ocr/extractGraveDetails.test.ts --runInBand
-```
-Result: PASS — 1 suite passed, 5 tests passed, 0 failed.
-
-Command:
-```bash
-pnpm lint
-```
-Result: PASS — ESLint completed with zero warnings and zero errors.
-
-Command:
-```bash
-git diff --check
-```
-Result: PASS — no whitespace errors.
+## Concerns
+- **Manual Docker verification (Step 2.5) not performed** — no running local Docker instance in this environment. The fix is covered by unit tests; visual confirmation of the gen=1 ancestor as root on `/dashboard/members` should be done in a live environment before shipping.
+- The new Effect 2 includes `rootId` in deps; the `!rootId` guard prevents the infinite re-render loop (effect re-runs after `setRootIdState` flips `rootId`, but the guard then blocks the update). Confirmed stable via test 1 (waits and settles at the correct value).
+- URL `rootId` param still takes priority over `initialRootId` (effect 1 sets it first), preserving existing deep-link behavior.

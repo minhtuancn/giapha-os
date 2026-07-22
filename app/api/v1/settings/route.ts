@@ -13,6 +13,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
+  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -36,6 +37,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -54,7 +56,7 @@ export async function PUT(request: NextRequest) {
       return errorResponse(request, "Missing category or values", "INVALID_INPUT", 400);
     }
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     // Validate category (general, localization, currency, calendar)
     const validCategories = ["general", "localization", "currency", "calendar"];

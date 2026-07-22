@@ -19,6 +19,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ graveId: string; photoId: string }> }
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -30,7 +31,7 @@ export async function DELETE(
   try {
     const { graveId, photoId } = await params;
 
-    const db = getDb();
+    const db = getDb(familyId);
 
     // Verify photo exists and belongs to this grave
     const { data: photo } = await db

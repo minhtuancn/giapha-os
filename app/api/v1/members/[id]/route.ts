@@ -18,13 +18,14 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await validateApiKey(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   const { id } = await params;
-  const db = getDb();
+  const db = getDb(familyId);
 
   const { data: person, error } = await db
     .from("persons")

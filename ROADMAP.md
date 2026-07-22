@@ -100,32 +100,34 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 **Chủ đề:** Giảm nợ kỹ thuật + Nâng chất lượng developer experience
 
 ### Ưu tiên cao
-- [ ] **Consolidate mirror** — Gộp `components/` và `apps/web/components/` thành một nguồn duy nhất
-- [ ] **Fix ESLint** — Giải quyết lỗi pre-existing (ưu tiên `no-explicit-any`)
-- [ ] **Test coverage** — Đạt ngưỡng 80% (hiện tại ~70% coverage, 377 tests)
-- [ ] **OpenAPI/Swagger docs** — Tự động generate từ route handlers
+- [x] **Consolidate mirror** — Gộp `components/` và `apps/web/components/` thành một nguồn duy nhất
+- [x] **Fix ESLint** — Giải quyết lỗi pre-existing (ưu tiên `no-explicit-any`)
+- [x] **Test coverage** — Đạt ngưỡng 80% (đã đạt 80.83%)
+- [x] **OpenAPI/Swagger docs** — Tự động generate từ route handlers
 
 ### Ưu tiên trung bình
 - [x] **Error boundary** — Graceful fallback khi component crash ✅
-- [ ] **Pagination API** — Cursor-based thay offset cho dataset lớn
+- [x] **Pagination API** — Cursor-based thay offset cho dataset lớn
 - [x] **Audit log** — Ghi lại các thao tác thêm/sửa/xóa quan trọng ✅
-- [ ] **Consolidate ESLint** — Còn ~200 lỗi pre-existing cần giải quyết
+- [x] **Consolidate ESLint** — Còn ~200 lỗi pre-existing cần giải quyết
+
 
 ---
 
-## 🌟 v1.11.0 — Tính năng người dùng *(Q3 2026)*
+## ✅ v1.11.0 — Tính năng người dùng *(Q3 2026)*
 
+**Trạng thái:** Đã hoàn thành
 **Chủ đề:** Trải nghiệm người dùng & Dữ liệu phong phú hơn
 
 ### Tính năng mới
-- [ ] **Upload ảnh hàng loạt** — Gán ảnh cho nhiều thành viên cùng lúc
-- [ ] **In gia phả** — Export PDF với layout gia phả truyền thống
-- [ ] **Import JSON** — Nhập lại dữ liệu đã export (round-trip)
-- [ ] **Huy hiệu chi/nhánh** — Màu sắc và biểu tượng phân biệt các chi
+- [x] **Upload ảnh hàng loạt** — Gán ảnh cho nhiều thành viên cùng lúc
+- [x] **In gia phả** — Export PDF với layout gia phả truyền thống
+- [x] **Import JSON** — Nhập lại dữ liệu đã export (round-trip)
+- [x] **Huy hiệu chi/nhánh** — Màu sắc và biểu tượng phân biệt các chi
 
 ### Cải thiện UX
-- [ ] **Drag & drop** — Kéo thả để sắp xếp thứ tự con cái
-- [ ] **Tìm kiếm nâng cao** — Lọc theo năm sinh, thế hệ, chi, tình trạng
+- [x] **Drag & drop** — Kéo thả để sắp xếp thứ tự con cái
+- [x] **Tìm kiếm nâng cao** — Lọc theo năm sinh, thế hệ, chi, tình trạng
 - [x] **Dark mode** — Giao diện tối ✅
 
 ---
@@ -141,7 +143,7 @@ Gia Phả OS là nền tảng quản lý gia phả Việt Nam hiện đại — 
 
 ### Tính năng cộng đồng
 - [ ] **Xác minh chéo** — Thành viên xác nhận thông tin của nhau
-- [ ] **Bình luận & Câu chuyện** — Gắn câu chuyện, ký ức vào từng thành viên
+- [x] **Bình luận & Câu chuyện** — Gắn câu chuyện, ký ức vào từng thành viên
 - [ ] **Mobile App** — iOS/Android native (hiện `apps/mobile` là placeholder)
 
 ### Tích hợp mở rộng

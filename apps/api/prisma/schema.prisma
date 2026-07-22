@@ -39,15 +39,18 @@ model Profile {
   updated_at                DateTime  @default(now()) @db.Timestamptz
 
   // Relations
-  linked_person         Person?          @relation("linked_person", fields: [linked_person_id], references: [id], onDelete: SetNull)
-  verified_father       Person?          @relation("verified_father", fields: [verified_father_id], references: [id], onDelete: SetNull)
-  verified_mother       Person?          @relation("verified_mother", fields: [verified_mother_id], references: [id], onDelete: SetNull)
+  linked_person         Person?              @relation("linked_person", fields: [linked_person_id], references: [id], onDelete: SetNull)
+  verified_father       Person?              @relation("verified_father", fields: [verified_father_id], references: [id], onDelete: SetNull)
+  verified_mother       Person?              @relation("verified_mother", fields: [verified_mother_id], references: [id], onDelete: SetNull)
   preferences           UserPreferences?
   audit_logs            AuditLog[]
-  invitations_created   Invitation[]     @relation("invited_by")
-  branches_created      Branch[]         @relation("branch_created_by")
-  family_events_created FamilyEvent[]    @relation("event_created_by")
+  invitations_created   Invitation[]         @relation("invited_by")
+  branches_created      Branch[]             @relation("branch_created_by")
+  family_events_created FamilyEvent[]        @relation("event_created_by")
   branch_bots           BranchBot[]
+  authored_stories      Story[]              @relation("story_author")
+  authored_comments     StoryComment[]       @relation("comment_author")
+  person_verifications  PersonVerification[] @relation("verifier")
 
   @@index([role])
   @@index([is_active])
@@ -147,6 +150,8 @@ model Person {
   email             String?
   national_id       String?
 
+  family_id String? @db.Uuid
+
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @db.Timestamptz
 
@@ -170,7 +175,11 @@ model Person {
   branch_head_graves       GraveRecord[]         @relation("branch_head")
   organized_events         FamilyEvent[]         @relation("event_organizer")
   event_attendances        FamilyEventAttendee[]
+  stories                  Story[]               @relation("person_stories")
+  verifications            PersonVerification[]  @relation("person_verifications")
+  family                   Family?               @relation("family_persons", fields: [family_id], references: [id], onDelete: Cascade)
 
+  @@index([family_id])
   @@index([full_name])
   @@index([generation])
   @@index([gender])
@@ -210,14 +219,17 @@ model Relationship {
   marriage_order      Int?     @default(1)
   marriage_start_year Int?
   marriage_end_year   Int?
+  family_id           String?  @db.Uuid
   created_at          DateTime @default(now()) @db.Timestamptz
   updated_at          DateTime @default(now()) @db.Timestamptz
 
   // Relations
-  personA Person @relation("person_a", fields: [person_a], references: [id], onDelete: Cascade)
-  personB Person @relation("person_b", fields: [person_b], references: [id], onDelete: Cascade)
+  personA Person  @relation("person_a", fields: [person_a], references: [id], onDelete: Cascade)
+  personB Person  @relation("person_b", fields: [person_b], references: [id], onDelete: Cascade)
+  family  Family? @relation("family_relationships", fields: [family_id], references: [id], onDelete: Cascade)
 
   @@unique([person_a, person_b, type])
+  @@index([family_id])
   @@index([person_a])
   @@index([person_b])
   @@index([type])
@@ -237,12 +249,14 @@ model Branch {
   color          String?
   icon           String?
   created_by     String?  @db.Uuid
+  family_id      String?  @db.Uuid
   created_at     DateTime @default(now()) @db.Timestamptz
   updated_at     DateTime @default(now()) @db.Timestamptz
 
   // Relations
   root_person      Person?           @relation("branch_root", fields: [root_person_id], references: [id], onDelete: SetNull)
   creator          Profile?          @relation("branch_created_by", fields: [created_by], references: [id])
+  family           Family?           @relation("family_branches", fields: [family_id], references: [id], onDelete: Cascade)
   persons          Person[]
   custom_events    CustomEvent[]
   family_events    FamilyEvent[]
@@ -284,23 +298,26 @@ model FamilyEvent {
   id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title               String
   event_type          String   @default("other") // gio_ho, wedding, funeral, reunion, ceremony, other
-  event_date          DateTime @db.Date
+  event_date          DateTime @db.Timestamptz
   location            String?
   description         String?
   organizer_person_id String?  @db.Uuid
   branch_id           String?  @db.Uuid
   is_public           Boolean  @default(false)
   created_by          String?  @db.Uuid
+  family_id           String?  @db.Uuid
   created_at          DateTime @default(now()) @db.Timestamptz
   updated_at          DateTime @default(now()) @db.Timestamptz
 
   // Relations
   organizer Person?               @relation("event_organizer", fields: [organizer_person_id], references: [id], onDelete: SetNull)
   branch    Branch?               @relation(fields: [branch_id], references: [id], onDelete: SetNull)
-  creator   Profile?              @relation("event_created_by", fields: [created_by], references: [id])
+  creator   Profile?              @relation("event_created_by", fields: [created_by], references: [id], onDelete: SetNull)
   photos    FamilyEventPhoto[]
   attendees FamilyEventAttendee[]
+  family    Family?               @relation("family_events", fields: [family_id], references: [id], onDelete: Cascade)
 
+  @@index([event_date])
   @@map("family_events")
 }
 
@@ -351,7 +368,8 @@ model GraveRecord {
   branch_head_person_id String?  @db.Uuid
   panorama_url          String?
   public_memorial       Boolean  @default(false)
-  is_prepared           Boolean  @default(false)
+  is_prepared           Boolean? @default(false)
+  family_id             String?  @db.Uuid
   created_at            DateTime @default(now()) @db.Timestamptz
   updated_at            DateTime @default(now()) @db.Timestamptz
 
@@ -361,7 +379,9 @@ model GraveRecord {
   branch_head Person?      @relation("branch_head", fields: [branch_head_person_id], references: [id], onDelete: SetNull)
   events      GraveEvent[]
   photos      GravePhoto[]
+  family      Family?      @relation("family_graves", fields: [family_id], references: [id], onDelete: Cascade)
 
+  @@index([family_id])
   @@index([person_id])
   @@index([cemetery_name])
   @@map("grave_records")
@@ -551,6 +571,67 @@ model ActivityFeed {
 
   @@index([created_at(sort: Desc)])
   @@map("activity_feed")
+}
+
+// ============================================================================
+// Stories & Comments
+// ============================================================================
+
+model Story {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  person_id  String   @db.Uuid
+  title      String?
+  content    String
+  author_id  String?  @db.Uuid
+  family_id  String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  person   Person         @relation("person_stories", fields: [person_id], references: [id], onDelete: Cascade)
+  author   Profile?       @relation("story_author", fields: [author_id], references: [id], onDelete: SetNull)
+  comments StoryComment[]
+  family   Family?        @relation("family_stories", fields: [family_id], references: [id], onDelete: Cascade)
+
+  @@index([person_id])
+  @@index([family_id])
+  @@index([created_at(sort: Desc)])
+  @@map("stories")
+}
+
+model StoryComment {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  story_id   String   @db.Uuid
+  content    String
+  author_id  String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @db.Timestamptz
+
+  // Relations
+  story  Story    @relation(fields: [story_id], references: [id], onDelete: Cascade)
+  author Profile? @relation("comment_author", fields: [author_id], references: [id], onDelete: SetNull)
+
+  @@index([story_id])
+  @@index([created_at(sort: Asc)])
+  @@map("story_comments")
+}
+
+// ============================================================================
+// Information Verification (Xác minh thông tin)
+// ============================================================================
+
+model PersonVerification {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  person_id   String   @db.Uuid
+  verifier_id String   @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz
+
+  person   Person  @relation("person_verifications", fields: [person_id], references: [id], onDelete: Cascade)
+  verifier Profile @relation("verifier", fields: [verifier_id], references: [id], onDelete: Cascade)
+
+  @@unique([person_id, verifier_id])
+  @@index([person_id])
+  @@map("person_verifications")
 }
 
 // ============================================================================
@@ -754,6 +835,13 @@ model Family {
   sent_connections     FamilyConnection[]   @relation("requester_family")
   received_connections FamilyConnection[]   @relation("target_family")
 
+  persons       Person[]       @relation("family_persons")
+  branches      Branch[]       @relation("family_branches")
+  relationships Relationship[] @relation("family_relationships")
+  family_events FamilyEvent[]  @relation("family_events")
+  grave_records GraveRecord[]  @relation("family_graves")
+  stories       Story[]        @relation("family_stories")
+
   @@index([slug])
   @@index([status])
   @@index([is_template, status])
@@ -798,6 +886,8 @@ model FamilyPublicProfile {
   founding_year    Int?
   avatar_url       String?
   banner_color     String?  @default("#3b82f6")
+  theme_template   String   @default("classic")
+  custom_css       String?
   is_listed_public Boolean  @default(false)
   created_at       DateTime @default(now()) @db.Timestamptz
   updated_at       DateTime @default(now()) @db.Timestamptz

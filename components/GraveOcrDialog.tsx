@@ -4,6 +4,7 @@ import type { GraveOcrDraft } from "@/lib/ocr/types";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { customFetch } from "@/utils/api/fetch";
 
 type OcrResponse = {
   rawText: string;
@@ -44,7 +45,7 @@ export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDi
 
   useEffect(() => {
     if (!graveId) return;
-    void fetch(`/api/v1/graves/${graveId}/photos?limit=100`)
+    void customFetch(`/api/v1/graves/${graveId}/photos?limit=100`)
       .then(async (response) => response.ok ? response.json() as Promise<{ photos?: Array<{ id: string; caption: string | null }> }> : { photos: [] })
       .then((result) => setSavedPhotos(result.photos ?? []))
       .catch(() => setSavedPhotos([]));
@@ -116,9 +117,9 @@ export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDi
         ? await (() => {
           const formData = new FormData();
           formData.append("file", file);
-          return fetch("/api/v1/graves/ocr", { method: "POST", body: formData });
+          return customFetch("/api/v1/graves/ocr", { method: "POST", body: formData });
         })()
-        : await fetch("/api/v1/graves/ocr", {
+        : await customFetch("/api/v1/graves/ocr", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ gravePhotoId }),

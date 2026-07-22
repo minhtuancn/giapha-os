@@ -4,34 +4,73 @@ import { setAuthData } from '../api';
 
 export default function Login() {
   const navigate = useNavigate();
-  const [token, setToken] = useState('demo-token');
-  const [familyId, setFamilyId] = useState('demo-family-id');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
-    setAuthData(token, familyId);
-    navigate('/');
+  const handleZaloLogin = () => {
+    setLoading(true);
+    // Simulate Zalo SDK login delay
+    setTimeout(() => {
+      const fakeToken = 'zalo-mock-token-' + Date.now();
+      const fakeFamilyId = 'zalo-mock-family-id';
+      setAuthData(fakeToken, fakeFamilyId);
+      navigate('/');
+    }, 1000);
   };
 
   return (
-    <div style={{ padding: '2rem', textAlign: 'center' }}>
-      <h2>Login Page</h2>
-      <div style={{ marginBottom: '1rem' }}>
-        <input 
-          value={token} 
-          onChange={e => setToken(e.target.value)} 
-          placeholder="Token"
-          style={{ marginRight: '0.5rem', padding: '0.25rem' }}
-        />
-        <input 
-          value={familyId} 
-          onChange={e => setFamilyId(e.target.value)} 
-          placeholder="Family ID"
-          style={{ padding: '0.25rem' }}
-        />
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: '100vh',
+      backgroundColor: '#f4f5f7',
+      padding: '2rem'
+    }}>
+      <div style={{
+        backgroundColor: '#fff',
+        padding: '2.5rem',
+        borderRadius: '12px',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+        textAlign: 'center',
+        width: '100%',
+        maxWidth: '360px'
+      }}>
+        <h1 style={{ 
+          color: '#0068ff', 
+          marginBottom: '1.5rem',
+          fontSize: '24px',
+          fontWeight: 'bold'
+        }}>
+          Gia Phả OS
+        </h1>
+        <p style={{ color: '#555', marginBottom: '2rem' }}>
+          Đăng nhập để xem cây gia phả của bạn
+        </p>
+        
+        <button 
+          onClick={handleZaloLogin} 
+          disabled={loading}
+          style={{ 
+            backgroundColor: loading ? '#80b4ff' : '#0068ff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '8px',
+            padding: '12px 24px',
+            fontSize: '16px',
+            fontWeight: '600',
+            cursor: loading ? 'not-allowed' : 'pointer',
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            transition: 'background-color 0.2s'
+          }}
+        >
+          {loading ? 'Đang kết nối...' : 'Đăng nhập với Zalo'}
+        </button>
       </div>
-      <button onClick={handleLogin} style={{ padding: '0.5rem 1rem' }}>
-        Login
-      </button>
     </div>
   );
 }

@@ -1,0 +1,109 @@
+.tree-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tree ul {
+  padding-top: 20px;
+  position: relative;
+  transition: all 0.5s;
+  display: flex;
+}
+
+.tree li {
+  float: left;
+  text-align: center;
+  list-style-type: none;
+  position: relative;
+  padding: 20px 5px 0 5px;
+  transition: all 0.5s;
+}
+
+/* We will use ::before and ::after to draw the connectors */
+.tree li::before, .tree li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  border-top: 2px solid #ccc;
+  width: 50%;
+  height: 20px;
+}
+.tree li::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid #ccc;
+}
+
+/* We need to remove left-right connectors from elements without any siblings */
+.tree li:only-child::after, .tree li:only-child::before {
+  display: none;
+}
+
+/* Remove space from the top of single children */
+.tree li:only-child {
+  padding-top: 0;
+}
+
+/* Remove left connector from first child and right connector from last child */
+.tree li:first-child::before, .tree li:last-child::after {
+  border: 0 none;
+}
+
+/* Adding back the vertical connector to the last nodes */
+.tree li:last-child::before {
+  border-right: 2px solid #ccc;
+  border-radius: 0 5px 0 0;
+}
+.tree li:first-child::after {
+  border-radius: 5px 0 0 0;
+}
+
+/* Time to add downward connectors from parents */
+.tree ul ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border-left: 2px solid #ccc;
+  width: 0;
+  height: 20px;
+}
+
+.tree li div.node-box {
+  border: 2px solid #0068ff;
+  padding: 10px 20px;
+  text-decoration: none;
+  color: #0068ff;
+  font-family: arial, verdana, tahoma;
+  font-size: 14px;
+  display: inline-block;
+  border-radius: 8px;
+  background-color: #e5f0ff;
+  transition: all 0.5s;
+  min-width: 120px;
+}
+
+.tree li div.node-box:hover, .tree li div.node-box:hover+ul li div.node-box {
+  background: #c8e1ff;
+  color: #000;
+  border: 2px solid #0044aa;
+}
+
+.tree li div.node-box:hover+ul li::after, 
+.tree li div.node-box:hover+ul li::before, 
+.tree li div.node-box:hover+ul::before, 
+.tree li div.node-box:hover+ul ul::before {
+  border-color: #0044aa;
+}
+
+.node-name {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.node-role {
+  font-size: 12px;
+  color: #555;
+}

@@ -26,7 +26,7 @@ const REVIEWED_ALLOWLIST: Record<string, readonly string[]> = {
   "components/tuvi/TuViPalaceCard.tsx": ["Kim:", "Mộc:", "Thủy:", "Hỏa:", "Thổ:", "Đ:"],
   "components/FamilyBookExport.tsx": ["Traditional Gia Phả PDF"],
   "components/FamilyNodeCard.tsx": ['"Chồng", "Vợ"'],
-  "app/memorial/[id]/page.tsx": [">Gia Phả OS<"],
+  "app/memorial/[id]/page.tsx": ["Gia Phả OS"],
 };
 
 const MIGRATED_VISIBLE_FILES = [

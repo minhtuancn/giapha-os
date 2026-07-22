@@ -173,7 +173,7 @@ export default function FamilyNodeCard({
         </div>
       </div>
 
-      {/* Role Badge (Vai vế) */}
+      {/* Role Badge */}
       {role && (
         <div className="mt-1.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-amber-900 dark:text-amber-100 bg-amber-100/50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full backdrop-blur-xs whitespace-nowrap">
           {role}

@@ -215,7 +215,7 @@ export default function FamilyTree({
         >
           {/* Main Person & Spouses Row */}
           <div
-            className={`flex relative z-10 items-stretch h-full${showAvatar ? " bg-white dark:bg-stone-800 rounded-2xl shadow-md border border-stone-200/80 dark:border-stone-700 transition-opacity" : ""}`}
+            className={`flex relative z-10 items-stretch h-full gap-2 p-1 transition-opacity`}
           >
             <FamilyNodeCard person={data.person} level={level} branchesMap={branchesMap} />
 
@@ -325,16 +325,16 @@ export default function FamilyTree({
           padding: 30px 5px 0 5px;
         }
 
-        /* Connecting lines */
+        /* Connecting lines - Premium Amber */
         .css-tree li::before, .css-tree li::after {
           content: '';
           position: absolute; top: 0; right: 50%;
-          border-top: 2px solid #d6d3d1;
+          border-top: 2px solid rgba(180, 83, 9, 0.3);
           width: 50%; height: 30px;
         }
         .css-tree li::after {
           right: auto; left: 50%;
-          border-left: 2px solid #d6d3d1;
+          border-left: 2px solid rgba(180, 83, 9, 0.3);
         }
 
         /* Remove left-right connectors from elements without siblings */
@@ -346,7 +346,7 @@ export default function FamilyTree({
           position: absolute;
           top: 0;
           left: 50%;
-          border-left: 2px solid #d6d3d1;
+          border-left: 2px solid rgba(180, 83, 9, 0.3);
           width: 0;
           height: 30px;
         }
@@ -366,7 +366,7 @@ export default function FamilyTree({
 
         /* Add back the vertical connector to the last nodes */
         .css-tree li:last-child::before {
-          border-right: 2px solid #d6d3d1;
+          border-right: 2px solid rgba(180, 83, 9, 0.3);
           border-radius: 0 12px 0 0;
         }
         .css-tree li:first-child::after {
@@ -377,7 +377,7 @@ export default function FamilyTree({
         .css-tree ul ul::before {
           content: '';
           position: absolute; top: 0; left: 50%;
-          border-left: 2px solid #d6d3d1;
+          border-left: 2px solid rgba(180, 83, 9, 0.3);
           width: 0; height: 30px;
         }
       `,

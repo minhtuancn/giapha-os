@@ -48,9 +48,9 @@ export default function FamilyNodeCard({
     <div
       onClick={onClickCard}
       className={`
-        group py-2 px-1 flex flex-col items-center justify-start transition-all duration-300 hover:-translate-y-1 rounded-2xl relative h-full
+        group py-3 px-2 flex flex-col items-center justify-start rounded-2xl relative h-full glass-panel hover-lift
         ${isDeceased ? "grayscale-[0.4] opacity-80" : ""}
-        ${showAvatar ? "w-24 sm:w-28 md:w-32 bg-white/70 dark:bg-stone-800/70 hover:shadow-xl" : useVertical ? "px-1.5" : "px-3"}
+        ${showAvatar ? "w-28 sm:w-32 md:w-36" : useVertical ? "px-1.5" : "px-4 min-w-[90px]"}
       `}
     >
       {isRingVisible && (
@@ -149,14 +149,14 @@ export default function FamilyNodeCard({
       {/* 2. Name (+ saint name prefix) */}
       <div className="flex flex-col items-center justify-center gap-0.5 w-full px-0.5 sm:px-1 relative z-10">
         {person.saint_name && (
-          <div className="text-[8px] sm:text-[9px] text-violet-500 font-medium text-center leading-tight w-full break-words">
+          <div className="text-[9px] sm:text-[10px] text-violet-600 dark:text-violet-400 font-semibold text-center leading-tight w-full break-words uppercase tracking-wider">
             {person.saint_name}
           </div>
         )}
         <div
           className={`
-            text-[10px] sm:text-[11px] md:text-xs font-bold text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full
-            ${onClickName ? "text-stone-800 group-hover:text-amber-700 hover:underline" : "text-stone-800 group-hover:text-amber-800"}
+            text-[11px] sm:text-[13px] md:text-sm font-extrabold text-transparent bg-clip-text bg-linear-to-r from-amber-700 to-amber-500 dark:from-amber-400 dark:to-amber-200 text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full drop-shadow-sm
+            ${onClickName ? "hover:scale-105" : ""}
           `}
           style={nameStyle}
           title={`${person.saint_name ? person.saint_name + " " : ""}${person.full_name}`}
@@ -171,6 +171,13 @@ export default function FamilyNodeCard({
           {person.full_name}
         </div>
       </div>
+
+      {/* Role Badge (Vai vế) */}
+      {role && (
+        <div className="mt-1.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-amber-900 dark:text-amber-100 bg-amber-100/50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full backdrop-blur-xs whitespace-nowrap">
+          {role}
+        </div>
+      )}
     </div>
   );
 

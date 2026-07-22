@@ -1,22 +1,14 @@
-import { useState } from 'react'
+import { Routes, Route } from 'react-router-dom'
 import './App.css'
+import Home from './pages/Home'
+import Login from './pages/Login'
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <div style={{ textAlign: 'center', padding: '2rem' }}>
-      <h1>Gia Pha OS Zalo Mini App</h1>
-      <p>Version 2.0.0 - Vite + React</p>
-      
-      <button
-        type="button"
-        style={{ marginTop: '1rem', padding: '0.5rem 1rem' }}
-        onClick={() => setCount((count) => count + 1)}
-      >
-        Count is {count}
-      </button>
-    </div>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<Login />} />
+    </Routes>
   )
 }
 

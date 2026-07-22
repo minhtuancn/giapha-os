@@ -123,179 +123,239 @@ export default async function MemorialPage({ params }: PageProps) {
   const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/memorial/${id}`;
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-900">
-      {/* Hero */}
-      <div className="bg-gradient-to-b from-stone-800 to-stone-700 text-white py-16 px-4">
-        <div className="max-w-2xl mx-auto text-center">
-          <p className="text-stone-400 text-sm mb-6 tracking-widest uppercase">{t("title")}</p>
+    <div className="min-h-screen bg-stone-50 dark:bg-[#0a0a0a] selection:bg-amber-500/30 font-sans pb-12">
+      {/* Premium Hero Section */}
+      <div className="relative overflow-hidden bg-gradient-to-b from-stone-900 to-stone-800 dark:from-black dark:to-stone-900 text-white py-20 px-4">
+        {/* Subtle Background Elements */}
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 mix-blend-overlay pointer-events-none"></div>
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-64 bg-amber-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-stone-50 dark:from-[#0a0a0a] to-transparent z-10 pointer-events-none"></div>
 
-          {person.avatar_url ? (
-            <Image
-              src={person.avatar_url}
-              alt={person.full_name}
-              width={120}
-              height={120}
-              className="w-28 h-28 rounded-full object-cover mx-auto mb-5 border-4 border-stone-600 shadow-lg"
-            />
-          ) : (
-            <div className="w-28 h-28 rounded-full bg-stone-600 flex items-center justify-center mx-auto mb-5 text-4xl">
-              {person.gender === "female" ? "👩" : "👨"}
+        <div className="max-w-3xl mx-auto text-center relative z-20 fade-in">
+          <p className="text-amber-400/80 text-xs sm:text-sm font-medium mb-8 tracking-[0.2em] uppercase">
+            {t("title")}
+          </p>
+
+          {/* Premium Avatar */}
+          <div className="relative inline-block mb-6 hover-lift">
+            <div className="absolute inset-0 bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-600 rounded-full blur-md opacity-60"></div>
+            <div className="relative p-1 bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-600 rounded-full">
+              {person.avatar_url ? (
+                <Image
+                  src={person.avatar_url}
+                  alt={person.full_name}
+                  width={140}
+                  height={140}
+                  className="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover border-4 border-stone-900 shadow-2xl bg-stone-800"
+                />
+              ) : (
+                <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-stone-800 border-4 border-stone-900 flex items-center justify-center text-5xl shadow-2xl">
+                  {person.gender === "female" ? "👩" : "👨"}
+                </div>
+              )}
             </div>
-          )}
+          </div>
 
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">{person.full_name}</h1>
-          <p className="text-stone-300 text-lg">
+          {/* Name & Dates */}
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold mb-4 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-50 via-white to-amber-100 drop-shadow-sm">
+            {person.full_name}
+          </h1>
+          <p className="text-amber-200/90 text-lg sm:text-xl font-light tracking-widest mb-8">
             {person.birth_year ?? "?"} — {person.death_year ?? "?"}
           </p>
 
+          {/* Epitaph / Quote */}
           {grave.epitaph && (
-            <blockquote className="mt-6 italic text-stone-300 text-base max-w-lg mx-auto border-t border-stone-600 pt-5">
-              &ldquo;{grave.epitaph}&rdquo;
-            </blockquote>
+            <div className="relative max-w-xl mx-auto mt-4">
+              <div className="absolute top-0 left-4 text-amber-500/20 text-6xl font-serif leading-none -translate-y-4">&quot;</div>
+              <blockquote className="italic text-stone-300 dark:text-stone-400 text-lg sm:text-xl font-serif px-10 py-2">
+                {grave.epitaph}
+              </blockquote>
+              <div className="absolute bottom-0 right-4 text-amber-500/20 text-6xl font-serif leading-none translate-y-6">&quot;</div>
+            </div>
           )}
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-10 space-y-8">
+      {/* Main Content - Bento Grid */}
+      <div className="max-w-5xl mx-auto px-4 py-8 relative z-20 -mt-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        {/* Biography */}
-        <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
-          <h2 className="font-bold text-stone-800 text-lg mb-4">{t("biography")}</h2>
-          <dl className="space-y-3 text-sm">
-            <div className="flex gap-2">
-              <dt className="text-stone-500 w-28 shrink-0">{t("birthDate")}</dt>
-              <dd className="font-medium text-stone-800">{birthStr}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-stone-500 w-28 shrink-0">{t("deathDate")}</dt>
-              <dd className="font-medium text-stone-800">{deathStr}</dd>
-            </div>
-            {person.place_of_birth && (
-              <div className="flex gap-2">
-                <dt className="text-stone-500 w-28 shrink-0">{t("birthplace")}</dt>
-                <dd className="font-medium text-stone-800">{person.place_of_birth}</dd>
+          {/* Biography */}
+          <section className="glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in relative overflow-hidden group">
+            <div className="absolute -right-12 -top-12 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl group-hover:bg-amber-500/10 transition-colors pointer-events-none"></div>
+            <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-6 flex items-center gap-3">
+              <span className="w-1.5 h-6 bg-amber-500 rounded-full inline-block shadow-sm shadow-amber-500/20"></span>
+              {t("biography")}
+            </h2>
+            <dl className="space-y-4 text-sm sm:text-base">
+              <div className="flex flex-col sm:flex-row sm:gap-4 items-start sm:items-center">
+                <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("birthDate")}</dt>
+                <dd className="font-semibold text-stone-800 dark:text-stone-200">{birthStr}</dd>
               </div>
-            )}
-            {grave.cause_of_death && (
-              <div className="flex gap-2">
-                <dt className="text-stone-500 w-28 shrink-0">{t("causeOfDeath")}</dt>
-                <dd className="font-medium text-stone-800">{grave.cause_of_death}</dd>
+              <div className="flex flex-col sm:flex-row sm:gap-4 items-start sm:items-center">
+                <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("deathDate")}</dt>
+                <dd className="font-semibold text-stone-800 dark:text-stone-200">{deathStr}</dd>
               </div>
-            )}
-            {person.note && (
-              <div className="pt-3 border-t border-stone-100">
-                <dt className="text-stone-500 mb-1">{t("notes")}</dt>
-                <dd className="text-stone-700 whitespace-pre-wrap">{person.note}</dd>
-              </div>
-            )}
-          </dl>
-        </section>
-
-        {/* Grave info */}
-        {(grave.cemetery_name || grave.cemetery_address || grave.gps_lat) && (
-          <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
-            <h2 className="font-bold text-stone-800 text-lg mb-4">{t("graveInfo")}</h2>
-            <dl className="space-y-3 text-sm">
-              {grave.cemetery_name && (
-                <div className="flex gap-2">
-                  <dt className="text-stone-500 w-28 shrink-0">{t("cemetery")}</dt>
-                  <dd className="font-medium text-stone-800">{grave.cemetery_name}</dd>
+              {person.place_of_birth && (
+                <div className="flex flex-col sm:flex-row sm:gap-4 items-start sm:items-center">
+                  <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("birthplace")}</dt>
+                  <dd className="font-semibold text-stone-800 dark:text-stone-200">{person.place_of_birth}</dd>
                 </div>
               )}
-              {grave.cemetery_address && (
-                <div className="flex gap-2">
-                  <dt className="text-stone-500 w-28 shrink-0">{t("address")}</dt>
-                  <dd className="font-medium text-stone-800">{grave.cemetery_address}</dd>
+              {grave.cause_of_death && (
+                <div className="flex flex-col sm:flex-row sm:gap-4 items-start sm:items-center">
+                  <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("causeOfDeath")}</dt>
+                  <dd className="font-semibold text-stone-800 dark:text-stone-200">{grave.cause_of_death}</dd>
                 </div>
               )}
-              {grave.grave_type && (
-                <div className="flex gap-2">
-                  <dt className="text-stone-500 w-28 shrink-0">{t("graveType")}</dt>
-                  <dd className="font-medium text-stone-800">{grave.grave_type}</dd>
-                </div>
-              )}
-              {grave.gps_lat != null && grave.gps_lng != null && (
-                <div className="flex gap-2">
-                  <dt className="text-stone-500 w-28 shrink-0">{t("coordinates")}</dt>
-                  <dd>
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${grave.gps_lat}&mlon=${grave.gps_lng}#map=17/${grave.gps_lat}/${grave.gps_lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-amber-600 hover:text-amber-800 font-medium"
-                    >
-                      {t("viewOnMap")}
-                    </a>
-                  </dd>
+              {person.note && (
+                <div className="pt-4 mt-2 border-t border-stone-200/50 dark:border-stone-800/50">
+                  <dt className="text-stone-500 dark:text-stone-400 mb-2 font-medium">{t("notes")}</dt>
+                  <dd className="text-stone-700 dark:text-stone-300 whitespace-pre-wrap leading-relaxed">{person.note}</dd>
                 </div>
               )}
             </dl>
           </section>
-        )}
 
-        {/* Timeline */}
-        {events && events.length > 0 && (
-          <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
-            <h2 className="font-bold text-stone-800 text-lg mb-5">{t("burialHistory")}</h2>
-            <div className="space-y-0">
-              {events.map((ev, idx) => (
-                <div key={ev.id} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <div className="w-8 h-8 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-base flex-shrink-0">
-                      {(eventLabels[ev.event_type] ?? "📌").split(" ")[0]}
+          {/* Grave Info & QR Code - Stacked */}
+          <div className="flex flex-col gap-6">
+            {(grave.cemetery_name || grave.cemetery_address || grave.gps_lat != null) && (
+              <section className="glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in relative overflow-hidden group">
+                <div className="absolute -left-12 -top-12 w-32 h-32 bg-sky-500/5 rounded-full blur-2xl group-hover:bg-sky-500/10 transition-colors pointer-events-none"></div>
+                <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-6 flex items-center gap-3">
+                  <span className="w-1.5 h-6 bg-sky-500 rounded-full inline-block shadow-sm shadow-sky-500/20"></span>
+                  {t("graveInfo")}
+                </h2>
+                <dl className="space-y-4 text-sm sm:text-base">
+                  {grave.cemetery_name && (
+                    <div className="flex flex-col sm:flex-row sm:gap-4 items-start">
+                      <dt className="text-stone-500 dark:text-stone-400 w-28 shrink-0 font-medium">{t("cemetery")}</dt>
+                      <dd className="font-semibold text-stone-800 dark:text-stone-200">{grave.cemetery_name}</dd>
                     </div>
-                    {idx < events.length - 1 && <div className="w-px flex-1 bg-stone-200 my-1" />}
-                  </div>
-                  <div className="pb-5">
-                    <p className="font-semibold text-stone-800 text-sm">
-                      {eventLabels[ev.event_type] ?? t("event")}
-                    </p>
-                    <p className="text-xs text-stone-500 mt-0.5">{formatDate(ev.event_date, locale, t("unknownDate"))}</p>
-                    {ev.notes && <p className="text-sm text-stone-600 italic mt-1">{ev.notes}</p>}
-                    {ev.conducted_by && <p className="text-xs text-stone-400 mt-0.5">{t("conductedBy", { name: ev.conducted_by })}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+                  )}
+                  {grave.cemetery_address && (
+                    <div className="flex flex-col sm:flex-row sm:gap-4 items-start">
+                      <dt className="text-stone-500 dark:text-stone-400 w-28 shrink-0 font-medium">{t("address")}</dt>
+                      <dd className="font-semibold text-stone-800 dark:text-stone-200">{grave.cemetery_address}</dd>
+                    </div>
+                  )}
+                  {grave.grave_type && (
+                    <div className="flex flex-col sm:flex-row sm:gap-4 items-start">
+                      <dt className="text-stone-500 dark:text-stone-400 w-28 shrink-0 font-medium">{t("graveType")}</dt>
+                      <dd className="font-semibold text-stone-800 dark:text-stone-200">{grave.grave_type}</dd>
+                    </div>
+                  )}
+                  {grave.gps_lat != null && grave.gps_lng != null && (
+                    <div className="flex flex-col sm:flex-row sm:gap-4 items-start mt-2">
+                      <dt className="text-stone-500 dark:text-stone-400 w-28 shrink-0 font-medium hidden sm:block">{t("coordinates")}</dt>
+                      <dd>
+                        <a
+                          href={`https://www.openstreetmap.org/?mlat=${grave.gps_lat}&mlon=${grave.gps_lng}#map=17/${grave.gps_lat}/${grave.gps_lng}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors font-medium text-sm border border-amber-200/50 dark:border-amber-500/20"
+                        >
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                          {t("viewOnMap")}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
 
-        {/* Photos */}
-        {photos && photos.length > 0 && (
-          <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
-            <h2 className="font-bold text-stone-800 text-lg mb-4">{t("gravePhotos")}</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {photos.map((photo) => {
-                const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-                const src = `${supabaseUrl}/storage/v1/object/public/grave-photos/${photo.storage_path}`;
-                return (
-                  <div key={photo.id} className="aspect-square rounded-xl overflow-hidden bg-stone-100">
-                    <Image
-                      src={src}
-                      alt={photo.caption ?? t("gravePhotoAlt")}
-                      width={300}
-                      height={300}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
+            {/* QR Code */}
+            <section className="glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in relative overflow-hidden group flex-1 flex flex-col items-center justify-center text-center">
+              <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-lg mb-2">{t("qrTitle")}</h2>
+              <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">{t("qrDescription")}</p>
+              <div className="p-3 bg-white rounded-xl shadow-sm border border-stone-100">
+                <QRCodeSection url={pageUrl} name={person.full_name} />
+              </div>
+            </section>
+          </div>
 
-        {/* QR Code */}
-        <section className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6 text-center">
-          <h2 className="font-bold text-stone-800 text-lg mb-2">{t("qrTitle")}</h2>
-          <p className="text-sm text-stone-500 mb-5">{t("qrDescription")}</p>
-          <QRCodeSection url={pageUrl} name={person.full_name} />
-        </section>
+          {/* Timeline */}
+          {events && events.length > 0 && (
+            <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-10 hover-lift fade-in relative overflow-hidden group">
+              <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-amber-500/10 transition-colors pointer-events-none"></div>
+              <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-10 flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-amber-500 rounded-full inline-block shadow-sm shadow-amber-500/20"></span>
+                {t("burialHistory")}
+              </h2>
+              <div className="relative space-y-0 pl-4 sm:pl-8 max-w-3xl">
+                {/* Vertical Line */}
+                <div className="absolute left-[35px] sm:left-[51px] top-6 bottom-6 w-px bg-gradient-to-b from-amber-300/50 via-stone-300/50 to-transparent dark:from-amber-600/50 dark:via-stone-700/50"></div>
+                
+                {events.map((ev, idx) => (
+                  <div key={ev.id} className="relative flex gap-6 pb-10 last:pb-0 group/item fade-in" style={{ animationDelay: `${idx * 150}ms` }}>
+                    <div className="relative z-10 flex flex-col items-center pt-1">
+                      <div className="w-10 h-10 rounded-full bg-white dark:bg-stone-800 border-2 border-amber-400 dark:border-amber-600 flex items-center justify-center text-lg flex-shrink-0 shadow-sm group-hover/item:scale-110 group-hover/item:border-amber-500 group-hover/item:shadow-amber-500/20 transition-all duration-300">
+                        {(eventLabels[ev.event_type] ?? "📌").split(" ")[0]}
+                      </div>
+                    </div>
+                    <div className="bg-stone-50/70 dark:bg-stone-900/50 p-5 rounded-2xl border border-stone-200/50 dark:border-stone-700/50 flex-1 hover:shadow-md transition-shadow duration-300 hover:bg-white dark:hover:bg-stone-800/80">
+                      <p className="font-bold text-stone-800 dark:text-stone-100 text-base sm:text-lg">
+                        {eventLabels[ev.event_type] ?? t("event")}
+                      </p>
+                      <p className="text-sm text-amber-600 dark:text-amber-400/90 font-semibold mt-1">
+                        {formatDate(ev.event_date, locale, t("unknownDate"))}
+                      </p>
+                      {ev.notes && <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 mt-3 leading-relaxed">{ev.notes}</p>}
+                      {ev.conducted_by && (
+                        <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-4 flex items-center gap-2">
+                          <span className="inline-block w-4 h-px bg-stone-300 dark:bg-stone-600"></span>
+                          <span className="uppercase tracking-wider text-[10px] sm:text-xs font-semibold">{t("conductedBy", { name: ev.conducted_by })}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Photos */}
+          {photos && photos.length > 0 && (
+            <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-10 hover-lift fade-in relative overflow-hidden group">
+              <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-6 flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-emerald-500 rounded-full inline-block shadow-sm shadow-emerald-500/20"></span>
+                {t("gravePhotos")}
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                {photos.map((photo) => {
+                  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+                  const src = `${supabaseUrl}/storage/v1/object/public/grave-photos/${photo.storage_path}`;
+                  return (
+                    <div key={photo.id} className="aspect-square rounded-2xl overflow-hidden bg-stone-100 dark:bg-stone-800 border border-stone-200/50 dark:border-stone-700/50 group/photo relative shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer">
+                      <Image
+                        src={src}
+                        alt={photo.caption ?? t("gravePhotoAlt")}
+                        width={400}
+                        height={400}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover/photo:scale-105"
+                      />
+                      {photo.caption && (
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 opacity-0 group-hover/photo:opacity-100 transition-opacity duration-300 text-center">
+                          <span className="text-white text-xs font-medium drop-shadow-sm">{photo.caption}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+        </div>
 
         {/* Footer */}
-        <footer className="text-center text-xs text-stone-400 pb-8">
-          <p>{t("createdBy")}{" "}
-            <Link href="/" className="text-amber-600 hover:text-amber-800">Gia Phả OS</Link>
-          </p>
+        <footer className="text-center text-sm font-medium text-stone-400 dark:text-stone-500 mt-16 pb-8 fade-in flex items-center justify-center gap-2">
+          <span>{t("createdBy")}</span>
+          <Link href="/" className="text-amber-600 dark:text-amber-500 hover:text-amber-700 dark:hover:text-amber-400 hover:underline underline-offset-4 transition-colors">
+            Gia Phả OS
+          </Link>
         </footer>
       </div>
     </div>

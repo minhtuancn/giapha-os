@@ -2,7 +2,11 @@
   "compilerOptions": {
     "baseUrl": ".",
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -20,9 +24,15 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"],
-      "@giapha-os/types": ["packages/types/src"],
-      "@giapha-os/api-client": ["packages/api-client/src"]
+      "@/*": [
+        "./*"
+      ],
+      "@giapha-os/types": [
+        "packages/types/src"
+      ],
+      "@giapha-os/api-client": [
+        "packages/api-client/src"
+      ]
     }
   },
   "include": [
@@ -31,7 +41,8 @@
     "lunar-javascript.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".next/types/**/*.ts"
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

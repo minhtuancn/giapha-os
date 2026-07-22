@@ -23,6 +23,7 @@ interface FamilyNodeCardProps {
 
 export default function FamilyNodeCard({
   person,
+  role,
   branchesMap,
   onClickCard,
   onClickName,

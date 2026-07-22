@@ -27,11 +27,14 @@
   },
   "include": [
     "next-env.d.ts",
+    "css.d.ts",
+    "lunar-javascript.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    ".next/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "supabase", "scripts", "apps/api", "apps/api/**/*", "**/__tests__", "**/*.test.*", "**/*.spec.*"]
+  "exclude": [
+    "node_modules",
+    "apps"
+  ]
 }

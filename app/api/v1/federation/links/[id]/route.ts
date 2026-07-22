@@ -49,7 +49,8 @@ export async function DELETE(
     const { error: deleteError } = await db
       .from("family_links")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .execute();
 
     if (deleteError) throw deleteError;
 

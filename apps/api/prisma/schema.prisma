@@ -149,6 +149,7 @@ model Person {
   address           String?
   email             String?
   national_id       String?
+  face_descriptors  Json?   @db.JsonB
 
   family_id String? @db.Uuid
 

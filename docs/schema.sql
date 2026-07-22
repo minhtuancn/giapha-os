@@ -1721,3 +1721,4 @@ CREATE POLICY "Members can view family_links"
       AND (fm.family_id = source_family_id OR fm.family_id = target_family_id)
     )
   );
+ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS face_descriptors JSONB;

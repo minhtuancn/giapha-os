@@ -376,16 +376,18 @@ export default function DashboardMemberList({
       )}
 
       <div className="mb-6 relative">
-        <div className="flex flex-col gap-3 bg-white/60 dark:bg-stone-800/60 backdrop-blur-xl p-4 sm:p-5 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 transition-all duration-300 relative z-10 w-full">
+        <div className="flex flex-col gap-4 glass-panel p-4 sm:p-5 rounded-2xl shadow-sm transition-all duration-300 relative z-10 w-full">
           {/* Row 1: search + add button */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div className="relative flex-1 max-w-sm group">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="relative flex-1 max-w-sm group glass-panel rounded-xl flex items-center shadow-xs focus-within:ring-2 focus-within:ring-amber-500/30 transition-all overflow-hidden border border-white/20 dark:border-stone-700/50">
+              <div className="pl-3.5 pr-2 flex items-center justify-center pointer-events-none">
+                <Search className="size-4.5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
+              </div>
               <input
                 type="text"
                 aria-label={t("memberSearch")}
                 placeholder={t("memberSearchPlaceholder")}
-                className="bg-white/90 dark:bg-stone-800/90 text-stone-900 dark:text-stone-100 w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200/80 dark:border-stone-700/80 shadow-sm placeholder-stone-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 transition-all"
+                className="bg-transparent text-stone-900 dark:text-stone-100 w-full py-2.5 pr-4 placeholder-stone-400/80 focus:outline-none text-sm transition-all"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />

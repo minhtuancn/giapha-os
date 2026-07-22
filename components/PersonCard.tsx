@@ -29,8 +29,8 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
     <button
       data-person-id={person.id}
       onClick={() => setMemberModalId(person.id)}
-      className={`group block relative bg-white/60 dark:bg-stone-800 dark:border-stone-700 p-2 sm:p-4 rounded-2xl shadow-sm border border-stone-200/60 hover:border-amber-300 hover:shadow-md hover:bg-white/90 dark:hover:bg-stone-700 transition-all duration-300 overflow-hidden
-        ${isDeceased ? "opacity-80 grayscale-[0.3]" : ""}`}
+      className={`group block w-full text-left relative glass-panel hover-lift p-4 sm:p-5 rounded-2xl overflow-hidden
+        ${isDeceased ? "opacity-85 grayscale-[0.2]" : ""}`}
     >
       {/* Decorative gradient blob */}
       {/* <div
@@ -40,7 +40,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
       <div className="flex items-center space-x-4 relative z-10">
         <div className="relative">
           <div
-            className={`h-14 w-14 sm:h-16 sm:w-16 rounded-full flex items-center justify-center text-xl font-bold text-white overflow-hidden shrink-0 shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105
+            className={`h-16 w-16 sm:h-20 sm:w-20 rounded-2xl flex items-center justify-center text-xl font-bold text-white overflow-hidden shrink-0 shadow-md ring-2 ring-white/60 dark:ring-white/10 transition-transform duration-500 group-hover:scale-105
             ${person.gender === "male" ? "bg-linear-to-br from-sky-400 to-sky-700" : person.gender === "female" ? "bg-linear-to-br from-rose-400 to-rose-700" : "bg-linear-to-br from-stone-400 to-stone-600"}`}
           >
             {person.avatar_url ? (
@@ -86,7 +86,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
             </div>
           ) : (
             <>
-              <h3 className="text-base text-left sm:text-lg font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors truncate mb-1.5">
+              <h3 className="text-lg sm:text-xl font-extrabold text-stone-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate mb-1 tracking-tight">
                 {person.full_name}
               </h3>
               <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
@@ -98,20 +98,20 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
             person.is_in_law ||
             person.birth_order != null ||
             person.generation != null) && (
-            <div className="flex flex-wrap items-center gap-1.5 shrink-0 mt-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0 mt-2.5">
               {isDeceased && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-stone-100 text-stone-500 uppercase tracking-widest border border-stone-200/60 shadow-xs">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-stone-100/80 text-stone-500 uppercase tracking-widest border border-stone-200/50">
                   Đã mất
                 </span>
               )}
               {person.is_in_law && (
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-widest shadow-xs border ${
+                  className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold uppercase tracking-widest border ${
                     person.gender === "male"
-                      ? "bg-sky-50 text-sky-700 border-sky-200/60"
+                      ? "bg-sky-50/80 text-sky-700 border-sky-200/50"
                       : person.gender === "female"
-                        ? "bg-rose-50 text-rose-700 border-rose-200/60"
-                        : "bg-stone-50 text-stone-700 border-stone-200/60"
+                        ? "bg-rose-50/80 text-rose-700 border-rose-200/50"
+                        : "bg-stone-50/80 text-stone-700 border-stone-200/50"
                   }`}
                 >
                   {person.gender === "male"
@@ -122,20 +122,20 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
                 </span>
               )}
               {person.birth_order != null && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60 uppercase tracking-widest shadow-xs">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-amber-50/80 text-amber-700 border border-amber-200/50 uppercase tracking-widest">
                   {person.birth_order === 1
                     ? "Con trưởng"
                     : `Con thứ ${person.birth_order}`}
                 </span>
               )}
               {person.generation != null && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 uppercase tracking-widest shadow-xs">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-emerald-50/80 text-emerald-700 border border-emerald-200/50 uppercase tracking-widest">
                   Đời thứ {person.generation}
                 </span>
               )}
               {branch && (branch.color || branch.icon) && (
                 <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold uppercase tracking-widest shadow-xs border"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold uppercase tracking-widest border"
                   style={{
                     backgroundColor: branch.color ? `${branch.color}15` : undefined,
                     borderColor: branch.color ?? undefined,

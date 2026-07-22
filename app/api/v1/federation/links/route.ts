@@ -29,7 +29,8 @@ export async function GET(request: NextRequest) {
       .from("family_links")
       .select("*, source_family:families!source_family_links(id, name, slug), target_family:families!target_family_links(id, name, slug), source_person:persons!source_person_links(id, full_name), target_person:persons!target_person_links(id, full_name)")
       .or(`source_family_id.eq.${familyId},target_family_id.eq.${familyId}`)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .execute();
 
     if (error) throw error;
 

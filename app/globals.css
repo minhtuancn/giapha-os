@@ -2,20 +2,30 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ─── CSS Custom Properties ─── */
 :root {
   --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
-  --glass-bg: rgba(255, 255, 255, 0.65);
-  --glass-border: rgba(255, 255, 255, 0.4);
-  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+  --foreground: 20 14.3% 4.1%;
+  --glass-bg: rgba(255, 255, 255, 0.70);
+  --glass-border: rgba(255, 255, 255, 0.50);
+  --glass-shadow: 0 8px 32px 0 rgba(13, 148, 136, 0.05);
+  /* Brand tokens */
+  --brand: 173 58% 39%;       /* teal-600 */
+  --brand-hover: 168 63% 34%; /* teal-700 */
+  --brand-light: 166 76% 75%; /* teal-300 */
+  --brand-subtle: 166 76% 94%;/* teal-50 */
+  --accent: 37 95% 53%;       /* amber-500 */
+  --accent-hover: 32 95% 44%; /* amber-600 */
+  --accent-light: 43 96% 61%;/* amber-400 */
+  --accent-subtle: 48 96% 95%;/* amber-50 */
 }
 
 .dark {
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
-  --glass-bg: rgba(9, 9, 11, 0.65);
+  --glass-bg: rgba(9, 9, 11, 0.70);
   --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
 }
 
 @theme inline {
@@ -30,7 +40,7 @@ body {
   color: hsl(var(--foreground));
 }
 
-/* Premium UI Utility Classes */
+/* ─── Utility Classes ─── */
 .glass-panel {
   background: var(--glass-bg);
   backdrop-filter: blur(16px);
@@ -44,7 +54,7 @@ body {
 }
 .hover-lift:hover {
   transform: translateY(-4px) scale(1.01);
-  box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 12px 40px -8px rgba(13, 148, 136, 0.15);
 }
 .dark .hover-lift:hover {
   box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.5);
@@ -56,88 +66,101 @@ body {
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
+/* ─── Base Component Tokens ─── */
 .card-base {
-  @apply bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm;
+  @apply bg-white dark:bg-stone-800 rounded-2xl border border-stone-100 dark:border-stone-750 shadow-2xs;
 }
 
 .input-base {
-  @apply bg-white dark:bg-stone-700 text-stone-900 dark:text-stone-100 border border-stone-200 dark:border-stone-600 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors placeholder-stone-400 dark:placeholder-stone-500;
+  @apply bg-white/50 dark:bg-stone-800 text-stone-900 dark:text-stone-100
+    border border-stone-200 dark:border-stone-700 rounded-xl px-3.5 py-2.5 text-sm
+    focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500
+    transition-all duration-200 placeholder-stone-400 dark:placeholder-stone-500;
 }
 
-/* Fix iOS auto-zoom when focusing on inputs */
+/* Fix iOS auto-zoom */
 @media screen and (max-width: 768px) {
-  input,
-  textarea,
-  select {
-    font-size: 16px !important;
-  }
+  input, textarea, select { font-size: 16px !important; }
 }
 
-button,
-a,
-select {
-  cursor: pointer;
-}
+button, a, select { cursor: pointer; }
 
+/* ─── Button System ─── */
 .btn {
-  @apply inline-flex items-center px-5 py-2.5 border border-stone-200/80 text-sm font-medium rounded-full shadow-sm hover:shadow-md text-stone-600 bg-linear-to-r bg-white hover:bg-stone-50 transition-all duration-300 hover:-translate-y-0.5 justify-center shrink-0 gap-1.5;
+  @apply inline-flex items-center px-4 py-2.5 border border-stone-200/80 text-sm font-medium
+    rounded-xl shadow-2xs hover:shadow-sm text-stone-700 dark:text-stone-300
+    bg-white dark:bg-stone-850 hover:bg-stone-50 dark:hover:bg-stone-800
+    transition-all duration-200 hover:-translate-y-0.5 justify-center shrink-0 gap-1.5;
 }
 
 .btn-primary {
-  @apply inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-medium rounded-full shadow-sm hover:shadow-md text-white bg-linear-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 transition-all duration-300 hover:-translate-y-0.5 justify-center shrink-0 gap-1.5;
+  @apply inline-flex items-center px-5 py-2.5 border border-teal-700/50 text-sm font-semibold
+    rounded-xl shadow-2xs hover:shadow-sm text-white
+    bg-teal-600 hover:bg-teal-700
+    transition-all duration-200 hover:-translate-y-0.5 justify-center shrink-0 gap-1.5;
+}
+
+.btn-accent {
+  @apply inline-flex items-center px-6 py-3 border border-amber-600/50 text-sm font-bold
+    rounded-xl shadow-2xs hover:shadow-md text-white
+    bg-amber-500 hover:bg-amber-600
+    shadow-amber-500/10 hover:-translate-y-0.5
+    transition-all duration-200 justify-center shrink-0 gap-1.5;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-medium rounded-full shadow-sm hover:shadow-md text-white bg-linear-to-r from-stone-600 to-stone-700 hover:from-stone-700 hover:to-stone-800 transition-all duration-300 hover:-translate-y-0.5 justify-center shrink-0 gap-1.5;
+  @apply inline-flex items-center px-4 py-2.5 border border-stone-300 dark:border-stone-700
+    text-sm font-medium rounded-xl shadow-2xs hover:shadow-sm
+    text-stone-600 dark:text-stone-300
+    bg-stone-100 dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700
+    transition-all duration-200 hover:-translate-y-0.5 justify-center shrink-0 gap-1.5;
 }
 
 .title {
-  @apply text-2xl sm:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100;
+  @apply text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100;
 }
 
+/* ─── Gradient Presets ─── */
+.bg-brand-gradient {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+}
+.bg-brand-gradient-subtle {
+  background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+}
+.bg-accent-gradient {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+.bg-hero-gradient {
+  background: radial-gradient(ellipse at top, rgba(20, 184, 166, 0.12), transparent);
+}
+.dark .bg-hero-gradient {
+  background: radial-gradient(ellipse at top, rgba(13, 148, 136, 0.15), transparent);
+}
+
+/* ─── Feature Color Standardization ─── */
+/* Replace all 12 legacy feature colors with teal scale */
+.text-feature { @apply text-teal-600 dark:text-teal-400; }
+.bg-feature   { @apply bg-teal-50 dark:bg-teal-900/30; }
+.border-feature { @apply border-teal-200 dark:border-teal-800; }
+
+/* ─── Member Gender Dots ─── */
+.gender-dot-male   { @apply size-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.5)]; }
+.gender-dot-female { @apply size-2 rounded-full bg-rose-400 shadow-[0_0_6px_rgba(244,63,94,0.5)]; }
+.gender-dot-other  { @apply size-2 rounded-full bg-stone-400; }
+.gender-dot-deceased { @apply size-2 rounded-full bg-stone-500 opacity-60; }
+
+/* ─── Print Styles ─── */
 @media print {
-  nav,
-  header,
-  .no-print,
-  [data-no-print],
-  aside,
-  .sidebar {
+  nav, header, .no-print, [data-no-print], aside, .sidebar {
     display: none !important;
   }
-
-  body {
-    background: white !important;
-  }
-
-  .print-show {
-    display: block !important;
-  }
-
-  /* Tree container: allow overflow to expand for printing */
-  .tree-scroll-container {
-    overflow: visible !important;
-    max-height: none !important;
-    transform: none !important;
-  }
-
-  /* Make the tree full width when printing */
-  main {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  @page {
-    margin: 1cm;
-    size: A4 landscape;
-  }
+  body { background: white !important; }
+  .print-show { display: block !important; }
+  .tree-scroll-container { overflow: visible !important; max-height: none !important; transform: none !important; }
+  main { padding: 0 !important; margin: 0 !important; }
+  @page { margin: 1cm; size: A4 landscape; }
 }

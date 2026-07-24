@@ -20,17 +20,17 @@ export default function Footer({
       className={`py-8 text-center text-sm text-stone-500 dark:text-stone-400 ${className} backdrop-blur-sm`}
     >
       <div className="max-w-7xl mx-auto px-4">
-        {showDisclaimer && (
-          <p className="mb-4 text-xs tracking-wide bg-blue-50 dark:bg-blue-900/30 inline-block px-3 py-1 rounded-full text-blue-800/80 dark:text-blue-200/80 border border-blue-200/50 dark:border-blue-700/50">
-            {t("footerDisclaimer")}
-          </p>
-        )}
+{showDisclaimer && (
+            <p className="mb-4 text-xs tracking-wide bg-teal-50 dark:bg-teal-900/30 inline-block px-3 py-1 rounded-full text-teal-800/80 dark:text-teal-200/80 border border-teal-200/50 dark:border-teal-700/50">
+              {t("footerDisclaimer")}
+            </p>
+          )}
         <p className="flex items-center justify-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
           <a
             href="https://github.com/minhtuancn/giapha-os"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-stone-600 dark:text-stone-300 hover:text-blue-700 transition-colors inline-flex items-center gap-1.5"
+            className="font-semibold text-stone-600 dark:text-stone-300 hover:text-teal-700 transition-colors inline-flex items-center gap-1.5"
           >
             <svg
               viewBox="0 0 24 24"

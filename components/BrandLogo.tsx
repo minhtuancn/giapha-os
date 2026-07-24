@@ -13,9 +13,9 @@ interface BrandLogoProps {
 
 const textClassByVariant = {
   public:
-    "hidden min-[376px]:inline font-serif text-lg font-bold leading-tight text-stone-800 transition-colors group-hover:text-amber-700 dark:text-stone-200 dark:group-hover:text-amber-400",
+    "hidden min-[376px]:inline font-serif text-lg font-bold leading-tight text-stone-800 transition-colors group-hover:text-teal-700 dark:text-stone-200 dark:group-hover:text-teal-400",
   dashboard:
-    "hidden sm:inline font-serif text-xl font-bold leading-tight text-stone-800 transition-colors group-hover:text-amber-700 dark:text-stone-100 dark:group-hover:text-amber-400 sm:text-2xl",
+    "hidden sm:inline font-serif text-xl font-bold leading-tight text-stone-800 transition-colors group-hover:text-teal-700 dark:text-stone-100 dark:group-hover:text-teal-400 sm:text-2xl",
 } as const;
 
 export default function BrandLogo({
@@ -31,7 +31,7 @@ export default function BrandLogo({
     <Link
       href="/"
       aria-label={siteName}
-      className={`group inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-900 ${className}`}
+      className={`group inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-stone-900 ${className}`}
       onClick={onClick}
     >
       <Image

@@ -6,7 +6,7 @@ import BrandLogo from "@/components/BrandLogo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Menu, X, LogIn, Info, Users } from "lucide-react";
+import { List, X, SignIn, Info, UsersThree } from "@phosphor-icons/react";
 import { useJWT } from "@/hooks/useJWT";
 
 interface PublicHeaderProps {
@@ -86,12 +86,12 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
 
   const navLinks = isLoggedIn
     ? [
-        { href: "/families", label: tNav("families") || "Gia phả", icon: Users },
-        { href: "/login", label: tAuth("logout") || "Đăng xuất", icon: LogIn },
+        { href: "/families", label: tNav("families") || "Gia phả", icon: UsersThree },
+        { href: "/login", label: tAuth("logout") || "Đăng xuất", icon: SignIn },
       ]
     : [
         { href: "/about", label: tNav("about"), icon: Info },
-        { href: "/login", label: tAuth("login"), icon: LogIn, primary: true },
+        { href: "/login", label: tAuth("login"), icon: SignIn, primary: true },
       ];
 
   return (
@@ -117,7 +117,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
               <Link
                 key={href}
                 href={href}
-                className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-blue-200 hover:-translate-y-0.5"
+                className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-teal-200 hover:-translate-y-0.5"
               >
                 <Icon className="size-4" />
                 {label}
@@ -126,7 +126,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
               <Link
                 key={href}
                 href={href}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-stone-600 dark:text-stone-300 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-sm font-medium transition-all duration-150"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-900/30 text-sm font-medium transition-all duration-150"
               >
                 <Icon className="size-4 opacity-70" />
                 {label}
@@ -140,13 +140,13 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
         <button
           ref={triggerRef}
           type="button"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-300 dark:hover:bg-stone-800 md:hidden"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-stone-300 dark:hover:bg-stone-800 md:hidden"
           onClick={() => setMenuOpen((open) => !open)}
           aria-label="Menu"
           aria-controls={mobileNavId}
           aria-expanded={menuOpen}
         >
-          {menuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+          {menuOpen ? <X className="size-5" aria-hidden="true" /> : <List className="size-5" aria-hidden="true" />}
         </button>
       </div>
 
@@ -163,8 +163,8 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
               onClick={() => closeMenu()}
               className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
                 primary
-                  ? "bg-blue-600 text-white hover:bg-blue-700"
-                  : "text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 hover:text-blue-700"
+                  ? "bg-teal-600 text-white hover:bg-teal-700"
+                  : "text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 hover:text-teal-700"
               }`}
             >
               <Icon className="size-4" />

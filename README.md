@@ -14,10 +14,12 @@ Phù hợp với người Việt Nam.
 - [Demo](#demo)
 - [Hình ảnh Giao diện](#hình-ảnh-giao-diện)
 - [Tech Stack](#tech-stack)
+- [Design System — Heritage Modern](#design-system---heritage-modern)
 - [API](#api)
-- [Cài đặt và Chạy dự án](#cài-đặt-và-chạy-dự-án)
-  - [Cách 1: Deploy nhanh lên Vercel](#cách-1-deploy-nhanh-lên-vercel)
-  - [Cách 2: Chạy trên máy cá nhân](#cách-2-chạy-trên-máy-cá-nhân)
+- [Triển khai (Deployment)](#triển-khai-deployment)
+  - [Cách 1: Deploy nhanh lên Vercel (Miễn phí)](#cách-1-deploy-nhanh-lên-vercel-miễn-phí)
+  - [Cách 2: Triển khai tự lưu trữ (Self-hosted) bằng Docker & Coolify](#cách-2-triển-khai-tự-lưu-trữ-self-hosted-bằng-docker--coolify)
+  - [Cách 3: Chạy trên máy cá nhân](#cách-3-chạy-trên-máy-cá-nhân)
 - [Backup & Restore](#backup--restore)
 - [Tài khoản đầu tiên](#tài-khoản-đầu-tiên)
 - [Xử lý lỗi khi đăng ký](#xử-lý-lỗi-khi-đăng-ký)
@@ -90,7 +92,9 @@ Chỉ cần khoảng 10 -> 15 phút là bạn có thể tự dựng hệ thống
 
 ---
 
-## Cách 1: Deploy nhanh lên Vercel
+## Triển khai (Deployment)
+
+### Cách 1: Deploy nhanh lên Vercel (Miễn phí)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fminhtuancn%2Fgiapha-os&env=SITE_NAME,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY)
 
@@ -105,7 +109,30 @@ Bạn sẽ có một đường link website để sử dụng ngay.
 
 ---
 
-## Cách 2: Chạy trên máy cá nhân
+### Cách 2: Triển khai tự lưu trữ (Self-hosted) bằng Docker & Coolify
+
+Ứng dụng hỗ trợ đóng gói Docker và có thể dễ dàng deploy lên VPS của bạn bằng Coolify:
+
+1. Build docker image ở local (để tránh OOM trên VPS yếu):
+   ```bash
+   docker build -t giapha-os:prod -f Dockerfile .
+   docker save giapha-os:prod | gzip > giapha-os-prod.tar.gz
+   ```
+2. Upload và load image lên VPS:
+   ```bash
+   scp giapha-os-prod.tar.gz root@your-vps-ip:/tmp/
+   ssh root@your-vps-ip "docker load -i /tmp/giapha-os-prod.tar.gz"
+   ```
+3. Tạo ứng dụng trên Coolify:
+   - Thêm Resource mới -> **Docker Compose**
+   - Sử dụng file compose có sẵn (ví dụ: `postgres`, `redis`, `minio`, `app` trỏ đến image `giapha-os:prod`)
+   - Cấu hình port mapping `3000:3000` cho container `app`
+   - Cấu hình domain và HTTPS thông qua Reverse Proxy (Nginx Proxy Manager hoặc Traefik)
+   - Thiết lập các biến môi trường bắt buộc (đặc biệt là `JWT_SECRET` và `CRON_SECRET`)
+
+---
+
+### Cách 3: Chạy trên máy cá nhân
 
 Yêu cầu: máy đã cài [Node.js](https://nodejs.org/en) và [pnpm](https://pnpm.io/) (v10.31.0+)
 
@@ -157,16 +184,77 @@ Mở trình duyệt và truy cập: `http://localhost:3000`
 |-------|-----------|
 | Framework | Next.js 16 (App Router, React 19 Server Components) |
 | Language | TypeScript (strict mode) |
-| Database | Supabase (PostgreSQL + Auth + Storage + RLS) |
+| Database | Supabase (PostgreSQL + Auth + Storage + RLS) / Prisma + PostgreSQL (self-hosted) |
 | ORM | Prisma (API layer) |
-| Styling | Tailwind CSS 4 (`@tailwindcss/postcss`) |
+| Styling | Tailwind CSS 4 (`@tailwindcss/postcss`) + **Heritage Modern Design System** |
 | i18n | next-intl (vi, en, zh) |
 | Visualization | D3.js (family tree), Leaflet (cemetery maps) |
 | Image processing | sharp (avatar resize) |
+| Icons | **@phosphor-icons/react (Duotone weight)** |
+| Typography | **Playfair Display (headings) + Inter (body) + JetBrains Mono (mono)** |
 | Email | Resend |
 | Push notifications | Firebase Cloud Messaging |
 | Package manager | pnpm 10.31.0 (monorepo workspaces) |
-| Deployment | Vercel |
+| Deployment | Vercel / **Coolify (Docker)** |
+| CI/CD | GitHub Actions / Coolify API |
+| Testing | Jest + Playwright |
+
+## Heritage Modern Design System
+
+**Gia Phả OS** sử dụng hệ thống thiết kế **Heritage Modern** — sự kết hợp giữa truyền thống Việt (màu ngọc bích, vàng kim) và UI hiện đại, tối giản.
+
+### Color Palette
+
+| Role | Color | Tailwind | Hex | Usage |
+|------|-------|----------|-----|-------|
+| **Primary** | Teal/Jade | `teal-600` | `#0d9488` | Brand, buttons, links, focus rings |
+| **Primary Hover** | Teal Dark | `teal-700` | `#0f766e` | Hover states |
+| **Primary Light** | Teal | `teal-500` | `#14b8a6` | Badges, accents |
+| **Primary Subtle** | Teal 100 | `teal-100` | `#ccfbf1` | Backgrounds, chips |
+| **CTA / Accent** | Amber/Gold | `amber-500` | `#f59e0b` | Primary buttons only |
+| **CTA Hover** | Amber Dark | `amber-600` | `#d97706` | Button hover |
+| **Neutral** | Stone Warm | `stone-50` → `stone-950` | — | Text, borders, surfaces |
+| **Success** | Emerald | `emerald-600` | `#059669` | Living status, success |
+| **Warning** | Amber | `amber-600` | `#d97706` | Deceased, warnings |
+| **Error** | Rose | `rose-600` | `#e11d48` | Errors, female gender dot |
+| **Info** | Teal | `teal-600` | `#0d9488` | Info states |
+
+### Typography
+
+| Role | Font | Weight | Usage |
+|------|------|--------|-------|
+| **Headings** | Playfair Display | 400-700 | Page titles, section headers, brand name |
+| **Body** | Inter | 400-600 | All body text, UI labels, forms |
+| **Monospace** | JetBrains Mono | 400-500 | Code, IDs, technical data |
+
+### Iconography
+
+- **Library**: `@phosphor-icons/react` v2.1+
+- **Weight**: `duotone` (primary), `fill` / `light` / `thin` (variants)
+- **Color**: `currentColor` (inherits text color)
+- **Replaced**: 100% Lucide React icons → Phosphor (142 files migrated)
+
+### Component Patterns
+
+| Pattern | Implementation |
+|---------|----------------|
+| **Buttons** | `.btn` (neutral), `.btn-primary` (teal), `.btn-accent` (amber CTA), `.btn-ghost`, `.btn-danger` |
+| **Cards** | `.glass-panel` (backdrop-blur), `.card-elevated` (shadow-lg), `.hover-lift` (transform) |
+| **Forms** | `.input-field` (focus: teal ring), `.label`, `.form-group` |
+| **Badges** | `.badge-teal`, `.badge-amber`, `.badge-emerald`, `.badge-rose` |
+| **Gender dots** | Emerald (♂), Rose (♀), Stone (unknown) — top-right of avatar |
+| **Gradients** | `bg-gradient-to-br from-teal-500 to-teal-700` (primary), `from-amber-500 to-amber-600` (CTA) |
+
+### Dark Mode
+
+All colors have dark variants using `dark:` prefix. Primary shifts to `teal-400` on `stone-950` background. Glass panels use `dark:bg-stone-800/70`.
+
+### Accessibility
+
+- WCAG AA contrast (4.5:1) for all text on brand colors
+- Focus visible rings: `focus-visible:ring-2 focus-visible:ring-teal-500`
+- Reduced motion support via `prefers-reduced-motion`
+- ARIA labels on all interactive icons
 
 ## API
 

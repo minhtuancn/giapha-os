@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, X } from "lucide-react";
+import { CheckCircle, X } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 
 export function StartFreeLabel() {
@@ -35,8 +35,8 @@ function PricingTable() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
       {/* Free Card */}
-      <div className="relative bg-white dark:bg-stone-800 rounded-2xl border-2 border-amber-400 dark:border-amber-500 p-6 flex flex-col shadow-sm">
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+      <div className="relative bg-white dark:bg-stone-800 rounded-2xl border-2 border-teal-400 dark:border-teal-500 p-6 flex flex-col shadow-sm">
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-full">
           {t("popular")}
         </span>
         <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-stone-100 mb-1">
@@ -51,7 +51,7 @@ function PricingTable() {
           {freeFeatures.map((f) => (
             <li key={f.key} className="flex items-start gap-2 text-sm">
               {f.included ? (
-                <Check className="size-4 text-green-500 mt-0.5 shrink-0" />
+                <CheckCircle weight="duotone" className="size-4 text-green-500 mt-0.5 shrink-0" />
               ) : (
                 <X className="size-4 text-stone-300 dark:text-stone-600 mt-0.5 shrink-0" />
               )}
@@ -87,7 +87,7 @@ function PricingTable() {
         <ul className="space-y-3 flex-1">
           {proFeatures.map((f) => (
             <li key={f.key} className="flex items-start gap-2 text-sm">
-              <Check className="size-4 text-green-500 mt-0.5 shrink-0" />
+              <CheckCircle weight="duotone" className="size-4 text-green-500 mt-0.5 shrink-0" />
               <span className="text-stone-700 dark:text-stone-300">{t(f.key)}</span>
             </li>
           ))}

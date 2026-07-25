@@ -8,11 +8,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   Info,
-  KeyRound,
-  Mail,
-  Shield,
+  LockKey,
+  Envelope,
+  ShieldCheck,
   UserPlus,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -113,13 +113,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fafaf9] dark:bg-stone-900 select-none selection:bg-amber-200 selection:text-amber-900 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col bg-[#fafaf9] dark:bg-stone-900 select-none selection:bg-teal-200 selection:text-teal-900 relative overflow-hidden">
       {/* Decorative background grid and blurs */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none"></div>
       <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-30%,#fef3c7,transparent)] pointer-events-none"></div>
 
       <div className="absolute top-0 inset-x-0 h-screen overflow-hidden pointer-events-none flex justify-center">
-        <div className="absolute top-[-10%] right-[-5%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-amber-300/20 rounded-full blur-[100px] mix-blend-multiply" />
+        <div className="absolute top-[-10%] right-[-5%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-teal-300/20 rounded-full blur-[100px] mix-blend-multiply" />
         <div className="absolute bottom-[0%] left-[-10%] w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] bg-rose-200/20 rounded-full blur-[120px] mix-blend-multiply" />
       </div>
 
@@ -130,14 +130,14 @@ export default function LoginPage() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
-          <div className="absolute top-0 right-0 w-32 h-32 bg-linear-to-br from-amber-100/50 dark:from-amber-900/30 to-transparent rounded-bl-[100px] pointer-events-none"></div>
+          <div className="absolute top-0 right-0 w-32 h-32 bg-linear-to-br from-teal-100/50 dark:from-teal-900/30 to-transparent rounded-bl-[100px] pointer-events-none"></div>
 
           <div className="text-center mb-8 relative z-10">
             <Link
               href="/"
               className="inline-flex items-center justify-center p-3.5 bg-white dark:bg-stone-700 rounded-2xl mb-5 shadow-sm ring-1 ring-stone-100 dark:ring-stone-600 hover:scale-105 hover:shadow-md transition-all duration-300"
             >
-              <Shield className="size-8 text-amber-600" />
+              <ShieldCheck weight="duotone" className="size-8 text-teal-600" />
             </Link>
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight">
               {isLogin ? t("login") : t("registerTitle")}
@@ -170,14 +170,14 @@ export default function LoginPage() {
                   Email
                 </label>
                 <div className="relative flex items-center group">
-                  <Mail className="absolute left-3.5 size-5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
+                  <Envelope weight="duotone" className="absolute left-3.5 size-5 text-stone-400 group-focus-within:text-teal-500 transition-colors" />
                   <input
                     id="email-address"
                     name="email"
                     type="email"
                     autoComplete="email"
                     required
-                    className="bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] focus:border-amber-400 focus:ring-amber-400 focus:bg-white dark:focus:bg-stone-600 pl-11 pr-4 py-3.5 transition-all duration-200 outline-none"
+                    className="bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] focus:border-teal-500 focus:ring-teal-500 focus:bg-white dark:focus:bg-stone-600 pl-11 pr-4 py-3.5 transition-all duration-200 outline-none"
                     placeholder="name@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -193,14 +193,14 @@ export default function LoginPage() {
                   {t("password")}
                 </label>
                 <div className="relative flex items-center group">
-                  <KeyRound className="absolute left-3.5 size-5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
+                  <LockKey weight="duotone" className="absolute left-3.5 size-5 text-stone-400 group-focus-within:text-teal-500 transition-colors" />
                   <input
                     id="password"
                     name="password"
                     type="password"
                     autoComplete={isLogin ? "current-password" : "new-password"}
                     required
-                    className="bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] focus:border-amber-400 focus:ring-amber-400 focus:bg-white dark:focus:bg-stone-600 pl-11 pr-4 py-3.5 transition-all duration-200 outline-none"
+                    className="bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] focus:border-teal-500 focus:ring-teal-500 focus:bg-white dark:focus:bg-stone-600 pl-11 pr-4 py-3.5 transition-all duration-200 outline-none"
                     placeholder={t("passwordPlaceholder")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -224,14 +224,14 @@ export default function LoginPage() {
                       {t("confirmPassword")}
                     </label>
                     <div className="relative flex items-center group">
-                      <KeyRound className="absolute left-3.5 size-5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
+<LockKey weight="duotone" className="absolute left-3.5 size-5 text-stone-400 group-focus-within:text-teal-500 transition-colors" />
                       <input
                         id="confirmPassword"
                         name="confirmPassword"
                         type="password"
                         autoComplete="new-password"
                         required={!isLogin}
-                        className="bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] focus:border-amber-400 focus:ring-amber-400 focus:bg-white dark:focus:bg-stone-600 pl-11 pr-4 py-3.5 transition-all duration-200 outline-none"
+                        className="bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] focus:border-teal-500 focus:ring-teal-500 focus:bg-white dark:focus:bg-stone-600 pl-11 pr-4 py-3.5 transition-all duration-200 outline-none"
                         placeholder={t("confirmPasswordPlaceholder")}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
@@ -270,7 +270,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="group relative w-full flex justify-center items-center gap-2 py-4 px-4 text-[15px] font-bold rounded-xl text-white bg-stone-900 hover:bg-stone-800 dark:bg-amber-600 dark:hover:bg-amber-500 border border-stone-800 dark:border-amber-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-stone-900 dark:focus:ring-amber-500 disabled:opacity-70 disabled:cursor-wait transition-all duration-300 shadow-xl shadow-stone-900/10 hover:shadow-2xl hover:shadow-stone-900/20 hover:-translate-y-0.5"
+                className="group relative w-full flex justify-center items-center gap-2 py-4 px-4 text-[15px] font-bold rounded-xl text-white bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600 border border-teal-700 dark:border-teal-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600 dark:focus:ring-teal-400 disabled:opacity-70 disabled:cursor-wait transition-all duration-300 shadow-xl shadow-teal-600/10 hover:shadow-2xl hover:shadow-teal-600/20 hover:-translate-y-0.5"
               >
                 {loading ? (
                   <span className="flex items-center gap-2.5">

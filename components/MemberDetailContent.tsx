@@ -17,16 +17,16 @@ import { motion, Variants } from "framer-motion";
 import {
   Briefcase,
   Camera,
-  ChevronDown,
+  CaretDown,
   Cross,
   Info,
   MapPin,
   Moon,
   Phone,
-  Star,
-  Users,
+  StarFourPoint,
+  UsersThree,
   Leaf,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import Image from "next/image";
 import { useState } from "react";
 import { FemaleIcon, MaleIcon } from "./GenderIcons";
@@ -188,7 +188,7 @@ export default function MemberDetailContent({
                 </span>
               )}
               {person.birth_order != null && (
-                <span className="text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-amber-700 bg-amber-50/60 border-amber-200/60 uppercase tracking-wider">
+                <span className="text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-teal-700 bg-teal-50/60 border-teal-200/60 uppercase tracking-wider">
                   {person.birth_order === 1
                     ? "Trưởng nữ/Nam"
                     : `Con thứ ${person.birth_order}`}
@@ -217,7 +217,7 @@ export default function MemberDetailContent({
               <p className="mt-1 text-sm text-stone-500 flex items-center gap-1.5 flex-wrap">
                 {person.civil_title && (
                   <span className="inline-flex items-center gap-1 bg-blue-50 border border-blue-200/60 text-blue-700 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">
-                    <Star className="size-3" />{person.civil_title}
+                    <StarFourPoint className="size-3" />{person.civil_title}
                   </span>
                 )}
                 {person.religious_title && (
@@ -232,7 +232,7 @@ export default function MemberDetailContent({
               {/* Birth Card */}
               <motion.div
                 variants={itemVariants}
-                className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/60 dark:border-stone-700/60 shadow-sm transition-all hover:shadow-md hover:border-amber-200/60"
+                className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/60 dark:border-stone-700/60 shadow-sm transition-all hover:shadow-md hover:border-teal-200/60"
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
@@ -283,7 +283,7 @@ export default function MemberDetailContent({
               {isDeceased && (
                 <motion.div
                   variants={itemVariants}
-                  className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/60 dark:border-stone-700/60 shadow-sm transition-all hover:shadow-md hover:border-amber-200/60"
+                  className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm rounded-2xl p-4 border border-stone-200/60 dark:border-stone-700/60 shadow-sm transition-all hover:shadow-md hover:border-teal-200/60"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="size-2 rounded-full bg-stone-400 shadow-[0_0_8px_rgba(156,163,175,0.5)]"></span>
@@ -327,14 +327,14 @@ export default function MemberDetailContent({
                 return (
                   <motion.div
                     variants={itemVariants}
-                    className="bg-linear-to-br from-amber-50 to-orange-50/40 rounded-2xl p-4 border border-amber-200/50 shadow-sm transition-all hover:shadow-md flex flex-col justify-center relative overflow-hidden"
+                    className="bg-linear-to-br from-teal-50 to-teal-100/40 rounded-2xl p-4 border border-teal-200/50 shadow-sm transition-all hover:shadow-md flex flex-col justify-center relative overflow-hidden"
                   >
                     <Leaf className="absolute -bottom-4 -right-4 w-20 h-20 text-amber-500/10 rotate-12" />
                     <div className="flex items-center gap-2 mb-1.5 relative z-10">
                       <span
                         className={`size-2 rounded-full ${ageData.isDeceased ? "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]" : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"}`}
                       ></span>
-                      <p className="text-[11px] font-bold text-amber-800/60 uppercase tracking-widest">
+                      <p className="text-[11px] font-bold text-teal-800/60 uppercase tracking-widest">
                         {ageData.isDeceased
                           ? ageData.age >= 60
                             ? "Hưởng thọ"
@@ -343,9 +343,9 @@ export default function MemberDetailContent({
                       </p>
                     </div>
                     <div className="pl-4 relative z-10">
-                      <p className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-linear-to-br from-amber-700 to-amber-900 tracking-tight">
+                      <p className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-linear-to-br from-teal-700 to-teal-900 tracking-tight">
                         {ageData.age}
-                        <span className="text-xs sm:text-sm font-bold text-amber-700/60 ml-1.5 uppercase tracking-wider">
+                        <span className="text-xs sm:text-sm font-bold text-teal-700/60 ml-1.5 uppercase tracking-wider">
                           tuổi
                         </span>
                       </p>
@@ -362,7 +362,7 @@ export default function MemberDetailContent({
           <div className="lg:col-span-2 space-y-8">
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                <Info className="size-5 text-amber-600" />
+                <Info className="size-5 text-teal-600" />
                 Ghi chú
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative overflow-hidden">
@@ -395,16 +395,16 @@ export default function MemberDetailContent({
                     {isNoteLong && (
                       <button
                         onClick={() => setIsNoteExpanded(!isNoteExpanded)}
-                        className="mt-4 text-amber-600 hover:text-amber-700 text-[13px] font-bold flex items-center gap-1.5 transition-colors w-fit group relative z-10"
+                        className="mt-4 text-teal-600 hover:text-teal-700 text-[13px] font-bold flex items-center gap-1.5 transition-colors w-fit group relative z-10"
                       >
-                        <span className="underline underline-offset-4 decoration-amber-600/30 group-hover:decoration-amber-700">
+                        <span className="underline underline-offset-4 decoration-teal-600/30 group-hover:decoration-teal-700">
                           {isNoteExpanded ? "Thu gọn" : "Xem thêm"}
                         </span>
                         <motion.div
                           animate={{ rotate: isNoteExpanded ? 180 : 0 }}
                           transition={{ duration: 0.3 }}
                         >
-                          <ChevronDown className="size-3.5" />
+                          <CaretDown className="size-3.5" />
                         </motion.div>
                       </button>
                     )}
@@ -421,7 +421,7 @@ export default function MemberDetailContent({
             {(person.birth_name || person.common_name || person.religion || person.civil_title || person.religious_title || careerDescription) && (
               <motion.section variants={itemVariants}>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                  <Star className="size-5 text-amber-600" />
+                  <StarFourPoint className="size-5 text-teal-600" />
                   Hồ sơ mở rộng
                 </h2>
                 <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm space-y-4">
@@ -495,13 +495,13 @@ export default function MemberDetailContent({
                         {isCareerLong && (
                           <button
                             onClick={() => setIsCareerExpanded(!isCareerExpanded)}
-                            className="mt-2 text-amber-600 hover:text-amber-700 text-[13px] font-bold flex items-center gap-1.5 transition-colors relative z-10"
+                            className="mt-2 text-teal-600 hover:text-teal-700 text-[13px] font-bold flex items-center gap-1.5 transition-colors relative z-10"
                           >
-                            <span className="underline underline-offset-4 decoration-amber-600/30">
+                            <span className="underline underline-offset-4 decoration-teal-600/30">
                               {isCareerExpanded ? "Thu gọn" : "Xem thêm"}
                             </span>
                             <motion.div animate={{ rotate: isCareerExpanded ? 180 : 0 }} transition={{ duration: 0.3 }}>
-                              <ChevronDown className="size-3.5" />
+                              <CaretDown className="size-3.5" />
                             </motion.div>
                           </button>
                         )}
@@ -514,7 +514,7 @@ export default function MemberDetailContent({
 
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                <Users className="size-5 text-amber-600" />
+                <UsersThree className="size-5 text-teal-600" />
                 Gia đình
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative z-0">
@@ -530,7 +530,7 @@ export default function MemberDetailContent({
 
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                <Camera className="size-5 text-amber-600" />
+                <Camera className="size-5 text-teal-600" />
                 Thư viện ảnh
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
@@ -545,7 +545,7 @@ export default function MemberDetailContent({
             {(person.is_deceased || isDeceased) && (
               <motion.section variants={itemVariants}>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                  <Moon className="size-5 text-amber-600" />
+                  <Moon className="size-5 text-teal-600" />
                   Mộ phần
                 </h2>
                 <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
@@ -567,7 +567,7 @@ export default function MemberDetailContent({
               {isAdmin ? (
                 <div className="bg-stone-50 p-5 sm:p-6 rounded-2xl border border-stone-200/80 shadow-sm">
                   <h3 className="font-bold text-stone-900 dark:text-stone-100 mb-4 flex items-center gap-2 text-sm sm:text-base border-b border-stone-200/60 dark:border-stone-700/60 pb-3">
-                    <span className="bg-amber-100/80 text-amber-700 p-1.5 rounded-lg border border-amber-200/50">
+                    <span className="bg-teal-100/80 text-teal-700 p-1.5 rounded-lg border border-teal-200/50">
                       🔒
                     </span>
                     Thông tin liên hệ

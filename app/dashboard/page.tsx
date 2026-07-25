@@ -38,12 +38,12 @@ const eventTypeConfig = {
     bg: "bg-amber-50",
   },
   death_anniversary: {
-    icon: Flower2,
+    icon: FlowerTulip,
     color: "text-purple-600",
     bg: "bg-purple-50",
   },
   custom_event: {
-    icon: Star,
+    icon: StarFourPoint,
     color: "text-emerald-600",
     bg: "bg-emerald-50",
   },
@@ -262,10 +262,10 @@ export default async function DashboardLaunchpad() {
       {/* ── Quick Stats Row ─────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         {[
-          { label: t("dashboardHome.stats.members"), value: totalMembers, icon: Users, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-100" },
+          { label: t("dashboardHome.stats.members"), value: totalMembers, icon: UsersThree, color: "text-teal-600", bg: "bg-teal-50", border: "border-teal-100" },
           { label: t("dashboardHome.stats.living"), value: totalLiving, icon: Heart, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-100" },
-          { label: t("dashboardHome.stats.deceased"), value: totalDeceased, icon: Flower2, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-100" },
-          { label: t("dashboardHome.stats.generations"), value: generations.size, icon: Layers, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
+          { label: t("dashboardHome.stats.deceased"), value: totalDeceased, icon: FlowerTulip, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-100" },
+          { label: t("dashboardHome.stats.generations"), value: generations.size, icon: Layers, color: "text-teal-600", bg: "bg-teal-50", border: "border-teal-100" },
         ].map((s, idx) => (
           <div
             key={s.label}
@@ -283,7 +283,7 @@ export default async function DashboardLaunchpad() {
 
       {/* ── Admin: Pending Approvals Badge ─────────────────── */}
       {isAdmin && pendingCount > 0 && (
-        <Link weight="duotone"
+        <Link
           href="/dashboard/users"
           className="flex items-center gap-4 p-4 mb-6 rounded-2xl bg-amber-50 border border-amber-200 hover:border-amber-400 transition-all group"
         >

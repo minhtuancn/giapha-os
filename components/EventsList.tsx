@@ -7,14 +7,14 @@ import { motion } from "framer-motion";
 import {
   AlignLeft,
   Cake,
-  CalendarDays,
+  CalendarDots,
   Clock,
   Flower,
   MapPin,
   Pencil,
   Plus,
-  Star,
-} from "lucide-react";
+  StarFourPoint,
+} from "@phosphor-icons/react";
 import { Solar } from "lunar-javascript";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -100,7 +100,7 @@ function EventCard({
       <div
         className={`shrink-0 size-11 flex items-center justify-center rounded-xl mt-0.5 ${
           isToday
-            ? "bg-amber-100 text-amber-600"
+            ? "bg-teal-100 text-teal-600"
             : isBirthday
               ? "bg-blue-50 text-blue-500"
               : isCustom
@@ -111,7 +111,7 @@ function EventCard({
         {isBirthday ? (
           <Cake className="size-5" />
         ) : isCustom ? (
-          <Star className="size-5" />
+          <StarFourPoint className="size-5" />
         ) : (
           <Flower className="size-5" />
         )}
@@ -136,7 +136,7 @@ function EventCard({
         </div>
         <div className="flex flex-col gap-1 mt-1">
           <p className="text-sm text-stone-500 flex items-center gap-1.5 leading-tight">
-            <CalendarDays className="size-3.5 shrink-0" />
+            <CalendarDots className="size-3.5 shrink-0" />
             {eventTypeLabel(event.type)} —{" "}
             <span className="font-medium text-stone-600">
               {event.eventDateLabel}
@@ -164,7 +164,7 @@ function EventCard({
       <div
         className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${
           isToday
-            ? "bg-amber-400 text-white"
+            ? "bg-teal-500 text-white"
             : event.daysUntil < 0
               ? "bg-stone-100 text-stone-400"
               : isSoon
@@ -308,7 +308,7 @@ export default function EventsList({
 
         <div className="relative flex items-center gap-4 sm:gap-6">
           <div className="size-16 rounded-2xl bg-stone-50 flex items-center justify-center shrink-0 border border-stone-100 shadow-sm text-stone-600">
-            <CalendarDays className="size-8" />
+            <CalendarDots className="size-8" />
           </div>
           <div>
             <p className="text-xl sm:text-2xl font-bold text-stone-800 tracking-tight">
@@ -328,7 +328,7 @@ export default function EventsList({
               <p className="text-sm text-stone-500 mt-3 flex items-start sm:items-center gap-2.5 font-medium">
                 <span className="relative flex size-2.5 shrink-0 mt-1 sm:mt-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full size-2.5 bg-amber-500"></span>
+                  <span className="relative inline-flex rounded-full size-2.5 bg-teal-600"></span>
                 </span>
                 <span className="flex flex-wrap items-center gap-1.5">
                   {todayCount > 0 && (
@@ -374,7 +374,7 @@ export default function EventsList({
               onClick={() => setFilter(tab.key)}
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                 filter === tab.key
-                  ? "bg-amber-500 text-white shadow-sm"
+                  ? "bg-teal-600 text-white shadow-sm"
                   : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700 hover:border-amber-200 hover:text-amber-700"
               }`}
             >
@@ -403,7 +403,7 @@ export default function EventsList({
       {/* Event list */}
       {visible.length === 0 ? (
         <div className="text-center py-16 text-stone-400">
-          <CalendarDays className="size-10 mx-auto mb-3 opacity-40" />
+          <CalendarDots className="size-10 mx-auto mb-3 opacity-40" />
           <p className="font-medium">{t("emptyTitle")}</p>
           <p className="text-sm mt-1">
             {t("emptyHint")}

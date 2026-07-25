@@ -8,7 +8,7 @@ import {
   DetailBreadcrumb
 } from "@/components/detail";
 import { formatDateTime } from "@/utils/format";
-import {Envelope, GitBranch, User, CalendarDots, Key, Clock} from "@phosphor-icons/react"
+import {Envelope, GitBranch, User, CalendarDots, Key, Clock} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -123,7 +123,7 @@ export default async function InvitationDetailPage({
               label={t("invitedBranch")}
               value={
                 invitation.branch_id ? (
-                  <Link weight="duotone"
+                  <Link
                     href={`/dashboard/branches/${invitation.branch_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
@@ -157,7 +157,7 @@ export default async function InvitationDetailPage({
               label={t("sender")}
               value={
                 invitation.invited_by ? (
-                  <Link weight="duotone"
+                  <Link
                     href={`/dashboard/users/${invitation.invited_by}`}
                     className="text-indigo-600 hover:underline"
                   >

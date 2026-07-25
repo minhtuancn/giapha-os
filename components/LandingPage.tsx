@@ -9,7 +9,6 @@ import {
   Images,
   MagnifyingGlass,
   ShieldCheck,
-  Sparkle,
   Tree,
   UsersThree,
 } from "@phosphor-icons/react";
@@ -52,11 +51,11 @@ const features = [
             {t("heroDescription")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-<Link weight="duotone" href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-base font-bold text-white shadow-lg shadow-amber-500/20 transition-transform hover:-translate-y-0.5 hover:bg-amber-600">
+<Link href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-base font-bold text-white shadow-lg shadow-amber-500/20 transition-transform hover:-translate-y-0.5 hover:bg-amber-600">
                <StartFreeLabel />
                <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
              </Link>
-            <Link weight="duotone" href="/about" className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-8 py-4 text-base font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            <Link href="/about" className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-8 py-4 text-base font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
               {t("learnMore")}
             </Link>
           </div>
@@ -107,7 +106,7 @@ const features = [
 <div className="rounded-3xl bg-gradient-to-br from-teal-600 to-teal-800 p-10 shadow-xl md:p-16">
            <h2 className="mb-4 font-serif text-3xl font-bold text-white sm:text-4xl">{t("ctaTitle")}</h2>
            <p className="mx-auto mb-8 max-w-xl text-teal-100">{t("ctaDescription")}</p>
-           <Link weight="duotone" href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-bold text-teal-700 shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-amber-50">
+           <Link href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-bold text-teal-700 shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-amber-50">
              <StartFreeLabel />
              <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
            </Link>

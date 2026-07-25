@@ -1,7 +1,7 @@
 import config from "@/app/config";
 import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
-import {ArrowLeft, TreeEvergreen} from "@phosphor-icons/react"
+import {ArrowLeft, TreeEvergreen} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import PublicTreeView from "@/components/PublicTreeView";
 import { getTranslations } from "next-intl/server";
@@ -57,7 +57,7 @@ export default async function PublicTreePage({ params }: PageProps) {
             <h1 className="font-serif font-bold text-stone-800 text-lg">{config.siteName}</h1>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <Link weight="duotone"
+            <Link
               href={`/public/${token}`}
               className="flex items-center gap-1.5 text-stone-500 hover:text-stone-700 transition-colors"
             >

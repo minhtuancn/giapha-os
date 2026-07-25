@@ -8,7 +8,7 @@ import {
   DetailBreadcrumb
 } from "@/components/detail";
 import { formatDate } from "@/utils/format";
-import {Robot, Chat, Shield, CalendarDots, GitBranch, Gear, Key} from "@phosphor-icons/react"
+import {Robot, Chat, Shield, CalendarDots, GitBranch, Gear, Key} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -98,7 +98,7 @@ export default async function BotDetailPage({
               label={t("botDetail.fields.branch")}
               value={
                 bot.branch_id ? (
-                  <Link weight="duotone"
+                  <Link
                     href={`/dashboard/branches/${bot.branch_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >

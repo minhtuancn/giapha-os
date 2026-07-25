@@ -1,13 +1,13 @@
 import { ActivityFeedItem } from "@/types";
-import {CalendarDots, FlowerTulip, UserPlus, Pencil, StarFourPoint} from "@phosphor-icons/react"
+import {CalendarDots, FlowerTulip, UserPlus, Pencil, StarFour, Star} from "@phosphor-icons/react/ssr"
 
 const ACTIVITY_ICONS: Record<string, React.ElementType> = {
   member_added: UserPlus,
-  member_updated: Edit3,
-  member_deceased_marked: Flower2,
-  family_event_created: Calendar,
+  member_updated: Pencil,
+  member_deceased_marked: FlowerTulip,
+  family_event_created: CalendarDots,
   grave_added: Star,
-  grave_updated: Edit3,
+  grave_updated: Pencil,
 };
 
 const ACTIVITY_COLORS: Record<string, string> = {
@@ -29,7 +29,7 @@ export default function ActivityFeed({ items }: ActivityFeedProps) {
   return (
     <ul className="space-y-3">
       {items.map((item) => {
-        const Icon = ACTIVITY_ICONS[item.activity_type] ?? Star;
+        const Icon = ACTIVITY_ICONS[item.activity_type] ?? StarFour;
         const colorCls = ACTIVITY_COLORS[item.activity_type] ?? "bg-stone-50 text-stone-500";
         const date = new Date(item.created_at);
 

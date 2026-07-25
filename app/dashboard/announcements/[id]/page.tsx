@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import {PushPin, CalendarDots, AlignLeft, Info, User} from "@phosphor-icons/react"
+import {PushPin, CalendarDots, AlignLeft, Info, User} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -135,7 +135,7 @@ export default async function AnnouncementDetailPage({
               label={t("author")}
               value={
                 announcement.created_by ? (
-                  <Link weight="duotone"
+                  <Link
                     href={`/dashboard/users/${announcement.created_by}`}
                     className="text-indigo-600 hover:underline"
                   >

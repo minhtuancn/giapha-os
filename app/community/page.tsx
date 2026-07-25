@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import {MagnifyingGlass, UsersThree} from "@phosphor-icons/react"
+import {MagnifyingGlass, UsersThree} from "@phosphor-icons/react/ssr"
 import { getTranslations } from "next-intl/server";
 
 export default async function CommunityPage() {
@@ -77,7 +77,7 @@ export default async function CommunityPage() {
                 <button className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-blue-500 hover:bg-blue-600 rounded-lg transition-colors">
                   {t("connect")}
                 </button>
-                <Link weight="duotone"
+                <Link
                   href={`/community/${fam.family_id}`}
                   className="flex-1 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 rounded-lg transition-colors text-center"
                 >

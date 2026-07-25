@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {CircleDotted, List, TreeStructure, Graph} from "@phosphor-icons/react"
+import {CircleDashed, List, TreeStructure, Graph} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useDashboard } from "./DashboardContext";
 
@@ -30,7 +30,7 @@ export default function ViewToggle() {
     {
       id: "bubble",
       label: t("bubble"),
-      icon: <CircleDotted weight="duotone" className="size-6 sm:size-4" />,
+      icon: <CircleDashed weight="duotone" className="size-6 sm:size-4" />,
     },
   ] as const;
 

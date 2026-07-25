@@ -13,10 +13,10 @@ import {
   CreditCard,
   CaretRight,
   Robot,
-  Languages,
+  Translate,
   MapPin,
   Shield,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -74,17 +74,17 @@ function MiniBarChart({ bars }: { bars: { date: string; count: number }[] }) {
 }
 
 const NAV_LINKS = [
-  { href: "/admin/users",         icon: Users,      key: "users",         color: "text-indigo-600",  bg: "bg-indigo-50" },
-  { href: "/admin/families",      icon: TreePine,   key: "families",      color: "text-green-600",   bg: "bg-green-50" },
-  { href: "/admin/bots",          icon: Bot,        key: "bots",          color: "text-orange-600",  bg: "bg-orange-50" },
-  { href: "/admin/kinship-terms", icon: Languages,  key: "kinshipTerms",  color: "text-teal-600",   bg: "bg-teal-50" },
-  { href: "/admin/analytics",     icon: BarChart3,  key: "analytics",     color: "text-purple-600",  bg: "bg-purple-50" },
+  { href: "/admin/users",         icon: UsersThree,      key: "users",         color: "text-indigo-600", bg: "bg-indigo-50" },
+  { href: "/admin/families",      icon: TreeEvergreen,   key: "families",      color: "text-green-600",  bg: "bg-green-50" },
+  { href: "/admin/bots",          icon: Robot,           key: "bots",          color: "text-orange-600", bg: "bg-orange-50" },
+  { href: "/admin/kinship-terms", icon: Translate,  key: "kinshipTerms",  color: "text-teal-600",   bg: "bg-teal-50" },
+  { href: "/admin/analytics",     icon: ChartBar,       key: "analytics",     color: "text-purple-600", bg: "bg-purple-50" },
   { href: "/admin/subscriptions", icon: CreditCard, key: "subscriptions", color: "text-blue-600",    bg: "bg-blue-50" },
   { href: "/admin/ai-settings",   icon: Cpu,        key: "aiSettings",    color: "text-amber-600",   bg: "bg-amber-50" },
   { href: "/admin/reminder-logs", icon: Bell,       key: "reminders",     color: "text-rose-600",    bg: "bg-rose-50" },
   { href: "/admin/admin-units",   icon: MapPin,     key: "adminUnits",    color: "text-amber-600",   bg: "bg-amber-50" },
   { href: "/admin/privacy",       icon: Shield,     key: "privacy",       color: "text-indigo-600",  bg: "bg-indigo-50" },
-  { href: "/admin/system-settings", icon: Settings, key: "system",        color: "text-stone-600",   bg: "bg-stone-100" },
+  { href: "/admin/system-settings", icon: Gear, key: "system",        color: "text-stone-600",   bg: "bg-stone-100" },
 ];
 
 export default async function AdminDashboardPage() {
@@ -220,7 +220,7 @@ export default async function AdminDashboardPage() {
       {/* Navigation Grid */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {NAV_LINKS.map(({ href, icon: Icon, key, color, bg }) => (
-          <Link weight="duotone"
+          <Link
             key={href}
             href={href}
             className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"

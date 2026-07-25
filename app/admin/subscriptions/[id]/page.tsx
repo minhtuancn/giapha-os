@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import {CreditCard, Activity, Clock} from "@phosphor-icons/react"
+import {CreditCard, Pulse, Clock} from "@phosphor-icons/react/ssr"
 import { getTranslations } from "next-intl/server";
 
 export default async function SubscriptionDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -64,7 +64,7 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
           <DetailField label={t("subscriptionDetail.fields.status")} value={sub.is_active ? t("subscriptionDetail.enabled") : t("subscriptionDetail.disabled")} />
         </DetailSection>
 
-        <DetailSection title={t("subscriptionDetail.sections.aiQuota")} icon={<Activity weight="duotone" className="size-5" />}>
+        <DetailSection title={t("subscriptionDetail.sections.aiQuota")} icon={<Pulse weight="duotone" className="size-5" />}>
           <DetailField
             label={t("subscriptionDetail.fields.used")}
             value={`${sub.ai_requests_used} / ${sub.ai_requests_limit}`}

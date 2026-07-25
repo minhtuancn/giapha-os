@@ -2,7 +2,7 @@
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
-import {UsersThree} from "@phosphor-icons/react"
+import {UsersThree} from "@phosphor-icons/react/ssr"
 import UsersTableClient from "./UsersTableClient";
 import { getTranslations } from "next-intl/server";
 

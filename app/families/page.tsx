@@ -1,7 +1,7 @@
 import { getUserFamilies } from '@/utils/familyAuth'
 import { getUser } from '@/utils/auth/queries'
 import { FamilyWithRole, FamilyMemberRole } from '@/types'
-import {PlusCircle, UsersThree, Crown} from "@phosphor-icons/react"
+import {PlusCircle, UsersThree, Crown} from "@phosphor-icons/react/ssr"
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'

@@ -2,7 +2,7 @@
 
 import { approveUser, batchApproveUsers, rejectUser } from "@/app/actions/user";
 import { AdminUserData } from "@/types";
-import {CheckCircle, CircleNotch, UserCheck, UserX, X} from "@phosphor-icons/react"
+import {CheckCircle, CircleNotch, UserCheck, UserMinus, X} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -197,7 +197,7 @@ export default function PendingApprovalQueue({
                 {loadingId === user.id + "_reject" ? (
                   <CircleNotch className="size-3 animate-spin" />
                 ) : (
-                  <UserX weight="duotone" className="size-3" />
+                  <UserMinus weight="duotone" className="size-3" />
                 )}
                 {t("approvals.reject")}
               </button>

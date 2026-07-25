@@ -10,8 +10,8 @@ import {
   EyeSlash,
   Info,
   ArrowSquareOut,
-  Webhook,
-  WifiOff,
+  WebhooksLogo,
+  WifiSlash,
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
@@ -98,7 +98,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-600">
-            <WifiOff weight="duotone" className="size-4" />
+              <WifiSlash weight="duotone" className="size-4" />
             {t("bot.status.notRegistered")}
           </span>
         )}
@@ -171,7 +171,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
         {webhookUrl && (
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1.5">
-              <Webhook weight="duotone" className="inline size-3.5 mr-1" />
+              <WebhooksLogo weight="duotone" className="inline size-3.5 mr-1" />
               {t("bot.webhookUrl")}
             </label>
             <input
@@ -206,7 +206,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
             {loading ? (
               <CircleNotch className="size-4 animate-spin" />
             ) : (
-              <Webhook weight="duotone" className="size-4" />
+              <WebhooksLogo weight="duotone" className="size-4" />
             )}
             {webhookRegistered ? t("bot.actions.updateWebhook") : t("bot.actions.registerWebhook")}
           </button>
@@ -217,7 +217,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               disabled={loading}
               className="inline-flex items-center gap-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              <WifiOff weight="duotone" className="size-4" />
+            <WifiSlash weight="duotone" className="size-4" />
               {t("bot.actions.deregisterWebhook")}
             </button>
           )}

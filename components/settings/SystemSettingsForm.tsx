@@ -278,7 +278,7 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
                 <p className="font-medium text-stone-800 dark:text-stone-100 text-sm truncate">{f.name}</p>
                 <p className="text-xs text-stone-400">/f/{f.slug} · {t("membersCount", { count: f.memberCount })}</p>
               </div>
-              <Link weight="duotone"
+              <Link
                 href={`/f/${f.slug}/dashboard`}
                 className="p-1.5 text-stone-400 hover:text-amber-600 transition-colors"
                 title={t("systemSettings.openDashboard")}

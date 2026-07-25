@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import {Robot} from "@phosphor-icons/react"
+import {Robot} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import BotSettings from "@/components/BotSettings";
 import BotAISettings from "@/components/BotAISettings";

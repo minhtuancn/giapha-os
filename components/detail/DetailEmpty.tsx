@@ -1,5 +1,5 @@
 import React from 'react';
-import {FileQuestion, Plus} from "@phosphor-icons/react";
+import {Question, Plus} from "@phosphor-icons/react/ssr";
 import Link from 'next/link';
 
 interface DetailEmptyProps {
@@ -20,7 +20,7 @@ export const DetailEmpty: React.FC<DetailEmptyProps> = ({
   return (
     <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
       <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
-        <FileQuestion weight="duotone" className="w-8 h-8 text-gray-400 dark:text-gray-600" />
+        <Question weight="duotone" className="w-8 h-8 text-gray-400 dark:text-gray-600" />
       </div>
       <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
         {title}

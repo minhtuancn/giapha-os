@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import {FloppyDisk, Eye, EyeSlash, UsersThree} from "@phosphor-icons/react"
+import {FloppyDisk, Eye, EyeSlash, UsersThree} from "@phosphor-icons/react/ssr"
 import { PRIVACY_FIELDS } from '@/types'
 import type { PrivacyField } from '@/types'
 import { saveFieldPrivacy } from './actions'
@@ -14,8 +14,8 @@ interface Props {
 
 const LEVEL_ICONS: Record<string, typeof Eye> = {
   public: Eye,
-  members: Users,
-  admin: EyeOff,
+  members: UsersThree,
+  admin: EyeSlash,
 }
 
 const LEVEL_COLORS: Record<string, string> = {

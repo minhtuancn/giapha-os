@@ -1,7 +1,7 @@
 import MemberForm from "@/components/MemberForm";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import {ArrowLeft} from "@phosphor-icons/react"
+import {ArrowLeft} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 
 export default async function NewMemberPage({
@@ -48,7 +48,7 @@ export default async function NewMemberPage({
     <div className="flex-1 w-full relative flex flex-col pb-8">
       <div className="w-full relative z-20 py-4 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link weight="duotone"
+          <Link
             href={backHref}
             className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors"
             title="Quay lại"
@@ -68,7 +68,7 @@ export default async function NewMemberPage({
             )}
           </div>
         </div>
-        <Link weight="duotone"
+        <Link
           href={backHref}
           className="px-4 py-2 bg-stone-100/80 text-stone-700 rounded-lg hover:bg-stone-200 hover:text-stone-900 font-medium text-sm transition-all shadow-sm"
         >

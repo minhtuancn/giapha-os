@@ -19,7 +19,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useTranslations } from "next-intl";
-import {CheckCircle, Copy, GripVertical, CircleNotch} from "@phosphor-icons/react"
+import {CheckCircle, Copy, DotsThreeVertical, CircleNotch} from "@phosphor-icons/react"
 import Image from "next/image";
 import { useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
@@ -65,7 +65,7 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
         className="cursor-grab active:cursor-grabbing text-stone-300 hover:text-stone-500 touch-none flex items-center"
         aria-label={dragHandleLabel}
       >
-        <GripVertical weight="duotone" className="size-4" />
+        <DotsThreeVertical weight="duotone" className="size-4" />
       </button>
 
       {/* Order badge */}
@@ -181,7 +181,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs text-stone-500 flex items-center gap-1.5">
-          <GripVertical weight="duotone" className="size-3.5" />
+          <DotsThreeVertical weight="duotone" className="size-3.5" />
           {t("description")}
         </p>
         {hasChanged && (

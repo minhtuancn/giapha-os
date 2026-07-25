@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import {UsersThree, Globe, Info, CalendarDots, Tag, User, Shield} from "@phosphor-icons/react"
+import {UsersThree, Globe, Info, CalendarDots, Tag, User, Shield} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 
 export default async function FamilyDetailPage({
@@ -173,7 +173,7 @@ export default async function FamilyDetailPage({
               label="Người tạo"
               value={
                 family.created_by ? (
-                  <Link weight="duotone"
+                  <Link
                     href={`/dashboard/users/${family.created_by}`}
                     className="text-indigo-600 hover:underline"
                   >

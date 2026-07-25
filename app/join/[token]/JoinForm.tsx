@@ -121,7 +121,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
 
       <p className="text-center text-xs text-stone-400">
         {t("noAccount")} {" "}
-        <Link weight="duotone" href="/login" className="text-amber-600 hover:underline font-medium">
+        <Link href="/login" className="text-amber-600 hover:underline font-medium">
           {t("loginOrRegister")}
         </Link>
       </p>

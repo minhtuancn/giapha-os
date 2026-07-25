@@ -2,7 +2,7 @@
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
-import {TreeEvergreen, Trash} from "@phosphor-icons/react"
+import {TreeEvergreen, Trash} from "@phosphor-icons/react/ssr"
 import { forceDeleteFamily, toggleFamilyTemplate, setFamilyStatus } from "./actions";
 import { getLocale, getTranslations } from "next-intl/server";
 

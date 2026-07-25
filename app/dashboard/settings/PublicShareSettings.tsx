@@ -107,7 +107,7 @@ export default function PublicShareSettings({
       {enabled && token && (
         <div className="space-y-3">
           <div className="flex items-center gap-2 p-3 bg-stone-50 dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-700">
-            <Link weight="duotone" className="size-4 text-stone-400 shrink-0" />
+            <Link className="size-4 text-stone-400 shrink-0" />
             <span className="flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
               {publicUrl}
             </span>

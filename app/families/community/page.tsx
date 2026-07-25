@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 // apps/web/app/families/community/page.tsx
 import { getUser } from '@/utils/auth/queries'
 import Link from 'next/link'
-import {UsersThree, Eye} from "@phosphor-icons/react"
+import {UsersThree, Eye} from "@phosphor-icons/react/ssr"
 import CloneFamilyButton from './CloneFamilyButton'
 import { getTranslations } from 'next-intl/server'
 

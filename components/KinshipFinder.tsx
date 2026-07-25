@@ -3,12 +3,12 @@
 import { computeKinship } from "@/utils/kinshipHelpers";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeftRight,
+  ArrowsLeftRight,
   BookOpenText,
   GitMerge,
   Info,
   MagnifyingGlass,
-  Sparkles,
+  Sparkle,
   UsersThree,
 } from "@phosphor-icons/react";
 import Image from "next/image";
@@ -300,7 +300,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
             title={t("swap")}
             className="size-10 shrink-0 sm:mb-0.5 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-amber-100 hover:text-amber-600 text-stone-500 dark:text-stone-400 transition-all border border-stone-200 dark:border-stone-700"
           >
-            <ArrowLeftRight weight="duotone" className="size-4 rotate-90 sm:rotate-0" />
+            <ArrowsLeftRight weight="duotone" className="size-4 rotate-90 sm:rotate-0" />
           </button>
           <PersonSelector
             label={t("personB")}
@@ -340,7 +340,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
           >
             {/* Description badge */}
             <div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 flex items-center gap-3">
-              <Sparkles weight="duotone" className="size-5 text-amber-500 shrink-0" />
+              <Sparkle weight="duotone" className="size-5 text-amber-500 shrink-0" />
               <p className="text-amber-800 font-semibold">
                 {result.description}
               </p>

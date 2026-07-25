@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle, X } from "@phosphor-icons/react";
+import { CheckCircle, X } from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
 
 export function StartFreeLabel() {
@@ -68,7 +68,7 @@ function PricingTable() {
           ))}
         </ul>
 
-        <Link weight="duotone"
+        <Link
           href="/login"
           className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
         >

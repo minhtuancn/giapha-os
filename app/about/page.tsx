@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {ArrowLeft, GitFork, Info, Envelope, MapPin, ChatCircle, Scale, ShieldWarning, User} from "@phosphor-icons/react"
+import {ArrowLeft, GitFork, Info, Envelope, MapPin, ChatCircle, Scales, ShieldWarning, User} from "@phosphor-icons/react"
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -11,7 +11,7 @@ export default function AboutPage() {
   return (
     <div className="relative flex min-h-screen flex-col bg-[#fafaf9] selection:bg-amber-200 selection:text-amber-900">
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px]" />
-      <Link weight="duotone" href="/" className="btn absolute left-6 top-6 z-20">
+      <Link href="/" className="btn absolute left-6 top-6 z-20">
         <ArrowLeft weight="duotone" className="size-4" aria-hidden="true" />
         {t("aboutBack")}
       </Link>
@@ -42,7 +42,7 @@ export default function AboutPage() {
             </div>
           </section>
 
-          <section className="mt-6 flex items-start gap-4 border-t border-stone-100 pt-6"><div className="shrink-0 rounded-xl bg-emerald-50 p-2.5 text-emerald-600"><Scale weight="duotone" className="size-5" aria-hidden="true" /></div><div><h2 className="mb-1 text-xl font-bold text-stone-900 dark:text-stone-100">{t("aboutLicense")}</h2><p className="text-sm text-stone-600">© 2024 homielab · © 2025–2026 Minh Tuấn. <a href="https://github.com/minhtuancn/giapha-os" target="_blank" rel="noopener noreferrer" className="text-amber-700 hover:underline">minhtuancn/giapha-os</a></p></div></section>
+          <section className="mt-6 flex items-start gap-4 border-t border-stone-100 pt-6"><div className="shrink-0 rounded-xl bg-emerald-50 p-2.5 text-emerald-600"><Scales weight="duotone" className="size-5" aria-hidden="true" /></div><div><h2 className="mb-1 text-xl font-bold text-stone-900 dark:text-stone-100">{t("aboutLicense")}</h2><p className="text-sm text-stone-600">© 2024 homielab · © 2025–2026 Minh Tuấn. <a href="https://github.com/minhtuancn/giapha-os" target="_blank" rel="noopener noreferrer" className="text-amber-700 hover:underline">minhtuancn/giapha-os</a></p></div></section>
         </motion.article>
       </main>
     </div>

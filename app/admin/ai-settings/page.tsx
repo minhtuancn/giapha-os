@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import {Cpu} from "@phosphor-icons/react"
+import {Cpu} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import PlatformAIForm from "@/components/PlatformAIForm";

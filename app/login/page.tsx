@@ -133,7 +133,7 @@ export default function LoginPage() {
           <div className="absolute top-0 right-0 w-32 h-32 bg-linear-to-br from-teal-100/50 dark:from-teal-900/30 to-transparent rounded-bl-[100px] pointer-events-none"></div>
 
           <div className="text-center mb-8 relative z-10">
-            <Link weight="duotone"
+            <Link
               href="/"
               className="inline-flex items-center justify-center p-3.5 bg-white dark:bg-stone-700 rounded-2xl mb-5 shadow-sm ring-1 ring-stone-100 dark:ring-stone-600 hover:scale-105 hover:shadow-md transition-all duration-300"
             >
@@ -335,7 +335,7 @@ export default function LoginPage() {
         </motion.div>
       </div>
 
-      <Link weight="duotone"
+      <Link
         href="/"
         className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 font-semibold text-sm transition-all duration-300 group bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 dark:hover:border-stone-600 hover:shadow-md"
       >
@@ -343,7 +343,7 @@ export default function LoginPage() {
         {t("home")}
       </Link>
 
-      <Link weight="duotone"
+      <Link
         href="/about"
         className="absolute top-6 right-6 z-20 flex items-center gap-2 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 font-semibold text-sm transition-all duration-300 group bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 dark:hover:border-stone-600 hover:shadow-md"
       >

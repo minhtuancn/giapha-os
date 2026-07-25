@@ -23,7 +23,7 @@ import type {
   GraveStatus,
   RemainsStatus,
 } from "@/types";
-import {MapPin, Pencil, Trash, Plus, ScanText} from "@phosphor-icons/react"
+import {MapPin, Pencil, Trash, Plus, Scan} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
@@ -248,7 +248,7 @@ export default function GraveSection({
           {t("addGrave")}
         </button>
         <button type="button" onClick={() => setIsOcrOpen(true)} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-stone-50 border border-stone-200 rounded-lg hover:bg-stone-100 transition-colors">
-          <ScanText weight="duotone" className="size-4" />
+          <Scan weight="duotone" className="size-4" />
           {tOcr("scanAction")}
         </button>
         {isOcrOpen && <GraveOcrDialog onClose={() => setIsOcrOpen(false)} onApply={handleOcrApply} />}
@@ -393,7 +393,7 @@ export default function GraveSection({
         {canEdit && (
           <div className="flex gap-1.5">
             <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={t("scanAction")} title={t("scanAction")} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors">
-              <ScanText weight="duotone" aria-hidden="true" className="size-3.5" />
+              <Scan weight="duotone" aria-hidden="true" className="size-3.5" />
             </button>
             <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" aria-label={t("edit")} title={t("edit")}>
               <Pencil weight="duotone" className="size-3.5" />

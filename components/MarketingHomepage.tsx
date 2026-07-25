@@ -1,9 +1,9 @@
 import Link from "next/link"
 import {
-  UsersThree, Bell, ChartBar, ArrowRight, StarFourPoint, CalendarDots,
+  UsersThree, Bell, ChartBar, ArrowRight, StarFour, CalendarDots,
   Compass, Images, MapTrifold, Robot, MagnifyingGlass, Globe,
   Tree, Sparkle,
-} from "@phosphor-icons/react"
+} from "@phosphor-icons/react/ssr"
 import PricingTable from "./PricingTable"
 
 interface MarketingHomepageProps {
@@ -24,7 +24,7 @@ const FEATURES = [
        color: "text-teal-600", bg: "bg-teal-50 dark:bg-teal-900/30",
      },
      {
-       icon: StarFourPoint, title: "Tử Vi Lá Số",
+       icon: StarFour, title: "Tử Vi Lá Số",
        desc: "An sao tử vi đầy đủ (14 chính tinh + 100+ phụ tinh). Tứ Hóa, Đại hạn, Tiểu hạn, Tuần/Triệt. Luận giải AI. So sánh 2 lá số.",
        color: "text-teal-600", bg: "bg-teal-50 dark:bg-teal-900/30",
      },
@@ -108,14 +108,14 @@ const FEATURES = [
             Hỗ trợ đa ngôn ngữ, AI chatbot, và xuất bản công khai.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
-<Link weight="duotone"
+<Link
                href="/login"
                className="group inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-2xl shadow-lg shadow-teal-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
              >
                {tp("startFree")}
                <ArrowRight className="size-5 group-hover:translate-x-1 transition-transform" />
              </Link>
-            <Link weight="duotone"
+            <Link
               href="/about"
               className="inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-stone-700 dark:text-stone-300 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl hover:bg-stone-50 dark:hover:bg-stone-700 transition-all"
             >
@@ -128,7 +128,7 @@ const FEATURES = [
         <div className="max-w-6xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-4 gap-4 -mt-4">
           {[
             { icon: Tree, label: "4 chế độ xem", color: "text-teal-500" },
-            { icon: StarFourPoint, label: "Tử Vi Lá Số", color: "text-teal-500" },
+            { icon: StarFour, label: "Tử Vi Lá Số", color: "text-teal-500" },
             { icon: Compass, label: "Phong Thủy", color: "text-teal-500" },
             { icon: Robot, label: "AI Chatbot", color: "text-teal-500" },
           ].map((badge, i) => (
@@ -243,7 +243,7 @@ const FEATURES = [
           <p className="text-teal-100 max-w-xl mx-auto mb-8">
             Hoàn toàn miễn phí. Không cần thẻ tín dụng. Bắt đầu ngay trong 2 phút.
           </p>
-<Link weight="duotone"
+<Link
              href="/login"
              className="group inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-teal-700 bg-white hover:bg-teal-50 rounded-2xl shadow-lg hover:-translate-y-0.5 transition-all duration-300"
            >

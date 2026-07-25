@@ -3,7 +3,7 @@
 
 import { useState, useTransition } from 'react'
 import { upsertKinshipTerm, resetRegionTerms } from './actions'
-import {FloppyDisk, CircleNotch, ArrowCounterClockwise} from "@phosphor-icons/react"
+import {FloppyDisk, CircleNotch, ArrowCounterClockwise} from "@phosphor-icons/react/ssr"
 import type { KinshipRegion } from '@/types'
 import { useTranslations } from 'next-intl'
 

@@ -5,7 +5,7 @@ import {
   Warning,
   ArrowRight,
   CheckCircle,
-  FileJson,
+  FileJs,
   CircleNotch,
   Upload,
   X,
@@ -147,7 +147,7 @@ export default function JsonImport() {
       {/* Header */}
       <div className="flex items-start gap-4 mb-6">
         <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600">
-          <FileJson weight="duotone" className="size-6" />
+          <FileJs weight="duotone" className="size-6" />
         </div>
         <div>
           <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
@@ -234,7 +234,7 @@ export default function JsonImport() {
         <div className="space-y-5">
           {/* File info */}
           <div className="flex items-center gap-3 p-3 bg-stone-50 dark:bg-stone-700/50 rounded-lg">
-            <FileJson weight="duotone" className="size-5 text-indigo-500" />
+            <FileJs weight="duotone" className="size-5 text-indigo-500" />
             <div className="flex-1">
               <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
                 {file?.name}

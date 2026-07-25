@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import {User as UserIcon, Envelope, Shield, CheckCircle, CalendarDots, Link as LinkIcon} from "@phosphor-icons/react"
+import {User as UserIcon, Envelope, Shield, CheckCircle, CalendarDots, Link as LinkIcon} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 
 export default async function UserDetailPage({

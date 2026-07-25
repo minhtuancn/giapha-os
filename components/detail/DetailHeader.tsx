@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {CaretLeft, PencilSimple, Trash} from "@phosphor-icons/react";
+import {CaretLeft, PencilSimple, Trash} from "@phosphor-icons/react/ssr";
 
 interface DetailHeaderProps {
   title: string;

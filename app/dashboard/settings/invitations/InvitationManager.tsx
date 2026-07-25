@@ -208,7 +208,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       {/* List */}
       {invitations.length === 0 ? (
         <div className="text-center py-12 text-stone-400">
-          <Link weight="duotone" className="size-10 mx-auto mb-3 opacity-30" />
+          <Link className="size-10 mx-auto mb-3 opacity-30" />
           <p className="font-medium">{t("empty")}</p>
         </div>
       ) : (

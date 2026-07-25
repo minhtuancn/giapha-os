@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {CaretRight, House} from "@phosphor-icons/react";
+import {CaretRight, House} from "@phosphor-icons/react/ssr";
 
 interface BreadcrumbItem {
   label: string;

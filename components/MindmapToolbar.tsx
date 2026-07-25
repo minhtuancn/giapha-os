@@ -1,4 +1,4 @@
-import {ArrowsDownUp, ArrowsUpDown} from "@phosphor-icons/react"
+import {ArrowsDownUp} from "@phosphor-icons/react/ssr"
 import { useTranslations } from "next-intl";
 import BaseToolbar, { BaseToolbarProps } from "./BaseToolbar";
 
@@ -28,7 +28,7 @@ export default function MindmapToolbar({
           className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium border-r border-stone-200/50 dark:border-stone-700/50"
           title={t("toolbar.expandAll")}
         >
-          <ArrowsUpDown weight="duotone" className="size-4" />
+          <ArrowsDownUp weight="duotone" className="size-4" />
           <span className="hidden sm:inline text-xs sm:text-sm">{t("toolbar.expand")}</span>
         </button>
       </div>

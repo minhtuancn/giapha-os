@@ -273,7 +273,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
 
                           <div className="mt-1.5">
                             {event.personId ? (
-                              <Link weight="duotone"
+                              <Link
                                 href={`/dashboard/members/${event.personId}`}
                                 className={`font-semibold text-sm hover:underline ${TYPE_TEXT[event.type]}`}
                               >

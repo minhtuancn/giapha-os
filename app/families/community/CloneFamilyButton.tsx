@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { cloneFamily } from './actions'
 import { useTranslations } from 'next-intl'
-import {Copy, CircleNotch} from "@phosphor-icons/react"
+import {Copy, CircleNotch} from "@phosphor-icons/react/ssr"
 
 export default function CloneFamilyButton({ slug }: { slug: string }) {
   const t = useTranslations('community')

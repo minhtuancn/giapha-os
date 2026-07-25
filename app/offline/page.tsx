@@ -1,6 +1,6 @@
 'use client';
 
-import {WifiSlash} from "@phosphor-icons/react";
+import {WifiSlash} from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
 
 export default function OfflinePage() {

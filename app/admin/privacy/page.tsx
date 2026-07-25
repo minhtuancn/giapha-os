@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 import { getIsAdmin } from '@/utils/auth/queries'
 import {} from '@/lib/db'
 import { redirect } from 'next/navigation'
-import {Shield} from "@phosphor-icons/react"
+import {Shield} from "@phosphor-icons/react/ssr"
 import PrivacySettingsClient from './PrivacySettingsClient'
 import { DEFAULT_FIELD_PRIVACY } from '@/utils/privacy'
 import { getTranslations } from 'next-intl/server'

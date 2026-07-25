@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import {ClockCounterClockwise} from "@phosphor-icons/react"
+import {ClockCounterClockwise} from "@phosphor-icons/react/ssr"
 import { getLocale, getTranslations } from "next-intl/server";
 
 const PAGE_SIZE = 25;
@@ -144,7 +144,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
             {t("filter")}
           </button>
           {(actionFilter || personFilter) && (
-            <Link weight="duotone"
+            <Link
               href="/dashboard/history"
               className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium rounded-lg transition-colors"
             >
@@ -179,7 +179,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                       <td className="px-4 py-3 font-medium text-stone-800">
                         {entry.person_name ? (
                           entry.person_id ? (
-                            <Link weight="duotone"
+                            <Link
                               href={`/dashboard/members/${entry.person_id}`}
                               className="text-amber-700 hover:underline"
                             >
@@ -257,7 +257,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
             </p>
             <div className="flex items-center gap-2">
               {page > 1 && (
-                <Link weight="duotone"
+                <Link
                   href={buildUrl({ page: page - 1 })}
                   className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
                 >
@@ -265,7 +265,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                 </Link>
               )}
               {page < totalPages && (
-                <Link weight="duotone"
+                <Link
                   href={buildUrl({ page: page + 1 })}
                   className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
                 >

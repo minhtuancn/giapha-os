@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync, formatLunarSync } from "@/utils/format";
-import {CalendarDots, User, GitBranch, MapPin, AlignLeft, Info} from "@phosphor-icons/react"
+import {CalendarDots, User, GitBranch, MapPin, AlignLeft, Info} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -121,7 +121,7 @@ export default async function CustomEventDetailPage({
               label={t("relatedPerson")}
               value={
                 event.person_id ? (
-                  <Link weight="duotone"
+                  <Link
                     href={`/dashboard/members/${event.person_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
@@ -137,7 +137,7 @@ export default async function CustomEventDetailPage({
               label={t("branch")}
               value={
                 event.branch_id ? (
-                  <Link weight="duotone"
+                  <Link
                     href={`/dashboard/branches/${event.branch_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >

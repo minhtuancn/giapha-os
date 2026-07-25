@@ -1,5 +1,5 @@
 import React from 'react';
-import {Warning, ArrowClockwise, CaretLeft} from "@phosphor-icons/react";
+import {Warning, ArrowClockwise, CaretLeft} from "@phosphor-icons/react/ssr";
 import Link from 'next/link';
 
 interface DetailErrorProps {

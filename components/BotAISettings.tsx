@@ -9,8 +9,8 @@ import {
   Eye,
   EyeSlash,
   ArrowSquareOut,
-  Sparkles,
-  FlaskConical,
+  Sparkle,
+  Flask,
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
@@ -159,7 +159,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
     <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-6 shadow-sm">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
-          <Sparkles weight="duotone" className="size-4 text-amber-600" />
+          <Sparkle weight="duotone" className="size-4 text-amber-600" />
           {t("botAi.title", { branchName })}
         </h2>
 
@@ -337,7 +337,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
             {testing ? (
               <CircleNotch className="size-4 animate-spin" />
             ) : (
-              <FlaskConical weight="duotone" className="size-4" />
+              <Flask weight="duotone" className="size-4" />
             )}
             {t("botAi.actions.test")}
           </button>

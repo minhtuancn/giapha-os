@@ -2,7 +2,7 @@
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
-import {Robot, ArrowClockwise} from "@phosphor-icons/react"
+import {Robot, ArrowClockwise} from "@phosphor-icons/react/ssr"
 import { retryReminderLog, toggleBotActive } from "./actions";
 import { getLocale, getTranslations } from "next-intl/server";
 

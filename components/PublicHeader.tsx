@@ -114,7 +114,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
         <nav className="hidden items-center gap-1 md:flex" aria-label="Menu">
           {navLinks.map(({ href, label, icon: Icon, primary }) =>
             primary ? (
-              <Link weight="duotone"
+              <Link
                 key={href}
                 href={href}
                 className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-teal-200 hover:-translate-y-0.5"
@@ -123,7 +123,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
                 {label}
               </Link>
             ) : (
-              <Link weight="duotone"
+              <Link
                 key={href}
                 href={href}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-900/30 text-sm font-medium transition-all duration-150"
@@ -157,7 +157,7 @@ export default function PublicHeader({ siteName }: PublicHeaderProps) {
             <LanguageSwitcher />
           </div>
           {navLinks.map(({ href, label, icon: Icon, primary }) => (
-            <Link weight="duotone"
+            <Link
               key={href}
               href={href}
               onClick={() => closeMenu()}

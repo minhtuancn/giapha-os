@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import {GitBranch} from "@phosphor-icons/react"
+import {GitBranch} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import BranchManager from "@/components/BranchManager";
 import { getTranslations } from "next-intl/server";

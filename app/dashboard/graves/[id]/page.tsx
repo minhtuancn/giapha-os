@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import {MapPin, User, GitBranch, Info, CalendarDots, Globe} from "@phosphor-icons/react"
+import {MapPin, User, GitBranch, Info, CalendarDots, Globe} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -164,7 +164,7 @@ export default async function GraveDetailPage({
             <DetailField
               label={t("memberLabel")}
               value={
-                <Link weight="duotone"
+                <Link
                   href={`/dashboard/members/${grave.person_id}`}
                   className="text-indigo-600 hover:underline flex items-center gap-1"
                 >
@@ -182,7 +182,7 @@ export default async function GraveDetailPage({
               label={t("caretaker")}
               value={
                 grave.caretaker_person_id ? (
-                  <Link weight="duotone"
+                  <Link
                     href={`/dashboard/members/${grave.caretaker_person_id}`}
                     className="text-indigo-600 hover:underline"
                   >

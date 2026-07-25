@@ -1,7 +1,7 @@
 // app/admin/analytics/page.tsx
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
-import {ChartBar} from "@phosphor-icons/react"
+import {ChartBar} from "@phosphor-icons/react/ssr"
 import AnalyticsClient from "./AnalyticsClient";
 import { getDb } from "@/lib/db";
 import { groupByDay, groupByMonth } from "@/lib/analytics/grouping";

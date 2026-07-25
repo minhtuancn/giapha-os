@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createFamily, checkSlugAvailable } from './actions'
 import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, slugify, validateStep } from './wizardHelpers'
-import {ArrowLeft, ArrowRight, Check, CircleNotch} from "@phosphor-icons/react"
+import {ArrowLeft, ArrowRight, Check, CircleNotch} from "@phosphor-icons/react/ssr"
 import { useTranslations } from 'next-intl'
 
 const EMPTY_DATA: WizardData = {

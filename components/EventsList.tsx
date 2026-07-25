@@ -13,7 +13,7 @@ import {
   MapPin,
   Pencil,
   Plus,
-  StarFourPoint,
+  StarFour,
 } from "@phosphor-icons/react";
 import { Solar } from "lunar-javascript";
 import { useRouter } from "next/navigation";
@@ -111,7 +111,7 @@ function EventCard({
         {isBirthday ? (
           <Cake className="size-5" />
         ) : isCustom ? (
-          <StarFourPoint weight="duotone" className="size-5" />
+          <StarFour weight="duotone" className="size-5" />
         ) : (
           <Flower className="size-5" />
         )}

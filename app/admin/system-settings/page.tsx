@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import SystemSettingsForm from "@/components/settings/SystemSettingsForm";
-import {Gear} from "@phosphor-icons/react"
+import {Gear} from "@phosphor-icons/react/ssr"
 import { getTranslations } from "next-intl/server";
 
 type PlanLimits = {

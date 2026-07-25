@@ -11,10 +11,10 @@ import {
   SignIn,
   UsersThree,
   GitBranch,
-  Layers,
+  Stack,
   Heart,
   PushPin,
-  TrendingUp,
+  TrendUp,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 
@@ -66,7 +66,7 @@ export default function PublicDashboard({
           {tp("publicTagline")}
         </p>
         <div className="flex items-center justify-center gap-3 pt-1">
-          <Link weight="duotone"
+          <Link
             href="/login"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:shadow-amber-200 hover:-translate-y-0.5"
           >
@@ -79,16 +79,16 @@ export default function PublicDashboard({
       {/* ── Stats Row ── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <TrendingUp weight="duotone" className="size-4 text-stone-400" />
+          <TrendUp weight="duotone" className="size-4 text-stone-400" />
           <h2 className="text-sm font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">{tp("familyStats")}</h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {[
-            { label: ts("totalMembers"), value: stats.totalMembers, icon: Users, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200/60" },
-            { label: ts("generations"), value: stats.totalGenerations, icon: Layers, color: "text-teal-600", bg: "bg-teal-50", border: "border-teal-200/60" },
+            { label: ts("totalMembers"), value: stats.totalMembers, icon: UsersThree, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200/60" },
+            { label: ts("generations"), value: stats.totalGenerations, icon: Stack, color: "text-teal-600", bg: "bg-teal-50", border: "border-teal-200/60" },
             { label: ts("branches"), value: stats.totalBranches, icon: GitBranch, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200/60" },
             { label: ts("living"), value: stats.totalLiving, icon: Heart, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-200/60" },
-            { label: ts("deceased"), value: stats.totalDeceased, icon: Flower2, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200/60" },
+            { label: ts("deceased"), value: stats.totalDeceased, icon: FlowerTulip, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200/60" },
           ].map((s) => (
             <div
               key={s.label}
@@ -180,7 +180,7 @@ export default function PublicDashboard({
                 <UsersThree weight="duotone" className="size-4 text-teal-500" />
                 {tp("recentlyAdded")}
               </h2>
-              <Link weight="duotone" href="/login" className="text-xs text-amber-600 hover:underline flex items-center gap-1">
+              <Link href="/login" className="text-xs text-amber-600 hover:underline flex items-center gap-1">
                 {td("viewAll")} <ArrowRight weight="duotone" className="size-3" />
               </Link>
             </div>
@@ -243,7 +243,7 @@ export default function PublicDashboard({
       <section className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-6 text-center space-y-3">
         <h3 className="font-bold font-serif text-stone-800 dark:text-stone-200 text-lg">{tp("areYouMember")}</h3>
         <p className="text-stone-500 dark:text-stone-400 text-sm">{tp("loginCTADesc")}</p>
-        <Link weight="duotone"
+        <Link
           href="/login"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
         >

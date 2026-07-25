@@ -8,7 +8,7 @@ import {
   TreeEvergreen,
   User,
   UsersThree,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -190,7 +190,7 @@ export default async function PublicMarketplacePage({
             className="w-full pl-9 pr-4 py-3 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white/50 dark:bg-stone-800/50 backdrop-blur shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
           />
           {q && (
-            <Link weight="duotone"
+            <Link
               href="?"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600"
             >

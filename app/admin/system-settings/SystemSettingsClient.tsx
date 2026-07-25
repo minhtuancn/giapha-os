@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { updatePlanLimit, setFamilyTemplate } from './actions'
-import {FloppyDisk, CircleNotch, Trash, ArrowSquareOut} from "@phosphor-icons/react"
+import {FloppyDisk, CircleNotch, Trash, ArrowSquareOut} from "@phosphor-icons/react/ssr"
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 

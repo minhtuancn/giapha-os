@@ -5,7 +5,7 @@ import ResendEmailSettings from "@/components/ResendEmailSettings";
 import TelegramSettings from "@/components/TelegramSettings";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import {GitBranch, Link as LinkIcon, Gear} from "@phosphor-icons/react"
+import {GitBranch, Link as LinkIcon, Gear} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";

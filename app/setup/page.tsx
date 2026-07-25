@@ -1,7 +1,7 @@
 import Footer from "@/components/Footer";
 import { checkMigrationStatus } from "@/utils/checkMigrations";
 import { promises as fs } from "fs";
-import {ArrowLeft, CheckCircle, Database, Download, ArrowSquareOut, SignIn, Play, XCircle} from "@phosphor-icons/react"
+import {ArrowLeft, CheckCircle, Database, Download, ArrowSquareOut, SignIn, Play, XCircle} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import path from "path";
 import { getTranslations } from "next-intl/server";
@@ -66,7 +66,7 @@ export default async function SetupPage() {
                 <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0" />
                 <p className="font-semibold">{t("databaseReady")}</p>
               </div>
-              <Link weight="duotone" href="/login" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm whitespace-nowrap transition-colors">
+              <Link href="/login" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm whitespace-nowrap transition-colors">
                 <SignIn weight="duotone" className="size-4" />
                 {t("login")}
               </Link>
@@ -227,7 +227,7 @@ export default async function SetupPage() {
         </div>
       </div>
 
-      <Link weight="duotone"
+      <Link
         href="/login"
         className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md"
       >

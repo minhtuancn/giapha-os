@@ -9,7 +9,7 @@ import {
   TreeEvergreen,
   User,
   UsersThree,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -114,14 +114,14 @@ export default async function PublicFamilyTreePage({
             </h1>
           </div>
           <div className="flex items-center gap-2.5 text-xs">
-            <Link weight="duotone"
+            <Link
               href={`/public/${token}/tree`}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-lg hover:bg-amber-100 font-medium transition-colors"
             >
               <TreeEvergreen weight="duotone" className="size-3.5" />
               {t("tree")}
             </Link>
-            <Link weight="duotone"
+            <Link
               href={`/public/${token}/kinship`}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-700 border border-violet-200/60 rounded-lg hover:bg-violet-100 font-medium transition-colors"
             >
@@ -147,7 +147,7 @@ export default async function PublicFamilyTreePage({
             className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
           />
           {q && (
-            <Link weight="duotone"
+            <Link
               href="?"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600"
             >
@@ -213,7 +213,7 @@ export default async function PublicFamilyTreePage({
         {totalPages > 1 && (
           <nav className="flex items-center justify-center gap-2">
             {page > 1 && (
-              <Link weight="duotone"
+              <Link
                 href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page - 1) })}`}
                 className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors"
               >
@@ -224,7 +224,7 @@ export default async function PublicFamilyTreePage({
               {t("pageOf", { page, total: totalPages })}
             </span>
             {page < totalPages && (
-              <Link weight="duotone"
+              <Link
                 href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page + 1) })}`}
                 className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors"
               >

@@ -23,7 +23,7 @@ import {
   MapPin,
   Moon,
   Phone,
-  StarFourPoint,
+  StarFour,
   UsersThree,
   Leaf,
 } from "@phosphor-icons/react";
@@ -217,7 +217,7 @@ export default function MemberDetailContent({
               <p className="mt-1 text-sm text-stone-500 flex items-center gap-1.5 flex-wrap">
                 {person.civil_title && (
                   <span className="inline-flex items-center gap-1 bg-blue-50 border border-blue-200/60 text-blue-700 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">
-                    <StarFourPoint weight="duotone" className="size-3" />{person.civil_title}
+                    <StarFour weight="duotone" className="size-3" />{person.civil_title}
                   </span>
                 )}
                 {person.religious_title && (
@@ -421,7 +421,7 @@ export default function MemberDetailContent({
             {(person.birth_name || person.common_name || person.religion || person.civil_title || person.religious_title || careerDescription) && (
               <motion.section variants={itemVariants}>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                  <StarFourPoint weight="duotone" className="size-5 text-teal-600" />
+                  <StarFour weight="duotone" className="size-5 text-teal-600" />
                   Hồ sơ mở rộng
                 </h2>
                 <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm space-y-4">

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, Graph, Gear, GearSix, ShieldCheck, StarFourPoint, UserCircle, Images } from "@phosphor-icons/react";
+import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, Graph, Gear, GearSix, ShieldCheck, StarFour, UserCircle, Images } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -118,7 +118,7 @@ export default function HeaderMenu() {
             </div>
 
             <div className="py-1">
-              <Link weight="duotone"
+              <Link
                 href="/dashboard"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -128,7 +128,7 @@ export default function HeaderMenu() {
                 {t("nav.dashboard")}
               </Link>
 
-              <Link weight="duotone"
+              <Link
                 href="/dashboard/timeline"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -138,7 +138,7 @@ export default function HeaderMenu() {
                 {t("nav.timeline")}
               </Link>
 
-              <Link weight="duotone"
+              <Link
                 href="/dashboard/map"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -148,7 +148,7 @@ export default function HeaderMenu() {
                 {t("nav.map")}
               </Link>
 
-              <Link weight="duotone"
+              <Link
                 href="/dashboard/cemetery-map"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -158,7 +158,7 @@ export default function HeaderMenu() {
                 {dashboardT("headerMenu.cemeteryMap")}
               </Link>
 
-              <Link weight="duotone"
+              <Link
                 href="/dashboard/gallery"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -168,17 +168,17 @@ export default function HeaderMenu() {
                 {dashboardT("headerMenu.gallery")}
               </Link>
 
-              <Link weight="duotone"
+              <Link
                 href="/dashboard/tuvi"
                 onClick={() => closeMenu()}
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <StarFourPoint weight="duotone" className="size-4" />
+                <StarFour weight="duotone" className="size-4" />
                 {dashboardT("headerMenu.astrology")}
               </Link>
 
-              <Link weight="duotone"
+              <Link
                 href="/dashboard/fengshui"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -188,7 +188,7 @@ export default function HeaderMenu() {
                 {dashboardT("headerMenu.fengShui")}
               </Link>
 
-              <Link weight="duotone"
+              <Link
                 href="/dashboard/calendar"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -199,7 +199,7 @@ export default function HeaderMenu() {
               </Link>
 
               {isAdmin && (
-                <Link weight="duotone"
+                <Link
                   href="/admin"
                   onClick={() => closeMenu()}
                   role="menuitem"
@@ -211,7 +211,7 @@ export default function HeaderMenu() {
               )}
 
               {isAdmin && (
-                <Link weight="duotone"
+                <Link
                   href="/dashboard/history"
                   onClick={() => closeMenu()}
                   role="menuitem"
@@ -223,7 +223,7 @@ export default function HeaderMenu() {
               )}
 
               {isAdmin && (
-                <Link weight="duotone"
+                <Link
                   href="/dashboard/settings"
                   onClick={() => closeMenu()}
                   role="menuitem"
@@ -234,7 +234,7 @@ export default function HeaderMenu() {
                 </Link>
               )}
 
-              <Link weight="duotone"
+              <Link
                 href="/dashboard/preferences"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -244,7 +244,7 @@ export default function HeaderMenu() {
                 {dashboardT("headerMenu.preferences")}
               </Link>
 
-              <Link weight="duotone"
+              <Link
                 href="/about"
                 onClick={() => closeMenu()}
                 role="menuitem"

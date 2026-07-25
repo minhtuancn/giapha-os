@@ -19,7 +19,7 @@ import {
   MapPin,
   Phone,
   GearSix,
-  StarFourPoint,
+  StarFour,
   Trash,
   User,
 } from "@phosphor-icons/react";
@@ -990,7 +990,7 @@ export default function MemberForm({
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              <span className="flex items-center gap-1.5"><StarFourPoint weight="duotone" className="size-3.5" />{memberT("religiousTitle")}</span>
+              <span className="flex items-center gap-1.5"><StarFour weight="duotone" className="size-3.5" />{memberT("religiousTitle")}</span>
             </label>
             <input
               type="text"

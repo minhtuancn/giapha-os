@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { archiveFamily, requestDeleteFamily, restoreFamily } from './actions'
-import {Warning, Archive, Trash, ArrowCounterClockwise, FileArrowDown} from "@phosphor-icons/react"
+import {Warning, Archive, Trash, ArrowCounterClockwise, FileArrowDown} from "@phosphor-icons/react/ssr"
 import Link from 'next/link'
 import { FamilyStatus } from '@/types'
 

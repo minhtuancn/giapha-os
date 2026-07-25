@@ -4,19 +4,19 @@ import { bulkDeleteMembers } from "@/app/actions/member";
 import PersonCard from "@/components/PersonCard";
 import { Branch, Person, Relationship } from "@/types";
 import {
-  ArrowUpDown,
+  ArrowsDownUp,
   CheckSquare,
   CaretDown,
   CaretRight,
   Download,
   Funnel,
-  LayoutList,
+  List,
   Plus,
   Printer,
   MagnifyingGlass,
   Square,
   Trash,
-  Type,
+  TextAa,
   UsersThree,
   X,
 } from "@phosphor-icons/react";
@@ -419,7 +419,7 @@ export default function DashboardMemberList({
                     : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600"
                 }`}
               >
-                {groupByFamily ? <LayoutList weight="duotone" className="size-4" /> : <UsersThree weight="duotone" className="size-4" />}
+                {groupByFamily ? <List weight="duotone" className="size-4" /> : <UsersThree weight="duotone" className="size-4" />}
                 <span className="hidden sm:inline">{groupByFamily ? t("list") : t("byFamily")}</span>
               </button>
               {/* Vertical names toggle */}
@@ -432,7 +432,7 @@ export default function DashboardMemberList({
                     : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600"
                 }`}
               >
-                <Type weight="duotone" className="size-4" />
+                <TextAa weight="duotone" className="size-4" />
                 <span className="hidden sm:inline">{verticalName ? t("nameHorizontal") : t("nameVertical")}</span>
               </button>
               {canEdit && (
@@ -591,7 +591,7 @@ export default function DashboardMemberList({
 
             {/* Sort */}
             <div className="relative">
-              <ArrowUpDown weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <ArrowsDownUp weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
               <select
                 className="appearance-none bg-white/90 text-stone-700 w-full sm:w-52 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white"
                 value={sortOption}

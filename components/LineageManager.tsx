@@ -10,7 +10,7 @@ import {
   CaretUp,
   CircleNotch,
   ArrowClockwise,
-  Sparkles,
+  Sparkle,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -298,7 +298,7 @@ export default function LineageManager({
           {computing ? (
             <CircleNotch className="size-4 animate-spin" />
           ) : (
-            <Sparkles weight="duotone" className="size-4" />
+            <Sparkle weight="duotone" className="size-4" />
           )}
           {computing ? t("computing") : t("compute")}
         </button>

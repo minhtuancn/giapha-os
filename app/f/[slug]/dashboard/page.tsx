@@ -8,15 +8,15 @@ import type { ElementType } from 'react'
 import {
   UsersThree,
   GitMerge,
-  CalendarDays,
-  Map,
+  CalendarDots,
+  MapTrifold,
   Gear,
   ArrowRight,
   Crown,
   Shield,
   Pencil,
   UserCheck,
-} from "@phosphor-icons/react"
+} from "@phosphor-icons/react/ssr"
 import { getTranslations } from "next-intl/server";
 
 import { FamilyMemberRole } from '@/types'
@@ -66,11 +66,11 @@ export default async function FamilyDashboardPage({ params }: Props) {
   }
 
   const navItems = [
-    { href: `/f/${slug}/members`, icon: Users, label: tNav("members"), desc: tNav("membersDesc") },
+    { href: `/f/${slug}/members`, icon: UsersThree, label: tNav("members"), desc: tNav("membersDesc") },
     { href: `/f/${slug}/tree`, icon: GitMerge, label: tNav("tree"), desc: tNav("treeDesc") },
-    { href: `/f/${slug}/events`, icon: CalendarDays, label: tNav("events"), desc: tNav("eventsDesc") },
-    { href: `/f/${slug}/map`, icon: Map, label: tNav("map"), desc: tNav("mapDesc") },
-    { href: `/f/${slug}/settings`, icon: Settings, label: tNav("settings"), desc: tNav("settingsDesc") },
+    { href: `/f/${slug}/events`, icon: CalendarDots, label: tNav("events"), desc: tNav("eventsDesc") },
+    { href: `/f/${slug}/map`, icon: MapTrifold, label: tNav("map"), desc: tNav("mapDesc") },
+    { href: `/f/${slug}/settings`, icon: Gear, label: tNav("settings"), desc: tNav("settingsDesc") },
   ]
 
   return (

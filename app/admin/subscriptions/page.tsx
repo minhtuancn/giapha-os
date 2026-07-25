@@ -1,6 +1,6 @@
 // app/admin/subscriptions/page.tsx
 import { getIsAdmin } from "@/utils/auth/queries";
-import {CreditCard} from "@phosphor-icons/react"
+import {CreditCard} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import SubscriptionManager from "@/components/SubscriptionManager";

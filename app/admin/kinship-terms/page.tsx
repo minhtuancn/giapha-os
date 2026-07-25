@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 // app/admin/kinship-terms/page.tsx
 import { getIsAdmin } from '@/utils/auth/queries'
 import { redirect } from 'next/navigation'
-import {Translate} from "@phosphor-icons/react"
+import {Translate} from "@phosphor-icons/react/ssr"
 import KinshipTermsClient from './KinshipTermsClient'
 import type { KinshipRegion } from '@/types'
 import type { KinshipTermRow } from './KinshipTermsClient'

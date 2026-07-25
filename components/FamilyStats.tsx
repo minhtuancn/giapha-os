@@ -6,13 +6,13 @@ import {
   Crown,
   FlowerTulip,
   Heart,
-  HeartOff,
-  Mars,
+  HeartBreak,
+  GenderMale,
   Skull,
   UsersThree,
-  Venus,
-  BookHeart,
-  BarChart2,
+  GenderFemale,
+  HandHeart,
+  ChartBar,
   GitBranch,
   Clock,
   Baby,
@@ -370,13 +370,13 @@ export default function FamilyStats({
     {
       label: ts("male"),
       value: stats.male,
-      icon: <Mars weight="duotone" className="size-5 text-teal-600" />,
+      icon: <GenderMale weight="duotone" className="size-5 text-teal-600" />,
       color: "bg-teal-400",
     },
     {
       label: ts("female"),
       value: stats.female,
-      icon: <Venus weight="duotone" className="size-5 text-pink-500" />,
+      icon: <GenderFemale weight="duotone" className="size-5 text-pink-500" />,
       color: "bg-pink-400",
     },
     {
@@ -400,7 +400,7 @@ export default function FamilyStats({
     {
       label: ts("unmarried"),
       value: stats.unmarried,
-      icon: <HeartOff weight="duotone" className="size-5 text-stone-400" />,
+      icon: <HeartBreak weight="duotone" className="size-5 text-stone-400" />,
       color: "bg-stone-300",
     },
     {
@@ -418,7 +418,7 @@ export default function FamilyStats({
     ...(stats.polygamyCount > 0 ? [{
       label: ts("polygamy"),
       value: stats.polygamyCount,
-      icon: <BookHeart weight="duotone" className="size-5 text-teal-500" />,
+      icon: <HandHeart weight="duotone" className="size-5 text-teal-500" />,
       color: "bg-teal-400",
     }] : []),
   ];
@@ -448,7 +448,7 @@ export default function FamilyStats({
         className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
         <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-          <BarChart2 weight="duotone" className="size-4 text-sky-500" />
+          <ChartBar weight="duotone" className="size-4 text-sky-500" />
           {ts("ageDistributionLiving")}
         </h2>
         <div className="space-y-3">
@@ -582,7 +582,7 @@ export default function FamilyStats({
           </span>
           {stats.polygamyCount > 0 && (
             <span className="flex items-center gap-2 text-violet-600 font-medium">
-              <BookHeart weight="duotone" className="size-3.5" />
+              <HandHeart weight="duotone" className="size-3.5" />
               {ts("polygamy")} — {stats.polygamyCount} {ts("person")}
             </span>
           )}

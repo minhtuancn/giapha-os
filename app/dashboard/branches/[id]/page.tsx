@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import {GitBranch, CalendarDots, User, Info, Gear} from "@phosphor-icons/react"
+import {GitBranch, CalendarDots, User, Info, Gear} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -82,7 +82,7 @@ export default async function BranchDetailPage({
           </span>
         }
         actions={
-          <Link weight="duotone"
+          <Link
             href={`/dashboard/settings/branches/${branch.id}/bot`}
             className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md hover:bg-stone-50 transition-colors"
           >
@@ -106,7 +106,7 @@ export default async function BranchDetailPage({
             <DetailField
               label={t("leader")}
               value={rootPersonName ? (
-                <Link weight="duotone"
+                <Link
                   href={`/dashboard/members/${branch.root_person_id}`}
                   className="text-indigo-600 hover:underline"
                 >

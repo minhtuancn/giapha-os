@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import {Bell, CalendarDots, Warning, CheckCircle, XCircle, Clock} from "@phosphor-icons/react"
+import {Bell, CalendarDots, Warning, CheckCircle, XCircle, Clock} from "@phosphor-icons/react/ssr"
 import { getTranslations } from "next-intl/server";
 
 const STATUS_CONFIG: Record<string, { key: string; class: string; icon: React.ReactNode }> = {

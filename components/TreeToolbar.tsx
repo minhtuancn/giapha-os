@@ -1,4 +1,4 @@
-import {Printer, MagnifyingGlassPlus, MagnifyingGlassMinus} from "@phosphor-icons/react"
+import {Printer, MagnifyingGlassPlus, MagnifyingGlassMinus} from "@phosphor-icons/react/ssr"
 import { useTranslations } from "next-intl";
 import BaseToolbar, { BaseToolbarProps } from "./BaseToolbar";
 

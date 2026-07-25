@@ -1,150 +1,245 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
-        NEXT_PUBLIC_APP_VERSION: ${NEXT_PUBLIC_APP_VERSION:-}
-        NEXT_PUBLIC_AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
-    restart: unless-stopped
-    expose:
-    - '3000'
-    environment:
-      NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-giapha_os}
-      DIRECT_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-giapha_os}
-      DB_PROVIDER: prisma
-      AUTH_PROVIDER: local
-      JWT_SECRET: ${JWT_SECRET}
-      NEXT_PUBLIC_AUTH_PROVIDER: local
-      STORAGE_PROVIDER: minio
-      MINIO_ENDPOINT: minio
-      MINIO_PORT: '9000'
-      MINIO_USE_SSL: 'false'
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-giapha_minio}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
-      MINIO_PUBLIC_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}/storage
-      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
-      SITE_NAME: "${SITE_NAME:-Gia Ph\u1EA3 OS}"
-      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
-      NEXT_PUBLIC_SUPABASE_URL: http://not-configured
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: not-configured
-      CRON_SECRET: ${CRON_SECRET}
-      API_CORS_ALLOWED_ORIGINS: ${API_CORS_ALLOWED_ORIGINS:-https://giapha.go7s.net}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
-      ZALO_OA_SECRET: ${ZALO_OA_SECRET:-}
-      ZALO_APP_ID: ${ZALO_APP_ID:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    container_name: app-hg2lcthfdr5aswogm6n99lzz
     depends_on:
-      postgres:
-        condition: service_healthy
       minio:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-    networks:
-    - giapha
-  cron:
-    image: alpine:3.20
-    restart: unless-stopped
+    env_file:
+      - .env
     environment:
+      API_CORS_ALLOWED_ORIGINS: https://giapha.go7s.net
+      AUTH_PROVIDER: local
+      COOLIFY_CONTAINER_NAME: app-hg2lcthfdr5aswogm6n99lzz
+      COOLIFY_RESOURCE_UUID: hg2lcthfdr5aswogm6n99lzz
       CRON_SECRET: ${CRON_SECRET}
-      SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
-    volumes:
-    - ./scripts/cron-jobs.sh:/cron-jobs.sh:ro
-    entrypoint: "sh -c \"\n  echo '0 7 * * * sh /cron-jobs.sh reminders' > /etc/crontabs/root\
-      \ &&\n  echo '0 2 * * * sh /cron-jobs.sh purge-families' >> /etc/crontabs/root\
-      \ &&\n  crond -f -l 6\n\"\n"
-    depends_on:
-    - app
-    networks:
-    - giapha
-  postgres:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-giapha_os}
-      POSTGRES_USER: ${POSTGRES_USER:-giapha}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-    volumes:
-    - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test:
-      - CMD-SHELL
-      - pg_isready -U ${POSTGRES_USER:-giapha} -d ${POSTGRES_DB:-giapha_os}
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-    - giapha
-  minio:
-    image: minio/minio:latest
-    restart: unless-stopped
-    command: server /data --console-address ":9001"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-giapha_os}
+      DB_PROVIDER: prisma
+      DIRECT_URL: postgresql://${POSTGRES_USER:-giapha}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-giapha_os}
+      JWT_SECRET: ${JWT_SECRET}
+      MINIO_ACCESS_KEY: giapha_minio
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: "9000"
+      MINIO_PUBLIC_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}/storage
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_USE_SSL: "false"
+      NEXT_PUBLIC_APP_VERSION: ""
+      NEXT_PUBLIC_AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
+      NEXT_PUBLIC_SITE_URL: https://giapha.go7s.net
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: not-configured
+      NEXT_PUBLIC_SUPABASE_URL: http://not-configured
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=1024"
+      OPENAI_API_KEY: ""
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      RESEND_API_KEY: ""
+      SERVICE_NAME_APP: app
+      SERVICE_NAME_CADDY: caddy
+      SERVICE_NAME_CRON: cron
+      SERVICE_NAME_MINIO: minio
+      SERVICE_NAME_MINIO_INIT: minio-init
+      SERVICE_NAME_POSTGRES: postgres
+      SERVICE_NAME_REDIS: redis
+      SITE_NAME: "Gia Phả OS"
+      STORAGE_PROVIDER: minio
+      TELEGRAM_BOT_TOKEN: ""
+      ZALO_APP_ID: ""
+      ZALO_OA_SECRET: ""
     ports:
-    - 127.0.0.1:${MINIO_PORT:-9000}:9000
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-giapha_minio}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
-    volumes:
-    - minio_data:/data
-    healthcheck:
-      test:
-      - CMD
-      - mc
-      - ready
-      - local
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - "3000:3000"
+    expose:
+      - "3000"
+    image: giapha-os:prod
+    labels:
+      - coolify.managed=true
+      - coolify.version=4.1.2
+      - coolify.serviceId=29
+      - coolify.type=service
+      - coolify.name=app-hg2lcthfdr5aswogm6n99lzz
+      - coolify.resourceName=giapha-os
+      - coolify.projectName=app-prod
+      - coolify.serviceName=app
+      - coolify.environmentName=production
+      - coolify.service.subId=128
+      - coolify.service.subType=application
+      - coolify.service.subName=app
     networks:
-    - giapha
+      hg2lcthfdr5aswogm6n99lzz: null
+    restart: unless-stopped
+  cron:
+    container_name: cron-hg2lcthfdr5aswogm6n99lzz
+    depends_on:
+      - app
+    entrypoint: "sh -c \"echo '0 7 * * * sh /cron-jobs.sh reminders' > /etc/crontabs/root && echo '0 2 * * * sh /cron-jobs.sh purge-families' >> /etc/crontabs/root && crond -f -l 6\""
+    env_file:
+      - .env
+    environment:
+      COOLIFY_CONTAINER_NAME: cron-hg2lcthfdr5aswogm6n99lzz
+      COOLIFY_RESOURCE_UUID: hg2lcthfdr5aswogm6n99lzz
+      CRON_SECRET: ${CRON_SECRET}
+      NEXT_PUBLIC_SITE_URL: https://giapha.go7s.net
+      SERVICE_NAME_APP: app
+      SERVICE_NAME_CADDY: caddy
+      SERVICE_NAME_CRON: cron
+      SERVICE_NAME_MINIO: minio
+      SERVICE_NAME_MINIO_INIT: minio-init
+      SERVICE_NAME_POSTGRES: postgres
+      SERVICE_NAME_REDIS: redis
+      SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
+    image: alpine:3.20
+    labels:
+      - coolify.managed=true
+    networks:
+      hg2lcthfdr5aswogm6n99lzz: null
+    restart: unless-stopped
+    volumes:
+      - /data/coolify/services/hg2lcthfdr5aswogm6n99lzz/scripts/cron-jobs.sh:/cron-jobs.sh:ro
+  minio:
+    command: server /data --console-address ":9001"
+    container_name: minio-hg2lcthfdr5aswogm6n99lzz
+    env_file:
+      - .env
+    environment:
+      COOLIFY_CONTAINER_NAME: minio-hg2lcthfdr5aswogm6n99lzz
+      COOLIFY_RESOURCE_UUID: hg2lcthfdr5aswogm6n99lzz
+      MINIO_ACCESS_KEY: giapha_minio
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+      MINIO_ROOT_USER: giapha_minio
+      SERVICE_NAME_APP: app
+      SERVICE_NAME_CADDY: caddy
+      SERVICE_NAME_CRON: cron
+      SERVICE_NAME_MINIO: minio
+      SERVICE_NAME_MINIO_INIT: minio-init
+      SERVICE_NAME_POSTGRES: postgres
+      SERVICE_NAME_REDIS: redis
+    healthcheck:
+      interval: 10s
+      retries: 5
+      test:
+        - CMD
+        - mc
+        - ready
+        - local
+      timeout: 5s
+    image: minio/minio:latest
+    labels:
+      - coolify.managed=true
+    ports:
+      - 127.0.0.1:${MINIO_PORT:-9000}:9000
+    networks:
+      hg2lcthfdr5aswogm6n99lzz: null
+    restart: unless-stopped
+    volumes:
+      - hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-minio-data:/data
   minio-init:
-    image: minio/mc:latest
+    container_name: minio-init-hg2lcthfdr5aswogm6n99lzz
     depends_on:
       minio:
         condition: service_healthy
-    entrypoint: "sh -c \"\n  mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-giapha_minio}\
-      \ ${MINIO_SECRET_KEY} &&\n  mc mb --ignore-existing local/avatars &&\n  mc mb\
-      \ --ignore-existing local/photos &&\n  mc mb --ignore-existing local/documents\
-      \ &&\n  mc mb --ignore-existing local/gallery &&\n  mc anonymous set download\
-      \ local/avatars &&\n  mc anonymous set download local/photos &&\n  mc anonymous\
-      \ set download local/gallery\n\"\n"
+    entrypoint: sh -c "mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-giapha_minio} ${MINIO_SECRET_KEY} && mc mb --ignore-existing local/avatars && mc mb --ignore-existing local/photos && mc mb --ignore-existing local/documents && mc mb --ignore-existing local/gallery && mc anonymous set download local/avatars && mc anonymous set download local/photos && mc anonymous set download local/gallery"
+    env_file:
+      - .env
+    environment:
+      COOLIFY_CONTAINER_NAME: minio-init-hg2lcthfdr5aswogm6n99lzz
+      COOLIFY_RESOURCE_UUID: hg2lcthfdr5aswogm6n99lzz
+      SERVICE_NAME_APP: app
+      SERVICE_NAME_CADDY: caddy
+      SERVICE_NAME_CRON: cron
+      SERVICE_NAME_MINIO: minio
+      SERVICE_NAME_MINIO_INIT: minio-init
+      SERVICE_NAME_POSTGRES: postgres
+      SERVICE_NAME_REDIS: redis
+    image: minio/mc:latest
+    labels:
+      - coolify.managed=true
     networks:
-    - giapha
-  redis:
-    image: redis:7-alpine
+      hg2lcthfdr5aswogm6n99lzz: null
     restart: unless-stopped
-    command:
-    - redis-server
-    - --appendonly
-    - 'yes'
-    - --maxmemory
-    - 256mb
-    - --maxmemory-policy
-    - allkeys-lru
-    - --requirepass
-    - ${REDIS_PASSWORD}
-    volumes:
-    - redis_data:/data
+  postgres:
+    container_name: postgres-hg2lcthfdr5aswogm6n99lzz
+    env_file:
+      - .env
+    environment:
+      COOLIFY_CONTAINER_NAME: postgres-hg2lcthfdr5aswogm6n99lzz
+      COOLIFY_RESOURCE_UUID: hg2lcthfdr5aswogm6n99lzz
+      POSTGRES_DB: giapha_os
+      POSTGRES_PASSWORD: changeme
+      POSTGRES_USER: giapha
+      SERVICE_NAME_APP: app
+      SERVICE_NAME_CADDY: caddy
+      SERVICE_NAME_CRON: cron
+      SERVICE_NAME_MINIO: minio
+      SERVICE_NAME_MINIO_INIT: minio-init
+      SERVICE_NAME_POSTGRES: postgres
+      SERVICE_NAME_REDIS: redis
     healthcheck:
-      test:
-      - CMD
-      - redis-cli
-      - -a
-      - ${REDIS_PASSWORD}
-      - ping
       interval: 10s
-      timeout: 5s
       retries: 5
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-giapha} -d ${POSTGRES_DB:-giapha_os}
+      timeout: 5s
+    image: postgres:16-alpine
+    labels:
+      - coolify.managed=true
     networks:
-    - giapha
+      hg2lcthfdr5aswogm6n99lzz: null
+    restart: unless-stopped
+    volumes:
+      - hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-pgdata:/var/lib/postgresql/data
+  redis:
+    command:
+      - redis-server
+      - --appendonly
+      - yes
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - ${REDIS_PASSWORD}
+    container_name: redis-hg2lcthfdr5aswogm6n99lzz
+    env_file:
+      - .env
+    environment:
+      COOLIFY_CONTAINER_NAME: redis-hg2lcthfdr5aswogm6n99lzz
+      COOLIFY_RESOURCE_UUID: hg2lcthfdr5aswogm6n99lzz
+      SERVICE_NAME_APP: app
+      SERVICE_NAME_CADDY: caddy
+      SERVICE_NAME_CRON: cron
+      SERVICE_NAME_MINIO: minio
+      SERVICE_NAME_MINIO_INIT: minio-init
+      SERVICE_NAME_POSTGRES: postgres
+      SERVICE_NAME_REDIS: redis
+    healthcheck:
+      interval: 10s
+      retries: 5
+      test:
+        - CMD
+        - redis-cli
+        - -a
+        - ${REDIS_PASSWORD}
+        - ping
+      timeout: 5s
+    image: redis:7-alpine
+    labels:
+      - coolify.managed=true
+    networks:
+      hg2lcthfdr5aswogm6n99lzz: null
+    restart: unless-stopped
+    volumes:
+      - hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-redis-data:/data
 volumes:
-  pgdata: null
-  minio_data: null
-  redis_data: null
+  hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-minio-data:
+    name: hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-minio-data
+  hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-pgdata:
+    name: hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-pgdata
+  hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-redis-data:
+    name: hg2lcthfdr5aswogm6n99lzz_hg2lcthfdr5aswogm6n99lzz-redis-data
 networks:
-  giapha:
-    driver: bridge
+  hg2lcthfdr5aswogm6n99lzz:
+    name: hg2lcthfdr5aswogm6n99lzz
+    external: true

@@ -4,14 +4,14 @@ import { CustomEventRecord } from "@/utils/eventHelpers";
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import {
-  AlertCircle,
+  Warning,
   AlignLeft,
-  Calendar as CalendarIcon,
-  Loader2,
+  CalendarDots as CalendarIcon,
+  CircleNotch,
   MapPin,
   Moon,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -203,7 +203,7 @@ export default function CustomEventModal({
                     exit={{ opacity: 0, scale: 0.95 }}
                     className="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm font-medium flex items-start gap-3 shadow-sm"
                   >
-                    <AlertCircle className="size-5 shrink-0 mt-0.5" />
+                    <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
                     <p>{error}</p>
                   </motion.div>
                 )}
@@ -239,7 +239,7 @@ export default function CustomEventModal({
                         onChange={(e) => setIsLunar(e.target.checked)}
                         className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
                       />
-                      <Moon className="size-4 text-indigo-500" />
+                      <Moon weight="duotone" className="size-4 text-indigo-500" />
                       {t("repeatLunar")}
                     </label>
                   </div>
@@ -288,7 +288,7 @@ export default function CustomEventModal({
                         <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <CalendarIcon className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
+                        <CalendarIcon weight="duotone" className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                         <input
                           required={!isLunar}
                           type="date"
@@ -305,7 +305,7 @@ export default function CustomEventModal({
                       {t("location")}
                     </label>
                     <div className="relative">
-                      <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
+                      <MapPin weight="duotone" className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                       <input
                         type="text"
                         className={`${inputClasses} pl-11`}
@@ -321,7 +321,7 @@ export default function CustomEventModal({
                       {t("details")}
                     </label>
                     <div className="relative">
-                      <AlignLeft className="absolute left-4 top-4 size-4 text-stone-400" />
+                      <AlignLeft weight="duotone" className="absolute left-4 top-4 size-4 text-stone-400" />
                       <textarea
                         rows={3}
                         className={`${inputClasses} pl-11 resize-none custom-scrollbar`}
@@ -367,7 +367,7 @@ export default function CustomEventModal({
                       disabled={loading}
                       className="btn-primary"
                     >
-                      {loading && <Loader2 className="size-4 animate-spin" />}
+                      {loading && <CircleNotch className="size-4 animate-spin" />}
                       {loading ? t("saving") : t("save")}
                     </button>
                   </div>

@@ -8,7 +8,7 @@ import {
   togglePublicDashboard,
 } from "@/app/dashboard/settings/actions";
 import AnnouncementManager from "@/components/AnnouncementManager";
-import { Globe, Loader2 } from "lucide-react";
+import {Globe, CircleNotch} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 
 interface PublicDashboardSettingsProps {
@@ -74,7 +74,7 @@ export default function PublicDashboardSettings({
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700">
-          <Globe className="size-5" />
+          <Globe weight="duotone" className="size-5" />
         </div>
         <div>
           <h2 className="font-semibold text-stone-800 text-lg">
@@ -105,7 +105,7 @@ export default function PublicDashboardSettings({
           aria-label={t("publicDashboard.toggleAriaLabel")}
         >
           {isPending ? (
-            <Loader2 className="size-4 text-white absolute inset-0 m-auto animate-spin" />
+            <CircleNotch className="size-4 text-white absolute inset-0 m-auto animate-spin" />
           ) : (
             <span
               className={`inline-block size-4 rounded-full bg-white shadow transition-transform duration-200 ${

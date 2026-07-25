@@ -1,4 +1,4 @@
-import { Printer, ZoomIn, ZoomOut } from "lucide-react";
+import {Printer, MagnifyingGlassPlus, MagnifyingGlassMinus} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import BaseToolbar, { BaseToolbarProps } from "./BaseToolbar";
 
@@ -27,7 +27,7 @@ export default function TreeToolbar({
           title={t("toolbar.zoomOut")}
           disabled={scale <= 0.3}
         >
-          <ZoomOut className="size-4" />
+          <MagnifyingGlassMinus weight="duotone" className="size-4" />
         </button>
         <button
           onClick={handleResetZoom}
@@ -42,7 +42,7 @@ export default function TreeToolbar({
           title={t("toolbar.zoomIn")}
           disabled={scale >= 2}
         >
-          <ZoomIn className="size-4" />
+          <MagnifyingGlassPlus weight="duotone" className="size-4" />
         </button>
       </div>
 
@@ -53,7 +53,7 @@ export default function TreeToolbar({
         className="flex items-center gap-2 px-4 h-10 rounded-full font-semibold text-sm shadow-sm border bg-white/80 dark:bg-stone-800/80 text-stone-600 border-stone-200/60 dark:border-stone-700/60 hover:bg-white dark:hover:bg-stone-700 hover:text-stone-900 dark:hover:text-stone-100 hover:shadow-md backdrop-blur-md transition-all"
         title={t("toolbar.print")}
       >
-        <Printer className="size-4" />
+        <Printer weight="duotone" className="size-4" />
         <span className="hidden sm:inline">{t("toolbar.printShort")}</span>
       </button>
     </BaseToolbar>

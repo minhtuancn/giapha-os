@@ -4,12 +4,12 @@ import { Person, Relationship } from "@/types";
 import { motion } from "framer-motion";
 import {
   Crown,
-  Flower2,
+  FlowerTulip,
   Heart,
   HeartOff,
   Mars,
   Skull,
-  Users,
+  UsersThree,
   Venus,
   BookHeart,
   BarChart2,
@@ -17,7 +17,7 @@ import {
   Clock,
   Baby,
   Timer,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { getZodiacSign, getZodiacAnimal } from "@/utils/dateHelpers";
@@ -364,61 +364,61 @@ export default function FamilyStats({
     {
       label: ts("totalMembers"),
       value: stats.total,
-      icon: <Users className="size-5 text-stone-600" />,
+      icon: <UsersThree weight="duotone" className="size-5 text-stone-600" />,
       color: "bg-stone-400",
     },
     {
       label: ts("male"),
       value: stats.male,
-      icon: <Mars className="size-5 text-blue-600" />,
+      icon: <Mars weight="duotone" className="size-5 text-blue-600" />,
       color: "bg-blue-400",
     },
     {
       label: ts("female"),
       value: stats.female,
-      icon: <Venus className="size-5 text-pink-500" />,
+      icon: <Venus weight="duotone" className="size-5 text-pink-500" />,
       color: "bg-pink-400",
     },
     {
       label: ts("daughterInLaw"),
       value: stats.daughtersInLaw,
-      icon: <Flower2 className="size-5 text-rose-500" />,
+      icon: <FlowerTulip weight="duotone" className="size-5 text-rose-500" />,
       color: "bg-rose-400",
     },
     {
       label: ts("sonInLaw"),
       value: stats.sonsInLaw,
-      icon: <Users className="size-5 text-indigo-500" />,
+      icon: <UsersThree weight="duotone" className="size-5 text-indigo-500" />,
       color: "bg-indigo-400",
     },
     {
       label: ts("married"),
       value: stats.married,
-      icon: <Heart className="size-5 text-red-500" />,
+      icon: <Heart weight="duotone" className="size-5 text-red-500" />,
       color: "bg-red-400",
     },
     {
       label: ts("unmarried"),
       value: stats.unmarried,
-      icon: <HeartOff className="size-5 text-stone-400" />,
+      icon: <HeartOff weight="duotone" className="size-5 text-stone-400" />,
       color: "bg-stone-300",
     },
     {
       label: ts("deceased"),
       value: stats.deceased,
-      icon: <Skull className="size-5 text-stone-500" />,
+      icon: <Skull weight="duotone" className="size-5 text-stone-500" />,
       color: "bg-stone-400",
     },
     {
       label: ts("firstborn"),
       value: stats.firstBorn,
-      icon: <Crown className="size-5 text-amber-500" />,
+      icon: <Crown weight="duotone" className="size-5 text-amber-500" />,
       color: "bg-amber-400",
     },
     ...(stats.polygamyCount > 0 ? [{
       label: ts("polygamy"),
       value: stats.polygamyCount,
-      icon: <BookHeart className="size-5 text-violet-500" />,
+      icon: <BookHeart weight="duotone" className="size-5 text-violet-500" />,
       color: "bg-violet-400",
     }] : []),
   ];
@@ -448,7 +448,7 @@ export default function FamilyStats({
         className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
         <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-          <BarChart2 className="size-4 text-sky-500" />
+          <BarChart2 weight="duotone" className="size-4 text-sky-500" />
           {ts("ageDistributionLiving")}
         </h2>
         <div className="space-y-3">
@@ -479,7 +479,7 @@ export default function FamilyStats({
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
           <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-            <Crown className="size-4 text-amber-500" />
+            <Crown weight="duotone" className="size-4 text-amber-500" />
             {ts("generationDistribution")}
           </h2>
           <div className="space-y-3">
@@ -507,7 +507,7 @@ export default function FamilyStats({
         className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
         <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-          <Users className="size-4 text-stone-500" />
+          <UsersThree weight="duotone" className="size-4 text-stone-500" />
           {ts("genderDistribution")}
         </h2>
         <div className="flex h-5 rounded-full overflow-hidden gap-px">
@@ -556,7 +556,7 @@ export default function FamilyStats({
         className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
         <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-          <Heart className="size-4 text-red-400" />
+          <Heart weight="duotone" className="size-4 text-red-400" />
           {ts("maritalDistribution")}
         </h2>
         <div className="flex h-5 rounded-full overflow-hidden gap-px mb-3">
@@ -582,7 +582,7 @@ export default function FamilyStats({
           </span>
           {stats.polygamyCount > 0 && (
             <span className="flex items-center gap-2 text-violet-600 font-medium">
-              <BookHeart className="size-3.5" />
+              <BookHeart weight="duotone" className="size-3.5" />
               {ts("polygamy")} — {stats.polygamyCount} {ts("person")}
             </span>
           )}
@@ -629,7 +629,7 @@ export default function FamilyStats({
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
           <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-            <GitBranch className="size-4 text-teal-500" />
+            <GitBranch weight="duotone" className="size-4 text-teal-500" />
             {ts("branchDistribution")}
           </h2>
           <div className="space-y-3">
@@ -729,14 +729,14 @@ export default function FamilyStats({
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
           <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-            <Clock className="size-4 text-orange-500" />
+            <Clock weight="duotone" className="size-4 text-orange-500" />
             {ts("ageStats")}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {stats.oldestLiving && (
               <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Crown className="size-4 text-amber-500" />
+                  <Crown weight="duotone" className="size-4 text-amber-500" />
                   <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
                     {ts("oldestLiving")}
                   </span>
@@ -752,7 +752,7 @@ export default function FamilyStats({
             {stats.youngestPerson && (
               <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Baby className="size-4 text-emerald-500" />
+                  <Baby weight="duotone" className="size-4 text-emerald-500" />
                   <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
                     {ts("youngestMember")}
                   </span>
@@ -768,7 +768,7 @@ export default function FamilyStats({
             {stats.averageLifespan != null && (
               <div className="bg-stone-50 dark:bg-stone-700/50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Timer className="size-4 text-violet-500" />
+                  <Timer weight="duotone" className="size-4 text-violet-500" />
                   <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">
                     {ts("averageLifespan")}
                   </span>

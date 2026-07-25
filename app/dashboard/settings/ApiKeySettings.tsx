@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Eye, EyeOff, ExternalLink, Key, RefreshCw } from "lucide-react";
+import {Check, Copy, Eye, EyeSlash, ArrowSquareOut, Key, ArrowClockwise} from "@phosphor-icons/react"
 import { useCallback, useRef, useState } from "react";
 import { regenerateApiKey, toggleApiKey } from "./actions";
 
@@ -75,7 +75,7 @@ export default function ApiKeySettings({
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Key className="size-4 text-stone-500" />
+            <Key weight="duotone" className="size-4 text-stone-500" />
             <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
               API Key (Tích hợp bên ngoài)
             </h2>
@@ -110,7 +110,7 @@ export default function ApiKeySettings({
       {enabled && apiKey && (
         <div className="space-y-3">
           <div className="flex items-center gap-2 p-3 bg-stone-50 dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-700">
-            <Key className="size-4 text-stone-400 shrink-0" />
+            <Key weight="duotone" className="size-4 text-stone-400 shrink-0" />
             <span className="flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
               {revealed ? apiKey : maskedKey}
             </span>
@@ -120,9 +120,9 @@ export default function ApiKeySettings({
               title={revealed ? "Ẩn key" : "Hiện key"}
             >
               {revealed ? (
-                <EyeOff className="size-4 text-stone-500" />
+                <EyeSlash weight="duotone" className="size-4 text-stone-500" />
               ) : (
-                <Eye className="size-4 text-stone-500" />
+                <Eye weight="duotone" className="size-4 text-stone-500" />
               )}
             </button>
           </div>
@@ -145,7 +145,7 @@ export default function ApiKeySettings({
               disabled={regenerating}
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
             >
-              <RefreshCw
+              <ArrowClockwise
                 className={`size-4 ${regenerating ? "animate-spin" : ""}`}
               />
               Tạo API key mới
@@ -157,7 +157,7 @@ export default function ApiKeySettings({
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors"
             >
-              <ExternalLink className="size-4" />
+              <ArrowSquareOut weight="duotone" className="size-4" />
               Xem tài liệu API
             </a>
           </div>

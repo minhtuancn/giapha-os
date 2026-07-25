@@ -1,7 +1,7 @@
 "use client";
 
 import { deleteMemberProfile } from "@/app/actions/member";
-import { AlertCircle, X } from "lucide-react";
+import {Warning, X} from "@phosphor-icons/react"
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { useState } from "react";
 
@@ -59,7 +59,7 @@ export default function DeleteMemberButton({
       {error && (
         <div className="absolute right-0 top-full mt-2 w-72 p-3 bg-red-50 border border-red-200 rounded-lg shadow-lg z-50 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="flex items-start gap-2 text-sm text-red-800">
-            <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+            <Warning weight="duotone" className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
             <div className="flex-1 pr-4">{error}</div>
             <button
               onClick={() => setError(null)}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Person, Relationship } from "@/types";
-import { BookOpen, ChevronDown, ChevronUp, Download, Loader2, Settings2, TreePine } from "lucide-react";
+import {BookOpenText, CaretDown, CaretUp, Download, CircleNotch, GearSix, TreeEvergreen} from "@phosphor-icons/react"
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
@@ -325,9 +325,9 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
           onClick={() => setShowConfig(!showConfig)}
           className="flex items-center gap-1.5 text-xs text-stone-500 hover:text-stone-800 transition-colors"
         >
-          <Settings2 className="size-3.5" />
+          <GearSix weight="duotone" className="size-3.5" />
           <span>{t("options")}</span>
-          {showConfig ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
+          {showConfig ? <CaretUp weight="duotone" className="size-3" /> : <CaretDown weight="duotone" className="size-3" />}
         </button>
 
         {showConfig && (
@@ -378,10 +378,10 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
         title={t("memberListPdfTitle")}
       >
         {loading ? (
-          <Loader2 className="size-4 animate-spin" />
+          <CircleNotch className="size-4 animate-spin" />
         ) : (
           <>
-            <BookOpen className="size-4" />
+            <BookOpenText weight="duotone" className="size-4" />
             <Download className="size-3" />
           </>
         )}
@@ -395,10 +395,10 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
         title={t("traditionalTreePdfTitle")}
       >
         {traditionalLoading ? (
-          <Loader2 className="size-4 animate-spin" />
+          <CircleNotch className="size-4 animate-spin" />
         ) : (
           <>
-            <TreePine className="size-4" />
+            <TreeEvergreen weight="duotone" className="size-4" />
             <Download className="size-3" />
           </>
         )}

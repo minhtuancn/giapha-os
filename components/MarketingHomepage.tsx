@@ -108,14 +108,14 @@ const FEATURES = [
             Hỗ trợ đa ngôn ngữ, AI chatbot, và xuất bản công khai.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
-<Link
+<Link weight="duotone"
                href="/login"
                className="group inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-2xl shadow-lg shadow-teal-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
              >
                {tp("startFree")}
                <ArrowRight className="size-5 group-hover:translate-x-1 transition-transform" />
              </Link>
-            <Link
+            <Link weight="duotone"
               href="/about"
               className="inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-stone-700 dark:text-stone-300 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl hover:bg-stone-50 dark:hover:bg-stone-700 transition-all"
             >
@@ -243,7 +243,7 @@ const FEATURES = [
           <p className="text-teal-100 max-w-xl mx-auto mb-8">
             Hoàn toàn miễn phí. Không cần thẻ tín dụng. Bắt đầu ngay trong 2 phút.
           </p>
-<Link
+<Link weight="duotone"
              href="/login"
              className="group inline-flex items-center gap-2 px-8 py-4 text-base font-bold text-teal-700 bg-white hover:bg-teal-50 rounded-2xl shadow-lg hover:-translate-y-0.5 transition-all duration-300"
            >

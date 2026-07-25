@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
+import {CaretDown, CaretUp} from "@phosphor-icons/react"
 import { useState } from "react";
 
 interface CollapsibleSectionProps {
@@ -22,9 +22,9 @@ export default function CollapsibleSection({
       >
         <span className="font-semibold text-stone-700 text-sm">{title}</span>
         {open ? (
-          <ChevronUp className="size-4 text-stone-400 shrink-0" />
+          <CaretUp weight="duotone" className="size-4 text-stone-400 shrink-0" />
         ) : (
-          <ChevronDown className="size-4 text-stone-400 shrink-0" />
+          <CaretDown weight="duotone" className="size-4 text-stone-400 shrink-0" />
         )}
       </button>
       {open && <div>{children}</div>}

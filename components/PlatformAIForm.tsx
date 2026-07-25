@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, ExternalLink } from "lucide-react";
+import {CheckCircle, XCircle, CircleNotch, Eye, EyeSlash, FloppyDisk, ArrowSquareOut} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
 
@@ -145,7 +145,7 @@ export default function PlatformAIForm({
             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
             aria-label={t(showKey ? "platformAi.hideKey" : "platformAi.showKey")}
           >
-            {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {showKey ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
           </button>
         </div>
         {keyLink && (
@@ -157,7 +157,7 @@ export default function PlatformAIForm({
               rel="noopener noreferrer"
               className="text-amber-600 hover:underline inline-flex items-center gap-0.5"
             >
-              {keyLink.label} <ExternalLink className="size-3" />
+              {keyLink.label} <ArrowSquareOut weight="duotone" className="size-3" />
             </a>
           </p>
         )}
@@ -192,13 +192,13 @@ export default function PlatformAIForm({
       {/* Feedback */}
       {error && (
         <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
-          <XCircle className="size-4 mt-0.5 shrink-0" />
+          <XCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {error}
         </div>
       )}
       {success && (
         <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-sm text-green-700">
-          <CheckCircle2 className="size-4 mt-0.5 shrink-0" />
+          <CheckCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {success}
         </div>
       )}
@@ -208,7 +208,7 @@ export default function PlatformAIForm({
         disabled={saving || !apiKey}
         className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
-        {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+        {saving ? <CircleNotch className="size-4 animate-spin" /> : <FloppyDisk weight="duotone" className="size-4" />}
         {t("platformAi.saveSettings")}
       </button>
     </div>

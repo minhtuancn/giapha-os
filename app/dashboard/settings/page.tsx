@@ -5,7 +5,7 @@ import ResendEmailSettings from "@/components/ResendEmailSettings";
 import TelegramSettings from "@/components/TelegramSettings";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import { GitBranch, Link2, Settings } from "lucide-react";
+import {GitBranch, Link as LinkIcon, Gear} from "@phosphor-icons/react"
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -71,7 +71,7 @@ export default async function SettingsPage() {
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       <div className="flex items-center gap-3">
         <div className="p-2 bg-amber-100 rounded-xl text-amber-700">
-          <Settings className="size-5" />
+          <Gear weight="duotone" className="size-5" />
         </div>
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
@@ -128,7 +128,7 @@ export default async function SettingsPage() {
         className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
       >
         <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 group-hover:bg-amber-100 transition-colors">
-          <GitBranch className="size-5" />
+          <GitBranch weight="duotone" className="size-5" />
         </div>
         <div>
           <p className="font-semibold text-stone-800 dark:text-stone-100">{t("settingsPage.branchManagement")}</p>
@@ -145,7 +145,7 @@ export default async function SettingsPage() {
         className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-emerald-300 hover:shadow-md transition-all group"
       >
         <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 group-hover:bg-emerald-100 transition-colors">
-          <Link2 className="size-5" />
+          <LinkIcon weight="duotone" className="size-5" />
         </div>
         <div>
           <p className="font-semibold text-stone-800 dark:text-stone-100">{t("settingsPage.invitationManagement")}</p>

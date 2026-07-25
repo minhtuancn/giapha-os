@@ -2,14 +2,14 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  AlertTriangle,
+  Warning,
   ArrowRight,
-  CheckCircle2,
+  CheckCircle,
   FileJson,
-  Loader2,
+  CircleNotch,
   Upload,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
@@ -147,7 +147,7 @@ export default function JsonImport() {
       {/* Header */}
       <div className="flex items-start gap-4 mb-6">
         <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600">
-          <FileJson className="size-6" />
+          <FileJson weight="duotone" className="size-6" />
         </div>
         <div>
           <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
@@ -170,7 +170,7 @@ export default function JsonImport() {
                   : "bg-stone-100 text-stone-400 dark:bg-stone-700/50"
               }`}
             >
-              {i < activeStepIndex && <CheckCircle2 className="size-3.5" />}
+              {i < activeStepIndex && <CheckCircle weight="duotone" className="size-3.5" />}
               <span>{s.label}</span>
             </div>
             {i < steps.length - 1 && (
@@ -190,7 +190,7 @@ export default function JsonImport() {
             className="mb-4"
           >
             <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 flex items-start gap-2">
-              <AlertTriangle className="w-5 h-5 shrink-0 text-red-500 mt-0.5" />
+              <Warning weight="duotone" className="w-5 h-5 shrink-0 text-red-500 mt-0.5" />
               <span>{error}</span>
               <button
                 onClick={() => setError(null)}
@@ -234,7 +234,7 @@ export default function JsonImport() {
         <div className="space-y-5">
           {/* File info */}
           <div className="flex items-center gap-3 p-3 bg-stone-50 dark:bg-stone-700/50 rounded-lg">
-            <FileJson className="size-5 text-indigo-500" />
+            <FileJson weight="duotone" className="size-5 text-indigo-500" />
             <div className="flex-1">
               <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
                 {file?.name}
@@ -286,7 +286,7 @@ export default function JsonImport() {
                     key={i}
                     className="flex items-center gap-2 p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-xs"
                   >
-                    <AlertTriangle className="size-3.5 text-amber-500 shrink-0" />
+                    <Warning weight="duotone" className="size-3.5 text-amber-500 shrink-0" />
                     <span className="text-stone-600 dark:text-stone-300">
                       <b>{c.importedName}</b>
                       {c.type === "duplicate_name"
@@ -368,13 +368,13 @@ export default function JsonImport() {
             >
               {step === "importing" ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" />
+                  <CircleNotch className="size-4 animate-spin" />
                   <span>{t("importing")}</span>
                 </>
               ) : (
                 <>
                   <span>{t("confirmImport")}</span>
-                  <ArrowRight className="size-4" />
+                  <ArrowRight weight="duotone" className="size-4" />
                 </>
               )}
             </button>
@@ -387,7 +387,7 @@ export default function JsonImport() {
         <div className="space-y-5">
           <div className="flex flex-col items-center gap-4 py-6">
             <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center">
-              <CheckCircle2 className="size-8 text-emerald-600" />
+              <CheckCircle weight="duotone" className="size-8 text-emerald-600" />
             </div>
             <div className="text-center">
               <h4 className="text-lg font-bold text-stone-800 dark:text-stone-100">

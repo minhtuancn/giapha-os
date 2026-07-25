@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Crown, X } from "lucide-react";
+import {Crown, X} from "@phosphor-icons/react"
 
 interface UpgradePromptProps {
   type: "members" | "generations" | "feature";
@@ -33,7 +33,7 @@ export default function UpgradePrompt({ type, max, featureName, onClose }: Upgra
         </button>
         <div className="text-center space-y-4">
           <div className="size-16 bg-amber-50 dark:bg-amber-900/30 rounded-2xl flex items-center justify-center mx-auto">
-            <Crown className="size-8 text-amber-500" />
+            <Crown weight="duotone" className="size-8 text-amber-500" />
           </div>
           <h3 className="text-xl font-bold text-stone-800 dark:text-stone-100">
             {t("upgradeTitle")}

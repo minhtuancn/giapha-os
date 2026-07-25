@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus, MoreVertical } from "lucide-react";
+import {UserPlus, DotsThreeVertical} from "@phosphor-icons/react"
 import CreateUserForm from "./CreateUserForm";
 import { approveUser, setUserRole, blockUser, unblockUser } from "./actions";
 import { useLocale, useTranslations } from "next-intl";
@@ -88,7 +88,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
           onClick={() => setCreateOpen(true)}
           className="flex items-center gap-2 rounded-lg bg-amber-500 px-3 py-2 text-sm font-medium text-white hover:bg-amber-600 transition-colors"
         >
-          <UserPlus className="size-4" />
+          <UserPlus weight="duotone" className="size-4" />
           {t("users.create.button")}
         </button>
       </div>
@@ -140,7 +140,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
                       className="rounded-md p-1.5 hover:bg-stone-100 transition-colors"
                       disabled={loading === u.id}
                     >
-                      <MoreVertical className="size-4 text-stone-500" />
+                      <DotsThreeVertical weight="duotone" className="size-4 text-stone-500" />
                     </button>
                     {openMenu === u.id && (
                       <div className="absolute right-4 top-10 z-10 min-w-[160px] rounded-xl border border-stone-200 bg-white py-1 shadow-lg">

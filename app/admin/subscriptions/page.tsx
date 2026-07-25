@@ -1,6 +1,6 @@
 // app/admin/subscriptions/page.tsx
 import { getIsAdmin } from "@/utils/auth/queries";
-import { CreditCard } from "lucide-react";
+import {CreditCard} from "@phosphor-icons/react"
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import SubscriptionManager from "@/components/SubscriptionManager";
@@ -49,7 +49,7 @@ export default async function AdminSubscriptionsPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-8 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <CreditCard className="size-6 text-blue-600" />
+        <CreditCard weight="duotone" className="size-6 text-blue-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">{t("subscriptions.title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">{t("subscriptions.description")}</p>

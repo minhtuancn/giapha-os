@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ClipboardCopy } from "lucide-react";
+import {Check, ClipboardText} from "@phosphor-icons/react"
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -40,7 +40,7 @@ export default function CopyButton({ content }: { content: string }) {
           </>
         ) : (
           <>
-            <ClipboardCopy className="size-5" />
+            <ClipboardText weight="duotone" className="size-5" />
             {t("copySql")}
           </>
         )}

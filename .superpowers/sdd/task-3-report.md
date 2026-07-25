@@ -1,51 +1,37 @@
-# Task 3 Report — Fix Bug 4: Add missing i18n keys (tree.toolbar.collapse/expand)
+## Task 3 Report: Update BrandLogo.tsx — Teal Hover & Font Adjustment
 
-**Status:** DONE
+### What Was Implemented
 
-## Summary
+All 5 color changes specified in the task brief were applied to `components/BrandLogo.tsx`:
 
-The bug: `components/MindmapToolbar.tsx:24,32` calls `t("toolbar.collapse")` and
-`t("toolbar.expand")` via `useTranslations("tree")`, so next-intl resolves these to
-`tree.toolbar.collapse` / `tree.toolbar.expand`. Those keys did not exist under the
-`tree.toolbar` object — runtime threw `MISSING_MESSAGE: tree.toolbar.collapse (vi)`.
+1. **Public variant hover** — `group-hover:text-amber-700` → `group-hover:text-teal-700` (line 16)
+2. **Public variant dark hover** — `dark:group-hover:text-amber-400` → `dark:group-hover:text-teal-400` (line 16)
+3. **Dashboard variant hover** — `group-hover:text-amber-700` → `group-hover:text-teal-700` (line 18)
+4. **Dashboard variant dark hover** — `dark:group-hover:text-amber-400` → `dark:group-hover:text-teal-400` (line 18)
+5. **Focus ring** — `focus-visible:ring-amber-500` → `focus-visible:ring-teal-500` (line 34)
 
-Note: `tree.collapse` / `tree.expand` already existed at the top level of the `tree`
-namespace, but the component uses the `tree.toolbar` sub-namespace, so the dedicated
-`tree.toolbar.collapse` / `tree.toolbar.expand` keys were missing.
+No other changes were made to the component (YAGNI — font classes unchanged as spec only specified color swaps).
 
-## Changes
+### Tests / Verification
 
-Added `collapse` / `expand` keys inside the `tree.toolbar` object in all three locale files:
+- **Lint check**: Ran `npx eslint components/BrandLogo.tsx --ext .tsx` → **zero output** (no errors, no warnings on this file)
+- Full project lint (`pnpm lint`) shows 771 pre-existing warnings in other files, **0 errors**, and **no new warnings** from BrandLogo.tsx
+- Build not required for this task (only lint check was specified)
 
-- `messages/vi.json` — `"collapse": "Thu gọn"`, `"expand": "Mở rộng"`
-- `messages/en.json` — `"collapse": "Collapse"`, `"expand": "Expand"`
-- `messages/zh.json` — `"collapse": "收起"`, `"expand": "展开"`
+### Files Changed
 
-All three keys inserted directly before `collapseAll`/`expandAll` within `toolbar`.
+- `components/BrandLogo.tsx` — 3 insertions(+), 3 deletions(-)
 
-## Verification
+### Self-Review
 
-- Key-presence grep check (per brief): PASS — all locale files contain `toolbar.collapse`/`toolbar.expand`.
-- JSON validity: all three files parse as valid JSON.
-- `pnpm lint` (eslint `--max-warnings=0`): **0 warnings**.
-- `npx tsc --noEmit`: **0 errors**.
+**Completeness:** ✅ All 5 color swaps implemented exactly as specified. No extra changes.
 
-## Commit
+**Quality:** ✅ Names unchanged (only color values swapped). Code clean, no overbuilding.
 
-`184ce21` — `i18n: add tree.toolbar.collapse and tree.toolbar.expand keys for MindmapToolbar`
-(3 files changed, 3 insertions(+), 3 deletions(-))
+**Discipline:** ✅ Followed spec exactly. No TDD was required for this task (lint-only verification).
 
-## Test Summary
+**Testing:** ✅ Lint passes cleanly for the modified file.
 
-No unit tests added (this is a pure locale-data fix; the brief's verification step is a
-grep script, which passed). Lint and type-check are green.
+### Concerns
 
-## Concerns
-
-- None. The fix is mechanical and localized. The existing top-level `tree.collapse`/
-  `tree.expand` keys remain untouched and are still used elsewhere (the React family-tree
-  component), so no regressions there.
-- Manual Docker spot-check (brief Step 3.5) was not executed in this environment; it
-  requires a running dev server at http://localhost:3000/dashboard/members?view=mindmap.
-  The key resolution is now satisfied by the i18n schema, so the `MISSING_MESSAGE` error
-  will no longer occur.
+None. The task is straightforward and complete.

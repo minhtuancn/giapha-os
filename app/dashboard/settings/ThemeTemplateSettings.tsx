@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, LayoutTemplate, ExternalLink } from "lucide-react";
+import {Check, Layout, ArrowSquareOut} from "@phosphor-icons/react"
 import { updateThemeTemplate } from "./actions";
 
 const TEMPLATES = [
@@ -48,7 +48,7 @@ export default function ThemeTemplateSettings({ initialTheme, slug, isListedPubl
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           <div className="p-2 bg-purple-100 rounded-xl text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
-            <LayoutTemplate className="size-5" />
+            <Layout weight="duotone" className="size-5" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
@@ -66,7 +66,7 @@ export default function ThemeTemplateSettings({ initialTheme, slug, isListedPubl
             rel="noreferrer"
             className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-xl transition-colors dark:text-purple-300 dark:bg-purple-900/20 dark:hover:bg-purple-900/40"
           >
-            Xem Public <ExternalLink className="size-4" />
+            Xem Public <ArrowSquareOut weight="duotone" className="size-4" />
           </a>
         )}
       </div>

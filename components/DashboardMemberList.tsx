@@ -6,20 +6,20 @@ import { Branch, Person, Relationship } from "@/types";
 import {
   ArrowUpDown,
   CheckSquare,
-  ChevronDown,
-  ChevronRight,
+  CaretDown,
+  CaretRight,
   Download,
-  Filter,
+  Funnel,
   LayoutList,
   Plus,
   Printer,
-  Search,
+  MagnifyingGlass,
   Square,
-  Trash2,
+  Trash,
   Type,
-  Users,
+  UsersThree,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -381,7 +381,7 @@ export default function DashboardMemberList({
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="relative flex-1 max-w-sm group glass-panel rounded-xl flex items-center shadow-xs focus-within:ring-2 focus-within:ring-amber-500/30 transition-all overflow-hidden border border-white/20 dark:border-stone-700/50">
               <div className="pl-3.5 pr-2 flex items-center justify-center pointer-events-none">
-                <Search className="size-4.5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
+                <MagnifyingGlass weight="duotone" className="size-4.5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
               </div>
               <input
                 type="text"
@@ -398,7 +398,7 @@ export default function DashboardMemberList({
                   onClick={() => setBulkMode(true)}
                   className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600 text-sm font-medium shadow-sm transition-all no-print"
                 >
-                  <CheckSquare className="size-4" />
+                  <CheckSquare weight="duotone" className="size-4" />
                   {t("selectMultiple")}
                 </button>
               )}
@@ -406,7 +406,7 @@ export default function DashboardMemberList({
                 onClick={() => window.print()}
                 className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600 text-sm font-medium shadow-sm transition-all no-print"
               >
-                <Printer className="size-4" />
+                <Printer weight="duotone" className="size-4" />
                 <span className="hidden sm:inline">{t("printList")}</span>
               </button>
               {/* Family group view toggle */}
@@ -419,7 +419,7 @@ export default function DashboardMemberList({
                     : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600"
                 }`}
               >
-                {groupByFamily ? <LayoutList className="size-4" /> : <Users className="size-4" />}
+                {groupByFamily ? <LayoutList weight="duotone" className="size-4" /> : <UsersThree weight="duotone" className="size-4" />}
                 <span className="hidden sm:inline">{groupByFamily ? t("list") : t("byFamily")}</span>
               </button>
               {/* Vertical names toggle */}
@@ -432,7 +432,7 @@ export default function DashboardMemberList({
                     : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600"
                 }`}
               >
-                <Type className="size-4" />
+                <Type weight="duotone" className="size-4" />
                 <span className="hidden sm:inline">{verticalName ? t("nameHorizontal") : t("nameVertical")}</span>
               </button>
               {canEdit && (
@@ -486,7 +486,7 @@ export default function DashboardMemberList({
                     disabled={isPending}
                     className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-medium border border-red-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash weight="duotone" className="size-3.5" />
                     {isPending ? t("saving") : t("deleteSelected", { count: selectedIds.size })}
                   </button>
                   )}
@@ -507,7 +507,7 @@ export default function DashboardMemberList({
           <div className="flex flex-wrap gap-2 sm:gap-3 items-center">
             {/* Filter by category */}
             <div className="relative">
-              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
               <select
                 className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 hover:border-amber-300 font-medium text-sm transition-all focus:bg-white"
                 value={filterOption}
@@ -528,7 +528,7 @@ export default function DashboardMemberList({
             {/* Filter by generation */}
             {generations.length > 0 && (
               <div className="relative">
-                <Users className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+                <UsersThree weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
                 <select
                   className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 hover:border-amber-300 font-medium text-sm transition-all focus:bg-white"
                   value={generationFilter}
@@ -548,7 +548,7 @@ export default function DashboardMemberList({
             {/* Filter by branch */}
             {branches.length > 0 && (
               <div className="relative">
-                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-amber-500 pointer-events-none" />
+                <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-amber-500 pointer-events-none" />
                 <select
                   className="appearance-none bg-white/90 text-stone-700 w-full sm:w-44 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 hover:border-amber-300 font-medium text-sm transition-all focus:bg-white"
                   value={branchFilter}
@@ -591,7 +591,7 @@ export default function DashboardMemberList({
 
             {/* Sort */}
             <div className="relative">
-              <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <ArrowUpDown weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
               <select
                 className="appearance-none bg-white/90 text-stone-700 w-full sm:w-52 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 hover:border-amber-300 font-medium text-sm transition-all focus:bg-white"
                 value={sortOption}
@@ -661,7 +661,7 @@ export default function DashboardMemberList({
                       });
                     }}
                   >
-                    {isCollapsed ? <ChevronRight className="size-4 text-stone-400 shrink-0" /> : <ChevronDown className="size-4 text-amber-500 shrink-0" />}
+                    {isCollapsed ? <CaretRight weight="duotone" className="size-4 text-stone-400 shrink-0" /> : <CaretDown weight="duotone" className="size-4 text-amber-500 shrink-0" />}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
                       <span className="font-semibold text-stone-800 text-sm">{head.full_name}</span>
                       {spouseNames && (
@@ -720,9 +720,9 @@ export default function DashboardMemberList({
                 {bulkMode && (
                   <div className="absolute top-3 left-3 z-10 pointer-events-none">
                     {selectedIds.has(person.id) ? (
-                      <CheckSquare className="size-5 text-amber-500 drop-shadow" />
+                      <CheckSquare weight="duotone" className="size-5 text-amber-500 drop-shadow" />
                     ) : (
-                      <Square className="size-5 text-stone-400 drop-shadow" />
+                      <Square weight="duotone" className="size-5 text-stone-400 drop-shadow" />
                     )}
                   </div>
                 )}

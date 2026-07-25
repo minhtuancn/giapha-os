@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
+import {X} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
 

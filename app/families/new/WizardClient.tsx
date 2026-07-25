@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createFamily, checkSlugAvailable } from './actions'
 import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, slugify, validateStep } from './wizardHelpers'
-import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react'
+import {ArrowLeft, ArrowRight, Check, CircleNotch} from "@phosphor-icons/react"
 import { useTranslations } from 'next-intl'
 
 const EMPTY_DATA: WizardData = {
@@ -311,7 +311,7 @@ export default function WizardClient({ userName }: { userName: string }) {
               onClick={step === 1 ? () => router.push('/families') : goBack}
               className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft weight="duotone" size={16} />
               {step === 1 ? t('cancel') : t('back')}
             </button>
 
@@ -321,7 +321,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                 onClick={goNext}
                 className="flex items-center gap-2 px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
               >
-                {t('next')} <ArrowRight size={16} />
+                {t('next')} <ArrowRight weight="duotone" size={16} />
               </button>
             ) : (
               <button
@@ -330,7 +330,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                 disabled={loading || slugStatus === 'taken' || slugStatus === 'checking'}
                 className="flex items-center gap-2 px-5 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
               >
-                {loading ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                {loading ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
                 {loading ? t('creating') : t('submit')}
               </button>
             )}

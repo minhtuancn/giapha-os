@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CreditCard, RefreshCw, CheckCircle, Loader2, AlertCircle, Zap } from "lucide-react";
+import {CreditCard, ArrowClockwise, CheckCircle, CircleNotch, Warning, Lightning} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
 
@@ -98,7 +98,7 @@ export default function SubscriptionManager() {
       <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CreditCard className="size-5 text-blue-600" />
+            <CreditCard weight="duotone" className="size-5 text-blue-600" />
             <h2 className="font-semibold text-stone-800">{t("subscription.currentPlan")}</h2>
           </div>
           {sub && (
@@ -112,14 +112,14 @@ export default function SubscriptionManager() {
 
         {loading ? (
           <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 text-sm">
-            <Loader2 className="size-4 animate-spin" />
+            <CircleNotch className="size-4 animate-spin" />
             <span>{t("common.loading")}</span>
           </div>
         ) : sub ? (
           <div className="space-y-3">
             {sub.ai_requests_limit === -1 ? (
               <div className="flex items-center gap-2 text-sm text-purple-700">
-                <Zap className="size-4" />
+                <Lightning weight="duotone" className="size-4" />
                 <span>{t("subscription.unlimitedAiRequests")}</span>
               </div>
             ) : (
@@ -166,16 +166,16 @@ export default function SubscriptionManager() {
               className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:border-blue-300 hover:text-blue-700 transition-colors disabled:opacity-50"
             >
               {resetting ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <CircleNotch className="size-3.5 animate-spin" />
               ) : (
-                <RefreshCw className="size-3.5" />
+                <ArrowClockwise className="size-3.5" />
               )}
               {t("subscription.resetQuota")}
             </button>
           </div>
         ) : (
           <div className="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
-            <AlertCircle className="size-4 text-amber-500" />
+            <Warning weight="duotone" className="size-4 text-amber-500" />
             <span>{t("subscription.noSubscription")}</span>
           </div>
         )}
@@ -212,7 +212,7 @@ export default function SubscriptionManager() {
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-stone-800">{t(`subscription.plans.${plan.id}`)}</span>
                   <div className="flex items-center gap-1.5">
-                    {isCurrent && <CheckCircle className="size-4 text-blue-600" />}
+                    {isCurrent && <CheckCircle weight="duotone" className="size-4 text-blue-600" />}
                     <span className="text-sm text-stone-500">{t(`subscription.prices.${plan.id}`)}</span>
                   </div>
                 </div>

@@ -111,7 +111,7 @@ function EventCard({
         {isBirthday ? (
           <Cake className="size-5" />
         ) : isCustom ? (
-          <StarFourPoint className="size-5" />
+          <StarFourPoint weight="duotone" className="size-5" />
         ) : (
           <Flower className="size-5" />
         )}
@@ -136,7 +136,7 @@ function EventCard({
         </div>
         <div className="flex flex-col gap-1 mt-1">
           <p className="text-sm text-stone-500 flex items-center gap-1.5 leading-tight">
-            <CalendarDots className="size-3.5 shrink-0" />
+            <CalendarDots weight="duotone" className="size-3.5 shrink-0" />
             {eventTypeLabel(event.type)} —{" "}
             <span className="font-medium text-stone-600">
               {event.eventDateLabel}
@@ -147,13 +147,13 @@ function EventCard({
           </p>
           {event.location && (
             <p className="text-sm text-stone-500 flex items-center gap-1.5 leading-tight">
-              <MapPin className="size-3.5 shrink-0" />
+              <MapPin weight="duotone" className="size-3.5 shrink-0" />
               <span className="truncate">{event.location}</span>
             </p>
           )}
           {event.content && (
             <p className="text-sm text-stone-500 flex items-start gap-1.5 leading-tight mt-0.5">
-              <AlignLeft className="size-3.5 shrink-0 mt-0.5" />
+              <AlignLeft weight="duotone" className="size-3.5 shrink-0 mt-0.5" />
               <span className="line-clamp-2">{event.content}</span>
             </p>
           )}
@@ -172,14 +172,14 @@ function EventCard({
                 : "bg-stone-100 text-stone-500"
         }`}
       >
-        <Clock className="size-3" />
+        <Clock weight="duotone" className="size-3" />
         {daysUntilLabel(event.daysUntil)}
       </div>
 
       {/* Edit hint for custom events */}
       {isCustom && (
         <div className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-          <Pencil className="size-3.5 text-purple-400" />
+          <Pencil weight="duotone" className="size-3.5 text-purple-400" />
         </div>
       )}
     </motion.div>
@@ -308,7 +308,7 @@ export default function EventsList({
 
         <div className="relative flex items-center gap-4 sm:gap-6">
           <div className="size-16 rounded-2xl bg-stone-50 flex items-center justify-center shrink-0 border border-stone-100 shadow-sm text-stone-600">
-            <CalendarDots className="size-8" />
+            <CalendarDots weight="duotone" className="size-8" />
           </div>
           <div>
             <p className="text-xl sm:text-2xl font-bold text-stone-800 tracking-tight">
@@ -403,7 +403,7 @@ export default function EventsList({
       {/* Event list */}
       {visible.length === 0 ? (
         <div className="text-center py-16 text-stone-400">
-          <CalendarDots className="size-10 mx-auto mb-3 opacity-40" />
+          <CalendarDots weight="duotone" className="size-10 mx-auto mb-3 opacity-40" />
           <p className="font-medium">{t("emptyTitle")}</p>
           <p className="text-sm mt-1">
             {t("emptyHint")}

@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { User as UserIcon, Mail, Shield, CheckCircle, Calendar, Link2 } from "lucide-react";
+import {User as UserIcon, Envelope, Shield, CheckCircle, CalendarDots, Link as LinkIcon} from "@phosphor-icons/react"
 import Link from "next/link";
 
 export default async function UserDetailPage({
@@ -94,13 +94,13 @@ export default async function UserDetailPage({
       <div className="space-y-6">
         <DetailSection
           title="Thông tin tài khoản"
-          icon={<UserIcon className="w-5 h-5" />}
+          icon={<UserIcon weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label="Số điện thoại"
               value={userProfile.phone_number}
-              icon={<Mail className="w-4 h-4" />}
+              icon={<Envelope weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Vai trò hệ thống"
@@ -113,7 +113,7 @@ export default async function UserDetailPage({
                     : "Thành viên"}
                 </span>
               }
-              icon={<Shield className="w-4 h-4" />}
+              icon={<Shield weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Trạng thái phê duyệt"
@@ -126,7 +126,7 @@ export default async function UserDetailPage({
                     : "Từ chối"}
                 </span>
               }
-              icon={<CheckCircle className="w-4 h-4" />}
+              icon={<CheckCircle weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Thành viên liên kết"
@@ -136,7 +136,7 @@ export default async function UserDetailPage({
                     href={`/dashboard/members/${userProfile.linked_person_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
-                    <Link2 className="w-4 h-4" />
+                    <LinkIcon weight="duotone" className="w-4 h-4" />
                     {linkedPersonName || "Chi tiết thành viên"}
                   </Link>
                 ) : (
@@ -156,7 +156,7 @@ export default async function UserDetailPage({
 
         <DetailSection
           title="Thông tin bảo mật & phê duyệt"
-          icon={<Shield className="w-5 h-5" />}
+          icon={<Shield weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
@@ -184,7 +184,7 @@ export default async function UserDetailPage({
 
         <DetailSection
           title="Thông tin hệ thống"
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField

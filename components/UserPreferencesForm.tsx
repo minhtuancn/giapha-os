@@ -1,7 +1,7 @@
 "use client";
 
 import { apiClient } from "@/utils/api/client";
-import { Loader2, Save } from "lucide-react";
+import {CircleNotch, FloppyDisk} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -139,7 +139,7 @@ export default function UserPreferencesForm({
           <p className="text-emerald-600 text-sm font-medium">✓ {t("saveSuccess")}</p>
         )}
         <button type="submit" disabled={loading} className="btn-primary ml-auto">
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+          {loading ? <CircleNotch className="size-4 animate-spin" /> : <FloppyDisk weight="duotone" className="size-4" />}
           {t("save")}
         </button>
       </div>

@@ -1,7 +1,7 @@
 import { getUserFamilies } from '@/utils/familyAuth'
 import { getUser } from '@/utils/auth/queries'
 import { FamilyWithRole, FamilyMemberRole } from '@/types'
-import { PlusCircle, Users, Crown } from 'lucide-react'
+import {PlusCircle, UsersThree, Crown} from "@phosphor-icons/react"
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
@@ -33,7 +33,7 @@ function FamilyCard({ family, roleLabel }: { family: FamilyWithRole; roleLabel: 
         </p>
       )}
       <div className="flex items-center gap-1 text-xs text-stone-400 mt-auto">
-        <Users size={12} />
+        <UsersThree weight="duotone" size={12} />
         <span className="font-mono text-stone-400">/f/{family.slug}</span>
       </div>
     </Link>
@@ -76,7 +76,7 @@ export default async function MyFamiliesPage() {
             href="/families/new"
             className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
           >
-            <PlusCircle size={16} />
+            <PlusCircle weight="duotone" size={16} />
             {t('createNew')}
           </Link>
         </div>
@@ -84,7 +84,7 @@ export default async function MyFamiliesPage() {
         {myFamilies.length > 0 && (
           <section className="mb-8">
             <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">
-              <Crown size={12} /> {t('managedFamilies')}
+              <Crown weight="duotone" size={12} /> {t('managedFamilies')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {myFamilies.map(f => <FamilyCard key={f.id} family={f} roleLabel={roleLabels[f.my_role]} />)}
@@ -95,7 +95,7 @@ export default async function MyFamiliesPage() {
         {joinedFamilies.length > 0 && (
           <section>
             <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">
-              <Users size={12} /> {t('joinedFamilies')}
+              <UsersThree weight="duotone" size={12} /> {t('joinedFamilies')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {joinedFamilies.map(f => <FamilyCard key={f.id} family={f} roleLabel={roleLabels[f.my_role]} />)}

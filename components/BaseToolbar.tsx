@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Filter } from "lucide-react";
+import {Funnel} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -83,7 +83,7 @@ export default function BaseToolbar({
               : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border-stone-200/60 dark:border-stone-700 hover:bg-white dark:hover:bg-stone-700 hover:text-stone-900 dark:hover:text-stone-100 hover:shadow-md backdrop-blur-md"
           }`}
         >
-          <Filter className="size-4" />
+          <Funnel weight="duotone" className="size-4" />
           <span className="hidden sm:inline">{t("toolbar.display")}</span>
         </button>
 

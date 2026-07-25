@@ -2,7 +2,7 @@
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { Bot, RefreshCw } from "lucide-react";
+import {Robot, ArrowClockwise} from "@phosphor-icons/react"
 import { retryReminderLog, toggleBotActive } from "./actions";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -40,7 +40,7 @@ export default async function AdminBotsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-8 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <Bot className="size-6 text-orange-600" />
+        <Robot weight="duotone" className="size-6 text-orange-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">{t("bots.title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">{t("bots.description")}</p>
@@ -181,7 +181,7 @@ export default async function AdminBotsPage() {
                           type="submit"
                           className="flex items-center gap-1.5 ml-auto rounded-lg border border-blue-200 px-2.5 py-1 text-xs text-blue-700 hover:bg-blue-50 transition-colors"
                         >
-                          <RefreshCw className="size-3" />
+                          <ArrowClockwise className="size-3" />
                           {t("bots.retry")}
                         </button>
                       </form>

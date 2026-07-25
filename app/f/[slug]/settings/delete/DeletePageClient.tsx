@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { archiveFamily, requestDeleteFamily, restoreFamily } from './actions'
-import { AlertTriangle, Archive, Trash2, RotateCcw, FileDown } from 'lucide-react'
+import {Warning, Archive, Trash, ArrowCounterClockwise, FileArrowDown} from "@phosphor-icons/react"
 import Link from 'next/link'
 import { FamilyStatus } from '@/types'
 
@@ -80,7 +80,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
         {/* Export first */}
         <section className="bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-5 mb-4">
           <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2 mb-2">
-            <FileDown size={16} className="text-stone-400" aria-hidden="true" /> Xuất dữ liệu
+            <FileArrowDown weight="duotone" size={16} className="text-stone-400" aria-hidden="true" /> Xuất dữ liệu
           </h2>
           <p className="text-sm text-stone-500 mb-3">
             Tải xuống toàn bộ dữ liệu gia phả dưới định dạng GEDCOM trước khi thực hiện bất kỳ thao tác nào.
@@ -89,14 +89,14 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
             href="/dashboard/data"
             className="inline-flex items-center gap-2 px-4 py-2 bg-stone-100 dark:bg-stone-700 hover:bg-stone-200 dark:hover:bg-stone-600 text-stone-700 dark:text-stone-200 text-sm rounded-lg transition-colors"
           >
-            <FileDown size={14} aria-hidden="true" /> Xuất GEDCOM
+            <FileArrowDown weight="duotone" size={14} aria-hidden="true" /> Xuất GEDCOM
           </Link>
         </section>
 
         {/* Archive */}
         <section className="bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-5 mb-4">
           <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2 mb-2">
-            <Archive size={16} className="text-amber-500" aria-hidden="true" /> Archive gia phả
+            <Archive weight="duotone" size={16} className="text-amber-500" aria-hidden="true" /> Archive gia phả
           </h2>
           <p className="text-sm text-stone-500 mb-4">
             Ẩn gia phả khỏi danh sách. Dữ liệu được giữ nguyên và có thể khôi phục bất cứ lúc nào.
@@ -118,7 +118,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
                 disabled={!!loading}
                 className="flex items-center gap-1.5 px-4 py-2 text-stone-500 hover:text-stone-700 text-sm transition-colors disabled:opacity-50"
               >
-                <RotateCcw size={14} aria-hidden="true" /> Khôi phục
+                <ArrowCounterClockwise weight="duotone" size={14} aria-hidden="true" /> Khôi phục
               </button>
             )}
           </div>
@@ -128,7 +128,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
         {familyStatus === 'archived' && (
           <section className="bg-white dark:bg-stone-800 rounded-xl border border-red-200 dark:border-red-900/50 p-5">
             <h2 className="font-semibold text-red-600 dark:text-red-400 flex items-center gap-2 mb-2">
-              <AlertTriangle size={16} aria-hidden="true" /> Xóa vĩnh viễn
+              <Warning weight="duotone" size={16} aria-hidden="true" /> Xóa vĩnh viễn
             </h2>
             <p className="text-sm text-stone-500 mb-4">
               Sau khi xóa, dữ liệu sẽ bị xóa hoàn toàn sau 30 ngày.
@@ -150,7 +150,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
               disabled={!!loading || !confirmName}
               className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
             >
-              <Trash2 size={14} aria-hidden="true" />
+              <Trash weight="duotone" size={14} aria-hidden="true" />
               {loading === 'delete' ? 'Đang xử lý…' : 'Xóa gia phả'}
             </button>
           </section>

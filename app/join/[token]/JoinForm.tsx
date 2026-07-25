@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { redeemInvitationToken } from "@/app/dashboard/settings/invitations/actions";
-import { Loader2, LogIn } from "lucide-react";
+import {CircleNotch, SignIn} from "@phosphor-icons/react"
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -45,7 +45,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
           {t("activatedDescription")}
         </p>
         <div className="mt-4 flex justify-center">
-          <Loader2 className="size-5 animate-spin text-amber-500" />
+          <CircleNotch className="size-5 animate-spin text-amber-500" />
         </div>
       </div>
     );
@@ -111,9 +111,9 @@ export default function JoinForm({ token, invitedRole }: Props) {
           className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-colors disabled:opacity-60"
         >
           {saving ? (
-            <Loader2 className="size-4 animate-spin" />
+            <CircleNotch className="size-4 animate-spin" />
           ) : (
-            <LogIn className="size-4" />
+            <SignIn weight="duotone" className="size-4" />
           )}
           {saving ? t("activating") : t("activate")}
         </button>
@@ -121,7 +121,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
 
       <p className="text-center text-xs text-stone-400">
         {t("noAccount")} {" "}
-        <Link href="/login" className="text-amber-600 hover:underline font-medium">
+        <Link weight="duotone" href="/login" className="text-amber-600 hover:underline font-medium">
           {t("loginOrRegister")}
         </Link>
       </p>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Save, Eye, EyeOff, Users } from 'lucide-react'
+import {FloppyDisk, Eye, EyeSlash, UsersThree} from "@phosphor-icons/react"
 import { PRIVACY_FIELDS } from '@/types'
 import type { PrivacyField } from '@/types'
 import { saveFieldPrivacy } from './actions'
@@ -118,7 +118,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
           disabled={saving}
           className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
         >
-          <Save className="size-4" />
+          <FloppyDisk weight="duotone" className="size-4" />
           {saving ? t('privacy.saving') : t('privacy.save')}
         </button>
       </div>

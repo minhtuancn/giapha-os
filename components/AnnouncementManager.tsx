@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Announcement } from "@/types";
-import { Bell, Pin, Plus, Trash2, X } from "lucide-react";
+import {Bell, PushPin, Plus, Trash, X} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 
 interface AnnouncementManagerProps {
@@ -65,7 +65,7 @@ export default function AnnouncementManager({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
-          <Bell className="size-4 text-amber-500" />
+          <Bell weight="duotone" className="size-4 text-amber-500" />
           {t("publicTitle")}
         </h3>
         <button
@@ -116,7 +116,7 @@ export default function AnnouncementManager({
                 className="rounded border-stone-300 accent-amber-500"
               />
               <span className="text-sm text-stone-600 flex items-center gap-1">
-                <Pin className="size-3.5" />
+                <PushPin weight="duotone" className="size-3.5" />
                 {t("pin")}
               </span>
             </label>
@@ -167,7 +167,7 @@ export default function AnnouncementManager({
               }`}
             >
               {ann.is_pinned && (
-                <Pin className="size-3.5 text-amber-500 mt-0.5 shrink-0" />
+                <PushPin weight="duotone" className="size-3.5 text-amber-500 mt-0.5 shrink-0" />
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-stone-800 truncate">
@@ -190,7 +190,7 @@ export default function AnnouncementManager({
                 className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50"
                 title={t("delete")}
               >
-                <Trash2 className="size-3.5" />
+                <Trash weight="duotone" className="size-3.5" />
               </button>
             </div>
           ))}

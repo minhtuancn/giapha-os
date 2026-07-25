@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { customFetch } from "@/utils/api/fetch";
-import { ChevronDown, Users, Check } from "lucide-react";
+import {CaretDown, UsersThree, Check} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 
 interface Family {
@@ -88,11 +88,11 @@ export default function FamilySelector() {
         onClick={() => setIsOpen(!isOpen)}
         className="flex h-10 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 text-sm font-medium text-stone-700 shadow-sm transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
       >
-        <Users className="size-4 text-amber-600 dark:text-amber-500" />
+        <UsersThree weight="duotone" className="size-4 text-amber-600 dark:text-amber-500" />
         <span className="max-w-[120px] truncate sm:max-w-[160px]">
           {currentFamily?.name || t("loading")}
         </span>
-        <ChevronDown className="size-4 text-stone-400" />
+        <CaretDown weight="duotone" className="size-4 text-stone-400" />
       </button>
 
       {isOpen && (

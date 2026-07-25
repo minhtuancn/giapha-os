@@ -5,11 +5,11 @@ import { createInvitation, deleteInvitation } from "./actions";
 import {
   Check,
   Copy,
-  Link2,
+  Link,
   Plus,
-  Trash2,
+  Trash,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -208,7 +208,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       {/* List */}
       {invitations.length === 0 ? (
         <div className="text-center py-12 text-stone-400">
-          <Link2 className="size-10 mx-auto mb-3 opacity-30" />
+          <Link weight="duotone" className="size-10 mx-auto mb-3 opacity-30" />
           <p className="font-medium">{t("empty")}</p>
         </div>
       ) : (
@@ -273,7 +273,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                       disabled={deletingId === inv.id}
                       className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50"
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash weight="duotone" className="size-3.5" />
                     </button>
                   </div>
                 </div>

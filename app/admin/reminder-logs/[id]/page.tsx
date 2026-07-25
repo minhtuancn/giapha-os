@@ -4,13 +4,13 @@ import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { Bell, Calendar, AlertCircle, CheckCircle, XCircle, Clock } from "lucide-react";
+import {Bell, CalendarDots, Warning, CheckCircle, XCircle, Clock} from "@phosphor-icons/react"
 import { getTranslations } from "next-intl/server";
 
 const STATUS_CONFIG: Record<string, { key: string; class: string; icon: React.ReactNode }> = {
-  sent:     { key: "sent", class: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400", icon: <CheckCircle className="size-3.5" /> },
-  failed:   { key: "failed", class: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",        icon: <XCircle className="size-3.5" /> },
-  pending:  { key: "pending", class: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400", icon: <Clock className="size-3.5" /> },
+  sent:     { key: "sent", class: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400", icon: <CheckCircle weight="duotone" className="size-3.5" /> },
+  failed:   { key: "failed", class: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",        icon: <XCircle weight="duotone" className="size-3.5" /> },
+  pending:  { key: "pending", class: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400", icon: <Clock weight="duotone" className="size-3.5" /> },
 };
 
 export default async function ReminderLogDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -60,20 +60,20 @@ export default async function ReminderLogDetailPage({ params }: { params: Promis
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <DetailSection title={t("reminderLogDetail.sections.reminder")} icon={<Bell className="size-5" />}>
+        <DetailSection title={t("reminderLogDetail.sections.reminder")} icon={<Bell weight="duotone" className="size-5" />}>
           <DetailField label={t("reminderLogDetail.fields.type")} value={log.reminder_type} />
           <DetailField label={t("reminderLogDetail.fields.platform")} value={log.platform.toUpperCase()} />
           <DetailField label={t("reminderLogDetail.fields.scheduledDate")} value={scheduledDate} />
           <DetailField label={t("reminderLogDetail.fields.daysBefore")} value={t("reminderLogDetail.days", { count: log.days_before })} />
         </DetailSection>
 
-        <DetailSection title={t("reminderLogDetail.sections.status")} icon={<Calendar className="size-5" />}>
+        <DetailSection title={t("reminderLogDetail.sections.status")} icon={<CalendarDots weight="duotone" className="size-5" />}>
           <DetailField label={t("reminderLogDetail.fields.status")} value={statusLabel} />
           <DetailField label={t("reminderLogDetail.fields.sentAt")} value={sentAt} />
           {log.error_message && (
             <DetailField label={t("reminderLogDetail.fields.error")} value={
               <span className="text-red-600 dark:text-red-400 flex items-center gap-1">
-                <AlertCircle className="size-3.5 shrink-0" />
+                <Warning weight="duotone" className="size-3.5 shrink-0" />
                 {log.error_message}
               </span>
             } />
@@ -82,7 +82,7 @@ export default async function ReminderLogDetailPage({ params }: { params: Promis
       </div>
 
       {log.branch_bot && (
-        <DetailSection title={t("reminderLogDetail.sections.bot")} icon={<Bell className="size-5" />}>
+        <DetailSection title={t("reminderLogDetail.sections.bot")} icon={<Bell weight="duotone" className="size-5" />}>
           <DetailField label={t("reminderLogDetail.fields.botId")} value={log.branch_bot.id} />
           <DetailField label={t("reminderLogDetail.fields.platform")} value={log.branch_bot.platform} />
           <DetailField label={t("reminderLogDetail.fields.chatId")} value={log.branch_bot.chat_id ?? "---"} />
@@ -90,7 +90,7 @@ export default async function ReminderLogDetailPage({ params }: { params: Promis
         </DetailSection>
       )}
 
-      <DetailSection title={t("reminderLogDetail.sections.subject")} icon={<AlertCircle className="size-5" />}>
+      <DetailSection title={t("reminderLogDetail.sections.subject")} icon={<Warning weight="duotone" className="size-5" />}>
         <DetailField label={t("reminderLogDetail.fields.subjectId")} value={log.subject_id} />
         <DetailField label={t("reminderLogDetail.fields.branchBotId")} value={log.branch_bot_id ?? "---"} />
       </DetailSection>

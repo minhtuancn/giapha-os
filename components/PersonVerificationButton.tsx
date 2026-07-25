@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle, ShieldCheck } from "lucide-react";
+import {CheckCircle, ShieldCheck} from "@phosphor-icons/react"
 import { customFetch } from "@/utils/api/fetch";
 
 interface PersonVerificationButtonProps {
@@ -55,7 +55,7 @@ export default function PersonVerificationButton({
   return (
     <div className="flex items-center gap-3 bg-white px-3 py-2 rounded-xl border border-stone-200 shadow-sm mt-3">
       <div className="flex items-center gap-1.5 text-stone-600 text-sm font-medium">
-        <ShieldCheck className="size-4 text-green-600" />
+        <ShieldCheck weight="duotone" className="size-4 text-green-600" />
         <span>{count} lượt xác minh</span>
       </div>
       
@@ -71,7 +71,7 @@ export default function PersonVerificationButton({
         >
           {hasVerified ? (
             <>
-              <CheckCircle className="size-3.5" /> Đã xác minh
+              <CheckCircle weight="duotone" className="size-3.5" /> Đã xác minh
             </>
           ) : (
             "Xác minh thông tin"

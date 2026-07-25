@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import { useTranslations } from "next-intl";
-import { Brain, ChevronDown, RefreshCw } from "lucide-react";
+import {Brain, CaretDown, ArrowClockwise} from "@phosphor-icons/react"
 
 interface PersonOption {
   id: string;
@@ -89,7 +89,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <CaretDown weight="duotone" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
             </div>
           </div>
 
@@ -116,7 +116,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <CaretDown weight="duotone" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
             </div>
           </div>
         </div>
@@ -128,9 +128,9 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {loading ? (
-              <RefreshCw className="size-4 animate-spin" />
+              <ArrowClockwise className="size-4 animate-spin" />
             ) : (
-              <Brain className="size-4" />
+              <Brain weight="duotone" className="size-4" />
             )}
             {loading ? t("analyzing") : t("suggest")}
           </button>
@@ -174,7 +174,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
           <div className="px-6 py-5">
             <div className="flex items-center gap-2 mb-3">
               <div className="size-6 rounded-full bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
-                <Brain className="size-3.5 text-violet-600 dark:text-violet-400" />
+                <Brain weight="duotone" className="size-3.5 text-violet-600 dark:text-violet-400" />
               </div>
               <span className="text-xs font-medium text-stone-400 uppercase tracking-wide">
                 {t("aiExplanation")}

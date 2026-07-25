@@ -2,7 +2,7 @@
 
 import { addGraveEvent } from "@/app/dashboard/members/[id]/grave/actions";
 import type { GraveEventType } from "@/types";
-import { X } from "lucide-react";
+import {X} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 

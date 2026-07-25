@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import { GitBranch } from "lucide-react";
+import {GitBranch} from "@phosphor-icons/react"
 import { redirect } from "next/navigation";
 import BranchManager from "@/components/BranchManager";
 import { getTranslations } from "next-intl/server";
@@ -27,7 +27,7 @@ export default async function BranchesSettingsPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <GitBranch className="size-6 text-amber-600" />
+        <GitBranch weight="duotone" className="size-6 text-amber-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle, XCircle, Clock, AlertCircle } from "lucide-react";
+import {CheckCircle, XCircle, Clock, Warning} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 
 interface ReminderLog {
@@ -21,9 +21,9 @@ interface Props {
 }
 
 const STATUS_ICON = {
-  sent: <CheckCircle className="size-4 text-green-600" />,
-  failed: <XCircle className="size-4 text-red-600" />,
-  pending: <Clock className="size-4 text-amber-500" />,
+  sent: <CheckCircle weight="duotone" className="size-4 text-green-600" />,
+  failed: <XCircle weight="duotone" className="size-4 text-red-600" />,
+  pending: <Clock weight="duotone" className="size-4 text-amber-500" />,
 };
 
 const TYPE_LABEL_KEYS: Record<string, string> = {
@@ -59,7 +59,7 @@ export default function ReminderLogsTable({ logs }: Props) {
   if (logs.length === 0) {
     return (
       <div className="py-16 text-center">
-        <AlertCircle className="size-8 text-stone-300 mx-auto mb-2" />
+        <Warning weight="duotone" className="size-8 text-stone-300 mx-auto mb-2" />
         <p className="text-stone-500 text-sm">{t("reminderLogs.empty")}</p>
       </div>
     );
@@ -84,7 +84,7 @@ export default function ReminderLogsTable({ logs }: Props) {
               <td className="px-4 py-3">
                 <div className="flex items-center gap-1.5">
                   {STATUS_ICON[log.status as keyof typeof STATUS_ICON] ?? (
-                    <Clock className="size-4 text-stone-400" />
+                    <Clock weight="duotone" className="size-4 text-stone-400" />
                   )}
                   <span
                     className={

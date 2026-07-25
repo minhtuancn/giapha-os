@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import {CircleNotch} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 
 export default function LoadingComponent() {
@@ -11,7 +11,7 @@ export default function LoadingComponent() {
         <div className="relative">
           <div className="absolute inset-0 bg-amber-200/50 rounded-full blur-xl animate-pulse"></div>
           <div className="relative bg-white dark:bg-stone-800 p-4 rounded-2xl shadow-sm border border-stone-100">
-            <Loader2 aria-hidden="true" className="size-8 text-amber-600 animate-spin" />
+            <CircleNotch aria-hidden="true" className="size-8 text-amber-600 animate-spin" />
           </div>
         </div>
         <p role="status" aria-label={t("familyData")} aria-live="polite" className="text-stone-500 dark:text-stone-400 font-medium animate-pulse">

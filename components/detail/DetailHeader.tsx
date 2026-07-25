@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Edit, Trash2 } from 'lucide-react';
+import {CaretLeft, PencilSimple, Trash} from "@phosphor-icons/react";
 
 interface DetailHeaderProps {
   title: string;
@@ -35,7 +35,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
           className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
           aria-label="Back"
         >
-          <ChevronLeft className="w-5 h-5 text-gray-500" />
+          <CaretLeft weight="duotone" className="w-5 h-5 text-gray-500" />
         </Link>
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
@@ -57,7 +57,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
               href={editHref}
               className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors"
             >
-              <Edit className="w-4 h-4" />
+              <PencilSimple weight="duotone" className="w-4 h-4" />
               <span className="hidden sm:inline">Chỉnh sửa</span>
             </Link>
           )}
@@ -67,7 +67,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
               className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md transition-colors"
               aria-label="Delete"
             >
-              <Trash2 className="w-5 h-5" />
+              <Trash weight="duotone" className="w-5 h-5" />
             </button>
           )}
         </div>

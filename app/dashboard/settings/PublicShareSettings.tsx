@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, ExternalLink, Link2, RefreshCw } from "lucide-react";
+import {Check, Copy, ArrowSquareOut, Link, ArrowClockwise} from "@phosphor-icons/react"
 import { useCallback, useRef, useState } from "react";
 import { regenerateToken, togglePublicShare } from "./actions";
 
@@ -107,7 +107,7 @@ export default function PublicShareSettings({
       {enabled && token && (
         <div className="space-y-3">
           <div className="flex items-center gap-2 p-3 bg-stone-50 dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-700">
-            <Link2 className="size-4 text-stone-400 shrink-0" />
+            <Link weight="duotone" className="size-4 text-stone-400 shrink-0" />
             <span className="flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
               {publicUrl}
             </span>
@@ -118,7 +118,7 @@ export default function PublicShareSettings({
               className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors"
               title="Mở trong tab mới"
             >
-              <ExternalLink className="size-4 text-stone-500" />
+              <ArrowSquareOut weight="duotone" className="size-4 text-stone-500" />
             </a>
           </div>
 
@@ -140,7 +140,7 @@ export default function PublicShareSettings({
               disabled={regenerating}
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
             >
-              <RefreshCw
+              <ArrowClockwise
                 className={`size-4 ${regenerating ? "animate-spin" : ""}`}
               />
               Tạo link mới

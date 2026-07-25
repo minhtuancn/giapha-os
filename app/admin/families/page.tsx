@@ -2,7 +2,7 @@
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { TreePine, Trash2 } from "lucide-react";
+import {TreeEvergreen, Trash} from "@phosphor-icons/react"
 import { forceDeleteFamily, toggleFamilyTemplate, setFamilyStatus } from "./actions";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -64,7 +64,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
   return (
     <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <TreePine className="size-6 text-green-600" />
+        <TreeEvergreen weight="duotone" className="size-6 text-green-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">{t("families.title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">{t("families.description")}</p>
@@ -178,7 +178,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                           className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 transition-colors"
                           title={t("families.forceDelete")}
                         >
-                          <Trash2 className="size-3.5" />
+                          <Trash weight="duotone" className="size-3.5" />
                         </button>
                       </form>
                     )}

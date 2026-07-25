@@ -40,7 +40,7 @@ const features = [
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-teal-50/80 to-stone-50/80 dark:from-stone-900/80 dark:to-stone-950/80" />
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-20 text-center sm:py-28">
 <p className="mb-8 inline-flex items-center gap-2 rounded-full bg-teal-100 px-4 py-1.5 text-sm font-medium text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
-             <Globe className="size-4" aria-hidden="true" />
+             <Globe weight="duotone" className="size-4" aria-hidden="true" />
              {t("eyebrow")}
            </p>
 <h1 className="mx-auto mb-6 max-w-5xl font-serif text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-slate-100 sm:text-5xl md:text-6xl lg:text-7xl">
@@ -52,11 +52,11 @@ const features = [
             {t("heroDescription")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-<Link href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-base font-bold text-white shadow-lg shadow-amber-500/20 transition-transform hover:-translate-y-0.5 hover:bg-amber-600">
+<Link weight="duotone" href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-base font-bold text-white shadow-lg shadow-amber-500/20 transition-transform hover:-translate-y-0.5 hover:bg-amber-600">
                <StartFreeLabel />
                <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
              </Link>
-            <Link href="/about" className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-8 py-4 text-base font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            <Link weight="duotone" href="/about" className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-8 py-4 text-base font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
               {t("learnMore")}
             </Link>
           </div>
@@ -107,7 +107,7 @@ const features = [
 <div className="rounded-3xl bg-gradient-to-br from-teal-600 to-teal-800 p-10 shadow-xl md:p-16">
            <h2 className="mb-4 font-serif text-3xl font-bold text-white sm:text-4xl">{t("ctaTitle")}</h2>
            <p className="mx-auto mb-8 max-w-xl text-teal-100">{t("ctaDescription")}</p>
-           <Link href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-bold text-teal-700 shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-amber-50">
+           <Link weight="duotone" href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-bold text-teal-700 shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-amber-50">
              <StartFreeLabel />
              <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
            </Link>

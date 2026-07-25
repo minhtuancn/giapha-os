@@ -1,7 +1,7 @@
 // app/admin/analytics/page.tsx
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
-import { BarChart3 } from "lucide-react";
+import {ChartBar} from "@phosphor-icons/react"
 import AnalyticsClient from "./AnalyticsClient";
 import { getDb } from "@/lib/db";
 import { groupByDay, groupByMonth } from "@/lib/analytics/grouping";
@@ -45,7 +45,7 @@ export default async function AdminAnalyticsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <BarChart3 className="size-6 text-purple-600" />
+        <ChartBar weight="duotone" className="size-6 text-purple-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">{t("analytics.title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">

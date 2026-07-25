@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { Calendar, User, GitBranch, MapPin, AlignLeft, Globe, Info, Users } from "lucide-react";
+import {CalendarDots, User, GitBranch, MapPin, AlignLeft, Globe, Info, UsersThree} from "@phosphor-icons/react"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -122,28 +122,28 @@ export default async function FamilyEventDetailPage({
       <div className="space-y-6">
         <DetailSection
           title={t("eventInfo")}
-          icon={<Info className="w-5 h-5" />}
+          icon={<Info weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("eventDate")}
               value={formattedEventDate}
-              icon={<Calendar className="w-4 h-4" />}
+              icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("location")}
               value={event.location}
-              icon={<MapPin className="w-4 h-4" />}
+              icon={<MapPin weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("organizer")}
               value={
                 event.organizer_person_id ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/members/${event.organizer_person_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
-                    <User className="w-4 h-4" />
+                    <User weight="duotone" className="w-4 h-4" />
                     {organizerName || t("viewMember")}
                   </Link>
                 ) : null
@@ -152,17 +152,17 @@ export default async function FamilyEventDetailPage({
             <DetailField
               label={t("attendeeCount")}
               value={attendeeCount > 0 ? t("attendeeCountValue", { count: attendeeCount }) : null}
-              icon={<Users className="w-4 h-4" />}
+              icon={<UsersThree weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("relatedBranch")}
               value={
                 event.branch_id ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/branches/${event.branch_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
-                    <GitBranch className="w-4 h-4" />
+                    <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("viewBranch")}
                   </Link>
                 ) : null
@@ -171,12 +171,12 @@ export default async function FamilyEventDetailPage({
             <DetailField
               label={t("scope")}
               value={event.is_public ? t("public") : t("internal")}
-              icon={<Globe className="w-4 h-4" />}
+              icon={<Globe weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("details")}
               value={event.description}
-              icon={<AlignLeft className="w-4 h-4" />}
+              icon={<AlignLeft weight="duotone" className="w-4 h-4" />}
               colSpan={2}
             />
           </div>
@@ -184,7 +184,7 @@ export default async function FamilyEventDetailPage({
 
         <DetailSection
           title={t("systemInfo")}
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField

@@ -49,7 +49,7 @@ export default function DashboardHeader() {
               aria-label={theme === "dark" ? t("lightMode") : t("darkMode")}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-500 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-stone-400 dark:hover:bg-stone-700"
             >
-              {theme === "dark" ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
+              {theme === "dark" ? <Sun weight="duotone" className="size-5" aria-hidden="true" /> : <Moon weight="duotone" className="size-5" aria-hidden="true" />}
             </button>
           </div>
           <DashboardOverflowMenu>
@@ -74,7 +74,7 @@ export default function DashboardHeader() {
               aria-label={theme === "dark" ? t("lightMode") : t("darkMode")}
               className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-stone-300 dark:hover:bg-stone-700"
             >
-              {theme === "dark" ? <Sun className="size-5 shrink-0" aria-hidden="true" /> : <Moon className="size-5 shrink-0" aria-hidden="true" />}
+              {theme === "dark" ? <Sun weight="duotone" className="size-5 shrink-0" aria-hidden="true" /> : <Moon weight="duotone" className="size-5 shrink-0" aria-hidden="true" />}
               <span>{theme === "dark" ? t("lightMode") : t("darkMode")}</span>
             </button>
           </DashboardOverflowMenu>

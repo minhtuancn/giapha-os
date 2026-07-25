@@ -4,7 +4,7 @@ import { exportData, importData } from "@/app/actions/data";
 import { apiClient } from "@/utils/api/client";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Download, Upload } from "lucide-react";
+import {Warning, CheckCircle, Download, Upload} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import PersonSelector from "./PersonSelector";
@@ -271,7 +271,7 @@ export default function DataImportExport() {
                 className="mt-4"
               >
                 <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 flex items-center gap-2 text-left">
-                  <AlertTriangle className="w-5 h-5 shrink-0 text-red-500" />
+                  <Warning weight="duotone" className="w-5 h-5 shrink-0 text-red-500" />
                   <span>{exportError}</span>
                 </div>
               </motion.div>
@@ -343,7 +343,7 @@ export default function DataImportExport() {
             >
               <div className="flex items-start gap-4 mb-5">
                 <div className="p-3 bg-rose-100/50 rounded-full text-rose-600 shrink-0 mt-1">
-                  <AlertTriangle className="size-6" />
+                  <Warning weight="duotone" className="size-6" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
@@ -395,9 +395,9 @@ export default function DataImportExport() {
             }`}
           >
             {importStatus.type === "success" ? (
-              <CheckCircle2 className="size-5 shrink-0" />
+              <CheckCircle weight="duotone" className="size-5 shrink-0" />
             ) : (
-              <AlertTriangle className="size-5 shrink-0" />
+              <Warning weight="duotone" className="size-5 shrink-0" />
             )}
             <p className="text-sm font-medium">{importStatus.message}</p>
           </motion.div>

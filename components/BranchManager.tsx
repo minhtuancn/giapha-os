@@ -2,7 +2,7 @@
 
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
-import { GitBranch, Loader2, Plus, Trash2, Users } from "lucide-react";
+import {GitBranch, CircleNotch, Plus, Trash, UsersThree} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -115,7 +115,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
 
       {branches.length === 0 && !isAdding && (
         <div className="text-center py-12 text-stone-400 bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-stone-700 border-dashed">
-          <GitBranch className="size-10 mx-auto mb-3 opacity-30" />
+          <GitBranch weight="duotone" className="size-10 mx-auto mb-3 opacity-30" />
           <p className="font-medium">{t("branches.empty")}</p>
           <p className="text-sm mt-1">{t("branches.emptyDescription")}</p>
         </div>
@@ -142,7 +142,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
               {branch.icon ? (
                 <span className="text-lg leading-none">{branch.icon}</span>
               ) : (
-                <GitBranch className="size-5" style={{ color: branch.color ?? undefined }} />
+                <GitBranch weight="duotone" className="size-5" style={{ color: branch.color ?? undefined }} />
               )}
             </div>
             <div className="flex-1 min-w-0">
@@ -160,7 +160,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
               )}
               {branch.root_person_id && (
                 <p className="text-xs text-stone-400 mt-1 flex items-center gap-1">
-                  <Users className="size-3" />
+                  <UsersThree weight="duotone" className="size-3" />
                   {t("branches.rootPerson")}: {rootPersonMap[branch.root_person_id] ?? branch.root_person_id}
                 </p>
               )}
@@ -171,7 +171,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
               className="text-stone-300 hover:text-rose-500 transition-colors shrink-0"
               title={t("branches.delete")}
             >
-              <Trash2 className="size-4" />
+              <Trash weight="duotone" className="size-4" />
             </button>
           </motion.div>
         ))}
@@ -291,7 +291,7 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
                 {t("common.cancel")}
               </button>
               <button type="submit" disabled={loading} className="btn-primary">
-                {loading ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+                {loading ? <CircleNotch className="size-4 animate-spin" /> : <Plus className="size-4" />}
                 {t("branches.add")}
               </button>
             </div>

@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { Pin, Calendar, AlignLeft, Info, User } from "lucide-react";
+import {PushPin, CalendarDots, AlignLeft, Info, User} from "@phosphor-icons/react"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -81,7 +81,7 @@ export default async function AnnouncementDetailPage({
           <div className="flex gap-2">
             {announcement.is_pinned && (
               <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200">
-                <Pin className="w-3 h-3 fill-amber-500" />
+                <PushPin weight="duotone" className="w-3 h-3 fill-amber-500" />
                 {t("pinned")}
               </span>
             )}
@@ -97,7 +97,7 @@ export default async function AnnouncementDetailPage({
       <div className="space-y-6">
         <DetailSection
           title={t("contentInfo")}
-          icon={<Info className="w-5 h-5" />}
+          icon={<Info weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1">
             <DetailField
@@ -120,7 +120,7 @@ export default async function AnnouncementDetailPage({
                   )}
                 </div>
               }
-              icon={<AlignLeft className="w-4 h-4" />}
+              icon={<AlignLeft weight="duotone" className="w-4 h-4" />}
               colSpan={2}
             />
           </div>
@@ -128,14 +128,14 @@ export default async function AnnouncementDetailPage({
 
         <DetailSection
           title={t("additionalInfo")}
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("author")}
               value={
                 announcement.created_by ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/users/${announcement.created_by}`}
                     className="text-indigo-600 hover:underline"
                   >
@@ -145,17 +145,17 @@ export default async function AnnouncementDetailPage({
                   <span className="text-stone-400 italic">{t("system")}</span>
                 )
               }
-              icon={<User className="w-4 h-4" />}
+              icon={<User weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("postedAt")}
               value={formattedCreatedAt}
-              icon={<Calendar className="w-4 h-4" />}
+              icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("expiresAt")}
               value={formattedExpiresAt}
-              icon={<Calendar className="w-4 h-4" />}
+              icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("updatedAt")}
@@ -166,7 +166,7 @@ export default async function AnnouncementDetailPage({
 
         <DetailSection
           title={t("systemInfo")}
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField

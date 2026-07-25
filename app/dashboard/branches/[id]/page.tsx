@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { GitBranch, Calendar, User, Info, Settings } from "lucide-react";
+import {GitBranch, CalendarDots, User, Info, Gear} from "@phosphor-icons/react"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -82,11 +82,11 @@ export default async function BranchDetailPage({
           </span>
         }
         actions={
-          <Link
+          <Link weight="duotone"
             href={`/dashboard/settings/branches/${branch.id}/bot`}
             className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md hover:bg-stone-50 transition-colors"
           >
-            <Settings className="w-4 h-4" />
+            <Gear weight="duotone" className="w-4 h-4" />
             <span className="hidden sm:inline">{t("configureBot")}</span>
           </Link>
         }
@@ -95,25 +95,25 @@ export default async function BranchDetailPage({
       <div className="space-y-6">
         <DetailSection
           title={t("generalInfo")}
-          icon={<Info className="w-5 h-5" />}
+          icon={<Info weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("name")}
               value={branch.name}
-              icon={<GitBranch className="w-4 h-4" />}
+              icon={<GitBranch weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("leader")}
               value={rootPersonName ? (
-                <Link
+                <Link weight="duotone"
                   href={`/dashboard/members/${branch.root_person_id}`}
                   className="text-indigo-600 hover:underline"
                 >
                   {rootPersonName}
                 </Link>
               ) : null}
-              icon={<User className="w-4 h-4" />}
+              icon={<User weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("descriptionLabel")}
@@ -141,7 +141,7 @@ export default async function BranchDetailPage({
 
         <DetailSection
           title={t("systemInfo")}
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField

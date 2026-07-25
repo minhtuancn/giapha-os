@@ -2,7 +2,7 @@
 
 import { getClientStorage } from "@/lib/storage/client";
 import { apiClient } from "@/utils/api/client";
-import { ImageIcon, X, ChevronLeft, ChevronRight, Plus, Loader2 } from "lucide-react";
+import {Images, X, CaretLeft, CaretRight, Plus, CircleNotch} from "@phosphor-icons/react"
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -170,7 +170,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
             className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white text-sm font-semibold rounded-xl transition-colors"
           >
             {uploading ? (
-              <Loader2 className="size-4 animate-spin" />
+              <CircleNotch className="size-4 animate-spin" />
             ) : (
               <Plus className="size-4" />
             )}
@@ -182,11 +182,11 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       {/* Gallery grid */}
       {loading ? (
         <div className="flex items-center justify-center py-12 text-stone-400">
-          <Loader2 className="size-6 animate-spin" />
+          <CircleNotch className="size-6 animate-spin" />
         </div>
       ) : photos.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-10 text-stone-400 gap-2">
-          <ImageIcon className="size-8 opacity-40" />
+          <Images weight="duotone" className="size-8 opacity-40" />
           <p className="text-sm italic">Chưa có ảnh nào.</p>
         </div>
       ) : (
@@ -240,7 +240,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
               onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i !== null ? i - 1 : i)); }}
               className="absolute left-4 top-1/2 -translate-y-1/2 size-10 flex items-center justify-center bg-white/10 hover:bg-white/25 text-white rounded-full transition-colors z-10"
             >
-              <ChevronLeft className="size-6" />
+              <CaretLeft weight="duotone" className="size-6" />
             </button>
           )}
 
@@ -270,7 +270,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
               onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i !== null ? i + 1 : i)); }}
               className="absolute right-4 top-1/2 -translate-y-1/2 size-10 flex items-center justify-center bg-white/10 hover:bg-white/25 text-white rounded-full transition-colors z-10"
             >
-              <ChevronRight className="size-6" />
+              <CaretRight weight="duotone" className="size-6" />
             </button>
           )}
 

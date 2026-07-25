@@ -4,15 +4,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { toJpeg, toPng, toSvg } from "html-to-image";
 import jsPDF from "jspdf";
 import {
-  AlertCircle,
+  Warning,
   Database,
   Download,
   FileImage,
   FileText,
-  Image as ImageIcon,
-  Loader2,
+  Images,
+  CircleNotch,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import apiClient from "@/utils/api/client";
@@ -198,7 +198,7 @@ export default function ExportButton() {
         className="btn"
       >
         {isExporting ? (
-          <Loader2 className="size-4 shrink-0 animate-spin" />
+          <CircleNotch className="size-4 shrink-0 animate-spin" />
         ) : (
           <Download className="size-4 shrink-0" />
         )}
@@ -220,21 +220,21 @@ export default function ExportButton() {
               onClick={() => handleExport("png")}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
-              <FileImage className="size-4" />
+              <FileImage weight="duotone" className="size-4" />
               {t("savePng")}
             </button>
             <button
               onClick={() => handleExport("pdf")}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
-              <FileText className="size-4" />
+              <FileText weight="duotone" className="size-4" />
               {t("savePdf")}
             </button>
             <button
               onClick={handleExportSvg}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
-              <ImageIcon className="size-4" aria-hidden="true" />
+              <Images weight="duotone" className="size-4" aria-hidden="true" />
               SVG (Vector)
             </button>
             <div className="h-px bg-stone-100 mx-2" />
@@ -242,7 +242,7 @@ export default function ExportButton() {
               onClick={handleExportJson}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
             >
-              <Database className="size-4" />
+              <Database weight="duotone" className="size-4" />
               {rootId ? t("exportBranchJson") : t("exportAllJson")}
             </button>
           </motion.div>
@@ -259,7 +259,7 @@ export default function ExportButton() {
           >
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
+                <Warning weight="duotone" className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
                 <span className="text-sm font-medium text-red-800 leading-snug">
                   {error}
                 </span>

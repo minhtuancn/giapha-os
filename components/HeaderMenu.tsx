@@ -89,7 +89,7 @@ export default function HeaderMenu() {
             <UserCircle className="size-5" />
           )}
         </div>
-        <CaretDown
+        <CaretDown weight="duotone"
           className={`size-4 text-stone-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
@@ -118,27 +118,27 @@ export default function HeaderMenu() {
             </div>
 
             <div className="py-1">
-              <Link
+              <Link weight="duotone"
                 href="/dashboard"
                 onClick={() => closeMenu()}
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Graph className="size-4" />
+                <Graph weight="duotone" className="size-4" />
                 {t("nav.dashboard")}
               </Link>
 
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/timeline"
                 onClick={() => closeMenu()}
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <GitCommit className="size-4" />
+                <GitCommit weight="duotone" className="size-4" />
                 {t("nav.timeline")}
               </Link>
 
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/map"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -148,7 +148,7 @@ export default function HeaderMenu() {
                 {t("nav.map")}
               </Link>
 
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/cemetery-map"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -158,27 +158,27 @@ export default function HeaderMenu() {
                 {dashboardT("headerMenu.cemeteryMap")}
               </Link>
 
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/gallery"
                 onClick={() => closeMenu()}
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Images className="size-4" />
+                <Images weight="duotone" className="size-4" />
                 {dashboardT("headerMenu.gallery")}
               </Link>
 
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/tuvi"
                 onClick={() => closeMenu()}
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <StarFourPoint className="size-4" />
+                <StarFourPoint weight="duotone" className="size-4" />
                 {dashboardT("headerMenu.astrology")}
               </Link>
 
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/fengshui"
                 onClick={() => closeMenu()}
                 role="menuitem"
@@ -188,69 +188,69 @@ export default function HeaderMenu() {
                 {dashboardT("headerMenu.fengShui")}
               </Link>
 
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/calendar"
                 onClick={() => closeMenu()}
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <CalendarDots className="size-4" />
+                <CalendarDots weight="duotone" className="size-4" />
                 {dashboardT("headerMenu.calendar")}
               </Link>
 
               {isAdmin && (
-                <Link
+                <Link weight="duotone"
                   href="/admin"
                   onClick={() => closeMenu()}
                   role="menuitem"
                   className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
                 >
-                  <ShieldCheck className="size-4" />
+                  <ShieldCheck weight="duotone" className="size-4" />
                   {dashboardT("headerMenu.superAdmin")}
                 </Link>
               )}
 
               {isAdmin && (
-                <Link
+                <Link weight="duotone"
                   href="/dashboard/history"
                   onClick={() => closeMenu()}
                   role="menuitem"
                   className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
                 >
-                  <ClockCounterClockwise className="size-4" />
+                  <ClockCounterClockwise weight="duotone" className="size-4" />
                   {t("nav.history")}
                 </Link>
               )}
 
               {isAdmin && (
-                <Link
+                <Link weight="duotone"
                   href="/dashboard/settings"
                   onClick={() => closeMenu()}
                   role="menuitem"
                   className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
                 >
-                  <Gear className="size-4" />
+                  <Gear weight="duotone" className="size-4" />
                   {t("nav.settings")}
                 </Link>
               )}
 
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/preferences"
                 onClick={() => closeMenu()}
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <GearSix className="size-4" />
+                <GearSix weight="duotone" className="size-4" />
                 {dashboardT("headerMenu.preferences")}
               </Link>
 
-              <Link
+              <Link weight="duotone"
                 href="/about"
                 onClick={() => closeMenu()}
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Info className="size-4" />
+                <Info weight="duotone" className="size-4" />
                 {t("nav.about")}
               </Link>
 

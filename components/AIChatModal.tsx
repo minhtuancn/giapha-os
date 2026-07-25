@@ -1,7 +1,7 @@
 "use client";
 
 import { apiClient } from "@/utils/api/client";
-import { Bot, Loader2, Send, X } from "lucide-react";
+import {Robot, CircleNotch, PaperPlane, X} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -73,7 +73,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100 dark:border-stone-700">
           <div className="flex items-center gap-2">
-            <Bot className="size-5 text-violet-600" />
+            <Robot weight="duotone" className="size-5 text-violet-600" />
             <span className="font-semibold text-stone-800 dark:text-stone-100">
               {t("assistantTitle")}
             </span>
@@ -116,7 +116,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
           {loading && (
             <div className="flex justify-start">
               <div className="bg-stone-100 dark:bg-stone-700 rounded-2xl rounded-bl-sm px-3 py-2">
-                <Loader2 className="size-4 animate-spin text-stone-500" />
+                <CircleNotch className="size-4 animate-spin text-stone-500" />
               </div>
             </div>
           )}
@@ -141,7 +141,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
               className="p-2 rounded-xl bg-violet-600 text-white hover:bg-violet-700 transition-colors disabled:opacity-50"
               aria-label={t("sendMessage")}
             >
-              <Send className="size-4" />
+              <PaperPlane weight="duotone" className="size-4" />
             </button>
           </div>
         </div>

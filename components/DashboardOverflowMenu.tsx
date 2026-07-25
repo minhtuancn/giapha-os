@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import {List, X} from "@phosphor-icons/react"
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 
@@ -85,7 +85,7 @@ export default function DashboardOverflowMenu({ children }: DashboardOverflowMen
         aria-expanded={isOpen}
         data-testid="dashboard-header-overflow"
       >
-        {isOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+        {isOpen ? <X className="size-5" aria-hidden="true" /> : <List weight="duotone" className="size-5" aria-hidden="true" />}
       </button>
 
       {isOpen ? (

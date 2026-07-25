@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import {
-  Bot,
-  CheckCircle2,
+  Robot,
+  CheckCircle,
   XCircle,
-  Loader2,
+  CircleNotch,
   Eye,
-  EyeOff,
-  ExternalLink,
+  EyeSlash,
+  ArrowSquareOut,
   Sparkles,
   FlaskConical,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
 
@@ -159,7 +159,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
     <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-6 shadow-sm">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
-          <Sparkles className="size-4 text-amber-600" />
+          <Sparkles weight="duotone" className="size-4 text-amber-600" />
           {t("botAi.title", { branchName })}
         </h2>
 
@@ -262,7 +262,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
                 aria-label={showKey ? t("botAi.apiKey.hide") : t("botAi.apiKey.show")}
               >
-                {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                {showKey ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
               </button>
             </div>
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
@@ -277,7 +277,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                     rel="noopener noreferrer"
                     className="text-amber-600 hover:underline inline-flex items-center gap-0.5"
                   >
-                    {API_KEY_LINKS[provider]!.label} <ExternalLink className="size-3" />
+                    {API_KEY_LINKS[provider]!.label} <ArrowSquareOut weight="duotone" className="size-3" />
                   </a>
                 </>
               )}
@@ -306,13 +306,13 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
       {/* Feedback */}
       {error && (
         <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
-          <XCircle className="size-4 mt-0.5 shrink-0" />
+          <XCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {error}
         </div>
       )}
       {success && (
         <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-sm text-green-700">
-          <CheckCircle2 className="size-4 mt-0.5 shrink-0" />
+          <CheckCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {success}
         </div>
       )}
@@ -324,7 +324,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
           disabled={saving || testing}
           className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          {saving ? <Loader2 className="size-4 animate-spin" /> : <Bot className="size-4" />}
+          {saving ? <CircleNotch className="size-4 animate-spin" /> : <Robot weight="duotone" className="size-4" />}
           {t("botAi.actions.save")}
         </button>
 
@@ -335,9 +335,9 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
             className="inline-flex items-center gap-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {testing ? (
-              <Loader2 className="size-4 animate-spin" />
+              <CircleNotch className="size-4 animate-spin" />
             ) : (
-              <FlaskConical className="size-4" />
+              <FlaskConical weight="duotone" className="size-4" />
             )}
             {t("botAi.actions.test")}
           </button>

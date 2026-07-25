@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, ShieldAlert, X } from "lucide-react";
+import {Copy, ShieldWarning, X} from "@phosphor-icons/react"
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -44,7 +44,7 @@ export default function DuplicateResultsModal({
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-700">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="size-5 text-amber-600" />
+            <ShieldWarning weight="duotone" className="size-5 text-amber-600" />
             <span className="font-semibold text-stone-800 dark:text-stone-100">
               {t("duplicateTitle", { count: visible.length })}
             </span>

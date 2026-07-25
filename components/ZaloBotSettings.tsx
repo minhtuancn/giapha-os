@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Copy, CheckCircle2, Loader2, Eye, EyeOff } from "lucide-react";
+import {ArrowSquareOut, Copy, CheckCircle, CircleNotch, Eye, EyeSlash} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
 
@@ -116,7 +116,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
                 aria-label={showToken ? t("zalo.accessToken.hide") : t("zalo.accessToken.show")}
                 className="absolute right-2 top-2 text-stone-400 hover:text-stone-600"
               >
-                {showToken ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                {showToken ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
               </button>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
                 className="shrink-0 flex items-center gap-1 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs hover:border-blue-300 hover:text-blue-700 transition-colors"
               >
                 {copied ? (
-                  <CheckCircle2 className="size-3.5 text-green-600" />
+                  <CheckCircle weight="duotone" className="size-3.5 text-green-600" />
                 ) : (
                   <Copy className="size-3.5" />
                 )}
@@ -167,7 +167,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
             disabled={loading || !accessToken}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
           >
-            {loading ? <Loader2 className="size-3.5 animate-spin" /> : null}
+            {loading ? <CircleNotch className="size-3.5 animate-spin" /> : null}
             {t("zalo.actions.save")}
           </button>
           <a
@@ -176,7 +176,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 text-sm text-stone-500 dark:text-stone-400 hover:text-blue-600 transition-colors"
           >
-            <ExternalLink className="size-3.5" />
+            <ArrowSquareOut weight="duotone" className="size-3.5" />
             {t("zalo.developerPortal")}
           </a>
         </div>

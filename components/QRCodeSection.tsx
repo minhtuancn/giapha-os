@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Download } from "lucide-react";
+import {Download} from "@phosphor-icons/react"
 
 interface QRCodeSectionProps {
   url: string;

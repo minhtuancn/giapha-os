@@ -4,7 +4,7 @@ import MemberDetailContent from "@/components/MemberDetailContent";
 import MemberForm from "@/components/MemberForm";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, ArrowLeft, Edit2, ExternalLink, X } from "lucide-react";
+import {Warning, ArrowLeft, PencilSimple, ArrowSquareOut, X} from "@phosphor-icons/react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -197,25 +197,25 @@ export default function MemberDetailModal() {
                   }}
                   className="flex items-center gap-1.5 px-4 py-2 bg-stone-100/80 text-stone-700 rounded-full hover:bg-stone-200 font-semibold text-sm shadow-sm border border-stone-200/50 transition-colors"
                 >
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft weight="duotone" className="size-4" />
                   <span className="hidden sm:inline">{tActions("back")}</span>
                 </button>
               ) : (
                 canEdit &&
                 person && (
                   <>
-                    <Link
+                    <Link weight="duotone"
                       href={`/dashboard/members/${person.id}`}
                       className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-amber-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors"
                     >
-                      <ExternalLink className="size-4" />
+                      <ArrowSquareOut weight="duotone" className="size-4" />
                       <span className="hidden sm:inline">{t("viewDetails")}</span>
                     </Link>
                     <button
                       onClick={() => setIsEditing(true)}
                       className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-amber-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors"
                     >
-                      <Edit2 className="size-4" />
+                      <PencilSimple weight="duotone" className="size-4" />
                       <span className="hidden sm:inline">{tActions("edit")}</span>
                     </button>
                   </>
@@ -238,7 +238,7 @@ export default function MemberDetailModal() {
             ) : error ? (
               <div className="flex-1 min-h-[400px] flex items-center justify-center flex-col gap-4 p-8 text-center">
                 <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-2 shadow-inner">
-                  <AlertCircle className="size-8" />
+                  <Warning weight="duotone" className="size-8" />
                 </div>
                 <p className="text-red-600 font-medium text-lg">{error}</p>
                 <button

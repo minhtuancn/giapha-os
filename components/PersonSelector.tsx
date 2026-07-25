@@ -2,7 +2,7 @@
 
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Database, Search } from "lucide-react";
+import {Check, CaretDown, Database, MagnifyingGlass} from "@phosphor-icons/react"
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -110,7 +110,7 @@ export default function PersonSelector({
                 <DefaultAvatar gender={currentPerson.gender} />
               )
             ) : showAllOption && selectedId === null ? (
-              <Database className="size-4" />
+              <Database weight="duotone" className="size-4" />
             ) : (
               "?"
             )}
@@ -147,7 +147,7 @@ export default function PersonSelector({
           animate={{ rotate: isOpen ? 180 : 0 }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
         >
-          <ChevronDown
+          <CaretDown weight="duotone"
             className={`size-4 shrink-0 transition-colors ${isOpen ? "text-amber-600" : "text-stone-400 group-hover:text-stone-600"}`}
           />
         </motion.div>
@@ -164,7 +164,7 @@ export default function PersonSelector({
           >
             <div className="p-2 border-b border-stone-100/80 bg-stone-50/50 backdrop-blur-sm sticky top-0 z-10">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
+                <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                 <input
                   type="text"
                   aria-label={t("searchAriaLabel")}
@@ -189,7 +189,7 @@ export default function PersonSelector({
                 >
                   <div className="relative shrink-0">
                     <div className="size-8 rounded-full bg-stone-500 flex items-center justify-center text-white ring-1 ring-white shadow-xs">
-                      <Database className="size-4" />
+                      <Database weight="duotone" className="size-4" />
                     </div>
                   </div>
                   <div className="flex-1 min-w-0 text-left">
@@ -277,7 +277,7 @@ export default function PersonSelector({
               ) : (
                 <div className="px-4 py-8 text-center flex flex-col items-center justify-center gap-2">
                   <div className="size-10 rounded-full bg-stone-100 flex items-center justify-center mb-1">
-                    <Search className="size-5 text-stone-300" />
+                    <MagnifyingGlass weight="duotone" className="size-5 text-stone-300" />
                   </div>
                   <div className="text-sm font-medium text-stone-600">
                     {t("noResults")}

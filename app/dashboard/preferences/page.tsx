@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 
-import { Settings2 } from "lucide-react";
+import {GearSix} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import UserPreferencesForm from "@/components/UserPreferencesForm";
 export default function PreferencesPage() {
@@ -65,7 +65,7 @@ export default function PreferencesPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="flex items-center gap-3">
-          <Settings2 className="size-6 text-amber-600" />
+          <GearSix weight="duotone" className="size-6 text-amber-600" />
           <div>
             <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
             <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
@@ -85,7 +85,7 @@ export default function PreferencesPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="flex items-center gap-3">
-          <Settings2 className="size-6 text-amber-600" />
+          <GearSix weight="duotone" className="size-6 text-amber-600" />
           <div>
             <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
             <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
@@ -107,7 +107,7 @@ export default function PreferencesPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="flex items-center gap-3">
-        <Settings2 className="size-6 text-amber-600" />
+        <GearSix weight="duotone" className="size-6 text-amber-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
           <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>

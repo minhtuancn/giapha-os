@@ -8,7 +8,7 @@ import {
   DetailBreadcrumb
 } from "@/components/detail";
 import { formatDateTime } from "@/utils/format";
-import { Mail, GitBranch, User, Calendar, Key, Clock } from "lucide-react";
+import {Envelope, GitBranch, User, CalendarDots, Key, Clock} from "@phosphor-icons/react"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -106,28 +106,28 @@ export default async function InvitationDetailPage({
       <div className="space-y-6">
         <DetailSection
           title={t("invitationInfo")}
-          icon={<Mail className="w-5 h-5" />}
+          icon={<Envelope weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("invitedEmail")}
               value={invitation.email}
-              icon={<Mail className="w-4 h-4" />}
+              icon={<Envelope weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("grantedRole")}
               value={roleLabels[invitation.role] || invitation.role}
-              icon={<User className="w-4 h-4" />}
+              icon={<User weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("invitedBranch")}
               value={
                 invitation.branch_id ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/branches/${invitation.branch_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
-                    <GitBranch className="w-4 h-4" />
+                    <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("viewBranch")}
                   </Link>
                 ) : (
@@ -138,7 +138,7 @@ export default async function InvitationDetailPage({
             <DetailField
               label={t("usageCount")}
               value={`${invitation.uses_count} / ${invitation.max_uses}`}
-              icon={<User className="w-4 h-4" />}
+              icon={<User weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("expirationDate")}
@@ -151,13 +151,13 @@ export default async function InvitationDetailPage({
                   <span className="text-stone-400 italic">{t("unlimited")}</span>
                 )
               }
-              icon={<Clock className="w-4 h-4" />}
+              icon={<Clock weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("sender")}
               value={
                 invitation.invited_by ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/users/${invitation.invited_by}`}
                     className="text-indigo-600 hover:underline"
                   >
@@ -173,7 +173,7 @@ export default async function InvitationDetailPage({
 
         <DetailSection
           title={t("tokenConnection")}
-          icon={<Key className="w-5 h-5" />}
+          icon={<Key weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
@@ -202,7 +202,7 @@ export default async function InvitationDetailPage({
 
         <DetailSection
           title={t("systemInfo")}
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Baby, Calendar, Heart, Search, Skull, X } from "lucide-react";
+import {Baby, CalendarDots, Heart, MagnifyingGlass, Skull, X} from "@phosphor-icons/react"
 
 export interface TimelineEvent {
   year: number;
@@ -61,13 +61,13 @@ function EventIcon({ type }: { type: TimelineEvent["type"] }) {
   const cls = `size-3.5 ${TYPE_TEXT[type]}`;
   switch (type) {
     case "birth":
-      return <Baby className={cls} />;
+      return <Baby weight="duotone" className={cls} />;
     case "death":
-      return <Skull className={cls} />;
+      return <Skull weight="duotone" className={cls} />;
     case "marriage":
-      return <Heart className={cls} />;
+      return <Heart weight="duotone" className={cls} />;
     default:
-      return <Calendar className={cls} />;
+      return <CalendarDots weight="duotone" className={cls} />;
   }
 }
 
@@ -125,7 +125,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
             {t("search")}
           </label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
+            <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
             <input
               type="text"
               value={searchQuery}
@@ -196,7 +196,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
       {/* Timeline */}
       {grouped.length === 0 ? (
         <div className="py-20 text-center text-stone-400">
-          <Calendar className="size-12 mx-auto mb-3 opacity-30" />
+          <CalendarDots weight="duotone" className="size-12 mx-auto mb-3 opacity-30" />
           <p className="text-base font-medium">{t("noEvents")}</p>
           {hasActiveFilters && (
             <button
@@ -273,7 +273,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
 
                           <div className="mt-1.5">
                             {event.personId ? (
-                              <Link
+                              <Link weight="duotone"
                                 href={`/dashboard/members/${event.personId}`}
                                 className={`font-semibold text-sm hover:underline ${TYPE_TEXT[event.type]}`}
                               >

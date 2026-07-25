@@ -1,7 +1,7 @@
 "use client";
 
 import { apiClient } from "@/utils/api/client";
-import { Bot, CheckCircle2, Eye, EyeOff, Loader2, Save, TestTube2 } from "lucide-react";
+import {Robot, CheckCircle, Eye, EyeSlash, CircleNotch, FloppyDisk, TestTube} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -105,7 +105,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
     <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
       <div className="flex items-center gap-3 mb-6">
         <div className="size-10 rounded-xl bg-violet-50 dark:bg-violet-900/30 flex items-center justify-center">
-          <Bot className="size-5 text-violet-600" />
+          <Robot weight="duotone" className="size-5 text-violet-600" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-stone-800 dark:text-stone-100">
@@ -185,7 +185,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
               className="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-stone-600"
               aria-label={showKey ? t("aiChat.apiKey.hide") : t("aiChat.apiKey.show")}
             >
-              {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              {showKey ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
             </button>
           </div>
         </div>
@@ -215,7 +215,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             disabled={saving}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 transition-colors disabled:opacity-50"
           >
-            {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+            {saving ? <CircleNotch className="size-4 animate-spin" /> : <FloppyDisk weight="duotone" className="size-4" />}
             {t("aiChat.actions.save")}
           </button>
           <button
@@ -223,15 +223,15 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             disabled={testing || saving}
             className="flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 dark:border-stone-600 text-stone-600 dark:text-stone-300 text-sm font-medium hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors disabled:opacity-50"
           >
-            {testing ? <Loader2 className="size-4 animate-spin" /> : <TestTube2 className="size-4" />}
+            {testing ? <CircleNotch className="size-4 animate-spin" /> : <TestTube weight="duotone" className="size-4" />}
             {t("aiChat.actions.testConnection")}
           </button>
-          {success && <CheckCircle2 className="size-5 text-emerald-500" />}
+          {success && <CheckCircle weight="duotone" className="size-5 text-emerald-500" />}
         </div>
 
         {testResult === "ok" && (
           <p className="text-sm text-emerald-600 flex items-center gap-1.5">
-            <CheckCircle2 className="size-4" /> {t("aiChat.success.connection")}
+            <CheckCircle weight="duotone" className="size-4" /> {t("aiChat.success.connection")}
           </p>
         )}
         {testResult === "fail" && (

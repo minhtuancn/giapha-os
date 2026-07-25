@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Globe } from "lucide-react";
+import {Globe} from "@phosphor-icons/react"
 import { useEffect, useId, useRef, useState } from "react";
 import { locales, resolveLocale, type Locale } from "@/i18n/routing";
 
@@ -74,7 +74,7 @@ export default function LanguageSwitcher() {
         aria-controls={menuId}
         aria-expanded={open}
       >
-        <Globe className="size-4 shrink-0" aria-hidden="true" />
+        <Globe weight="duotone" className="size-4 shrink-0" aria-hidden="true" />
         <span className="text-xs">{LOCALE_LABELS[current]}</span>
       </button>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { saveResendEmailSettings } from "@/app/dashboard/settings/actions";
-import { Check, KeyRound, Loader2, Mail, Send, X } from "lucide-react";
+import {Check, LockKey, CircleNotch, Envelope, PaperPlane, X} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
@@ -66,7 +66,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
         <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
-          <Mail className="size-4" />
+          <Envelope weight="duotone" className="size-4" />
         </div>
         <div>
           <h3 className="font-semibold text-stone-800 dark:text-stone-100 text-sm">{t("resend.title")}</h3>
@@ -80,7 +80,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
         {/* API Key */}
         <div>
           <label className="block text-xs font-semibold text-stone-600 mb-1.5 flex items-center gap-1.5">
-            <KeyRound className="size-3.5" />
+            <LockKey weight="duotone" className="size-3.5" />
             {t("resend.apiKey")}
           </label>
           <div className="relative">
@@ -111,7 +111,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
         {/* Notification email */}
         <div>
           <label className="block text-xs font-semibold text-stone-600 mb-1.5 flex items-center gap-1.5">
-            <Mail className="size-3.5" />
+            <Envelope weight="duotone" className="size-3.5" />
             {t("resend.notificationEmail")}
           </label>
           <input
@@ -145,7 +145,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
             disabled={saving}
             className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors"
           >
-            {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
+            {saving ? <CircleNotch className="size-4 animate-spin" /> : <Check className="size-4" />}
             {t("resend.saveSettings")}
           </button>
           <button
@@ -153,7 +153,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
             disabled={testing || !apiKey || !email}
             className="flex items-center gap-2 px-4 py-2 border border-stone-200 dark:border-stone-700 hover:border-stone-300 disabled:opacity-40 text-stone-700 dark:text-stone-200 rounded-xl text-sm font-medium transition-colors"
           >
-            {testing ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+            {testing ? <CircleNotch className="size-4 animate-spin" /> : <PaperPlane weight="duotone" className="size-4" />}
             {t("resend.sendTest")}
           </button>
         </div>

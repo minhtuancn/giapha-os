@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { apiClient } from "@/utils/api/client";
 import TimelineList, { TimelineEvent } from "@/components/TimelineList";
 import ActivityFeed from "@/components/ActivityFeed";
-import { GitCommitVertical } from "lucide-react";
+import {GitCommit} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import type { ActivityFeedItem } from "@/types";
 
@@ -150,7 +150,7 @@ export default function TimelinePage() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="title flex items-center gap-2">
-            <GitCommitVertical className="size-6 text-stone-600" />
+            <GitCommit weight="duotone" className="size-6 text-stone-600" />
             {t("title")}
           </h1>
           <p className="text-stone-500 mt-2 text-sm sm:text-base">

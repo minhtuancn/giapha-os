@@ -1,7 +1,7 @@
 "use client";
 
 import type { GraveEvent, GraveEventType } from "@/types";
-import { Trash2, Plus } from "lucide-react";
+import {Trash, Plus} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 
 const EVENT_CONFIG: Record<GraveEventType, { emoji: string }> = {
@@ -85,7 +85,7 @@ export default function GraveTimeline({
                     className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all flex-shrink-0"
                     title={t("deleteEvent")}
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash weight="duotone" className="size-3.5" />
                   </button>
                 )}
               </div>

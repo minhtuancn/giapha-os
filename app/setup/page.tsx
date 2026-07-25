@@ -1,7 +1,7 @@
 import Footer from "@/components/Footer";
 import { checkMigrationStatus } from "@/utils/checkMigrations";
 import { promises as fs } from "fs";
-import { ArrowLeft, CheckCircle2, Database, Download, ExternalLink, LogIn, Play, XCircle } from "lucide-react";
+import {ArrowLeft, CheckCircle, Database, Download, ArrowSquareOut, SignIn, Play, XCircle} from "@phosphor-icons/react"
 import Link from "next/link";
 import path from "path";
 import { getTranslations } from "next-intl/server";
@@ -46,7 +46,7 @@ export default async function SetupPage() {
         <div className="w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-stone-200 dark:border-stone-700 relative overflow-hidden mb-6">
           {!allInstalled && (
             <div className="flex items-start gap-3 px-5 py-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm mb-6">
-              <XCircle className="size-5 text-red-500 shrink-0 mt-0.5" />
+              <XCircle weight="duotone" className="size-5 text-red-500 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">{t("databaseNotReady")}</p>
                 <p className="mt-0.5 font-normal text-red-700">
@@ -63,11 +63,11 @@ export default async function SetupPage() {
           {allInstalled && (
             <div className="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800 text-sm mb-6">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="size-5 text-teal-600 shrink-0" />
+                <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0" />
                 <p className="font-semibold">{t("databaseReady")}</p>
               </div>
-              <Link href="/login" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm whitespace-nowrap transition-colors">
-                <LogIn className="size-4" />
+              <Link weight="duotone" href="/login" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm whitespace-nowrap transition-colors">
+                <SignIn weight="duotone" className="size-4" />
                 {t("login")}
               </Link>
             </div>
@@ -75,7 +75,7 @@ export default async function SetupPage() {
 
           <div className="flex items-start gap-4 mb-6">
             <div className="p-4 bg-indigo-50 text-indigo-600 rounded-2xl shrink-0">
-              <Database className="size-8" />
+              <Database weight="duotone" className="size-8" />
             </div>
             <div className="min-w-0">
               <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
@@ -96,9 +96,9 @@ export default async function SetupPage() {
             }`}
           >
             {allInstalled ? (
-              <CheckCircle2 className="size-5 text-teal-600 shrink-0" />
+              <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0" />
             ) : (
-              <XCircle className="size-5 text-amber-500 shrink-0" />
+              <XCircle weight="duotone" className="size-5 text-amber-500 shrink-0" />
             )}
             <span>
               {t("tablesCreated", { installed: installedCount, total: migrations.length })}
@@ -120,9 +120,9 @@ export default async function SetupPage() {
                 }`}
               >
                 {m.exists ? (
-                  <CheckCircle2 className="size-5 text-teal-500 shrink-0 mt-0.5" />
+                  <CheckCircle weight="duotone" className="size-5 text-teal-500 shrink-0 mt-0.5" />
                 ) : (
-                  <XCircle className="size-5 text-amber-400 shrink-0 mt-0.5" />
+                  <XCircle weight="duotone" className="size-5 text-amber-400 shrink-0 mt-0.5" />
                 )}
                 <div className="min-w-0">
                   <p className="font-semibold text-stone-800 text-sm leading-tight">
@@ -150,7 +150,7 @@ export default async function SetupPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <h3 className="font-semibold text-stone-800 flex items-center gap-2">
-                  <Play className="size-4 text-amber-500" />
+                  <Play weight="duotone" className="size-4 text-amber-500" />
                   {t("missingSqlTitle")}
                 </h3>
                 <CopyButton content={missingSql} />
@@ -182,7 +182,7 @@ export default async function SetupPage() {
                     rel="noopener noreferrer"
                     className="text-amber-600 font-semibold hover:underline inline-flex items-center gap-1"
                   >
-                    Supabase SQL Editor <ExternalLink className="size-3 inline" />
+                    Supabase SQL Editor <ArrowSquareOut weight="duotone" className="size-3 inline" />
                   </a>
                   {" "}{t("openStepAfter")}
                 </li>
@@ -227,11 +227,11 @@ export default async function SetupPage() {
         </div>
       </div>
 
-      <Link
+      <Link weight="duotone"
         href="/login"
         className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft weight="duotone" className="size-4" />
         {t("backToLogin")}
       </Link>
 

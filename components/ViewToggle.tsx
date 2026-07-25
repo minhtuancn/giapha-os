@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CircleDot, List, ListTree, Network } from "lucide-react";
+import {CircleDotted, List, TreeStructure, Graph} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useDashboard } from "./DashboardContext";
 
@@ -15,22 +15,22 @@ export default function ViewToggle() {
     {
       id: "list",
       label: t("list"),
-      icon: <List className="size-6 sm:size-4" />,
+      icon: <List weight="duotone" className="size-6 sm:size-4" />,
     },
     {
       id: "tree",
       label: t("tree"),
-      icon: <Network className="size-6 sm:size-4" />,
+      icon: <Graph weight="duotone" className="size-6 sm:size-4" />,
     },
     {
       id: "mindmap",
       label: t("mindmap"),
-      icon: <ListTree className="size-6 sm:size-4" />,
+      icon: <TreeStructure weight="duotone" className="size-6 sm:size-4" />,
     },
     {
       id: "bubble",
       label: t("bubble"),
-      icon: <CircleDot className="size-6 sm:size-4" />,
+      icon: <CircleDotted weight="duotone" className="size-6 sm:size-4" />,
     },
   ] as const;
 

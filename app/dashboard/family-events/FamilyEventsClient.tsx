@@ -7,15 +7,15 @@ import {
   updateFamilyEvent,
 } from "./actions";
 import {
-  Calendar,
-  ChevronDown,
-  ChevronUp,
-  Edit2,
+  CalendarDots,
+  CaretDown,
+  CaretUp,
+  PencilSimple,
   MapPin,
   Plus,
-  Trash2,
+  Trash,
   X,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -295,7 +295,7 @@ export default function FamilyEventsClient({
       {/* Events list */}
       {events.length === 0 ? (
         <div className="text-center py-16 text-stone-400">
-          <Calendar className="size-12 mx-auto mb-3 opacity-30" />
+          <CalendarDots weight="duotone" className="size-12 mx-auto mb-3 opacity-30" />
           <p className="font-medium">{t("empty")}</p>
           {isAdmin && (
             <p className="text-sm mt-1">{t("emptyHint")}</p>
@@ -322,12 +322,12 @@ export default function FamilyEventsClient({
                     <p className="font-semibold text-stone-800 truncate">{evt.title}</p>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
                       <span className="flex items-center gap-1 text-xs text-stone-500">
-                        <Calendar className="size-3" />
+                        <CalendarDots weight="duotone" className="size-3" />
                         {new Date(evt.event_date).toLocaleDateString(locale)}
                       </span>
                       {evt.location && (
                         <span className="flex items-center gap-1 text-xs text-stone-500">
-                          <MapPin className="size-3" />
+                          <MapPin weight="duotone" className="size-3" />
                           {evt.location}
                         </span>
                       )}
@@ -340,21 +340,21 @@ export default function FamilyEventsClient({
                           onClick={(e) => { e.stopPropagation(); openEdit(evt); }}
                           className="p-1.5 rounded-lg hover:bg-amber-50 text-stone-400 hover:text-amber-600 transition-colors"
                         >
-                          <Edit2 className="size-3.5" />
+                          <PencilSimple weight="duotone" className="size-3.5" />
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); handleDelete(evt.id); }}
                           disabled={deletingId === evt.id}
                           className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50"
                         >
-                          <Trash2 className="size-3.5" />
+                          <Trash weight="duotone" className="size-3.5" />
                         </button>
                       </>
                     )}
                     {isExpanded ? (
-                      <ChevronUp className="size-4 text-stone-400" />
+                      <CaretUp weight="duotone" className="size-4 text-stone-400" />
                     ) : (
-                      <ChevronDown className="size-4 text-stone-400" />
+                      <CaretDown weight="duotone" className="size-4 text-stone-400" />
                     )}
                   </div>
                 </div>

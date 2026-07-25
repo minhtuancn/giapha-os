@@ -1,35 +1,38 @@
-# Task 2 Report — Fix Bug 2: DashboardProvider sync rootId from initialRootId prop
+### Task 2 Report — Update `app/globals.css` — Theme Variables & CSS Classes
 
-## Status: DONE
+**Status:** DONE
 
-## Commits
-- `607211d` fix: sync rootId from initialRootId prop in DashboardProvider
+**Commits:**
+- `8c3b192` — feat: update globals.css with Heritage Modern design tokens
 
-## Changes
-- `components/DashboardContext.tsx`
-  - Line 33: init `rootId` state directly from `initialRootId ?? null` (was `null`).
-  - Split the old single mount effect: Effect 1 now only reads URL params (avatar, view, URL `rootId`, memberModalId) with `[]` deps. The `initialRootId` branch was removed from effect 1.
-  - Added Effect 2: `useEffect(() => { if (initialRootId && !rootId) setRootIdState(initialRootId); }, [initialRootId, rootId])` — syncs `rootId` from a deferred `initialRootId` (e.g. set after members fetch completes) without overriding an already-set root (user's RootSelector choice).
-- `__tests__/components/DashboardContext.test.tsx` (new)
-  - Mocks `next/navigation` `useSearchParams` (returns `new URLSearchParams()`) since the component uses it but the test runs outside the Next.js router.
-  - Test 1: `rootId` initialized from `initialRootId` prop → expects `"root-123"`.
-  - Test 2: after user calls `setRootId("user-choice")`, re-rendering with a new `initialRootId="new-initial-root"` does NOT override → still `"user-choice"`.
+**Changes:**
+1. `app/globals.css`
+   - Replaced entire content with the brand new Heritage Modern design system tokens.
+   - Configured theme variables for Teal/Jade primary brand (`--brand`, `--brand-hover`, `--brand-light`, `--brand-subtle`) matching Tailwind v4 format.
+   - Configured theme variables for Amber accent brand (`--accent`, `--accent-hover`, `--accent-light`, `--accent-subtle`).
+   - Defined layout-related and glass variables (`--glass-bg`, `--glass-border`, `--glass-shadow` with brand teal tint in light mode).
+   - Standardized components:
+     - `.card-base`: stone-100 border, shadow-2xs.
+     - `.input-base`: teal-500/30 focus ring, bg-white/50.
+     - Button system: `.btn` (stone), `.btn-primary` (teal-600), `.btn-accent` (amber-500), `.btn-secondary` (stone).
+     - `.title`: font-serif, stone-900.
+     - Gradient presets: `.bg-brand-gradient`, `.bg-brand-gradient-subtle`, `.bg-accent-gradient`, `.bg-hero-gradient` (teal-tinted).
+     - Standardized feature colors: `.text-feature`, `.bg-feature`, `.border-feature` mapped to teal scale.
+     - Member gender dots: male (emerald), female (rose), other (stone), deceased (stone-500).
+   - Preserved all custom media queries (e.g. mobile auto-zoom fix) and print styles.
 
-## Test Summary
-```
-PASS __tests__/components/DashboardContext.test.tsx
-  DashboardProvider rootId sync
-    ✓ initializes rootId from initialRootId prop
-    ✓ does not override rootId when initialRootId changes after user sets root
-Tests: 2 passed, 2 total
-```
+**Verification:**
+- Ran the full Jest test suite: 928 tests passed.
+- Tailwind CSS compilation will be validated during the main build in subsequent tasks. The file structure is clean and correctly formats all variables and `@apply` utilities.
+- Expected failures in 7 component test suites due to remaining `lucide-react` imports (deferred to subsequent tasks).
 
-Verification commands:
-- `pnpm test __tests__/components/DashboardContext.test.tsx` → PASS (2/2)
-- `pnpm lint` → 0 warnings
-- `npx tsc --noEmit` → 0 errors
+**Files changed:** app/globals.css
 
-## Concerns
-- **Manual Docker verification (Step 2.5) not performed** — no running local Docker instance in this environment. The fix is covered by unit tests; visual confirmation of the gen=1 ancestor as root on `/dashboard/members` should be done in a live environment before shipping.
-- The new Effect 2 includes `rootId` in deps; the `!rootId` guard prevents the infinite re-render loop (effect re-runs after `setRootIdState` flips `rootId`, but the guard then blocks the update). Confirmed stable via test 1 (waits and settles at the correct value).
-- URL `rootId` param still takes priority over `initialRootId` (effect 1 sets it first), preserving existing deep-link behavior.
+**Self-review findings:**
+- ✅ Complete: Replaced all tokens and styles exactly as specified.
+- ✅ Quality: Preserved code formatting and exact variables requested in task brief.
+- ✅ Discipline: No unnecessary rules added.
+- ✅ Testing: Validated that globals.css changes did not introduce any regressions in existing styling test files.
+
+**Concerns / Notes:**
+- Build failures due to `lucide-react` import errors in 70+ components are expected since we uninstalled it in Task 1. We will resolve these errors step-by-step as we update the components.

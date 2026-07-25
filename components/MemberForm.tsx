@@ -7,23 +7,22 @@ import { getClientStorage } from "@/lib/storage/client";
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import {
-  AlertCircle,
-  AlertTriangle,
-  BookOpen,
+  Warning,
+  BookOpenText,
   Briefcase,
   Cross,
-  ExternalLink,
+  ArrowSquareOut,
   Eye,
-  Image as ImageIcon,
-  Loader2,
+  Images,
+  CircleNotch,
   Lock,
   MapPin,
   Phone,
-  Settings2,
-  Star,
-  Trash2,
+  GearSix,
+  StarFourPoint,
+  Trash,
   User,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -438,7 +437,7 @@ export default function MemberForm({
         className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
-          <User className="size-5 text-amber-600" />
+          <User weight="duotone" className="size-5 text-amber-600" />
           {t("generalInformation")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -458,20 +457,20 @@ export default function MemberForm({
             />
             {checkingDuplicates && (
               <p className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-400">
-                <Loader2 className="size-3 animate-spin" />
+                <CircleNotch className="size-3 animate-spin" />
                 {t("checkingDuplicates")}
               </p>
             )}
             {!checkingDuplicates && duplicates.length > 0 && (
               <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
                 <p className="flex items-center gap-1.5 font-semibold text-amber-800 mb-2">
-                  <AlertTriangle className="size-4 shrink-0" />
+                  <Warning weight="duotone" className="size-4 shrink-0" />
                   {t("possibleDuplicates", { count: duplicates.length })}
                 </p>
                 <ul className="space-y-1.5">
                   {duplicates.map((d) => (
                     <li key={d.id} className="flex items-center gap-2 text-amber-900">
-                      <User className="size-3.5 shrink-0 text-amber-600" />
+                      <User weight="duotone" className="size-3.5 shrink-0 text-amber-600" />
                       <span className="flex-1 truncate">
                         {d.full_name}
                         {d.birth_year ? ` (${d.birth_year})` : ""}
@@ -483,7 +482,7 @@ export default function MemberForm({
                         className="shrink-0 text-amber-600 hover:text-amber-800"
                         title={t("viewDetails")}
                       >
-                        <ExternalLink className="size-3.5" />
+                        <ArrowSquareOut weight="duotone" className="size-3.5" />
                       </a>
                     </li>
                   ))}
@@ -521,7 +520,7 @@ export default function MemberForm({
                 <option value="other">{memberT("other")}</option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-stone-500">
-                <Settings2 className="size-4" />
+                <GearSix weight="duotone" className="size-4" />
               </div>
             </div>
           </div>
@@ -577,7 +576,7 @@ export default function MemberForm({
               className={inputClasses}
             />
             <p className="mt-1.5 text-xs text-stone-400 flex items-center gap-1">
-              <AlertCircle className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
+              <Warning weight="duotone" className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
             </p>
           </div>
 
@@ -596,7 +595,7 @@ export default function MemberForm({
               className={inputClasses}
             />
             <p className="mt-1.5 text-xs text-stone-400 flex items-center gap-1">
-              <AlertCircle className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
+              <Warning weight="duotone" className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
             </p>
           </div>
 
@@ -646,7 +645,7 @@ export default function MemberForm({
                       type="button"
                       className="flex items-center gap-2 text-sm font-medium px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200/50 hover:bg-amber-100 hover:border-amber-300 transition-colors rounded-lg"
                     >
-                      <ImageIcon className="size-4" />
+                      <Images weight="duotone" className="size-4" />
                       {t("chooseNewAvatar")}
                     </button>
                   </div>
@@ -688,13 +687,13 @@ export default function MemberForm({
                       }}
                       className="flex items-center gap-2 text-sm text-rose-600 hover:text-rose-700 font-medium px-4 py-2 border border-rose-200 rounded-lg bg-rose-50 hover:bg-rose-100 transition-colors"
                     >
-                      <Trash2 className="size-4" />
+                      <Trash weight="duotone" className="size-4" />
                       {t("removeAvatar")}
                     </button>
                   )}
                 </div>
                 <p className="mt-2.5 text-xs text-stone-500 flex items-center gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5 text-stone-400" />
+                  <Warning weight="duotone" className="w-3.5 h-3.5 text-stone-400" />
                   {t("avatarHint")}
                 </p>
               </div>
@@ -923,7 +922,7 @@ export default function MemberForm({
         className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
-          <BookOpen className="size-5 text-amber-600" />
+          <BookOpenText weight="duotone" className="size-5 text-amber-600" />
           {t("extendedProfile")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -954,7 +953,7 @@ export default function MemberForm({
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              <span className="flex items-center gap-1.5"><Cross className="size-3.5" />{memberT("religion")}</span>
+              <span className="flex items-center gap-1.5"><Cross weight="duotone" className="size-3.5" />{memberT("religion")}</span>
             </label>
             <div className="relative">
               <select
@@ -991,7 +990,7 @@ export default function MemberForm({
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              <span className="flex items-center gap-1.5"><Star className="size-3.5" />{memberT("religiousTitle")}</span>
+              <span className="flex items-center gap-1.5"><StarFourPoint weight="duotone" className="size-3.5" />{memberT("religiousTitle")}</span>
             </label>
             <input
               type="text"
@@ -1004,7 +1003,7 @@ export default function MemberForm({
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">
-              <span className="flex items-center gap-1.5"><Briefcase className="size-3.5" />{memberT("civilTitle")}</span>
+              <span className="flex items-center gap-1.5"><Briefcase weight="duotone" className="size-3.5" />{memberT("civilTitle")}</span>
             </label>
             <input
               type="text"
@@ -1216,11 +1215,11 @@ export default function MemberForm({
           className="bg-linear-to-br from-amber-50/80 to-stone-50/80 p-5 sm:p-8 rounded-2xl border border-amber-200/50 shadow-sm relative overflow-hidden"
         >
           {/* Decorative Background Icon */}
-          <Lock className="absolute -right-6 -bottom-6 w-32 h-32 text-amber-500/5 rotate-12" />
+          <Lock weight="duotone" className="absolute -right-6 -bottom-6 w-32 h-32 text-amber-500/5 rotate-12" />
 
           <h3 className="text-lg sm:text-xl font-serif font-bold text-amber-900 mb-6 border-b border-amber-200/50 pb-4 flex items-center gap-2 relative z-10">
             <span className="p-1.5 bg-amber-100/80 text-amber-700 rounded-lg shadow-xs">
-              <Lock className="size-4" />
+              <Lock weight="duotone" className="size-4" />
             </span>
             <span>{t("privateInformation")}</span>
             <span className="text-[10px] ml-auto sm:ml-2 font-bold bg-amber-200/80 text-amber-800 uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs border border-amber-300/60">
@@ -1230,7 +1229,7 @@ export default function MemberForm({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
             <div>
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                <Phone className="size-4" /> {memberT("phone")}
+                <Phone weight="duotone" className="size-4" /> {memberT("phone")}
               </label>
               <input
                 type="tel"
@@ -1242,7 +1241,7 @@ export default function MemberForm({
               />
               {isDeceased && (
                 <p className="text-[11px] font-medium text-rose-500 mt-1.5 flex items-center gap-1">
-                  <AlertCircle className="size-3" />
+                  <Warning weight="duotone" className="size-3" />
                   {t("memberForm.deceasedPhoneDisabled")}
                 </p>
               )}
@@ -1250,7 +1249,7 @@ export default function MemberForm({
 
             <div>
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                <Briefcase className="size-4" /> {memberT("occupation")}
+                <Briefcase weight="duotone" className="size-4" /> {memberT("occupation")}
               </label>
               <input
                 type="text"
@@ -1263,7 +1262,7 @@ export default function MemberForm({
 
             <div className="md:col-span-2">
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                <MapPin className="size-4" /> {memberT("residence")}
+                <MapPin weight="duotone" className="size-4" /> {memberT("residence")}
               </label>
               <input
                 type="text"
@@ -1296,7 +1295,7 @@ export default function MemberForm({
 
             <div className="md:col-span-2">
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                <Eye className="size-4" /> {t("publicVisibility")}
+                <Eye weight="duotone" className="size-4" /> {t("publicVisibility")}
               </label>
               <div className="relative">
                 <select
@@ -1312,7 +1311,7 @@ export default function MemberForm({
               </div>
               {isDeceased && (
                 <p className="text-[11px] font-medium text-amber-700 mt-1.5 flex items-center gap-1">
-                  <AlertCircle className="size-3" />
+                  <Warning weight="duotone" className="size-3" />
                   {t("deceasedAlwaysPublic")}
                 </p>
               )}
@@ -1321,7 +1320,7 @@ export default function MemberForm({
             {!isDeceased && (
               <div className="md:col-span-2">
                 <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                  <Lock className="size-4 text-amber-700" aria-hidden="true" /> {memberT("nationalId")}
+                  <Lock weight="duotone" className="size-4 text-amber-700" aria-hidden="true" /> {memberT("nationalId")}
                 </label>
                 <input
                   type="text"
@@ -1348,7 +1347,7 @@ export default function MemberForm({
             exit={{ opacity: 0, scale: 0.95 }}
             className="text-rose-700 text-sm font-medium bg-rose-50 border border-rose-200 p-4 rounded-xl flex items-start gap-3 shadow-sm"
           >
-            <AlertCircle className="size-5 shrink-0 mt-0.5" />
+            <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
             <p>{error}</p>
           </motion.div>
         )}
@@ -1369,7 +1368,7 @@ export default function MemberForm({
           {t("cancel")}
         </button>
         <button type="submit" disabled={loading} className="btn-primary">
-          {loading && <Loader2 className="size-4 animate-spin" />}
+          {loading && <CircleNotch className="size-4 animate-spin" />}
           {loading
             ? t("saving")
             : isEditing

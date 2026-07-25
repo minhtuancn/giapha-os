@@ -4,7 +4,7 @@ import {
   saveNotificationSettings,
   sendTestNotificationEmail,
 } from "@/app/dashboard/settings/actions";
-import { Bell, Loader2, Mail, Plus, Send, Trash2 } from "lucide-react";
+import {Bell, CircleNotch, Envelope, Plus, PaperPlane, Trash} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -100,7 +100,7 @@ export default function NotificationSettings({
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Bell className="size-4 text-stone-500 dark:text-stone-400" />
+            <Bell weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
             <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
               {t("emailTitle")}
             </h2>
@@ -177,7 +177,7 @@ export default function NotificationSettings({
                     key={email}
                     className="flex items-center gap-2 px-3 py-2 bg-stone-50 rounded-xl border border-stone-200 dark:border-stone-700"
                   >
-                    <Mail className="size-4 text-stone-400 shrink-0" />
+                    <Envelope weight="duotone" className="size-4 text-stone-400 shrink-0" />
                     <span className="flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
                       {email}
                     </span>
@@ -186,7 +186,7 @@ export default function NotificationSettings({
                       className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors text-stone-400 hover:text-red-500"
                       title={t("deleteRecipient")}
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash weight="duotone" className="size-3.5" />
                     </button>
                   </li>
                 ))}
@@ -238,7 +238,7 @@ export default function NotificationSettings({
               disabled={saving}
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-500 text-white hover:bg-amber-600 transition-colors disabled:opacity-50"
             >
-              {saving && <Loader2 className="size-4 animate-spin" />}
+              {saving && <CircleNotch className="size-4 animate-spin" />}
               {t("saveSettings")}
             </button>
 
@@ -248,9 +248,9 @@ export default function NotificationSettings({
               className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
             >
               {testing ? (
-                <Loader2 className="size-4 animate-spin" />
+                <CircleNotch className="size-4 animate-spin" />
               ) : (
-                <Send className="size-4" />
+                <PaperPlane weight="duotone" className="size-4" />
               )}
               {t("sendTestEmail")}
             </button>

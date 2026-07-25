@@ -3,7 +3,7 @@ import MemberDetailContent from "@/components/MemberDetailContent";
 import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import { UserPlus } from "lucide-react";
+import {UserPlus} from "@phosphor-icons/react"
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -114,12 +114,12 @@ export default async function MemberDetailPage({ params }: PageProps) {
         actions={
           canEdit ? (
             <>
-              <Link
+              <Link weight="duotone"
                 href={`/dashboard/members/new?parent=${id}`}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md hover:bg-amber-100 font-medium text-sm transition-colors shadow-xs"
                 title="Thêm con của thành viên này"
               >
-                <UserPlus className="size-4" />
+                <UserPlus weight="duotone" className="size-4" />
                 <span className="hidden sm:inline">Thêm con</span>
               </Link>
               <DeleteMemberButton memberId={id} />

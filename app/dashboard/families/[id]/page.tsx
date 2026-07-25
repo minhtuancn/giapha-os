@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { Users, Globe, Info, Calendar, Tag, User, Shield } from "lucide-react";
+import {UsersThree, Globe, Info, CalendarDots, Tag, User, Shield} from "@phosphor-icons/react"
 import Link from "next/link";
 
 export default async function FamilyDetailPage({
@@ -124,18 +124,18 @@ export default async function FamilyDetailPage({
       <div className="space-y-6">
         <DetailSection
           title="Thông tin dòng họ"
-          icon={<Info className="w-5 h-5" />}
+          icon={<Info weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label="Tên dòng họ"
               value={family.name}
-              icon={<Users className="w-4 h-4" />}
+              icon={<UsersThree weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Slug URL"
               value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{family.slug}</code>}
-              icon={<Tag className="w-4 h-4" />}
+              icon={<Tag weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Mô tả"
@@ -149,31 +149,31 @@ export default async function FamilyDetailPage({
             <DetailField
               label="Số thành viên"
               value={`${memberCount} người`}
-              icon={<Users className="w-4 h-4" />}
+              icon={<UsersThree weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Trạng thái"
               value={statusLabels[family.status] || family.status}
-              icon={<Shield className="w-4 h-4" />}
+              icon={<Shield weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Phạm vi"
               value={family.is_public ? "Công khai - ai cũng có thể xem" : "Nội bộ - chỉ thành viên mới xem được"}
-              icon={<Globe className="w-4 h-4" />}
+              icon={<Globe weight="duotone" className="w-4 h-4" />}
             />
           </div>
         </DetailSection>
 
         <DetailSection
           title="Thông tin hệ thống"
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label="Người tạo"
               value={
                 family.created_by ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/users/${family.created_by}`}
                     className="text-indigo-600 hover:underline"
                   >
@@ -181,7 +181,7 @@ export default async function FamilyDetailPage({
                   </Link>
                 ) : null
               }
-              icon={<User className="w-4 h-4" />}
+              icon={<User weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Ngày tạo"

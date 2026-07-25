@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { History } from "lucide-react";
+import {ClockCounterClockwise} from "@phosphor-icons/react"
 import { getLocale, getTranslations } from "next-intl/server";
 
 const PAGE_SIZE = 25;
@@ -92,7 +92,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
         <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="title flex items-center gap-2">
-              <History className="size-6 text-stone-600" />
+              <ClockCounterClockwise weight="duotone" className="size-6 text-stone-600" />
               {t("title")}
             </h1>
             <p className="text-stone-500 mt-2 text-sm sm:text-base">
@@ -144,7 +144,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
             {t("filter")}
           </button>
           {(actionFilter || personFilter) && (
-            <Link
+            <Link weight="duotone"
               href="/dashboard/history"
               className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium rounded-lg transition-colors"
             >
@@ -157,7 +157,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
         <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
           {entries.length === 0 ? (
             <div className="py-20 text-center text-stone-400">
-              <History className="size-12 mx-auto mb-3 opacity-30" />
+              <ClockCounterClockwise weight="duotone" className="size-12 mx-auto mb-3 opacity-30" />
               <p className="text-base font-medium">{t("empty")}</p>
             </div>
           ) : (
@@ -179,7 +179,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                       <td className="px-4 py-3 font-medium text-stone-800">
                         {entry.person_name ? (
                           entry.person_id ? (
-                            <Link
+                            <Link weight="duotone"
                               href={`/dashboard/members/${entry.person_id}`}
                               className="text-amber-700 hover:underline"
                             >
@@ -257,7 +257,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
             </p>
             <div className="flex items-center gap-2">
               {page > 1 && (
-                <Link
+                <Link weight="duotone"
                   href={buildUrl({ page: page - 1 })}
                   className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
                 >
@@ -265,7 +265,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                 </Link>
               )}
               {page < totalPages && (
-                <Link
+                <Link weight="duotone"
                   href={buildUrl({ page: page + 1 })}
                   className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
                 >

@@ -3,7 +3,7 @@
 
 import { useState, useTransition } from 'react'
 import { upsertKinshipTerm, resetRegionTerms } from './actions'
-import { Save, Loader2, RotateCcw } from 'lucide-react'
+import {FloppyDisk, CircleNotch, ArrowCounterClockwise} from "@phosphor-icons/react"
 import type { KinshipRegion } from '@/types'
 import { useTranslations } from 'next-intl'
 
@@ -133,9 +133,9 @@ function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps
           className="flex items-center gap-1.5 text-sm text-stone-500 hover:text-red-600 disabled:opacity-50 transition-colors"
         >
           {isPending ? (
-            <Loader2 className="size-4 animate-spin" />
+            <CircleNotch className="size-4 animate-spin" />
           ) : (
-            <RotateCcw className="size-4" />
+            <ArrowCounterClockwise weight="duotone" className="size-4" />
           )}
           {t('kinshipTerms.reset')}
         </button>
@@ -187,9 +187,9 @@ function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps
                     aria-label={t('kinshipTerms.saveAria', { term: row.term_key })}
                   >
                     {saving === row.term_key ? (
-                      <Loader2 className="size-3.5 animate-spin" />
+                      <CircleNotch className="size-3.5 animate-spin" />
                     ) : (
-                      <Save className="size-3.5" />
+                      <FloppyDisk weight="duotone" className="size-3.5" />
                     )}
                     {t('kinshipTerms.save')}
                   </button>

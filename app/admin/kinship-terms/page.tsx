@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 // app/admin/kinship-terms/page.tsx
 import { getIsAdmin } from '@/utils/auth/queries'
 import { redirect } from 'next/navigation'
-import { Languages } from 'lucide-react'
+import {Translate} from "@phosphor-icons/react"
 import KinshipTermsClient from './KinshipTermsClient'
 import type { KinshipRegion } from '@/types'
 import type { KinshipTermRow } from './KinshipTermsClient'
@@ -42,7 +42,7 @@ export default async function KinshipTermsPage() {
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-teal-50">
-          <Languages className="size-5 text-teal-600" />
+          <Translate weight="duotone" className="size-5 text-teal-600" />
         </div>
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">

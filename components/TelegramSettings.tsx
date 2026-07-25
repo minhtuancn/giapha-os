@@ -7,7 +7,7 @@ import {
   testTelegramConnection,
   testZaloConnection,
 } from "@/app/dashboard/settings/telegram/actions";
-import { Bell, CheckCircle2, Send, XCircle } from "lucide-react";
+import {Bell, CheckCircle, PaperPlane, XCircle} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -140,7 +140,7 @@ export default function TelegramSettings({
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
       <div className="flex items-center gap-3 px-6 py-4 border-b border-stone-100">
         <div className="p-2 rounded-xl bg-blue-50 border border-blue-100 text-blue-600">
-          <Bell className="size-5" />
+          <Bell weight="duotone" className="size-5" />
         </div>
         <div>
           <h2 className="font-semibold text-stone-800 dark:text-stone-100">
@@ -229,12 +229,12 @@ export default function TelegramSettings({
 
           {tgStatus === "ok" && (
             <p className="flex items-center gap-1.5 text-sm text-emerald-600">
-              <CheckCircle2 className="size-4" /> {t("common.success")}
+              <CheckCircle weight="duotone" className="size-4" /> {t("common.success")}
             </p>
           )}
           {tgStatus === "error" && (
             <p className="flex items-center gap-1.5 text-sm text-red-600">
-              <XCircle className="size-4" /> {tgError}
+              <XCircle weight="duotone" className="size-4" /> {tgError}
             </p>
           )}
 
@@ -253,7 +253,7 @@ export default function TelegramSettings({
               disabled={testingTg || !tgToken || !tgChatId}
               className="flex items-center gap-1.5 px-4 py-1.5 text-sm border border-blue-300 text-blue-600 rounded-lg hover:bg-blue-50 disabled:opacity-40 transition-colors"
             >
-              <Send className="size-3.5" />
+              <PaperPlane weight="duotone" className="size-3.5" />
               {t(testingTg ? "telegram.sending" : "telegram.sendTest")}
             </button>
           </div>
@@ -306,12 +306,12 @@ export default function TelegramSettings({
 
           {zaloStatus === "ok" && (
             <p className="flex items-center gap-1.5 text-sm text-emerald-600">
-              <CheckCircle2 className="size-4" /> {t("common.success")}
+              <CheckCircle weight="duotone" className="size-4" /> {t("common.success")}
             </p>
           )}
           {zaloStatus === "error" && (
             <p className="flex items-center gap-1.5 text-sm text-red-600">
-              <XCircle className="size-4" /> {zaloError}
+              <XCircle weight="duotone" className="size-4" /> {zaloError}
             </p>
           )}
 
@@ -330,7 +330,7 @@ export default function TelegramSettings({
               disabled={testingZalo || !zaloUrl}
               className="flex items-center gap-1.5 px-4 py-1.5 text-sm border border-emerald-300 text-emerald-600 rounded-lg hover:bg-emerald-50 disabled:opacity-40 transition-colors"
             >
-              <Send className="size-3.5" />
+              <PaperPlane weight="duotone" className="size-3.5" />
               {t(testingZalo ? "telegram.sending" : "telegram.sendTest")}
             </button>
           </div>
@@ -390,7 +390,7 @@ export default function TelegramSettings({
             </button>
             {triggersStatus === "ok" && (
               <p className="flex items-center gap-1 text-sm text-emerald-600">
-                <CheckCircle2 className="size-4" /> {t("common.saved")}
+                <CheckCircle weight="duotone" className="size-4" /> {t("common.saved")}
               </p>
             )}
           </div>

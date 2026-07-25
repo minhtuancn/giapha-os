@@ -1,5 +1,5 @@
 import { ActivityFeedItem } from "@/types";
-import { Calendar, Flower2, UserPlus, Edit3, Star } from "lucide-react";
+import {CalendarDots, FlowerTulip, UserPlus, Pencil, StarFourPoint} from "@phosphor-icons/react"
 
 const ACTIVITY_ICONS: Record<string, React.ElementType> = {
   member_added: UserPlus,

@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync, formatLunarSync } from "@/utils/format";
-import { Calendar, User, GitBranch, MapPin, AlignLeft, Info } from "lucide-react";
+import {CalendarDots, User, GitBranch, MapPin, AlignLeft, Info} from "@phosphor-icons/react"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -93,39 +93,39 @@ export default async function CustomEventDetailPage({
       <div className="space-y-6">
         <DetailSection
           title={t("eventInfo")}
-          icon={<Info className="w-5 h-5" />}
+          icon={<Info weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("name")}
               value={event.name}
-              icon={<Calendar className="w-4 h-4" />}
+              icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("location")}
               value={event.location}
-              icon={<MapPin className="w-4 h-4" />}
+              icon={<MapPin weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("solarDate")}
               value={formattedEventDate}
-              icon={<Calendar className="w-4 h-4" />}
+              icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("lunarDate")}
               value={formattedLunarDate}
-              icon={<Calendar className="w-4 h-4" />}
+              icon={<CalendarDots weight="duotone" className="w-4 h-4" />}
               helpText={formattedLunarDate ? t("lunarFormat") : undefined}
             />
             <DetailField
               label={t("relatedPerson")}
               value={
                 event.person_id ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/members/${event.person_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
-                    <User className="w-4 h-4" />
+                    <User weight="duotone" className="w-4 h-4" />
                     {personName || t("viewMember")}
                   </Link>
                 ) : (
@@ -137,11 +137,11 @@ export default async function CustomEventDetailPage({
               label={t("branch")}
               value={
                 event.branch_id ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/branches/${event.branch_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
-                    <GitBranch className="w-4 h-4" />
+                    <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("viewBranch")}
                   </Link>
                 ) : (
@@ -152,7 +152,7 @@ export default async function CustomEventDetailPage({
             <DetailField
               label={t("details")}
               value={event.content}
-              icon={<AlignLeft className="w-4 h-4" />}
+              icon={<AlignLeft weight="duotone" className="w-4 h-4" />}
               colSpan={2}
             />
           </div>
@@ -160,7 +160,7 @@ export default async function CustomEventDetailPage({
 
         <DetailSection
           title={t("systemInfo")}
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField

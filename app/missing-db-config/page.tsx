@@ -2,7 +2,7 @@
 
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
-import { ArrowLeft, Database, Settings, Terminal } from "lucide-react";
+import {ArrowLeft, Database, Gear, Terminal} from "@phosphor-icons/react"
 import Link from "next/link";
 
 export default function MissingDBConfigPage() {
@@ -24,7 +24,7 @@ export default function MissingDBConfigPage() {
         >
           <div className="flex items-center gap-4 mb-6">
             <div className="p-4 bg-red-50 text-red-600 rounded-2xl">
-              <Database className="size-8" />
+              <Database weight="duotone" className="size-8" />
             </div>
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
@@ -40,7 +40,7 @@ export default function MissingDBConfigPage() {
           <div className="space-y-6">
             <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-2xl p-6">
               <h3 className="font-semibold text-stone-900 dark:text-stone-100 mb-4 flex items-center gap-2">
-                <Settings className="size-5 text-stone-500 dark:text-stone-400" />
+                <Gear weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />
                 Hướng dẫn khắc phục:
               </h3>
 
@@ -67,7 +67,7 @@ export default function MissingDBConfigPage() {
                 <li className="leading-relaxed">
                   Thêm cấu hình sau vào file:
                   <div className="mt-3 bg-stone-900 text-stone-100 p-4 rounded-xl flex items-start gap-3 overflow-x-auto text-sm font-mono">
-                    <Terminal className="size-5 text-stone-400 shrink-0 mt-0.5" />
+                    <Terminal weight="duotone" className="size-5 text-stone-400 shrink-0 mt-0.5" />
                     <pre>
                       <code>
                         {`NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
@@ -83,7 +83,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=your_supabase_anon_key`}
             </div>
 
             <div className="flex justify-center pt-2">
-              <Link
+              <Link weight="duotone"
                 href="/"
                 className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl transition-colors shadow-sm"
               >
@@ -94,11 +94,11 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=your_supabase_anon_key`}
         </motion.div>
       </div>
 
-      <Link
+      <Link weight="duotone"
         href="/"
         className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft weight="duotone" className="size-4" />
         Trang chủ
       </Link>
 

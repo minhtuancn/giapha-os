@@ -6,9 +6,17 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import type { ElementType } from 'react'
 import {
-  Users, GitMerge, CalendarDays, Map, Settings,
-  ArrowRight, Crown, Shield, Pencil, UserCheck
-} from 'lucide-react'
+  UsersThree,
+  GitMerge,
+  CalendarDays,
+  Map,
+  Gear,
+  ArrowRight,
+  Crown,
+  Shield,
+  Pencil,
+  UserCheck,
+} from "@phosphor-icons/react"
 import { getTranslations } from "next-intl/server";
 
 import { FamilyMemberRole } from '@/types'
@@ -84,7 +92,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
                   {roleLabels[membership.role]}
                 </span>
                 <span className="flex items-center gap-1 text-xs text-stone-400">
-                  <Users size={11} />
+                  <UsersThree weight="duotone" size={11} />
                   {memberCount ?? 0} thành viên
                 </span>
               </div>
@@ -112,7 +120,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-stone-800 dark:text-stone-100 text-sm flex items-center gap-1">
                   {item.label}
-                  <ArrowRight size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ArrowRight weight="duotone" size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <div className="text-xs text-stone-500 mt-0.5 line-clamp-2">{item.desc}</div>
               </div>
@@ -126,7 +134,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
               className="flex items-start gap-3 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-4 hover:border-red-300 hover:shadow-md transition-all group"
             >
               <div className="p-2 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                <Settings size={18} className="text-red-400" />
+                <Gear weight="duotone" size={18} className="text-red-400" />
               </div>
               <div>
                 <div className="font-medium text-stone-700 dark:text-stone-300 text-sm">Quản lý gia phả</div>

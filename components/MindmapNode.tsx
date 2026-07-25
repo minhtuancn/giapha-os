@@ -3,7 +3,7 @@
 import { Person, Relationship } from "@/types";
 import { formatDisplayDate } from "@/utils/dateHelpers";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import {CaretDown, CaretRight} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { memo, useState } from "react";
@@ -95,9 +95,9 @@ export const MindmapNode = memo(
                 aria-label={isExpanded ? t("collapse") : t("expand")}
               >
                 {isExpanded ? (
-                  <ChevronDown strokeWidth={2.5} className="w-3.5 h-3.5" />
+                  <CaretDown weight="duotone" strokeWidth={2.5} className="w-3.5 h-3.5" />
                 ) : (
-                  <ChevronRight strokeWidth={2.5} className="w-3.5 h-3.5" />
+                  <CaretRight weight="duotone" strokeWidth={2.5} className="w-3.5 h-3.5" />
                 )}
               </button>
             ) : (

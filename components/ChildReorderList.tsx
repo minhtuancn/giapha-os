@@ -19,7 +19,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Copy, GripVertical, Loader2 } from "lucide-react";
+import {CheckCircle, Copy, GripVertical, CircleNotch} from "@phosphor-icons/react"
 import Image from "next/image";
 import { useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
@@ -65,7 +65,7 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
         className="cursor-grab active:cursor-grabbing text-stone-300 hover:text-stone-500 touch-none flex items-center"
         aria-label={dragHandleLabel}
       >
-        <GripVertical className="size-4" />
+        <GripVertical weight="duotone" className="size-4" />
       </button>
 
       {/* Order badge */}
@@ -181,7 +181,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs text-stone-500 flex items-center gap-1.5">
-          <GripVertical className="size-3.5" />
+          <GripVertical weight="duotone" className="size-3.5" />
           {t("description")}
         </p>
         {hasChanged && (
@@ -191,9 +191,9 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium hover:bg-amber-100 transition-colors disabled:opacity-50"
           >
             {saving ? (
-              <Loader2 className="size-3.5 animate-spin" />
+              <CircleNotch className="size-3.5 animate-spin" />
             ) : saved ? (
-              <CheckCircle2 className="size-3.5 text-emerald-600" />
+              <CheckCircle weight="duotone" className="size-3.5 text-emerald-600" />
             ) : (
               <Copy className="size-3.5" />
             )}

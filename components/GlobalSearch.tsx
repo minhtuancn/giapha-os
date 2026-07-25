@@ -2,7 +2,7 @@
 
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Loader2, Search, User, X } from "lucide-react";
+import {CircleNotch, MagnifyingGlass, User, X} from "@phosphor-icons/react"
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -141,7 +141,7 @@ export default function GlobalSearch() {
         title={t("search.globalTrigger")}
         aria-label={t("search.globalLabel")}
       >
-        <Search className="size-4" />
+        <MagnifyingGlass weight="duotone" className="size-4" />
         <span className="hidden sm:inline text-stone-400">{t("search.globalPlaceholder")}</span>
         <kbd className="hidden sm:inline text-[10px] font-mono bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 rounded px-1 py-0.5 text-stone-400">
           ⌘K
@@ -169,9 +169,9 @@ export default function GlobalSearch() {
               <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 overflow-hidden">
                 <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100">
                   {loading ? (
-                    <Loader2 className="size-5 text-stone-400 shrink-0 animate-spin" />
+                    <CircleNotch className="size-5 text-stone-400 shrink-0 animate-spin" />
                   ) : (
-                    <Search className="size-5 text-stone-400 shrink-0" />
+                    <MagnifyingGlass weight="duotone" className="size-5 text-stone-400 shrink-0" />
                   )}
                   <input
                     ref={inputRef}
@@ -239,7 +239,7 @@ export default function GlobalSearch() {
                                   className="object-cover size-full"
                                 />
                               ) : (
-                                <User className="size-4 text-stone-400" />
+                                <User weight="duotone" className="size-4 text-stone-400" />
                               )}
                             </div>
                             <div className="flex-1 min-w-0">

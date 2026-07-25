@@ -9,7 +9,7 @@ import ViewToggle from "@/components/ViewToggle";
 import BatchPhotoUpload from "@/components/BatchPhotoUpload";
 import DuplicateResultsModal from "@/components/DuplicateResultsModal";
 import { useSearchParams } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
+import {ShieldWarning} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import type { DuplicateCandidate } from "@/components/DuplicateResultsModal";
 
@@ -157,7 +157,7 @@ export default function FamilyTreePage() {
               disabled={dupLoading}
               className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 disabled:opacity-50 transition-colors"
             >
-              <ShieldAlert className="size-4" />
+              <ShieldWarning weight="duotone" className="size-4" />
               {dupLoading ? t("familyTree.scanningDuplicates") : t("familyTree.findDuplicates")}
             </button>
           )}

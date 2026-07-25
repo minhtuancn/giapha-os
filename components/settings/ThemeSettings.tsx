@@ -1,6 +1,6 @@
 "use client";
 
-import { Sun, Moon, Monitor } from "lucide-react";
+import {Sun, Moon, Monitor} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 
 interface ThemeSettingsProps {

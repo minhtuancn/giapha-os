@@ -2,7 +2,7 @@
 
 import { apiClient } from "@/utils/api/client";
 import type { GravePhoto } from "@/types";
-import { Camera, ImageIcon, Loader2, Plus, Scan, X } from "lucide-react";
+import {Camera, Images, CircleNotch, Plus, Scan, X} from "@phosphor-icons/react"
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getClientStorage } from "@/lib/storage/client";
@@ -187,7 +187,7 @@ export default function GravePhotoGallery({
       <div>
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
-            <Scan className="size-4 text-amber-500" />
+            <Scan weight="duotone" className="size-4 text-amber-500" />
             {t("panoramaTitle")}
           </h4>
           <div className="flex items-center gap-2">
@@ -215,9 +215,9 @@ export default function GravePhotoGallery({
                   className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-stone-700 hover:bg-stone-800 disabled:bg-stone-400 text-white font-medium rounded-lg transition-colors"
                 >
                   {uploadingPano ? (
-                    <Loader2 className="size-3.5 animate-spin" />
+                    <CircleNotch className="size-3.5 animate-spin" />
                   ) : (
-                    <Scan className="size-3.5" />
+                    <Scan weight="duotone" className="size-3.5" />
                   )}
                   {uploadingPano ? t("uploading") : panoramaPhoto ? t("replace") : t("upload360")}
                 </button>
@@ -230,7 +230,7 @@ export default function GravePhotoGallery({
           <PanoramaViewer imageUrl={activePanoUrl} height={420} />
         ) : activePanoUrl ? (
           <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 px-4 py-3 rounded-xl text-sm text-amber-800">
-            <Scan className="size-4 shrink-0" />
+            <Scan weight="duotone" className="size-4 shrink-0" />
             <span>{t("panoramaAvailable")}</span>
             {canEdit && panoramaPhoto && (
               <button
@@ -244,7 +244,7 @@ export default function GravePhotoGallery({
           </div>
         ) : (
           <div className="flex items-center gap-3 bg-stone-50 dark:bg-stone-900 border border-dashed border-stone-300 px-4 py-4 rounded-xl text-sm text-stone-400 text-center justify-center">
-            <Scan className="size-5 opacity-40" />
+            <Scan weight="duotone" className="size-5 opacity-40" />
             <span>{canEdit ? t("panoramaUploadHint") : t("noPanorama")}</span>
           </div>
         )}
@@ -254,7 +254,7 @@ export default function GravePhotoGallery({
       <div>
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-semibold text-stone-700 dark:text-stone-200 flex items-center gap-2">
-            <Camera className="size-4 text-amber-500" />
+            <Camera weight="duotone" className="size-4 text-amber-500" />
             {t("photosTitle", { count: normalPhotos.length })}
           </h4>
           {canEdit && (
@@ -274,7 +274,7 @@ export default function GravePhotoGallery({
                 className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white font-medium rounded-lg transition-colors"
               >
                 {uploading ? (
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <CircleNotch className="size-3.5 animate-spin" />
                 ) : (
                   <Plus className="size-3.5" />
                 )}
@@ -286,11 +286,11 @@ export default function GravePhotoGallery({
 
         {loading ? (
           <div className="flex items-center justify-center py-10 text-stone-400">
-            <Loader2 className="size-5 animate-spin" />
+            <CircleNotch className="size-5 animate-spin" />
           </div>
         ) : normalPhotos.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-stone-400 gap-2">
-            <ImageIcon className="size-7 opacity-40" />
+            <Images weight="duotone" className="size-7 opacity-40" />
             <p className="text-sm italic">{t("noPhotos")}</p>
           </div>
         ) : (

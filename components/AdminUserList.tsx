@@ -10,7 +10,7 @@ import {
 import config from "@/app/config";
 import { AdminUserData, UserRole } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
-import { Trash } from "lucide-react";
+import {Trash} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -425,7 +425,7 @@ export default function AdminUserList({
                           onClick={() => handleDelete(user.id)}
                           className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
                         >
-                          <Trash className="size-4" />
+                          <Trash weight="duotone" className="size-4" />
                         </button>
                       </div>
                     )}

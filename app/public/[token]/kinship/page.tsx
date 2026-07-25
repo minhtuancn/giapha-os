@@ -1,7 +1,7 @@
 import config from "@/app/config";
 import { getDb } from "@/lib/db";
 import { timingSafeEqual } from "crypto";
-import { ArrowLeft, TreePine } from "lucide-react";
+import {ArrowLeft, TreeEvergreen} from "@phosphor-icons/react"
 import Link from "next/link";
 import KinshipFinder from "@/components/KinshipFinder";
 import { getTranslations } from "next-intl/server";
@@ -32,7 +32,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
     return (
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
-          <TreePine className="size-8 text-stone-300 mx-auto mb-4" />
+          <TreeEvergreen weight="duotone" className="size-8 text-stone-300 mx-auto mb-4" />
           <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">{t("invalidLinkTitle")}</h1>
           <p className="text-stone-500 text-sm">
             {t("invalidLinkDescription")}
@@ -56,15 +56,15 @@ export default async function PublicKinshipPage({ params }: PageProps) {
       <header className="sticky top-0 z-20 bg-white/90 dark:bg-stone-800/90 backdrop-blur border-b border-stone-200 dark:border-stone-700">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <TreePine className="size-5 text-amber-600 shrink-0" />
+            <TreeEvergreen weight="duotone" className="size-5 text-amber-600 shrink-0" />
             <h1 className="font-serif font-bold text-stone-800 text-lg">{config.siteName}</h1>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <Link
+            <Link weight="duotone"
               href={`/public/${token}`}
               className="flex items-center gap-1.5 text-stone-500 hover:text-stone-700 transition-colors"
             >
-              <ArrowLeft className="size-4" />
+              <ArrowLeft weight="duotone" className="size-4" />
               {t("list")}
             </Link>
           </div>

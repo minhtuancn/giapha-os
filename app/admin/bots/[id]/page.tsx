@@ -8,7 +8,7 @@ import {
   DetailBreadcrumb
 } from "@/components/detail";
 import { formatDate } from "@/utils/format";
-import { Bot, MessageSquare, Shield, Calendar, GitBranch, Settings, Key } from "lucide-react";
+import {Robot, Chat, Shield, CalendarDots, GitBranch, Gear, Key} from "@phosphor-icons/react"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -82,13 +82,13 @@ export default async function BotDetailPage({
       <div className="space-y-6">
         <DetailSection
           title={t("botDetail.sections.general")}
-          icon={<Bot className="w-5 h-5" />}
+          icon={<Robot weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("botDetail.fields.platform")}
               value={bot.platform.toUpperCase()}
-              icon={<MessageSquare className="w-4 h-4" />}
+              icon={<Chat weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("botDetail.fields.username")}
@@ -98,11 +98,11 @@ export default async function BotDetailPage({
               label={t("botDetail.fields.branch")}
               value={
                 bot.branch_id ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/branches/${bot.branch_id}`}
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
-                    <GitBranch className="w-4 h-4" />
+                    <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("botDetail.viewBranch")}
                   </Link>
                 ) : (
@@ -117,14 +117,14 @@ export default async function BotDetailPage({
             <DetailField
               label={t("botDetail.fields.webhook")}
               value={bot.webhook_registered ? t("botDetail.registered") : t("botDetail.notRegistered")}
-              icon={<Settings className="w-4 h-4" />}
+              icon={<Gear weight="duotone" className="w-4 h-4" />}
             />
           </div>
         </DetailSection>
 
         <DetailSection
           title={t("botDetail.sections.ai")}
-          icon={<Shield className="w-5 h-5" />}
+          icon={<Shield weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
@@ -153,7 +153,7 @@ export default async function BotDetailPage({
 
         <DetailSection
           title={t("botDetail.sections.security")}
-          icon={<Key className="w-5 h-5" />}
+          icon={<Key weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1">
             <DetailField
@@ -187,7 +187,7 @@ export default async function BotDetailPage({
 
         <DetailSection
           title={t("botDetail.sections.system")}
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField

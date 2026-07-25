@@ -217,7 +217,7 @@ export default function MemberDetailContent({
               <p className="mt-1 text-sm text-stone-500 flex items-center gap-1.5 flex-wrap">
                 {person.civil_title && (
                   <span className="inline-flex items-center gap-1 bg-blue-50 border border-blue-200/60 text-blue-700 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">
-                    <StarFourPoint className="size-3" />{person.civil_title}
+                    <StarFourPoint weight="duotone" className="size-3" />{person.civil_title}
                   </span>
                 )}
                 {person.religious_title && (
@@ -362,7 +362,7 @@ export default function MemberDetailContent({
           <div className="lg:col-span-2 space-y-8">
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                <Info className="size-5 text-teal-600" />
+                <Info weight="duotone" className="size-5 text-teal-600" />
                 Ghi chú
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative overflow-hidden">
@@ -404,7 +404,7 @@ export default function MemberDetailContent({
                           animate={{ rotate: isNoteExpanded ? 180 : 0 }}
                           transition={{ duration: 0.3 }}
                         >
-                          <CaretDown className="size-3.5" />
+                          <CaretDown weight="duotone" className="size-3.5" />
                         </motion.div>
                       </button>
                     )}
@@ -421,7 +421,7 @@ export default function MemberDetailContent({
             {(person.birth_name || person.common_name || person.religion || person.civil_title || person.religious_title || careerDescription) && (
               <motion.section variants={itemVariants}>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                  <StarFourPoint className="size-5 text-teal-600" />
+                  <StarFourPoint weight="duotone" className="size-5 text-teal-600" />
                   Hồ sơ mở rộng
                 </h2>
                 <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm space-y-4">
@@ -501,7 +501,7 @@ export default function MemberDetailContent({
                               {isCareerExpanded ? "Thu gọn" : "Xem thêm"}
                             </span>
                             <motion.div animate={{ rotate: isCareerExpanded ? 180 : 0 }} transition={{ duration: 0.3 }}>
-                              <CaretDown className="size-3.5" />
+                              <CaretDown weight="duotone" className="size-3.5" />
                             </motion.div>
                           </button>
                         )}
@@ -514,7 +514,7 @@ export default function MemberDetailContent({
 
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                <UsersThree className="size-5 text-teal-600" />
+                <UsersThree weight="duotone" className="size-5 text-teal-600" />
                 Gia đình
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative z-0">
@@ -530,7 +530,7 @@ export default function MemberDetailContent({
 
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                <Camera className="size-5 text-teal-600" />
+                <Camera weight="duotone" className="size-5 text-teal-600" />
                 Thư viện ảnh
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
@@ -545,7 +545,7 @@ export default function MemberDetailContent({
             {(person.is_deceased || isDeceased) && (
               <motion.section variants={itemVariants}>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-                  <Moon className="size-5 text-teal-600" />
+                  <Moon weight="duotone" className="size-5 text-teal-600" />
                   Mộ phần
                 </h2>
                 <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
@@ -599,7 +599,7 @@ export default function MemberDetailContent({
                     </div>
                     <div>
                       <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <MapPin className="w-3.5 h-3.5" /> Nơi ở hiện tại
+                        <MapPin weight="duotone" className="w-3.5 h-3.5" /> Nơi ở hiện tại
                       </dt>
                       <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.current_residence as string) || (

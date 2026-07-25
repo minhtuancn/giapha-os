@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import { Bot } from "lucide-react";
+import {Robot} from "@phosphor-icons/react"
 import { redirect } from "next/navigation";
 import BotSettings from "@/components/BotSettings";
 import BotAISettings from "@/components/BotAISettings";
@@ -36,7 +36,7 @@ export default async function BotSettingsPage({
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <Bot className="size-6 text-amber-600" />
+        <Robot weight="duotone" className="size-6 text-amber-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900">
             {t("botTitle", { name: branch.name })}

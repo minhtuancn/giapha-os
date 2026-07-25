@@ -3,7 +3,7 @@ import { getDb } from "@/lib/db";
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import SystemSettingsForm from "@/components/settings/SystemSettingsForm";
-import { Settings } from "lucide-react";
+import {Gear} from "@phosphor-icons/react"
 import { getTranslations } from "next-intl/server";
 
 type PlanLimits = {
@@ -75,7 +75,7 @@ export default async function SystemSettingsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="flex items-center gap-3">
-        <Settings className="size-6 text-stone-600 dark:text-stone-400" aria-hidden="true" />
+        <Gear weight="duotone" className="size-6 text-stone-600 dark:text-stone-400" aria-hidden="true" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
             {t("systemSettings.title")}

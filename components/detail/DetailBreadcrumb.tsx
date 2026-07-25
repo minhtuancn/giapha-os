@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ChevronRight, Home } from 'lucide-react';
+import {CaretRight, House} from "@phosphor-icons/react";
 
 interface BreadcrumbItem {
   label: string;
@@ -20,14 +20,14 @@ export const DetailBreadcrumb: React.FC<DetailBreadcrumbProps> = ({ items }) => 
             href="/dashboard"
             className="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-white"
           >
-            <Home className="w-4 h-4 mr-2" />
+            <House weight="duotone" className="w-4 h-4 mr-2" />
             Trang chủ
           </Link>
         </li>
         {items.map((item, index) => (
           <li key={index}>
             <div className="flex items-center">
-              <ChevronRight className="w-4 h-4 text-gray-400 mx-1" />
+              <CaretRight weight="duotone" className="w-4 h-4 text-gray-400 mx-1" />
               {item.href ? (
                 <Link
                   href={item.href}

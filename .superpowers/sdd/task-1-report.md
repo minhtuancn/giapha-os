@@ -1,25 +1,31 @@
-### Task 1 Report — Fix Bug 1
+### Task 1 Report — Install Phosphor Icons & Remove Lucide
 
 **Status:** DONE
 
 **Commits:**
-- `1a71461` — fix: add JWT auth fallback to persons/[id]/relationships route; use spouse type for in-law query
+- `1f2bb23` — chore: replace lucide-react with @phosphor-icons/react
 
 **Changes:**
-1. `app/api/v1/persons/[id]/relationships/route.ts`
-   - Added `import { verifyAuth } from "@/utils/api/auth"`.
-   - Replaced single `validateApiKey` auth gate (lines 21-24) with dual-auth pattern: API key first, then JWT `verifyAuth` fallback, mirroring `persons/[id]/route.ts:47-58`.
-   - Changed handler + helper signatures from `Request` to `NextRequest` (required by `verifyAuth`'s `NextRequest` parameter).
-   - Fixed line 116: `.eq("type", "marriage")` → `.eq("type", "spouse")` (DB stores `spouse`, so the in-law query previously returned nothing).
-2. `__tests__/api/v1/persons/[id]/relationships.test.ts` (new) — TDD: wrote failing test first, then implemented. Covers 401 on no-auth, 200 with valid JWT, and asserts `spouse` type (not `marriage`) in the in-law query.
+1. `package.json`
+   - Added `@phosphor-icons/react`: `^2.1.10` to dependencies
+   - Removed `lucide-react`: `^0.577.0` from dependencies
+2. `pnpm-lock.yaml`
+   - Updated lockfile with Phosphor Icons dependencies
+   - Removed lucide-react from lockfile
 
 **Verification:**
-- `pnpm lint` → 0 warnings.
-- `npx tsc --noEmit` → 0 errors.
-- `npx jest relationships.test` → 15 passed (2 suites, including the 3 new tests).
-- Test run confirmed RED before implementation (2 failing), GREEN after.
+- `pnpm install --frozen-lockfile` → Completed successfully
+- `pnpm lint` → 0 errors (pre-existing warnings only, no new ones)
+- Build fails as expected (70+ files still import from lucide-react) — this is by design, subsequent tasks will replace imports
+
+**Files changed:** package.json, pnpm-lock.yaml
+
+**Self-review findings:**
+- ✅ Minimal change — only the dependency swap requested
+- ✅ Phosphor Icons version 2.1.10 (latest stable) selected
+- ✅ Lockfile correctly regenerated
+- ✅ No overbuilding — only package.json and lockfile touched
 
 **Concerns / Notes:**
-- Manual Docker verification (Step 1.5, login + curl with live token) was **not** executed — no running Docker/DB instance available in this environment. The fix mirrors the proven dual-auth pattern from `persons/[id]/route.ts` and is covered by unit tests; recommend a manual smoke test against local Docker before merge.
-- The `spouse`/`marriage` mismatch: the route's `direction` mapping already accepts both `"marriage"` and `"spouse"` types for display, but the in-law lookup filter now correctly targets the stored `"spouse"` value. Other code paths that *write* relationship type `marriage` (e.g. POST /relationships) were left untouched — out of scope for Task 1, but worth confirming the canonical stored type across the schema.
-- Step 1.5 commit was scoped exactly as the brief specified; test file added alongside the route fix.
+- Build currently fails due to remaining lucide-react imports in 70+ component files — this is expected per the plan; Task 15 (global icon replacement) and individual component tasks will address this
+- All icon replacement work is deferred to subsequent tasks as designed

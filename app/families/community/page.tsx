@@ -2,7 +2,7 @@ import { getDb } from "@/lib/db";
 // apps/web/app/families/community/page.tsx
 import { getUser } from '@/utils/auth/queries'
 import Link from 'next/link'
-import { Users, Eye } from 'lucide-react'
+import {UsersThree, Eye} from "@phosphor-icons/react"
 import CloneFamilyButton from './CloneFamilyButton'
 import { getTranslations } from 'next-intl/server'
 
@@ -88,7 +88,7 @@ export default async function CommunityPage() {
                   </p>
                 )}
                 <div className="flex items-center gap-1 text-xs text-stone-400 mt-auto mb-4">
-                  <Users size={12} aria-hidden="true" />
+                  <UsersThree weight="duotone" size={12} aria-hidden="true" />
                   <span>{t('members', { count: family.memberCount })}</span>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -96,7 +96,7 @@ export default async function CommunityPage() {
                     href={`/public/${family.slug}/tree`}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-700 hover:bg-stone-200 dark:hover:bg-stone-600 rounded-lg transition-colors"
                   >
-                    <Eye size={12} aria-hidden="true" /> {t('view')}
+                    <Eye weight="duotone" size={12} aria-hidden="true" /> {t('view')}
                   </Link>
                   {user ? (
                     <CloneFamilyButton slug={family.slug} />

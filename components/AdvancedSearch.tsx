@@ -3,7 +3,7 @@
 import { apiClient } from "@/utils/api/client";
 import { Branch } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
-import { Filter, Loader2, Search, User, X } from "lucide-react";
+import {Funnel, CircleNotch, MagnifyingGlass, User, X} from "@phosphor-icons/react"
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -134,7 +134,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
         title={t("search.advancedTrigger")}
         aria-label={t("search.advancedTrigger")}
       >
-        <Filter className="size-4" />
+        <Funnel weight="duotone" className="size-4" />
         <span className="hidden sm:inline">{t("search.filters")}</span>
       </button>
 
@@ -157,7 +157,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
               <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 overflow-hidden flex flex-col max-h-[90vh]">
                 <form onSubmit={handleSubmit}>
                   <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100">
-                    <Search className="size-5 text-stone-400 shrink-0" />
+                    <MagnifyingGlass weight="duotone" className="size-5 text-stone-400 shrink-0" />
                     <input
                       ref={inputRef}
                       type="text"
@@ -311,7 +311,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       disabled={loading || !hasFilters}
                       className="btn-primary text-sm"
                     >
-                      {loading ? <Loader2 className="size-4 animate-spin mr-1 inline" /> : <Search className="size-4 mr-1 inline" />}
+                      {loading ? <CircleNotch className="size-4 animate-spin mr-1 inline" /> : <MagnifyingGlass weight="duotone" className="size-4 mr-1 inline" />}
                       {t("search.submit")}
                     </button>
                     {searched && (
@@ -332,7 +332,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                 <div className="overflow-y-auto flex-1">
                   {loading ? (
                     <div className="py-12 flex items-center justify-center">
-                      <Loader2 className="size-6 text-stone-400 animate-spin" />
+                      <CircleNotch className="size-6 text-stone-400 animate-spin" />
                     </div>
                   ) : searched && results.length === 0 ? (
                     <div className="py-10 text-center space-y-1">
@@ -362,7 +362,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                                   className="object-cover size-full"
                                 />
                               ) : (
-                                <User className="size-4 text-stone-400" />
+                                <User weight="duotone" className="size-4 text-stone-400" />
                               )}
                             </div>
                             <div className="flex-1 min-w-0">

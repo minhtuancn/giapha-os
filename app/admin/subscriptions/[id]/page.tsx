@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { CreditCard, Activity, Clock } from "lucide-react";
+import {CreditCard, Activity, Clock} from "@phosphor-icons/react"
 import { getTranslations } from "next-intl/server";
 
 export default async function SubscriptionDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -57,14 +57,14 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <DetailSection title={t("subscriptionDetail.sections.general")} icon={<CreditCard className="size-5" />}>
+        <DetailSection title={t("subscriptionDetail.sections.general")} icon={<CreditCard weight="duotone" className="size-5" />}>
           <DetailField label={t("subscriptionDetail.fields.planType")} value={<span className="font-bold uppercase">{sub.plan}</span>} />
           <DetailField label={t("subscriptionDetail.fields.createdAt")} value={createdAt} />
           <DetailField label={t("subscriptionDetail.fields.expiresAt")} value={expiresAt} />
           <DetailField label={t("subscriptionDetail.fields.status")} value={sub.is_active ? t("subscriptionDetail.enabled") : t("subscriptionDetail.disabled")} />
         </DetailSection>
 
-        <DetailSection title={t("subscriptionDetail.sections.aiQuota")} icon={<Activity className="size-5" />}>
+        <DetailSection title={t("subscriptionDetail.sections.aiQuota")} icon={<Activity weight="duotone" className="size-5" />}>
           <DetailField
             label={t("subscriptionDetail.fields.used")}
             value={`${sub.ai_requests_used} / ${sub.ai_requests_limit}`}
@@ -85,7 +85,7 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
         </DetailSection>
       </div>
 
-      <DetailSection title={t("subscriptionDetail.sections.resetHistory")} icon={<Clock className="size-5" />}>
+      <DetailSection title={t("subscriptionDetail.sections.resetHistory")} icon={<Clock weight="duotone" className="size-5" />}>
         <div className="p-6 text-sm text-slate-500 italic">
           {Array.isArray(sub.reset_history) && sub.reset_history.length > 0
             ? JSON.stringify(sub.reset_history)

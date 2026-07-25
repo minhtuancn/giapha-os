@@ -7,25 +7,25 @@ import { redirect } from "next/navigation";
 import {
   ArrowRight,
   BarChart2,
-  Bot,
+  Robot,
   Cake,
   CalendarDays,
   Database,
-  Flower2,
-  GitCommitVertical,
+  FlowerTulip,
+  GitCommit,
   GitMerge,
   Heart,
   Landmark,
   Layers,
   Map,
-  Network,
-  Settings,
+  Graph,
+  Gear,
   Shield,
-  Star,
+  StarFourPoint,
   UserCheck,
   UserPlus,
-  Users,
-} from "lucide-react";
+  UsersThree,
+} from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -120,7 +120,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.features.familyTree.title"),
       description: t("dashboardHome.features.familyTree.description"),
-      icon: <Network className="size-8 text-amber-600" />,
+      icon: <Graph weight="duotone" className="size-8 text-amber-600" />,
       href: "/dashboard/members",
       bgColor: "bg-amber-50",
       borderColor: "border-amber-200/60",
@@ -138,7 +138,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.features.familyEvents.title"),
       description: t("dashboardHome.features.familyEvents.description"),
-      icon: <CalendarDays className="size-8 text-emerald-600" />,
+      icon: <CalendarDays weight="duotone" className="size-8 text-emerald-600" />,
       href: "/dashboard/family-events",
       bgColor: "bg-emerald-50",
       borderColor: "border-emerald-200/60",
@@ -147,7 +147,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.features.kinship.title"),
       description: t("dashboardHome.features.kinship.description"),
-      icon: <GitMerge className="size-8 text-blue-600" />,
+      icon: <GitMerge weight="duotone" className="size-8 text-blue-600" />,
       href: "/dashboard/kinship",
       bgColor: "bg-blue-50",
       borderColor: "border-blue-200/60",
@@ -156,7 +156,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.features.statistics.title"),
       description: t("dashboardHome.features.statistics.description"),
-      icon: <BarChart2 className="size-8 text-purple-600" />,
+      icon: <BarChart2 weight="duotone" className="size-8 text-purple-600" />,
       href: "/dashboard/stats",
       bgColor: "bg-purple-50",
       borderColor: "border-purple-200/60",
@@ -165,7 +165,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.features.timeline.title"),
       description: t("dashboardHome.features.timeline.description"),
-      icon: <GitCommitVertical className="size-8 text-sky-600" />,
+      icon: <GitCommit weight="duotone" className="size-8 text-sky-600" />,
       href: "/dashboard/timeline",
       bgColor: "bg-sky-50",
       borderColor: "border-sky-200/60",
@@ -174,7 +174,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.features.map.title"),
       description: t("dashboardHome.features.map.description"),
-      icon: <Map className="size-8 text-teal-600" />,
+      icon: <Map weight="duotone" className="size-8 text-teal-600" />,
       href: "/dashboard/map",
       bgColor: "bg-teal-50",
       borderColor: "border-teal-200/60",
@@ -183,7 +183,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.features.cemeteryMap.title"),
       description: t("dashboardHome.features.cemeteryMap.description"),
-      icon: <Landmark className="size-8 text-stone-600" />,
+      icon: <Landmark weight="duotone" className="size-8 text-stone-600" />,
       href: "/dashboard/cemetery-map",
       bgColor: "bg-stone-50",
       borderColor: "border-stone-200/60",
@@ -192,7 +192,7 @@ export default async function DashboardLaunchpad() {
     // {
     //   title: "Giới thiệu & Liên hệ",
     //   description: "Thông tin về ứng dụng và đội ngũ phát triển",
-    //   icon: <Info className="size-8 text-stone-600" />,
+    //   icon: <Info weight="duotone" className="size-8 text-stone-600" />,
     //   href: "/about",
     //   bgColor: "bg-stone-50",
     //   borderColor: "border-stone-200/60",
@@ -204,7 +204,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.adminFeatures.users.title"),
       description: t("dashboardHome.adminFeatures.users.description"),
-      icon: <Users className="size-8 text-rose-600" />,
+      icon: <UsersThree weight="duotone" className="size-8 text-rose-600" />,
       href: "/dashboard/users",
       bgColor: "bg-rose-50",
       borderColor: "border-rose-200/60",
@@ -213,7 +213,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.adminFeatures.lineage.title"),
       description: t("dashboardHome.adminFeatures.lineage.description"),
-      icon: <Network className="size-8 text-indigo-600" />,
+      icon: <Graph weight="duotone" className="size-8 text-indigo-600" />,
       href: "/dashboard/lineage",
       bgColor: "bg-indigo-50",
       borderColor: "border-indigo-200/60",
@@ -222,7 +222,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.adminFeatures.data.title"),
       description: t("dashboardHome.adminFeatures.data.description"),
-      icon: <Database className="size-8 text-teal-600" />,
+      icon: <Database weight="duotone" className="size-8 text-teal-600" />,
       href: "/dashboard/data",
       bgColor: "bg-teal-50",
       borderColor: "border-teal-200/60",
@@ -231,7 +231,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.adminFeatures.settings.title"),
       description: t("dashboardHome.adminFeatures.settings.description"),
-      icon: <Settings className="size-8 text-emerald-600" />,
+      icon: <Gear weight="duotone" className="size-8 text-emerald-600" />,
       href: "/dashboard/settings",
       bgColor: "bg-emerald-50",
       borderColor: "border-emerald-200/60",
@@ -240,7 +240,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.adminFeatures.bot.title"),
       description: t("dashboardHome.adminFeatures.bot.description"),
-      icon: <Bot className="size-8 text-violet-600" />,
+      icon: <Robot weight="duotone" className="size-8 text-violet-600" />,
       href: "/dashboard/settings/branches",
       bgColor: "bg-violet-50",
       borderColor: "border-violet-200/60",
@@ -249,7 +249,7 @@ export default async function DashboardLaunchpad() {
     {
       title: t("dashboardHome.adminFeatures.superAdmin.title"),
       description: t("dashboardHome.adminFeatures.superAdmin.description"),
-      icon: <Shield className="size-8 text-rose-600" />,
+      icon: <Shield weight="duotone" className="size-8 text-rose-600" />,
       href: "/admin",
       bgColor: "bg-rose-50",
       borderColor: "border-rose-200/60",
@@ -283,13 +283,13 @@ export default async function DashboardLaunchpad() {
 
       {/* ── Admin: Pending Approvals Badge ─────────────────── */}
       {isAdmin && pendingCount > 0 && (
-        <Link
+        <Link weight="duotone"
           href="/dashboard/users"
           className="flex items-center gap-4 p-4 mb-6 rounded-2xl bg-amber-50 border border-amber-200 hover:border-amber-400 transition-all group"
         >
           <div className="relative">
             <div className="size-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
-              <UserCheck className="size-5" />
+              <UserCheck weight="duotone" className="size-5" />
             </div>
             <span className="absolute -top-1 -right-1 size-5 bg-rose-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
               {pendingCount}
@@ -303,12 +303,12 @@ export default async function DashboardLaunchpad() {
               {t("dashboardHome.pendingApprovalDescription")}
             </p>
           </div>
-          <ArrowRight className="size-4 text-amber-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
+          <ArrowRight weight="duotone" className="size-4 text-amber-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
         </Link>
       )}
 
       {/* ── Today's Date & Upcoming Events ─────────────────── */}
-      <Link
+      <Link weight="duotone"
         href="/dashboard/events"
         className="group relative block overflow-hidden rounded-3xl glass-panel hover-lift fade-in mb-10"
         style={{ animationDelay: '400ms' }}
@@ -320,7 +320,7 @@ export default async function DashboardLaunchpad() {
           {/* Date section */}
           <div className="md:w-[35%] w-full flex flex-col items-center md:items-start text-center md:text-left gap-4 md:border-r border-stone-100 md:pr-8">
             <div className="size-16 rounded-2xl bg-stone-50 flex items-center justify-center shrink-0 border border-stone-100 shadow-sm text-stone-600 transition-transform duration-500 group-hover:scale-105 group-hover:shadow-md group-hover:border-stone-200">
-              <CalendarDays className="size-7" />
+              <CalendarDays weight="duotone" className="size-7" />
             </div>
             <div className="mt-1">
               <p className="text-xl sm:text-2xl font-bold text-stone-800 tracking-tight">
@@ -352,7 +352,7 @@ export default async function DashboardLaunchpad() {
                     </span>
                     {t("dashboardHome.upcomingEvents", { count: upcomingEvents.length })}
                   </p>
-                  <ArrowRight className="size-5 text-stone-300 group-hover:text-stone-500 group-hover:translate-x-1 transition-all duration-300" />
+                  <ArrowRight weight="duotone" className="size-5 text-stone-300 group-hover:text-stone-500 group-hover:translate-x-1 transition-all duration-300" />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {upcomingEvents.slice(0, 4).map((evt, i) => {
@@ -394,14 +394,14 @@ export default async function DashboardLaunchpad() {
             ) : (
               <div className="flex flex-col items-center justify-center h-full gap-3 opacity-80 py-6">
                 <div className="p-4 bg-stone-50 rounded-2xl border border-stone-100 text-stone-400 transition-transform duration-500 group-hover:scale-105 group-hover:text-stone-500">
-                  <CalendarDays className="size-6" />
+                  <CalendarDays weight="duotone" className="size-6" />
                 </div>
                 <p className="text-stone-500 text-center font-medium px-4">
                   {t("dashboardHome.noUpcomingEvents")}
                 </p>
                 <div className="flex items-center gap-2 text-sm text-stone-400 mt-1 font-medium group-hover:text-stone-600 transition-colors">
                   <span>{t("dashboardHome.viewYearEvents")}</span>
-                  <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight weight="duotone" className="size-4 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
             )}
@@ -414,26 +414,26 @@ export default async function DashboardLaunchpad() {
         <div className="glass-panel rounded-2xl overflow-hidden mb-10 fade-in" style={{ animationDelay: '500ms' }}>
           <div className="px-5 py-4 border-b border-stone-100/50 flex items-center justify-between">
             <h2 className="font-semibold text-stone-800 text-sm flex items-center gap-2">
-              <Users className="size-4 text-stone-400" />
+              <UsersThree weight="duotone" className="size-4 text-stone-400" />
               {t("dashboardHome.recentMembers")}
             </h2>
             <div className="flex items-center gap-3">
               {/* Quick action: add member */}
-              <Link
+              <Link weight="duotone"
                 href="/dashboard/members/new"
                 className="flex items-center gap-1.5 text-xs bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg font-medium transition-colors"
               >
-                <UserPlus className="size-3" />
+                <UserPlus weight="duotone" className="size-3" />
                 {t("addMember")}
               </Link>
-              <Link href="/dashboard/members" className="text-xs text-amber-600 hover:underline font-medium flex items-center gap-1">
-                {t("dashboardHome.viewAll")} <ArrowRight className="size-3" />
+              <Link weight="duotone" href="/dashboard/members" className="text-xs text-amber-600 hover:underline font-medium flex items-center gap-1">
+                {t("dashboardHome.viewAll")} <ArrowRight weight="duotone" className="size-3" />
               </Link>
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-stone-50">
             {recentMembers.map((m) => (
-              <Link
+              <Link weight="duotone"
                 key={m.id}
                 href={`/dashboard/members/${m.id}`}
                 className="flex flex-col items-center gap-2 p-4 hover:bg-stone-50/50 transition-colors"
@@ -470,7 +470,7 @@ export default async function DashboardLaunchpad() {
           </h3> */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {publicFeatures.map((feat, idx) => (
-              <Link
+              <Link weight="duotone"
                 key={feat.href}
                 href={feat.href}
                 className="group flex flex-col p-6 rounded-2xl glass-panel hover-lift fade-in"
@@ -500,7 +500,7 @@ export default async function DashboardLaunchpad() {
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {adminFeatures.map((feat, idx) => (
-                <Link
+                <Link weight="duotone"
                   key={feat.href}
                   href={feat.href}
                   className="group flex flex-col p-6 rounded-2xl glass-panel hover-lift fade-in"

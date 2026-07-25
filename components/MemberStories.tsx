@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Plus, Edit2, Trash2, MessageSquare, Clock } from "lucide-react";
+import {Plus, PencilSimple, Trash, Chat, Clock} from "@phosphor-icons/react"
 import { customFetch } from "@/utils/api/fetch";
 
 interface MemberStoriesProps {
@@ -95,7 +95,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
     <div className="space-y-4 mt-6">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold flex items-center gap-2 text-stone-800">
-          <MessageSquare className="size-5 text-amber-600" />
+          <Chat weight="duotone" className="size-5 text-amber-600" />
           Ký ức & Câu chuyện
         </h3>
         {canEdit && !isAdding && (
@@ -167,7 +167,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                     )}
                     <p className="text-stone-600 text-sm whitespace-pre-wrap">{story.content}</p>
                     <div className="flex items-center gap-2 mt-3 text-xs text-stone-400">
-                      <Clock className="size-3" />
+                      <Clock weight="duotone" className="size-3" />
                       <span>{new Date(story.created_at).toLocaleDateString('vi-VN')}</span>
                       {story.comments?.length > 0 && (
                         <>
@@ -184,13 +184,13 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                         onClick={() => handleEdit(story)}
                         className="p-1.5 text-stone-400 hover:text-amber-600 rounded-md hover:bg-stone-100 transition-colors"
                       >
-                        <Edit2 className="size-4" />
+                        <PencilSimple weight="duotone" className="size-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(story.id)}
                         className="p-1.5 text-stone-400 hover:text-red-600 rounded-md hover:bg-stone-100 transition-colors"
                       >
-                        <Trash2 className="size-4" />
+                        <Trash weight="duotone" className="size-4" />
                       </button>
                     </div>
                   )}

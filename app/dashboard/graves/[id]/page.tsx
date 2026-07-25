@@ -9,7 +9,7 @@ import {
 } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
 import { formatDateSync } from "@/utils/format";
-import { MapPin, User, GitBranch, Info, Calendar, Globe } from "lucide-react";
+import {MapPin, User, GitBranch, Info, CalendarDots, Globe} from "@phosphor-icons/react"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -120,13 +120,13 @@ export default async function GraveDetailPage({
       <div className="space-y-6">
         <DetailSection
           title={t("locationAndSpecification")}
-          icon={<MapPin className="w-5 h-5" />}
+          icon={<MapPin weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("cemeteryAreaLabel")}
               value={grave.cemetery_name}
-              icon={<MapPin className="w-4 h-4" />}
+              icon={<MapPin weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("detailedAddress")}
@@ -147,7 +147,7 @@ export default async function GraveDetailPage({
                   ? `${grave.gps_lat}, ${grave.gps_lng}`
                   : null
               }
-              icon={<Globe className="w-4 h-4" />}
+              icon={<Globe weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("preparedLabel")}
@@ -158,17 +158,17 @@ export default async function GraveDetailPage({
 
         <DetailSection
           title={t("managementAndMemorial")}
-          icon={<Info className="w-5 h-5" />}
+          icon={<Info weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("memberLabel")}
               value={
-                <Link
+                <Link weight="duotone"
                   href={`/dashboard/members/${grave.person_id}`}
                   className="text-indigo-600 hover:underline flex items-center gap-1"
                 >
-                  <User className="w-4 h-4" />
+                  <User weight="duotone" className="w-4 h-4" />
                   {person?.full_name || t("viewMember")}
                 </Link>
               }
@@ -176,13 +176,13 @@ export default async function GraveDetailPage({
             <DetailField
               label={t("branchLabel")}
               value={branchName}
-              icon={<GitBranch className="w-4 h-4" />}
+              icon={<GitBranch weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label={t("caretaker")}
               value={
                 grave.caretaker_person_id ? (
-                  <Link
+                  <Link weight="duotone"
                     href={`/dashboard/members/${grave.caretaker_person_id}`}
                     className="text-indigo-600 hover:underline"
                   >
@@ -205,7 +205,7 @@ export default async function GraveDetailPage({
 
         <DetailSection
           title={t("systemInformation")}
-          icon={<Calendar className="w-5 h-5" />}
+          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField

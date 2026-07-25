@@ -4,19 +4,19 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import Link from "next/link";
 import {
-  Users,
-  TreePine,
+  UsersThree,
+  TreeEvergreen,
   Cpu,
   Bell,
-  BarChart3,
-  Settings,
+  ChartBar,
+  Gear,
   CreditCard,
-  ChevronRight,
-  Bot,
+  CaretRight,
+  Robot,
   Languages,
   MapPin,
   Shield,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -220,7 +220,7 @@ export default async function AdminDashboardPage() {
       {/* Navigation Grid */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {NAV_LINKS.map(({ href, icon: Icon, key, color, bg }) => (
-          <Link
+          <Link weight="duotone"
             key={href}
             href={href}
             className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
@@ -231,7 +231,7 @@ export default async function AdminDashboardPage() {
             <span className="text-sm font-medium text-stone-800 group-hover:text-amber-700 transition-colors flex-1">
               {t(`dashboard.navigation.${key}`)}
             </span>
-            <ChevronRight className="size-3.5 text-stone-400 group-hover:text-amber-500 shrink-0" />
+            <CaretRight weight="duotone" className="size-3.5 text-stone-400 group-hover:text-amber-500 shrink-0" />
           </Link>
         ))}
       </div>

@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { updatePlanLimit, setFamilyTemplate } from './actions'
-import { Save, Loader2, Trash2, ExternalLink } from 'lucide-react'
+import {FloppyDisk, CircleNotch, Trash, ArrowSquareOut} from "@phosphor-icons/react"
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
@@ -126,7 +126,7 @@ function PlanLimitsTab({ initialLimits }: { initialLimits: PlanLimits }) {
         disabled={saving}
         className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
       >
-        {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} aria-hidden="true" />}
+        {saving ? <CircleNotch size={14} className="animate-spin" /> : <FloppyDisk weight="duotone" size={14} aria-hidden="true" />}
         {saving ? t('systemSettings.saving') : t('systemSettings.save')}
       </button>
     </div>
@@ -177,7 +177,7 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
                 className="p-1.5 text-stone-400 hover:text-amber-600 transition-colors"
                 title={t('systemSettings.openDashboard')}
               >
-                <ExternalLink size={14} aria-hidden="true" />
+                <ArrowSquareOut weight="duotone" size={14} aria-hidden="true" />
               </Link>
               <button
                 type="button"
@@ -186,7 +186,7 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
                 title={t('systemSettings.removeFromCommunity')}
                 className="flex items-center gap-1 px-2.5 py-1 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition-colors disabled:opacity-50"
               >
-                {removing === f.id ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} aria-hidden="true" />}
+                {removing === f.id ? <CircleNotch size={12} className="animate-spin" /> : <Trash weight="duotone" size={12} aria-hidden="true" />}
                 {t('systemSettings.removeFromCommunity')}
               </button>
             </div>

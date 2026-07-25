@@ -4,14 +4,14 @@ import { Person, Relationship } from "@/types";
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  AlertCircle,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Loader2,
-  RefreshCw,
+  Warning,
+  CheckCircle,
+  CaretDown,
+  CaretUp,
+  CircleNotch,
+  ArrowClockwise,
   Sparkles,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -296,9 +296,9 @@ export default function LineageManager({
           className="btn-secondary"
         >
           {computing ? (
-            <Loader2 className="size-4 animate-spin" />
+            <CircleNotch className="size-4 animate-spin" />
           ) : (
-            <Sparkles className="size-4" />
+            <Sparkles weight="duotone" className="size-4" />
           )}
           {computing ? t("computing") : t("compute")}
         </button>
@@ -310,9 +310,9 @@ export default function LineageManager({
             className="btn-primary"
           >
             {applying ? (
-              <Loader2 className="size-4 animate-spin" />
+              <CircleNotch className="size-4 animate-spin" />
             ) : (
-              <RefreshCw className="size-4" />
+              <ArrowClockwise className="size-4" />
             )}
             {applying
               ? t("applying")
@@ -330,7 +330,7 @@ export default function LineageManager({
             exit={{ opacity: 0 }}
             className="flex items-start gap-3 bg-red-50 text-red-700 border border-red-200 rounded-xl p-4 text-sm font-medium"
           >
-            <AlertCircle className="size-5 shrink-0 mt-0.5" />
+            <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
             {error}
           </motion.div>
         )}
@@ -345,7 +345,7 @@ export default function LineageManager({
             exit={{ opacity: 0 }}
             className="flex items-center gap-3 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl p-4 text-sm font-semibold"
           >
-            <CheckCircle2 className="size-5 shrink-0" />
+            <CheckCircle weight="duotone" className="size-5 shrink-0" />
             {t("applySuccess", { count: changedCount })}
           </motion.div>
         )}
@@ -446,11 +446,11 @@ export default function LineageManager({
             >
               {showAll ? (
                 <>
-                  <ChevronUp className="size-4" /> {t("collapse")}
+                  <CaretUp weight="duotone" className="size-4" /> {t("collapse")}
                 </>
               ) : (
                 <>
-                  <ChevronDown className="size-4" /> {t("showAll", { count: updates.length })}
+                  <CaretDown weight="duotone" className="size-4" /> {t("showAll", { count: updates.length })}
                 </>
               )}
             </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Person, Relationship } from "@/types";
-import { Share2 } from "lucide-react";
+import {ShareFat} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useDashboard } from "./DashboardContext";
@@ -65,7 +65,7 @@ export default function MindmapTree({
     return (
       <div className="p-12 text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-stone-100 dark:bg-stone-700 mb-4">
-          <Share2 className="size-8 text-stone-300" />
+          <ShareFat weight="duotone" className="size-8 text-stone-300" />
         </div>
         <p className="text-stone-500 dark:text-stone-400 font-medium tracking-wide">
           {t("empty")}

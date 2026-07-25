@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
-import { Bell, CheckCircle, XCircle, Clock, RefreshCw } from "lucide-react";
+import {Bell, CheckCircle, XCircle, Clock, ArrowClockwise} from "@phosphor-icons/react"
 import { redirect } from "next/navigation";
 import ReminderLogsTable from "@/components/ReminderLogsTable";
 import { getTranslations } from "next-intl/server";
@@ -60,7 +60,7 @@ export default async function AdminReminderLogsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <Bell className="size-6 text-orange-600" />
+        <Bell weight="duotone" className="size-6 text-orange-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("reminderLogs.title")}</h1>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
@@ -72,21 +72,21 @@ export default async function AdminReminderLogsPage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center gap-3">
-          <CheckCircle className="size-5 text-green-600 shrink-0" />
+          <CheckCircle weight="duotone" className="size-5 text-green-600 shrink-0" />
           <div>
             <p className="text-2xl font-bold text-green-700">{totalSent ?? 0}</p>
             <p className="text-xs text-green-600">{t("reminderLogs.status.sent")}</p>
           </div>
         </div>
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3">
-          <XCircle className="size-5 text-red-600 shrink-0" />
+          <XCircle weight="duotone" className="size-5 text-red-600 shrink-0" />
           <div>
             <p className="text-2xl font-bold text-red-700">{totalFailed ?? 0}</p>
             <p className="text-xs text-red-600">{t("reminderLogs.status.failed")}</p>
           </div>
         </div>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3">
-          <Clock className="size-5 text-amber-600 shrink-0" />
+          <Clock weight="duotone" className="size-5 text-amber-600 shrink-0" />
           <div>
             <p className="text-2xl font-bold text-amber-700">{totalPending ?? 0}</p>
             <p className="text-xs text-amber-600">{t("reminderLogs.status.pending")}</p>
@@ -102,7 +102,7 @@ export default async function AdminReminderLogsPage() {
           </p>
           {(totalFailed ?? 0) > 0 && (
             <div className="flex items-center gap-1.5 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
-              <RefreshCw className="size-3" />
+              <ArrowClockwise className="size-3" />
               <span>{t("reminderLogs.failureNotice", { count: totalFailed ?? 0 })}</span>
             </div>
           )}

@@ -52,7 +52,7 @@ export default function Footer({
           {t("footerBy")}
           <a
             href="mailto:vietkeynet@gmail.com"
-            className="font-semibold text-green-600 dark:text-green-400 hover:text-blue-700 transition-colors inline-flex items-center gap-1.5"
+            className="font-semibold text-green-600 dark:text-green-400 hover:text-teal-700 transition-colors inline-flex items-center gap-1.5"
           >
             Minh Tuấn
           </a>

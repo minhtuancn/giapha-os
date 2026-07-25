@@ -17,6 +17,28 @@ Use pnpm 10.31.0+.
 - `pnpm test:coverage` creates a coverage report.
 - `pnpm test:e2e` runs Playwright browser tests.
 
+## Design System — Heritage Modern
+
+**Primary colors**: Teal/Jade (`teal-600` `#0d9488`), Amber/Gold (`amber-500` `#f59e0b` for CTAs only)
+**Neutral**: Stone warm scale (`stone-50` → `stone-950`)
+**Semantic**: emerald-600 success, amber-600 warning, rose-600 error, teal-600 info
+**Icons**: @phosphor-icons/react (Duotone weight), 142 files migrated from Lucide
+**Typography**: Playfair Display (headings), Inter (body), JetBrains Mono (mono)
+**Gender dots**: Emerald (♂), Rose (♀), Stone (unknown)
+
+## Build, Test, and Development Commands
+
+Use pnpm 10.31.0+.
+
+- `pnpm install` installs dependencies.
+- `pnpm dev` starts the app at `http://localhost:3000`.
+- `pnpm build` generates Prisma for `apps/api` and builds Next.js.
+- `pnpm start` serves the production build.
+- `pnpm lint` runs ESLint with zero warnings allowed.
+- `pnpm test` runs Jest unit and integration tests.
+- `pnpm test:coverage` creates a coverage report.
+- `pnpm test:e2e` runs Playwright browser tests.
+
 ## Coding Style & Naming Conventions
 
 Write TypeScript in strict mode and use the `@/*`, `@giapha-os/types`, and `@giapha-os/api-client` path aliases. Prefer Server Components; add `'use client'` only for browser state, effects, or event handlers. Keep variables, functions, files, commit messages, and code comments in English. Localize user-facing copy in all three locale files. ESLint allows `_`-prefixed unused args and currently permits `any`; do not add broad type escapes unless unavoidable.
@@ -30,6 +52,33 @@ Name Jest tests `*.test.ts` or `*.test.tsx` under `__tests__/`, grouped by featu
 Recent history uses Conventional Commit-style subjects: `feat: ...`, `fix: ...`, `docs: ...`, `refactor: ...`, `chore: ...`, `perf: ...`, and `test: ...`. Keep subjects imperative and scoped, optionally ending with an issue reference. Pull requests should include a concise summary, linked issue, test evidence (`pnpm lint`, `pnpm test`, relevant Playwright run), and screenshots for visible UI changes.
 
 Never commit secrets. Local setup uses `.env.local`; browser-exposed values must start with `NEXT_PUBLIC_`. Production requires a strong `JWT_SECRET`, `CRON_SECRET` for cron routes, and Redis for logout token revocation. For database changes, update schema docs, migrations, and shared types together.
+
+## i18n — Multi-language Support
+
+- **3 locales**: Vietnamese (`vi`), English (`en`), Chinese (`zh`)
+- **2,463 keys** each, alphabetical key ordering, 2-space indentation
+- **Zero missing/orphan/empty** keys across all locales
+- **next-intl** for runtime translation, `useTranslations` hook for client components
+- Brand names (Gia Phả OS, API Key, OpenAI, etc.) preserved as-is
+
+## Deployment
+
+- **Production URL**: `https://giapha.go7s.net` (via external Nginx Proxy Manager)
+- **Coolify server**: `10.20.10.100` (Proxmox LXC, 2GB RAM)
+- **Local build machine**: `10.20.10.103` (21GB RAM) — build Docker images locally to avoid OOM
+- **Image**: `giapha-os:prod` (multi-stage Docker, 779MB on server)
+- **Database**: PostgreSQL 16 (`postgres-hg2lcthfdr5aswogm6n99lzz`), Prisma ORM
+- **Cache**: Redis 7 (`redis-hg2lcthfdr5aswogm6n99lzz`), MaxMemory 256MB
+- **Object storage**: MinIO (`minio-hg2lcthfdr5aswogm6n99lzz`), port 9000 internal
+- **Cron**: Alpine container with crond (`cron-hg2lcthfdr5aswogm6n99lzz`)
+- **Required env**: `JWT_SECRET`, `CRON_SECRET`, `MINIO_SECRET_KEY`, `REDIS_PASSWORD`
+
+## Security Checklist
+
+- No hardcoded secrets in codebase (test placeholders only: `sk-test`, `sk-abcdef...`)
+- `.gitignore` covers `.env*`, `.next/`, `node_modules/`, `*.tar.gz`, `*.tsbuildinfo`
+- `pnpm audit --prod`: 0 production vulns (34 dev vulns in Next.js build chain)
+- All env vars via Coolify database (encrypted), not committed
 
 ## Vai trò & Workflow Kỹ sư
 

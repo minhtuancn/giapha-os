@@ -218,21 +218,21 @@ export default function ExportButton() {
           >
             <button
               onClick={() => handleExport("png")}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
             >
               <FileImage weight="duotone" className="size-4" />
               {t("savePng")}
             </button>
             <button
               onClick={() => handleExport("pdf")}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
             >
               <FileText weight="duotone" className="size-4" />
               {t("savePdf")}
             </button>
             <button
               onClick={handleExportSvg}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
             >
               <Images weight="duotone" className="size-4" aria-hidden="true" />
               SVG (Vector)
@@ -240,7 +240,7 @@ export default function ExportButton() {
             <div className="h-px bg-stone-100 mx-2" />
             <button
               onClick={handleExportJson}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-amber-700 hover:bg-amber-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
             >
               <Database weight="duotone" className="size-4" />
               {rootId ? t("exportBranchJson") : t("exportAllJson")}

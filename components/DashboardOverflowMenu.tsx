@@ -79,7 +79,7 @@ export default function DashboardOverflowMenu({ children }: DashboardOverflowMen
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((current) => !current)}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-300 dark:hover:bg-stone-800"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-stone-300 dark:hover:bg-stone-800"
         aria-label="Menu"
         aria-controls={menuId}
         aria-expanded={isOpen}

@@ -440,12 +440,12 @@ export default function KinshipFinder({ persons, relationships }: Props) {
             >
               <div className="space-y-5">
                 {/* How it works */}
-                <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5">
-                  <p className="text-sm font-bold text-blue-700 flex items-center gap-2 mb-3">
+                <div className="bg-teal-50/60 border border-teal-100 rounded-2xl p-5">
+                  <p className="text-sm font-bold text-teal-700 flex items-center gap-2 mb-3">
                     <Info weight="duotone" className="size-4" />
                     {t("guide.howItWorks")}
                   </p>
-                  <ol className="space-y-2 text-sm text-blue-800">
+                  <ol className="space-y-2 text-sm text-teal-800">
                     <li className="flex gap-2">
                       <span className="font-bold shrink-0">1.</span>
                       {t("guide.steps.1")}

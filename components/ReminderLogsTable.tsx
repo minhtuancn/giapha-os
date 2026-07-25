@@ -116,7 +116,7 @@ export default function ReminderLogsTable({ logs }: Props) {
                 )}
               </td>
               <td className="px-4 py-3">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 capitalize">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700 capitalize">
                   {(Array.isArray(log.branch_bots) ? log.branch_bots[0] : log.branch_bots)?.platform ?? emptyValue}
                 </span>
               </td>

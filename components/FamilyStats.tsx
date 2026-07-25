@@ -370,8 +370,8 @@ export default function FamilyStats({
     {
       label: ts("male"),
       value: stats.male,
-      icon: <Mars weight="duotone" className="size-5 text-blue-600" />,
-      color: "bg-blue-400",
+      icon: <Mars weight="duotone" className="size-5 text-teal-600" />,
+      color: "bg-teal-400",
     },
     {
       label: ts("female"),
@@ -388,8 +388,8 @@ export default function FamilyStats({
     {
       label: ts("sonInLaw"),
       value: stats.sonsInLaw,
-      icon: <UsersThree weight="duotone" className="size-5 text-indigo-500" />,
-      color: "bg-indigo-400",
+      icon: <UsersThree weight="duotone" className="size-5 text-teal-500" />,
+      color: "bg-teal-400",
     },
     {
       label: ts("married"),
@@ -418,8 +418,8 @@ export default function FamilyStats({
     ...(stats.polygamyCount > 0 ? [{
       label: ts("polygamy"),
       value: stats.polygamyCount,
-      icon: <BookHeart weight="duotone" className="size-5 text-violet-500" />,
-      color: "bg-violet-400",
+      icon: <BookHeart weight="duotone" className="size-5 text-teal-500" />,
+      color: "bg-teal-400",
     }] : []),
   ];
 
@@ -517,7 +517,7 @@ export default function FamilyStats({
                 initial={{ flex: 0 }}
                 animate={{ flex: stats.male }}
                 transition={{ duration: 0.7, delay: 0.7 }}
-                className="bg-blue-400 flex items-center justify-center"
+                className="bg-teal-400 flex items-center justify-center"
                 title={`${ts("male")}: ${stats.male}`}
               />
               <motion.div
@@ -532,7 +532,7 @@ export default function FamilyStats({
         </div>
         <div className="flex gap-6 mt-3 text-sm">
           <span className="flex items-center gap-2 text-stone-600 dark:text-stone-300">
-            <span className="size-3 rounded-full bg-blue-400 inline-block" />
+            <span className="size-3 rounded-full bg-teal-400 inline-block" />
             {ts("male")} — {stats.male} {ts("person")} (
             {stats.total > 0 ? Math.round((stats.male / stats.total) * 100) : 0}
             %)

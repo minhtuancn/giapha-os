@@ -85,10 +85,10 @@ export default function PublicDashboard({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {[
             { label: ts("totalMembers"), value: stats.totalMembers, icon: Users, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200/60" },
-            { label: ts("generations"), value: stats.totalGenerations, icon: Layers, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-200/60" },
+            { label: ts("generations"), value: stats.totalGenerations, icon: Layers, color: "text-teal-600", bg: "bg-teal-50", border: "border-teal-200/60" },
             { label: ts("branches"), value: stats.totalBranches, icon: GitBranch, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200/60" },
             { label: ts("living"), value: stats.totalLiving, icon: Heart, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-200/60" },
-            { label: ts("deceased"), value: stats.totalDeceased, icon: Flower2, color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-200/60" },
+            { label: ts("deceased"), value: stats.totalDeceased, icon: Flower2, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200/60" },
           ].map((s) => (
             <div
               key={s.label}
@@ -147,7 +147,7 @@ export default function PublicDashboard({
                 <li key={i} className="flex items-center gap-3 px-5 py-3 hover:bg-stone-50/60 dark:hover:bg-stone-700/60 transition-colors">
                   <div
                     className={`size-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      evt.type === "birthday" ? "bg-amber-50 text-amber-600" : "bg-purple-50 text-purple-600"
+                      evt.type === "birthday" ? "bg-amber-50 text-amber-600" : "bg-amber-50 text-amber-600"
                     }`}
                   >
                     {evt.type === "birthday" ? <Cake weight="duotone" className="size-4" /> : <FlowerTulip weight="duotone" className="size-4" />}
@@ -177,7 +177,7 @@ export default function PublicDashboard({
           <section className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200/60 dark:border-stone-700 shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-stone-100 dark:border-stone-700 flex items-center justify-between">
               <h2 className="font-semibold text-stone-800 dark:text-stone-200 flex items-center gap-2 text-sm">
-                <UsersThree weight="duotone" className="size-4 text-blue-500" />
+                <UsersThree weight="duotone" className="size-4 text-teal-500" />
                 {tp("recentlyAdded")}
               </h2>
               <Link weight="duotone" href="/login" className="text-xs text-amber-600 hover:underline flex items-center gap-1">
@@ -199,7 +199,7 @@ export default function PublicDashboard({
                     )}
                   </div>
                   {member.is_deceased && (
-                    <span className="text-xs text-purple-500 bg-purple-50 px-2 py-0.5 rounded-full shrink-0">{ts("deceased")}</span>
+                    <span className="text-xs text-amber-500 bg-amber-50 px-2 py-0.5 rounded-full shrink-0">{ts("deceased")}</span>
                   )}
                 </li>
               ))}

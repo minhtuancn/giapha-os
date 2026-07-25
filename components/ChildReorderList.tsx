@@ -69,7 +69,7 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
       </button>
 
       {/* Order badge */}
-      <span className="shrink-0 size-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold">
+      <span className="shrink-0 size-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold">
         {orderPrefix}{index + 1}
       </span>
 
@@ -188,7 +188,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium hover:bg-amber-100 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-xs font-medium hover:bg-teal-100 transition-colors disabled:opacity-50"
           >
             {saving ? (
               <CircleNotch className="size-3.5 animate-spin" />

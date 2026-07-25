@@ -79,7 +79,7 @@ export default function DuplicateResultsModal({
                       {c.b.full_name}
                     </span>
                   </div>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">
                     {(c.score * 100).toFixed(0)}%
                   </span>
                 </div>

@@ -91,7 +91,7 @@ export const MindmapNode = memo(
             {hasChildren ? (
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="size-5 flex items-center justify-center bg-white dark:bg-stone-800 hover:bg-amber-50 border border-stone-200 dark:border-stone-700 rounded shadow-sm text-stone-500 dark:text-stone-400 hover:text-amber-600 focus:outline-none transition-colors"
+                className="size-5 flex items-center justify-center bg-white dark:bg-stone-800 hover:bg-teal-50 border border-stone-200 dark:border-stone-700 rounded shadow-sm text-stone-500 dark:text-stone-400 hover:text-teal-600 focus:outline-none transition-colors"
                 aria-label={isExpanded ? t("collapse") : t("expand")}
               >
                 {isExpanded ? (
@@ -150,7 +150,7 @@ export const MindmapNode = memo(
                           {data.person.saint_name}
                         </span>
                       )}
-                      <span className="font-bold text-[14px] text-stone-900 dark:text-stone-100 group-hover/card:text-amber-700 transition-colors leading-tight truncate mb-0.5">
+                      <span className="font-bold text-[14px] text-stone-900 dark:text-stone-100 group-hover/card:text-teal-700 transition-colors leading-tight truncate mb-0.5">
                         {data.person.full_name}
                       </span>
                       <span className="text-[11px] text-stone-500 dark:text-stone-400 font-medium truncate flex items-center gap-1">
@@ -212,7 +212,7 @@ export const MindmapNode = memo(
                               e.stopPropagation();
                               ctx.setMemberModalId(spouseData.person.id);
                             }}
-                            className={`flex flex-col items-center gap-1 bg-stone-50/50 hover:bg-white dark:hover:bg-stone-800 rounded-xl p-1.5 border border-stone-200/60 dark:border-stone-700/60 hover:border-amber-300 transition-all shadow-sm hover:shadow-md group/spouse cursor-pointer
+                            className={`flex flex-col items-center gap-1 bg-stone-50/50 hover:bg-white dark:hover:bg-stone-800 rounded-xl p-1.5 border border-stone-200/60 dark:border-stone-700/60 hover:border-teal-300 transition-all shadow-sm hover:shadow-md group/spouse cursor-pointer
                             ${spouseData.person.is_deceased ? "opacity-80 grayscale-[0.3]" : ""}`}
                             title={
                               spouseData.note ||

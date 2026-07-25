@@ -17,7 +17,7 @@ interface Subscription {
 
 const PLAN_COLORS: Record<string, string> = {
   free: "bg-stone-100 text-stone-700",
-  basic: "bg-blue-100 text-blue-700",
+  basic: "bg-teal-100 text-teal-700",
   pro: "bg-amber-100 text-amber-700",
   enterprise: "bg-purple-100 text-purple-700",
 };
@@ -98,7 +98,7 @@ export default function SubscriptionManager() {
       <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CreditCard weight="duotone" className="size-5 text-blue-600" />
+            <CreditCard weight="duotone" className="size-5 text-teal-600" />
             <h2 className="font-semibold text-stone-800">{t("subscription.currentPlan")}</h2>
           </div>
           {sub && (
@@ -132,7 +132,7 @@ export default function SubscriptionManager() {
                 </div>
                 <div className="h-2 bg-stone-100 rounded-full overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${usedPercent >= 90 ? "bg-red-500" : usedPercent >= 70 ? "bg-amber-500" : "bg-blue-500"}`}
+                    className={`h-full rounded-full transition-all ${usedPercent >= 90 ? "bg-red-500" : usedPercent >= 70 ? "bg-amber-500" : "bg-teal-500"}`}
                     style={{ width: `${usedPercent}%` }}
                   />
                 </div>
@@ -163,7 +163,7 @@ export default function SubscriptionManager() {
             <button
               onClick={handleResetQuota}
               disabled={resetting}
-              className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:border-blue-300 hover:text-blue-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:border-teal-300 hover:text-teal-700 transition-colors disabled:opacity-50"
             >
               {resetting ? (
                 <CircleNotch className="size-3.5 animate-spin" />
@@ -205,14 +205,14 @@ export default function SubscriptionManager() {
                 key={plan.id}
                 className={`rounded-xl border p-4 space-y-3 transition-all ${
                   isCurrent
-                    ? "border-blue-400 bg-blue-50"
+                    ? "border-teal-400 bg-teal-50"
                     : "border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:border-stone-300"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-stone-800">{t(`subscription.plans.${plan.id}`)}</span>
                   <div className="flex items-center gap-1.5">
-                    {isCurrent && <CheckCircle weight="duotone" className="size-4 text-blue-600" />}
+                    {isCurrent && <CheckCircle weight="duotone" className="size-4 text-teal-600" />}
                     <span className="text-sm text-stone-500">{t(`subscription.prices.${plan.id}`)}</span>
                   </div>
                 </div>

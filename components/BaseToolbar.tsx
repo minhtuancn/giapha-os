@@ -79,7 +79,7 @@ export default function BaseToolbar({
           onClick={() => setShowFilters(!showFilters)}
           className={`flex items-center gap-2 px-4 h-10 rounded-full font-semibold text-sm shadow-sm border transition-all duration-300 ${
             showFilters
-              ? "bg-amber-100/90 text-amber-800 border-amber-200"
+              ? "bg-teal-100/90 text-teal-800 border-teal-200"
               : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border-stone-200/60 dark:border-stone-700 hover:bg-white dark:hover:bg-stone-700 hover:text-stone-900 dark:hover:text-stone-100 hover:shadow-md backdrop-blur-md"
           }`}
         >
@@ -104,7 +104,7 @@ export default function BaseToolbar({
                   type="checkbox"
                   checked={!showAvatar}
                   onChange={(e) => setShowAvatar(!e.target.checked)}
-                  className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
                 />
                 {t("toolbar.minimal")}
               </label>
@@ -113,7 +113,7 @@ export default function BaseToolbar({
                   type="checkbox"
                   checked={verticalName}
                   onChange={(e) => setVerticalName(e.target.checked)}
-                  className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
                 />
                 {t("toolbar.verticalName")}
               </label>
@@ -127,7 +127,7 @@ export default function BaseToolbar({
                   type="checkbox"
                   checked={hideRes}
                   onChange={(e) => setHideRes(e.target.checked)}
-                  className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
                 />
                 {t("toolbar.hideInLawMale")}
               </label>
@@ -136,7 +136,7 @@ export default function BaseToolbar({
                   type="checkbox"
                   checked={hideDau}
                   onChange={(e) => setHideDau(e.target.checked)}
-                  className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
                 />
                 {t("toolbar.hideInLawFemale")}
               </label>
@@ -145,7 +145,7 @@ export default function BaseToolbar({
                   type="checkbox"
                   checked={hideMales}
                   onChange={(e) => setHideMales(e.target.checked)}
-                  className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
                 />
                 {t("toolbar.hideMale")}
               </label>
@@ -164,7 +164,7 @@ export default function BaseToolbar({
                       setHideRes(false);
                     }
                   }}
-                  className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
                 />
                 {t("toolbar.hideFemale")}
               </label>

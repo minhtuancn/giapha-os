@@ -12,8 +12,8 @@ const ACTIVITY_ICONS: Record<string, React.ElementType> = {
 
 const ACTIVITY_COLORS: Record<string, string> = {
   member_added: "bg-emerald-50 text-emerald-600",
-  member_updated: "bg-blue-50 text-blue-600",
-  member_deceased_marked: "bg-purple-50 text-purple-600",
+  member_updated: "bg-teal-50 text-teal-600",
+  member_deceased_marked: "bg-teal-50 text-teal-600",
   family_event_created: "bg-amber-50 text-amber-600",
   grave_added: "bg-stone-50 text-stone-500",
   grave_updated: "bg-stone-50 text-stone-500",

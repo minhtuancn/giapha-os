@@ -32,8 +32,8 @@ export default function UpgradePrompt({ type, max, featureName, onClose }: Upgra
           <X className="size-5" />
         </button>
         <div className="text-center space-y-4">
-          <div className="size-16 bg-amber-50 dark:bg-amber-900/30 rounded-2xl flex items-center justify-center mx-auto">
-            <Crown weight="duotone" className="size-8 text-amber-500" />
+          <div className="size-16 bg-teal-50 dark:bg-teal-900/30 rounded-2xl flex items-center justify-center mx-auto">
+            <Crown weight="duotone" className="size-8 text-teal-500" />
           </div>
           <h3 className="text-xl font-bold text-stone-800 dark:text-stone-100">
             {t("upgradeTitle")}

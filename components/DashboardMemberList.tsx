@@ -379,9 +379,9 @@ export default function DashboardMemberList({
         <div className="flex flex-col gap-4 glass-panel p-4 sm:p-5 rounded-2xl shadow-sm transition-all duration-300 relative z-10 w-full">
           {/* Row 1: search + add button */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div className="relative flex-1 max-w-sm group glass-panel rounded-xl flex items-center shadow-xs focus-within:ring-2 focus-within:ring-amber-500/30 transition-all overflow-hidden border border-white/20 dark:border-stone-700/50">
+            <div className="relative flex-1 max-w-sm group glass-panel rounded-xl flex items-center shadow-xs focus-within:ring-2 focus-within:ring-teal-500/30 transition-all overflow-hidden border border-white/20 dark:border-stone-700/50">
               <div className="pl-3.5 pr-2 flex items-center justify-center pointer-events-none">
-                <MagnifyingGlass weight="duotone" className="size-4.5 text-stone-400 group-focus-within:text-amber-500 transition-colors" />
+                <MagnifyingGlass weight="duotone" className="size-4.5 text-stone-400 group-focus-within:text-teal-500 transition-colors" />
               </div>
               <input
                 type="text"
@@ -396,7 +396,7 @@ export default function DashboardMemberList({
               {canEdit && !bulkMode && (
                 <button
                   onClick={() => setBulkMode(true)}
-                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600 text-sm font-medium shadow-sm transition-all no-print"
+                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 text-sm font-medium shadow-sm transition-all no-print"
                 >
                   <CheckSquare weight="duotone" className="size-4" />
                   {t("selectMultiple")}
@@ -404,7 +404,7 @@ export default function DashboardMemberList({
               )}
               <button
                 onClick={() => window.print()}
-                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600 text-sm font-medium shadow-sm transition-all no-print"
+                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 text-sm font-medium shadow-sm transition-all no-print"
               >
                 <Printer weight="duotone" className="size-4" />
                 <span className="hidden sm:inline">{t("printList")}</span>
@@ -415,8 +415,8 @@ export default function DashboardMemberList({
                 title={groupByFamily ? t("flatList") : t("groupByFamily")}
                 className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-sm font-medium shadow-sm transition-all no-print ${
                   groupByFamily
-                    ? "border-amber-400 bg-amber-50 text-amber-700"
-                    : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600"
+                    ? "border-teal-400 bg-teal-50 text-teal-700"
+                    : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600"
                 }`}
               >
                 {groupByFamily ? <LayoutList weight="duotone" className="size-4" /> : <UsersThree weight="duotone" className="size-4" />}
@@ -428,8 +428,8 @@ export default function DashboardMemberList({
                 title={verticalName ? t("horizontalNames") : t("verticalNames")}
                 className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-sm font-medium shadow-sm transition-all no-print ${
                   verticalName
-                    ? "border-amber-400 bg-amber-50 text-amber-700"
-                    : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-amber-400 hover:text-amber-600"
+                    ? "border-teal-400 bg-teal-50 text-teal-700"
+                    : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600"
                 }`}
               >
                 <Type weight="duotone" className="size-4" />
@@ -474,7 +474,7 @@ export default function DashboardMemberList({
                 <>
                   <button
                     onClick={handleBulkExport}
-                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium border border-blue-200 transition-colors"
+                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 font-medium border border-teal-200 transition-colors"
                   >
                     <Download className="size-3.5" />
                     {t("exportSelected", { count: selectedIds.size })}
@@ -509,7 +509,7 @@ export default function DashboardMemberList({
             <div className="relative">
               <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
               <select
-                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 hover:border-amber-300 font-medium text-sm transition-all focus:bg-white"
+                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white"
                 value={filterOption}
                 onChange={(e) => setFilterOption(e.target.value)}
               >
@@ -530,7 +530,7 @@ export default function DashboardMemberList({
               <div className="relative">
                 <UsersThree weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
                 <select
-                  className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 hover:border-amber-300 font-medium text-sm transition-all focus:bg-white"
+                  className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white"
                   value={generationFilter}
                   onChange={(e) => setGenerationFilter(e.target.value)}
                 >
@@ -548,9 +548,9 @@ export default function DashboardMemberList({
             {/* Filter by branch */}
             {branches.length > 0 && (
               <div className="relative">
-                <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-amber-500 pointer-events-none" />
+                <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-teal-500 pointer-events-none" />
                 <select
-                  className="appearance-none bg-white/90 text-stone-700 w-full sm:w-44 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 hover:border-amber-300 font-medium text-sm transition-all focus:bg-white"
+                  className="appearance-none bg-white/90 text-stone-700 w-full sm:w-44 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white"
                   value={branchFilter}
                   onChange={(e) => setBranchFilter(e.target.value)}
                 >
@@ -593,7 +593,7 @@ export default function DashboardMemberList({
             <div className="relative">
               <ArrowUpDown weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
               <select
-                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-52 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 hover:border-amber-300 font-medium text-sm transition-all focus:bg-white"
+                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-52 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white"
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
               >
@@ -630,7 +630,7 @@ export default function DashboardMemberList({
                     setBirthYearMin("");
                     setBirthYearMax("");
                   }}
-                  className="text-xs text-amber-600 hover:text-amber-700 font-semibold hover:underline transition-colors"
+                  className="text-xs text-teal-600 hover:text-teal-700 font-semibold hover:underline transition-colors"
                 >
                   {t("resetFilters")}
                 </button>
@@ -651,7 +651,7 @@ export default function DashboardMemberList({
                 <div key={head.id} className="border border-stone-200 dark:border-stone-700 rounded-2xl overflow-hidden bg-white/60 dark:bg-stone-800/60">
                   {/* Group header */}
                   <button
-                    className="w-full flex items-center gap-2 px-4 py-3 bg-stone-50 hover:bg-amber-50 transition-colors text-left"
+                    className="w-full flex items-center gap-2 px-4 py-3 bg-stone-50 hover:bg-teal-50 transition-colors text-left"
                     onClick={() => {
                       setCollapsedGroups((prev) => {
                         const next = new Set(prev);
@@ -661,7 +661,7 @@ export default function DashboardMemberList({
                       });
                     }}
                   >
-                    {isCollapsed ? <CaretRight weight="duotone" className="size-4 text-stone-400 shrink-0" /> : <CaretDown weight="duotone" className="size-4 text-amber-500 shrink-0" />}
+                    {isCollapsed ? <CaretRight weight="duotone" className="size-4 text-stone-400 shrink-0" /> : <CaretDown weight="duotone" className="size-4 text-teal-500 shrink-0" />}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
                       <span className="font-semibold text-stone-800 text-sm">{head.full_name}</span>
                       {spouseNames && (
@@ -706,8 +706,8 @@ export default function DashboardMemberList({
                   bulkMode
                     ? `cursor-pointer ring-2 ${
                         selectedIds.has(person.id)
-                          ? "ring-amber-400 bg-amber-50"
-                          : "ring-transparent hover:ring-amber-200"
+                          ? "ring-teal-400 bg-teal-50"
+                          : "ring-transparent hover:ring-teal-200"
                       }`
                     : ""
                 }`}
@@ -720,7 +720,7 @@ export default function DashboardMemberList({
                 {bulkMode && (
                   <div className="absolute top-3 left-3 z-10 pointer-events-none">
                     {selectedIds.has(person.id) ? (
-                      <CheckSquare weight="duotone" className="size-5 text-amber-500 drop-shadow" />
+                      <CheckSquare weight="duotone" className="size-5 text-teal-500 drop-shadow" />
                     ) : (
                       <Square weight="duotone" className="size-5 text-stone-400 drop-shadow" />
                     )}

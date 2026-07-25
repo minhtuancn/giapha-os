@@ -389,7 +389,7 @@ export default function LineageManager({
                     <tr
                       key={u.id}
                       className={`border-b border-stone-100 last:border-0 transition-colors ${
-                        u.changed ? "bg-amber-50/40" : ""
+                        u.changed ? "bg-teal-50/40" : ""
                       } ${i % 2 === 0 && !u.changed ? "bg-white dark:bg-stone-800" : !u.changed ? "bg-stone-50/30" : ""}`}
                     >
                       <td className="px-4 py-3 font-medium text-stone-800">
@@ -402,7 +402,7 @@ export default function LineageManager({
                         {u.old_generation !== u.new_generation && (
                           <>
                             <span className="mx-2 text-stone-300">→</span>
-                            <span className="font-bold text-amber-700">
+                            <span className="font-bold text-teal-700">
                               {u.new_generation ?? "—"}
                             </span>
                           </>
@@ -415,7 +415,7 @@ export default function LineageManager({
                         {u.old_birth_order !== u.new_birth_order && (
                           <>
                             <span className="mx-2 text-stone-300">→</span>
-                            <span className="font-bold text-amber-700">
+                            <span className="font-bold text-teal-700">
                               {u.new_birth_order ?? "—"}
                             </span>
                           </>
@@ -423,7 +423,7 @@ export default function LineageManager({
                       </td>
                       <td className="px-4 py-3 text-center">
                         {u.changed ? (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-200/60">
+                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-700 border border-teal-200/60">
                             {t("updated")}
                           </span>
                         ) : (
@@ -442,7 +442,7 @@ export default function LineageManager({
           {updates.length > 20 && (
             <button
               onClick={() => setShowAll(!showAll)}
-              className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-amber-700 transition-colors mx-auto"
+              className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-teal-700 transition-colors mx-auto"
             >
               {showAll ? (
                 <>

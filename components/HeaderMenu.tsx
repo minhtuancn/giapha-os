@@ -1,8 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, ChevronDown, Compass, GitCommitVertical, History, Info, Landmark, Map, Network, Settings, Settings2, Shield, Star, UserCircle } from "lucide-react";
-import { Image as ImageIcon } from "lucide-react";
+import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, Graph, Gear, GearSix, ShieldCheck, StarFourPoint, UserCircle, Images } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -78,19 +77,19 @@ export default function HeaderMenu() {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-transparent px-2 transition-all duration-200 hover:border-stone-200 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:bg-stone-800"
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-transparent px-2 transition-all duration-200 hover:border-stone-200 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:hover:bg-stone-800"
         aria-label={t("common.account")}
         aria-controls={menuId}
         aria-expanded={isOpen}
       >
-        <div className="size-8 rounded-full bg-linear-to-br from-amber-200 to-amber-100 text-amber-800 flex items-center justify-center font-bold shadow-sm ring-1 ring-amber-300/50">
+        <div className="size-8 rounded-full bg-linear-to-br from-teal-200 to-teal-100 text-teal-800 flex items-center justify-center font-bold shadow-sm ring-1 ring-teal-300/50">
           {userEmail ? (
             userEmail.charAt(0).toUpperCase()
           ) : (
             <UserCircle className="size-5" />
           )}
         </div>
-        <ChevronDown
+        <CaretDown
           className={`size-4 text-stone-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
@@ -123,9 +122,9 @@ export default function HeaderMenu() {
                 href="/dashboard"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Network className="size-4" />
+                <Graph className="size-4" />
                 {t("nav.dashboard")}
               </Link>
 
@@ -133,9 +132,9 @@ export default function HeaderMenu() {
                 href="/dashboard/timeline"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-sky-700 hover:bg-sky-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <GitCommitVertical className="size-4" />
+                <GitCommit className="size-4" />
                 {t("nav.timeline")}
               </Link>
 
@@ -145,7 +144,7 @@ export default function HeaderMenu() {
                 role="menuitem"
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Map className="size-4" />
+                <MapTrifold className="size-4" />
                 {t("nav.map")}
               </Link>
 
@@ -153,9 +152,9 @@ export default function HeaderMenu() {
                 href="/dashboard/cemetery-map"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Landmark className="size-4" />
+                <Bank className="size-4" />
                 {dashboardT("headerMenu.cemeteryMap")}
               </Link>
 
@@ -163,9 +162,9 @@ export default function HeaderMenu() {
                 href="/dashboard/gallery"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <ImageIcon className="size-4" />
+                <Images className="size-4" />
                 {dashboardT("headerMenu.gallery")}
               </Link>
 
@@ -173,9 +172,9 @@ export default function HeaderMenu() {
                 href="/dashboard/tuvi"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-yellow-700 hover:bg-yellow-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Star className="size-4" />
+                <StarFourPoint className="size-4" />
                 {dashboardT("headerMenu.astrology")}
               </Link>
 
@@ -183,7 +182,7 @@ export default function HeaderMenu() {
                 href="/dashboard/fengshui"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Compass className="size-4" />
                 {dashboardT("headerMenu.fengShui")}
@@ -193,9 +192,9 @@ export default function HeaderMenu() {
                 href="/dashboard/calendar"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Calendar className="size-4" />
+                <CalendarDots className="size-4" />
                 {dashboardT("headerMenu.calendar")}
               </Link>
 
@@ -204,9 +203,9 @@ export default function HeaderMenu() {
                   href="/admin"
                   onClick={() => closeMenu()}
                   role="menuitem"
-                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-stone-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
                 >
-                  <Shield className="size-4" />
+                  <ShieldCheck className="size-4" />
                   {dashboardT("headerMenu.superAdmin")}
                 </Link>
               )}
@@ -216,9 +215,9 @@ export default function HeaderMenu() {
                   href="/dashboard/history"
                   onClick={() => closeMenu()}
                   role="menuitem"
-                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-violet-700 hover:bg-violet-50 dark:hover:bg-stone-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
                 >
-                  <History className="size-4" />
+                  <ClockCounterClockwise className="size-4" />
                   {t("nav.history")}
                 </Link>
               )}
@@ -228,9 +227,9 @@ export default function HeaderMenu() {
                   href="/dashboard/settings"
                   onClick={() => closeMenu()}
                   role="menuitem"
-                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-stone-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
                 >
-                  <Settings className="size-4" />
+                  <Gear className="size-4" />
                   {t("nav.settings")}
                 </Link>
               )}
@@ -239,9 +238,9 @@ export default function HeaderMenu() {
                 href="/dashboard/preferences"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
-                <Settings2 className="size-4" />
+                <GearSix className="size-4" />
                 {dashboardT("headerMenu.preferences")}
               </Link>
 
@@ -249,7 +248,7 @@ export default function HeaderMenu() {
                 href="/about"
                 onClick={() => closeMenu()}
                 role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-stone-700 transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
               >
                 <Info className="size-4" />
                 {t("nav.about")}

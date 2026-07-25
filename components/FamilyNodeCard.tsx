@@ -1,7 +1,7 @@
 "use client";
 
 import { Branch, Person } from "@/types";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useDashboard } from "./DashboardContext";
@@ -100,14 +100,14 @@ export default function FamilyNodeCard({
 
       {/* Generation Badge */}
       {person.generation != null && (
-        <div className="absolute top-1 left-1 z-20 text-[9px] font-bold text-emerald-700 bg-emerald-50/80 border border-emerald-200/60 rounded px-1 leading-tight">
+        <div className="absolute top-1 left-1 z-20 text-[9px] font-bold text-teal-700 bg-teal-50/80 border border-teal-200/60 rounded px-1 leading-tight">
           {t("generationShort", { generation: person.generation })}
         </div>
       )}
 
       {/* Expand/Collapse Indicator */}
       {isExpandable && (
-        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-amber-600 transition-colors">
+        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors">
           {isExpanded ? (
             <Minus className="w-3.5 h-3.5" />
           ) : (
@@ -120,16 +120,7 @@ export default function FamilyNodeCard({
       {showAvatar && (
         <div className="relative z-10 mb-1.5 sm:mb-2">
           <div
-            className={`
-              h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 rounded-full flex items-center justify-center text-[10px] sm:text-xs md:text-sm text-white overflow-hidden shrink-0 shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105
-              ${
-                person.gender === "male"
-                  ? "bg-linear-to-br from-sky-400 to-sky-700"
-                  : person.gender === "female"
-                    ? "bg-linear-to-br from-rose-400 to-rose-700"
-                    : "bg-linear-to-br from-stone-400 to-stone-600"
-              }
-            `}
+            className="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 rounded-full flex items-center justify-center text-[10px] sm:text-xs md:text-sm text-white overflow-hidden shrink-0 shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105 bg-linear-to-br from-teal-400 to-teal-700"
           >
             {person.avatar_url ? (
               <Image
@@ -144,19 +135,23 @@ export default function FamilyNodeCard({
               <DefaultAvatar gender={person.gender} />
             )}
           </div>
+          <span className={`absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-white dark:border-stone-800 shadow-sm ${
+            person.gender === "male" ? "bg-emerald-400" :
+            person.gender === "female" ? "bg-rose-400" :
+            "bg-stone-400"
+          }`}/>
         </div>
       )}
-
       {/* 2. Name (+ saint name prefix) */}
       <div className="flex flex-col items-center justify-center gap-0.5 w-full px-0.5 sm:px-1 relative z-10">
         {person.saint_name && (
-          <div className="text-[9px] sm:text-[10px] text-violet-600 dark:text-violet-400 font-semibold text-center leading-tight w-full break-words uppercase tracking-wider">
+          <div className="text-[9px] sm:text-[10px] text-teal-600 dark:text-teal-400 font-semibold text-center leading-tight w-full break-words uppercase tracking-wider">
             {person.saint_name}
           </div>
         )}
         <div
           className={`
-            text-[11px] sm:text-[13px] md:text-sm font-extrabold text-transparent bg-clip-text bg-linear-to-r from-amber-700 to-amber-500 dark:from-amber-400 dark:to-amber-200 text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full drop-shadow-sm
+            text-[11px] sm:text-[13px] md:text-sm font-extrabold text-transparent bg-clip-text bg-linear-to-r from-teal-700 to-teal-500 dark:from-teal-400 dark:to-teal-200 text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full drop-shadow-sm
             ${onClickName ? "hover:scale-105" : ""}
           `}
           style={nameStyle}
@@ -175,7 +170,7 @@ export default function FamilyNodeCard({
 
       {/* Role Badge */}
       {role && (
-        <div className="mt-1.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-amber-900 dark:text-amber-100 bg-amber-100/50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full backdrop-blur-xs whitespace-nowrap">
+        <div className="mt-1.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-teal-900 dark:text-teal-100 bg-teal-100/50 dark:bg-teal-900/40 border border-teal-200/60 dark:border-teal-700/50 rounded-full backdrop-blur-xs whitespace-nowrap">
           {role}
         </div>
       )}

@@ -1115,6 +1115,38 @@
     "viewAll": "Xem tất cả",
     "welcome": "Chào mừng trở lại"
   },
+  "dashboardFamily": {
+    "dataHealth": "Độ hoàn thiện dữ liệu",
+    "quickTools": {
+      "goodDay": "Xem Ngày",
+      "lunar": "Lịch Âm",
+      "fengshui": "Phong Thuỷ",
+      "title": "Tiện ích & Tra cứu",
+      "tuvi": "Tử Vi"
+    },
+    "recentActivity": {
+      "empty": "Chưa có ghi nhận hoạt động nào",
+      "title": "Hoạt động mới nhất"
+    },
+    "stats": {
+      "deceased": "Đã khuất",
+      "genderRatio": "Tỷ lệ Nam / Nữ",
+      "generations": "Số thế hệ",
+      "totalMembers": "Tổng thành viên"
+    },
+    "treeCard": {
+      "button": "Vào sơ đồ cây",
+      "description": "Xem trực quan kết nối phả hệ và mối quan hệ giữa các thành viên trong dòng họ.",
+      "title": "Cây gia phả tương tác"
+    },
+    "upcomingEvents": {
+      "daysLeft": "Còn {days} ngày",
+      "empty": "Không có sự kiện hay giỗ chạp nào trong 30 ngày tới",
+      "title": "Sự kiện & Giỗ chạp sắp tới",
+      "today": "Hôm nay",
+      "tomorrow": "Ngày mai"
+    }
+  },
   "dashboardFeatures": {
     "adminSection": "Quản trị viên",
     "backupDesc": "Xuất/Nhập dữ liệu toàn hệ thống",

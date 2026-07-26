@@ -36,7 +36,7 @@ const features = [
   return (
     <div className="w-full space-y-20 pb-16">
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-teal-50/80 to-stone-50/80 dark:from-stone-900/80 dark:to-stone-950/80" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-teal-50/80 to-stone-50/80 dark:from-stone-900/30 dark:to-stone-950/20" />
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-20 text-center sm:py-28">
 <p className="mb-8 inline-flex items-center gap-2 rounded-full bg-teal-100 px-4 py-1.5 text-sm font-medium text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
              <Globe weight="duotone" className="size-4" aria-hidden="true" />

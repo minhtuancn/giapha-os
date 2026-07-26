@@ -63,7 +63,7 @@ describe("GET /api/v1/persons/search", () => {
 
   it("accepts API key auth", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: false });
-    mockValidateApiKey.mockResolvedValue({ valid: true, familyId: "f1", userId: "u2" });
+    mockValidateApiKey.mockResolvedValue({ valid: true });
 
     mockDb._chain.execute.mockResolvedValueOnce({ data: [], error: undefined });
     const req = makeRequest("GET", baseUrl + "?q=nguyen");

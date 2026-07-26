@@ -63,7 +63,7 @@ describe("POST /api/v1/import/json", () => {
 
   it("allows admin role", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }
@@ -83,7 +83,7 @@ describe("POST /api/v1/import/json", () => {
 
   it("allows editor role", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "e1", userRole: "editor", familyId: "family-1" });
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }
@@ -105,7 +105,7 @@ describe("POST /api/v1/import/json", () => {
 
   it("dry-run returns preview with statistics", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }
@@ -141,7 +141,7 @@ describe("POST /api/v1/import/json", () => {
 
   it("dry-run detects conflicts when person already exists", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }
@@ -215,7 +215,7 @@ describe("POST /api/v1/import/json", () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
 
     const insertCalls: unknown[] = [];
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }
@@ -267,7 +267,7 @@ describe("POST /api/v1/import/json", () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
 
     const updateCalls: unknown[] = [];
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }
@@ -321,7 +321,7 @@ describe("POST /api/v1/import/json", () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
 
     let insertCount = 0;
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }
@@ -380,7 +380,7 @@ describe("POST /api/v1/import/json", () => {
     const personInserts: unknown[] = [];
     const relationshipInserts: unknown[] = [];
 
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return {
           select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }),
@@ -425,7 +425,7 @@ describe("POST /api/v1/import/json", () => {
 
   it("rejects imports that reference a branch outside the active family", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return {
           select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }),
@@ -449,7 +449,7 @@ describe("POST /api/v1/import/json", () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
 
     const insertCalls: unknown[] = [];
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }
@@ -504,7 +504,7 @@ describe("POST /api/v1/import/json", () => {
   it("maps v1.x birth_order_int to birth_order without changing birth_year", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "a1", userRole: "admin", familyId: "family-1" });
     const inserts: unknown[] = [];
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "branches") {
         return { select: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) };
       }

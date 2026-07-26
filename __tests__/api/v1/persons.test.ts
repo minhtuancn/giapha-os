@@ -52,7 +52,7 @@ describe("Person API Endpoints", () => {
     jest.clearAllMocks();
     mockDb = makeMockDb();
     mockGetDb.mockReturnValue(mockDb as any);
-    mockRateLimitMiddleware.mockReturnValue({ allowed: true, remaining: 99 });
+    mockRateLimitMiddleware.mockReturnValue({ allowed: true, remaining: 99, resetAt: Date.now() + 60000 });
   });
 
   describe("GET /api/v1/persons", () => {
@@ -69,7 +69,7 @@ describe("Person API Endpoints", () => {
     });
 
     it("should return 429 when rate limited", async () => {
-      mockRateLimitMiddleware.mockReturnValue({ allowed: false, remaining: 0 });
+      mockRateLimitMiddleware.mockReturnValue({ allowed: false, remaining: 0, resetAt: Date.now() + 60000 });
       mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'user1', userRole: 'editor' });
 
       const req = makeRequest('GET', 'http://localhost:3000/api/v1/persons');

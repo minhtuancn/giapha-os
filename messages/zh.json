@@ -1115,6 +1115,38 @@
     "viewAll": "查看全部",
     "welcome": "欢迎回来"
   },
+  "dashboardFamily": {
+    "dataHealth": "数据完整度",
+    "quickTools": {
+      "goodDay": "择日查询",
+      "lunar": "阴历农历",
+      "fengshui": "风水排盘",
+      "title": "实用工具与查询",
+      "tuvi": "紫微斗数"
+    },
+    "recentActivity": {
+      "empty": "暂无活动记录",
+      "title": "最新动态"
+    },
+    "stats": {
+      "deceased": "已故",
+      "genderRatio": "男女比例",
+      "generations": "代数",
+      "totalMembers": "总成员"
+    },
+    "treeCard": {
+      "button": "查看家族树",
+      "description": "以交互可视化图表探索家族成员全貌及亲缘联系。",
+      "title": "交互式家族图谱"
+    },
+    "upcomingEvents": {
+      "daysLeft": "还剩 {days} 天",
+      "empty": "未来30天内暂无活动或纪念日",
+      "title": "近期活动与纪念日",
+      "today": "今天",
+      "tomorrow": "明天"
+    }
+  },
   "dashboardFeatures": {
     "adminSection": "管理员",
     "backupDesc": "导出/导入全系统数据",

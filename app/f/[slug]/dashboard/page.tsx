@@ -1,69 +1,132 @@
 import { getDb } from "@/lib/db";
-// apps/web/app/f/[slug]/dashboard/page.tsx
-import { getFamilyBySlug, getFamilyMembership } from '@/utils/familyAuth'
-import { getUser } from '@/utils/auth/queries'
-import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import type { ElementType } from 'react'
+import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
+import { getUser } from "@/utils/auth/queries";
+import { computeEvents } from "@/utils/eventHelpers";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import type { ElementType } from "react";
 import {
   UsersThree,
   GitMerge,
   CalendarDots,
   MapTrifold,
   Gear,
-  ArrowRight,
   Crown,
   Shield,
   Pencil,
   UserCheck,
-} from "@phosphor-icons/react/ssr"
+} from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
+import { FamilyMemberRole } from "@/types";
 
-import { FamilyMemberRole } from '@/types'
+import { FamilyStatsRow } from "@/components/families/dashboard/FamilyStatsRow";
+import { QuickToolsPanel } from "@/components/families/dashboard/QuickToolsPanel";
+import { UpcomingEventsWidget } from "@/components/families/dashboard/UpcomingEventsWidget";
+import { RecentActivitiesWidget } from "@/components/families/dashboard/RecentActivitiesWidget";
+import { MiniTreeCard } from "@/components/families/dashboard/MiniTreeCard";
 
 const ROLE_ICONS: Record<FamilyMemberRole, ElementType> = {
   owner: Crown,
   admin: Shield,
   editor: Pencil,
   member: UserCheck,
-}
+};
 
 interface Props {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }
 
 export default async function FamilyDashboardPage({ params }: Props) {
-  const { slug } = await params
+  const { slug } = await params;
   const user = await getUser();
-  if (!user) redirect('/login');
+  if (!user) redirect("/login");
 
-  const [tNav, tFam] = await Promise.all([
+  const [tNav, tFam, tDash] = await Promise.all([
     getTranslations("nav"),
     getTranslations("families"),
+    getTranslations("dashboardFamily"),
   ]);
 
-  const family = await getFamilyBySlug(slug)
-  if (!family) redirect('/families')
+  const family = await getFamilyBySlug(slug);
+  if (!family) redirect("/families");
 
-  const membership = await getFamilyMembership(user.id, family.id)
-  if (!membership) redirect('/families')
+  const membership = await getFamilyMembership(user.id, family.id);
+  if (!membership) redirect("/families");
 
-  // Get member count for this family
-  const db = getDb()
-  const { count: memberCount } = await db
-    .from('family_members')
-    .select('*', { count: 'exact', head: true })
-    .eq('family_id', family.id)
-    .execute()
+  // Parallel fetch: family members and custom events
+  const db = getDb();
+  const [personsRes, customEventsRes] = await Promise.all([
+    db
+      .from("persons")
+      .select(
+        "id, full_name, gender, is_deceased, birth_year, birth_month, birth_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, generation, avatar_url, created_at, updated_at"
+      )
+      .eq("family_id", family.id)
+      .execute(),
+    db
+      .from("custom_events")
+      .select("id, name, content, event_date, location, created_by")
+      .eq("family_id", family.id)
+      .execute(),
+  ]);
 
-  const RoleIcon = ROLE_ICONS[membership.role]
+  const persons = (personsRes.data ?? []) as any[];
+  const customEvents = (customEventsRes.data ?? []) as any[];
 
+  // Calculate stats
+  const totalMembers = persons.length;
+  const maleCount = persons.filter((p) => p.gender === "male").length;
+  const femaleCount = persons.filter((p) => p.gender === "female").length;
+  const deceasedCount = persons.filter((p) => Boolean(p.is_deceased)).length;
+  const generationsCount = new Set(
+    persons.map((p) => p.generation).filter(Boolean)
+  ).size;
+
+  // Calculate Data Health
+  const withBirthYear = persons.filter((p) => Boolean(p.birth_year)).length;
+  const withGender = persons.filter((p) => Boolean(p.gender)).length;
+  const withAvatar = persons.filter((p) => Boolean(p.avatar_url)).length;
+  const dataHealthPercent =
+    totalMembers > 0
+      ? Math.round(
+          ((withBirthYear + withGender + withAvatar) / (totalMembers * 3)) * 100
+        )
+      : 100;
+
+  // Compute Upcoming Events (< 30 days)
+  const allEvents = computeEvents(persons, customEvents);
+  const upcomingEvents = allEvents
+    .filter((e) => e.daysUntil >= 0 && e.daysUntil <= 30)
+    .slice(0, 5)
+    .map((e) => ({
+      id: e.id,
+      name: e.name,
+      dateStr: e.dateStr,
+      type: e.type,
+      daysUntil: e.daysUntil,
+    }));
+
+  // Compute Recent Activities (latest 5 modified/created members)
+  const recentActivities = [...persons]
+    .sort(
+      (a, b) =>
+        new Date(b.updated_at || b.created_at || 0).getTime() -
+        new Date(a.updated_at || a.created_at || 0).getTime()
+    )
+    .slice(0, 5)
+    .map((p) => ({
+      id: p.id,
+      fullName: p.full_name,
+      updatedAt: p.updated_at || p.created_at || new Date().toISOString(),
+    }));
+
+  const RoleIcon = ROLE_ICONS[membership.role];
   const roleLabels: Record<FamilyMemberRole, string> = {
     owner: tFam("roleOwner"),
     admin: tFam("roleAdmin"),
     editor: tFam("roleEditor"),
     member: tFam("roleMember"),
-  }
+  };
 
   const navItems = [
     { href: `/f/${slug}/members`, icon: UsersThree, label: tNav("members"), desc: tNav("membersDesc") },
@@ -71,79 +134,125 @@ export default async function FamilyDashboardPage({ params }: Props) {
     { href: `/f/${slug}/events`, icon: CalendarDots, label: tNav("events"), desc: tNav("eventsDesc") },
     { href: `/f/${slug}/map`, icon: MapTrifold, label: tNav("map"), desc: tNav("mapDesc") },
     { href: `/f/${slug}/settings`, icon: Gear, label: tNav("settings"), desc: tNav("settingsDesc") },
-  ]
+  ];
 
   return (
-    <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-6 sm:p-8">
-      <div className="max-w-4xl mx-auto">
-        {/* Family header */}
+    <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-4 sm:p-6 lg:p-8">
+      <div className="max-w-6xl mx-auto">
+        {/* Family Header + Data Health Bar */}
         <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 p-6 mb-6">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-stone-800 dark:text-stone-100">
+              <div className="flex items-center gap-2 mb-1">
+                <Link
+                  href="/families"
+                  className="text-xs text-stone-400 hover:text-amber-600 transition-colors"
+                >
+                  ← Danh sách gia phả
+                </Link>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">
                 {family.name}
               </h1>
               {family.description && (
-                <p className="text-stone-500 dark:text-stone-400 mt-1 text-sm">{family.description}</p>
+                <p className="text-stone-500 dark:text-stone-400 mt-1 text-sm">
+                  {family.description}
+                </p>
               )}
-              <div className="flex items-center gap-3 mt-3">
-                <span className="flex items-center gap-1.5 text-xs text-stone-500 bg-stone-100 dark:bg-stone-700 px-2.5 py-1 rounded-full">
-                  <RoleIcon size={11} />
+              <div className="flex flex-wrap items-center gap-3 mt-3">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-700 px-3 py-1 rounded-full">
+                  <RoleIcon size={13} className="text-amber-600" />
                   {roleLabels[membership.role]}
                 </span>
-                <span className="flex items-center gap-1 text-xs text-stone-400">
-                  <UsersThree weight="duotone" size={11} />
-                  {memberCount ?? 0} thành viên
+                <span className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+                  <UsersThree weight="duotone" size={14} />
+                  {totalMembers} thành viên
                 </span>
               </div>
             </div>
-            <Link
-              href="/families"
-              className="text-xs text-stone-400 hover:text-amber-600 transition-colors shrink-0"
-            >
-              ← Danh sách gia phả
-            </Link>
+
+            {/* Data Health Progress Bar */}
+            <div className="md:w-64 bg-stone-50 dark:bg-stone-700/40 p-3.5 rounded-xl border border-stone-100 dark:border-stone-700">
+              <div className="flex justify-between items-center text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
+                <span>{tDash("dataHealth")}</span>
+                <span className="font-bold text-teal-600 dark:text-teal-400">
+                  {dataHealthPercent}%
+                </span>
+              </div>
+              <div className="w-full bg-stone-200 dark:bg-stone-600 rounded-full h-2 overflow-hidden">
+                <div
+                  className="bg-teal-600 dark:bg-teal-400 h-2 rounded-full transition-all duration-500"
+                  style={{ width: `${dataHealthPercent}%` }}
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Navigation grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {navItems.map(item => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-start gap-3 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-4 hover:border-amber-400 hover:shadow-md transition-all group"
-            >
-              <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg group-hover:bg-amber-100 dark:group-hover:bg-amber-900/40 transition-colors">
-                <item.icon size={18} className="text-amber-600 dark:text-amber-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-medium text-stone-800 dark:text-stone-100 text-sm flex items-center gap-1">
-                  {item.label}
-                  <ArrowRight weight="duotone" size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-                <div className="text-xs text-stone-500 mt-0.5 line-clamp-2">{item.desc}</div>
-              </div>
-            </Link>
-          ))}
+        {/* Core Stats Row (4 Cards) */}
+        <FamilyStatsRow
+          totalMembers={totalMembers}
+          generationsCount={generationsCount}
+          maleCount={maleCount}
+          femaleCount={femaleCount}
+          deceasedCount={deceasedCount}
+        />
 
-          {/* Archive/Delete — owner only */}
-          {membership.role === 'owner' && (
-            <Link
-              href={`/f/${slug}/settings/delete`}
-              className="flex items-start gap-3 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-4 hover:border-red-300 hover:shadow-md transition-all group"
-            >
-              <div className="p-2 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                <Gear weight="duotone" size={18} className="text-red-400" />
-              </div>
-              <div>
-                <div className="font-medium text-stone-700 dark:text-stone-300 text-sm">Quản lý gia phả</div>
-                <div className="text-xs text-stone-400 mt-0.5">Archive, xóa, chuyển quyền sở hữu</div>
-              </div>
-            </Link>
-          )}
+        {/* Bento Grid Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+          {/* Left Main Column (Span 7) */}
+          <div className="lg:col-span-7 flex flex-col">
+            <QuickToolsPanel />
+            <div className="flex-1">
+              <UpcomingEventsWidget slug={slug} events={upcomingEvents} />
+            </div>
+          </div>
+
+          {/* Right Secondary Column (Span 5) */}
+          <div className="lg:col-span-5 flex flex-col">
+            <MiniTreeCard slug={slug} />
+            <RecentActivitiesWidget activities={recentActivities} />
+          </div>
+        </div>
+
+        {/* Bottom Navigation Hub / Settings Shortcuts */}
+        <div className="pt-4 border-t border-stone-200 dark:border-stone-800">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-3">
+            Điều hướng nhanh
+          </h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-amber-400 hover:shadow-2xs transition-all group"
+              >
+                <div className="p-1.5 bg-amber-50 dark:bg-amber-900/20 rounded-lg group-hover:bg-amber-100 transition-colors">
+                  <item.icon size={16} className="text-amber-600 dark:text-amber-400" />
+                </div>
+                <span className="font-medium text-stone-700 dark:text-stone-200 text-xs truncate">
+                  {item.label}
+                </span>
+              </Link>
+            ))}
+
+            {/* Archive/Delete — owner only */}
+            {membership.role === "owner" && (
+              <Link
+                href={`/f/${slug}/settings/delete`}
+                className="flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-red-300 hover:shadow-2xs transition-all group"
+              >
+                <div className="p-1.5 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                  <Gear weight="duotone" size={16} className="text-red-400" />
+                </div>
+                <span className="font-medium text-stone-700 dark:text-stone-200 text-xs truncate">
+                  Quản lý gia phả
+                </span>
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </main>
-  )
+  );
 }

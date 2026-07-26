@@ -15,7 +15,7 @@ function makePerson(id: string, fullName: string, generation: number, birthYear?
     birth_year: birthYear,
     is_deceased: isDeceased,
     created_at: new Date(),
-  } as Person;
+  } as unknown as Person;
 }
 
 describe("traditionalGiaPha layout engine", () => {

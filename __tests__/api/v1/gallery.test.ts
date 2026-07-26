@@ -34,7 +34,7 @@ describe('Gallery API', () => {
 
   describe('GET /api/v1/gallery', () => {
     it('returns 401 when not authenticated', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: null, userRole: null, familyId: null });
+      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: undefined, userRole: undefined, familyId: undefined });
       const req = makeRequest('GET', 'http://localhost:3000/api/v1/gallery?family_id=f1');
       const res = await GET(req as any);
       expect(res.status).toBe(401);
@@ -72,7 +72,7 @@ describe('Gallery API', () => {
 
   describe('POST /api/v1/gallery', () => {
     it('returns 401 when not authenticated', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: null, userRole: null, familyId: null });
+      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: undefined, userRole: undefined, familyId: undefined });
       const req = makeRequest('POST', 'http://localhost:3000/api/v1/gallery', {});
       const res = await POST(req as any);
       expect(res.status).toBe(401);
@@ -117,7 +117,7 @@ describe('Gallery API', () => {
 
   describe('DELETE /api/v1/gallery/[id]', () => {
     it('returns 401 when not authenticated', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: null, userRole: null, familyId: null });
+      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: undefined, userRole: undefined, familyId: undefined });
       const req = makeRequest('DELETE', 'http://localhost:3000/api/v1/gallery/g1');
       const res = await DELETE(req as any, { params: Promise.resolve({ id: 'g1' }) });
       expect(res.status).toBe(401);
@@ -151,7 +151,7 @@ describe('Gallery API', () => {
 
   describe('PATCH /api/v1/gallery/[id]', () => {
     it('returns 401 when not authenticated', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: null, userRole: null, familyId: null });
+      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: undefined, userRole: undefined, familyId: undefined });
       const req = makeRequest('PATCH', 'http://localhost:3000/api/v1/gallery/g1', { title: 'New' });
       const res = await PATCH(req as any, { params: Promise.resolve({ id: 'g1' }) });
       expect(res.status).toBe(401);

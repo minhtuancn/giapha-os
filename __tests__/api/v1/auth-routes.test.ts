@@ -40,7 +40,7 @@ describe('Auth Routes (new)', () => {
 
   describe('GET /api/v1/auth/me', () => {
     it('returns 401 when not authenticated', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: null, userRole: null, familyId: null });
+      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: undefined, userRole: undefined, familyId: undefined });
       const req = makeRequest('GET', 'http://localhost:3000/api/v1/auth/me');
       const res = await GET_ME(req as any);
       expect(res.status).toBe(401);
@@ -125,7 +125,7 @@ describe('Auth Routes (new)', () => {
 
   describe('POST /api/v1/auth/reset-password', () => {
     it('returns 401 when not authenticated', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: null, userRole: null, familyId: null });
+      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: undefined, userRole: undefined, familyId: undefined });
       const req = makeRequest('POST', 'http://localhost:3000/api/v1/auth/reset-password', {
         current_password: 'old12345',
         new_password: 'new12345',

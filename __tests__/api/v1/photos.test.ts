@@ -60,7 +60,7 @@ describe("POST /api/v1/photos/batch-upload", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockDb = makeMockDb();
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "persons") {
         return { select: () => ({ in: (column: string, personIds: string[]) => ({ execute: () => ({ data: personIds.map((id) => ({ id, branch_id: "branch-1" })), error: null }) }) }) };
       }
@@ -72,7 +72,12 @@ describe("POST /api/v1/photos/batch-upload", () => {
     mockGetDb.mockReturnValue(mockDb as any);
 
     mockUpload = jest.fn().mockResolvedValue({ url: "https://storage.example.com/photo.jpg", error: undefined });
-    mockStorage = { upload: mockUpload };
+    mockStorage = {
+      upload: mockUpload,
+      download: jest.fn(),
+      delete: jest.fn(),
+      getPublicUrl: jest.fn().mockReturnValue("http://example.com/photo.jpg"),
+    };
     mockGetStorage.mockReturnValue(mockStorage as any);
 
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "u1", userRole: "editor", familyId: "family-1" });
@@ -111,7 +116,7 @@ describe("POST /api/v1/photos/batch-upload", () => {
 
   it("rejects photo uploads for persons outside the active family", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "u1", userRole: "editor", familyId: "family-1" });
-    mockDb.from.mockImplementation((table: string) => {
+    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
       if (table === "persons") {
         return { select: () => ({ in: () => ({ execute: () => ({ data: [{ id: "p1", branch_id: "foreign-branch" }], error: null }) }) }) };
       }

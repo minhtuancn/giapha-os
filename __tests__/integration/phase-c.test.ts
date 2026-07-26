@@ -223,7 +223,7 @@ describe("Member CRUD Operations with Database", () => {
       SUPABASE_METHODS.forEach((m) => { obj[m] = jest.fn(() => obj); });
       return obj;
     };
-    return { from: jest.fn(() => chainable()) };
+    return { from: jest.fn((_table?: string) => chainable()) };
   };
 
   const mockSupabase = createMockSupabaseClient();

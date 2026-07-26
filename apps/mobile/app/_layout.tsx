@@ -20,7 +20,7 @@ function RootLayoutNav() {
       // Redirect away from the sign-in page.
       router.replace('/(tabs)');
     }
-  }, [userToken, segments, isLoading]);
+  }, [userToken, segments, isLoading, router]);
 
   if (isLoading) {
     return (

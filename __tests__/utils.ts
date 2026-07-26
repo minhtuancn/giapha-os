@@ -20,7 +20,6 @@ export const createMockRequest = (options: {
 };
 
 export const createMockSupabaseClient = () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client: any = {
     select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),

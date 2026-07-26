@@ -38,7 +38,7 @@ services:
       ZALO_OA_SECRET: ${ZALO_OA_SECRET:-}
     expose:
       - "3000"
-    image: giapha-os:prod
+    image: ghcr.io/minhtuancn/giapha-os:prod
     restart: unless-stopped
   cron:
     depends_on:

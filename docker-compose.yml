@@ -48,8 +48,6 @@ services:
       TELEGRAM_BOT_TOKEN: ""
       ZALO_APP_ID: ""
       ZALO_OA_SECRET: ""
-    ports:
-      - "3000:3000"
     expose:
       - "3000"
     image: giapha-os:prod

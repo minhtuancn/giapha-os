@@ -14,7 +14,7 @@ const mockGetDb = getDb as jest.MockedFunction<typeof getDb>;
 function createDb(results: Array<{ data: unknown; error?: string }>) {
   let index = 0;
   const chains: Array<{ eq: jest.Mock }> = [];
-  const from = jest.fn(() => {
+  const from = jest.fn((_table?: string) => {
     const result = results[index++] ?? { data: null };
     const chain = {
       select: jest.fn().mockReturnThis(),

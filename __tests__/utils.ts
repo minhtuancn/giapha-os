@@ -20,8 +20,8 @@ export const createMockRequest = (options: {
 };
 
 export const createMockSupabaseClient = () => {
-  return {
-    from: jest.fn().mockReturnThis(),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const client: any = {
     select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
     neq: jest.fn().mockReturnThis(),
@@ -32,8 +32,10 @@ export const createMockSupabaseClient = () => {
     insert: jest.fn().mockReturnThis(),
     update: jest.fn().mockReturnThis(),
     delete: jest.fn().mockReturnThis(),
-    execute: jest.fn().mockResolvedValue({ data: null, error: null })
+    execute: jest.fn().mockResolvedValue({ data: null, error: null }),
   };
+  client.from = jest.fn((_table?: string) => client);
+  return client;
 };
 
 export const createMockJWT = (payload: any) => {
@@ -149,7 +151,7 @@ export function makeMockDb() {
   };
 
   return {
-    from: jest.fn(() => chain),
+    from: jest.fn((_table?: string) => chain),
     _chain: chain,
   };
 }

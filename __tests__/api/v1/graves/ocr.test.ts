@@ -41,7 +41,7 @@ function fileRequest(file: File | null, gravePhotoId?: string) {
 function createSequentialDb(results: Array<{ data: unknown; error?: string }>) {
   let index = 0;
   const chains: Array<{ select: jest.Mock; eq: jest.Mock; single: jest.Mock }> = [];
-  const from = jest.fn(() => {
+  const from = jest.fn((_table?: string) => {
     const result = results[index++] ?? { data: null };
     const chain = {
       select: jest.fn().mockReturnThis(),

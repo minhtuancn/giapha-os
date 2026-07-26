@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     // Generated/dist files:
     "packages/api-client/dist/**",
     "apps/api/dist/**",
+    "apps/zalo/dist/**",
     ".claude/worktrees/**",
     // Coverage output:
     "coverage/**",

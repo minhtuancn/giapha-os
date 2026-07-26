@@ -7,7 +7,7 @@
  * 4. Sync API rate limiting
  */
 
-import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
+// describe, it, expect, beforeAll, afterAll are injected as globals by Jest
 
 // Mock DB for testing
 jest.mock('@/lib/db', () => ({
@@ -270,8 +270,8 @@ describe('Permission System Tests', () => {
       ]);
 
       // Different users should have separate rate limits
-      expect(rateLimitMap.get('user-admin-001').count).toBe(50);
-      expect(rateLimitMap.get('user-member-001').count).toBe(75);
+      expect(rateLimitMap.get('user-admin-001')!.count).toBe(50);
+      expect(rateLimitMap.get('user-member-001')!.count).toBe(75);
     });
 
     it('should reset rate limit after time window expires', () => {
@@ -397,14 +397,14 @@ describe('Permission System Tests', () => {
       const user = { role: null };
       const validRoles = ['admin', 'editor', 'member'];
 
-      expect(validRoles.includes(user.role)).toBe(false);
+      expect(validRoles.includes(user.role as unknown as string)).toBe(false);
     });
 
     it('should reject undefined role', () => {
-      const user = { role: undefined };
+      const user: { role?: string } = {};
       const validRoles = ['admin', 'editor', 'member'];
 
-      expect(validRoles.includes(user.role)).toBe(false);
+      expect(validRoles.includes(user.role as unknown as string)).toBe(false);
     });
 
     it('should handle rapid requests from same user', () => {

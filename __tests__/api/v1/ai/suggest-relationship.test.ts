@@ -60,6 +60,7 @@ describe("POST /api/v1/ai/suggest-relationship", () => {
     mockCheckRateLimit.mockResolvedValue({ allowed: true, reason: "" });
     mockCallAI.mockResolvedValue({
       content: "A và B là anh em ruột vì có cùng cha mẹ.",
+      tokensUsed: 10,
     });
 
     // 3 execute calls: (1) selected persons, (2) all persons, (3) rels
@@ -187,8 +188,8 @@ describe("POST /api/v1/ai/suggest-relationship", () => {
     const callArgs = mockCallAI.mock.calls[0];
     const messages = callArgs[3];
     const userMsg = messages.find((m: any) => m.role === "user");
-    expect(userMsg.content).toContain("Nguyễn A");
-    expect(userMsg.content).toContain("Nguyễn B");
-    expect(userMsg.content).toContain("Anh");
+    expect(userMsg!.content).toContain("Nguyễn A");
+    expect(userMsg!.content).toContain("Nguyễn B");
+    expect(userMsg!.content).toContain("Anh");
   });
 });

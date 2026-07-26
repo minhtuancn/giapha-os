@@ -98,10 +98,10 @@ export default async function FamilyDashboardPage({ params }: Props) {
   const upcomingEvents = allEvents
     .filter((e) => e.daysUntil >= 0 && e.daysUntil <= 30)
     .slice(0, 5)
-    .map((e) => ({
-      id: e.id,
-      name: e.name,
-      dateStr: e.dateStr,
+    .map((e, idx) => ({
+      id: `${e.personId ?? "custom"}-${e.type}-${idx}`,
+      name: e.personName,
+      dateStr: e.eventDateLabel,
       type: e.type,
       daysUntil: e.daysUntil,
     }));

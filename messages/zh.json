@@ -1144,7 +1144,8 @@
       "empty": "未来30天内暂无活动或纪念日",
       "title": "近期活动与纪念日",
       "today": "今天",
-      "tomorrow": "明天"
+      "tomorrow": "明天",
+      "viewAll": "查看全部"
     }
   },
   "dashboardFeatures": {

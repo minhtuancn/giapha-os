@@ -45,9 +45,9 @@ export async function UpcomingEventsWidget({ slug, events }: UpcomingEventsWidge
           </h3>
           <Link
             href={`/f/${slug}/events`}
-            className="text-xs text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-1 font-medium"
+            className="text-xs text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-1 font-medium hover:translate-x-0.5 transition-transform duration-200"
           >
-            Xem tất cả <ArrowRight weight="bold" size={12} />
+            {t('viewAll')} <ArrowRight weight="bold" size={12} />
           </Link>
         </div>
 
@@ -57,13 +57,13 @@ export async function UpcomingEventsWidget({ slug, events }: UpcomingEventsWidge
           </div>
         ) : (
           <div className="space-y-3">
-            {events.map((ev) => (
+            {events.map((ev, idx) => (
               <div
                 key={ev.id}
-                className="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-100 dark:border-stone-700/50"
+                className={`fade-in stagger-${idx + 1} flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-100 dark:border-stone-700/50 hover:border-amber-300 dark:hover:border-amber-600 hover:shadow-sm transition-all duration-200`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 bg-white dark:bg-stone-700 rounded-lg shadow-2xs shrink-0">
+                  <div className="p-2 bg-white dark:bg-stone-700 rounded-lg shadow-2xs shrink-0 group-hover:scale-110 transition-transform">
                     {getEventIcon(ev.type)}
                   </div>
                   <div className="min-w-0">

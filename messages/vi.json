@@ -1144,7 +1144,8 @@
       "empty": "Không có sự kiện hay giỗ chạp nào trong 30 ngày tới",
       "title": "Sự kiện & Giỗ chạp sắp tới",
       "today": "Hôm nay",
-      "tomorrow": "Ngày mai"
+      "tomorrow": "Ngày mai",
+      "viewAll": "Xem tất cả"
     }
   },
   "dashboardFeatures": {

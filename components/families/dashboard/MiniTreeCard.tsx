@@ -16,11 +16,11 @@ export async function MiniTreeCard({ slug }: MiniTreeCardProps) {
       <GitMerge
         weight="duotone"
         size={140}
-        className="absolute -right-6 -bottom-6 text-stone-700/30 pointer-events-none"
+        className="absolute -right-6 -bottom-6 text-stone-700/30 pointer-events-none animate-float"
       />
 
       <div className="relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold mb-3">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold mb-3 animate-shimmer">
           <GitMerge weight="bold" size={12} />
           <span>Sơ đồ phả hệ</span>
         </div>
@@ -33,10 +33,10 @@ export async function MiniTreeCard({ slug }: MiniTreeCardProps) {
 
         <Link
           href={`/f/${slug}/tree`}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-stone-900 font-semibold text-xs rounded-xl transition-colors shadow-xs"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-stone-900 font-semibold text-xs rounded-xl transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 animate-pulse-soft"
         >
           <span>{t('button')}</span>
-          <ArrowRight weight="bold" size={14} />
+          <ArrowRight weight="bold" size={14} className="group-hover:translate-x-0.5 transition-transform" />
         </Link>
       </div>
     </div>

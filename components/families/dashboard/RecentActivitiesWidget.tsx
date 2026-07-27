@@ -30,10 +30,10 @@ export async function RecentActivitiesWidget({ activities }: RecentActivitiesWid
         </div>
       ) : (
         <div className="space-y-3">
-          {activities.map((act) => (
+          {activities.map((act, idx) => (
             <div
               key={act.id}
-              className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-stone-50 dark:hover:bg-stone-700/40 transition-colors"
+              className={`fade-in stagger-${idx + 1} flex items-center gap-3 p-2.5 rounded-lg hover:bg-stone-50 dark:hover:bg-stone-700/40 transition-all duration-200 hover:translate-x-0.5`}
             >
               <div className="p-2 bg-teal-50 dark:bg-teal-900/20 rounded-full text-teal-600 dark:text-teal-400 shrink-0">
                 <UserPlus weight="duotone" size={16} />

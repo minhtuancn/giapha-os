@@ -1144,7 +1144,8 @@
       "empty": "No upcoming events or anniversaries in the next 30 days",
       "title": "Upcoming Events & Anniversaries",
       "today": "Today",
-      "tomorrow": "Tomorrow"
+      "tomorrow": "Tomorrow",
+      "viewAll": "View all"
     }
   },
   "dashboardFeatures": {

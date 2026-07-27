@@ -140,7 +140,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
     <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Family Header + Data Health Bar */}
-        <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 p-6 mb-6">
+        <div className="fade-in stagger-1 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -190,16 +190,18 @@ export default async function FamilyDashboardPage({ params }: Props) {
         </div>
 
         {/* Core Stats Row (4 Cards) */}
-        <FamilyStatsRow
-          totalMembers={totalMembers}
-          generationsCount={generationsCount}
-          maleCount={maleCount}
-          femaleCount={femaleCount}
-          deceasedCount={deceasedCount}
-        />
+        <div className="fade-in stagger-2">
+          <FamilyStatsRow
+            totalMembers={totalMembers}
+            generationsCount={generationsCount}
+            maleCount={maleCount}
+            femaleCount={femaleCount}
+            deceasedCount={deceasedCount}
+          />
+        </div>
 
         {/* Bento Grid Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <div className="fade-in stagger-3 grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
           {/* Left Main Column (Span 7) */}
           <div className="lg:col-span-7 flex flex-col">
             <QuickToolsPanel />
@@ -216,16 +218,16 @@ export default async function FamilyDashboardPage({ params }: Props) {
         </div>
 
         {/* Bottom Navigation Hub / Settings Shortcuts */}
-        <div className="pt-4 border-t border-stone-200 dark:border-stone-800">
+        <div className="fade-in stagger-4 pt-4 border-t border-stone-200 dark:border-stone-800">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-3">
             Điều hướng nhanh
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {navItems.map((item) => (
+            {navItems.map((item, idx) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-amber-400 hover:shadow-2xs transition-all group"
+                className={`fade-in stagger-${idx + 1} flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-amber-400 hover:shadow-2xs hover:-translate-y-0.5 transition-all duration-200 group`}
               >
                 <div className="p-1.5 bg-amber-50 dark:bg-amber-900/20 rounded-lg group-hover:bg-amber-100 transition-colors">
                   <item.icon size={16} className="text-amber-600 dark:text-amber-400" />

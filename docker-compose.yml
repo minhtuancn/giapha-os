@@ -38,7 +38,23 @@ services:
       ZALO_OA_SECRET: ${ZALO_OA_SECRET:-}
     expose:
       - "3000"
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -qO-
+        - http://localhost:3000/api/health/live
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     image: ghcr.io/minhtuancn/giapha-os:prod
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "true"
     restart: unless-stopped
   cron:
     depends_on:
@@ -49,6 +65,12 @@ services:
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
       SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
     image: alpine:3.20
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+        compress: "true"
     restart: unless-stopped
     volumes:
       - ./scripts/cron-jobs.sh:/cron-jobs.sh:ro
@@ -68,6 +90,12 @@ services:
         - local
       timeout: 5s
     image: minio/minio:latest
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
     restart: unless-stopped
     volumes:
       - minio-data:/data
@@ -91,6 +119,12 @@ services:
         - pg_isready -U ${POSTGRES_USER:-giapha} -d ${POSTGRES_DB:-giapha_os}
       timeout: 5s
     image: postgres:16-alpine
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "true"
     restart: unless-stopped
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -116,6 +150,12 @@ services:
         - ping
       timeout: 5s
     image: redis:7-alpine
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+        compress: "true"
     restart: unless-stopped
     volumes:
       - redis-data:/data

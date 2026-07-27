@@ -243,7 +243,13 @@ export async function POST(request: NextRequest) {
     const userRole = profile.role || "member";
 
     // Use tokens from auth provider (signIn already stored a refresh token)
-    const accessToken = authResult.accessToken;
+    // Re-sign access token with profile claims so middleware can read role from JWT
+    // (Edge runtime in middleware cannot use Prisma — see middleware.ts getProfileFromDb)
+    const { generateAccessToken } = await import("@/lib/auth/local-auth");
+    const accessToken = await generateAccessToken(
+      { id: userId, email: authResult.user.email ?? "" },
+      { role: userRole, is_active: profile.is_active, account_status: profile.account_status },
+    );
     const refreshToken = authResult.refreshToken;
 
     if (!accessToken || !refreshToken) {

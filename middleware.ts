@@ -1,6 +1,5 @@
 import { jwtVerify } from "jose";
 import { type NextRequest, NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
 import type { UserRole } from "@/types";
 
 const PUBLIC_ROUTES = [
@@ -35,7 +34,7 @@ const JWT_SECRET = new TextEncoder().encode(
 
 export async function verifyLocalToken(
   token: string,
-): Promise<{ id: string; email: string } | null> {
+): Promise<{ id: string; email: string; role?: string; is_active?: boolean; account_status?: string } | null> {
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET);
     if (!payload.sub || !payload.email) return null;
@@ -52,7 +51,13 @@ export async function verifyLocalToken(
       // Redis offline — fallback: cho phép đi tiếp
     }
 
-    return { id: payload.sub as string, email: payload.email as string };
+    return {
+      id: payload.sub as string,
+      email: payload.email as string,
+      role: payload.role as string | undefined,
+      is_active: payload.is_active as boolean | undefined,
+      account_status: payload.account_status as string | undefined,
+    };
   } catch {
     return null;
   }
@@ -77,23 +82,8 @@ export function roleRedirect(
   return null;
 }
 
-async function getProfileFromDb(userId: string) {
-  const db = getDb();
-  const { data, error } = await db
-    .from("profiles")
-    .select("role, is_active, account_status")
-    .eq("id", userId)
-    .single();
-  console.log(`[PROXY DEBUG] profile query result: userId=${userId}, data=${JSON.stringify(data)}, error=${error}`);
-  return data as
-    | { role: string; is_active: boolean; account_status: string }
-    | null;
-}
-
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-
-  console.log(`[PROXY] pathname=${pathname}, method=${request.method}, hasCookie=${!!request.cookies.get("access_token")?.value}`);
 
   if (pathname === "/") {
     return NextResponse.next();
@@ -109,20 +99,20 @@ export async function middleware(request: NextRequest) {
 
     if (token) {
       const tokenUser = await verifyLocalToken(token);
-      if (tokenUser) {
-        const profile = await getProfileFromDb(tokenUser.id);
-        if (profile && profile.is_active && profile.account_status === "active") {
-          const userRole: UserRole = (profile.role as UserRole) || "member";
+      if (tokenUser && tokenUser.role) {
+        // Read profile status from JWT claims (embedded at login/refresh)
+        const isActive = tokenUser.is_active !== false;
+        const accountActive = !tokenUser.account_status || tokenUser.account_status === "active";
+        if (isActive && accountActive) {
+          const userRole: UserRole = (tokenUser.role as UserRole) || "member";
           const requestHeaders = new Headers(request.headers);
           requestHeaders.set("x-user-id", tokenUser.id);
           requestHeaders.set("x-user-email", tokenUser.email);
           requestHeaders.set("x-user-role", userRole);
-          console.log(`[PROXY] ALLOWED (public, auth): ${pathname} user=${tokenUser.email} role=${userRole}`);
           return NextResponse.next({ request: { headers: requestHeaders } });
         }
       }
     }
-    console.log(`[PROXY] ALLOWED (public, no auth): ${pathname}`);
     return NextResponse.next();
   }
 
@@ -139,30 +129,24 @@ export async function middleware(request: NextRequest) {
     authHeader?.replace("Bearer ", "") ||
     request.cookies.get("access_token")?.value;
 
-  console.log(`[PROXY] token=${token ? "PRESENT (len=" + token.length + ")" : "MISSING"}`);
-
   if (!token) {
-    console.log(`[PROXY] REDIRECT to /login (no token)`);
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
   const tokenUser = await verifyLocalToken(token);
   if (!tokenUser) {
-    console.log(`[PROXY] REDIRECT to /login (invalid token)`);
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  const profile = await getProfileFromDb(tokenUser.id);
-  if (
-    profile &&
-    (!profile.is_active ||
-      (profile.account_status && profile.account_status !== "active"))
-  ) {
-    console.log(`[PROXY] REDIRECT to /login (profile inactive)`);
+  // Profile claims are embedded in JWT at login/refresh time
+  // (Edge middleware cannot use Prisma to query DB)
+  const isActive = tokenUser.is_active !== false;
+  const accountActive = !tokenUser.account_status || tokenUser.account_status === "active";
+  if (!isActive || !accountActive) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  const userRole: UserRole = (profile?.role as UserRole) || "member";
+  const userRole: UserRole = (tokenUser.role as UserRole) || "member";
   const roleCheck = roleRedirect(pathname, userRole, request.url);
   if (roleCheck) return roleCheck;
 
@@ -170,7 +154,6 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("x-user-id", tokenUser.id);
   requestHeaders.set("x-user-email", tokenUser.email);
   requestHeaders.set("x-user-role", userRole);
-  console.log(`[PROXY] ALLOWED: ${pathname} user=${tokenUser.email} role=${userRole}`);
   return NextResponse.next({ request: { headers: requestHeaders } });
 }
 

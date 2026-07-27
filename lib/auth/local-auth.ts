@@ -10,8 +10,13 @@ const ACCESS_TOKEN_EXPIRY = "7d";
 const REFRESH_TOKEN_EXPIRY_DAYS = 30;
 const BCRYPT_ROUNDS = 12;
 
-async function generateAccessToken(user: AuthUser): Promise<string> {
-  return new SignJWT({ sub: user.id, email: user.email })
+export async function generateAccessToken(
+  user: AuthUser,
+  profileClaims?: Record<string, unknown>,
+): Promise<string> {
+  const claims: Record<string, unknown> = { sub: user.id, email: user.email };
+  if (profileClaims) Object.assign(claims, profileClaims);
+  return new SignJWT(claims)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(ACCESS_TOKEN_EXPIRY)
@@ -172,6 +177,25 @@ export class LocalAuthProvider implements AuthProvider {
 
       if (!user) return { error: "User not found" };
 
+      // Fetch profile to embed role in JWT (middleware reads from JWT, not DB)
+      let profileClaims: Record<string, unknown> | undefined;
+      try {
+        const { data: profile } = await db
+          .from("profiles")
+          .select("role, is_active, account_status")
+          .eq("id", user.id)
+          .single();
+        if (profile) {
+          profileClaims = {
+            role: profile.role || "member",
+            is_active: profile.is_active,
+            account_status: profile.account_status,
+          };
+        }
+      } catch {
+        // Profile fetch failed — token will lack claims
+      }
+
       const { error: revokeError } = await db
         .from("refresh_tokens")
         .update({ revoked_at: new Date().toISOString() })
@@ -180,9 +204,9 @@ export class LocalAuthProvider implements AuthProvider {
 
       if (revokeError) return { error: "Unable to refresh token" };
 
-      // Create new token
+      // Create new token with profile claims
       const authUser: AuthUser = { id: user.id, email: user.email };
-      const newAccessToken = await generateAccessToken(authUser);
+      const newAccessToken = await generateAccessToken(authUser, profileClaims);
       const newRefreshToken = await generateRefreshToken();
       const newHash = await bcrypt.hash(newRefreshToken, 10);
       const expiresAt = new Date();

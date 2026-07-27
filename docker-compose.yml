@@ -59,7 +59,7 @@ services:
   cron:
     depends_on:
       - app
-    entrypoint: "sh -c \"echo '0 7 * * * sh /cron-jobs.sh reminders' > /etc/crontabs/root && echo '0 2 * * * sh /cron-jobs.sh purge-families' >> /etc/crontabs/root && crond -f -l 6\""
+    entrypoint: "sh -c \"echo '0 7 * * * sh /cron-jobs.sh reminders' > /etc/crontabs/root && echo '0 2 * * * sh /cron-jobs.sh purge-families' >> /etc/crontabs/root && echo '*/5 * * * * sh /cron-jobs.sh health-check' >> /etc/crontabs/root && crond -f -l 6\""
     environment:
       CRON_SECRET: ${CRON_SECRET}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}

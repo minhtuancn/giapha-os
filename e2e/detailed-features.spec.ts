@@ -4,14 +4,15 @@ import { test, expect } from '@playwright/test';
 
 test.describe('A. Ngôn ngữ / i18n', () => {
   test('A1. Chuyển sang English', async ({ page }) => {
-    await page.goto('/dashboard');
+    // Home page has PublicHeader with LanguageSwitcher
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
     // Click language button
     const langBtn = page.locator('button:has-text("Tiếng Việt")');
     await langBtn.click();
     await page.waitForTimeout(500);
     // Select English
-    await page.locator('text=English').click();
+    await page.locator('button:has-text("English")').click();
     await page.waitForTimeout(2000);
     await page.waitForLoadState('networkidle');
 
@@ -22,12 +23,12 @@ test.describe('A. Ngôn ngữ / i18n', () => {
   });
 
   test('A2. Chuyển sang 中文', async ({ page }) => {
-    await page.goto('/dashboard');
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
     const langBtn = page.locator('button:has-text("Tiếng Việt"), button:has-text("English")');
     await langBtn.first().click();
     await page.waitForTimeout(500);
-    await page.locator('text=漢字').click();
+    await page.locator('button:has-text("漢字")').click();
     await page.waitForTimeout(2000);
     await page.waitForLoadState('networkidle');
 
@@ -40,13 +41,13 @@ test.describe('A. Ngôn ngữ / i18n', () => {
   test('A3. Quay lại Tiếng Việt', async ({ page }) => {
     // Set to English first via cookie
     await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', url: 'http://localhost:8765' }]);
-    await page.goto('/dashboard');
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
 
     const langBtn = page.locator('button:has-text("English")');
     await langBtn.click();
     await page.waitForTimeout(500);
-    await page.locator('text=Tiếng Việt').click();
+    await page.locator('button:has-text("Tiếng Việt")').click();
     await page.waitForTimeout(2000);
     await page.waitForLoadState('networkidle');
 
@@ -61,8 +62,11 @@ test.describe('B. Giao diện / UI', () => {
   test('B1. Dark mode', async ({ page }) => {
     await page.goto('/dashboard');
     await page.waitForLoadState('networkidle');
-    // Find and click dark mode toggle (moon icon button)
-    const toggle = page.locator('button').filter({ has: page.locator('svg.lucide-moon, svg.lucide-sun') });
+    // Find dark mode toggle via aria-label (Phosphor Icons, not Lucide)
+    // Vietnamese: "Chế độ tối", English: "Dark mode", Chinese: "暗色模式"
+    const toggle = page.locator(
+      'button[aria-label="Chế độ tối"], button[aria-label="Dark mode"], button[aria-label="暗色模式"]'
+    );
     if (await toggle.count() > 0) {
       await toggle.first().click();
       await page.waitForTimeout(1000);
@@ -76,6 +80,9 @@ test.describe('B. Giao diện / UI', () => {
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(2000);
       await page.screenshot({ path: 'e2e/screenshots/ui-02-dark-members.png', fullPage: true });
+    } else {
+      console.log('Dark mode toggle not found (mobile layout?)');
+      await page.screenshot({ path: 'e2e/screenshots/ui-01-dark-skipped.png', fullPage: true });
     }
   });
 

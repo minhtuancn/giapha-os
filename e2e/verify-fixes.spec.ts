@@ -4,7 +4,8 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Verify Language Fix', () => {
   test('Switch to English and verify text changes', async ({ page }) => {
-    await page.goto('/dashboard');
+    // Home page has PublicHeader with LanguageSwitcher
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
 
     // Verify Vietnamese is default
@@ -30,7 +31,7 @@ test.describe('Verify Language Fix', () => {
   });
 
   test('Switch to Chinese and verify', async ({ page }) => {
-    await page.goto('/dashboard');
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
 
     // Switch to Chinese
@@ -45,30 +46,30 @@ test.describe('Verify Language Fix', () => {
     const hasChinese = content?.includes('成员') || content?.includes('统计') || content?.includes('家谱');
     console.log(`Chinese text found: ${hasChinese}`);
     await page.screenshot({ path: 'e2e/screenshots/verify-lang-zh.png', fullPage: true });
+
+    expect(hasChinese).toBeTruthy();
   });
 });
 
 test.describe('Verify Dark Mode Fix', () => {
-  test('Toggle dark mode and check CSS variables', async ({ page }) => {
-    await page.goto('/dashboard');
+  test('Toggle dark mode via localStorage and check CSS', async ({ page }) => {
+    // Go to home page (has ThemeProvider)
+    await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(2000);
 
-    // Guard: ensure we're on dashboard (not redirected to login)
-    if (page.url().includes('/login')) {
-      console.log('Redirected to login — skipping dark mode test');
-      test.skip();
-      return;
-    }
-
-    // Check light mode
+    // Check light mode (default)
     let bgColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     console.log(`Light mode bg: ${bgColor}`);
     await page.screenshot({ path: 'e2e/screenshots/verify-light.png', fullPage: true });
 
-    // Toggle dark mode
-    const toggle = page.locator('button').filter({ has: page.locator('svg.lucide-moon, svg.lucide-sun') });
-    await toggle.first().click();
+    // Enable dark mode via localStorage (ThemeProvider reads this on mount)
+    await page.evaluate(() => {
+      localStorage.setItem('theme', 'dark');
+      document.documentElement.classList.add('dark');
+    });
+    await page.reload();
+    await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(1000);
 
     // Check dark mode
@@ -82,23 +83,17 @@ test.describe('Verify Dark Mode Fix', () => {
     // Background should NOT be white/rgb(255,255,255)
     expect(bgColor).not.toBe('rgb(255, 255, 255)');
 
-    // Navigate to members in dark mode
-    await page.goto('/dashboard/members');
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(2000);
-    await page.screenshot({ path: 'e2e/screenshots/verify-dark-members.png', fullPage: true });
-
-    // Toggle back to light on dashboard
-    await page.goto('/dashboard');
+    // Toggle back to light via localStorage
+    await page.evaluate(() => {
+      localStorage.setItem('theme', 'light');
+      document.documentElement.classList.remove('dark');
+    });
+    await page.reload();
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(1000);
-    const toggle2 = page.locator('button').filter({ has: page.locator('svg.lucide-moon, svg.lucide-sun') });
-    if (await toggle2.count() > 0) {
-      await toggle2.first().click();
-      await page.waitForTimeout(1000);
-      bgColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      console.log(`Back to light bg: ${bgColor}`);
-      await page.screenshot({ path: 'e2e/screenshots/verify-light-back.png', fullPage: true });
-    }
+
+    bgColor = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    console.log(`Back to light bg: ${bgColor}`);
+    await page.screenshot({ path: 'e2e/screenshots/verify-light-back.png', fullPage: true });
   });
 });

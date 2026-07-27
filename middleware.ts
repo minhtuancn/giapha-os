@@ -79,11 +79,12 @@ export function roleRedirect(
 
 async function getProfileFromDb(userId: string) {
   const db = getDb();
-  const { data } = await db
+  const { data, error } = await db
     .from("profiles")
     .select("role, is_active, account_status")
     .eq("id", userId)
     .single();
+  console.log(`[PROXY DEBUG] profile query result: userId=${userId}, data=${JSON.stringify(data)}, error=${error}`);
   return data as
     | { role: string; is_active: boolean; account_status: string }
     | null;

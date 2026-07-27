@@ -63,15 +63,33 @@ Never commit secrets. Local setup uses `.env.local`; browser-exposed values must
 
 ## Deployment
 
-- **Production URL**: `https://giapha.go7s.net` (via external Nginx Proxy Manager)
+- **Production URL**: `https://giapha.go7s.net` (via Coolify Proxy / Traefik v3.6)
 - **Coolify server**: `10.20.10.100` (Proxmox LXC, 2GB RAM)
 - **Local build machine**: `10.20.10.103` (21GB RAM) — build Docker images locally to avoid OOM
-- **Image**: `giapha-os:prod` (multi-stage Docker, 779MB on server)
+- **Registry**: `ghcr.io/minhtuancn/giapha-os:prod` (multi-stage Docker)
 - **Database**: PostgreSQL 16 (`postgres-hg2lcthfdr5aswogm6n99lzz`), Prisma ORM
 - **Cache**: Redis 7 (`redis-hg2lcthfdr5aswogm6n99lzz`), MaxMemory 256MB
 - **Object storage**: MinIO (`minio-hg2lcthfdr5aswogm6n99lzz`), port 9000 internal
 - **Cron**: Alpine container with crond (`cron-hg2lcthfdr5aswogm6n99lzz`)
+  - `reminders`: daily 07:00 UTC
+  - `purge-families`: daily 02:00 UTC
+  - `health-check`: every 5 minutes (probes `/api/health/live` + `/api/health/ready`)
+- **Health probes**: `/api/health/live` (liveness), `/api/health/ready` (readiness: DB + Redis)
+- **Docker HEALTHCHECK**: wget `/api/health/live` every 30s, start-period 15s
+- **Log rotation**: json-file driver, max 10MB x 5 files, compressed
 - **Required env**: `JWT_SECRET`, `CRON_SECRET`, `MINIO_SECRET_KEY`, `REDIS_PASSWORD`
+
+### Deployment Workflow
+
+1. Build on `10.20.10.103`: `docker build -t ghcr.io/minhtuancn/giapha-os:prod .`
+2. Push: `docker push ghcr.io/minhtuancn/giapha-os:prod`
+3. On server `10.20.10.100`:
+   ```bash
+   docker pull ghcr.io/minhtuancn/giapha-os:prod
+   cd /data/coolify/services/hg2lcthfdr5aswogm6n99lzz
+   docker compose up -d app
+   ```
+4. Verify: `curl -s https://giapha.go7s.net/api/health/ready`
 
 ## Security Checklist
 

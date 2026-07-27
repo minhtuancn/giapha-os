@@ -3,7 +3,7 @@
 **Server:** Coolify Proxmox LXC `10.20.10.100` (2GB RAM)  
 **Production URL:** `https://giapha.go7s.net`  
 **Date:** 2026-07-26  
-**Status:** Design document — pending implementation
+**Status:** Phase 1 implemented (2026-07-27), Phase 2 cron health-check deployed
 
 ---
 

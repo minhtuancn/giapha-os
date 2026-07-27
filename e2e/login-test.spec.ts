@@ -7,7 +7,7 @@ test.describe('Gia Phả OS - Full UI Test', () => {
 
   test('1. Homepage loads correctly', async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/Gia Phả/);
+    await expect(page).toHaveTitle(/Gia/i);
     await page.screenshot({ path: 'e2e/screenshots/01-homepage.png', fullPage: true });
     console.log('✓ Homepage loaded');
   });

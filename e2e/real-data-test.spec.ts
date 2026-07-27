@@ -92,7 +92,9 @@ test.describe('Real Data Verification', () => {
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(1000);
 
-    const toggle = page.locator('button').filter({ has: page.locator('svg.lucide-moon, svg.lucide-sun') });
+    const toggle = page.locator(
+      'button[aria-label="Chế độ tối"], button[aria-label="Dark mode"], button[aria-label="暗色模式"]'
+    );
     if (await toggle.count() > 0) {
       await toggle.first().click();
       await page.waitForTimeout(1000);

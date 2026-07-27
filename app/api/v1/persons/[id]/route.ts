@@ -64,7 +64,7 @@ export async function GET(
 
     const { data: person, error } = await db
       .from("persons")
-      .select("*, verifications:person_verifications(id, verifier_id)")
+      .select("*")
       .eq("id", id)
       .single();
 

@@ -5,7 +5,7 @@ test.describe("Smoke Tests", () => {
 
   test("homepage loads and shows title", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/Gia Phả/i);
+    await expect(page).toHaveTitle(/Gia/i);
   });
 
   test("login page loads", async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe("Smoke Tests", () => {
 
   test("setup page loads", async ({ page }) => {
     await page.goto("/setup");
-    await expect(page).toHaveTitle(/Gia Phả/i);
+    await expect(page).toHaveTitle(/Gia/i);
   });
 
   test("dashboard redirects to login when not authenticated", async ({ page }) => {

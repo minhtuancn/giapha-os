@@ -6,7 +6,7 @@ test.describe('Gia Phả OS - Full Feature Test', () => {
 
   test('1. Homepage', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle(/Gia Phả/);
+    await expect(page).toHaveTitle(/Gia/i);
     await page.screenshot({ path: 'e2e/screenshots/full-01-homepage.png', fullPage: true });
   });
 

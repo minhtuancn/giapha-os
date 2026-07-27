@@ -318,7 +318,10 @@ test.describe('F. Dark Mode', () => {
   test('F1. Toggle on dashboard', async ({ page }) => {
     await page.goto(`/dashboard`);
     await page.waitForLoadState('networkidle');
-    const toggle = page.locator('button').filter({ has: page.locator('svg.lucide-moon, svg.lucide-sun') });
+    // Use aria-label for Phosphor Icons (not Lucide)
+    const toggle = page.locator(
+      'button[aria-label="Chế độ tối"], button[aria-label="Dark mode"], button[aria-label="暗色模式"]'
+    );
     if (await toggle.count() > 0) {
       await toggle.first().click();
       await page.waitForTimeout(500);

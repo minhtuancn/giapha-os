@@ -20,8 +20,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: getCorsHeaders(req, "GET, OPTIONS") });
   }
 
-  // Chỉ admin và editor mới được xuất dữ liệu
-  if (!["admin", "editor"].includes(auth.userRole ?? "")) {
+  // Chỉ admin, editor, owner mới được xuất dữ liệu
+  if (!["admin", "editor", "owner"].includes(auth.userRole ?? "")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: getCorsHeaders(req, "GET, OPTIONS") });
   }
 

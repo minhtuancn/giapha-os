@@ -15,7 +15,6 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function LoginPage() {
@@ -37,8 +36,6 @@ export default function LoginPage() {
       }
     }
   }, []);
-
-  const router = useRouter();
 
   const [isLogin, setIsLogin] = useState(true);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -65,8 +62,9 @@ export default function LoginPage() {
           const token = data.access_token || data.accessToken;
           const refresh = data.refresh_token || data.refreshToken;
           setTokens(token, refresh);
-          router.push("/dashboard");
-          router.refresh();
+          // Use full page reload to ensure cookies are sent with the navigation request
+          // router.push() uses RSC fetch which may not include newly-set cookies
+          window.location.href = "/dashboard";
         }
       } else {
         // Register/Signup
@@ -91,8 +89,8 @@ export default function LoginPage() {
           const regRefresh = data.refresh_token || data.refreshToken;
           if (regToken && regRefresh) {
             setTokens(regToken, regRefresh);
-            router.push("/dashboard");
-            router.refresh();
+            // Use full page reload to ensure cookies are sent with the navigation request
+            window.location.href = "/dashboard";
           } else {
             // Account pending approval
             setSuccessMessage(

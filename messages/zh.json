@@ -1585,7 +1585,9 @@
       "branchManagement": "支系管理",
       "branchManagementDescription": "按支系整理家谱，便于管理成员",
       "invitationManagement": "邀请管理",
-      "invitationManagementDescription": "创建邀请链接，让新成员加入正确的家族支系"
+      "invitationManagementDescription": "创建邀请链接，让新成员加入正确的家族支系",
+      "linkedAccounts": "关联账号",
+      "linkedAccountsDescription": "管理您的 Google 和 Facebook 账号关联"
     },
     "showLunarCalendar": "显示农历",
     "solarBirthDate": "阳历出生日期",
@@ -2814,6 +2816,20 @@
     "enableTelegram": "启用Telegram",
     "enableZalo": "启用Zalo",
     "invitations": "管理邀请",
+    "linkedAccounts": {
+      "alreadyLinked": "该账号已被其他用户关联。",
+      "description": "关联社交账号可帮助您在没有密码的情况下更快登录。",
+      "lastLoginMethod": "无法取消。至少需要一种登录方式。",
+      "link": "关联",
+      "linkSuccess": "关联成功！",
+      "linked": "已关联",
+      "notLinked": "未关联",
+      "title": "关联账号",
+      "unlink": "取消关联",
+      "unlinkConfirm": "您确定要取消关联此账号吗？",
+      "unlinkError": "取消关联失败。",
+      "unlinkSuccess": "账号已成功取消关联。"
+    },
     "notifications": "通知",
     "publicDashboard": "公开首页",
     "publicShare": "公开分享",

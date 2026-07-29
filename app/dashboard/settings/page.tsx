@@ -167,6 +167,23 @@ export default async function SettingsPage() {
         <span className="ml-auto text-stone-300 group-hover:text-emerald-500 transition-colors">→</span>
       </Link>
 
+      {/* Linked Accounts quick link */}
+      <Link
+        href="/dashboard/settings/accounts"
+        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group"
+      >
+        <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 group-hover:bg-teal-100 transition-colors">
+          <LinkIcon weight="duotone" className="size-5" />
+        </div>
+        <div>
+          <p className="font-semibold text-stone-800 dark:text-stone-100">{t("settingsPage.linkedAccounts")}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
+            {t("settingsPage.linkedAccountsDescription")}
+          </p>
+        </div>
+        <span className="ml-auto text-stone-300 group-hover:text-teal-500 transition-colors">→</span>
+      </Link>
+
       {/* Active sessions */}
       <div className="mt-2">
         <UserSessionSettings />

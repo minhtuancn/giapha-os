@@ -1585,7 +1585,9 @@
       "branchManagement": "Branch management",
       "branchManagementDescription": "Organize the family tree into branches for easier member management",
       "invitationManagement": "Invitation management",
-      "invitationManagementDescription": "Create invitation links so new members join the correct family branch"
+      "invitationManagementDescription": "Create invitation links so new members join the correct family branch",
+      "linkedAccounts": "Linked accounts",
+      "linkedAccountsDescription": "Manage your Google and Facebook account links"
     },
     "showLunarCalendar": "Show lunar calendar",
     "solarBirthDate": "Solar birth date",
@@ -2814,6 +2816,20 @@
     "enableTelegram": "Enable Telegram",
     "enableZalo": "Enable Zalo",
     "invitations": "Manage Invitations",
+    "linkedAccounts": {
+      "alreadyLinked": "This account is already linked to another user.",
+      "description": "Linking social accounts helps you log in faster without a password.",
+      "lastLoginMethod": "Cannot remove. At least one login method is required.",
+      "link": "Link",
+      "linkSuccess": "Linked successfully!",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "title": "Linked Accounts",
+      "unlink": "Unlink",
+      "unlinkConfirm": "Are you sure you want to unlink this account?",
+      "unlinkError": "Failed to unlink account.",
+      "unlinkSuccess": "Account unlinked successfully."
+    },
     "notifications": "Notifications",
     "publicDashboard": "Public homepage",
     "publicShare": "Public sharing",

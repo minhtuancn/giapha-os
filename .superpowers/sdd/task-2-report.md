@@ -1,38 +1,27 @@
-### Task 2 Report — Update `app/globals.css` — Theme Variables & CSS Classes
+# Task 2 Report: Admin Settings API + Public Status API
 
-**Status:** DONE
+## Files Created
 
-**Commits:**
-- `8c3b192` — feat: update globals.css with Heritage Modern design tokens
+1. **`app/api/v1/settings/social/route.ts`**
+   - `GET /api/v1/settings/social` — Admin-only, returns provider config without secrets (boolean `has_client_id`/`has_client_secret` instead)
+   - `PUT /api/v1/settings/social` — Admin-only, accepts partial provider updates, encrypts `client_id`/`client_secret` via `encryptValue()`
 
-**Changes:**
-1. `app/globals.css`
-   - Replaced entire content with the brand new Heritage Modern design system tokens.
-   - Configured theme variables for Teal/Jade primary brand (`--brand`, `--brand-hover`, `--brand-light`, `--brand-subtle`) matching Tailwind v4 format.
-   - Configured theme variables for Amber accent brand (`--accent`, `--accent-hover`, `--accent-light`, `--accent-subtle`).
-   - Defined layout-related and glass variables (`--glass-bg`, `--glass-border`, `--glass-shadow` with brand teal tint in light mode).
-   - Standardized components:
-     - `.card-base`: stone-100 border, shadow-2xs.
-     - `.input-base`: teal-500/30 focus ring, bg-white/50.
-     - Button system: `.btn` (stone), `.btn-primary` (teal-600), `.btn-accent` (amber-500), `.btn-secondary` (stone).
-     - `.title`: font-serif, stone-900.
-     - Gradient presets: `.bg-brand-gradient`, `.bg-brand-gradient-subtle`, `.bg-accent-gradient`, `.bg-hero-gradient` (teal-tinted).
-     - Standardized feature colors: `.text-feature`, `.bg-feature`, `.border-feature` mapped to teal scale.
-     - Member gender dots: male (emerald), female (rose), other (stone), deceased (stone-500).
-   - Preserved all custom media queries (e.g. mobile auto-zoom fix) and print styles.
+2. **`app/api/v1/settings/social/status/route.ts`**
+   - `GET /api/v1/settings/social/status` — Public, returns `{ google: { available: boolean }, facebook: { available: boolean } }` based on enabled + configured status
 
-**Verification:**
-- Ran the full Jest test suite: 928 tests passed.
-- Tailwind CSS compilation will be validated during the main build in subsequent tasks. The file structure is clean and correctly formats all variables and `@apply` utilities.
-- Expected failures in 7 component test suites due to remaining `lucide-react` imports (deferred to subsequent tasks).
+## Verification
 
-**Files changed:** app/globals.css
+- **`pnpm lint`**: 16 warnings/errors found — all pre-existing in other files. Zero new issues from these 2 files.
+- **`npx tsc --noEmit`**: 1 pre-existing TS error in `e2e/check-sys-settings.spec.ts`. My code compiles clean.
 
-**Self-review findings:**
-- ✅ Complete: Replaced all tokens and styles exactly as specified.
-- ✅ Quality: Preserved code formatting and exact variables requested in task brief.
-- ✅ Discipline: No unnecessary rules added.
-- ✅ Testing: Validated that globals.css changes did not introduce any regressions in existing styling test files.
+## Self-Review
 
-**Concerns / Notes:**
-- Build failures due to `lucide-react` import errors in 70+ components are expected since we uninstalled it in Task 1. We will resolve these errors step-by-step as we update the components.
+- **Deviation from brief**: The brief's code called `verifyAuth()` without arguments, but the function signature requires `request: NextRequest`. Fixed to pass `request`.
+- **Deviation from brief**: Used `auth.profileRole !== "admin"` instead of `auth.userRole !== "admin"` to match the existing `app/api/v1/settings/route.ts` pattern (system-wide admin check, not family-role check).
+- **No CORS headers**: Unlike the existing `settings/route.ts`, these routes don't include CORS headers or an `OPTIONS` handler. This matches the brief's code and is acceptable for internal API routes called by the Next.js client on the same origin. If cross-origin access is needed later, CORS should be added.
+- **Defaults for unconfigured providers**: The public status route ensures `google` and `facebook` keys always exist (defaulting to `{ available: false }`).
+- **No `decryptValue` import**: The admin GET route intentionally doesn't decrypt secrets — it exposes only `has_client_id`/`has_client_secret` booleans.
+
+## Commit
+
+`952f433` — `feat: add admin social settings API and public status endpoint`

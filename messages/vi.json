@@ -1585,7 +1585,9 @@
       "branchManagement": "Quản lý chi / nhánh",
       "branchManagementDescription": "Phân chia dòng họ theo các chi, nhánh để dễ quản lý thành viên",
       "invitationManagement": "Quản lý lời mời",
-      "invitationManagementDescription": "Tạo link mời để thành viên mới tham gia đúng nhánh dòng họ"
+      "invitationManagementDescription": "Tạo link mời để thành viên mới tham gia đúng nhánh dòng họ",
+      "linkedAccounts": "Tài khoản liên kết",
+      "linkedAccountsDescription": "Quản lý liên kết tài khoản Google, Facebook của bạn"
     },
     "showLunarCalendar": "Hiển thị Âm lịch",
     "solarBirthDate": "Ngày sinh dương lịch",
@@ -2814,6 +2816,20 @@
     "enableTelegram": "Bật Telegram",
     "enableZalo": "Bật Zalo",
     "invitations": "Quản lý Lời mời",
+    "linkedAccounts": {
+      "alreadyLinked": "Tài khoản này đã được liên kết với người dùng khác.",
+      "description": "Liên kết tài khoản mạng xã hội giúp bạn đăng nhập nhanh hơn mà không cần mật khẩu.",
+      "lastLoginMethod": "Không thể hủy. Cần ít nhất một phương thức đăng nhập.",
+      "link": "Liên kết",
+      "linkSuccess": "Liên kết thành công!",
+      "linked": "Đã liên kết",
+      "notLinked": "Chưa liên kết",
+      "title": "Tài khoản liên kết",
+      "unlink": "Hủy liên kết",
+      "unlinkConfirm": "Bạn có chắc muốn hủy liên kết tài khoản này?",
+      "unlinkError": "Không thể hủy liên kết.",
+      "unlinkSuccess": "Đã hủy liên kết tài khoản."
+    },
     "notifications": "Thông báo",
     "publicDashboard": "Trang chủ công khai",
     "publicShare": "Chia sẻ công khai",

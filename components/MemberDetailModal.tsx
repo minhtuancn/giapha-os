@@ -67,7 +67,7 @@ export default function MemberDetailModal() {
             credentials: "same-origin",
           });
           if (privRes.ok) {
-            const { details: privData } = await privRes.json();
+            const privData = await privRes.json();
             setPrivateData(privData || {});
           } else {
             setPrivateData(null);

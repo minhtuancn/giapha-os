@@ -922,6 +922,7 @@
     "loginError": "Invalid email or password",
     "loginSuccess": "Login successful!",
     "loginTitle": "Log in to Gia Phả",
+    "logout": "Log out",
     "logoutConfirm": "Are you sure you want to log out?",
     "logoutConfirmTitle": "Log out",
     "logoutSuccess": "Logged out successfully!",
@@ -934,9 +935,9 @@
     "passwordPlaceholder": "Enter password",
     "passwordStrength": {
       "label": "Password strength",
-      "weak": "Weak",
       "medium": "Medium",
-      "strong": "Strong"
+      "strong": "Strong",
+      "weak": "Weak"
     },
     "pendingApproval": "Account pending approval",
     "pendingDesc": "An administrator will review and approve your account.",
@@ -947,8 +948,8 @@
     "registerTitle": "Register",
     "registrationPending": "Registration successful! Please wait for an administrator to activate your account.",
     "rememberMe": "Remember me",
-    "sessionManagement": "Session Management",
     "sessionList": "View and revoke active sessions",
+    "sessionManagement": "Session Management",
     "socialLogin": "Or continue with",
     "switchToLogin": "Already have an account? Log in",
     "switchToRegister": "Don't have an account? Register",
@@ -1017,6 +1018,9 @@
     "title": "Choose an auspicious day",
     "zodiac": {
       "1": "Rat",
+      "10": "Rooster",
+      "11": "Dog",
+      "12": "Pig",
       "2": "Ox",
       "3": "Tiger",
       "4": "Cat",
@@ -1024,10 +1028,7 @@
       "6": "Snake",
       "7": "Horse",
       "8": "Goat",
-      "9": "Monkey",
-      "10": "Rooster",
-      "11": "Dog",
-      "12": "Pig"
+      "9": "Monkey"
     },
     "zodiacCompatibilitySection": "Zodiac compatibility / conflict"
   },
@@ -1135,9 +1136,9 @@
   "dashboardFamily": {
     "dataHealth": "Data Completeness",
     "quickTools": {
+      "fengshui": "Feng Shui",
       "goodDay": "Auspicious Days",
       "lunar": "Lunar Calendar",
-      "fengshui": "Feng Shui",
       "title": "Utilities & Lookup",
       "tuvi": "Horoscope"
     },
@@ -2640,6 +2641,7 @@
     "dashboard": "Dashboard",
     "events": "Events",
     "eventsDesc": "Birthdays, anniversaries, memorial days",
+    "families": "Family trees",
     "familyEvents": "Family Events",
     "graves": "Graves",
     "history": "History",

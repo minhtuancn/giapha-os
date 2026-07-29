@@ -922,6 +922,7 @@
     "loginError": "Email hoặc mật khẩu không đúng",
     "loginSuccess": "Đăng nhập thành công!",
     "loginTitle": "Đăng nhập vào Gia Phả",
+    "logout": "Đăng xuất",
     "logoutConfirm": "Bạn có chắc chắn muốn đăng xuất?",
     "logoutConfirmTitle": "Đăng xuất",
     "logoutSuccess": "Đã đăng xuất thành công!",
@@ -934,9 +935,9 @@
     "passwordPlaceholder": "Nhập mật khẩu",
     "passwordStrength": {
       "label": "Độ mạnh mật khẩu",
-      "weak": "Yếu",
       "medium": "Trung bình",
-      "strong": "Mạnh"
+      "strong": "Mạnh",
+      "weak": "Yếu"
     },
     "pendingApproval": "Tài khoản đang chờ phê duyệt",
     "pendingDesc": "Quản trị viên sẽ xem xét và phê duyệt tài khoản của bạn.",
@@ -947,8 +948,8 @@
     "registerTitle": "Đăng ký",
     "registrationPending": "Đăng ký thành công! Vui lòng chờ quản trị viên kích hoạt tài khoản.",
     "rememberMe": "Ghi nhớ đăng nhập",
-    "sessionManagement": "Quản lý phiên đăng nhập",
     "sessionList": "Xem và thu hồi các phiên đang hoạt động",
+    "sessionManagement": "Quản lý phiên đăng nhập",
     "socialLogin": "Hoặc đăng nhập với",
     "switchToLogin": "Đã có tài khoản? Đăng nhập",
     "switchToRegister": "Chưa có tài khoản? Đăng ký ngay",
@@ -1017,6 +1018,9 @@
     "title": "Chọn ngày tốt",
     "zodiac": {
       "1": "Tý",
+      "10": "Dậu",
+      "11": "Tuất",
+      "12": "Hợi",
       "2": "Sửu",
       "3": "Dần",
       "4": "Mão",
@@ -1024,10 +1028,7 @@
       "6": "Tỵ",
       "7": "Ngọ",
       "8": "Mùi",
-      "9": "Thân",
-      "10": "Dậu",
-      "11": "Tuất",
-      "12": "Hợi"
+      "9": "Thân"
     },
     "zodiacCompatibilitySection": "Tuổi hợp / xung"
   },
@@ -1135,9 +1136,9 @@
   "dashboardFamily": {
     "dataHealth": "Độ hoàn thiện dữ liệu",
     "quickTools": {
+      "fengshui": "Phong Thuỷ",
       "goodDay": "Xem Ngày",
       "lunar": "Lịch Âm",
-      "fengshui": "Phong Thuỷ",
       "title": "Tiện ích & Tra cứu",
       "tuvi": "Tử Vi"
     },
@@ -2640,6 +2641,7 @@
     "dashboard": "Tổng quan",
     "events": "Sự kiện",
     "eventsDesc": "Sinh nhật, ngày giỗ, lễ kỷ niệm",
+    "families": "Gia phả",
     "familyEvents": "Sự kiện họ tộc",
     "graves": "Mồ mả",
     "history": "Lịch sử",

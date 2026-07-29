@@ -27,7 +27,8 @@ export async function PATCH(
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  if (auth.userRole === "member") {
+  const isAdminLevel = auth.userRole !== "member" && auth.profileRole !== "member";
+  if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
@@ -87,7 +88,8 @@ export async function DELETE(
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  if (auth.userRole === "member") {
+  const isAdminLevel = auth.userRole !== "member" && auth.profileRole !== "member";
+  if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 

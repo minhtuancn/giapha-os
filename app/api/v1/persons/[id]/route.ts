@@ -94,8 +94,8 @@ export async function PATCH(
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  // Only admin and editor can update persons
-  if (auth.userRole === "member") {
+  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
@@ -163,7 +163,8 @@ export async function DELETE(
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
-  if (auth.userRole === "member") {
+  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 

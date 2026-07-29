@@ -46,8 +46,9 @@ export async function PUT(
     if (checkError || !existing) {
       return errorResponse(request, "Comment not found", "NOT_FOUND", 404);
     }
-    
-    if (existing.author_id !== auth.userId! && auth.userRole !== "admin") {
+
+    const isAdminLevel = auth.userRole === "admin" || auth.profileRole === "admin";
+    if (existing.author_id !== auth.userId! && !isAdminLevel) {
       return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
     }
 
@@ -94,8 +95,9 @@ export async function DELETE(
     if (checkError || !existing) {
       return errorResponse(request, "Comment not found", "NOT_FOUND", 404);
     }
-    
-    if (existing.author_id !== auth.userId! && auth.userRole !== "admin") {
+
+    const isAdminLevel = auth.userRole === "admin" || auth.profileRole === "admin";
+    if (existing.author_id !== auth.userId! && !isAdminLevel) {
       return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
     }
 

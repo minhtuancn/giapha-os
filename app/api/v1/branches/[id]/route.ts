@@ -17,7 +17,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole === "member") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  if (!isAdminLevel) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
 
   const { id } = await params;
   try {
@@ -39,7 +40,8 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Admin only", "FORBIDDEN", 403);
+  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  if (!isAdminLevel) return errorResponse(request, "Admin only", "FORBIDDEN", 403);
 
   const { id } = await params;
   try {

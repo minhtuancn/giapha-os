@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
   const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole === "member") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  if (auth.userRole !== "admin" && auth.userRole !== "editor" && auth.profileRole !== "admin" && auth.profileRole !== "editor") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
 
   try {
     const body = await request.json();

@@ -47,7 +47,8 @@ export async function PUT(
       return errorResponse(request, "Story not found", "NOT_FOUND", 404);
     }
     
-    if (existing.author_id !== auth.userId! && auth.userRole !== "admin") {
+    const isAdminLevel = auth.userRole === "admin" || auth.profileRole === "admin";
+    if (existing.author_id !== auth.userId! && !isAdminLevel) {
       return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
     }
 
@@ -96,7 +97,8 @@ export async function DELETE(
       return errorResponse(request, "Story not found", "NOT_FOUND", 404);
     }
     
-    if (existing.author_id !== auth.userId! && auth.userRole !== "admin") {
+    const isAdminLevel = auth.userRole === "admin" || auth.profileRole === "admin";
+    if (existing.author_id !== auth.userId! && !isAdminLevel) {
       return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
     }
 

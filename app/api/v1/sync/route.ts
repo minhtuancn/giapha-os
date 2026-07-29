@@ -59,7 +59,9 @@ export async function GET(request: NextRequest) {
     }
 
     const userId = authResult.userId!;
-    const userRole = authResult.userRole!;
+    const userRole = authResult.profileRole === "admin" || authResult.profileRole === "editor"
+      ? authResult.profileRole
+      : authResult.userRole;
 
     // Check rate limiting
     const rateLimit = checkSyncRateLimit(userId, 100, 3600); // 100 requests/hour

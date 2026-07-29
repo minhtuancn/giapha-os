@@ -17,6 +17,7 @@ import { getTelegramZaloSettings } from "./telegram/actions";
 import ThemeTemplateSettings from "./ThemeTemplateSettings";
 import ApiKeySettings from "./ApiKeySettings";
 import PublicShareSettings from "./PublicShareSettings";
+import SocialLoginSettings from "@/components/SocialLoginSettings";
 
 export default async function SettingsPage() {
   const t = await getTranslations("dashboardWorkflow");
@@ -104,6 +105,8 @@ export default async function SettingsPage() {
         initialEnabled={settingsMap.api_key_enabled === "true"}
         initialApiKey={settingsMap.api_key_value ?? null}
       />
+
+      <SocialLoginSettings />
 
       <NotificationSettings
         initialEnabled={notificationSettings.enabled}

@@ -2817,6 +2817,37 @@
     "notifications": "Notifications",
     "publicDashboard": "Public homepage",
     "publicShare": "Public sharing",
+    "socialLogin": {
+      "configured": "Configured",
+      "description": "Configure Google and Facebook login to allow users to sign in quickly.",
+      "done": "Done",
+      "edit": "Edit",
+      "notConfigured": "Not configured",
+      "provider": {
+        "facebook": {
+          "appId": "App ID",
+          "appSecret": "App Secret",
+          "callbackUrl": "Callback URL",
+          "enable": "Enable Facebook Login",
+          "label": "Facebook"
+        },
+        "google": {
+          "callbackUrl": "Callback URL",
+          "clientId": "Client ID",
+          "clientSecret": "Client Secret",
+          "enable": "Enable Google Login",
+          "label": "Google"
+        }
+      },
+      "save": "Save",
+      "saveError": "Error saving configuration.",
+      "saveSuccess": "Configuration saved.",
+      "saving": "Saving...",
+      "testConnection": "Test Connection",
+      "testFailure": "Connection failed. Please check your credentials.",
+      "testSuccess": "Connection successful!",
+      "title": "Social Login"
+    },
     "systemSettings": "System settings",
     "telegramBot": "Telegram Bot",
     "title": "Settings",

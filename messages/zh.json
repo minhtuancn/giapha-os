@@ -2817,6 +2817,37 @@
     "notifications": "通知",
     "publicDashboard": "公开首页",
     "publicShare": "公开分享",
+    "socialLogin": {
+      "configured": "已配置",
+      "description": "配置 Google 和 Facebook 登录以允许用户快速登录。",
+      "done": "完成",
+      "edit": "编辑",
+      "notConfigured": "未配置",
+      "provider": {
+        "facebook": {
+          "appId": "App ID",
+          "appSecret": "App Secret",
+          "callbackUrl": "Callback URL",
+          "enable": "启用 Facebook 登录",
+          "label": "Facebook"
+        },
+        "google": {
+          "callbackUrl": "Callback URL",
+          "clientId": "Client ID",
+          "clientSecret": "Client Secret",
+          "enable": "启用 Google 登录",
+          "label": "Google"
+        }
+      },
+      "save": "保存",
+      "saveError": "保存配置时出错。",
+      "saveSuccess": "配置已保存。",
+      "saving": "保存中...",
+      "testConnection": "测试连接",
+      "testFailure": "连接失败。请检查您的凭据。",
+      "testSuccess": "连接成功！",
+      "title": "社交登录"
+    },
     "systemSettings": "系统设置",
     "telegramBot": "Telegram机器人",
     "title": "设置",

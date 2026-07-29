@@ -2817,6 +2817,37 @@
     "notifications": "Thông báo",
     "publicDashboard": "Trang chủ công khai",
     "publicShare": "Chia sẻ công khai",
+    "socialLogin": {
+      "configured": "Đã cấu hình",
+      "description": "Cấu hình đăng nhập bằng Google và Facebook cho phép người dùng đăng nhập nhanh chóng.",
+      "done": "Xong",
+      "edit": "Sửa",
+      "notConfigured": "Chưa cấu hình",
+      "provider": {
+        "facebook": {
+          "appId": "App ID",
+          "appSecret": "App Secret",
+          "callbackUrl": "Callback URL",
+          "enable": "Bật đăng nhập Facebook",
+          "label": "Facebook"
+        },
+        "google": {
+          "callbackUrl": "Callback URL",
+          "clientId": "Client ID",
+          "clientSecret": "Client Secret",
+          "enable": "Bật đăng nhập Google",
+          "label": "Google"
+        }
+      },
+      "save": "Lưu",
+      "saveError": "Lỗi khi lưu cấu hình.",
+      "saveSuccess": "Đã lưu cấu hình.",
+      "saving": "Đang lưu...",
+      "testConnection": "Kiểm tra kết nối",
+      "testFailure": "Kết nối thất bại. Vui lòng kiểm tra lại thông tin.",
+      "testSuccess": "Kết nối thành công!",
+      "title": "Đăng nhập mạng xã hội"
+    },
     "systemSettings": "Cài đặt hệ thống",
     "telegramBot": "Telegram Bot",
     "title": "Cài đặt",

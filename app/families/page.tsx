@@ -5,6 +5,8 @@ import {PlusCircle, UsersThree, Crown} from "@phosphor-icons/react/ssr"
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import PublicHeader from '@/components/PublicHeader'
+import config from '@/app/config'
 
 const ROLE_COLORS: Record<FamilyMemberRole, string> = {
   owner: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
@@ -61,7 +63,9 @@ export default async function MyFamiliesPage() {
   const joinedFamilies = families.filter(f => f.my_role === 'editor' || f.my_role === 'member')
 
   return (
-    <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-6 sm:p-8">
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-900">
+      <PublicHeader siteName={config.siteName} />
+      <main className="p-6 sm:p-8">
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -104,5 +108,6 @@ export default async function MyFamiliesPage() {
         )}
       </div>
     </main>
+    </div>
   )
 }

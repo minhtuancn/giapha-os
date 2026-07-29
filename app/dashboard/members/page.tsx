@@ -46,8 +46,8 @@ export default function FamilyTreePage() {
             if (uuidRegex.test(familySlug)) {
               localStorage.setItem("current_family_id", familySlug);
             } else {
-              const famRes = await fetch("/api/v1/families");
-              const famData = await famRes.json();
+              const famRes = await apiClient.get("/api/v1/families");
+              const famData = famRes.data as any;
               const found = famData?.families?.find((f: any) => f.slug === familySlug);
               if (found) {
                 localStorage.setItem("current_family_id", found.id);

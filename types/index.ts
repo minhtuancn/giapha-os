@@ -214,6 +214,7 @@ export interface AdminUserData {
   account_status?: string;
   created_at: string;
   linked_person_id?: string | null;
+  accounts?: { provider: string; email?: string | null }[];
 }
 
 export interface WorkHistoryEntry {

@@ -725,6 +725,7 @@
       "clickToApprove": "点击通过",
       "clickToLock": "点击锁定",
       "columns": {
+        "accounts": "关联账户",
         "actions": "操作",
         "joined": "加入时间",
         "nameEmail": "姓名 / 邮箱",

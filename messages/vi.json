@@ -725,6 +725,7 @@
       "clickToApprove": "Nhấp để phê duyệt",
       "clickToLock": "Nhấp để khóa",
       "columns": {
+        "accounts": "Tài khoản liên kết",
         "actions": "Thao tác",
         "joined": "Ngày tham gia",
         "nameEmail": "Tên / Email",

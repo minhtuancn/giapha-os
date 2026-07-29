@@ -321,12 +321,15 @@ export default function AdminUserList({
                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
                   {t("users.createdAt")}
                 </th>
-                <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
-                  {t("users.linkedMember")}
-                </th>
-                <th className="px-6 py-4 text-stone-500 font-semibold text-xs text-right">
-                  {t("common.actions")}
-                </th>
+                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
+                   {t("users.columns.accounts")}
+                 </th>
+                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
+                   {t("users.linkedMember")}
+                 </th>
+                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs text-right">
+                   {t("common.actions")}
+                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100 dark:divide-stone-700">
@@ -394,11 +397,40 @@ export default function AdminUserList({
                       {t(user.is_active ? "users.active" : "users.pending")}
                     </button>
                   </td>
-                  <td className="px-6 py-4 text-stone-500 dark:text-stone-400">
-                    {new Date(user.created_at).toLocaleDateString(locale)}
-                  </td>
-                  <td className="px-6 py-4">
-                    {persons.length > 0 ? (
+                   <td className="px-6 py-4 text-stone-500 dark:text-stone-400 text-xs">
+                     {new Date(user.created_at).toLocaleDateString(locale)}
+                   </td>
+                   <td className="px-6 py-4">
+                     {user.accounts && user.accounts.length > 0 ? (
+                       <div className="flex flex-wrap gap-1">
+                         {user.accounts.map((acc, i) => (
+                           <span
+                             key={i}
+                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-stone-100 text-stone-700 border border-stone-200 dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
+                           >
+                             {acc.provider === "google" ? (
+                               <svg className="size-3" viewBox="0 0 24 24" fill="currentColor">
+                                 <path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972a6.033 6.033 0 110-12.064c1.498 0 2.866.549 3.921 1.453l2.814-2.814A9.969 9.969 0 0012.545 2C7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/>
+                               </svg>
+                             ) : acc.provider === "facebook" ? (
+                               <svg className="size-3" viewBox="0 0 24 24" fill="currentColor">
+                                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                               </svg>
+                             ) : (
+                               <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                 <circle cx="12" cy="12" r="10"/><path d="M12 6v12M6 12h12"/>
+                               </svg>
+                             )}
+                             {acc.provider}
+                           </span>
+                         ))}
+                       </div>
+                     ) : (
+                       <span className="text-stone-400 text-xs">—</span>
+                     )}
+                   </td>
+                   <td className="px-6 py-4">
+                     {persons.length > 0 ? (
                       <select
                         value={user.linked_person_id ?? ""}
                         onChange={(e) => handleLinkPerson(user.id, e.target.value || null)}
@@ -438,7 +470,7 @@ export default function AdminUserList({
               {users.length === 0 && (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={7}
                     className="px-6 py-8 text-center text-stone-500 dark:text-stone-400"
                   >
                     {t("users.empty")}

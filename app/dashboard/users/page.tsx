@@ -34,11 +34,12 @@ export default function AdminUsersPage() {
         setIsAdmin(true);
         setCurrentUserId(user?.id ?? "");
 
-        // Fetch all users, persons, and profiles in parallel
-        const [usersRes, personsRes, profilesRes] = await Promise.all([
+        // Fetch all users, persons, profiles, and accounts in parallel
+        const [usersRes, personsRes, profilesRes, accountsRes] = await Promise.all([
           apiClient.get("/api/v1/users?limit=1000"),
           apiClient.get("/api/v1/persons?limit=1000&order_by=generation&order_direction=asc"),
           apiClient.get("/api/v1/profiles?limit=1000"),
+          apiClient.get("/api/v1/admin/social/accounts"),
         ]);
 
         if (usersRes.error) {
@@ -48,16 +49,26 @@ export default function AdminUsersPage() {
         const usersList = (usersRes.data as any)?.users || [];
         const personsList = (personsRes.data as any)?.persons || [];
         const profilesList = (profilesRes.data as any)?.profiles || [];
+        const accountsList = (accountsRes.data as any)?.accounts || [];
 
         // Build link map from profiles
         const linkMap = new Map(
           profilesList.map((p: any) => [p.id, p.linked_person_id])
         );
 
-        // Enrich users with linked_person_id
+        // Build accounts map from accounts
+        const accountsMap = new Map<string, { provider: string; email: string | null }[]>();
+        accountsList.forEach((acc: any) => {
+          const existing = accountsMap.get(acc.user_id) || [];
+          existing.push({ provider: acc.provider, email: acc.email });
+          accountsMap.set(acc.user_id, existing);
+        });
+
+        // Enrich users with linked_person_id and accounts
         const enrichedUsers = usersList.map((u: any) => ({
           ...u,
           linked_person_id: linkMap.get(u.id) ?? null,
+          accounts: accountsMap.get(u.id) ?? [],
         }));
 
         // Separate pending from active

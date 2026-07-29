@@ -725,6 +725,7 @@
       "clickToApprove": "Click to approve",
       "clickToLock": "Click to lock",
       "columns": {
+        "accounts": "Linked accounts",
         "actions": "Actions",
         "joined": "Joined",
         "nameEmail": "Name / email",

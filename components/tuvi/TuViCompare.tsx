@@ -33,20 +33,20 @@ export default function TuViCompare() {
           placeholder={t('firstMemberId')}
           value={id1}
           onChange={e => setId1(e.target.value)}
-          className="border p-2 rounded flex-1 text-sm"
+          className="border p-2 rounded flex-1 text-sm dark:border-stone-600 dark:bg-stone-800"
         />
         <input
           placeholder={t('secondMemberId')}
           value={id2}
           onChange={e => setId2(e.target.value)}
-          className="border p-2 rounded flex-1 text-sm"
+          className="border p-2 rounded flex-1 text-sm dark:border-stone-600 dark:bg-stone-800"
         />
         <button onClick={compare} disabled={loading} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">
           {loading ? t('comparing') : t('compare')}
         </button>
       </div>
       {result && (
-        <div className="bg-gray-50 rounded-lg p-4 text-sm space-y-2">
+        <div className="bg-gray-50 rounded-lg p-4 text-sm space-y-2 dark:bg-stone-800">
           <p><strong>{t('element')}</strong> {(result as any).compatibility?.menh}</p>
           <p><strong>{t('heavenlyStemsEarthlyBranches')}</strong> {(result as any).compatibility?.canChi}</p>
           <p><strong>{t('spouse')}</strong> {(result as any).compatibility?.phuThe}</p>

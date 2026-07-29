@@ -102,14 +102,14 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
     ganZhiYearLabel = null;
   }
 
-  const inputClass = "w-20 rounded border border-stone-300 bg-white px-2 py-1 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500";
-  const readOnlyClass = "w-20 rounded border border-stone-200 bg-stone-100 px-2 py-1 text-sm text-stone-400 cursor-not-allowed";
+  const inputClass = "w-20 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500";
+  const readOnlyClass = "w-20 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-400 dark:text-stone-500 cursor-not-allowed";
   const activeBtnClass = "px-3 py-1 text-xs font-medium rounded bg-amber-600 text-white";
-  const inactiveBtnClass = "px-3 py-1 text-xs font-medium rounded bg-stone-200 text-stone-600 hover:bg-stone-300 transition-colors";
+  const inactiveBtnClass = "px-3 py-1 text-xs font-medium rounded bg-stone-200 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-300 dark:hover:bg-stone-600 transition-colors";
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium text-stone-700">{label}</span>
+      <span className="text-sm font-medium text-stone-700 dark:text-stone-300">{label}</span>
 
       <div className="flex gap-1" role="group" aria-label={t("calendarType")}>
         <button type="button" aria-pressed={mode === "solar"} onClick={() => setMode("solar")} className={mode === "solar" ? activeBtnClass : inactiveBtnClass}>
@@ -124,29 +124,29 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
             <div className="flex flex-col gap-0.5">
-              <label htmlFor={solarDayId} className="text-xs text-stone-500">{t("day")}</label>
+              <label htmlFor={solarDayId} className="text-xs text-stone-500 dark:text-stone-400">{t("day")}</label>
               <input id={solarDayId} type="number" min={1} max={31} placeholder="DD" value={value.solar.day ?? ""}
                 onChange={(e) => handleSolarChange("day", e.target.value)} className={inputClass} />
             </div>
             <div className="flex flex-col gap-0.5">
-              <label htmlFor={solarMonthId} className="text-xs text-stone-500">{t("month")}</label>
+              <label htmlFor={solarMonthId} className="text-xs text-stone-500 dark:text-stone-400">{t("month")}</label>
               <input id={solarMonthId} type="number" min={1} max={12} placeholder="MM" value={value.solar.month ?? ""}
                 onChange={(e) => handleSolarChange("month", e.target.value)} className={inputClass} />
             </div>
             <div className="flex flex-col gap-0.5">
-              <label htmlFor={solarYearId} className="text-xs text-stone-500">{t("year")}</label>
+              <label htmlFor={solarYearId} className="text-xs text-stone-500 dark:text-stone-400">{t("year")}</label>
               <input id={solarYearId} type="number" min={1} max={9999} placeholder="YYYY" value={value.solar.year ?? ""}
                 onChange={(e) => handleSolarChange("year", e.target.value)}
-                className="w-24 rounded border border-stone-300 bg-white px-2 py-1 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                className="w-24 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500" />
             </div>
           </div>
-          {ganZhiYearLabel && <p className="text-xs text-stone-400">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
+          {ganZhiYearLabel && <p className="text-xs text-stone-400 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-xs text-stone-400 w-16">{t("lunarLabel")}</span>
+            <span className="text-xs text-stone-400 dark:text-stone-500 w-16">{t("lunarLabel")}</span>
             <input readOnly tabIndex={-1} value={value.lunar.day ?? ""} className={readOnlyClass} aria-label={t("readOnlyLunarDay")} />
             <input readOnly tabIndex={-1} value={value.lunar.month ?? ""} className={readOnlyClass} aria-label={t("readOnlyLunarMonth")} />
             <input readOnly tabIndex={-1} value={value.lunar.year ?? ""}
-              className="w-24 rounded border border-stone-200 bg-stone-100 px-2 py-1 text-sm text-stone-400 cursor-not-allowed"
+              className="w-24 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-400 dark:text-stone-500 cursor-not-allowed"
               aria-label={t("readOnlyLunarYear")} />
           </div>
         </div>
@@ -154,35 +154,35 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
             <div className="flex flex-col gap-0.5">
-              <label htmlFor={lunarDayId} className="text-xs text-stone-500">{t("day")}</label>
+              <label htmlFor={lunarDayId} className="text-xs text-stone-500 dark:text-stone-400">{t("day")}</label>
               <input id={lunarDayId} type="number" min={1} max={30} placeholder="DD" value={value.lunar.day ?? ""}
                 onChange={(e) => handleLunarChange("day", e.target.value)} className={inputClass} />
             </div>
             <div className="flex flex-col gap-0.5">
-              <label htmlFor={lunarMonthId} className="text-xs text-stone-500">{t("month")}</label>
+              <label htmlFor={lunarMonthId} className="text-xs text-stone-500 dark:text-stone-400">{t("month")}</label>
               <input id={lunarMonthId} type="number" min={1} max={12} placeholder="MM" value={value.lunar.month ?? ""}
                 onChange={(e) => handleLunarChange("month", e.target.value)} className={inputClass} />
             </div>
             <div className="flex flex-col gap-0.5">
-              <label htmlFor={lunarYearId} className="text-xs text-stone-500">{t("year")}</label>
+              <label htmlFor={lunarYearId} className="text-xs text-stone-500 dark:text-stone-400">{t("year")}</label>
               <input id={lunarYearId} type="number" min={1} max={9999} placeholder="YYYY" value={value.lunar.year ?? ""}
                 onChange={(e) => handleLunarChange("year", e.target.value)}
-                className="w-24 rounded border border-stone-300 bg-white px-2 py-1 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                className="w-24 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500" />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-xs text-stone-600 select-none">
+          <label className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300 select-none">
             <input type="checkbox" aria-label={t("leapMonth")} checked={value.lunar.isLeapMonth}
               onChange={(e) => handleLeapMonthToggle(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-stone-300 text-amber-600 focus:ring-amber-500" />
+              className="h-3.5 w-3.5 rounded border-stone-300 dark:border-stone-600 text-amber-600 focus:ring-amber-500" />
             {t("leapMonth")}
           </label>
-          {ganZhiYearLabel && <p className="text-xs text-stone-400">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
+          {ganZhiYearLabel && <p className="text-xs text-stone-400 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-xs text-stone-400 w-16">{t("solarLabel")}</span>
+            <span className="text-xs text-stone-400 dark:text-stone-500 w-16">{t("solarLabel")}</span>
             <input readOnly tabIndex={-1} value={value.solar.day ?? ""} className={readOnlyClass} aria-label={t("readOnlySolarDay")} />
             <input readOnly tabIndex={-1} value={value.solar.month ?? ""} className={readOnlyClass} aria-label={t("readOnlySolarMonth")} />
             <input readOnly tabIndex={-1} value={value.solar.year ?? ""}
-              className="w-24 rounded border border-stone-200 bg-stone-100 px-2 py-1 text-sm text-stone-400 cursor-not-allowed"
+              className="w-24 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-400 dark:text-stone-500 cursor-not-allowed"
               aria-label={t("readOnlySolarYear")} />
           </div>
         </div>

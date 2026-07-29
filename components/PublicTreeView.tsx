@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 function TreeLoading() {
   const t = useTranslations("public");
   return (
-    <div className="flex items-center justify-center h-64 text-stone-400">
+    <div className="flex items-center justify-center h-64 text-stone-400 dark:text-stone-500">
       {t("treeLoading")}
     </div>
   );

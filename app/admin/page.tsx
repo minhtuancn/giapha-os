@@ -16,6 +16,7 @@ import {
   Translate,
   MapPin,
   Shield,
+  Monitor,
 } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 
@@ -85,6 +86,7 @@ const NAV_LINKS = [
   { href: "/admin/admin-units",   icon: MapPin,     key: "adminUnits",    color: "text-amber-600",   bg: "bg-amber-50" },
   { href: "/admin/privacy",       icon: Shield,     key: "privacy",       color: "text-indigo-600",  bg: "bg-indigo-50" },
   { href: "/admin/system-settings", icon: Gear, key: "system",        color: "text-stone-600",   bg: "bg-stone-100" },
+  { href: "/admin/sessions",        icon: Monitor, key: "sessions",   color: "text-teal-600",    bg: "bg-teal-50" },
 ];
 
 export default async function AdminDashboardPage() {

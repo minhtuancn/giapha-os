@@ -59,7 +59,7 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
         {items.map((item, idx) => (
           <div
             key={item.id}
-            className="break-inside-avoid bg-white rounded-xl shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative"
+            className="break-inside-avoid bg-white dark:bg-stone-800 rounded-xl shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative"
             onClick={() => setLightboxIdx(idx)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -73,7 +73,7 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
               {item.title && <p className="font-medium text-sm truncate">{item.title}</p>}
               {item.tags?.length > 0 && (
                 <div className="flex gap-1 mt-1 flex-wrap">
-                  {item.tags.map(t => <span key={t} className="text-[10px] bg-gray-100 px-1.5 py-0.5 rounded">{t}</span>)}
+                  {item.tags.map(t => <span key={t} className="text-[10px] bg-gray-100 dark:bg-stone-700 px-1.5 py-0.5 rounded">{t}</span>)}
                 </div>
               )}
             </div>

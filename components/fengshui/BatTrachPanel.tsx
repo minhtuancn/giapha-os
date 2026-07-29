@@ -35,7 +35,7 @@ export default function BatTrachPanel() {
 
       {result && (
         <div className="space-y-4">
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 p-4">
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 dark:border-amber-700 p-4">
             <p className="text-lg font-bold text-amber-900">{t('lifeGua', { name: result.cungPhi?.ten, group: result.cungPhi?.nhom })}</p>
           </div>
 
@@ -44,10 +44,10 @@ export default function BatTrachPanel() {
               <h4 className="font-bold text-green-700 mb-3">{t('favorableDirections')}</h4>
               <div className="space-y-2">
                 {result.huongTot?.map((h: any, i: number) => (
-                  <div key={i} className="flex items-center justify-between bg-white rounded-lg p-2 shadow-sm">
+                  <div key={i} className="flex items-center justify-between bg-white dark:bg-stone-800 rounded-lg p-2 shadow-sm">
                     <div>
                       <span className="font-medium text-sm">{h.huong}</span>
-                      <span className="text-xs text-gray-500 ml-2">({h.degree}°)</span>
+                      <span className="text-xs text-gray-500 dark:text-stone-400 ml-2">({h.degree}°)</span>
                     </div>
                     <div className="text-right">
                       <div className="text-xs font-bold text-green-600">{h.sao}</div>
@@ -62,10 +62,10 @@ export default function BatTrachPanel() {
               <h4 className="font-bold text-red-700 mb-3">{t('unfavorableDirections')}</h4>
               <div className="space-y-2">
                 {result.huongXau?.map((h: any, i: number) => (
-                  <div key={i} className="flex items-center justify-between bg-white rounded-lg p-2 shadow-sm">
+                  <div key={i} className="flex items-center justify-between bg-white dark:bg-stone-800 rounded-lg p-2 shadow-sm">
                     <div>
                       <span className="font-medium text-sm">{h.huong}</span>
-                      <span className="text-xs text-gray-500 ml-2">({h.degree}°)</span>
+                      <span className="text-xs text-gray-500 dark:text-stone-400 ml-2">({h.degree}°)</span>
                     </div>
                     <div className="text-xs font-bold text-red-600">{h.sao}</div>
                   </div>

@@ -25,15 +25,28 @@ export default async function MemberDetailPage({ params }: PageProps) {
 
   const db = getDb();
 
-  // Fetch Person Public Data
+  // Fetch Person Public Data (include family_id for family-scoped links)
   const { data: person, error } = await db
     .from("persons")
-    .select("*")
+    .select("*, family_id")
     .eq("id", id)
     .single();
 
   if (error || !person) {
     notFound();
+  }
+
+  // Look up family slug for family-scoped navigation
+  let familySlug: string | null = null;
+  if (person.family_id) {
+    const { data: family } = await db
+      .from("families")
+      .select("slug")
+      .eq("id", person.family_id)
+      .single();
+    if (family) {
+      familySlug = family.slug;
+    }
   }
 
   // Fetch Private Data if Admin
@@ -115,7 +128,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
           canEdit ? (
             <>
               <Link
-                href={`/dashboard/members/new?parent=${id}`}
+                href={`/dashboard/members/new?parent=${id}${familySlug ? `&family=${familySlug}` : ""}`}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md hover:bg-amber-100 font-medium text-sm transition-colors shadow-xs"
                 title="Thêm con của thành viên này"
               >

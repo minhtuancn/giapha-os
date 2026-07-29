@@ -57,13 +57,13 @@ export default function LunarDateDisplay({
   return (
     <div className="space-y-0.5">
       {label && (
-        <span className="text-sm font-medium text-stone-600">{label}: </span>
+        <span className="text-sm font-medium text-stone-600 dark:text-stone-400">{label}: </span>
       )}
       {solarStr && (
-        <span className="text-sm text-stone-900">{solarStr}</span>
+        <span className="text-sm text-stone-900 dark:text-stone-100">{solarStr}</span>
       )}
       {lunarStr && (
-        <p className="text-xs text-stone-500 ml-0">{lunarStr}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400 ml-0">{lunarStr}</p>
       )}
     </div>
   );

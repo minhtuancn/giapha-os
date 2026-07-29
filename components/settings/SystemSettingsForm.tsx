@@ -9,7 +9,7 @@ import { updatePlanLimit, setFamilyTemplate } from "@/app/admin/system-settings/
 import {FloppyDisk, CircleNotch, Trash, ArrowSquareOut} from "@phosphor-icons/react"
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { customFetch } from "@/utils/api/fetch";
+import { apiClient } from "@/utils/api/client";
 
 type PlanLimits = { free: number | null; pro: number | null; enterprise: number | null };
 type TemplateFamilySummary = { id: string; name: string; slug: string; memberCount: number };
@@ -42,15 +42,29 @@ export default function SystemSettingsForm({
     };
     setSettings(newSettings as SystemSettingsConfig);
 
+    // Sync theme changes immediately (not just DB save)
+    if (category === 'general' && field === 'theme') {
+      if (value === 'system') {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', prefersDark);
+        localStorage.removeItem('theme');
+      } else {
+        const isDark = value === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        localStorage.setItem('theme', value);
+      }
+      // Dispatch custom event so ThemeProvider can sync its state
+      window.dispatchEvent(new Event('themechange'));
+    }
+
     setSaving(true);
     setStatus(null);
     try {
-      const res = await customFetch('/api/v1/settings', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category, values: { [field]: value } }),
+      const res = await apiClient.put('/api/v1/settings', {
+        category,
+        values: { [field]: value },
       });
-      if (!res.ok) throw new Error('Failed to save');
+      if (res.error) throw new Error(res.error.message);
       setStatus('success');
       setTimeout(() => setStatus(null), 3000);
     } catch {

@@ -53,6 +53,8 @@ interface MemberFormProps {
   onSuccess?: (personId: string) => void;
   /** Called when user clicks Cancel. Overrides default router.back(). */
   onCancel?: () => void;
+  /** Pre-select a family (UUID) for the new member. Sets localStorage for API scope. */
+  familyId?: string;
 }
 
 export default function MemberForm({
@@ -62,6 +64,7 @@ export default function MemberForm({
   branches = [],
   onSuccess,
   onCancel,
+  familyId: propFamilyId,
 }: MemberFormProps) {
   const router = useRouter();
   const t = useTranslations("dashboardWorkflow");
@@ -70,6 +73,42 @@ export default function MemberForm({
   const storage = getClientStorage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // ── Family scoping ─────────────────────────────────────────────────────────
+  /** Locally tracked family ID for the API `x-family-id` header scope */
+  const [currentFamilyId, setCurrentFamilyId] = useState<string>(propFamilyId ?? "");
+  /** User's families list (fetched for the family selector) */
+  const [userFamilies, setUserFamilies] = useState<Array<{ id: string; name: string; slug: string }>>([]);
+
+  // Sync localStorage + state when the prop changes (parent navigation etc.)
+  useEffect(() => {
+    if (propFamilyId) {
+      localStorage.setItem("current_family_id", propFamilyId);
+      setCurrentFamilyId(propFamilyId);
+    }
+  }, [propFamilyId]);
+
+  // Fetch user's families on mount for the family selector
+  useEffect(() => {
+    const fetchFamilies = async () => {
+      try {
+        const res = await fetch("/api/v1/families");
+        const data = await res.json();
+        if (data?.families?.length) {
+          setUserFamilies(data.families.map((f: any) => ({ id: f.id, name: f.name, slug: f.slug })));
+        }
+      } catch (e) {
+        console.error("Failed to fetch user families:", e);
+      }
+    };
+    fetchFamilies();
+  }, []);
+
+  const handleFamilyChange = (newFamilyId: string) => {
+    localStorage.setItem("current_family_id", newFamilyId);
+    setCurrentFamilyId(newFamilyId);
+  };
+  // ── End family scoping ─────────────────────────────────────────────────────
 
   // Form states
   const [fullName, setFullName] = useState(initialData?.full_name || "");
@@ -430,6 +469,53 @@ export default function MemberForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
+      {/* Family Scope Selector — shown when user has access to multiple families */}
+      {userFamilies.length > 1 && (
+        <motion.div
+          variants={formSectionVariants}
+          initial="hidden"
+          animate="show"
+          className="bg-teal-50/80 dark:bg-teal-900/20 p-4 sm:p-5 rounded-2xl border border-teal-200/60 dark:border-teal-700/40 shadow-sm"
+        >
+          <label className="flex items-center gap-2 text-sm font-semibold text-teal-800 dark:text-teal-200 mb-2">
+            <BookOpenText weight="duotone" className="size-4" />
+            Gia phả
+          </label>
+          <select
+            value={currentFamilyId}
+            onChange={(e) => handleFamilyChange(e.target.value)}
+            className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 block w-full rounded-xl border border-teal-300 dark:border-teal-600 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm px-4 py-3 transition-all outline-none! appearance-none"
+          >
+            {userFamilies.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+          <p className="text-[11px] text-teal-600/70 dark:text-teal-400/70 mt-1.5">
+            Thành viên mới sẽ được thêm vào gia phả đang chọn.
+          </p>
+        </motion.div>
+      )}
+
+      {/* Single-family context: just show a subtle label */}
+      {userFamilies.length === 1 && currentFamilyId && (
+        <motion.div
+          variants={formSectionVariants}
+          initial="hidden"
+          animate="show"
+          className="flex items-center gap-2 px-4 py-2.5 bg-stone-50/80 dark:bg-stone-800/40 rounded-xl border border-stone-200/60 dark:border-stone-700/40 text-sm text-stone-500 dark:text-stone-400"
+        >
+          <BookOpenText weight="duotone" className="size-4 text-teal-600 shrink-0" />
+          <span>
+            Đang thêm vào gia phả:{" "}
+            <span className="font-semibold text-stone-700 dark:text-stone-200">
+              {userFamilies.find((f) => f.id === currentFamilyId)?.name ?? ""}
+            </span>
+          </span>
+        </motion.div>
+      )}
+
       <motion.div
         variants={formSectionVariants}
         initial="hidden"

@@ -162,7 +162,7 @@ export default function FamilyDistributionMap({
     <div
       ref={mapRef}
       style={{ height, width: "100%", borderRadius: "0.5rem", zIndex: 0 }}
-      className="border border-stone-200 bg-stone-100"
+      className="border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800"
     />
   );
 }

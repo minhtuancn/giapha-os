@@ -512,7 +512,7 @@ export default function RelationshipManager({
           const children = items.map((rel) => rel.targetPerson);
           return (
             <div key={group} className="border-b border-stone-100 pb-4 last:border-0">
-              <h4 className="font-bold text-stone-700 mb-3 flex justify-between items-center text-sm uppercase tracking-wide">
+              <h4 className="font-bold text-stone-700 dark:text-stone-300 mb-3 flex justify-between items-center text-sm uppercase tracking-wide">
                 {title}
               </h4>
               <ChildReorderList parentId={personId} items={children} />
@@ -525,7 +525,7 @@ export default function RelationshipManager({
             key={group}
             className="border-b border-stone-100 pb-4 last:border-0"
           >
-            <h4 className="font-bold text-stone-700 mb-3 flex justify-between items-center text-sm uppercase tracking-wide">
+            <h4 className="font-bold text-stone-700 dark:text-stone-300 mb-3 flex justify-between items-center text-sm uppercase tracking-wide">
               {title}
             </h4>
             {items.length > 0 ? (
@@ -537,7 +537,7 @@ export default function RelationshipManager({
                   >
                     <button
                       onClick={() => handlePersonClick(rel.targetPerson.id)}
-                      className="flex items-center gap-3 hover:bg-stone-100 p-2.5 -mx-2.5 rounded-xl transition-all duration-200 flex-1 text-left"
+                      className="flex items-center gap-3 hover:bg-stone-100 dark:hover:bg-stone-700 p-2.5 -mx-2.5 rounded-xl transition-all duration-200 flex-1 text-left"
                     >
                       <div
                         className={`h-8 w-8 rounded-full flex items-center justify-center text-xs text-white overflow-hidden
@@ -557,7 +557,7 @@ export default function RelationshipManager({
                         )}
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-stone-900 font-medium text-sm">
+                        <span className="text-stone-900 dark:text-stone-100 font-medium text-sm">
                           {rel.targetPerson.full_name}
                         </span>
                         {rel.direction === "spouse" && rel.marriage_order != null && (
@@ -636,21 +636,21 @@ export default function RelationshipManager({
         <div className="flex flex-col sm:flex-row gap-3 mt-4">
           <button
             onClick={() => setIsAdding(true)}
-            className="flex-1 py-3 border-2 border-dashed border-stone-200 bg-stone-50/50 hover:bg-stone-50 rounded-xl sm:rounded-2xl text-stone-500 font-medium text-sm hover:border-amber-400 hover:text-amber-700 transition-all duration-200"
+            className="flex-1 py-3 border-2 border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/50 hover:bg-stone-50 dark:hover:bg-stone-700/50 rounded-xl sm:rounded-2xl text-stone-500 dark:text-stone-400 font-medium text-sm hover:border-amber-400 hover:text-amber-700 transition-all duration-200"
           >
             + {t("addRelationship")}
           </button>
 
           <button
             onClick={() => setIsAddingBulk(true)}
-            className="flex-1 py-3 border-2 border-dashed border-stone-200 bg-stone-50/50 hover:bg-stone-50 rounded-xl sm:rounded-2xl text-stone-500 font-medium text-sm hover:border-sky-400 hover:text-sky-700 transition-all duration-200"
+            className="flex-1 py-3 border-2 border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/50 hover:bg-stone-50 dark:hover:bg-stone-700/50 rounded-xl sm:rounded-2xl text-stone-500 dark:text-stone-400 font-medium text-sm hover:border-sky-400 hover:text-sky-700 transition-all duration-200"
           >
             + {t("addChild")}
           </button>
 
           <button
             onClick={() => setIsAddingSpouse(true)}
-            className="flex-1 py-3 border-2 border-dashed border-stone-200 bg-stone-50/50 hover:bg-stone-50 rounded-xl sm:rounded-2xl text-stone-500 font-medium text-sm hover:border-rose-400 hover:text-rose-700 transition-all duration-200"
+            className="flex-1 py-3 border-2 border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/50 hover:bg-stone-50 dark:hover:bg-stone-700/50 rounded-xl sm:rounded-2xl text-stone-500 dark:text-stone-400 font-medium text-sm hover:border-rose-400 hover:text-rose-700 transition-all duration-200"
           >
             + {t("addSpouse")}
           </button>
@@ -698,8 +698,8 @@ export default function RelationshipManager({
 
       {/* Add Form (Admin) */}
       {canEdit && isAdding && (
-        <div className="mt-4 bg-stone-50/50 p-4 sm:p-5 rounded-xl border border-stone-200 shadow-sm">
-          <h4 className="font-bold text-stone-800 mb-3 text-sm">
+        <div className="mt-4 bg-stone-50/50 dark:bg-stone-800/50 p-4 sm:p-5 rounded-xl border border-stone-200 dark:border-stone-700 shadow-sm">
+          <h4 className="font-bold text-stone-800 dark:text-stone-200 mb-3 text-sm">
             {t("relationships.addNew")}
           </h4>
 
@@ -805,7 +805,7 @@ export default function RelationshipManager({
                   !selectedTargetId &&
                   recentMembers.length > 0)) && (
                 <div className="mt-2 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-md shadow-lg max-h-[250px] overflow-y-auto">
-                  <div className="px-3 py-1.5 bg-stone-100 text-[10px] font-bold text-stone-500 uppercase tracking-wide border-b border-stone-200 sticky top-0 z-10">
+                  <div className="px-3 py-1.5 bg-stone-100 dark:bg-stone-700 text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wide border-b border-stone-200 dark:border-stone-700 sticky top-0 z-10">
                     {searchResults.length > 0
                       ? t("relationships.searchResults")
                       : t("relationships.recentMembers")}
@@ -1003,7 +1003,7 @@ export default function RelationshipManager({
               </button>
             </div>
 
-            <div className="flex gap-2 pt-4 border-t border-stone-200">
+            <div className="flex gap-2 pt-4 border-t border-stone-200 dark:border-stone-700">
               <button
                 onClick={handleBulkAdd}
                 disabled={

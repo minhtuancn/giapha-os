@@ -147,8 +147,15 @@ export async function middleware(request: NextRequest) {
   }
 
   const userRole: UserRole = (tokenUser.role as UserRole) || "member";
-  const roleCheck = roleRedirect(pathname, userRole, request.url);
-  if (roleCheck) return roleCheck;
+
+  // Skip EDITOR/ADMIN route guards when ?family= param is present.
+  // Family-scoped pages (e.g. /f/[slug]/members) already verify family membership
+  // in their server component before redirecting to /dashboard/* with ?family=.
+  const hasFamilyParam = request.nextUrl.searchParams.has("family");
+  if (!hasFamilyParam) {
+    const roleCheck = roleRedirect(pathname, userRole, request.url);
+    if (roleCheck) return roleCheck;
+  }
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-user-id", tokenUser.id);

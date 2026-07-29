@@ -146,9 +146,9 @@ export default function LaBanSVG() {
       </div>
 
       {/* Result display */}
-      <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 p-4 w-full max-w-sm text-center">
-        <div className="text-lg font-bold text-amber-900">{son.huongChinh || '—'}</div>
-        <div className="text-sm text-amber-700">{t('sonBaguaSummary', { son: son.son || '—', bagua: son.batQuai || '—' })}</div>
+      <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 rounded-xl border border-amber-200 dark:border-amber-800 p-4 w-full max-w-sm text-center">
+        <div className="text-lg font-bold text-amber-900 dark:text-amber-200">{son.huongChinh || '—'}</div>
+        <div className="text-sm text-amber-700 dark:text-amber-300">{t('sonBaguaSummary', { son: son.son || '—', bagua: son.batQuai || '—' })}</div>
       </div>
     </div>
   )

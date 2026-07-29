@@ -91,13 +91,13 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
       {/* Status badge */}
       <div className="flex items-center gap-2">
         {webhookRegistered ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 dark:bg-green-900/30 px-3 py-1 text-sm font-medium text-green-700 dark:text-green-300">
             <CheckCircle weight="duotone" className="size-4" />
             {t("bot.status.registered")}
             {botUsername && <span className="font-normal opacity-75">· @{botUsername}</span>}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-600">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 dark:bg-stone-700 px-3 py-1 text-sm font-medium text-stone-600 dark:text-stone-300">
               <WifiSlash weight="duotone" className="size-4" />
             {t("bot.status.notRegistered")}
           </span>
@@ -124,12 +124,12 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
                 value={botToken}
                 onChange={(e) => setBotToken(e.target.value)}
                 placeholder="110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw"
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 pr-10 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                className="w-full rounded-lg border border-stone-300 dark:border-stone-600 px-3 py-2 pr-10 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
               />
               <button
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300"
                 aria-label={showToken ? t("bot.token.hide") : t("bot.token.show")}
               >
                 {showToken ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
@@ -158,11 +158,11 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               value={chatId}
               onChange={(e) => setChatId(e.target.value)}
               placeholder="-1001234567890"
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+              className="w-full rounded-lg border border-stone-300 dark:border-stone-600 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
             />
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               {t("bot.chatId.description")} {" "}
-              <code className="rounded bg-stone-100 px-1">-100xxxxxxxxxx</code>
+              <code className="rounded bg-stone-100 dark:bg-stone-700 px-1">-100xxxxxxxxxx</code>
             </p>
           </div>
         </div>
@@ -177,20 +177,20 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
             <input
               readOnly
               value={webhookUrl}
-              className="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-mono text-stone-600"
+              className="w-full rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 px-3 py-2 text-xs font-mono text-stone-600 dark:text-stone-300"
             />
           </div>
         )}
 
         {/* Feedback */}
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+          <div className="flex items-start gap-2 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-3 py-2.5 text-sm text-red-700 dark:text-red-300">
             <XCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
             {error}
           </div>
         )}
         {success && (
-          <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-sm text-green-700">
+          <div className="flex items-start gap-2 rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 px-3 py-2.5 text-sm text-green-700 dark:text-green-300">
             <CheckCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
             {success}
           </div>
@@ -225,15 +225,15 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
       </div>
 
       {/* Setup instructions */}
-      <div className="rounded-xl border border-blue-100 bg-blue-50 p-5 space-y-4">
-        <h3 className="font-semibold text-blue-800 flex items-center gap-2 text-sm">
+      <div className="rounded-xl border border-blue-100 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-5 space-y-4">
+        <h3 className="font-semibold text-blue-800 dark:text-blue-200 flex items-center gap-2 text-sm">
           <Info weight="duotone" className="size-4" />
           {t("bot.instructions.title")}
         </h3>
 
-        <ol className="space-y-3 text-sm text-blue-900">
+        <ol className="space-y-3 text-sm text-blue-900 dark:text-blue-100">
           <li className="flex gap-2.5">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-200 text-xs font-bold text-blue-800">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-200 dark:bg-blue-800 text-xs font-bold text-blue-800 dark:text-blue-200">
               1
             </span>
             <span>
@@ -251,7 +251,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           </li>
 
           <li className="flex gap-2.5">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-200 text-xs font-bold text-blue-800">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-200 dark:bg-blue-800 text-xs font-bold text-blue-800 dark:text-blue-200">
               2
             </span>
             <span>
@@ -260,7 +260,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           </li>
 
           <li className="flex gap-2.5">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-200 text-xs font-bold text-blue-800">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-200 dark:bg-blue-800 text-xs font-bold text-blue-800 dark:text-blue-200">
               3
             </span>
             <span>
@@ -287,7 +287,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           </li>
 
           <li className="flex gap-2.5">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-200 text-xs font-bold text-blue-800">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-blue-200 dark:bg-blue-800 text-xs font-bold text-blue-800 dark:text-blue-200">
               4
             </span>
             <span>
@@ -296,7 +296,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           </li>
         </ol>
 
-        <div className="rounded-lg border border-blue-200 bg-white dark:bg-stone-800 px-3 py-2.5 text-xs text-blue-700">
+        <div className="rounded-lg border border-blue-200 dark:border-blue-700 bg-white dark:bg-stone-800 px-3 py-2.5 text-xs text-blue-700 dark:text-blue-300">
           {t("bot.instructions.securityNote")}
         </div>
       </div>
@@ -315,10 +315,10 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
           ].map(({ cmd, desc }) => (
             <div
               key={cmd}
-              className="flex items-baseline gap-2 rounded-lg bg-stone-50 px-3 py-2"
+              className="flex items-baseline gap-2 rounded-lg bg-stone-50 dark:bg-stone-800/50 px-3 py-2"
             >
-              <code className="shrink-0 text-xs font-mono text-amber-700">{cmd}</code>
-              <span className="text-stone-600 text-xs">— {desc}</span>
+              <code className="shrink-0 text-xs font-mono text-amber-700 dark:text-amber-400">{cmd}</code>
+              <span className="text-stone-600 dark:text-stone-300 text-xs">— {desc}</span>
             </div>
           ))}
         </div>

@@ -1,6 +1,7 @@
 import BrandLogo from "@/components/BrandLogo";
 import DashboardHeader from "@/components/DashboardHeader";
 import Footer from "@/components/Footer";
+import ImpersonationBanner from "@/components/ImpersonationBanner";
 import LogoutButton from "@/components/LogoutButton";
 import { UserProvider } from "@/components/UserProvider";
 import { getProfile, getUser } from "@/utils/auth/queries";
@@ -71,6 +72,7 @@ export default async function DashboardLayout({
   return (
     <UserProvider user={user} profile={profile}>
       <div className="min-h-screen bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+        <ImpersonationBanner />
         <DashboardHeader />
         {children}
         <Footer

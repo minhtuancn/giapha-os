@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -33,6 +34,7 @@
   --color-foreground: hsl(var(--foreground));
   --font-sans: var(--font-inter);
   --font-serif: var(--font-playfair);
+  --font-mono: var(--font-mono);
 }
 
 body {
@@ -166,6 +168,9 @@ button, a, select { cursor: pointer; }
 }
 .bg-brand-gradient-subtle {
   background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+}
+.dark .bg-brand-gradient-subtle {
+  background: linear-gradient(135deg, #134e4a, #0f766e);
 }
 .bg-accent-gradient {
   background: linear-gradient(135deg, #f59e0b, #d97706);

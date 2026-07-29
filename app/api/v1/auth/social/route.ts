@@ -1,0 +1,68 @@
+/**
+ * GET /api/v1/auth/social?provider=google|facebook
+ * Redirects the user to the OAuth provider's authorization page.
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { getSocialProvider } from "@/lib/auth/social";
+import { getCorsHeaders } from "@/utils/api/cors";
+
+export async function OPTIONS(request: NextRequest) {
+  return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
+}
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const providerId = searchParams.get("provider");
+
+  if (!providerId) {
+    return NextResponse.json(
+      { error: "Missing provider parameter", code: "MISSING_PROVIDER" },
+      { status: 400, headers: getCorsHeaders(request, "GET, OPTIONS") },
+    );
+  }
+
+  const provider = getSocialProvider(providerId);
+
+  if (!provider) {
+    return NextResponse.json(
+      { error: `Unsupported provider: ${providerId}`, code: "UNSUPPORTED_PROVIDER" },
+      { status: 400, headers: getCorsHeaders(request, "GET, OPTIONS") },
+    );
+  }
+
+  if (!provider.enabled) {
+    return NextResponse.json(
+      { error: `${provider.name} login is not configured`, code: "PROVIDER_DISABLED" },
+      { status: 503, headers: getCorsHeaders(request, "GET, OPTIONS") },
+    );
+  }
+
+  // Build OAuth2 authorization URL
+  const redirectUri = new URL(provider.callbackUrl, request.url).toString();
+  const state = crypto.randomUUID(); // CSRF token — verify on callback
+
+  const params = new URLSearchParams({
+    client_id: provider.clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: provider.scopes.join(" "),
+    state,
+    access_type: "offline",
+    prompt: "consent",
+  });
+
+  const authUrl = `${provider.authorizationUrl}?${params.toString()}`;
+
+  // Store state in a short-lived cookie for verification
+  const response = NextResponse.redirect(authUrl);
+  response.cookies.set("oauth_state", state, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 600, // 10 minutes
+    path: "/",
+  });
+
+  return response;
+}

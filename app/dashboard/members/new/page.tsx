@@ -1,5 +1,6 @@
 import MemberForm from "@/components/MemberForm";
 import { getDb } from "@/lib/db";
+import { getFamilyBySlug } from "@/utils/familyAuth";
 import { getProfile } from "@/utils/auth/queries";
 import {ArrowLeft} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
@@ -7,7 +8,7 @@ import Link from "next/link";
 export default async function NewMemberPage({
   searchParams,
 }: {
-  searchParams: Promise<{ parent?: string }>;
+  searchParams: Promise<{ parent?: string; family?: string }>;
 }) {
   const profile = await getProfile();
 
@@ -25,9 +26,25 @@ export default async function NewMemberPage({
     );
   }
 
-  const { parent: parentId } = await searchParams;
+  const { parent: parentId, family: familySlug } = await searchParams;
 
-  const db = getDb();
+  // Resolve family slug/UUID to database UUID
+  let familyId: string | undefined;
+  if (familySlug) {
+    // Check if family param is already a UUID
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (uuidRegex.test(familySlug)) {
+      familyId = familySlug;
+    } else {
+      // It's a slug — look up the family
+      const family = await getFamilyBySlug(familySlug);
+      if (family) {
+        familyId = family.id;
+      }
+    }
+  }
+
+  const db = getDb(familyId);
   const [{ data: branches }, parentResult] = await Promise.all([
     db.from("branches").select("id, name").order("name", { ascending: true }).execute(),
     parentId
@@ -41,8 +58,12 @@ export default async function NewMemberPage({
     : undefined;
 
   const backHref = parentId
-    ? `/dashboard/members/${parentId}`
-    : "/dashboard/members";
+    ? familySlug
+      ? `/dashboard/members/${parentId}?family=${familySlug}`
+      : `/dashboard/members/${parentId}`
+    : familySlug
+      ? `/dashboard/members?family=${familySlug}`
+      : "/dashboard/members";
 
   return (
     <div className="flex-1 w-full relative flex flex-col pb-8">
@@ -77,7 +98,7 @@ export default async function NewMemberPage({
       </div>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 w-full flex-1">
-        <MemberForm isAdmin={isAdmin} branches={branches ?? []} initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]} />
+        <MemberForm isAdmin={isAdmin} branches={branches ?? []} initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]} familyId={familyId} />
       </main>
     </div>
   );

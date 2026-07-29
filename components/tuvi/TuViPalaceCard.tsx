@@ -26,26 +26,26 @@ export default function TuViPalaceCard({ cung, isInfo }: { cung: Cung; isInfo?: 
       className="rounded-lg border p-2 text-xs"
       style={{ backgroundColor: NGU_HANH_COLORS[cung.nguHanh] || '#FFF' }}
     >
-      <div className="flex items-center justify-between border-b border-gray-300 pb-1 mb-1">
+      <div className="flex items-center justify-between border-b border-gray-300 dark:border-gray-600 pb-1 mb-1">
         <span className="font-bold text-sm">{cung.chi}</span>
         <span className="font-semibold">{cung.ten}</span>
       </div>
-      {cung.daiHan && <div className="text-[10px] text-gray-500">{t('majorLimitAbbreviation')} {cung.daiHan}</div>}
+      {cung.daiHan && <div className="text-[10px] text-gray-500 dark:text-stone-400">{t('majorLimitAbbreviation')} {cung.daiHan}</div>}
       {chinhTinh.map(s => (
         <div key={s.id} className="font-bold text-xs" style={{ color: TRANG_THAI_COLORS[s.trangThai] || '#000' }}>
           {s.ten}{s.trangThai ? ` (${s.trangThai})` : ''}
         </div>
       ))}
       {phuTinh.slice(0, 4).map(s => (
-        <div key={s.id} className="text-[10px] text-gray-700">{s.ten}</div>
+        <div key={s.id} className="text-[10px] text-gray-700 dark:text-stone-300">{s.ten}</div>
       ))}
       {tuHoa.map(s => (
         <div key={s.id} className="text-[10px] text-blue-600 font-medium">{s.ten}</div>
       ))}
       <div className="mt-1 flex gap-1">
-        {cung.coTuan && <span className="text-[9px] bg-gray-200 px-1 rounded">{t('tuan')}</span>}
-        {cung.coTriet && <span className="text-[9px] bg-gray-200 px-1 rounded">{t('triet')}</span>}
-        {cung.laThan && <span className="text-[9px] bg-red-100 text-red-700 px-1 rounded">{t('bodyPalace')}</span>}
+        {cung.coTuan && <span className="text-[9px] bg-gray-200 dark:bg-stone-700 px-1 rounded">{t('tuan')}</span>}
+        {cung.coTriet && <span className="text-[9px] bg-gray-200 dark:bg-stone-700 px-1 rounded">{t('triet')}</span>}
+        {cung.laThan && <span className="text-[9px] bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 px-1 rounded">{t('bodyPalace')}</span>}
       </div>
     </div>
   )

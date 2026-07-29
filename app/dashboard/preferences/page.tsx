@@ -5,6 +5,7 @@ import { apiClient } from "@/utils/api/client";
 
 import {GearSix} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
+import LinkAccountPerson from "@/components/LinkAccountPerson";
 import UserPreferencesForm from "@/components/UserPreferencesForm";
 export default function PreferencesPage() {
   const t = useTranslations("preferences");
@@ -119,6 +120,8 @@ export default function PreferencesPage() {
         branches={branches}
         initialPrefs={prefs}
       />
+
+      <LinkAccountPerson />
     </div>
   );
 }

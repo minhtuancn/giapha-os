@@ -307,7 +307,7 @@ export default function AdminUserList({
       <div className="bg-white/60 dark:bg-stone-800/60 backdrop-blur-xl rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
         <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="uppercase tracking-wider border-b border-stone-200/60 bg-stone-50/50">
+            <thead className="uppercase tracking-wider border-b border-stone-200/60 bg-stone-50/50 dark:border-stone-700/60 dark:bg-stone-800/50">
               <tr>
                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
                   Email
@@ -329,11 +329,11 @@ export default function AdminUserList({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-stone-100 dark:divide-stone-700">
               {users.map((user) => (
                 <tr
                   key={user.id}
-                  className="hover:bg-stone-50/80 transition-colors"
+                  className="hover:bg-stone-50/80 transition-colors dark:hover:bg-stone-700/80"
                 >
                   <td className="px-6 py-4 font-medium text-stone-900 dark:text-stone-100">
                     {user.email}
@@ -346,7 +346,7 @@ export default function AdminUserList({
                             ? "bg-amber-100 text-amber-800 border border-amber-200"
                             : user.role === "editor"
                               ? "bg-sky-100 text-sky-800 border border-sky-200"
-                              : "bg-stone-100 text-stone-600 border border-stone-200"
+                              : "bg-stone-100 text-stone-600 border border-stone-200 dark:bg-stone-700 dark:text-stone-400 dark:border-stone-700"
                         }`}
                       >
                         {user.role}
@@ -358,7 +358,7 @@ export default function AdminUserList({
                           handleRoleChange(user.id, e.target.value as UserRole)
                         }
                         disabled={loadingId === user.id}
-                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none"
+                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
                       >
                         <option value="admin">{t("users.roles.admin")}</option>
                         <option value="editor">{t("users.roles.editor")}</option>
@@ -377,7 +377,7 @@ export default function AdminUserList({
                       className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium transition-colors ${
                         user.is_active
                           ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                          : "bg-stone-100 text-stone-800 border border-stone-200"
+                          : "bg-stone-100 text-stone-800 border border-stone-200 dark:bg-stone-700 dark:text-stone-100 dark:border-stone-700"
                       } ${
                         user.id !== currentUserId
                           ? "hover:opacity-80 cursor-pointer"
@@ -403,7 +403,7 @@ export default function AdminUserList({
                         value={user.linked_person_id ?? ""}
                         onChange={(e) => handleLinkPerson(user.id, e.target.value || null)}
                         disabled={loadingId === user.id}
-                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none max-w-[180px]"
+                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none max-w-[180px] dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
                       >
                         <option value="">{t("users.notLinked")}</option>
                         {persons.map((p) => (
@@ -423,7 +423,7 @@ export default function AdminUserList({
                           title={t("users.delete")}
                           disabled={loadingId === user.id}
                           onClick={() => handleDelete(user.id)}
-                          className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
+                          className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50 dark:hover:bg-red-900/30"
                         >
                           <Trash weight="duotone" className="size-4" />
                         </button>
@@ -454,13 +454,13 @@ export default function AdminUserList({
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm transition-opacity duration-300">
           <div className="bg-white/95 dark:bg-stone-800/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-stone-200/60 dark:border-stone-700/60 w-full max-w-md overflow-hidden transform transition-all">
-            <div className="px-6 py-5 border-b border-stone-100/80 flex justify-between items-center bg-stone-50/50">
-              <h3 className="text-xl font-serif font-bold text-stone-800">
+            <div className="px-6 py-5 border-b border-stone-100/80 flex justify-between items-center bg-stone-50/50 dark:border-stone-700/80 dark:bg-stone-800/50">
+              <h3 className="text-xl font-serif font-bold text-stone-800 dark:text-stone-100">
                 {t("users.createTitle")}
               </h3>
               <button
                 onClick={() => setIsCreateModalOpen(false)}
-                className="text-stone-400 hover:text-stone-600 transition-colors size-8 flex items-center justify-center hover:bg-stone-100 rounded-full"
+                className="text-stone-400 hover:text-stone-600 transition-colors size-8 flex items-center justify-center hover:bg-stone-100 rounded-full dark:hover:text-stone-300 dark:hover:bg-stone-700"
               >
                 <svg
                   className="size-5"

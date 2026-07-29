@@ -74,10 +74,10 @@ export default function GalleryUpload({
       </button>
       {open && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" onClick={() => setOpen(false)}>
-          <div className="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="bg-white dark:bg-stone-800 rounded-2xl p-6 w-full max-w-lg space-y-4" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold text-lg">{t('uploadTitle')}</h3>
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2 rounded-lg">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 text-red-700 text-sm px-3 py-2 rounded-lg">
                 {error}
               </div>
             )}
@@ -86,13 +86,13 @@ export default function GalleryUpload({
             <input type="text" placeholder={t('tagsPlaceholder')} value={tags}
               onChange={e => setTags(e.target.value)} className="input-base w-full" />
             <div
-              className="border-2 border-dashed border-stone-300 rounded-xl p-8 text-center cursor-pointer hover:border-amber-400 transition-colors"
+              className="border-2 border-dashed border-stone-300 dark:border-stone-600 rounded-xl p-8 text-center cursor-pointer hover:border-amber-400 transition-colors"
               onClick={() => inputRef.current?.click()}
             >
               {files.length ? (
-                <p className="text-sm text-stone-600">{t('filesSelected', { count: files.length })}</p>
+                <p className="text-sm text-stone-600 dark:text-stone-400">{t('filesSelected', { count: files.length })}</p>
               ) : (
-                <p className="text-sm text-stone-500">{t('dragOrClick')}</p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">{t('dragOrClick')}</p>
               )}
               <input ref={inputRef} type="file" multiple accept="image/*" className="hidden"
                 onChange={e => setFiles(Array.from(e.target.files || []))} />

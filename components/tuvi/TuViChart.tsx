@@ -41,7 +41,7 @@ export default function TuViChart({ memberId }: { memberId?: string }) {
     }
   }, [memberId, loadChart])
 
-  if (!memberId) return <div className="text-center py-8 text-gray-500">{t('selectMember')}</div>
+  if (!memberId) return <div className="text-center py-8 text-gray-500 dark:text-stone-400">{t('selectMember')}</div>
   if (loading) return <div className="text-center py-8">{t('loadingChart')}</div>
   if (error) return <div className="text-red-500 text-center py-8">{error}</div>
   if (!chart) return null

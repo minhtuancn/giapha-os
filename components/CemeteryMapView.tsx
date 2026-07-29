@@ -83,11 +83,11 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
         >
           <Popup>
             <div className="text-sm space-y-1 min-w-[180px]">
-              <p className="font-semibold text-stone-800">
+              <p className="font-semibold text-stone-800 dark:text-stone-100">
                 {g.persons?.full_name ?? t("unknownName")}
               </p>
               {g.persons?.death_year && (
-                <p className="text-xs text-stone-500">{t("deathYear", { year: g.persons.death_year })}</p>
+                <p className="text-xs text-stone-500 dark:text-stone-400">{t("deathYear", { year: g.persons.death_year })}</p>
               )}
               <p className="text-xs">
                 <span className="font-medium">{t("statusLabel")}</span>{" "}
@@ -99,7 +99,7 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
                 </p>
               )}
               {g.cemetery_address && (
-                <p className="text-xs text-stone-400">{g.cemetery_address}</p>
+                <p className="text-xs text-stone-400 dark:text-stone-500">{g.cemetery_address}</p>
               )}
               <Link
                 href={`/dashboard/members/${g.person_id}`}

@@ -19,8 +19,8 @@ export async function GET(request: NextRequest) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  // Admin only
-  if (auth.userRole !== "admin") {
+  // Admin only — check profile role (system-wide), not family membership role
+  if (auth.profileRole !== "admin") {
     return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
   }
 
@@ -43,8 +43,8 @@ export async function PUT(request: NextRequest) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  // Admin only
-  if (auth.userRole !== "admin") {
+  // Admin only — check profile role (system-wide), not family membership role
+  if (auth.profileRole !== "admin") {
     return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
   }
 

@@ -88,20 +88,20 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
   };
 
   if (loading) {
-    return <div className="animate-pulse h-20 bg-stone-100 rounded-lg" />;
+    return <div className="animate-pulse h-20 bg-stone-100 dark:bg-stone-700 rounded-lg" />;
   }
 
   return (
     <div className="space-y-4 mt-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-bold flex items-center gap-2 text-stone-800">
+        <h3 className="text-lg font-bold flex items-center gap-2 text-stone-800 dark:text-stone-100">
           <Chat weight="duotone" className="size-5 text-amber-600" />
           Ký ức & Câu chuyện
         </h3>
         {canEdit && !isAdding && (
           <button
             onClick={() => setIsAdding(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 text-amber-700 rounded-lg hover:bg-amber-100 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg hover:bg-amber-100 transition-colors"
           >
             <Plus className="size-4" />
             Thêm câu chuyện
@@ -110,20 +110,20 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
       </div>
 
       {isAdding && (
-        <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
+        <div className="bg-white dark:bg-stone-800 p-4 rounded-xl border border-stone-200 dark:border-stone-700 shadow-sm space-y-3">
           <input
             type="text"
             placeholder="Tiêu đề (Tùy chọn)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
           <textarea
             placeholder="Nội dung câu chuyện hoặc kỷ niệm..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -133,7 +133,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                 setTitle("");
                 setContent("");
               }}
-              className="px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 rounded-lg transition-colors"
+              className="px-4 py-2 text-sm text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-700 rounded-lg transition-colors"
             >
               Hủy
             </button>
@@ -149,7 +149,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
       )}
 
       {stories.length === 0 && !isAdding ? (
-        <p className="text-sm text-stone-500 text-center py-6 bg-stone-50 rounded-xl border border-dashed border-stone-200">
+        <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6 bg-stone-50 rounded-xl border border-dashed border-stone-200 dark:border-stone-700">
           Chưa có câu chuyện nào được chia sẻ.
         </p>
       ) : (
@@ -159,14 +159,14 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
             const canManage = canEdit || isAuthor;
 
             return (
-              <div key={story.id} className="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
+              <div key={story.id} className="bg-white dark:bg-stone-800 p-4 rounded-xl shadow-sm border border-stone-200 dark:border-stone-700">
                 <div className="flex justify-between items-start gap-4">
                   <div>
                     {story.title && (
-                      <h4 className="font-semibold text-stone-800 mb-1">{story.title}</h4>
+                      <h4 className="font-semibold text-stone-800 dark:text-stone-100 mb-1">{story.title}</h4>
                     )}
-                    <p className="text-stone-600 text-sm whitespace-pre-wrap">{story.content}</p>
-                    <div className="flex items-center gap-2 mt-3 text-xs text-stone-400">
+                    <p className="text-stone-600 dark:text-stone-400 text-sm whitespace-pre-wrap">{story.content}</p>
+                    <div className="flex items-center gap-2 mt-3 text-xs text-stone-400 dark:text-stone-500">
                       <Clock weight="duotone" className="size-3" />
                       <span>{new Date(story.created_at).toLocaleDateString('vi-VN')}</span>
                       {story.comments?.length > 0 && (
@@ -182,13 +182,13 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleEdit(story)}
-                        className="p-1.5 text-stone-400 hover:text-amber-600 rounded-md hover:bg-stone-100 transition-colors"
+                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-amber-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
                       >
                         <PencilSimple weight="duotone" className="size-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(story.id)}
-                        className="p-1.5 text-stone-400 hover:text-red-600 rounded-md hover:bg-stone-100 transition-colors"
+                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-red-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
                       >
                         <Trash weight="duotone" className="size-4" />
                       </button>

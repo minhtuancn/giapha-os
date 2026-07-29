@@ -44,23 +44,64 @@ export class LocalAuthProvider implements AuthProvider {
     if (!valid) return { error: "Invalid credentials" };
 
     const authUser: AuthUser = { id: user.id, email: user.email };
-    const accessToken = await generateAccessToken(authUser);
+
+    // Fetch profile to embed role/is_active/account_status in JWT (middleware reads from JWT)
+    let profileClaims: Record<string, unknown> | undefined;
+    try {
+      const { data: profile } = await db
+        .from("profiles")
+        .select("role, is_active, account_status")
+        .eq("id", user.id)
+        .single();
+      if (profile) {
+        profileClaims = {
+          role: profile.role || "member",
+          is_active: profile.is_active,
+          account_status: profile.account_status,
+        };
+      }
+    } catch {
+      // Profile fetch failed — token will lack claims
+    }
+
+    const accessToken = await generateAccessToken(authUser, profileClaims);
     const refreshToken = await generateRefreshToken();
     const refreshHash = await bcrypt.hash(refreshToken, 10);
 
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
 
+    const ip = this.getClientIp();
+    const ua = this.getUserAgent();
+
     await db
       .from("refresh_tokens")
       .insert({
         user_id: user.id,
         token_hash: refreshHash,
-        ip_address: this.getClientIp(),
-        user_agent: this.getUserAgent(),
+        ip_address: ip,
+        user_agent: ua,
         expires_at: expiresAt.toISOString(),
       })
       .execute();
+
+    // Create auth session for session management
+    try {
+      const sessionHash = await bcrypt.hash(refreshToken, 6);
+      await db
+        .from("auth_sessions")
+        .insert({
+          user_id: user.id,
+          refresh_token_hash: sessionHash,
+          device_name: ua,
+          ip_address: ip,
+          last_active_at: new Date().toISOString(),
+          expires_at: expiresAt.toISOString(),
+        })
+        .execute();
+    } catch {
+      // Session table may not exist yet — non-critical
+    }
 
     return { user: authUser, accessToken, refreshToken };
   }

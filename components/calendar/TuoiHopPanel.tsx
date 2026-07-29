@@ -22,20 +22,20 @@ export default function TuoiHopPanel() {
       <div className="flex gap-4 items-end">
         <div>
           <label className="text-xs font-medium block">{t('firstZodiac')}</label>
-          <select value={chi1} onChange={e => setChi1(Number(e.target.value))} className="border rounded px-2 py-1 text-sm">
+          <select value={chi1} onChange={e => setChi1(Number(e.target.value))} className="border rounded px-2 py-1 text-sm dark:border-stone-600 dark:bg-stone-800">
             {CHI_OPTIONS.map(chi => <option key={chi} value={chi}>{t(`zodiac.${chi}`)}</option>)}
           </select>
         </div>
         <div>
           <label className="text-xs font-medium block">{t('secondZodiac')}</label>
-          <select value={chi2} onChange={e => setChi2(Number(e.target.value))} className="border rounded px-2 py-1 text-sm">
+          <select value={chi2} onChange={e => setChi2(Number(e.target.value))} className="border rounded px-2 py-1 text-sm dark:border-stone-600 dark:bg-stone-800">
             {CHI_OPTIONS.map(chi => <option key={chi} value={chi}>{t(`zodiac.${chi}`)}</option>)}
           </select>
         </div>
         <button onClick={traCuu} className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm">{t('lookup')}</button>
       </div>
       {result && (
-        <div className="bg-gray-50 rounded-lg p-3 text-sm space-y-1">
+        <div className="bg-gray-50 rounded-lg p-3 text-sm space-y-1 dark:bg-stone-800">
           {result.quanHe?.map((r: any, i: number) => (
             <p key={i}><strong>{r.loai}:</strong> {r.moTa}</p>
           ))}

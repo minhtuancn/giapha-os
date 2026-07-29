@@ -116,7 +116,7 @@ export default function BubbleMapTree({ members, links }: { members: Member[]; l
   }, [members, links])
 
   return (
-    <div className="w-full bg-gray-50 rounded-xl border overflow-hidden" style={{ minHeight: 400 }}>
+    <div className="w-full bg-gray-50 rounded-xl border overflow-hidden dark:bg-stone-800 dark:border-stone-700" style={{ minHeight: 400 }}>
       <svg ref={svgRef} width="100%" height={600} className="block" />
     </div>
   )

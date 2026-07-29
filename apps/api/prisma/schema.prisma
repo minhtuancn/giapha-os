@@ -746,23 +746,28 @@ model Subscription {
 // ============================================================================
 
 model AuthUser {
-  id             String         @id @default(uuid()) @db.Uuid
-  email          String         @unique
-  password_hash  String
-  created_at     DateTime       @default(now()) @db.Timestamptz
-  updated_at     DateTime       @default(now()) @updatedAt @db.Timestamptz
-  sessions       AuthSession[]
-  refresh_tokens RefreshToken[]
+  id                  String               @id @default(uuid()) @db.Uuid
+  email               String               @unique
+  password_hash       String
+  created_at          DateTime             @default(now()) @db.Timestamptz
+  updated_at          DateTime             @default(now()) @updatedAt @db.Timestamptz
+  sessions            AuthSession[]
+  refresh_tokens      RefreshToken[]
+  accounts            Account[]
+  webauthn_credentials WebAuthnCredential[]
 
   @@map("auth_users")
 }
 
 model AuthSession {
-  id                 String   @id @default(uuid()) @db.Uuid
-  user_id            String   @db.Uuid
+  id                 String    @id @default(uuid()) @db.Uuid
+  user_id            String    @db.Uuid
   refresh_token_hash String
-  expires_at         DateTime @db.Timestamptz
-  created_at         DateTime @default(now()) @db.Timestamptz
+  device_name        String?   // e.g. "Chrome 127 on Windows"
+  ip_address         String?   // client IP at session creation
+  last_active_at     DateTime? @db.Timestamptz // last authenticated request
+  expires_at         DateTime  @db.Timestamptz
+  created_at         DateTime  @default(now()) @db.Timestamptz
 
   user AuthUser @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
@@ -796,6 +801,41 @@ model RefreshToken {
   @@index([token_hash])
   @@index([expires_at])
   @@map("refresh_tokens")
+}
+
+// Social Auth Accounts (Google, Facebook, etc.)
+model Account {
+  id                 String   @id @default(uuid()) @db.Uuid
+  user_id            String   @db.Uuid
+  provider           String   // "google" | "facebook"
+  provider_account_id String  // OAuth sub / id from the provider
+  email              String?
+  avatar_url         String?
+  created_at         DateTime @default(now()) @db.Timestamptz
+
+  user AuthUser @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([provider, provider_account_id])
+  @@index([user_id])
+  @@map("accounts")
+}
+
+// WebAuthn / Passkey credentials for biometric login
+model WebAuthnCredential {
+  id             String    @id @default(uuid()) @db.Uuid
+  user_id        String    @db.Uuid
+  credential_id  String    @unique // raw credential ID (base64url)
+  public_key     Bytes     // CBOR-encoded COSE public key
+  counter        Int       @default(0)
+  transports     String?   // JSON array: ["internal","usb","ble","nfc"]
+  device_name    String?   // e.g. "iPhone 15 Pro Touch ID"
+  created_at     DateTime  @default(now()) @db.Timestamptz
+  last_used_at   DateTime? @db.Timestamptz
+
+  user AuthUser @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("webauthn_credentials")
 }
 
 model SyncLog {

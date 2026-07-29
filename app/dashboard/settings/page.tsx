@@ -3,8 +3,11 @@ import OcrSettings from "@/components/OcrSettings";
 import PublicDashboardSettings from "@/components/PublicDashboardSettings";
 import ResendEmailSettings from "@/components/ResendEmailSettings";
 import TelegramSettings from "@/components/TelegramSettings";
+import UserSessionSettings from "@/components/UserSessionSettings";
+import PasskeySettings from "@/components/PasskeySettings";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
+import FamilyLinksSettings from "@/components/FamilyLinksSettings";
 import {GitBranch, Link as LinkIcon, Gear} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -122,6 +125,11 @@ export default async function SettingsPage() {
 
       <OcrSettings role="admin" />
 
+      {/* Family Connections */}
+      <section className="p-6 bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm">
+        <FamilyLinksSettings />
+      </section>
+
       {/* Branch / Chi Management quick link */}
       <Link
         href="/dashboard/settings/branches"
@@ -155,6 +163,16 @@ export default async function SettingsPage() {
         </div>
         <span className="ml-auto text-stone-300 group-hover:text-emerald-500 transition-colors">→</span>
       </Link>
+
+      {/* Active sessions */}
+      <div className="mt-2">
+        <UserSessionSettings />
+      </div>
+
+      {/* Passkey / Biometric */}
+      <div className="mt-4">
+        <PasskeySettings />
+      </div>
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Playfair_Display, JetBrains_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import Script from "next/script";
@@ -14,6 +14,11 @@ const inter = Inter({
 const playfair = Playfair_Display({
   subsets: ["latin", "vietnamese"],
   variable: "--font-playfair",
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-mono",
+  weight: ["400", "500", "600", "700"],
 });
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
@@ -71,7 +76,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${playfair.variable} font-sans antialiased relative dark:bg-stone-900 dark:text-stone-100`}
+        className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} font-sans antialiased relative dark:bg-stone-900 dark:text-stone-100`}
       >
         <ThemeProvider>
             <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>

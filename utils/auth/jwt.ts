@@ -1,10 +1,16 @@
 /**
  * JWT Token Management
  * Handles storage, retrieval, expiration checking, and parsing of JWT tokens
+ *
+ * "Remember me" behavior:
+ *   - rememberMe=true  → localStorage (persistent) + cookie 7d
+ *   - rememberMe=false → sessionStorage (session-only) + cookie no max-age
+ *   - getAccessToken() reads localStorage first, then sessionStorage as fallback
  */
 
 const ACCESS_TOKEN_KEY = 'giapha_access_token';
 const REFRESH_TOKEN_KEY = 'giapha_refresh_token';
+const REMEMBER_ME_KEY = 'giapha_remember_me';
 
 interface TokenPayload {
   userId: string;
@@ -33,44 +39,60 @@ export function parseToken(token: string): TokenPayload | null {
 }
 
 /**
- * Get access token from localStorage
+ * Get access token — reads localStorage first, then sessionStorage as fallback
  */
 export function getAccessToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem(ACCESS_TOKEN_KEY);
+  return localStorage.getItem(ACCESS_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
 /**
- * Get refresh token from localStorage
+ * Get refresh token — reads localStorage first, then sessionStorage as fallback
  */
 export function getRefreshToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
+  return localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
 /**
- * Store tokens in localStorage and cookies (for SSR middleware)
+ * Get remember-me preference
  */
-export function setTokens(accessToken: string, refreshToken: string): void {
+export function getRememberMe(): boolean {
+  if (typeof window === 'undefined') return true;
+  return localStorage.getItem(REMEMBER_ME_KEY) !== 'false';
+}
+
+/**
+ * Store tokens in the appropriate storage and cookies (for SSR middleware).
+ * @param rememberMe - if true, persist in localStorage + 7d cookie; else sessionStorage + session cookie
+ */
+export function setTokens(accessToken: string, refreshToken: string, rememberMe: boolean = true): void {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-  localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  const storage = rememberMe ? localStorage : sessionStorage;
+  storage.setItem(ACCESS_TOKEN_KEY, accessToken);
+  storage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  localStorage.setItem(REMEMBER_ME_KEY, rememberMe ? 'true' : 'false');
+
   // Also set as cookies so Next.js proxy can read them server-side
   // SameSite=Lax: allows cookie on top-level navigation (address bar, link clicks)
   // while still blocking cross-site API/fetch requests (CSRF protection)
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-  const maxAge7d = 7 * 24 * 3600; // 7 days — matches refresh token lifetime
-  document.cookie = `access_token=${accessToken}; path=/; max-age=${maxAge7d}; SameSite=Lax${secure}`;
-  document.cookie = `refresh_token=${refreshToken}; path=/; max-age=${maxAge7d}; SameSite=Lax${secure}`;
+  const maxAge = rememberMe ? 7 * 24 * 3600 : undefined; // 7d or session cookie
+  const maxAgeStr = maxAge ? `; max-age=${maxAge}` : '';
+  document.cookie = `access_token=${accessToken}; path=/; SameSite=Lax${maxAgeStr}${secure}`;
+  document.cookie = `refresh_token=${refreshToken}; path=/; SameSite=Lax${maxAgeStr}${secure}`;
 }
 
 /**
- * Clear both tokens from localStorage and cookies
+ * Clear both tokens from localStorage, sessionStorage, and cookies
  */
 export function clearTokens(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
+  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(REMEMBER_ME_KEY);
   document.cookie = 'access_token=; path=/; max-age=0';
   document.cookie = 'refresh_token=; path=/; max-age=0';
 }

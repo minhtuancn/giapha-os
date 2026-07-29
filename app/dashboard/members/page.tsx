@@ -17,7 +17,9 @@ export default function FamilyTreePage() {
   const t = useTranslations("dashboardWorkflow");
   const searchParams = useSearchParams();
   const rootId = searchParams.get("rootId");
+  const familySlug = searchParams.get("family");
   
+  const [familyResolved, setFamilyResolved] = useState(!familySlug);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
@@ -35,6 +37,28 @@ export default function FamilyTreePage() {
       try {
         setLoading(true);
         setError(null);
+
+        // ── Resolve family scope from ?family= param ──────────────────────
+        if (familySlug && !familyResolved) {
+          try {
+            // Check if family param is already a UUID
+            const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+            if (uuidRegex.test(familySlug)) {
+              localStorage.setItem("current_family_id", familySlug);
+            } else {
+              const famRes = await fetch("/api/v1/families");
+              const famData = await famRes.json();
+              const found = famData?.families?.find((f: any) => f.slug === familySlug);
+              if (found) {
+                localStorage.setItem("current_family_id", found.id);
+              }
+            }
+          } catch (e) {
+            console.error("Failed to resolve family scope:", e);
+          }
+          setFamilyResolved(true);
+        }
+        // ──────────────────────────────────────────────────────────────────
 
         const [personsRes, relsRes, branchesRes, meRes] = await Promise.all([
           apiClient.get("/api/v1/persons?limit=10000&order_by=birth_year&order_direction=asc"),

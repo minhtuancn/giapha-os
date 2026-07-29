@@ -9,7 +9,7 @@
 
 import config from "@/app/config";
 import { apiClient } from "@/utils/api/client";
-import { getRememberMe, setTokens } from "@/utils/auth/jwt";
+import { setTokens } from "@/utils/auth/jwt";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Envelope,
@@ -23,7 +23,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 // ─── Validation helpers ─────────────────────────────────────────────────
 
@@ -58,23 +58,7 @@ interface SocialProvider {
   id: "google" | "facebook";
   label: string;
   icon: React.ReactNode;
-  enabled: boolean; // set true when backend + env vars are ready
 }
-
-const SOCIAL_PROVIDERS: SocialProvider[] = [
-  {
-    id: "google",
-    label: "Google",
-    icon: <GoogleLogo weight="duotone" className="size-5" />,
-    enabled: false, // TODO: set GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET env vars
-  },
-  {
-    id: "facebook",
-    label: "Facebook",
-    icon: <FacebookLogo weight="duotone" className="size-5" />,
-    enabled: false, // TODO: set FACEBOOK_APP_ID / FACEBOOK_APP_SECRET env vars
-  },
-];
 
 // ─── Password strength meter ─────────────────────────────────────────────
 
@@ -152,6 +136,32 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const t = useTranslations("auth");
+  const [socialProviders, setSocialProviders] = useState<SocialProvider[]>([]);
+
+  // Fetch social login availability
+  useEffect(() => {
+    fetch("/api/v1/settings/social/status")
+      .then((r) => r.json())
+      .then((data) => {
+        const list: SocialProvider[] = [];
+        if (data.google?.available) {
+          list.push({
+            id: "google",
+            label: "Google",
+            icon: <GoogleLogo weight="duotone" className="size-5" />,
+          });
+        }
+        if (data.facebook?.available) {
+          list.push({
+            id: "facebook",
+            label: "Facebook",
+            icon: <FacebookLogo weight="duotone" className="size-5" />,
+          });
+        }
+        setSocialProviders(list);
+      })
+      .catch(() => {}); // Fallback to empty (no social buttons)
+  }, []);
 
   // ── Mode ──
   const [isLogin, setIsLogin] = useState(true);
@@ -318,15 +328,9 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     }
   };
 
-  // ── Social login handler (placeholder) ──
-  const handleSocialLogin = async (provider: SocialProvider) => {
-    if (!provider.enabled) return;
-    // TODO: redirect to /api/v1/auth/{provider} or use SDK
-    // For Google:
-    //   window.location.href = `/api/v1/auth/${provider.id}`;
-    // For Facebook:
-    //   FB.login(response => { /* handle */ });
-    setGlobalError(`Đăng nhập bằng ${provider.label} chưa được cấu hình.`);
+  // ── Social login handler ──
+  const handleSocialLogin = (provider: SocialProvider) => {
+    window.location.href = `/api/v1/auth/social?provider=${provider.id}`;
   };
 
   // ── Toggle mode ──
@@ -601,7 +605,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
                   )}
                   {!isLogin && (
                     <p className="pt-2 text-[12px] text-stone-400 dark:text-stone-500 italic">
-                      Nhấn "Hoàn tất" để tạo tài khoản.
+                      Nhấn &quot;Hoàn tất&quot; để tạo tài khoản.
                     </p>
                   )}
                 </motion.div>
@@ -699,26 +703,29 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
             </a>
           )}
 
-          {/* ── Divider ── */}
-          <div className="relative flex items-center py-1 opacity-60">
-            <div className="grow border-t border-stone-200 dark:border-stone-600"></div>
-            <span className="shrink-0 mx-4 text-stone-400 dark:text-stone-500 text-[11px] uppercase tracking-wider font-bold">
-              {t("or")}
-            </span>
-            <div className="grow border-t border-stone-200 dark:border-stone-600"></div>
-          </div>
+          {/* ── Divider & Social login buttons ── */}
+          {socialProviders.length > 0 && (
+            <>
+              <div className="relative flex items-center py-1 opacity-60">
+                <div className="grow border-t border-stone-200 dark:border-stone-600"></div>
+                <span className="shrink-0 mx-4 text-stone-400 dark:text-stone-500 text-[11px] uppercase tracking-wider font-bold">
+                  {t("or")}
+                </span>
+                <div className="grow border-t border-stone-200 dark:border-stone-600"></div>
+              </div>
 
-          {/* ── Social login buttons ── */}
-          <div className="grid grid-cols-2 gap-3">
-            {SOCIAL_PROVIDERS.map((provider) => (
-              <SocialButton
-                key={provider.id}
-                provider={provider}
-                onClick={() => handleSocialLogin(provider)}
-                loading={loading}
-              />
-            ))}
-          </div>
+              <div className={`grid gap-3 ${socialProviders.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+                {socialProviders.map((provider) => (
+                  <SocialButton
+                    key={provider.id}
+                    provider={provider}
+                    onClick={() => handleSocialLogin(provider)}
+                    loading={loading}
+                  />
+                ))}
+              </div>
+            </>
+          )}
 
           {/* ── Toggle login/register ── */}
           <button
@@ -763,17 +770,9 @@ function SocialButton({
     <button
       type="button"
       onClick={onClick}
-      disabled={!provider.enabled || loading}
-      className={`flex items-center justify-center gap-2.5 py-3 px-4 text-sm font-semibold rounded-xl border transition-all duration-200 ${
-        provider.enabled
-          ? "bg-white dark:bg-stone-700 border-stone-200/80 dark:border-stone-600 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-600 hover:shadow-md"
-          : "bg-stone-50 dark:bg-stone-800 border-stone-200/60 dark:border-stone-700 text-stone-400 dark:text-stone-500 cursor-not-allowed opacity-60"
-      }`}
-      title={
-        provider.enabled
-          ? `Đăng nhập bằng ${provider.label}`
-          : `${provider.label} — chưa được cấu hình`
-      }
+      disabled={loading}
+      className="flex items-center justify-center gap-2.5 py-3 px-4 text-sm font-semibold rounded-xl border bg-white dark:bg-stone-700 border-stone-200/80 dark:border-stone-600 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-600 hover:shadow-md transition-all duration-200 disabled:opacity-50"
+      title={`Đăng nhập bằng ${provider.label}`}
     >
       {provider.icon}
       <span>{provider.label}</span>

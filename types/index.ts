@@ -87,6 +87,33 @@ export interface SystemSettingsConfig {
     lunar_enabled: boolean
     lunar_region: 'VN' | 'CN'
   }
+  social_login?: {
+    providers: {
+      [key: string]: {
+        enabled: boolean
+        client_id: string
+        client_secret: string
+        callback_url: string
+        label: string
+      }
+    }
+  }
+}
+
+export interface SocialProviderSetting {
+  enabled: boolean
+  client_id?: string
+  client_secret?: string
+  callback_url: string
+  label: string
+}
+
+export interface SocialLoginConfig {
+  providers: Record<string, SocialProviderSetting>
+}
+
+export interface PublicProviderStatus {
+  available: boolean
 }
 
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsConfig = {

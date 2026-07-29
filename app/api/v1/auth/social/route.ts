@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { getSocialProvider } from "@/lib/auth/social";
+import { getSocialConfig } from "@/lib/auth/social";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 export async function OPTIONS(request: NextRequest) {
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const provider = getSocialProvider(providerId);
+  const provider = await getSocialConfig(providerId);
 
   if (!provider) {
     return NextResponse.json(

@@ -1,16 +1,6 @@
 /**
  * Social Login Configuration
- *
- * To enable a provider, set the corresponding env vars and flip `enabled` to true.
- * Providers: google, facebook
- *
- * Google OAuth2:
- *   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL
- *   https://console.cloud.google.com/apis/credentials
- *
- * Facebook OAuth2:
- *   FACEBOOK_APP_ID, FACEBOOK_APP_SECRET, FACEBOOK_CALLBACK_URL
- *   https://developers.facebook.com/apps
+ * Reads from SystemSettings DB first, falls back to env vars for dev.
  */
 
 export interface SocialProviderConfig {
@@ -26,40 +16,75 @@ export interface SocialProviderConfig {
   callbackUrl: string;
 }
 
-function getGoogleConfig(): SocialProviderConfig {
-  return {
-    id: "google",
+import { getSocialSettingsFromDb, decryptValue } from "./social-encryption";
+
+const PROVIDER_META: Record<string, { name: string; authorizationUrl: string; tokenUrl: string; userInfoUrl: string; scopes: string[] }> = {
+  google: {
     name: "Google",
-    enabled: !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET,
-    clientId: process.env.GOOGLE_CLIENT_ID || "",
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
     userInfoUrl: "https://www.googleapis.com/oauth2/v2/userinfo",
     scopes: ["openid", "email", "profile"],
-    callbackUrl: process.env.GOOGLE_CALLBACK_URL || "/api/v1/auth/social/callback/google",
-  };
-}
-
-function getFacebookConfig(): SocialProviderConfig {
-  return {
-    id: "facebook",
+  },
+  facebook: {
     name: "Facebook",
-    enabled: !!process.env.FACEBOOK_APP_ID && !!process.env.FACEBOOK_APP_SECRET,
-    clientId: process.env.FACEBOOK_APP_ID || "",
-    clientSecret: process.env.FACEBOOK_APP_SECRET || "",
     authorizationUrl: "https://www.facebook.com/v18.0/dialog/oauth",
     tokenUrl: "https://graph.facebook.com/v18.0/oauth/access_token",
     userInfoUrl: "https://graph.facebook.com/v18.0/me?fields=id,name,email,picture",
     scopes: ["email", "public_profile"],
-    callbackUrl: process.env.FACEBOOK_CALLBACK_URL || "/api/v1/auth/social/callback/facebook",
+  },
+};
+
+const ENV_KEYS: Record<string, { id: string; secret: string; callback: string }> = {
+  google: { id: "GOOGLE_CLIENT_ID", secret: "GOOGLE_CLIENT_SECRET", callback: "GOOGLE_CALLBACK_URL" },
+  facebook: { id: "FACEBOOK_APP_ID", secret: "FACEBOOK_APP_SECRET", callback: "FACEBOOK_CALLBACK_URL" },
+};
+
+export async function getSocialConfig(id: string): Promise<SocialProviderConfig | undefined> {
+  const meta = PROVIDER_META[id];
+  if (!meta) return undefined;
+
+  const dbConfig = await getSocialSettingsFromDb();
+  const providerSetting = dbConfig?.providers?.[id];
+
+  if (providerSetting?.client_id && providerSetting?.client_secret) {
+    return {
+      id: id as "google" | "facebook",
+      name: meta.name,
+      enabled: providerSetting.enabled,
+      clientId: await decryptValue(providerSetting.client_id),
+      clientSecret: await decryptValue(providerSetting.client_secret),
+      authorizationUrl: meta.authorizationUrl,
+      tokenUrl: meta.tokenUrl,
+      userInfoUrl: meta.userInfoUrl,
+      scopes: meta.scopes,
+      callbackUrl: providerSetting.callback_url,
+    };
+  }
+
+  // Fallback to env vars
+  const env = ENV_KEYS[id];
+  return {
+    id: id as "google" | "facebook",
+    name: meta.name,
+    enabled: !!process.env[env.id] && !!process.env[env.secret],
+    clientId: process.env[env.id] || "",
+    clientSecret: process.env[env.secret] || "",
+    authorizationUrl: meta.authorizationUrl,
+    tokenUrl: meta.tokenUrl,
+    userInfoUrl: meta.userInfoUrl,
+    scopes: meta.scopes,
+    callbackUrl: process.env[env.callback] || `/api/v1/auth/social/callback/${id}`,
   };
 }
 
-export function getSocialProviders(): SocialProviderConfig[] {
-  return [getGoogleConfig(), getFacebookConfig()];
+export async function getSocialProviders(): Promise<SocialProviderConfig[]> {
+  const ids = Object.keys(PROVIDER_META);
+  const results = await Promise.all(ids.map((id) => getSocialConfig(id)));
+  return results.filter((r): r is SocialProviderConfig => r !== undefined);
 }
 
-export function getSocialProvider(id: string): SocialProviderConfig | undefined {
-  return getSocialProviders().find((p) => p.id === id);
+export async function isSocialAvailable(id: string): Promise<boolean> {
+  const config = await getSocialConfig(id);
+  return config?.enabled ?? false;
 }

@@ -10,7 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { getSocialProvider } from "@/lib/auth/social";
+import { getSocialConfig } from "@/lib/auth/social";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { generateAccessToken } from "@/lib/auth/local-auth";
@@ -42,7 +42,7 @@ export async function GET(
     return NextResponse.redirect(new URL("/login?error=missing_code", request.url));
   }
 
-  const provider = getSocialProvider(providerId);
+  const provider = await getSocialConfig(providerId);
   if (!provider || !provider.enabled) {
     return NextResponse.redirect(new URL("/login?error=provider_disabled", request.url));
   }
@@ -83,7 +83,7 @@ export async function GET(
 
     const providerAccountId = provider.id === "facebook" ? userInfo.id : userInfo.sub || userInfo.id;
     const email = userInfo.email;
-    const name = userInfo.name || email?.split("@")[0] || "User";
+    const _name = userInfo.name || email?.split("@")[0] || "User";
     const avatarUrl = provider.id === "facebook"
       ? userInfo.picture?.data?.url
       : userInfo.picture;
@@ -189,7 +189,6 @@ export async function GET(
     }).execute();
 
     // 6. Redirect to dashboard with tokens in fragment (hash) to avoid server logs
-    const redirectUrl = new URL("/login", request.url);
     // Actually set cookies directly for the redirect
     const response = NextResponse.redirect(new URL("/dashboard", request.url));
     const isSecure = process.env.NODE_ENV === "production";

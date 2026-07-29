@@ -39,16 +39,18 @@ function LinkedAccountsContent() {
       .then(([linkData, statusData]) => {
         setLinked(linkData.linked ?? []);
         // Map status to known providers
-        const nextProviders = { ...availableProviders };
-        for (const [id, status] of Object.entries(statusData) as [string, any][]) {
-          if (nextProviders[id]) {
-            nextProviders[id] = {
-              ...nextProviders[id],
-              available: status.available,
-            };
+        setAvailableProviders((prev) => {
+          const nextProviders = { ...prev };
+          for (const [id, status] of Object.entries(statusData) as [string, any][]) {
+            if (nextProviders[id]) {
+              nextProviders[id] = {
+                ...nextProviders[id],
+                available: status.available,
+              };
+            }
           }
-        }
-        setAvailableProviders(nextProviders);
+          return nextProviders;
+        });
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -72,7 +74,7 @@ function LinkedAccountsContent() {
       } else {
         setError(data.error || t("unlinkError"));
       }
-    } catch (err) {
+    } catch {
       setError(t("unlinkError"));
     } finally {
       setUnlinkLoading(null);
@@ -87,7 +89,7 @@ function LinkedAccountsContent() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-8">
-        <CircleNotch className="size-8 animate-spin text-teal-600" />
+        <CircleNotch weight="duotone" className="size-8 animate-spin text-teal-600" />
       </div>
     );
   }
@@ -156,7 +158,7 @@ function LinkedAccountsContent() {
                   className="text-sm px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors flex items-center gap-2 hover:text-rose-600 hover:border-rose-200 disabled:opacity-50"
                 >
                   {isUnlinking ? (
-                    <CircleNotch className="size-4 animate-spin text-stone-400" />
+                    <CircleNotch weight="duotone" className="size-4 animate-spin text-stone-400" />
                   ) : (
                     <LinkBreak weight="duotone" className="size-4" />
                   )}
@@ -187,7 +189,7 @@ export default function LinkedAccounts() {
   return (
     <Suspense fallback={
       <div className="flex justify-center items-center py-8">
-        <CircleNotch className="size-8 animate-spin text-teal-600" />
+        <CircleNotch weight="duotone" className="size-8 animate-spin text-teal-600" />
       </div>
     }>
       <LinkedAccountsContent />

@@ -48,6 +48,7 @@ const TABLE_TO_MODEL: Record<string, string> = {
   families: "family",
   family_members: "familyMember",
   system_settings: "systemSettings",
+  accounts: "account",
   provinces: "province",
   communes:  "commune",
   kinship_terms: "kinshipTerm",

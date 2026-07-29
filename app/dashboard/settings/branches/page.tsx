@@ -14,7 +14,7 @@ export default async function BranchesSettingsPage() {
 
   const { data: branches } = await db
     .from("branches")
-    .select("id, name, description, root_person_id, color, icon, created_at, updated_at")
+    .select("id, name, description, root_person_id, color, icon")
     .order("created_at", { ascending: true })
     .execute();
 

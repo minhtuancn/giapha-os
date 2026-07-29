@@ -22,8 +22,8 @@ interface Branch {
   root_person_id: string | null;
   color: string | null;
   icon: string | null;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 interface Person {

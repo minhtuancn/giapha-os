@@ -48,7 +48,6 @@ describe("header accessibility", () => {
     expect(topNav).not.toContain("sm:flex");
     expect(topNav).toContain("GlobalSearch");
     expect(topNav).toContain("AdvancedSearch");
-    expect(header).toContain("LanguageSwitcher");
-    expect(publicHeader).toContain("<LanguageSwitcher />");
+    expect(topNav).toContain("LanguageSwitcher");
   });
 });

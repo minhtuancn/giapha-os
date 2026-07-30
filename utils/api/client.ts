@@ -109,10 +109,16 @@ class ApiClient {
   private async getHeaders(
     options?: RequestInit
   ): Promise<Record<string, string>> {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...((options?.headers as Record<string, string>) || {}),
-    };
+    // When body is FormData, let the browser set Content-Type with the
+    // correct multipart boundary. Forcing application/json would break uploads.
+    const isFormData =
+      typeof FormData !== 'undefined' && options?.body instanceof FormData;
+    const headers: Record<string, string> = isFormData
+      ? { ...((options?.headers as Record<string, string>) || {}) }
+      : {
+          'Content-Type': 'application/json',
+          ...((options?.headers as Record<string, string>) || {}),
+        };
 
     let token = getAccessToken();
 
@@ -225,10 +231,19 @@ class ApiClient {
     options?: RequestInit
   ): Promise<ApiResponse<T>> {
     try {
+      // Pass FormData through verbatim (for multipart uploads); JSON.stringify everything else.
+      const isFormData =
+        typeof FormData !== 'undefined' && body instanceof FormData;
+      const finalBody = body
+        ? isFormData
+          ? body
+          : JSON.stringify(body)
+        : undefined;
+
       const response = await this.fetchWithAuth(endpoint, {
         ...options,
         method: 'POST',
-        body: body ? JSON.stringify(body) : undefined,
+        body: finalBody,
       });
 
       const data = await response.json().catch(() => null);
@@ -265,10 +280,17 @@ class ApiClient {
     options?: RequestInit
   ): Promise<ApiResponse<T>> {
     try {
+      const isFormData =
+        typeof FormData !== 'undefined' && body instanceof FormData;
+      const finalBody = body
+        ? isFormData
+          ? body
+          : JSON.stringify(body)
+        : undefined;
       const response = await this.fetchWithAuth(endpoint, {
         ...options,
         method: 'PATCH',
-        body: body ? JSON.stringify(body) : undefined,
+        body: finalBody,
       });
 
       const data = await response.json().catch(() => null);
@@ -340,10 +362,17 @@ class ApiClient {
     options?: RequestInit
   ): Promise<ApiResponse<T>> {
     try {
+      const isFormData =
+        typeof FormData !== 'undefined' && body instanceof FormData;
+      const finalBody = body
+        ? isFormData
+          ? body
+          : JSON.stringify(body)
+        : undefined;
       const response = await this.fetchWithAuth(endpoint, {
         ...options,
         method: 'PUT',
-        body: body ? JSON.stringify(body) : undefined,
+        body: finalBody,
       });
 
       const data = await response.json().catch(() => null);

@@ -101,12 +101,20 @@ export default function RelationshipManager({
 
   // Quick Add Spouse State
   const [isAddingSpouse, setIsAddingSpouse] = useState(false);
+  const [spouseMode, setSpouseMode] = useState<"new" | "existing">("new");
   const [newSpouseName, setNewSpouseName] = useState("");
   const [newSpouseBirthYear, setNewSpouseBirthYear] = useState("");
   const [newSpouseNote, setNewSpouseNote] = useState("");
   const [newSpouseMarriageOrder, setNewSpouseMarriageOrder] = useState(1);
   const [newSpouseMarriageStartYear, setNewSpouseMarriageStartYear] = useState("");
   const [newSpouseMarriageEndYear, setNewSpouseMarriageEndYear] = useState("");
+  // For "existing spouse" mode
+  const [spouseSearchTerm, setSpouseSearchTerm] = useState("");
+  const [spouseSearchResults, setSpouseSearchResults] = useState<Person[]>([]);
+  const [selectedExistingSpouseId, setSelectedExistingSpouseId] = useState<string | null>(null);
+
+  // Add Relationship form — marriage_order when direction=spouse
+  const [newRelMarriageOrder, setNewRelMarriageOrder] = useState(1);
 
   // Fetch relationships
   const fetchRelationships = useCallback(async () => {
@@ -181,6 +189,23 @@ export default function RelationshipManager({
     }
   }, [isAdding, recentMembers.length]);
 
+  // Search existing persons for "existing spouse" mode
+  useEffect(() => {
+    const searchSpouse = async () => {
+      if (spouseSearchTerm.length < 2) {
+        setSpouseSearchResults([]);
+        return;
+      }
+      const params = new URLSearchParams({ q: spouseSearchTerm, limit: "6" });
+      const response = await apiClient.get(`/api/v1/persons/search?${params.toString()}`);
+      if (!response.error && response.data) {
+        setSpouseSearchResults((response.data as any).persons || []);
+      }
+    };
+    const t = setTimeout(searchSpouse, 300);
+    return () => clearTimeout(t);
+  }, [spouseSearchTerm]);
+
   const handleAddRelationship = async () => {
     if (!selectedTargetId) return;
     setProcessing(true);
@@ -239,6 +264,7 @@ export default function RelationshipManager({
         person_b: personB,
         type: type,
         note: newRelNote ? newRelNote : null,
+        ...(type === "marriage" ? { marriage_order: newRelMarriageOrder } : {}),
       });
 
       if (response.error) {
@@ -251,6 +277,7 @@ export default function RelationshipManager({
       setSearchTerm("");
       setSelectedTargetId(null);
       setNewRelNote("");
+      setNewRelMarriageOrder(1);
       fetchRelationships();
       router.refresh();
     } catch (err: unknown) {
@@ -342,6 +369,44 @@ export default function RelationshipManager({
   };
 
   const handleQuickAddSpouse = async () => {
+    if (spouseMode === "existing") {
+      // Link existing person as spouse
+      if (!selectedExistingSpouseId) {
+        setError(t("relationships.spouseNameRequired"));
+        setTimeout(() => setError(null), 5000);
+        return;
+      }
+      setProcessing(true);
+      setError(null);
+      try {
+        const relResponse = await apiClient.post("/api/v1/relationships", {
+          person_a: personId,
+          person_b: selectedExistingSpouseId,
+          type: "marriage",
+          note: newSpouseNote.trim() || null,
+          marriage_order: newSpouseMarriageOrder,
+          marriage_start_year: newSpouseMarriageStartYear ? parseInt(newSpouseMarriageStartYear) : null,
+          marriage_end_year: newSpouseMarriageEndYear ? parseInt(newSpouseMarriageEndYear) : null,
+        });
+        if (relResponse.error) {
+          setError(t("relationships.spouseAddFailed", { reason: relResponse.error.message }));
+          setTimeout(() => setError(null), 5000);
+          return;
+        }
+        resetSpouseForm();
+        fetchRelationships();
+        router.refresh();
+      } catch (err: unknown) {
+        const e = err as Error;
+        setError(t("relationships.spouseAddFailed", { reason: e.message }));
+        setTimeout(() => setError(null), 5000);
+      } finally {
+        setProcessing(false);
+      }
+      return;
+    }
+
+    // Create new person as spouse
     if (!newSpouseName.trim()) {
       setError(t("relationships.spouseNameRequired"));
       setTimeout(() => setError(null), 5000);
@@ -394,13 +459,7 @@ export default function RelationshipManager({
         return;
       }
 
-      setIsAddingSpouse(false);
-      setNewSpouseName("");
-      setNewSpouseBirthYear("");
-      setNewSpouseNote("");
-      setNewSpouseMarriageOrder(1);
-      setNewSpouseMarriageStartYear("");
-      setNewSpouseMarriageEndYear("");
+      resetSpouseForm();
       fetchRelationships();
       router.refresh();
     } catch (err: unknown) {
@@ -410,6 +469,20 @@ export default function RelationshipManager({
     } finally {
       setProcessing(false);
     }
+  };
+
+  const resetSpouseForm = () => {
+    setIsAddingSpouse(false);
+    setSpouseMode("new");
+    setNewSpouseName("");
+    setNewSpouseBirthYear("");
+    setNewSpouseNote("");
+    setNewSpouseMarriageOrder(1);
+    setNewSpouseMarriageStartYear("");
+    setNewSpouseMarriageEndYear("");
+    setSpouseSearchTerm("");
+    setSpouseSearchResults([]);
+    setSelectedExistingSpouseId(null);
   };
 
   const handleDelete = async (relId: string) => {
@@ -788,6 +861,29 @@ export default function RelationshipManager({
               </div>
             )}
 
+            {/* Marriage order sub-selection — only for spouse direction */}
+            {newRelDirection === "spouse" && (
+              <div>
+                <label className="block text-xs font-medium text-stone-500 mb-1">
+                  {t("relationships.marriageOrderLabel")}
+                </label>
+                <select
+                  value={newRelMarriageOrder}
+                  onChange={(e) => setNewRelMarriageOrder(parseInt(e.target.value))}
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
+                >
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>
+                      {t("relationships.marriageOrderOption", { order: n })}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-stone-400 italic mt-1">
+                  {t("relationships.marriageOrderHelp")}
+                </p>
+              </div>
+            )}
+
             <div>
               <label className="block text-xs font-medium text-stone-500 mb-1">
                 {t("relationships.findRelative")}
@@ -876,6 +972,7 @@ export default function RelationshipManager({
                   setSelectedTargetId(null);
                   setSearchTerm("");
                   setNewRelNote("");
+                  setNewRelMarriageOrder(1);
                 }}
                 className="px-4 py-2 sm:py-2.5 bg-white dark:bg-stone-800 border border-stone-300 text-stone-700 dark:text-stone-200 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
               >
@@ -1043,18 +1140,90 @@ export default function RelationshipManager({
           </h4>
 
           <div className="space-y-3">
-            <div>
-              <label className="block text-xs font-medium text-rose-700 mb-1">
-                {t("relationships.fullNameRequired")}
-              </label>
-              <input
-                type="text"
-                placeholder={t("enterFullName")}
-                value={newSpouseName}
-                onChange={(e) => setNewSpouseName(e.target.value)}
-                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
-              />
+            {/* Mode toggle: create new person OR link existing family member */}
+            <div className="flex gap-2 p-1 bg-rose-100/50 rounded-lg">
+              <button
+                onClick={() => setSpouseMode("new")}
+                className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors ${spouseMode === "new" ? "bg-white dark:bg-stone-800 text-rose-700 shadow-sm" : "text-stone-500 hover:text-rose-600"}`}
+              >
+                {t("relationships.spouseModeNew")}
+              </button>
+              <button
+                onClick={() => setSpouseMode("existing")}
+                className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors ${spouseMode === "existing" ? "bg-white dark:bg-stone-800 text-rose-700 shadow-sm" : "text-stone-500 hover:text-rose-600"}`}
+              >
+                {t("relationships.spouseModeExisting")}
+              </button>
             </div>
+
+            {spouseMode === "new" ? (
+              <div>
+                <label className="block text-xs font-medium text-rose-700 mb-1">
+                  {t("relationships.fullNameRequired")}
+                </label>
+                <input
+                  type="text"
+                  placeholder={t("enterFullName")}
+                  value={newSpouseName}
+                  onChange={(e) => setNewSpouseName(e.target.value)}
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-medium text-rose-700 mb-1">
+                  {t("relationships.findRelative")}
+                </label>
+                <input
+                  type="text"
+                  placeholder={t("relationships.findRelativePlaceholder")}
+                  value={spouseSearchTerm}
+                  onChange={(e) => {
+                    setSpouseSearchTerm(e.target.value);
+                    setSelectedExistingSpouseId(null);
+                  }}
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 p-2 sm:p-2.5 border transition-colors"
+                />
+                {spouseSearchResults.length > 0 && (
+                  <div className="mt-2 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-md shadow-lg max-h-[200px] overflow-y-auto">
+                    {spouseSearchResults.map((p) => (
+                      <button
+                        key={p.id}
+                        onClick={() => {
+                          setSelectedExistingSpouseId(p.id);
+                          setSpouseSearchTerm(p.full_name);
+                          setSpouseSearchResults([]);
+                        }}
+                        className={`px-3 py-2 hover:bg-rose-50 text-sm flex items-center justify-between border-b border-stone-100 last:border-0 w-full text-left ${selectedExistingSpouseId === p.id ? "bg-rose-50" : ""}`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`flex items-center justify-center text-[8px] font-bold size-3 rounded-full text-white shrink-0 ${
+                              p.gender === "male"
+                                ? "bg-sky-500"
+                                : p.gender === "female"
+                                  ? "bg-rose-500"
+                                  : "bg-stone-400"
+                            }`}
+                          >
+                            {p.gender === "male" ? "♂" : p.gender === "female" ? "♀" : "?"}
+                          </span>
+                          <span className="font-medium text-stone-800">{p.full_name}</span>
+                        </div>
+                        <span className="text-[10px] text-stone-400">
+                          {formatDisplayDate(p.birth_year, p.birth_month, p.birth_day)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {selectedExistingSpouseId && (
+                  <p className="text-xs text-green-600 mt-1">
+                    {t("relationships.selected", { name: spouseSearchTerm })}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-medium text-rose-700 mb-1">
@@ -1113,30 +1282,29 @@ export default function RelationshipManager({
               </div>
             </div>
 
-            <p className="text-xs text-stone-500 italic mt-1">
-              {t("relationships.autoAssignedGender", {
-                gender: personGender === "male" ? t("search.female") : personGender === "female" ? t("search.male") : t("search.female"),
-              })}
-            </p>
+            {spouseMode === "new" && (
+              <p className="text-xs text-stone-500 italic mt-1">
+                {t("relationships.autoAssignedGender", {
+                  gender: personGender === "male" ? t("search.female") : personGender === "female" ? t("search.male") : t("search.female"),
+                })}
+              </p>
+            )}
 
             <div className="flex gap-2 pt-2">
               <button
                 onClick={handleQuickAddSpouse}
-                disabled={!newSpouseName.trim() || processing}
+                disabled={
+                  processing ||
+                  (spouseMode === "new"
+                    ? !newSpouseName.trim()
+                    : !selectedExistingSpouseId)
+                }
                 className="flex-1 bg-rose-600 text-white py-2 sm:py-2.5 rounded-md sm:rounded-lg text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors"
               >
                 {processing ? t("saving") : t("relationships.save")}
               </button>
               <button
-                onClick={() => {
-                  setIsAddingSpouse(false);
-                  setNewSpouseName("");
-                  setNewSpouseBirthYear("");
-                  setNewSpouseNote("");
-                  setNewSpouseMarriageOrder(1);
-                  setNewSpouseMarriageStartYear("");
-                  setNewSpouseMarriageEndYear("");
-                }}
+                onClick={resetSpouseForm}
                 className="px-4 py-2 sm:py-2.5 bg-white dark:bg-stone-800 border border-stone-300 text-stone-700 dark:text-stone-200 rounded-md sm:rounded-lg text-sm hover:bg-stone-50 transition-colors"
               >
                 {t("cancel")}

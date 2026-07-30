@@ -19,9 +19,12 @@ function createDb(results: Array<{ data: unknown; error?: string }>) {
     const chain = {
       select: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),
+      order: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
       insert: jest.fn().mockReturnThis(),
+      delete: jest.fn().mockReturnThis(),
       single: jest.fn().mockResolvedValue(result),
+      maybeSingle: jest.fn().mockResolvedValue(result),
       execute: jest.fn().mockResolvedValue(result),
     };
     chains.push(chain);

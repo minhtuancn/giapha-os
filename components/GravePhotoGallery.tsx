@@ -2,10 +2,9 @@
 
 import { apiClient } from "@/utils/api/client";
 import type { GravePhoto } from "@/types";
-import {Camera, Images, CircleNotch, Plus, Scan, X} from "@phosphor-icons/react"
+import { Camera, Images, CircleNotch, Plus, Scan, X } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getClientStorage } from "@/lib/storage/client";
 import PanoramaViewer from "@/components/PanoramaViewer";
 import { useTranslations } from "next-intl";
 
@@ -29,7 +28,6 @@ export default function GravePhotoGallery({
   onPanoramaChange,
 }: GravePhotoGalleryProps) {
   const t = useTranslations("graves");
-  const storage = getClientStorage();
 
   const [photos, setPhotos] = useState<GravePhotoWithUrl[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,17 +43,17 @@ export default function GravePhotoGallery({
   const loadPhotos = useCallback(async () => {
     setLoading(true);
     try {
-      // Use API instead of action to fetch grave photos
       const response = await apiClient.get(`/api/v1/graves/${graveId}/photos?limit=1000`);
-      
+
       if (response.error) {
         throw new Error(response.error.message || t("errors.loadPhoto"));
       }
 
       const data = (response.data as any)?.photos || [];
+      // Backend stores the full public URL in storage_path now
       const withUrls: GravePhotoWithUrl[] = data.map((p: any) => ({
         ...p,
-        publicUrl: storage.getPublicUrl("grave-photos", p.storage_path),
+        publicUrl: p.storage_path,
       }));
       setPhotos(withUrls);
     } catch (e) {
@@ -63,7 +61,7 @@ export default function GravePhotoGallery({
     } finally {
       setLoading(false);
     }
-  }, [graveId, storage, t]);
+  }, [graveId, t]);
 
   useEffect(() => {
     loadPhotos();
@@ -80,18 +78,34 @@ export default function GravePhotoGallery({
     return () => window.removeEventListener("keydown", handleKey);
   }, [lightboxIndex, photos.length]);
 
-  async function uploadToStorage(file: File, folder: string): Promise<string> {
-    const MAX_SIZE = 20 * 1024 * 1024;
-    if (file.size > MAX_SIZE) throw new Error(t("errors.photoTooLarge", { name: file.name }));
+  const MAX_SIZE = 20 * 1024 * 1024;
 
-    const ext = file.name.split(".").pop() ?? "jpg";
-    const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-    const storagePath = `${folder}/${filename}`;
+  async function uploadPhotoFile(
+    file: File,
+    options: { isPanorama?: boolean; caption?: string | null; photoTag?: string | null },
+  ): Promise<GravePhotoWithUrl> {
+    if (file.size > MAX_SIZE) {
+      throw new Error(t("errors.photoTooLarge", { name: file.name }));
+    }
 
-    const result = await storage.upload("grave-photos", storagePath, file);
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+    if (options.caption) formData.append("caption", options.caption);
+    if (options.photoTag) formData.append("photo_tag", options.photoTag);
+    if (options.isPanorama) formData.append("is_panorama", "true");
 
-    if (result.error) throw new Error(t("errors.upload", { reason: result.error }));
-    return storagePath;
+    // apiClient detects FormData — skips JSON.stringify + Content-Type header
+    const response = await apiClient.post<{ photo: GravePhoto }>(
+      `/api/v1/graves/${graveId}/photos`,
+      formData,
+    );
+
+    if (response.error || !response.data) {
+      throw new Error(response.error?.message ?? t("errors.uploadPhoto"));
+    }
+
+    const photo = (response.data as any).photo;
+    return { ...photo, publicUrl: photo.storage_path };
   }
 
   const handleUpload = async (files: FileList | null) => {
@@ -100,17 +114,11 @@ export default function GravePhotoGallery({
     setError(null);
     try {
       for (const file of Array.from(files)) {
-        const storagePath = await uploadToStorage(file, graveId);
-        // Use API instead of action to add grave photo
-        const response = await apiClient.post(`/api/v1/graves/${graveId}/photos`, {
-          storage_path: storagePath,
+        await uploadPhotoFile(file, {
+          isPanorama: false,
           caption: null,
-          photo_tag: null,
-          is_panorama: false,
+          photoTag: null,
         });
-        if (response.error) {
-          throw response.error;
-        }
       }
       await loadPhotos();
     } catch (e) {
@@ -126,22 +134,13 @@ export default function GravePhotoGallery({
     setError(null);
     try {
       const file = files[0];
-      const storagePath = await uploadToStorage(file, `${graveId}/panorama`);
-      const publicUrl = storage.getPublicUrl("grave-photos", storagePath);
-
-      // Use API instead of action to add grave photo
-      const response = await apiClient.post(`/api/v1/graves/${graveId}/photos`, {
-        storage_path: storagePath,
+      const uploaded = await uploadPhotoFile(file, {
+        isPanorama: true,
         caption: t("panoramaCaption"),
-        photo_tag: "panorama",
-        is_panorama: true,
+        photoTag: "panorama",
       });
-      if (response.error) {
-        throw response.error;
-      }
-      
       await loadPhotos();
-      onPanoramaChange?.(publicUrl);
+      onPanoramaChange?.(uploaded.publicUrl);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errors.uploadPanorama"));
     } finally {
@@ -151,12 +150,13 @@ export default function GravePhotoGallery({
 
   const handleDelete = async (photo: GravePhotoWithUrl, index: number) => {
     try {
-      // Use API instead of action to delete grave photo
-      const response = await apiClient.delete(`/api/v1/graves/${graveId}/photos/${photo.id}`);
+      const response = await apiClient.delete(
+        `/api/v1/graves/${graveId}/photos?photoId=${photo.id}`,
+      );
       if (response.error) {
-        throw response.error;
+        throw new Error(response.error.message ?? t("errors.deletePhoto"));
       }
-      
+
       if (photo.is_panorama) onPanoramaChange?.(null);
       setPhotos((prev) => prev.filter((_, i) => i !== index));
       if (lightboxIndex !== null && lightboxIndex >= photos.length - 1) {

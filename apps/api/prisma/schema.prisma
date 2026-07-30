@@ -231,7 +231,7 @@ model Relationship {
   personB Person  @relation("person_b", fields: [person_b], references: [id], onDelete: Cascade)
   family  Family? @relation("family_relationships", fields: [family_id], references: [id], onDelete: Cascade)
 
-  @@unique([person_a, person_b, type])
+  @@unique([person_a, person_b, type, marriage_order])
   @@index([family_id])
   @@index([person_a])
   @@index([person_b])

@@ -122,19 +122,25 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if relationship already exists (kiểm tra cả hai chiều)
+    // For marriage relationships, allow multiple entries with different marriage_order
     const [{ data: fwd }, { data: rev }] = await Promise.all([
-      db.from("relationships").select("id").eq("person_a", person_a).eq("person_b", person_b).maybeSingle(),
-      db.from("relationships").select("id").eq("person_a", person_b).eq("person_b", person_a).maybeSingle(),
+      db.from("relationships").select("id, marriage_order").eq("person_a", person_a).eq("person_b", person_b).maybeSingle(),
+      db.from("relationships").select("id, marriage_order").eq("person_a", person_b).eq("person_b", person_a).maybeSingle(),
     ]);
     const existingRel = fwd ?? rev;
 
     if (existingRel) {
-      return errorResponse(
-        request,
-        "Relationship between these persons already exists",
-        "CONFLICT",
-        409
-      );
+      // Allow multiple marriages with different marriage_order between the same pair
+      if (type === "marriage" && marriage_order !== undefined && existingRel.marriage_order !== marriage_order) {
+        // OK — different marriage order, this is a distinct marriage
+      } else {
+        return errorResponse(
+          request,
+          "Relationship between these persons already exists",
+          "CONFLICT",
+          409
+        );
+      }
     }
 
     // Create relationship

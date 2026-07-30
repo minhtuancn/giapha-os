@@ -69,7 +69,7 @@ export default function MemberForm({
   const router = useRouter();
   const t = useTranslations("dashboardWorkflow");
   const memberT = useTranslations("members");
-  // Storage provider for avatar uploads
+  // Storage provider for avatar uploads (client stub — use server API instead)
   const storage = getClientStorage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -316,28 +316,19 @@ export default function MemberForm({
     try {
       let finalAvatarUrl = avatarUrl;
 
-      // 0. Handle Avatar Upload if a new file is selected (still using Supabase Storage)
+      // 0. Handle Avatar Upload if a new file is selected
       if (avatarFile) {
-        // Delete old avatar from storage if it exists
-        if (initialData?.avatar_url) {
-          try {
-            const oldFileName = initialData.avatar_url.split("/").pop();
-            if (oldFileName) {
-              await storage.delete("avatars", [oldFileName]);
-            }
-          } catch (err) {
-            console.error("Failed to delete old avatar:", err);
-          }
-        }
+        const formData = new FormData();
+        formData.append("file", avatarFile);
 
-        const fileExt = avatarFile.name.split(".").pop();
-        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
-        const filePath = `${fileName}`;
+        const uploadRes = await fetch("/api/v1/upload/avatar", {
+          method: "POST",
+          body: formData,
+        });
+        const uploadData = await uploadRes.json();
+        if (uploadData.error) throw new Error(uploadData.error);
 
-        const result = await storage.upload("avatars", filePath, avatarFile);
-        if (result.error) throw new Error(result.error);
-
-        finalAvatarUrl = result.url!;
+        finalAvatarUrl = uploadData.url;
       }
 
       // 1. Prepare public data
@@ -749,16 +740,6 @@ export default function MemberForm({
                             const fileName = initialData.avatar_url
                               .split("/")
                               .pop();
-                            if (fileName) {
-                              const { error: removeError } =
-                                await storage.delete("avatars", [fileName]);
-                              if (removeError) {
-                                console.error(
-                                  "Error removing avatar from storage:",
-                                  removeError,
-                                );
-                              }
-                            }
                           } catch (err) {
                             console.error(
                               "Failed to parse avatar URL for deletion",

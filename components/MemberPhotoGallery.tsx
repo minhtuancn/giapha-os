@@ -1,14 +1,13 @@
 "use client";
 
-import { getClientStorage } from "@/lib/storage/client";
 import { apiClient } from "@/utils/api/client";
-import {Images, X, CaretLeft, CaretRight, Plus, CircleNotch} from "@phosphor-icons/react"
+import { Images, X, CaretLeft, CaretRight, Plus, CircleNotch } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface PersonPhoto {
   id: string;
-  storage_path: string;
+  storage_path: string; // Backend returns the full public URL
   caption: string | null;
   created_at: string;
   publicUrl: string;
@@ -20,8 +19,6 @@ interface MemberPhotoGalleryProps {
 }
 
 export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGalleryProps) {
-  const storage = getClientStorage();
-
   const [photos, setPhotos] = useState<PersonPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -32,9 +29,10 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
   const fetchPhotos = useCallback(async () => {
     setLoading(true);
     try {
-      // Use API to fetch photo metadata instead of Supabase
-      const response = await apiClient.get(`/api/v1/persons/${personId}/photos?limit=1000`);
-      
+      const response = await apiClient.get<{ photos: Omit<PersonPhoto, "publicUrl">[] }>(
+        `/api/v1/persons/${personId}/photos?limit=1000`,
+      );
+
       if (response.error) {
         setError("Không thể tải ảnh.");
         setLoading(false);
@@ -42,23 +40,21 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       }
 
       const photoList = (response.data as any)?.photos || [];
-      
-      // Generate public URLs from storage paths
+      // Backend now stores the public URL directly in storage_path.
       const withUrls: PersonPhoto[] = photoList.map((photo: any) => ({
         ...photo,
-        publicUrl: storage.getPublicUrl("person-photos", photo.storage_path),
+        publicUrl: photo.storage_path,
       }));
 
       setPhotos(withUrls);
-      setLoading(false);
     } catch {
       setError("Không thể tải ảnh.");
+    } finally {
       setLoading(false);
     }
-  }, [personId, storage]);
+  }, [personId]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchPhotos();
   }, [fetchPhotos]);
 
@@ -79,10 +75,10 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
   const handleUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
-    const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+    const MAX_SIZE = 10 * 1024 * 1024; // 10 MB (server-side limit)
     const oversized = Array.from(files).find((f) => f.size > MAX_SIZE);
     if (oversized) {
-      setError(`Ảnh "${oversized.name}" vượt quá 5MB.`);
+      setError(`Ảnh "${oversized.name}" vượt quá 10MB.`);
       return;
     }
 
@@ -90,27 +86,17 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     setError(null);
 
     for (const file of Array.from(files)) {
-      const ext = file.name.split(".").pop();
-      const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const storagePath = `${personId}/${filename}`;
+      const formData = new FormData();
+      formData.append("file", file, file.name);
 
-      const uploadResult = await storage.upload("person-photos", storagePath, file);
-
-      if (uploadResult.error) {
-        setError(`Lỗi tải ảnh "${file.name}": ${uploadResult.error}`);
-        continue;
-      }
-
-      // Use API to save photo metadata instead of direct Supabase
-      const response = await apiClient.post(`/api/v1/persons/${personId}/photos`, {
-        storage_path: storagePath,
-        caption: null,
-      });
+      // apiClient detects FormData and skips JSON.stringify + Content-Type header
+      const response = await apiClient.post<{ photo: Omit<PersonPhoto, "publicUrl"> }>(
+        `/api/v1/persons/${personId}/photos`,
+        formData,
+      );
 
       if (response.error) {
-        setError(`Lỗi lưu thông tin ảnh: ${response.error.message}`);
-        // Attempt to clean up orphaned upload
-        await storage.delete("person-photos", [storagePath]);
+        setError(`Lỗi tải ảnh "${file.name}": ${response.error.message ?? response.error.error}`);
       }
     }
 
@@ -119,18 +105,12 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
   };
 
   const handleDelete = async (photo: PersonPhoto) => {
-    const { error: storageError } = await storage.delete("person-photos", [photo.storage_path]);
-
-    if (storageError) {
-      setError(`Lỗi xóa ảnh: ${storageError}`);
-      return;
-    }
-
-    // Use API to delete photo record instead of direct Supabase
-    const response = await apiClient.delete(`/api/v1/persons/${personId}/photos/${photo.id}`);
+    const response = await apiClient.delete(
+      `/api/v1/persons/${personId}/photos?photoId=${photo.id}`,
+    );
 
     if (response.error) {
-      setError(`Lỗi xóa dữ liệu ảnh: ${response.error.message}`);
+      setError(`Lỗi xóa ảnh: ${response.error.message ?? response.error.error}`);
       return;
     }
 
@@ -203,6 +183,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
                 fill
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                 sizes="(max-width: 640px) 50vw, 33vw"
+                unoptimized
               />
               {/* Caption overlay */}
               {photo.caption && (

@@ -13,7 +13,8 @@ import {
   UsersThree,
 } from "@phosphor-icons/react";
 import PricingTable, { StartFreeLabel } from "./PricingTable";
-import LunarCalendarBadge from "./LunarCalendarBadge";
+import HeritageCalendar from "./home/HeritageCalendar";
+import SampleFamilyCard from "./home/SampleFamilyCard";
 
 export default function LandingPage() {
   const t = useTranslations("landing");
@@ -63,7 +64,32 @@ const features = [
       </section>
 
       <section className="mx-auto max-w-6xl px-4">
-        <LunarCalendarBadge />
+        <HeritageCalendar />
+      </section>
+
+      {/* Public Samples Section */}
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">Gia phả công khai mẫu</h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-2">Tham khảo các cấu trúc gia phả được chia sẻ công khai</p>
+          </div>
+          <Link href="/gia-pha-cong-khai" className="hidden sm:inline-flex text-amber-600 hover:text-amber-700 font-medium items-center gap-1">
+            Xem tất cả <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <SampleFamilyCard slug="demo-nguyen" name="Gia phả Họ Nguyễn" desc="Dòng họ Nguyễn tại Bắc Ninh với 5 đời" />
+          <SampleFamilyCard slug="demo-tran" name="Gia phả Họ Trần" desc="Cây gia phả nhánh họ Trần tại Nam Định" />
+          <SampleFamilyCard slug="demo-le" name="Gia phả Họ Lê" desc="Dòng họ Lê gốc Thanh Hóa" />
+        </div>
+        
+        <div className="mt-6 text-center sm:hidden">
+          <Link href="/gia-pha-cong-khai" className="inline-flex text-amber-600 hover:text-amber-700 font-medium items-center gap-1">
+            Xem tất cả <ArrowRight className="size-4" />
+          </Link>
+        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4">

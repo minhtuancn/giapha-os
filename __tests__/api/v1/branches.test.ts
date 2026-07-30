@@ -153,7 +153,7 @@ describe("Branches API Endpoints", () => {
     });
 
     it("should return 403 for non-admin role", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'editor' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member' });
       const req = makeRequest('DELETE', 'http://localhost:3000/api/v1/branches/b1');
       const res = await DELETE(req as any, { params: Promise.resolve({ id: 'b1' }) });
       expect(res.status).toBe(403);

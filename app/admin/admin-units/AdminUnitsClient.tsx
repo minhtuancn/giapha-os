@@ -1,20 +1,19 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import {CaretDown, CaretRight, ArrowClockwise, Trash, PencilSimple, Plus, X, Check, MapPin} from "@phosphor-icons/react"
+import { CaretRight, ArrowClockwise, Trash, PencilSimple, Plus, X, Check, MapPin } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { addCommune, updateCommune, deleteCommune, importFromAPI } from "./actions";
+import { addWard, updateWard, deleteWard, importFromAPI } from "./actions";
 
 interface Province { id: number; name: string; code: string }
-interface Commune  { id: number; province_id: number; name: string; code: string; type: string }
+interface Ward { id: number; province_id: number; name: string; code: string; type: string }
 
 interface Props {
   provinces: Province[];
-  communes:  Commune[];
-  countMap:  Record<number, number>;
+  wards: Ward[];
 }
 
-export default function AdminUnitsClient({ provinces, communes, countMap }: Props) {
+export default function AdminUnitsClient({ provinces, wards }: Props) {
   const t = useTranslations("admin");
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [editId, setEditId] = useState<number | null>(null);
@@ -27,43 +26,28 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const communesByProvince: Record<number, Commune[]> = {};
-  for (const c of communes) {
-    if (!communesByProvince[c.province_id]) communesByProvince[c.province_id] = [];
-    communesByProvince[c.province_id].push(c);
-  }
-
-  function toggleExpand(pid: number) {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(pid)) next.delete(pid);
-      else next.add(pid);
-      return next;
-    });
-  }
-
-  function handleStartEdit(c: Commune) {
-    setEditId(c.id);
-    setEditName(c.name);
-    setEditType(c.type as any);
+  const wardsByProvince: Record<number, Ward[]> = {};
+  for (const w of wards) {
+    if (!wardsByProvince[w.province_id]) wardsByProvince[w.province_id] = [];
+    wardsByProvince[w.province_id].push(w);
   }
 
   function handleSaveEdit() {
     if (!editId) return;
     startTransition(async () => {
-      await updateCommune(editId, editName, editType);
+      await updateWard(editId, editName, editType);
       setEditId(null);
     });
   }
 
   function handleDelete(id: number) {
     if (!confirm(t("adminUnits.confirmDelete"))) return;
-    startTransition(() => deleteCommune(id));
+    startTransition(() => deleteWard(id));
   }
 
   function handleAdd(provinceId: number) {
     startTransition(async () => {
-      await addCommune(provinceId, newName, newCode, newType);
+      await addWard(provinceId, newName, newCode, newType);
       setAddProvince(null);
       setNewName("");
       setNewCode("");
@@ -89,7 +73,7 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
             {t("adminUnits.title")}
           </h1>
           <p className="text-sm text-stone-500 mt-0.5">
-            {t("adminUnits.summary", { provinces: provinces.length, communes: communes.length })}
+            {t("adminUnits.summary", { provinces: provinces.length, wards: wards.length })}
           </p>
         </div>
         <button
@@ -102,120 +86,175 @@ export default function AdminUnitsClient({ provinces, communes, countMap }: Prop
         </button>
       </div>
 
+      {isPending && <div className="h-1 bg-amber-200 animate-pulse" />}
+
       {importMsg && (
-        <div className="rounded-lg bg-blue-50 text-blue-700 px-4 py-3 text-sm">{importMsg}</div>
+        <div className="rounded-lg p-3 text-sm text-green-700 bg-green-50 dark:bg-green-900/30 dark:text-green-300">
+          {importMsg}
+        </div>
       )}
 
-      <div className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white overflow-hidden">
-        {provinces.map((prov) => {
-          const isOpen = expanded.has(prov.id);
-          const cList = communesByProvince[prov.id] ?? [];
-          const count = countMap[prov.id] ?? 0;
-
-          return (
-            <div key={prov.id}>
-              <button
-                onClick={() => toggleExpand(prov.id)}
-                className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-stone-50 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  {isOpen
-                    ? <CaretDown weight="duotone" className="size-4 text-stone-400" />
-                    : <CaretRight weight="duotone" className="size-4 text-stone-400" />
-                  }
-                  <span className="text-sm font-medium text-stone-800">{prov.name}</span>
-                  <span className="text-xs text-stone-400">({prov.code})</span>
+      {provinces.map((prov) => {
+        const children = wardsByProvince[prov.id] ?? [];
+        return (
+          <div key={prov.id} className="border border-stone-200 dark:border-stone-700 rounded-xl overflow-hidden">
+            <button
+              onClick={() => setExpanded((prev) => {
+                const n = new Set(prev);
+                if (n.has(prov.id)) n.delete(prov.id);
+                else n.add(prov.id);
+                return n;
+              })}
+              className="w-full flex items-center justify-between px-4 py-3 bg-stone-50 dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <CaretRight
+                  className={`size-5 text-stone-600 dark:text-stone-300 transition-transform ${expanded.has(prov.id) ? "rotate-90" : ""}`}
+                />
+                <div>
+                  <h2 className="font-semibold text-stone-900 dark:text-stone-100">{prov.name}</h2>
+                  <p className="text-xs text-stone-500">{t("adminUnits.wardCount", { count: children.length })}</p>
                 </div>
-                <span className="text-xs text-stone-500">{t("adminUnits.communeCount", { count })}</span>
-              </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAddProvince(prov.id);
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-700 text-xs font-medium hover:bg-amber-200 transition-colors"
+                >
+                  <Plus className="size-3.5" />
+                  {t("adminUnits.addWard")}
+                </button>
+              </div>
+            </button>
 
-              {isOpen && (
-                <div className="border-t border-stone-100 bg-stone-50">
-                  {cList.map((c) => (
-                    <div key={c.id} className="flex items-center justify-between px-8 py-2 border-b border-stone-100 last:border-b-0">
-                      {editId === c.id ? (
-                        <div className="flex items-center gap-2 flex-1">
-                          <input
-                            value={editName}
-                            onChange={(e) => setEditName(e.target.value)}
-                            className="flex-1 rounded border border-stone-300 px-2 py-1 text-sm"
-                          />
-                          <select
-                            value={editType}
-                            onChange={(e) => setEditType(e.target.value as any)}
-                            className="rounded border border-stone-300 px-2 py-1 text-sm"
-                          >
-                            <option value="xa">{t("adminUnits.types.xa")}</option>
-                            <option value="phuong">{t("adminUnits.types.phuong")}</option>
-                            <option value="thi-tran">{t("adminUnits.types.thiTran")}</option>
-                          </select>
-                          <button onClick={handleSaveEdit} disabled={isPending} className="text-green-600 hover:text-green-800">
-                            <Check className="size-4" />
-                          </button>
-                          <button onClick={() => setEditId(null)} className="text-stone-400 hover:text-stone-600">
-                            <X className="size-4" />
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <span className="text-sm text-stone-700">
-                            <span className="text-xs text-stone-400 mr-1">{t(`adminUnits.types.${c.type === "thi-tran" ? "thiTran" : c.type}`)}</span>
-                            {c.name}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            <button onClick={() => handleStartEdit(c)} className="p-1 text-stone-400 hover:text-stone-600">
-                              <PencilSimple weight="duotone" className="size-3.5" />
-                            </button>
-                            <button onClick={() => handleDelete(c.id)} disabled={isPending} className="p-1 text-stone-400 hover:text-red-600">
-                              <Trash weight="duotone" className="size-3.5" />
-                            </button>
+            {expanded.has(prov.id) && (
+              <div className="p-4 space-y-3 border-t border-stone-200 dark:border-stone-700">
+                <div className="space-y-2">
+                  {children.map((w) => {
+                    const childTypeKey = w.type === "thi-tran" || w.type === "thi_tran" ? "thiTran" : w.type;
+                    return (
+                      <div key={w.id} className="flex items-center justify-between p-3 bg-stone-50 dark:bg-stone-800 rounded-xl">
+                        {editId === w.id ? (
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 min-w-0">
+                            <input
+                              type="text"
+                              value={editName}
+                              onChange={(e) => setEditName(e.target.value)}
+                              className="flex-1 rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-1.5 text-sm bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
+                            />
+                            <select
+                              value={editType}
+                              onChange={(e) => setEditType(e.target.value as any)}
+                              className="rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-1.5 text-sm bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
+                            >
+                              <option value="xa">{t("adminUnits.types.xa")}</option>
+                              <option value="phuong">{t("adminUnits.types.phuong")}</option>
+                              <option value="thi-tran">{t("adminUnits.types.thiTran")}</option>
+                            </select>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                onClick={handleSaveEdit}
+                                disabled={isPending || !editName.trim()}
+                                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg bg-green-100 text-green-700 hover:bg-green-200 transition-colors"
+                              >
+                                <Check className="size-4" />
+                              </button>
+                              <button
+                                onClick={() => setEditId(null)}
+                                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors"
+                              >
+                                <X className="size-4" />
+                              </button>
+                            </div>
                           </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
-
-                  {addProvince === prov.id ? (
-                    <div className="flex items-center gap-2 px-8 py-2">
-                      <input
-                        placeholder={t("adminUnits.namePlaceholder")}
-                        value={newName}
-                        onChange={(e) => setNewName(e.target.value)}
-                        className="flex-1 rounded border border-stone-300 px-2 py-1 text-sm"
-                      />
-                      <input
-                        placeholder={t("adminUnits.codePlaceholder")}
-                        value={newCode}
-                        onChange={(e) => setNewCode(e.target.value)}
-                        className="w-36 rounded border border-stone-300 px-2 py-1 text-sm"
-                      />
-                      <select
-                        value={newType}
-                        onChange={(e) => setNewType(e.target.value as any)}
-                        className="rounded border border-stone-300 px-2 py-1 text-sm"
-                      >
-                        <option value="xa">{t("adminUnits.types.xa")}</option>
-                        <option value="phuong">{t("adminUnits.types.phuong")}</option>
-                        <option value="thi-tran">{t("adminUnits.types.thiTran")}</option>
-                      </select>
-                      <button onClick={() => handleAdd(prov.id)} disabled={isPending || !newName || !newCode} className="text-amber-600 hover:text-amber-800 disabled:opacity-40">
-                        <Check className="size-4" />
-                      </button>
-                      <button onClick={() => setAddProvince(null)} className="text-stone-400 hover:text-stone-600">
-                        <X className="size-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button onClick={() => setAddProvince(prov.id)} className="flex items-center gap-1 px-8 py-2 text-xs text-stone-400 hover:text-amber-600 w-full">
-                      <Plus className="size-3" /> {t("adminUnits.addCommune")}
-                    </button>
-                  )}
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              <div className={`size-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${
+                                w.type === "phuong" ? "bg-sky-600" :
+                                w.type === "thi-tran" || w.type === "thi_tran" ? "bg-amber-600" :
+                                "bg-stone-500"
+                              }`}>
+                                {w.type === "phuong" ? "P" : w.type === "thi-tran" || w.type === "thi_tran" ? "T" : "X"}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="font-medium text-stone-900 dark:text-stone-100 truncate">{w.name}</p>
+                                <p className="text-xs text-stone-500">{t(`adminUnits.types.${childTypeKey}`)} &middot; ID: {w.id}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                onClick={() => { setEditId(w.id); setEditName(w.name); setEditType(w.type as any); }}
+                                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+                                title={t("edit")}
+                              >
+                                <PencilSimple className="size-4" />
+                              </button>
+                              <button
+                                onClick={() => handleDelete(w.id)}
+                                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 transition-colors"
+                                title={t("delete")}
+                              >
+                                <Trash className="size-4" />
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+
+                {addProvince === prov.id && (
+                  <div className="space-y-3 pt-2 border-t border-stone-200 dark:border-stone-700">
+                    <input
+                      type="text"
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      placeholder={t("adminUnits.namePlaceholder")}
+                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    />
+                    <input
+                      type="text"
+                      value={newCode}
+                      onChange={(e) => setNewCode(e.target.value)}
+                      placeholder={t("adminUnits.codePlaceholder")}
+                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    />
+                    <select
+                      value={newType}
+                      onChange={(e) => setNewType(e.target.value as "xa" | "phuong" | "thi-tran")}
+                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    >
+                      <option value="xa">{t("adminUnits.types.xa")}</option>
+                      <option value="phuong">{t("adminUnits.types.phuong")}</option>
+                      <option value="thi-tran">{t("adminUnits.types.thiTran")}</option>
+                    </select>
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => setAddProvince(null)}
+                        className="px-4 py-2 rounded-lg text-stone-600 hover:text-stone-800 dark:text-stone-300 dark:hover:text-stone-100 text-sm font-medium"
+                      >
+                        {t("cancel")}
+                      </button>
+                      <button
+                        onClick={() => handleAdd(prov.id)}
+                        disabled={!newName.trim()}
+                        className="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 disabled:opacity-50 transition-colors"
+                      >
+                        {t("save")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

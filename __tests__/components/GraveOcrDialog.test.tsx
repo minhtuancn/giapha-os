@@ -96,11 +96,14 @@ describe("GraveOcrDialog", () => {
     fireEvent.change(screen.getByLabelText("existingPhoto"), { target: { value: "photo-1" } });
     fireEvent.click(screen.getByRole("button", { name: "scan" }));
 
-    await waitFor(() => expect(global.fetch).toHaveBeenLastCalledWith("/api/v1/graves/ocr", expect.objectContaining({
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ gravePhotoId: "photo-1" }),
-    })));
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalled();
+      const lastCall = (global.fetch as jest.Mock).mock.lastCall;
+      expect(lastCall[0]).toBe("/api/v1/graves/ocr");
+      expect(lastCall[1].method).toBe("POST");
+      expect(JSON.parse(lastCall[1].body)).toEqual({ gravePhotoId: "photo-1" });
+      expect(lastCall[1].headers.get("content-type")).toBe("application/json");
+    });
   });
 
   it("renders OCR text and editable suggestions without applying them", async () => {

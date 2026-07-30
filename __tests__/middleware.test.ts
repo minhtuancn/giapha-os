@@ -182,7 +182,7 @@ describe("proxy.ts", () => {
 
     test("redirects to login when account inactive", async () => {
       mockJwtVerify.mockResolvedValue({
-        payload: { sub: "u1", email: "a@b.com" },
+        payload: { sub: "u1", email: "a@b.com", is_active: false },
       });
       mockDbFrom.mockReturnValue({
         select: jest.fn().mockReturnValue({
@@ -203,7 +203,7 @@ describe("proxy.ts", () => {
 
     test("redirects to login when account suspended", async () => {
       mockJwtVerify.mockResolvedValue({
-        payload: { sub: "u1", email: "a@b.com" },
+        payload: { sub: "u1", email: "a@b.com", account_status: "suspended" },
       });
       mockDbFrom.mockReturnValue({
         select: jest.fn().mockReturnValue({

@@ -92,12 +92,15 @@ describe("GraveSection OCR access", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "applyPersonDraft" }));
 
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledWith("/api/v1/persons/person-1", {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ full_name: "Nguyễn Văn An" }),
-    }));
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalled();
+      const lastCall = (global.fetch as jest.Mock).mock.lastCall;
+      expect(lastCall[0]).toBe("/api/v1/persons/person-1");
+      expect(lastCall[1].method).toBe("PATCH");
+      expect(lastCall[1].credentials).toBe("same-origin");
+      expect(JSON.parse(lastCall[1].body)).toEqual({ full_name: "Nguyễn Văn An" });
+      expect(lastCall[1].headers.get("content-type")).toBe("application/json");
+    });
     expect(upsertGraveRecord).not.toHaveBeenCalled();
   });
 });

@@ -11,14 +11,14 @@ export default async function AdminUnitsPage() {
 
   const db = getDb();
 
-  const [{ data: provinces }, { data: communes }] = await Promise.all([
+  const [{ data: provinces }, { data: wards }] = await Promise.all([
     db.from("provinces").select("id, name, code").order("name", { ascending: true }).execute(),
-    db.from("communes").select("id, province_id, name, code, type").order("name", { ascending: true }).execute(),
+    db.from("wards").select("id, province_id, name, code, type").order("name", { ascending: true }).execute(),
   ]);
 
   const countMap: Record<number, number> = {};
-  for (const c of (communes ?? [])) {
-    const pid = (c as any).province_id;
+  for (const w of (wards ?? [])) {
+    const pid = (w as any).province_id;
     countMap[pid] = (countMap[pid] ?? 0) + 1;
   }
 
@@ -26,7 +26,7 @@ export default async function AdminUnitsPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <AdminUnitsClient
         provinces={(provinces ?? []) as any[]}
-        communes={(communes ?? []) as any[]}
+        wards={(wards ?? []) as any[]}
         countMap={countMap}
       />
     </div>

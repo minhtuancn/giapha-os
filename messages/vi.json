@@ -32,15 +32,15 @@
   },
   "admin": {
     "adminUnits": {
-      "addCommune": "Thêm đơn vị",
+      "addWard": "Thêm đơn vị",
       "codePlaceholder": "Mã đơn vị",
-      "communeCount": "{count} đơn vị",
+      "wardCount": "{count} đơn vị",
       "confirmDelete": "Bạn có chắc muốn xóa đơn vị này?",
       "importError": "Không thể nhập dữ liệu đơn vị hành chính.",
       "importFromApi": "Nhập từ API",
       "importSuccess": "Đã nhập {count} đơn vị hành chính.",
       "namePlaceholder": "Tên đơn vị",
-      "summary": "Quản lý xã, phường và thị trấn",
+      "summary": "Quản lý xã và phường",
       "title": "Đơn vị hành chính",
       "types": {
         "phuong": "Phường",

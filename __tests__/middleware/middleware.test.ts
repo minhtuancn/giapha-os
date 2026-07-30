@@ -52,7 +52,7 @@ function makeRequest(
   }
 
   return {
-    nextUrl: { pathname },
+    nextUrl: url,
     url: url.toString(),
     headers: {
       get: (name: string) => headers[name.toLowerCase()] ?? null,

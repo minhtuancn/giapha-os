@@ -12,7 +12,7 @@ async function requireAdmin() {
   return profile;
 }
 
-export async function addCommune(
+export async function addWard(
   provinceId: number,
   name: string,
   code: string,
@@ -23,15 +23,15 @@ export async function addCommune(
   const id = provinceId * 100000 + Math.floor(Math.random() * 9000 + 1000);
 
   const { error } = await db
-    .from("communes")
+    .from("wards")
     .insert({ id, province_id: provinceId, name: name.trim(), code: code.trim(), type })
     .execute();
 
   if (error) throw new Error(error);
-  revalidateTag(`communes-province-${provinceId}`, { expire: 0 });
+  revalidateTag(`wards-province-${provinceId}`, { expire: 0 });
 }
 
-export async function updateCommune(
+export async function updateWard(
   id: number,
   name: string,
   type: "xa" | "phuong" | "thi-tran",
@@ -40,42 +40,42 @@ export async function updateCommune(
   const db = getDb();
 
   const { data: existing } = await db
-    .from("communes")
+    .from("wards")
     .select("province_id")
     .eq("id", id)
     .single();
 
   const { error } = await db
-    .from("communes")
+    .from("wards")
     .update({ name: name.trim(), type })
     .eq("id", id)
     .execute();
 
   if (error) throw new Error(error);
   if (existing?.province_id) {
-    revalidateTag(`communes-province-${existing.province_id}`, { expire: 0 });
+    revalidateTag(`wards-province-${existing.province_id}`, { expire: 0 });
   }
 }
 
-export async function deleteCommune(id: number) {
+export async function deleteWard(id: number) {
   await requireAdmin();
   const db = getDb();
 
   const { data: existing } = await db
-    .from("communes")
+    .from("wards")
     .select("province_id")
     .eq("id", id)
     .single();
 
   const { error } = await db
-    .from("communes")
+    .from("wards")
     .delete()
     .eq("id", id)
     .execute();
 
   if (error) throw new Error(error);
   if (existing?.province_id) {
-    revalidateTag(`communes-province-${existing.province_id}`, { expire: 0 });
+    revalidateTag(`wards-province-${existing.province_id}`, { expire: 0 });
   }
 }
 
@@ -123,11 +123,11 @@ export async function importFromAPI(): Promise<{ imported: number; error?: strin
       }));
 
       for (let i = 0; i < rows.length; i += 500) {
-        await db.from("communes").upsert(rows.slice(i, i + 500)).execute();
+        await db.from("wards").upsert(rows.slice(i, i + 500)).execute();
       }
 
       imported += rows.length;
-      revalidateTag(`communes-province-${prov.code}`, { expire: 0 });
+      revalidateTag(`wards-province-${prov.code}`, { expire: 0 });
     }
 
     revalidateTag("provinces-all", { expire: 0 });

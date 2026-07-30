@@ -14,6 +14,9 @@ import { makeRequest, makeMockDb } from '../../utils';
 jest.mock('@/lib/auth', () => ({
   getAuth: jest.fn(),
 }));
+jest.mock('@/lib/auth/local-auth', () => ({
+  generateAccessToken: jest.fn().mockResolvedValue('access-123'),
+}));
 jest.mock('@/lib/db', () => ({
   getDb: jest.fn(),
 }));

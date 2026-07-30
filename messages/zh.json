@@ -32,15 +32,15 @@
   },
   "admin": {
     "adminUnits": {
-      "addCommune": "添加乡/坊/镇",
+      "addWard": "添加乡/坊",
       "codePlaceholder": "行政代码",
-      "communeCount": "{count} 个乡/坊/镇",
+      "wardCount": "{count} 个乡/坊",
       "confirmDelete": "确定要删除此行政单位吗？",
       "importError": "导入失败：{error}",
       "importFromApi": "从 API 导入",
       "importSuccess": "已成功导入 {count} 个行政单位。",
       "namePlaceholder": "名称",
-      "summary": "{provinces} 个省/直辖市，{communes} 个乡/坊/镇",
+      "summary": "{provinces} 个省/直辖市，{wards} 个乡/坊",
       "title": "行政单位管理",
       "types": {
         "phuong": "坊",

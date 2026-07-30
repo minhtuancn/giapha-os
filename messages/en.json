@@ -32,15 +32,15 @@
   },
   "admin": {
     "adminUnits": {
-      "addCommune": "Add commune",
+      "addWard": "Add ward",
       "codePlaceholder": "Code",
-      "communeCount": "{count} communes",
-      "confirmDelete": "Delete this commune?",
+      "wardCount": "{count} wards",
+      "confirmDelete": "Delete this ward?",
       "importError": "Import failed: {error}",
       "importFromApi": "Import from API",
-      "importSuccess": "Imported {count} communes successfully.",
-      "namePlaceholder": "Commune name",
-      "summary": "{provinces} provinces · {communes} communes",
+      "importSuccess": "Imported {count} wards successfully.",
+      "namePlaceholder": "Ward name",
+      "summary": "{provinces} provinces · {wards} wards",
       "title": "Administrative units",
       "types": {
         "phuong": "Ward",

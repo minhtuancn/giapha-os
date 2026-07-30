@@ -204,4 +204,25 @@ button, a, select { cursor: pointer; }
   .tree-scroll-container { overflow: visible !important; max-height: none !important; transform: none !important; }
   main { padding: 0 !important; margin: 0 !important; }
   @page { margin: 1cm; size: A4 landscape; }
+}/* Clean Export Styles */
+@media print {
+  .no-export, .app-header, .app-sidebar, nav, button.btn, button.btn-primary, [role="dialog"], #view-toggle-container, .zoom-controls {
+    display: none !important;
+  }
+  body { background: white !important; }
+  .export-root { margin: 0; padding: 0; }
+}
+
+/* Equivalent rules for html-to-image which adds .exporting class to container */
+.exporting .no-export,
+.exporting button,
+.exporting #view-toggle-container,
+.exporting .zoom-controls {
+  display: none !important;
+}
+
+.exporting {
+  background: white !important;
+  border: none !important;
+  box-shadow: none !important;
 }

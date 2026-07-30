@@ -5,6 +5,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import Script from "next/script";
 import config from "./config";
 import ThemeProvider from "@/components/ThemeProvider";
+import AppShell from "@/components/AppShell";
 import "./globals.css";
 
 const inter = Inter({
@@ -79,7 +80,9 @@ export default async function RootLayout({
         className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} font-sans antialiased relative dark:bg-stone-900 dark:text-stone-100`}
       >
         <ThemeProvider>
-            <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>
+            <NextIntlClientProvider locale={locale} messages={messages}>
+              <AppShell>{children}</AppShell>
+            </NextIntlClientProvider>
           </ThemeProvider>
       </body>
     </html>

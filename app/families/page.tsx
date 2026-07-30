@@ -5,7 +5,6 @@ import {PlusCircle, UsersThree, Crown} from "@phosphor-icons/react/ssr"
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import PublicHeader from '@/components/PublicHeader'
 import config from '@/app/config'
 
 const ROLE_COLORS: Record<FamilyMemberRole, string> = {
@@ -64,7 +63,6 @@ export default async function MyFamiliesPage() {
 
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-stone-900">
-      <PublicHeader siteName={config.siteName} />
       <main className="p-6 sm:p-8">
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between mb-8">

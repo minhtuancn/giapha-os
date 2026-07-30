@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { toJpeg, toPng, toSvg } from "html-to-image";
-import jsPDF from "jspdf";
 import {
   Warning,
   Database,
@@ -107,22 +106,10 @@ export default function ExportButton() {
         a.click();
         document.body.removeChild(a);
       } else if (format === "pdf") {
-        const imgData = await toJpeg(element, {
-          ...exportOptions,
-          quality: 0.95,
-        });
-
-        // Get the actual width and height of the element to calculate PDF dimensions
-        const width = element.scrollWidth;
-        const height = element.scrollHeight;
-
-        const pdf = new jsPDF({
-          orientation: width > height ? "landscape" : "portrait",
-          unit: "px",
-          format: [width, height],
-        });
-        pdf.addImage(imgData, "JPEG", 0, 0, width, height);
-        pdf.save(`giapha-sodo-${new Date().toISOString().split("T")[0]}.pdf`);
+        // Use browser print dialog for high-quality, searchable PDFs (CSS print rules handle styling)
+        setTimeout(() => {
+          window.print();
+        }, 100);
       }
     } catch (err) {
       console.error("Export error:", err);

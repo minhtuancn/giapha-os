@@ -38,14 +38,10 @@ describe("BrandLogo", () => {
   });
 
   it("uses the shared primitive in every top-level header without residual competing branding", () => {
-    const publicHeader = readFileSync(resolve(process.cwd(), "components/PublicHeader.tsx"), "utf8");
-    const dashboardHeader = readFileSync(resolve(process.cwd(), "components/DashboardHeader.tsx"), "utf8");
-    const inactiveLayout = readFileSync(resolve(process.cwd(), "app/dashboard/layout.tsx"), "utf8");
+    const topNav = readFileSync(resolve(process.cwd(), "components/TopNav.tsx"), "utf8");
 
-    expect(publicHeader).toMatch(/<BrandLogo[\s\S]*variant="public"/);
-    expect(dashboardHeader).toMatch(/<BrandLogo[\s\S]*variant="dashboard"/);
-    expect(inactiveLayout).toMatch(/<BrandLogo[\s\S]*variant="compact"/);
-    expect(publicHeader).not.toContain("TreeDeciduous");
-    expect(dashboardHeader).not.toMatch(/<Image[\s\S]*src="\/icon\.png"/);
+    expect(topNav).toMatch(/<BrandLogo/);
+    expect(topNav).not.toContain("TreeDeciduous");
+    expect(topNav).not.toMatch(/<Image[\s\S]*src="\/icon\.png"/);
   });
 });

@@ -1,5 +1,4 @@
 import BrandLogo from "@/components/BrandLogo";
-import DashboardHeader from "@/components/DashboardHeader";
 import Footer from "@/components/Footer";
 import ImpersonationBanner from "@/components/ImpersonationBanner";
 import LogoutButton from "@/components/LogoutButton";
@@ -25,7 +24,7 @@ export default async function DashboardLayout({
 
   if (!profile?.is_active) {
     return (
-      <div className="min-h-screen bg-stone-50 dark:bg-stone-900 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+      <div className="flex-1 flex flex-col bg-stone-50 dark:bg-stone-900 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
         <header className="sticky top-0 z-30 glass-panel transition-all duration-300">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -71,9 +70,8 @@ export default async function DashboardLayout({
 
   return (
     <UserProvider user={user} profile={profile}>
-      <div className="min-h-screen bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+      <div className="flex-1 flex flex-col bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
         <ImpersonationBanner />
-        <DashboardHeader />
         {children}
         <Footer
           className="mt-auto bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-700"

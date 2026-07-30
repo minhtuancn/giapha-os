@@ -38,17 +38,16 @@ describe("header accessibility", () => {
   });
 
   it("keeps dashboard controls in the overflow menu through the 640px breakpoint", () => {
-    const header = readFileSync(resolve(process.cwd(), "components/DashboardHeader.tsx"), "utf8");
+    const topNav = readFileSync(resolve(process.cwd(), "components/TopNav.tsx"), "utf8");
     const overflow = readFileSync(resolve(process.cwd(), "components/DashboardOverflowMenu.tsx"), "utf8");
-    const publicHeader = readFileSync(resolve(process.cwd(), "components/PublicHeader.tsx"), "utf8");
 
     expect(overflow).toContain('data-testid="dashboard-header-overflow"');
     expect(overflow).toContain("lg:hidden");
-    expect(header).toContain("hidden min-w-0");
-    expect(header).toContain("lg:flex");
-    expect(header).not.toContain("sm:flex");
-    expect(header).toContain("GlobalSearch");
-    expect(header).toContain("AdvancedSearch");
+    expect(topNav).toContain("hidden min-w-0");
+    expect(topNav).toContain("lg:flex");
+    expect(topNav).not.toContain("sm:flex");
+    expect(topNav).toContain("GlobalSearch");
+    expect(topNav).toContain("AdvancedSearch");
     expect(header).toContain("LanguageSwitcher");
     expect(publicHeader).toContain("<LanguageSwitcher />");
   });

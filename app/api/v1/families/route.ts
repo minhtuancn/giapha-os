@@ -18,6 +18,27 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
+  const url = new URL(request.url);
+  const isDemo = url.searchParams.get("is_demo") === "true";
+  
+  if (isDemo) {
+    try {
+      const db = getDb();
+      const { data: demoFamilies, error } = await db
+        .from("families")
+        .select("*")
+        .eq("is_demo", true)
+        .limit(10)
+        .execute();
+      
+      if (error) throw new Error(error);
+      return jsonResponse(request, { families: demoFamilies || [] });
+    } catch (err) {
+      console.error("Error fetching demo families:", err);
+      return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
+    }
+  }
+
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);

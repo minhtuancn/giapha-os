@@ -26,6 +26,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 function CollapsibleSection({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -73,6 +74,7 @@ export default function MemberForm({
   const storage = getClientStorage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isMobile = useMediaQuery("(max-width: 767px)");
 
   // ── Family scoping ─────────────────────────────────────────────────────────
   /** Locally tracked family ID for the API `x-family-id` header scope */
@@ -459,7 +461,7 @@ export default function MemberForm({
     "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
+    <form id="member-form" onSubmit={handleSubmit} className="space-y-6 sm:space-y-8 pb-24 md:pb-0">
       {/* Family Scope Selector — shown when user has access to multiple families */}
       {userFamilies.length > 1 && (
         <motion.div
@@ -1427,21 +1429,49 @@ export default function MemberForm({
         transition={{ delay: 0.2 }}
         className="flex justify-end gap-3 sm:gap-4 pt-6"
       >
-        <button
-          type="button"
-          onClick={() => (onCancel ? onCancel() : router.back())}
-          className="btn"
-        >
-          {t("cancel")}
-        </button>
-        <button type="submit" disabled={loading} className="btn-primary">
-          {loading && <CircleNotch className="size-4 animate-spin" />}
-          {loading
-            ? t("saving")
-            : isEditing
-              ? t("saveChanges")
-              : t("addMember")}
-        </button>
+        {isMobile ? (
+          <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-t border-stone-200 dark:border-stone-700 px-4 py-3 pb-[env(safe-area-inset-bottom)] flex gap-2 shadow-lg">
+            <button
+              type="button"
+              onClick={() => (onCancel ? onCancel() : router.back())}
+              disabled={loading}
+              className="flex-1 min-h-11 px-4 py-2.5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 rounded-xl font-medium hover:bg-stone-200 dark:hover:bg-stone-700 disabled:opacity-50 transition-colors"
+            >
+              {t("cancel")}
+            </button>
+            <button
+              type="submit"
+              form="member-form"
+              disabled={loading}
+              className="flex-1 min-h-11 px-4 py-2.5 bg-amber-600 text-white rounded-xl font-semibold hover:bg-amber-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+            >
+              {loading && <CircleNotch className="size-4 animate-spin" />}
+              {loading
+                ? t("saving")
+                : isEditing
+                  ? t("saveChanges")
+                  : t("addMember")}
+            </button>
+          </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => (onCancel ? onCancel() : router.back())}
+              className="btn"
+            >
+              {t("cancel")}
+            </button>
+            <button type="submit" disabled={loading} className="btn-primary">
+              {loading && <CircleNotch className="size-4 animate-spin" />}
+              {loading
+                ? t("saving")
+                : isEditing
+                  ? t("saveChanges")
+                  : t("addMember")}
+            </button>
+          </>
+        )}
       </motion.div>
     </form>
   );

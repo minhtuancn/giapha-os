@@ -2512,15 +2512,15 @@
     "familyData": "正在加载家谱数据..."
   },
   "locationPicker": {
-    "communeAria": "乡 / 坊",
-    "communeType": {
-      "phuong": "坊",
-      "thi-tran": "市镇",
-      "xa": "乡"
-    },
     "provinceAria": "省 / 城市",
-    "selectCommune": "选择乡或坊",
-    "selectProvince": "选择省或城市"
+    "selectProvince": "选择省或城市",
+    "wardAria": "乡 / 坊",
+    "selectWard": "选择乡或坊",
+    "wardType": {
+      "phuong": "坊",
+      "thi_tran": "市镇",
+      "xa": "乡"
+    }
   },
   "map": {
     "allMembersLocated": "所有成员均已有位置",

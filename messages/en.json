@@ -2512,15 +2512,15 @@
     "familyData": "Loading family data..."
   },
   "locationPicker": {
-    "communeAria": "Commune / ward",
-    "communeType": {
-      "phuong": "Ward",
-      "thi-tran": "Township",
-      "xa": "Commune"
-    },
     "provinceAria": "Province / city",
-    "selectCommune": "Select a commune or ward",
-    "selectProvince": "Select a province or city"
+    "selectProvince": "Select a province or city",
+    "wardAria": "Commune / ward",
+    "selectWard": "Select a commune or ward",
+    "wardType": {
+      "phuong": "Ward",
+      "thi_tran": "Township",
+      "xa": "Commune"
+    }
   },
   "map": {
     "allMembersLocated": "All members have a location",

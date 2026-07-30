@@ -57,7 +57,8 @@
     "server-only": "^0.0.1",
     "sharp": "^0.34.5",
     "swagger-ui-react": "^5.32.11",
-    "tesseract.js": "^7.0.0"
+    "tesseract.js": "^7.0.0",
+    "vietnam-address-data": "^1.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",

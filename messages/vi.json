@@ -2512,15 +2512,15 @@
     "familyData": "Đang tải dữ liệu gia phả..."
   },
   "locationPicker": {
-    "communeAria": "Xã/Phường",
-    "communeType": {
-      "phuong": "Phường",
-      "thi-tran": "Thị trấn",
-      "xa": "Xã"
-    },
     "provinceAria": "Tỉnh/Thành phố",
-    "selectCommune": "Chọn xã/phường",
-    "selectProvince": "Chọn tỉnh/thành phố"
+    "selectProvince": "Chọn tỉnh/thành phố",
+    "wardAria": "Xã/Phường",
+    "selectWard": "Chọn xã/phường",
+    "wardType": {
+      "phuong": "Phường",
+      "thi_tran": "Thị trấn",
+      "xa": "Xã"
+    }
   },
   "map": {
     "allMembersLocated": "Tất cả thành viên đã có vị trí",

@@ -1,36 +1,36 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import type { Province, Commune } from '@/types'
+import type { Province, Ward } from '@/types'
 import { useTranslations } from 'next-intl'
 import { customFetch } from "@/utils/api/fetch";
 
 export interface LocationPickerProps {
-  label?:     string
+  label?: string
   provinceId: number | null
-  communeId:  number | null
-  onChange:   (value: { provinceId: number | null; communeId: number | null }) => void
-  disabled?:  boolean
+  wardId: number | null
+  onChange: (value: { provinceId: number | null; wardId: number | null }) => void
+  disabled?: boolean
   className?: string
 }
 
 export default function LocationPicker({
   label,
   provinceId,
-  communeId,
+  wardId,
   onChange,
   disabled = false,
   className = '',
 }: LocationPickerProps) {
   const t = useTranslations('locationPicker')
   const [provinces, setProvinces] = useState<Province[]>([])
-  const [communes, setCommunes] = useState<Commune[]>([])
-  const [communeFetchId, setCommuneFetchId] = useState<number | null>(provinceId)
+  const [wards, setWards] = useState<Ward[]>([])
+  const [wardFetchId, setWardFetchId] = useState<number | null>(provinceId)
   const [loadingProvince, setLoadingProvince] = useState(true)
-  const [loadingCommune, setLoadingCommune] = useState(false)
+  const [loadingWard, setLoadingWard] = useState(false)
 
   useEffect(() => {
-    setCommuneFetchId(provinceId)
+    setWardFetchId(provinceId)
   }, [provinceId])
 
   useEffect(() => {
@@ -44,30 +44,30 @@ export default function LocationPicker({
   }, [])
 
   useEffect(() => {
-    if (!communeFetchId) {
-      setCommunes([])
+    if (!wardFetchId) {
+      setWards([])
       return
     }
-    setLoadingCommune(true)
-    customFetch(`/api/v1/communes?province_id=${communeFetchId}`)
+    setLoadingWard(true)
+    customFetch(`/api/v1/wards?province_id=${wardFetchId}`)
       .then(res => res.json())
       .then(data => {
-        setCommunes(data)
-        setLoadingCommune(false)
+        setWards(data)
+        setLoadingWard(false)
       })
-      .catch(() => setLoadingCommune(false))
-  }, [communeFetchId])
+      .catch(() => setLoadingWard(false))
+  }, [wardFetchId])
 
   const handleProvinceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value
     const newProvinceId = val ? Number(val) : null
-    setCommuneFetchId(newProvinceId)
-    onChange({ provinceId: newProvinceId, communeId: null })
+    setWardFetchId(newProvinceId)
+    onChange({ provinceId: newProvinceId, wardId: null })
   }
 
-  const handleCommuneChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleWardChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value
-    onChange({ provinceId, communeId: val ? Number(val) : null })
+    onChange({ provinceId, wardId: val ? Number(val) : null })
   }
 
   return (
@@ -85,20 +85,20 @@ export default function LocationPicker({
         ))}
       </select>
       <select
-        aria-label={t('communeAria')}
-        value={communeId ?? ''}
-        onChange={handleCommuneChange}
-        disabled={disabled || loadingCommune || !provinceId}
+        aria-label={t('wardAria')}
+        value={wardId ?? ''}
+        onChange={handleWardChange}
+        disabled={disabled || loadingWard || !provinceId}
       >
-        <option value="">{t('selectCommune')}</option>
-        {communes.map(c => (
-          <option key={c.id} value={c.id}>
-            {t(`communeType.${c.type}`) + ' — ' + c.name}
+        <option value="">{t('selectWard')}</option>
+        {wards.map(w => (
+          <option key={w.id} value={w.id}>
+            {t(`wardType.${w.type}`) + ' — ' + w.name}
           </option>
         ))}
       </select>
-      {communes.map(c => (
-        <span key={c.id} className="sr-only">{c.name}</span>
+      {wards.map(w => (
+        <span key={w.id} className="sr-only">{w.name}</span>
       ))}
     </fieldset>
   )

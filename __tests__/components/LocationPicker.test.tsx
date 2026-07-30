@@ -11,7 +11,7 @@ const MOCK_PROVINCES = [
   { id: 79, name: "Hồ Chí Minh", code: "ho-chi-minh" },
 ];
 
-const MOCK_COMMUNES_HN = [
+const MOCK_WARDS_HN = [
   { id: 10001, province_id: 1, name: "Phường Hoàn Kiếm", code: "hoan-kiem", type: "phuong" },
   { id: 10003, province_id: 1, name: "Xã Đông Anh",       code: "dong-anh",  type: "xa"     },
 ];
@@ -25,10 +25,10 @@ beforeEach(() => {
         json: () => Promise.resolve(MOCK_PROVINCES),
       } as Response);
     }
-    if (url.includes("/api/v1/communes")) {
+    if (url.includes("/api/v1/wards")) {
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve(MOCK_COMMUNES_HN),
+        json: () => Promise.resolve(MOCK_WARDS_HN),
       } as Response);
     }
     return Promise.reject(new Error(`Unexpected URL: ${url}`));
@@ -50,7 +50,7 @@ describe("LocationPicker", () => {
     render(
       <LocationPicker
         provinceId={null}
-        communeId={null}
+        wardId={null}
         onChange={jest.fn()}
       />,
     );
@@ -63,7 +63,7 @@ describe("LocationPicker", () => {
       <LocationPicker
         label="Nơi sinh"
         provinceId={null}
-        communeId={null}
+        wardId={null}
         onChange={jest.fn()}
       />,
     );
@@ -75,7 +75,7 @@ describe("LocationPicker", () => {
     render(
       <LocationPicker
         provinceId={null}
-        communeId={null}
+        wardId={null}
         onChange={jest.fn()}
       />,
     );
@@ -85,12 +85,12 @@ describe("LocationPicker", () => {
     });
   });
 
-  it("fetches communes when a province is selected", async () => {
+  it("fetches wards when a province is selected", async () => {
     const onChange = jest.fn();
     render(
       <LocationPicker
         provinceId={null}
-        communeId={null}
+        wardId={null}
         onChange={onChange}
       />,
     );
@@ -99,20 +99,20 @@ describe("LocationPicker", () => {
     const provinceSelect = screen.getByRole("combobox", { name: /tỉnh/i });
     fireEvent.change(provinceSelect, { target: { value: "1" } });
 
-    expect(onChange).toHaveBeenCalledWith({ provinceId: 1, communeId: null });
+    expect(onChange).toHaveBeenCalledWith({ provinceId: 1, wardId: null });
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/api/v1/communes?province_id=1"),
+        expect.stringContaining("/api/v1/wards?province_id=1"),
         expect.anything()
       );
     });
   });
 
-  it("loads communes after province selection", async () => {
+  it("loads wards after province selection", async () => {
     render(
       <LocationPicker
         provinceId={1}
-        communeId={null}
+        wardId={null}
         onChange={jest.fn()}
       />,
     );
@@ -122,11 +122,11 @@ describe("LocationPicker", () => {
     });
   });
 
-  it("shows commune type prefix in dropdown", async () => {
+  it("shows ward type prefix in dropdown", async () => {
     render(
       <LocationPicker
         provinceId={1}
-        communeId={null}
+        wardId={null}
         onChange={jest.fn()}
       />,
     );
@@ -136,37 +136,19 @@ describe("LocationPicker", () => {
     });
   });
 
-  it("calls onChange with commune id when commune is selected", async () => {
+  it("calls onChange with ward id when ward is selected", async () => {
     const onChange = jest.fn();
     render(
       <LocationPicker
         provinceId={1}
-        communeId={null}
+        wardId={null}
         onChange={onChange}
       />,
     );
     await waitFor(() => screen.getByText("Phường Hoàn Kiếm"));
 
-    const communeSelect = screen.getByRole("combobox", { name: /xã\/phường/i });
-    fireEvent.change(communeSelect, { target: { value: "10001" } });
-
-    expect(onChange).toHaveBeenCalledWith({ provinceId: 1, communeId: 10001 });
-  });
-
-  it("resets commune select when province changes", async () => {
-    const onChange = jest.fn();
-    render(
-      <LocationPicker
-        provinceId={1}
-        communeId={10001}
-        onChange={onChange}
-      />,
-    );
-    await waitFor(() => screen.getByText("Phường Hoàn Kiếm"));
-
-    const provinceSelect = screen.getByRole("combobox", { name: /tỉnh/i });
-    fireEvent.change(provinceSelect, { target: { value: "79" } });
-
-    expect(onChange).toHaveBeenCalledWith({ provinceId: 79, communeId: null });
+    const wardSelect = screen.getByRole("combobox", { name: /xã\/phường/i });
+    fireEvent.change(wardSelect, { target: { value: "10001" } });
+    expect(onChange).toHaveBeenCalledWith({ provinceId: 1, wardId: 10001 });
   });
 });

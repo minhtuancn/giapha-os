@@ -50,7 +50,7 @@ const TABLE_TO_MODEL: Record<string, string> = {
   system_settings: "systemSettings",
   accounts: "account",
   provinces: "province",
-  communes:  "commune",
+  wards:  "ward",
   kinship_terms: "kinshipTerm",
   ocr_configs: "ocrConfig",
 };

@@ -149,12 +149,12 @@ export interface Province {
   code: string;
 }
 
-export interface Commune {
+export interface Ward {
   id:          number;
   province_id: number;
   name:        string;
   code:        string;
-  type:        'xa' | 'phuong' | 'thi-tran';
+  type:        'xa' | 'phuong' | 'thi_tran';
 }
 
 export type FamilyWithRole = Family & { my_role: FamilyMemberRole }

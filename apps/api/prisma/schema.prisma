@@ -109,14 +109,14 @@ model Person {
   place_of_birth        String?
   // Administrative unit linkage (Plan C)
   birth_province_id     Int?    @db.SmallInt
-  birth_commune_id      Int?
+  birth_ward_id         Int?
   residence_province_id Int?    @db.SmallInt
-  residence_commune_id  Int?
+  residence_ward_id     Int?
 
   birthProvince     Province? @relation("PersonBirthProvince", fields: [birth_province_id], references: [id])
-  birthCommune      Commune?  @relation("PersonBirthCommune", fields: [birth_commune_id], references: [id])
+  birthWard         Ward?     @relation("PersonBirthWard", fields: [birth_ward_id], references: [id])
   residenceProvince Province? @relation("PersonResidenceProvince", fields: [residence_province_id], references: [id])
-  residenceCommune  Commune?  @relation("PersonResidenceCommune", fields: [residence_commune_id], references: [id])
+  residenceWard     Ward?     @relation("PersonResidenceWard", fields: [residence_ward_id], references: [id])
 
   avatar_url String?
   note       String?
@@ -1023,7 +1023,7 @@ model Province {
   id       Int       @id @db.SmallInt
   name     String
   code     String    @unique
-  communes Commune[]
+  wards    Ward[]
 
   birthPersons     Person[] @relation("PersonBirthProvince")
   residencePersons Person[] @relation("PersonResidenceProvince")
@@ -1031,7 +1031,7 @@ model Province {
   @@map("provinces")
 }
 
-model Commune {
+model Ward {
   id         Int    @id
   provinceId Int    @map("province_id") @db.SmallInt
   name       String
@@ -1040,11 +1040,11 @@ model Commune {
 
   province Province @relation(fields: [provinceId], references: [id], onDelete: Cascade)
 
-  birthPersons     Person[] @relation("PersonBirthCommune")
-  residencePersons Person[] @relation("PersonResidenceCommune")
+  birthPersons     Person[] @relation("PersonBirthWard")
+  residencePersons Person[] @relation("PersonResidenceWard")
 
   @@index([provinceId])
-  @@map("communes")
+  @@map("wards")
 }
 
 // ============================================================================

@@ -16,18 +16,11 @@ export default async function AdminUnitsPage() {
     db.from("wards").select("id, province_id, name, code, type").order("name", { ascending: true }).execute(),
   ]);
 
-  const countMap: Record<number, number> = {};
-  for (const w of (wards ?? [])) {
-    const pid = (w as any).province_id;
-    countMap[pid] = (countMap[pid] ?? 0) + 1;
-  }
-
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <AdminUnitsClient
         provinces={(provinces ?? []) as any[]}
         wards={(wards ?? []) as any[]}
-        countMap={countMap}
       />
     </div>
   );

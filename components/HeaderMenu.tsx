@@ -1,16 +1,20 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, Graph, Gear, GearSix, ShieldCheck, StarFour, UserCircle, Images } from "@phosphor-icons/react";
+import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, Graph, Gear, GearSix, ShieldCheck, StarFour, UserCircle, Images, Moon, Sun, Robot } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import LogoutButton from "./LogoutButton";
 import { useUser } from "./UserProvider";
+import { useTheme } from "./ThemeProvider";
+import LanguageSwitcher from "./LanguageSwitcher";
+import FamilySelector from "./FamilySelector";
 
-export default function HeaderMenu() {
+export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void }) {
   const { user, isAdmin } = useUser();
+  const { theme, toggle } = useTheme();
   const t = useTranslations();
   const dashboardT = useTranslations("dashboardWorkflow");
   const userEmail = user?.email;
@@ -115,6 +119,13 @@ export default function HeaderMenu() {
               <p className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
                 {userEmail}
               </p>
+            </div>
+
+            <div className="px-2 py-2 border-b border-stone-100 dark:border-stone-700 sm:hidden">
+              <div className="px-2 py-1 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1">
+                {t("common.account")}
+              </div>
+              <FamilySelector />
             </div>
 
             <div className="py-1">
@@ -253,6 +264,35 @@ export default function HeaderMenu() {
                 <Info weight="duotone" className="size-4" />
                 {t("nav.about")}
               </Link>
+
+              <div className="border-t border-stone-100 dark:border-stone-700 my-1" data-testid="divider" />
+              <div className="px-2 py-1">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={toggle}
+                  aria-label={theme === "dark" ? t("common.lightMode") : t("common.darkMode")}
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
+                >
+                  {theme === "dark" ? <Sun weight="duotone" className="size-4" /> : <Moon weight="duotone" className="size-4" />}
+                  {theme === "dark" ? t("common.lightMode") : t("common.darkMode")}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onOpenAiChat();
+                    closeMenu();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-stone-700"
+                >
+                  <Robot weight="duotone" className="size-4" />
+                  {dashboardT("aiAssistant")}
+                </button>
+                <div className="px-2 py-1">
+                  <LanguageSwitcher />
+                </div>
+              </div>
 
               <LogoutButton />
             </div>

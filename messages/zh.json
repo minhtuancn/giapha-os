@@ -1019,9 +1019,6 @@
     "title": "择吉日",
     "zodiac": {
       "1": "鼠",
-      "10": "鸡",
-      "11": "狗",
-      "12": "猪",
       "2": "牛",
       "3": "虎",
       "4": "猫",
@@ -1029,7 +1026,10 @@
       "6": "蛇",
       "7": "马",
       "8": "羊",
-      "9": "猴"
+      "9": "猴",
+      "10": "鸡",
+      "11": "狗",
+      "12": "猪"
     },
     "zodiacCompatibilitySection": "生肖相合 / 相冲"
   },
@@ -1630,7 +1630,11 @@
     "visibilityMasked": "部分隐藏 — 隐藏姓名末尾（默认）",
     "visibilityPrivate": "私密 — 对访客完全隐藏",
     "visibilityPublic": "公开 — 显示完整姓名",
-    "year": "年"
+    "year": "年",
+    "filters": "筛选",
+    "activeFilters": "{count, plural, =1 {# 筛选} other {# 筛选}}",
+    "hideFilters": "隐藏筛选",
+    "showFilters": "显示筛选"
   },
   "dataManagement": {
     "allData": "全部数据",

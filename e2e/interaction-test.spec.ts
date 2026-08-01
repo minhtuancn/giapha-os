@@ -66,8 +66,14 @@ test.describe('Feature Interactions', () => {
     await page.goto('/dashboard');
     await page.waitForLoadState('networkidle');
 
-    // Find dark mode toggle
-    const darkToggle = page.locator('button[aria-label*="dark"], button[aria-label*="theme"], button:has(svg.lucide-moon), button:has(svg.lucide-sun)');
+    // Theme control is now inside HeaderMenu (profile dropdown)
+    const profileButton = page.getByRole('button', { name: /Tài khoản|Account|账户/i });
+    if (await profileButton.count() > 0) {
+      await profileButton.click();
+      await page.waitForTimeout(300);
+    }
+
+    const darkToggle = page.locator('button[aria-label="Chế độ tối"], button[aria-label="Dark mode"], button[aria-label="暗色模式"]');
     if (await darkToggle.count() > 0) {
       await darkToggle.first().click();
       await page.waitForTimeout(1000);
@@ -82,8 +88,14 @@ test.describe('Feature Interactions', () => {
     await page.goto('/dashboard');
     await page.waitForLoadState('networkidle');
 
-    // Find language selector
-    const langBtn = page.locator('button:has-text("Tiếng Việt"), button:has-text("VI"), [data-lang]');
+    // Language switcher is now inside HeaderMenu (profile dropdown)
+    const profileButton = page.getByRole('button', { name: /Tài khoản|Account|账户/i });
+    if (await profileButton.count() > 0) {
+      await profileButton.click();
+      await page.waitForTimeout(300);
+    }
+
+    const langBtn = page.locator('button:has-text("Tiếng Việt"), button:has-text("VI"), button:has-text("English"), button:has-text("中文"), button:has-text("漢字"), [data-lang]');
     if (await langBtn.count() > 0) {
       await langBtn.first().click();
       await page.waitForTimeout(1000);
@@ -136,12 +148,20 @@ test.describe('Feature Interactions', () => {
     }
   });
 
-  test('10. Responsive - mobile view', async ({ page }) => {
+  test('10. Responsive - mobile filters', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/dashboard/members');
+    await page.goto('/dashboard/members?family=ho-nguyen-viet-nam&view=list');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
-    await page.screenshot({ path: 'e2e/screenshots/int-10-mobile.png', fullPage: true });
-    console.log('Mobile view captured');
+
+    const advancedFilters = page.locator('[data-testid="advanced-filters"]');
+    await expect(advancedFilters).toHaveClass(/hidden/);
+
+    const filterToggle = page.locator('[aria-controls="member-advanced-filters"]');
+    await expect(filterToggle).toBeVisible();
+    await filterToggle.click();
+
+    await expect(advancedFilters).not.toHaveClass(/hidden/);
+    await page.screenshot({ path: 'e2e/screenshots/int-10-mobile-filters.png', fullPage: true });
+    console.log('Mobile filters expanded');
   });
 });

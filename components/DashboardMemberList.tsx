@@ -73,6 +73,7 @@ export default function DashboardMemberList({
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [groupByFamily, setGroupByFamily] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Sync filters to URL params
@@ -317,6 +318,13 @@ export default function DashboardMemberList({
     searchTerm !== "" || filterOption !== "all" || generationFilter !== "all" ||
     branchFilter !== "all" || birthYearMin !== "" || birthYearMax !== "";
 
+  const advancedFilterCount =
+    (filterOption !== "all" ? 1 : 0) +
+    (generationFilter !== "all" ? 1 : 0) +
+    (branchFilter !== "all" ? 1 : 0) +
+    (birthYearMin !== "" ? 1 : 0) +
+    (birthYearMax !== "" ? 1 : 0);
+
   // Build family groups: each "parent" (or root person) + their direct children
   const familyGroups = useMemo(() => {
     if (!groupByFamily) return null;
@@ -505,88 +513,114 @@ export default function DashboardMemberList({
 
           {/* Row 2: filters + sort */}
           <div className="flex flex-wrap gap-2 sm:gap-3 items-center">
-            {/* Filter by category */}
-            <div className="relative">
-              <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
-              <select
-                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
-                value={filterOption}
-                onChange={(e) => setFilterOption(e.target.value)}
-              >
-                <option value="all">{tCommon("all")}</option>
-                <option value="alive">{tStats("living")}</option>
-                <option value="deceased">{tMembers("isDeceased")}</option>
-                <option value="male">{tMembers("male")}</option>
-                <option value="female">{tMembers("female")}</option>
-                <option value="in_law_female">{tStats("daughterInLaw")}</option>
-                <option value="in_law_male">{tStats("sonInLaw")}</option>
-                <option value="first_child">{tStats("firstborn")}</option>
-              </select>
-              {chevronDown}
-            </div>
+            {/* Mobile Filters toggle */}
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((v) => !v)}
+              aria-expanded={filtersOpen}
+              aria-controls="member-advanced-filters"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 text-sm font-medium shadow-sm min-h-[44px] dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-300"
+            >
+              <Funnel weight="duotone" className="size-4" />
+              {filtersOpen ? t("hideFilters") : t("showFilters")}
+              {advancedFilterCount > 0 && (
+                <span className="ml-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full bg-teal-600 text-white text-[10px] font-bold">
+                  {advancedFilterCount}
+                </span>
+              )}
+            </button>
 
-            {/* Filter by generation */}
-            {generations.length > 0 && (
+            {/* Advanced filters — always visible on lg, toggle on mobile */}
+            <div
+              id="member-advanced-filters"
+              data-testid="advanced-filters"
+              className={`flex flex-wrap gap-2 sm:gap-3 items-center flex-1 ${
+                filtersOpen ? "flex" : "hidden"
+              } lg:flex`}
+            >
+              {/* Filter by category */}
               <div className="relative">
-                <UsersThree weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+                <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
                 <select
                   className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
-                  value={generationFilter}
-                  onChange={(e) => setGenerationFilter(e.target.value)}
+                  value={filterOption}
+                  onChange={(e) => setFilterOption(e.target.value)}
                 >
-                  <option value="all">{t("allGenerations")}</option>
-                  {generations.map((g) => (
-                    <option key={g} value={String(g)}>
-                      {t("generation", { value: g })}
-                    </option>
-                  ))}
+                  <option value="all">{tCommon("all")}</option>
+                  <option value="alive">{tStats("living")}</option>
+                  <option value="deceased">{tMembers("isDeceased")}</option>
+                  <option value="male">{tMembers("male")}</option>
+                  <option value="female">{tMembers("female")}</option>
+                  <option value="in_law_female">{tStats("daughterInLaw")}</option>
+                  <option value="in_law_male">{tStats("sonInLaw")}</option>
+                  <option value="first_child">{tStats("firstborn")}</option>
                 </select>
                 {chevronDown}
               </div>
-            )}
 
-            {/* Filter by branch */}
-            {branches.length > 0 && (
-              <div className="relative">
-                <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-teal-500 pointer-events-none" />
-                <select
-                  className="appearance-none bg-white/90 text-stone-700 w-full sm:w-44 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
-                  value={branchFilter}
-                  onChange={(e) => setBranchFilter(e.target.value)}
-                >
-                  <option value="all">{t("allBranches")}</option>
-                  <option value="none">{t("unassignedBranch")}</option>
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
-                </select>
-                {chevronDown}
+              {/* Filter by generation */}
+              {generations.length > 0 && (
+                <div className="relative">
+                  <UsersThree weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+                  <select
+                    className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
+                    value={generationFilter}
+                    onChange={(e) => setGenerationFilter(e.target.value)}
+                  >
+                    <option value="all">{t("allGenerations")}</option>
+                    {generations.map((g) => (
+                      <option key={g} value={String(g)}>
+                        {t("generation", { value: g })}
+                      </option>
+                    ))}
+                  </select>
+                  {chevronDown}
+                </div>
+              )}
+
+              {/* Filter by branch */}
+              {branches.length > 0 && (
+                <div className="relative">
+                  <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-teal-500 pointer-events-none" />
+                  <select
+                    className="appearance-none bg-white/90 text-stone-700 w-full sm:w-44 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
+                    value={branchFilter}
+                    onChange={(e) => setBranchFilter(e.target.value)}
+                  >
+                    <option value="all">{t("allBranches")}</option>
+                    <option value="none">{t("unassignedBranch")}</option>
+                    {branches.map((b) => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                  {chevronDown}
+                </div>
+              )}
+
+              {/* Filter by birth year range */}
+              <div className="flex items-center gap-1">
+                <input
+                  type="number"
+                  aria-label={t("birthYearFrom")}
+                  placeholder={t("birthYearStart")}
+                  min={1000}
+                  max={new Date().getFullYear()}
+                  className="bg-white/90 text-stone-700 w-24 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-sm transition-all dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80"
+                  value={birthYearMin}
+                  onChange={(e) => setBirthYearMin(e.target.value)}
+                />
+                <span className="text-stone-400 text-xs dark:text-stone-500">—</span>
+                <input
+                  type="number"
+                  aria-label={t("birthYearTo")}
+                  placeholder={t("to")}
+                  min={1000}
+                  max={new Date().getFullYear()}
+                  className="bg-white/90 text-stone-700 w-20 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-sm transition-all dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80"
+                  value={birthYearMax}
+                  onChange={(e) => setBirthYearMax(e.target.value)}
+                />
               </div>
-            )}
-
-            {/* Filter by birth year range */}
-            <div className="flex items-center gap-1">
-              <input
-                type="number"
-                aria-label={t("birthYearFrom")}
-                placeholder={t("birthYearStart")}
-                min={1000}
-                max={new Date().getFullYear()}
-                className="bg-white/90 text-stone-700 w-24 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-sm transition-all dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80"
-                value={birthYearMin}
-                onChange={(e) => setBirthYearMin(e.target.value)}
-              />
-              <span className="text-stone-400 text-xs dark:text-stone-500">—</span>
-              <input
-                type="number"
-                aria-label={t("birthYearTo")}
-                placeholder={t("to")}
-                min={1000}
-                max={new Date().getFullYear()}
-                className="bg-white/90 text-stone-700 w-20 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-sm transition-all dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80"
-                value={birthYearMax}
-                onChange={(e) => setBirthYearMax(e.target.value)}
-              />
             </div>
 
             {/* Sort */}

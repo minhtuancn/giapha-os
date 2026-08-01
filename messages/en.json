@@ -1019,9 +1019,6 @@
     "title": "Choose an auspicious day",
     "zodiac": {
       "1": "Rat",
-      "10": "Rooster",
-      "11": "Dog",
-      "12": "Pig",
       "2": "Ox",
       "3": "Tiger",
       "4": "Cat",
@@ -1029,7 +1026,10 @@
       "6": "Snake",
       "7": "Horse",
       "8": "Goat",
-      "9": "Monkey"
+      "9": "Monkey",
+      "10": "Rooster",
+      "11": "Dog",
+      "12": "Pig"
     },
     "zodiacCompatibilitySection": "Zodiac compatibility / conflict"
   },
@@ -1630,7 +1630,11 @@
     "visibilityMasked": "Masked — hide the end of the name (default)",
     "visibilityPrivate": "Private — hide completely from guests",
     "visibilityPublic": "Public — show full name",
-    "year": "Year"
+    "year": "Year",
+    "filters": "Filters",
+    "activeFilters": "{count, plural, =1 {# filter} other {# filters}}",
+    "hideFilters": "Hide filters",
+    "showFilters": "Show filters"
   },
   "dataManagement": {
     "allData": "All data",

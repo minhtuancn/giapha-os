@@ -1019,9 +1019,6 @@
     "title": "Chọn ngày tốt",
     "zodiac": {
       "1": "Tý",
-      "10": "Dậu",
-      "11": "Tuất",
-      "12": "Hợi",
       "2": "Sửu",
       "3": "Dần",
       "4": "Mão",
@@ -1029,7 +1026,10 @@
       "6": "Tỵ",
       "7": "Ngọ",
       "8": "Mùi",
-      "9": "Thân"
+      "9": "Thân",
+      "10": "Dậu",
+      "11": "Tuất",
+      "12": "Hợi"
     },
     "zodiacCompatibilitySection": "Tuổi hợp / xung"
   },
@@ -1630,7 +1630,11 @@
     "visibilityMasked": "Ẩn một phần — Che phần cuối tên (mặc định)",
     "visibilityPrivate": "Riêng tư — Ẩn hoàn toàn với khách",
     "visibilityPublic": "Công khai — Hiển thị đầy đủ tên",
-    "year": "Năm"
+    "year": "Năm",
+    "filters": "Bộ lọc",
+    "activeFilters": "{count, plural, =1 {# bộ lọc} other {# bộ lọc}}",
+    "hideFilters": "Ẩn bộ lọc",
+    "showFilters": "Hiện bộ lọc"
   },
   "dataManagement": {
     "allData": "Toàn bộ dữ liệu",

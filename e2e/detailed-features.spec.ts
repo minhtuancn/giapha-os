@@ -62,8 +62,13 @@ test.describe('B. Giao diện / UI', () => {
   test('B1. Dark mode', async ({ page }) => {
     await page.goto('/dashboard');
     await page.waitForLoadState('networkidle');
-    // Find dark mode toggle via aria-label (Phosphor Icons, not Lucide)
-    // Vietnamese: "Chế độ tối", English: "Dark mode", Chinese: "暗色模式"
+    // Theme control is now inside HeaderMenu (profile dropdown)
+    const profileButton = page.getByRole('button', { name: /Tài khoản|Account|账户/i });
+    if (await profileButton.count() > 0) {
+      await profileButton.click();
+      await page.waitForTimeout(300);
+    }
+
     const toggle = page.locator(
       'button[aria-label="Chế độ tối"], button[aria-label="Dark mode"], button[aria-label="暗色模式"]'
     );

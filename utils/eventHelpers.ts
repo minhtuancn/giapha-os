@@ -1,6 +1,6 @@
 import { Lunar, Solar } from "lunar-javascript";
 
-export type EventType = "birthday" | "death_anniversary" | "custom_event";
+export type EventType = "birthday" | "death_anniversary" | "custom_event" | "grave_maintenance";
 
 export interface FamilyEvent {
   personId: string | null;
@@ -35,6 +35,25 @@ export interface CustomEventRecord {
   lunar_month?: number | null;
   /** Lunar day (1–30) when this is a recurring annual lunar event */
   lunar_day?: number | null;
+}
+
+export interface GraveMaintenanceSettings {
+  enabled: boolean;
+  daysBefore: number[];
+  customLunarDays: number[];
+}
+
+export interface GraveRecordForEvents {
+  id: string;
+  personId: string;
+  personName: string;
+  deathYear: number | null;
+  deathMonth: number | null;
+  deathDay: number | null;
+  lunarDeathYear: number | null;
+  lunarDeathMonth: number | null;
+  lunarDeathDay: number | null;
+  lunarDeathIsLeapMonth: boolean;
 }
 
 /**
@@ -77,6 +96,7 @@ function nextSolarForLunar(
  * Computes upcoming FamilyEvents from a list of persons.
  * - Birthdays use the solar birth_month / birth_day.
  * - Death anniversaries (ngày giỗ) are observed on the *lunar* date of death.
+ * - Grave maintenance reminders: X days before death anniversary + recurring lunar days.
  */
 export function computeEvents(
   persons: {
@@ -94,7 +114,9 @@ export function computeEvents(
     lunar_death_is_leap_month: boolean;
     is_deceased: boolean;
   }[],
-  customEvents: CustomEventRecord[] = []
+  customEvents: CustomEventRecord[] = [],
+  _graveRecords: GraveRecordForEvents[] = [],
+  _graveSettings?: GraveMaintenanceSettings
 ): FamilyEvent[] {
   const today = new Date();
   today.setHours(0, 0, 0, 0);

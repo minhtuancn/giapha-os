@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getActivities } from "@/lib/calendar/dayRules";
 import { useTranslations } from "next-intl";
 
 export default function HeritageCalendar() {
-  const [today, setToday] = useState<ReturnType<typeof getActivities> | null>(null);
-  const t = useTranslations("common");
-
-  useEffect(() => {
-    setToday(getActivities(new Date()));
-  }, []);
+  // Initialize lazily so we don't need a setState-in-effect.
+  // Re-computation is acceptable: getActivities is pure and cheap.
+  const [today] = useState<ReturnType<typeof getActivities>>(() => getActivities(new Date()));
+  const _t = useTranslations("common");
 
   if (!today) return <div className="h-48 animate-pulse bg-stone-100 dark:bg-stone-800 rounded-2xl" />;
 

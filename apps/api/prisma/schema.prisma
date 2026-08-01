@@ -466,12 +466,15 @@ model FamilySettings {
 // ============================================================================
 
 model NotificationSettings {
-  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  enabled            Boolean  @default(false)
-  days_before        Int[]    @default([7])
-  email_recipients   String[] @default([])
-  thanh_minh_enabled Boolean  @default(false)
-  updated_at         DateTime @default(now()) @db.Timestamptz
+  id                           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enabled                      Boolean  @default(false)
+  days_before                  Int[]    @default([7])
+  email_recipients             String[] @default([])
+  thanh_minh_enabled           Boolean  @default(false)
+  grave_maintenance_enabled    Boolean  @default(false) @map("grave_maintenance_enabled")
+  grave_maintenance_days_before Int[]    @default([3, 1]) @map("grave_maintenance_days_before")
+  grave_maintenance_custom_lunar_days Int[] @default([1, 15]) @map("grave_maintenance_custom_lunar_days")
+  updated_at                   DateTime @default(now()) @db.Timestamptz
 
   @@map("notification_settings")
 }
@@ -874,6 +877,7 @@ model Family {
 
   ai_config  AiConfig?
   ocr_config OcrConfig?
+  webhooks   Webhook[]
 
   public_profile      FamilyPublicProfile?
   source_family_links FamilyLink[]         @relation("source_family_links")
@@ -1117,4 +1121,52 @@ model AiConfig {
   @@unique([familyId])
   @@index([familyId])
   @@map("ai_configs")
+}
+
+// ============================================================================
+// Webhooks (v2.7.0)
+// Per-family HTTP callbacks fired when specific events occur in the family.
+// Each row = one subscription. Secret is hashed, never returned in plaintext.
+// ============================================================================
+
+model Webhook {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familyId      String   @map("family_id") @db.Uuid
+  url           String
+  secretHash    String   @map("secret_hash") // HMAC-SHA256 of webhook secret (verified on outbound)
+  events        String[] // event types this subscription cares about, e.g. ["member.created","event.created"]
+  isActive      Boolean  @default(true) @map("is_active")
+  description   String   @default("")
+  createdBy     String?  @map("created_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  lastSuccessAt DateTime? @map("last_success_at") @db.Timestamptz
+  lastFailureAt DateTime? @map("last_failure_at") @db.Timestamptz
+
+  family     Family            @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([familyId])
+  @@index([familyId, isActive])
+  @@map("webhooks")
+}
+
+// One row per delivery attempt — useful for debugging, retry logic, and audit.
+model WebhookDelivery {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  webhookId     String   @map("webhook_id") @db.Uuid
+  eventType     String   @map("event_type")
+  payload       Json     @db.JsonB
+  responseStatus Int?    @map("response_status")
+  responseBody  String?  @map("response_body") @db.Text
+  errorMessage  String?  @map("error_message") @db.Text
+  durationMs    Int?     @map("duration_ms")
+  attemptCount  Int      @default(1) @map("attempt_count")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId])
+  @@index([createdAt])
+  @@map("webhook_deliveries")
 }

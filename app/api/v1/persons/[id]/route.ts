@@ -142,6 +142,16 @@ export async function PATCH(
       return errorResponse(request, "Person not found", "NOT_FOUND", 404);
     }
 
+    // Fire member.updated webhook (best-effort)
+    if (familyId && updated) {
+      try {
+        const { dispatchEvent } = await import("@/lib/webhooks/dispatcher");
+        void dispatchEvent(familyId, "member.updated", updated);
+      } catch (webhookErr) {
+        console.error("[persons PATCH] webhook dispatch import failed:", webhookErr);
+      }
+    }
+
     return jsonResponse(request, updated);
   } catch (err) {
     console.error("Error updating person:", err);
@@ -209,6 +219,16 @@ export async function DELETE(
 
     if (error) {
       return errorResponse(request, "Failed to delete person", "DB_ERROR", 500);
+    }
+
+    // Fire member.deleted webhook (best-effort)
+    if (familyId) {
+      try {
+        const { dispatchEvent } = await import("@/lib/webhooks/dispatcher");
+        void dispatchEvent(familyId, "member.deleted", { id });
+      } catch (webhookErr) {
+        console.error("[persons DELETE] webhook dispatch import failed:", webhookErr);
+      }
     }
 
     return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });

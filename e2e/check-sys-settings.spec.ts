@@ -39,7 +39,7 @@ test('debug system settings page', async ({ page }) => {
   
   // Get page text
   const pageText = await page.textContent('body').catch(() => '');
-  console.log('📄 Page text (first 500):', pageText.substring(0, 500));
+  console.log('📄 Page text (first 500):', (pageText ?? '').substring(0, 500));
   
   // Look for all buttons and form elements
   const buttons = await page.evaluate(() => {

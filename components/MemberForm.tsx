@@ -71,7 +71,7 @@ export default function MemberForm({
   const t = useTranslations("dashboardWorkflow");
   const memberT = useTranslations("members");
   // Storage provider for avatar uploads (client stub — use server API instead)
-  const storage = getClientStorage();
+  const _storage = getClientStorage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isMobile = useMediaQuery("(max-width: 767px)");
@@ -739,7 +739,7 @@ export default function MemberForm({
                         ) {
                           try {
                             // Extract just the filename from the end of the URL
-                            const fileName = initialData.avatar_url
+                            const _fileName = initialData.avatar_url
                               .split("/")
                               .pop();
                           } catch (err) {

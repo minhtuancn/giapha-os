@@ -6,8 +6,6 @@
  */
 
 import type {
-  GenerateRegistrationOptionsOpts,
-  GenerateAuthenticationOptionsOpts,
   VerifiedRegistrationResponse,
   VerifiedAuthenticationResponse,
 } from "@simplewebauthn/server";

@@ -9,7 +9,7 @@ import { useDashboard } from "./DashboardContext";
 import FamilyNodeCard from "./FamilyNodeCard";
 import TreeToolbar from "./TreeToolbar";
 
-import { buildAdjacencyLists, getFilteredTreeData } from "@/utils/treeHelpers";
+import { buildAdjacencyLists, computeHighlightPath, getFilteredTreeData } from "@/utils/treeHelpers";
 
 export default function FamilyTree({
   personsMap,
@@ -30,6 +30,7 @@ export default function FamilyTree({
   const [hideDau, setHideDau] = useState(false);
   const [hideMales, setHideMales] = useState(false);
   const [hideFemales, setHideFemales] = useState(false);
+  const [highlightedPath, setHighlightedPath] = useState<Set<string> | null>(null);
 
   const { showAvatar } = useDashboard();
 
@@ -207,32 +208,68 @@ export default function FamilyTree({
     const data = getTreeData(personId);
     if (!data.person) return null;
 
+    const isHighlightActive = highlightedPath !== null;
+    const isOnPath = isHighlightActive && highlightedPath.has(personId);
+    const isDimmed = isHighlightActive && !isOnPath;
+
     return (
       <li>
         <div
-          className="node-container inline-flex flex-col items-center"
+          className={`node-container inline-flex flex-col items-center transition-opacity duration-200 ${isDimmed ? "opacity-25" : ""}`}
           data-level={level}
+          data-person-id={personId}
+          onMouseEnter={() => {
+            if (!isHighlightActive) {
+              setHighlightedPath(computeHighlightPath(personId, adj));
+            }
+          }}
+          onMouseLeave={() => {
+            if (isHighlightActive) setHighlightedPath(null);
+          }}
         >
           {/* Main Person & Spouses Row */}
           <div
             className={`flex relative z-10 items-stretch h-full gap-2 p-1 transition-opacity`}
           >
-            <FamilyNodeCard person={data.person} level={level} branchesMap={branchesMap} />
+            <FamilyNodeCard
+              person={data.person}
+              level={level}
+              branchesMap={branchesMap}
+              isHighlighted={isOnPath}
+            />
 
             {data.spouses.length > 0 &&
-              data.spouses.map((spouseData, idx) => (
-                <div key={spouseData.person.id} className="flex relative">
-                  <FamilyNodeCard
-                    isRingVisible={idx === 0}
-                    isPlusVisible={idx > 0}
-                    person={spouseData.person}
-                    role={spouseData.person.gender === "male" ? t("spouse.male") : t("spouse.female")}
-                    note={spouseData.note}
-                    level={level}
-                    branchesMap={branchesMap}
-                  />
-                </div>
-              ))}
+              data.spouses.map((spouseData, idx) => {
+                const spouseOnPath =
+                  isHighlightActive && highlightedPath.has(spouseData.person.id);
+                return (
+                  <div
+                    key={spouseData.person.id}
+                    className={`flex relative transition-opacity duration-200 ${
+                      isHighlightActive && !spouseOnPath ? "opacity-25" : ""
+                    }`}
+                    onMouseEnter={() => {
+                      if (!isHighlightActive) {
+                        setHighlightedPath(computeHighlightPath(personId, adj));
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      if (isHighlightActive) setHighlightedPath(null);
+                    }}
+                  >
+                    <FamilyNodeCard
+                      isRingVisible={idx === 0}
+                      isPlusVisible={idx > 0}
+                      person={spouseData.person}
+                      role={spouseData.person.gender === "male" ? t("spouse.male") : t("spouse.female")}
+                      note={spouseData.note}
+                      level={level}
+                      branchesMap={branchesMap}
+                      isHighlighted={spouseOnPath}
+                    />
+                  </div>
+                );
+              })}
           </div>
         </div>
 

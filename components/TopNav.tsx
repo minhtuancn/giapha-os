@@ -25,7 +25,7 @@ export default function TopNav({ user }: TopNavProps) {
   const t = useTranslations("common");
   const tWorkflow = useTranslations("dashboardWorkflow");
   const tAuth = useTranslations("auth");
-  const tNav = useTranslations("nav");
+  const _tNav = useTranslations("nav");
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
   // Hide TopNav on auth pages completely

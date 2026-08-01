@@ -1,6 +1,5 @@
 import Footer from "@/components/Footer";
 import LandingPage from "@/components/LandingPage";
-import config from "./config";
 
 export default async function HomePage() {
   return (

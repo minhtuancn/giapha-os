@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useDashboard } from "./DashboardContext";
 import DefaultAvatar from "./DefaultAvatar";
+import { memo } from "react";
 
 interface FamilyNodeCardProps {
   person: Person;
@@ -18,10 +19,11 @@ interface FamilyNodeCardProps {
   isExpanded?: boolean;
   isRingVisible?: boolean;
   isPlusVisible?: boolean;
+  isHighlighted?: boolean;
   level: number;
 }
 
-export default function FamilyNodeCard({
+const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
   person,
   role,
   branchesMap,
@@ -31,6 +33,7 @@ export default function FamilyNodeCard({
   isExpanded = false,
   isRingVisible = false,
   isPlusVisible = false,
+  isHighlighted = false,
   level,
 }: FamilyNodeCardProps) {
   const t = useTranslations("tree");
@@ -49,9 +52,10 @@ export default function FamilyNodeCard({
     <div
       onClick={onClickCard}
       className={`
-        group py-3 px-2 flex flex-col items-center justify-start rounded-2xl relative h-full glass-panel hover-lift
+        group py-3 px-2 flex flex-col items-center justify-start rounded-2xl relative h-full glass-panel hover-lift transition-all duration-200
         ${isDeceased ? "grayscale-[0.4] opacity-80" : ""}
         ${showAvatar ? "w-28 sm:w-32 md:w-36" : useVertical ? "px-1.5" : "px-4 min-w-[90px]"}
+        ${isHighlighted ? "ring-2 ring-teal-500 shadow-lg shadow-teal-500/30 scale-[1.03]" : ""}
       `}
     >
       {isRingVisible && (
@@ -186,4 +190,6 @@ export default function FamilyNodeCard({
       {content}
     </button>
   );
-}
+});
+
+export default FamilyNodeCardInner;

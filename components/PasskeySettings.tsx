@@ -7,7 +7,7 @@
 
 import { apiClient } from "@/utils/api/client";
 import { useState, useCallback } from "react";
-import { Fingerprint, Prohibit, CheckCircle } from "@phosphor-icons/react";
+import { Fingerprint, CheckCircle } from "@phosphor-icons/react";
 import Toast from "@/components/Toast";
 import type { ToastData } from "@/components/Toast";
 
@@ -126,7 +126,7 @@ export default function PasskeySettings() {
 
       {!loading && passkeys.length === 0 && (
         <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">
-          Chưa có passkey nào. Nhấn "Thêm passkey" để đăng ký.
+          Chưa có passkey nào. Nhấn &ldquo;Thêm passkey&rdquo; để đăng ký.
         </p>
       )}
 

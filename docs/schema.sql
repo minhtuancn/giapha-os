@@ -1722,3 +1722,89 @@ CREATE POLICY "Members can view family_links"
     )
   );
 ALTER TABLE public.persons ADD COLUMN IF NOT EXISTS face_descriptors JSONB;
+
+-- ============================================================================
+-- Webhooks (v2.7.0) — Per-family HTTP callbacks for events
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.webhooks (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  family_id       UUID NOT NULL REFERENCES public.families(id) ON DELETE CASCADE,
+  url             TEXT NOT NULL,
+  secret_hash     TEXT NOT NULL,
+  events          TEXT[] NOT NULL DEFAULT '{}',
+  is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+  description     TEXT NOT NULL DEFAULT '',
+  created_by      UUID,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_success_at TIMESTAMPTZ,
+  last_failure_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_webhooks_family ON public.webhooks(family_id);
+CREATE INDEX IF NOT EXISTS idx_webhooks_family_active ON public.webhooks(family_id, is_active);
+
+CREATE TABLE IF NOT EXISTS public.webhook_deliveries (
+  id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  webhook_id       UUID NOT NULL REFERENCES public.webhooks(id) ON DELETE CASCADE,
+  event_type       TEXT NOT NULL,
+  payload          JSONB NOT NULL,
+  response_status  INTEGER,
+  response_body    TEXT,
+  error_message    TEXT,
+  duration_ms      INTEGER,
+  attempt_count    INTEGER NOT NULL DEFAULT 1,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_webhook ON public.webhook_deliveries(webhook_id);
+CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_created ON public.webhook_deliveries(created_at);
+
+-- RLS: admin-only writes, member reads
+ALTER TABLE public.webhooks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.webhook_deliveries ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Admins can manage webhooks" ON public.webhooks;
+CREATE POLICY "Admins can manage webhooks"
+  ON public.webhooks FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.family_members fm
+      WHERE fm.user_id = auth.uid()
+      AND fm.role = 'admin'
+      AND fm.family_id = webhooks.family_id
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.family_members fm
+      WHERE fm.user_id = auth.uid()
+      AND fm.role = 'admin'
+      AND fm.family_id = webhooks.family_id
+    )
+  );
+
+DROP POLICY IF EXISTS "Admins can view webhook_deliveries" ON public.webhook_deliveries;
+CREATE POLICY "Admins can view webhook_deliveries"
+  ON public.webhook_deliveries FOR SELECT TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.webhooks w
+      JOIN public.family_members fm ON fm.family_id = w.family_id
+      WHERE w.id = webhook_deliveries.webhook_id
+      AND fm.user_id = auth.uid()
+      AND fm.role = 'admin'
+    )
+  );
+
+-- v2.7.1: Grave maintenance reminders
+ALTER TABLE public.notification_settings
+  ADD COLUMN IF NOT EXISTS grave_maintenance_enabled BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS grave_maintenance_days_before INT[] NOT NULL DEFAULT '{3,1}',
+  ADD COLUMN IF NOT EXISTS grave_maintenance_custom_lunar_days INT[] NOT NULL DEFAULT '{1,15}';
+
+COMMENT ON COLUMN public.notification_settings.grave_maintenance_enabled
+  IS 'Enable grave maintenance reminders (chăm mộ định kỳ)';
+COMMENT ON COLUMN public.notification_settings.grave_maintenance_days_before
+  IS 'Days before death anniversary to send grave maintenance reminder (e.g., {3,1} = 3 days before, 1 day before)';
+COMMENT ON COLUMN public.notification_settings.grave_maintenance_custom_lunar_days
+  IS 'Recurring lunar days for grave maintenance (e.g., {1,15} = 1st and 15th of each lunar month)';

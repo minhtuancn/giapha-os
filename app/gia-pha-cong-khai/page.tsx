@@ -4,7 +4,7 @@ import { Tree } from "@phosphor-icons/react/dist/ssr";
 import { getTranslations } from "next-intl/server";
 
 export default async function PublicFamiliesPage() {
-  const t = await getTranslations("landing");
+  const _t = await getTranslations("landing");
   const db = getDb();
   
   // Fetch demo families

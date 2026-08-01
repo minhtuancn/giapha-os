@@ -5,7 +5,6 @@ import {PlusCircle, UsersThree, Crown} from "@phosphor-icons/react/ssr"
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import config from '@/app/config'
 
 const ROLE_COLORS: Record<FamilyMemberRole, string> = {
   owner: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',

@@ -124,6 +124,7 @@ export default function FamilyTreePage() {
     };
 
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rootId]);
 
   if (loading) {

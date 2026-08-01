@@ -259,6 +259,17 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "Failed to create person", "DB_ERROR", 500);
     }
 
+    // Fire member.created webhook (best-effort; never block the response).
+    if (familyId && newPerson) {
+      try {
+        const { dispatchEvent } = await import("@/lib/webhooks/dispatcher");
+        // Don't await — webhook delivery is fire-and-forget to keep latency low.
+        void dispatchEvent(familyId, "member.created", newPerson);
+      } catch (webhookErr) {
+        console.error("[persons POST] webhook dispatch import failed:", webhookErr);
+      }
+    }
+
     return jsonResponse(request, { person: newPerson }, 201);
   } catch (err) {
     console.error("Error creating person:", err);

@@ -32,7 +32,7 @@ interface Session {
 }
 
 export default function AdminSessionsPage() {
-  const t = useTranslations("admin");
+  const _t = useTranslations("admin");
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

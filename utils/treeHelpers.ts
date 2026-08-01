@@ -107,3 +107,68 @@ export function getFilteredTreeData(
     children: childrenList,
   };
 }
+
+/**
+ * Tính tập các node sẽ được highlight khi hover vào `personId`:
+ *  - `personId` (node gốc)
+ *  - Tất cả ancestors (cha/mẹ + ancestors của cha/mẹ) — leo ngược tới root
+ *  - Tất cả descendants (con + con của con, ...) — đệ quy xuống
+ *  - Spouses của các ancestor trên đường đi lên (cha có vợ, ông có bà, ...)
+ *  - Spouses của các descendant trên đường đi xuống (con có vợ/chồng, ...)
+ *
+ * Trả về `Set<string>` chứa ID của tất cả các person nằm trên nhánh.
+ * Dùng cho tính năng "highlight nhánh khi hover" trên cây gia phả.
+ */
+export function computeHighlightPath(
+  personId: string,
+  adj: AdjacencyLists
+): Set<string> {
+  const highlighted = new Set<string>();
+  const ancestors = new Set<string>();
+  const descendants = new Set<string>();
+
+  // ── Descendants (DFS xuống) ────────────────────────────────────────────
+  const collectDescendants = (id: string) => {
+    if (descendants.has(id)) return;
+    descendants.add(id);
+    const children = adj.childrenByPersonId.get(id) || [];
+    for (const child of children) collectDescendants(child.id);
+  };
+
+  // ── Ancestors (DFS lên) ────────────────────────────────────────────────
+  // childrenByPersonId chỉ lưu chiều cha → con. Để leo lên, ta build
+  // một map ngược child → parents ở đây (lazy).
+  const parentsByChildId = new Map<string, string[]>();
+  adj.childrenByPersonId.forEach((children, parentId) => {
+    for (const child of children) {
+      if (!parentsByChildId.has(child.id)) parentsByChildId.set(child.id, []);
+      parentsByChildId.get(child.id)!.push(parentId);
+    }
+  });
+
+  const collectAncestors = (id: string) => {
+    if (ancestors.has(id)) return;
+    ancestors.add(id);
+    const parents = parentsByChildId.get(id) || [];
+    for (const parent of parents) collectAncestors(parent);
+  };
+
+  collectDescendants(personId);
+  collectAncestors(personId);
+
+  // ── Spouses trên nhánh ─────────────────────────────────────────────────
+  for (const id of descendants) {
+    const spouses = adj.spousesByPersonId.get(id) || [];
+    for (const s of spouses) highlighted.add(s.person.id);
+  }
+  for (const id of ancestors) {
+    const spouses = adj.spousesByPersonId.get(id) || [];
+    for (const s of spouses) highlighted.add(s.person.id);
+  }
+
+  // Gộp mọi thứ vào một Set
+  for (const id of descendants) highlighted.add(id);
+  for (const id of ancestors) highlighted.add(id);
+
+  return highlighted;
+}

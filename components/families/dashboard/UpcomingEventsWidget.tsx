@@ -7,7 +7,7 @@ interface EventItem {
   id: string;
   name: string;
   dateStr: string;
-  type: 'birthday' | 'death_anniversary' | 'custom_event';
+  type: 'birthday' | 'death_anniversary' | 'custom_event' | 'grave_maintenance';
   daysUntil: number;
 }
 
@@ -31,6 +31,8 @@ export async function UpcomingEventsWidget({ slug, events }: UpcomingEventsWidge
         return <Cake weight="duotone" size={20} className="text-amber-600" />;
       case 'death_anniversary':
         return <FlowerTulip weight="duotone" size={20} className="text-purple-600" />;
+      case 'grave_maintenance':
+        return <FlowerTulip weight="duotone" size={20} className="text-rose-600" />;
       default:
         return <CalendarDots weight="duotone" size={20} className="text-emerald-600" />;
     }

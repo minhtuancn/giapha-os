@@ -107,15 +107,13 @@ const WEEK_VN = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ N�
 
 export function getDayInfo(date: Date) {
   const solar = Solar.fromDate(date);
-  // @ts-ignore
-  const lunar = solar.getLunar();
+  const lunar = (solar as unknown as { getLunar: () => Lunar }).getLunar();
 
   const dayGanZhi = lunar.getDayInGanZhi();
   const monthGanZhi = lunar.getMonthInGanZhi();
   const yearGanZhi = lunar.getYearInGanZhi();
 
-  // @ts-ignore
-  const zhiDay = lunar.getZhiXing();
+  const zhiDay = (lunar as unknown as { getZhiXing: () => string }).getZhiXing();
 
   return {
     solar: {

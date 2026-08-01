@@ -53,6 +53,8 @@ const TABLE_TO_MODEL: Record<string, string> = {
   wards:  "ward",
   kinship_terms: "kinshipTerm",
   ocr_configs: "ocrConfig",
+  webhooks: "webhook",
+  webhook_deliveries: "webhookDelivery",
 };
 
 function getModel(client: any, table: string): any {

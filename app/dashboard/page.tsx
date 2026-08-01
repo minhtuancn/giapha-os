@@ -47,6 +47,11 @@ const eventTypeConfig = {
     color: "text-emerald-600",
     bg: "bg-emerald-50",
   },
+  grave_maintenance: {
+    icon: FlowerTulip,
+    color: "text-rose-600",
+    bg: "bg-rose-50",
+  },
 };
 
 export default async function DashboardLaunchpad() {

@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       );
     } catch {
       // Redis offline — store in DB
-      const { data: existingPref } = await db
+      const { data: _existingPref } = await db
         .from("auth_sessions")
         .select("id")
         .eq("user_id", auth.userId)

@@ -238,7 +238,7 @@ export async function DELETE(
     );
   }
 
-  const { id } = await params;
+  const { id: _id } = await params;
 
   try {
     const url = new URL(request.url);

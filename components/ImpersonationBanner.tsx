@@ -3,30 +3,53 @@
 /**
  * ImpersonationBanner — shows when an admin is impersonating another user.
  * Reads the `impersonator` claim from the JWT in localStorage.
+ *
+ * Uses `useSyncExternalStore` to subscribe to localStorage so the initial
+ * snapshot is read during render (no setState-in-effect cascade).
  */
 
 import { parseToken } from "@/utils/auth/jwt";
-import { useEffect, useState } from "react";
-import { Prohibit, ShieldCheck } from "@phosphor-icons/react";
+import { useCallback, useSyncExternalStore } from "react";
+import { ShieldCheck } from "@phosphor-icons/react";
+
+function readImpersonatorId(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const token = window.localStorage.getItem("giapha_access_token");
+    if (!token) return null;
+    const payload = parseToken(token);
+    const impersonator = (payload as unknown as { impersonator?: unknown })?.impersonator;
+    if (impersonator) {
+      return String(impersonator);
+    }
+  } catch {
+    // Silent
+  }
+  return null;
+}
 
 export default function ImpersonationBanner() {
-  const [impersonatorId, setImpersonatorId] = useState<string | null>(null);
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (typeof window === "undefined") return () => undefined;
+      window.addEventListener("storage", onChange);
+      window.addEventListener("giapha:impersonation-changed", onChange);
+      return () => {
+        window.removeEventListener("storage", onChange);
+        window.removeEventListener("giapha:impersonation-changed", onChange);
+      };
+    },
+    [],
+  );
 
-  useEffect(() => {
-    try {
-      const token = typeof window !== "undefined"
-        ? localStorage.getItem("giapha_access_token")
-        : null;
-      if (token) {
-        const payload = parseToken(token);
-        if (payload && (payload as any).impersonator) {
-          setImpersonatorId((payload as any).impersonator);
-        }
-      }
-    } catch {
-      // Silent
-    }
-  }, []);
+  const getSnapshot = useCallback(() => readImpersonatorId(), []);
+  const getServerSnapshot = useCallback(() => null as string | null, []);
+
+  const impersonatorId = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
 
   if (!impersonatorId) return null;
 

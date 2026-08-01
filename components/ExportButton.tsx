@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { toJpeg, toPng, toSvg } from "html-to-image";
+import { toPng, toSvg } from "html-to-image";
 import {
   Warning,
   Database,

@@ -65,12 +65,14 @@ describe("HeaderMenu extended controls", () => {
     expect(mockToggle).toHaveBeenCalled();
   });
 
-  it("renders AI assistant item that calls onOpenAiChat", () => {
+  it("opens AI assistant and closes the menu", () => {
     const onOpenAiChat = jest.fn();
     render(<HeaderMenu onOpenAiChat={onOpenAiChat} />);
-    fireEvent.click(screen.getByLabelText(/Account/i));
+    const trigger = screen.getByLabelText(/Account/i);
+    fireEvent.click(trigger);
     fireEvent.click(screen.getByRole("menuitem", { name: /AI Assistant/i }));
     expect(onOpenAiChat).toHaveBeenCalled();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
   it("embeds LanguageSwitcher inside the panel", () => {

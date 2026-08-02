@@ -123,7 +123,7 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
 
             <div className="px-2 py-2 border-b border-stone-100 dark:border-stone-700 sm:hidden">
               <div className="px-2 py-1 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1">
-                {t("common.account")}
+                {t("nav.families")}
               </div>
               <FamilySelector />
             </div>

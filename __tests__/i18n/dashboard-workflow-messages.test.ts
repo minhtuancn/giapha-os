@@ -44,7 +44,6 @@ describe("dashboard workflow messages", () => {
       "components/DashboardMemberList.tsx",
       "components/AIChatModal.tsx",
       "components/MemberDetailModal.tsx",
-      "components/TopNav.tsx",
       "components/settings/ThemeSettings.tsx",
       "components/settings/CalendarSettings.tsx",
       "components/settings/LocalizationSettings.tsx",

@@ -1353,7 +1353,9 @@
       "duplicateSearchError": "无法查找重复记录：{reason}",
       "findDuplicates": "查找重复记录",
       "loading": "正在加载家谱树...",
-      "scanningDuplicates": "正在扫描..."
+      "scanningDuplicates": "正在扫描...",
+      "familyNotFound": "未找到该家族。请从选择器中选择其他家族。",
+      "familyLookupFailed": "无法加载家族列表。请重试。"
     },
     "flatList": "切换为平铺列表",
     "generalInformation": "基本信息",
@@ -1391,6 +1393,9 @@
     "lunarRegion": "农历地区",
     "memberForm": {
       "addressPlaceholder": "联系地址...",
+      "familyLabel": "家族",
+      "familyHint": "新成员将被添加到选定的家族中。",
+      "currentFamily": "正在添加到家族：",
       "biographyPlaceholder": "工作经历、成就和贡献...",
       "birthNamePlaceholder": "出生证明上的完整姓名...",
       "civilTitlePlaceholder": "例如：官员、部长、教师...",
@@ -1416,6 +1421,16 @@
       "positionPlaceholder": "例如：经理、总监...",
       "religiousTitlePlaceholder": "例如：神父、僧侣、牧师...",
       "residencePlaceholder": "当前住所...",
+      "relationship": {
+        "relationshipFamily": "家庭关系",
+        "independentMember": "独立成员",
+        "childOf": "是...的子女",
+        "spouseOf": "是...的配偶",
+        "loadingMembers": "正在加载成员…",
+        "noMembersYet": "该家族暂无成员。",
+        "saveFailed": "成员已创建但关系保存失败：{reason}",
+        "selectMember": "选择成员"
+      },
       "saintNamePlaceholder": "例如：玛丽、约瑟夫、约翰...",
       "schoolPlaceholder": "就读学校...",
       "tiktokPlaceholder": "TikTok 链接...",
@@ -1425,6 +1440,15 @@
     "memberSearchPlaceholder": "按姓名或别名搜索...",
     "membersCount": "{count} 位成员",
     "missingMemberId": "保存后未返回成员 ID。",
+    "newMember": {
+      "title": "添加新成员",
+      "accessDenied": "访问被拒绝",
+      "permissionDenied": "您没有添加成员的权限。",
+      "childOf": "是...的子女",
+      "generationArrow": "(第 {parentGen} 代 → 第 {childGen} 代)",
+      "cancel": "取消",
+      "back": "返回"
+    },
     "month": "月",
     "nameHorizontal": "横向姓名",
     "nameVertical": "纵向姓名",

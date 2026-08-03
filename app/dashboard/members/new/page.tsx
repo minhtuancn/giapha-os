@@ -4,6 +4,7 @@ import { getFamilyBySlug } from "@/utils/familyAuth";
 import { getProfile } from "@/utils/auth/queries";
 import {ArrowLeft} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export default async function NewMemberPage({
   searchParams,
@@ -14,13 +15,14 @@ export default async function NewMemberPage({
 
   const isAdmin = profile?.role === "admin";
   const canEdit = profile?.role === "admin" || profile?.role === "editor";
+  const t = await getTranslations("dashboardWorkflow.newMember");
 
   if (!canEdit) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-50">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-stone-800">Truy cập bị từ chối</h1>
-          <p className="text-stone-600 mt-2">Bạn không có quyền thêm thành viên.</p>
+          <h1 className="text-2xl font-bold text-stone-800">{t("accessDenied")}</h1>
+          <p className="text-stone-600 mt-2">{t("permissionDenied")}</p>
         </div>
       </div>
     );
@@ -72,18 +74,23 @@ export default async function NewMemberPage({
           <Link
             href={backHref}
             className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors"
-            title="Quay lại"
+            title={t("back")}
           >
             <ArrowLeft weight="duotone" className="size-5" />
           </Link>
           <div>
-            <h1 className="title">Thêm Thành Viên Mới</h1>
+            <h1 className="title">{t("title")}</h1>
             {parentPerson && (
               <p className="text-sm text-stone-500 mt-0.5">
-                Con của{" "}
+                {t("childOf")}{" "}
                 <span className="font-semibold text-stone-700">{parentPerson.full_name}</span>
                 {parentPerson.generation != null && (
-                  <span className="ml-1 text-emerald-600">(Đời {parentPerson.generation} → Đời {parentPerson.generation + 1})</span>
+                  <span className="ml-1 text-emerald-600">
+                    {t("generationArrow", {
+                      parentGen: parentPerson.generation,
+                      childGen: parentPerson.generation + 1,
+                    })}
+                  </span>
                 )}
               </p>
             )}
@@ -93,12 +100,18 @@ export default async function NewMemberPage({
           href={backHref}
           className="px-4 py-2 bg-stone-100/80 text-stone-700 rounded-lg hover:bg-stone-200 hover:text-stone-900 font-medium text-sm transition-all shadow-sm"
         >
-          Hủy
+          {t("cancel")}
         </Link>
       </div>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 w-full flex-1">
-        <MemberForm isAdmin={isAdmin} branches={branches ?? []} initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]} familyId={familyId} />
+        <MemberForm
+          isAdmin={isAdmin}
+          branches={branches ?? []}
+          initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]}
+          familyId={familyId}
+          parentId={parentId}
+        />
       </main>
     </div>
   );

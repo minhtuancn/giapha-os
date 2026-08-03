@@ -1351,6 +1351,8 @@
     },
     "familyTree": {
       "duplicateSearchError": "Không thể tìm bản ghi trùng lặp: {reason}",
+      "familyLookupFailed": "Không thể tải danh sách gia phả. Vui lòng thử lại.",
+      "familyNotFound": "Không tìm thấy gia phả. Vui lòng kiểm tra lại liên kết.",
       "findDuplicates": "Tìm trùng lặp",
       "loading": "Đang tải cây gia phả...",
       "scanningDuplicates": "Đang quét..."
@@ -1391,6 +1393,9 @@
     "lunarRegion": "Khu vực Âm lịch",
     "memberForm": {
       "addressPlaceholder": "Địa chỉ liên hệ...",
+      "familyLabel": "Gia phả",
+      "familyHint": "Thành viên mới sẽ được thêm vào gia phả đang chọn.",
+      "currentFamily": "Đang thêm vào gia phả:",
       "biographyPlaceholder": "Quá trình công tác, thành tích, đóng góp...",
       "birthNamePlaceholder": "Tên đầy đủ theo giấy khai sinh...",
       "civilTitlePlaceholder": "Ví dụ: Cán bộ, Bộ trưởng, Giáo viên...",
@@ -1416,6 +1421,16 @@
       "positionPlaceholder": "Ví dụ: Trưởng phòng, Giám đốc...",
       "religiousTitlePlaceholder": "Ví dụ: Linh mục, Hòa thượng, Mục sư...",
       "residencePlaceholder": "Địa chỉ cư trú...",
+      "relationship": {
+        "relationshipFamily": "Quan hệ gia đình",
+        "independentMember": "Thành viên độc lập",
+        "childOf": "Là con của",
+        "spouseOf": "Là vợ/chồng của",
+        "loadingMembers": "Đang tải danh sách thành viên…",
+        "noMembersYet": "Chưa có thành viên nào trong gia phả này.",
+        "saveFailed": "Đã tạo thành viên nhưng chưa thể lưu quan hệ: {reason}",
+        "selectMember": "Chọn thành viên"
+      },
       "saintNamePlaceholder": "Ví dụ: Maria, Giuse, Gioan...",
       "schoolPlaceholder": "Tên trường đã học...",
       "tiktokPlaceholder": "Liên kết TikTok...",
@@ -1425,6 +1440,15 @@
     "memberSearchPlaceholder": "Tìm theo tên, tên khác...",
     "membersCount": "{count} thành viên",
     "missingMemberId": "Không lấy được ID thành viên sau khi lưu.",
+    "newMember": {
+      "title": "Thêm Thành Viên Mới",
+      "accessDenied": "Truy cập bị từ chối",
+      "permissionDenied": "Bạn không có quyền thêm thành viên.",
+      "childOf": "Con của",
+      "generationArrow": "(Đời {parentGen} → Đời {childGen})",
+      "cancel": "Hủy",
+      "back": "Quay lại"
+    },
     "month": "Tháng",
     "nameHorizontal": "Tên ngang",
     "nameVertical": "Tên dọc",

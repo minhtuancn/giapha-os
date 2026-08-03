@@ -56,6 +56,10 @@ interface MemberFormProps {
   onCancel?: () => void;
   /** Pre-select a family (UUID) for the new member. Sets localStorage for API scope. */
   familyId?: string;
+  /** Parent ID to create parent-child relationship (for "add child" flow) */
+  parentId?: string;
+  /** Spouse ID to create marriage/spouse relationship (for "add spouse" flow) */
+  spouseId?: string;
 }
 
 export default function MemberForm({
@@ -66,6 +70,8 @@ export default function MemberForm({
   onSuccess,
   onCancel,
   familyId: propFamilyId,
+  parentId,
+  spouseId,
 }: MemberFormProps) {
   const router = useRouter();
   const t = useTranslations("dashboardWorkflow");
@@ -84,11 +90,18 @@ export default function MemberForm({
 
   // Sync localStorage + state when the prop changes (parent navigation etc.)
   useEffect(() => {
-    if (propFamilyId) {
-      localStorage.setItem("current_family_id", propFamilyId);
-      setCurrentFamilyId(propFamilyId);
-    }
-  }, [propFamilyId]);
+    if (!propFamilyId) return;
+
+    localStorage.setItem("current_family_id", propFamilyId);
+    setCurrentFamilyId(propFamilyId);
+    setRelationshipType(parentId ? "parent" : spouseId ? "spouse" : "none");
+    setRelatedPersonId(parentId ?? spouseId ?? "");
+    setPersonOptions([]);
+    setFamilyBranches([]);
+    setBranchId("");
+    setPendingRelationship(null);
+    setError(null);
+  }, [parentId, propFamilyId, spouseId]);
 
   // Fetch user's families on mount for the family selector
   useEffect(() => {
@@ -106,9 +119,29 @@ export default function MemberForm({
     fetchFamilies();
   }, []);
 
+  useEffect(() => {
+    if (currentFamilyId || userFamilies.length === 0) return;
+
+    const savedFamilyId = localStorage.getItem("current_family_id");
+    const selectedFamily = userFamilies.find((family) => family.id === savedFamilyId) ?? userFamilies[0];
+    localStorage.setItem("current_family_id", selectedFamily.id);
+    setCurrentFamilyId(selectedFamily.id);
+  }, [currentFamilyId, userFamilies]);
+
+  const resetFamilyScopedState = () => {
+    setRelationshipType("none");
+    setRelatedPersonId("");
+    setPersonOptions([]);
+    setFamilyBranches([]);
+    setBranchId("");
+    setPendingRelationship(null);
+    setError(null);
+  };
+
   const handleFamilyChange = (newFamilyId: string) => {
     localStorage.setItem("current_family_id", newFamilyId);
     setCurrentFamilyId(newFamilyId);
+    resetFamilyScopedState();
   };
   // ── End family scoping ─────────────────────────────────────────────────────
 
@@ -163,6 +196,100 @@ export default function MemberForm({
   const [generation, setGeneration] = useState<number | "">(
     initialData?.generation || "",
   );
+
+  // Relationship fields (for creating new member)
+  const [relationshipType, setRelationshipType] = useState<"none" | "parent" | "spouse">(
+    parentId ? "parent" : spouseId ? "spouse" : "none",
+  );
+  const [relatedPersonId, setRelatedPersonId] = useState(parentId ?? spouseId ?? "");
+  const [personOptions, setPersonOptions] = useState<Array<{ id: string; full_name: string }>>([]);
+  const [loadingOptions, setLoadingOptions] = useState(false);
+  const [familyBranches, setFamilyBranches] = useState(branches);
+  const [pendingRelationship, setPendingRelationship] = useState<{
+    personId: string;
+    personA: string;
+    type: "biological_child" | "marriage";
+  } | null>(null);
+
+  useEffect(() => {
+    if (!currentFamilyId) return;
+
+    const loadBranches = async () => {
+      const response = await apiClient.get("/api/v1/branches?limit=1000&order_by=name&order_direction=asc");
+      if (response.error) {
+        console.error("Failed to load branches:", response.error);
+        setFamilyBranches([]);
+        return;
+      }
+
+      setFamilyBranches(
+        (response.data as { branches?: Array<{ id: string; name: string }> })?.branches ?? [],
+      );
+    };
+
+    loadBranches();
+  }, [currentFamilyId]);
+
+  useEffect(() => {
+    if (isEditing || relationshipType === "none" || !currentFamilyId) return;
+
+    const loadPersonOptions = async () => {
+      setLoadingOptions(true);
+      try {
+        const response = await apiClient.get("/api/v1/persons?limit=10000&order_by=full_name&order_direction=asc");
+        if (response.error) throw response.error;
+        setPersonOptions(
+          ((response.data as { persons?: Array<{ id: string; full_name: string }> })?.persons ?? [])
+            .map(({ id, full_name }) => ({ id, full_name })),
+        );
+      } catch (err) {
+        console.error("Failed to load relationship options:", err);
+        setPersonOptions([]);
+      } finally {
+        setLoadingOptions(false);
+      }
+    };
+
+    loadPersonOptions();
+  }, [currentFamilyId, isEditing, relationshipType]);
+
+  const navigateAfterSave = (personId: string) => {
+    if (onSuccess) {
+      onSuccess(personId);
+      return;
+    }
+
+    router.push(`/dashboard/members/${personId}`);
+    router.refresh();
+  };
+
+  const retryPendingRelationship = async () => {
+    if (!pendingRelationship) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      const relationship = await apiClient.post("/api/v1/relationships", {
+        person_a: pendingRelationship.personA,
+        person_b: pendingRelationship.personId,
+        type: pendingRelationship.type,
+      });
+      if (relationship.error) throw relationship.error;
+
+      const { personId } = pendingRelationship;
+      setPendingRelationship(null);
+      navigateAfterSave(personId);
+    } catch (err) {
+      console.error("Error saving relationship:", err);
+      setError(
+        t("memberForm.relationship.saveFailed", {
+          reason: (err as Error).message,
+        }),
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [avatarUrl, setAvatarUrl] = useState(initialData?.avatar_url || "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -401,16 +528,17 @@ export default function MemberForm({
         // Use API client for CREATE
         const response = await apiClient.post("/api/v1/persons", personData);
         if (response.error) throw response.error;
-        
+
         const newPerson = (response.data as any)?.person;
         if (!newPerson?.id) throw new Error("No person ID returned from API");
-        
+
         personId = newPerson.id;
         await logAudit({
           personId,
           personName: fullName,
           action: "create",
         });
+
       }
 
       // 2. Upsert private data (only if admin and personId exists)
@@ -431,15 +559,31 @@ export default function MemberForm({
         }
       }
 
+      if (!isEditing && relationshipType !== "none" && relatedPersonId && personId) {
+        const relationship = await apiClient.post("/api/v1/relationships", {
+          person_a: relatedPersonId,
+          person_b: personId,
+          type: relationshipType === "parent" ? "biological_child" : "marriage",
+        });
+
+        if (relationship.error) {
+          setPendingRelationship({
+            personId,
+            personA: relatedPersonId,
+            type: relationshipType === "parent" ? "biological_child" : "marriage",
+          });
+          throw new Error(
+            t("memberForm.relationship.saveFailed", {
+              reason: relationship.error.message,
+            }),
+          );
+        }
+      }
+
       // After save: use callback if provided, otherwise fall back to page navigation
       if (!personId)
         throw new Error(t("missingMemberId"));
-      if (onSuccess) {
-        onSuccess(personId);
-      } else {
-        router.push("/dashboard/members/" + personId);
-        router.refresh();
-      }
+      navigateAfterSave(personId);
     } catch (err) {
       console.error("Error saving member:", err);
       setError((err as Error).message || "Failed to save member");
@@ -472,7 +616,7 @@ export default function MemberForm({
         >
           <label className="flex items-center gap-2 text-sm font-semibold text-teal-800 dark:text-teal-200 mb-2">
             <BookOpenText weight="duotone" className="size-4" />
-            Gia phả
+            {t("memberForm.familyLabel")}
           </label>
           <select
             value={currentFamilyId}
@@ -486,7 +630,7 @@ export default function MemberForm({
             ))}
           </select>
           <p className="text-[11px] text-teal-600/70 dark:text-teal-400/70 mt-1.5">
-            Thành viên mới sẽ được thêm vào gia phả đang chọn.
+            {t("memberForm.familyHint")}
           </p>
         </motion.div>
       )}
@@ -501,11 +645,90 @@ export default function MemberForm({
         >
           <BookOpenText weight="duotone" className="size-4 text-teal-600 shrink-0" />
           <span>
-            Đang thêm vào gia phả:{" "}
+            {t("memberForm.currentFamily")}{" "}
             <span className="font-semibold text-stone-700 dark:text-stone-200">
               {userFamilies.find((f) => f.id === currentFamilyId)?.name ?? ""}
             </span>
           </span>
+        </motion.div>
+      )}
+
+      {/* Relationship selector — only in create mode and when family scope is resolved */}
+      {!isEditing && currentFamilyId && (
+        <motion.div
+          variants={formSectionVariants}
+          initial="hidden"
+          animate="show"
+          className="bg-amber-50/80 dark:bg-amber-900/20 p-4 sm:p-5 rounded-2xl border border-amber-200/60 dark:border-amber-700/40 shadow-sm"
+        >
+          <label className="flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-200 mb-2">
+            <User weight="duotone" className="size-4" />
+            {t("memberForm.relationship.relationshipFamily")}
+          </label>
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => { setRelationshipType("none"); setRelatedPersonId(""); }}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  relationshipType === "none"
+                    ? "bg-amber-500 text-white"
+                    : "bg-white text-amber-700 border border-amber-300 hover:bg-amber-100"
+                }`}
+              >
+                {t("memberForm.relationship.independentMember")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRelationshipType("parent")}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  relationshipType === "parent"
+                    ? "bg-amber-500 text-white"
+                    : "bg-white text-amber-700 border border-amber-300 hover:bg-amber-100"
+                }`}
+              >
+                {t("memberForm.relationship.childOf")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRelationshipType("spouse")}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  relationshipType === "spouse"
+                    ? "bg-amber-500 text-white"
+                    : "bg-white text-amber-700 border border-amber-300 hover:bg-amber-100"
+                }`}
+              >
+                {t("memberForm.relationship.spouseOf")}
+              </button>
+            </div>
+            {(relationshipType === "parent" || relationshipType === "spouse") && (
+              <>
+                {loadingOptions ? (
+                  <p className="text-xs text-amber-600 flex items-center gap-1.5">
+                    <CircleNotch className="size-3 animate-spin" />
+                    {t("memberForm.relationship.loadingMembers")}
+                  </p>
+                ) : personOptions.length === 0 ? (
+                  <p className="text-xs text-amber-600">{t("memberForm.relationship.noMembersYet")}</p>
+                ) : (
+                  <select
+                    value={relatedPersonId}
+                    onChange={(e) => setRelatedPersonId(e.target.value)}
+                    className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 block w-full rounded-xl border border-amber-300 dark:border-amber-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-3 transition-all outline-none! appearance-none"
+                  >
+                    <option value="">— {t("memberForm.relationship.selectMember")} —</option>
+                    {personOptions
+                      .filter((p) => p.id !== initialData?.id)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.full_name}
+                        </option>
+                      ))}
+                  </select>
+                )}
+              </>
+            )}
+          </div>
         </motion.div>
       )}
 
@@ -1342,7 +1565,7 @@ export default function MemberForm({
               />
             </div>
 
-            {branches.length > 0 && (
+            {familyBranches.length > 0 && (
               <div className="md:col-span-2">
                 <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
                   {memberT("branch")}
@@ -1354,7 +1577,7 @@ export default function MemberForm({
                     className={`${inputClasses} appearance-none`}
                   >
                     <option value="">— {memberT("noBranch")} —</option>
-                    {branches.map((b) => (
+                    {familyBranches.map((b) => (
                       <option key={b.id} value={b.id}>{b.name}</option>
                     ))}
                   </select>
@@ -1417,7 +1640,20 @@ export default function MemberForm({
             className="text-rose-700 text-sm font-medium bg-rose-50 border border-rose-200 p-4 rounded-xl flex items-start gap-3 shadow-sm"
           >
             <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
-            <p>{error}</p>
+            <div className="flex-1 space-y-3">
+              <p>{error}</p>
+              {pendingRelationship && (
+                <button
+                  type="button"
+                  onClick={retryPendingRelationship}
+                  disabled={loading}
+                  className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-semibold hover:bg-amber-700 disabled:opacity-50 transition-colors"
+                >
+                  {loading && <CircleNotch className="size-4 animate-spin" />}
+                  {t("retry")}
+                </button>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

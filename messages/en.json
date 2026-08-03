@@ -1353,7 +1353,9 @@
       "duplicateSearchError": "Could not find duplicates: {reason}",
       "findDuplicates": "Find duplicates",
       "loading": "Loading family tree...",
-      "scanningDuplicates": "Scanning..."
+      "scanningDuplicates": "Scanning...",
+      "familyNotFound": "Family not found. Please choose another family from the selector.",
+      "familyLookupFailed": "Could not load family list. Please try again."
     },
     "flatList": "Switch to flat list",
     "generalInformation": "General information",
@@ -1391,6 +1393,9 @@
     "lunarRegion": "Lunar calendar region",
     "memberForm": {
       "addressPlaceholder": "Contact address...",
+      "familyLabel": "Family",
+      "familyHint": "The new member will be added to the selected family.",
+      "currentFamily": "Adding to family:",
       "biographyPlaceholder": "Work history, achievements, and contributions...",
       "birthNamePlaceholder": "Full name on the birth certificate...",
       "civilTitlePlaceholder": "For example: official, minister, teacher...",
@@ -1416,6 +1421,16 @@
       "positionPlaceholder": "For example: manager, director...",
       "religiousTitlePlaceholder": "For example: priest, monk, pastor...",
       "residencePlaceholder": "Current residence...",
+      "relationship": {
+        "relationshipFamily": "Family Relationship",
+        "independentMember": "Independent Member",
+        "childOf": "Child Of",
+        "spouseOf": "Spouse Of",
+        "loadingMembers": "Loading members…",
+        "noMembersYet": "No members in this family yet.",
+        "saveFailed": "Member created but relationship could not be saved: {reason}",
+        "selectMember": "Select member"
+      },
       "saintNamePlaceholder": "For example: Mary, Joseph, John...",
       "schoolPlaceholder": "School attended...",
       "tiktokPlaceholder": "TikTok link...",
@@ -1425,6 +1440,15 @@
     "memberSearchPlaceholder": "Search by name or alternate name...",
     "membersCount": "{count} members",
     "missingMemberId": "The member ID was not returned after saving.",
+    "newMember": {
+      "title": "Add New Member",
+      "accessDenied": "Access Denied",
+      "permissionDenied": "You don't have permission to add members.",
+      "childOf": "Child of",
+      "generationArrow": "(Gen {parentGen} → Gen {childGen})",
+      "cancel": "Cancel",
+      "back": "Back"
+    },
     "month": "Month",
     "nameHorizontal": "Horizontal names",
     "nameVertical": "Vertical names",

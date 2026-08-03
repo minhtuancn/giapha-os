@@ -18,8 +18,7 @@ export default function FamilyTreePage() {
   const searchParams = useSearchParams();
   const rootId = searchParams.get("rootId");
   const familySlug = searchParams.get("family");
-  
-  const [familyResolved, setFamilyResolved] = useState(!familySlug);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
@@ -39,24 +38,26 @@ export default function FamilyTreePage() {
         setError(null);
 
         // ── Resolve family scope from ?family= param ──────────────────────
-        if (familySlug && !familyResolved) {
-          try {
-            // Check if family param is already a UUID
-            const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-            if (uuidRegex.test(familySlug)) {
-              localStorage.setItem("current_family_id", familySlug);
-            } else {
-              const famRes = await apiClient.get("/api/v1/families");
-              const famData = famRes.data as any;
-              const found = famData?.families?.find((f: any) => f.slug === familySlug);
-              if (found) {
-                localStorage.setItem("current_family_id", found.id);
-              }
-            }
-          } catch (e) {
-            console.error("Failed to resolve family scope:", e);
+        if (familySlug) {
+          const famRes = await apiClient.get("/api/v1/families");
+          if (famRes.error) {
+            throw new Error(famRes.error.message || t("familyTree.familyLookupFailed"));
           }
-          setFamilyResolved(true);
+
+          const families = ((famRes.data as any)?.families ?? []) as Array<{
+            id: string;
+            slug: string;
+          }>;
+          const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+          const family = families.find((item) =>
+            uuidRegex.test(familySlug) ? item.id === familySlug : item.slug === familySlug,
+          );
+
+          if (!family) {
+            throw new Error(t("familyTree.familyNotFound"));
+          }
+
+          localStorage.setItem("current_family_id", family.id);
         }
         // ──────────────────────────────────────────────────────────────────
 
@@ -124,8 +125,7 @@ export default function FamilyTreePage() {
     };
 
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rootId]);
+  }, [rootId, familySlug, t]);
 
   if (loading) {
     return (

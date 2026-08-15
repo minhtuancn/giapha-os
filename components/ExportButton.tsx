@@ -70,6 +70,7 @@ export default function ExportButton() {
   };
 
   const handleExport = async (format: "png" | "pdf") => {
+    let wasDark = false;
     try {
       setIsExporting(true);
       setShowMenu(false);
@@ -83,34 +84,99 @@ export default function ExportButton() {
 
       element.classList.add("exporting");
 
+      // Force the light theme while capturing so dark-mode users get
+      // readable exports (the clone otherwise keeps dark-on-dark styles
+      // against the light background we stamp below).
+      const htmlEl = document.documentElement;
+      wasDark = htmlEl.classList.contains("dark");
+      if (wasDark) htmlEl.classList.remove("dark");
+
+      const width = element.scrollWidth;
+      const height = element.scrollHeight;
+
+      // Dynamic pixel ratio: capture at up to 2x but never exceed the
+      // browser canvas limits (~16384px per side) so huge trees still export.
+      const maxSide = 12000;
+      const pixelRatio = Math.max(
+        1,
+        Math.min(2, Math.floor(maxSide / Math.max(width, height))),
+      );
+
       const exportOptions = {
         cacheBust: true,
         backgroundColor: "#f5f5f4",
-        pixelRatio: 2,
-        width: element.scrollWidth,
-        height: element.scrollHeight,
+        pixelRatio,
+        width,
+        height,
         style: {
           transform: "scale(1)",
           transformOrigin: "top left",
-          width: `${element.scrollWidth}px`,
-          height: `${element.scrollHeight}px`,
+          width: width + "px",
+          height: height + "px",
         },
       };
 
+      const imgDataUrl = await toPng(element, exportOptions);
+      const dateStr = new Date().toISOString().split("T")[0];
+
       if (format === "png") {
-        const url = await toPng(element, exportOptions);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `giapha-sodo-${new Date().toISOString().split("T")[0]}.png`;
+        a.href = imgDataUrl;
+        a.download = "giapha-sodo-" + dateStr + ".png";
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-      } else if (format === "pdf") {
-        // Use browser print dialog for high-quality, searchable PDFs (CSS print rules handle styling)
-        setTimeout(() => {
-          window.print();
-        }, 100);
+        return;
       }
+
+      // PDF: tile the captured image across A4 landscape pages.
+      const { default: jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth(); // 297mm
+      const pageH = doc.internal.pageSize.getHeight(); // 210mm
+      const margin = 8;
+
+      // 96 CSS px = 1 inch = 25.4 mm
+      const imgWmm = (width * pixelRatio * 25.4) / 96;
+      const imgHmm = (height * pixelRatio * 25.4) / 96;
+
+      const usableW = pageW - margin * 2;
+      const usableH = pageH - margin * 2;
+      const tilesX = Math.max(1, Math.ceil(imgWmm / usableW));
+      const tilesY = Math.max(1, Math.ceil(imgHmm / usableH));
+
+      const tileWmm = imgWmm / tilesX;
+      const tileHmm = imgHmm / tilesY;
+
+      let pageIdx = 0;
+      for (let ty = 0; ty < tilesY; ty++) {
+        for (let tx = 0; tx < tilesX; tx++) {
+          if (pageIdx > 0) doc.addPage();
+          pageIdx++;
+
+          // Footer caption
+          doc.setFontSize(9);
+          doc.setTextColor(120, 110, 90);
+          doc.text(
+            "Gia Phả OS — Sơ đồ gia phả (phần " + pageIdx + "/" + (tilesX * tilesY) + ")",
+            margin,
+            pageH - 4,
+          );
+          doc.text(dateStr, pageW - margin, pageH - 4, { align: "right" });
+
+          // Draw the tile (the full image placed with negative offsets)
+          doc.addImage(
+            imgDataUrl,
+            "PNG",
+            margin - tx * tileWmm,
+            margin - ty * tileHmm,
+            imgWmm,
+            imgHmm,
+          );
+        }
+      }
+
+      doc.save("giapha-sodo-" + dateStr + ".pdf");
     } catch (err) {
       console.error("Export error:", err);
       setError(t("exportFileRetry"));
@@ -120,11 +186,15 @@ export default function ExportButton() {
       if (element) {
         element.classList.remove("exporting");
       }
+      if (wasDark) {
+        document.documentElement.classList.add("dark");
+      }
       setIsExporting(false);
     }
   };
 
   const handleExportSvg = async () => {
+    let wasDark = false;
     try {
       setIsExporting(true);
       setShowMenu(false);
@@ -136,6 +206,12 @@ export default function ExportButton() {
       if (!element) throw new Error(t("exportAreaNotFound"));
 
       element.classList.add("exporting");
+
+      // Same light-theme forcing as the PNG/PDF path, so dark-mode users
+      // get a readable SVG with dark text on a white background.
+      const htmlEl = document.documentElement;
+      wasDark = htmlEl.classList.contains("dark");
+      if (wasDark) htmlEl.classList.remove("dark");
 
       const svgDataUrl = await toSvg(element, {
         cacheBust: true,
@@ -172,6 +248,9 @@ export default function ExportButton() {
       const element = document.getElementById("export-container");
       if (element) {
         element.classList.remove("exporting");
+      }
+      if (wasDark) {
+        document.documentElement.classList.add("dark");
       }
       setIsExporting(false);
     }

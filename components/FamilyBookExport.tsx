@@ -37,6 +37,33 @@ function getSubtreeIds(rootId: string, relationships: Relationship[], maxDepth: 
   return visited;
 }
 
+/** Base64-encode an ArrayBuffer in chunks (avoids call-stack overflow). */
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
+  }
+  return btoa(binary);
+}
+
+/** Register BeVietnamPro (regular + bold) on a jsPDF doc so Vietnamese diacritics render. */
+async function registerVietnameseFonts(doc: {
+  addFileToVFS: (name: string, data: string) => void;
+  addFont: (file: string, name: string, style: string) => void;
+  setFont: (name: string, style: string) => void;
+}): Promise<void> {
+  const [regular, bold] = await Promise.all([
+    fetch("/fonts/BeVietnamPro-Regular.ttf").then((r) => r.arrayBuffer()),
+    fetch("/fonts/BeVietnamPro-Bold.ttf").then((r) => r.arrayBuffer()),
+  ]);
+  doc.addFileToVFS("BeVietnamPro-Regular.ttf", arrayBufferToBase64(regular));
+  doc.addFileToVFS("BeVietnamPro-Bold.ttf", arrayBufferToBase64(bold));
+  doc.addFont("BeVietnamPro-Regular.ttf", "BeVietnamPro", "normal");
+  doc.addFont("BeVietnamPro-Bold.ttf", "BeVietnamPro", "bold");
+}
+
 export default function FamilyBookExport({ persons, relationships, familyName }: Props) {
   const t = useTranslations("familyBookExport");
   const locale = useLocale();
@@ -70,6 +97,8 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
       );
 
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      await registerVietnameseFonts(doc);
+      doc.setFont("BeVietnamPro", "normal");
       const pageW = 210;
       const pageH = 297;
       const margin = 20;
@@ -88,13 +117,13 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
       doc.rect(13, 13, pageW - 26, pageH - 26);
 
       // Title
-      doc.setFont("helvetica", "bold");
+      doc.setFont("BeVietnamPro", "bold");
       doc.setFontSize(28);
       doc.setTextColor(100, 70, 20);
       doc.text(resolvedFamilyName, pageW / 2, 80, { align: "center" });
 
       doc.setFontSize(14);
-      doc.setFont("helvetica", "normal");
+      doc.setFont("BeVietnamPro", "normal");
       doc.setTextColor(120, 90, 40);
       doc.text(t("familyProfile"), pageW / 2, 96, { align: "center" });
 
@@ -141,7 +170,7 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
       const addPageHeader = (title: string) => {
         doc.setFillColor(180, 140, 80);
         doc.rect(margin, 15, contentW, 8, "F");
-        doc.setFont("helvetica", "bold");
+        doc.setFont("BeVietnamPro", "bold");
         doc.setFontSize(11);
         doc.setTextColor(255, 255, 255);
         doc.text(title, margin + 4, 21);
@@ -151,7 +180,7 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
       const addTableHeader = (yPos: number) => {
         doc.setFillColor(245, 235, 210);
         doc.rect(margin, yPos - 4, contentW, 7, "F");
-        doc.setFont("helvetica", "bold");
+        doc.setFont("BeVietnamPro", "bold");
         doc.setFontSize(8);
         doc.setTextColor(80, 60, 20);
         doc.text(t("memberName"), margin + 2, yPos);
@@ -180,7 +209,7 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
 
         doc.setFillColor(235, 220, 190);
         doc.rect(margin, y - 3, contentW, 6, "F");
-        doc.setFont("helvetica", "bold");
+        doc.setFont("BeVietnamPro", "bold");
         doc.setFontSize(9);
         doc.setTextColor(100, 70, 20);
         const genLabel = gen === -1
@@ -203,7 +232,7 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
             doc.rect(margin, y - 3.5, contentW, 6.5, "F");
           }
 
-          doc.setFont("helvetica", "normal");
+          doc.setFont("BeVietnamPro", "normal");
           doc.setFontSize(8);
           doc.setTextColor(40, 30, 10);
 
@@ -228,20 +257,23 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
 
       doc.setFillColor(180, 140, 80);
       doc.rect(margin, 15, contentW, 8, "F");
-      doc.setFont("helvetica", "bold");
+      doc.setFont("BeVietnamPro", "bold");
       doc.setFontSize(11);
       doc.setTextColor(255, 255, 255);
       doc.text(t("summaryStatistics"), margin + 4, 21);
 
       y = 38;
+      const statBirthYears = filteredPersons
+        .map((p) => p.birth_year)
+        .filter((y): y is number => typeof y === "number" && y > 0);
       const statItems = [
         [t("totalMembersLabel"), String(filteredPersons.length)],
         [t("living"), String(totalLiving)],
         [t("deceased"), String(totalDeceased)],
         [t("generationTotalLabel"), String(generations.size)],
         [t("relationshipTotalLabel"), String(filteredRelationships.length)],
-        [t("earliestBirthYear"), String(Math.min(...filteredPersons.map((p) => p.birth_year ?? 9999).filter((y) => y < 9999)) || "—")],
-        [t("latestBirthYear"), String(Math.max(...filteredPersons.map((p) => p.birth_year ?? 0).filter((y) => y > 0)) || "—")],
+        [t("earliestBirthYear"), statBirthYears.length > 0 ? String(Math.min(...statBirthYears)) : "—"],
+        [t("latestBirthYear"), statBirthYears.length > 0 ? String(Math.max(...statBirthYears)) : "—"],
       ];
 
       statItems.forEach(([label, value], i) => {
@@ -249,11 +281,11 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
           doc.setFillColor(245, 235, 210);
           doc.rect(margin, y - 4, contentW, 9, "F");
         }
-        doc.setFont("helvetica", "normal");
+        doc.setFont("BeVietnamPro", "normal");
         doc.setFontSize(10);
         doc.setTextColor(60, 40, 10);
         doc.text(label, margin + 4, y);
-        doc.setFont("helvetica", "bold");
+        doc.setFont("BeVietnamPro", "bold");
         doc.setTextColor(120, 80, 20);
         doc.text(value, margin + 130, y);
         y += 11;
@@ -263,7 +295,7 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
       const totalPages = doc.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
         doc.setPage(i);
-        doc.setFont("helvetica", "normal");
+        doc.setFont("BeVietnamPro", "normal");
         doc.setFontSize(8);
         doc.setTextColor(160, 140, 100);
         doc.text(t("pageNumber", { current: i, total: totalPages }), pageW - margin, pageH - 8, { align: "right" });

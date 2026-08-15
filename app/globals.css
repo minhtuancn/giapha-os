@@ -213,9 +213,12 @@ button, a, select { cursor: pointer; }
   .export-root { margin: 0; padding: 0; }
 }
 
-/* Equivalent rules for html-to-image which adds .exporting class to container */
+/* Equivalent rules for html-to-image which adds .exporting class to container.
+   NOTE: person cards are rendered as <button>s, so never hide all buttons here
+   or the exported tree would be empty. Only hide elements explicitly marked
+   with .export-hide (e.g. expand/collapse toggles) plus no-export marks. */
 .exporting .no-export,
-.exporting button,
+.exporting .export-hide,
 .exporting #view-toggle-container,
 .exporting .zoom-controls {
   display: none !important;

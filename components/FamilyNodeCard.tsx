@@ -111,7 +111,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
 
       {/* Expand/Collapse Indicator */}
       {isExpandable && (
-        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors">
+        <div className="export-hide absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors">
           {isExpanded ? (
             <Minus className="w-3.5 h-3.5" />
           ) : (

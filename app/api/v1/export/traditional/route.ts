@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { NextRequest, NextResponse } from "next/server";
 import { buildTree, renderTreeText, paginateLines } from "@/lib/export/traditionalGiaPha";
+import { registerPdfFonts, setBodyFont, setBoldFont, setMonoFont } from "@/lib/export/pdfFonts";
 import type { Person, Relationship } from "@/types";
 
 export const runtime = "nodejs";
@@ -103,6 +104,7 @@ export async function GET(req: NextRequest) {
     // Generate PDF using jspdf
     const { default: jsPDF } = await import("jspdf");
     const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    registerPdfFonts(doc);
 
     const pageW = 210;
     const pageH = 297;
@@ -120,23 +122,23 @@ export async function GET(req: NextRequest) {
     doc.setLineWidth(0.3);
     doc.rect(13, 13, pageW - 26, pageH - 26);
 
-    doc.setFont("helvetica", "bold");
+    setBoldFont(doc);
     doc.setFontSize(28);
     doc.setTextColor(100, 70, 20);
     doc.text(familyName, pageW / 2, 80, { align: "center" });
 
     doc.setFontSize(14);
-    doc.setFont("helvetica", "normal");
+    setBodyFont(doc);
     doc.setTextColor(120, 90, 40);
-    doc.text("SO DO GIA PHA", pageW / 2, 96, { align: "center" });
+    doc.text("SƠ ĐỒ GIA PHẢ", pageW / 2, 96, { align: "center" });
 
     doc.setFontSize(11);
     doc.setTextColor(80, 60, 30);
     const stats = [
-      `Tong so thanh vien: ${persons.length}`,
-      `So the he: ${new Set(persons.map((p) => p.generation).filter(Boolean)).size}`,
-      `So moi quan he: ${relationships.length}`,
-      `So goc: ${tree.length}`,
+      `Tổng số thành viên: ${persons.length}`,
+      `Số thế hệ: ${new Set(persons.map((p) => p.generation).filter(Boolean)).size}`,
+      `Số mối quan hệ: ${relationships.length}`,
+      `Số gốc: ${tree.length}`,
     ];
     stats.forEach((line, i) => {
       doc.text(line, pageW / 2, 140 + i * 10, { align: "center" });
@@ -144,16 +146,16 @@ export async function GET(req: NextRequest) {
 
     doc.setFontSize(10);
     doc.setTextColor(140, 110, 60);
-    doc.text(`Xuat ngay: ${new Date().toLocaleDateString("vi-VN")}`, pageW / 2, pageH - 30, { align: "center" });
+    doc.text(`Xuất ngày: ${new Date().toLocaleDateString("vi-VN")}`, pageW / 2, pageH - 30, { align: "center" });
 
     // ── Tree Pages ──
     doc.addPage();
     doc.setFillColor(180, 140, 80);
     doc.rect(margin, 15, contentW, 8, "F");
-    doc.setFont("helvetica", "bold");
+    setBoldFont(doc);
     doc.setFontSize(11);
     doc.setTextColor(255, 255, 255);
-    doc.text("SO DO CAY GIA PHA", margin + 4, 21);
+    doc.text("SƠ ĐỒ CÂY GIA PHẢ", margin + 4, 21);
     y = 32;
 
     const lineSpacing = 7; // mm between lines
@@ -167,9 +169,22 @@ export async function GET(req: NextRequest) {
       }
 
       const pageLines = pages[pageIdx];
-      doc.setFont("courier", "normal");
-      doc.setFontSize(9);
+      setMonoFont(doc);
       doc.setTextColor(40, 30, 10);
+
+      // Auto-shrink the monospace font so deep branches with long names
+      // are never clipped at the right margin (scaling all lines together
+      // keeps the box-drawing connectors aligned).
+      let fontSize = 9;
+      let maxLineWidth = 0;
+      for (const line of pageLines) {
+        const w = doc.getTextWidth(line.text || "─");
+        if (w > maxLineWidth) maxLineWidth = w;
+      }
+      if (maxLineWidth > contentW) {
+        fontSize = Math.max(6, (9 * contentW) / maxLineWidth);
+      }
+      doc.setFontSize(fontSize);
 
       for (const line of pageLines) {
         // Use monospace font for tree connectors to align properly
@@ -178,7 +193,7 @@ export async function GET(req: NextRequest) {
       }
 
       // Page number
-      doc.setFont("helvetica", "normal");
+      setBodyFont(doc);
       doc.setFontSize(8);
       doc.setTextColor(160, 140, 100);
       doc.text(`Trang ${pageIdx + 1}/${pages.length}`, pageW - margin, pageH - 8, { align: "right" });

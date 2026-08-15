@@ -67,7 +67,15 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { person_a, person_b, type, note, marriage_order } = body;
+    const {
+      person_a,
+      person_b,
+      type,
+      note,
+      marriage_order,
+      marriage_start_year,
+      marriage_end_year,
+    } = body;
 
     // Validation
     if (!person_a || !person_b || !type) {
@@ -152,6 +160,8 @@ export async function POST(request: NextRequest) {
 
     if (note) relationshipData.note = note;
     if (marriage_order !== undefined) relationshipData.marriage_order = marriage_order;
+    if (marriage_start_year !== undefined) relationshipData.marriage_start_year = marriage_start_year;
+    if (marriage_end_year !== undefined) relationshipData.marriage_end_year = marriage_end_year;
 
     const { data: newRel, error } = await db
       .from("relationships")

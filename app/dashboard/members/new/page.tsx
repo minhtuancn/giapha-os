@@ -98,7 +98,13 @@ export default async function NewMemberPage({
       </div>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 w-full flex-1">
-        <MemberForm isAdmin={isAdmin} branches={branches ?? []} initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]} familyId={familyId} />
+        <MemberForm
+          isAdmin={isAdmin}
+          branches={branches ?? []}
+          initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]}
+          familyId={familyId}
+          parentId={parentId}
+        />
       </main>
     </div>
   );

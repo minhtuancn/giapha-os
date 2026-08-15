@@ -173,9 +173,9 @@ export default function FamilyTreePage() {
 
   return (
     <DashboardProvider initialRootId={finalRootId}>
-      <div className="flex items-center justify-between px-4 py-2 no-export">
+      <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 px-4 py-2 no-export">
         <ViewToggle />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap justify-center">
           {canEdit && (
             <button
               onClick={handleFindDuplicates}

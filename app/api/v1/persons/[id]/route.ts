@@ -21,7 +21,8 @@ export async function OPTIONS(request: Request) {
 const ALLOWED_FIELDS = [
   "full_name", "gender", "birth_year", "birth_month", "birth_day",
   "death_year", "death_month", "death_day",
-  "lunar_birth_month", "lunar_birth_day", "lunar_death_month", "lunar_death_day",
+  "lunar_birth_year", "lunar_birth_month", "lunar_birth_day", "lunar_birth_is_leap_month",
+  "lunar_death_year", "lunar_death_month", "lunar_death_day", "lunar_death_is_leap_month",
   "is_deceased", "is_in_law", "birth_order", "generation",
   "other_names", "place_of_birth", "avatar_url", "note",
   "birth_name", "common_name", "saint_name",

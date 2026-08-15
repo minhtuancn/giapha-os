@@ -43,6 +43,25 @@ export function getLunarDateString(
   }
 }
 
+/**
+ * Format a STORED lunar date (year/month/day already in lunar calendar).
+ * Used when a member only entered âm lịch dates (no solar date to convert).
+ */
+export function formatStoredLunarDate(
+  year: number | null,
+  month: number | null,
+  day: number | null,
+  isLeapMonth: boolean | null,
+): string | null {
+  if (!month || !day) return null;
+  const parts = [
+    day.toString().padStart(2, "0"),
+    month.toString().padStart(2, "0") + (isLeapMonth ? " nhuận" : ""),
+  ];
+  if (year) parts.push(year.toString());
+  return parts.join("/");
+}
+
 export function calculateAge(
   birthYear: number | null,
   deathYear: number | null,

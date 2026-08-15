@@ -78,6 +78,7 @@ export async function PATCH(
     const ALLOWED_DETAIL_FIELDS = [
       "biography", "work_history", "education_history", "awards",
       "career_description", "national_id", "national_id_verified",
+      "phone_number", "occupation", "current_residence",
     ];
     const filteredBody: Record<string, unknown> = {};
     for (const key of ALLOWED_DETAIL_FIELDS) {

@@ -56,6 +56,8 @@ interface MemberFormProps {
   onCancel?: () => void;
   /** Pre-select a family (UUID) for the new member. Sets localStorage for API scope. */
   familyId?: string;
+  /** When set, the new member is created as a child of this person (parent-child relationship is auto-created). */
+  parentId?: string;
 }
 
 export default function MemberForm({
@@ -66,6 +68,7 @@ export default function MemberForm({
   onSuccess,
   onCancel,
   familyId: propFamilyId,
+  parentId,
 }: MemberFormProps) {
   const router = useRouter();
   const t = useTranslations("dashboardWorkflow");
@@ -148,6 +151,18 @@ export default function MemberForm({
   );
   const [lunarDeathDay, setLunarDeathDay] = useState<number | "">(
     initialData?.lunar_death_day || "",
+  );
+  const [lunarBirthYear, setLunarBirthYear] = useState<number | "">(
+    initialData?.lunar_birth_year || "",
+  );
+  const [lunarBirthIsLeap, setLunarBirthIsLeap] = useState<boolean>(
+    initialData?.lunar_birth_is_leap_month || false,
+  );
+  const [lunarDeathYear, setLunarDeathYear] = useState<number | "">(
+    initialData?.lunar_death_year || "",
+  );
+  const [lunarDeathIsLeap, setLunarDeathIsLeap] = useState<boolean>(
+    initialData?.lunar_death_is_leap_month || false,
   );
 
   const [isDeceased, setIsDeceased] = useState<boolean>(
@@ -292,6 +307,12 @@ export default function MemberForm({
       return true;
     };
 
+    if (!fullName.trim()) {
+      setError(t("fullNameRequired"));
+      setLoading(false);
+      return;
+    }
+
     if (!isValidDate(birthDay, birthMonth, birthYear)) {
       setError(t("invalidBirthDate"));
       setLoading(false);
@@ -315,6 +336,23 @@ export default function MemberForm({
       return;
     }
 
+    // Lunar months only have 29/30 days — reject impossible lunar dates
+    const isValidLunarDate = (day: number | "", month: number | "") => {
+      if (day !== "" && (day < 1 || day > 30)) return false;
+      if (month !== "" && (month < 1 || month > 12)) return false;
+      return true;
+    };
+    if (!isValidLunarDate(lunarBirthDay, lunarBirthMonth)) {
+      setError(t("invalidLunarDate"));
+      setLoading(false);
+      return;
+    }
+    if (isDeceased && !isValidLunarDate(lunarDeathDay, lunarDeathMonth)) {
+      setError(t("invalidLunarDate"));
+      setLoading(false);
+      return;
+    }
+
     try {
       let finalAvatarUrl = avatarUrl;
 
@@ -323,19 +361,19 @@ export default function MemberForm({
         const formData = new FormData();
         formData.append("file", avatarFile);
 
-        const uploadRes = await fetch("/api/v1/upload/avatar", {
-          method: "POST",
-          body: formData,
-        });
-        const uploadData = await uploadRes.json();
-        if (uploadData.error) throw new Error(uploadData.error);
+        const uploadRes = await apiClient.post("/api/v1/upload/avatar", formData);
+        if (uploadRes.error) {
+          throw new Error(uploadRes.error.message || "Upload failed");
+        }
+        const uploadData = uploadRes.data as { url?: string } | null;
+        if (!uploadData?.url) throw new Error("Upload failed: no URL returned");
 
         finalAvatarUrl = uploadData.url;
       }
 
       // 1. Prepare public data
       const personData = {
-        full_name: fullName,
+        full_name: fullName.trim(),
         gender,
         birth_year: birthYear === "" ? null : Number(birthYear),
         birth_month: birthMonth === "" ? null : Number(birthMonth),
@@ -344,10 +382,14 @@ export default function MemberForm({
         death_month:
           isDeceased && deathMonth !== "" ? Number(deathMonth) : null,
         death_day: isDeceased && deathDay !== "" ? Number(deathDay) : null,
+        lunar_birth_year: lunarBirthYear === "" ? null : Number(lunarBirthYear),
         lunar_birth_month: lunarBirthMonth === "" ? null : Number(lunarBirthMonth),
         lunar_birth_day: lunarBirthDay === "" ? null : Number(lunarBirthDay),
+        lunar_birth_is_leap_month: lunarBirthIsLeap,
+        lunar_death_year: isDeceased && lunarDeathYear !== "" ? Number(lunarDeathYear) : null,
         lunar_death_month: isDeceased && lunarDeathMonth !== "" ? Number(lunarDeathMonth) : null,
         lunar_death_day: isDeceased && lunarDeathDay !== "" ? Number(lunarDeathDay) : null,
+        lunar_death_is_leap_month: isDeceased ? lunarDeathIsLeap : false,
         is_deceased: isDeceased,
         is_in_law: isInLaw,
         birth_order: birthOrder === "" ? null : Number(birthOrder),
@@ -411,6 +453,20 @@ export default function MemberForm({
           personName: fullName,
           action: "create",
         });
+
+        // 1b. Auto-link as child of the selected parent (Thêm con flow)
+        if (parentId && personId) {
+          const relRes = await apiClient.post("/api/v1/relationships", {
+            person_a: parentId,
+            person_b: personId,
+            type: "biological_child",
+          });
+          if (relRes.error) {
+            // Person was created; surface the linkage failure without losing the save.
+            console.warn("Failed to link child to parent:", relRes.error);
+            setError(t("childLinkFailed", { reason: relRes.error.message }));
+          }
+        }
       }
 
       // 2. Upsert private data (only if admin and personId exists)
@@ -732,7 +788,7 @@ export default function MemberForm({
                     <button
                       type="button"
                       onClick={async () => {
-                        // If there is an existing URL from Supabase, try to extract the file path to delete it
+                        // If an existing storage URL is present, parse its file path before deletion.
                         if (
                           initialData?.avatar_url &&
                           avatarUrl === initialData.avatar_url
@@ -814,7 +870,7 @@ export default function MemberForm({
               {t("lunarBirthDate")}
               <span className="text-xs font-normal text-stone-400 ml-1">({t("optional")})</span>
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <input
                 type="number"
                 placeholder={t("lunarDay")}
@@ -837,7 +893,25 @@ export default function MemberForm({
                 }
                 className={inputClasses}
               />
+              <input
+                type="number"
+                placeholder={t("lunarYear")}
+                value={lunarBirthYear}
+                onChange={(e) =>
+                  setLunarBirthYear(e.target.value ? Number(e.target.value) : "")
+                }
+                className={inputClasses}
+              />
             </div>
+            <label className="flex items-center gap-2 mt-2 text-xs font-medium text-stone-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={lunarBirthIsLeap}
+                onChange={(e) => setLunarBirthIsLeap(e.target.checked)}
+                className="size-4 accent-amber-600 rounded"
+              />
+              {t("lunarLeapMonth")}
+            </label>
           </div>
 
           <div className="md:col-span-2 bg-stone-50/50 p-5 rounded-2xl border border-stone-200/60 shadow-xs">
@@ -855,6 +929,8 @@ export default function MemberForm({
                         setDeathDay("");
                         setLunarDeathMonth("");
                         setLunarDeathDay("");
+                        setLunarDeathYear("");
+                        setLunarDeathIsLeap(false);
                       }
                     }}
                     className="peer sr-only"
@@ -940,7 +1016,7 @@ export default function MemberForm({
                   <label className="block text-sm font-semibold text-stone-700 mt-4 mb-1.5">
                     {t("lunarDeathDate")}
                   </label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     <input
                       type="number"
                       placeholder={t("lunarDay")}
@@ -963,7 +1039,25 @@ export default function MemberForm({
                       }
                       className={inputClasses}
                     />
+                    <input
+                      type="number"
+                      placeholder={t("lunarYear")}
+                      value={lunarDeathYear}
+                      onChange={(e) =>
+                        setLunarDeathYear(e.target.value ? Number(e.target.value) : "")
+                      }
+                      className={inputClasses}
+                    />
                   </div>
+                  <label className="flex items-center gap-2 mt-2 text-xs font-medium text-stone-600 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={lunarDeathIsLeap}
+                      onChange={(e) => setLunarDeathIsLeap(e.target.checked)}
+                      className="size-4 accent-amber-600 rounded"
+                    />
+                    {t("lunarLeapMonth")}
+                  </label>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1430,7 +1524,7 @@ export default function MemberForm({
         className="flex justify-end gap-3 sm:gap-4 pt-6"
       >
         {isMobile ? (
-          <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-t border-stone-200 dark:border-stone-700 px-4 py-3 pb-[env(safe-area-inset-bottom)] flex gap-2 shadow-lg">
+          <div className="sticky bottom-0 z-30 bg-white/95 dark:bg-stone-900/95 backdrop-blur border-t border-stone-200 dark:border-stone-700 px-4 py-3 pb-[env(safe-area-inset-bottom)] flex gap-2 shadow-lg">
             <button
               type="button"
               onClick={() => (onCancel ? onCancel() : router.back())}

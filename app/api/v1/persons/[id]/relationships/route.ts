@@ -130,7 +130,7 @@ export async function GET(
       const { data: childrenMarriages } = await db
         .from("relationships")
         .select(`id, person_a, person_b, type, note, marriage_order`)
-        .eq("type", "spouse")
+        .in("type", ["marriage", "spouse"])
         .or(
           `person_a.in.(${childrenIds.join(",")}),person_b.in.(${childrenIds.join(",")})`
         )
@@ -166,7 +166,12 @@ export async function GET(
       }
     }
 
-    return jsonResponse(request, formattedRels);
+    // Drop rows whose target person is missing (orphaned/cross-family rows)
+    // so the UI never dereferences a null targetPerson.
+    return jsonResponse(
+      request,
+      formattedRels.filter((rel) => rel.targetPerson != null),
+    );
   } catch (err) {
     console.error("Error fetching relationships:", err);
     return errorResponse(

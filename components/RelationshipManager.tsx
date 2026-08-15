@@ -174,7 +174,8 @@ export default function RelationshipManager({
       const fetchRecent = async () => {
         const params = new URLSearchParams({
           limit: "10",
-          order: "created_at.desc",
+          order_by: "created_at",
+          order_direction: "desc",
         });
 
         const response = await apiClient.get(
@@ -306,7 +307,7 @@ export default function RelationshipManager({
         const child = validChildren[i];
 
         // 1. Create Person (auto-fill generation = parent + 1)
-        const personResponse = await apiClient.post("/api/v1/persons/create", {
+        const personResponse = await apiClient.post("/api/v1/persons", {
           full_name: child.name.trim(),
           gender: child.gender,
           birth_year: (() => {
@@ -424,7 +425,7 @@ export default function RelationshipManager({
             : "female";
 
       // 1. Create Person
-      const personResponse = await apiClient.post("/api/v1/persons/create", {
+      const personResponse = await apiClient.post("/api/v1/persons", {
         full_name: newSpouseName.trim(),
         gender: newSpouseGender,
         birth_year: newSpouseBirthYear.trim() !== "" ? parseInt(newSpouseBirthYear) : undefined,
@@ -730,7 +731,7 @@ export default function RelationshipManager({
         </div>
       )}
 
-      {error && !isAdding && !isAddingBulk && !isAddingSpouse && (
+      {error && !isAddingSpouse && (
         <div className="mt-4 text-sm text-red-600 bg-red-50 p-3 rounded-xl border border-red-100 flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-2">
             <svg

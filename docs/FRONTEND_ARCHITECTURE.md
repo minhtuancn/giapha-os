@@ -1,15 +1,15 @@
 # Giapha OS — Frontend Architecture & Changes
 
-**Version:** v1.7.0-beta.1  
-**Technology:** React 19 + Next.js 15 + TypeScript + Tailwind CSS  
-**Last Updated:** March 2026
+**Version:** v2.4.1
+**Technology:** React 19 + Next.js 16 + TypeScript + Tailwind CSS 4
+**Last Updated:** August 2026
 
 ---
 
 ## 🎨 Frontend Stack
 
 ### Core Technologies
-- **Framework:** Next.js 15 (App Router, Server Components)
+- **Framework:** Next.js 16 (App Router, Server Components)
 - **UI Framework:** React 19 + Hooks
 - **Styling:** Tailwind CSS 4 with dark mode
 - **Visualization:** D3.js (tree), Leaflet (map)
@@ -17,13 +17,31 @@
 - **State Management:** Context API + useCallback
 - **Forms:** React Hook Form + Zod validation
 
+### Navigation and profile controls
+
+`AppShell` loads the authenticated profile then wraps `TopNav` in `UserProvider`; all components calling `useUser()` must remain inside that provider.
+
+- `TopNav.tsx` is the orchestration layer. It contains the brand link, desktop `FamilySelector`, search controls, `DashboardOverflowMenu`, one `HeaderMenu`, and one `AIChatModal` state owner.
+- `HeaderMenu.tsx` is the authenticated profile dropdown. It owns primary navigation links, account actions, theme toggle, AI assistant trigger, `LanguageSwitcher`, mobile-only `FamilySelector`, and logout. It closes on outside click/Escape, restores trigger focus, and traps Tab navigation while open.
+- `DashboardOverflowMenu.tsx` holds narrow-layout actions: family switcher, global search, and advanced search. It is kept separate from the profile menu so search remains discoverable on a small display.
+- `FamilySelector.tsx` is visible beside the logo from `sm` upward. It renders in `TopNav` for desktop and `DashboardOverflowMenu` for mobile layouts.
+- `ThemeProvider.tsx` and `LanguageSwitcher.tsx` centralize user preferences; controls should not be duplicated in `TopNav`.
+
 ### Project Structure
 ```
 components/
+├── TopNav.tsx                   # Authenticated navigation orchestrator
+├── HeaderMenu.tsx               # Profile menu: navigation + preferences + logout
+├── DashboardOverflowMenu.tsx    # Mobile search/action overflow
+├── FamilySelector.tsx           # Family/branch switcher
+├── LanguageSwitcher.tsx         # vi/en/zh selector
+├── AIChatModal.tsx              # AI assistant modal
+├── ThemeProvider.tsx            # Dark/light theme context
+├── UserProvider.tsx             # Authenticated user context
 ├── Dashboard/
 │   ├── DashboardContext.tsx     # Global state (views, filters)
 │   ├── DashboardViews.tsx       # Main dashboard container
-│   ├── DashboardMemberList.tsx  # Member list + family groups (NEW v1.7)
+│   ├── DashboardMemberList.tsx  # Member list, family groups, compact mobile filter panel
 │   ├── DashboardHeader.tsx      # Top bar with theme/filter
 │   └── TreeToolbar.tsx          # Tree controls (zoom, print, etc.)
 │
@@ -60,37 +78,135 @@ components/
 │
 └── [other shared components]
 
-pages/
-├── dashboard/                   # Protected routes
-│   ├── members/
-│   │   ├── page.tsx            # Member list
-│   │   ├── [id]/page.tsx       # Member detail
-│   │   ├── [id]/edit/page.tsx  # Member edit
-│   │   └── new/page.tsx        # New member
-│   ├── lineage/page.tsx        # Tree view
-│   ├── kinship/page.tsx        # Kinship calculator
-│   ├── events/page.tsx         # Events calendar
-│   ├── cemetery-map/page.tsx   # Cemetery map
-│   ├── map/page.tsx            # Member map
-│   ├── settings/page.tsx       # User settings
-│   └── [other pages]
-│
-├── public/
-│   ├── [token]/page.tsx        # Public family tree (no auth)
-│   ├── [token]/tree/page.tsx   # Public tree view
-│   └── [token]/memorial/...    # Public memorial pages
-│
-└── auth/
-    ├── login/page.tsx
-    ├── signup/page.tsx
-    └── join/[token]/page.tsx   # Invitation join
+## 📁 App Router Structure (Next.js 16)
+
+```
+app/
+├── layout.tsx                   # Root layout: providers (Theme, i18n)
+├── providers.tsx                # Client providers: ThemeProvider, UserProvider
+├── globals.css                  # Tailwind v4 + global styles
+├── page.tsx                     # Landing page (public)
+├── about/page.tsx               # About page
+├── login/page.tsx               # Sign-in (public)
+├── setup/page.tsx               # First-run setup
+├── families/                    # Multi-family hub
+├── community/                   # Community page
+├── memorial/[id]/page.tsx       # Public memorial
+├── f/[slug]/                    # Public family branch routes
+├── dashboard/                   # Protected dashboard
+│   ├── layout.tsx               # Auth guard + TopNav + Sidebar
+│   ├── page.tsx                 # Dashboard overview
+│   ├── members/                 # Member list/detail/edit
+│   ├── lineage/                 # Family tree D3
+│   ├── kinship/                 # Kinship calculator
+│   ├── events/                  # Event calendar
+│   ├── map/                     # Member birthplace map
+│   ├── cemetery-map/            # Cemetery map
+│   ├── gallery/                 # Photo gallery
+│   ├── timeline/                # Timeline view
+│   ├── stats/                   # Statistics
+│   ├── settings/                # User + family settings
+│   ├── history/                 # Audit log
+│   ├── preferences/             # User preferences
+│   ├── branches/                # Branch management
+│   ├── family-events/           # Family events
+│   ├── tuvi/                    # Astrology
+│   ├── fengshui/                # Fengshui
+│   ├── data/                    # Import/export
+│   ├── invitations/             # Invitations
+│   └── users/                   # Admin user management
+├── admin/                       # Platform admin
+│   ├── users/
+│   ├── sessions/
+│   ├── families/
+│   ├── kinship-terms/
+│   ├── ai-settings/
+│   ├── analytics/
+│   ├── system-settings/
+│   └── [other admin pages]
+└── api/
+    ├── v1/                      # REST API (persons, families, events, ...)
+    ├── cron/                    # Vercel cron endpoints
+    └── telegram/, zalo/         # Bot webhooks
+```
+
+---
+
+## 🎯 v2.4.1 Recent Frontend Changes
+
+### 1. Navigation & Profile Menu Redesign (v2.4.1)
+**Components:** `HeaderMenu.tsx`, `TopNav.tsx`, `DashboardOverflowMenu.tsx`, `FamilySelector.tsx`
+
+**What changed:**
+- **HeaderMenu** becomes the single hub for authenticated actions:
+  - Main navigation links (Dashboard, Timeline, Map, Cemetery Map, Gallery, Astrology, Fengshui, Calendar, History, Settings, Preferences, About)
+  - Theme toggle (dark/light) with `useTheme`
+  - AI Assistant trigger (`onOpenAiChat`)
+  - `LanguageSwitcher` (vi/en/zh)
+  - `FamilySelector` — mobile only (`sm:hidden`)
+  - Logout
+- **TopNav** simplified:
+  - BrandLogo + desktop `FamilySelector` (`hidden sm:block`)
+  - Search cluster: `GlobalSearch`, `AdvancedSearch`
+  - `DashboardOverflowMenu` (mobile actions)
+  - `HeaderMenu`
+  - `AIChatModal` state owner (single mount)
+- **DashboardOverflowMenu** holds mobile-only actions: family switcher, global search, advanced search. Theme toggle and language remain in HeaderMenu.
+- **Accessibility:** Focus trap, Escape closes, Tab cycling, ARIA roles, focus restoration on close.
+
+```tsx
+// HeaderMenu signature
+export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void }) {
+  const { theme, toggle } = useTheme();
+  const { user, isAdmin } = useUser();
+  // ... renders theme, AI, language, family (mobile), nav links, logout
+}
+```
+
+### 2. Compact Mobile Member Filters (v2.4.1)
+**Component:** `DashboardMemberList.tsx`
+
+**What changed:**
+- Added `filtersOpen` state controlling advanced filter panel visibility.
+- Mobile toggle button (`lg:hidden`, `min-h-[44px]`, `aria-controls`, `aria-expanded`) shows "Bộ lọc" + badge with active filter count.
+- Badge derives from 5 filter sources: search, filter type, generation, branch, birth-year range.
+- Advanced panel wrapper `#member-advanced-filters` toggles `hidden` / `flex`.
+- Sort dropdown + result count + reset button always visible.
+
+```tsx
+const advancedFilterCount =
+  (searchTerm !== "") +
+  (filterOption !== "all") +
+  (generationFilter !== "all") +
+  (branchFilter !== "all") +
+  (birthYearMin !== "" || birthYearMax !== "");
+
+// Mobile toggle
+<button
+  type="button"
+  onClick={() => setFiltersOpen(!filtersOpen)}
+  aria-controls="member-advanced-filters"
+  aria-expanded={filtersOpen}
+  className="lg:hidden inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200"
+>
+  <SlidersHorizontal className="size-4" />
+  <span>{t("filters")}</span>
+  {advancedFilterCount > 0 && (
+    <span className="flex min-w-[20px] items-center justify-center rounded-full bg-teal-600 px-1.5 text-[10px] font-bold text-white">
+      {advancedFilterCount}
+    </span>
+  )}
+</button>
+
+// Panel
+<div id="member-advanced-filters" className={`flex flex-col gap-4 ${filtersOpen ? "flex" : "hidden"}`}>
+  {/* filter controls */}
+</div>
 ```
 
 ---
 
 ## 🎯 v1.7.0 Recent Frontend Changes
-
-### 1. Lunar Events (v1.7.1)
 **Component:** `CustomEventModal.tsx`
 
 ```typescript

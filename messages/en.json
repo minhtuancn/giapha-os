@@ -1639,7 +1639,11 @@
     "visibilityMasked": "Masked — hide the end of the name (default)",
     "visibilityPrivate": "Private — hide completely from guests",
     "visibilityPublic": "Public — show full name",
-    "year": "Year"
+    "year": "Year",
+    "filters": "Filters",
+    "activeFilters": "{count, plural, =1 {# filter} other {# filters}}",
+    "hideFilters": "Hide filters",
+    "showFilters": "Show filters"
   },
   "dataManagement": {
     "allData": "All data",

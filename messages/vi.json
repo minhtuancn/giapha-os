@@ -1639,7 +1639,11 @@
     "visibilityMasked": "Ẩn một phần — Che phần cuối tên (mặc định)",
     "visibilityPrivate": "Riêng tư — Ẩn hoàn toàn với khách",
     "visibilityPublic": "Công khai — Hiển thị đầy đủ tên",
-    "year": "Năm"
+    "year": "Năm",
+    "filters": "Bộ lọc",
+    "activeFilters": "{count, plural, =1 {# bộ lọc} other {# bộ lọc}}",
+    "hideFilters": "Ẩn bộ lọc",
+    "showFilters": "Hiện bộ lọc"
   },
   "dataManagement": {
     "allData": "Toàn bộ dữ liệu",

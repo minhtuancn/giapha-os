@@ -1639,7 +1639,11 @@
     "visibilityMasked": "部分隐藏 — 隐藏姓名末尾（默认）",
     "visibilityPrivate": "私密 — 对访客完全隐藏",
     "visibilityPublic": "公开 — 显示完整姓名",
-    "year": "年"
+    "year": "年",
+    "filters": "筛选",
+    "activeFilters": "{count, plural, =1 {# 筛选} other {# 筛选}}",
+    "hideFilters": "隐藏筛选",
+    "showFilters": "显示筛选"
   },
   "dataManagement": {
     "allData": "全部数据",

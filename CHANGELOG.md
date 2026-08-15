@@ -7,6 +7,23 @@ Các mục phát hành cũ có thể nhắc Supabase để phản ánh lịch s�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.4.1] - 2026-08-01
+
+### Thêm mới
+- **Profile Menu Redesign** — Gộp Theme Toggle, AI Assistant, Language Switcher và Family Selector (mobile) vào một HeaderMenu đơn nhất; Framer Motion animation + focus trap/Escape/Tab handling.
+- **Mobile Family Switcher + Language** — FamilySelector xuất hiện trong DashboardOverflowMenu ở mobile, còn LanguageSwitcher giữ trong HeaderMenu để các tuỳ chọn tài khoản ở cùng một nơi.
+- **Compact Mobile Member Filters** — DashboardMemberList thêm nút "Bộ lọc" (lg:hidden) bật/tắt panel nâng cao, badge hiển thị số bộ lọc đang active, nút Reset hiển thị rõ ràng.
+
+### Thay đổi
+- **TopNav Simplified** — Loại bỏ Theme/AI/Language/Switcher duplicate khỏi TopNav desktop; giữ BrandLogo, desktop FamilySelector, GlobalSearch/AdvancedSearch, DashboardOverflowMenu, HeaderMenu.
+- **AI Chat Modal State Centralized** — Modal AIChatModal chỉ mount một lần ở TopNav, tránh double-mount.
+- **HeaderMenu Accessibility** — Focus trap, Escape close, Tab cycling, ARIA roles đúng chuẩn WCAG.
+
+### Kiểm thử
+- **Unit Tests** — 5 test HeaderMenu (theme toggle, AI assistant, language switcher, family selector sm:hidden, divider), 2 test DashboardMemberList mobile filter toggle + badge count từ URL params.
+- **Contract Test** — HeaderAccessibility test đảm bảo HeaderMenu chứa LanguageSwitcher/useTheme/onOpenAiChat, TopNav không.
+- **E2E Coverage** — Dark mode/language tests mở profile trước; test mobile filter tại viewport 375x812.
+
 ## [2.4.0] - 2026-07-17
 
 ### Thêm mới

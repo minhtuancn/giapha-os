@@ -43,7 +43,8 @@ Phù hợp với người Việt Nam.
 - **Export v2.0** *(v1.9)*: Xuất/nhập file JSON, CSV, GEDCOM 7.0, PDF, SVG. Hỗ trợ 40+ trường thông tin, bao gồm mộ phần và sự kiện. SVG export chất lượng cao cho in ấn.
 - **Backup/Restore** *(v1.9)*: Script `backup.sh` và `restore.sh` — pg_dump + S3 để sao lưu và khôi phục toàn bộ database.
 - **Bảo mật**: Phân quyền (Admin, Editor, Member), local JWT và PostgreSQL.
-- **Đa thiết bị**: Giao diện hiện đại, tối ưu cho cả máy tính và điện thoại.
+- **Đa thiết bị**: Giao diện hiện đại, tối ưu cho cả máy tính và điện thoại. Menu tài khoản gom điều hướng cá nhân, giao diện sáng/tối, trợ lý AI và ngôn ngữ; menu tràn giữ tìm kiếm và thao tác nhanh trên màn hình nhỏ.
+- **Bộ lọc di động gọn gàng** *(v2.4.1)*: Danh sách thành viên có nút mở/đóng bộ lọc nâng cao, badge số điều kiện đang dùng, vẫn giữ sắp xếp, số kết quả và Reset luôn thấy.
 - **Đa ngôn ngữ** *(v1.5)*: Giao diện hỗ trợ Tiếng Việt, English, 中文 (next-intl)
 - **Bot Telegram / Zalo** *(v1.5)*: Mỗi nhánh họ có bot riêng — nhắc giỗ tự động, chat AI, tìm kiếm thành viên. Telegram hỗ trợ CRUD đầy đủ *(v1.9)*.
 - **Thông báo đa kênh** *(v1.9)*: Email (Resend), Telegram bot, Firebase push notifications. Notification log API để theo dõi lịch sử.
@@ -249,6 +250,17 @@ All colors have dark variants using `dark:` prefix. Primary shifts to `teal-400`
 - Focus visible rings: `focus-visible:ring-2 focus-visible:ring-teal-500`
 - Reduced motion support via `prefers-reduced-motion`
 - ARIA labels on all interactive icons
+
+### Navigation & Profile Menu
+
+Sau khi đăng nhập, `HeaderMenu` là nơi tập trung các thao tác theo tài khoản:
+
+- Điều hướng nhanh tới Dashboard, Timeline, Bản đồ, Thư viện, Lịch, Tử vi, Phong thủy, Cài đặt và trang cá nhân theo quyền.
+- Chuyển giao diện sáng/tối, mở Trợ lý AI và đổi ngôn ngữ Việt/English/中文.
+- Chuyển gia phả từ Profile Menu hoặc menu tràn trên màn hình nhỏ; ở màn hình từ `sm` trở lên, bộ chọn gia phả nằm cạnh logo.
+- Đóng menu bằng click ngoài hoặc `Escape`; thao tác bàn phím giữ focus bên trong menu và trả focus về nút tài khoản khi đóng.
+
+Trên trang **Danh sách thành viên**, nút **Bộ lọc** chỉ hiện ở mobile/tablet nhỏ (`< lg`). Huy hiệu kèm theo thể hiện tổng điều kiện lọc đang hoạt động (từ khóa, loại thành viên, đời, chi nhánh hoặc khoảng năm sinh); các bộ điều khiển sắp xếp, số kết quả và Reset luôn hiển thị.
 
 ## API
 

@@ -75,7 +75,7 @@ export default function MindmapTree({
   }
 
   return (
-    <div className="w-full h-full relative p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-140px)] flex justify-start lg:justify-center overflow-x-auto">
+    <div className="w-full h-full relative p-4 sm:p-6 lg:p-8 flex justify-start lg:justify-center overflow-auto">
       <MindmapToolbar
         hideRes={hideRes}
         setHideRes={setHideRes}

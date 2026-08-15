@@ -69,7 +69,7 @@ export default function DashboardViews({
     <>
       <main className="flex-1 overflow-auto bg-stone-50/50 dark:bg-stone-900/50 flex flex-col">
         {currentView !== "list" && persons.length > 0 && activeRootId && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 w-full flex flex-col sm:flex-row flex-wrap items-center sm:justify-between gap-4 relative z-20">
+          <div className="sticky top-0 z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2 w-full flex flex-col sm:flex-row flex-wrap items-center sm:justify-between gap-3 bg-stone-50/85 dark:bg-stone-900/85 backdrop-blur border-b border-stone-200/60 dark:border-stone-800/60">
             <RootSelector persons={persons} currentRootId={activeRootId} />
             <div
               id="tree-toolbar-portal"
@@ -84,7 +84,8 @@ export default function DashboardViews({
           </div>
         )}
 
-        <div className="flex-1 w-full relative z-10">
+        {currentView !== "list" && (
+        <div className="flex-1 w-full relative z-10 h-[calc(100dvh-11rem)] min-h-[420px]">
           {currentView === "tree" && (
             <FamilyTree
               personsMap={personsMap}
@@ -118,6 +119,7 @@ export default function DashboardViews({
             />
           )}
         </div>
+        )}
       </main>
     </>
   );

@@ -34,6 +34,13 @@ export default function FamilyTree({
 
   const { showAvatar } = useDashboard();
 
+  // Clear the hover-highlight when filters/root change: filtered-out nodes are
+  // removed from the DOM without firing mouseleave, which used to leave the
+  // whole tree stuck at opacity-25.
+  useEffect(() => {
+    setHighlightedPath(null);
+  }, [roots, hideRes, hideDau, hideMales, hideFemales, personsMap]);
+
   const branchesMap = useMemo(() => {
     const m = new Map<string, Branch>();
     if (branches) for (const b of branches) m.set(b.id, b);
@@ -334,7 +341,7 @@ export default function FamilyTree({
 
       <div
         ref={containerRef}
-        className={`w-full h-full overflow-auto bg-stone-50 dark:bg-stone-900 ${isPressed ? "cursor-grabbing" : "cursor-grab"}`}
+        className={`w-full h-full overflow-auto touch-none bg-stone-50 dark:bg-stone-900 ${isPressed ? "cursor-grabbing" : "cursor-grab"}`}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUpOrLeave}

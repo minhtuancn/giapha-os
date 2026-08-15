@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { DashboardProvider } from "@/components/DashboardContext";
 import DashboardViews from "@/components/DashboardViews";
+import ViewToggle from "@/components/ViewToggle";
 import type { Person, Relationship } from "@/types";
 
 interface Props {
@@ -40,6 +41,8 @@ export default function DashboardTreeClient({
               Cây gia phả
             </h1>
           </div>
+          {/* View switcher — previously missing on this page, locking users to one view */}
+          <ViewToggle />
           {/* Tree visualization — default view is supplied via the `view` prop */}
           <DashboardViews
             persons={persons}

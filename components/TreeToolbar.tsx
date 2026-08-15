@@ -25,6 +25,7 @@ export default function TreeToolbar({
           onClick={handleZoomOut}
           className="px-3 h-full hover:bg-stone-100/50 text-stone-600 transition-colors disabled:opacity-50"
           title={t("toolbar.zoomOut")}
+          aria-label={t("toolbar.zoomOut")}
           disabled={scale <= 0.3}
         >
           <MagnifyingGlassMinus weight="duotone" className="size-4" />
@@ -33,6 +34,7 @@ export default function TreeToolbar({
           onClick={handleResetZoom}
           className="px-2 h-full hover:bg-stone-100/50 text-stone-600 transition-colors text-xs font-medium min-w-[50px] text-center border-x border-stone-200/50 dark:border-stone-700/50"
           title={t("toolbar.resetZoom")}
+          aria-label={t("toolbar.resetZoom")}
         >
           {Math.round(scale * 100)}%
         </button>
@@ -40,6 +42,7 @@ export default function TreeToolbar({
           onClick={handleZoomIn}
           className="px-3 h-full hover:bg-stone-100/50 text-stone-600 transition-colors disabled:opacity-50"
           title={t("toolbar.zoomIn")}
+          aria-label={t("toolbar.zoomIn")}
           disabled={scale >= 2}
         >
           <MagnifyingGlassPlus weight="duotone" className="size-4" />

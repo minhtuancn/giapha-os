@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import * as d3 from 'd3'
+import { useDashboard } from './DashboardContext'
 
 interface Member {
   id: string
@@ -22,17 +23,22 @@ interface Link {
 
 export default function BubbleMapTree({ members, links }: { members: Member[]; links?: Link[] }) {
   const svgRef = useRef<SVGSVGElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const { setMemberModalId } = useDashboard()
 
   useEffect(() => {
-    if (!svgRef.current || !members.length) return
+    const svgEl = svgRef.current
+    if (!svgEl || !members.length) return
 
-    const width = svgRef.current.clientWidth
-    const height = 600
-    const svg = d3.select(svgRef.current)
+    const svg = d3.select(svgEl)
     svg.selectAll('*').remove()
-    svg.attr('viewBox', `0 0 ${width} ${height}`)
+    svg.attr('viewBox', '0 0 1 1') // placeholder, recomputed on resize
 
     const g = svg.append('g')
+
+    // Base layout size; scale the viewBox on resize below.
+    const width = wrapRef.current?.clientWidth ?? 800
+    const height = wrapRef.current?.clientHeight ?? 600
 
     const simulation = d3.forceSimulation(members as any)
       .force('center', d3.forceCenter(width / 2, height / 2))
@@ -98,10 +104,17 @@ export default function BubbleMapTree({ members, links }: { members: Member[]; l
         return ''
       })
 
+    // Tap/click a node → open the member detail modal
+    node
+      .style('cursor', 'pointer')
+      .on('click', (_event, d: any) => {
+        if (d?.id) setMemberModalId(d.id)
+      })
+
+    // Zoom: default filter allows wheel, mouse-drag pan AND touch pinch.
     svg.call(d3.zoom<any, any>()
       .scaleExtent([0.3, 3])
-      .on('zoom', (event) => { g.attr('transform', event.transform) })
-      .filter((event: any) => event.type === 'wheel' || event.type === 'dblclick') as any)
+      .on('zoom', (event) => { g.attr('transform', event.transform) }) as any)
 
     simulation.on('tick', () => {
       linkElements
@@ -112,12 +125,27 @@ export default function BubbleMapTree({ members, links }: { members: Member[]; l
       node.attr('transform', (d: any) => `translate(${d.x},${d.y})`)
     })
 
-    return () => { simulation.stop() }
+    // Keep the viewBox in sync with the actual container size (rotation, split view…)
+    const observer = new ResizeObserver(() => {
+      const w = wrapRef.current?.clientWidth ?? width
+      const h = wrapRef.current?.clientHeight ?? height
+      svg.attr('viewBox', `0 0 ${w} ${h}`)
+      simulation.force('center', d3.forceCenter(w / 2, h / 2))
+      simulation.alpha(0.3).restart()
+    })
+    observer.observe(wrapRef.current!)
+    svg.attr('viewBox', `0 0 ${width} ${height}`)
+
+    return () => {
+      observer.disconnect()
+      simulation.stop()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [members, links])
 
   return (
-    <div className="w-full bg-gray-50 rounded-xl border overflow-hidden dark:bg-stone-800 dark:border-stone-700" style={{ minHeight: 400 }}>
-      <svg ref={svgRef} width="100%" height={600} className="block" />
+    <div ref={wrapRef} className="w-full h-full min-h-[360px] bg-stone-50 dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 overflow-hidden">
+      <svg ref={svgRef} width="100%" height="100%" className="block" />
     </div>
   )
 }

@@ -121,6 +121,26 @@ export default function TopNav({ user }: TopNavProps) {
                 </Link>
                 <LanguageSwitcher />
               </nav>
+              {/* Mobile guest menu (previously absent — phone guests only saw the logo) */}
+              <DashboardOverflowMenu>
+                <Link
+                  href="/about"
+                  className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
+                >
+                  <Info className="size-5 shrink-0 opacity-70" aria-hidden="true" />
+                  Giới thiệu
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-teal-700 transition-colors hover:bg-stone-100 dark:hover:bg-stone-700"
+                >
+                  <SignIn className="size-5 shrink-0" aria-hidden="true" />
+                  {tAuth("login")}
+                </Link>
+                <div className="px-3 py-1">
+                  <LanguageSwitcher />
+                </div>
+              </DashboardOverflowMenu>
             </>
           )}
         </div>

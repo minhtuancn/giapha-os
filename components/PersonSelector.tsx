@@ -47,16 +47,17 @@ export default function PersonSelector({
   const resolvedAllOptionLabel = allOptionLabel ?? t("allData");
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [visibleCount, setVisibleCount] = useState(20);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const currentPerson = persons.find((p) => p.id === selectedId);
 
-  const filteredPersons = persons
-    .filter((p) => {
-      const searchStr = `${p.full_name} ${p.birth_year || ""}`.toLowerCase();
-      return searchStr.includes(searchTerm.toLowerCase());
-    })
-    .slice(0, 20);
+  const allFiltered = persons.filter((p) => {
+    const searchStr = `${p.full_name} ${p.birth_year || ""}`.toLowerCase();
+    return searchStr.includes(searchTerm.toLowerCase());
+  });
+  const filteredPersons = allFiltered.slice(0, visibleCount);
+  const hasMore = allFiltered.length > filteredPersons.length;
 
   const handleSelect = (personId: string | null) => {
     onSelect(personId);
@@ -171,7 +172,10 @@ export default function PersonSelector({
                   className="w-full text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700/80 rounded-lg pl-9 pr-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all shadow-sm"
                   placeholder={t("searchPlaceholder")}
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setVisibleCount(20);
+                  }}
                   autoFocus
                 />
               </div>
@@ -286,6 +290,15 @@ export default function PersonSelector({
                     {t("tryAnotherName")}
                   </div>
                 </div>
+              )}
+
+              {hasMore && (
+                <button
+                  onClick={() => setVisibleCount((n) => n + 20)}
+                  className="w-full mt-1 px-3 py-2.5 text-sm font-semibold text-teal-600 hover:text-teal-700 hover:bg-teal-50/60 dark:hover:bg-teal-900/20 rounded-lg transition-colors border-t border-stone-100/80 dark:border-stone-700/60"
+                >
+                  {t("loadMore", { count: allFiltered.length - filteredPersons.length })}
+                </button>
               )}
             </div>
           </motion.div>

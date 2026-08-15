@@ -9,10 +9,12 @@ import { Person, GraveRecord, Religion } from "@/types";
 import {
   calculateAge,
   formatDisplayDate,
+  formatStoredLunarDate,
   getLunarDateString,
   getZodiacSign,
   getZodiacAnimal,
 } from "@/utils/dateHelpers";
+import { useTranslations } from "next-intl";
 import { motion, Variants } from "framer-motion";
 import {
   Briefcase,
@@ -57,6 +59,7 @@ export default function MemberDetailContent({
   cemeteryNames = [],
   currentUserId,
 }: MemberDetailContentProps) {
+  const t = useTranslations();
   const [isNoteExpanded, setIsNoteExpanded] = useState(false);
   const [isCareerExpanded, setIsCareerExpanded] = useState(false);
   const fullPerson = { ...person, ...privateData };
@@ -66,14 +69,14 @@ export default function MemberDetailContent({
   const isCareerLong = careerDescription.length > 300;
 
   const RELIGION_LABELS: Record<Religion, string> = {
-    none: "Không theo tôn giáo",
-    buddhist: "Phật giáo",
-    catholic: "Công giáo",
-    protestant: "Tin lành",
-    islam: "Hồi giáo",
-    cao_dai: "Cao Đài",
-    hoa_hao: "Hòa Hảo",
-    other: "Tôn giáo khác",
+    none: t("members.noReligion"),
+    buddhist: t("members.buddhist"),
+    catholic: t("members.catholic"),
+    protestant: t("members.protestant"),
+    islam: t("members.islam"),
+    cao_dai: t("members.caoDai"),
+    hoa_hao: t("members.hoaHao"),
+    other: t("members.otherReligion"),
   };
 
   const isDeceased =
@@ -167,7 +170,7 @@ export default function MemberDetailContent({
               {fullPerson.full_name}
               {isDeceased && (
                 <span className="text-[10px] sm:text-xs font-sans font-bold text-stone-500 border border-stone-200/80 bg-stone-100/50 rounded-md px-2 py-0.5 whitespace-nowrap uppercase tracking-wider shadow-xs">
-                  Đã mất
+                  {t("memberDetail.deceased")}
                 </span>
               )}
               {person.is_in_law && (
@@ -181,17 +184,17 @@ export default function MemberDetailContent({
                   }`}
                 >
                   {person.gender === "female"
-                    ? "Dâu"
+                    ? t("personCard.daughterInLaw")
                     : person.gender === "male"
-                      ? "Rể"
-                      : "Khách"}
+                      ? t("personCard.sonInLaw")
+                      : t("personCard.guest")}
                 </span>
               )}
               {person.birth_order != null && (
                 <span className="text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-teal-700 bg-teal-50/60 border-teal-200/60 uppercase tracking-wider">
                   {person.birth_order === 1
-                    ? "Trưởng nữ/Nam"
-                    : `Con thứ ${person.birth_order}`}
+                    ? t("memberDetail.eldest")
+                    : t("personCard.childNumber", { number: person.birth_order })}
                 </span>
               )}
               
@@ -201,13 +204,13 @@ export default function MemberDetailContent({
               currentUserId={currentUserId}
             />  {person.generation != null && (
                 <span className="text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-emerald-700 bg-emerald-50/60 border-emerald-200/60 uppercase tracking-wider">
-                  Đời thứ {person.generation}
+                  {t("personCard.generation", { number: person.generation })}
                 </span>
               )}
             </h1>
             {person.other_names && (
               <p className="mt-1.5 text-sm sm:text-base text-stone-600 font-medium italic">
-                Tên khác:{" "}
+                {t("members.otherNames")}:{" "}
                 <span className="font-semibold not-italic text-stone-700">
                   {person.other_names}
                 </span>
@@ -238,13 +241,13 @@ export default function MemberDetailContent({
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]"></span>
                     <h3 className="text-[11px] font-bold text-stone-400 uppercase tracking-widest">
-                      Sinh
+                      {t("memberDetail.birth")}
                     </h3>
                   </div>
                   <div className="flex items-center gap-1">
                     {person.birth_year && getZodiacAnimal(person.birth_year, person.birth_month, person.birth_day) && (
                       <span className="text-[10px] font-sans font-bold text-rose-700 bg-rose-50 border border-rose-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider">
-                        Tuổi {getZodiacAnimal(person.birth_year, person.birth_month, person.birth_day)}
+                        {t("members.tuoi")} {getZodiacAnimal(person.birth_year, person.birth_month, person.birth_day)}
                       </span>
                     )}
                     {person.birth_day && person.birth_month && getZodiacSign(person.birth_day, person.birth_month) && (
@@ -264,16 +267,25 @@ export default function MemberDetailContent({
                   </p>
                   {(person.birth_year ||
                     person.birth_month ||
-                    person.birth_day) && (
+                    person.birth_day ||
+                    person.lunar_birth_day ||
+                    person.lunar_birth_month) && (
                     <p className="text-sm font-medium text-stone-500 flex items-center gap-1.5">
                       <span className="text-[10px] border border-stone-200/60 bg-stone-50/80 rounded px-1.5 py-0.5">
-                        Âm lịch
+                        {t("memberDetail.lunar")}
                       </span>
                       {getLunarDateString(
                         person.birth_year,
                         person.birth_month,
                         person.birth_day,
-                      ) || "Chưa rõ"}
+                      ) ||
+                        formatStoredLunarDate(
+                          person.lunar_birth_year ?? null,
+                          person.lunar_birth_month ?? null,
+                          person.lunar_birth_day ?? null,
+                          person.lunar_birth_is_leap_month ?? null,
+                        ) ||
+                        t("memberDetail.unknown")}
                     </p>
                   )}
                 </div>
@@ -288,7 +300,7 @@ export default function MemberDetailContent({
                   <div className="flex items-center gap-2 mb-2">
                     <span className="size-2 rounded-full bg-stone-400 shadow-[0_0_8px_rgba(156,163,175,0.5)]"></span>
                     <h3 className="text-[11px] font-bold text-stone-400 uppercase tracking-widest">
-                      Mất
+                      {t("memberDetail.death")}
                     </h3>
                   </div>
                   <div className="space-y-1.5 pl-4 border-l-2 border-stone-100">
@@ -301,16 +313,25 @@ export default function MemberDetailContent({
                     </p>
                     {(person.death_year ||
                       person.death_month ||
-                      person.death_day) && (
+                      person.death_day ||
+                      person.lunar_death_day ||
+                      person.lunar_death_month) && (
                       <p className="text-xs font-medium text-stone-500 flex items-center gap-1.5">
                         <span className="text-[10px] border border-stone-200/60 bg-stone-50/80 rounded px-1.5 py-0.5">
-                          Âm lịch
+                          {t("memberDetail.lunar")}
                         </span>
                         {getLunarDateString(
                           person.death_year,
                           person.death_month,
                           person.death_day,
-                        ) || "Chưa rõ"}
+                        ) ||
+                          formatStoredLunarDate(
+                            person.lunar_death_year ?? null,
+                            person.lunar_death_month ?? null,
+                            person.lunar_death_day ?? null,
+                            person.lunar_death_is_leap_month ?? null,
+                          ) ||
+                          t("memberDetail.unknown")}
                       </p>
                     )}
                   </div>
@@ -337,16 +358,16 @@ export default function MemberDetailContent({
                       <p className="text-[11px] font-bold text-teal-800/60 uppercase tracking-widest">
                         {ageData.isDeceased
                           ? ageData.age >= 60
-                            ? "Hưởng thọ"
-                            : "Hưởng dương"
-                          : "Tuổi"}
+                            ? t("members.huongTho")
+                            : t("memberDetail.huongDuong")
+                          : t("members.tuoi")}
                       </p>
                     </div>
                     <div className="pl-4 relative z-10">
                       <p className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-linear-to-br from-teal-700 to-teal-900 tracking-tight">
                         {ageData.age}
                         <span className="text-xs sm:text-sm font-bold text-teal-700/60 ml-1.5 uppercase tracking-wider">
-                          tuổi
+                          {t("members.tuoi")}
                         </span>
                       </p>
                     </div>
@@ -363,7 +384,7 @@ export default function MemberDetailContent({
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
                 <Info weight="duotone" className="size-5 text-teal-600" />
-                Ghi chú
+                {t("members.notes")}
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative overflow-hidden">
                 {note ? (
@@ -398,7 +419,7 @@ export default function MemberDetailContent({
                         className="mt-4 text-teal-600 hover:text-teal-700 text-[13px] font-bold flex items-center gap-1.5 transition-colors w-fit group relative z-10"
                       >
                         <span className="underline underline-offset-4 decoration-teal-600/30 group-hover:decoration-teal-700">
-                          {isNoteExpanded ? "Thu gọn" : "Xem thêm"}
+                          {isNoteExpanded ? t("memberDetail.collapse") : t("memberDetail.readMore")}
                         </span>
                         <motion.div
                           animate={{ rotate: isNoteExpanded ? 180 : 0 }}
@@ -411,7 +432,7 @@ export default function MemberDetailContent({
                   </div>
                 ) : (
                   <p className="text-stone-400 italic text-sm sm:text-base">
-                    Chưa có ghi chú.
+                    {t("memberDetail.noNote")}
                   </p>
                 )}
               </div>
@@ -422,20 +443,20 @@ export default function MemberDetailContent({
               <motion.section variants={itemVariants}>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
                   <StarFour weight="duotone" className="size-5 text-teal-600" />
-                  Hồ sơ mở rộng
+                  {t("memberDetail.extendedProfile")}
                 </h2>
                 <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm space-y-4">
                   {(person.birth_name || person.common_name) && (
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                       {person.birth_name && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">Tên khai sinh</dt>
+                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.birthName")}</dt>
                           <dd className="font-semibold text-stone-800">{person.birth_name}</dd>
                         </div>
                       )}
                       {person.common_name && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">Tên gọi thường</dt>
+                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.commonName")}</dt>
                           <dd className="font-semibold text-stone-800">{person.common_name}</dd>
                         </div>
                       )}
@@ -448,26 +469,26 @@ export default function MemberDetailContent({
                         <div className="flex items-start gap-2">
                           <Cross className="size-3.5 mt-0.5 text-stone-400 shrink-0" />
                           <div>
-                            <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">Tôn giáo</dt>
+                            <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.religion")}</dt>
                             <dd className="font-semibold text-stone-800">{RELIGION_LABELS[person.religion as Religion] ?? person.religion}</dd>
                           </div>
                         </div>
                       )}
                       {person.saint_name && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">Tên thánh</dt>
+                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.saintName")}</dt>
                           <dd className="font-semibold text-stone-800">{person.saint_name}</dd>
                         </div>
                       )}
                       {person.religious_title && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">Chức sắc tôn giáo</dt>
+                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.religiousTitle")}</dt>
                           <dd className="font-semibold text-stone-800">{person.religious_title}</dd>
                         </div>
                       )}
                       {person.civil_title && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">Chức danh</dt>
+                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.civilTitle")}</dt>
                           <dd className="font-semibold text-stone-800">{person.civil_title}</dd>
                         </div>
                       )}
@@ -478,7 +499,7 @@ export default function MemberDetailContent({
                     <div className="border-t border-stone-100 pt-4">
                       <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                         <Briefcase className="size-3.5" />
-                        Sự nghiệp / Tiểu sử
+                        {t("members.biography")}
                       </dt>
                       <div className="relative overflow-hidden">
                         <motion.div
@@ -498,7 +519,7 @@ export default function MemberDetailContent({
                             className="mt-2 text-teal-600 hover:text-teal-700 text-[13px] font-bold flex items-center gap-1.5 transition-colors relative z-10"
                           >
                             <span className="underline underline-offset-4 decoration-teal-600/30">
-                              {isCareerExpanded ? "Thu gọn" : "Xem thêm"}
+                              {isCareerExpanded ? t("memberDetail.collapse") : t("memberDetail.readMore")}
                             </span>
                             <motion.div animate={{ rotate: isCareerExpanded ? 180 : 0 }} transition={{ duration: 0.3 }}>
                               <CaretDown weight="duotone" className="size-3.5" />
@@ -515,7 +536,7 @@ export default function MemberDetailContent({
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
                 <UsersThree weight="duotone" className="size-5 text-teal-600" />
-                Gia đình
+                {t("memberDetail.family")}
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative z-0">
                 <RelationshipManager
@@ -531,7 +552,7 @@ export default function MemberDetailContent({
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
                 <Camera weight="duotone" className="size-5 text-teal-600" />
-                Thư viện ảnh
+                {t("memberDetail.photoGallery")}
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
                 <MemberPhotoGallery personId={person.id} canEdit={canEdit} />
@@ -546,7 +567,7 @@ export default function MemberDetailContent({
               <motion.section variants={itemVariants}>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
                   <Moon weight="duotone" className="size-5 text-teal-600" />
-                  Mộ phần
+                  {t("memberDetail.graveSection")}
                 </h2>
                 <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
                   <GraveSection
@@ -570,41 +591,41 @@ export default function MemberDetailContent({
                     <span className="bg-teal-100/80 text-teal-700 p-1.5 rounded-lg border border-teal-200/50">
                       🔒
                     </span>
-                    Thông tin liên hệ
+                    {t("memberDetail.contactInfo")}
                   </h3>
                   <dl className="space-y-4 text-sm sm:text-base">
                     <div>
                       <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <Phone className="w-3.5 h-3.5" /> Số điện thoại
+                        <Phone className="w-3.5 h-3.5" /> {t("members.phone")}
                       </dt>
                       <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.phone_number as string) || (
                           <span className="text-stone-400 font-normal">
-                            Chưa cập nhật
+                            {t("memberDetail.notUpdated")}
                           </span>
                         )}
                       </dd>
                     </div>
                     <div>
                       <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <Briefcase className="w-3.5 h-3.5" /> Nghề nghiệp
+                        <Briefcase className="w-3.5 h-3.5" /> {t("members.occupation")}
                       </dt>
                       <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.occupation as string) || (
                           <span className="text-stone-400 font-normal">
-                            Chưa cập nhật
+                            {t("memberDetail.notUpdated")}
                           </span>
                         )}
                       </dd>
                     </div>
                     <div>
                       <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                        <MapPin weight="duotone" className="w-3.5 h-3.5" /> Nơi ở hiện tại
+                        <MapPin weight="duotone" className="w-3.5 h-3.5" /> {t("members.residence")}
                       </dt>
                       <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.current_residence as string) || (
                           <span className="text-stone-400 font-normal">
-                            Chưa cập nhật
+                            {t("memberDetail.notUpdated")}
                           </span>
                         )}
                       </dd>
@@ -612,7 +633,7 @@ export default function MemberDetailContent({
                     {!person.is_deceased && (person as { national_id?: string | null }).national_id && (
                       <div>
                         <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                          🪪 Số CCCD / CMND
+                          🪪 {t("members.nationalId")}
                         </dt>
                         <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs font-mono tracking-wider">
                           {(person as { national_id?: string | null }).national_id}
@@ -625,7 +646,7 @@ export default function MemberDetailContent({
                 <div className="bg-stone-50/50 p-5 rounded-2xl border border-stone-200 border-dashed flex flex-col items-center justify-center text-center gap-2">
                   <span className="text-2xl opacity-50">🔒</span>
                   <p className="text-sm font-medium text-stone-500">
-                    Thông tin liên hệ chỉ hiển thị với Quản trị viên.
+                    {t("memberDetail.contactAdminOnly")}
                   </p>
                 </div>
               )}

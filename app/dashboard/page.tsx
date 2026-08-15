@@ -66,17 +66,17 @@ export default async function DashboardLaunchpad() {
   }
 
   const isAdmin = await getIsAdmin();
-  const supabase = getDb();
+  const db = getDb();
 
   /* ── Fetch members + events data ─────────────────────────────── */
-  const { data: persons } = await supabase
+  const { data: persons } = await db
     .from("persons")
     .select(
-      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, is_deceased, gender, created_at, avatar_url",
+      "id, full_name, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, is_deceased, gender, generation, created_at, avatar_url",
     )
     .execute();
 
-  const { data: customEvents } = await supabase
+  const { data: customEvents } = await db
     .from("custom_events")
     .select("id, name, content, event_date, location, created_by")
     .execute();
@@ -94,7 +94,7 @@ export default async function DashboardLaunchpad() {
   /* ── Pending approvals (admin only) ──────────────────────────── */
   let pendingCount = 0;
   if (isAdmin) {
-    const { count } = await supabase
+    const { count } = await db
       .from("profiles")
       .select("id", { count: "exact", head: true })
       .eq("account_status", "pending")
@@ -361,7 +361,7 @@ export default async function DashboardLaunchpad() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {upcomingEvents.slice(0, 4).map((evt, i) => {
-                    const cfg = eventTypeConfig[evt.type];
+                    const cfg = eventTypeConfig[evt.type as keyof typeof eventTypeConfig] ?? eventTypeConfig.custom_event;
                     const Icon = cfg.icon;
                     return (
                       <div

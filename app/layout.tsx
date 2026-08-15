@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display, JetBrains_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import Script from "next/script";
 import config from "./config";
 import ThemeProvider from "@/components/ThemeProvider";
 import AppShell from "@/components/AppShell";
@@ -50,20 +49,6 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
         <head>
-          {process.env.NODE_ENV === "development" ? (
-            <>
-              <Script
-                src="https://unpkg.com/react-scan@0.5.7/dist/auto.global.js"
-                strategy="beforeInteractive"
-                crossOrigin="anonymous"
-              />
-              <Script
-                src="https://unpkg.com/react-grab@0.1.48/dist/index.global.js"
-                strategy="beforeInteractive"
-                crossOrigin="anonymous"
-              />
-            </>
-          ) : null}
           <meta name="theme-color" content="#d97706" />
         <script
           dangerouslySetInnerHTML={{

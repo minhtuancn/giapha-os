@@ -106,18 +106,21 @@ export default function MemberDetailModal() {
         setIsEditing(false);
       }, 300);
     }
-  }, [memberId, showCreateMember, fetchData]);
+  }, [memberId, showCreateMember, fetchData, setShowCreateMember]);
 
   // Close modal on Escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMemberModalId(null);
+      if (e.key === "Escape") {
+        setMemberModalId(null);
+        setShowCreateMember(false);
+      }
     };
     if (isOpen) {
       document.addEventListener("keydown", handleEscape);
       return () => document.removeEventListener("keydown", handleEscape);
     }
-  }, [isOpen, setMemberModalId]);
+  }, [isOpen, setMemberModalId, setShowCreateMember]);
 
   // Prevent background scrolling when modal is open
   useEffect(() => {

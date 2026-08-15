@@ -45,6 +45,7 @@ const TABLE_TO_MODEL: Record<string, string> = {
   auth_users: "authUser",
   auth_sessions: "authSession",
   refresh_tokens: "refreshToken",
+  password_reset_tokens: "passwordResetToken",
   families: "family",
   family_members: "familyMember",
   system_settings: "systemSettings",
@@ -70,11 +71,11 @@ function getModel(client: any, table: string): any {
 }
 
 // ---------------------------------------------------------------------------
-// Helpers to convert Supabase-style filter strings into Prisma where clauses
+// Helpers to convert legacy filter strings into Prisma where clauses
 // ---------------------------------------------------------------------------
 
 /**
- * Strip Supabase ilike wildcards (%) and return the bare value.
+ * Strip ilike wildcards (%) and return the bare value.
  * Prisma `contains` with mode: 'insensitive' handles the matching.
  */
 function stripWildcards(pattern: string): string {
@@ -82,7 +83,7 @@ function stripWildcards(pattern: string): string {
 }
 
 /**
- * Parse a Supabase-style `.or()` filter string into a Prisma `OR` array.
+ * Parse a legacy `.or()` filter string into a Prisma `OR` array.
  *
  * Example input: "person_a.eq.abc,person_b.eq.abc"
  * Output:        [{ person_a: "abc" }, { person_b: "abc" }]
@@ -493,9 +494,7 @@ function createUpdateBuilder(client: any, table: string, data: Record<string, an
     async execute(): Promise<QueryResult> {
       try {
         const model = getModel(client, table);
-        // If we have a unique filter (single key), use update; otherwise updateMany
-        const keys = Object.keys(where);
-        if (keys.length === 1 && !hasNestedCondition(where[keys[0]])) {
+        if (hasUniqueSelector(table, where) && !hasNestedCondition(Object.values(where)[0])) {
           const result = await model.update({
             where,
             data,
@@ -503,7 +502,6 @@ function createUpdateBuilder(client: any, table: string, data: Record<string, an
           });
           return { data: [result], error: undefined };
         }
-        // updateMany doesn't return records
         const { count } = await model.updateMany({ where, data });
         return { data: [], error: undefined, count };
       } catch (e: any) {
@@ -517,6 +515,25 @@ function createUpdateBuilder(client: any, table: string, data: Record<string, an
 
 function hasNestedCondition(value: any): boolean {
   return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+const UNIQUE_FILTER_FIELDS: Record<string, Set<string>> = {
+  profiles: new Set(["id"]),
+  user_preferences: new Set(["user_id"]),
+  grave_records: new Set(["id", "person_id"]),
+  family_settings: new Set(["id", "setting_key"]),
+  auth_users: new Set(["id", "email"]),
+  password_reset_tokens: new Set(["id", "token_hash"]),
+};
+
+function hasUniqueSelector(table: string, where: Record<string, any>): boolean {
+  const keys = Object.keys(where);
+  // Nested conditions (e.g. id: { in: [...] }) never select a single row.
+  if (keys.length === 0 || Object.values(where).some(hasNestedCondition)) return false;
+  // The where may carry extra scalar filters (e.g. tenant family_id) alongside
+  // a unique key — Prisma accepts those on update/delete as long as a unique
+  // field is present.
+  return keys.includes("id") || keys.some((k) => UNIQUE_FILTER_FIELDS[table]?.has(k) === true);
 }
 
 // ---------------------------------------------------------------------------
@@ -542,8 +559,7 @@ function createDeleteBuilder(client: any, table: string): DeleteBuilder {
     async execute(): Promise<QueryResult> {
       try {
         const model = getModel(client, table);
-        const keys = Object.keys(where);
-        if (keys.length === 1 && !hasNestedCondition(where[keys[0]])) {
+        if (hasUniqueSelector(table, where) && !hasNestedCondition(Object.values(where)[0])) {
           const result = await model.delete({
             where,
           });
@@ -565,7 +581,7 @@ function createDeleteBuilder(client: any, table: string): DeleteBuilder {
 // ---------------------------------------------------------------------------
 
 /**
- * PrismaAdapter implements DatabaseAdapter by translating the Supabase-style
+ * PrismaAdapter implements DatabaseAdapter by translating the fluent query
  * query builder chain into Prisma client calls.
  *
  * Accepts an optional Prisma client instance for dependency injection (testing).
@@ -580,6 +596,12 @@ export class PrismaAdapter implements DatabaseAdapter {
       this.client = client;
     }
     this.tenantId = tenantId;
+  }
+
+  async transaction<T>(callback: (db: DatabaseAdapter) => Promise<T>): Promise<T> {
+    return this.getClient().$transaction(async (tx: any) => {
+      return callback(new PrismaAdapter(tx, this.tenantId));
+    });
   }
 
   private getClient(): any {
@@ -635,10 +657,21 @@ export class PrismaAdapter implements DatabaseAdapter {
         return createInsertBuilder(client, table, applyTenantInsert(data));
       },
       update(data: Record<string, any>): UpdateBuilder {
-        return createUpdateBuilder(client, table, data); // Typically update is scoped by ID or we can append eq("family_id", tenantId)
+        const builder = createUpdateBuilder(client, table, data);
+        // Tenant-scope writes too: when operating inside a family context,
+        // constrain updates to rows of that family (route-level .eq("id", ...)
+        // merges into the same Prisma where clause).
+        if (tenantId && TENANT_TABLES.includes(table)) {
+          builder.eq("family_id", tenantId);
+        }
+        return builder;
       },
       delete(): DeleteBuilder {
-        return createDeleteBuilder(client, table);
+        const builder = createDeleteBuilder(client, table);
+        if (tenantId && TENANT_TABLES.includes(table)) {
+          builder.eq("family_id", tenantId);
+        }
+        return builder;
       },
       upsert(
         data: Record<string, any> | Record<string, any>[],

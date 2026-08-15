@@ -3,6 +3,7 @@
 import { Branch, Person } from "@/types";
 import { formatAgeCard } from "@/utils/ageHelpers";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useDashboard } from "./DashboardContext";
 import DefaultAvatar from "./DefaultAvatar";
 import VerticalText from "./VerticalText";
@@ -16,6 +17,7 @@ interface PersonCardProps {
 
 export default function PersonCard({ person, branch = null, showVerticalName = false }: PersonCardProps) {
   const { setMemberModalId } = useDashboard();
+  const t = useTranslations("personCard");
 
   const isDeceased = person.is_deceased;
 
@@ -86,9 +88,13 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
             </div>
           ) : (
             <>
-              <h3 className="text-lg sm:text-xl font-extrabold text-stone-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate mb-1 tracking-tight">
+              <span
+                role="heading"
+                aria-level={3}
+                className="block text-lg sm:text-xl font-extrabold text-stone-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate mb-1 tracking-tight"
+              >
                 {person.full_name}
-              </h3>
+              </span>
               <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
                 {formatAgeCard(person)}
               </span>
@@ -101,7 +107,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
             <div className="flex flex-wrap items-center gap-2 shrink-0 mt-2.5">
               {isDeceased && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-stone-100/80 text-stone-500 uppercase tracking-widest border border-stone-200/50">
-                  Đã mất
+                  {t("deceased")}
                 </span>
               )}
               {person.is_in_law && (
@@ -115,22 +121,22 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
                   }`}
                 >
                   {person.gender === "male"
-                    ? "Rể"
+                    ? t("sonInLaw")
                     : person.gender === "female"
-                      ? "Dâu"
-                      : "Khách"}
+                      ? t("daughterInLaw")
+                      : t("guest")}
                 </span>
               )}
               {person.birth_order != null && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-amber-50/80 text-amber-700 border border-amber-200/50 uppercase tracking-widest">
                   {person.birth_order === 1
-                    ? "Con trưởng"
-                    : `Con thứ ${person.birth_order}`}
+                    ? t("eldestSon")
+                    : t("childNumber", { number: person.birth_order })}
                 </span>
               )}
               {person.generation != null && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-emerald-50/80 text-emerald-700 border border-emerald-200/50 uppercase tracking-widest">
-                  Đời thứ {person.generation}
+                  {t("generation", { number: person.generation })}
                 </span>
               )}
               {branch && (branch.color || branch.icon) && (

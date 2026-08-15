@@ -23,12 +23,14 @@ function makeMockModel() {
 const mockPerson = makeMockModel();
 
 const mockRefreshToken = makeMockModel();
+const mockAuthSession = makeMockModel();
 
 const mockPrismaClient: Record<string, any> = {
   person: mockPerson,
   profile: makeMockModel(),
   relationship: makeMockModel(),
   refreshToken: mockRefreshToken,
+  authSession: mockAuthSession,
   $queryRawUnsafe: jest.fn(),
 };
 
@@ -212,6 +214,55 @@ describe("PrismaAdapter", () => {
     expect(result.data).toEqual([deleted]);
   });
 
+  test("update by non-unique user_id calls updateMany", async () => {
+    mockRefreshToken.updateMany.mockResolvedValue({ count: 3 });
+
+    const result = await adapter
+      .from("refresh_tokens")
+      .update({ revoked_at: "now" })
+      .eq("user_id", "user-1")
+      .execute();
+
+    expect(mockRefreshToken.updateMany).toHaveBeenCalledWith({
+      where: { user_id: "user-1" },
+      data: { revoked_at: "now" },
+    });
+    expect(mockRefreshToken.update).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ data: [], count: 3, error: undefined });
+  });
+
+  test("delete by non-unique user_id calls deleteMany", async () => {
+    mockRefreshToken.deleteMany.mockResolvedValue({ count: 2 });
+
+    mockAuthSession.deleteMany.mockResolvedValue({ count: 2 });
+
+    const result = await adapter
+      .from("auth_sessions")
+      .delete()
+      .eq("user_id", "user-1")
+      .execute();
+
+    expect(mockAuthSession.deleteMany).toHaveBeenCalledWith({ where: { user_id: "user-1" } });
+    expect(mockAuthSession.delete).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ data: [], count: 2, error: undefined });
+  });
+
+  test("single-field non-id update uses updateMany for models without unique field map", async () => {
+    mockPerson.updateMany.mockResolvedValue({ count: 1 });
+
+    const result = await adapter
+      .from("persons")
+      .update({ full_name: "Updated" })
+      .eq("full_name", "Old")
+      .execute();
+
+    expect(mockPerson.updateMany).toHaveBeenCalledWith({
+      where: { full_name: "Old" },
+      data: { full_name: "Updated" },
+    });
+    expect(result.count).toBe(1);
+  });
+
   // ---- Filters: neq, gt, gte, lt, lte ----
   test("neq filter translates to { not: value }", async () => {
     mockPerson.findMany.mockResolvedValue([]);
@@ -283,6 +334,51 @@ describe("PrismaAdapter", () => {
 
     expect(mockPerson.findMany).toHaveBeenCalledWith({
       where: { birth_year: { lte: 2000 } },
+    });
+  });
+
+  // ---- Tenant scoping on writes ----
+  test("update with tenantId scopes the where clause to family_id", async () => {
+    const tenantAdapter = new PrismaAdapter(mockPrismaClient, "family-1");
+    mockPerson.update.mockResolvedValue({ id: "1", full_name: "Updated", family_id: "family-1" });
+
+    const result = await tenantAdapter
+      .from("persons")
+      .update({ full_name: "Updated" })
+      .eq("id", "1")
+      .execute();
+
+    expect(mockPerson.update).toHaveBeenCalledWith({
+      where: { family_id: "family-1", id: "1" },
+      data: { full_name: "Updated" },
+    });
+    expect(result.data).toEqual([{ id: "1", full_name: "Updated", family_id: "family-1" }]);
+  });
+
+  test("delete with tenantId scopes the where clause to family_id", async () => {
+    const tenantAdapter = new PrismaAdapter(mockPrismaClient, "family-1");
+    mockPerson.delete.mockResolvedValue({ id: "1", family_id: "family-1" });
+
+    const result = await tenantAdapter
+      .from("persons")
+      .delete()
+      .eq("id", "1")
+      .execute();
+
+    expect(mockPerson.delete).toHaveBeenCalledWith({
+      where: { family_id: "family-1", id: "1" },
+    });
+    expect(result.data).toEqual([{ id: "1", family_id: "family-1" }]);
+  });
+
+  test("update without tenantId is NOT tenant-scoped", async () => {
+    mockPerson.update.mockResolvedValue({ id: "1", full_name: "Updated" });
+
+    await adapter.from("persons").update({ full_name: "Updated" }).eq("id", "1").execute();
+
+    expect(mockPerson.update).toHaveBeenCalledWith({
+      where: { id: "1" },
+      data: { full_name: "Updated" },
     });
   });
 

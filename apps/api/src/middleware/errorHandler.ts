@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
 import { ApiError } from '../errors';
 
@@ -9,14 +9,14 @@ import { ApiError } from '../errors';
 export async function configureErrorHandling(fastify: FastifyInstance): Promise<void> {
   // Add request ID to all requests
   fastify.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
-    const requestId = (request.headers['x-request-id'] as string) || uuidv4();
+    const requestId = (request.headers['x-request-id'] as string) || randomUUID();
     (request as any).requestId = requestId;
     reply.header('X-Request-ID', requestId);
   });
 
   // Global error handler
   fastify.setErrorHandler(async (error, request, reply) => {
-    const requestId = (request as any).requestId || uuidv4();
+    const requestId = (request as any).requestId || randomUUID();
 
     // Handle Zod validation errors
     if (error instanceof ZodError) {

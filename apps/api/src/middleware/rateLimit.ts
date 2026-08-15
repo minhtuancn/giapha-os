@@ -11,7 +11,6 @@ export async function configureRateLimit(fastify: FastifyInstance): Promise<void
     timeWindow: '15 minutes',
     cache: 10000, // Number of records to cache
     allowList: ['127.0.0.1'], // Whitelist localhost
-    redis: process.env.REDIS_URL ? process.env.REDIS_URL : undefined,
   });
 }
 

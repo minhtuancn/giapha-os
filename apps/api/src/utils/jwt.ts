@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+import { randomBytes } from 'node:crypto';
 
 /**
  * JWT token payload structure
@@ -39,7 +39,7 @@ export function generateRefreshTokenPayload(userId: string): TokenPayload {
  * Used for one-time tokens that are not JWTs (simple random strings)
  */
 export function generateResetToken(): string {
-  return uuidv4().replace(/-/g, '') + uuidv4().replace(/-/g, '');
+  return randomBytes(32).toString('hex');
 }
 
 /**

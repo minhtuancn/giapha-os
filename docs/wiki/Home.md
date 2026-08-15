@@ -21,7 +21,7 @@ Chào mừng bạn đến với Wiki chính thức của Giapha-OS. Đây là t�
 
 | Tài liệu | Mô tả |
 |----------|-------|
-| [🚀 Triển Khai Coolify](../DEPLOY_COOLIFY.md) | Hướng dẫn deploy lên Coolify + Supabase |
+| [🚀 Triển Khai Coolify](../DEPLOY_COOLIFY.md) | Hướng dẫn deploy lên Coolify + PostgreSQL/Redis/MinIO |
 | [📝 Changelog](Changelog.md) | Lịch sử phiên bản và thay đổi |
 | [🗺️ Roadmap](Roadmap.md) | Kế hoạch phát triển tương lai |
 
@@ -42,6 +42,11 @@ Giapha-OS là ứng dụng web mã nguồn mở giúp các gia đình Việt Nam
 - **Đa ngôn ngữ** *(v1.5)*: Giao diện vi/en/zh
 
 ### Tech Stack
+
+> Runtime hiện tại: PostgreSQL + Prisma, local JWT, Redis, MinIO/local storage. Các ghi chú Supabase bên dưới là lịch sử.
+
+<!-- HISTORICAL: Legacy Supabase setup details retained for migration reference. -->
+
 
 ```
 Frontend:  Next.js 15 (App Router) + React 19 + TypeScript

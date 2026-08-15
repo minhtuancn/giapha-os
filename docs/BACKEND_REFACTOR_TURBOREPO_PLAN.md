@@ -1,3 +1,5 @@
+<!-- HISTORICAL: Superseded by the PostgreSQL/Prisma-only runtime architecture. Retained as an implementation record. -->
+
 # Backend Refactor - Turborepo Monorepo Architecture Plan
 
 **Phase:** Phase E (Backend Infrastructure)  

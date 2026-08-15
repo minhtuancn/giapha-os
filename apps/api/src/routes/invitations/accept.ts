@@ -1,80 +1,90 @@
-// TODO: Migrate to use Supabase Auth or create api_users tables
-// The accept invitation flow previously created/updated a User record with
-// email/password_hash/family_id, but the User model no longer exists.
-// Profile model doesn't have email/password_hash.
-// This needs to be refactored to either:
-//   1. Use Supabase Auth to create the user account, then create a Profile, OR
-//   2. Create dedicated api_users Prisma model
-
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { prisma } from "../../lib/prisma";
 import { ApiError } from '../../errors.js';
 import { acceptInvitationSchema } from '../../validation/invitations.js';
 
 
+type AuthClaims = { sub?: string; email?: string };
+
 export async function acceptInvitation(request: FastifyRequest, reply: FastifyReply) {
   try {
     const { token } = request.params as { token: string };
-
-    // Validate request body
     const body = acceptInvitationSchema.parse(request.body);
+    const claims = request.user as AuthClaims;
+    const userId = claims.sub;
+    const userEmail = claims.email?.toLowerCase().trim();
 
-    // Find invitation by token
+    if (!userId || !userEmail) {
+      throw new ApiError('UNAUTHORIZED', 401, 'Authentication required');
+    }
+
     const invitation = await prisma.invitation.findUnique({
       where: { token },
+      include: { branch: { select: { family_id: true } } },
     });
 
     if (!invitation) {
       throw new ApiError('NOT_FOUND', 404, 'Invitation not found');
     }
 
-    // Check if already fully used (uses_count >= max_uses)
+    if (invitation.email?.toLowerCase().trim() !== userEmail) {
+      throw new ApiError('FORBIDDEN', 403, 'Invitation is assigned to a different email');
+    }
+
     if (invitation.uses_count >= invitation.max_uses) {
       throw new ApiError('CONFLICT', 409, 'This invitation has already been fully used');
     }
 
-    // Check if expired (expires_at is optional now)
     if (invitation.expires_at && new Date() > invitation.expires_at) {
       throw new ApiError('GONE', 410, 'This invitation has expired');
     }
 
-    // Handle rejection
     if (body.action === 'reject') {
-      await prisma.invitation.delete({
-        where: { token },
+      const rejected = await prisma.invitation.deleteMany({
+        where: { token, uses_count: 0 },
       });
-
-      return reply.send({
-        success: true,
-        message: 'Invitation rejected',
-      });
+      if (rejected.count !== 1) {
+        throw new ApiError('CONFLICT', 409, 'This invitation has already been used');
+      }
+      return reply.send({ success: true, message: 'Invitation rejected' });
     }
 
-    // Handle acceptance: increment uses_count
-    // TODO: The actual user creation needs Supabase Auth integration
-    // For now, just increment the counter
-    await prisma.invitation.update({
-      where: { token },
-      data: {
-        uses_count: { increment: 1 },
-      },
+    const familyId = invitation.branch?.family_id;
+    if (!familyId) {
+      throw new ApiError('CONFLICT', 409, 'Invitation is not linked to a family');
+    }
+
+    await prisma.$transaction(async (tx) => {
+      const consumed = await tx.invitation.updateMany({
+        where: {
+          token,
+          uses_count: { lt: invitation.max_uses },
+          OR: [{ expires_at: null }, { expires_at: { gt: new Date() } }],
+        },
+        data: { uses_count: { increment: 1 } },
+      });
+
+      if (consumed.count !== 1) {
+        throw new ApiError('CONFLICT', 409, 'This invitation has already been fully used');
+      }
+
+      await tx.familyMember.upsert({
+        where: { family_id_user_id: { family_id: familyId, user_id: userId } },
+        create: { family_id: familyId, user_id: userId, role: invitation.role },
+        update: { role: invitation.role },
+      });
     });
 
-    reply.send({
+    return reply.send({
       success: true,
-      message: 'Invitation accepted. User account creation requires Supabase Auth integration.',
+      message: 'Invitation accepted',
+      user_id: userId,
     });
   } catch (error: any) {
     if (error instanceof ApiError) {
-      return reply.status(error.status).send({
-        error: error.code,
-        message: error.message,
-      });
+      return reply.status(error.status).send({ error: error.code, message: error.message });
     }
     console.error('Error accepting invitation:', error);
-    reply.status(500).send({
-      error: 'INTERNAL_ERROR',
-      message: 'Failed to process invitation',
-    });
+    return reply.status(500).send({ error: 'INTERNAL_ERROR', message: 'Failed to process invitation' });
   }
 }

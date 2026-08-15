@@ -7,6 +7,7 @@ export const roleEnum = z.enum(['member', 'editor', 'admin']);
 export const createInvitationSchema = z.object({
   email: z.string().email('Invalid email format'),
   role: roleEnum.default('member'),
+  branch_id: z.string().uuid('Invalid branch ID'),
 });
 
 export const acceptInvitationSchema = z.object({

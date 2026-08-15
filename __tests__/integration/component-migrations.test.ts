@@ -90,7 +90,7 @@ describe("Component Migrations - JWT API Integration", () => {
       expect(true).toBe(true);
     });
 
-    it("should upload avatar via Supabase Storage", () => {
+    it("should upload avatar via configured storage provider", () => {
       expect(true).toBe(true);
     });
 

@@ -2,6 +2,41 @@ import type { AuthProvider, AuthResult, AuthUser } from "./types";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { getDb } from "@/lib/db";
+import { createHash, randomBytes } from "node:crypto";
+import { buildResetEmailHtml, getResetUrl } from "@/utils/password-reset";
+
+const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
+
+function hashResetToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function generateResetToken(): { token: string; tokenHash: string; expiresAt: string } {
+  const token = randomBytes(32).toString("hex");
+  return {
+    token,
+    tokenHash: hashResetToken(token),
+    expiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MS).toISOString(),
+  };
+}
+
+async function sendResetEmail(email: string, token: string): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return;
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM_EMAIL || "Gia Phả OS <noreply@giapha.app>",
+      to: [email],
+      subject: "Đặt lại mật khẩu Gia Phả OS",
+      html: buildResetEmailHtml(getResetUrl(token)),
+    }),
+  });
+  if (!response.ok) throw new Error(`Password reset email failed with status ${response.status}`);
+}
+
+const PASSWORD_RESET_TABLE = "password_reset_tokens";
 
 const JWT_SECRET_KEY = new TextEncoder().encode(
   process.env.JWT_SECRET || "local-dev-secret-change-in-production"
@@ -87,12 +122,11 @@ export class LocalAuthProvider implements AuthProvider {
 
     // Create auth session for session management
     try {
-      const sessionHash = await bcrypt.hash(refreshToken, 6);
       await db
         .from("auth_sessions")
         .insert({
           user_id: user.id,
-          refresh_token_hash: sessionHash,
+          refresh_token_hash: refreshHash,
           device_name: ua,
           ip_address: ip,
           last_active_at: new Date().toISOString(),
@@ -276,9 +310,92 @@ export class LocalAuthProvider implements AuthProvider {
     return { error: "Invalid refresh token" };
   }
 
-  async resetPassword(_email: string): Promise<{ error?: string }> {
-    // Local auth: would need email sending. Stub for now.
-    return { error: "Password reset not available in local auth mode" };
+  async resetPassword(email: string): Promise<{ error?: string }> {
+    const db = getDb();
+    const normalizedEmail = email.toLowerCase().trim();
+    const { data: user, error: userError } = await db
+      .from("auth_users")
+      .select("id, email")
+      .eq("email", normalizedEmail)
+      .single();
+
+    if (userError || !user) return {};
+
+    const { token, tokenHash, expiresAt } = generateResetToken();
+    const { error: tokenError } = await db.transaction(async (tx) => {
+      const invalidated = await tx
+        .from(PASSWORD_RESET_TABLE)
+        .update({ used_at: new Date().toISOString() })
+        .eq("user_id", user.id)
+        .eq("used_at", null)
+        .execute();
+      if (invalidated.error) throw new Error(invalidated.error);
+
+      const created = await tx
+        .from(PASSWORD_RESET_TABLE)
+        .insert({ user_id: user.id, token_hash: tokenHash, expires_at: expiresAt })
+        .execute();
+      if (created.error) throw new Error(created.error);
+    }).then(() => ({ error: undefined })).catch((error: unknown) => ({
+      error: error instanceof Error ? error.message : "Unable to create reset token",
+    }));
+
+    if (tokenError) return { error: tokenError };
+
+    try {
+      await sendResetEmail(user.email, token);
+    } catch (error) {
+      console.error("Failed to send password reset email", error);
+    }
+    return {};
+  }
+
+  async resetPasswordWithToken(
+    token: string,
+    newPassword: string,
+  ): Promise<{ error?: string }> {
+    const db = getDb();
+    const tokenHash = hashResetToken(token);
+    const now = new Date().toISOString();
+    const result = await db.transaction(async (tx) => {
+      const { data: stored } = await tx
+        .from(PASSWORD_RESET_TABLE)
+        .select("id, user_id")
+        .eq("token_hash", tokenHash)
+        .eq("used_at", null)
+        .gt("expires_at", now)
+        .single();
+      if (!stored) return false;
+
+      const consumed = await tx
+        .from(PASSWORD_RESET_TABLE)
+        .update({ used_at: now })
+        .eq("id", stored.id)
+        .eq("used_at", null)
+        .gt("expires_at", now)
+        .execute();
+      if (consumed.error || consumed.count !== 1) return false;
+
+      const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+      const passwordUpdate = await tx
+        .from("auth_users")
+        .update({ password_hash: passwordHash })
+        .eq("id", stored.user_id)
+        .execute();
+      if (passwordUpdate.error) throw new Error(passwordUpdate.error);
+
+      const sessions = await tx.from("auth_sessions").delete().eq("user_id", stored.user_id).execute();
+      if (sessions.error) throw new Error(sessions.error);
+      const refreshTokens = await tx
+        .from("refresh_tokens")
+        .update({ revoked_at: now })
+        .eq("user_id", stored.user_id)
+        .execute();
+      if (refreshTokens.error) throw new Error(refreshTokens.error);
+      return true;
+    });
+
+    return result ? {} : { error: "Invalid or expired password reset token" };
   }
 
   async updatePassword(

@@ -79,11 +79,6 @@ export default function PlatformAIForm({
     setError("");
     setSuccess("");
     try {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      if (!supabaseUrl) throw new Error("NEXT_PUBLIC_SUPABASE_URL not configured");
-
-      // Use the existing Next.js API or call a server action
-      // We'll POST to a dedicated route
       const res = await customFetch("/api/admin/platform-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

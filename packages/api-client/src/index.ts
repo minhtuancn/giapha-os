@@ -88,7 +88,10 @@ export class GiaphaOSApiClient {
   }
 
   async logout(): Promise<void> {
-    await this.client.post('/auth/logout');
+    const refreshToken = this.getRefreshToken();
+    if (refreshToken) {
+      await this.client.post('/auth/logout', { refresh_token: refreshToken });
+    }
     this.clearTokens();
   }
 

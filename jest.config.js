@@ -39,4 +39,7 @@ module.exports = {
     }]
   },
   transformIgnorePatterns: ['node_modules/(?!(jose)/)'],
+  clearMocks: true,
+  restoreMocks: true,
+  resetMocks: false,
 };

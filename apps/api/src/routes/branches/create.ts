@@ -19,13 +19,25 @@ export async function createBranch(
     }
 
     const body = createBranchSchema.parse(request.body);
+    const memberships = await prisma.familyMember.findMany({
+      where: { user_id: user.userId },
+      select: { family_id: true },
+    });
+    const familyId = body.family_id ?? (memberships.length === 1 ? memberships[0].family_id : null);
+    if (!familyId) {
+      throw new ApiError('VALIDATION_ERROR', 400, 'Family ID is required when user belongs to multiple families');
+    }
+    const membership = memberships.find(({ family_id }) => family_id === familyId);
+    if (!membership) {
+      throw new ApiError('FORBIDDEN', 403, 'You do not have access to this family');
+    }
 
-    // Single-family app: no family_id needed. created_by references Profile.
     const branch = await prisma.branch.create({
       data: {
         name: body.name,
         description: body.description,
         created_by: user.userId,
+        family_id: familyId,
         display_order: 0,
       },
     });

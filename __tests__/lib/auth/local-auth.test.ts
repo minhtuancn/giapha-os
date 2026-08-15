@@ -19,6 +19,7 @@ jest.mock("jose", () => ({
 // Mock getDb
 const mockDb = {
   from: jest.fn(),
+  transaction: jest.fn(),
 };
 
 jest.mock("@/lib/db", () => ({
@@ -40,6 +41,7 @@ import bcrypt from "bcryptjs";
 
 function setupDbFrom(handlers: Record<string, any>) {
   const tableCallCounts: Record<string, number> = {};
+  mockDb.transaction.mockImplementation(async (callback: (tx: typeof mockDb) => Promise<unknown>) => callback(mockDb));
 
   mockDb.from.mockImplementation((table: string) => {
     if (!tableCallCounts[table]) tableCallCounts[table] = 0;
@@ -668,9 +670,112 @@ describe("LocalAuthProvider", () => {
   });
 
   describe("resetPassword", () => {
-    test("returns error (not implemented in local auth)", async () => {
-      const result = await auth.resetPassword("test@example.com");
-      expect(result.error).toBe("Password reset not available in local auth mode");
+    test("returns generic success for unknown email", async () => {
+      setupDbFrom({
+        auth_users: {
+          select: jest.fn().mockReturnValue({
+            eq: jest.fn().mockReturnValue({
+              single: jest.fn().mockResolvedValue({ data: null, error: "not found" }),
+            }),
+          }),
+        },
+      });
+
+      await expect(auth.resetPassword("unknown@example.com")).resolves.toEqual({});
+    });
+
+    test("stores only hashed token and sends reset email", async () => {
+      const insertMock = jest.fn().mockReturnValue({
+        execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+      });
+      const updateMock = jest.fn().mockReturnValue({
+        eq: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
+          }),
+        }),
+      });
+      const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue({ ok: true, status: 200 } as Response);
+
+      setupDbFrom({
+        auth_users: {
+          select: jest.fn().mockReturnValue({
+            eq: jest.fn().mockReturnValue({
+              single: jest.fn().mockResolvedValue({ data: { id: "u1", email: "user@example.com" }, error: undefined }),
+            }),
+          }),
+        },
+        password_reset_tokens: { update: updateMock, insert: insertMock },
+      });
+      process.env.RESEND_API_KEY = "test-key";
+
+      await expect(auth.resetPassword(" USER@EXAMPLE.COM ")).resolves.toEqual({});
+
+      const tokenData = insertMock.mock.calls[0][0];
+      expect(tokenData.user_id).toBe("u1");
+      expect(tokenData.token_hash).toMatch(/^[a-f0-9]{64}$/);
+      expect(tokenData.token_hash).not.toContain("user@example.com");
+      expect(fetchMock).toHaveBeenCalledWith("https://api.resend.com/emails", expect.objectContaining({
+        body: expect.stringContaining("user@example.com"),
+      }));
+
+      delete process.env.RESEND_API_KEY;
+      fetchMock.mockRestore();
+    });
+  });
+
+  describe("resetPasswordWithToken", () => {
+    test("consumes token, hashes password, and revokes sessions", async () => {
+      const rawToken = "reset-token";
+      const passwordUpdateMock = jest.fn().mockReturnValue({
+        eq: jest.fn().mockReturnValue({ execute: jest.fn().mockResolvedValue({ error: undefined }) }),
+      });
+      const tokenSelectMock = jest.fn().mockReturnValue({
+        eq: jest.fn().mockReturnThis(),
+        gt: jest.fn().mockReturnThis(),
+        single: jest.fn().mockResolvedValue({ data: { id: "prt1", user_id: "u1" }, error: undefined }),
+      });
+      const tokenConsumeMock = jest.fn().mockReturnValue({
+        eq: jest.fn().mockReturnThis(),
+        gt: jest.fn().mockReturnThis(),
+        execute: jest.fn().mockResolvedValue({ count: 1, error: undefined }),
+      });
+      const sessionDeleteMock = jest.fn().mockReturnValue({
+        eq: jest.fn().mockReturnValue({ execute: jest.fn().mockResolvedValue({ error: undefined }) }),
+      });
+      const revokeMock = jest.fn().mockReturnValue({
+        eq: jest.fn().mockReturnValue({ execute: jest.fn().mockResolvedValue({ error: undefined }) }),
+      });
+
+      setupDbFrom({
+        password_reset_tokens: { select: tokenSelectMock, update: tokenConsumeMock },
+        auth_users: { update: passwordUpdateMock },
+        auth_sessions: { delete: sessionDeleteMock },
+        refresh_tokens: { update: revokeMock },
+      });
+
+      await expect(auth.resetPasswordWithToken(rawToken, "NewPassword1!")).resolves.toEqual({});
+      const passwordHash = passwordUpdateMock.mock.calls[0][0].password_hash;
+      expect(passwordHash).not.toBe("NewPassword1!");
+      expect(await bcrypt.compare("NewPassword1!", passwordHash)).toBe(true);
+      expect(sessionDeleteMock).toHaveBeenCalledWith();
+      expect(revokeMock).toHaveBeenCalledWith({ revoked_at: expect.any(String) });
+    });
+
+    test("rejects replayed token", async () => {
+      setupDbFrom({
+        password_reset_tokens: {
+          select: jest.fn().mockReturnValue({
+            eq: jest.fn().mockReturnThis(),
+            gt: jest.fn().mockReturnThis(),
+            single: jest.fn().mockResolvedValue({ data: null, error: undefined }),
+          }),
+        },
+      });
+
+      await expect(auth.resetPasswordWithToken("used-token", "NewPassword1!")).resolves.toEqual({
+        error: "Invalid or expired password reset token",
+      });
     });
   });
 

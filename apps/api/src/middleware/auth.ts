@@ -1,5 +1,7 @@
 import jwt from '@fastify/jwt';
-import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { FastifyInstance, FastifyRequest } from 'fastify';
+import { ApiError } from '../errors';
+import { findUserById } from '../utils/local-auth';
 
 /**
  * Configure JWT authentication middleware for Fastify
@@ -18,18 +20,38 @@ export async function configureJwt(fastify: FastifyInstance): Promise<void> {
   });
 
   // Decorate Fastify with auth guard
-  fastify.decorate('authenticate', async function (request: FastifyRequest, reply: FastifyReply) {
+  fastify.decorate('authenticate', async function (request: FastifyRequest) {
     try {
       await request.jwtVerify();
     } catch {
-      reply.status(401).send({
-        success: false,
-        error: {
-          code: 'UNAUTHORIZED',
-          message: 'Invalid or missing authentication token',
-        },
-      });
+      throw new ApiError('UNAUTHORIZED', 401, 'Invalid or missing authentication token');
     }
+
+    const payload = request.user as { sub?: string; role?: string };
+    if (!payload.sub) {
+      throw new ApiError('UNAUTHORIZED', 401, 'Invalid authentication token');
+    }
+
+    const user = await findUserById(payload.sub);
+    if (!user || !user.is_active || user.account_status !== 'active') {
+      throw new ApiError('UNAUTHORIZED', 401, 'User account is not active');
+    }
+
+    // Existing handlers use userId; normalize local JWT claims at boundary.
+    request.user = {
+      ...payload,
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+    };
+  });
+
+  fastify.addHook('onRequest', async (request) => {
+    const publicAuthRoute = /^\/api\/v1\/auth\/(register|login|refresh|logout|forgot-password|reset-password)(?:\?|$)/.test(request.url);
+    if (publicAuthRoute || request.url === '/health' || request.url === '/') {
+      return;
+    }
+    await fastify.authenticate(request);
   });
 }
 

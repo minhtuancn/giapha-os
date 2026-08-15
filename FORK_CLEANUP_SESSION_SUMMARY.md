@@ -73,7 +73,7 @@ Build Status          ✅ OK     ✅ OK    Verified ✅
 ### main (Production Ready)
 ```
 HEAD: ada8887
-Latest Commit: docs: Supabase cleanup audit
+Latest Commit: docs: runtime cleanup audit
 Total Commits: 219
 Tag: v1.6.0-jwt-auth (PRODUCTION)
 Status: ✅ READY FOR DEPLOYMENT
@@ -111,7 +111,7 @@ Status: ⏳ WAITING FOR ARCHITECTURE DECISION
 ### Repository Documentation
 - /ISSUE_116_SESSION_SUMMARY.md (14,125 lines - completion details)
 - /docs/API_ENDPOINTS.md (11,630 lines - API specification)
-- /docs/CLEANUP_AUDIT.md (9,199 lines - Supabase audit)
+- /docs/CLEANUP_AUDIT.md (9,199 lines - historical dependency audit)
 
 ---
 
@@ -176,7 +176,7 @@ Status: ⏳ WAITING FOR ARCHITECTURE DECISION
 - **Frontend:** Next.js 14+, React 19+, TypeScript, Tailwind CSS
 - **Authentication:** JWT (Issue #116 complete)
 - **Backend:** Node.js API endpoints
-- **Database:** Supabase (PostgreSQL)
+- **Database:** PostgreSQL via Prisma
 - **Deployment:** Vercel (implied)
 
 ### Build Info

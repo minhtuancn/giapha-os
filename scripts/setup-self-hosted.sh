@@ -31,9 +31,9 @@ if [ ! -f "$ENV_FILE" ]; then
     echo "     nano $ENV_FILE"
     echo ""
     echo "  Các biến bắt buộc:"
-    echo "     NEXT_PUBLIC_SUPABASE_URL"
-    echo "     NEXT_PUBLIC_SUPABASE_ANON_KEY"
-    echo "     SUPABASE_SERVICE_ROLE_KEY"
+    echo "     DATABASE_URL=postgresql://user:password@postgres:5432/giapha_os"
+    echo "     DIRECT_URL=postgresql://user:password@postgres:5432/giapha_os"
+    echo "     JWT_SECRET=<random-64-character-string>"
     echo "     NEXT_PUBLIC_SITE_URL=https://giapha.go7s.net"
     echo "     CRON_SECRET=<random-string>"
     exit 1
@@ -46,10 +46,10 @@ fi
 source "$ENV_FILE" 2>/dev/null || true
 
 MISSING=""
-[ -z "$NEXT_PUBLIC_SUPABASE_URL" ]     && MISSING="$MISSING NEXT_PUBLIC_SUPABASE_URL"
-[ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ] && MISSING="$MISSING NEXT_PUBLIC_SUPABASE_ANON_KEY"
-[ -z "$SUPABASE_SERVICE_ROLE_KEY" ]    && MISSING="$MISSING SUPABASE_SERVICE_ROLE_KEY"
-[ -z "$NEXT_PUBLIC_SITE_URL" ]         && MISSING="$MISSING NEXT_PUBLIC_SITE_URL"
+[ -z "$DATABASE_URL" ]        && MISSING="$MISSING DATABASE_URL"
+[ -z "$DIRECT_URL" ]          && MISSING="$MISSING DIRECT_URL"
+[ -z "$JWT_SECRET" ]          && MISSING="$MISSING JWT_SECRET"
+[ -z "$NEXT_PUBLIC_SITE_URL" ] && MISSING="$MISSING NEXT_PUBLIC_SITE_URL"
 
 if [ -n "$MISSING" ]; then
   echo "✗ Thiếu biến môi trường bắt buộc:$MISSING"
@@ -83,9 +83,6 @@ echo "→ Building Docker image (lần đầu mất ~5 phút)..."
 cd "$PROJECT_DIR"
 
 docker compose build \
-  --build-arg NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" \
-  --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
-  --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY="${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY:-}" \
   --build-arg NEXT_PUBLIC_SITE_URL="$NEXT_PUBLIC_SITE_URL" \
   --build-arg NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-}" \
   app

@@ -1,4 +1,6 @@
 #!/bin/sh
+# LEGACY-ONLY: one-time import from Supabase cloud to local PostgreSQL.
+# Do not use from runtime or deployment scripts.
 # =============================================================================
 # Migrate database from Supabase cloud to local PostgreSQL
 # Usage: bash scripts/migrate-data.sh

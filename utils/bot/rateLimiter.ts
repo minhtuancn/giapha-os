@@ -9,8 +9,8 @@ export interface RateLimitResult {
 
 /**
  * Check if an AI request is allowed and atomically increment quota.
- * Uses Supabase RPC `check_and_increment_ai_quota` to avoid SELECT→UPDATE
- * race condition. Falls back to non-atomic path if RPC not available.
+ * Uses PostgreSQL function `check_and_increment_ai_quota` to avoid SELECT→UPDATE
+ * race condition. Falls back to non-atomic path if function is not available.
  * BYOK users bypass quota entirely.
  */
 export async function checkRateLimit(isByok: boolean): Promise<RateLimitResult> {

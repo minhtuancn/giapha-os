@@ -22,9 +22,11 @@ export async function updateBranch(
     const { id } = paramsSchema.parse(request.params);
     const body = updateBranchSchema.parse(request.body);
 
-    // Verify branch exists (single-family app, no family_id check needed)
-    const existing = await prisma.branch.findUnique({
-      where: { id },
+    const existing = await prisma.branch.findFirst({
+      where: {
+        id,
+        family: { members: { some: { user_id: user.userId } } },
+      },
     });
 
     if (!existing) {

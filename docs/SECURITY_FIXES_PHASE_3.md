@@ -1,3 +1,5 @@
+<!-- HISTORICAL: Superseded by the PostgreSQL/Prisma-only runtime architecture. Code snippets describe the former Supabase integration. -->
+
 # Security Fixes Phase 3 - Critical Vulnerabilities Resolved
 
 **Date:** March 8, 2026  

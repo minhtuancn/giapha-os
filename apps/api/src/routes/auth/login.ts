@@ -1,20 +1,24 @@
-// TODO: Migrate to use Supabase Auth or create api_users/api_sessions tables
-// The Prisma schema no longer has User or UserSession models.
-// Profile model (mapped to `profiles` table) does not have email/password_hash fields.
-// Supabase manages auth via auth.users which is not exposed through Prisma.
-// This route needs either:
-//   1. Dedicated api_users/api_sessions Prisma models for Fastify JWT auth, OR
-//   2. Refactoring to proxy Supabase Auth (supabase.auth.signInWithPassword)
-
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ErrorCodes } from '../../errors';
+import { FastifyReply, FastifyRequest } from "fastify";
+import { ApiError, ErrorCodes } from "../../errors";
+import { loginSchema } from "../../utils/validation";
+import { issueTokens, userResponse, verifyPassword } from "../../utils/local-auth";
+import { rateLimiters } from "../../middleware/rateLimit";
 
 export async function login(request: FastifyRequest, reply: FastifyReply) {
-  return reply.status(501).send({
-    success: false,
-    error: {
-      code: ErrorCodes.INTERNAL_SERVER_ERROR,
-      message: 'Auth endpoint not yet migrated to new schema. Use Supabase Auth directly.',
-    },
+  const input = loginSchema.parse(request.body);
+  const email = input.email.toLowerCase().trim();
+  const user = await verifyPassword(email, input.password);
+
+  if (!user || !user.is_active || user.account_status !== "active") {
+    const limit = rateLimiters.login(`${request.ip}:${email}`);
+    if (!limit.allowed) {
+      throw new ApiError(ErrorCodes.RATE_LIMIT_EXCEEDED, 429, "Too many login attempts");
+    }
+    throw new ApiError(ErrorCodes.INVALID_CREDENTIALS, 401, "Invalid email or password");
+  }
+
+  return reply.send({
+    success: true,
+    data: { user: userResponse(user), ...(await issueTokens(reply, user, request)) },
   });
 }

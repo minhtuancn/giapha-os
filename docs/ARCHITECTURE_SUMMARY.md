@@ -1,4 +1,9 @@
+<!-- HISTORICAL: Superseded by the PostgreSQL/Prisma-only architecture in CLAUDE.md and docs/superpowers/specs/2026-08-12-supabase-runtime-removal-design.md. -->
+
 # Giapha OS — Complete Architecture Summary
+
+> Historical reference. Current runtime uses local JWT, Prisma/PostgreSQL, Redis, and MinIO/local storage.
+
 
 **Version:** v1.7.0-beta.1  
 **Date:** March 7, 2026  

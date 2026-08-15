@@ -77,7 +77,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 
 CREATE TABLE IF NOT EXISTS public.profiles (
-  id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
+  id UUID REFERENCES public.auth_users(id) ON DELETE CASCADE PRIMARY KEY,
   role public.user_role_enum DEFAULT 'member' NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -111,7 +111,7 @@ ALTER TABLE public.person_details_private ENABLE ROW LEVEL SECURITY;`,
   content TEXT,
   event_date DATE NOT NULL,
   location TEXT,
-  created_by UUID REFERENCES public.profiles(id) DEFAULT auth.uid(),
+  created_by UUID REFERENCES public.profiles(id),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -130,7 +130,7 @@ ALTER TABLE public.custom_events ENABLE ROW LEVEL SECURITY;`,
   field_changed TEXT,
   old_value TEXT,
   new_value TEXT,
-  changed_by UUID REFERENCES auth.users(id),
+  changed_by UUID REFERENCES public.auth_users(id),
   changed_by_email TEXT,
   changed_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -145,7 +145,7 @@ ALTER TABLE public.audit_log ENABLE ROW LEVEL SECURITY;`,
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   setting_key TEXT UNIQUE NOT NULL,
   setting_value TEXT,
-  updated_by UUID REFERENCES auth.users(id),
+  updated_by UUID REFERENCES public.auth_users(id),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 

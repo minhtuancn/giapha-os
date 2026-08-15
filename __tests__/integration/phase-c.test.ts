@@ -215,12 +215,12 @@ describe("Kinship Relationship Calculations", () => {
 // ============================================================================
 
 describe("Member CRUD Operations with Database", () => {
-  const SUPABASE_METHODS = ["select", "insert", "update", "delete", "upsert", "eq", "neq", "ilike", "like", "in", "order", "limit", "range", "single", "maybeSingle", "filter", "or", "not"] as const;
+  const DATABASE_METHODS = ["select", "insert", "update", "delete", "upsert", "eq", "neq", "ilike", "like", "in", "order", "limit", "range", "single", "maybeSingle", "filter", "or", "not"] as const;
 
   const createMockSupabaseClient = () => {
     const chainable = (): Record<string, jest.Mock> => {
       const obj: Record<string, jest.Mock> = {};
-      SUPABASE_METHODS.forEach((m) => { obj[m] = jest.fn(() => obj); });
+      DATABASE_METHODS.forEach((m) => { obj[m] = jest.fn(() => obj); });
       return obj;
     };
     return { from: jest.fn((_table?: string) => chainable()) };

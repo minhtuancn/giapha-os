@@ -1,20 +1,53 @@
-// TODO: Migrate to use Supabase Auth or create api_users/api_sessions tables
-// The Prisma schema no longer has User or UserSession models.
-// Profile model (mapped to `profiles` table) does not have email/password_hash fields.
-// Supabase manages auth via auth.users which is not exposed through Prisma.
-// This route needs either:
-//   1. Dedicated api_users/api_sessions Prisma models for Fastify JWT auth, OR
-//   2. Refactoring to proxy Supabase Auth (supabase.auth.signUp)
-
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ErrorCodes } from '../../errors';
+import { FastifyReply, FastifyRequest } from "fastify";
+import { prisma } from "../../lib/prisma";
+import { ApiError, ErrorCodes } from "../../errors";
+import { registerSchema } from "../../utils/validation";
+import { hashPassword, issueTokens, userResponse } from "../../utils/local-auth";
+import { validatePasswordStrength } from "../../utils/password";
+import { rateLimiters } from "../../middleware/rateLimit";
 
 export async function register(request: FastifyRequest, reply: FastifyReply) {
-  return reply.status(501).send({
-    success: false,
-    error: {
-      code: ErrorCodes.INTERNAL_SERVER_ERROR,
-      message: 'Auth endpoint not yet migrated to new schema. Use Supabase Auth directly.',
-    },
+  const limit = rateLimiters.register(request.ip);
+  if (!limit.allowed) {
+    throw new ApiError(ErrorCodes.RATE_LIMIT_EXCEEDED, 429, "Too many registration attempts");
+  }
+
+  const input = registerSchema.parse(request.body);
+  const passwordCheck = validatePasswordStrength(input.password);
+  if (!passwordCheck.valid) {
+    throw new ApiError(ErrorCodes.WEAK_PASSWORD, 400, passwordCheck.errors.join('; '));
+  }
+  const email = input.email.toLowerCase().trim();
+
+  if (await prisma.authUser.findUnique({ where: { email } })) {
+    throw new ApiError(ErrorCodes.USER_EXISTS, 409, "Email already registered");
+  }
+
+  const user = await prisma.$transaction(async (tx) => {
+    const created = await tx.authUser.create({
+      data: { email, password_hash: await hashPassword(input.password) },
+    });
+    await tx.profile.create({
+      data: {
+        id: created.id,
+        role: "member",
+        is_active: true,
+        account_status: "active",
+      },
+    });
+    return created;
+  });
+  const localUser = {
+    id: user.id,
+    email: user.email,
+    role: "member",
+    is_active: true,
+    account_status: "active",
+    created_at: user.created_at,
+  };
+
+  return reply.status(201).send({
+    success: true,
+    data: { user: userResponse(localUser), ...(await issueTokens(reply, localUser, request)) },
   });
 }

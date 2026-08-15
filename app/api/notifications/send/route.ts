@@ -9,7 +9,7 @@
  * Required environment variables:
  *   CRON_SECRET          — A random secret string to protect this endpoint
  *   RESEND_API_KEY       — Your Resend.com API key (https://resend.com)
- *   SUPABASE_SERVICE_ROLE_KEY — Service role key to bypass RLS
+ *   DATABASE_URL          — PostgreSQL connection used by the database adapter
  *
  * ─── Vercel Cron (vercel.json) ───────────────────────────────────────────────
  * {

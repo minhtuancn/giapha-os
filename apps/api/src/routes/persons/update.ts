@@ -22,9 +22,12 @@ export async function updatePerson(
     const { id } = paramsSchema.parse(request.params);
     const body = updatePersonSchema.parse(request.body);
 
-    // Verify person exists
-    const person = await prisma.person.findUnique({
-      where: { id },
+    // Verify person exists in a family the user can access.
+    const person = await prisma.person.findFirst({
+      where: {
+        id,
+        family: { members: { some: { user_id: user.userId } } },
+      },
     });
 
     if (!person) {
@@ -53,7 +56,21 @@ export async function updatePerson(
     if (body.religion !== undefined) updateData.religion = body.religion;
     if (body.marital_status !== undefined) updateData.marital_status = body.marital_status;
     if (body.privacy_level !== undefined) updateData.privacy_level = body.privacy_level;
-    if (body.branch_id !== undefined) updateData.branch_id = body.branch_id;
+    if (body.branch_id !== undefined && body.branch_id !== null) {
+      const branch = await prisma.branch.findUnique({
+        where: { id: body.branch_id },
+        select: { family_id: true },
+      });
+      if (!branch?.family_id) throw new ApiError('NOT_FOUND', 404, 'Branch not found');
+      const membership = await prisma.familyMember.findUnique({
+        where: { family_id_user_id: { family_id: branch.family_id, user_id: user.userId } },
+      });
+      if (!membership || branch.family_id !== person.family_id) {
+        throw new ApiError('FORBIDDEN', 403, 'You do not have access to this family');
+      }
+      updateData.branch_id = body.branch_id;
+      updateData.family_id = branch.family_id;
+    }
 
     const updated = await prisma.person.update({
       where: { id },

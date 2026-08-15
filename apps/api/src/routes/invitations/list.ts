@@ -21,8 +21,15 @@ export async function listInvitations(request: FastifyRequest, reply: FastifyRep
     const query = listInvitationsQuerySchema.parse(request.query);
     const skip = (query.page - 1) * query.limit;
 
-    // Build where clause (no family_id; is_accepted -> uses_count)
-    const where: any = {};
+    const memberships = await prisma.familyMember.findMany({
+      where: { user_id: user.userId, role: 'admin' },
+      select: { family_id: true },
+    });
+    const familyIds = memberships.map(({ family_id }) => family_id);
+
+    const where: any = {
+      branch: { family_id: { in: familyIds } },
+    };
 
     if (query.status === 'pending') {
       where.uses_count = 0;

@@ -20,9 +20,11 @@ export async function deleteBranch(
 
     const { id } = paramsSchema.parse(request.params);
 
-    // Verify branch exists (single-family app, no family_id check needed)
-    const branch = await prisma.branch.findUnique({
-      where: { id },
+    const branch = await prisma.branch.findFirst({
+      where: {
+        id,
+        family: { members: { some: { user_id: user.userId } } },
+      },
     });
 
     if (!branch) {

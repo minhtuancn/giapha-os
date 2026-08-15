@@ -81,11 +81,26 @@ export async function createInvitation(request: FastifyRequest, reply: FastifyRe
     // Validate request body
     const body = createInvitationSchema.parse(request.body);
 
-    // Check if pending invitation already exists for this email
-    // is_accepted -> uses_count (0 means not yet used)
+    const branch = await prisma.branch.findUnique({
+      where: { id: body.branch_id },
+      select: { id: true, family_id: true },
+    });
+    if (!branch?.family_id) {
+      throw new ApiError('NOT_FOUND', 404, 'Branch not found');
+    }
+
+    const membership = await prisma.familyMember.findUnique({
+      where: { family_id_user_id: { family_id: branch.family_id, user_id: user.userId } },
+    });
+    if (!membership || membership.role !== 'admin') {
+      throw new ApiError('FORBIDDEN', 403, 'You do not have admin access to this family');
+    }
+
+    // Check if pending invitation already exists for this branch and email.
     const existingInvitation = await prisma.invitation.findFirst({
       where: {
-        email: body.email,
+        email: body.email.toLowerCase().trim(),
+        branch_id: body.branch_id,
         uses_count: 0,
       },
     });
@@ -102,8 +117,9 @@ export async function createInvitation(request: FastifyRequest, reply: FastifyRe
     // Create invitation (no family_id, no accepted_by; uses_count replaces is_accepted)
     const invitation = await prisma.invitation.create({
       data: {
-        email: body.email,
+        email: body.email.toLowerCase().trim(),
         role: body.role,
+        branch_id: body.branch_id,
         token,
         invited_by: user.userId,
         max_uses: 1,

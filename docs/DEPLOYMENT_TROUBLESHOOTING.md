@@ -1,4 +1,9 @@
+<!-- HISTORICAL: Superseded by the PostgreSQL/Prisma-only deployment workflow. -->
+
 # Giapha OS - Deployment & Troubleshooting Guide
+
+> Historical reference. Current deployment uses PostgreSQL, Redis, MinIO/local storage, and local JWT.
+
 
 **Version:** 1.0  
 **Last Updated:** March 7, 2026  

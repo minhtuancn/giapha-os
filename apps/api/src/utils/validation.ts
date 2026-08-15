@@ -20,7 +20,7 @@ const passwordSchema = z.string()
  */
 export const registerSchema = z.object({
   email: emailSchema,
-  password: passwordSchema,
+  password: z.string().min(1, 'Password is required'),
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().optional(),
 });
@@ -76,9 +76,12 @@ export type LoginResponse = z.infer<typeof loginResponseSchema>;
 /**
  * Refresh token request schema
  */
-export const refreshSchema = z.object({
-  refreshToken: z.string().min(1, 'Refresh token is required'),
-});
+export const refreshSchema = z.union([
+  z.object({ refreshToken: z.string().min(1, 'Refresh token is required') }),
+  z.object({ refresh_token: z.string().min(1, 'Refresh token is required') }),
+]).transform((input) => ({
+  refreshToken: 'refreshToken' in input ? input.refreshToken : input.refresh_token,
+}));
 
 export type RefreshRequest = z.infer<typeof refreshSchema>;
 
@@ -94,9 +97,12 @@ export type RefreshResponse = z.infer<typeof refreshResponseSchema>;
 /**
  * Logout request schema
  */
-export const logoutSchema = z.object({
-  refreshToken: z.string().min(1, 'Refresh token is required'),
-});
+export const logoutSchema = z.union([
+  z.object({ refreshToken: z.string().min(1, 'Refresh token is required') }),
+  z.object({ refresh_token: z.string().min(1, 'Refresh token is required') }),
+]).transform((input) => ({
+  refreshToken: 'refreshToken' in input ? input.refreshToken : input.refresh_token,
+}));
 
 export type LogoutRequest = z.infer<typeof logoutSchema>;
 
@@ -131,7 +137,7 @@ export type ForgotPasswordResponse = z.infer<typeof forgotPasswordResponseSchema
  * Reset password request schema
  */
 export const resetPasswordSchema = z.object({
-  token: z.string().min(1, 'Reset token is required'),
+  token: z.string().trim().min(1, 'Reset token is required'),
   password: passwordSchema,
 });
 

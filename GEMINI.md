@@ -4,7 +4,7 @@ Guidance for Gemini CLI when working in this repository.
 
 ## Project Overview
 
-Gia Phả OS is a Vietnamese family tree (genealogy) management app built with **Next.js 16 App Router**, **React 19**, **TypeScript (strict)**, Supabase (cloud) / Prisma + PostgreSQL (self-hosted). It supports multi-generational records, Vietnamese kinship (danh xưng) calculation, grave management (GPS + 360° photos), AI bot integration (Telegram/Zalo/OpenAI), and multi-family branches. Two deployment modes: **Cloud (Vercel + Supabase, RLS)** and **Self-hosted (Docker + Prisma + local JWT + MinIO + Redis)**.
+Gia Phả OS is a Vietnamese family tree (genealogy) management app built with **Next.js 16 App Router**, **React 19**, **TypeScript (strict)**, PostgreSQL via Prisma, local JWT, MinIO, and Redis. It supports multi-generational records, Vietnamese kinship (danh xưng) calculation, grave management (GPS + 360° photos), AI bot integration (Telegram/Zalo/OpenAI), and multi-family branches.
 
 ## Commands (pnpm 10.31.0+)
 
@@ -23,7 +23,7 @@ pnpm test:e2e       # Playwright
 
 - **Server Components by default**; `'use client'` only for browser state/effects/handlers.
 - **i18n (next-intl):** ALWAYS add keys to **all three** locale files (`messages/{vi,en,zh}.json`). Never hardcode user-facing strings.
-- **Two-mode parity:** code must work in Cloud (Supabase/RLS) and Self-hosted (Prisma/local-JWT/MinIO/Redis). Use the `lib/db` adapter `getDb().from("persons").select("*").eq("col", v).execute()` — never raw Supabase client (one exception: `app/memorial/[id]/page.tsx`).
+- **Runtime parity:** Next.js and Fastify APIs use Prisma/local-JWT/MinIO/Redis. Use the `lib/db` adapter `getDb().from("persons").select("*").eq("col", v).execute()` — never add raw database clients.
 - **Path aliases:** `@/*` → root, `@giapha-os/types`, `@giapha-os/api-client`.
 - **DB changes:** update `docs/schema.sql` + migration in `docs/migrations/` + `types/index.ts` together. Store BOTH solar + lunar dates.
 - **Commit:** `type: description (#issue)` — feat/fix/docs/refactor/chore/perf/test. Branches: `feature/issue-N-desc`, `bugfix/issue-N-desc`.

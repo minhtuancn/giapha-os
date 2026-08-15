@@ -2,6 +2,8 @@
 
 Tất cả thay đổi đáng chú ý của dự án sẽ được ghi nhận tại đây.
 
+Các mục phát hành cũ có thể nhắc Supabase để phản ánh lịch sử; runtime hiện tại dùng PostgreSQL/Prisma và local JWT.
+
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 

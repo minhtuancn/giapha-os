@@ -9,13 +9,22 @@ export async function listBranches(
   reply: FastifyReply
 ): Promise<void> {
   try {
+    const user = request.user as any;
+    if (!user?.userId) {
+      throw new ApiError('UNAUTHORIZED', 401, 'Authentication required');
+    }
+
     const query = listBranchesSchema.parse(request.query);
     const { page, limit, search, order_by, order_direction } = query;
 
     const skip = (page - 1) * limit;
-
-    // Build where clause
-    const where: any = {};
+    const memberships = await prisma.familyMember.findMany({
+      where: { user_id: user.userId },
+      select: { family_id: true },
+    });
+    const where: any = {
+      family_id: { in: memberships.map(({ family_id }) => family_id) },
+    };
     if (search) {
       where.OR = [
         { name: { contains: search } },

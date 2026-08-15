@@ -35,9 +35,9 @@ pnpm db:seed     # Seed database
 ### Tech Stack
 - **Framework:** Next.js 16 App Router with React 19 Server Components
 - **Language:** TypeScript (strict mode)
-- **Database:** Supabase PostgreSQL (cloud, RLS-managed) or Prisma + PostgreSQL (self-hosted)
-- **Auth:** Supabase Auth (cloud) or Local JWT via `jose` (self-hosted, `AUTH_PROVIDER=local`)
-- **Storage:** Supabase Storage (cloud) or MinIO/S3 (self-hosted, `STORAGE_PROVIDER=minio`)
+- **Database:** PostgreSQL via Prisma and the shared database adapter
+- **Auth:** Local JWT via `jose`, bcrypt password hashes, and Redis token revocation
+- **Storage:** MinIO/S3 or local filesystem (`STORAGE_PROVIDER=minio|local`)
 - **Styling:** Tailwind CSS 4 via `@tailwindcss/postcss`
 - **i18n:** next-intl (vi, en, zh) — translations in `messages/{vi,en,zh}.json`
 - **Visualization:** D3.js (family tree), Leaflet (cemetery maps), Recharts (stats)
@@ -47,9 +47,9 @@ pnpm db:seed     # Seed database
 - **Package manager:** pnpm 10.31.0 with workspaces
 - **Monorepo orchestration:** Turborepo (`turbo.json`)
 
-### Two Deployment Modes
-- **Cloud (Vercel + Supabase):** Default deployment. Uses Supabase Auth, Storage, and RLS for data permissions. All `NEXT_PUBLIC_SUPABASE_*` env vars needed.
-- **Self-hosted (Docker):** Uses `docker-compose.yml` with Caddy reverse proxy (auto HTTPS), local JWT auth, Prisma ORM, MinIO/S3 storage, and Redis for token revocation. Set `AUTH_PROVIDER=local`, `DB_PROVIDER=prisma`, `STORAGE_PROVIDER=minio`.
+### Deployment Modes
+- **Vercel:** Next.js API routes with PostgreSQL/Prisma, local JWT, and configured object storage.
+- **Docker:** `docker-compose.yml` with Caddy reverse proxy, local JWT auth, Prisma ORM, MinIO/S3 storage, and Redis for token revocation. Set `AUTH_PROVIDER=local`, `DB_PROVIDER=prisma`, `STORAGE_PROVIDER=minio`.
 
 ### Monorepo Structure (pnpm workspace)
 ```
@@ -100,8 +100,8 @@ Separate backend service for self-hosted mode, independent of Next.js API routes
 
 | Mode | API Layer | Auth | Database |
 |------|-----------|------|----------|
-| **Cloud (Vercel)** | Next.js API Routes (`app/api/v1/*`) | Supabase Auth + JWT in cookies | Supabase PostgreSQL (RLS) |
-| **Self-hosted (Docker)** | Fastify Server (`apps/api/`) | Local JWT (`lib/auth/local-auth.ts`) | Prisma + PostgreSQL |
+| **Vercel** | Next.js API Routes (`app/api/v1/*`) | Local JWT in cookies/headers | Prisma + PostgreSQL |
+| **Docker** | Fastify Server (`apps/api/`) | Local JWT (`lib/auth/local-auth.ts`) | Prisma + PostgreSQL |
 
 Both expose similar `/api/v1/*` endpoints. Next.js middleware forwards auth headers for self-hosted mode.
 
@@ -109,21 +109,24 @@ Both expose similar `/api/v1/*` endpoints. Next.js middleware forwards auth head
 Each family gets its own isolated branch with slug-based routing (`/f/[slug]`). Family roles: owner > admin > editor > member. Families can have a public community page. Invitations system manages member onboarding.
 
 ### Authentication & Authorization
-- **Cloud mode:** Supabase Auth manages users; native PostgreSQL RLS enforces data permissions
-- **Self-hosted mode:** Local JWT auth (`lib/auth/local-auth.ts`) via `jose` — token stored in HTTP-only cookies
+- **All modes:** Local JWT auth via `jose`; access tokens use cookies/headers and refresh tokens are hashed in PostgreSQL
+- **Authorization:** PostgreSQL RLS context and application checks enforce data permissions
+- **Self-hosted mode:** Redis supports token revocation on logout
+
+- Migration-only import scripts remain under `scripts/legacy/supabase-import/`; they are not runtime dependencies.
 - **Middleware** (`middleware.ts`) validates JWT and enforces route guards (PUBLIC_ROUTES, ADMIN_ROUTES, EDITOR_ROUTES)
 - **Three roles:** **admin** > **editor** > **member**
 - **Redis** used for token revocation on logout (self-hosted mode)
 - API routes verify token via X-User-* headers set by middleware
 
 ### Database Adapter Pattern (`lib/db/`)
-Abstract database adapter wrapping both Prisma (self-hosted) and Supabase (cloud):
-- `types.ts` — Interface definitions (QueryBuilder, InsertBuilder, etc.) matching Supabase query chain API
+Database adapter wrapping Prisma:
+- `types.ts` — Interface definitions (QueryBuilder, InsertBuilder, etc.) for the shared query chain API
 - `prisma-adapter.ts` — Prisma implementation. Maps 40+ snake_case table names to Prisma camelCase models
 - `prisma-client.ts` — Prisma client singleton
 - Usage: `getDb().from("persons").select("*").eq("branch_id", id).execute()`
-- **No `utils/supabase/` directory exists** — all DB access goes through the adapter
-- Single exception: `app/memorial/[id]/page.tsx` uses `@supabase/supabase-js` directly for public read-only access
+- All runtime DB access goes through the adapter
+- Migration-only vendor import scripts are isolated under `scripts/legacy/supabase-import/`.
 
 ### Path Aliases (tsconfig.json)
 - `@/*` → project root
@@ -157,7 +160,7 @@ Abstract database adapter wrapping both Prisma (self-hosted) and Supabase (cloud
 ### Jest (unit/integration)
 - Location: `__tests__/` with subdirs: admin, api, components, email, integration, lib, middleware, utils
 - Setup: `__tests__/setup.ts`
-- Helpers: `__tests__/utils.ts` (mock requests, users, JWTs, Supabase)
+- Helpers: `__tests__/utils.ts` (mock requests, users, JWTs)
 - Coverage thresholds: 45% branches, 50% functions/lines/statements
 - Test files: `*.test.ts` or `*.test.tsx`
 
@@ -219,7 +222,7 @@ Abstract database adapter wrapping both Prisma (self-hosted) and Supabase (cloud
 | `persons` | Family members (core entity). Stores solar + lunar dates, extended profile |
 | `relationships` | Links between persons: marriage, biological_child, adopted_child, step_parent, sibling, half_sibling, godparent |
 | `branches` | Chi / Nhánh divisions within a family tree |
-| `profiles` | Application user profiles linked to auth (Supabase or local) |
+| `profiles` | Application user profiles linked to local `auth_users` |
 | `families` | Multi-family branch management (v2.0+) |
 | `family_members` | Role-based membership per family |
 | `custom_events` | Person-specific events (birthdays, death anniversaries) with lunar date support |
@@ -306,10 +309,12 @@ SaaS subscription model with Free/Pro tiers:
 - **Commit messages:** `type: description (#issue)` where type is feat/fix/docs/refactor/chore/perf/test
 - **Branches:** `feature/issue-N-description`, `bugfix/issue-N-description`, `docs/description`
 - **Components:** Server Components by default; `'use client'` only when needed
-- **Translations:** Always add keys to all three locale files (vi, en, zh)
+- **Code style:** TypeScript strict mode. ESLint allows `_`-prefixed unused args and currently permits `any` — do not add broad type escapes (`as any`, `@ts-ignore`) unless unavoidable.
+- **Translations:** Always add keys to all three locale files (vi, en, zh). Each file has ~2,463 keys with **alphabetical key ordering** and **2-space indentation**, and must stay at **zero missing / orphan / empty** keys across all locales. Preserve brand names (Gia Phả OS, API Key, OpenAI, etc.) verbatim. Use `useTranslations` for client components.
 - **Database changes:** Update `docs/schema.sql`, create migration in `docs/migrations/`, update `types/index.ts`
 - **Lunar dates:** Always store both solar and lunar dates in DB to avoid recalculation errors
-- **Tests:** Jest unit tests in `__tests__/`, Playwright e2e in `e2e/`. Test helpers in `__tests__/utils.ts`.
+- **Tests:** Jest unit tests in `__tests__/` (grouped by feature, e.g. `__tests__/utils/privacy.test.ts`, `__tests__/api/v1/persons.test.ts`), Playwright e2e in `e2e/*.spec.ts`. Reuse mock helpers from `__tests__/utils.ts` (requests, users, JWTs). Coverage thresholds enforced in `jest.config.js`. Do not commit transient `e2e/test-results/`.
+- **Pull requests:** Concise summary, linked issue, test evidence (`pnpm lint` + `pnpm test` + relevant Playwright run), and screenshots for visible UI changes. Never commit secrets.
 
 ## Important Files Not Yet Mentioned
 - `.github/copilot-instructions.md` — Detailed contributor guide (supersedes some CLAUDE.md content)

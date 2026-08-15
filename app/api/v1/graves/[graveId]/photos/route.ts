@@ -226,7 +226,7 @@ export async function POST(
 
       const storage = getStorage();
       const { url, error: uploadError } = await storage.upload(
-        "photos",
+        "grave-photos",
         storagePath,
         processed,
       );

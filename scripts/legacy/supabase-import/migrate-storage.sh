@@ -1,4 +1,6 @@
 #!/bin/sh
+# LEGACY-ONLY: one-time import from Supabase Storage to MinIO.
+# Do not use from runtime or deployment scripts.
 # =============================================================================
 # Migrate files from Supabase Storage to MinIO
 # Usage: bash scripts/migrate-storage.sh

@@ -1,20 +1,19 @@
 ---
 name: giapha-os
-description: Use when working in the giapha-os project — Next.js 16 Vietnamese genealogy (gia phả) app with Supabase (cloud) / Prisma+PostgreSQL (self-hosted), next-intl i18n, D3 family trees, Leaflet/Photo Sphere Viewer maps, framer-motion, Redis, and a Fastify API backend. Trigger on tasks involving persons, relationships, branches, families, graves, events, kinship calculation, fengshui/tuvi, export/import (GEDCOM/PDF/SVG), Telegram/Zalo bots, notifications, or multi-family auth. Auto-loads for any file edit, feature, bugfix, or deployment in this repo.
+description: Use when working in the giapha-os project — Next.js 16 Vietnamese genealogy (gia phả) app with PostgreSQL/Prisma, local JWT, MinIO, next-intl i18n, D3 family trees, Leaflet/Photo Sphere Viewer maps, framer-motion, Redis, and a Fastify API backend. Trigger on tasks involving persons, relationships, branches, families, graves, events, kinship calculation, fengshui/tuvi, export/import (GEDCOM/PDF/SVG), Telegram/Zalo bots, notifications, or multi-family auth. Auto-loads for any file edit, feature, bugfix, or deployment in this repo.
 ---
 
 # Gia Phả OS — Development Guide
 
 ## 1. Overview
-**Gia Phả OS** is an open-source **Vietnamese family-tree (genealogy) management** app. It manages multi-generational member records, Vietnamese kinship (danh xưng) calculation, grave/memorial management with GPS + 360° photos, clan events, AI bot integration (Telegram/Zalo/OpenAI), and multi-family branches. Supports two deployment modes: **Cloud (Vercel + Supabase)** and **Self-hosted (Docker + Prisma + local JWT + MinIO + Redis)**. Forked from `homielab/giapha-os`, extended by minhtuancn.
+**Gia Phả OS** is an open-source **Vietnamese family-tree (genealogy) management** app. It manages multi-generational member records, Vietnamese kinship (danh xưng) calculation, grave/memorial management with GPS + 360° photos, clan events, AI bot integration (Telegram/Zalo/OpenAI), and multi-family branches. Runs on **PostgreSQL + Prisma + local JWT + MinIO + Redis**, deployed through Vercel or Docker. Forked from `homielab/giapha-os`, extended by minhtuancn.
 
 ## 2. Tech Stack (exact versions from package.json)
 - **Framework:** Next.js `16.1.6` (App Router), React `19.2.4`
 - **Lang:** TypeScript `^5.9.3` (strict)
 - **DB (self-hosted):** `@prisma/client` `^5.22.0`, Prisma `^5.22.0`, PostgreSQL
-- **DB/Auth (cloud):** Supabase (`@supabase/ssr` `^0.9.0`, `@supabase/supabase-js` `^2.98.0`), RLS
-- **Auth (self-hosted):** `jose` `^6.2.2` (local JWT, HTTP-only cookies), Redis (`ioredis` `^5.11.0`) for token revocation
-- **Storage:** Supabase Storage (cloud) / MinIO-S3 (`@aws-sdk/client-s3` `^3.1019.0`, `STORAGE_PROVIDER=minio`)
+- **Auth:** Local JWT (`jose` `^6.2.2`, HTTP-only cookies), bcrypt password hashes, Redis (`ioredis` `^5.11.0`) for token revocation
+- **Storage:** MinIO-S3 (`@aws-sdk/client-s3` `^3.1019.0`) or local filesystem (`STORAGE_PROVIDER=minio|local`)
 - **i18n:** `next-intl` `^4.8.3` — locales `vi`, `en`, `zh` in `messages/{vi,en,zh}.json`
 - **Viz:** `d3` `^7.9.0` (family tree, O(n)), `leaflet` `^1.9.4` + `react-leaflet` `^5.0.0` (cemetery maps), `@photo-sphere-viewer/core` `^5.14.1` (360° grave photos), `recharts` `^3.8.1` (stats), `framer-motion` `^12.35.0`
 - **Image:** `sharp` `^0.34.5` (avatar resize) — in `trustedDependencies`
@@ -45,7 +44,7 @@ giapha-os/                      # Main Next.js 16 app (App Router) at repo root
 │       ├── telegram/, zalo/    # Bot webhooks (Telegram CRUD v1.9, Zalo HMAC-SHA256)
 │       └── swagger
 ├── components/                 # 60+ React components
-├── lib/                        # auth (local-auth, supabase), api, calendar, db (adapter),
+├── lib/                        # auth (local-auth), api, calendar, db (adapter),
 │                              #   fengshui/, kinship/, plan/, redis/, settings/, storage/,
 │                              #   analytics/, tuvi/, swagger.ts
 ├── utils/                      # kinshipHelpers, dateHelpers, csv, gedcom, treeHelpers, canChi,
@@ -77,16 +76,16 @@ giapha-os/                      # Main Next.js 16 app (App Router) at repo root
 └── pnpm-workspace.yaml
 ```
 
-**Two API systems (IMPORTANT):**
-| Mode | API Layer | Auth | Database |
-|------|-----------|------|----------|
-| Cloud (Vercel) | Next.js API Routes `app/api/v1/*` | Supabase Auth + JWT cookie | Supabase Postgres (RLS) |
-| Self-hosted (Docker) | Fastify `apps/api/` | Local JWT (`lib/auth/local-auth.ts`) | Prisma + Postgres |
+**API systems:**
+| API Layer | Auth | Database |
+|-----------|------|----------|
+| Next.js API Routes `app/api/v1/*` | Local JWT cookie/header | Prisma + PostgreSQL |
+| Fastify `apps/api/` | Local JWT | Prisma + PostgreSQL |
 
-**Database Access Pattern:** Use the **Prisma Adapter** (`lib/db/`) in BOTH modes — `getDb().from("persons").select("*").eq("branch_id", id).execute()`. No `utils/supabase/` dir; single exception: `app/memorial/[id]/page.tsx` uses `@supabase/supabase-js` directly (public read-only).
+**Database Access Pattern:** Use the **Prisma Adapter** (`lib/db/`) — `getDb().from("persons").select("*").eq("branch_id", id).execute()`. No raw vendor client in runtime.
 
 ## 4. Conventions (from CLAUDE.md, AGENTS.md)
-- **Two-mode parity:** Code must work in both Cloud (Supabase/RLS) and Self-hosted (Prisma/local-JWT/MinIO/Redis). Use the `lib/db` adapter, not raw client branches.
+- **Runtime parity:** Next.js and Fastify APIs use Prisma/local-JWT/MinIO/Redis. Use the `lib/db` adapter, not raw client branches.
 - **Server Components by default**; `'use client'` only for browser state/effects/handlers.
 - **i18n (next-intl):** ALWAYS add keys to **all three** locale files (`messages/vi.json`, `en.json`, `zh.json`). Never hardcode user-facing strings.
 - **Language:** Respond in **Vietnamese with diacritics** (tiếng Việt có dấu). Commit messages, code comments, variable/function/file names in **English**.
@@ -142,19 +141,29 @@ pnpm build                  # prebuild: cd apps/api && npx prisma generate
 Planned mobile app directory exists (`apps/mobile/`) but is not yet implemented. No build/run instructions yet. Coordinate with the root Next.js PWA/responsive layout for now.
 
 ## 8. Testing
-- **Jest (unit/integration):** `pnpm test`. Config `jest.config.js`. `__tests__/` subdirs: admin, api, components, email, integration, lib, middleware, utils. Setup `__tests__/setup.ts`; helpers `__tests__/utils.ts` (mock requests/users/JWTs/Supabase). Coverage thresholds enforced (45/50/50/50).
+- **Jest (unit/integration):** `pnpm test`. Config `jest.config.js`. `__tests__/` subdirs: admin, api, components, email, integration, lib, middleware, utils. Setup `__tests__/setup.ts`; helpers `__tests__/utils.ts` (mock requests/users/JWTs). Coverage thresholds enforced (45/50/50/50).
 - **Playwright (E2E):** `pnpm test:e2e`. Specs in `e2e/` (18+): `auth.setup.ts`, `smoke.spec.ts`, `comprehensive-test.spec.ts`, `dashboard.spec.ts`, etc. UI mode: `pnpm test:e2e:ui`.
 - **Lint:** `pnpm lint` with **zero warnings allowed**.
 
 ## 9. Deployment & Publishing
-**Cloud (Vercel, default):**
-- Deploy via Vercel button / git. Needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`.
+**Vercel or Docker:**
+- Configure PostgreSQL `DATABASE_URL`/`DIRECT_URL`, `AUTH_PROVIDER=local`, `DB_PROVIDER=prisma`, `JWT_SECRET`, `CRON_SECRET`, and storage credentials.
 - `vercel.json` crons: reminders `7 AM UTC`, purge-families `2 AM UTC`.
 - First registered user becomes **admin**; later users default **member**.
 
-**Self-hosted (Docker, default for this repo):**
+**Docker (default for this repo):**
+
 ```bash
 cp .env.example .env && edit .env     # AUTH_PROVIDER=local, DB_PROVIDER=prisma, STORAGE_PROVIDER=minio
+
+docker compose up -d                  # caddy, app, cron, postgres, minio, minio-init
+docker compose logs -f app
+docker compose exec postgres psql -U giapha -d giapha_os
+```
+
+**Self-hosted services:**
+
+```bash
 docker compose up -d                  # caddy, app, cron, postgres, minio, minio-init
 docker compose logs -f app
 docker compose exec postgres psql -U giapha -d giapha_os
@@ -176,6 +185,6 @@ docker compose exec postgres psql -U giapha -d giapha_os
 9. **Docker build:** set `DOCKER_BUILD=1` to enable Next.js standalone output.
 10. **`ignoreScripts`** skips `sharp`/`unrs-resolver` — they are in `trustedDependencies` so post-install hooks still run.
 - **i18n key drift:** adding a string in one locale file only breaks parity — always update vi/en/zh.
-- **Two API divergence:** Cloud `app/api/v1` vs Self-hosted Fastify `apps/api` — keep both in sync.
-- **DB adapter misuse:** don't use raw Supabase client except the one allowed memorial exception; use `getDb()`.
+- **Two API divergence:** Next.js `app/api/v1` vs Fastify `apps/api` — keep both in sync.
+- **DB adapter misuse:** use `getDb()`; do not add raw database clients to runtime.
 - **Lunar date storage:** must store both solar + lunar; recomputation causes errors.

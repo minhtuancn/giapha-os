@@ -46,8 +46,9 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
+          AUTH_PROVIDER: local
+          JWT_SECRET: ci-test-secret-key-not-for-prod
+          DATABASE_URL: postgresql://giapha:ci@localhost:5432/giapha_os
 
       - name: Build success comment
         if: success()

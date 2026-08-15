@@ -1,19 +1,22 @@
-// TODO: Migrate to use Supabase Auth or create api_users tables
-// The Prisma schema no longer has a User model with email/full_name/avatar_url.
-// Profile model exists but doesn't have email (that's in Supabase auth.users).
-// This route needs either:
-//   1. Dedicated api_users Prisma model, OR
-//   2. Combining Supabase auth.getUser() with prisma.profile.findUnique()
-
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ErrorCodes } from '../../errors';
+import { FastifyReply, FastifyRequest } from "fastify";
+import { ApiError, ErrorCodes } from "../../errors";
+import { findUserById, userResponse } from "../../utils/local-auth";
 
 export async function getCurrentUser(request: FastifyRequest, reply: FastifyReply) {
-  return reply.status(501).send({
-    success: false,
-    error: {
-      code: ErrorCodes.INTERNAL_SERVER_ERROR,
-      message: 'Auth endpoint not yet migrated to new schema. Use Supabase Auth directly.',
-    },
-  });
+  try {
+    await request.jwtVerify();
+  } catch {
+    throw new ApiError(ErrorCodes.UNAUTHORIZED, 401, "Invalid or missing authentication token");
+  }
+  const userId = typeof request.user === "object" && request.user !== null && "sub" in request.user
+    ? String(request.user.sub)
+    : null;
+  if (!userId) throw new ApiError(ErrorCodes.TOKEN_INVALID, 401, "Invalid authentication token");
+
+  const user = await findUserById(userId);
+  if (!user || !user.is_active || user.account_status !== "active") {
+    throw new ApiError(ErrorCodes.UNAUTHORIZED, 401, "User account is not active");
+  }
+
+  return reply.send({ success: true, data: userResponse(user) });
 }

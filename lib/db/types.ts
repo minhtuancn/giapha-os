@@ -80,6 +80,7 @@ export interface DeleteBuilder<T = any> {
 }
 
 export interface DatabaseAdapter {
+  transaction<T>(callback: (db: DatabaseAdapter) => Promise<T>): Promise<T>;
   from(table: string): {
     select(columns?: string, options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }): QueryBuilder;
     insert(data: Record<string, any> | Record<string, any>[]): InsertBuilder;

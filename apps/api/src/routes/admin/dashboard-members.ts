@@ -21,9 +21,19 @@ export async function listAdminMembers(request: FastifyRequest, reply: FastifyRe
     const query = listAdminMembersQuerySchema.parse(request.query);
     const skip = (query.page - 1) * query.limit;
 
-    // Build where clause (User -> Profile, no family_id)
-    // Profile doesn't have email or full_name — those are in Supabase auth.users
-    const where: any = {};
+    const familyMemberships = await prisma.familyMember.findMany({
+      where: { user_id: user.userId },
+      select: { family_id: true },
+    });
+    const familyIds = familyMemberships.map(({ family_id }) => family_id);
+    const memberMemberships = familyIds.length
+      ? await prisma.familyMember.findMany({
+          where: { family_id: { in: familyIds } },
+          select: { user_id: true },
+        })
+      : [];
+    const memberIds = memberMemberships.map(({ user_id }) => user_id);
+    const where: any = { id: { in: memberIds } };
 
     if (query.role) {
       where.role = query.role;
@@ -57,7 +67,7 @@ export async function listAdminMembers(request: FastifyRequest, reply: FastifyRe
     reply.send({
       members: members.map(m => ({
         id: m.id,
-        // email and full_name not available in Profile — would need Supabase admin API
+        // Email and full name are not part of this profile query.
         role: m.role,
         is_active: m.is_active,
         account_status: m.account_status,

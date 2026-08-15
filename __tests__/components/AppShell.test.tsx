@@ -11,10 +11,13 @@ jest.mock("@/utils/auth/queries", () => ({
   getProfile: jest.fn(),
 }));
 
+const mockLogout = jest.fn();
+const mockHasValidToken = jest.fn(() => true);
+
 jest.mock("@/hooks/useJWT", () => ({
   useJWT: () => ({
-    logout: jest.fn(),
-    hasValidToken: () => true,
+    logout: mockLogout,
+    hasValidToken: mockHasValidToken,
     isLoading: false,
   }),
 }));

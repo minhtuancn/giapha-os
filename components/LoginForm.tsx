@@ -191,8 +191,10 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       const hostname = window.location.hostname;
       if (hostname === config.demoDomain) {
         setIsDemo(true);
-        setEmail(config.exampleEmail || "demo@example.com");
-        setPassword(config.examplePassword || "demo@123");
+        if (config.exampleEmail && config.examplePassword) {
+          setEmail(config.exampleEmail);
+          setPassword(config.examplePassword);
+        }
         setRememberMe(false);
       }
     }

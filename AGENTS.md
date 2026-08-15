@@ -45,7 +45,7 @@ Write TypeScript in strict mode and use the `@/*`, `@giapha-os/types`, and `@gia
 
 ## Testing Guidelines
 
-Name Jest tests `*.test.ts` or `*.test.tsx` under `__tests__/`, grouped by feature such as `__tests__/utils/privacy.test.ts` or `__tests__/api/v1/persons.test.ts`. Reuse helpers from `__tests__/utils.ts` for mock requests, users, JWTs, and Supabase clients. Coverage thresholds are enforced globally in `jest.config.js`. Put end-to-end flows in `e2e/*.spec.ts` and avoid committing transient `test-results/` output.
+Name Jest tests `*.test.ts` or `*.test.tsx` under `__tests__/`, grouped by feature such as `__tests__/utils/privacy.test.ts` or `__tests__/api/v1/persons.test.ts`. Reuse helpers from `__tests__/utils.ts` for mock requests, users, and JWTs. Coverage thresholds are enforced globally in `jest.config.js`. Put end-to-end flows in `e2e/*.spec.ts` and avoid committing transient `test-results/` output.
 
 ## Commit & Pull Request Guidelines
 

@@ -14,7 +14,7 @@ bun install  # Alternative: Bun package manager
 
 # Environment setup
 cp .env.example .env.local
-# Update .env.local with Supabase credentials and API keys
+# Update .env.local with PostgreSQL, JWT, and API keys
 ```
 
 ### Development Server
@@ -44,22 +44,21 @@ npm run lint:fix  # Auto-fix ESLint issues
 
 ## 2. Critical Architecture Notes
 
-### Supabase Configuration — Service Role Key Requirement
+### PostgreSQL and Local Authentication
 
-⚠️ **CRITICAL:** Routes using Supabase REST API (like `/api/v1/members`) require `SUPABASE_SERVICE_ROLE_KEY`.
+Self-hosted runtime uses PostgreSQL through Prisma, local JWT authentication, Redis token revocation, and MinIO-compatible storage.
 
 ```bash
-# In .env.local — MUST be set for API routes to work:
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...  # ← REQUIRED for REST API endpoints
-
-# Missing this causes routes like /api/v1/members to fail with 500 errors
+DATABASE_URL=postgresql://user:password@localhost:5432/giapha_os
+DIRECT_URL=postgresql://user:password@localhost:5432/giapha_os
+AUTH_PROVIDER=local
+DB_PROVIDER=prisma
+JWT_SECRET=use-a-long-random-value
 ```
 
-**Why?** Service role key bypasses RLS policies for server-side operations, allowing public API endpoints to access data with admin privileges.
-
 ### Row-Level Security (RLS) Policies
+
+Cloud deployments may retain PostgreSQL RLS policies; self-hosted API authorization must still enforce family and role boundaries explicitly.
 
 All database tables have RLS policies enforcing role-based access:
 - **Admin:** Full access (READ, INSERT, UPDATE, DELETE)
@@ -74,10 +73,10 @@ All database tables have RLS policies enforcing role-based access:
 ALTER TABLE persons ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "admin_full_access" ON persons
-  FOR ALL USING (auth.jwt() ->> 'user_role' = 'admin');
+  FOR ALL USING (current_setting('app.current_user_role', true) = 'admin');
 
 CREATE POLICY "editor_read_write" ON persons
-  FOR SELECT USING (auth.jwt() ->> 'user_role' IN ('admin', 'editor'));
+  FOR SELECT USING (current_setting('app.current_user_role', true) IN ('admin', 'editor'));
 ```
 
 ### RLS Policy Naming Convention
@@ -90,20 +89,24 @@ CREATE POLICY "editor_read_write" ON persons
 
 Example: `public_read_memorial_pages`, `editor_update_members`
 
-### Authentication via Supabase
+### Local JWT Authentication
 
-- **Auth Method:** Email/password with Supabase Auth
-- **User Role:** Stored in JWT custom claim `user_role` (admin/editor/member)
-- **Session:** Managed via supabase-js client cookies
-- **2FA:** NOT currently implemented (can be added via Supabase MFA)
+- **Auth Method:** Email/password with local `auth_users` and bcrypt password hashes
+- **User Role:** Stored in `profiles.role` and included in signed JWT claims
+- **Session:** Access JWT plus rotated, hashed refresh tokens in PostgreSQL
+- **Revocation:** Redis-backed token revocation for self-hosted deployments
+- **2FA:** NOT currently implemented
 
 **Checking user role in server actions:**
 ```typescript
-// Get current user
-const { data: { user } } = await supabase.auth.getUser();
+const userId = await getCurrentUserId();
+const profile = await getDb()
+  .from('profiles')
+  .select('role')
+  .eq('id', userId)
+  .single();
 
-// Role is in JWT — fetch from user metadata or use custom RPC
-const role = user?.user_metadata?.role || 'member';
+const role = profile.data?.role || 'member';
 ```
 
 ---
@@ -150,13 +153,10 @@ components/                       # React components
 
 types/                            # TypeScript types
 ├── index.ts                      # Core types (Person, Family, etc.)
-└── database.ts                   # Database types from Supabase
+└── database.ts                   # Database types for PostgreSQL adapters
 
 utils/
-├── supabase/                     # Supabase client factories
-│   ├── client.ts                 # Browser client (anon key)
-│   ├── server.ts                 # Server client (service role)
-│   └── admin.ts                  # Admin-only server client
+├── api/                          # API client and request helpers
 ├── kinship.ts                    # Vietnamese kinship calculation logic
 ├── lunar.ts                      # Lunar calendar conversion
 └── [other utilities]
@@ -172,22 +172,20 @@ docs/
 
 ## 4. Key Services & Patterns
 
-### Supabase Client Creation
+### Database Access
 
-⚠️ **Important:** Use the correct client type for each context.
+Use `getDb()` for PostgreSQL access. Server actions and API routes must enforce authentication, role, and family scope before mutating data.
 
 ```typescript
-// Browser/Client Component:
-import { createClient } from '@/utils/supabase/client';
-const supabase = createClient();
+import { getDb } from '@/lib/db';
 
-// Server Component / Server Action:
-import { createClient } from '@/utils/supabase/server';
-const supabase = createClient();
+const { data, error } = await getDb()
+  .from('persons')
+  .select('*')
+  .eq('family_id', familyId)
+  .execute();
 
-// Admin Operations (has full access):
-import { createAdminClient } from '@/utils/supabase/admin';
-const admin = createAdminClient();
+if (error) throw error;
 ```
 
 ### Kinship Calculation (Vietnamese-Specific)
@@ -293,7 +291,7 @@ Each JSON file has nested namespaces:
 
 ### Public API (v1)
 
-Requires authentication. Service role key needed for server-side calls.
+Requires authentication. Server-side calls must use the authenticated request context and preserve family/role authorization.
 
 ```
 GET  /api/v1/members               # List members (paginated)
@@ -332,17 +330,16 @@ Use server actions in `app/dashboard/members/actions.ts` style:
 
 ```typescript
 'use server';
-import { createClient } from '@/utils/supabase/server';
+import { getDb } from '@/lib/db';
 
-export async function updateMember(id: string, data: Partial<Person>) {
-  const supabase = createClient();
-  
-  // RLS will enforce that user can only update their family
-  const { error } = await supabase
+export async function updateMember(id: string, familyId: string, data: Partial<Person>) {
+  const { error } = await getDb()
     .from('persons')
     .update(data)
-    .eq('id', id);
-    
+    .eq('id', id)
+    .eq('family_id', familyId)
+    .execute();
+
   if (error) throw new Error(error.message);
 }
 ```
@@ -353,10 +350,14 @@ Always store BOTH solar and lunar dates in the database:
 
 ```typescript
 // When saving a birthday:
-const { error } = await supabase.from('persons').update({
-  birth_date: solarDate,           // Dương lịch
-  birth_date_lunar: lunarDateStr,  // Âm lịch (stored as string "2025-01-13")
-});
+const { error } = await getDb().from('persons').update({
+  birth_year: solarYear,
+  birth_month: solarMonth,
+  birth_day: solarDay,
+  lunar_birth_year: lunarYear,
+  lunar_birth_month: lunarMonth,
+  lunar_birth_day: lunarDay,
+}).eq('id', personId).execute();
 ```
 
 **Why?** Lunar calendar calculations are complex; storing both prevents recalculation errors.
@@ -367,46 +368,33 @@ Always filter by `family_id` when querying persons:
 
 ```typescript
 // ❌ WRONG — gets ALL members from ALL families
-const { data } = await supabase
-  .from('persons')
-  .select('*');
+const { data } = await getDb().from('persons').select('*').execute();
 
-// ✅ CORRECT — RLS will enforce, but explicitly filter
-const { data } = await supabase
+// ✅ CORRECT — authorization and explicit family filter
+const { data } = await getDb()
   .from('persons')
   .select('*')
-  .eq('family_id', currentFamily.id);
+  .eq('family_id', currentFamily.id)
+  .execute();
 ```
 
 ### Pattern 4: File Uploads to Storage
 
-Members can have avatars in Supabase Storage:
+Use `/api/v1/upload/*` routes and `getStorage()` for MinIO or local filesystem storage. Never expose storage credentials in client code.
 
 ```typescript
-// Upload avatar
-const { data, error } = await supabase
-  .storage
-  .from('person-photos')
-  .upload(`${family_id}/${person_id}/avatar.jpg`, file);
+const response = await fetch('/api/v1/upload/avatar', {
+  method: 'POST',
+  body: formData,
+});
 
-if (error) throw error;
-
-// Get public URL
-const { data: { publicUrl } } = supabase
-  .storage
-  .from('person-photos')
-  .getPublicUrl(`${family_id}/${person_id}/avatar.jpg`);
+if (!response.ok) throw new Error('Upload failed');
+const { url } = await response.json();
 ```
 
-**Storage RLS:** By default, only family members can access their photos.
+**Storage authorization:** Upload and read routes must enforce authenticated family membership.
 
-### Gotcha 1: Missing Service Role Key in .env
-
-**Symptom:** `/api/v1/members` returns 500 error  
-**Cause:** `SUPABASE_SERVICE_ROLE_KEY` not in `.env.local`  
-**Fix:** Copy from Supabase dashboard → Project Settings → API
-
-### Gotcha 2: Lunar Date Calculation Off by 1 Day
+### Gotcha 1: Lunar Date Calculation Off by 1 Day
 
 **Symptom:** Anniversary reminders trigger on wrong date  
 **Cause:** Lunar calendar has leap months; `solarToLunar()` can be off  
@@ -449,8 +437,8 @@ npm run lint:fix  # Auto-fix errors
 - [ ] `npm run lint` — 0 errors
 - [ ] `npm run build` — successful
 - [ ] Schema migrations applied (check `/api/setup`)
-- [ ] Supabase RLS policies verified
-- [ ] Service role key configured in `.env.local`
+- [ ] PostgreSQL migrations applied
+- [ ] JWT and Redis configuration verified
 - [ ] All secrets (API keys, Telegram token) configured
 - [ ] Test one full user flow (signup → member creation → tree view)
 
@@ -463,16 +451,17 @@ npm run lint:fix  # Auto-fix errors
 - **Main branch** → Production (`giapha-os.vercel.app`)
 - **Pull requests** → Preview deployments
 
-### Environment Variables (Vercel Dashboard)
+### Environment Variables
 
-```
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...
+```bash
+DATABASE_URL=postgresql://user:password@host:5432/giapha_os
+DIRECT_URL=postgresql://user:password@host:5432/giapha_os
+AUTH_PROVIDER=local
+DB_PROVIDER=prisma
+JWT_SECRET=...
 TELEGRAM_BOT_TOKEN=...
 ZALO_OA_SECRET=...
-OPENAI_API_KEY=...  (or platform key)
-[+ other feature keys]
+OPENAI_API_KEY=...  # or another configured provider key
 ```
 
 ### Vercel Cron Jobs
@@ -520,7 +509,7 @@ Example:
 ```
 feat: email notifications for birthdays (#90)
 
-- Add Supabase Edge Function for email trigger
+- Add email notification job for trigger delivery
 - Implement email template with lunar dates
 - Add opt-in settings per user
 ```
@@ -542,7 +531,7 @@ feat: email notifications for birthdays (#90)
 1. **Migrate database:**
    - Update `docs/schema.sql`
    - Create migration in `docs/migrations/`
-   - Supabase auto-applies on next deployment
+   - Apply migration through the PostgreSQL deployment workflow
 
 2. **Update TypeScript types:**
    - Modify `types/index.ts` (Person interface)
@@ -567,11 +556,11 @@ feat: email notifications for birthdays (#90)
 2. Add RLS policy with role check:
    ```sql
    CREATE POLICY "admin_only" ON [table]
-     USING (auth.jwt() ->> 'user_role' = 'admin');
+     USING (current_setting('app.current_user_role', true) = 'admin');
    ```
 3. Protect UI with role check:
    ```typescript
-   if (user?.user_metadata?.role !== 'admin') {
+   if (profile?.role !== 'admin') {
      return <NotFound />;
    }
    ```
@@ -588,20 +577,21 @@ npx tsc --noEmit
 
 Check `tsconfig.json` — strict mode is enabled. Fix all type errors before pushing.
 
-### Problem: Supabase queries return empty
+### Problem: PostgreSQL queries return empty
 
-**Likely cause:** RLS policy blocking the query.
+**Likely cause:** Authorization context or family filter blocking the query.
 
 **Debug steps:**
-1. Check user role in JWT (`auth.jwt() ->> 'user_role'`)
-2. Verify RLS policy syntax in `docs/schema.sql`
-3. Test with service role key (should work)
-4. Test with user anon key (may be blocked by RLS)
+1. Check authenticated user ID and role in the request context
+2. Verify family scope is present in the query
+3. Verify RLS policy syntax in `docs/schema.sql`
+4. Inspect PostgreSQL and API logs without exposing credentials
+5. Confirm `DATABASE_URL` points to expected PostgreSQL instance
 
 ### Problem: Lunar date calculation is off
 
 **Solution:**
-1. Verify both `birth_date` and `birth_date_lunar` are set
+1. Verify both solar date fields and `lunar_birth_*` fields are set
 2. Use primary lunar date for events (not calculated)
 3. Report issue if difference is > 1 day
 
@@ -609,9 +599,9 @@ Check `tsconfig.json` — strict mode is enabled. Fix all type errors before pus
 
 **Debug steps:**
 1. Check `/api/cron/reminders` manually: `curl https://yourapp/api/cron/reminders`
-2. Verify `vercel.json` has cron job configured
-3. Check Vercel logs for errors
-4. Verify Supabase Edge Function is deployed (if using)
+2. Verify `vercel.json` or container cron configuration
+3. Check application and worker logs for errors
+4. Verify `CRON_SECRET` is configured for protected endpoints
 
 ---
 
@@ -619,7 +609,7 @@ Check `tsconfig.json` — strict mode is enabled. Fix all type errors before pus
 
 - **Documentation:** `docs/PROJECT_OVERVIEW.md`, `docs/ROADMAP.md`
 - **API Docs:** `/api/v1/docs` (OpenAPI format)
-- **Supabase Docs:** https://supabase.com/docs
+- **PostgreSQL Docs:** https://www.postgresql.org/docs/
 - **Next.js Docs:** https://nextjs.org/docs
 - **TypeScript:** https://www.typescriptlang.org/docs
 

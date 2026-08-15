@@ -60,3 +60,4 @@ e2e/.auth/
 .worktrees/
 .env.local
 tailwindcss-3591287.log
+docker-compose.yml.bak

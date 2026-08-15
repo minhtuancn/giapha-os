@@ -1,4 +1,9 @@
+<!-- HISTORICAL: Superseded by the PostgreSQL/Prisma-only runtime architecture. -->
+
 # Giapha OS — Database Architecture & Changes
+
+> Historical reference. Current runtime uses Prisma/PostgreSQL, local JWT, Redis, and MinIO/local storage.
+
 
 **Version:** v1.7.0-beta.1  
 **Last Updated:** March 2026  

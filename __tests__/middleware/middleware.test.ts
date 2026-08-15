@@ -12,9 +12,15 @@
  */
 
 const mockJwtVerify = jest.fn();
+const mockRedisGet = jest.fn().mockResolvedValue(null);
 
 jest.mock("jose", () => ({
   jwtVerify: mockJwtVerify,
+}));
+
+jest.mock("@/lib/redis/client", () => ({
+  getRedis: () => ({ get: mockRedisGet }),
+  closeRedis: jest.fn(),
 }));
 
 const mockDb = {

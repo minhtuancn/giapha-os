@@ -10,8 +10,7 @@ export async function OPTIONS(request: NextRequest) {
 
 /**
  * POST /api/v1/auth/forgot-password
- * Request a password reset. In local auth mode, email sending is not configured,
- * so this always returns a generic response to prevent user enumeration.
+ * Request a password reset while keeping the response generic to prevent user enumeration.
  */
 export async function POST(request: NextRequest) {
   // Rate limit: 5 requests per 15 minutes per IP

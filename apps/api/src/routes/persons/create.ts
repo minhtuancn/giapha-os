@@ -15,19 +15,26 @@ export async function createPerson(
     }
 
     const body = createPersonSchema.parse(request.body);
+    const branch = body.branch_id
+      ? await prisma.branch.findUnique({
+          where: { id: body.branch_id },
+          select: { id: true, family_id: true },
+        })
+      : null;
 
-    // Verify branch exists if provided
-    if (body.branch_id) {
-      const branch = await prisma.branch.findUnique({
-        where: { id: body.branch_id },
+    if (body.branch_id && !branch?.family_id) {
+      throw new ApiError('NOT_FOUND', 404, 'Branch not found');
+    }
+
+    if (branch?.family_id) {
+      const membership = await prisma.familyMember.findUnique({
+        where: { family_id_user_id: { family_id: branch.family_id, user_id: user.userId } },
       });
-
-      if (!branch) {
-        throw new ApiError('NOT_FOUND', 404, 'Branch not found');
+      if (!membership) {
+        throw new ApiError('FORBIDDEN', 403, 'You do not have access to this family');
       }
     }
 
-    // Create person (single-family app, no family_id needed)
     const person = await prisma.person.create({
       data: {
         full_name: body.full_name,
@@ -51,6 +58,7 @@ export async function createPerson(
         marital_status: body.marital_status,
         privacy_level: body.privacy_level,
         branch_id: body.branch_id,
+        family_id: branch?.family_id,
       },
     });
 

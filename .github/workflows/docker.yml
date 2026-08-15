@@ -67,8 +67,7 @@ jobs:
           cache-to: type=gha,mode=max
           platforms: linux/amd64,linux/arm64
           build-args: |
-            NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co
-            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=placeholder
+            NEXT_PUBLIC_SITE_URL=https://giapha.go7s.net
 
       - name: Docker Scout scan (optional)
         if: ${{ env.SCOUT_TOKEN != '' }}

@@ -1,38 +1,33 @@
-import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import QRCodeSection from "@/components/QRCodeSection";
+import { getDb } from "@/lib/db";
+import { getStorage } from "@/lib/storage";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-function createAnonClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const t = await getTranslations("memorial");
   const { id } = await params;
-  const supabase = createAnonClient();
-
-  const { data: grave } = await supabase
+  const { data: grave } = await getDb()
     .from("grave_records")
-    .select("public_memorial, persons(full_name, birth_year, death_year, avatar_url)")
+    .select("public_memorial, person_id")
     .eq("person_id", id)
     .eq("public_memorial", true)
     .maybeSingle();
 
   if (!grave) return { title: t("pageTitle") };
 
-  const person = grave.persons as unknown as { full_name: string; birth_year: number | null; death_year: number | null; avatar_url: string | null } | null;
+  const { data: person } = await getDb()
+    .from("persons")
+    .select("full_name, birth_year, death_year, avatar_url")
+    .eq("id", grave.person_id)
+    .maybeSingle();
   const name = person?.full_name ?? t("fallbackName");
   const years = [person?.birth_year, person?.death_year].filter(Boolean).join(" — ");
 
@@ -67,52 +62,39 @@ export default async function MemorialPage({ params }: PageProps) {
     other: t("eventOther"),
   };
   const { id } = await params;
-  const supabase = createAnonClient();
+  const db = getDb();
 
-  // Fetch grave record (only if public_memorial = true)
-  const { data: grave } = await supabase
+  const { data: grave } = await db
     .from("grave_records")
-    .select(`
-      *,
-      persons (
-        id, full_name, gender, birth_year, birth_month, birth_day,
-        death_year, death_month, death_day, avatar_url, note, place_of_birth
-      )
-    `)
+    .select("*")
     .eq("person_id", id)
     .eq("public_memorial", true)
     .maybeSingle();
 
   if (!grave) notFound();
 
-  const person = grave.persons as unknown as {
-    id: string;
-    full_name: string;
-    gender: string;
-    birth_year: number | null;
-    birth_month: number | null;
-    birth_day: number | null;
-    death_year: number | null;
-    death_month: number | null;
-    death_day: number | null;
-    avatar_url: string | null;
-    note: string | null;
-    place_of_birth: string | null;
-  };
+  const { data: person } = await db
+    .from("persons")
+    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, avatar_url, note, place_of_birth")
+    .eq("id", grave.person_id)
+    .maybeSingle();
 
-  // Fetch events and photos
+  if (!person) notFound();
+
   const [{ data: events }, { data: photos }] = await Promise.all([
-    supabase
+    db
       .from("grave_events")
       .select("*")
       .eq("grave_id", grave.id)
-      .order("event_date", { ascending: true, nullsFirst: false }),
-    supabase
+      .order("event_date", { ascending: true, nullsFirst: false })
+      .execute(),
+    db
       .from("grave_photos")
       .select("*")
       .eq("grave_id", grave.id)
       .eq("is_panorama", false)
-      .order("created_at", { ascending: true }),
+      .order("created_at", { ascending: true })
+      .execute(),
   ]);
 
   const birthStr = [person.birth_day, person.birth_month, person.birth_year]
@@ -325,8 +307,9 @@ export default async function MemorialPage({ params }: PageProps) {
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                 {photos.map((photo) => {
-                  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-                  const src = `${supabaseUrl}/storage/v1/object/public/grave-photos/${photo.storage_path}`;
+                  const src = /^https?:\/\//.test(photo.storage_path)
+                    ? photo.storage_path
+                    : getStorage().getPublicUrl("grave-photos", photo.storage_path);
                   return (
                     <div key={photo.id} className="aspect-square rounded-2xl overflow-hidden bg-stone-100 dark:bg-stone-800 border border-stone-200/50 dark:border-stone-700/50 group/photo relative shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer">
                       <Image

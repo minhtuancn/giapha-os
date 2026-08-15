@@ -41,9 +41,6 @@ RUN cd apps/api && npx prisma generate
 
 # Build Next.js with standalone output for Docker
 ENV DOCKER_BUILD=1
-ARG NEXT_PUBLIC_SUPABASE_URL
-ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY
-ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
 ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_APP_VERSION
 ARG NEXT_PUBLIC_API_URL
@@ -55,7 +52,7 @@ RUN pnpm build --webpack
 # ---------------------------------------------------------------------------
 FROM node:20-bookworm-slim AS runner
 
-RUN apt-get update && apt-get install -y ca-certificates curl postgresql-client tesseract-ocr-vie && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y ca-certificates curl tesseract-ocr-vie && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -91,21 +88,12 @@ ENV TESSERACT_LANG_PATH=/opt/tesseract/lang
 # Copy i18n messages (needed for next-intl)
 COPY --from=builder --chown=nextjs:nodejs /app/messages ./messages
 
-# Startup script: run Prisma migration then start server
+# Startup script: run Prisma schema sync then start server
 RUN npm install -g prisma@5.22.0 2>&1 | tail -3
 
 COPY <<"STARTUP" /app/startup.sh
 #!/bin/sh
 set -e
-echo "Creating auth schema..."
-HOME=/tmp PGPASSWORD="${POSTGRES_PASSWORD:-changeme}" psql "${DATABASE_URL}" -c "
-  CREATE SCHEMA IF NOT EXISTS auth;
-  CREATE SCHEMA IF NOT EXISTS extensions;
-  CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
-  CREATE TABLE IF NOT EXISTS auth.users (id UUID DEFAULT gen_random_uuid() PRIMARY KEY, email TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW());
-  CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS \$\$ SELECT NULL::uuid; \$\$;
-  CREATE OR REPLACE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS \$\$ SELECT 'authenticated'::text; \$\$;
-" 2>&1 || echo "Auth schema setup done"
 
 echo "Running Prisma schema sync..."
 cd /app/apps/api

@@ -1,19 +1,29 @@
-// TODO: Migrate to use Supabase Auth or create api_users/api_sessions tables
-// The Prisma schema no longer has User or UserSession models.
-// Supabase manages sessions internally via auth.sessions.
-// This route needs either:
-//   1. Dedicated api_sessions Prisma model for Fastify JWT auth, OR
-//   2. Refactoring to proxy Supabase Auth (supabase.auth.refreshSession)
-
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ErrorCodes } from '../../errors';
+import { FastifyReply, FastifyRequest } from "fastify";
+import { ApiError, ErrorCodes } from "../../errors";
+import { refreshSchema } from "../../utils/validation";
+import {
+  findUserById,
+  findUserForRefreshToken,
+  issueTokens,
+  revokeStoredRefreshToken,
+  userResponse,
+} from "../../utils/local-auth";
 
 export async function refresh(request: FastifyRequest, reply: FastifyReply) {
-  return reply.status(501).send({
-    success: false,
-    error: {
-      code: ErrorCodes.INTERNAL_SERVER_ERROR,
-      message: 'Auth endpoint not yet migrated to new schema. Use Supabase Auth directly.',
-    },
+  const { refreshToken } = refreshSchema.parse(request.body);
+  const stored = await findUserForRefreshToken(refreshToken);
+  if (!stored) throw new ApiError(ErrorCodes.TOKEN_INVALID, 401, "Invalid refresh token");
+
+  const user = await findUserById(stored.user_id);
+  if (!user || !user.is_active || user.account_status !== "active") {
+    throw new ApiError(ErrorCodes.UNAUTHORIZED, 401, "User account is not active");
+  }
+
+  const revoked = await revokeStoredRefreshToken(stored.id);
+  if (!revoked) throw new ApiError(ErrorCodes.TOKEN_INVALID, 401, "Invalid refresh token");
+
+  return reply.send({
+    success: true,
+    data: { user: userResponse(user), ...(await issueTokens(reply, user, request)) },
   });
 }

@@ -42,7 +42,7 @@ Phù hợp với người Việt Nam.
 - **Trang tưởng niệm công khai** *(v1.1)*: Trang web công khai cho người đã mất, chia sẻ qua QR code.
 - **Export v2.0** *(v1.9)*: Xuất/nhập file JSON, CSV, GEDCOM 7.0, PDF, SVG. Hỗ trợ 40+ trường thông tin, bao gồm mộ phần và sự kiện. SVG export chất lượng cao cho in ấn.
 - **Backup/Restore** *(v1.9)*: Script `backup.sh` và `restore.sh` — pg_dump + S3 để sao lưu và khôi phục toàn bộ database.
-- **Bảo mật**: Phân quyền (Admin, Editor, Member) và bảo vệ dữ liệu bằng Supabase.
+- **Bảo mật**: Phân quyền (Admin, Editor, Member), local JWT và PostgreSQL.
 - **Đa thiết bị**: Giao diện hiện đại, tối ưu cho cả máy tính và điện thoại.
 - **Đa ngôn ngữ** *(v1.5)*: Giao diện hỗ trợ Tiếng Việt, English, 中文 (next-intl)
 - **Bot Telegram / Zalo** *(v1.5)*: Mỗi nhánh họ có bot riêng — nhắc giỗ tự động, chat AI, tìm kiếm thành viên. Telegram hỗ trợ CRUD đầy đủ *(v1.9)*.
@@ -53,9 +53,8 @@ Phù hợp với người Việt Nam.
 
 ## Demo
 
-- Demo: [giapha-os-rose.vercel.app](https://giapha-os-rose.vercel.app)
-- Tài khoản: `demo@example.com`
-- Mật khẩu: `demo@123`
+- Demo: cấu hình `EXAMPLE_EMAIL` và `EXAMPLE_PASSWORD` trong môi trường triển khai.
+- Tài khoản local: đặt `DEMO_ADMIN_EMAIL` và `DEMO_ADMIN_PASSWORD` trước khi chạy `node scripts/create-demo-user.mjs`.
 
 ## Hình ảnh Giao diện
 
@@ -81,14 +80,12 @@ Chỉ cần khoảng 10 -> 15 phút là bạn có thể tự dựng hệ thống
 
 ---
 
-## 1. Tạo Database (Miễn phí với Supabase)
+## 1. Tạo Database PostgreSQL
 
-1. Tạo tài khoản miễn phí tại https://github.com nếu chưa có.
-2. Tạo tài khoản miễn phí tại https://supabase.com nếu chưa có (khuyên dùng đăng ký bằng tài khoản GitHub cho nhanh).
-3. Tạo **New Project**. Đợi khoảng 1 -> 2 phút để hệ thống khởi tạo xong.
-4. Vào **Project Settings → API**, giữ lại 2 giá trị này để dùng ở bước tiếp theo:
-   - `Project URL`
-   - `Project API Keys`
+1. Cài PostgreSQL 16 hoặc dùng PostgreSQL có sẵn trên máy chủ.
+2. Tạo database `giapha_os` và user có quyền schema.
+3. Ghi lại connection strings `DATABASE_URL` và `DIRECT_URL` để dùng ở bước tiếp theo.
+4. Khi chạy Docker, `docker compose up -d postgres` tự khởi tạo database theo `.env`.
 
 ---
 
@@ -96,14 +93,10 @@ Chỉ cần khoảng 10 -> 15 phút là bạn có thể tự dựng hệ thống
 
 ### Cách 1: Deploy nhanh lên Vercel (Miễn phí)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fminhtuancn%2Fgiapha-os&env=SITE_NAME,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY)
-
-1. Tạo tài khoản miễn phí tại https://vercel.com nếu chưa có (khuyên dùng đăng ký bằng tài khoản GitHub cho nhanh).
-2. Nhấn nút Deploy bên trên.
-3. Điền các biến môi trường đã lưu ở **bước 1**:
-   - `NEXT_PUBLIC_SUPABASE_URL` = `Project URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` = `Project API Keys`
-4. Nhấn **Deploy** và chờ 2 -> 3 phút.
+1. Tạo tài khoản tại https://vercel.com nếu chưa có.
+2. Import repository và cấu hình PostgreSQL bên ngoài (Neon, Railway hoặc PostgreSQL tự quản lý).
+3. Điền `DATABASE_URL`, `DIRECT_URL`, `AUTH_PROVIDER=local`, `DB_PROVIDER=prisma`, `JWT_SECRET`, `CRON_SECRET` và storage credentials.
+4. Nhấn **Deploy** và chờ quá trình build hoàn tất.
 
 Bạn sẽ có một đường link website để sử dụng ngay.
 
@@ -141,11 +134,12 @@ Yêu cầu: máy đã cài [Node.js](https://nodejs.org/en) và [pnpm](https://p
 3. Mở file `.env.local` và điền các giá trị đã lưu ở **bước 1**.
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY="your-anon-key"
-
-# Dành cho cron job nhắc nhở & server actions (bắt buộc)
-SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
+DATABASE_URL="postgresql://user:password@localhost:5432/giapha_os"
+DIRECT_URL="postgresql://user:password@localhost:5432/giapha_os"
+AUTH_PROVIDER="local"
+DB_PROVIDER="prisma"
+STORAGE_PROVIDER="local"
+JWT_SECRET="your-64-character-secret"
 
 # Bảo mật cron job (khuyến khích đặt trong môi trường production)
 CRON_SECRET="your-random-secret"
@@ -153,9 +147,9 @@ CRON_SECRET="your-random-secret"
 # AI Bot — tùy chọn
 SITE_URL="https://your-domain.com"
 
-# Demo mode — tùy chọn (tự động điền thông tin đăng nhập demo)
+# Demo mode — tùy chọn (chỉ tự động điền khi cả hai giá trị được cấu hình)
 EXAMPLE_EMAIL="demo@example.com"
-EXAMPLE_PASSWORD="demo@123"
+EXAMPLE_PASSWORD="change_this_demo_password"
 DEMO_DOMAIN="your-demo-domain.vercel.app"
 
 # Zalo OA — tùy chọn, bảo mật webhook bằng HMAC-SHA256
@@ -184,7 +178,7 @@ Mở trình duyệt và truy cập: `http://localhost:3000`
 |-------|-----------|
 | Framework | Next.js 16 (App Router, React 19 Server Components) |
 | Language | TypeScript (strict mode) |
-| Database | Supabase (PostgreSQL + Auth + Storage + RLS) / Prisma + PostgreSQL (self-hosted) |
+| Database | PostgreSQL + Prisma |
 | ORM | Prisma (API layer) |
 | Styling | Tailwind CSS 4 (`@tailwindcss/postcss`) + **Heritage Modern Design System** |
 | i18n | next-intl (vi, en, zh) |
@@ -280,7 +274,7 @@ Database backup/restore scripts are provided in `scripts/`:
 ./scripts/restore.sh <backup-file>
 ```
 
-Both scripts use `pg_dump` and support S3 storage. Configure your Supabase connection string and S3 credentials in `.env.local` before running.
+Both scripts use `pg_dump` and support S3-compatible storage. Configure `DATABASE_URL` and storage credentials in `.env.local` before running.
 
 ---
 
@@ -294,21 +288,10 @@ Both scripts use `pg_dump` and support S3 storage. Configure your Supabase conne
 
 Sau khi cài đặt xong, nếu bạn gặp lỗi `Failed to fetch` khi đăng ký:
 
-**Nguyên nhân:** Supabase chặn các request từ domain chưa được thêm vào danh sách cho phép.
-
-**Cách khắc phục:**
-
-1. Vào [Supabase Dashboard](https://supabase.com/dashboard) → chọn Project của bạn.
-2. Vào **Authentication → URL Configuration**.
-3. Ở mục **Site URL**, điền URL chính của ứng dụng, ví dụ:
-   - Vercel: `https://giapha-os.vercel.app`
-   - Máy cá nhân: `http://localhost:3000`
-4. Ở mục **Redirect URLs**, nhấn **Add URL** và thêm:
-   - `https://giapha-os.vercel.app/**`
-   - `http://localhost:3000/**` (nếu chạy local)
-5. Nhấn **Save** và thử lại.
-
-> **Lưu ý:** Thay `giapha-os.vercel.app` bằng domain thực tế của bạn. Nếu dùng domain tùy chỉnh, hãy thêm cả domain đó vào danh sách.
+1. Kiểm tra API đang chạy và `DATABASE_URL` trỏ đúng PostgreSQL.
+2. Kiểm tra `AUTH_PROVIDER=local`, `DB_PROVIDER=prisma` và `JWT_SECRET` đã được nạp.
+3. Kiểm tra CORS origin trong `CORS_ORIGIN` khớp domain ứng dụng.
+4. Xem log API và kiểm tra PostgreSQL/Redis đang hoạt động.
 
 ---
 
@@ -339,11 +322,11 @@ Dự án này được fork từ **[homielab/giapha-os](https://github.com/homie
 
 > **Dự án này chỉ cung cấp mã nguồn (source code). Không có bất kỳ dữ liệu cá nhân nào được thu thập hay lưu trữ bởi tác giả.**
 
-- **Tự lưu trữ hoàn toàn (Self-hosted):** Khi bạn triển khai ứng dụng, toàn bộ dữ liệu gia phả (tên, ngày sinh, quan hệ, thông tin liên hệ...) được lưu trữ **trong tài khoản Supabase của chính bạn**. Tác giả dự án không có quyền truy cập vào database đó.
+- **Tự lưu trữ hoàn toàn (Self-hosted):** Khi bạn triển khai ứng dụng, toàn bộ dữ liệu gia phả (tên, ngày sinh, quan hệ, thông tin liên hệ...) được lưu trữ **trong PostgreSQL và storage do bạn quản lý**. Tác giả dự án không có quyền truy cập vào dữ liệu đó.
 
 - **Không thu thập dữ liệu:** Không có analytics, không có tracking, không có telemetry, không có bất kỳ hình thức thu thập thông tin người dùng nào được tích hợp trong mã nguồn.
 
-- **Bạn kiểm soát dữ liệu của bạn:** Mọi dữ liệu gia đình, thông tin thành viên đều nằm hoàn toàn trong cơ sở dữ liệu Supabase mà bạn tạo và quản lý. Bạn có thể xóa, xuất hoặc di chuyển dữ liệu bất cứ lúc nào.
+- **Bạn kiểm soát dữ liệu của bạn:** Mọi dữ liệu gia đình, thông tin thành viên đều nằm hoàn toàn trong PostgreSQL và storage mà bạn tạo và quản lý. Bạn có thể xóa, xuất hoặc di chuyển dữ liệu bất cứ lúc nào.
 
 - **Demo công khai:** Trang demo tại `giapha-os-rose.vercel.app` sử dụng dữ liệu mẫu hư cấu, không chứa thông tin của người thật. Không nên nhập thông tin cá nhân thật vào trang demo.
 

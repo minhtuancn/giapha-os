@@ -24,7 +24,7 @@ export function UserProvider({
   profile,
 }: {
   children: ReactNode;
-  user: any; // Accept any User type (Supabase or custom)
+  user: any; // Accept user shape from server auth bootstrap
   profile: Profile | null;
 }) {
   const { logout: jwtLogout, hasValidToken, isLoading: jwtLoading } = useJWT();

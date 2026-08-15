@@ -1,7 +1,7 @@
 import Footer from "@/components/Footer";
 import { checkMigrationStatus } from "@/utils/checkMigrations";
 import { promises as fs } from "fs";
-import {ArrowLeft, CheckCircle, Database, Download, ArrowSquareOut, SignIn, Play, XCircle} from "@phosphor-icons/react/ssr"
+import {ArrowLeft, CheckCircle, Database, Download, SignIn, Play, XCircle} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import path from "path";
 import { getTranslations } from "next-intl/server";
@@ -26,13 +26,6 @@ export default async function SetupPage() {
   const missingSql = missingMigrations.map((m) => `-- ${m.name}\n${m.sql}`).join("\n\n");
   const allInstalled = missingMigrations.length === 0;
 
-  // Build direct link to Supabase SQL Editor from env var
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  const projectRef = supabaseUrl.match(/https:\/\/([^.]+)\.supabase\.co/)?.[1];
-  const sqlEditorUrl = projectRef
-    ? `https://supabase.com/dashboard/project/${projectRef}/sql/new`
-    : "https://supabase.com/dashboard/project/_/sql/new";
-
   return (
     <div className="min-h-screen flex flex-col bg-[#fafaf9] select-none selection:bg-amber-200 selection:text-amber-900 relative overflow-hidden">
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none"></div>
@@ -51,9 +44,7 @@ export default async function SetupPage() {
                 <p className="font-semibold">{t("databaseNotReady")}</p>
                 <p className="mt-0.5 font-normal text-red-700">
                   {t("databaseNotReadyBefore")}{" "}
-                  <a href={sqlEditorUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline hover:text-red-900">
-                    Supabase SQL Editor
-                  </a>
+                  <code className="font-mono font-bold">pnpm db:push</code>
                   {" "}{t("databaseNotReadyAfter")}
                 </p>
               </div>
@@ -176,14 +167,7 @@ export default async function SetupPage() {
                 </li>
                 <li className="leading-relaxed">
                   {t("openStepBefore")}{" "}
-                  <a
-                    href={sqlEditorUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-amber-600 font-semibold hover:underline inline-flex items-center gap-1"
-                  >
-                    Supabase SQL Editor <ArrowSquareOut weight="duotone" className="size-3 inline" />
-                  </a>
+                  <code className="font-mono font-bold">pnpm db:push</code>
                   {" "}{t("openStepAfter")}
                 </li>
                 <li className="leading-relaxed">

@@ -1,4 +1,9 @@
+<!-- HISTORICAL: Superseded by the PostgreSQL/Prisma-only runtime architecture. -->
+
 # Giapha OS — Backend Architecture & Changes
+
+> Historical reference. Current runtime uses local JWT, Prisma/PostgreSQL, Redis, and MinIO/local storage.
+
 
 **Version:** v1.7.0-beta.1  
 **Technology:** Next.js App Router + TypeScript + Supabase  

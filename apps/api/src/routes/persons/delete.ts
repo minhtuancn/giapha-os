@@ -20,9 +20,12 @@ export async function deletePerson(
 
     const { id } = paramsSchema.parse(request.params);
 
-    // Verify person exists
-    const person = await prisma.person.findUnique({
-      where: { id },
+    // Verify person exists in a family the user can access.
+    const person = await prisma.person.findFirst({
+      where: {
+        id,
+        family: { members: { some: { user_id: user.userId } } },
+      },
     });
 
     if (!person) {

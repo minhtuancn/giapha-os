@@ -1,6 +1,6 @@
 // ============================================================================
 // GIAPHA-OS PRISMA SCHEMA
-// Synced with docs/schema.sql — Supabase PostgreSQL
+// Synced with docs/schema.sql — PostgreSQL
 // ============================================================================
 
 datasource db {
@@ -15,7 +15,7 @@ generator client {
 }
 
 // ============================================================================
-// Authentication & User Management (mirrors Supabase auth.users + profiles)
+// Authentication & User Management (local auth_users + profiles)
 // ============================================================================
 
 model Profile {
@@ -745,7 +745,7 @@ model Subscription {
 }
 
 // ============================================================================
-// Local Auth (used when AUTH_PROVIDER=local, bypasses Supabase Auth)
+// Local Auth (used when AUTH_PROVIDER=local)
 // ============================================================================
 
 model AuthUser {
@@ -756,6 +756,7 @@ model AuthUser {
   updated_at          DateTime             @default(now()) @updatedAt @db.Timestamptz
   sessions            AuthSession[]
   refresh_tokens      RefreshToken[]
+  password_reset_tokens PasswordResetToken[]
   accounts            Account[]
   webauthn_credentials WebAuthnCredential[]
 
@@ -807,6 +808,21 @@ model RefreshToken {
 }
 
 // Social Auth Accounts (Google, Facebook, etc.)
+model PasswordResetToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  user_id    String    @db.Uuid
+  token_hash String    @unique
+  expires_at DateTime  @db.Timestamptz
+  used_at    DateTime? @db.Timestamptz
+  created_at DateTime  @default(now()) @db.Timestamptz
+
+  user AuthUser @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([expires_at])
+  @@map("password_reset_tokens")
+}
+
 model Account {
   id                 String   @id @default(uuid()) @db.Uuid
   user_id            String   @db.Uuid

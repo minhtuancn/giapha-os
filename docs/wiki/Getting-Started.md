@@ -1,4 +1,20 @@
+<!-- HISTORICAL: Superseded by the PostgreSQL/Prisma-only setup in the repository root .env.example and CLAUDE.md. -->
+
 # 🚀 Bắt Đầu Nhanh
+
+> Current runtime uses local JWT, Prisma/PostgreSQL, Redis, and MinIO/local storage. Do not use the legacy Supabase steps below.
+
+```bash
+cp .env.example .env.local
+pnpm install
+pnpm --dir apps/api db:push
+pnpm dev
+```
+
+---
+
+## Legacy setup reference
+
 
 > Hướng dẫn từng bước để chạy Giapha-OS lần đầu tiên.
 

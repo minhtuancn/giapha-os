@@ -30,8 +30,6 @@ jobs:
         env:
           AUTH_PROVIDER: local
           JWT_SECRET: ci-test-secret-key-not-for-prod
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
 
   typecheck:
     name: TypeScript
@@ -52,8 +50,8 @@ jobs:
           AUTH_PROVIDER: local
           JWT_SECRET: ci-test-secret-key-not-for-prod
           DATABASE_URL: postgresql://giapha:ci@localhost:5432/giapha_os
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
+          DIRECT_URL: postgresql://giapha:ci@localhost:5432/giapha_os
+          DB_PROVIDER: prisma
 
   test:
     name: Test (Jest)
@@ -92,8 +90,6 @@ jobs:
           AUTH_PROVIDER: local
           DB_PROVIDER: prisma
           JWT_SECRET: ci-test-secret-key-not-for-prod
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: coverage-report, path: coverage/, retention-days: 7 }
@@ -118,8 +114,6 @@ jobs:
           JWT_SECRET: ci-test-secret-key-not-for-prod
           DATABASE_URL: postgresql://giapha:ci@localhost:5432/giapha_os
           DOCKER_BUILD: "1"
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
 
   audit:
     name: Security Audit
@@ -174,16 +168,12 @@ jobs:
           DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
           AUTH_PROVIDER: local
           JWT_SECRET: ci-test-secret-key-not-for-prod
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
       - run: pnpm test:e2e
         env:
           DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
           DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
           AUTH_PROVIDER: local
           JWT_SECRET: ci-test-secret-key-not-for-prod
-          NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy_key_for_ci
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

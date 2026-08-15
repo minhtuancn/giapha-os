@@ -4,7 +4,6 @@ import { personResponseSchema } from '../../validation/persons';
 import { ApiError } from '../../errors';
 import { prisma } from "../../lib/prisma";
 
-
 const paramsSchema = z.object({
   id: z.string(),
 });
@@ -20,9 +19,15 @@ export async function getPerson(
     }
 
     const { id } = paramsSchema.parse(request.params);
+    if (!z.string().uuid().safeParse(id).success) {
+      throw new ApiError('NOT_FOUND', 404, 'Person not found');
+    }
 
-    const person = await prisma.person.findUnique({
-      where: { id },
+    const person = await prisma.person.findFirst({
+      where: {
+        id,
+        family: { members: { some: { user_id: user.userId } } },
+      },
     });
 
     if (!person) {

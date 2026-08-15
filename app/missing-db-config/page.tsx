@@ -31,8 +31,7 @@ export default function MissingDBConfigPage() {
                 Chưa kết nối cơ sở dữ liệu
               </h2>
               <p className="text-stone-500 dark:text-stone-400 font-medium">
-                Ứng dụng hiện chưa được cấu hình biến môi trường kết nối đến
-                Supabase.
+                Ứng dụng hiện chưa được cấu hình kết nối PostgreSQL.
               </p>
             </div>
           </div>
@@ -47,19 +46,10 @@ export default function MissingDBConfigPage() {
               <ol className="list-decimal list-inside space-y-4 text-stone-600">
                 <li className="leading-relaxed">
                   Đăng nhập vào{" "}
-                  <a
-                    href="https://supabase.com/dashboard/project/_/settings/api"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-amber-600 font-semibold hover:underline"
-                  >
-                    Supabase Dashboard
-                  </a>
-                  .
+                  <code className="font-mono font-semibold">.env.local</code> và PostgreSQL đang chạy.
                 </li>
                 <li className="leading-relaxed">
-                  Lấy thông tin <b>Project URL</b> và{" "}
-                  <b>Project API Keys (anon public)</b>.
+                  Kiểm tra <b>DATABASE_URL</b> và <b>DIRECT_URL</b> trỏ đến PostgreSQL.
                 </li>
                 <li className="leading-relaxed">
                   Tạo file <code>.env.local</code> ở thư mục gốc của dự án.
@@ -70,8 +60,8 @@ export default function MissingDBConfigPage() {
                     <Terminal weight="duotone" className="size-5 text-stone-400 shrink-0 mt-0.5" />
                     <pre>
                       <code>
-                        {`NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=your_supabase_anon_key`}
+                        {`DATABASE_URL=postgresql://user:password@localhost:5432/giapha_os
+DIRECT_URL=postgresql://user:password@localhost:5432/giapha_os`}
                       </code>
                     </pre>
                   </div>

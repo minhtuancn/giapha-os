@@ -124,6 +124,31 @@ describe('Auth Routes (new)', () => {
   });
 
   describe('POST /api/v1/auth/reset-password', () => {
+    it('resets password with a valid forgot-password token', async () => {
+      const resetPasswordWithToken = jest.fn().mockResolvedValue({});
+      mockGetAuth.mockReturnValue({ resetPasswordWithToken } as any);
+      const req = makeRequest('POST', 'http://localhost:3000/api/v1/auth/reset-password', {
+        token: 'raw-reset-token',
+        password: 'NewPassword1!',
+      });
+      const res = await POST_RESET(req as any);
+      expect(res.status).toBe(200);
+      expect(resetPasswordWithToken).toHaveBeenCalledWith('raw-reset-token', 'NewPassword1!');
+    });
+
+    it('rejects an invalid forgot-password token without authentication', async () => {
+      mockGetAuth.mockReturnValue({
+        resetPasswordWithToken: jest.fn().mockResolvedValue({ error: 'Invalid or expired password reset token' }),
+      } as any);
+      const req = makeRequest('POST', 'http://localhost:3000/api/v1/auth/reset-password', {
+        token: 'invalid-token',
+        password: 'NewPassword1!',
+      });
+      const res = await POST_RESET(req as any);
+      expect(res.status).toBe(401);
+      expect((await res.json()).code).toBe('TOKEN_INVALID');
+    });
+
     it('returns 401 when not authenticated', async () => {
       mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: undefined, userRole: undefined, familyId: undefined });
       const req = makeRequest('POST', 'http://localhost:3000/api/v1/auth/reset-password', {
@@ -132,6 +157,41 @@ describe('Auth Routes (new)', () => {
       });
       const res = await POST_RESET(req as any);
       expect(res.status).toBe(401);
+    });
+
+    it('rejects weak forgot-password reset password', async () => {
+      const req = makeRequest('POST', 'http://localhost:3000/api/v1/auth/reset-password', {
+        token: 'raw-reset-token',
+        password: 'weak',
+      });
+      const res = await POST_RESET(req as any);
+      expect(res.status).toBe(400);
+      expect((await res.json()).code).toBe('INVALID_INPUT');
+    });
+
+    it('rejects a missing reset token before touching the database', async () => {
+      const resetPasswordWithToken = jest.fn();
+      mockGetAuth.mockReturnValue({ resetPasswordWithToken } as any);
+      const req = makeRequest('POST', 'http://localhost:3000/api/v1/auth/reset-password', {
+        token: '   ',
+        password: 'NewPassword1!',
+      });
+      const res = await POST_RESET(req as any);
+      expect(res.status).toBe(400);
+      expect((await res.json()).code).toBe('INVALID_INPUT');
+      expect(resetPasswordWithToken).not.toHaveBeenCalled();
+    });
+
+    it('does not fall back to authenticated flow when token reset is requested', async () => {
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member', familyId: 'f1' });
+      const resetPasswordWithToken = jest.fn().mockResolvedValue({});
+      mockGetAuth.mockReturnValue({ resetPasswordWithToken } as any);
+      const req = makeRequest('POST', 'http://localhost:3000/api/v1/auth/reset-password', {
+        token: 'raw-reset-token',
+        password: 'NewPassword1!',
+      });
+      await POST_RESET(req as any);
+      expect(verifyAuth).not.toHaveBeenCalled();
     });
 
     it('returns 400 when new password is too short', async () => {

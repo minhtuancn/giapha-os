@@ -1,91 +1,53 @@
 #!/usr/bin/env node
 /**
- * create-demo-user.mjs — Tạo tài khoản demo qua Supabase Auth Admin API
+ * Create local demo users with Prisma and bcrypt.
  *
- * Chạy SAU khi đã áp dụng schema.sql:
- *
- *   SUPABASE_URL=https://xxx.supabase.co \
- *   SUPABASE_SERVICE_ROLE_KEY=sb_secret_... \
+ * Run after applying the Prisma schema:
  *   node scripts/create-demo-user.mjs
  */
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://<your-project-ref>.supabase.co'
-const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.argv[2]
+import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
-if (!SERVICE_ROLE_KEY) {
-  console.error('❌  Thiếu SUPABASE_SERVICE_ROLE_KEY')
-  process.exit(1)
+const prisma = new PrismaClient()
+
+const email = process.env.DEMO_ADMIN_EMAIL?.trim().toLowerCase()
+const password = process.env.DEMO_ADMIN_PASSWORD
+if (!email || !password) {
+  throw new Error('Set DEMO_ADMIN_EMAIL and DEMO_ADMIN_PASSWORD before running this script')
 }
 
-const users = [
-  {
-    email: 'demo@example.com',
-    password: 'demo@123',
-    user_metadata: { full_name: 'Tài Khoản Demo', role: 'admin' },
-    label: 'Demo Admin',
-  },
-  {
-    email: 'minhtuan@giapha-os.com',
-    password: 'admin@123',
-    user_metadata: { full_name: 'Minh Tuấn', role: 'admin' },
-    label: 'Minh Tuấn (Admin)',
-  },
-]
+const users = [{ email, password, label: 'Demo Admin' }]
 
-for (const u of users) {
-  process.stdout.write(`👤  Tạo user "${u.label}" (${u.email})... `)
-
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-    },
-    body: JSON.stringify({
-      email: u.email,
-      password: u.password,
-      email_confirm: true,
-      user_metadata: u.user_metadata,
-    }),
-  })
-
-  const data = await res.json()
-
-  if (!res.ok) {
-    if (data.msg?.includes('already been registered') || data.code === 'email_exists') {
-      console.log('⚠️  Đã tồn tại (bỏ qua)')
-    } else {
-      console.log(`❌  Lỗi: ${data.msg || JSON.stringify(data)}`)
+try {
+  for (const user of users) {
+    process.stdout.write(`Tạo user "${user.label}" (${user.email})... `)
+    const existing = await prisma.authUser.findUnique({ where: { email: user.email } })
+    if (existing) {
+      console.log('đã tồn tại (bỏ qua)')
+      continue
     }
-    continue
+
+    const passwordHash = await bcrypt.hash(user.password, 12)
+    await prisma.$transaction(async (tx) => {
+      const created = await tx.authUser.create({
+        data: { email: user.email, password_hash: passwordHash },
+      })
+      await tx.profile.create({
+        data: {
+          id: created.id,
+          role: 'admin',
+          is_active: true,
+          account_status: 'active',
+        },
+      })
+    })
+    console.log('OK')
   }
 
-  const userId = data.id
-
-  // Update profile role to admin (profiles has no full_name column)
-  const profileRes = await fetch(
-    `${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}`,
-    {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify({ role: 'admin' }),
-    }
-  )
-
-  if (profileRes.ok) {
-    console.log(`✅  OK (id: ${userId.slice(0, 8)}...)`)
-  } else {
-    console.log(`✅  User tạo OK nhưng lỗi cập nhật profile: ${profileRes.status}`)
-  }
+  console.log('\nTài khoản demo đã sẵn sàng.')
+  console.log(`Email: ${email}`)
+  console.log('Password: lấy từ DEMO_ADMIN_PASSWORD')
+} finally {
+  await prisma.$disconnect()
 }
-
-console.log('\n📋  Tài khoản demo:')
-console.log('   Email   : demo@example.com')
-console.log('   Password: demo@123')
-console.log('\n🔗  Đăng nhập tại: https://giapha-os-rose.vercel.app/login')

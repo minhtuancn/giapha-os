@@ -18,9 +18,12 @@ export async function listPersons(
     const { page, limit, search, branch_id, order_by, order_direction } = query;
 
     const skip = (page - 1) * limit;
-
-    // Build where clause (single-family app, no family_id filtering needed)
-    const where: any = {};
+    const memberships = await prisma.familyMember.findMany({
+      where: { user_id: user.userId },
+      select: { family_id: true },
+    });
+    const familyIds = memberships.map(({ family_id }) => family_id);
+    const where: any = { family_id: { in: familyIds } };
 
     if (branch_id) {
       where.branch_id = branch_id;

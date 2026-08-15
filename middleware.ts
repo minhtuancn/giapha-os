@@ -4,6 +4,8 @@ import type { UserRole } from "@/types";
 
 const PUBLIC_ROUTES = [
   "/login",
+  "/forgot-password",
+  "/reset-password",
   "/setup",
   "/offline",
   "/missing-db-config",

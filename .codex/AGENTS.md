@@ -4,7 +4,7 @@ This file provides guidance to Codex agents when working in this repository.
 
 ## Project Overview
 
-Gia Phả OS is a Vietnamese family tree (genealogy) management app built with **Next.js 16 App Router**, **React 19**, **TypeScript (strict)**, Supabase (cloud) / Prisma + PostgreSQL (self-hosted). Two deployment modes: **Cloud (Vercel + Supabase, RLS)** and **Self-hosted (Docker + Prisma + local JWT + MinIO + Redis)**.
+Gia Phả OS is a Vietnamese family tree (genealogy) management app built with **Next.js 16 App Router**, **React 19**, **TypeScript (strict)**, PostgreSQL via Prisma, local JWT, MinIO, and Redis.
 
 ## Commands (pnpm 10.31.0+)
 
@@ -23,7 +23,7 @@ pnpm test:e2e       # Playwright
 
 - **Server Components by default**; `'use client'` only for browser state/effects/handlers.
 - **i18n (next-intl):** ALWAYS add keys to **all three** locale files (`messages/{vi,en,zh}.json`).
-- **Two-mode parity:** use the `lib/db` adapter `getDb().from("table")...execute()` — never raw Supabase client.
+- **Database access:** use the `lib/db` adapter `getDb().from("table")...execute()` — never add raw database clients.
 - **Path aliases:** `@/*` → root, `@giapha-os/types`, `@giapha-os/api-client`.
 - **DB changes:** update `docs/schema.sql` + migration in `docs/migrations/` + `types/index.ts` together.
 - **Commit:** `type: description (#issue)` — feat/fix/docs/refactor/chore/perf/test.

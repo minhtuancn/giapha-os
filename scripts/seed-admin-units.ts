@@ -6,22 +6,19 @@
  *   npx tsx scripts/seed-admin-units.ts
  *
  * Requirements:
- *   SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env
+ *   DATABASE_URL and DIRECT_URL must be set in .env
  */
 
-import { createClient } from "@supabase/supabase-js";
+import { PrismaClient } from "@prisma/client";
 import * as dotenv from "dotenv";
 dotenv.config({ path: ".env" });
 
-const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const SERVICE_KEY  = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+const prisma = new PrismaClient();
 
-if (!SUPABASE_URL || !SERVICE_KEY) {
-  console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+if (!process.env.DATABASE_URL || !process.env.DIRECT_URL) {
+  console.error("Missing DATABASE_URL or DIRECT_URL");
   process.exit(1);
 }
-
-const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
 interface ApiCommune {
   code:          number;
@@ -69,12 +66,14 @@ async function seed(provinces: ApiProvince[]): Promise<void> {
   for (const prov of provinces) {
     const provinceSlug = slugify(prov.name);
 
-    const { error: pErr } = await supabase
-      .from("provinces")
-      .upsert({ id: prov.code, name: prov.name, code: provinceSlug }, { onConflict: "id" });
-
-    if (pErr) {
-      console.error(`Province ${prov.code} — ${prov.name}: ${pErr.message}`);
+    try {
+      await prisma.province.upsert({
+        where: { id: prov.code },
+        update: { name: prov.name, code: provinceSlug },
+        create: { id: prov.code, name: prov.name, code: provinceSlug },
+      });
+    } catch (error) {
+      console.error(`Province ${prov.code} — ${prov.name}: ${(error as Error).message}`);
       continue;
     }
 
@@ -90,10 +89,28 @@ async function seed(provinces: ApiProvince[]): Promise<void> {
 
     for (let i = 0; i < communeRows.length; i += 500) {
       const chunk = communeRows.slice(i, i + 500);
-      const { error: cErr } = await supabase
-        .from("communes")
-        .upsert(chunk, { onConflict: "id" });
-      if (cErr) console.error(`Communes for province ${prov.code}: ${cErr.message}`);
+      for (const commune of chunk) {
+        try {
+          await prisma.ward.upsert({
+            where: { id: commune.id },
+            update: {
+              provinceId: commune.province_id,
+              name: commune.name,
+              code: commune.code,
+              type: commune.type,
+            },
+            create: {
+              id: commune.id,
+              provinceId: commune.province_id,
+              name: commune.name,
+              code: commune.code,
+              type: commune.type,
+            },
+          });
+        } catch (error) {
+          console.error(`Wards for province ${prov.code}: ${(error as Error).message}`);
+        }
+      }
     }
 
     process.stdout.write(".");
@@ -113,17 +130,15 @@ async function main(): Promise<void> {
 
   await seed(provinces);
 
-  const { count: pCount } = await supabase
-    .from("provinces")
-    .select("*", { count: "exact", head: true });
-  const { count: cCount } = await supabase
-    .from("communes")
-    .select("*", { count: "exact", head: true });
+  const pCount = await prisma.province.count();
+  const cCount = await prisma.ward.count();
 
-  console.log(`Final counts: ${pCount} provinces, ${cCount} communes`);
+  console.log(`Final counts: ${pCount} provinces, ${cCount} wards`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

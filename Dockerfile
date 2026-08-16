@@ -96,10 +96,12 @@ RUN npm install -g prisma@5.22.0 2>&1 | tail -3 && \
 # sharp native binding for the runner's glibc (bookworm): the deps/builder
 # stages are Alpine (musl), so the standalone output bundles the musl sharp
 # binding, which cannot load here and breaks all image uploads. Install the
-# glibc variants pinned to the sharp version in the lockfile.
-RUN cd /app && npm install --no-save --ignore-scripts \
-      @img/sharp-linux-x64@0.34.5 @img/sharp-libvips-linux-x64@1.2.4 2>&1 | tail -2 && \
-    chmod -R a+rX /app/node_modules/@img
+# glibc variants in a scratch dir (npm cannot resolve the pnpm standalone
+# tree) and copy them into place, pinned to the lockfile versions.
+RUN mkdir -p /tmp/sharpfix && cd /tmp/sharpfix && npm init -y >/dev/null 2>&1 && \
+    npm install --ignore-scripts @img/sharp-linux-x64@0.34.5 @img/sharp-libvips-linux-x64@1.2.4 2>&1 | tail -2 && \
+    mkdir -p /app/node_modules/@img && cp -r /tmp/sharpfix/node_modules/@img/. /app/node_modules/@img/ && \
+    rm -rf /tmp/sharpfix && chmod -R a+rX /app/node_modules/@img
 
 COPY <<"STARTUP" /app/startup.sh
 #!/bin/sh

@@ -178,7 +178,7 @@ export default function NotificationSettings({
                     className="flex items-center gap-2 px-3 py-2 bg-stone-50 rounded-xl border border-stone-200 dark:border-stone-700"
                   >
                     <Envelope weight="duotone" className="size-4 text-stone-400 shrink-0" />
-                    <span className="flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
+                    <span className="min-w-0 flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
                       {email}
                     </span>
                     <button

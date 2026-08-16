@@ -325,7 +325,7 @@ export default function FamilyLinksSettings() {
           className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-amber-400 transition-all outline-none"
         >
           <MagnifyingGlass weight="duotone" className="size-4 text-stone-400 shrink-0" />
-          <span className="flex-1 truncate">
+          <span className="min-w-0 flex-1 truncate">
             {props.selected?.full_name ?? props.placeholder}
           </span>
           <span className="text-xs text-stone-400">
@@ -383,7 +383,7 @@ export default function FamilyLinksSettings() {
                           : "text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700"
                       }`}
                     >
-                      <span className="truncate flex-1">{p.full_name}</span>
+                      <span className="min-w-0 truncate flex-1">{p.full_name}</span>
                       {p.birth_year && (
                         <span className="text-xs text-stone-400 shrink-0">
                           ({p.birth_year})
@@ -751,11 +751,11 @@ function LinkGroup({
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-sm text-stone-800 dark:text-stone-100 truncate">
+                  <span className="min-w-0 font-medium text-sm text-stone-800 dark:text-stone-100 truncate">
                     {ourPerson.full_name}
                   </span>
                   <span className="text-xs text-stone-400">→</span>
-                  <span className="text-sm text-stone-600 dark:text-stone-300 truncate">
+                  <span className="min-w-0 text-sm text-stone-600 dark:text-stone-300 truncate">
                     {theirPerson?.full_name ?? "—"}
                   </span>
                 </div>

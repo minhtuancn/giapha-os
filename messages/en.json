@@ -899,6 +899,22 @@
     "title": "Title",
     "titlePlaceholder": "Announcement title..."
   },
+  "assignSelf": {
+    "addMemberHint": "Can't find yourself? Add a member first",
+    "description": "Select the member that is you in the “{family}” genealogy to link your account. Useful when you belong to several genealogies (paternal, maternal side…).",
+    "linkBtn": "Link",
+    "linked": "Linked",
+    "loading": "Loading…",
+    "myBadge": "You",
+    "noResults": "No matching members found.",
+    "saved": "Saved",
+    "searchPlaceholder": "Search members in this family…",
+    "selectHint": "Select a member, then click Link.",
+    "title": "Link my account to this family tree",
+    "unlinkBtn": "Unlink",
+    "unlinkConfirm": "Unlink your account from this member?",
+    "viewProfile": "View profile"
+  },
   "auth": {
     "confirmPassword": "Confirm password",
     "confirmPasswordPlaceholder": "Re-enter password",
@@ -998,6 +1014,11 @@
     "telegramBotDescription": "Configure the Telegram bot for this branch",
     "title": "Branch management",
     "updatedAt": "Last updated"
+  },
+  "branchFilter": {
+    "all": "All",
+    "label": "Branch",
+    "title": "Filter by branch — also applies to PDF export"
   },
   "calendarTools": {
     "auspiciousHours": "Auspicious hours ({count} hours)",
@@ -1768,6 +1789,8 @@
     "title": "Family events"
   },
   "exportButton": {
+    "bookScopeAll": "Whole family",
+    "bookScopeBranch": "Selected branch",
     "exportAllJson": "Export all (JSON)",
     "exportAreaNotFound": "Could not find the data area to export.",
     "exportBranchJson": "Export branch (JSON)",
@@ -1777,6 +1800,7 @@
     "exportRetry": "An error occurred while exporting data. Please try again.",
     "exportSvgFailed": "SVG export failed. Please try again.",
     "exporting": "Exporting...",
+    "saveBook": "Genealogy info (PDF)",
     "savePdf": "Save as PDF",
     "savePng": "Save as image (PNG)"
   },

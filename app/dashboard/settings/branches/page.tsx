@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
 import { getProfile } from "@/utils/auth/queries";
 import {GitBranch} from "@phosphor-icons/react/ssr"
@@ -10,19 +11,26 @@ export default async function BranchesSettingsPage() {
   const profile = await getProfile();
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const db = getDb();
+  // Scope to the family the user is currently working in (set by the
+  // FamilySelector dropdown). Falls back to all families when unknown.
+  const cookieStore = await cookies();
+  const familyId = cookieStore.get("current_family_id")?.value || undefined;
 
-  const { data: branches } = await db
+  const db = getDb(familyId);
+
+  let branchesQuery = db
     .from("branches")
     .select("id, name, description, root_person_id, color, icon")
-    .order("created_at", { ascending: true })
-    .execute();
+    .order("created_at", { ascending: true });
+  if (familyId) branchesQuery = branchesQuery.eq("family_id", familyId);
+  const { data: branches } = await branchesQuery.execute();
 
-  const { data: persons } = await db
+  let personsQuery = db
     .from("persons")
     .select("id, full_name, birth_year")
-    .order("full_name", { ascending: true })
-    .execute();
+    .order("full_name", { ascending: true });
+  if (familyId) personsQuery = personsQuery.eq("family_id", familyId);
+  const { data: persons } = await personsQuery.execute();
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">

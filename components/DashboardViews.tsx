@@ -5,6 +5,8 @@ import DashboardMemberList from "@/components/DashboardMemberList";
 import RootSelector from "@/components/RootSelector";
 import { Branch, Person, Relationship } from "@/types";
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
+import { GitBranch } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 
 const FamilyTree = dynamic(() => import("@/components/FamilyTree"));
@@ -24,15 +26,37 @@ export default function DashboardViews({
   branches = [],
   canEdit = false,
 }: DashboardViewsProps) {
-  const { view: currentView, rootId } = useDashboard();
+  const { view: currentView, rootId, branchId, setBranchId } = useDashboard();
+  const t = useTranslations("branchFilter");
+
+  // Branch scope: null shows every member; picking a branch filters the
+  // tree/mindmap/bubble/list to that chi — the same scope is captured by
+  // the PNG/PDF export (it renders whatever the active view shows).
+  const scoped = useMemo(() => {
+    if (!branchId || branches.length === 0) {
+      return { persons, relationships };
+    }
+    const ids = new Set(
+      persons.filter((p) => p.branch_id === branchId).map((p) => p.id),
+    );
+    return {
+      persons: persons.filter((p) => p.branch_id === branchId),
+      relationships: relationships.filter(
+        (r) => ids.has(r.person_a) && ids.has(r.person_b),
+      ),
+    };
+  }, [persons, relationships, branches.length, branchId]);
+
+  const scopedPersons = scoped.persons;
+  const scopedRelationships = scoped.relationships;
 
   // Prepare map and roots for tree views
   const { personsMap, roots, defaultRootId } = useMemo(() => {
     const pMap = new Map<string, Person>();
-    persons.forEach((p) => pMap.set(p.id, p));
+    scopedPersons.forEach((p) => pMap.set(p.id, p));
 
     const childIds = new Set(
-      relationships
+      scopedRelationships
         .filter(
           (r) => r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
         )
@@ -43,11 +67,11 @@ export default function DashboardViews({
 
     // If no rootId is provided, fallback to the earliest created person
     if (!finalRootId || !pMap.has(finalRootId)) {
-      const rootsFallback = persons.filter((p) => !childIds.has(p.id));
+      const rootsFallback = scopedPersons.filter((p) => !childIds.has(p.id));
       if (rootsFallback.length > 0) {
         finalRootId = rootsFallback[0].id;
-      } else if (persons.length > 0) {
-        finalRootId = persons[0].id; // ultimate fallback
+      } else if (scopedPersons.length > 0) {
+        finalRootId = scopedPersons[0].id; // ultimate fallback
       }
     }
 
@@ -61,26 +85,48 @@ export default function DashboardViews({
       roots: calculatedRoots,
       defaultRootId: finalRootId,
     };
-  }, [persons, relationships, rootId]);
+  }, [scopedPersons, scopedRelationships, rootId]);
 
   const activeRootId = rootId || defaultRootId;
 
   return (
     <>
       <main className="flex-1 overflow-auto bg-stone-50/50 dark:bg-stone-900/50 flex flex-col">
-        {currentView !== "list" && persons.length > 0 && activeRootId && (
+        {currentView !== "list" && scopedPersons.length > 0 && activeRootId && (
           <div className="sticky top-0 z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2 w-full flex flex-col sm:flex-row flex-wrap items-center sm:justify-between gap-3 bg-stone-50/85 dark:bg-stone-900/85 backdrop-blur border-b border-stone-200/60 dark:border-stone-800/60">
-            <RootSelector persons={persons} currentRootId={activeRootId} />
-            <div
-              id="tree-toolbar-portal"
-              className="flex items-center gap-2 flex-wrap justify-center"
-            />
+            <RootSelector persons={scopedPersons} currentRootId={activeRootId} />
+            <div className="flex items-center gap-2 flex-wrap justify-center">
+              {branches.length > 0 && (
+                <label className="flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-600 dark:text-stone-300">
+                  <GitBranch weight="duotone" className="size-3.5 text-amber-600" />
+                  <select
+                    value={branchId ?? "all"}
+                    onChange={(e) =>
+                      setBranchId(e.target.value === "all" ? null : e.target.value)
+                    }
+                    title={t("title")}
+                    className="bg-transparent text-xs font-medium outline-none cursor-pointer"
+                  >
+                    <option value="all">{t("all")}</option>
+                    {branches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <div
+                id="tree-toolbar-portal"
+                className="flex items-center gap-2 flex-wrap justify-center"
+              />
+            </div>
           </div>
         )}
 
         {currentView === "list" && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full relative z-10">
-          <DashboardMemberList initialPersons={persons} branches={branches} canEdit={canEdit} relationships={relationships} />
+          <DashboardMemberList initialPersons={scopedPersons} branches={branches} canEdit={canEdit} relationships={scopedRelationships} />
           </div>
         )}
 
@@ -89,7 +135,7 @@ export default function DashboardViews({
           {currentView === "tree" && (
             <FamilyTree
               personsMap={personsMap}
-              relationships={relationships}
+              relationships={scopedRelationships}
               roots={roots}
               branches={branches}
               canEdit={canEdit}
@@ -98,14 +144,14 @@ export default function DashboardViews({
           {currentView === "mindmap" && (
             <MindmapTree
               personsMap={personsMap}
-              relationships={relationships}
+              relationships={scopedRelationships}
               roots={roots}
               canEdit={canEdit}
             />
           )}
           {currentView === "bubble" && (
             <BubbleMapTree
-              members={persons.map(p => ({
+              members={scopedPersons.map(p => ({
                 id: p.id,
                 hoten: p.full_name,
                 nam_sinh: p.birth_year ?? undefined,
@@ -113,7 +159,7 @@ export default function DashboardViews({
                 gioi_tinh: p.gender === 'female' ? 'Nữ' : p.gender === 'male' ? 'Nam' : 'Khác',
                 avatar_url: p.avatar_url ?? undefined,
               }))}
-              links={relationships
+              links={scopedRelationships
                 .filter(r => r.type === 'biological_child' || r.type === 'adopted_child' || r.type === 'parent_child')
                 .map(r => ({ source: r.person_a, target: r.person_b }))}
             />

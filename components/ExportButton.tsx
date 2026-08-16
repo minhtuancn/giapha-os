@@ -11,6 +11,7 @@ import {
   Images,
   CircleNotch,
   X,
+  BookOpen,
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -20,7 +21,7 @@ import { customFetch } from "@/utils/api/fetch";
 
 export default function ExportButton() {
   const t = useTranslations("exportButton");
-  const { rootId } = useDashboard();
+  const { rootId, branchId } = useDashboard();
   const [isExporting, setIsExporting] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +65,75 @@ export default function ExportButton() {
       console.error("Export JSON error:", err);
       setError(t("exportRetry"));
       setTimeout(() => setError(null), 5000);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // Export the genealogy BOOK (tree + member info, Vietnamese-style) via the
+  // traditional export route. Respects the active branch scope (branchId from
+  // DashboardContext) so the user can export one chi or the whole family.
+  const handleExportBook = async () => {
+    try {
+      setIsExporting(true);
+      setShowMenu(false);
+      setError(null);
+
+      const token = (() => {
+        try {
+          return (
+            window.localStorage.getItem("giapha_access_token") ||
+            window.sessionStorage.getItem("giapha_access_token")
+          );
+        } catch {
+          return null;
+        }
+      })();
+      const familyId = (() => {
+        try {
+          return window.localStorage.getItem("current_family_id") || undefined;
+        } catch {
+          return undefined;
+        }
+      })();
+
+      const params = new URLSearchParams();
+      if (branchId) params.set("branchId", branchId);
+      const qs = params.toString();
+
+      const res = await fetch(
+        "/api/v1/export/traditional" + (qs ? "?" + qs : ""),
+        {
+          headers: {
+            ...(token ? { Authorization: "Bearer " + token } : {}),
+            ...(familyId ? { "x-family-id": familyId } : {}),
+          },
+        },
+      );
+      if (!res.ok) {
+        let msg = t("exportDataFailed");
+        try {
+          const j = await res.json();
+          if (j && j.error) msg = j.error;
+        } catch {
+          // non-JSON error body — keep default message
+        }
+        throw new Error(msg);
+      }
+
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = "gia-pha" + (branchId ? "-chi" : "") + "-" + new Date().toISOString().slice(0, 10) + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(objectUrl);
+    } catch (err) {
+      console.error("Export book error:", err);
+      setError((err as Error).message || t("exportRetry"));
+      setTimeout(() => setError(null), 6000);
     } finally {
       setIsExporting(false);
     }
@@ -302,6 +372,18 @@ export default function ExportButton() {
             >
               <Images weight="duotone" className="size-4" aria-hidden="true" />
               SVG (Vector)
+            </button>
+            <button
+              onClick={handleExportBook}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
+            >
+              <BookOpen weight="duotone" className="size-4" />
+              <span className="flex-1">{t("saveBook")}</span>
+              {branchId && (
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-600">
+                  {t("bookScopeBranch")}
+                </span>
+              )}
             </button>
             <div className="h-px bg-stone-100 mx-2" />
             <button

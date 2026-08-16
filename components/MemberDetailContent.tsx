@@ -381,14 +381,16 @@ export default function MemberDetailContent({
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Main Info */}
           <div className="lg:col-span-2 space-y-8">
+            {/* Notes — only rendered when a note exists (compact view: never
+                show an empty section) */}
+            {note && (
             <motion.section variants={itemVariants}>
               <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
                 <Info weight="duotone" className="size-5 text-teal-600" />
                 {t("members.notes")}
               </h2>
               <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-5 sm:p-6 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm relative overflow-hidden">
-                {note ? (
-                  <div className="flex flex-col">
+                <div className="flex flex-col">
                     <motion.div
                       initial={false}
                       animate={{
@@ -430,13 +432,9 @@ export default function MemberDetailContent({
                       </button>
                     )}
                   </div>
-                ) : (
-                  <p className="text-stone-400 italic text-sm sm:text-base">
-                    {t("memberDetail.noNote")}
-                  </p>
-                )}
               </div>
             </motion.section>
+            )}
 
             {/* Extended Profile: religion, titles, career */}
             {(person.birth_name || person.common_name || person.religion || person.civil_title || person.religious_title || careerDescription) && (

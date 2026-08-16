@@ -17,6 +17,8 @@ interface DashboardState {
   setView: (view: ViewMode) => void;
   rootId: string | null;
   setRootId: (id: string | null) => void;
+  branchId: string | null;
+  setBranchId: (id: string | null) => void;
 }
 
 export const DashboardContext = createContext<DashboardState | undefined>(
@@ -33,6 +35,7 @@ export function DashboardProvider({ children, initialRootId, initialView }: { ch
   // Initialize rootId directly from the initialRootId prop so a deferred
   // initialRootId (set after members finish fetching) is picked up on mount.
   const [rootId, setRootIdState] = useState<string | null>(initialRootId ?? null);
+  const [branchId, setBranchId] = useState<string | null>(null);
 
   // Initialize URL params (avatar, view, memberModalId) once on mount.
   // rootId sync is handled by the dedicated effect below.
@@ -136,6 +139,8 @@ export function DashboardProvider({ children, initialRootId, initialView }: { ch
         setView,
         rootId,
         setRootId,
+        branchId,
+        setBranchId,
       }}
     >
       {children}
@@ -161,6 +166,8 @@ export function useDashboard(): DashboardState {
       setView: () => {},
       rootId: null,
       setRootId: () => {},
+      branchId: null,
+      setBranchId: () => {},
     };
   }
   return context;

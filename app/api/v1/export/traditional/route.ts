@@ -42,8 +42,18 @@ export async function GET(req: NextRequest) {
 
   try {
     const rootId = req.nextUrl.searchParams.get("rootId");
-    const familyName = req.nextUrl.searchParams.get("familyName") || "Gia Phả Dòng Họ";
+    const branchId = req.nextUrl.searchParams.get("branchId") || undefined;
+    let familyName = req.nextUrl.searchParams.get("familyName") || "";
     const db = getDb(familyId);
+
+    // Resolve the family name from the DB when not passed explicitly
+    // (the client may not know it — this keeps the book cover accurate).
+    if (!familyName && familyId) {
+      const famRes = await db.from("families").select("name").eq("id", familyId).execute();
+      const famData = (famRes.data as { name?: string }[] | null) ?? [];
+      familyName = famData[0]?.name || "";
+    }
+    familyName ||= "Gia Phả Dòng Họ";
 
     // Fetch persons and relationships
     const [personsRes, relsRes] = await Promise.all([
@@ -60,6 +70,17 @@ export async function GET(req: NextRequest) {
 
     let persons = (personsRes.data ?? []) as Person[];
     let relationships = (relsRes.data ?? []) as Relationship[];
+
+    // Export one chi only: keep members assigned to the selected branch.
+    // (Tree depth filtering below still applies when rootId is also given.)
+    if (branchId) {
+      const branchIds = new Set([branchId]);
+      persons = persons.filter((p) => p.branch_id && branchIds.has(p.branch_id));
+      const ids = new Set(persons.map((p) => p.id));
+      relationships = relationships.filter(
+        (r) => ids.has(r.person_a) && ids.has(r.person_b),
+      );
+    }
 
     // Filter subtree if rootId provided
     if (rootId) {

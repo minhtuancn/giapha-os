@@ -899,6 +899,22 @@
     "title": "Tiêu đề",
     "titlePlaceholder": "Tiêu đề thông báo..."
   },
+  "assignSelf": {
+    "addMemberHint": "Chưa thấy tên bạn? Thêm thành viên trước",
+    "description": "Chọn thành viên là bạn trong gia phả “{family}” để liên kết tài khoản với phả hệ. Hữu ích khi bạn thuộc nhiều gia phả (bên nội, bên ngoại…).",
+    "linkBtn": "Gán",
+    "linked": "Đã gán",
+    "loading": "Đang tải…",
+    "myBadge": "Bạn",
+    "noResults": "Không tìm thấy thành viên phù hợp.",
+    "saved": "Đã lưu",
+    "searchPlaceholder": "Tìm tên thành viên trong gia phả này…",
+    "selectHint": "Chọn thành viên rồi bấm Gán.",
+    "title": "Gán tài khoản của tôi vào gia phả này",
+    "unlinkBtn": "Bỏ gán",
+    "unlinkConfirm": "Bỏ liên kết tài khoản với thành viên này?",
+    "viewProfile": "Xem hồ sơ"
+  },
   "auth": {
     "confirmPassword": "Xác nhận mật khẩu",
     "confirmPasswordPlaceholder": "Nhập lại mật khẩu",
@@ -998,6 +1014,11 @@
     "telegramBotDescription": "Cấu hình bot Telegram cho chi/nhánh này",
     "title": "Quản lý Chi / Nhánh",
     "updatedAt": "Cập nhật lần cuối"
+  },
+  "branchFilter": {
+    "all": "Toàn bộ",
+    "label": "Theo nhánh",
+    "title": "Lọc theo nhánh — áp dụng cho cả xuất PDF"
   },
   "calendarTools": {
     "auspiciousHours": "Giờ hoàng đạo ({count} giờ)",
@@ -1768,6 +1789,8 @@
     "title": "Sự kiện gia phả"
   },
   "exportButton": {
+    "bookScopeAll": "Toàn bộ gia phả",
+    "bookScopeBranch": "Theo chi đang chọn",
     "exportAllJson": "Xuất tất cả (JSON)",
     "exportAreaNotFound": "Không tìm thấy vùng dữ liệu để xuất.",
     "exportBranchJson": "Xuất nhánh (JSON)",
@@ -1777,6 +1800,7 @@
     "exportRetry": "Đã xảy ra lỗi khi xuất dữ liệu. Vui lòng thử lại.",
     "exportSvgFailed": "Xuất SVG thất bại. Vui lòng thử lại.",
     "exporting": "Đang xuất...",
+    "saveBook": "Thông tin phả hệ (PDF)",
     "savePdf": "Lưu thành PDF",
     "savePng": "Lưu thành Ảnh (PNG)"
   },

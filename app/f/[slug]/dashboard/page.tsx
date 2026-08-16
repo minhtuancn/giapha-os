@@ -18,6 +18,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 import { FamilyMemberRole } from "@/types";
+import AssignSelfToFamily from "@/components/AssignSelfToFamily";
 
 import { FamilyStatsRow } from "@/components/families/dashboard/FamilyStatsRow";
 import { QuickToolsPanel } from "@/components/families/dashboard/QuickToolsPanel";
@@ -187,6 +188,15 @@ export default async function FamilyDashboardPage({ params }: Props) {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Self-assignment card — link the signed-in account to a member */}
+        <div className="fade-in stagger-1 mb-6">
+          <AssignSelfToFamily
+            familyId={family.id}
+            familyName={family.name}
+            familySlug={slug}
+          />
         </div>
 
         {/* Core Stats Row (4 Cards) */}

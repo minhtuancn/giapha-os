@@ -11,6 +11,7 @@ import type { Branch, Person, Profile, Relationship } from "@/types";
 interface Props {
   slug: string;
   familyName: string;
+  familyId: string;
   persons: Person[];
   relationships: Relationship[];
   branches?: Branch[];
@@ -24,6 +25,7 @@ interface Props {
 export default function DashboardTreeClient({
   slug,
   familyName,
+  familyId,
   persons,
   relationships,
   branches = [],
@@ -34,16 +36,18 @@ export default function DashboardTreeClient({
   view,
 }: Props) {
   // Keep the client-side family scope in sync so apiClient calls from this
-  // page (add member, add relationship, branch ops) are scoped to this family.
+  // page (add member, add relationship, branch ops) are scoped to this
+  // family. current_family_id must be the family UUID (x-family-id header),
+  // not the slug.
   useEffect(() => {
-    if (typeof window !== "undefined" && slug) {
+    if (typeof window !== "undefined" && familyId) {
       try {
-        window.localStorage.setItem("current_family_id", slug);
+        window.localStorage.setItem("current_family_id", familyId);
       } catch {
         // storage unavailable — non-fatal
       }
     }
-  }, [slug]);
+  }, [familyId]);
 
   return (
     <UserProvider user={user} profile={profile}>

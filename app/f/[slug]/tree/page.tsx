@@ -75,6 +75,7 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
     <DashboardTreeClient
       slug={slug}
       familyName={family.name}
+      familyId={family.id}
       persons={persons ?? []}
       relationships={relationships ?? []}
       branches={branches ?? []}

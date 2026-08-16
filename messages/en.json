@@ -595,6 +595,7 @@
       },
       "loadError": "Could not load subscription.",
       "noSubscription": "No subscription found.",
+      "plan": "Plan",
       "plans": {
         "basic": "Basic",
         "enterprise": "Enterprise",

@@ -205,7 +205,7 @@ export async function POST(request: NextRequest) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
-  const memberLimit = await checkMemberLimit();
+  const memberLimit = await checkMemberLimit(familyId);
   if (!memberLimit.allowed) {
     return errorResponse(request, `Member limit reached (${memberLimit.current}/${memberLimit.max}). Upgrade to Pro.`, "PLAN_LIMIT", 403);
   }
@@ -245,7 +245,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (personData.generation) {
-      const genLimit = await checkGenerationLimit(personData.generation as number);
+      const genLimit = await checkGenerationLimit(personData.generation as number, familyId);
       if (!genLimit.allowed) {
         return errorResponse(request, `Generation limit reached (max ${genLimit.max}). Upgrade to Pro.`, "PLAN_LIMIT", 403);
       }

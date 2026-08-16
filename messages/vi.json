@@ -595,6 +595,7 @@
       },
       "loadError": "Không thể tải thông tin thuê bao.",
       "noSubscription": "Chưa có gói thuê bao.",
+      "plan": "Gói",
       "plans": {
         "basic": "Cơ bản",
         "enterprise": "Doanh nghiệp",

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import {TreeEvergreen, Trash} from "@phosphor-icons/react/ssr"
 import { forceDeleteFamily, toggleFamilyTemplate, setFamilyStatus } from "./actions";
+import FamilyPlanActions from "@/components/FamilyPlanActions";
 import { getLocale, getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
 
   const db = getDb();
 
-  const [{ data: families }, { data: personCounts }] = await Promise.all([
+  const [{ data: families }, { data: personCounts }, { data: subs }] = await Promise.all([
     db.from("families")
       .select("id, name, slug, status, is_template, created_at")
       .eq("status", statusFilter)
@@ -36,7 +37,17 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
     db.from("persons")
       .select("id, family_id")
       .execute(),
+    db.from("subscriptions")
+      .select("family_id, plan")
+      .execute(),
   ]);
+
+  // Plan per family (subscriptions.family_id -> plan)
+  const planMap = new Map<string, string>();
+  for (const s of subs ?? []) {
+    const row = s as { family_id: string | null; plan: string };
+    if (row.family_id) planMap.set(row.family_id, row.plan);
+  }
 
   // Count persons per family
   const countMap = new Map<string, number>();
@@ -56,6 +67,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
     }) => ({
       ...f,
       memberCount: countMap.get(f.id) ?? 0,
+      plan: planMap.get(f.id) ?? "free",
     }),
   );
 
@@ -96,6 +108,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
               <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.name")}</th>
               <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.slug")}</th>
               <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.members")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("subscription.plan")}</th>
               <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.status")}</th>
               <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.template")}</th>
               <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.created")}</th>
@@ -105,7 +118,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
           <tbody className="divide-y divide-stone-100">
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-stone-400">
+                <td colSpan={8} className="px-4 py-8 text-center text-stone-400">
                   {t("families.empty")}
                 </td>
               </tr>
@@ -115,6 +128,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                 <td className="px-4 py-3 font-medium text-stone-800">{f.name}</td>
                 <td className="px-4 py-3 text-stone-500 font-mono text-xs">{f.slug}</td>
                 <td className="px-4 py-3 text-stone-700">{f.memberCount}</td>
+                <td className="px-4 py-3"><FamilyPlanActions familyId={f.id} plan={f.plan} /></td>
                 <td className="px-4 py-3">
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLORS[f.status] ?? "bg-stone-100 text-stone-700"}`}>
                     {t(`families.status.${f.status}`)}

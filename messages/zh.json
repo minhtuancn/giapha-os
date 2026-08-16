@@ -595,6 +595,7 @@
       },
       "loadError": "无法加载订阅信息。",
       "noSubscription": "没有有效订阅。",
+      "plan": "套餐",
       "plans": {
         "basic": "基础版",
         "enterprise": "企业版",

@@ -30,7 +30,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       { status: 401, headers: getCorsHeaders(req, "PATCH, OPTIONS") },
     );
   }
-  if (!["admin", "editor"].includes(auth.userRole ?? "")) {
+  if (!["owner", "admin", "editor"].includes(auth.userRole ?? "")) {
     return NextResponse.json(
       { error: "Forbidden" },
       { status: 403, headers: getCorsHeaders(req, "PATCH, OPTIONS") },

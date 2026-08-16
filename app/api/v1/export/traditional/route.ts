@@ -32,8 +32,8 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // Only admin and editor can export
-  if (!["admin", "editor"].includes(auth.userRole ?? "")) {
+  // Only owner/admin/editor can export (family owners are the top role)
+  if (!["owner", "admin", "editor"].includes(auth.userRole ?? "")) {
     return NextResponse.json(
       { error: "Forbidden" },
       { status: 403, headers: getCorsHeaders(req, "GET, OPTIONS") }

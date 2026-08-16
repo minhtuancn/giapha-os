@@ -139,7 +139,7 @@ export async function POST(
       },
     );
   }
-  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
   if (!isAdminLevel) {
     return NextResponse.json(
       { error: "Insufficient permissions", code: "FORBIDDEN" },
@@ -321,7 +321,7 @@ export async function DELETE(
       },
     );
   }
-  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
   if (!isAdminLevel) {
     return NextResponse.json(
       { error: "Insufficient permissions", code: "FORBIDDEN" },

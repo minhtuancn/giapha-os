@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
-  if (!["admin", "editor"].includes(auth.userRole ?? "")) {
+  if (!["owner", "admin", "editor"].includes(auth.userRole ?? "")) {
     return json({ error: "Forbidden" }, 403);
   }
   if (!auth.familyId) return json({ error: "No family context" }, 400);

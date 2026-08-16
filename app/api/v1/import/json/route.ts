@@ -389,7 +389,7 @@ export async function POST(req: NextRequest) {
       { status: 401, headers: getCorsHeaders(req, "POST, OPTIONS") },
     );
   }
-  if (!["admin", "editor"].includes(auth.userRole ?? "") || !auth.familyId) {
+  if (!["owner", "admin", "editor"].includes(auth.userRole ?? "") || !auth.familyId) {
     return NextResponse.json(
       { error: "Forbidden" },
       { status: 403, headers: getCorsHeaders(req, "POST, OPTIONS") },

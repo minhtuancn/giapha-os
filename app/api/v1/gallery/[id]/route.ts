@@ -68,7 +68,7 @@ export async function PATCH(
   }
 
   // Only admin/editor can update gallery metadata
-  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
   if (!isAdminLevel) {
     return NextResponse.json(
       { error: "Insufficient permissions", code: "FORBIDDEN" },

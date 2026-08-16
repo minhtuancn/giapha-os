@@ -95,7 +95,7 @@ export async function PATCH(
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -174,7 +174,7 @@ export async function DELETE(
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
-  const isAdminLevel = auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }

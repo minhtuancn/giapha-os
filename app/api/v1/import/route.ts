@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   if (!auth.valid) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: getCorsHeaders(request, "POST, OPTIONS") });
   }
-  if (!["admin", "editor"].includes(auth.userRole ?? "")) {
+  if (!["owner", "admin", "editor"].includes(auth.userRole ?? "")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: getCorsHeaders(request, "POST, OPTIONS") });
   }
 

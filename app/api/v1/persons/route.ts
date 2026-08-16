@@ -201,7 +201,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Only admin and editor can create persons
-  if (auth.userRole !== "admin" && auth.userRole !== "editor" && auth.profileRole !== "admin" && auth.profileRole !== "editor") {
+  if (auth.userRole !== "owner" && auth.userRole !== "admin" && auth.userRole !== "editor" && auth.profileRole !== "admin" && auth.profileRole !== "editor") {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 

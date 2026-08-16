@@ -1805,9 +1805,14 @@
     "exportRetry": "Đã xảy ra lỗi khi xuất dữ liệu. Vui lòng thử lại.",
     "exportSvgFailed": "Xuất SVG thất bại. Vui lòng thử lại.",
     "exporting": "Đang xuất...",
+    "heightMm": "Dài (mm)",
+    "landscape": "Ngang",
+    "pdfOptions": "Tùy chọn PDF",
+    "portrait": "Dọc",
     "saveBook": "Thông tin phả hệ (PDF)",
     "savePdf": "Lưu thành PDF",
-    "savePng": "Lưu thành Ảnh (PNG)"
+    "savePng": "Lưu thành Ảnh (PNG)",
+    "widthMm": "Rộng (mm)"
   },
   "families": {
     "create": {

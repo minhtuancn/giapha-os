@@ -43,15 +43,19 @@ export async function GET(req: NextRequest) {
   try {
     const rootId = req.nextUrl.searchParams.get("rootId");
     const branchId = req.nextUrl.searchParams.get("branchId") || undefined;
+    const size = (req.nextUrl.searchParams.get("size") || "a4") as "a4" | "a3" | "a2" | "a1" | "a0";
+    const orientation = (req.nextUrl.searchParams.get("orientation") || "portrait") as "portrait" | "landscape";
     let familyName = req.nextUrl.searchParams.get("familyName") || "";
+    let familySummary = "";
     const db = getDb(familyId);
 
-    // Resolve the family name from the DB when not passed explicitly
-    // (the client may not know it — this keeps the book cover accurate).
-    if (!familyName && familyId) {
-      const famRes = await db.from("families").select("name").eq("id", familyId).execute();
-      const famData = (famRes.data as { name?: string }[] | null) ?? [];
-      familyName = famData[0]?.name || "";
+    // Resolve the family name + summary from the DB when not passed
+    // explicitly (the client may not know them — keeps the cover accurate).
+    if (familyId) {
+      const famRes = await db.from("families").select("name, description").eq("id", familyId).execute();
+      const famData = (famRes.data as { name?: string; description?: string | null }[] | null) ?? [];
+      if (!familyName) familyName = famData[0]?.name || "";
+      familySummary = famData[0]?.description || "";
     }
     familyName ||= "Gia Phả Dòng Họ";
 
@@ -123,12 +127,24 @@ export async function GET(req: NextRequest) {
     const lines = renderTreeText(tree);
 
     // Generate PDF using jspdf
+    const PAPER_SIZES: Record<string, [number, number]> = {
+      a4: [210, 297],
+      a3: [297, 420],
+      a2: [420, 594],
+      a1: [594, 841],
+      a0: [841, 1189],
+    };
+    const base = PAPER_SIZES[size] ?? PAPER_SIZES.a4;
     const { default: jsPDF } = await import("jspdf");
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const doc = new jsPDF({
+      orientation,
+      unit: "mm",
+      format: [orientation === "landscape" ? base[1] : base[0], orientation === "landscape" ? base[0] : base[1]],
+    });
     registerPdfFonts(doc);
 
-    const pageW = 210;
-    const pageH = 297;
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
     const margin = 20;
     const contentW = pageW - margin * 2;
     let y = 0;
@@ -153,6 +169,23 @@ export async function GET(req: NextRequest) {
     doc.setTextColor(120, 90, 40);
     doc.text("SƠ ĐỒ GIA PHẢ", pageW / 2, 96, { align: "center" });
 
+    // Decorated summary of the clan (family description)
+    let statsY = 116;
+    if (familySummary) {
+      doc.setDrawColor(180, 140, 80);
+      doc.setLineWidth(0.3);
+      doc.line(pageW / 2 - 30, statsY, pageW / 2 + 30, statsY);
+      doc.setFontSize(10);
+      doc.setTextColor(110, 85, 45);
+      const summaryLines = doc.splitTextToSize(familySummary, contentW * 0.7);
+      let sy = statsY + 8;
+      for (const line of summaryLines.slice(0, 6)) {
+        doc.text(line, pageW / 2, sy, { align: "center" });
+        sy += 5.5;
+      }
+      statsY = sy + 10;
+    }
+
     doc.setFontSize(11);
     doc.setTextColor(80, 60, 30);
     const stats = [
@@ -162,7 +195,7 @@ export async function GET(req: NextRequest) {
       `Số gốc: ${tree.length}`,
     ];
     stats.forEach((line, i) => {
-      doc.text(line, pageW / 2, 140 + i * 10, { align: "center" });
+      doc.text(line, pageW / 2, statsY + i * 10, { align: "center" });
     });
 
     doc.setFontSize(10);

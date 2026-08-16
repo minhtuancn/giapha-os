@@ -1805,9 +1805,14 @@
     "exportRetry": "导出数据时发生错误。请重试。",
     "exportSvgFailed": "SVG 导出失败。请重试。",
     "exporting": "正在导出...",
+    "heightMm": "高 (mm)",
+    "landscape": "横向",
+    "pdfOptions": "PDF 选项",
+    "portrait": "纵向",
     "saveBook": "族谱信息（PDF）",
     "savePdf": "保存为 PDF",
-    "savePng": "保存为图片（PNG）"
+    "savePng": "保存为图片（PNG）",
+    "widthMm": "宽 (mm)"
   },
   "families": {
     "create": {

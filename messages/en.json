@@ -1805,9 +1805,14 @@
     "exportRetry": "An error occurred while exporting data. Please try again.",
     "exportSvgFailed": "SVG export failed. Please try again.",
     "exporting": "Exporting...",
+    "heightMm": "Height (mm)",
+    "landscape": "Landscape",
+    "pdfOptions": "PDF options",
+    "portrait": "Portrait",
     "saveBook": "Genealogy info (PDF)",
     "savePdf": "Save as PDF",
-    "savePng": "Save as image (PNG)"
+    "savePng": "Save as image (PNG)",
+    "widthMm": "Width (mm)"
   },
   "families": {
     "create": {

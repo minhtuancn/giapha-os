@@ -25,7 +25,22 @@ export default function ExportButton() {
   const [isExporting, setIsExporting] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pdfSize, setPdfSize] = useState<"a4" | "a3" | "a2" | "a1" | "a0" | "custom">("a4");
+  const [pdfOrientation, setPdfOrientation] = useState<"landscape" | "portrait">("landscape");
+  const [customW, setCustomW] = useState("1000");
+  const [customH, setCustomH] = useState("600");
+  const [showPdfOptions, setShowPdfOptions] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // Paper sizes in mm (portrait orientation: [width, height])
+  const PAPER_SIZES: Record<string, [number, number]> = {
+    a4: [210, 297],
+    a3: [297, 420],
+    a2: [420, 594],
+    a1: [594, 841],
+    a0: [841, 1189],
+    custom: [1000, 600],
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -99,6 +114,8 @@ export default function ExportButton() {
 
       const params = new URLSearchParams();
       if (branchId) params.set("branchId", branchId);
+      if (pdfSize !== "a4") params.set("size", pdfSize);
+      if (pdfOrientation !== "portrait") params.set("orientation", pdfOrientation);
       const qs = params.toString();
 
       const res = await fetch(
@@ -199,11 +216,19 @@ export default function ExportButton() {
         return;
       }
 
-      // PDF: tile the captured image across A4 landscape pages.
+      // PDF: tile the captured image across pages of the chosen paper size.
       const { default: jsPDF } = await import("jspdf");
-      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-      const pageW = doc.internal.pageSize.getWidth(); // 297mm
-      const pageH = doc.internal.pageSize.getHeight(); // 210mm
+      const customWmm = pdfSize === "custom" ? parseFloat(customW) || 1000 : 0;
+      const customHmm = pdfSize === "custom" ? parseFloat(customH) || 600 : 0;
+      const base = pdfSize === "custom" ? [customWmm, customHmm] : (PAPER_SIZES[pdfSize] ?? PAPER_SIZES.a4);
+      const isLandscape = pdfOrientation === "landscape";
+      const doc = new jsPDF({
+        orientation: pdfOrientation,
+        unit: "mm",
+        format: [isLandscape ? base[1] : base[0], isLandscape ? base[0] : base[1]],
+      });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
       const margin = 8;
 
       // 96 CSS px = 1 inch = 25.4 mm
@@ -385,6 +410,79 @@ export default function ExportButton() {
                 </span>
               )}
             </button>
+            {/* PDF options: paper size + orientation + custom size */}
+            <div className="px-2 py-2 border-b border-stone-100 dark:border-stone-700">
+              <button
+                type="button"
+                onClick={() => setShowPdfOptions((v) => !v)}
+                className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-stone-500 hover:text-stone-700"
+              >
+                <span>{t("pdfOptions")}</span>
+                <span>{pdfSize.toUpperCase()}{pdfOrientation === "landscape" ? " · ngang" : " · dọc"}</span>
+              </button>
+              {showPdfOptions && (
+                <div className="mt-2 space-y-2 px-2">
+                  <div className="flex gap-1.5">
+                    {(["a4", "a3", "a2", "a1", "a0", "custom"] as const).map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setPdfSize(s)}
+                        className={`rounded px-2 py-1 text-[11px] font-semibold ${
+                          pdfSize === s
+                            ? "bg-teal-600 text-white"
+                            : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                        }`}
+                      >
+                        {s.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPdfOrientation("landscape")}
+                      className={`flex-1 rounded px-2 py-1 text-[11px] font-semibold ${
+                        pdfOrientation === "landscape"
+                          ? "bg-teal-600 text-white"
+                          : "bg-stone-100 text-stone-600"
+                      }`}
+                    >
+                      {t("landscape")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPdfOrientation("portrait")}
+                      className={`flex-1 rounded px-2 py-1 text-[11px] font-semibold ${
+                        pdfOrientation === "portrait"
+                          ? "bg-teal-600 text-white"
+                          : "bg-stone-100 text-stone-600"
+                      }`}
+                    >
+                      {t("portrait")}
+                    </button>
+                  </div>
+                  {pdfSize === "custom" && (
+                    <div className="flex gap-2">
+                      <input
+                        type="number"
+                        value={customW}
+                        onChange={(e2) => setCustomW(e2.target.value)}
+                        placeholder={t("widthMm")}
+                        className="w-full rounded border border-stone-200 px-2 py-1 text-[11px]"
+                      />
+                      <input
+                        type="number"
+                        value={customH}
+                        onChange={(e2) => setCustomH(e2.target.value)}
+                        placeholder={t("heightMm")}
+                        className="w-full rounded border border-stone-200 px-2 py-1 text-[11px]"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="h-px bg-stone-100 mx-2" />
             <button
               onClick={handleExportJson}

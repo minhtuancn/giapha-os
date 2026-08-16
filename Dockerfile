@@ -89,7 +89,7 @@ ENV TESSERACT_LANG_PATH=/opt/tesseract/lang
 COPY --from=builder --chown=nextjs:nodejs /app/messages ./messages
 
 # Startup script: run Prisma schema sync then start server
-RUN npm install -g prisma@5.22.0 2>&1 | tail -3
+RUN npm install -g prisma@5.22.0 2>&1 | tail -3 &&     chmod -R a+rX /usr/local/lib/node_modules &&     chmod -R a+rX /usr/local/bin
 
 COPY <<"STARTUP" /app/startup.sh
 #!/bin/sh

@@ -30,19 +30,22 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
 
   const db = getDb();
 
-  // Fetch all branches for this family to get their IDs
+  // Fetch branches for this family so the tree can color/label per branch
   const { data: branches } = await db
     .from("branches")
-    .select("id")
+    .select("id, name, description, root_person_id, color, icon")
     .eq("family_id", family.id)
     .execute();
-  const branchIds = branches?.map((b) => b.id) ?? [];
 
-  // Fetch persons belonging to any of these branches, ordered by birth year
+  // Fetch all persons of this family, ordered by birth year.
+  // NOTE: persons are filtered by family_id, NOT by branch_id — a family
+  // can have members with no branch yet (branch_id NULL), and filtering by
+  // branch would silently drop them (empty tree when the family has no
+  // branches). The branch dimension is rendered per-person in the UI.
   const { data: persons, error: personsErr } = await db
     .from("persons")
     .select("*")
-    .in("branch_id", branchIds)
+    .eq("family_id", family.id)
     .order("birth_year", { ascending: true })
     .execute();
 
@@ -74,6 +77,7 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
       familyName={family.name}
       persons={persons ?? []}
       relationships={relationships ?? []}
+      branches={branches ?? []}
       defaultRootId={defaultRootId}
       canEdit={canEdit}
       user={user}

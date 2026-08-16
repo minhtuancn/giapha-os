@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { DashboardProvider } from "@/components/DashboardContext";
 import DashboardViews from "@/components/DashboardViews";
 import { UserProvider } from "@/components/UserProvider";
 import ViewToggle from "@/components/ViewToggle";
-import type { Person, Profile, Relationship } from "@/types";
+import type { Branch, Person, Profile, Relationship } from "@/types";
 
 interface Props {
   slug: string;
   familyName: string;
   persons: Person[];
   relationships: Relationship[];
+  branches?: Branch[];
   defaultRootId: string | null;
   canEdit: boolean;
   user: { id: string; email?: string } | null;
@@ -24,12 +26,25 @@ export default function DashboardTreeClient({
   familyName,
   persons,
   relationships,
+  branches = [],
   defaultRootId,
   canEdit,
   user,
   profile,
   view,
 }: Props) {
+  // Keep the client-side family scope in sync so apiClient calls from this
+  // page (add member, add relationship, branch ops) are scoped to this family.
+  useEffect(() => {
+    if (typeof window !== "undefined" && slug) {
+      try {
+        window.localStorage.setItem("current_family_id", slug);
+      } catch {
+        // storage unavailable — non-fatal
+      }
+    }
+  }, [slug]);
+
   return (
     <UserProvider user={user} profile={profile}>
       <DashboardProvider initialRootId={defaultRootId} initialView={view}>
@@ -53,6 +68,7 @@ export default function DashboardTreeClient({
           <DashboardViews
             persons={persons}
             relationships={relationships}
+            branches={branches}
             canEdit={canEdit}
           />
         </div>

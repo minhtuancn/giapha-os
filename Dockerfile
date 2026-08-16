@@ -89,7 +89,17 @@ ENV TESSERACT_LANG_PATH=/opt/tesseract/lang
 COPY --from=builder --chown=nextjs:nodejs /app/messages ./messages
 
 # Startup script: run Prisma schema sync then start server
-RUN npm install -g prisma@5.22.0 2>&1 | tail -3 &&     chmod -R a+rX /usr/local/lib/node_modules &&     chmod -R a+rX /usr/local/bin
+RUN npm install -g prisma@5.22.0 2>&1 | tail -3 && \
+    chmod -R a+rX /usr/local/lib/node_modules && \
+    chmod -R a+rX /usr/local/bin
+
+# sharp native binding for the runner's glibc (bookworm): the deps/builder
+# stages are Alpine (musl), so the standalone output bundles the musl sharp
+# binding, which cannot load here and breaks all image uploads. Install the
+# glibc variants pinned to the sharp version in the lockfile.
+RUN cd /app && npm install --no-save --ignore-scripts \
+      @img/sharp-linux-x64@0.34.5 @img/sharp-libvips-linux-x64@1.2.4 2>&1 | tail -2 && \
+    chmod -R a+rX /app/node_modules/@img
 
 COPY <<"STARTUP" /app/startup.sh
 #!/bin/sh

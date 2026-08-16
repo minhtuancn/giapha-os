@@ -94,8 +94,8 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-stone-50 border-b border-stone-200">
             <tr>
               <th className="px-4 py-3 text-left font-medium text-stone-600">{t("users.columns.nameEmail")}</th>

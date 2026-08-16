@@ -67,7 +67,7 @@ export function useJWT(): UseJWTReturn {
 
     try {
       const response = await apiClient.post('/api/v1/auth/refresh', {
-        refreshToken: refresh,
+        refresh_token: refresh,
       });
 
       if (response.error || !response.data) {
@@ -78,7 +78,9 @@ export function useJWT(): UseJWTReturn {
         return false;
       }
 
-      const { accessToken: newAccess, refreshToken: newRefresh } = response.data as { accessToken: string; refreshToken: string };
+      const data = response.data as Record<string, unknown>;
+      const newAccess = (data.access_token || data.accessToken) as string;
+      const newRefresh = (data.refresh_token || data.refreshToken || refresh) as string;
       setTokens(newAccess, newRefresh);
       setAccessToken(newAccess);
       setRefreshToken(newRefresh);

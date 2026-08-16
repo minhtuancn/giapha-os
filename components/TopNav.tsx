@@ -32,9 +32,10 @@ export default function TopNav({ user }: TopNavProps) {
     <header className="sticky top-0 z-40 bg-white/90 dark:bg-stone-900/90 backdrop-blur border-b border-stone-200 dark:border-stone-800 app-header no-export transition-all duration-300">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-4 sm:gap-3 sm:px-6 lg:px-8">
         <div className="min-w-0 flex items-center gap-4">
-          <Link href="/">
-            <BrandLogo variant={user ? "dashboard" : "public"} />
-          </Link>
+          {/* BrandLogo renders its own <Link href="/"> — wrapping it in another
+              Link here would nest <a> inside <a>, which is invalid HTML and
+              breaks hydration (React error #418) on every logged-in page. */}
+          <BrandLogo variant={user ? "dashboard" : "public"} />
           {user && (
             <div className="hidden sm:block">
               <FamilySelector />

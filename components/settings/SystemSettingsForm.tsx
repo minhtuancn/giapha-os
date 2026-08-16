@@ -83,7 +83,7 @@ export default function SystemSettingsForm({
             key={key}
             type="button"
             onClick={() => setActiveTab(key)}
-            className={`flex-1 min-w-[120px] px-3 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all ${
+            className={`flex-1 min-w-[100px] px-2.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all ${
               activeTab === key
                 ? 'bg-white dark:bg-stone-700 text-stone-900 dark:text-stone-100 shadow-sm'
                 : 'text-stone-500 hover:text-stone-700 dark:hover:text-stone-300'

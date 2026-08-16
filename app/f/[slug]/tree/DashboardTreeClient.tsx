@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { DashboardProvider } from "@/components/DashboardContext";
 import DashboardViews from "@/components/DashboardViews";
+import { UserProvider } from "@/components/UserProvider";
 import ViewToggle from "@/components/ViewToggle";
-import type { Person, Relationship } from "@/types";
+import type { Person, Profile, Relationship } from "@/types";
 
 interface Props {
   slug: string;
@@ -13,6 +14,8 @@ interface Props {
   relationships: Relationship[];
   defaultRootId: string | null;
   canEdit: boolean;
+  user: { id: string; email?: string } | null;
+  profile: Profile | null;
   view: "list" | "tree" | "mindmap" | "bubble";
 }
 
@@ -23,10 +26,13 @@ export default function DashboardTreeClient({
   relationships,
   defaultRootId,
   canEdit,
+  user,
+  profile,
   view,
 }: Props) {
   return (
-    <DashboardProvider initialRootId={defaultRootId} initialView={view}>
+    <UserProvider user={user} profile={profile}>
+      <DashboardProvider initialRootId={defaultRootId} initialView={view}>
       <main className="min-h-screen bg-stone-50 dark:bg-stone-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           {/* Family header with back link */}
@@ -50,7 +56,8 @@ export default function DashboardTreeClient({
             canEdit={canEdit}
           />
         </div>
-      </main>
-    </DashboardProvider>
+        </main>
+      </DashboardProvider>
+    </UserProvider>
   );
 }

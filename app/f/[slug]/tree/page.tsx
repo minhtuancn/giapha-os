@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
-import { getUser } from "@/utils/auth/queries";
+import { getProfile, getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import DashboardTreeClient from "./DashboardTreeClient";
 
@@ -14,6 +14,8 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
   const { view } = await searchParams;
   const user = await getUser();
   if (!user) redirect("/login");
+
+  const profile = await getProfile(user.id);
 
   const family = await getFamilyBySlug(slug);
   if (!family) redirect("/families");
@@ -74,6 +76,8 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
       relationships={relationships ?? []}
       defaultRootId={defaultRootId}
       canEdit={canEdit}
+      user={user}
+      profile={profile}
       view={typeof view === "string" ? (view as "list" | "tree" | "mindmap" | "bubble") : "mindmap"}
     />
   );

@@ -1064,6 +1064,7 @@
     "or": "or",
     "required": "Required",
     "success": "Success",
+    "switchFamily": "Switch family",
     "unknown": "Unknown",
     "warning": "Warning",
     "yes": "Yes"
@@ -1639,11 +1640,7 @@
     "visibilityMasked": "Masked — hide the end of the name (default)",
     "visibilityPrivate": "Private — hide completely from guests",
     "visibilityPublic": "Public — show full name",
-    "year": "Year",
-    "filters": "Filters",
-    "activeFilters": "{count, plural, =1 {# filter} other {# filters}}",
-    "hideFilters": "Hide filters",
-    "showFilters": "Show filters"
+    "year": "Year"
   },
   "dataManagement": {
     "allData": "All data",

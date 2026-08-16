@@ -78,13 +78,13 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
       <div className="flex items-center gap-3">
         <TreeEvergreen weight="duotone" className="size-6 text-green-600" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("families.title")}</h1>
-          <p className="text-sm text-stone-500 mt-0.5">{t("families.description")}</p>
+          <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("families.title")}</h1>
+          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">{t("families.description")}</p>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex gap-1 rounded-lg border border-stone-200 bg-stone-50 p-1 w-fit">
+      <div className="flex gap-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 p-1 w-fit">
         {STATUS_TABS.map((s) => (
           <a
             key={s}
@@ -101,18 +101,18 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-stone-50 border-b border-stone-200">
+          <thead className="bg-stone-50 dark:bg-stone-800 border-b border-stone-200 dark:border-stone-700">
             <tr>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.name")}</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.slug")}</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.members")}</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("subscription.plan")}</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.status")}</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.template")}</th>
-              <th className="px-4 py-3 text-left font-medium text-stone-600">{t("families.columns.created")}</th>
-              <th className="px-4 py-3 text-right font-medium text-stone-600">{t("families.columns.actions")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600 dark:text-stone-400">{t("families.columns.name")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600 dark:text-stone-400">{t("families.columns.slug")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600 dark:text-stone-400">{t("families.columns.members")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600 dark:text-stone-400">{t("subscription.plan")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600 dark:text-stone-400">{t("families.columns.status")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600 dark:text-stone-400">{t("families.columns.template")}</th>
+              <th className="px-4 py-3 text-left font-medium text-stone-600 dark:text-stone-400">{t("families.columns.created")}</th>
+              <th className="px-4 py-3 text-right font-medium text-stone-600 dark:text-stone-400">{t("families.columns.actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
@@ -124,8 +124,8 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
               </tr>
             )}
             {rows.map((f) => (
-              <tr key={f.id} className="hover:bg-stone-50 transition-colors">
-                <td className="px-4 py-3 font-medium text-stone-800">{f.name}</td>
+              <tr key={f.id} className="hover:bg-stone-50 dark:hover:bg-stone-700/50 transition-colors">
+                <td className="px-4 py-3 font-medium text-stone-800 dark:text-stone-100">{f.name}</td>
                 <td className="px-4 py-3 text-stone-500 font-mono text-xs">{f.slug}</td>
                 <td className="px-4 py-3 text-stone-700">{f.memberCount}</td>
                 <td className="px-4 py-3"><FamilyPlanActions familyId={f.id} plan={f.plan} /></td>

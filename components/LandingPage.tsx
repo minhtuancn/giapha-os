@@ -5,12 +5,17 @@ import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   CalendarDots,
+  FileText,
+  GitBranch,
   Globe,
   Images,
   MagnifyingGlass,
   ShieldCheck,
+  Translate,
   Tree,
+  UserCircle,
   UsersThree,
+  Note,
 } from "@phosphor-icons/react";
 import PricingTable, { StartFreeLabel } from "./PricingTable";
 import HeritageCalendar from "./home/HeritageCalendar";
@@ -26,6 +31,11 @@ const features = [
      { icon: Images, title: t("featureGalleryTitle"), description: t("featureGalleryDescription"), color: "text-teal-600", background: "bg-teal-50 dark:bg-teal-900/30" },
      { icon: MagnifyingGlass, title: t("featureSearchTitle"), description: t("featureSearchDescription"), color: "text-teal-600", background: "bg-teal-50 dark:bg-teal-900/30" },
      { icon: ShieldCheck, title: t("featureSharingTitle"), description: t("featureSharingDescription"), color: "text-teal-600", background: "bg-teal-50 dark:bg-teal-900/30" },
+     { icon: UserCircle, title: t("featurePersonalTitle"), description: t("featurePersonalDescription"), color: "text-amber-600", background: "bg-amber-50 dark:bg-amber-900/30" },
+     { icon: Note, title: t("featureSocialTitle"), description: t("featureSocialDescription"), color: "text-rose-600", background: "bg-rose-50 dark:bg-rose-900/30" },
+     { icon: GitBranch, title: t("featureBranchesTitle"), description: t("featureBranchesDescription"), color: "text-emerald-600", background: "bg-emerald-50 dark:bg-emerald-900/30" },
+     { icon: FileText, title: t("featureExportTitle"), description: t("featureExportDescription"), color: "text-sky-600", background: "bg-sky-50 dark:bg-sky-900/30" },
+     { icon: Translate, title: t("featureMultilangTitle"), description: t("featureMultilangDescription"), color: "text-purple-600", background: "bg-purple-50 dark:bg-purple-900/30" },
    ];
 
   const steps = [

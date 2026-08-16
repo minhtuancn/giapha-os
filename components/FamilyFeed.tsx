@@ -230,7 +230,7 @@ export default async function FamilyFeed({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <QuickLink href={`/f/${familySlug}/timeline`} icon={<GitCommit weight="duotone" className="size-4" />} label={t("timeline")} />
+          <QuickLink href="/dashboard/timeline" icon={<GitCommit weight="duotone" className="size-4" />} label={t("timeline")} />
           <QuickLink href={`/f/${familySlug}/events`} icon={<CalendarDots weight="duotone" className="size-4" />} label={t("events")} />
           <QuickLink href={`/f/${familySlug}/map`} icon={<MapPin weight="duotone" className="size-4" />} label={t("map")} />
           <QuickLink href={`/f/${familySlug}/dashboard`} icon={<BookOpen weight="duotone" className="size-4" />} label={t("familyHome")} />

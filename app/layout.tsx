@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: t("description"),
     applicationName: t("applicationName"),
-    manifest: "/site.webmanifest",
+    manifest: "/manifest.webmanifest",
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",

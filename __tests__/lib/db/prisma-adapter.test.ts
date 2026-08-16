@@ -120,6 +120,22 @@ describe("PrismaAdapter", () => {
     expect(result.error).toBeUndefined();
   });
 
+  test("select('*, family_id') treats * as select-all (no literal * field)", async () => {
+    const mockClient = { person: { findMany: jest.fn().mockResolvedValue([]) } };
+    const adapter = new PrismaAdapter(mockClient as any);
+    await adapter.from("persons").select("*, family_id").execute();
+    const arg = mockClient.person.findMany.mock.calls[0][0];
+    expect(arg.select).toBeUndefined();
+  });
+
+  test("select('*, relation(...)') does not pass a literal * to Prisma", async () => {
+    const mockClient = { person: { findMany: jest.fn().mockResolvedValue([]) } };
+    const adapter = new PrismaAdapter(mockClient as any);
+    await adapter.from("persons").select("*, author:profiles(id, role)").execute();
+    const arg = mockClient.person.findMany.mock.calls[0][0];
+    expect(arg.select).toBeUndefined();
+  });
+
   test("select with specific columns passes select to Prisma", async () => {
     mockPerson.findMany.mockResolvedValue([{ id: "1", full_name: "A" }]);
 

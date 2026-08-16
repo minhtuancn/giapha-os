@@ -158,13 +158,19 @@ function buildPrismaCondition(column: string, operator: string, rawValue: string
 // ---------------------------------------------------------------------------
 
 function parseSelect(columns: string): Record<string, true> | undefined {
-  if (!columns || columns.trim() === "*") return undefined;
+  if (!columns) return undefined;
   const result: Record<string, true> = {};
   for (const col of columns.split(",")) {
     const trimmed = col.trim();
-    if (trimmed) result[trimmed] = true;
+    if (!trimmed) continue;
+    // A bare "*" (optionally followed by PostgREST-style relation includes
+    // like "author:profiles(...)") means "select all base columns". Prisma
+    // has no literal "*" field, so fall back to selecting everything.
+    // Relation includes are not supported by this adapter.
+    if (trimmed === "*") return undefined;
+    result[trimmed] = true;
   }
-  return result;
+  return Object.keys(result).length ? result : undefined;
 }
 
 // ---------------------------------------------------------------------------

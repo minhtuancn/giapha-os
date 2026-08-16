@@ -61,6 +61,7 @@ model UserPreferences {
   user_id                String   @id @db.Uuid
   default_root_person_id String?  @db.Uuid
   default_branch_id      String?  @db.Uuid
+  default_family_id      String?  @db.Uuid
   tree_view_mode         String   @default("tree")
   kinship_region         String?  @map("kinship_region")
   updated_at             DateTime @default(now()) @db.Timestamptz
@@ -69,6 +70,7 @@ model UserPreferences {
   profile             Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
   default_root_person Person? @relation(fields: [default_root_person_id], references: [id], onDelete: SetNull)
   default_branch      Branch? @relation(fields: [default_branch_id], references: [id], onDelete: SetNull)
+  default_family      Family? @relation("default_family_preferences", fields: [default_family_id], references: [id], onDelete: SetNull)
 
   @@map("user_preferences")
 }
@@ -890,6 +892,8 @@ model Family {
   updated_at     DateTime  @default(now()) @db.Timestamptz
 
   members FamilyMember[]
+
+  default_preferences UserPreferences[] @relation("default_family_preferences")
 
   ai_config  AiConfig?
   ocr_config OcrConfig?

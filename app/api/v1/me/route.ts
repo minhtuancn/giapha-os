@@ -70,14 +70,47 @@ export async function PATCH(request: NextRequest) {
       if (key in body) updates[key] = body[key];
     }
 
-    if (Object.keys(updates).length === 0) {
-      return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
+    const db = getDb(familyId);
+
+    // Optional preferences update (e.g. default_family_id for the personal
+    // home page). Upsert the user_preferences row.
+    const prefs = (body?.preferences ?? {}) as Record<string, unknown>;
+    const prefsUpdates: Record<string, unknown> = {};
+    if ("default_family_id" in prefs) {
+      prefsUpdates.default_family_id = prefs.default_family_id as string | null;
+    }
+    if ("default_branch_id" in prefs) {
+      prefsUpdates.default_branch_id = prefs.default_branch_id as string | null;
+    }
+    if ("default_root_person_id" in prefs) {
+      prefsUpdates.default_root_person_id = prefs.default_root_person_id as string | null;
     }
 
-    const db = getDb(familyId);
-    const { error } = await db.from("profiles").update(updates).eq("id", auth.userId).execute();
-    if (error) {
-      return errorResponse(request, "Update failed", "DB_ERROR", 500);
+    if (Object.keys(updates).length > 0) {
+      const { error } = await db.from("profiles").update(updates).eq("id", auth.userId).execute();
+      if (error) {
+        return errorResponse(request, "Update failed", "DB_ERROR", 500);
+      }
+    }
+
+    if (Object.keys(prefsUpdates).length > 0) {
+      // Ensure a preferences row exists, then update it.
+      const { data: existing } = await db.from("user_preferences").select("user_id").eq("user_id", auth.userId).maybeSingle();
+      let prefError: unknown = null;
+      if (existing) {
+        const res = await db.from("user_preferences").update(prefsUpdates).eq("user_id", auth.userId).execute();
+        prefError = res.error;
+      } else {
+        const res = await db.from("user_preferences").insert([{ user_id: auth.userId, ...prefsUpdates }]).execute();
+        prefError = res.error;
+      }
+      if (prefError) {
+        return errorResponse(request, "Preferences update failed", "DB_ERROR", 500);
+      }
+    }
+
+    if (Object.keys(updates).length === 0 && Object.keys(prefsUpdates).length === 0) {
+      return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
     }
 
     return jsonResponse(request, { message: "Profile updated" });

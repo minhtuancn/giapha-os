@@ -1000,6 +1000,11 @@
     "tooManyFiles": "每次最多 10 张照片",
     "uploading": "上传中..."
   },
+  "branchFilter": {
+    "all": "全部",
+    "label": "分支",
+    "title": "按分支筛选 — 也适用于 PDF 导出"
+  },
   "branches": {
     "botTitle": "Telegram 机器人 — {name}",
     "color": "颜色",
@@ -1018,11 +1023,6 @@
     "telegramBotDescription": "为此支系配置 Telegram 机器人",
     "title": "支系管理",
     "updatedAt": "最后更新"
-  },
-  "branchFilter": {
-    "all": "全部",
-    "label": "分支",
-    "title": "按分支筛选 — 也适用于 PDF 导出"
   },
   "calendarTools": {
     "auspiciousHours": "吉时（{count} 时）",
@@ -1981,6 +1981,24 @@
     "retry": "重试",
     "title": "家族活动"
   },
+  "familyFeed": {
+    "today": "今天",
+    "upcomingEvents": "即将到来的活动（忌日、生日）",
+    "noEvents": "未来30天内没有活动",
+    "newestMembers": "最新成员",
+    "noMembers": "暂无成员",
+    "freshPhotos": "最近更新的照片",
+    "noPhotos": "暂无照片",
+    "graves": "墓地",
+    "noGraves": "暂无墓地记录",
+    "noCoords": "暂无坐标",
+    "inDays": "{days} 天",
+    "viewAll": "查看全部",
+    "timeline": "时间线",
+    "events": "活动",
+    "map": "墓地地图",
+    "familyHome": "家谱主页"
+  },
   "featureUi": {
     "characterCount": "{count} 个字符",
     "close": "关闭",
@@ -2769,6 +2787,20 @@
     "searchAriaLabel": "搜索成员",
     "searchPlaceholder": "搜索成员...",
     "tryAnotherName": "请尝试其他名字"
+  },
+  "personalHome": {
+    "title": "个人主页",
+    "greeting": "欢迎回来",
+    "myFamilies": "我的家谱",
+    "defaultBadge": "默认",
+    "setDefault": "设为默认",
+    "openFamily": "进入家谱",
+    "noFamilies": "您还没有加入任何家谱",
+    "createFamily": "创建新家谱",
+    "joinFamily": "使用邀请码加入",
+    "memberCount": "{count} 位成员",
+    "defaultFamilyFeed": "您的默认家谱",
+    "chooseFamilyHint": "选择默认家谱 — 下方动态将随您的选择显示。"
   },
   "preferences": {
     "allBranches": "— 查看所有支系 —",

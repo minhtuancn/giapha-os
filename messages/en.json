@@ -1000,6 +1000,11 @@
     "tooManyFiles": "Max 10 photos per upload",
     "uploading": "Uploading..."
   },
+  "branchFilter": {
+    "all": "All",
+    "label": "Branch",
+    "title": "Filter by branch — also applies to PDF export"
+  },
   "branches": {
     "botTitle": "Telegram bot — {name}",
     "color": "Color",
@@ -1018,11 +1023,6 @@
     "telegramBotDescription": "Configure the Telegram bot for this branch",
     "title": "Branch management",
     "updatedAt": "Last updated"
-  },
-  "branchFilter": {
-    "all": "All",
-    "label": "Branch",
-    "title": "Filter by branch — also applies to PDF export"
   },
   "calendarTools": {
     "auspiciousHours": "Auspicious hours ({count} hours)",
@@ -1981,6 +1981,24 @@
     "retry": "Try again",
     "title": "Family events"
   },
+  "familyFeed": {
+    "today": "Today",
+    "upcomingEvents": "Upcoming events (giỗ, birthdays)",
+    "noEvents": "No events in the next 30 days",
+    "newestMembers": "Newest members",
+    "noMembers": "No members yet",
+    "freshPhotos": "Recently updated photos",
+    "noPhotos": "No photos yet",
+    "graves": "Graves",
+    "noGraves": "No grave records yet",
+    "noCoords": "No coordinates",
+    "inDays": "{days} days",
+    "viewAll": "View all",
+    "timeline": "Timeline",
+    "events": "Events",
+    "map": "Cemetery map",
+    "familyHome": "Family home"
+  },
   "featureUi": {
     "characterCount": "{count} characters",
     "close": "Close",
@@ -2769,6 +2787,20 @@
     "searchAriaLabel": "Search members",
     "searchPlaceholder": "Search members...",
     "tryAnotherName": "Try a different name"
+  },
+  "personalHome": {
+    "title": "Personal page",
+    "greeting": "Welcome back",
+    "myFamilies": "My family trees",
+    "defaultBadge": "Default",
+    "setDefault": "Set as default",
+    "openFamily": "Open family",
+    "noFamilies": "You are not part of any family yet",
+    "createFamily": "Create a new family",
+    "joinFamily": "Join with an invite code",
+    "memberCount": "{count} members",
+    "defaultFamilyFeed": "Your default family",
+    "chooseFamilyHint": "Pick a default family — the feed below follows your selection."
   },
   "preferences": {
     "allBranches": "— View all branches —",

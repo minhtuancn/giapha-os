@@ -1000,6 +1000,11 @@
     "tooManyFiles": "Tối đa 10 ảnh mỗi lần",
     "uploading": "Đang tải lên..."
   },
+  "branchFilter": {
+    "all": "Toàn bộ",
+    "label": "Theo nhánh",
+    "title": "Lọc theo nhánh — áp dụng cho cả xuất PDF"
+  },
   "branches": {
     "botTitle": "Bot Telegram — {name}",
     "color": "Màu sắc",
@@ -1018,11 +1023,6 @@
     "telegramBotDescription": "Cấu hình bot Telegram cho chi/nhánh này",
     "title": "Quản lý Chi / Nhánh",
     "updatedAt": "Cập nhật lần cuối"
-  },
-  "branchFilter": {
-    "all": "Toàn bộ",
-    "label": "Theo nhánh",
-    "title": "Lọc theo nhánh — áp dụng cho cả xuất PDF"
   },
   "calendarTools": {
     "auspiciousHours": "Giờ hoàng đạo ({count} giờ)",
@@ -1981,6 +1981,24 @@
     "retry": "Thử lại",
     "title": "Sự kiện họ tộc"
   },
+  "familyFeed": {
+    "today": "Hôm nay",
+    "upcomingEvents": "Sự kiện sắp tới (giỗ, sinh nhật)",
+    "noEvents": "Chưa có sự kiện trong 30 ngày tới",
+    "newestMembers": "Thành viên mới nhất",
+    "noMembers": "Chưa có thành viên",
+    "freshPhotos": "Hình ảnh mới cập nhật",
+    "noPhotos": "Chưa có hình ảnh",
+    "graves": "Mộ phần",
+    "noGraves": "Chưa có thông tin mộ phần",
+    "noCoords": "Chưa có tọa độ",
+    "inDays": "{days} ngày",
+    "viewAll": "Xem tất cả",
+    "timeline": "Dòng thời gian",
+    "events": "Sự kiện",
+    "map": "Bản đồ mộ",
+    "familyHome": "Trang gia phả"
+  },
   "featureUi": {
     "characterCount": "{count} ký tự",
     "close": "Đóng",
@@ -2769,6 +2787,20 @@
     "searchAriaLabel": "Tìm thành viên",
     "searchPlaceholder": "Tìm thành viên...",
     "tryAnotherName": "Thử tìm với tên khác"
+  },
+  "personalHome": {
+    "title": "Trang cá nhân",
+    "greeting": "Chào mừng trở lại",
+    "myFamilies": "Gia phả của tôi",
+    "defaultBadge": "Mặc định",
+    "setDefault": "Đặt mặc định",
+    "openFamily": "Vào gia phả",
+    "noFamilies": "Bạn chưa tham gia gia phả nào",
+    "createFamily": "Tạo gia phả mới",
+    "joinFamily": "Tham gia bằng mã mời",
+    "memberCount": "{count} thành viên",
+    "defaultFamilyFeed": "Gia phả mặc định của bạn",
+    "chooseFamilyHint": "Chọn gia phả mặc định — feed dưới đây sẽ hiển thị theo gia phả bạn chọn."
   },
   "preferences": {
     "allBranches": "— Xem tất cả chi —",

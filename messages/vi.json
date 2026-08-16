@@ -346,6 +346,7 @@
       "rootPersonOptional": "Thành viên gốc (không bắt buộc)",
       "selectRootPerson": "Chọn thành viên gốc"
     },
+    "cancel": "Hủy",
     "common": {
       "actions": "Thao tác",
       "cancel": "Hủy",
@@ -388,6 +389,8 @@
       },
       "title": "Tổng quan quản trị"
     },
+    "delete": "Xóa",
+    "edit": "Sửa",
     "families": {
       "columns": {
         "actions": "Thao tác",
@@ -564,6 +567,7 @@
       "testSuccess": "Đã gửi email thử.",
       "title": "Cài đặt Resend"
     },
+    "save": "Lưu",
     "subscription": {
       "aiRequestsThisMonth": "Yêu cầu AI tháng này",
       "availablePlans": "Các gói có sẵn",
@@ -2114,12 +2118,14 @@
     "confirmDeleteRecord": "Xóa toàn bộ thông tin mộ phần? Thao tác không thể hoàn tác.",
     "createdAt": "Ngày tạo",
     "deathYear": "Mất: {year}",
+    "delete": "Xóa",
     "deleteEvent": "Xóa sự kiện",
     "deletePanorama": "Xóa ảnh 360°",
     "deletePhoto": "Xóa ảnh",
     "detailTitle": "Mộ phần: {name}",
     "detailTitleFallback": "Thông tin mộ phần",
     "detailedAddress": "Địa chỉ chi tiết",
+    "edit": "Sửa",
     "epitaph": "Lời minh chí (Epitaph)",
     "epitaphLabel": "Bia ký / Câu thơ tưởng nhớ",
     "epitaphPlaceholder": "Nhập câu thơ hoặc lời tưởng nhớ...",
@@ -3031,9 +3037,12 @@
     "all": "Tất cả",
     "allGenerations": "Tất cả thế hệ",
     "birth": "Sinh",
+    "birthYear": "Sinh năm",
     "clearFilters": "Xóa bộ lọc",
     "death": "Mất",
+    "deathYear": "Năm mất",
     "decade": "Thập niên {decade}",
+    "description": "Lịch sử gia tộc theo trình tự thời gian",
     "event": "Sự kiện",
     "eventCount": "{count} sự kiện",
     "eventType": "Loại sự kiện",
@@ -3042,8 +3051,11 @@
     "loading": "Đang tải...",
     "marriage": "Hôn nhân",
     "noEvents": "Không tìm thấy sự kiện nào.",
+    "recentActivity": "Hoạt động gần đây",
+    "retry": "Thử lại",
     "search": "Tìm kiếm",
-    "searchPlaceholder": "Tên thành viên..."
+    "searchPlaceholder": "Tên thành viên...",
+    "title": "Dòng thời gian"
   },
   "tree": {
     "collapse": "Thu gọn",

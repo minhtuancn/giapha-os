@@ -346,6 +346,7 @@
       "rootPersonOptional": "Root member (optional)",
       "selectRootPerson": "Select a root member"
     },
+    "cancel": "Cancel",
     "common": {
       "actions": "Actions",
       "cancel": "Cancel",
@@ -388,6 +389,8 @@
       },
       "title": "Administrator dashboard"
     },
+    "delete": "Delete",
+    "edit": "Edit",
     "families": {
       "columns": {
         "actions": "Actions",
@@ -564,6 +567,7 @@
       "testSuccess": "Test email sent successfully.",
       "title": "Email settings"
     },
+    "save": "Save",
     "subscription": {
       "aiRequestsThisMonth": "AI requests this month",
       "availablePlans": "Available plans",
@@ -2114,12 +2118,14 @@
     "confirmDeleteRecord": "Delete all grave information? This cannot be undone.",
     "createdAt": "Created at",
     "deathYear": "Died: {year}",
+    "delete": "Delete",
     "deleteEvent": "Delete event",
     "deletePanorama": "Delete 360° photo",
     "deletePhoto": "Delete photo",
     "detailTitle": "Grave: {name}",
     "detailTitleFallback": "Grave information",
     "detailedAddress": "Detailed address",
+    "edit": "Edit",
     "epitaph": "Epitaph",
     "epitaphLabel": "Epitaph / memorial verse",
     "epitaphPlaceholder": "Enter a verse or memorial message...",
@@ -3031,9 +3037,12 @@
     "all": "All",
     "allGenerations": "All generations",
     "birth": "Birth",
+    "birthYear": "Born",
     "clearFilters": "Clear filters",
     "death": "Death",
+    "deathYear": "Died",
     "decade": "{decade}s",
+    "description": "Family history in chronological order",
     "event": "Event",
     "eventCount": "{count} events",
     "eventType": "Event type",
@@ -3042,8 +3051,11 @@
     "loading": "Loading...",
     "marriage": "Marriage",
     "noEvents": "No events found.",
+    "recentActivity": "Recent activity",
+    "retry": "Retry",
     "search": "Search",
-    "searchPlaceholder": "Member name..."
+    "searchPlaceholder": "Member name...",
+    "title": "Timeline"
   },
   "tree": {
     "collapse": "Collapse",

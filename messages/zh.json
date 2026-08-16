@@ -346,6 +346,7 @@
       "rootPersonOptional": "始祖（可选）",
       "selectRootPerson": "选择始祖"
     },
+    "cancel": "取消",
     "common": {
       "actions": "操作",
       "cancel": "取消",
@@ -388,6 +389,8 @@
       },
       "title": "管理仪表盘"
     },
+    "delete": "删除",
+    "edit": "编辑",
     "families": {
       "columns": {
         "actions": "操作",
@@ -564,6 +567,7 @@
       "testSuccess": "测试邮件已发送至 {email}。",
       "title": "Resend 邮件设置"
     },
+    "save": "保存",
     "subscription": {
       "aiRequestsThisMonth": "本月 AI 请求",
       "availablePlans": "可选套餐",
@@ -2114,12 +2118,14 @@
     "confirmDeleteRecord": "删除所有墓地信息？此操作无法撤销。",
     "createdAt": "创建时间",
     "deathYear": "逝世：{year}",
+    "delete": "删除",
     "deleteEvent": "删除事件",
     "deletePanorama": "删除 360° 照片",
     "deletePhoto": "删除照片",
     "detailTitle": "墓地：{name}",
     "detailTitleFallback": "墓地信息",
     "detailedAddress": "详细地址",
+    "edit": "编辑",
     "epitaph": "墓志铭",
     "epitaphLabel": "墓志铭 / 纪念诗",
     "epitaphPlaceholder": "输入诗句或纪念留言...",
@@ -3031,9 +3037,12 @@
     "all": "全部",
     "allGenerations": "全部世代",
     "birth": "出生",
+    "birthYear": "生于",
     "clearFilters": "清除筛选",
     "death": "逝世",
+    "deathYear": "卒于",
     "decade": "{decade}年代",
+    "description": "按时间顺序展示家族历史",
     "event": "事件",
     "eventCount": "{count}个事件",
     "eventType": "事件类型",
@@ -3042,8 +3051,11 @@
     "loading": "加载中...",
     "marriage": "婚姻",
     "noEvents": "未找到任何事件。",
+    "recentActivity": "近期动态",
+    "retry": "重试",
     "search": "搜索",
-    "searchPlaceholder": "族员姓名..."
+    "searchPlaceholder": "族员姓名...",
+    "title": "时间线"
   },
   "tree": {
     "collapse": "收起",

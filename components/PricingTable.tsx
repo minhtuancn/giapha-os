@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CheckCircle, X } from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
+import UpgradeProButton from "@/components/UpgradeProButton";
 
 export function StartFreeLabel() {
   const t = useTranslations("pricing");
@@ -93,12 +94,7 @@ function PricingTable() {
           ))}
         </ul>
 
-        <button
-          disabled
-          className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-stone-200 dark:bg-stone-700 text-stone-400 dark:text-stone-500 font-semibold text-sm cursor-not-allowed"
-        >
-          {t("comingSoon")}
-        </button>
+        <UpgradeProButton className="mt-6 bg-amber-500 hover:bg-amber-600 text-white" />
       </div>
     </div>
   );

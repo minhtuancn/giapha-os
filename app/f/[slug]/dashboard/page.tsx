@@ -19,6 +19,8 @@ import {
 import { getTranslations } from "next-intl/server";
 import { FamilyMemberRole } from "@/types";
 import AssignSelfToFamily from "@/components/AssignSelfToFamily";
+import PlanBanner from "@/components/PlanBanner";
+import { getPlanTier } from "@/lib/plan";
 
 import { FamilyStatsRow } from "@/components/families/dashboard/FamilyStatsRow";
 import { QuickToolsPanel } from "@/components/families/dashboard/QuickToolsPanel";
@@ -76,6 +78,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
 
   // Calculate stats
   const totalMembers = persons.length;
+  const planTier = await getPlanTier(family.id);
   const maleCount = persons.filter((p) => p.gender === "male").length;
   const femaleCount = persons.filter((p) => p.gender === "female").length;
   const deceasedCount = persons.filter((p) => Boolean(p.is_deceased)).length;
@@ -189,6 +192,8 @@ export default async function FamilyDashboardPage({ params }: Props) {
             </div>
           </div>
         </div>
+
+        <PlanBanner tier={planTier} memberCount={totalMembers} memberMax={50} familyId={family.id} />
 
         {/* Self-assignment card — link the signed-in account to a member */}
         <div className="fade-in stagger-1 mb-6">

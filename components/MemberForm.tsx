@@ -1,4 +1,5 @@
 "use client";
+import UpgradeProButton from "@/components/UpgradeProButton";
 
 import { logAudit } from "@/utils/auditLog";
 import RichNoteEditor from "@/components/RichNoteEditor";
@@ -77,6 +78,7 @@ export default function MemberForm({
   const _storage = getClientStorage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [planLimit, setPlanLimit] = useState(false);
   const isMobile = useMediaQuery("(max-width: 767px)");
 
   // ── Family scoping ─────────────────────────────────────────────────────────
@@ -288,6 +290,7 @@ export default function MemberForm({
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setPlanLimit(false);
 
     // Validation
     const isValidDate = (
@@ -498,7 +501,11 @@ export default function MemberForm({
       }
     } catch (err) {
       console.error("Error saving member:", err);
-      setError((err as Error).message || "Failed to save member");
+      const e = err as { code?: string; message?: string };
+      setPlanLimit(
+        e?.code === "PLAN_LIMIT" || (e?.message || "").includes("Member limit reached"),
+      );
+      setError(e?.message || "Failed to save member");
     } finally {
       setLoading(false);
     }
@@ -1059,6 +1066,8 @@ export default function MemberForm({
                     {t("lunarLeapMonth")}
                   </label>
                 </motion.div>
+
+
               )}
             </AnimatePresence>
           </div>
@@ -1512,6 +1521,25 @@ export default function MemberForm({
           >
             <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
             <p>{error}</p>
+          </motion.div>
+        )}
+
+        {planLimit && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            className="rounded-xl border border-amber-200 dark:border-amber-700/50 bg-gradient-to-r from-amber-50 to-teal-50 dark:from-amber-900/20 dark:to-teal-900/20 p-4 mt-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+          >
+            <div>
+              <p className="font-semibold text-sm text-stone-800 dark:text-stone-100">
+                Đã đạt giới hạn thành viên của gói miễn phí (50 thành viên)
+              </p>
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                Nâng cấp Pro để thêm thành viên không giới hạn + xuất PDF, thư viện ảnh, AI chat.
+              </p>
+            </div>
+            <UpgradeProButton compact className="bg-amber-500 hover:bg-amber-600 text-white shrink-0" />
           </motion.div>
         )}
       </AnimatePresence>

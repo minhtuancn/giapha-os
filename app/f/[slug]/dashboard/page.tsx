@@ -140,7 +140,19 @@ export default async function FamilyDashboardPage({ params }: Props) {
   // Compute Upcoming Events (< 30 days)
   const allEvents = computeEvents(persons, customEvents);
   if (process.env.NODE_ENV === "production" && allEvents.length === 0) {
-    console.error("[EVENTS-DEBUG] family=", family.id, "slug=", slug, "persons=", persons.length, "deceased=", persons.filter((p) => p.is_deceased).length, "lunarDeath=", persons.filter((p) => p.lunar_death_month && p.lunar_death_day).length);
+    let lunarTest = "unknown";
+    try {
+      const lunarMod = await import("lunar-javascript");
+      const S = lunarMod.Solar as any;
+      const L = lunarMod.Lunar as any;
+      const s = S.fromYmd(2026, 8, 18);
+      const ll = L.fromYmd(2026, 7, 9);
+      lunarTest = "OK lunar " + ll.getSolar().getDay() + "/" + ll.getSolar().getMonth() + " solarToday=" + s.getLunar().getDay();
+    } catch (e) {
+      lunarTest = "ERR " + (e as Error)?.message?.slice(0, 80);
+    }
+    const gioPerson = persons.find((p) => p.lunar_death_month && p.lunar_death_day);
+    console.error("[EVENTS-DEBUG] lunarTest=" + lunarTest + " gioPerson=" + JSON.stringify(gioPerson ? { id: gioPerson.id, death_m: gioPerson.death_month, death_d: gioPerson.death_day, lunar_m: gioPerson.lunar_death_month, lunar_d: gioPerson.lunar_death_day, leap: gioPerson.lunar_death_is_leap_month } : null));
   }
   const upcomingEvents = allEvents
     .filter((e) => e.daysUntil >= 0 && e.daysUntil <= 30)

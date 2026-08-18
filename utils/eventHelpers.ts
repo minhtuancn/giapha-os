@@ -271,9 +271,6 @@ export async function computeEventsAsync(
   };
   const solar = mod.Solar ?? mod.default?.Solar;
   const lunar = mod.Lunar ?? mod.default?.Lunar;
-  if (process.env.NODE_ENV === "production") {
-    console.error("[LUNAR-ASYNC] solar=" + typeof solar + " lunar=" + typeof lunar + " modKeys=" + Object.keys(mod as object).slice(0, 5).join(","));
-  }
   return computeEventsWithLunar(persons, customEvents, graveRecords, graveSettings, {
     solar: solar as typeof Solar,
     lunar: lunar as typeof Lunar,
@@ -314,9 +311,6 @@ export function computeEventsWithLunar(
       });
     }
     if (p.is_deceased && p.death_month && p.death_day) {
-      if (process.env.NODE_ENV === "production") {
-        console.error("[GIO-DEBUG] " + p.full_name + " isDec=" + p.is_deceased + " d=" + p.death_month + "/" + p.death_day + " l=" + p.lunar_death_month + "/" + p.lunar_death_day + " leap=" + p.lunar_death_is_leap_month + " solarT=" + typeof solar + " lunarT=" + typeof lunar);
-      }
       try {
         let lunarMonth: number;
         let lunarDay: number;
@@ -332,9 +326,6 @@ export function computeEventsWithLunar(
           lunarMonth = Math.abs(lunarDate.getMonth());
           lunarDay = lunarDate.getDay();
           next = nextSolarForLunarWith(lunarMonth, lunarDay, today, false, solar, lunar);
-        }
-        if (process.env.NODE_ENV === "production") {
-          console.error("[GIO-DEBUG] " + p.full_name + " next=" + (next ? next.toISOString() : "NULL"));
         }
         if (!next) continue;
         const daysUntil = Math.round((next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));

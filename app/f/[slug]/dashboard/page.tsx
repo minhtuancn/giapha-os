@@ -62,7 +62,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
     db
       .from("persons")
       .select(
-        "id, full_name, gender, is_deceased, birth_year, birth_month, birth_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, generation, avatar_url, created_at, updated_at"
+        "id, full_name, gender, is_deceased, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, generation, avatar_url, created_at, updated_at"
       )
       .eq("family_id", family.id)
       .execute(),
@@ -146,9 +146,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
     const SolarCtor = lunarMod.Solar ?? lunarMod.default?.Solar;
     const LunarCtor = lunarMod.Lunar ?? lunarMod.default?.Lunar;
     if (SolarCtor && LunarCtor) {
-      console.error("[GIO2] solar+lunar OK, checking " + persons.length + " persons, matches=" + persons.filter((p) => p.is_deceased && p.death_month && p.death_day && p.lunar_death_month && p.lunar_death_day).length);
-      const cand = persons.find((p) => p.lunar_death_month && p.lunar_death_day);
-      console.error("[GIO3] cand=" + JSON.stringify(cand ? { id: cand.id, name: cand.full_name, is_dec: cand.is_deceased, d_m: cand.death_month, d_d: cand.death_day, l_m: cand.lunar_death_month, l_d: cand.lunar_death_day, type: typeof cand.is_deceased } : null));
+
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       for (const p of persons) {
@@ -166,7 +164,6 @@ export default async function FamilyDashboardPage({ params }: Props) {
               } catch { /* try next lunar year */ }
             }
             if (next) {
-              console.error("[GIO2] next for " + p.full_name + ": " + next.toISOString());
               const daysUntil = Math.round((next.getTime() - today.getTime()) / 86400000);
               allEvents.push({
                 personId: p.id,

@@ -1406,7 +1406,8 @@
       "fengShui": "Phong Thủy",
       "gallery": "Thư viện",
       "preferences": "Tùy chọn cá nhân",
-      "superAdmin": "Quản trị cấp cao"
+      "superAdmin": "Quản trị cấp cao",
+      "tools": "Công cụ"
     },
     "hideFilters": "Ẩn bộ lọc",
     "horizontalNames": "Hiển thị tên ngang",
@@ -2776,7 +2777,9 @@
     "superAdminPortal": "Trung tâm quản trị",
     "manageFamilies": "Quản lý gia phả",
     "manageSubscriptions": "Gói & Thanh toán",
-    "manageUsers": "Quản lý người dùng"
+    "manageUsers": "Quản lý người dùng",
+    "genealogy": "Gia phả",
+    "tools": "Công cụ"
   },
   "notifications": {
     "add": "Thêm",

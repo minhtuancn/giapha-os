@@ -1406,7 +1406,8 @@
       "fengShui": "风水",
       "gallery": "相册",
       "preferences": "个人偏好",
-      "superAdmin": "超级管理员"
+      "superAdmin": "超级管理员",
+      "tools": "工具"
     },
     "hideFilters": "隐藏筛选",
     "horizontalNames": "横向显示姓名",
@@ -2776,7 +2777,9 @@
     "superAdminPortal": "管理中心",
     "manageFamilies": "管理家谱",
     "manageSubscriptions": "套餐与账单",
-    "manageUsers": "管理用户"
+    "manageUsers": "管理用户",
+    "genealogy": "家谱",
+    "tools": "工具"
   },
   "notifications": {
     "add": "添加",

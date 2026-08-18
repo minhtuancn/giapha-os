@@ -1406,7 +1406,8 @@
       "fengShui": "Feng shui",
       "gallery": "Gallery",
       "preferences": "Personal preferences",
-      "superAdmin": "Super administrator"
+      "superAdmin": "Super administrator",
+      "tools": "Tools"
     },
     "hideFilters": "Hide filters",
     "horizontalNames": "Show horizontal names",
@@ -2776,7 +2777,9 @@
     "superAdminPortal": "Admin Center",
     "manageFamilies": "Manage Families",
     "manageSubscriptions": "Plans & Billing",
-    "manageUsers": "Manage Users"
+    "manageUsers": "Manage Users",
+    "genealogy": "Genealogy",
+    "tools": "Tools"
   },
   "notifications": {
     "add": "Add",

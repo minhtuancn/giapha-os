@@ -129,6 +129,9 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
             </div>
 
             <div className="py-1">
+              <div className="px-4 pt-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
+                {t("nav.genealogy")}
+              </div>
               <Link
                 href="/dashboard"
                 onClick={() => closeMenu()}
@@ -179,6 +182,11 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
                 {dashboardT("headerMenu.gallery")}
               </Link>
 
+              <div className="mx-4 my-1 border-t border-stone-100 dark:border-stone-700 pt-1">
+                <p className="px-1 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
+                  {dashboardT("headerMenu.tools")}
+                </p>
+              </div>
               <Link
                 href="/dashboard/tuvi"
                 onClick={() => closeMenu()}
@@ -211,6 +219,11 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
 
 
 
+              <div className="mx-4 my-1 border-t border-stone-100 dark:border-stone-700 pt-1">
+                <p className="px-1 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
+                  {t("nav.settings")}
+                </p>
+              </div>
               {isAdmin && (
                 <Link
                   href="/dashboard/history"

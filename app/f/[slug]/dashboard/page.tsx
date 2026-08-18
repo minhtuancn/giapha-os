@@ -146,6 +146,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
     const SolarCtor = lunarMod.Solar ?? lunarMod.default?.Solar;
     const LunarCtor = lunarMod.Lunar ?? lunarMod.default?.Lunar;
     if (SolarCtor && LunarCtor) {
+      console.error("[GIO2] solar+lunar OK, checking " + persons.length + " persons, matches=" + persons.filter((p) => p.is_deceased && p.death_month && p.death_day && p.lunar_death_month && p.lunar_death_day).length);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       for (const p of persons) {
@@ -163,6 +164,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
               } catch { /* try next lunar year */ }
             }
             if (next) {
+              console.error("[GIO2] next for " + p.full_name + ": " + next.toISOString());
               const daysUntil = Math.round((next.getTime() - today.getTime()) / 86400000);
               allEvents.push({
                 personId: p.id,

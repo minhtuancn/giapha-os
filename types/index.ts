@@ -30,6 +30,10 @@ export interface Family {
   max_members?: number | null
   archived_at?: string | null
   deleted_at?: string | null
+  kinship_region?: string | null
+  gio_to_lunar_month?: number | null
+  gio_to_lunar_day?: number | null
+  gio_to_name?: string | null
   created_at: string
   updated_at: string
 }

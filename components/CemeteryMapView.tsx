@@ -66,7 +66,7 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
     : [21.0285, 105.8542]; // Hanoi default
 
   return (
-    <MapContainer
+    <div className="relative z-0 overflow-hidden rounded-xl"><MapContainer
       center={center}
       zoom={13}
       style={{ height: "100%", width: "100%", borderRadius: "12px" }}
@@ -111,6 +111,6 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
           </Popup>
         </Marker>
       ))}
-    </MapContainer>
+    </MapContainer></div>
   );
 }

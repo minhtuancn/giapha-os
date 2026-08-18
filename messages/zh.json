@@ -1041,6 +1041,7 @@
     "firstZodiac": "生肖 1",
     "fiveElementsDesc": "五行（金木水火土）相生相克。按出生年查询五行、吉祥色、吉向、幸运数字。",
     "fiveElementsSection": "五行相生 / 相克",
+    "hoangDaoHours": "吉时",
     "inauspiciousHours": "凶时（{count} 时）",
     "lookup": "查询",
     "secondBirthYear": "出生年份 2",

@@ -10,7 +10,8 @@ import DashboardOverflowMenu from "@/components/DashboardOverflowMenu";
 import FamilySelector from "@/components/FamilySelector";
 import AIChatModal from "@/components/AIChatModal";
 import { useTranslations } from "next-intl";
-import { SignIn, Info } from "@phosphor-icons/react";
+import { SignIn, Info, ShieldCheck } from "@phosphor-icons/react";
+import { useUser } from "./UserProvider";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -20,6 +21,7 @@ interface TopNavProps {
 
 export default function TopNav({ user }: TopNavProps) {
   const pathname = usePathname();
+  const { isSuperAdmin } = useUser();
   const tAuth = useTranslations("auth");
   const _tNav = useTranslations("nav");
   const [aiChatOpen, setAiChatOpen] = useState(false);
@@ -50,11 +52,29 @@ export default function TopNav({ user }: TopNavProps) {
               <div className="hidden min-w-0 items-center gap-1 lg:flex lg:gap-2">
                 <GlobalSearch />
                 <AdvancedSearch />
+                {isSuperAdmin && (
+                  <Link
+                    href="/admin"
+                    title="Trung tâm quản trị"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-amber-600 transition-colors hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-900/20"
+                  >
+                    <ShieldCheck weight="duotone" className="size-5" />
+                  </Link>
+                )}
               </div>
               <DashboardOverflowMenu>
                 <div className="mb-2 px-3 sm:hidden">
                   <FamilySelector />
                 </div>
+                {isSuperAdmin && (
+                  <Link
+                    href="/admin"
+                    className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-900/20"
+                  >
+                    <ShieldCheck weight="duotone" className="size-5 shrink-0" />
+                    Trung tâm quản trị
+                  </Link>
+                )}
                 <GlobalSearch />
                 <AdvancedSearch />
               </DashboardOverflowMenu>

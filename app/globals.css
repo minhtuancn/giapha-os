@@ -229,3 +229,8 @@ button, a, select { cursor: pointer; }
   border: none !important;
   box-shadow: none !important;
 }
+
+/* Contain Leaflet z-index so maps never cover app header/modals */
+.leaflet-container { z-index: 0; }
+.leaflet-pane, .leaflet-top, .leaflet-bottom { z-index: 400 !important; }
+.leaflet-popup { z-index: 500 !important; }

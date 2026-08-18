@@ -64,6 +64,9 @@ model UserPreferences {
   default_family_id      String?  @db.Uuid
   tree_view_mode         String   @default("tree")
   kinship_region         String?  @map("kinship_region")
+  gio_to_lunar_month     Int?     @map("gio_to_lunar_month") @db.SmallInt
+  gio_to_lunar_day       Int?     @map("gio_to_lunar_day") @db.SmallInt
+  gio_to_name            String?  @map("gio_to_name")
   updated_at             DateTime @default(now()) @db.Timestamptz
 
   // Relations

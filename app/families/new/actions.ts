@@ -12,6 +12,10 @@ export interface CreateFamilyInput {
   name: string
   slug: string
   description?: string
+  /** Clan ancestor death anniversary (giỗ tổ) — lunar month/day. Defaults to 12th of 1st lunar month (12 Tết). */
+  gioToLunarMonth?: number
+  gioToLunarDay?: number
+  gioToName?: string
 }
 
 export async function checkSlugAvailable(slug: string): Promise<boolean> {
@@ -54,6 +58,11 @@ export async function createFamily(
   const slugFree = existingSlug === null
   if (!slugFree) return { error: 'Địa chỉ URL này đã được sử dụng, vui lòng chọn tên khác' }
 
+  // Giỗ tổ (clan ancestor day) — default 12th of 1st lunar month (12 Tết)
+  const gioToMonth = input.gioToLunarMonth ?? 1
+  const gioToDay = input.gioToLunarDay ?? 12
+  const gioToName = (input.gioToName?.trim() || 'Giỗ tổ dòng họ')
+
   // Create the family record
   const { data: family, error: familyError } = await db
     .from('families')
@@ -65,6 +74,9 @@ export async function createFamily(
       is_public: false,
       is_template: false,
       status: 'active',
+      gio_to_lunar_month: gioToMonth,
+      gio_to_lunar_day: gioToDay,
+      gio_to_name: gioToName,
     })
     .select('id, slug')
     .single()

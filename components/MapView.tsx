@@ -98,10 +98,11 @@ export default function MapView({ persons }: MapViewProps) {
   const defaultCenter: [number, number] = [16.047079, 108.20623];
 
   return (
+    <div className="relative z-0 overflow-hidden rounded-xl border border-stone-200 dark:border-stone-700">
     <MapContainer
       center={defaultCenter}
       zoom={6}
-      className="h-[calc(100vh-200px)] w-full rounded-xl"
+      className="h-[520px] w-full"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -125,5 +126,6 @@ export default function MapView({ persons }: MapViewProps) {
         );
       })}
     </MapContainer>
+    </div>
   );
 }

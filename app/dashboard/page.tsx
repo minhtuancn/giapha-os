@@ -198,20 +198,20 @@ export default async function PersonalHomePage() {
 
   return (
     <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-8">
+      <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-amber-600">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <p className="text-xs sm:text-sm font-medium text-amber-600">
               {t("greeting")}
             </p>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100 break-words">
               {t("title")}
             </h1>
           </div>
           <Link
             href="/families"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 transition-colors w-full sm:w-auto"
           >
             <UsersThree weight="duotone" className="size-4" />
             {t("myFamilies")}
@@ -261,7 +261,7 @@ export default async function PersonalHomePage() {
               {families.map((fam) => (
                 <div
                   key={fam.id}
-                  className="group rounded-2xl border border-stone-200/70 dark:border-stone-700/70 bg-white dark:bg-stone-800 p-5 shadow-sm hover:border-amber-400 hover:shadow-md transition-all"
+                  className="group rounded-2xl border border-stone-200/70 dark:border-stone-700/70 bg-white dark:bg-stone-800 p-4 sm:p-5 shadow-sm hover:border-amber-400 hover:shadow-md transition-all"
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <h3 className="font-bold text-stone-800 dark:text-stone-100 leading-snug">
@@ -272,7 +272,7 @@ export default async function PersonalHomePage() {
                       isDefault={fam.id === defaultFamily?.id}
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 mt-2 mb-3">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-2 mb-3">
                     <span
                       className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${ROLE_BADGE[fam.my_role] ?? ROLE_BADGE.member}`}
                     >

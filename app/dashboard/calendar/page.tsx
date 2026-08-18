@@ -1,3 +1,4 @@
+import MonthlyLunarCalendar from '@/components/calendar/MonthlyLunarCalendar'
 import GioHoangDao from '@/components/calendar/GioHoangDao'
 import NgayTotCalendar from '@/components/calendar/NgayTotCalendar'
 import TuoiHopPanel from '@/components/calendar/TuoiHopPanel'
@@ -5,7 +6,7 @@ import NguHanhPanel from '@/components/calendar/NguHanhPanel'
 import ToolPageHeader from '@/components/tools/ToolPageHeader'
 import ToolCard from '@/components/tools/ToolCard'
 import { getTranslations } from 'next-intl/server'
-import { ClockClockwise, CalendarCheck, HandsPraying, Leaf } from '@phosphor-icons/react/ssr'
+import { ClockClockwise, CalendarCheck, HandsPraying, Leaf, CalendarBlank } from '@phosphor-icons/react/ssr'
 
 export default async function CalendarPage() {
   const t = await getTranslations('calendarTools')
@@ -16,6 +17,14 @@ export default async function CalendarPage() {
         title={t('title')}
         subtitle={t('description')}
       />
+
+      <ToolCard
+        icon={<CalendarBlank weight="duotone" className="size-5" />}
+        title={t('monthlyCalendar')}
+        desc={t('monthlyCalendarDesc')}
+      >
+        <MonthlyLunarCalendar />
+      </ToolCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ToolCard

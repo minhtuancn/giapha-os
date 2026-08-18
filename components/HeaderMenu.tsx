@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, Graph, Gear, GearSix, StarFour, UserCircle, Images, Moon, Sun, Robot } from "@phosphor-icons/react";
+import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, UsersThree, Graph, Gear, GearSix, StarFour, UserCircle, Images, Moon, Sun, Robot } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -215,6 +215,16 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
               >
                 <CalendarDots weight="duotone" className="size-4" />
                 {dashboardT("headerMenu.calendar")}
+              </Link>
+
+              <Link
+                href="/dashboard/kinship"
+                onClick={() => closeMenu()}
+                role="menuitem"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+              >
+                <UsersThree weight="duotone" className="size-4" />
+                {dashboardT("headerMenu.kinship")}
               </Link>
 
 

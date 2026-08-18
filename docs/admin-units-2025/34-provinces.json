@@ -1,0 +1,1037 @@
+{
+  "meta": {
+    "title": "Việt Nam — 34 tỉnh/thành phố sau cải cách hành chính 2025 (dữ liệu chuẩn cho DB)",
+    "effective_from": "2025-07-01",
+    "sources": [
+      "Quyết định số 19/2025/QĐ-TTg ngày 30/6/2025 của Thủ tướng Chính phủ — Bảng danh mục và mã số các đơn vị hành chính Việt Nam (34 tỉnh/thành, 3.321 đơn vị cấp xã)",
+      "Nghị quyết số 202/2025/QH15 ngày 12/6/2025 của Quốc hội — sắp xếp đơn vị hành chính cấp tỉnh (63 → 34)",
+      "Nghị quyết số 1674/NQ-UBTVQH15 — sắp xếp đơn vị hành chính cấp xã tỉnh Ninh Bình (129 đơn vị: 97 xã + 32 phường)"
+    ],
+    "notes": [
+      "id/code của tỉnh lấy theo mã số 2 chữ số chính thức tại QĐ 19/2025/QĐ-TTg (tỉnh sáp nhập giữ mã của tỉnh đặt trụ sở UBND; ví dụ Lào Cai mới = 15 = mã cũ của Yên Bái vì trung tâm đặt tại Yên Bái).",
+      "old_code trong old_to_new_province là mã số cũ (trước 1/7/2025) theo danh mục GSO — đã đối chiếu với provinces.open-api.vn (63 tỉnh cũ).",
+      "region: phân theo 3 miền Bắc/Trung/Nam (bac/trung/nam); Tây Nguyên (Gia Lai, Đắk Lắk, Lâm Đồng) xếp vào trung — điều chỉnh được.",
+      "Cảnh báo: từ năm 2026 một số tỉnh có thể lên thành phố trực thuộc Trung ương (Wikipedia 30/4/2026: 27 tỉnh + 7 thành phố; Bắc Ninh là ứng viên đầu tiên). Bộ dữ liệu này phản ánh đúng trạng thái QĐ 19/2025/QĐ-TTg (6 thành phố + 28 tỉnh).",
+      "provinces.open-api.vn (nguồn seed hiện tại của scripts/seed-admin-units.ts) VẪN trả dữ liệu 63 tỉnh cũ — không dùng để seed lại."
+    ]
+  },
+  "provinces": [
+    {
+      "id": 1,
+      "code": "01",
+      "name": "Hà Nội",
+      "type": "thanh-pho",
+      "region": "bac",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 4,
+      "code": "04",
+      "name": "Cao Bằng",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 8,
+      "code": "08",
+      "name": "Tuyên Quang",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "Tuyên Quang + Hà Giang"
+    },
+    {
+      "id": 11,
+      "code": "11",
+      "name": "Điện Biên",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 12,
+      "code": "12",
+      "name": "Lai Châu",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 14,
+      "code": "14",
+      "name": "Sơn La",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 15,
+      "code": "15",
+      "name": "Lào Cai",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "Lào Cai + Yên Bái"
+    },
+    {
+      "id": 19,
+      "code": "19",
+      "name": "Thái Nguyên",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "Thái Nguyên + Bắc Kạn"
+    },
+    {
+      "id": 20,
+      "code": "20",
+      "name": "Lạng Sơn",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 22,
+      "code": "22",
+      "name": "Quảng Ninh",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 24,
+      "code": "24",
+      "name": "Bắc Ninh",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "Bắc Ninh + Bắc Giang"
+    },
+    {
+      "id": 25,
+      "code": "25",
+      "name": "Phú Thọ",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "Phú Thọ + Vĩnh Phúc + Hòa Bình"
+    },
+    {
+      "id": 31,
+      "code": "31",
+      "name": "Hải Phòng",
+      "type": "thanh-pho",
+      "region": "bac",
+      "composition": "Hải Phòng + Hải Dương"
+    },
+    {
+      "id": 33,
+      "code": "33",
+      "name": "Hưng Yên",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "Hưng Yên + Thái Bình"
+    },
+    {
+      "id": 37,
+      "code": "37",
+      "name": "Ninh Bình",
+      "type": "tinh",
+      "region": "bac",
+      "composition": "Ninh Bình + Hà Nam + Nam Định"
+    },
+    {
+      "id": 38,
+      "code": "38",
+      "name": "Thanh Hóa",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 40,
+      "code": "40",
+      "name": "Nghệ An",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 42,
+      "code": "42",
+      "name": "Hà Tĩnh",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "giữ nguyên"
+    },
+    {
+      "id": 44,
+      "code": "44",
+      "name": "Quảng Trị",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "Quảng Trị + Quảng Bình"
+    },
+    {
+      "id": 46,
+      "code": "46",
+      "name": "Huế",
+      "type": "thanh-pho",
+      "region": "trung",
+      "composition": "giữ nguyên (Thừa Thiên Huế; TP trực thuộc TW từ 1/1/2025)"
+    },
+    {
+      "id": 48,
+      "code": "48",
+      "name": "Đà Nẵng",
+      "type": "thanh-pho",
+      "region": "trung",
+      "composition": "Đà Nẵng + Quảng Nam"
+    },
+    {
+      "id": 51,
+      "code": "51",
+      "name": "Quảng Ngãi",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "Quảng Ngãi + Kon Tum"
+    },
+    {
+      "id": 52,
+      "code": "52",
+      "name": "Gia Lai",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "Gia Lai + Bình Định"
+    },
+    {
+      "id": 56,
+      "code": "56",
+      "name": "Khánh Hòa",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "Khánh Hòa + Ninh Thuận"
+    },
+    {
+      "id": 66,
+      "code": "66",
+      "name": "Đắk Lắk",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "Đắk Lắk + Phú Yên"
+    },
+    {
+      "id": 68,
+      "code": "68",
+      "name": "Lâm Đồng",
+      "type": "tinh",
+      "region": "trung",
+      "composition": "Lâm Đồng + Đắk Nông + Bình Thuận"
+    },
+    {
+      "id": 75,
+      "code": "75",
+      "name": "Đồng Nai",
+      "type": "tinh",
+      "region": "nam",
+      "composition": "Đồng Nai + Bình Phước"
+    },
+    {
+      "id": 79,
+      "code": "79",
+      "name": "TP. Hồ Chí Minh",
+      "type": "thanh-pho",
+      "region": "nam",
+      "composition": "TP. Hồ Chí Minh + Bình Dương + Bà Rịa – Vũng Tàu"
+    },
+    {
+      "id": 80,
+      "code": "80",
+      "name": "Tây Ninh",
+      "type": "tinh",
+      "region": "nam",
+      "composition": "Tây Ninh + Long An"
+    },
+    {
+      "id": 82,
+      "code": "82",
+      "name": "Đồng Tháp",
+      "type": "tinh",
+      "region": "nam",
+      "composition": "Đồng Tháp + Tiền Giang"
+    },
+    {
+      "id": 86,
+      "code": "86",
+      "name": "Vĩnh Long",
+      "type": "tinh",
+      "region": "nam",
+      "composition": "Vĩnh Long + Bến Tre + Trà Vinh"
+    },
+    {
+      "id": 91,
+      "code": "91",
+      "name": "An Giang",
+      "type": "tinh",
+      "region": "nam",
+      "composition": "An Giang + Kiên Giang"
+    },
+    {
+      "id": 92,
+      "code": "92",
+      "name": "Cần Thơ",
+      "type": "thanh-pho",
+      "region": "nam",
+      "composition": "Cần Thơ + Sóc Trăng + Hậu Giang"
+    },
+    {
+      "id": 96,
+      "code": "96",
+      "name": "Cà Mau",
+      "type": "tinh",
+      "region": "nam",
+      "composition": "Cà Mau + Bạc Liêu"
+    }
+  ],
+  "commune_updates": [
+    {
+      "old_commune": "Nghĩa Phong",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Hồng Phong",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nghĩa Phong + Nghĩa Hồng + Nghĩa Phú → xã Hồng Phong (trụ sở tại xã Nghĩa Phong cũ), từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Hồng",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Hồng Phong",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nghĩa Phong + Nghĩa Hồng + Nghĩa Phú → xã Hồng Phong, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Phú",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Hồng Phong",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nghĩa Phong + Nghĩa Hồng + Nghĩa Phú → xã Hồng Phong, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Thái",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Nghĩa Hưng",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thị trấn Liễu Đề + Nghĩa Thái + Nghĩa Châu + Nghĩa Trung → xã Nghĩa Hưng, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Châu",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Nghĩa Hưng",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thị trấn Liễu Đề + Nghĩa Thái + Nghĩa Châu + Nghĩa Trung → xã Nghĩa Hưng, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Trung",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Nghĩa Hưng",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thị trấn Liễu Đề + Nghĩa Thái + Nghĩa Châu + Nghĩa Trung → xã Nghĩa Hưng, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Lạc",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Nghĩa Sơn",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nghĩa Lạc + Nghĩa Sơn → xã Nghĩa Sơn, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Thành",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Quy Nhất",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thị trấn Quy Nhất + Nghĩa Thành + Nghĩa Lợi → xã Quy Nhất, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Lợi",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Quy Nhất",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thị trấn Quy Nhất + Nghĩa Thành + Nghĩa Lợi → xã Quy Nhất, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Hùng",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Nghĩa Lam",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nghĩa Hùng + Nghĩa Hải + Nghĩa Lâm → xã Nghĩa Lam, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nghĩa Hải",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Nghĩa Lam",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nghĩa Hùng + Nghĩa Hải + Nghĩa Lâm → xã Nghĩa Lam, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nam Điền",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Rạng Đông",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nam Điền + Phúc Thắng + thị trấn Rạng Đông → xã Rạng Đông, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Phúc Thắng",
+      "old_district": "Nghĩa Hưng",
+      "old_province": "Nam Định",
+      "new_commune": "Rạng Đông",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nam Điền + Phúc Thắng + thị trấn Rạng Đông → xã Rạng Đông, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Yên Định",
+      "old_district": "Hải Hậu",
+      "old_province": "Nam Định",
+      "new_commune": "Hải Hậu",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thị trấn Yên Định + Hải Trung + Hải Long → xã Hải Hậu, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Hải Minh",
+      "old_district": "Hải Hậu",
+      "old_province": "Nam Định",
+      "new_commune": "Hải Anh",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Hải Minh + Hải Dương + Hải Anh → xã Hải Anh, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Hải Phú",
+      "old_district": "Hải Hậu",
+      "old_province": "Nam Định",
+      "new_commune": "Hải Xuân",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Hải Phú + Hải Hòa + Hải Xuân → xã Hải Xuân, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Giao Nhân",
+      "old_district": "Giao Thủy",
+      "old_province": "Nam Định",
+      "new_commune": "Giao Hưng",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Giao Nhân + Giao Long + Giao Châu → xã Giao Hưng, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Giao Phong",
+      "old_district": "Giao Thủy",
+      "old_province": "Nam Định",
+      "new_commune": "Giao Ninh",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thị trấn Quất Lâm + Giao Phong + Giao Thịnh → xã Giao Ninh, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Quang Trung",
+      "old_district": "TP. Nam Định",
+      "old_province": "Nam Định",
+      "new_commune": "Nam Định",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "phuong",
+      "note": "8 phường trung tâm (Quang Trung, Vị Xuyên, Lộc Vượng, Cửa Bắc, Trần Hưng Đạo, Năng Tĩnh, Cửa Nam) + xã Mỹ Phúc → phường Nam Định, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Lộc Hòa",
+      "old_district": "TP. Nam Định",
+      "old_province": "Nam Định",
+      "new_commune": "Đông A",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "phuong",
+      "note": "Lộc Hòa + Mỹ Thắng + Mỹ Hà → phường Đông A, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Vĩnh Trụ",
+      "old_district": "Lý Nhân",
+      "old_province": "Hà Nam",
+      "new_commune": "Vĩnh Trụ",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thị trấn Vĩnh Trụ + Nhân Chính + Nhân Khang → xã Vĩnh Trụ (giữ tên), từ 1/7/2025"
+    },
+    {
+      "old_commune": "Chính Lý",
+      "old_district": "Lý Nhân",
+      "old_province": "Hà Nam",
+      "new_commune": "Lý Nhân",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Chính Lý + Hợp Lý + Văn Lý → xã Lý Nhân, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Nhân Thịnh",
+      "old_district": "Lý Nhân",
+      "old_province": "Hà Nam",
+      "new_commune": "Nhân Hà",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Nhân Thịnh + Nhân Mỹ + Xuân Khê → xã Nhân Hà, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Bồ Đề",
+      "old_district": "Bình Lục",
+      "old_province": "Hà Nam",
+      "new_commune": "Bình Giang",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Bồ Đề + Vũ Bản + An Ninh → xã Bình Giang, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Thanh Hương",
+      "old_district": "Thanh Liêm",
+      "old_province": "Hà Nam",
+      "new_commune": "Thanh Liêm",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "xa",
+      "note": "Thanh Hương + Thanh Tâm + Thanh Nguyên → xã Thanh Liêm, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Quế",
+      "old_district": "TX. Kim Bảng",
+      "old_province": "Hà Nam",
+      "new_commune": "Kim Bảng",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "phuong",
+      "note": "Phường Quế + phường Ngọc Sơn + xã Văn Xá → phường Kim Bảng, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Ba Sao",
+      "old_district": "TX. Kim Bảng",
+      "old_province": "Hà Nam",
+      "new_commune": "Tam Chúc",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "phuong",
+      "note": "Phường Ba Sao + Khả Phong + Thụy Lôi → phường Tam Chúc, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Chuyên Ngoại",
+      "old_district": "TX. Duy Tiên",
+      "old_province": "Hà Nam",
+      "new_commune": "Duy Tiên",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "phuong",
+      "note": "Chuyên Ngoại + Trác Văn + Yên Nam + một phần phường Hòa Mạc → phường Duy Tiên, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Châu Cầu",
+      "old_district": "TP. Phủ Lý",
+      "old_province": "Hà Nam",
+      "new_commune": "Phủ Lý",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "phuong",
+      "note": "Phường Châu Cầu + Thanh Châu + Liêm Chính + phần còn lại phường Quang Trung → phường Phủ Lý, từ 1/7/2025"
+    },
+    {
+      "old_commune": "Lê Hồng Phong",
+      "old_district": "TP. Phủ Lý",
+      "old_province": "Hà Nam",
+      "new_commune": "Phù Vân",
+      "new_province": "Ninh Bình",
+      "new_province_code": "37",
+      "new_type": "phuong",
+      "note": "Phường Lê Hồng Phong + Kim Bình + Phù Vân → phường Phù Vân, từ 1/7/2025"
+    }
+  ],
+  "old_to_new_province": [
+    {
+      "old_code": 1,
+      "old_name": "Hà Nội",
+      "new_name": "Hà Nội",
+      "new_code": "01",
+      "new_id": 1
+    },
+    {
+      "old_code": 2,
+      "old_name": "Hà Giang",
+      "new_name": "Tuyên Quang",
+      "new_code": "08",
+      "new_id": 8
+    },
+    {
+      "old_code": 4,
+      "old_name": "Cao Bằng",
+      "new_name": "Cao Bằng",
+      "new_code": "04",
+      "new_id": 4
+    },
+    {
+      "old_code": 6,
+      "old_name": "Bắc Kạn",
+      "new_name": "Thái Nguyên",
+      "new_code": "19",
+      "new_id": 19
+    },
+    {
+      "old_code": 8,
+      "old_name": "Tuyên Quang",
+      "new_name": "Tuyên Quang",
+      "new_code": "08",
+      "new_id": 8
+    },
+    {
+      "old_code": 10,
+      "old_name": "Lào Cai",
+      "new_name": "Lào Cai",
+      "new_code": "15",
+      "new_id": 15
+    },
+    {
+      "old_code": 11,
+      "old_name": "Điện Biên",
+      "new_name": "Điện Biên",
+      "new_code": "11",
+      "new_id": 11
+    },
+    {
+      "old_code": 12,
+      "old_name": "Lai Châu",
+      "new_name": "Lai Châu",
+      "new_code": "12",
+      "new_id": 12
+    },
+    {
+      "old_code": 14,
+      "old_name": "Sơn La",
+      "new_name": "Sơn La",
+      "new_code": "14",
+      "new_id": 14
+    },
+    {
+      "old_code": 15,
+      "old_name": "Yên Bái",
+      "new_name": "Lào Cai",
+      "new_code": "15",
+      "new_id": 15
+    },
+    {
+      "old_code": 17,
+      "old_name": "Hòa Bình",
+      "new_name": "Phú Thọ",
+      "new_code": "25",
+      "new_id": 25
+    },
+    {
+      "old_code": 19,
+      "old_name": "Thái Nguyên",
+      "new_name": "Thái Nguyên",
+      "new_code": "19",
+      "new_id": 19
+    },
+    {
+      "old_code": 20,
+      "old_name": "Lạng Sơn",
+      "new_name": "Lạng Sơn",
+      "new_code": "20",
+      "new_id": 20
+    },
+    {
+      "old_code": 22,
+      "old_name": "Quảng Ninh",
+      "new_name": "Quảng Ninh",
+      "new_code": "22",
+      "new_id": 22
+    },
+    {
+      "old_code": 24,
+      "old_name": "Bắc Giang",
+      "new_name": "Bắc Ninh",
+      "new_code": "24",
+      "new_id": 24
+    },
+    {
+      "old_code": 25,
+      "old_name": "Phú Thọ",
+      "new_name": "Phú Thọ",
+      "new_code": "25",
+      "new_id": 25
+    },
+    {
+      "old_code": 26,
+      "old_name": "Vĩnh Phúc",
+      "new_name": "Phú Thọ",
+      "new_code": "25",
+      "new_id": 25
+    },
+    {
+      "old_code": 27,
+      "old_name": "Bắc Ninh",
+      "new_name": "Bắc Ninh",
+      "new_code": "24",
+      "new_id": 24
+    },
+    {
+      "old_code": 30,
+      "old_name": "Hải Dương",
+      "new_name": "Hải Phòng",
+      "new_code": "31",
+      "new_id": 31
+    },
+    {
+      "old_code": 31,
+      "old_name": "Hải Phòng",
+      "new_name": "Hải Phòng",
+      "new_code": "31",
+      "new_id": 31
+    },
+    {
+      "old_code": 33,
+      "old_name": "Hưng Yên",
+      "new_name": "Hưng Yên",
+      "new_code": "33",
+      "new_id": 33
+    },
+    {
+      "old_code": 34,
+      "old_name": "Thái Bình",
+      "new_name": "Hưng Yên",
+      "new_code": "33",
+      "new_id": 33
+    },
+    {
+      "old_code": 35,
+      "old_name": "Hà Nam",
+      "new_name": "Ninh Bình",
+      "new_code": "37",
+      "new_id": 37
+    },
+    {
+      "old_code": 36,
+      "old_name": "Nam Định",
+      "new_name": "Ninh Bình",
+      "new_code": "37",
+      "new_id": 37
+    },
+    {
+      "old_code": 37,
+      "old_name": "Ninh Bình",
+      "new_name": "Ninh Bình",
+      "new_code": "37",
+      "new_id": 37
+    },
+    {
+      "old_code": 38,
+      "old_name": "Thanh Hóa",
+      "new_name": "Thanh Hóa",
+      "new_code": "38",
+      "new_id": 38
+    },
+    {
+      "old_code": 40,
+      "old_name": "Nghệ An",
+      "new_name": "Nghệ An",
+      "new_code": "40",
+      "new_id": 40
+    },
+    {
+      "old_code": 42,
+      "old_name": "Hà Tĩnh",
+      "new_name": "Hà Tĩnh",
+      "new_code": "42",
+      "new_id": 42
+    },
+    {
+      "old_code": 44,
+      "old_name": "Quảng Bình",
+      "new_name": "Quảng Trị",
+      "new_code": "44",
+      "new_id": 44
+    },
+    {
+      "old_code": 45,
+      "old_name": "Quảng Trị",
+      "new_name": "Quảng Trị",
+      "new_code": "44",
+      "new_id": 44
+    },
+    {
+      "old_code": 46,
+      "old_name": "Huế",
+      "new_name": "Huế",
+      "new_code": "46",
+      "new_id": 46
+    },
+    {
+      "old_code": 48,
+      "old_name": "Đà Nẵng",
+      "new_name": "Đà Nẵng",
+      "new_code": "48",
+      "new_id": 48
+    },
+    {
+      "old_code": 49,
+      "old_name": "Quảng Nam",
+      "new_name": "Đà Nẵng",
+      "new_code": "48",
+      "new_id": 48
+    },
+    {
+      "old_code": 51,
+      "old_name": "Quảng Ngãi",
+      "new_name": "Quảng Ngãi",
+      "new_code": "51",
+      "new_id": 51
+    },
+    {
+      "old_code": 52,
+      "old_name": "Bình Định",
+      "new_name": "Gia Lai",
+      "new_code": "52",
+      "new_id": 52
+    },
+    {
+      "old_code": 54,
+      "old_name": "Phú Yên",
+      "new_name": "Đắk Lắk",
+      "new_code": "66",
+      "new_id": 66
+    },
+    {
+      "old_code": 56,
+      "old_name": "Khánh Hòa",
+      "new_name": "Khánh Hòa",
+      "new_code": "56",
+      "new_id": 56
+    },
+    {
+      "old_code": 58,
+      "old_name": "Ninh Thuận",
+      "new_name": "Khánh Hòa",
+      "new_code": "56",
+      "new_id": 56
+    },
+    {
+      "old_code": 60,
+      "old_name": "Bình Thuận",
+      "new_name": "Lâm Đồng",
+      "new_code": "68",
+      "new_id": 68
+    },
+    {
+      "old_code": 62,
+      "old_name": "Kon Tum",
+      "new_name": "Quảng Ngãi",
+      "new_code": "51",
+      "new_id": 51
+    },
+    {
+      "old_code": 64,
+      "old_name": "Gia Lai",
+      "new_name": "Gia Lai",
+      "new_code": "52",
+      "new_id": 52
+    },
+    {
+      "old_code": 66,
+      "old_name": "Đắk Lắk",
+      "new_name": "Đắk Lắk",
+      "new_code": "66",
+      "new_id": 66
+    },
+    {
+      "old_code": 67,
+      "old_name": "Đắk Nông",
+      "new_name": "Lâm Đồng",
+      "new_code": "68",
+      "new_id": 68
+    },
+    {
+      "old_code": 68,
+      "old_name": "Lâm Đồng",
+      "new_name": "Lâm Đồng",
+      "new_code": "68",
+      "new_id": 68
+    },
+    {
+      "old_code": 70,
+      "old_name": "Bình Phước",
+      "new_name": "Đồng Nai",
+      "new_code": "75",
+      "new_id": 75
+    },
+    {
+      "old_code": 72,
+      "old_name": "Tây Ninh",
+      "new_name": "Tây Ninh",
+      "new_code": "80",
+      "new_id": 80
+    },
+    {
+      "old_code": 74,
+      "old_name": "Bình Dương",
+      "new_name": "TP. Hồ Chí Minh",
+      "new_code": "79",
+      "new_id": 79
+    },
+    {
+      "old_code": 75,
+      "old_name": "Đồng Nai",
+      "new_name": "Đồng Nai",
+      "new_code": "75",
+      "new_id": 75
+    },
+    {
+      "old_code": 77,
+      "old_name": "Bà Rịa – Vũng Tàu",
+      "new_name": "TP. Hồ Chí Minh",
+      "new_code": "79",
+      "new_id": 79
+    },
+    {
+      "old_code": 79,
+      "old_name": "TP. Hồ Chí Minh",
+      "new_name": "TP. Hồ Chí Minh",
+      "new_code": "79",
+      "new_id": 79
+    },
+    {
+      "old_code": 80,
+      "old_name": "Long An",
+      "new_name": "Tây Ninh",
+      "new_code": "80",
+      "new_id": 80
+    },
+    {
+      "old_code": 82,
+      "old_name": "Tiền Giang",
+      "new_name": "Đồng Tháp",
+      "new_code": "82",
+      "new_id": 82
+    },
+    {
+      "old_code": 83,
+      "old_name": "Bến Tre",
+      "new_name": "Vĩnh Long",
+      "new_code": "86",
+      "new_id": 86
+    },
+    {
+      "old_code": 84,
+      "old_name": "Trà Vinh",
+      "new_name": "Vĩnh Long",
+      "new_code": "86",
+      "new_id": 86
+    },
+    {
+      "old_code": 86,
+      "old_name": "Vĩnh Long",
+      "new_name": "Vĩnh Long",
+      "new_code": "86",
+      "new_id": 86
+    },
+    {
+      "old_code": 87,
+      "old_name": "Đồng Tháp",
+      "new_name": "Đồng Tháp",
+      "new_code": "82",
+      "new_id": 82
+    },
+    {
+      "old_code": 89,
+      "old_name": "An Giang",
+      "new_name": "An Giang",
+      "new_code": "91",
+      "new_id": 91
+    },
+    {
+      "old_code": 91,
+      "old_name": "Kiên Giang",
+      "new_name": "An Giang",
+      "new_code": "91",
+      "new_id": 91
+    },
+    {
+      "old_code": 92,
+      "old_name": "Cần Thơ",
+      "new_name": "Cần Thơ",
+      "new_code": "92",
+      "new_id": 92
+    },
+    {
+      "old_code": 93,
+      "old_name": "Hậu Giang",
+      "new_name": "Cần Thơ",
+      "new_code": "92",
+      "new_id": 92
+    },
+    {
+      "old_code": 94,
+      "old_name": "Sóc Trăng",
+      "new_name": "Cần Thơ",
+      "new_code": "92",
+      "new_id": 92
+    },
+    {
+      "old_code": 95,
+      "old_name": "Bạc Liêu",
+      "new_name": "Cà Mau",
+      "new_code": "96",
+      "new_id": 96
+    },
+    {
+      "old_code": 96,
+      "old_name": "Cà Mau",
+      "new_name": "Cà Mau",
+      "new_code": "96",
+      "new_id": 96
+    }
+  ]
+}

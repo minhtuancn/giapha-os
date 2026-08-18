@@ -1044,6 +1044,10 @@
     "hoangDaoHours": "Giờ hoàng đạo",
     "inauspiciousHours": "Giờ hắc đạo ({count} giờ)",
     "lookup": "Tra cứu",
+    "monthlyCalendar": "Lịch tháng (Dương + Âm)",
+    "monthlyCalendarDesc": "Xem lịch dương kèm âm lịch theo tháng, chọn ngày để xem giờ hoàng đạo.",
+    "nextMonth": "Tháng sau",
+    "prevMonth": "Tháng trước",
     "secondBirthYear": "Năm sinh 2",
     "secondElement": "Mệnh 2:",
     "secondZodiac": "Tuổi 2",
@@ -1405,6 +1409,7 @@
       "cemeteryMap": "Bản đồ mộ phần",
       "fengShui": "Phong Thủy",
       "gallery": "Thư viện",
+      "kinship": "Tên gọi họ hàng",
       "preferences": "Tùy chọn cá nhân",
       "superAdmin": "Quản trị cấp cao",
       "tools": "Công cụ"
@@ -2430,8 +2435,10 @@
   },
   "kinship": {
     "callsRelation": "{caller} gọi {callee} là",
-    "description": "Chọn hai thành viên để tự động tính cách gọi theo quan hệ gia phả",
+    "central": "Miền Trung",
+    "description": "Tra cứu cách gọi người thân theo vùng miền Bắc - Trung - Nam.",
     "disclaimer": "* Danh xưng chính xác dựa trên giới tính, thứ tự sinh của các nhánh và vế Nội/Ngoại.",
+    "empty": "Không tìm thấy quan hệ phù hợp.",
     "generationShort": "Đ.{generation}",
     "guide": {
       "dataRequirements": "Yêu cầu dữ liệu để kết quả chính xác",
@@ -2451,6 +2458,7 @@
     },
     "hideGuide": "Ẩn hướng dẫn",
     "loading": "Đang tải dữ liệu...",
+    "north": "Miền Bắc",
     "pathAnalysis": "Phân tích con đường quan hệ",
     "personA": "Thành viên A",
     "personB": "Thành viên B",
@@ -2497,7 +2505,12 @@
       },
       "title": "Bảng danh xưng tham khảo"
     },
+    "region": "Vùng miền",
+    "result": "Cách gọi",
     "retry": "Thử lại",
+    "searchPlaceholder": "Tìm quan hệ...",
+    "selectA": "Người này là...",
+    "selectB": "...của người kia",
     "selectDifferent": "Hãy chọn hai người khác nhau.",
     "selectTwo": "Chọn hai thành viên để tính quan hệ",
     "selector": {
@@ -2507,8 +2520,9 @@
       "searchPlaceholder": "Tìm tên..."
     },
     "showGuide": "Hướng dẫn sử dụng & Bảng danh xưng",
+    "south": "Miền Nam",
     "swap": "Đổi chỗ",
-    "title": "Tra cứu danh xưng"
+    "title": "Tên gọi họ hàng"
   },
   "landing": {
     "calendarAuspicious": "Hoàng đạo",

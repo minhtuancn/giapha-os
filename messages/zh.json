@@ -1044,6 +1044,10 @@
     "hoangDaoHours": "吉时",
     "inauspiciousHours": "凶时（{count} 时）",
     "lookup": "查询",
+    "monthlyCalendar": "月历（公历+农历）",
+    "monthlyCalendarDesc": "按月份查看公历和农历日期，点击日期查看吉时。",
+    "nextMonth": "下个月",
+    "prevMonth": "上个月",
     "secondBirthYear": "出生年份 2",
     "secondElement": "命理 2：",
     "secondZodiac": "生肖 2",
@@ -1405,6 +1409,7 @@
       "cemeteryMap": "墓园地图",
       "fengShui": "风水",
       "gallery": "相册",
+      "kinship": "亲属称谓",
       "preferences": "个人偏好",
       "superAdmin": "超级管理员",
       "tools": "工具"
@@ -2430,8 +2435,10 @@
   },
   "kinship": {
     "callsRelation": "{caller} 称呼 {callee} 为",
-    "description": "选择两位成员以自动计算亲属称谓",
+    "central": "中部",
+    "description": "按地区（北中南）查询亲属称谓。",
     "disclaimer": "* 准确称谓取决于性别、出生顺序以及父系或母系。",
+    "empty": "未找到匹配的关系。",
     "generationShort": "第{generation}代",
     "guide": {
       "dataRequirements": "获得准确结果的数据要求",
@@ -2451,6 +2458,7 @@
     },
     "hideGuide": "隐藏指南",
     "loading": "正在加载数据...",
+    "north": "北部",
     "pathAnalysis": "关系路径分析",
     "personA": "成员 A",
     "personB": "成员 B",
@@ -2497,7 +2505,12 @@
       },
       "title": "亲属称谓参考"
     },
+    "region": "地区",
+    "result": "称呼方式",
     "retry": "重试",
+    "searchPlaceholder": "搜索关系...",
+    "selectA": "此人是...",
+    "selectB": "...的另一方",
     "selectDifferent": "请选择两位不同的人。",
     "selectTwo": "选择两位成员以计算关系",
     "selector": {
@@ -2507,8 +2520,9 @@
       "searchPlaceholder": "按姓名搜索..."
     },
     "showGuide": "使用指南与称谓表",
+    "south": "南部",
     "swap": "交换",
-    "title": "亲属称谓查询"
+    "title": "亲属称谓"
   },
   "landing": {
     "calendarAuspicious": "黄道吉日",

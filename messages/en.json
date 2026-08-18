@@ -1044,6 +1044,10 @@
     "hoangDaoHours": "Auspicious hours",
     "inauspiciousHours": "Inauspicious hours ({count} hours)",
     "lookup": "Look up",
+    "monthlyCalendar": "Monthly calendar (Solar + Lunar)",
+    "monthlyCalendarDesc": "View solar calendar with lunar dates by month; click a day for auspicious hours.",
+    "nextMonth": "Next month",
+    "prevMonth": "Previous month",
     "secondBirthYear": "Birth year 2",
     "secondElement": "Element 2:",
     "secondZodiac": "Zodiac 2",
@@ -1405,6 +1409,7 @@
       "cemeteryMap": "Cemetery map",
       "fengShui": "Feng shui",
       "gallery": "Gallery",
+      "kinship": "Kinship terms",
       "preferences": "Personal preferences",
       "superAdmin": "Super administrator",
       "tools": "Tools"
@@ -2430,8 +2435,10 @@
   },
   "kinship": {
     "callsRelation": "{caller} calls {callee}",
-    "description": "Choose two members to automatically determine their kinship term",
+    "central": "Central",
+    "description": "Look up kinship terms by region (North - Central - South).",
     "disclaimer": "* The exact term depends on gender, birth order, and paternal or maternal side.",
+    "empty": "No matching relation found.",
     "generationShort": "G.{generation}",
     "guide": {
       "dataRequirements": "Data requirements for accurate results",
@@ -2451,6 +2458,7 @@
     },
     "hideGuide": "Hide guide",
     "loading": "Loading data...",
+    "north": "North",
     "pathAnalysis": "Relationship path analysis",
     "personA": "Member A",
     "personB": "Member B",
@@ -2497,7 +2505,12 @@
       },
       "title": "Kinship term reference"
     },
+    "region": "Region",
+    "result": "How to address",
     "retry": "Try again",
+    "searchPlaceholder": "Search relation...",
+    "selectA": "This person is...",
+    "selectB": "...of the other person",
     "selectDifferent": "Choose two different people.",
     "selectTwo": "Choose two members to calculate their relationship",
     "selector": {
@@ -2507,8 +2520,9 @@
       "searchPlaceholder": "Search by name..."
     },
     "showGuide": "Usage guide & term reference",
+    "south": "South",
     "swap": "Swap",
-    "title": "Kinship lookup"
+    "title": "Kinship terms"
   },
   "landing": {
     "calendarAuspicious": "Auspicious day",

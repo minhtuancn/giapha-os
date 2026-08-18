@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { getDb } from "@/lib/db";
-import { computeEvents } from "@/utils/eventHelpers";
+import { computeEventsAsync } from "@/utils/eventHelpers";
 // ── Auth helper ────────────────────────────────────────────────────────────
 
 function verifyCronSecret(request: NextRequest): boolean {
@@ -223,7 +223,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 4. Compute events
-    const allEvents = computeEvents(persons ?? []);
+    const allEvents = await computeEventsAsync(persons ?? []);
 
     // 5. Filter events matching any of the days_before values
     const matchingEvents = allEvents.filter((e) =>

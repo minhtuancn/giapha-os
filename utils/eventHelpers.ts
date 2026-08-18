@@ -251,3 +251,132 @@ export function computeEvents(
   events.sort((a, b) => a.daysUntil - b.daysUntil);
   return events;
 }
+
+/**
+ * Async variant that resolves lunar-javascript via dynamic import.
+ * The static import is unreliable in some server bundle configs (ESM/CJS
+ * interop), while dynamic import resolves correctly — see the family
+ * dashboard giỗ events fix.
+ */
+export async function computeEventsAsync(
+  persons: Parameters<typeof computeEvents>[0],
+  customEvents: CustomEventRecord[] = [],
+  graveRecords: GraveRecordForEvents[] = [],
+  graveSettings?: GraveMaintenanceSettings,
+): Promise<FamilyEvent[]> {
+  const lunar = (await import("lunar-javascript")) as unknown as {
+    Solar: typeof Solar;
+    Lunar: typeof Lunar;
+  };
+  // Re-export a scoped compute that uses the dynamically imported module.
+  return computeEventsWithLunar(persons, customEvents, graveRecords, graveSettings, lunar.Solar, lunar.Lunar);
+}
+
+/** Core implementation with explicitly injected lunar module (avoids static-import interop issues). */
+export function computeEventsWithLunar(
+  persons: Parameters<typeof computeEvents>[0],
+  customEvents: CustomEventRecord[] = [],
+  graveRecords: GraveRecordForEvents[] = [],
+  graveSettings?: GraveMaintenanceSettings,
+  SolarImpl?: typeof Solar,
+  LunarImpl?: typeof Lunar,
+): FamilyEvent[] {
+  const solar = SolarImpl ?? Solar;
+  const lunar = LunarImpl ?? Lunar;
+  if (!solar || !lunar) return [];
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const events: FamilyEvent[] = [];
+  for (const p of persons) {
+    if (p.birth_month && p.birth_day) {
+      const thisYear = today.getFullYear();
+      let next = new Date(thisYear, p.birth_month - 1, p.birth_day);
+      if (next < today) next = new Date(thisYear + 1, p.birth_month - 1, p.birth_day);
+      const daysUntil = Math.round((next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      events.push({
+        personId: p.id,
+        personName: p.full_name,
+        type: "birthday",
+        nextOccurrence: next,
+        daysUntil,
+        eventDateLabel: p.birth_day.toString().padStart(2, "0") + "/" + p.birth_month.toString().padStart(2, "0"),
+        originYear: p.birth_year || null,
+        originMonth: p.birth_month,
+        originDay: p.birth_day,
+        isDeceased: p.is_deceased,
+      });
+    }
+    if (p.is_deceased && p.death_month && p.death_day) {
+      try {
+        let lunarMonth: number;
+        let lunarDay: number;
+        let next: Date | null = null;
+        if (p.lunar_death_month && p.lunar_death_day) {
+          lunarMonth = p.lunar_death_month;
+          lunarDay = p.lunar_death_day;
+          next = nextSolarForLunarWith(lunarMonth, lunarDay, today, p.lunar_death_is_leap_month, solar, lunar);
+        } else {
+          const deathYear = p.death_year ?? new Date().getFullYear();
+          const solarDate = solar.fromYmd(deathYear, p.death_month, p.death_day);
+          const lunarDate = solarDate.getLunar();
+          lunarMonth = Math.abs(lunarDate.getMonth());
+          lunarDay = lunarDate.getDay();
+          next = nextSolarForLunarWith(lunarMonth, lunarDay, today, false, solar, lunar);
+        }
+        if (!next) continue;
+        const daysUntil = Math.round((next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        events.push({
+          personId: p.id,
+          personName: p.full_name,
+          type: "death_anniversary",
+          nextOccurrence: next,
+          daysUntil,
+          eventDateLabel: lunarDay.toString().padStart(2, "0") + "/" + lunarMonth.toString().padStart(2, "0") + " ÂL",
+          originYear: p.death_year || null,
+          isDeceased: true,
+        });
+      } catch { /* skip members with invalid dates */ }
+    }
+  }
+  for (const c of customEvents) {
+    if (c.lunar_month && c.lunar_day) {
+      try {
+        const next = nextSolarForLunarWith(c.lunar_month, c.lunar_day, today, false, solar, lunar);
+        if (!next) continue;
+        const daysUntil = Math.round((next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        events.push({
+          personId: null,
+          personName: c.name || "Sự kiện",
+          type: "custom_event",
+          nextOccurrence: next,
+          daysUntil,
+          eventDateLabel: c.lunar_day.toString().padStart(2, "0") + "/" + c.lunar_month.toString().padStart(2, "0") + " ÂL",
+          isDeceased: false,
+        });
+      } catch { /* skip */ }
+    }
+  }
+  return events;
+}
+
+function nextSolarForLunarWith(
+  lunarMonth: number,
+  lunarDay: number,
+  fromDate: Date,
+  isLeapMonth: boolean,
+  solar: any,
+  lunar: any,
+): Date | null {
+  const todaySolar = solar.fromYmd(fromDate.getFullYear(), fromDate.getMonth() + 1, fromDate.getDate());
+  const currentLunarYear = todaySolar.getLunar().getYear();
+  const monthValue = isLeapMonth ? -lunarMonth : lunarMonth;
+  for (let offset = 0; offset <= 2; offset++) {
+    try {
+      const l = lunar.fromYmd(currentLunarYear + offset, monthValue, lunarDay);
+      const s = l.getSolar();
+      const candidate = new Date(s.getYear(), s.getMonth() - 1, s.getDay());
+      if (candidate >= fromDate) return candidate;
+    } catch { /* try next year */ }
+  }
+  return null;
+}

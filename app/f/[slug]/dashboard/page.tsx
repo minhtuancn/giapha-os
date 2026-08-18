@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
 import { getUser } from "@/utils/auth/queries";
-import { computeEvents } from "@/utils/eventHelpers";
+import { computeEventsAsync } from "@/utils/eventHelpers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { ElementType } from "react";
@@ -138,7 +138,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
       : 100;
 
   // Compute Upcoming Events (< 30 days)
-  const allEvents = computeEvents(persons, customEvents);
+  const allEvents = await computeEventsAsync(persons, customEvents);
   if (process.env.NODE_ENV === "production" && allEvents.length === 0) {
     let lunarTest = "unknown";
     try {

@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getTodayLunar } from "@/utils/dateHelpers";
-import { computeEvents } from "@/utils/eventHelpers";
+import { computeEventsAsync } from "@/utils/eventHelpers";
 import { getUserFamilies } from "@/utils/familyAuth";
 import { getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
@@ -129,7 +129,7 @@ export default async function PersonalHomePage() {
     const personsMap = new Map(persons.map((p) => [p.id, p]));
 
     // Events (giỗ, sinh nhật, sự kiện) in the next 30 days
-    const allEvents = computeEvents(
+    const allEvents = await computeEventsAsync(
       persons,
       (customEventsRes.data ?? []) as any[],
     );

@@ -1,4 +1,8 @@
-import { Lunar, Solar } from "lunar-javascript";
+import * as lunarNamespace from "lunar-javascript";
+
+// Normalize ESM/CJS interop: named exports may land on .default in some builds.
+const Lunar = ((lunarNamespace as any).Lunar ?? (lunarNamespace as any).default?.Lunar) as typeof import("lunar-javascript").Lunar;
+const Solar = ((lunarNamespace as any).Solar ?? (lunarNamespace as any).default?.Solar) as typeof import("lunar-javascript").Solar;
 
 export type EventType = "birthday" | "death_anniversary" | "custom_event" | "grave_maintenance";
 
@@ -89,6 +93,7 @@ function nextSolarForLunar(
       // lunar date may not exist in this year; try next
     }
   }
+  console.error("[LUNAR-DEBUG] nextSolarForLunar null", { lunarMonth, lunarDay, SolarType: typeof Solar, LunarType: typeof Lunar });
   return null;
 }
 

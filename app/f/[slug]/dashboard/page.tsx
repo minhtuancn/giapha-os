@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
 import { getUser } from "@/utils/auth/queries";
-import { computeEventsAsync } from "@/utils/eventHelpers";
+import { computeEvents } from "@/utils/eventHelpers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { ElementType } from "react";
@@ -138,21 +138,49 @@ export default async function FamilyDashboardPage({ params }: Props) {
       : 100;
 
   // Compute Upcoming Events (< 30 days)
-  const allEvents = await computeEventsAsync(persons, customEvents);
-  if (process.env.NODE_ENV === "production" && allEvents.length === 0) {
-    let lunarTest = "unknown";
-    try {
-      const lunarMod = await import("lunar-javascript");
-      const S = lunarMod.Solar as any;
-      const L = lunarMod.Lunar as any;
-      const s = S.fromYmd(2026, 8, 18);
-      const ll = L.fromYmd(2026, 7, 9);
-      lunarTest = "OK lunar " + ll.getSolar().getDay() + "/" + ll.getSolar().getMonth() + " solarToday=" + s.getLunar().getDay();
-    } catch (e) {
-      lunarTest = "ERR " + (e as Error)?.message?.slice(0, 80);
+  const allEvents = computeEvents(persons, customEvents);
+  // Giỗ events: compute directly with dynamically imported lunar (static import
+  // interop is unreliable in the server bundle; dynamic import is proven to work).
+  try {
+    const lunarMod = (await import("lunar-javascript")) as any;
+    const SolarCtor = lunarMod.Solar ?? lunarMod.default?.Solar;
+    const LunarCtor = lunarMod.Lunar ?? lunarMod.default?.Lunar;
+    if (SolarCtor && LunarCtor) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      for (const p of persons) {
+        if (p.is_deceased && p.death_month && p.death_day && p.lunar_death_month && p.lunar_death_day) {
+          try {
+            const todaySolar = SolarCtor.fromYmd(today.getFullYear(), today.getMonth() + 1, today.getDate());
+            const curLunarYear = todaySolar.getLunar().getYear();
+            let next: Date | null = null;
+            for (let off = 0; off <= 2; off++) {
+              try {
+                const l = LunarCtor.fromYmd(curLunarYear + off, p.lunar_death_month, p.lunar_death_day);
+                const s = l.getSolar();
+                const candidate = new Date(s.getYear(), s.getMonth() - 1, s.getDay());
+                if (candidate >= today) { next = candidate; break; }
+              } catch { /* try next lunar year */ }
+            }
+            if (next) {
+              const daysUntil = Math.round((next.getTime() - today.getTime()) / 86400000);
+              allEvents.push({
+                personId: p.id,
+                personName: p.full_name,
+                type: "death_anniversary",
+                nextOccurrence: next,
+                daysUntil,
+                eventDateLabel: `${String(p.lunar_death_day).padStart(2, "0")}/${String(p.lunar_death_month).padStart(2, "0")} ÂL`,
+                originYear: p.death_year || null,
+                isDeceased: true,
+              });
+            }
+          } catch { /* skip invalid dates */ }
+        }
+      }
     }
-    const gioPerson = persons.find((p) => p.lunar_death_month && p.lunar_death_day);
-    console.error("[EVENTS-DEBUG] lunarTest=" + lunarTest + " gioPerson=" + JSON.stringify(gioPerson ? { id: gioPerson.id, death_m: gioPerson.death_month, death_d: gioPerson.death_day, lunar_m: gioPerson.lunar_death_month, lunar_d: gioPerson.lunar_death_day, leap: gioPerson.lunar_death_is_leap_month } : null));
+  } catch (e) {
+    console.error("[GIỖ-DIRECT] failed:", (e as Error)?.message);
   }
   const upcomingEvents = allEvents
     .filter((e) => e.daysUntil >= 0 && e.daysUntil <= 30)

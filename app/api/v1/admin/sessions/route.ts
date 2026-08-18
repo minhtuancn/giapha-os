@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Only admins can list all sessions
-  if (auth.profileRole !== "admin") {
+  if (auth.profileRole !== "admin" && auth.profileRole !== "super_admin" && auth.profileRole !== "super_admin") {
     return NextResponse.json(
       { error: "Forbidden", code: "FORBIDDEN" },
       { status: 403, headers: getCorsHeaders(request, "GET, OPTIONS") },
@@ -77,7 +77,7 @@ export async function DELETE(request: NextRequest) {
     );
   }
 
-  if (auth.profileRole !== "admin") {
+  if (auth.profileRole !== "admin" && auth.profileRole !== "super_admin" && auth.profileRole !== "super_admin") {
     return NextResponse.json(
       { error: "Forbidden", code: "FORBIDDEN" },
       { status: 403, headers: getCorsHeaders(request, "DELETE, OPTIONS") },

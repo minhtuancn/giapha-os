@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   if (!auth.valid) {
     return Response.json({ error: auth.error ?? "Unauthorized" }, { status: 401, headers: cors });
   }
-  if (auth.profileRole !== "admin") {
+  if (auth.profileRole !== "admin" && auth.profileRole !== "super_admin" && auth.profileRole !== "super_admin") {
     return Response.json({ error: "Forbidden" }, { status: 403, headers: cors });
   }
 

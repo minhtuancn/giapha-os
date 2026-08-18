@@ -19,6 +19,8 @@ const PUBLIC_ROUTES = [
 
 const ADMIN_ROUTES = ["/dashboard/users", "/dashboard/settings/bots"];
 
+const SUPER_ADMIN_ROUTES = ["/admin"];
+
 const EDITOR_ROUTES = [
   "/dashboard/settings",
   "/dashboard/members",
@@ -72,12 +74,19 @@ export function roleRedirect(
 ): NextResponse | null {
   if (
     ADMIN_ROUTES.some((r) => pathname.startsWith(r)) &&
-    userRole !== "admin"
+    userRole !== "admin" &&
+    userRole !== "super_admin"
+  )
+    return NextResponse.redirect(new URL("/dashboard", requestUrl));
+  if (
+    SUPER_ADMIN_ROUTES.some((r) => pathname.startsWith(r)) &&
+    userRole !== "super_admin"
   )
     return NextResponse.redirect(new URL("/dashboard", requestUrl));
   if (
     EDITOR_ROUTES.some((r) => pathname.startsWith(r)) &&
     userRole !== "admin" &&
+    userRole !== "super_admin" &&
     userRole !== "editor"
   )
     return NextResponse.redirect(new URL("/dashboard", requestUrl));

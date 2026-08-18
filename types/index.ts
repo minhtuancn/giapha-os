@@ -9,7 +9,7 @@ export type RelationshipType =
   | "godparent"
   | "parent_child"
   | "spouse";
-export type UserRole = "admin" | "editor" | "member";
+export type UserRole = "super_admin" | "admin" | "editor" | "member";
 
 // ── Multi-family types ────────────────────────────────────────────────────────
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, Graph, Gear, GearSix, ShieldCheck, StarFour, UserCircle, Images, Moon, Sun, Robot } from "@phosphor-icons/react";
+import { CalendarDots, CaretDown, Compass, CreditCard, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, Graph, Gear, GearSix, ShieldCheck, StarFour, TreeEvergreen, UserCircle, Images, Moon, Sun, UsersThree, Robot } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -13,7 +13,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import FamilySelector from "./FamilySelector";
 
 export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void }) {
-  const { user, isAdmin } = useUser();
+  const { user, isAdmin, isSuperAdmin } = useUser();
   const { theme, toggle } = useTheme();
   const t = useTranslations();
   const dashboardT = useTranslations("dashboardWorkflow");
@@ -209,16 +209,50 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
                 {dashboardT("headerMenu.calendar")}
               </Link>
 
-              {isAdmin && (
-                <Link
-                  href="/admin"
-                  onClick={() => closeMenu()}
-                  role="menuitem"
-                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-                >
-                  <ShieldCheck weight="duotone" className="size-4" />
-                  {dashboardT("headerMenu.superAdmin")}
-                </Link>
+              {isSuperAdmin && (
+                <>
+                  <div className="mx-4 my-1 border-t border-stone-100 dark:border-stone-700 pt-1">
+                    <p className="px-1 pt-1 pb-0.5 text-[11px] font-bold uppercase tracking-widest text-amber-600/80">
+                      {dashboardT("headerMenu.superAdmin")}
+                    </p>
+                  </div>
+                  <Link
+                    href="/admin"
+                    onClick={() => closeMenu()}
+                    role="menuitem"
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                  >
+                    <ShieldCheck weight="duotone" className="size-4" />
+                    {t("nav.superAdminPortal")}
+                  </Link>
+                  <Link
+                    href="/admin/families"
+                    onClick={() => closeMenu()}
+                    role="menuitem"
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                  >
+                    <TreeEvergreen weight="duotone" className="size-4" />
+                    {t("nav.manageFamilies")}
+                  </Link>
+                  <Link
+                    href="/admin/subscriptions"
+                    onClick={() => closeMenu()}
+                    role="menuitem"
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                  >
+                    <CreditCard weight="duotone" className="size-4" />
+                    {t("nav.manageSubscriptions")}
+                  </Link>
+                  <Link
+                    href="/admin/users"
+                    onClick={() => closeMenu()}
+                    role="menuitem"
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                  >
+                    <UsersThree weight="duotone" className="size-4" />
+                    {t("nav.manageUsers")}
+                  </Link>
+                </>
               )}
 
               {isAdmin && (

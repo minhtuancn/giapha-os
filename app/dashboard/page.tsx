@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
+  Crown,
   PlusCircle,
   Ticket,
   UsersThree,
@@ -14,6 +15,8 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
+import PlanBanner from "@/components/PlanBanner";
+import { getPlanTier } from "@/lib/plan";
 import FamilyFeed, {
   FeedEvent,
   FeedGrave,
@@ -52,15 +55,19 @@ export default async function PersonalHomePage() {
   // Member counts per family
   const counts = await Promise.all(
     families.map(async (f) => {
-      const { count } = await db
-        .from("persons")
-        .select("id", { count: "exact", head: true })
-        .eq("family_id", f.id)
-        .execute();
-      return { familyId: f.id, count: count ?? 0 };
+      const [countRes, planTier] = await Promise.all([
+        db
+          .from("persons")
+          .select("id", { count: "exact", head: true })
+          .eq("family_id", f.id)
+          .execute(),
+        getPlanTier(f.id),
+      ]);
+      return { familyId: f.id, count: countRes.count ?? 0, planTier };
     }),
   );
   const countMap = new Map(counts.map((c) => [c.familyId, c.count]));
+  const planMap = new Map(counts.map((c) => [c.familyId, c.planTier]));
 
   const defaultFamily =
     families.find((f) => f.id === defaultFamilyId) ?? families[0] ?? null;
@@ -73,7 +80,22 @@ export default async function PersonalHomePage() {
   let todayLabel = "";
   let todayLunarLabel = "";
 
-  if (defaultFamily) {
+      // Plan banner for default family
+    let planTier = "free";
+    let planMemberCount = 0;
+    let planMemberMax = 50;
+    if (defaultFamily) {
+      planTier = await getPlanTier(defaultFamily.id);
+      const { count } = await db
+        .from("persons")
+        .select("id", { count: "exact", head: true })
+        .eq("family_id", defaultFamily.id)
+        .execute();
+      planMemberCount = count ?? 0;
+      planMemberMax = planTier === "pro" ? Infinity : 50;
+    }
+
+    if (defaultFamily) {
     const [personsRes, customEventsRes, photosRes, gravesRes] =
       await Promise.all([
         db
@@ -171,7 +193,7 @@ export default async function PersonalHomePage() {
       month: "long",
       year: "numeric",
     });
-    todayLunarLabel = `Âm lịch: ${lunar.lunarDay} tháng ${lunar.lunarMonth}${lunar.lunarDayStr ?? ""}`;
+    todayLunarLabel = `Âm lịch: ${lunar.lunarDayStr} năm ${lunar.lunarYear}`;
   }
 
   return (
@@ -195,6 +217,17 @@ export default async function PersonalHomePage() {
             {t("myFamilies")}
           </Link>
         </div>
+
+        {/* Plan Upgrade Banner for default family */}
+        {defaultFamily && planTier === "free" && (
+          <PlanBanner
+            tier={planTier}
+            memberCount={planMemberCount}
+            memberMax={planMemberMax}
+            familyId={defaultFamily.id}
+            className="mb-6"
+          />
+        )}
 
         {/* Family list — clear cards */}
         <section>
@@ -255,6 +288,18 @@ export default async function PersonalHomePage() {
                       <UsersThree className="size-3.5" />
                       {t("memberCount", { count: countMap.get(fam.id) ?? 0 })}
                     </span>
+                    {planMap.get(fam.id) === "free" && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                        <Crown weight="fill" className="size-3.5" />
+                        Gói Miễn phí
+                      </span>
+                    )}
+                    {planMap.get(fam.id) === "pro" && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                        <Crown weight="fill" className="size-3.5" />
+                        Pro
+                      </span>
+                    )}
                   </div>
                   <Link
                     href={`/f/${fam.slug}/dashboard`}

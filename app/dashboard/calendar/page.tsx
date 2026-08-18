@@ -2,34 +2,55 @@ import GioHoangDao from '@/components/calendar/GioHoangDao'
 import NgayTotCalendar from '@/components/calendar/NgayTotCalendar'
 import TuoiHopPanel from '@/components/calendar/TuoiHopPanel'
 import NguHanhPanel from '@/components/calendar/NguHanhPanel'
+import ToolPageHeader from '@/components/tools/ToolPageHeader'
+import ToolCard from '@/components/tools/ToolCard'
 import { getTranslations } from 'next-intl/server'
+import { ClockClockwise, CalendarCheck, HandsPraying, Leaf } from '@phosphor-icons/react/ssr'
 
 export default async function CalendarPage() {
   const t = await getTranslations('calendarTools')
 
   return (
-    <div className="max-w-5xl mx-auto py-6 space-y-8">
-      <h1 className="text-2xl font-bold">{t('title')}</h1>
+    <div className="max-w-6xl mx-auto py-6 space-y-6">
+      <ToolPageHeader
+        title={t('title')}
+        subtitle={t('description')}
+      />
 
-      <section>
-        <h2 className="text-lg font-semibold mb-3">🕐 {t('auspiciousHoursSection')}</h2>
-        <GioHoangDao />
-      </section>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ToolCard
+          icon={<ClockClockwise weight="duotone" className="size-5" />}
+          title={t('auspiciousHoursSection')}
+          desc={t('auspiciousHoursDesc')}
+        >
+          <GioHoangDao />
+        </ToolCard>
 
-      <section>
-        <h2 className="text-lg font-semibold mb-3">📅 {t('dayAssessmentSection')}</h2>
-        <NgayTotCalendar />
-      </section>
+        <ToolCard
+          icon={<CalendarCheck weight="duotone" className="size-5" />}
+          title={t('dayAssessmentSection')}
+          desc={t('dayAssessmentDesc')}
+        >
+          <NgayTotCalendar />
+        </ToolCard>
 
-      <section>
-        <h2 className="text-lg font-semibold mb-3">🤝 {t('zodiacCompatibilitySection')}</h2>
-        <TuoiHopPanel />
-      </section>
+        <ToolCard
+          icon={<HandsPraying weight="duotone" className="size-5" />}
+          title={t('zodiacCompatibilitySection')}
+          desc={t('zodiacCompatibilityDesc')}
+        >
+          <TuoiHopPanel />
+        </ToolCard>
 
-      <section>
-        <h2 className="text-lg font-semibold mb-3">🌿 {t('fiveElementsSection')}</h2>
-        <NguHanhPanel />
-      </section>
+        <ToolCard
+          icon={<Leaf weight="duotone" className="size-5" />}
+          title={t('fiveElementsSection')}
+          desc={t('fiveElementsDesc')}
+          className="lg:col-span-2"
+        >
+          <NguHanhPanel />
+        </ToolCard>
+      </div>
     </div>
-  )
+  );
 }

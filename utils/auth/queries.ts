@@ -21,8 +21,8 @@ export async function getProfile(userId?: string) {
 export async function getIsAdmin() {
   const headersList = await headers();
   const role = headersList.get("x-user-role");
-  if (role) return role === "admin";
+  if (role) return role === "admin" || role === "super_admin";
 
   const profile = await getProfile();
-  return profile?.role === "admin";
+  return profile?.role === "admin" || profile?.role === "super_admin";
 }

@@ -8,6 +8,7 @@ interface PlanBannerProps {
   memberCount: number;
   memberMax: number;
   familyId?: string;
+  className?: string;
 }
 
 /**
@@ -20,13 +21,14 @@ export default function PlanBanner({
   memberCount,
   memberMax,
   familyId,
+  className = "",
 }: PlanBannerProps) {
   if (tier === "pro") return null;
 
   const atLimit = memberCount >= memberMax;
 
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl border border-amber-200 dark:border-amber-700/50 bg-gradient-to-r from-amber-50 to-teal-50 dark:from-amber-900/20 dark:to-teal-900/20 mb-6">
+    <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl border border-amber-200 dark:border-amber-700/50 bg-gradient-to-r from-amber-50 to-teal-50 dark:from-amber-900/20 dark:to-teal-900/20 ${className}`}>
       <div className="flex items-center gap-3">
         <div className="p-2 rounded-xl bg-amber-100 dark:bg-amber-800/40 text-amber-700 dark:text-amber-300 shrink-0">
           <Crown weight="duotone" className="size-5" />

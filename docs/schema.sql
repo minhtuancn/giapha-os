@@ -58,7 +58,7 @@ DO $$ BEGIN ALTER TYPE public.relationship_type_enum ADD VALUE IF NOT EXISTS 'go
 
 -- System user roles
 DO $$ BEGIN
-    CREATE TYPE public.user_role_enum AS ENUM ('admin', 'editor', 'member');
+    CREATE TYPE public.user_role_enum AS ENUM ('super_admin', 'admin', 'editor', 'member');
 EXCEPTION
     WHEN duplicate_object THEN null;
 END $$;

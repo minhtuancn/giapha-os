@@ -11,6 +11,7 @@ interface UserState {
   } | null;
   profile: Profile | null;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
   isEditor: boolean;
   logout: () => Promise<void>;
   isLoading: boolean;
@@ -57,7 +58,8 @@ export function UserProvider({
     }
   }, [jwtLoading, hasValidToken, user, profile]);
 
-  const isAdmin = validatedProfile?.role === "admin";
+  const isSuperAdmin = validatedProfile?.role === "super_admin";
+  const isAdmin = validatedProfile?.role === "admin" || isSuperAdmin;
   const isEditor = validatedProfile?.role === "editor" || isAdmin;
 
   const logout = async () => {
@@ -71,7 +73,8 @@ export function UserProvider({
       value={{ 
         user: validatedUser, 
         profile: validatedProfile, 
-        isAdmin, 
+        isAdmin,
+        isSuperAdmin,
         isEditor, 
         logout,
         isLoading,

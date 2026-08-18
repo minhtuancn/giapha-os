@@ -1,35 +1,57 @@
 import LaBanSVG from '@/components/fengshui/LaBanSVG'
 import BatTrachPanel from '@/components/fengshui/BatTrachPanel'
 import HuongMoInfo from '@/components/fengshui/HuongMoInfo'
+import ToolPageHeader from '@/components/tools/ToolPageHeader'
+import ToolCard from '@/components/tools/ToolCard'
 import { getTranslations } from 'next-intl/server'
+import { Compass, MapTrifold, Bank, Sun, ShieldCheck } from '@phosphor-icons/react/ssr'
 
 export default async function FengshuiPage() {
   const t = await getTranslations('fengShui')
 
   return (
-    <div className="max-w-6xl mx-auto py-6 space-y-8">
-      <h1 className="text-2xl font-bold">{t('title')}</h1>
+    <div className="max-w-6xl mx-auto py-6 space-y-6">
+      <ToolPageHeader
+        title={t('title')}
+        subtitle={t('description')}
+      />
 
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div>
-          <h2 className="text-lg font-semibold mb-4">🧭 {t('compassSection')}</h2>
-          <div className="bg-white rounded-2xl shadow-lg p-6 border border-amber-100">
-            <LaBanSVG />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ToolCard
+          icon={<Compass weight="duotone" className="size-5" />}
+          title={t('compassSection')}
+          desc={t('compassDesc')}
+        >
+          <LaBanSVG />
+        </ToolCard>
+
+        <ToolCard
+          icon={<MapTrifold weight="duotone" className="size-5" />}
+          title={t('eightMansionsSection')}
+          desc={t('eightMansionsDesc')}
+        >
+          <BatTrachPanel />
+        </ToolCard>
+
+        <ToolCard
+          icon={<Bank weight="duotone" className="size-5" />}
+          title={t('graveDirectionSection')}
+          desc={t('graveDirectionDesc')}
+        >
+          <HuongMoInfo />
+        </ToolCard>
+
+        <ToolCard
+          icon={<Sun weight="duotone" className="size-5" />}
+          title={t('sunSection')}
+          desc={t('sunDesc')}
+        >
+          <div className="space-y-3 text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+            <p>{t('sunDesc1')}</p>
+            <p>{t('sunDesc2')}</p>
           </div>
-        </div>
-        <div className="space-y-6">
-          <div>
-            <h2 className="text-lg font-semibold mb-4">🏠 {t('eightMansionsSection')}</h2>
-            <div className="bg-white rounded-2xl shadow-lg p-6 border border-amber-100">
-              <BatTrachPanel />
-            </div>
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold mb-4">⚰️ {t('graveDirectionSection')}</h2>
-            <HuongMoInfo />
-          </div>
-        </div>
-      </section>
+        </ToolCard>
+      </div>
     </div>
-  )
+  );
 }

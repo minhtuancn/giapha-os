@@ -7,7 +7,7 @@
 // User & Authentication
 // ============================================================================
 
-export type UserRole = 'admin' | 'editor' | 'member';
+export type UserRole = 'super_admin' | 'admin' | 'editor' | 'member';
 export type AccountStatus = 'active' | 'suspended' | 'deleted';
 
 export interface User {

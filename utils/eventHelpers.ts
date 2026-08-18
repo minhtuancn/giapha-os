@@ -264,12 +264,17 @@ export async function computeEventsAsync(
   graveRecords: GraveRecordForEvents[] = [],
   graveSettings?: GraveMaintenanceSettings,
 ): Promise<FamilyEvent[]> {
-  const lunar = (await import("lunar-javascript")) as unknown as {
-    Solar: typeof Solar;
-    Lunar: typeof Lunar;
+  const mod = (await import("lunar-javascript")) as unknown as {
+    Solar?: typeof Solar;
+    Lunar?: typeof Lunar;
+    default?: { Solar?: typeof Solar; Lunar?: typeof Lunar };
   };
-  // Re-export a scoped compute that uses the dynamically imported module.
-  return computeEventsWithLunar(persons, customEvents, graveRecords, graveSettings, lunar.Solar, lunar.Lunar);
+  const solar = mod.Solar ?? mod.default?.Solar;
+  const lunar = mod.Lunar ?? mod.default?.Lunar;
+  return computeEventsWithLunar(persons, customEvents, graveRecords, graveSettings, {
+    solar: solar as typeof Solar,
+    lunar: lunar as typeof Lunar,
+  });
 }
 
 /** Core implementation with explicitly injected lunar module (avoids static-import interop issues). */
@@ -278,11 +283,10 @@ export function computeEventsWithLunar(
   customEvents: CustomEventRecord[] = [],
   graveRecords: GraveRecordForEvents[] = [],
   graveSettings?: GraveMaintenanceSettings,
-  SolarImpl?: typeof Solar,
-  LunarImpl?: typeof Lunar,
+  lunarOpts?: { solar?: typeof Solar; lunar?: typeof Lunar },
 ): FamilyEvent[] {
-  const solar = SolarImpl ?? Solar;
-  const lunar = LunarImpl ?? Lunar;
+  const solar = lunarOpts?.solar ?? Solar;
+  const lunar = lunarOpts?.lunar ?? Lunar;
   if (!solar || !lunar) return [];
   const today = new Date();
   today.setHours(0, 0, 0, 0);

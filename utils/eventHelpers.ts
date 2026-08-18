@@ -271,6 +271,9 @@ export async function computeEventsAsync(
   };
   const solar = mod.Solar ?? mod.default?.Solar;
   const lunar = mod.Lunar ?? mod.default?.Lunar;
+  if (process.env.NODE_ENV === "production") {
+    console.error("[LUNAR-ASYNC] solar=" + typeof solar + " lunar=" + typeof lunar + " modKeys=" + Object.keys(mod as object).slice(0, 5).join(","));
+  }
   return computeEventsWithLunar(persons, customEvents, graveRecords, graveSettings, {
     solar: solar as typeof Solar,
     lunar: lunar as typeof Lunar,

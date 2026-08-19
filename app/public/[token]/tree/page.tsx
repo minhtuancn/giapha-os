@@ -8,10 +8,12 @@ import { getTranslations } from "next-intl/server";
 
 interface PageProps {
   params: Promise<{ token: string }>;
+  searchParams: Promise<{ branchId?: string }>;
 }
 
-export default async function PublicTreePage({ params }: PageProps) {
+export default async function PublicTreePage({ params, searchParams }: PageProps) {
   const { token } = await params;
+  const { branchId } = await searchParams;
   const t = await getTranslations("public");
 
   const db = getDb();
@@ -48,6 +50,20 @@ export default async function PublicTreePage({ params }: PageProps) {
     db.from("branches").select("*").order("display_order", { ascending: true }).execute(),
   ]);
 
+  // Branch-scoped public tree (?branchId=...): show only members of that
+  // branch plus their relationships, so a QR code can point to one chi.
+  let scopedPersons = persons ?? [];
+  let scopedRelationships = relationships ?? [];
+  if (branchId) {
+    const branchMemberIds = new Set(
+      (persons ?? []).filter((p) => p.branch_id === branchId).map((p) => p.id),
+    );
+    scopedPersons = (persons ?? []).filter((p) => branchMemberIds.has(p.id));
+    scopedRelationships = (relationships ?? []).filter(
+      (r) => branchMemberIds.has(r.person_a) && branchMemberIds.has(r.person_b),
+    );
+  }
+
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col">
       <header className="sticky top-0 z-20 bg-white/90 dark:bg-stone-800/90 backdrop-blur border-b border-stone-200 dark:border-stone-700">
@@ -75,8 +91,8 @@ export default async function PublicTreePage({ params }: PageProps) {
 
       <main className="flex-1 relative overflow-hidden" style={{ height: "calc(100vh - 56px)" }}>
 <PublicTreeView
-         persons={(persons ?? []) as Parameters<typeof PublicTreeView>[0]["persons"]}
-         relationships={(relationships ?? []) as Parameters<typeof PublicTreeView>[0]["relationships"]}
+         persons={(scopedPersons ?? []) as Parameters<typeof PublicTreeView>[0]["persons"]}
+         relationships={(scopedRelationships ?? []) as Parameters<typeof PublicTreeView>[0]["relationships"]}
          branches={(branches ?? []) as Parameters<typeof PublicTreeView>[0]["branches"]}
        />
       </main>

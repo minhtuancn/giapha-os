@@ -2,9 +2,10 @@
 
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
-import {GitBranch, CircleNotch, Plus, Trash, UsersThree} from "@phosphor-icons/react"
+import {GitBranch, CircleNotch, Plus, Trash, UsersThree, ShareNetwork} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import QRCodeSection from "./QRCodeSection";
 
 const BRANCH_COLORS = [
   "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4",
@@ -35,9 +36,16 @@ interface Person {
 interface BranchManagerProps {
   initialBranches: Branch[];
   persons: Person[];
+  publicShareEnabled?: boolean;
+  publicShareToken?: string | null;
 }
 
-export default function BranchManager({ initialBranches, persons }: BranchManagerProps) {
+export default function BranchManager({
+  initialBranches,
+  persons,
+  publicShareEnabled = false,
+  publicShareToken = null,
+}: BranchManagerProps) {
   const t = useTranslations("admin");
   const [branches, setBranches] = useState<Branch[]>(initialBranches);
   const [isAdding, setIsAdding] = useState(false);
@@ -49,6 +57,25 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
   const [newRootPersonId, setNewRootPersonId] = useState("");
   const [newColor, setNewColor] = useState(BRANCH_COLORS[0]);
   const [newIcon, setNewIcon] = useState(BRANCH_ICONS[0]);
+
+  // Branch share: reuse the family public-share token and point the QR to the
+  // public tree filtered to this branch (?branchId=...). No DB migration.
+  const [shareBranch, setShareBranch] = useState<Branch | null>(null);
+
+  const handleShare = (branch: Branch) => {
+    if (!publicShareEnabled || !publicShareToken) {
+      alert(
+        "Chia sẻ công khai chưa được bật. Vào Cài đặt → Chia sẻ công khai để bật trước.",
+      );
+      return;
+    }
+    setShareBranch(branch);
+  };
+
+  const shareUrlFor = (branch: Branch) => {
+    if (typeof window === "undefined" || !publicShareToken) return "";
+    return `${window.location.protocol}//${window.location.host}/public/${publicShareToken}/tree?branchId=${branch.id}`;
+  };
 
   const inputClasses =
     "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
@@ -165,14 +192,23 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
                 </p>
               )}
             </div>
-            <button
-              onClick={() => handleDelete(branch.id, branch.name)}
-              disabled={loading}
-              className="text-stone-300 hover:text-rose-500 transition-colors shrink-0"
-              title={t("branches.delete")}
-            >
-              <Trash weight="duotone" className="size-4" />
-            </button>
+            <div className="flex flex-col items-center gap-2 shrink-0">
+              <button
+                onClick={() => handleShare(branch)}
+                className="text-stone-300 hover:text-teal-600 transition-colors"
+                title={t("branches.shareBranch")}
+              >
+                <ShareNetwork weight="duotone" className="size-4" />
+              </button>
+              <button
+                onClick={() => handleDelete(branch.id, branch.name)}
+                disabled={loading}
+                className="text-stone-300 hover:text-rose-500 transition-colors"
+                title={t("branches.delete")}
+              >
+                <Trash weight="duotone" className="size-4" />
+              </button>
+            </div>
           </motion.div>
         ))}
       </AnimatePresence>
@@ -307,6 +343,50 @@ export default function BranchManager({ initialBranches, persons }: BranchManage
             <Plus className="size-4" />
             {t("branches.addNew")}
           </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Branch share QR modal */}
+      <AnimatePresence>
+        {shareBranch && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-stone-950/50 backdrop-blur-sm"
+            onClick={() => setShareBranch(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.2 }}
+              className="w-full max-w-sm bg-white dark:bg-stone-800 rounded-3xl shadow-2xl border border-stone-200/60 dark:border-stone-700/60 p-6"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center mb-5">
+                <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
+                  {t("branches.shareBranch")}
+                </h3>
+                <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
+                  {shareBranch.icon} {shareBranch.name}
+                  {shareBranch.description ? ` — ${shareBranch.description}` : ""}
+                </p>
+              </div>
+              <QRCodeSection
+                url={shareUrlFor(shareBranch)}
+                name={`${shareBranch.name || "branch"}-share`}
+              />
+              <div className="flex justify-end mt-5">
+                <button
+                  onClick={() => setShareBranch(null)}
+                  className="btn"
+                >
+                  {t("common.cancel")}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

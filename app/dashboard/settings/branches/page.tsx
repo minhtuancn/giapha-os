@@ -32,6 +32,21 @@ export default async function BranchesSettingsPage() {
   if (familyId) personsQuery = personsQuery.eq("family_id", familyId);
   const { data: persons } = await personsQuery.execute();
 
+  // Public-share settings so each branch card can generate a QR pointing to
+  // the public tree filtered to that branch (?branchId=...).
+  const [publicEnabledRow, publicTokenRow] = await Promise.all([
+    db
+      .from("family_settings")
+      .select("setting_value")
+      .eq("setting_key", "public_share_enabled")
+      .maybeSingle(),
+    db
+      .from("family_settings")
+      .select("setting_value")
+      .eq("setting_key", "public_share_token")
+      .maybeSingle(),
+  ]);
+
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
@@ -47,6 +62,8 @@ export default async function BranchesSettingsPage() {
       <BranchManager
         initialBranches={branches ?? []}
         persons={persons ?? []}
+        publicShareEnabled={publicEnabledRow?.data?.setting_value === "true"}
+        publicShareToken={publicTokenRow?.data?.setting_value ?? null}
       />
     </div>
   );

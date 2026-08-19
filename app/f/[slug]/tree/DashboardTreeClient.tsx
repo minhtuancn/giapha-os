@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { GitMerge } from "@phosphor-icons/react";
 import { DashboardProvider } from "@/components/DashboardContext";
 import DashboardViews from "@/components/DashboardViews";
+import KinshipFinderModal from "@/components/KinshipFinderModal";
 import { UserProvider } from "@/components/UserProvider";
 import ViewToggle from "@/components/ViewToggle";
+import { useTranslations } from "next-intl";
 import type { Branch, Person, Profile, Relationship } from "@/types";
 
 interface Props {
@@ -20,6 +23,9 @@ interface Props {
   user: { id: string; email?: string } | null;
   profile: Profile | null;
   view: "list" | "tree" | "mindmap" | "bubble";
+  urlRootId?: string | null;
+  urlAvatar?: string | null;
+  urlMemberModalId?: string | null;
 }
 
 export default function DashboardTreeClient({
@@ -34,6 +40,9 @@ export default function DashboardTreeClient({
   user,
   profile,
   view,
+  urlRootId,
+  urlAvatar,
+  urlMemberModalId,
 }: Props) {
   // Keep the client-side family scope in sync so apiClient calls from this
   // page (add member, add relationship, branch ops) are scoped to this
@@ -49,9 +58,18 @@ export default function DashboardTreeClient({
     }
   }, [familyId]);
 
+  const [kinshipOpen, setKinshipOpen] = useState(false);
+  const tWorkflow = useTranslations("dashboardWorkflow");
+
   return (
     <UserProvider user={user} profile={profile}>
-      <DashboardProvider initialRootId={defaultRootId} initialView={view}>
+      <DashboardProvider
+        initialRootId={defaultRootId}
+        initialView={view}
+        urlRootId={urlRootId}
+        urlAvatar={urlAvatar}
+        urlMemberModalId={urlMemberModalId}
+      >
       <main className="min-h-screen bg-stone-50 dark:bg-stone-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           {/* Family header with back link */}
@@ -66,8 +84,18 @@ export default function DashboardTreeClient({
               Cây gia phả
             </h1>
           </div>
-          {/* View switcher — previously missing on this page, locking users to one view */}
-          <ViewToggle />
+          {/* View switcher + kinship lookup — previously missing on this page */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+            <ViewToggle />
+            <button
+              onClick={() => setKinshipOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm font-medium text-stone-600 dark:text-stone-300 bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 hover:text-teal-700 hover:border-teal-300 shadow-sm backdrop-blur-md transition-all"
+              title={tWorkflow("kinshipLookupHint")}
+            >
+              <GitMerge weight="duotone" className="size-4" />
+              <span className="hidden md:inline">{tWorkflow("kinshipLookup")}</span>
+            </button>
+          </div>
           {/* Tree visualization — default view is supplied via the `view` prop */}
           <DashboardViews
             persons={persons}
@@ -77,6 +105,12 @@ export default function DashboardTreeClient({
           />
         </div>
         </main>
+        <KinshipFinderModal
+          open={kinshipOpen}
+          onClose={() => setKinshipOpen(false)}
+          persons={persons}
+          relationships={relationships}
+        />
       </DashboardProvider>
     </UserProvider>
   );

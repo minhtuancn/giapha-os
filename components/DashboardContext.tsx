@@ -1,6 +1,5 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { ViewMode } from "./ViewToggle";
 
@@ -25,55 +24,55 @@ export const DashboardContext = createContext<DashboardState | undefined>(
   undefined,
 );
 
-export function DashboardProvider({ children, initialRootId, initialView }: { children: React.ReactNode; initialRootId?: string | null; initialView?: ViewMode }) {
-  const searchParams = useSearchParams();
+export function DashboardProvider({
+  children,
+  initialRootId,
+  initialView,
+  urlRootId,
+  urlAvatar,
+  urlMemberModalId,
+}: {
+  children: React.ReactNode;
+  initialRootId?: string | null;
+  initialView?: ViewMode;
+  urlRootId?: string | null;
+  urlAvatar?: string | null;
+  urlMemberModalId?: string | null;
+}) {
   const [memberModalId, setMemberModalId] = useState<string | null>(null);
   const [showCreateMember, setShowCreateMember] = useState(false);
   const [showAvatar, setShowAvatar] = useState<boolean>(true);
   const [verticalName, setVerticalName] = useState<boolean>(false);
   const [view, setViewState] = useState<ViewMode>(initialView ?? "list");
-  // Initialize rootId directly from the initialRootId prop so a deferred
-  // initialRootId (set after members finish fetching) is picked up on mount.
-  const [rootId, setRootIdState] = useState<string | null>(initialRootId ?? null);
+  // Initialize rootId from urlRootId if provided, otherwise from initialRootId prop
+  const [rootId, setRootIdState] = useState<string | null>(urlRootId ?? initialRootId ?? null);
   const [branchId, setBranchId] = useState<string | null>(null);
 
   // Initialize URL params (avatar, view, memberModalId) once on mount.
-  // rootId sync is handled by the dedicated effect below.
+  // rootId is already initialized from props (urlRootId takes priority over initialRootId).
   useEffect(() => {
-    const avatarParam = searchParams.get("avatar");
-    setShowAvatar(avatarParam !== "hide");
-
-    const viewParam = searchParams.get("view") as ViewMode;
-    if (viewParam) setViewState(viewParam);
-    else if (initialView) setViewState(initialView);
-
-    // URL rootId takes priority over initialRootId when present
-    const rootIdParam = searchParams.get("rootId");
-    if (rootIdParam) {
-      setRootIdState(rootIdParam);
+    // Use props passed from server (no useSearchParams to avoid hydration mismatch)
+    if (urlAvatar) {
+      setShowAvatar(urlAvatar !== "hide");
     }
 
     // We intentionally ignore memberModalId in the Next.js router loop
     // to avoid Next.js triggering re-renders on push.
-    // If the URL has it on first load, we grab it from window.location instead
-    if (typeof window !== "undefined") {
-      const sp = new URLSearchParams(window.location.search);
-      const modalId = sp.get("memberModalId");
-      if (modalId && !memberModalId) {
-        setMemberModalId(modalId);
-      }
+    // If the URL has it on first load, we use the prop from server.
+    if (urlMemberModalId && !memberModalId) {
+      setMemberModalId(urlMemberModalId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [urlAvatar, urlMemberModalId]);
 
   // Sync rootId from initialRootId when it changes (e.g. members fetch completes).
-  // Only set if we don't already have a rootId, so we never override the user's
+  // Only set if we don't already have a rootId (from URL), so we never override the user's
   // RootSelector choice.
   useEffect(() => {
-    if (initialRootId && !rootId) {
+    if (initialRootId && !rootId && !urlRootId) {
       setRootIdState(initialRootId);
     }
-  }, [initialRootId, rootId]);
+  }, [initialRootId, rootId, urlRootId]);
 
   // Sync to URL silently
   const updateModalId = (id: string | null) => {

@@ -11,7 +11,11 @@ interface Props {
 
 export default async function FamilyTreePage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { view } = await searchParams;
+  const sp = await searchParams;
+  const view = sp.view;
+  const urlRootId = sp.rootId;
+  const urlAvatar = sp.avatar;
+  const urlMemberModalId = sp.memberModalId;
   const user = await getUser();
   if (!user) redirect("/login");
 
@@ -84,6 +88,9 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
       user={user}
       profile={profile}
       view={typeof view === "string" ? (view as "list" | "tree" | "mindmap" | "bubble") : "mindmap"}
+      urlRootId={typeof urlRootId === "string" ? urlRootId : null}
+      urlAvatar={typeof urlAvatar === "string" ? urlAvatar : null}
+      urlMemberModalId={typeof urlMemberModalId === "string" ? urlMemberModalId : null}
     />
   );
 }

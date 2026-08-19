@@ -58,14 +58,30 @@ export default function DashboardMemberList({
   // Helper to get branch info for a person
   const getBranch = (person: Person) => person.branch_id ? branchesMap.get(person.branch_id) : undefined;
 
-  // Initialize state from URL params
-  const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") ?? "");
-  const [sortOption, setSortOption] = useState(() => searchParams.get("sort") ?? "generation_asc");
-  const [filterOption, setFilterOption] = useState(() => searchParams.get("filter") ?? "all");
-  const [generationFilter, setGenerationFilter] = useState(() => searchParams.get("gen") ?? "all");
-  const [branchFilter, setBranchFilter] = useState(() => searchParams.get("branch") ?? "all");
-  const [birthYearMin, setBirthYearMin] = useState(() => searchParams.get("ymin") ?? "");
-  const [birthYearMax, setBirthYearMax] = useState(() => searchParams.get("ymax") ?? "");
+  // Initialize state from URL params — deferred to an effect (instead of a
+  // useState initializer) so SSR and the first client render agree; otherwise
+  // useSearchParams() without a Suspense boundary causes hydration error #418.
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortOption, setSortOption] = useState("generation_asc");
+  const [filterOption, setFilterOption] = useState("all");
+  const [generationFilter, setGenerationFilter] = useState("all");
+  const [branchFilter, setBranchFilter] = useState("all");
+  const [birthYearMin, setBirthYearMin] = useState("");
+  const [birthYearMax, setBirthYearMax] = useState("");
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
+  useEffect(() => {
+    if (urlHydrated) return;
+    setSearchTerm(searchParams.get("q") ?? "");
+    setSortOption(searchParams.get("sort") ?? "generation_asc");
+    setFilterOption(searchParams.get("filter") ?? "all");
+    setGenerationFilter(searchParams.get("gen") ?? "all");
+    setBranchFilter(searchParams.get("branch") ?? "all");
+    setBirthYearMin(searchParams.get("ymin") ?? "");
+    setBirthYearMax(searchParams.get("ymax") ?? "");
+    setUrlHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlHydrated]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkMode, setBulkMode] = useState(false);
   const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null);

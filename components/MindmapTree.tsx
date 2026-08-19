@@ -33,6 +33,8 @@ export default function MindmapTree({
     type: "expand" | "collapse";
     ts: number;
   } | null>(null);
+  const [genFrom, setGenFrom] = useState<number | null>(null);
+  const [genTo, setGenTo] = useState<number | null>(null);
 
   const ctx: MindmapContextData = useMemo(() => {
     const adj = buildAdjacencyLists(relationships, personsMap);
@@ -46,6 +48,8 @@ export default function MindmapTree({
       hideMales,
       hideFemales,
       showAvatar,
+      genFrom,
+      genTo,
       expandSignal,
       setMemberModalId,
     };
@@ -57,6 +61,8 @@ export default function MindmapTree({
     hideMales,
     hideFemales,
     showAvatar,
+    genFrom,
+    genTo,
     expandSignal,
     setMemberModalId,
   ]);
@@ -85,6 +91,10 @@ export default function MindmapTree({
         setHideMales={setHideMales}
         hideFemales={hideFemales}
         setHideFemales={setHideFemales}
+        genFrom={genFrom}
+        setGenFrom={setGenFrom}
+        genTo={genTo}
+        setGenTo={setGenTo}
         setExpandSignal={setExpandSignal}
         canEdit={canEdit}
       />

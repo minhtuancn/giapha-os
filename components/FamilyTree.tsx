@@ -31,15 +31,29 @@ export default function FamilyTree({
   const [hideMales, setHideMales] = useState(false);
   const [hideFemales, setHideFemales] = useState(false);
   const [highlightedPath, setHighlightedPath] = useState<Set<string> | null>(null);
+  // Generation range filter — generation 1 = root. null = no limit.
+  const [genFrom, setGenFrom] = useState<number | null>(null);
+  const [genTo, setGenTo] = useState<number | null>(null);
+  // Per-node collapse/expand — lets users hide one subtree to declutter the tree.
+  const [collapsedNodes, setCollapsedNodes] = useState<Set<string>>(new Set());
 
-  const { showAvatar } = useDashboard();
+  const toggleCollapse = useCallback((personId: string) => {
+    setCollapsedNodes((prev) => {
+      const next = new Set(prev);
+      if (next.has(personId)) next.delete(personId);
+      else next.add(personId);
+      return next;
+    });
+  }, []);
+
+  const { showAvatar, setMemberModalId } = useDashboard();
 
   // Clear the hover-highlight when filters/root change: filtered-out nodes are
   // removed from the DOM without firing mouseleave, which used to leave the
   // whole tree stuck at opacity-25.
   useEffect(() => {
     setHighlightedPath(null);
-  }, [roots, hideRes, hideDau, hideMales, hideFemales, personsMap]);
+  }, [roots, hideRes, hideDau, hideMales, hideFemales, personsMap, genFrom, genTo]);
 
   const branchesMap = useMemo(() => {
     const m = new Map<string, Branch>();
@@ -191,6 +205,28 @@ export default function FamilyTree({
     [relationships, personsMap],
   );
 
+  // Parent lookup (child -> parents) to render the in-law branch:
+  // when someone marries into another branch, show the spouse's parents
+  // so the connection between the two branches is visible.
+  const parentsByChildId = useMemo(() => {
+    const m = new Map<string, Person[]>();
+    relationships.forEach((r) => {
+      if (
+        r.type === "biological_child" ||
+        r.type === "adopted_child" ||
+        r.type === "parent_child"
+      ) {
+        const parent = personsMap.get(r.person_a);
+        if (parent) {
+          const arr = m.get(r.person_b) ?? [];
+          arr.push(parent);
+          m.set(r.person_b, arr);
+        }
+      }
+    });
+    return m;
+  }, [relationships, personsMap]);
+
   const getTreeData = (personId: string) =>
     getFilteredTreeData(personId, personsMap, adj, {
       hideRes,
@@ -214,6 +250,22 @@ export default function FamilyTree({
 
     const data = getTreeData(personId);
     if (!data.person) return null;
+
+    // Generation range filter — generation 1 = root (level 0). Nodes outside
+    // the range are not rendered, but their children are still visited (if in range).
+    const gen = level + 1;
+    if (genFrom != null && gen < genFrom) {
+      return (
+        <React.Fragment>
+          {data.children.map((child) => (
+            <React.Fragment key={child.id}>
+              {renderTreeNode(child.id, nextVisited, level + 1)}
+            </React.Fragment>
+          ))}
+        </React.Fragment>
+      );
+    }
+    if (genTo != null && gen > genTo) return null;
 
     const isHighlightActive = highlightedPath !== null;
     const isOnPath = isHighlightActive && highlightedPath.has(personId);
@@ -243,6 +295,9 @@ export default function FamilyTree({
               level={level}
               branchesMap={branchesMap}
               isHighlighted={isOnPath}
+              isExpandable={data.children.length > 0}
+              isExpanded={!collapsedNodes.has(personId)}
+              onToggleExpand={() => toggleCollapse(personId)}
             />
 
             {data.spouses.length > 0 &&
@@ -274,14 +329,44 @@ export default function FamilyTree({
                       branchesMap={branchesMap}
                       isHighlighted={spouseOnPath}
                     />
+                    {/* In-law branch: the spouse's parents, when present in the data */}
+                    {(() => {
+                      const spouseParents = parentsByChildId.get(spouseData.person.id) ?? [];
+                      if (spouseParents.length === 0) return null;
+                      return (
+                        <div className="mt-1 flex flex-col items-center gap-0.5">
+                          <span className="text-[8px] uppercase tracking-widest text-stone-400 font-bold">
+                            {t("inLawBranch")}
+                          </span>
+                          <div className="flex flex-wrap justify-center gap-1">
+                            {spouseParents.map((parent) => (
+                              <button
+                                key={parent.id}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setMemberModalId(parent.id);
+                                }}
+                                className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 text-[9px] font-medium text-stone-600 dark:text-stone-300 hover:border-teal-300 hover:text-teal-700 transition-colors"
+                                title={parent.full_name}
+                              >
+                                <span className="text-stone-400">
+                                  {parent.gender === "male" ? t("parentShort.male") : t("parentShort.female")}
+                                </span>
+                                <span className="max-w-[80px] truncate">{parent.full_name}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}
           </div>
         </div>
 
-        {/* Render Children (if any) */}
-        {data.children.length > 0 && (
+        {/* Render Children (if any, and not collapsed by the per-node toggle) */}
+        {data.children.length > 0 && !collapsedNodes.has(personId) && (
           <ul>
             {data.children.map((child) => (
               <React.Fragment key={child.id}>
@@ -294,16 +379,16 @@ export default function FamilyTree({
     );
   };
 
-  // Collect generation labels — share one visited Set across siblings (O(V) not O(V^2))
+  // Collect generation labels — generation 1 = root (level 0), numbered by
+  // tree level so they match the "from generation X to Y" filter (root is always 1).
   const generationLabels = useMemo(() => {
     const labels = new Map<number, number>(); // level -> generation number
     const visited = new Set<string>();
     const collectGenerations = (personId: string, level: number) => {
       if (visited.has(personId)) return;
       visited.add(personId);
-      const person = personsMap.get(personId);
-      if (person?.generation != null && !labels.has(level)) {
-        labels.set(level, person.generation);
+      if (!labels.has(level)) {
+        labels.set(level, level + 1);
       }
       const children = adj.childrenByPersonId.get(personId) ?? [];
       for (const child of children) {
@@ -312,7 +397,7 @@ export default function FamilyTree({
     };
     roots.forEach((root) => collectGenerations(root.id, 0));
     return labels;
-  }, [roots, personsMap, adj]);
+  }, [roots, adj]);
 
   if (roots.length === 0)
     return (
@@ -336,6 +421,10 @@ export default function FamilyTree({
         setHideMales={setHideMales}
         hideFemales={hideFemales}
         setHideFemales={setHideFemales}
+        genFrom={genFrom}
+        setGenFrom={setGenFrom}
+        genTo={genTo}
+        setGenTo={setGenTo}
         canEdit={canEdit}
       />
 

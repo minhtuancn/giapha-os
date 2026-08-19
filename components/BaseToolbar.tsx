@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import {Funnel} from "@phosphor-icons/react"
+import { Funnel, X } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -17,6 +17,10 @@ export interface BaseToolbarProps {
   setHideMales: (val: boolean) => void;
   hideFemales: boolean;
   setHideFemales: (val: boolean) => void;
+  genFrom?: number | null;
+  setGenFrom?: (val: number | null) => void;
+  genTo?: number | null;
+  setGenTo?: (val: number | null) => void;
   canEdit?: boolean;
   children?: React.ReactNode;
 }
@@ -30,6 +34,10 @@ export default function BaseToolbar({
   setHideMales,
   hideFemales,
   setHideFemales,
+  genFrom,
+  setGenFrom,
+  genTo,
+  setGenTo,
   children,
 }: BaseToolbarProps) {
   const t = useTranslations("tree");
@@ -70,6 +78,50 @@ export default function BaseToolbar({
       className="flex flex-wrap justify-center items-center gap-2 max-w-full" 
       ref={filtersRef}
     >
+      {/* Generation Range Filter — chỉ hiển thị khi parent truyền setGenFrom/setGenTo */}
+      {setGenFrom && setGenTo && (
+        <div className="flex items-center gap-1.5 bg-white/80 dark:bg-stone-800/80 backdrop-blur-md shadow-sm border border-stone-200/60 dark:border-stone-700/60 rounded-full px-3 h-10">
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 whitespace-nowrap">
+            {t("toolbar.generationRange")}
+          </span>
+          <input
+            type="number"
+            min={1}
+            value={genFrom ?? ""}
+            onChange={(e) =>
+              setGenFrom(e.target.value === "" ? null : Math.max(1, parseInt(e.target.value, 10) || 1))
+            }
+            aria-label={t("toolbar.genFrom")}
+            placeholder="1"
+            className="w-14 bg-transparent text-sm font-medium text-stone-700 dark:text-stone-200 border-b border-stone-300 dark:border-stone-600 focus:outline-none focus:border-teal-500 text-center"
+          />
+          <span className="text-stone-400">–</span>
+          <input
+            type="number"
+            min={1}
+            value={genTo ?? ""}
+            onChange={(e) =>
+              setGenTo(e.target.value === "" ? null : Math.max(1, parseInt(e.target.value, 10) || 1))
+            }
+            aria-label={t("toolbar.genTo")}
+            placeholder="∞"
+            className="w-14 bg-transparent text-sm font-medium text-stone-700 dark:text-stone-200 border-b border-stone-300 dark:border-stone-600 focus:outline-none focus:border-teal-500 text-center"
+          />
+          {(genFrom != null || genTo != null) && (
+            <button
+              onClick={() => {
+                setGenFrom(null);
+                setGenTo(null);
+              }}
+              aria-label={t("toolbar.resetGen")}
+              className="flex items-center justify-center size-5 rounded-full text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Custom Controls (Zoom or Expand/Collapse) */}
       {children}
 

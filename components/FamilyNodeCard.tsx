@@ -17,6 +17,7 @@ interface FamilyNodeCardProps {
   onClickName?: (e: React.MouseEvent) => void;
   isExpandable?: boolean;
   isExpanded?: boolean;
+  onToggleExpand?: (e: React.MouseEvent) => void;
   isRingVisible?: boolean;
   isPlusVisible?: boolean;
   isHighlighted?: boolean;
@@ -31,6 +32,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
   onClickName,
   isExpandable = false,
   isExpanded = false,
+  onToggleExpand,
   isRingVisible = false,
   isPlusVisible = false,
   isHighlighted = false,
@@ -102,22 +104,31 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
         </div>
       )}
 
-      {/* Generation Badge */}
-      {person.generation != null && (
+      {/* Generation Badge — numbered by tree level (generation 1 = root) */}
+      {(person.generation != null || level >= 0) && (
         <div className="absolute top-1 left-1 z-20 text-[9px] font-bold text-teal-700 bg-teal-50/80 border border-teal-200/60 rounded px-1 leading-tight">
-          {t("generationShort", { generation: person.generation })}
+          {t("generationShort", { generation: level + 1 })}
         </div>
       )}
 
       {/* Expand/Collapse Indicator */}
       {isExpandable && (
-        <div className="export-hide absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            onToggleExpand?.(e);
+          }}
+          aria-label={isExpanded ? t("collapse") : t("expand")}
+          className="export-hide absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:border-teal-300 transition-colors cursor-pointer"
+        >
           {isExpanded ? (
             <Minus className="w-3.5 h-3.5" />
           ) : (
             <Plus className="w-3.5 h-3.5" />
           )}
-        </div>
+        </button>
       )}
 
       {/* 1. Avatar */}

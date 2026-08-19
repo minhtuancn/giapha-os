@@ -20,6 +20,8 @@ export interface MindmapContextData {
   hideMales: boolean;
   hideFemales: boolean;
   showAvatar: boolean;
+  genFrom?: number | null;
+  genTo?: number | null;
   expandSignal: { type: "expand" | "collapse"; ts: number } | null;
   setMemberModalId: (id: string | null) => void;
 }
@@ -56,6 +58,26 @@ export const MindmapNode = memo(
     }
 
     if (!data.person) return null;
+
+    const gen = level + 1; // đời 1 = root
+    // Nút ngoài khoảng đời (dưới genFrom): ẩn nút nhưng vẫn duyệt con.
+    if (ctx.genFrom != null && gen < ctx.genFrom) {
+      return (
+        <>
+          {data.children.map((child, index) => (
+            <MindmapNode
+              key={child.id}
+              personId={child.id}
+              level={level + 1}
+              isLast={index === data.children.length - 1}
+              ctx={ctx}
+            />
+          ))}
+        </>
+      );
+    }
+    // Nút ngoài khoảng đời (trên genTo): cắt nhánh.
+    if (ctx.genTo != null && gen > ctx.genTo) return null;
 
     const hasChildren = data.children.length > 0;
 

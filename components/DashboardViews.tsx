@@ -65,11 +65,19 @@ export default function DashboardViews({
 
     let finalRootId = rootId;
 
-    // If no rootId is provided, fallback to the earliest created person
+    // If no rootId is provided, prefer a generation-1 ancestor (the family
+    // progenitor), then the oldest root, then any person.
     if (!finalRootId || !pMap.has(finalRootId)) {
       const rootsFallback = scopedPersons.filter((p) => !childIds.has(p.id));
       if (rootsFallback.length > 0) {
-        finalRootId = rootsFallback[0].id;
+        const sortByBirth = (a: Person, b: Person) =>
+          (a.birth_year ?? Infinity) - (b.birth_year ?? Infinity);
+        const gen1 = rootsFallback.filter((p) => p.generation === 1);
+        if (gen1.length > 0) {
+          finalRootId = gen1.sort(sortByBirth)[0].id;
+        } else {
+          finalRootId = [...rootsFallback].sort(sortByBirth)[0].id;
+        }
       } else if (scopedPersons.length > 0) {
         finalRootId = scopedPersons[0].id; // ultimate fallback
       }
@@ -160,7 +168,7 @@ export default function DashboardViews({
                 avatar_url: p.avatar_url ?? undefined,
               }))}
               links={scopedRelationships
-                .filter(r => r.type === 'biological_child' || r.type === 'adopted_child' || r.type === 'parent_child')
+                .filter(r => r.type === 'biological_child' || r.type === 'adopted_child' || r.type === 'parent_child' || r.type === 'marriage' || r.type === 'spouse')
                 .map(r => ({ source: r.person_a, target: r.person_b }))}
             />
           )}

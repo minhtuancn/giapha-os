@@ -131,7 +131,100 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
     deleted.push(memberId);
   }
 
-  revalidatePath("/dashboard/members");
+revalidatePath("/dashboard/members");
 
   return { deleted, failed };
+}
+
+/**
+ * Automatically shift the generation (đời) of every descendant (children,
+ * grandchildren...) when a member's generation is edited — feature learned from
+ * homielab/giapha-os. personId: the edited person; generationDelta: new - old.
+ */
+export async function updateDescendantGenerationsAction(
+  personId: string,
+  generationDelta: number,
+) {
+  if (generationDelta === 0) return { success: true };
+
+  const profile = await getProfile();
+  const db = getDb();
+
+  if (profile?.role !== "admin" && profile?.role !== "editor") {
+    return { error: "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền chỉnh sửa." };
+  }
+
+  // 1. Build children map (person_a is parent, person_b is child)
+  const { data: relationships, error: relError } = await db
+    .from("relationships")
+    .select("person_a, person_b, type")
+    .in("type", ["biological_child", "adopted_child", "parent_child"])
+    .execute();
+
+  if (relError) {
+    console.error("Error fetching relationships:", relError);
+    return { error: "Lỗi lấy danh sách quan hệ" };
+  }
+
+  const childrenMap = new Map<string, string[]>();
+  (relationships ?? []).forEach((r) => {
+    if (!childrenMap.has(r.person_a)) childrenMap.set(r.person_a, []);
+    childrenMap.get(r.person_a)!.push(r.person_b);
+  });
+
+  // 2. Find all descendants using BFS
+  const descendants = new Set<string>();
+  const queue = [personId];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const children = childrenMap.get(current) || [];
+    for (const child of children) {
+      if (!descendants.has(child)) {
+        descendants.add(child);
+        queue.push(child);
+      }
+    }
+  }
+
+  if (descendants.size === 0) return { success: true };
+  const descendantIds = Array.from(descendants);
+
+  // 3. Fetch current generations of descendants
+  const { data: persons, error: personsError } = await db
+    .from("persons")
+    .select("id, generation")
+    .in("id", descendantIds)
+    .execute();
+
+  if (personsError) {
+    console.error("Error fetching persons:", personsError);
+    return { error: "Lỗi lấy thông tin thế hệ" };
+  }
+
+  // 4. Update each descendant's generation
+  let hasError = false;
+  for (const person of persons ?? []) {
+    if (person.generation != null) {
+      const newGen = Math.max(1, person.generation + generationDelta);
+      const { error: updateError } = await db
+        .from("persons")
+        .update({ generation: newGen })
+        .eq("id", person.id)
+        .execute();
+
+      if (updateError) {
+        console.error(`Error updating person ${person.id}:`, updateError);
+        hasError = true;
+      }
+    }
+  }
+
+  revalidatePath("/dashboard/members");
+  revalidatePath("/f/[slug]/tree");
+
+  if (hasError) {
+    return { error: "Có lỗi xảy ra khi cập nhật một số thế hệ sau" };
+  }
+
+  return { success: true, updatedCount: descendants.size };
 }

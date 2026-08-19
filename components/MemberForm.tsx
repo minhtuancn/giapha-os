@@ -180,6 +180,8 @@ export default function MemberForm({
   const [generation, setGeneration] = useState<number | "">(
     initialData?.generation || "",
   );
+  // Auto-shift descendant generations when this member's generation changes.
+  const [propagateDescendantGen, setPropagateDescendantGen] = useState(false);
 
   const [avatarUrl, setAvatarUrl] = useState(initialData?.avatar_url || "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -442,6 +444,28 @@ export default function MemberForm({
           oldValue: initialData?.full_name,
           newValue: fullName,
         });
+
+        // Auto-shift descendant generations (con, cháu, chắt...) when the
+        // member's "đời" changed and the user opted in — feature learned from
+        // homielab/giapha-os. Best-effort; never blocks the main save.
+        const oldGen = initialData?.generation ?? null;
+        const newGen = generation === "" ? null : Number(generation);
+        if (
+          propagateDescendantGen &&
+          isEditing &&
+          oldGen != null &&
+          newGen != null &&
+          oldGen !== newGen
+        ) {
+          try {
+            const { updateDescendantGenerationsAction } = await import(
+              "@/app/actions/member"
+            );
+            await updateDescendantGenerationsAction(personId, newGen - oldGen);
+          } catch (err) {
+            console.error("Failed to propagate descendant generations:", err);
+          }
+        }
       } else {
         // Use API client for CREATE
         const response = await apiClient.post("/api/v1/persons", personData);
@@ -739,6 +763,17 @@ export default function MemberForm({
             <p className="mt-1.5 text-xs text-stone-400 flex items-center gap-1">
               <Warning weight="duotone" className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
             </p>
+            {isEditing && (
+              <label className="mt-2 flex items-start gap-2 text-xs text-stone-600 dark:text-stone-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={propagateDescendantGen}
+                  onChange={(e) => setPropagateDescendantGen(e.target.checked)}
+                  className="mt-0.5 rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-3.5"
+                />
+                <span>{t("propagateDescendantGeneration")}</span>
+              </label>
+            )}
           </div>
 
           <div className="md:col-span-2 mt-2">

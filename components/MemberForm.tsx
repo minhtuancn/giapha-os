@@ -28,6 +28,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { solarToLunar, lunarToSolar } from "@/utils/dateConversion";
 
 function CollapsibleSection({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -242,6 +243,62 @@ export default function MemberForm({
   const [duplicates, setDuplicates] = useState<DuplicateResult[]>([]);
   const [checkingDuplicates, setCheckingDuplicates] = useState(false);
   const duplicateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ── Auto-convert Dương ↔ Âm lịch ────────────────────────────────────────────
+  // Khi người dùng nhập đủ ngày dương → tự điền âm lịch; nhập âm lịch → tự
+  // điền dương. Bỏ qua nếu thiếu dữ liệu (ngày sinh/mất chưa có). autoDateRef
+  // chặn vòng lặp giữa hai chiều.
+  const autoDateRef = useRef(false);
+
+  useEffect(() => {
+    if (autoDateRef.current) return;
+    if (birthDay === "" || birthMonth === "" || birthYear === "") return;
+    const conv = solarToLunar(birthYear, birthMonth, birthDay);
+    if (!conv) return;
+    autoDateRef.current = true;
+    setLunarBirthDay(conv.day);
+    setLunarBirthMonth(conv.month);
+    setLunarBirthYear(conv.year);
+    setLunarBirthIsLeap(conv.isLeapMonth);
+    autoDateRef.current = false;
+  }, [birthDay, birthMonth, birthYear]);
+
+  useEffect(() => {
+    if (autoDateRef.current) return;
+    if (lunarBirthDay === "" || lunarBirthMonth === "" || lunarBirthYear === "") return;
+    const conv = lunarToSolar(lunarBirthYear, lunarBirthMonth, lunarBirthDay, lunarBirthIsLeap);
+    if (!conv) return;
+    autoDateRef.current = true;
+    setBirthDay(conv.day);
+    setBirthMonth(conv.month);
+    setBirthYear(conv.year);
+    autoDateRef.current = false;
+  }, [lunarBirthDay, lunarBirthMonth, lunarBirthYear, lunarBirthIsLeap]);
+
+  useEffect(() => {
+    if (autoDateRef.current || !isDeceased) return;
+    if (deathDay === "" || deathMonth === "" || deathYear === "") return;
+    const conv = solarToLunar(deathYear, deathMonth, deathDay);
+    if (!conv) return;
+    autoDateRef.current = true;
+    setLunarDeathDay(conv.day);
+    setLunarDeathMonth(conv.month);
+    setLunarDeathYear(conv.year);
+    setLunarDeathIsLeap(conv.isLeapMonth);
+    autoDateRef.current = false;
+  }, [deathDay, deathMonth, deathYear, isDeceased]);
+
+  useEffect(() => {
+    if (autoDateRef.current || !isDeceased) return;
+    if (lunarDeathDay === "" || lunarDeathMonth === "" || lunarDeathYear === "") return;
+    const conv = lunarToSolar(lunarDeathYear, lunarDeathMonth, lunarDeathDay, lunarDeathIsLeap);
+    if (!conv) return;
+    autoDateRef.current = true;
+    setDeathDay(conv.day);
+    setDeathMonth(conv.month);
+    setDeathYear(conv.year);
+    autoDateRef.current = false;
+  }, [lunarDeathDay, lunarDeathMonth, lunarDeathYear, lunarDeathIsLeap, isDeceased]);
 
   const checkDuplicates = useCallback(async (name: string, year: number | "") => {
     if (name.trim().length < 2) {

@@ -255,6 +255,38 @@ export default function FamilyStats({
       generationCount = generationBreakdown.length;
     }
 
+    // Blood-line groups: assign every person to their root ancestor (the
+    // ancestor chain's topmost person), so we can report how many members
+    // share the same lineage (cùng huyết thống).
+    const ancestorsOf = new Map<string, string>();
+    for (const rId of rootIds) ancestorsOf.set(rId, rId);
+    const lineageQueue: Array<[string, string]> = rootIds.map((id) => [id, id]);
+    while (lineageQueue.length > 0) {
+      const [current, rootAncestor] = lineageQueue.shift()!;
+      for (const child of childrenOf.get(current) ?? []) {
+        if (!personIds.has(child)) continue;
+        if (!ancestorsOf.has(child)) {
+          ancestorsOf.set(child, rootAncestor);
+          lineageQueue.push([child, rootAncestor]);
+        }
+      }
+    }
+    const lineageMap = new Map<string, number>();
+    persons.forEach((p) => {
+      const root = ancestorsOf.get(p.id);
+      if (root) lineageMap.set(root, (lineageMap.get(root) ?? 0) + 1);
+    });
+    const bloodLineGroups = Array.from(lineageMap.entries())
+      .sort(([, a], [, b]) => b - a)
+      .map(([rootId, count]) => {
+        const rootPerson = persons.find((p) => p.id === rootId);
+        return {
+          rootId,
+          rootName: rootPerson?.full_name ?? "Không rõ",
+          count,
+        };
+      });
+
     // Age bracket distribution (living persons with birth_year)
     const ageBrackets = [
       { label: "< 18", min: 0, max: 17, count: 0, color: "bg-emerald-400" },
@@ -391,6 +423,7 @@ export default function FamilyStats({
       averageLifespan,
       isolatedPersons,
       membersByDecade,
+      bloodLineGroups,
     };
   }, [persons, relationships, branches]);
 
@@ -1029,6 +1062,47 @@ export default function FamilyStats({
             </ResponsiveContainer>
           </div>
           <p className="text-xs text-stone-400 mt-2">{ts("membersByYearNote")}</p>
+        </motion.div>
+      )}
+
+      {/* Blood-line groups — số người cùng huyết thống (cùng tổ tiên) */}
+      {stats.bloodLineGroups.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 1.15 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-4 flex items-center gap-2">
+            <UsersThree weight="duotone" className="size-4 text-emerald-600" />
+            {ts("bloodLineGroups")}
+          </h2>
+          <div className="space-y-3">
+            {stats.bloodLineGroups.map((g) => {
+              const pct = stats.total > 0 ? Math.round((g.count / stats.total) * 100) : 0;
+              return (
+                <div key={g.rootId}>
+                  <div className="flex items-center justify-between text-sm mb-1">
+                    <span className="font-medium text-stone-700 dark:text-stone-200 truncate">
+                      {g.rootName}
+                    </span>
+                    <span className="text-xs text-stone-500 dark:text-stone-400 shrink-0 ml-2">
+                      {g.count} {ts("person")} · {pct}%
+                    </span>
+                  </div>
+                  <div className="w-full bg-stone-100 dark:bg-stone-700 rounded-full h-2 overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{ duration: 0.6, delay: 1.2 }}
+                      className="h-full rounded-full bg-emerald-500"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-xs text-stone-400 mt-3">{ts("bloodLineGroupsNote")}</p>
         </motion.div>
       )}
     </div>

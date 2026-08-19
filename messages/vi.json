@@ -3084,6 +3084,8 @@
     "ageStats": "Thống kê tuổi thọ",
     "averageLifespan": "Tuổi thọ trung bình",
     "averageLifespanNote": "Tính trung bình người đã mất có đủ năm sinh/mất",
+    "bloodLineGroups": "Nhóm huyết thống",
+    "bloodLineGroupsNote": "Số thành viên cùng tổ tiên (cùng huyết thống) trong cây",
     "bornYear": "Sinh năm {year}",
     "branchDistribution": "Phân bố theo chi/nhánh",
     "branchNote": "Chỉ tính thành viên đã được gán chi/nhánh",

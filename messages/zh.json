@@ -3084,6 +3084,8 @@
     "ageStats": "寿命统计",
     "averageLifespan": "平均寿命",
     "averageLifespanNote": "仅统计有出生和死亡年份的已故成员",
+    "bloodLineGroups": "血缘分支",
+    "bloodLineGroupsNote": "共享同一祖先（同血缘）的成员数",
     "bornYear": "生于{year}年",
     "branchDistribution": "按支系分布",
     "branchNote": "仅统计已分配支系的成员",

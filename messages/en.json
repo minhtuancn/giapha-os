@@ -3084,6 +3084,8 @@
     "ageStats": "Longevity statistics",
     "averageLifespan": "Average lifespan",
     "averageLifespanNote": "Average of deceased with both birth/death years",
+    "bloodLineGroups": "Blood-line groups",
+    "bloodLineGroupsNote": "Members sharing the same root ancestor (same bloodline)",
     "bornYear": "Born {year}",
     "branchDistribution": "Distribution by branch",
     "branchNote": "Only counts members assigned to a branch",

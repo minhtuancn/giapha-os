@@ -135,7 +135,13 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
       {showAvatar && (
         <div className="relative z-10 mb-1.5 sm:mb-2">
           <div
-            className="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 rounded-full flex items-center justify-center text-[10px] sm:text-xs md:text-sm text-white overflow-hidden shrink-0 shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105 bg-linear-to-br from-teal-400 to-teal-700"
+            className={`h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 rounded-full flex items-center justify-center text-[10px] sm:text-xs md:text-sm text-white overflow-hidden shrink-0 shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105 bg-linear-to-br ${
+              person.gender === "male"
+                ? "from-sky-400 to-sky-700"
+                : person.gender === "female"
+                  ? "from-rose-400 to-rose-700"
+                  : "from-stone-400 to-stone-600"
+            }`}
           >
             {person.avatar_url ? (
               <Image

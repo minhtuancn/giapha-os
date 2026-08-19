@@ -22,6 +22,15 @@ import {
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { getZodiacSign, getZodiacAnimal } from "@/utils/dateHelpers";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 interface BranchInfo {
   id: string;
@@ -166,10 +175,31 @@ export default function FamilyStats({
     const married = persons.filter((p) => marriedIds.has(p.id)).length;
     const unmarried = total - married;
 
+    // Couples: distinct marriage pairs (person_a <-> person_b), each pair
+    // counted once. Multiple marriages (tái giá) count as separate couples.
+    const coupleSet = new Set<string>();
+    relationships
+      .filter((r) => r.type === "marriage" || r.type === "spouse")
+      .forEach((r) => {
+        const [a, b] = [r.person_a, r.person_b].sort();
+        coupleSet.add(a + "|" + b);
+      });
+    const coupleCount = coupleSet.size;
+
+    // Unmarried adults (never had a spouse relationship) — the
+    // "không lấy vợ/lấy chồng" people. Children are excluded (under 18).
+    const nowYear = new Date().getFullYear();
+    const unmarriedAdults = persons.filter(
+      (p) =>
+        !marriedIds.has(p.id) &&
+        !p.is_deceased &&
+        (p.birth_year ? nowYear - p.birth_year >= 18 : true),
+    );
+
     // Polygamy: people with 2+ spouses
     const polygamyCount = Array.from(spouseCountMap.values()).filter((c) => c >= 2).length;
 
-    // Generation breakdown
+    // Generation breakdown (from the explicit generation field when present)
     const genMap = new Map<number, number>();
     persons.forEach((p) => {
       if (p.generation != null) {
@@ -179,6 +209,51 @@ export default function FamilyStats({
     const generationBreakdown = Array.from(genMap.entries())
       .sort(([a], [b]) => a - b)
       .map(([gen, count]) => ({ gen, count }));
+
+    // Accurate generation count derived from the actual tree (BFS from the
+    // roots down the parent-child edges), so "bao nhiêu đời" is correct even
+    // when members lack an explicit generation field.
+    const personIds = new Set(persons.map((p) => p.id));
+    const childrenOf = new Map<string, string[]>();
+    for (const rel of relationships) {
+      if (
+        (rel.type === "biological_child" || rel.type === "adopted_child" || rel.type === "parent_child") &&
+        rel.person_a &&
+        rel.person_b
+      ) {
+        const arr = childrenOf.get(rel.person_a) ?? [];
+        arr.push(rel.person_b);
+        childrenOf.set(rel.person_a, arr);
+      }
+    }
+    const hasParentId = new Set(
+      relationships
+        .filter(
+          (r) =>
+            r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
+        )
+        .map((r) => r.person_b),
+    );
+    const rootIds = persons.filter((p) => !hasParentId.has(p.id)).map((p) => p.id);
+    let generationCount = 0;
+    if (rootIds.length > 0) {
+      const depth = new Map<string, number>();
+      const stack: Array<[string, number]> = rootIds.map((id) => [id, 1]);
+      while (stack.length > 0) {
+        const [id, d] = stack.pop()!;
+        if (!personIds.has(id)) continue;
+        if ((depth.get(id) ?? 0) >= d) continue;
+        depth.set(id, d);
+        generationCount = Math.max(generationCount, d);
+        for (const child of childrenOf.get(id) ?? []) {
+          if (personIds.has(child)) stack.push([child, d + 1]);
+        }
+      }
+    }
+    // Fallback: if no relationships exist, use distinct explicit generations.
+    if (generationCount === 0 && generationBreakdown.length > 0) {
+      generationCount = generationBreakdown.length;
+    }
 
     // Age bracket distribution (living persons with birth_year)
     const ageBrackets = [
@@ -278,6 +353,18 @@ export default function FamilyStats({
       averageLifespan = Math.round((totalLifespan / deceasedWithBothYears.length) * 10) / 10;
     }
 
+    // Member count by birth decade (thống kê số thành viên qua các năm)
+    const decadeMap = new Map<number, number>();
+    persons.forEach((p) => {
+      if (p.birth_year != null && p.birth_year >= 1000) {
+        const decade = Math.floor(p.birth_year / 10) * 10;
+        decadeMap.set(decade, (decadeMap.get(decade) ?? 0) + 1);
+      }
+    });
+    const membersByDecade = Array.from(decadeMap.entries())
+      .sort(([a], [b]) => a - b)
+      .map(([decade, count]) => ({ decade, count }));
+
     return {
       total,
       male,
@@ -288,8 +375,11 @@ export default function FamilyStats({
       firstBorn,
       married,
       unmarried,
+      coupleCount,
+      unmarriedAdults,
       polygamyCount,
       generationBreakdown,
+      generationCount,
       ageBrackets,
       maxAgeBracket,
       religionBreakdown,
@@ -300,6 +390,7 @@ export default function FamilyStats({
       youngestPerson,
       averageLifespan,
       isolatedPersons,
+      membersByDecade,
     };
   }, [persons, relationships, branches]);
 
@@ -414,6 +505,12 @@ export default function FamilyStats({
       value: stats.unmarried,
       icon: <HeartBreak weight="duotone" className="size-5 text-stone-400" />,
       color: "bg-stone-300",
+    },
+    {
+      label: ts("totalGenerations"),
+      value: stats.generationCount,
+      icon: <GitBranch weight="duotone" className="size-5 text-violet-500" />,
+      color: "bg-violet-400",
     },
     {
       label: ts("deceased"),
@@ -836,6 +933,102 @@ export default function FamilyStats({
               </span>
             ))}
           </div>
+        </motion.div>
+      )}
+
+      {/* Couples + unmarried adults */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 1.05 }}
+        className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+      >
+        <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-4 flex items-center gap-2">
+          <Heart weight="duotone" className="size-4 text-red-500" />
+          {ts("familyStats")}
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-red-50/60 dark:bg-red-900/20 rounded-xl p-4 border border-red-100 dark:border-red-800/40">
+            <p className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wide mb-1">
+              {ts("coupleCount")}
+            </p>
+            <p className="text-3xl font-bold text-red-700 dark:text-red-300">
+              {stats.coupleCount}
+            </p>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+              {ts("coupleCountNote")}
+            </p>
+          </div>
+          <div className="bg-stone-50 dark:bg-stone-700/40 rounded-xl p-4 border border-stone-100 dark:border-stone-700">
+            <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide mb-1">
+              {ts("unmarriedAdults")}
+            </p>
+            <p className="text-3xl font-bold text-stone-700 dark:text-stone-200">
+              {stats.unmarriedAdults.length}
+            </p>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+              {ts("unmarriedAdultsNote")}
+            </p>
+          </div>
+        </div>
+        {stats.unmarriedAdults.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {stats.unmarriedAdults.slice(0, 24).map((p) => (
+              <span
+                key={p.id}
+                title={p.full_name}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100/80 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-xs font-medium text-stone-600 dark:text-stone-300"
+              >
+                <span
+                  className={`size-2 rounded-full ${
+                    p.gender === "male" ? "bg-emerald-400" : p.gender === "female" ? "bg-rose-400" : "bg-stone-400"
+                  }`}
+                />
+                <span className="max-w-[120px] truncate">{p.full_name}</span>
+                {p.birth_year && <span className="text-stone-400">({p.birth_year})</span>}
+              </span>
+            ))}
+            {stats.unmarriedAdults.length > 24 && (
+              <span className="text-xs text-stone-400 self-center">
+                +{stats.unmarriedAdults.length - 24}...
+              </span>
+            )}
+          </div>
+        )}
+      </motion.div>
+
+      {/* Members by birth decade — thống kê số lượng thành viên qua các năm */}
+      {stats.membersByDecade.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 1.1 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-4 flex items-center gap-2">
+            <ChartBar weight="duotone" className="size-4 text-teal-500" />
+            {ts("membersByYear")}
+          </h2>
+          <div className="w-full h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={stats.membersByDecade} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                <XAxis
+                  dataKey="decade"
+                  tickFormatter={(v: number) => `${v}s`}
+                  tick={{ fontSize: 11, fill: "#78716c" }}
+                />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#78716c" }} />
+                <Tooltip
+                  formatter={(value) => [value, ts("memberCount")]}
+                  labelFormatter={(label) => `${label}s`}
+                  contentStyle={{ fontSize: 12 }}
+                />
+                <Bar dataKey="count" fill="#0d9488" radius={[4, 4, 0, 0]} maxBarSize={36} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-xs text-stone-400 mt-2">{ts("membersByYearNote")}</p>
         </motion.div>
       )}
     </div>

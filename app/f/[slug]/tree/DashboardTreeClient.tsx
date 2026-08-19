@@ -6,6 +6,7 @@ import { GitMerge } from "@phosphor-icons/react";
 import { DashboardProvider } from "@/components/DashboardContext";
 import DashboardViews from "@/components/DashboardViews";
 import KinshipFinderModal from "@/components/KinshipFinderModal";
+import MemberDetailModal from "@/components/MemberDetailModal";
 import { UserProvider } from "@/components/UserProvider";
 import ViewToggle from "@/components/ViewToggle";
 import { useTranslations } from "next-intl";
@@ -111,6 +112,7 @@ export default function DashboardTreeClient({
           persons={persons}
           relationships={relationships}
         />
+        <MemberDetailModal />
       </DashboardProvider>
     </UserProvider>
   );

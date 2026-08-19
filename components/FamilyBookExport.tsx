@@ -149,6 +149,73 @@ export default function FamilyBookExport({ persons, relationships, familyName }:
       doc.text(t("exportedOn", { date: new Date().toLocaleDateString(locale) }), pageW / 2, pageH - 30, { align: "center" });
       doc.text(t("createdBy"), pageW / 2, pageH - 22, { align: "center" });
 
+      // ── Family statistics page ────────────────────────────────────────
+      doc.addPage();
+      doc.setFillColor(180, 140, 80);
+      doc.rect(margin, 15, contentW, 8, "F");
+      doc.setFont("BeVietnamPro", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(255, 255, 255);
+      doc.text(t("statsTitle"), margin + 4, 21);
+
+      const statsRows: Array<[string, string]> = [
+        [t("totalMembers"), String(filteredPersons.length)],
+        [t("maleCount"), String(filteredPersons.filter((p) => p.gender === "male").length)],
+        [t("femaleCount"), String(filteredPersons.filter((p) => p.gender === "female").length)],
+        [t("marriedCount"), String(filteredRelationships.filter((r) => r.type === "marriage" || r.type === "spouse").length)],
+        [t("deceasedCount"), String(filteredPersons.filter((p) => p.is_deceased).length)],
+        [t("livingCount"), String(filteredPersons.filter((p) => !p.is_deceased).length)],
+        [t("generationTotal"), String(generations.size)],
+        [t("relationshipTotal"), String(filteredRelationships.length)],
+      ];
+      doc.setFont("BeVietnamPro", "normal");
+      doc.setFontSize(10);
+      let sy = 40;
+      statsRows.forEach(([label, value], i) => {
+        if (i % 2 === 0) {
+          doc.setFillColor(252, 249, 244);
+          doc.rect(margin, sy - 4, contentW, 9, "F");
+        }
+        doc.setTextColor(80, 60, 30);
+        doc.text(label, margin + 4, sy);
+        doc.setFont("BeVietnamPro", "bold");
+        doc.text(value, pageW - margin - 4, sy, { align: "right" });
+        doc.setFont("BeVietnamPro", "normal");
+        sy += 10;
+      });
+
+      // Generation distribution bar
+      const genMap2 = new Map<number, number>();
+      filteredPersons.forEach((p) => {
+        if (p.generation != null) {
+          genMap2.set(p.generation, (genMap2.get(p.generation) ?? 0) + 1);
+        }
+      });
+      const genDist = Array.from(genMap2.entries()).sort((a, b) => a[0] - b[0]);
+      if (genDist.length > 0) {
+        sy += 8;
+        doc.setFont("BeVietnamPro", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(100, 70, 20);
+        doc.text(t("generationDistribution"), margin + 4, sy);
+        sy += 8;
+        const maxCount = Math.max(...genDist.map(([, count]) => count), 1);
+        genDist.forEach(([gen, count]) => {
+          if (sy > pageH - 20) {
+            doc.addPage();
+            sy = 30;
+          }
+          doc.setFont("BeVietnamPro", "normal");
+          doc.setFontSize(9);
+          doc.setTextColor(40, 30, 10);
+          doc.text(`${t("generation")} ${gen}: ${count}`, margin + 4, sy);
+          const barW = (count / maxCount) * (contentW - 60);
+          doc.setFillColor(214, 158, 46);
+          doc.roundedRect(margin + 60, sy - 3, Math.max(2, barW), 5, 1, 1, "F");
+          sy += 9;
+        });
+      }
+
       // ── Member list pages ─────────────────────────────────────────────
       doc.addPage();
 

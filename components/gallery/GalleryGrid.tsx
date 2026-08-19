@@ -12,6 +12,7 @@ interface GalleryItem {
   description: string
   filename: string
   tags: string[]
+  album_id: string | null
   created_at: string
   width: number
   height: number
@@ -53,42 +54,82 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
 
   if (loading) return <div className="text-center py-8">{tCommon('loading')}</div>
 
+  // Group by album: album_id null → "Chưa phân loại" section
+  const grouped = new Map<string, GalleryItem[]>()
+  const ungrouped: GalleryItem[] = []
+  for (const item of items) {
+    if (item.album_id) {
+      const arr = grouped.get(item.album_id) ?? []
+      arr.push(item)
+      grouped.set(item.album_id, arr)
+    } else {
+      ungrouped.push(item)
+    }
+  }
+
+  const renderGrid = (list: GalleryItem[], offset: number) => (
+    <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
+      {list.map((item, idx) => (
+        <div
+          key={item.id}
+          className="break-inside-avoid bg-white dark:bg-stone-800 rounded-xl shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative"
+          onClick={() => setLightboxIdx(offset + idx)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={item.storage_path}
+            alt={item.title || item.filename}
+            className="w-full h-auto object-cover"
+            loading="lazy"
+          />
+          <div className="p-3">
+            {item.title && <p className="font-medium text-sm truncate">{item.title}</p>}
+            {item.tags?.length > 0 && (
+              <div className="flex gap-1 mt-1 flex-wrap">
+                {item.tags.map(tag => <span key={tag} className="text-[10px] bg-gray-100 dark:bg-stone-700 px-1.5 py-0.5 rounded">{tag}</span>)}
+              </div>
+            )}
+          </div>
+          <button
+            onClick={e => { e.stopPropagation(); handleDelete(item.id) }}
+            className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            {t('delete')}
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+
+  const allItems = [...items]
+  let offset = 0
+
   return (
     <>
-      <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
-        {items.map((item, idx) => (
-          <div
-            key={item.id}
-            className="break-inside-avoid bg-white dark:bg-stone-800 rounded-xl shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow group relative"
-            onClick={() => setLightboxIdx(idx)}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.storage_path}
-              alt={item.title || item.filename}
-              className="w-full h-auto object-cover"
-              loading="lazy"
-            />
-            <div className="p-3">
-              {item.title && <p className="font-medium text-sm truncate">{item.title}</p>}
-              {item.tags?.length > 0 && (
-                <div className="flex gap-1 mt-1 flex-wrap">
-                  {item.tags.map(t => <span key={t} className="text-[10px] bg-gray-100 dark:bg-stone-700 px-1.5 py-0.5 rounded">{t}</span>)}
-                </div>
-              )}
-            </div>
-            <button
-              onClick={e => { e.stopPropagation(); handleDelete(item.id) }}
-              className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-            >
-              {t('delete')}
-            </button>
-          </div>
-        ))}
-      </div>
-      {lightboxIdx !== null && (
+      {items.length === 0 && <div className="text-center py-12 text-stone-400">{t('empty')}</div>}
+
+      {ungrouped.length > 0 && (
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold mb-3">{t('noAlbum')}</h2>
+          {renderGrid(ungrouped, 0)}
+        </section>
+      )}
+      {ungrouped.length > 0 && (offset = ungrouped.length)}
+
+      {Array.from(grouped.entries()).map(([, list]) => {
+        const section = (
+          <section key={list[0].id} className="mb-8">
+            <h2 className="text-lg font-semibold mb-3">{t('albumSection')}</h2>
+            {renderGrid(list, offset)}
+          </section>
+        )
+        offset += list.length
+        return section
+      })}
+
+      {lightboxIdx !== null && lightboxIdx >= 0 && lightboxIdx < allItems.length && (
         <GalleryLightbox
-          items={items}
+          items={allItems}
           currentIndex={lightboxIdx}
           onClose={() => setLightboxIdx(null)}
           onNavigate={setLightboxIdx}

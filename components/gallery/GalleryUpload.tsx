@@ -4,10 +4,16 @@ import { useState, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { customFetch } from "@/utils/api/fetch";
 
+export interface AlbumOption {
+  id: string
+  name: string
+}
+
 export default function GalleryUpload({
-  familyId, onUploaded,
+  familyId, albums = [], onUploaded,
 }: {
   familyId: string
+  albums?: AlbumOption[]
   onUploaded: () => void
 }) {
   const t = useTranslations('gallery')
@@ -17,6 +23,7 @@ export default function GalleryUpload({
   const [files, setFiles] = useState<File[]>([])
   const [title, setTitle] = useState('')
   const [tags, setTags] = useState('')
+  const [albumId, setAlbumId] = useState('')
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -40,6 +47,7 @@ export default function GalleryUpload({
         formData.append('family_id', familyId)
         formData.append('title', title)
         formData.append('tags', tags)
+        if (albumId) formData.append('album_id', albumId)
 
         const res = await customFetch(`${window.location.origin}/api/v1/gallery/upload`, {
           method: 'POST',
@@ -57,6 +65,7 @@ export default function GalleryUpload({
       setFiles([])
       setTitle('')
       setTags('')
+      setAlbumId('')
       onUploaded()
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : t('uploadFailed')
@@ -85,6 +94,15 @@ export default function GalleryUpload({
               onChange={e => setTitle(e.target.value)} className="input-base w-full" />
             <input type="text" placeholder={t('tagsPlaceholder')} value={tags}
               onChange={e => setTags(e.target.value)} className="input-base w-full" />
+            {albums.length > 0 && (
+              <select value={albumId} onChange={e => setAlbumId(e.target.value)}
+                className="input-base w-full">
+                <option value="">{t('noAlbum')}</option>
+                {albums.map(a => (
+                  <option key={a.id} value={a.id}>{a.name}</option>
+                ))}
+              </select>
+            )}
             <div
               className="border-2 border-dashed border-stone-300 dark:border-stone-600 rounded-xl p-8 text-center cursor-pointer hover:border-amber-400 transition-colors"
               onClick={() => inputRef.current?.click()}

@@ -102,7 +102,7 @@ export async function PATCH(
   }
 
   // Whitelist allowed fields to prevent mass assignment
-  const allowedFields = ['title', 'description', 'tags', 'is_public', 'event_date']
+  const allowedFields = ['title', 'description', 'tags', 'is_public', 'event_date', 'album_id']
   const updateData: Record<string, unknown> = {}
   for (const field of allowedFields) {
     if (field in body) updateData[field] = body[field]

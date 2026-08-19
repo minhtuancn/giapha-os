@@ -42,6 +42,7 @@ export async function POST(request: NextRequest) {
     const familyId = formData.get('family_id') as string
     const title = (formData.get('title') as string) || ''
     const tagsStr = (formData.get('tags') as string) || ''
+    const albumId = (formData.get('album_id') as string) || null
 
     if (!file || !familyId) {
       return NextResponse.json(
@@ -98,6 +99,7 @@ export async function POST(request: NextRequest) {
       .insert({
         family_id: familyId,
         uploaded_by: auth.userId,
+        album_id: albumId,
         title,
         filename: file.name,
         storage_path: url,

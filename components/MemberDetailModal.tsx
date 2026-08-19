@@ -4,7 +4,7 @@ import MemberDetailContent from "@/components/MemberDetailContent";
 import MemberForm from "@/components/MemberForm";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
-import {Warning, ArrowLeft, PencilSimple, ArrowSquareOut, X} from "@phosphor-icons/react"
+import {Warning, ArrowLeft, PencilSimple, ArrowSquareOut, Trash, X} from "@phosphor-icons/react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -44,6 +44,47 @@ export default function MemberDetailModal() {
     setMemberModalId(null);
     setShowCreateMember(false);
     setIsEditing(false);
+  };
+
+  const [deleting, setDeleting] = useState(false);
+
+  // Admin-only: delete a member. Mirrors the dashboard members page flow
+  // (deleteMemberProfile action requires admin/editor and refuses deletion
+  // when the person still has relationships — data is never silently lost).
+  const handleDelete = async () => {
+    if (!person) return;
+    const confirmMsg =
+      tCommon("confirmDelete") +
+      "\n\n" +
+      person.full_name +
+      "\n\n" +
+      t("deleteMemberWarning");
+    if (!window.confirm(confirmMsg)) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      const res = await customFetch("/api/v1/persons/" + person.id, {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      if (!res.ok) {
+        let msg = t("deleteMemberFailed");
+        try {
+          const j = await res.json();
+          if (j && j.error) msg = j.error;
+        } catch {
+          // non-JSON error body
+        }
+        throw new Error(msg);
+      }
+      setMemberModalId(null);
+      router.refresh();
+    } catch (err) {
+      alert((err as Error).message || t("deleteMemberFailed"));
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const fetchData = useCallback(
@@ -221,6 +262,18 @@ export default function MemberDetailModal() {
                       <PencilSimple weight="duotone" className="size-4" />
                       <span className="hidden sm:inline">{tActions("edit")}</span>
                     </button>
+                    {isAdmin && (
+                      <button
+                        onClick={handleDelete}
+                        disabled={deleting}
+                        className="flex items-center gap-1.5 px-4 py-2 bg-red-50/80 text-red-700 rounded-full hover:bg-red-100 font-semibold text-sm shadow-sm border border-red-200/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Trash weight="duotone" className="size-4" />
+                        <span className="hidden sm:inline">
+                          {deleting ? t("saving") : tActions("delete")}
+                        </span>
+                      </button>
+                    )}
                   </>
                 )
               )}

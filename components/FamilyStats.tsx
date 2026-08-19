@@ -17,6 +17,7 @@ import {
   Clock,
   Baby,
   Timer,
+  Warning,
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -244,6 +245,16 @@ export default function FamilyStats({
       .sort(([, a], [, b]) => b - a)
       .map(([key, count]) => ({ key, count }));
 
+    // Isolated persons: no relationships at all (parent, child, spouse,
+    // sibling...) — likely data-entry gaps the admin should fix. This answers
+    // "ai đang nằm ngoài cây gia phả".
+    const relatedIds = new Set<string>();
+    relationships.forEach((r) => {
+      relatedIds.add(r.person_a);
+      relatedIds.add(r.person_b);
+    });
+    const isolatedPersons = persons.filter((p) => !relatedIds.has(p.id));
+
     // Age stats: oldest living, youngest, average lifespan
     const livingWithBirth = persons.filter((p) => !p.is_deceased && p.birth_year);
     const oldestLiving = livingWithBirth.length > 0
@@ -288,6 +299,7 @@ export default function FamilyStats({
       oldestLiving,
       youngestPerson,
       averageLifespan,
+      isolatedPersons,
     };
   }, [persons, relationships, branches]);
 
@@ -781,6 +793,48 @@ export default function FamilyStats({
                 </p>
               </div>
             )}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Isolated members — chưa có bất kỳ quan hệ nào (người ngoài cây) */}
+      {stats.isolatedPersons.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 1.0 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-amber-200/60 dark:border-amber-800/40 rounded-2xl p-6 shadow-sm"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 flex items-center gap-2">
+              <Warning weight="duotone" className="size-4 text-amber-500" />
+              {ts("isolatedMembers")}
+            </h2>
+            <span className="text-xs font-bold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2.5 py-1">
+              {stats.isolatedPersons.length}
+            </span>
+          </div>
+          <p className="text-sm text-stone-500 dark:text-stone-400 mb-4">
+            {ts("isolatedMembersNote")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {stats.isolatedPersons.map((p) => (
+              <span
+                key={p.id}
+                title={p.full_name}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100/80 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-sm font-medium text-stone-700 dark:text-stone-200"
+              >
+                <span
+                  className={`size-2 rounded-full ${
+                    p.gender === "male" ? "bg-emerald-400" : p.gender === "female" ? "bg-rose-400" : "bg-stone-400"
+                  }`}
+                />
+                <span className="max-w-[140px] truncate">{p.full_name}</span>
+                {p.birth_year && (
+                  <span className="text-xs text-stone-400">{p.birth_year}</span>
+                )}
+              </span>
+            ))}
           </div>
         </motion.div>
       )}

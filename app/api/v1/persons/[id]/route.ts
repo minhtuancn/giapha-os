@@ -184,6 +184,25 @@ export async function DELETE(
   try {
     const db = getDb(familyId);
 
+    // Data-safety guard: refuse deletion while the person still has
+    // relationships (parent/child/spouse/sibling...). Cascading delete of
+    // relationships would silently destroy family-tree links — the UI shows
+    // a clear message and the user must remove relationships first.
+    const { data: linked } = await db
+      .from("relationships")
+      .select("id")
+      .or(`person_a.eq.${id},person_b.eq.${id}`)
+      .limit(1)
+      .execute();
+    if (linked && linked.length > 0) {
+      return errorResponse(
+        request,
+        "Không thể xóa. Người này còn quan hệ gia đình — hãy gỡ quan hệ trước.",
+        "HAS_RELATIONSHIPS",
+        409,
+      );
+    }
+
     // Cleanup avatar from storage if it exists
     try {
       const { data: person } = await db

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDots, CaretDown, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, UsersThree, Graph, Gear, GearSix, StarFour, UserCircle, Images, Moon, Sun, Robot } from "@phosphor-icons/react";
+import { CalendarDots, CaretDown, CaretRight, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, UsersThree, Graph, Gear, GearSix, StarFour, UserCircle, Images, Moon, Sun, Robot, Wrench } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -23,6 +23,7 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   const closeMenu = (restoreFocus = false) => {
     setIsOpen(false);
@@ -187,47 +188,69 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
                   {dashboardT("headerMenu.tools")}
                 </p>
               </div>
-              <Link
-                href="/dashboard/tuvi"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <StarFour weight="duotone" className="size-4" />
-                {dashboardT("headerMenu.astrology")}
-              </Link>
-
-              <Link
-                href="/dashboard/fengshui"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <Compass className="size-4" />
-                {dashboardT("headerMenu.fengShui")}
-              </Link>
-
-              <Link
-                href="/dashboard/calendar"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <CalendarDots weight="duotone" className="size-4" />
-                {dashboardT("headerMenu.calendar")}
-              </Link>
-
-              <Link
-                href="/dashboard/kinship"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <UsersThree weight="duotone" className="size-4" />
-                {dashboardT("headerMenu.kinship")}
-              </Link>
-
-
+              {/* Compact tools submenu — keeps the personal menu short */}
+              <div className="px-3 py-1.5">
+                <button
+                  type="button"
+                  onClick={() => setToolsOpen((v) => !v)}
+                  role="menuitem"
+                  aria-expanded={toolsOpen}
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+                >
+                  <Wrench weight="duotone" className="size-4" />
+                  <span className="flex-1 text-left">{dashboardT("headerMenu.tools")}</span>
+                  <CaretRight
+                    weight="duotone"
+                    className={`size-3.5 text-stone-400 transition-transform duration-200 ${toolsOpen ? "rotate-90" : ""}`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {toolsOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.18 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-1 grid grid-cols-2 gap-1">
+                        <Link
+                          href="/dashboard/tuvi"
+                          onClick={() => closeMenu()}
+                          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                        >
+                          <StarFour weight="duotone" className="size-4" />
+                          {dashboardT("headerMenu.astrology")}
+                        </Link>
+                        <Link
+                          href="/dashboard/fengshui"
+                          onClick={() => closeMenu()}
+                          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                        >
+                          <Compass className="size-4" />
+                          {dashboardT("headerMenu.fengShui")}
+                        </Link>
+                        <Link
+                          href="/dashboard/calendar"
+                          onClick={() => closeMenu()}
+                          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                        >
+                          <CalendarDots weight="duotone" className="size-4" />
+                          {dashboardT("headerMenu.calendar")}
+                        </Link>
+                        <Link
+                          href="/dashboard/kinship"
+                          onClick={() => closeMenu()}
+                          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                        >
+                          <UsersThree weight="duotone" className="size-4" />
+                          {dashboardT("headerMenu.kinship")}
+                        </Link>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               <div className="mx-4 my-1 border-t border-stone-100 dark:border-stone-700 pt-1">
                 <p className="px-1 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">

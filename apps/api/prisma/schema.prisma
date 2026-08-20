@@ -916,6 +916,7 @@ model Family {
   grave_records GraveRecord[]  @relation("family_graves")
   stories       Story[]        @relation("family_stories")
   gallery_albums GalleryAlbum[] @relation("family_gallery_albums")
+  family_news    FamilyNews[]   @relation("family_news")
   subscription  Subscription?
 
   @@index([slug])
@@ -1097,6 +1098,26 @@ model TuViChart {
   @@unique([memberId])
   @@index([familyId])
   @@map("tuvi_charts")
+}
+
+// ============================================================================
+// Family News (v2.8.1) — tin tức / thông báo theo từng dòng họ
+// ============================================================================
+
+model FamilyNews {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familyId   String?  @map("family_id") @db.Uuid
+  title      String
+  content    String   @default("")
+  authorId   String?  @map("author_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  family Family? @relation("family_news", fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([createdAt(sort: Desc)])
+  @@map("family_news")
 }
 
 // ============================================================================

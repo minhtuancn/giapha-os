@@ -1205,6 +1205,21 @@
       "today": "今天",
       "tomorrow": "明天",
       "viewAll": "查看全部"
+    },
+    "news": {
+      "title": "新闻与公告",
+      "viewAll": "查看全部",
+      "empty": "暂无新闻",
+      "titlePlaceholder": "公告标题...",
+      "contentPlaceholder": "内容（新闻、家族活动、即将发生...）",
+      "post": "发布",
+      "postFailed": "发布失败"
+    },
+    "origins": {
+      "subtitle": "家族根源",
+      "members": "成员",
+      "branches": "分支",
+      "oldestMember": "最年长者"
     }
   },
   "dashboardFeatures": {
@@ -3106,6 +3121,8 @@
     "branchDistribution": "按支系分布",
     "branchNote": "仅统计已分配支系的成员",
     "branches": "支系",
+    "byDecade": "按年代",
+    "byYear": "按年份",
     "chineseZodiacDistribution": "生肖",
     "coupleCount": "夫妻对数",
     "coupleCountNote": "基于婚姻关系（包括再婚）",

@@ -27,6 +27,8 @@ import { QuickToolsPanel } from "@/components/families/dashboard/QuickToolsPanel
 import { UpcomingEventsWidget } from "@/components/families/dashboard/UpcomingEventsWidget";
 import { RecentActivitiesWidget } from "@/components/families/dashboard/RecentActivitiesWidget";
 import { MiniTreeCard } from "@/components/families/dashboard/MiniTreeCard";
+import { FamilyNewsWidget } from "@/components/families/dashboard/FamilyNewsWidget";
+import { FamilyOriginsWidget } from "@/components/families/dashboard/FamilyOriginsWidget";
 
 const ROLE_ICONS: Record<FamilyMemberRole, ElementType> = {
   owner: Crown,
@@ -245,6 +247,10 @@ export default async function FamilyDashboardPage({ params }: Props) {
       updatedAt: p.updated_at || p.created_at || new Date().toISOString(),
     }));
 
+  const canEdit =
+    membership.role === "owner" ||
+    membership.role === "admin" ||
+    membership.role === "editor";
   const RoleIcon = ROLE_ICONS[membership.role];
   const roleLabels: Record<FamilyMemberRole, string> = {
     owner: tFam("roleOwner"),
@@ -336,6 +342,15 @@ export default async function FamilyDashboardPage({ params }: Props) {
           />
         </div>
 
+        {/* Family origins — cội nguồn dòng họ */}
+        <div className="fade-in stagger-2 mb-6">
+          <FamilyOriginsWidget
+            familyId={family.id}
+            familyName={family.name}
+            description={family.description ?? null}
+          />
+        </div>
+
         {/* Bento Grid Layout */}
         <div className="fade-in stagger-3 grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
           {/* Left Main Column (Span 7) */}
@@ -347,7 +362,12 @@ export default async function FamilyDashboardPage({ params }: Props) {
           </div>
 
           {/* Right Secondary Column (Span 5) */}
-          <div className="lg:col-span-5 flex flex-col">
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <FamilyNewsWidget
+              slug={slug}
+              familyId={family.id}
+              canEdit={canEdit}
+            />
             <MiniTreeCard slug={slug} />
             <RecentActivitiesWidget activities={recentActivities} />
           </div>

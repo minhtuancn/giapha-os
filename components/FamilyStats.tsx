@@ -20,7 +20,7 @@ import {
   Warning,
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { getZodiacSign, getZodiacAnimal } from "@/utils/dateHelpers";
 import {
   Bar,
@@ -138,6 +138,7 @@ export default function FamilyStats({
   branches = [],
 }: FamilyStatsProps) {
   const ts = useTranslations("stats");
+  const [yearMode, setYearMode] = useState<"year" | "decade">("year");
 
   const stats = useMemo(() => {
     const total = persons.length;
@@ -389,7 +390,18 @@ export default function FamilyStats({
       averageLifespan = Math.round((totalLifespan / deceasedWithBothYears.length) * 10) / 10;
     }
 
-    // Member count by birth decade (thống kê số thành viên qua các năm)
+    // Member count by exact birth year (thống kê số thành viên qua từng năm)
+    const yearMap = new Map<number, number>();
+    persons.forEach((p) => {
+      if (p.birth_year != null && p.birth_year >= 1000) {
+        yearMap.set(p.birth_year, (yearMap.get(p.birth_year) ?? 0) + 1);
+      }
+    });
+    const membersByYear = Array.from(yearMap.entries())
+      .sort(([a], [b]) => a - b)
+      .map(([year, count]) => ({ year, count }));
+
+    // Member count by birth decade (tổng hợp theo thập kỷ)
     const decadeMap = new Map<number, number>();
     persons.forEach((p) => {
       if (p.birth_year != null && p.birth_year >= 1000) {
@@ -427,6 +439,7 @@ export default function FamilyStats({
       averageLifespan,
       isolatedPersons,
       missingBirthYear,
+      membersByYear,
       membersByDecade,
       bloodLineGroups,
     };
@@ -1079,35 +1092,61 @@ export default function FamilyStats({
         )}
       </motion.div>
 
-      {/* Members by birth decade — thống kê số lượng thành viên qua các năm */}
-      {stats.membersByDecade.length > 0 && (
+      {/* Members by birth year/decade — thống kê số lượng thành viên qua các năm */}
+      {(stats.membersByYear.length > 0 || stats.membersByDecade.length > 0) && (
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 1.1 }}
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
-          <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-4 flex items-center gap-2">
-            <ChartBar weight="duotone" className="size-4 text-teal-500" />
-            {ts("membersByYear")}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 flex items-center gap-2">
+              <ChartBar weight="duotone" className="size-4 text-teal-500" />
+              {ts("membersByYear")}
+            </h2>
+            <div className="flex bg-stone-100 dark:bg-stone-700 rounded-full p-0.5 text-xs font-medium">
+              <button
+                onClick={() => setYearMode("year")}
+                className={`px-3 py-1 rounded-full transition-colors ${yearMode === "year" ? "bg-white dark:bg-stone-800 text-teal-700 shadow-sm" : "text-stone-500 dark:text-stone-400"}`}
+              >
+                {ts("byYear")}
+              </button>
+              <button
+                onClick={() => setYearMode("decade")}
+                className={`px-3 py-1 rounded-full transition-colors ${yearMode === "decade" ? "bg-white dark:bg-stone-800 text-teal-700 shadow-sm" : "text-stone-500 dark:text-stone-400"}`}
+              >
+                {ts("byDecade")}
+              </button>
+            </div>
+          </div>
           <div className="w-full h-56">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.membersByDecade} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                <XAxis
-                  dataKey="decade"
-                  tickFormatter={(v: number) => `${v}s`}
-                  tick={{ fontSize: 11, fill: "#78716c" }}
-                />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#78716c" }} />
-                <Tooltip
-                  formatter={(value) => [value, ts("memberCount")]}
-                  labelFormatter={(label) => `${label}s`}
-                  contentStyle={{ fontSize: 12 }}
-                />
-                <Bar dataKey="count" fill="#0d9488" radius={[4, 4, 0, 0]} maxBarSize={36} />
-              </BarChart>
+              {yearMode === "year" && stats.membersByYear.length > 0 ? (
+                <BarChart data={stats.membersByYear} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                  <XAxis dataKey="year" tick={{ fontSize: 10, fill: "#78716c" }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#78716c" }} />
+                  <Tooltip formatter={(value) => [value, ts("memberCount")]} contentStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="count" fill="#0d9488" radius={[4, 4, 0, 0]} maxBarSize={24} />
+                </BarChart>
+              ) : stats.membersByDecade.length > 0 ? (
+                <BarChart data={stats.membersByDecade} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                  <XAxis
+                    dataKey="decade"
+                    tickFormatter={(v: number) => `${v}s`}
+                    tick={{ fontSize: 11, fill: "#78716c" }}
+                  />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#78716c" }} />
+                  <Tooltip
+                    formatter={(value) => [value, ts("memberCount")]}
+                    labelFormatter={(label) => `${label}s`}
+                    contentStyle={{ fontSize: 12 }}
+                  />
+                  <Bar dataKey="count" fill="#0d9488" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                </BarChart>
+              ) : null}
             </ResponsiveContainer>
           </div>
           <p className="text-xs text-stone-400 mt-2">{ts("membersByYearNote")}</p>

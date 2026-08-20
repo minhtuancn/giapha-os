@@ -1205,6 +1205,21 @@
       "today": "Hôm nay",
       "tomorrow": "Ngày mai",
       "viewAll": "Xem tất cả"
+    },
+    "news": {
+      "title": "Tin tức & thông báo",
+      "viewAll": "Xem tất cả",
+      "empty": "Chưa có tin tức nào",
+      "titlePlaceholder": "Tiêu đề thông báo...",
+      "contentPlaceholder": "Nội dung (tin tức, giỗ họ, sự kiện sắp tới...)",
+      "post": "Đăng",
+      "postFailed": "Không thể đăng tin"
+    },
+    "origins": {
+      "subtitle": "Cội nguồn dòng họ",
+      "members": "Thành viên",
+      "branches": "Nhánh",
+      "oldestMember": "Người lớn tuổi nhất"
     }
   },
   "dashboardFeatures": {
@@ -3106,6 +3121,8 @@
     "branchDistribution": "Phân bố theo chi/nhánh",
     "branchNote": "Chỉ tính thành viên đã được gán chi/nhánh",
     "branches": "Chi nhánh",
+    "byDecade": "Theo thập kỷ",
+    "byYear": "Theo năm",
     "chineseZodiacDistribution": "Con giáp",
     "coupleCount": "Số cặp vợ chồng",
     "coupleCountNote": "Tính theo các mối quan hệ hôn nhân (kể cả tái giá)",

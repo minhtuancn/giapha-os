@@ -1205,6 +1205,21 @@
       "today": "Today",
       "tomorrow": "Tomorrow",
       "viewAll": "View all"
+    },
+    "news": {
+      "title": "News & announcements",
+      "viewAll": "View all",
+      "empty": "No news yet",
+      "titlePlaceholder": "Announcement title...",
+      "contentPlaceholder": "Content (news, clan events, upcoming...)",
+      "post": "Post",
+      "postFailed": "Failed to post"
+    },
+    "origins": {
+      "subtitle": "Family origins",
+      "members": "Members",
+      "branches": "Branches",
+      "oldestMember": "Oldest member"
     }
   },
   "dashboardFeatures": {
@@ -3106,6 +3121,8 @@
     "branchDistribution": "Distribution by branch",
     "branchNote": "Only counts members assigned to a branch",
     "branches": "Branches",
+    "byDecade": "By decade",
+    "byYear": "By year",
     "chineseZodiacDistribution": "Chinese zodiac",
     "coupleCount": "Number of couples",
     "coupleCountNote": "Based on marriage relationships (including remarriages)",

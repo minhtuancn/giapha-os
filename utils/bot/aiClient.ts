@@ -106,35 +106,62 @@ export async function callAI(
   const cleanBaseUrl = baseUrl.replace(/\/$/, "");
   const endpoint = `${cleanBaseUrl}/chat/completions`;
 
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-      ...(baseUrl.includes("anthropic") ? { "anthropic-version": "2023-06-01" } : {}),
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      max_tokens: 500,
-      temperature: 0.7,
-    }),
-  });
+  // Timeout + retry: fail fast on slow providers, retry transient failures
+  // (network, 429, 5xx) up to 2 times with a short backoff.
+  const REQUEST_TIMEOUT_MS = 30_000;
+  const MAX_ATTEMPTS = 3;
+  let lastError: unknown = null;
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`AI API error ${res.status}: ${errText.slice(0, 200)}`);
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          ...(baseUrl.includes("anthropic") ? { "anthropic-version": "2023-06-01" } : {}),
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          max_tokens: 500,
+          temperature: 0.7,
+        }),
+        signal: controller.signal,
+      });
+
+      if (res.status === 429 || res.status >= 500) {
+        // Transient — retry after a short backoff.
+        lastError = new Error(`AI API error ${res.status}`);
+        await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
+        continue;
+      }
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`AI API error ${res.status}: ${errText.slice(0, 200)}`);
+      }
+
+      const data = (await res.json()) as {
+        choices: Array<{ message: { content: string } }>;
+        usage?: { total_tokens?: number };
+      };
+
+      const content =
+        data.choices?.[0]?.message?.content ?? "Xin lỗi, tôi không thể trả lời lúc này.";
+      const tokensUsed = data.usage?.total_tokens ?? 0;
+      return { content, tokensUsed };
+    } catch (err) {
+      lastError = err;
+      if ((err as Error).name === "AbortError") break; // timeout — no point retrying long hangs
+    } finally {
+      clearTimeout(timer);
+    }
   }
-
-  const data = (await res.json()) as {
-    choices: Array<{ message: { content: string } }>;
-    usage?: { total_tokens?: number };
-  };
-
-  const content =
-    data.choices?.[0]?.message?.content ?? "Xin lỗi, tôi không thể trả lời lúc này.";
-  const tokensUsed = data.usage?.total_tokens ?? 0;
-  return { content, tokensUsed };
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("AI request failed after retries");
 }
 
 /** Fetch decrypted family AI config from ai_configs table. Returns null if not configured. */

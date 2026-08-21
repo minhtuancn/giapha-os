@@ -15,7 +15,6 @@ function json(data: unknown, status = 200) {
 }
 
 export async function OPTIONS() {
-  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(new Request("http://localhost"), "POST, OPTIONS") });
 }
 

@@ -345,7 +345,8 @@
       "rootPerson": "始祖",
       "rootPersonOptional": "始祖（可选）",
       "selectRootPerson": "选择始祖",
-      "shareBranch": "分享分支"
+      "shareBranch": "分享分支",
+      "shareDisabledAlert": "尚未启用公开分享。请先在设置→公开分享中启用。"
     },
     "cancel": "取消",
     "common": {

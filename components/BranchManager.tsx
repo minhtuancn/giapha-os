@@ -64,9 +64,7 @@ export default function BranchManager({
 
   const handleShare = (branch: Branch) => {
     if (!publicShareEnabled || !publicShareToken) {
-      alert(
-        "Chia sẻ công khai chưa được bật. Vào Cài đặt → Chia sẻ công khai để bật trước.",
-      );
+      alert(t("branches.shareDisabledAlert"));
       return;
     }
     setShareBranch(branch);

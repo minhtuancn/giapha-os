@@ -18,6 +18,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 import { FamilyMemberRole } from "@/types";
+import { Lunar, Solar } from "lunar-javascript";
 import AssignSelfToFamily from "@/components/AssignSelfToFamily";
 import PlanBanner from "@/components/PlanBanner";
 import { getPlanTier } from "@/lib/plan";
@@ -201,10 +202,9 @@ export default async function FamilyDashboardPage({ params }: Props) {
     try {
       const gMonth = family.gio_to_lunar_month ?? 1;
       const gDay = family.gio_to_lunar_day ?? 12;
-      const { Lunar } = require("lunar-javascript") as typeof import("lunar-javascript");
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const todaySolar = (require("lunar-javascript") as typeof import("lunar-javascript")).Solar.fromYmd(
+      const todaySolar = Solar.fromYmd(
         today.getFullYear(), today.getMonth() + 1, today.getDate(),
       );
       const curLunarYear = todaySolar.getLunar().getYear();

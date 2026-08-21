@@ -76,7 +76,7 @@ describe("GET /api/v1/persons/[id]/relationships", () => {
     expect(Array.isArray(data)).toBe(true);
   });
 
-  it("uses spouse type (not marriage) for in-law query", async () => {
+  it("uses spouse/marriage types for in-law query", async () => {
     mockValidateApiKey.mockResolvedValue({ valid: false, error: "API access is disabled" });
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "u1", userRole: "member" });
 
@@ -103,14 +103,17 @@ describe("GET /api/v1/persons/[id]/relationships", () => {
     );
     await GET(req as any, { params: { id: personId } } as any);
 
-    // Find the childrenMarriages query — it should filter by "spouse", not "marriage"
-    const eqCalls = (mockDb._chain.eq as jest.Mock).mock.calls;
-    const typeEqCalls = eqCalls.filter((call) => call[0] === "type");
-    // Only the third query (childrenMarriages) filters on type
-    const spouseTypeUsed = typeEqCalls.some((call) => call[1] === "spouse");
-    const marriageTypeUsed = typeEqCalls.some((call) => call[1] === "marriage");
+    // The childrenMarriages query filters on type; the route accepts both
+    // "marriage" and "spouse" (RelationshipManager creates "marriage").
+    const inCalls = (mockDb._chain.in as jest.Mock).mock.calls;
+    const typeInCalls = inCalls.filter((call) => call[0] === "type");
+    const usedTypes: string[] = typeInCalls.flatMap((call) => call[1] ?? []);
+    const hasMarriageOrSpouse = usedTypes.some((t) => t === "marriage" || t === "spouse");
+    const usesMarriageEq = (mockDb._chain.eq as jest.Mock).mock.calls.some(
+      (call) => call[0] === "type" && call[1] === "marriage",
+    );
 
-    expect(spouseTypeUsed).toBe(true);
-    expect(marriageTypeUsed).toBe(false);
+    expect(hasMarriageOrSpouse).toBe(true);
+    expect(usesMarriageEq).toBe(false);
   });
 });

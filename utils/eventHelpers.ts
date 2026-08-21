@@ -281,7 +281,7 @@ export async function computeEventsAsync(
 export function computeEventsWithLunar(
   persons: Parameters<typeof computeEvents>[0],
   customEvents: CustomEventRecord[] = [],
-  graveRecords: GraveRecordForEvents[] = [],
+  _graveRecords: GraveRecordForEvents[] = [],
   graveSettings?: GraveMaintenanceSettings,
   lunarOpts?: { solar?: typeof Solar; lunar?: typeof Lunar },
 ): FamilyEvent[] {

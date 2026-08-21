@@ -4,7 +4,7 @@ import HuongMoInfo from '@/components/fengshui/HuongMoInfo'
 import ToolPageHeader from '@/components/tools/ToolPageHeader'
 import ToolCard from '@/components/tools/ToolCard'
 import { getTranslations } from 'next-intl/server'
-import { Compass, MapTrifold, Bank, Sun, ShieldCheck } from '@phosphor-icons/react/ssr'
+import { Compass, MapTrifold, Bank, Sun } from '@phosphor-icons/react/ssr'
 
 export default async function FengshuiPage() {
   const t = await getTranslations('fengShui')

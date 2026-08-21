@@ -36,6 +36,7 @@ const ROLE_BADGE: Record<string, string> = {
 export default async function PersonalHomePage() {
   const t = await getTranslations("personalHome");
   const tf = await getTranslations("families");
+  const td = await getTranslations("dashboardWorkflow");
   const user = await getUser();
   if (!user) redirect("/login");
 
@@ -193,7 +194,7 @@ export default async function PersonalHomePage() {
       month: "long",
       year: "numeric",
     });
-    todayLunarLabel = `Âm lịch: ${lunar.lunarDayStr} năm ${lunar.lunarYear}`;
+    todayLunarLabel = `${td("dashboardHome.lunarCalendar")}: ${lunar.lunarDayStr} ${td("dashboardHome.lunarYear", { year: lunar.lunarYear })}`;
   }
 
   return (

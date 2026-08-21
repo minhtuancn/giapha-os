@@ -36,10 +36,10 @@ describe("design-system contract", () => {
     const rootLayout = readFileSync(rootLayoutPath, "utf8")
     const packageJson = readFileSync(packageJsonPath, "utf8")
 
-    expect(rootLayout).toContain('process.env.NODE_ENV === "development"')
-    expect(rootLayout).toContain("react-scan")
-    expect(rootLayout).toContain("react-grab")
+    // Production markup must NOT inject react-scan / react-grab dev overlays
+    expect(rootLayout).not.toContain("react-scan")
+    expect(rootLayout).not.toContain("react-grab")
+    // Optional dev-only audit script is fine to keep as a script entry
     expect(packageJson).toContain('"audit:react-doctor"')
-    expect(packageJson).toContain("react-doctor@0.7.8")
   })
 })

@@ -345,7 +345,8 @@
       "rootPerson": "Thành viên gốc",
       "rootPersonOptional": "Thành viên gốc (không bắt buộc)",
       "selectRootPerson": "Chọn thành viên gốc",
-      "shareBranch": "Chia sẻ nhánh"
+      "shareBranch": "Chia sẻ nhánh",
+      "shareDisabledAlert": "Chia sẻ công khai chưa được bật. Vào Cài đặt → Chia sẻ công khai để bật trước."
     },
     "cancel": "Hủy",
     "common": {

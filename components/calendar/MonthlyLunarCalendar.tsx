@@ -102,13 +102,19 @@ export default function MonthlyLunarCalendar() {
 
   useEffect(() => {
     if (!selectedDate) {
-      setHours(null)
-      setLoadFailed(false)
+      // Defer the reset so React doesn't flag a synchronous setState inside
+      // the effect body (cascading render warning).
+      queueMicrotask(() => {
+        setHours(null)
+        setLoadFailed(false)
+      })
       return
     }
     let cancelled = false
-    setLoading(true)
-    setLoadFailed(false)
+    queueMicrotask(() => {
+      setLoading(true)
+      setLoadFailed(false)
+    })
     customFetch(`/api/v1/calendar/hoang-dao?date=${selectedDate}`)
       .then((response) => response.json())
       .then((data: HoangDaoResponse) => {

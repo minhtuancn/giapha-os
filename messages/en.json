@@ -345,7 +345,8 @@
       "rootPerson": "Root member",
       "rootPersonOptional": "Root member (optional)",
       "selectRootPerson": "Select a root member",
-      "shareBranch": "Share branch"
+      "shareBranch": "Share branch",
+      "shareDisabledAlert": "Public sharing is not enabled. Enable it in Settings → Public share first."
     },
     "cancel": "Cancel",
     "common": {

@@ -19,13 +19,13 @@ interface TopNavProps {
   user: any | null; // From server auth
 }
 
-function SuperAdminButton() {
+function SuperAdminButton({ label }: { label: string }) {
   const { isSuperAdmin } = useUser();
   if (!isSuperAdmin) return null;
   return (
     <Link
       href="/admin"
-      title="Trung tâm quản trị"
+      title={label}
       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-amber-600 transition-colors hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-900/20"
     >
       <ShieldCheck weight="duotone" className="size-5" />
@@ -33,7 +33,7 @@ function SuperAdminButton() {
   );
 }
 
-function SuperAdminMobileLink() {
+function SuperAdminMobileLink({ label }: { label: string }) {
   const { isSuperAdmin } = useUser();
   if (!isSuperAdmin) return null;
   return (
@@ -42,7 +42,7 @@ function SuperAdminMobileLink() {
       className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-900/20"
     >
       <ShieldCheck weight="duotone" className="size-5 shrink-0" />
-      Trung tâm quản trị
+      {label}
     </Link>
   );
 }
@@ -51,6 +51,7 @@ export default function TopNav({ user }: TopNavProps) {
   const pathname = usePathname();
   const tAuth = useTranslations("auth");
   const _tNav = useTranslations("nav");
+  const tWorkflow = useTranslations("dashboardWorkflow");
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
   // Hide TopNav on auth pages completely
@@ -79,13 +80,13 @@ export default function TopNav({ user }: TopNavProps) {
               <div className="hidden min-w-0 items-center gap-1 lg:flex lg:gap-2">
                 <GlobalSearch />
                 <AdvancedSearch />
-                {user && <SuperAdminButton />}
+                {user && <SuperAdminButton label={tWorkflow("headerMenu.superAdmin")} />}
               </div>
               <DashboardOverflowMenu>
                 <div className="mb-2 px-3 sm:hidden">
                   <FamilySelector />
                 </div>
-                {user && <SuperAdminMobileLink />}
+                {user && <SuperAdminMobileLink label={tWorkflow("headerMenu.superAdmin")} />}
                 <GlobalSearch />
                 <AdvancedSearch />
               </DashboardOverflowMenu>

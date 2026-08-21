@@ -1,4 +1,4 @@
-import { createHmac, createSign, createVerify, createDecipheriv, randomBytes } from "crypto";
+import { createSign, createVerify, createDecipheriv, randomBytes } from "crypto";
 
 /**
  * WeChat Pay v3 (CN) integration — merchant API signing + callback verification.

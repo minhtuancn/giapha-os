@@ -14,7 +14,7 @@ import { createSign, createVerify } from "crypto";
  */
 
 const GATEWAY_SANDBOX = "https://openapi-sandbox.dl.alipaydev.com/gateway.do";
-const GATEWAY_PROD = "https://openapi.alipay.com/gateway.do";
+const _GATEWAY_PROD = "https://openapi.alipay.com/gateway.do";
 
 export interface AlipayConfig {
   appId: string;

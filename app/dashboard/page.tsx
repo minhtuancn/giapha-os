@@ -17,6 +17,7 @@ import { getTranslations } from "next-intl/server";
 import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
 import DailyFortuneCard from "@/components/DailyFortuneCard";
 import PlanBanner from "@/components/PlanBanner";
+import WeatherCard from "@/components/WeatherCard";
 import { getPlanTier } from "@/lib/plan";
 import FamilyFeed, {
   FeedEvent,
@@ -228,6 +229,9 @@ export default async function PersonalHomePage() {
             icon: '🌳',
           }))}
         />
+
+        {/* Thời tiết — location from profile setting with Hanoi fallback */}
+        <WeatherCard lat={21.0285} lon={105.8542} locationLabel="Hà Nội" />
 
         {/* Plan Upgrade Banner for default family */}
         {defaultFamily && planTier === "free" && (

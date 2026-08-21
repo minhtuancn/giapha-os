@@ -9,6 +9,7 @@ import AdvancedSearch from "@/components/AdvancedSearch";
 import DashboardOverflowMenu from "@/components/DashboardOverflowMenu";
 import FamilySelector from "@/components/FamilySelector";
 import MobileSidebar from "@/components/MobileSidebar";
+import NotificationBell from "@/components/NotificationBell";
 import AIChatModal from "@/components/AIChatModal";
 import { useTranslations } from "next-intl";
 import { SignIn, Info, ShieldCheck } from "@phosphor-icons/react";
@@ -68,6 +69,7 @@ export default function TopNav({ user }: TopNavProps) {
                 <AdvancedSearch />
                 <SuperAdminButton label={tWorkflow("headerMenu.superAdmin")} />
               </div>
+              <NotificationBell />
               <MobileSidebar onOpenAiChat={() => setAiChatOpen(true)} />
               <HeaderMenu onOpenAiChat={() => setAiChatOpen(true)} />
             </>

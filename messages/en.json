@@ -2866,13 +2866,20 @@
     "cronDescription": "To send email automatically every day, configure a cron job that calls this endpoint:",
     "cronTitle": "Set up a cron job",
     "days": "{count} days",
+    "daysAgo": "{count} days ago",
     "deleteRecipient": "Remove email",
     "disabledHelp": "Enable notifications to configure family event email reminders.",
     "emailDescription": "Receive reminders about upcoming birthdays and death anniversaries.",
     "emailTitle": "Email notifications",
     "emailToggleAria": "Enable email notifications",
+    "empty": "No notifications yet",
     "genericError": "An error occurred",
+    "hoursAgo": "{count} hours ago",
+    "justNow": "Just now",
     "leadTimeHelp": "Choose one or more times to receive a notification.",
+    "loading": "Loading...",
+    "markAllRead": "Mark all read",
+    "minutesAgo": "{count} min ago",
     "qingmingDescription": "Send a grave-visiting reminder 7 days before and on the 3rd day of the 3rd lunar month",
     "qingmingTitle": "🌸 Qingming Festival reminder",
     "qingmingToggleAria": "Enable Qingming reminders",
@@ -2885,6 +2892,7 @@
     "sendError": "Could not send the email",
     "sendTestEmail": "Send test email",
     "testSent": "Test email sent to {recipients}.",
+    "title": "Notifications",
     "vercelCronHelp": "For Vercel Cron, add this to"
   },
   "personCard": {
@@ -3397,10 +3405,22 @@
     "descendantsList": "Descendants list"
   },
   "dashboardHome": {
+    "addLink": "Add link",
     "badDay": "INOPPORTUNE",
+    "close": "Close",
     "dailyFortune": "Daily fortune",
     "goodDay": "AUSPICIOUS",
+    "humidity": "Humidity",
+    "linkHrefPlaceholder": "Path, e.g. /f/.../tree",
+    "linkLabelPlaceholder": "Label, e.g. Doan family tree",
+    "loadingLinks": "Loading links...",
     "noQuickLinks": "No family trees yet — create or join your first family",
-    "quickLinks": "Quick links (Your family trees)"
+    "quickLinks": "Quick links (Your family trees)",
+    "removeLink": "Remove link",
+    "save": "Save",
+    "viewCalendar": "View full calendar",
+    "weather": "Weather",
+    "weatherUnavailable": "Weather data unavailable",
+    "wind": "Wind"
   }
 }

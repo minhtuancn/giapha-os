@@ -2866,13 +2866,20 @@
     "cronDescription": "要每天自动发送邮件，请配置调用以下端点的定时任务：",
     "cronTitle": "设置定时任务",
     "days": "{count} 天",
+    "daysAgo": "{count} 天前",
     "deleteRecipient": "删除邮箱",
     "disabledHelp": "启用通知后可配置家族活动邮件提醒。",
     "emailDescription": "接收即将到来的生日和忌日提醒。",
     "emailTitle": "邮件通知",
     "emailToggleAria": "启用电子邮件通知",
+    "empty": "暂无通知",
     "genericError": "发生错误",
+    "hoursAgo": "{count} 小时前",
+    "justNow": "刚刚",
     "leadTimeHelp": "选择一个或多个接收通知的时间点。",
+    "loading": "正在加载…",
+    "markAllRead": "全部已读",
+    "minutesAgo": "{count} 分钟前",
     "qingmingDescription": "在清明节前 7 天及农历三月初三发送扫墓提醒",
     "qingmingTitle": "🌸 清明节提醒",
     "qingmingToggleAria": "启用清明提醒",
@@ -2885,6 +2892,7 @@
     "sendError": "发送邮件时发生错误",
     "sendTestEmail": "发送测试邮件",
     "testSent": "测试邮件已发送至 {recipients}。",
+    "title": "通知",
     "vercelCronHelp": "使用 Vercel Cron 时，请添加到"
   },
   "personCard": {
@@ -3397,10 +3405,22 @@
     "descendantsList": "后代列表"
   },
   "dashboardHome": {
+    "addLink": "添加链接",
     "badDay": "凶日",
+    "close": "关闭",
     "dailyFortune": "每日吉凶",
     "goodDay": "吉日",
+    "humidity": "湿度",
+    "linkHrefPlaceholder": "路径，例如：/f/.../tree",
+    "linkLabelPlaceholder": "标签，例如：段氏族谱",
+    "loadingLinks": "正在加载链接…",
     "noQuickLinks": "尚无家谱 — 创建或加入您的第一个家庭",
-    "quickLinks": "快捷链接（您的家谱）"
+    "quickLinks": "快捷链接（您的家谱）",
+    "removeLink": "删除链接",
+    "save": "保存",
+    "viewCalendar": "查看完整日历",
+    "weather": "天气",
+    "weatherUnavailable": "无法获取天气数据",
+    "wind": "风"
   }
 }

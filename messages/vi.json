@@ -2866,13 +2866,20 @@
     "cronDescription": "Để tự động gửi email mỗi ngày, hãy cấu hình cron gọi endpoint sau:",
     "cronTitle": "Thiết lập cron job",
     "days": "{count} ngày",
+    "daysAgo": "{count} ngày trước",
     "deleteRecipient": "Xoá email",
     "disabledHelp": "Bật thông báo để cấu hình email nhắc nhở sự kiện gia đình.",
     "emailDescription": "Nhận email nhắc nhở về sinh nhật và ngày giỗ sắp tới.",
     "emailTitle": "Thông báo qua Email",
     "emailToggleAria": "Bật thông báo email",
+    "empty": "Chưa có thông báo nào",
     "genericError": "Đã xảy ra lỗi",
+    "hoursAgo": "{count} giờ trước",
+    "justNow": "Vừa xong",
     "leadTimeHelp": "Chọn một hoặc nhiều mốc thời gian để nhận thông báo.",
+    "loading": "Đang tải...",
+    "markAllRead": "Đã đọc tất cả",
+    "minutesAgo": "{count} phút trước",
     "qingmingDescription": "Gửi email nhắc thăm mộ 7 ngày trước và vào ngày 3/3 âm lịch",
     "qingmingTitle": "🌸 Nhắc Tết Thanh Minh",
     "qingmingToggleAria": "Bật nhắc Tết Thanh Minh",
@@ -2885,6 +2892,7 @@
     "sendError": "Đã xảy ra lỗi khi gửi email",
     "sendTestEmail": "Gửi email thử",
     "testSent": "Email thử nghiệm đã được gửi tới {recipients}.",
+    "title": "Thông báo",
     "vercelCronHelp": "Với Vercel Cron: thêm vào"
   },
   "personCard": {
@@ -3397,10 +3405,22 @@
     "descendantsList": "Danh sách con cháu"
   },
   "dashboardHome": {
+    "addLink": "Thêm liên kết",
     "badDay": "Ngày XẤU",
+    "close": "Đóng",
     "dailyFortune": "Ngày tốt xấu",
     "goodDay": "Ngày TỐT",
+    "humidity": "Độ ẩm",
+    "linkHrefPlaceholder": "Đường dẫn, ví dụ: /f/.../tree",
+    "linkLabelPlaceholder": "Nhãn, ví dụ: Cây họ Đoàn",
+    "loadingLinks": "Đang tải liên kết...",
     "noQuickLinks": "Chưa có gia phả — tạo hoặc tham gia gia đình đầu tiên",
-    "quickLinks": "Liên kết nhanh (Gia phả của bạn)"
+    "quickLinks": "Liên kết nhanh (Gia phả của bạn)",
+    "removeLink": "Xóa liên kết",
+    "save": "Lưu",
+    "viewCalendar": "Xem lịch chi tiết",
+    "weather": "Thời tiết",
+    "weatherUnavailable": "Không lấy được dữ liệu thời tiết",
+    "wind": "Gió"
   }
 }

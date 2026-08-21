@@ -7,6 +7,19 @@ Các mục phát hành cũ có thể nhắc Supabase để phản ánh lịch s�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.9.0] - 2026-08-21
+
+### Thêm mới
+- **Home cá nhân hóa (Dashboard theo session)** — Trang chủ sau đăng nhập tổng hợp dữ liệu thật từ các gia phả user tham gia; không còn nội dung marketing/ads; thẻ Ngày tốt/xấu (hoàng đạo/hắc đạo theo Can Chi) cho hôm nay + ngày mai và lưới liên kết nhanh tới các gia phả (DailyFortuneCard).
+- **Menu overhaul + Mobile Sidebar** — Cấu hình menu dùng chung (components/navConfig.ts) là nguồn duy nhất cho desktop HeaderMenu và mobile sidebar; mobile có drawer trượt từ trái với FamilySelector, tìm kiếm, các nhóm menu, active highlight; thứ tự và phân nhóm nhất quán giữa desktop/mobile.
+- **Thống kê gia phả nâng cao** — Thống kê theo năm/thập kỷ, nhóm huyết thống theo tổ tiên chung, độ tuổi chi tiết (0-10, 11-17, 18-30, 31-40 độc thân, >70), thành viên cô lập, thiếu năm sinh.
+- **Trang cặp đôi** — /dashboard/couples/[pairId]: con cháu (BFS), con trực tiếp, con đầu, người sống/đã mất, tuổi thọ, quê quán, mộ phần, xuất PDF nhánh của cặp đôi.
+- **Fix lịch âm tháng nhuận** — 14/05/1993 trước đây hiển thị "tháng -3"; nay trả lunarMonth=3 + isLeapMonth=true (UI: "Tháng 3 nhuận"); regression test round-trip solar↔lunar.
+
+### Sửa
+- Fix DB adapter orderBy: giữ plain snake_case cho các cột không @map (full_name, birth_year...) — lỗi "Unknown argument fullName" trên trang cặp đôi.
+- Fix query camelCase trong graves/tributes/cemeteries (graveId, createdAt).
+- Fix lỗi slug trùng [id]/[graveId] trong API graves.
 ## [2.8.3] - 2026-08-21
 
 ### Thêm mới

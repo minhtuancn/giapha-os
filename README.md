@@ -39,7 +39,12 @@ Phù hợp với người Việt Nam.
 - **Quản lý mộ phần** *(v1.1)*: Lưu thông tin mộ, toạ độ GPS, ảnh mộ 360°, dòng thời gian an táng, nhắc Tết Thanh Minh. Hỗ trợ xóa mộ (grave DELETE).
 - **Sinh phần** *(v1.9)*: Quản lý mộ chuẩn bị sẵn cho người còn sống (sinh phần / thọ phần).
 - **Bản đồ mộ phần** *(v1.1)*: Xem vị trí toàn bộ mộ trên bản đồ, nhóm theo nghĩa trang. Marker mã màu theo trạng thái, autocomplete tìm kiếm nghĩa trang.
-- **Trang tưởng niệm công khai** *(v1.1)*: Trang web công khai cho người đã mất, chia sẻ qua QR code.
+- **Trang tưởng niệm công khai** *(v1.1)*: Trang web công khai cho người đã mất, chia sẻ qua QR code. Mộ phần có thông tin nghĩa trang (tên, địa chỉ, GPS zoom tối đa, hình ảnh, người quản lý) *(v2.8.3)*.
+- **Tưởng nhớ online** *(v2.8.2)*: Thắp hương, thắp nến, tặng hoa, để lại lời thăm hỏi trên trang mộ online — chỉ dành cho người đã mất; sinh phần (lăng chuẩn bị trước) không được tương tác.
+- **Bia mộ 3D** *(v2.8.2)*: Mô phỏng 3D bia mộ bằng CSS ghép thông tin thật (tên, năm sinh–mất, chữ bia, màu theo giới tính).
+- **Gia đình gợi ý** *(v2.8.3)*: Trang chi tiết thành viên hiển thị gọn cha mẹ, anh chị em ruột, con cái — click chuyển nhanh.
+- **Can Chi & giỗ đầy đủ** *(v2.8.3)*: Hiển thị Can Chi năm (1981 = Tân Dậu), số năm đã mất, tuổi thọ; sự kiện lặp lại (Tảo mộ Thanh Minh, Rằm tháng Giêng/Bảy/Mười).
+- **Xuất Gia Phả PDF toàn diện** *(v2.8.0)*: Wizard chọn gốc cây, lọc đời, ẩn dâu/rể/nữ, khổ giấy; PDF gồm cover, hướng dẫn, thống kê (tổng/nam/nữ/cặp đôi/độc thân <40/trẻ em/người già), cây theo nhánh, QR public, số trang cho in sách.
 - **Export v2.0** *(v1.9)*: Xuất/nhập file JSON, CSV, GEDCOM 7.0, PDF, SVG. Hỗ trợ 40+ trường thông tin, bao gồm mộ phần và sự kiện. SVG export chất lượng cao cho in ấn.
 - **Backup/Restore** *(v1.9)*: Script `backup.sh` và `restore.sh` — pg_dump + S3 để sao lưu và khôi phục toàn bộ database.
 - **Bảo mật**: Phân quyền (Admin, Editor, Member), local JWT và PostgreSQL.

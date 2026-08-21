@@ -7,6 +7,24 @@ Các mục phát hành cũ có thể nhắc Supabase để phản ánh lịch s�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.8.3] - 2026-08-21
+
+### Thêm mới
+- **Nghĩa trang (Cemetery)** — Bảng cemeteries: tên, địa chỉ, GPS, hình ảnh, người quản lý, mô tả; hiển thị trong trang tưởng niệm; API GET/POST/DELETE /api/v1/cemeteries.
+- **Tưởng nhớ online (Grave Tributes)** — Thắp hương/nến, tặng hoa, lời thăm hỏi trên trang mộ online; chỉ hiển thị cho người ĐÃ MẤT — sinh phần (lăng chuẩn bị) bỏ trống, không tương tác.
+- **Bia mộ 3D** — Mô phỏng 3D bằng CSS ghép thông tin thật: tên, năm sinh-mất, chữ bia, màu theo giới tính, badge LANG SINH PHAN.
+- **Kích thước/hình dạng/chữ bia mộ** — grave_size, grave_shape, headstone_text (migration v2.8.2) hiển thị ở trang mộ chi tiết + trang tưởng niệm.
+- **Gia đình gợi ý** — Trang thành viên hiển thị gọn cha mẹ, anh chị em ruột, con cái.
+- **Can Chi nam** — Hiển thị Can Chi (1981 = Tan Dau) trong thông tin thành viên + dòng thời gian.
+- **Giỗ đầy đủ** — Card giỗ hiển thị năm sinh-nam mat + tuoi tho; sửa lỗi giỗ hiển thị 2 lan.
+- **Sự kiện lặp lại** — Tao mo Thanh Minh, Ram thang Gieng/Bay/Muoi trong danh sách sự kiện.
+- **Timeline marriages** — Sự kiện kết hôn + Can Chi nam trong dòng thời gian.
+- **Ẩn khung trống** — Thông tin liên hệ chỉ hiển thị khi có dữ liệu.
+
+### Sửa
+- Fix lỗi slug trùng [id]/[graveId] trong API graves (route tributes).
+- Fix GPS mở bản đồ zoom tối đa (map=19).
+
 ## [2.4.1] - 2026-08-01
 
 ### Thêm mới

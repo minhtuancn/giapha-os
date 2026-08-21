@@ -81,6 +81,19 @@ export default async function MemberDetailPage({ params }: PageProps) {
     cemeteryNames = names;
   }
 
+  // Fetch relationships for the family suggestions (parents/siblings/children)
+  const { data: relationshipsData } = await db
+    .from("relationships")
+    .select("id, type, person_a, person_b")
+    .or(`person_a.eq.${id},person_b.eq.${id}`)
+    .execute();
+  const relationships = (relationshipsData ?? []) as Array<{
+    id?: string;
+    type?: string;
+    person_a: string;
+    person_b: string;
+  }>;
+
   const breadcrumbItems = [
     { label: "Thành viên", href: "/dashboard/members" },
     { label: person.full_name },
@@ -149,6 +162,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
         canEdit={canEdit}
         graveRecord={graveRecord}
         persons={persons}
+        relationships={relationships}
         cemeteryNames={cemeteryNames}
       />
     </div>

@@ -83,7 +83,7 @@ export default async function MemorialPage({ params }: PageProps) {
 
   if (!person) notFound();
 
-  const [{ data: events }, { data: photos }] = await Promise.all([
+  const [{ data: events }, { data: photos }, { data: cemetery }] = await Promise.all([
     db
       .from("grave_events")
       .select("*")
@@ -97,6 +97,9 @@ export default async function MemorialPage({ params }: PageProps) {
       .eq("is_panorama", false)
       .order("created_at", { ascending: true })
       .execute(),
+    grave.cemetery_id
+      ? db.from("cemeteries").select("*").eq("id", grave.cemetery_id).maybeSingle()
+      : Promise.resolve({ data: null } as any),
   ]);
 
   const birthStr = [person.birth_day, person.birth_month, person.birth_year]
@@ -248,7 +251,7 @@ export default async function MemorialPage({ params }: PageProps) {
                       <dt className="text-stone-500 dark:text-stone-400 w-28 shrink-0 font-medium hidden sm:block">{t("coordinates")}</dt>
                       <dd>
                         <a
-                          href={`https://www.openstreetmap.org/?mlat=${grave.gps_lat}&mlon=${grave.gps_lng}#map=17/${grave.gps_lat}/${grave.gps_lng}`}
+                          href={`https://www.openstreetmap.org/?mlat=${grave.gps_lat}&mlon=${grave.gps_lng}#map=19/${grave.gps_lat}/${grave.gps_lng}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors font-medium text-sm border border-amber-200/50 dark:border-amber-500/20"
@@ -313,6 +316,74 @@ export default async function MemorialPage({ params }: PageProps) {
             </section>
           )}
 
+
+          {/* Cemetery info — name, address, GPS, image, management */}
+          {cemetery && (
+            <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in relative overflow-hidden">
+              <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-4 flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-emerald-500 rounded-full inline-block shadow-sm shadow-emerald-500/20"></span>
+                {t("cemeteryInfo")}
+              </h2>
+              <div className="flex flex-col sm:flex-row gap-6">
+                {cemetery.image_url && (
+                  <div className="sm:w-48 shrink-0">
+                    <Image
+                      src={cemetery.image_url}
+                      alt={cemetery.name}
+                      width={400}
+                      height={300}
+                      className="w-full h-32 sm:h-28 object-cover rounded-xl border border-stone-200/50 dark:border-stone-700/50"
+                    />
+                  </div>
+                )}
+                <dl className="flex-1 space-y-2 text-sm">
+                  <div className="flex gap-3">
+                    <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("cemetery")}</dt>
+                    <dd className="font-semibold text-stone-800 dark:text-stone-200">{cemetery.name}</dd>
+                  </div>
+                  {cemetery.address && (
+                    <div className="flex gap-3">
+                      <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("address")}</dt>
+                      <dd className="text-stone-700 dark:text-stone-300">{cemetery.address}</dd>
+                    </div>
+                  )}
+                  {cemetery.gps_lat != null && cemetery.gps_lng != null && (
+                    <div className="flex gap-3">
+                      <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("coordinates")}</dt>
+                      <dd>
+                        <a
+                          href={`https://www.openstreetmap.org/?mlat=${cemetery.gps_lat}&mlon=${cemetery.gps_lng}#map=19/${cemetery.gps_lat}/${cemetery.gps_lng}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 text-xs font-medium border border-emerald-200/50"
+                        >
+                          {t("viewOnMap")}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                  {cemetery.manager_name && (
+                    <div className="flex gap-3">
+                      <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("manager")}</dt>
+                      <dd className="text-stone-700 dark:text-stone-300">{cemetery.manager_name}</dd>
+                    </div>
+                  )}
+                  {cemetery.manager_phone && (
+                    <div className="flex gap-3">
+                      <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("managerPhone")}</dt>
+                      <dd className="text-stone-700 dark:text-stone-300">{cemetery.manager_phone}</dd>
+                    </div>
+                  )}
+                  {cemetery.description && (
+                    <div className="flex gap-3">
+                      <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("notes")}</dt>
+                      <dd className="text-stone-700 dark:text-stone-300 whitespace-pre-wrap">{cemetery.description}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            </section>
+          )}
           {/* Grave size + shape info */}
           {(grave.grave_size || grave.grave_shape) && (
             <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in">
@@ -335,14 +406,18 @@ export default async function MemorialPage({ params }: PageProps) {
             </section>
           )}
 
-          {/* Online tributes — incense/candle, flowers, condolence messages */}
-          <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in">
-            <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-4 flex items-center gap-3">
-              <span className="w-1.5 h-6 bg-amber-500 rounded-full inline-block shadow-sm shadow-amber-500/20"></span>
-              {t("tributes")}
-            </h2>
-            <GraveTributePanel graveId={grave.id} />
-          </section>
+          {/* Online tributes — incense/candle, flowers, condolence messages.
+              Only for the deceased: prepared tombs are left blank
+              and cannot be interacted with online. */}
+          {!grave.is_prepared && (
+            <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in">
+              <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-4 flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-amber-500 rounded-full inline-block shadow-sm shadow-amber-500/20"></span>
+                {t("tributes")}
+              </h2>
+              <GraveTributePanel graveId={grave.id} />
+            </section>
+          )}
 
           {/* Photos */}
           {photos && photos.length > 0 && (

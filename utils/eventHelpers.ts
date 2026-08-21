@@ -257,6 +257,32 @@ export function computeEvents(
     });
   }
 
+  // ── Recurring family occasions (tảo mộ, rằm, lễ đầu/cuối năm) ──────────
+  // Các ngày lễ chung của dòng họ, không gắn với một cá nhân cụ thể.
+  const recurring: Array<{ month: number; day: number; type: EventType; label: string }> = [
+    { month: 3, day: 5, type: "custom_event", label: "Tảo mộ (Thanh Minh)" },
+    { month: 1, day: 15, type: "custom_event", label: "Rằm tháng Giêng" },
+    { month: 7, day: 15, type: "custom_event", label: "Rằm tháng Bảy (Vu Lan)" },
+    { month: 10, day: 15, type: "custom_event", label: "Rằm tháng Mười" },
+  ];
+  for (const rc of recurring) {
+    try {
+      const next = nextSolarForLunar(rc.month, rc.day, today);
+      if (!next) continue;
+      const daysUntil = Math.round((next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      events.push({
+        personId: null,
+        personName: rc.label,
+        type: rc.type,
+        nextOccurrence: next,
+        daysUntil,
+        eventDateLabel: `${rc.day.toString().padStart(2, "0")}/${rc.month.toString().padStart(2, "0")} ÂL`,
+        originYear: null,
+        isDeceased: false,
+      });
+    } catch { /* skip invalid */ }
+  }
+
   // Sort: soonest first
   events.sort((a, b) => a.daysUntil - b.daysUntil);
   return events;

@@ -368,6 +368,7 @@ model GraveRecord {
   grave_type            String?
   cemetery_name         String?
   cemetery_address      String?
+  cemetery_id           String?  @db.Uuid
   gps_lat               Float?
   gps_lng               Float?
   cause_of_death        String?
@@ -391,12 +392,35 @@ model GraveRecord {
   events      GraveEvent[]
   photos      GravePhoto[]
   tributes    GraveTribute[]
+  cemetery    Cemetery?    @relation(fields: [cemetery_id], references: [id], onDelete: SetNull)
   family      Family?      @relation("family_graves", fields: [family_id], references: [id], onDelete: Cascade)
 
   @@index([family_id])
   @@index([person_id])
   @@index([cemetery_name])
   @@map("grave_records")
+}
+
+// Nghĩa trang: tên, địa chỉ, GPS, hình ảnh, thông tin quản lý
+model Cemetery {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familyId      String?  @map("family_id") @db.Uuid
+  name          String
+  address       String   @default("")
+  gpsLat        Float?   @map("gps_lat")
+  gpsLng        Float?   @map("gps_lng")
+  imageUrl      String   @default("") @map("image_url")
+  managerName   String   @default("") @map("manager_name")
+  managerPhone  String   @default("") @map("manager_phone")
+  description   String   @default("")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  family Family?    @relation("family_cemeteries", fields: [familyId], references: [id], onDelete: Cascade)
+  graves GraveRecord[]
+
+  @@index([familyId])
+  @@map("cemeteries")
 }
 
 // Tương tác online cho mộ phần: thắp hương/nến, tặng hoa, lời thăm hỏi
@@ -937,6 +961,7 @@ model Family {
   stories       Story[]        @relation("family_stories")
   gallery_albums GalleryAlbum[] @relation("family_gallery_albums")
   family_news    FamilyNews[]   @relation("family_news")
+  cemeteries     Cemetery[]     @relation("family_cemeteries")
   subscription  Subscription?
 
   @@index([slug])

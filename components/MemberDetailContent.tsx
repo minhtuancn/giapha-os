@@ -33,6 +33,7 @@ import {
 import Image from "next/image";
 import { useState } from "react";
 import { FemaleIcon, MaleIcon } from "./GenderIcons";
+import FamilyRelationsSuggest from "./FamilyRelationsSuggest";
 
 import MemberStories from "@/components/MemberStories";
 import PersonVerificationButton from "@/components/PersonVerificationButton";
@@ -45,6 +46,12 @@ interface MemberDetailContentProps {
   canEdit?: boolean;
   graveRecord?: GraveRecord | null;
   persons?: Array<{ id: string; full_name: string }>;
+  relationships?: Array<{
+    id?: string;
+    type?: string;
+    person_a: string;
+    person_b: string;
+  }>;
   cemeteryNames?: string[];
   currentUserId?: string;
 }
@@ -57,6 +64,7 @@ export default function MemberDetailContent({
   canEdit = false,
   graveRecord = null,
   persons = [],
+  relationships = [],
   cemeteryNames = [],
   currentUserId,
 }: MemberDetailContentProps) {
@@ -397,6 +405,20 @@ export default function MemberDetailContent({
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Main Info */}
           <div className="lg:col-span-2 space-y-8">
+            {/* Gợi ý gọn: cha mẹ, anh chị em, con cái */}
+            <motion.section variants={itemVariants}>
+              <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
+                <UsersThree weight="duotone" className="size-5 text-teal-600" />
+                {t("memberDetail.familySuggest")}
+              </h2>
+              <div className="bg-white/80 dark:bg-stone-800/80 backdrop-blur-sm p-4 sm:p-5 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
+                <FamilyRelationsSuggest
+                  personId={person.id}
+                  persons={persons}
+                  relationships={relationships}
+                />
+              </div>
+            </motion.section>
             {/* Notes — only rendered when a note exists (compact view: never
                 show an empty section) */}
             {note && (

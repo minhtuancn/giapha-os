@@ -3384,5 +3384,12 @@
     "hometown": "Quê hương",
     "grave": "Mộ phần",
     "descendantsList": "Danh sách con cháu"
+  },
+  "dashboardHome": {
+    "badDay": "Ngày XẤU",
+    "dailyFortune": "Ngày tốt xấu",
+    "goodDay": "Ngày TỐT",
+    "noQuickLinks": "Chưa có gia phả — tạo hoặc tham gia gia đình đầu tiên",
+    "quickLinks": "Liên kết nhanh (Gia phả của bạn)"
   }
 }

@@ -3384,5 +3384,12 @@
     "hometown": "Hometown",
     "grave": "Grave",
     "descendantsList": "Descendants list"
+  },
+  "dashboardHome": {
+    "badDay": "INOPPORTUNE",
+    "dailyFortune": "Daily fortune",
+    "goodDay": "AUSPICIOUS",
+    "noQuickLinks": "No family trees yet — create or join your first family",
+    "quickLinks": "Quick links (Your family trees)"
   }
 }

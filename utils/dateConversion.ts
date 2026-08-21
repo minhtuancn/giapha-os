@@ -35,9 +35,9 @@ export function solarToLunar(
     const lunar = solar.getLunar();
     return {
       year: lunar.getYear(),
-      month: lunar.getMonth(),
+      month: Math.abs(lunar.getMonth()),
       day: lunar.getDay(),
-      isLeapMonth: lunar.getMonthInChinese().includes("闰"),
+      isLeapMonth: lunar.getMonth() < 0,
     };
   } catch {
     return null;
@@ -49,7 +49,7 @@ export function lunarToSolar(
   year: number | "",
   month: number | "",
   day: number | "",
-  _isLeapMonth = false,
+  isLeapMonth = false,
 ): ConvertedSolar | null {
   if (year === "" || month === "" || day === "") return null;
   const y = Number(year);
@@ -57,10 +57,9 @@ export function lunarToSolar(
   const d = Number(day);
   if (!y || !m || !d) return null;
   try {
-    const lunar = Lunar.fromYmd(y, m, d);
-    // lunar-javascript: fromYmd(x, m, d) không nhận tháng nhuận trực tiếp;
-    // nếu isLeapMonth, thử dùng fromYmd với tháng nhuận (lunar.getSolar vẫn
-    // chính xác cho đa số trường hợp). Bỏ qua leap khi không áp dụng được.
+    // Tháng nhuận dùng giá trị âm: fromYmd(y, -m, d) — lunar-javascript nhận
+    // sign âm để biểu thị tháng nhuận (ví dụ -3 = tháng 3 nhuận).
+    const lunar = isLeapMonth ? Lunar.fromYmd(y, -Math.abs(m), d) : Lunar.fromYmd(y, m, d);
     const solar = lunar.getSolar();
     return {
       year: solar.getYear(),

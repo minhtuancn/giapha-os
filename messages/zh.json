@@ -3384,5 +3384,12 @@
     "hometown": "家乡",
     "grave": "墓地",
     "descendantsList": "后代列表"
+  },
+  "dashboardHome": {
+    "badDay": "凶日",
+    "dailyFortune": "每日吉凶",
+    "goodDay": "吉日",
+    "noQuickLinks": "尚无家谱 — 创建或加入您的第一个家庭",
+    "quickLinks": "快捷链接（您的家谱）"
   }
 }

@@ -15,6 +15,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
+import DailyFortuneCard from "@/components/DailyFortuneCard";
 import PlanBanner from "@/components/PlanBanner";
 import { getPlanTier } from "@/lib/plan";
 import FamilyFeed, {
@@ -218,6 +219,15 @@ export default async function PersonalHomePage() {
             {t("myFamilies")}
           </Link>
         </div>
+
+        {/* Lịch âm dương + ngày tốt xấu + liên kết nhanh */}
+        <DailyFortuneCard
+          favLinks={families.slice(0, 9).map((f: any) => ({
+            label: f.name,
+            href: `/f/${f.slug}/tree`,
+            icon: '🌳',
+          }))}
+        />
 
         {/* Plan Upgrade Banner for default family */}
         {defaultFamily && planTier === "free" && (

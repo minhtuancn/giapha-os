@@ -95,3 +95,58 @@ describe("formatLunarDisplay", () => {
     expect(result).toContain("nhuận");
   });
 });
+
+describe("regression: leap-month representation (bug 14/05/1993 → tháng -3)", () => {
+  it("never returns a negative month from solarToLunar", () => {
+    // 1993-05-14 falls on the leap 3rd lunar month — used to surface as -3.
+    const result = solarToLunar({ year: 1993, month: 5, day: 14 });
+    expect(result.month).toBeGreaterThan(0);
+    expect(result.isLeapMonth).toBe(true);
+    expect(result.day).toBe(23);
+  });
+
+  it("round-trips the leap month date back to the original solar date", () => {
+    const lunar = solarToLunar({ year: 1993, month: 5, day: 14 });
+    const solar = lunarToSolar({ year: lunar.year, month: lunar.month, day: lunar.day, isLeapMonth: lunar.isLeapMonth });
+    expect(solar).toEqual({ year: 1993, month: 5, day: 14 });
+  });
+
+  it("handles lunar year boundary (before Tết) — 2024-02-09 = 30 Chạp Quý Mão", () => {
+    // 2024 Tết falls on Feb 10; the day before is 30/12 lunar year 2023.
+    const result = solarToLunar({ year: 2024, month: 2, day: 9 });
+    expect(result.year).toBe(2023);
+    expect(result.month).toBe(12);
+    expect(result.day).toBe(30);
+  });
+
+  it("handles Tết day itself — 2024-02-10 = 1/1 Giáp Thìn", () => {
+    const result = solarToLunar({ year: 2024, month: 2, day: 10 });
+    expect(result.year).toBe(2024);
+    expect(result.month).toBe(1);
+    expect(result.day).toBe(1);
+    expect(result.ganZhiYear).toBe("Giáp Thìn");
+  });
+
+  it("handles the day after Tết — 2024-02-11 = 2/1 Giáp Thìn", () => {
+    const result = solarToLunar({ year: 2024, month: 2, day: 11 });
+    expect(result.year).toBe(2024);
+    expect(result.month).toBe(1);
+    expect(result.day).toBe(2);
+  });
+
+  it("handles a solar leap year date (2024-02-29)", () => {
+    const result = solarToLunar({ year: 2024, month: 2, day: 29 });
+    expect(result.year).toBe(2024);
+    expect(result.month).toBeGreaterThan(0);
+    const back = lunarToSolar({ year: result.year, month: result.month, day: result.day, isLeapMonth: result.isLeapMonth });
+    expect(back).toEqual({ year: 2024, month: 2, day: 29 });
+  });
+
+  it("formatLunarDisplay shows 'Tháng 3 nhuận' style without negatives", () => {
+    const result = solarToLunar({ year: 1993, month: 5, day: 14 });
+    const display = formatLunarDisplay(result);
+    expect(display).toContain("nhuận");
+    expect(display).not.toContain("-3");
+    expect(display).not.toContain("-3");
+  });
+});

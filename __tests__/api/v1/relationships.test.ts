@@ -12,6 +12,13 @@ import { makeRequest, makeMockDb } from '../../utils';
 
 jest.mock('@/utils/api/auth', () => ({
   verifyAuth: jest.fn(),
+  hasFamilyAccess: jest.fn((auth, familyId) => {
+    const a = auth;
+    if (!familyId) return false;
+    if (a.familyId) return a.familyId === familyId;
+    return a.familyIds?.includes(familyId) ?? false;
+  }),
+  requireFamilyContext: jest.fn(),
 }));
 jest.mock('@/lib/db', () => ({
   getDb: jest.fn(),
@@ -49,7 +56,7 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 200 with relationships when authenticated", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'user1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'user1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
       mockDb._chain.execute.mockResolvedValue({
         data: [
           { id: '1', person_a: 'a1', person_b: 'b1', type: 'marriage' },
@@ -82,7 +89,7 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 403 for member role", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member', familyId: 'family-1', familyIds: ['family-1'] });
 
       const req = makeRequest('POST', 'http://localhost:3000/api/v1/relationships', {
         person_a: 'a', person_b: 'b', type: 'marriage',
@@ -94,7 +101,7 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 400 when person_a is missing", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
 
       const req = makeRequest('POST', 'http://localhost:3000/api/v1/relationships', {
         person_b: 'b', type: 'marriage',
@@ -107,7 +114,7 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 400 when person_a equals person_b", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
 
       const req = makeRequest('POST', 'http://localhost:3000/api/v1/relationships', {
         person_a: 'same', person_b: 'same', type: 'marriage',
@@ -120,7 +127,7 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 404 when either person not found", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
       // Both Promise.all calls return null — persons do not exist
       mockDb._chain.single.mockResolvedValue({ data: null, error: undefined });
 
@@ -135,7 +142,7 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 409 when relationship already exists", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
       // Persons exist, but duplicate rel found
       mockDb._chain.single.mockResolvedValue({ data: { id: 'some-id' }, error: undefined });
       mockDb._chain.maybeSingle.mockResolvedValue({ data: { id: 'existing-rel' }, error: undefined });
@@ -151,7 +158,7 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 201 with created relationship on success", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
 
       // single() calls: personA exists, personB exists, then insert result
       mockDb._chain.single
@@ -176,7 +183,7 @@ describe("Relationship API Endpoints", () => {
 
   describe("DELETE /api/v1/relationships", () => {
     it("should return 400 when id param missing", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
 
       const req = makeRequest('DELETE', 'http://localhost:3000/api/v1/relationships');
       const response = await DELETE(req as any);
@@ -187,7 +194,7 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 404 when relationship not found", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
       mockDb._chain.single.mockResolvedValue({ data: null, error: undefined });
 
       const req = makeRequest('DELETE', 'http://localhost:3000/api/v1/relationships?id=999');
@@ -198,8 +205,8 @@ describe("Relationship API Endpoints", () => {
     });
 
     it("should return 204 on successful deletion", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
-      mockDb._chain.single.mockResolvedValue({ data: { id: '1' }, error: undefined });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
+      mockDb._chain.single.mockResolvedValue({ data: { id: '1', family_id: 'family-1' }, error: undefined });
       mockDb._chain.execute.mockResolvedValue({ data: [], error: undefined });
 
       const req = makeRequest('DELETE', 'http://localhost:3000/api/v1/relationships?id=1');

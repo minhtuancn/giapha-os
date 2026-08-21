@@ -59,6 +59,12 @@ export async function GET(request: NextRequest) {
     }
 
     const userId = authResult.userId!;
+    if (!authResult.familyId) {
+      return NextResponse.json(
+        { error: "Missing family context — include x-family-id", code: "FORBIDDEN" },
+        { status: 403, headers: getCorsHeaders(request, "GET, OPTIONS") }
+      );
+    }
     const userRole = authResult.profileRole === "admin" || authResult.profileRole === "editor"
       ? authResult.profileRole
       : authResult.userRole;

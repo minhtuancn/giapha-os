@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { verifyAuth } from "@/utils/api/auth";
+import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -39,12 +39,17 @@ export async function PUT(
     // Check permission
     const { data: existing, error: checkError } = await db
       .from("stories")
-      .select("author_id")
+      .select("author_id, family_id")
       .eq("id", id)
       .single();
       
     if (checkError || !existing) {
       return errorResponse(request, "Story not found", "NOT_FOUND", 404);
+    }
+
+    // Tenant isolation: the story must belong to a family the caller can edit.
+    if (!hasFamilyAccess(auth, (existing as { family_id?: string | null }).family_id)) {
+      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
     
     const isAdminLevel = auth.userRole === "admin" || auth.profileRole === "admin";
@@ -89,12 +94,17 @@ export async function DELETE(
     // Check permission
     const { data: existing, error: checkError } = await db
       .from("stories")
-      .select("author_id")
+      .select("author_id, family_id")
       .eq("id", id)
       .single();
       
     if (checkError || !existing) {
       return errorResponse(request, "Story not found", "NOT_FOUND", 404);
+    }
+
+    // Tenant isolation: the story must belong to a family the caller can edit.
+    if (!hasFamilyAccess(auth, (existing as { family_id?: string | null }).family_id)) {
+      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
     
     const isAdminLevel = auth.userRole === "admin" || auth.profileRole === "admin";

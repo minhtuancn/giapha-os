@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { verifyAuth } from "@/utils/api/auth";
+import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
@@ -48,6 +48,17 @@ export async function GET(request: NextRequest) {
     }
 
     const db = getDb(familyId);
+
+    // Tenant isolation: the person must belong to a family the caller can read.
+    const { data: person } = await db
+      .from("persons")
+      .select("family_id")
+      .eq("id", personId)
+      .single();
+    if (!person || !hasFamilyAccess(auth, (person as { family_id?: string | null }).family_id)) {
+      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
+    }
+
     const query = db
       .from("stories")
       .select("*, author:profiles(id, role, linked_person_id), comments:story_comments(count)")
@@ -89,6 +100,17 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getDb(familyId);
+
+    // Tenant isolation: only members of the person's family may post stories.
+    const { data: person } = await db
+      .from("persons")
+      .select("family_id")
+      .eq("id", person_id)
+      .single();
+    if (!person || !hasFamilyAccess(auth, (person as { family_id?: string | null }).family_id)) {
+      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
+    }
+
     const { data: story, error } = await db
       .from("stories")
       .insert({

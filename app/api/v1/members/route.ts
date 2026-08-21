@@ -21,6 +21,11 @@ export async function GET(request: NextRequest) {
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
+  // Tenant isolation: without a family context the query would scan every
+  // family — require the API-key client to scope its request.
+  if (!familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
+  }
 
   const { searchParams } = new URL(request.url);
   const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));

@@ -22,6 +22,9 @@ export async function GET(request: NextRequest) {
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
+  if (!auth.familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
+  }
 
   try {
     const url = new URL(request.url);

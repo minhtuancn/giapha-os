@@ -22,6 +22,11 @@ export async function GET(request: NextRequest) {
       return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
     }
   }
+  // Tenant isolation: without a resolved family the query would scan every
+  // family — reject instead of leaking aggregate data.
+  if (!jwtAuth.familyId && !familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
+  }
 
   const db = getDb(familyId);
 

@@ -77,7 +77,12 @@ export async function PATCH(request: NextRequest) {
     const prefs = (body?.preferences ?? {}) as Record<string, unknown>;
     const prefsUpdates: Record<string, unknown> = {};
     if ("default_family_id" in prefs) {
-      prefsUpdates.default_family_id = prefs.default_family_id as string | null;
+      const targetFamilyId = prefs.default_family_id as string | null;
+      // Only allow families the user is a member of (null clears the default).
+      if (targetFamilyId && !(auth.familyIds ?? []).includes(targetFamilyId)) {
+        return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
+      }
+      prefsUpdates.default_family_id = targetFamilyId;
     }
     if ("default_branch_id" in prefs) {
       prefsUpdates.default_branch_id = prefs.default_branch_id as string | null;

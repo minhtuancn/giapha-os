@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { verifyAuth } from "@/utils/api/auth";
+import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { validateApiKey } from "@/utils/validateApiKey";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
@@ -52,11 +52,14 @@ export async function GET(
   const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Support both API key and JWT auth
   const apiKeyAuth = await validateApiKey(request);
-  if (!apiKeyAuth.valid) {
-    const auth = await verifyAuth(request);
-    if (!auth.valid) {
-      return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-    }
+  const auth = apiKeyAuth.valid ? null : await verifyAuth(request);
+  if (!apiKeyAuth.valid && !auth?.valid) {
+    return errorResponse(request, auth?.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  // Tenant isolation: API-key callers must scope to a family (the key is a
+  // global credential and must not read arbitrary families without context).
+  if (apiKeyAuth.valid && !familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
   }
 
   try {
@@ -71,6 +74,11 @@ export async function GET(
 
     if (error || !person) {
       return errorResponse(request, "Person not found", "NOT_FOUND", 404);
+    }
+
+    // Tenant isolation: only members of the person's family may read it.
+    if (auth && !hasFamilyAccess(auth, (person as { family_id?: string | null }).family_id)) {
+      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
 
     return jsonResponse(request, { person });
@@ -102,6 +110,18 @@ export async function PATCH(
 
   try {
     const { id } = await params;
+    const db = getDb(familyId);
+
+    // Tenant isolation: the person must belong to a family the caller can edit.
+    const { data: existing } = await db
+      .from("persons")
+      .select("family_id")
+      .eq("id", id)
+      .single();
+    if (!existing || !hasFamilyAccess(auth, (existing as { family_id?: string | null }).family_id)) {
+      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
+    }
+
     const body = await request.json();
     const updateData = pickAllowed(body);
 
@@ -124,8 +144,6 @@ export async function PATCH(
     if (typeof updateData.full_name === "string") {
       updateData.full_name = (updateData.full_name as string).trim();
     }
-
-    const db = getDb(familyId);
 
     const { data: updated, error } = await db
       .from("persons")
@@ -183,6 +201,16 @@ export async function DELETE(
 
   try {
     const db = getDb(familyId);
+
+    // Tenant isolation: the person must belong to a family the caller can edit.
+    const { data: existing } = await db
+      .from("persons")
+      .select("family_id")
+      .eq("id", id)
+      .single();
+    if (!existing || !hasFamilyAccess(auth, (existing as { family_id?: string | null }).family_id)) {
+      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
+    }
 
     // Data-safety guard: refuse deletion while the person still has
     // relationships (parent/child/spouse/sibling...). Cascading delete of

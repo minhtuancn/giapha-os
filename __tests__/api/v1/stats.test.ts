@@ -42,7 +42,7 @@ describe("Stats API Endpoints", () => {
     });
 
     it("should return 200 with aggregated stats", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
       mockDb._chain.execute.mockResolvedValue({
         data: [
           { id: '1', gender: 'male', generation: 1, is_deceased: false },
@@ -65,7 +65,7 @@ describe("Stats API Endpoints", () => {
     });
 
     it("should return 500 on DB error", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
       mockDb._chain.execute.mockResolvedValue({ data: [], error: 'DB down' });
 
       const req = makeRequest('GET', 'http://localhost:3000/api/v1/stats');

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { verifyAuth } from "@/utils/api/auth";
+import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -20,6 +20,9 @@ export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  if (!auth.familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
   }
 
   try {
@@ -59,6 +62,9 @@ export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  if (!auth.familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
   }
   const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
   if (!isAdminLevel) {
@@ -197,6 +203,9 @@ export async function DELETE(request: NextRequest) {
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
+  if (!auth.familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
+  }
   const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
@@ -217,15 +226,18 @@ export async function DELETE(request: NextRequest) {
 
     const db = getDb(familyId);
 
-    // Verify relationship exists
+    // Verify relationship exists and belongs to the caller family
     const { data: rel } = await db
       .from("relationships")
-      .select("id")
+      .select("id, family_id")
       .eq("id", id)
       .single();
 
     if (!rel) {
       return errorResponse(request, "Relationship not found", "NOT_FOUND", 404);
+    }
+    if (!hasFamilyAccess(auth, (rel as { family_id?: string | null }).family_id)) {
+      return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
 
     // Delete relationship

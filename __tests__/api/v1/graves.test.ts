@@ -36,7 +36,7 @@ describe("Graves API Endpoints", () => {
     });
 
     it("should return 200 with graves list", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'editor' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'editor', familyId: 'family-1', familyIds: ['family-1'] });
 
       // First execute() call: grave_records query
       // Second execute() call: persons join query (same mock chain, second call)
@@ -59,7 +59,7 @@ describe("Graves API Endpoints", () => {
     });
 
     it("should return 500 on DB error", async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'editor' });
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'editor', familyId: 'family-1', familyIds: ['family-1'] });
       mockDb._chain.execute.mockResolvedValue({ data: [], error: 'DB down' });
 
       const req = makeRequest('GET', 'http://localhost:3000/api/v1/graves');

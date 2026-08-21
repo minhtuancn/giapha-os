@@ -176,14 +176,34 @@ export default function FamilyStats({
     const married = persons.filter((p) => marriedIds.has(p.id)).length;
     const unmarried = total - married;
 
-    // Couples: distinct marriage pairs (person_a <-> person_b), each pair
-    // counted once. Multiple marriages (tái giá) count as separate couples.
+    // Couples: distinct marriage pairs with full info (names, wedding year,
+    // marriage order). Each pair counted once; tái giá counts separately.
     const coupleSet = new Set<string>();
+    const coupleList: Array<{
+      id: string;
+      personAId: string;
+      personBId: string;
+      personAName: string;
+      personBName: string;
+      marriageYear: number | null;
+      marriageOrder: number | null;
+    }> = [];
+    const personNameMap = new Map(persons.map((p) => [p.id, p.full_name]));
     relationships
       .filter((r) => r.type === "marriage" || r.type === "spouse")
       .forEach((r) => {
-        const [a, b] = [r.person_a, r.person_b].sort();
-        coupleSet.add(a + "|" + b);
+        const key = [r.person_a, r.person_b].sort().join("|");
+        if (coupleSet.has(key)) return;
+        coupleSet.add(key);
+        coupleList.push({
+          id: r.id || key,
+          personAId: r.person_a,
+          personBId: r.person_b,
+          personAName: personNameMap.get(r.person_a) ?? "?",
+          personBName: personNameMap.get(r.person_b) ?? "?",
+          marriageYear: r.marriage_start_year ?? null,
+          marriageOrder: r.marriage_order ?? null,
+        });
       });
     const coupleCount = coupleSet.size;
 
@@ -196,6 +216,22 @@ export default function FamilyStats({
         !p.is_deceased &&
         (p.birth_year ? nowYear - p.birth_year >= 18 : true),
     );
+
+    // Chi tiết độ tuổi: trẻ em, thiếu niên, thanh niên, người trong độ tuổi
+    // xây dựng gia đình chưa lập gia đình, người cao tuổi.
+    const ageOf = (p: { birth_year?: number | null }) =>
+      p.birth_year ? nowYear - p.birth_year : null;
+    const children0_10 = persons.filter((p) => { const a = ageOf(p); return a !== null && a >= 0 && a <= 10; }).length;
+    const teens11_17 = persons.filter((p) => { const a = ageOf(p); return a !== null && a >= 11 && a <= 17; }).length;
+    const youth18_30 = persons.filter((p) => { const a = ageOf(p); return a !== null && a >= 18 && a <= 30; }).length;
+    // 18–40 chưa lập gia đình (độ tuổi xây dựng gia đình nhưng chưa cưới)
+    const unmarried18_30 = persons.filter(
+      (p) => { const a = ageOf(p); return a !== null && a >= 18 && a <= 30 && !marriedIds.has(p.id); },
+    ).length;
+    const unmarried31_40 = persons.filter(
+      (p) => { const a = ageOf(p); return a !== null && a >= 31 && a <= 40 && !marriedIds.has(p.id); },
+    ).length;
+    const elderlyOver70 = persons.filter((p) => { const a = ageOf(p); return a !== null && a > 70; }).length;
 
     // Polygamy: people with 2+ spouses
     const polygamyCount = Array.from(spouseCountMap.values()).filter((c) => c >= 2).length;
@@ -424,7 +460,14 @@ export default function FamilyStats({
       married,
       unmarried,
       coupleCount,
+      coupleList,
       unmarriedAdults,
+      children0_10,
+      teens11_17,
+      youth18_30,
+      unmarried18_30,
+      unmarried31_40,
+      elderlyOver70,
       polygamyCount,
       generationBreakdown,
       generationCount,
@@ -1091,6 +1134,82 @@ export default function FamilyStats({
           </div>
         )}
       </motion.div>
+
+      {/* Detailed age brackets + couples list */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 1.08 }}
+        className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+      >
+        <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-4 flex items-center gap-2">
+          <ChartBar weight="duotone" className="size-4 text-violet-500" />
+          {ts("ageDetail")}
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { label: ts("age0to10"), value: stats.children0_10, color: "bg-sky-400" },
+            { label: ts("age11to17"), value: stats.teens11_17, color: "bg-emerald-400" },
+            { label: ts("age18to30"), value: stats.youth18_30, color: "bg-teal-400" },
+            { label: ts("single18to30"), value: stats.unmarried18_30, color: "bg-amber-400" },
+            { label: ts("single31to40"), value: stats.unmarried31_40, color: "bg-orange-400" },
+            { label: ts("elderly70"), value: stats.elderlyOver70, color: "bg-rose-400" },
+          ].map((item, i) => (
+            <div key={i} className="bg-stone-50 dark:bg-stone-700/40 rounded-xl p-3 text-center border border-stone-100 dark:border-stone-700">
+              <span className={`inline-block w-8 h-1.5 rounded-full mb-2 ${item.color}`} />
+              <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{item.value}</p>
+              <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-1 leading-tight">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Couples list — click mở trang thống kê nhánh của cặp đôi */}
+      {stats.coupleList.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 1.12 }}
+          className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 flex items-center gap-2">
+              <Heart weight="duotone" className="size-4 text-red-500" />
+              {ts("couplesList")}
+            </h2>
+            <span className="text-xs font-bold text-red-600 bg-red-50 dark:bg-red-900/40 border border-red-200/60 rounded-full px-2.5 py-1">
+              {stats.coupleCount}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {stats.coupleList.slice(0, 18).map((c) => (
+              <a
+                key={c.id}
+                href={`/dashboard/couples/${encodeURIComponent(c.personAId)}_${encodeURIComponent(c.personBId)}`}
+                className="bg-stone-50 dark:bg-stone-700/40 rounded-xl p-4 border border-stone-100 dark:border-stone-700 hover:border-red-300 hover:shadow-md transition-all group"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">💑</span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-stone-800 dark:text-stone-100 truncate">
+                      {c.personAName} ✕ {c.personBName}
+                    </p>
+                    <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
+                      {c.marriageYear ? `${ts("weddingYear")}: ${c.marriageYear}` : ts("weddingUnknown")}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-[10px] text-teal-600 dark:text-teal-400 mt-2 font-medium group-hover:translate-x-0.5 transition-transform">
+                  {ts("viewCoupleTree")} →
+                </p>
+              </a>
+            ))}
+          </div>
+          {stats.coupleList.length > 18 && (
+            <p className="text-xs text-stone-400 mt-3">+{stats.coupleList.length - 18} {ts("moreCouples")}</p>
+          )}
+        </motion.div>
+      )}
 
       {/* Members by birth year/decade — thống kê số lượng thành viên qua các năm */}
       {(stats.membersByYear.length > 0 || stats.membersByDecade.length > 0) && (

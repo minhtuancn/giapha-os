@@ -224,3 +224,16 @@ Nguyên tắc: backend enforcement là chỗ duy nhất kiểm tra quyền (khô
 **Sau khi M1 hoàn thành**: M2 — Dashboard (session redirect, favorites, weather, notification center) theo backlog P1 #5-9.
 
 > Lưu ý: Audit này dùng phương pháp đọc code trực tiếp. Một số subagent audit tự động bị fail do hạ tầng — các phát hiện trên đều được kiểm chứng trực tiếp bằng grep/read. Bước tiếp theo nên bắt đầu bằng fix P0 rồi chạy lại test đầy đủ trước khi ship.
+
+---
+
+## Tiến độ triển khai (cập nhật 2026-08-21)
+
+- **M1 — Security (P0)** ✅ `2dffa7a` deployed: verifyAuth reject header mismatch; hasFamilyAccess/requireFamilyContext; persons/stories/cemeteries/relationships/graves/sync/stats/members tenant checks; tributes gated by public_memorial; 9 IDOR regression tests.
+- **M2 — Dashboard** ✅ `6616975` deployed: session-aware / redirect; user_favorites table + API + UI; notifications table + API + NotificationBell; weather provider (Open-Meteo) + WeatherCard; lunar calendar entry.
+- **M3 — Navigation** ✅ `449a30f` deployed: DesktopSidebar (lg+), BottomNav (mobile 5 mục + safe-area), route-aware AppShell.
+- **M4 — Super Admin** ✅ `557b4eb` deployed: Platform tab (registration + feature flags weather/notifications/favorites) trong SystemSettings.
+- **M5 — Lunar** ✅ `a75084a`: 11 regression tests (14/5/1993 → 23/3 nhuận, Tết, giao năm, leap year, không số âm).
+- **M6 — Avatar Crop** ✅ `36fbb3e` deployed: AvatarCropDialog (zoom, drag, square, EXIF) trước upload.
+
+**Còn lại**: M7 (canonical URL + QR + privacy), M8 (feed/groups/posts), M9 (AI streaming + Zalo/Telegram productionize), M10 (branding + docs cleanup).

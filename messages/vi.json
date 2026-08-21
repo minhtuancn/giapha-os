@@ -3432,5 +3432,12 @@
     "weather": "Thời tiết",
     "weatherUnavailable": "Không lấy được dữ liệu thời tiết",
     "wind": "Gió"
+  },
+  "share": {
+    "copied": "Đã sao chép!",
+    "copyLink": "Sao chép liên kết",
+    "downloadQr": "Tải QR (PNG)",
+    "privateHint": "Liên kết riêng tư: người xem cần đăng nhập và có quyền truy cập gia phả này — QR không bỏ qua xác thực.",
+    "title": "Chia sẻ"
   }
 }

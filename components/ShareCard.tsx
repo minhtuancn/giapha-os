@@ -1,0 +1,98 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
+import { Download, Copy, Check, LinkSimple, LockSimple } from "@phosphor-icons/react";
+import { useTranslations } from "next-intl";
+
+interface ShareCardProps {
+  /** Absolute or relative URL the QR points to. */
+  url: string;
+  /** Display label, e.g. "Cây gia phả họ Đoàn". */
+  name: string;
+  /** When true, the card warns that the link is private (auth required). */
+  privateLink?: boolean;
+}
+
+/**
+ * ShareCard — canonical share URL with QR code + copy button.
+ * Privacy: if privateLink is true, the QR encodes a private URL that still
+ * requires the viewer to be logged in with access — QR never bypasses auth.
+ */
+export default function ShareCard({ url, name, privateLink = false }: ShareCardProps) {
+  const t = useTranslations("share");
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const absoluteUrl =
+    url.startsWith("http") ? url : `${typeof window !== "undefined" ? window.location.origin : ""}${url}`;
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    QRCode.toCanvas(canvasRef.current, absoluteUrl, {
+      width: 180,
+      margin: 2,
+      color: { dark: "#292524", light: "#ffffff" },
+    }, (err) => {
+      if (err) return;
+      setDataUrl(canvasRef.current?.toDataURL("image/png") ?? null);
+    });
+  }, [absoluteUrl]);
+
+  const handleDownload = () => {
+    if (!dataUrl) return;
+    const link = document.createElement("a");
+    link.href = dataUrl;
+    link.download = `qr-${name.replace(/\s+/g, "-").toLowerCase().slice(0, 40)}.png`;
+    link.click();
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(absoluteUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable — non-fatal.
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4 shadow-sm">
+      <p className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3 flex items-center gap-2">
+        <LinkSimple weight="duotone" className="size-4 text-teal-500" /> {t("title")}
+      </p>
+      <div className="flex items-center gap-4">
+        <canvas ref={canvasRef} className="rounded-xl shadow-sm border border-stone-100 dark:border-stone-700 shrink-0" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <p className="text-sm font-semibold text-stone-800 dark:text-stone-100 truncate">{name}</p>
+          <p className="text-xs text-stone-400 break-all line-clamp-2">{absoluteUrl}</p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60"
+            >
+              {copied ? <Check weight="duotone" className="size-3.5" /> : <Copy weight="duotone" className="size-3.5" />}
+              {copied ? t("copied") : t("copyLink")}
+            </button>
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={!dataUrl}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 disabled:opacity-40 transition-colors"
+            >
+              <Download weight="duotone" className="size-3.5" /> {t("downloadQr")}
+            </button>
+          </div>
+        </div>
+      </div>
+      {privateLink && (
+        <p className="mt-3 text-[11px] text-stone-400 flex items-start gap-1.5">
+          <LockSimple weight="duotone" className="size-3.5 shrink-0 mt-0.5" /> {t("privateHint")}
+        </p>
+      )}
+    </div>
+  );
+}

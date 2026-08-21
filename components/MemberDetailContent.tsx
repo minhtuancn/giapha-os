@@ -34,6 +34,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { FemaleIcon, MaleIcon } from "./GenderIcons";
 import FamilyRelationsSuggest from "./FamilyRelationsSuggest";
+import ShareCard from "./ShareCard";
 
 import MemberStories from "@/components/MemberStories";
 import PersonVerificationButton from "@/components/PersonVerificationButton";
@@ -620,6 +621,13 @@ export default function MemberDetailContent({
 
           {/* Sidebar / Private Info */}
           <div className="space-y-6">
+            <motion.div variants={itemVariants}>
+              <ShareCard
+                url={`/dashboard/members/${person.id}`}
+                name={`${person.full_name} — hồ sơ gia phả`}
+                privateLink
+              />
+            </motion.div>
             <motion.div variants={itemVariants}>
               {isAdmin && (fullPerson.phone_number || fullPerson.occupation || fullPerson.current_residence || (person as { national_id?: string | null }).national_id) ? (
                 <div className="bg-stone-50 p-5 sm:p-6 rounded-2xl border border-stone-200/80 shadow-sm">

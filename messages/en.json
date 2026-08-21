@@ -3432,5 +3432,12 @@
     "weather": "Weather",
     "weatherUnavailable": "Weather data unavailable",
     "wind": "Wind"
+  },
+  "share": {
+    "copied": "Copied!",
+    "copyLink": "Copy link",
+    "downloadQr": "Download QR (PNG)",
+    "privateHint": "Private link: viewers must sign in and have access to this family tree — QR does not bypass authentication.",
+    "title": "Share"
   }
 }

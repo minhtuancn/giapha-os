@@ -29,6 +29,7 @@ import { UpcomingEventsWidget } from "@/components/families/dashboard/UpcomingEv
 import { RecentActivitiesWidget } from "@/components/families/dashboard/RecentActivitiesWidget";
 import { MiniTreeCard } from "@/components/families/dashboard/MiniTreeCard";
 import { FamilyNewsWidget } from "@/components/families/dashboard/FamilyNewsWidget";
+import ShareCard from "@/components/ShareCard";
 import { FamilyOriginsWidget } from "@/components/families/dashboard/FamilyOriginsWidget";
 
 const ROLE_ICONS: Record<FamilyMemberRole, ElementType> = {
@@ -279,6 +280,15 @@ export default async function FamilyDashboardPage({ params }: Props) {
         </div>
 
         <PlanBanner tier={planTier} memberCount={totalMembers} memberMax={50} familyId={family.id} />
+
+        {/* Share: public tree QR + canonical link (privateLink reflects family visibility) */}
+        <div className="fade-in stagger-1 mb-6">
+          <ShareCard
+            url={`/f/${slug}/tree`}
+            name={`${family.name} — Cây gia phả`}
+            privateLink={!family.is_public}
+          />
+        </div>
 
         {/* Self-assignment card — link the signed-in account to a member */}
         <div className="fade-in stagger-1 mb-6">

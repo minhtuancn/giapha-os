@@ -23,7 +23,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       .from("grave_tributes")
       .select("*")
       .eq("graveId", graveId)
-      .order("created_at", { ascending: false })
+      .order("createdAt", { ascending: false })
       .limit(50)
       .execute();
     if (error) return errorResponse(request, "Failed to fetch tributes", "DB_ERROR", 500);

@@ -106,6 +106,12 @@ function stripWildcards(pattern: string): string {
  *
  * Supported operators: eq, neq, gt, gte, lt, lte, like, ilike, is, in
  */
+
+/** Convert a snake_case DB column to the camelCase Prisma field name. */
+function toCamelField(column: string): string {
+  return column.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+}
+
 function parseOrFilter(filterString: string): Record<string, any>[] {
   // Split on commas that separate conditions (column.op.value)
   // We need to be careful with values that might contain commas (e.g., in() lists)
@@ -273,7 +279,7 @@ function createQueryBuilder(client: any, table: string): QueryBuilder {
     },
     order(column: string, options?: { ascending?: boolean; nullsFirst?: boolean }) {
       const direction = options?.ascending === false ? "desc" : "asc";
-      state.orderBy = { [column]: direction };
+      state.orderBy = { [toCamelField(column)]: direction };
       return builder;
     },
     limit(count: number) {

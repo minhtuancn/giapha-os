@@ -140,52 +140,10 @@ export default async function FamilyDashboardPage({ params }: Props) {
         )
       : 100;
 
-  // Compute Upcoming Events (< 30 days)
+  // Compute Upcoming Events (< 30 days). computeEvents already includes
+  // death anniversaries (giỗ) via lunar-javascript with proper ESM/CJS
+  // normalization — no duplicate manual computation (was pushing giỗ twice).
   const allEvents = computeEvents(persons, customEvents);
-  // Giỗ events: compute directly with dynamically imported lunar (static import
-  // interop is unreliable in the server bundle; dynamic import is proven to work).
-  try {
-    const lunarMod = (await import("lunar-javascript")) as any;
-    const SolarCtor = lunarMod.Solar ?? lunarMod.default?.Solar;
-    const LunarCtor = lunarMod.Lunar ?? lunarMod.default?.Lunar;
-    if (SolarCtor && LunarCtor) {
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      for (const p of persons) {
-        if (p.is_deceased && p.death_month && p.death_day && p.lunar_death_month && p.lunar_death_day) {
-          try {
-            const todaySolar = SolarCtor.fromYmd(today.getFullYear(), today.getMonth() + 1, today.getDate());
-            const curLunarYear = todaySolar.getLunar().getYear();
-            let next: Date | null = null;
-            for (let off = 0; off <= 2; off++) {
-              try {
-                const l = LunarCtor.fromYmd(curLunarYear + off, p.lunar_death_month, p.lunar_death_day);
-                const s = l.getSolar();
-                const candidate = new Date(s.getYear(), s.getMonth() - 1, s.getDay());
-                if (candidate >= today) { next = candidate; break; }
-              } catch { /* try next lunar year */ }
-            }
-            if (next) {
-              const daysUntil = Math.round((next.getTime() - today.getTime()) / 86400000);
-              allEvents.push({
-                personId: p.id,
-                personName: p.full_name,
-                type: "death_anniversary",
-                nextOccurrence: next,
-                daysUntil,
-                eventDateLabel: `${String(p.lunar_death_day).padStart(2, "0")}/${String(p.lunar_death_month).padStart(2, "0")} ÂL`,
-                originYear: p.death_year || null,
-                isDeceased: true,
-              });
-            }
-          } catch { /* skip invalid dates */ }
-        }
-      }
-    }
-  } catch (e) {
-    console.error("[GIỖ-DIRECT] failed:", (e as Error)?.message);
-  }
   const upcomingEvents = allEvents
     .filter((e) => e.daysUntil >= 0 && e.daysUntil <= 30)
     .slice(0, 5)

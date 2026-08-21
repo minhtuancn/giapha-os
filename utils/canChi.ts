@@ -1,5 +1,17 @@
 import { Solar } from "lunar-javascript";
 
+// Thiên Can / Địa Chi cho năm (dương lịch → âm lịch năm). Ví dụ 1981 → Tân Dậu.
+const STEMS = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
+const BRANCHES = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+
+export function getCanChiYear(year: number): string {
+  if (!year || year < 1) return '';
+  // 4 Canh Thân; mỗi 60 năm lặp lại (lục thập hoa giáp)
+  const can = STEMS[((year - 4) % 10 + 10) % 10];
+  const chi = BRANCHES[((year - 4) % 12 + 12) % 12];
+  return `${can} ${chi}`;
+}
+
 // Keep getCanChiDay — this is unique (day-level calculation)
 export function getCanChiDay(solarDate: Date): string {
   const daysSince1900 = Math.floor((solarDate.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);

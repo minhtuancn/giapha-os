@@ -24,9 +24,10 @@ export default function TimelinePage() {
         setLoading(true);
         setError(null);
 
-        const [personsRes, eventsRes, activityRes] = await Promise.all([
+        const [personsRes, eventsRes, relsRes, activityRes] = await Promise.all([
           apiClient.get("/api/v1/persons?limit=10000&order_by=birth_year&order_direction=asc"),
           apiClient.get("/api/v1/events?limit=10000&order_by=event_date&order_direction=asc"),
+          apiClient.get("/api/v1/relationships?limit=10000"),
           apiClient.get("/api/v1/activity-feed?limit=30&order_by=created_at&order_direction=desc"),
         ]);
 
@@ -36,6 +37,7 @@ export default function TimelinePage() {
 
         const persons = (personsRes.data as any)?.persons || [];
         const customEvents = (eventsRes.data as any)?.events || [];
+        const relationships = (relsRes.data as any)?.relationships || [];
         const activityData = (activityRes.data as any)?.activities || [];
 
         // Build timeline events
@@ -85,6 +87,23 @@ export default function TimelinePage() {
             personId: ce.person_id ?? undefined,
             title: ce.title || ce.name,
             detail: ce.event_type ?? undefined,
+          });
+        }
+
+        // Marriages (kết hôn) — từ mối quan hệ hôn nhân có năm bắt đầu
+        const personNameMap = new Map(persons.map((p: any) => [p.id, p.full_name]));
+        for (const rel of relationships) {
+          if ((rel.type !== "marriage" && rel.type !== "spouse") || !rel.marriage_start_year) continue;
+          const aName = personNameMap.get(rel.person_a);
+          const bName = personNameMap.get(rel.person_b);
+          if (!aName || !bName) continue;
+          timelineEvents.push({
+            year: rel.marriage_start_year,
+            type: "marriage",
+            personId: rel.person_a,
+            title: `${aName} ✕ ${bName}`,
+            detail: t("marriageYear"),
+            generation: persons.find((p: any) => p.id === rel.person_a)?.generation ?? undefined,
           });
         }
 

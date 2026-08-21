@@ -22,6 +22,10 @@ export interface FamilyEvent {
   originDay?: number | null;
   /** Whether the person is deceased */
   isDeceased: boolean;
+  /** Tuổi lúc mất (death_year - birth_year) — chỉ cho giỗ */
+  ageAtDeath?: number | null;
+  /** Nhãn hiển thị năm sinh–năm mất, ví dụ "1930–2010" */
+  lifespanLabel?: string | null;
   /** Optional location for the event */
   location?: string | null;
   /** Optional content/description for the event */
@@ -190,6 +194,12 @@ export function computeEvents(
           eventDateLabel: `${lunarDay.toString().padStart(2, "0")}/${lunarMonth.toString().padStart(2, "0")} ÂL`,
           originYear: p.death_year,
           isDeceased: p.is_deceased,
+          ageAtDeath:
+            p.birth_year && p.death_year ? Math.max(0, p.death_year - p.birth_year) : null,
+          lifespanLabel:
+            p.birth_year || p.death_year
+              ? `${p.birth_year ?? "?"} – ${p.death_year ?? "?"}`
+              : null,
         });
       } catch {
         // Skip if lunar conversion fails
@@ -338,6 +348,12 @@ export function computeEventsWithLunar(
           eventDateLabel: lunarDay.toString().padStart(2, "0") + "/" + lunarMonth.toString().padStart(2, "0") + " ÂL",
           originYear: p.death_year || null,
           isDeceased: true,
+          ageAtDeath:
+            p.birth_year && p.death_year ? Math.max(0, p.death_year - p.birth_year) : null,
+          lifespanLabel:
+            p.birth_year || p.death_year
+              ? (p.birth_year ?? "?") + " – " + (p.death_year ?? "?")
+              : null,
         });
       } catch { /* skip members with invalid dates */ }
     }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {Baby, CalendarDots, Heart, MagnifyingGlass, Skull, X} from "@phosphor-icons/react"
+import { getCanChiYear } from "@/utils/canChi";
 
 export interface TimelineEvent {
   year: number;
@@ -256,6 +257,11 @@ export default function TimelineList({ events, generations }: TimelineListProps)
                                 <EventIcon type={event.type} />
                                 {event.year}
                               </span>
+                              {event.year && getCanChiYear(event.year) && (
+                                <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap">
+                                  {getCanChiYear(event.year)}
+                                </span>
+                              )}
 
                               {/* Type badge */}
                               <span className="text-xs text-stone-400">

@@ -14,6 +14,7 @@ import {
   getZodiacSign,
   getZodiacAnimal,
 } from "@/utils/dateHelpers";
+import { getCanChiYear } from "@/utils/canChi";
 import { useTranslations } from "next-intl";
 import { motion, Variants } from "framer-motion";
 import {
@@ -245,6 +246,11 @@ export default function MemberDetailContent({
                     </h3>
                   </div>
                   <div className="flex items-center gap-1">
+                    {person.birth_year && getCanChiYear(person.birth_year) && (
+                      <span className="text-[10px] font-sans font-bold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider">
+                        {getCanChiYear(person.birth_year)}
+                      </span>
+                    )}
                     {person.birth_year && getZodiacAnimal(person.birth_year, person.birth_month, person.birth_day) && (
                       <span className="text-[10px] font-sans font-bold text-rose-700 bg-rose-50 border border-rose-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider">
                         {t("members.tuoi")} {getZodiacAnimal(person.birth_year, person.birth_month, person.birth_day)}
@@ -286,6 +292,11 @@ export default function MemberDetailContent({
                           person.lunar_birth_is_leap_month ?? null,
                         ) ||
                         t("memberDetail.unknown")}
+                      {person.birth_year && getCanChiYear(person.birth_year) && (
+                        <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200/60 rounded px-1.5 py-0.5 whitespace-nowrap">
+                          {getCanChiYear(person.birth_year)}
+                        </span>
+                      )}
                     </p>
                   )}
                 </div>
@@ -370,6 +381,11 @@ export default function MemberDetailContent({
                           {t("members.tuoi")}
                         </span>
                       </p>
+                      {ageData.isDeceased && person.death_year && (
+                        <p className="mt-1 text-xs font-semibold text-amber-700/80">
+                          {t("memberDetail.deceasedYears", { years: Math.max(0, new Date().getFullYear() - person.death_year) })}
+                        </p>
+                      )}
                     </div>
                   </motion.div>
                 );
@@ -561,7 +577,7 @@ export default function MemberDetailContent({
               <MemberStories personId={person.id} canEdit={canEdit} currentUserId={currentUserId} />
             </motion.div>
 
-            {(person.is_deceased || isDeceased) && (
+            {(person.is_deceased || isDeceased || graveRecord?.is_prepared) && (
               <motion.section variants={itemVariants}>
                 <h2 className="text-base sm:text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
                   <Moon weight="duotone" className="size-5 text-teal-600" />
@@ -583,7 +599,7 @@ export default function MemberDetailContent({
           {/* Sidebar / Private Info */}
           <div className="space-y-6">
             <motion.div variants={itemVariants}>
-              {isAdmin ? (
+              {isAdmin && (fullPerson.phone_number || fullPerson.occupation || fullPerson.current_residence || (person as { national_id?: string | null }).national_id) ? (
                 <div className="bg-stone-50 p-5 sm:p-6 rounded-2xl border border-stone-200/80 shadow-sm">
                   <h3 className="font-bold text-stone-900 dark:text-stone-100 mb-4 flex items-center gap-2 text-sm sm:text-base border-b border-stone-200/60 dark:border-stone-700/60 pb-3">
                     <span className="bg-teal-100/80 text-teal-700 p-1.5 rounded-lg border border-teal-200/50">
@@ -640,14 +656,14 @@ export default function MemberDetailContent({
                     )}
                   </dl>
                 </div>
-              ) : (
+              ) : (fullPerson.phone_number || fullPerson.occupation || fullPerson.current_residence) ? (
                 <div className="bg-stone-50/50 p-5 rounded-2xl border border-stone-200 border-dashed flex flex-col items-center justify-center text-center gap-2">
                   <span className="text-2xl opacity-50">🔒</span>
                   <p className="text-sm font-medium text-stone-500">
                     {t("memberDetail.contactAdminOnly")}
                   </p>
                 </div>
-              )}
+              ) : null}
             </motion.div>
           </div>
         </div>

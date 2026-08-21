@@ -377,6 +377,9 @@ model GraveRecord {
   panorama_url          String?
   public_memorial       Boolean  @default(false)
   is_prepared           Boolean? @default(false)
+  grave_size            String?
+  grave_shape           String?
+  headstone_text        String?
   family_id             String?  @db.Uuid
   created_at            DateTime @default(now()) @db.Timestamptz
   updated_at            DateTime @default(now()) @db.Timestamptz
@@ -387,12 +390,29 @@ model GraveRecord {
   branch_head Person?      @relation("branch_head", fields: [branch_head_person_id], references: [id], onDelete: SetNull)
   events      GraveEvent[]
   photos      GravePhoto[]
+  tributes    GraveTribute[]
   family      Family?      @relation("family_graves", fields: [family_id], references: [id], onDelete: Cascade)
 
   @@index([family_id])
   @@index([person_id])
   @@index([cemetery_name])
   @@map("grave_records")
+}
+
+// Tương tác online cho mộ phần: thắp hương/nến, tặng hoa, lời thăm hỏi
+model GraveTribute {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  graveId    String   @map("grave_id") @db.Uuid
+  kind       String   @default("incense") // incense | candle | flower | condolence
+  name       String   @default("Khách viếng")
+  message    String   @default("")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  grave GraveRecord @relation(fields: [graveId], references: [id], onDelete: Cascade)
+
+  @@index([graveId])
+  @@index([createdAt(sort: Desc)])
+  @@map("grave_tributes")
 }
 
 model GraveEvent {

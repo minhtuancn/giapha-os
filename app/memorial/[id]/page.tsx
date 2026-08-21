@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import QRCodeSection from "@/components/QRCodeSection";
+import Headstone3D from "@/components/Headstone3D";
+import GraveTributePanel from "@/components/GraveTributePanel";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
 
@@ -156,6 +158,19 @@ export default async function MemorialPage({ params }: PageProps) {
               <div className="absolute bottom-0 right-4 text-amber-500/20 text-6xl font-serif leading-none translate-y-6">&quot;</div>
             </div>
           )}
+
+          {/* 3D headstone mockup — embeds real person info */}
+          <div className="mt-10 flex justify-center">
+            <Headstone3D
+              name={person.full_name}
+              birthYear={person.birth_year}
+              deathYear={person.death_year}
+              epitaph={grave.epitaph}
+              headstoneText={grave.headstone_text}
+              gender={person.gender}
+              isPrepared={grave.is_prepared}
+            />
+          </div>
         </div>
       </div>
 
@@ -297,6 +312,37 @@ export default async function MemorialPage({ params }: PageProps) {
               </div>
             </section>
           )}
+
+          {/* Grave size + shape info */}
+          {(grave.grave_size || grave.grave_shape) && (
+            <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in">
+              <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-4 flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-teal-500 rounded-full inline-block shadow-sm shadow-teal-500/20"></span>
+                {t("graveSpecs")}
+              </h2>
+              <div className="flex flex-wrap gap-3">
+                {grave.grave_size && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 dark:bg-teal-900/30 border border-teal-200/60 dark:border-teal-700/50 text-sm text-teal-800 dark:text-teal-200">
+                    📏 {t("graveSize")}: {grave.grave_size}
+                  </span>
+                )}
+                {grave.grave_shape && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 dark:bg-teal-900/30 border border-teal-200/60 dark:border-teal-700/50 text-sm text-teal-800 dark:text-teal-200">
+                    🗿 {t("graveShape")}: {grave.grave_shape}
+                  </span>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Online tributes — incense/candle, flowers, condolence messages */}
+          <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in">
+            <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-4 flex items-center gap-3">
+              <span className="w-1.5 h-6 bg-amber-500 rounded-full inline-block shadow-sm shadow-amber-500/20"></span>
+              {t("tributes")}
+            </h2>
+            <GraveTributePanel graveId={grave.id} />
+          </section>
 
           {/* Photos */}
           {photos && photos.length > 0 && (

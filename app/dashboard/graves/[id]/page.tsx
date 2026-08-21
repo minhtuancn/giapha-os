@@ -153,6 +153,19 @@ export default async function GraveDetailPage({
               label={t("preparedLabel")}
               value={grave.is_prepared ? tCommon("yes") : tCommon("no")}
             />
+            <DetailField
+              label={t("graveSize")}
+              value={grave.grave_size}
+            />
+            <DetailField
+              label={t("graveShape")}
+              value={grave.grave_shape}
+            />
+            <DetailField
+              label={t("headstoneText")}
+              value={grave.headstone_text}
+              colSpan={2}
+            />
           </div>
         </DetailSection>
 

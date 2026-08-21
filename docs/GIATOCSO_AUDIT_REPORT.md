@@ -239,4 +239,8 @@ Nguyên tắc: backend enforcement là chỗ duy nhất kiểm tra quyền (khô
 - **M7 — Sharing** ✅ `cef80f6` deployed: ShareCard (QR + copy + download + privacy hint) trên family dashboard + member detail.
 - **M8 — Social foundation** ✅ `b1aa938` deployed: activity-feed tenant guard + FamilyActivityFeed tổng hợp đa family trên home.
 
-**Còn lại**: M9 (AI streaming + Zalo/Telegram productionize), M10 (branding + docs cleanup).
+- **M9 — AI & Integrations** ✅ `bbf88a4` deployed: callAI timeout 30s + retry (429/5xx, 3 attempts, backoff); OPTIONS cleanup; tenant isolation + rate limit đã verify.
+- **M10 — Branding & Docs** ✅ `d1434f9` deployed: display name Gia Phả OS → Gia Tộc Số (vi/en/zh, code literals, tests); session-summary/roadmap notes archived vào docs/archive/.
+
+## ✅ Roadmap M1-M10 hoàn tất (2026-08-21)
+Tất cả 10 milestone đã implement → test → commit → push → build → deploy → verify health trên giapha.go7s.net. 1058 Jest tests pass, lint 0, tsc clean, i18n 2934 keys.

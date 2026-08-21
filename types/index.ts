@@ -91,6 +91,12 @@ export interface SystemSettingsConfig {
     lunar_enabled: boolean
     lunar_region: 'VN' | 'CN'
   }
+  platform: {
+    registration_enabled: boolean
+    feature_weather: boolean
+    feature_notifications: boolean
+    feature_favorites: boolean
+  }
   social_login?: {
     providers: {
       [key: string]: {
@@ -142,6 +148,12 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsConfig = {
     default_view: 'both_primary_solar',
     lunar_enabled: true,
     lunar_region: 'VN',
+  },
+  platform: {
+    registration_enabled: true,
+    feature_weather: true,
+    feature_notifications: true,
+    feature_favorites: true,
   },
 }
 

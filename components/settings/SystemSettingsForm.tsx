@@ -14,7 +14,7 @@ import { apiClient } from "@/utils/api/client";
 type PlanLimits = { free: number | null; pro: number | null; enterprise: number | null };
 type TemplateFamilySummary = { id: string; name: string; slug: string; memberCount: number };
 
-const TABS = ['general', 'localization', 'calendar', 'limits', 'community'] as const;
+const TABS = ['general', 'localization', 'calendar', 'platform', 'limits', 'community'] as const;
 
 type TabKey = typeof TABS[number];
 
@@ -139,6 +139,34 @@ export default function SystemSettingsForm({
             lunarEnabled={settings.calendar.lunar_enabled}
             lunarRegion={settings.calendar.lunar_region}
             onChange={(field, value) => updateSetting('calendar', field, value)}
+          />
+        </div>
+      )}
+
+      {/* Platform Tab — registration + feature flags */}
+      {activeTab === 'platform' && (
+        <div className="bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-6 space-y-4">
+          <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t('systemSettings.platformTitle')}</h3>
+          <p className="text-sm text-stone-500">{t('systemSettings.platformDescription')}</p>
+          <ToggleRow
+            label={t('systemSettings.registrationEnabled')}
+            checked={settings.platform?.registration_enabled ?? true}
+            onChange={(v) => updateSetting('platform', 'registration_enabled', v)}
+          />
+          <ToggleRow
+            label={t('systemSettings.featureWeather')}
+            checked={settings.platform?.feature_weather ?? true}
+            onChange={(v) => updateSetting('platform', 'feature_weather', v)}
+          />
+          <ToggleRow
+            label={t('systemSettings.featureNotifications')}
+            checked={settings.platform?.feature_notifications ?? true}
+            onChange={(v) => updateSetting('platform', 'feature_notifications', v)}
+          />
+          <ToggleRow
+            label={t('systemSettings.featureFavorites')}
+            checked={settings.platform?.feature_favorites ?? true}
+            onChange={(v) => updateSetting('platform', 'feature_favorites', v)}
           />
         </div>
       )}
@@ -314,5 +342,24 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
         </div>
       )}
     </div>
+  );
+}
+
+function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center justify-between gap-4 py-1">
+      <span className="text-sm font-medium text-stone-700 dark:text-stone-200">{label}</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        onClick={() => onChange(!checked)}
+        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${checked ? 'bg-teal-600' : 'bg-stone-300 dark:bg-stone-600'}`}
+      >
+        <span
+          className={`inline-block size-4 transform rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`}
+        />
+      </button>
+    </label>
   );
 }

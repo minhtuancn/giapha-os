@@ -30,6 +30,7 @@ export async function getSystemSettings(): Promise<SystemSettingsConfig> {
     localization: { ...DEFAULT_SYSTEM_SETTINGS.localization, ...map.localization },
     currency: { ...DEFAULT_SYSTEM_SETTINGS.currency, ...map.currency },
     calendar: { ...DEFAULT_SYSTEM_SETTINGS.calendar, ...map.calendar },
+    platform: { ...DEFAULT_SYSTEM_SETTINGS.platform, ...map.platform },
   };
 
   return cachedSettings;

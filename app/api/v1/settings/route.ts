@@ -59,7 +59,7 @@ export async function PUT(request: NextRequest) {
     const db = getDb(familyId);
 
     // Validate category (general, localization, currency, calendar)
-    const validCategories = ["general", "localization", "currency", "calendar"];
+    const validCategories = ["general", "localization", "currency", "calendar", "platform"];
     if (!validCategories.includes(category)) {
       return errorResponse(request, "Invalid category", "INVALID_INPUT", 400);
     }

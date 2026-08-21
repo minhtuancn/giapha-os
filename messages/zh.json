@@ -1675,6 +1675,9 @@
       "communityDescription": "当前展示在社区页面的家谱列表",
       "communityFamilies": "社区家谱",
       "communityInstructions": "要将家谱加入社区，请打开其管理页面并启用",
+      "featureFavorites": "启用收藏（快捷链接）",
+      "featureNotifications": "启用通知中心",
+      "featureWeather": "启用天气组件",
       "generalTitle": "常规设置",
       "invalidPlanLimit": "{plan} 套餐的值无效",
       "noCommunityFamilies": "暂无社区家谱。",
@@ -1682,6 +1685,9 @@
       "planLimitSaved": "保存成功，立即生效。",
       "planLimits": "家谱限制",
       "planLimitsDescription": "每个用户最多可创建的家谱数量。留空表示不限制。",
+      "platformDescription": "适用于整个系统的默认设置。",
+      "platformTitle": "平台配置",
+      "registrationEnabled": "允许新账户注册",
       "removeFromCommunity": "移出社区",
       "saveSettings": "保存设置",
       "siteName": "站点名称",
@@ -1690,7 +1696,8 @@
         "community": "社区家谱",
         "general": "常规",
         "limits": "家谱限制",
-        "localization": "语言与格式"
+        "localization": "语言与格式",
+        "platform": "平台"
       },
       "unlimited": "∞ 不限制"
     },

@@ -1675,6 +1675,9 @@
       "communityDescription": "Danh sách gia phả đang hiển thị trong trang cộng đồng",
       "communityFamilies": "Gia phả cộng đồng",
       "communityInstructions": "Để thêm gia phả vào cộng đồng, vào trang quản lý của gia phả đó và bật cờ",
+      "featureFavorites": "Bật liên kết nhanh (Favorites)",
+      "featureNotifications": "Bật trung tâm thông báo",
+      "featureWeather": "Bật tiện ích thời tiết",
       "generalTitle": "Cài đặt chung",
       "invalidPlanLimit": "Giá trị không hợp lệ cho gói {plan}",
       "noCommunityFamilies": "Chưa có gia phả cộng đồng nào.",
@@ -1682,6 +1685,9 @@
       "planLimitSaved": "Đã lưu thành công. Có hiệu lực ngay.",
       "planLimits": "Giới hạn gia phả",
       "planLimitsDescription": "Số gia phả tối đa mỗi người dùng được tạo. Để trống = không giới hạn.",
+      "platformDescription": "Các lựa chọn mặc định áp dụng cho toàn hệ thống.",
+      "platformTitle": "Cấu hình nền tảng",
+      "registrationEnabled": "Cho phép đăng ký tài khoản mới",
       "removeFromCommunity": "Bỏ khỏi cộng đồng",
       "saveSettings": "Lưu cài đặt",
       "siteName": "Tên trang",
@@ -1690,7 +1696,8 @@
         "community": "Gia phả cộng đồng",
         "general": "Chung",
         "limits": "Giới hạn gia phả",
-        "localization": "Ngôn ngữ & Định dạng"
+        "localization": "Ngôn ngữ & Định dạng",
+        "platform": "Nền tảng"
       },
       "unlimited": "∞ không giới hạn"
     },

@@ -1675,6 +1675,9 @@
       "communityDescription": "Family trees currently shown on the community page",
       "communityFamilies": "Community families",
       "communityInstructions": "To add a family tree to the community, open its management page and enable the",
+      "featureFavorites": "Enable favorites (quick links)",
+      "featureNotifications": "Enable notification center",
+      "featureWeather": "Enable weather widget",
       "generalTitle": "General settings",
       "invalidPlanLimit": "Invalid value for the {plan} plan",
       "noCommunityFamilies": "No community family trees yet.",
@@ -1682,6 +1685,9 @@
       "planLimitSaved": "Saved successfully. It takes effect immediately.",
       "planLimits": "Family limits",
       "planLimitsDescription": "The maximum number of family trees each user can create. Leave blank for no limit.",
+      "platformDescription": "Defaults applied across the whole system.",
+      "platformTitle": "Platform configuration",
+      "registrationEnabled": "Allow new account registration",
       "removeFromCommunity": "Remove from community",
       "saveSettings": "Save settings",
       "siteName": "Site name",
@@ -1690,7 +1696,8 @@
         "community": "Community families",
         "general": "General",
         "limits": "Family limits",
-        "localization": "Language & format"
+        "localization": "Language & format",
+        "platform": "Platform"
       },
       "unlimited": "∞ no limit"
     },

@@ -14,8 +14,8 @@ export async function OPTIONS(request: Request) {
 }
 
 // GET /api/v1/graves/[id]/tributes?graveId=xxx — công khai, không cần auth
-export async function GET(request: NextRequest) {
-  const graveId = request.nextUrl.searchParams.get("graveId") || request.nextUrl.searchParams.get("id");
+export async function GET(request: NextRequest, { params }: { params: Promise<{ graveId: string }> }) {
+  const { graveId } = await params;
   if (!graveId) return errorResponse(request, "graveId required", "VALIDATION_ERROR", 400);
   try {
     const db = getDb();
@@ -34,10 +34,10 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/v1/graves/[id]/tributes — công khai, không cần auth
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ graveId: string }> }) {
   try {
     const body = await request.json();
-    const graveId = body.grave_id || request.nextUrl.searchParams.get("graveId") || request.nextUrl.searchParams.get("id");
+    const { graveId } = await params;
     const kind = (body.kind || "incense").toString();
     const name = (body.name || "Khách viếng").toString().slice(0, 80);
     const message = (body.message || "").toString().slice(0, 500);

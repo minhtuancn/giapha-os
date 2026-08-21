@@ -31,7 +31,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
 
   const load = useCallback(async () => {
     try {
-      const res = await customFetch(`/api/v1/graves/${graveId}/tributes?graveId=${graveId}`);
+      const res = await customFetch(`/api/v1/graves/${graveId}/tributes`);
       if (res.ok) {
         const j = await res.json();
         setTributes(j.tributes || []);

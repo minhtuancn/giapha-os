@@ -20,7 +20,7 @@ const textClassByVariant = {
 
 export default function BrandLogo({
   variant,
-  siteName = "Gia Phả OS",
+  siteName = "Gia Tộc Số",
   className = "",
   onClick,
 }: BrandLogoProps) {

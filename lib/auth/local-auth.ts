@@ -27,9 +27,9 @@ async function sendResetEmail(email: string, token: string): Promise<void> {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: process.env.RESEND_FROM_EMAIL || "Gia Phả OS <noreply@giapha.app>",
+      from: process.env.RESEND_FROM_EMAIL || "Gia Tộc Số <noreply@giapha.app>",
       to: [email],
-      subject: "Đặt lại mật khẩu Gia Phả OS",
+      subject: "Đặt lại mật khẩu Gia Tộc Số",
       html: buildResetEmailHtml(getResetUrl(token)),
     }),
   });

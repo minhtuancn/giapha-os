@@ -458,7 +458,7 @@ export default async function MemorialPage({ params }: PageProps) {
         <footer className="text-center text-sm font-medium text-stone-400 dark:text-stone-500 mt-16 pb-8 fade-in flex items-center justify-center gap-2">
           <span>{t("createdBy")}</span>
           <Link href="/" className="text-amber-600 dark:text-amber-500 hover:text-amber-700 dark:hover:text-amber-400 hover:underline underline-offset-4 transition-colors">
-            Gia Phả OS
+            Gia Tộc Số
           </Link>
         </footer>
       </div>

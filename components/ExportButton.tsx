@@ -253,7 +253,7 @@ export default function ExportButton() {
           doc.setFontSize(9);
           doc.setTextColor(120, 110, 90);
           doc.text(
-            "Gia Phả OS — Sơ đồ gia phả (phần " + pageIdx + "/" + (tilesX * tilesY) + ")",
+            "Gia Tộc Số — Sơ đồ gia phả (phần " + pageIdx + "/" + (tilesX * tilesY) + ")",
             margin,
             pageH - 4,
           );

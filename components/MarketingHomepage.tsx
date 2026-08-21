@@ -82,7 +82,7 @@ const FEATURES = [
   ]
 
   const TESTIMONIALS = [
-    { name: "Nguyễn Văn A", role: "Trưởng tộc họ Nguyễn", text: "Từ khi dùng Gia Phả OS, việc quản lý 500+ thành viên trong họ tộc trở nên dễ dàng. Tính năng lịch giỗ tự động nhắc nhở rất hữu ích." },
+    { name: "Nguyễn Văn A", role: "Trưởng tộc họ Nguyễn", text: "Từ khi dùng Gia Tộc Số, việc quản lý 500+ thành viên trong họ tộc trở nên dễ dàng. Tính năng lịch giỗ tự động nhắc nhở rất hữu ích." },
     { name: "Trần Thị B", role: "Nhà nghiên cứu gia phả", text: "Công cụ xem cây gia phả 4 chế độ giúp tôi phân tích quan hệ huyết thống qua 7 thế hệ một cách trực quan." },
     { name: "Lê Văn C", role: "Quản trị viên", text: "Tử Vi và Phong Thủy tích hợp ngay trong gia phả là điểm khác biệt. Bà con trong họ rất thích tính năng này." },
   ]
@@ -98,7 +98,7 @@ const FEATURES = [
             Phiên bản 2.0 — Nhiều tính năng mới
           </div>
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight leading-[1.1] max-w-5xl mx-auto mb-6">
-            Gia Phả OS —{" "}
+            Gia Tộc Số —{" "}
             <span className="text-teal-600 dark:text-teal-400">Phần mềm quản lý</span>
             <br />
             gia tộc toàn diện

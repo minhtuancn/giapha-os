@@ -2614,7 +2614,7 @@
     "featuresHeading": "Những việc bạn có thể làm",
     "heroDescription": "Lưu giữ cây gia đình, thông tin thành viên và các mốc quan trọng trong một không gian riêng tư.",
     "heroTitleAccent": "Phần mềm quản lý",
-    "heroTitlePrefix": "Gia Phả OS —",
+    "heroTitlePrefix": "Gia Tộc Số —",
     "heroTitleSuffix": "gia tộc toàn diện",
     "learnMore": "Tìm hiểu thêm",
     "stepOneDescription": "Đặt tên không gian và chọn người quản lý.",
@@ -2816,7 +2816,7 @@
     "graveType": "Loại mộ:",
     "manager": "Người quản lý",
     "managerPhone": "SĐT quản lý",
-    "metadataDescription": "Trang tưởng nhớ {name} — Gia Phả OS",
+    "metadataDescription": "Trang tưởng nhớ {name} — Gia Tộc Số",
     "metadataTitle": "Tưởng nhớ {name}",
     "notes": "Ghi chú:",
     "pageTitle": "Trang tưởng nhớ",
@@ -2829,9 +2829,9 @@
     "viewOnMap": "📍 Xem trên bản đồ"
   },
   "metadata": {
-    "applicationName": "Gia Phả OS",
+    "applicationName": "Gia Tộc Số",
     "description": "Lưu giữ và kết nối câu chuyện gia đình qua nhiều thế hệ.",
-    "shortName": "Gia Phả"
+    "shortName": "Gia Tộc Số"
   },
   "nav": {
     "about": "Giới thiệu",
@@ -3004,7 +3004,7 @@
     "aboutBack": "Quay lại trang chủ",
     "aboutContactDescription": "Gửi câu hỏi, đề xuất tính năng hoặc báo lỗi cho nhà phát triển.",
     "aboutContactTitle": "Liên hệ & góp ý",
-    "aboutDescription": "Gia Phả OS là phần mềm mã nguồn mở giúp gia đình tự xây dựng và quản lý cây phả hệ riêng tư.",
+    "aboutDescription": "Gia Tộc Số là nền tảng số kết nối cá nhân, gia đình, chi họ và dòng họ Việt Nam — giúp gia đình tự xây dựng và quản lý cây phả hệ riêng tư.",
     "aboutDeveloper": "Nhà phát triển",
     "aboutForkDescription": "Dự án được phát triển mở rộng từ homielab/giapha-os và duy trì tại minhtuancn/giapha-os theo giấy phép MIT.",
     "aboutForkTitle": "Phát triển từ dự án gốc",

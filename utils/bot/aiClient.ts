@@ -81,7 +81,7 @@ async function buildBranchContext(
     ? `\n\nHướng dẫn đặc biệt cho bot này:\n${botSystemPrompt}`
     : "";
 
-  return `Bạn là trợ lý AI của dòng họ được tạo bởi Gia Phả OS.
+  return `Bạn là trợ lý AI của dòng họ được tạo bởi Gia Tộc Số.
 
 ${branchInfo}
 Tổng thành viên: ${totalCount ?? "?"} người (còn sống: ${livingCount ?? "?"})

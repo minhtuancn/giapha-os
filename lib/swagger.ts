@@ -6,7 +6,7 @@ export const getApiDocs = async () => {
     definition: {
       openapi: "3.0.0",
       info: {
-        title: "Gia Phả OS API",
+        title: "Gia Tộc Số API",
         version: "2.2.0",
         description:
           "API cho hệ thống quản lý gia phả Việt Nam — quản lý thành viên, quan hệ, mộ phần, sự kiện, bot Telegram/Zalo, và tích hợp AI.",

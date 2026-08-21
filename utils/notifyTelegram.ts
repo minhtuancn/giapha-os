@@ -80,7 +80,7 @@ export async function sendTelegramTest(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text: "🔔 <b>Gia Phả OS</b> — Kết nối Telegram thành công! Bạn sẽ nhận thông báo từ hệ thống gia phả qua kênh này.",
+          text: "🔔 <b>Gia Tộc Số</b> — Kết nối Telegram thành công! Bạn sẽ nhận thông báo từ hệ thống gia phả qua kênh này.",
           parse_mode: "HTML",
         }),
       },

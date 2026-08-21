@@ -2614,7 +2614,7 @@
     "featuresHeading": "您可以做什么",
     "heroDescription": "在一个私密空间中保存家谱、成员资料和重要的家族时刻。",
     "heroTitleAccent": "家族历史管理",
-    "heroTitlePrefix": "Gia Phả OS —",
+    "heroTitlePrefix": "家族数 —",
     "heroTitleSuffix": "服务每一代人",
     "learnMore": "了解更多",
     "stepOneDescription": "为家族空间命名并选择管理员。",
@@ -2816,7 +2816,7 @@
     "graveType": "墓型：",
     "manager": "管理人员",
     "managerPhone": "管理电话",
-    "metadataDescription": "{name} 的纪念页面 — Gia Phả OS",
+    "metadataDescription": "{name} 的纪念页面 — 家族数",
     "metadataTitle": "缅怀 {name}",
     "notes": "备注：",
     "pageTitle": "纪念页面",
@@ -2829,7 +2829,7 @@
     "viewOnMap": "📍 在地图上查看"
   },
   "metadata": {
-    "applicationName": "Gia Phả OS",
+    "applicationName": "家族数",
     "description": "跨越世代保存并连接家族故事。",
     "shortName": "家谱"
   },
@@ -3004,7 +3004,7 @@
     "aboutBack": "返回首页",
     "aboutContactDescription": "向开发者发送问题、功能建议或错误报告。",
     "aboutContactTitle": "联系与反馈",
-    "aboutDescription": "Gia Phả OS 是一款开源软件，帮助家庭建立和管理私密家谱。",
+    "aboutDescription": "家族数 是一个连接越南个人、家庭和氏族的数字平台 — 帮助家庭建立和管理私密家谱。",
     "aboutDeveloper": "开发者",
     "aboutForkDescription": "本项目扩展自 homielab/giapha-os，并在 minhtuancn/giapha-os 以 MIT 许可证维护。",
     "aboutForkTitle": "基于原项目开发",

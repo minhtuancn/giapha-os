@@ -232,10 +232,10 @@ export async function sendTestNotificationEmail(
   const html = `
 <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
   <h2 style="color: #78350f;">🔔 Email thông báo thử nghiệm</h2>
-  <p>Đây là email thử nghiệm từ hệ thống thông báo Gia Phả OS.</p>
+  <p>Đây là email thử nghiệm từ hệ thống thông báo Gia Tộc Số.</p>
   <p>Nếu bạn nhận được email này, tức là cấu hình email của bạn đã hoạt động đúng.</p>
   <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 16px 0;" />
-  <p style="color: #78716c; font-size: 13px;">Gia Phả OS — Hệ thống quản lý gia phả</p>
+  <p style="color: #78716c; font-size: 13px;">Gia Tộc Số — Nền tảng kết nối gia đình và dòng họ</p>
 </div>`;
 
   const response = await customFetch("https://api.resend.com/emails", {
@@ -245,9 +245,9 @@ export async function sendTestNotificationEmail(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: "Gia Phả OS <onboarding@resend.dev>",
+      from: "Gia Tộc Số <onboarding@resend.dev>",
       to: recipients,
-      subject: "🔔 Email thông báo thử nghiệm — Gia Phả OS",
+      subject: "🔔 Email thông báo thử nghiệm — Gia Tộc Số",
       html,
     }),
   });

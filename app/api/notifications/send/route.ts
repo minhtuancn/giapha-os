@@ -232,7 +232,7 @@ function buildEmailHtml(events: UpcomingEvent[]): string {
         🔔 Sự kiện gia đình sắp tới
       </h1>
       <p style="margin:4px 0 0; color:#fde68a; font-size:13px;">
-        Nhắc nhở từ hệ thống Gia Phả OS
+        Nhắc nhở từ hệ thống Gia Tộc Số
       </p>
     </div>
     <div style="padding:24px 28px;">
@@ -244,7 +244,7 @@ function buildEmailHtml(events: UpcomingEvent[]): string {
     </div>
     <div style="padding:16px 28px; background:#fafaf9; border-top:1px solid #e7e5e4;">
       <p style="margin:0; color:#a8a29e; font-size:12px;">
-        Email này được gửi tự động bởi Gia Phả OS. Truy cập hệ thống để xem thêm chi tiết.
+        Email này được gửi tự động bởi Gia Tộc Số. Truy cập hệ thống để xem thêm chi tiết.
       </p>
     </div>
   </div>
@@ -301,7 +301,7 @@ function buildThanhMinhEmailHtml(
     </div>
     <div style="padding:16px 28px;background:#fafaf9;border-top:1px solid #e7e5e4;">
       <p style="margin:0;color:#a8a29e;font-size:12px;">
-        Email này được gửi tự động bởi Gia Phả OS.
+        Email này được gửi tự động bởi Gia Tộc Số.
       </p>
     </div>
   </div>
@@ -431,7 +431,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Gia Phả OS <onboarding@resend.dev>",
+        from: "Gia Tộc Số <onboarding@resend.dev>",
         to: email_recipients,
         subject,
         html,
@@ -487,7 +487,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
                 "Content-Type": "application/json",
               },
               body: JSON.stringify({
-                from: "Gia Phả OS <onboarding@resend.dev>",
+                from: "Gia Tộc Số <onboarding@resend.dev>",
                 to: email_recipients,
                 subject: `🌸 Tết Thanh Minh ${thanhMinhInfo.daysUntil === 0 ? "hôm nay" : `còn ${thanhMinhInfo.daysUntil} ngày`} — Nhớ thăm mộ phần`,
                 html: tmHtml,

@@ -20,7 +20,7 @@ async function getServer() {
   return server;
 }
 
-const RP_NAME = "Gia Phả OS";
+const RP_NAME = "Gia Tộc Số";
 const RP_ID = process.env.WEBAUTHN_RP_ID || process.env.NEXT_PUBLIC_APP_URL || "localhost";
 
 function getOrigin(): string {

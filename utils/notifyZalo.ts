@@ -50,7 +50,7 @@ export async function sendZaloTest(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        text: "🔔 Gia Phả OS — Kết nối Zalo webhook thành công! Bạn sẽ nhận thông báo từ hệ thống gia phả qua nhóm này.",
+        text: "🔔 Gia Tộc Số — Kết nối Zalo webhook thành công! Bạn sẽ nhận thông báo từ hệ thống gia phả qua nhóm này.",
       }),
     });
     if (!res.ok) {

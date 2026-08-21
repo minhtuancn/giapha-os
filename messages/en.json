@@ -2614,7 +2614,7 @@
     "featuresHeading": "What you can do",
     "heroDescription": "Keep your family tree, member records, and important milestones in one private space.",
     "heroTitleAccent": "Family history management",
-    "heroTitlePrefix": "Gia Phả OS —",
+    "heroTitlePrefix": "Gia Tộc Số —",
     "heroTitleSuffix": "for every generation",
     "learnMore": "Learn more",
     "stepOneDescription": "Name the space and choose its administrators.",
@@ -2816,7 +2816,7 @@
     "graveType": "Grave type:",
     "manager": "Manager",
     "managerPhone": "Manager phone",
-    "metadataDescription": "Memorial page for {name} — Gia Phả OS",
+    "metadataDescription": "Memorial page for {name} — Gia Tộc Số",
     "metadataTitle": "In memory of {name}",
     "notes": "Notes:",
     "pageTitle": "Memorial page",
@@ -2829,7 +2829,7 @@
     "viewOnMap": "📍 View on map"
   },
   "metadata": {
-    "applicationName": "Gia Phả OS",
+    "applicationName": "Gia Tộc Số",
     "description": "Preserve and connect your family stories across generations.",
     "shortName": "Gia Pha"
   },
@@ -3004,7 +3004,7 @@
     "aboutBack": "Back to home",
     "aboutContactDescription": "Send questions, feature ideas, or bug reports to the developer.",
     "aboutContactTitle": "Contact & feedback",
-    "aboutDescription": "Gia Phả OS is open-source software that helps families build and manage a private family tree.",
+    "aboutDescription": "Gia Tộc Số is a digital platform connecting Vietnamese individuals, families, and clans — helping families build and manage a private family tree.",
     "aboutDeveloper": "Developer",
     "aboutForkDescription": "The project extends homielab/giapha-os and is maintained at minhtuancn/giapha-os under the MIT License.",
     "aboutForkTitle": "Built from the original project",

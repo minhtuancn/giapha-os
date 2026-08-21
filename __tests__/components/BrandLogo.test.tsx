@@ -19,12 +19,12 @@ describe("BrandLogo", () => {
     (variant) => {
       const { container } = render(<BrandLogo variant={variant} />);
 
-      const link = screen.getByRole("link", { name: "Gia Phả OS" });
+      const link = screen.getByRole("link", { name: "Gia Tộc Số" });
       const image = container.querySelector('img[src="/icon.png"]');
 
       expect(link).toHaveAttribute("href", "/");
       expect(link).toHaveClass("min-h-[44px]", "min-w-[44px]");
-      expect(image).toHaveAttribute("alt", "Biểu trưng Gia Phả OS");
+      expect(image).toHaveAttribute("alt", "Biểu trưng Gia Tộc Số");
       expect(image).toHaveAttribute("width", "32");
       expect(image).toHaveAttribute("height", "32");
     },
@@ -33,8 +33,8 @@ describe("BrandLogo", () => {
   it("keeps the compact variant icon-only while retaining the link name", () => {
     render(<BrandLogo variant="compact" />);
 
-    expect(screen.getByRole("link", { name: "Gia Phả OS" })).toBeInTheDocument();
-    expect(screen.queryByText("Gia Phả OS")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Gia Tộc Số" })).toBeInTheDocument();
+    expect(screen.queryByText("Gia Tộc Số")).not.toBeInTheDocument();
   });
 
   it("uses the shared primitive in every top-level header without residual competing branding", () => {

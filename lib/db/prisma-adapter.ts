@@ -107,8 +107,38 @@ function stripWildcards(pattern: string): string {
  * Supported operators: eq, neq, gt, gte, lt, lte, like, ilike, is, in
  */
 
-/** Convert a snake_case DB column to the camelCase Prisma field name. */
+/**
+ * Convert known snake_case DB columns to their camelCase Prisma field name.
+ * Only columns that Prisma maps via @map (timestamps, *_id FK columns) need
+ * this; ordinary snake_case fields like Person.full_name keep their name.
+ */
+// Ordinary snake_case fields that keep their name in Prisma (no @map):
+// e.g. Person.full_name, birth_year, avatar_url... These must NOT be converted.
+const PLAIN_FIELDS = new Set([
+  'full_name', 'birth_year', 'birth_month', 'birth_day', 'death_year',
+  'death_month', 'death_day', 'lunar_birth_year', 'lunar_birth_month',
+  'lunar_birth_day', 'lunar_death_year', 'lunar_death_month',
+  'lunar_death_day', 'lunar_birth_is_leap_month', 'lunar_death_is_leap_month',
+  'is_in_law', 'is_deceased', 'is_public', 'is_prepared', 'is_pinned',
+  'is_active', 'is_primary', 'place_of_birth', 'current_residence',
+  'avatar_url', 'panorama_url', 'other_names', 'birth_name', 'common_name',
+  'saint_name', 'religious_title', 'civil_title', 'career_description',
+  'occupation_detail', 'education_level', 'school_name', 'last_words',
+  'social_links', 'person_id', 'branch_id', 'root_person_id',
+  'caretaker_person_id', 'branch_head_person_id', 'cemetery_name',
+  'cemetery_address', 'cause_of_death', 'epitaph', 'headstone_text',
+  'grave_size', 'grave_shape', 'storage_path', 'mime_type', 'file_size',
+  'event_date', 'event_lunar_day', 'event_lunar_month', 'event_lunar_year',
+  'event_lunar_is_leap', 'conducted_by', 'notes', 'gps_lat', 'gps_lng',
+  'marriage_start_year', 'marriage_end_year', 'marriage_order',
+  'birth_order', 'display_order', 'sort_order', 'setting_key', 'setting_value',
+  'member_id', 'grave_id', 'photo_id', 'family_id', 'user_id', 'author_id',
+]);
 function toCamelField(column: string): string {
+  if (!column.includes('_')) return column;
+  // Keep known plain snake_case fields as-is (they are NOT @map'd in Prisma)
+  if (PLAIN_FIELDS.has(column)) return column;
+  // Everything else (created_at, updated_at, *_id FKs that ARE @map'd) → camelCase
   return column.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 }
 

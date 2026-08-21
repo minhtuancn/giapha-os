@@ -236,4 +236,7 @@ Nguyên tắc: backend enforcement là chỗ duy nhất kiểm tra quyền (khô
 - **M5 — Lunar** ✅ `a75084a`: 11 regression tests (14/5/1993 → 23/3 nhuận, Tết, giao năm, leap year, không số âm).
 - **M6 — Avatar Crop** ✅ `36fbb3e` deployed: AvatarCropDialog (zoom, drag, square, EXIF) trước upload.
 
-**Còn lại**: M7 (canonical URL + QR + privacy), M8 (feed/groups/posts), M9 (AI streaming + Zalo/Telegram productionize), M10 (branding + docs cleanup).
+- **M7 — Sharing** ✅ `cef80f6` deployed: ShareCard (QR + copy + download + privacy hint) trên family dashboard + member detail.
+- **M8 — Social foundation** ✅ `b1aa938` deployed: activity-feed tenant guard + FamilyActivityFeed tổng hợp đa family trên home.
+
+**Còn lại**: M9 (AI streaming + Zalo/Telegram productionize), M10 (branding + docs cleanup).

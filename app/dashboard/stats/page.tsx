@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import FamilyBookExport from "@/components/FamilyBookExport";
 import FamilyStats from "@/components/FamilyStats";
+import FamilyPdfExportWizard from "@/components/FamilyPdfExportWizard";
 
 export default function StatsPage() {
   const [loading, setLoading] = useState(true);
@@ -109,7 +110,12 @@ export default function StatsPage() {
         />
       </div>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 space-y-6">
+        <FamilyPdfExportWizard
+          familyName={familyName}
+          persons={persons}
+          relationships={relationships}
+        />
         <FamilyStats
           persons={persons}
           relationships={relationships}

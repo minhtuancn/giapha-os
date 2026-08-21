@@ -3299,5 +3299,32 @@
     "list": "列表",
     "mindmap": "思维导图",
     "tree": "树状图"
+  },
+  "pdfExportWizard": {
+    "title": "导出家谱PDF",
+    "subtitle": "选择树根、筛选世代、书籍级输出",
+    "stepRoot": "步骤1 — 选择树根（例如：段文勇爷爷）",
+    "rootPlaceholder": "选择根人...",
+    "rootSelected": "✓ 将从以下对象导出：{name} 及后代",
+    "genFrom": "起始世代",
+    "genTo": "结束世代",
+    "paperSize": "纸张",
+    "orientation": "方向",
+    "landscape": "横向",
+    "portrait": "纵向",
+    "hideDau": "隐藏儿媳",
+    "hideRe": "隐藏女婿",
+    "hideNu": "隐藏女性",
+    "preview": "统计预览",
+    "total": "总计",
+    "male": "男",
+    "female": "女",
+    "couples": "夫妻",
+    "singleUnder40": "单身<40",
+    "kids": "儿童<15",
+    "elderly": "老人>70",
+    "exportButton": "导出家谱PDF",
+    "exporting": "导出中...",
+    "exportFailed": "导出PDF失败"
   }
 }

@@ -3299,5 +3299,32 @@
     "list": "List",
     "mindmap": "Mind map",
     "tree": "Tree"
+  },
+  "pdfExportWizard": {
+    "title": "Export Family PDF",
+    "subtitle": "Choose tree root, filter generations, book-ready output",
+    "stepRoot": "Step 1 — Choose tree root (e.g. grandpa Đoàn Văn Dung)",
+    "rootPlaceholder": "Select the root person...",
+    "rootSelected": "✓ Tree will export from: {name} and descendants",
+    "genFrom": "From gen",
+    "genTo": "To gen",
+    "paperSize": "Paper",
+    "orientation": "Orientation",
+    "landscape": "Landscape",
+    "portrait": "Portrait",
+    "hideDau": "Hide daughters-in-law",
+    "hideRe": "Hide sons-in-law",
+    "hideNu": "Hide women",
+    "preview": "Statistics preview",
+    "total": "Total",
+    "male": "Male",
+    "female": "Female",
+    "couples": "Couples",
+    "singleUnder40": "Single <40",
+    "kids": "Kids <15",
+    "elderly": "Elderly >70",
+    "exportButton": "Export family PDF",
+    "exporting": "Exporting...",
+    "exportFailed": "Failed to export PDF"
   }
 }

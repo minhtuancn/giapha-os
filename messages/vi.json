@@ -3299,5 +3299,32 @@
     "list": "Danh sách",
     "mindmap": "Sơ đồ tư duy",
     "tree": "Sơ đồ cây"
+  },
+  "pdfExportWizard": {
+    "title": "Xuất Gia Phả PDF",
+    "subtitle": "Chọn gốc cây, lọc đời và tùy chọn in sách",
+    "stepRoot": "Bước 1 — Chọn gốc cây (ví dụ: ông bà Đoàn Văn Dung)",
+    "rootPlaceholder": "Chọn người làm gốc cây...",
+    "rootSelected": "✓ Cây sẽ xuất từ: {name} và con cháu",
+    "genFrom": "Từ đời",
+    "genTo": "Đến đời",
+    "paperSize": "Khổ giấy",
+    "orientation": "Hướng",
+    "landscape": "Ngang",
+    "portrait": "Dọc",
+    "hideDau": "Ẩn dâu",
+    "hideRe": "Ẩn rể",
+    "hideNu": "Ẩn nữ",
+    "preview": "Xem trước thống kê",
+    "total": "Tổng",
+    "male": "Nam",
+    "female": "Nữ",
+    "couples": "Cặp đôi",
+    "singleUnder40": "Độc thân <40",
+    "kids": "Trẻ em <15",
+    "elderly": "Người già >70",
+    "exportButton": "Xuất PDF gia phả",
+    "exporting": "Đang xuất...",
+    "exportFailed": "Không thể xuất PDF"
   }
 }

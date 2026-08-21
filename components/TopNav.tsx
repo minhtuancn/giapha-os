@@ -19,6 +19,8 @@ import { useState } from "react";
 
 interface TopNavProps {
   user: any | null; // From server auth
+  /** Hide the brand logo on lg+ (the desktop sidebar shows it). */
+  hideLogoOnDesktop?: boolean;
 }
 
 function SuperAdminButton({ label }: { label: string }) {
@@ -35,7 +37,7 @@ function SuperAdminButton({ label }: { label: string }) {
   );
 }
 
-export default function TopNav({ user }: TopNavProps) {
+export default function TopNav({ user, hideLogoOnDesktop = false }: TopNavProps) {
   const pathname = usePathname();
   const tAuth = useTranslations("auth");
   const tWorkflow = useTranslations("dashboardWorkflow");
@@ -52,7 +54,7 @@ export default function TopNav({ user }: TopNavProps) {
           {/* BrandLogo renders its own <Link href="/"> — wrapping it in another
               Link here would nest <a> inside <a>, which is invalid HTML and
               breaks hydration (React error #418) on every logged-in page. */}
-          <BrandLogo variant={user ? "dashboard" : "public"} />
+          <BrandLogo variant={user ? "dashboard" : "public"} className={hideLogoOnDesktop ? "lg:hidden" : undefined} />
           {user && (
             <div className="hidden sm:block">
               <FamilySelector />

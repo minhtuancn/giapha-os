@@ -46,6 +46,13 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
     };
   }, [isOpen]);
 
+  // Open from the bottom navigation "Menu" button.
+  useEffect(() => {
+    const handleOpen = () => setIsOpen(true);
+    window.addEventListener("giapha:open-mobile-sidebar", handleOpen);
+    return () => window.removeEventListener("giapha:open-mobile-sidebar", handleOpen);
+  }, []);
+
   // Close when navigating to another route — deferred to avoid a
   // cascading render from setState inside an effect.
   useEffect(() => {

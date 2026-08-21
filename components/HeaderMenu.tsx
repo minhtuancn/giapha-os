@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDots, CaretDown, CaretRight, Compass, GitCommit, ClockCounterClockwise, Info, Bank, MapTrifold, UsersThree, Graph, Gear, GearSix, StarFour, UserCircle, Images, Moon, Sun, Robot, Wrench } from "@phosphor-icons/react";
+import { CaretDown, Moon, Sun, Robot } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { useUser } from "./UserProvider";
 import { useTheme } from "./ThemeProvider";
 import LanguageSwitcher from "./LanguageSwitcher";
 import FamilySelector from "./FamilySelector";
+import { NAV_SECTIONS } from "./navConfig";
 
 export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void }) {
   const { user, isAdmin } = useUser();
@@ -23,7 +24,6 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
-  const [toolsOpen, setToolsOpen] = useState(false);
 
   const closeMenu = (restoreFocus = false) => {
     setIsOpen(false);
@@ -91,11 +91,13 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
           {userEmail ? (
             userEmail.charAt(0).toUpperCase()
           ) : (
-            <UserCircle className="size-5" />
+            <span className="text-sm">?</span>
           )}
         </div>
         <CaretDown weight="duotone"
-          className={`size-4 text-stone-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+          className={`size-4 text-stone-500 transition-transform duration-300 ${
+            isOpen ? "rotate-180" : ""
+          }`}
         />
       </button>
 
@@ -107,7 +109,7 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute right-0 mt-2 w-56 bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 py-2 z-50 overflow-hidden"
+            className="absolute right-0 mt-2 w-72 max-h-[min(32rem,calc(100vh-6rem))] overflow-y-auto bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 py-2 z-50"
             id={menuId}
             role="menu"
             aria-label={t("common.account")}
@@ -130,208 +132,66 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
             </div>
 
             <div className="py-1">
-              <div className="px-4 pt-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
-                {t("nav.genealogy")}
-              </div>
-              <Link
-                href="/dashboard"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <Graph weight="duotone" className="size-4" />
-                {t("nav.dashboard")}
-              </Link>
-
-              <Link
-                href="/dashboard/timeline"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <GitCommit weight="duotone" className="size-4" />
-                {t("nav.timeline")}
-              </Link>
-
-              <Link
-                href="/dashboard/map"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <MapTrifold className="size-4" />
-                {t("nav.map")}
-              </Link>
-
-              <Link
-                href="/dashboard/cemetery-map"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <Bank className="size-4" />
-                {dashboardT("headerMenu.cemeteryMap")}
-              </Link>
-
-              <Link
-                href="/dashboard/gallery"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <Images weight="duotone" className="size-4" />
-                {dashboardT("headerMenu.gallery")}
-              </Link>
-
-              <div className="mx-4 my-1 border-t border-stone-100 dark:border-stone-700 pt-1">
-                <p className="px-1 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
-                  {dashboardT("headerMenu.tools")}
-                </p>
-              </div>
-              {/* Compact tools submenu — keeps the personal menu short */}
-              <div className="px-3 py-1.5">
-                <button
-                  type="button"
-                  onClick={() => setToolsOpen((v) => !v)}
-                  role="menuitem"
-                  aria-expanded={toolsOpen}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
-                >
-                  <Wrench weight="duotone" className="size-4" />
-                  <span className="flex-1 text-left">{dashboardT("headerMenu.tools")}</span>
-                  <CaretRight
-                    weight="duotone"
-                    className={`size-3.5 text-stone-400 transition-transform duration-200 ${toolsOpen ? "rotate-90" : ""}`}
-                  />
-                </button>
-                <AnimatePresence initial={false}>
-                  {toolsOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.18 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="mt-1 grid grid-cols-2 gap-1">
+              {NAV_SECTIONS.map((section) => {
+                const visible = section.items.filter(
+                  (item) => !item.adminOnly || isAdmin,
+                );
+                if (visible.length === 0) return null;
+                return (
+                  <div key={section.labelKey} className="mb-1">
+                    <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
+                      {t(section.labelKey)}
+                    </p>
+                    {visible.map((item) => {
+                      const Icon = item.icon;
+                      return (
                         <Link
-                          href="/dashboard/tuvi"
+                          key={item.href}
+                          href={item.href}
                           onClick={() => closeMenu()}
-                          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
+                          role="menuitem"
+                          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
                         >
-                          <StarFour weight="duotone" className="size-4" />
-                          {dashboardT("headerMenu.astrology")}
+                          <Icon weight="duotone" className="size-4 text-stone-400 shrink-0" />
+                          <span className="truncate">{t(item.labelKey)}</span>
                         </Link>
-                        <Link
-                          href="/dashboard/fengshui"
-                          onClick={() => closeMenu()}
-                          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-                        >
-                          <Compass className="size-4" />
-                          {dashboardT("headerMenu.fengShui")}
-                        </Link>
-                        <Link
-                          href="/dashboard/calendar"
-                          onClick={() => closeMenu()}
-                          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-                        >
-                          <CalendarDots weight="duotone" className="size-4" />
-                          {dashboardT("headerMenu.calendar")}
-                        </Link>
-                        <Link
-                          href="/dashboard/kinship"
-                          onClick={() => closeMenu()}
-                          className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-                        >
-                          <UsersThree weight="duotone" className="size-4" />
-                          {dashboardT("headerMenu.kinship")}
-                        </Link>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              <div className="mx-4 my-1 border-t border-stone-100 dark:border-stone-700 pt-1">
-                <p className="px-1 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
-                  {t("nav.settings")}
-                </p>
-              </div>
-              {isAdmin && (
-                <Link
-                  href="/dashboard/history"
-                  onClick={() => closeMenu()}
-                  role="menuitem"
-                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-                >
-                  <ClockCounterClockwise weight="duotone" className="size-4" />
-                  {t("nav.history")}
-                </Link>
-              )}
-
-              {isAdmin && (
-                <Link
-                  href="/dashboard/settings"
-                  onClick={() => closeMenu()}
-                  role="menuitem"
-                  className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-                >
-                  <Gear weight="duotone" className="size-4" />
-                  {t("nav.settings")}
-                </Link>
-              )}
-
-              <Link
-                href="/dashboard/preferences"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <GearSix weight="duotone" className="size-4" />
-                {dashboardT("headerMenu.preferences")}
-              </Link>
-
-              <Link
-                href="/about"
-                onClick={() => closeMenu()}
-                role="menuitem"
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-              >
-                <Info weight="duotone" className="size-4" />
-                {t("nav.about")}
-              </Link>
-
-              <div className="border-t border-stone-100 dark:border-stone-700 my-1" data-testid="divider" />
-              <div className="px-2 py-1">
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={toggle}
-                  aria-label={theme === "dark" ? t("common.lightMode") : t("common.darkMode")}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
-                >
-                  {theme === "dark" ? <Sun weight="duotone" className="size-4" /> : <Moon weight="duotone" className="size-4" />}
-                  {theme === "dark" ? t("common.lightMode") : t("common.darkMode")}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    onOpenAiChat();
-                    closeMenu();
-                  }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-stone-700"
-                >
-                  <Robot weight="duotone" className="size-4" />
-                  {dashboardT("aiAssistant")}
-                </button>
-                <div className="px-2 py-1">
-                  <LanguageSwitcher />
-                </div>
-              </div>
-
-              <LogoutButton />
+                      );
+                    })}
+                  </div>
+                );
+              })}
             </div>
+
+            <div className="border-t border-stone-100 dark:border-stone-700 my-1" data-testid="divider" />
+            <div className="px-2 py-1">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={toggle}
+                aria-label={theme === "dark" ? t("common.lightMode") : t("common.darkMode")}
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
+              >
+                {theme === "dark" ? <Sun weight="duotone" className="size-4" /> : <Moon weight="duotone" className="size-4" />}
+                {theme === "dark" ? t("common.lightMode") : t("common.darkMode")}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onOpenAiChat();
+                  closeMenu();
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-stone-700"
+              >
+                <Robot weight="duotone" className="size-4" />
+                {dashboardT("aiAssistant")}
+              </button>
+              <div className="px-2 py-1">
+                <LanguageSwitcher />
+              </div>
+            </div>
+
+            <LogoutButton />
           </motion.div>
         )}
       </AnimatePresence>

@@ -8,6 +8,7 @@ import GlobalSearch from "@/components/GlobalSearch";
 import AdvancedSearch from "@/components/AdvancedSearch";
 import DashboardOverflowMenu from "@/components/DashboardOverflowMenu";
 import FamilySelector from "@/components/FamilySelector";
+import MobileSidebar from "@/components/MobileSidebar";
 import AIChatModal from "@/components/AIChatModal";
 import { useTranslations } from "next-intl";
 import { SignIn, Info, ShieldCheck } from "@phosphor-icons/react";
@@ -33,24 +34,9 @@ function SuperAdminButton({ label }: { label: string }) {
   );
 }
 
-function SuperAdminMobileLink({ label }: { label: string }) {
-  const { isSuperAdmin } = useUser();
-  if (!isSuperAdmin) return null;
-  return (
-    <Link
-      href="/admin"
-      className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-900/20"
-    >
-      <ShieldCheck weight="duotone" className="size-5 shrink-0" />
-      {label}
-    </Link>
-  );
-}
-
 export default function TopNav({ user }: TopNavProps) {
   const pathname = usePathname();
   const tAuth = useTranslations("auth");
-  const _tNav = useTranslations("nav");
   const tWorkflow = useTranslations("dashboardWorkflow");
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
@@ -80,16 +66,9 @@ export default function TopNav({ user }: TopNavProps) {
               <div className="hidden min-w-0 items-center gap-1 lg:flex lg:gap-2">
                 <GlobalSearch />
                 <AdvancedSearch />
-                {user && <SuperAdminButton label={tWorkflow("headerMenu.superAdmin")} />}
+                <SuperAdminButton label={tWorkflow("headerMenu.superAdmin")} />
               </div>
-              <DashboardOverflowMenu>
-                <div className="mb-2 px-3 sm:hidden">
-                  <FamilySelector />
-                </div>
-                {user && <SuperAdminMobileLink label={tWorkflow("headerMenu.superAdmin")} />}
-                <GlobalSearch />
-                <AdvancedSearch />
-              </DashboardOverflowMenu>
+              <MobileSidebar onOpenAiChat={() => setAiChatOpen(true)} />
               <HeaderMenu onOpenAiChat={() => setAiChatOpen(true)} />
             </>
           ) : (
@@ -112,7 +91,7 @@ export default function TopNav({ user }: TopNavProps) {
                 </Link>
                 <LanguageSwitcher />
               </nav>
-              {/* Mobile guest menu (previously absent — phone guests only saw the logo) */}
+              {/* Mobile guest menu */}
               <DashboardOverflowMenu>
                 <Link
                   href="/about"

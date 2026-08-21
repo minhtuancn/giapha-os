@@ -87,7 +87,7 @@ export async function GET(
     const { data: photos, error } = await db
       .from("grave_photos")
       .select("id, grave_id, storage_path, caption, photo_tag, is_panorama, created_at")
-      .eq("grave_id", graveId)
+      .eq("graveId", graveId)
       .order("created_at", { ascending: false })
       .limit(limit)
       .execute();
@@ -264,7 +264,7 @@ export async function POST(
     const { data: photo, error } = await db
       .from("grave_photos")
       .insert([{
-        grave_id: graveId,
+        graveId: graveId,
         storage_path: storagePath,
         caption,
         photo_tag: photoTag,
@@ -363,7 +363,7 @@ export async function DELETE(
       .from("grave_photos")
       .select("id")
       .eq("id", photoId)
-      .eq("grave_id", graveId)
+      .eq("graveId", graveId)
       .maybeSingle();
 
     if (!photo) {

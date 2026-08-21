@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { data, error } = await db
       .from("grave_tributes")
       .select("*")
-      .eq("grave_id", graveId)
+      .eq("graveId", graveId)
       .order("created_at", { ascending: false })
       .limit(50)
       .execute();

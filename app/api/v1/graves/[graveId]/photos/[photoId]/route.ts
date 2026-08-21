@@ -39,7 +39,7 @@ export async function DELETE(
       .from("grave_photos")
       .select("id")
       .eq("id", photoId)
-      .eq("grave_id", graveId)
+      .eq("graveId", graveId)
       .single();
 
     if (!photo) {

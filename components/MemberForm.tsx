@@ -24,6 +24,7 @@ import {
   Trash,
   User,
 } from "@phosphor-icons/react";
+import AvatarCropDialog from "@/components/AvatarCropDialog";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -186,6 +187,8 @@ export default function MemberForm({
 
   const [avatarUrl, setAvatarUrl] = useState(initialData?.avatar_url || "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const [cropOpen, setCropOpen] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(
     initialData?.avatar_url || null,
   );
@@ -864,13 +867,8 @@ export default function MemberForm({
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-                          if (blobUrlRef.current) {
-                            URL.revokeObjectURL(blobUrlRef.current);
-                          }
-                          const newBlobUrl = URL.createObjectURL(file);
-                          blobUrlRef.current = newBlobUrl;
-                          setAvatarFile(file);
-                          setAvatarPreview(newBlobUrl);
+                          setCropFile(file);
+                          setCropOpen(true);
                         }
                       }}
                       className="absolute inset-0 w-full h-full opacity-0"
@@ -1687,6 +1685,27 @@ export default function MemberForm({
           </>
         )}
       </motion.div>
+
+      {/* Avatar crop (upload → crop → zoom → confirm → save) */}
+      <AvatarCropDialog
+        open={cropOpen}
+        file={cropFile}
+        onCancel={() => {
+          setCropOpen(false);
+          setCropFile(null);
+        }}
+        onConfirm={(cropped) => {
+          if (blobUrlRef.current) {
+            URL.revokeObjectURL(blobUrlRef.current);
+          }
+          const newBlobUrl = URL.createObjectURL(cropped);
+          blobUrlRef.current = newBlobUrl;
+          setAvatarFile(cropped);
+          setAvatarPreview(newBlobUrl);
+          setCropOpen(false);
+          setCropFile(null);
+        }}
+      />
     </form>
   );
 }

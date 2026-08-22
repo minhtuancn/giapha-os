@@ -11,9 +11,10 @@ export async function OPTIONS(request: Request) {
   return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
 }
 
-// GET /api/v1/groups/[groupId]/posts — member-only group posts feed
-export async function GET(request: NextRequest, { params }: { params: Promise<{ groupId: string }> }) {
-  const { groupId } = await params;
+// GET /api/v1/groups/[slug]/posts — member-only group posts feed
+// Note: the slug param carries the GROUP ID (GroupPageClient calls with the id).
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const groupId = (await params).slug;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {

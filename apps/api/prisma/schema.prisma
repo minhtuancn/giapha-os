@@ -937,6 +937,46 @@ model Notification {
   @@index([user_id, is_read, created_at(sort: Desc)])
   @@map("notifications")
 }
+model SocialGroup {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id   String   @db.Uuid
+  name        String
+  description String?
+  avatar_url  String?
+  is_public   Boolean  @default(false)
+  created_by  String   @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz
+  updated_at  DateTime @default(now()) @db.Timestamptz
+
+  @@index([family_id, created_at(sort: Desc)])
+  @@map("groups")
+}
+
+model GroupMember {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  group_id   String   @db.Uuid
+  user_id    String   @db.Uuid
+  role       String   @default("member") // owner, admin, member
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  @@unique([group_id, user_id])
+  @@index([user_id])
+  @@map("group_members")
+}
+
+model Post {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id  String   @db.Uuid
+  group_id   String?  @db.Uuid
+  author_id  String   @db.Uuid
+  content    String
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @db.Timestamptz
+
+  @@index([family_id, created_at(sort: Desc)])
+  @@index([group_id, created_at(sort: Desc)])
+  @@map("posts")
+}
 model SyncLog {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id         String    @db.Uuid

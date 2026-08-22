@@ -30,6 +30,8 @@ import {
   MapPin,
   MapTrifold,
   Megaphone,
+  Newspaper,
+  Stack,
   StarFour,
   TreeStructure,
   UserCircle,
@@ -95,6 +97,8 @@ export const NAV_SECTIONS: NavSection[] = [
     labelKey: "nav.community",
     items: [
       { labelKey: "dashboardWorkflow.headerMenu.gallery", href: "/dashboard/gallery", icon: Images },
+      { labelKey: "nav.feed", href: "/dashboard/feed", icon: Newspaper },
+      { labelKey: "nav.groups", href: "/dashboard/groups", icon: Stack },
       { labelKey: "nav.announcements", href: "/dashboard/announcements", icon: Megaphone },
       { labelKey: "nav.branches", href: "/dashboard/branches", icon: GitBranch },
       { labelKey: "nav.families", href: "/dashboard/families", icon: House },

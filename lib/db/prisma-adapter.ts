@@ -51,6 +51,9 @@ const TABLE_TO_MODEL: Record<string, string> = {
   notification_settings: "notificationSettings",
   notification_tokens: "notificationToken",
   notifications: "notification",
+  groups: "socialGroup",
+  group_members: "groupMember",
+  posts: "post",
   ocr_configs: "ocrConfig",
   password_reset_tokens: "passwordResetToken",
   person_details_private: "personDetailsPrivate",
@@ -135,6 +138,7 @@ const PLAIN_FIELDS = new Set([
   'marriage_start_year', 'marriage_end_year', 'marriage_order',
   'birth_order', 'display_order', 'sort_order', 'setting_key', 'setting_value',
   'member_id', 'grave_id', 'photo_id', 'family_id', 'user_id', 'author_id',
+  'group_id', 'name', 'description', 'content', 'role', 'created_by',
 ]);
 function toCamelField(column: string): string {
   if (!column.includes('_')) return column;

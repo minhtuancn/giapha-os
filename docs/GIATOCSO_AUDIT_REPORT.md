@@ -260,3 +260,10 @@ Tất cả 10 milestone đã implement → test → commit → push → build �
 - **Trang nhóm công khai** `/groups/[slug]`: private → 404 với người ngoài; public → hiển thị info + QR; chỉ member mới thấy bài đăng (privacy first); /groups thêm vào PUBLIC_ROUTES.
 - **NewsFeed vào home dashboard** thay activity feed hệ thống.
 - Migration v2.12.0_social_interactions.sql applied to prod.
+
+## S11 — Mentions, Group Members, Post Share, Feed Search (2026-08-22) ✅ `ccb95b1` + `39500f4` deployed
+- **Mentions**: posts.mentions (JSONB) tự parse @Tên khi đăng/sửa; người được nhắc (profile linked person) nhận notification 'Mention trong bài đăng'.
+- **Group members**: API list/join/leave/remove (owner/admin remove được người khác); UI nút Tham gia/Rời nhóm + danh sách thành viên với badge role (👑🛡️👤).
+- **Post share**: nút Chia sẻ copy deep link /dashboard/feed?post=ID; feed highlight bài được trỏ tới.
+- **Feed search + phân trang**: API posts hỗ trợ q= (tìm nội dung) + before= (cursor) với hasMore/nextBefore; NewsFeed có ô tìm kiếm + nút Xem thêm.
+- **UI consistency**: nav phủ mọi dashboard route; bỏ metadata title hard-code; group page nhận slug từ server (không window.location trong render).

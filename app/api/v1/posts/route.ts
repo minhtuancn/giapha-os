@@ -2,6 +2,15 @@ import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+/**
+ * Extract @mentions from post content. Mentions are @full_name tokens
+ * (Vietnamese names contain spaces — we capture up to 3 words after @).
+ */
+function extractMentions(content: string): string[] {
+  const matches = content.match(/@([A-Za-zÀ-ỹ][\p{L}\s]{1,40}?)(?=\s|$|[,.;!?])/gu) ?? [];
+  return [...new Set(matches.map((m) => m.slice(1).trim()))].filter(Boolean);
+}
+
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
   return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
@@ -22,17 +31,26 @@ export async function GET(request: NextRequest) {
   try {
     const url = new URL(request.url);
     const groupId = url.searchParams.get("group_id") || undefined;
+    const q = (url.searchParams.get("q") || "").toString().trim();
+    const before = url.searchParams.get("before") || undefined;
     const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "50", 10), 100);
     const db = getDb(familyId);
     let query = db
       .from("posts")
       .select("*, author:profiles(id, full_name, role), group:groups(id, name)")
       .order("created_at", { ascending: false })
-      .limit(limit);
+      .limit(limit + 1);
     if (groupId) query = query.eq("group_id", groupId);
-    const { data: posts, error } = await query.execute();
+    if (q) query = query.ilike("content", `%${q}%`);
+    if (before) query = query.lt("created_at", before);
+    const { data: raw, error } = await query.execute();
     if (error) return errorResponse(request, "Failed to fetch posts", "DB_ERROR", 500);
-    return Response.json({ posts: posts || [] }, { status: 200, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
+    const posts = (raw || []).slice(0, limit);
+    const hasMore = (raw || []).length > limit;
+    return Response.json({ posts, hasMore, nextBefore: hasMore ? (posts.at(-1) as { created_at?: string } | undefined)?.created_at ?? null : null }, {
+      status: 200,
+      headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS"),
+    });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }
@@ -67,10 +85,40 @@ export async function POST(request: NextRequest) {
     }
     const { data, error } = await db
       .from("posts")
-      .insert([{ family_id: familyId, group_id: groupId, author_id: auth.userId!, content }])
+      .insert([{ family_id: familyId, group_id: groupId, author_id: auth.userId!, content, mentions: extractMentions(content) }])
       .select("*")
       .single();
     if (error) return errorResponse(request, "Failed to create post", "DB_ERROR", 500);
+    // Notify mentioned members (best-effort, non-fatal).
+    const mentions = extractMentions(content);
+    if (mentions.length > 0) {
+      void (async () => {
+        try {
+          const { data: persons } = await db
+            .from("persons")
+            .select("id, full_name")
+            .eq("family_id", familyId)
+            .in("full_name", mentions)
+            .execute();
+          for (const person of persons ?? []) {
+            const { data: profiles } = await db
+              .from("profiles")
+              .select("id")
+              .eq("linked_person_id", (person as { id: string }).id)
+              .execute();
+            for (const profile of profiles ?? []) {
+              await db.from("notifications").insert([{
+                user_id: (profile as { id: string }).id,
+                title: "Mention trong bài đăng",
+                body: `${auth.userId} đã nhắc đến ${(person as { full_name: string }).full_name}`,
+                type: "mention",
+                link: "/dashboard/feed",
+              }]).execute();
+            }
+          }
+        } catch { /* non-fatal */ }
+      })();
+    }
     return Response.json({ post: data }, { status: 201, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
@@ -96,7 +144,7 @@ export async function PATCH(request: NextRequest) {
     if ((post as { author_id: string }).author_id !== auth.userId! && !isAdmin) {
       return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     }
-    const { data, error } = await db.from("posts").update({ content }).eq("id", id).select("*").single();
+    const { data, error } = await db.from("posts").update({ content, mentions: extractMentions(content) }).eq("id", id).select("*").single();
     if (error) return errorResponse(request, "Failed to update post", "DB_ERROR", 500);
     return Response.json({ post: data }, { status: 200, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
   } catch {

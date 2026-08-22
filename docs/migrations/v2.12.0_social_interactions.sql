@@ -21,3 +21,4 @@ CREATE TABLE IF NOT EXISTS post_comments (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS post_comments_post_idx ON post_comments (post_id, created_at ASC);
+-- mentions column added via ALTER on prod (see v2.13.0)

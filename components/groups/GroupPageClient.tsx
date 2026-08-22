@@ -7,6 +7,7 @@ import ShareCard from "@/components/ShareCard";
 
 interface GroupPageClientProps {
   groupId: string;
+  groupSlug: string;
   isMember: boolean;
   initialPublic: boolean;
 }
@@ -15,7 +16,7 @@ interface GroupPageClientProps {
  * GroupPageClient — public group page: members see the group posts + QR;
  * non-members of public groups see only the info + QR (posts are private).
  */
-export default function GroupPageClient({ groupId, isMember, initialPublic }: GroupPageClientProps) {
+export default function GroupPageClient({ groupId, groupSlug, isMember, initialPublic }: GroupPageClientProps) {
   const t = useTranslations("social");
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,7 +45,7 @@ export default function GroupPageClient({ groupId, isMember, initialPublic }: Gr
   return (
     <div className="space-y-6">
       <ShareCard
-        url={`/groups/${window.location.pathname.split("/").pop()}`}
+        url={`/groups/${groupSlug}`}
         name={t("groupShareName")}
         privateLink={!initialPublic}
       />

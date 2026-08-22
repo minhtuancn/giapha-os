@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { ThumbsUp, Heart, Smiley, SmileyNervous, HandsPraying, ChatCircleDots } from "@phosphor-icons/react";
+import { ThumbsUp, Heart, Smiley, SmileyNervous, HandsPraying, ChatCircleDots, ShareNetwork, Check } from "@phosphor-icons/react";
 
 export interface FeedPost {
   id: string;
@@ -47,6 +47,7 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
   const [comments, setComments] = useState<PostComment[]>([]);
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState("");
+  const [copied, setCopied] = useState(false);
   const [now] = useState(() => Date.now());
 
   const loadComments = useCallback(() => {
@@ -107,6 +108,14 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
     } catch { /* non-fatal */ }
   };
 
+  const sharePost = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + "/dashboard/feed?post=" + post.id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard unavailable */ }
+  };
+
   const timeAgo = (iso: string) => {
     const diff = now - new Date(iso).getTime();
     const mins = Math.floor(diff / 60000);
@@ -155,6 +164,13 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
           );
         })}
         {totalReactions > 0 && <span className="text-[11px] text-stone-400">{totalReactions}</span>}
+        <button
+          type="button"
+          onClick={() => void sharePost()}
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-700 transition-colors"
+        >
+          {copied ? <Check weight="duotone" className="size-4 text-teal-600" /> : <ShareNetwork weight="duotone" className="size-4" />} {copied ? t("copied") : t("share")}
+        </button>
         <button
           type="button"
           onClick={toggleComments}

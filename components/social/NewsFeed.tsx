@@ -20,27 +20,45 @@ export default function NewsFeed({ families }: NewsFeedProps) {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState("");
+  const [query, setQuery] = useState("");
+  const [searchText, setSearchText] = useState("");
+  const [hasMore, setHasMore] = useState(false);
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [highlightPost, setHighlightPost] = useState<string | null>(null);
   const [activeFamily, setActiveFamily] = useState(families[0]?.id ?? "");
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (search = "", before: string | null = null) => {
     const all: FeedPost[] = [];
+    let more = false;
+    let next: string | null = null;
     for (const family of families) {
       try {
-        const res = await fetch(`/api/v1/posts?family_id=${encodeURIComponent(family.id)}&limit=20`, { credentials: "include" });
+        let url = `/api/v1/posts?family_id=${encodeURIComponent(family.id)}&limit=20`;
+        if (search) url += `&q=${encodeURIComponent(search)}`;
+        if (before) url += `&before=${encodeURIComponent(before)}`;
+        const res = await fetch(url, { credentials: "include" });
         if (res.ok) {
-          const data = (await res.json()) as { posts: FeedPost[] };
+          const data = (await res.json()) as { posts: FeedPost[]; hasMore?: boolean; nextBefore?: string | null };
           all.push(...(data.posts ?? []));
+          if (data.hasMore) { more = true; next = data.nextBefore ?? null; }
         }
       } catch { /* skip family */ }
     }
     all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-    setPosts(all.slice(0, 50));
+    setPosts(before ? (prev) => { const seen = new Set(prev.map((p) => p.id)); return [...prev, ...all.filter((p) => !seen.has(p.id))]; } : all);
+    setHasMore(more);
+    setNextBefore(next);
     setLoading(false);
   }, [families]);
 
   useEffect(() => {
     // Defer the async load so setState happens after the effect body.
-    const id = window.setTimeout(() => void load(), 0);
+    const id = window.setTimeout(() => {
+      void load();
+      const params = new URLSearchParams(window.location.search);
+      const p = params.get("post");
+      if (p) setHighlightPost(p);
+    }, 0);
     return () => window.clearTimeout(id);
   }, [load]);
 
@@ -64,6 +82,24 @@ export default function NewsFeed({ families }: NewsFeedProps) {
 
   return (
     <div className="space-y-4">
+      {/* Search */}
+      <div className="flex gap-2">
+        <input
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") { setQuery(searchText.trim()); void load(searchText.trim()); } }}
+          placeholder={t("searchPosts")}
+          className="flex-1 min-h-[40px] rounded-lg px-3 text-sm bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+        <button
+          type="button"
+          onClick={() => { setQuery(searchText.trim()); void load(searchText.trim()); }}
+          className="min-h-[40px] rounded-lg px-4 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 transition-colors"
+        >
+          {t("search")}
+        </button>
+      </div>
+
       {/* Composer */}
       <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4">
         <div className="flex gap-2">
@@ -100,9 +136,24 @@ export default function NewsFeed({ families }: NewsFeedProps) {
         <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-600 p-10 text-center text-sm text-stone-400">
           {t("noPosts")}
         </div>
-      ) : posts.map((post) => (
-        <PostCard key={post.id} post={post} familyName={familyMap[post.family_id]} onChanged={() => void load()} />
-      ))}
+      ) : (
+        <div className="space-y-4">
+          {posts.map((post) => (
+            <div key={post.id} className={highlightPost === post.id ? "ring-2 ring-amber-400 rounded-2xl" : ""}>
+              <PostCard key={post.id} post={post} familyName={familyMap[post.family_id]} onChanged={() => void load()} />
+            </div>
+          ))}
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => void load(query, nextBefore)}
+              className="w-full min-h-[40px] rounded-xl text-sm font-medium text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60"
+            >
+              {t("loadMore")}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

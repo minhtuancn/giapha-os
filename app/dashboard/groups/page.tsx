@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import GroupsClient from "@/components/groups/GroupsClient";
 
-export const metadata = { title: "Nhóm" };
 
 export default async function GroupsPage() {
   const user = await getUser();

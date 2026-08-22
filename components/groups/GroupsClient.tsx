@@ -8,6 +8,7 @@ import PostCard from "@/components/social/PostCard";
 interface FamilyOption { id: string; name: string; slug: string }
 interface SocialGroup { id: string; name: string; description?: string | null; is_public: boolean; created_at: string; member_count?: number }
 interface Post { id: string; content: string; created_at: string; family_id: string; group_id?: string | null; author?: { full_name?: string } | null }
+interface GroupMember { id: string; role: string; user_id?: string; is_me?: boolean; user?: { id?: string } | null }
 
 interface GroupsClientProps { families: FamilyOption[] }
 
@@ -86,11 +87,46 @@ export default function GroupsClient({ families }: GroupsClientProps) {
 
   const selectGroup = async (group: SocialGroup) => {
     setSelectedGroup(group);
+    void loadMembers(group.id);
     try {
       const res = await fetch(`/api/v1/posts?family_id=${encodeURIComponent(selectedFamily)}&group_id=${encodeURIComponent(group.id)}&limit=50`, { credentials: "include" });
       if (res.ok) {
         const data = (await res.json()) as { posts: Post[] };
         setPosts(data.posts ?? []);
+      }
+    } catch { /* non-fatal */ }
+  };
+
+  const [members, setMembers] = useState<GroupMember[]>([]);
+  const [myMembership, setMyMembership] = useState<string | null>(null);
+
+  const loadMembers = async (groupId: string) => {
+    try {
+      const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { credentials: "include" });
+      if (res.ok) {
+        const data = (await res.json()) as { members: GroupMember[] };
+        setMembers(data.members ?? []);
+        setMyMembership((data.members ?? []).find((m) => (m as { is_me?: boolean }).is_me)?.role ?? null);
+      }
+    } catch { /* non-fatal */ }
+  };
+
+  const joinGroup = async (groupId: string) => {
+    try {
+      const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { method: "POST", credentials: "include" });
+      if (res.ok) {
+        void loadGroups(selectedFamily);
+        void selectGroup(selectedGroup!);
+      }
+    } catch { /* non-fatal */ }
+  };
+
+  const leaveGroup = async (groupId: string) => {
+    try {
+      const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { method: "DELETE", credentials: "include" });
+      if (res.ok) {
+        void loadGroups(selectedFamily);
+        void selectGroup(selectedGroup!);
       }
     } catch { /* non-fatal */ }
   };
@@ -201,9 +237,27 @@ export default function GroupsClient({ families }: GroupsClientProps) {
           ) : (
             <div className="space-y-4">
               <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-5">
-                <h3 className="font-serif font-bold text-lg text-stone-800 dark:text-stone-100">{selectedGroup.name}</h3>
-                {selectedGroup.description && <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">{selectedGroup.description}</p>}
-                <p className="text-xs text-stone-400 mt-2">{t("memberCount", { count: selectedGroup.member_count ?? 0 })}</p>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="font-serif font-bold text-lg text-stone-800 dark:text-stone-100">{selectedGroup.name}</h3>
+                    {selectedGroup.description && <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">{selectedGroup.description}</p>}
+                    <p className="text-xs text-stone-400 mt-2">{t("memberCount", { count: members.length || selectedGroup.member_count || 0 })}</p>
+                  </div>
+                  {myMembership ? (
+                    <button type="button" onClick={() => void leaveGroup(selectedGroup.id)} className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30 transition-colors border border-rose-200/60 dark:border-rose-800/60">{t("leaveGroup")}</button>
+                  ) : (
+                    <button type="button" onClick={() => void joinGroup(selectedGroup.id)} className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60">{t("joinGroup")}</button>
+                  )}
+                </div>
+                {members.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {members.map((m) => (
+                      <span key={m.id} className="inline-flex items-center gap-1 rounded-full bg-stone-100 dark:bg-stone-700/50 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-stone-300">
+                        {m.role === "owner" ? "👑" : m.role === "admin" ? "🛡️" : "👤"} {m.user?.id ?? m.id.slice(0, 8)}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <a
                   href={`/groups/${encodeURIComponent((selectedGroup as unknown as { slug?: string }).slug ?? "")}`}
                   className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60"

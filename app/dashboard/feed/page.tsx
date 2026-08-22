@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import NewsFeed from "@/components/social/NewsFeed";
 
-export const metadata = { title: "Bảng tin" };
 
 export default async function NewsFeedPage() {
   const user = await getUser();

@@ -52,6 +52,7 @@ export default async function GroupPublicPage({ params }: { params: Promise<{ sl
         </div>
         <GroupPageClient
           groupId={(group as { id: string }).id}
+          groupSlug={slug}
           isMember={isMember}
           initialPublic={(group as { is_public: boolean }).is_public}
         />

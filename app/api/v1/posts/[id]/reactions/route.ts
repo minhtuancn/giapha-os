@@ -40,12 +40,27 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return Response.json({ reacted: false, type }, { status: 200, headers: getCorsHeaders(request, "POST, DELETE, OPTIONS") });
       }
       await db.from("post_reactions").update({ reaction_type: type }).eq("id", (existing as { id: string }).id).execute();
-      return Response.json({ reacted: true, type }, { status: 200, headers: getCorsHeaders(request, "POST, DELETE, OPTIONS") });
+    } else {
+      await db
+        .from("post_reactions")
+        .insert([{ post_id: id, user_id: auth.userId!, reaction_type: type }])
+        .execute();
     }
-    await db
-      .from("post_reactions")
-      .insert([{ post_id: id, user_id: auth.userId!, reaction_type: type }])
-      .execute();
+    // Notify the post author (best-effort, skip self-reaction).
+    void (async () => {
+      try {
+        const { data: authorPost } = await db.from("posts").select("author_id").eq("id", id).maybeSingle();
+        const authorId = (authorPost as { author_id?: string } | null)?.author_id;
+        if (!authorId || authorId === auth.userId!) return;
+        await db.from("notifications").insert([{
+          user_id: authorId,
+          title: "Phản hồi mới",
+          body: "Có người vừa bày tỏ cảm xúc về bài đăng của bạn.",
+          type: "reaction",
+          link: "/dashboard/feed",
+        }]).execute();
+      } catch { /* non-fatal */ }
+    })();
     return Response.json({ reacted: true, type }, { status: 201, headers: getCorsHeaders(request, "POST, DELETE, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);

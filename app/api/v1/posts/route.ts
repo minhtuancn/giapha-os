@@ -37,12 +37,15 @@ export async function GET(request: NextRequest) {
     const db = getDb(familyId);
     let query = db
       .from("posts")
-      .select("*, author:profiles(id, full_name, role), group:groups(id, name)")
+      .select("*, image_url, author:profiles(id, full_name, role), group:groups(id, name)")
       .order("created_at", { ascending: false })
       .limit(limit + 1);
     if (groupId) query = query.eq("group_id", groupId);
     if (q) query = query.ilike("content", `%${q}%`);
     if (before) query = query.lt("created_at", before);
+    // Moderation: hidden posts stay visible only to family admins.
+    const isAdminViewer = auth.profileRole === "admin" || auth.userRole === "owner" || auth.userRole === "admin";
+    if (!isAdminViewer) query = query.neq("is_hidden", true);
     const { data: raw, error } = await query.execute();
     if (error) return errorResponse(request, "Failed to fetch posts", "DB_ERROR", 500);
     const posts = (raw || []).slice(0, limit);
@@ -85,7 +88,7 @@ export async function POST(request: NextRequest) {
     }
     const { data, error } = await db
       .from("posts")
-      .insert([{ family_id: familyId, group_id: groupId, author_id: auth.userId!, content, mentions: extractMentions(content) }])
+      .insert([{ family_id: familyId, group_id: groupId, author_id: auth.userId!, content, image_url: body.image_url ? String(body.image_url) : null, mentions: extractMentions(content) }])
       .select("*")
       .single();
     if (error) return errorResponse(request, "Failed to create post", "DB_ERROR", 500);

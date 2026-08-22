@@ -57,6 +57,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .select("*, author:profiles(id, full_name)")
       .single();
     if (error) return errorResponse(request, "Failed to create comment", "DB_ERROR", 500);
+    // Notify the post author (best-effort, skip self-comment).
+    void (async () => {
+      try {
+        const authorId = ((await db.from("posts").select("author_id").eq("id", id).maybeSingle()).data as { author_id?: string } | null)?.author_id;
+        if (!authorId || authorId === auth.userId!) return;
+        await db.from("notifications").insert([{
+          user_id: authorId,
+          title: "Bình luận mới",
+          body: "Có người vừa bình luận vào bài đăng của bạn.",
+          type: "comment",
+          link: "/dashboard/feed",
+        }]).execute();
+      } catch { /* non-fatal */ }
+    })();
     return Response.json({ comment: data }, { status: 201, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);

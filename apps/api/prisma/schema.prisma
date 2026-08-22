@@ -945,6 +945,7 @@ model SocialGroup {
   description String?
   avatar_url  String?
   is_public   Boolean  @default(false)
+  invite_code String?
   created_by  String   @db.Uuid
   created_at  DateTime @default(now()) @db.Timestamptz
   updated_at  DateTime @default(now()) @db.Timestamptz
@@ -971,6 +972,8 @@ model Post {
   group_id   String?  @db.Uuid
   author_id  String   @db.Uuid
   content    String
+  image_url  String?
+  is_hidden  Boolean  @default(false)
   mentions   Json?    @db.JsonB
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @db.Timestamptz
@@ -1000,6 +1003,18 @@ model PostComment {
   @@index([post_id, created_at])
   @@map("post_comments")
 }
+model PostReport {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  post_id     String   @db.Uuid
+  reporter_id String   @db.Uuid
+  reason      String
+  status      String   @default("open")
+  created_at  DateTime @default(now()) @db.Timestamptz
+
+  @@unique([post_id, reporter_id])
+  @@map("post_reports")
+}
+
 model SyncLog {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id         String    @db.Uuid

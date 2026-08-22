@@ -3450,6 +3450,7 @@
     "title": "Chia sẻ"
   },
   "social": {
+    "addImage": "Thêm ảnh",
     "cancel": "Hủy",
     "commentPlaceholder": "Viết bình luận...",
     "comments": "{count} bình luận",
@@ -3462,6 +3463,7 @@
     "family": "Gia đình",
     "feedSubtitle": "Bài đăng từ tất cả gia đình bạn tham gia.",
     "feedTitle": "Bảng tin",
+    "generateInvite": "Tạo mã mời",
     "groupDescPlaceholder": "Mô tả ngắn về nhóm...",
     "groupJoinHint": "Tham gia gia đình này để xem bài đăng trong nhóm.",
     "groupNamePlaceholder": "Tên nhóm, ví dụ: Ban liên lạc họ Đoàn",
@@ -3472,6 +3474,8 @@
     "groupsSubtitle": "Tạo nhóm riêng cho chi, nhánh, ban liên lạc hoặc sự kiện trong gia đình bạn.",
     "groupsTitle": "Nhóm gia đình",
     "hoursAgo": "{count} giờ trước",
+    "inviteCodePlaceholder": "Mã mời 8 ký tự",
+    "joinByCode": "Tham gia bằng mã",
     "joinGroup": "Tham gia nhóm",
     "justNow": "Vừa xong",
     "leaveGroup": "Rời nhóm",
@@ -3490,12 +3494,15 @@
     "reactLove": "Yêu thích",
     "reactPrayer": "Cầu nguyện",
     "reactSad": "Buồn",
+    "reportPost": "Báo cáo vi phạm",
+    "reportPrompt": "Lý do báo cáo (sẽ gửi cho quản trị gia đình):",
     "save": "Lưu",
     "search": "Tìm",
     "searchPosts": "Tìm kiếm bài đăng...",
     "selectGroupHint": "Chọn một nhóm để xem bài đăng.",
     "share": "Chia sẻ",
     "unknownAuthor": "Thành viên",
-    "unknownFamily": "Gia đình"
+    "unknownFamily": "Gia đình",
+    "uploading": "Đang tải..."
   }
 }

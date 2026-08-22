@@ -6,7 +6,7 @@ import { UsersThree, Plus, Trash, ChatCircleDots, QrCode } from "@phosphor-icons
 import PostCard from "@/components/social/PostCard";
 
 interface FamilyOption { id: string; name: string; slug: string }
-interface SocialGroup { id: string; name: string; description?: string | null; is_public: boolean; created_at: string; member_count?: number }
+interface SocialGroup { id: string; name: string; slug?: string | null; invite_code?: string | null; description?: string | null; is_public: boolean; created_at: string; member_count?: number }
 interface Post { id: string; content: string; created_at: string; family_id: string; group_id?: string | null; author?: { full_name?: string } | null }
 interface GroupMember { id: string; role: string; user_id?: string; is_me?: boolean; user?: { id?: string } | null }
 
@@ -29,6 +29,8 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const [postContent, setPostContent] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+  const [joinCode, setJoinCode] = useState("");
 
   const loadGroups = useCallback(async (familyId: string) => {
     setLoading(true);
@@ -131,6 +133,28 @@ export default function GroupsClient({ families }: GroupsClientProps) {
     } catch { /* non-fatal */ }
   };
 
+  const generateInvite = async (groupId: string) => {
+    try {
+      const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/invite`, { method: "POST", credentials: "include" });
+      if (res.ok) setInviteCode(((await res.json()) as { group?: { invite_code?: string } }).group?.invite_code ?? "");
+    } catch { /* non-fatal */ }
+  };
+
+  const joinByCode = async () => {
+    if (!joinCode.trim()) return;
+    try {
+      const res = await fetch("/api/v1/groups/join", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invite_code: joinCode.trim() }),
+      });
+      if (res.ok) {
+        setJoinCode("");
+        void loadGroups(selectedFamily);
+      }
+    } catch { /* non-fatal */ }
+  };
   const createPost = async () => {
     if (!postContent.trim() || !selectedGroup) return;
     try {
@@ -168,6 +192,24 @@ export default function GroupsClient({ families }: GroupsClientProps) {
         </button>
       </div>
 
+      {/* Join by invite code */}
+      <div className="flex items-center gap-2">
+        <input
+          value={joinCode}
+          onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+          onKeyDown={(e) => { if (e.key === "Enter") void joinByCode(); }}
+          placeholder={t("inviteCodePlaceholder")}
+          maxLength={8}
+          className="min-h-[40px] w-44 rounded-lg px-3 text-sm font-mono uppercase tracking-widest bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+        <button
+          type="button"
+          onClick={() => void joinByCode()}
+          className="min-h-[40px] rounded-lg px-4 text-sm font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60"
+        >
+          {t("joinByCode")}
+        </button>
+      </div>
       {error && <p className="text-sm text-rose-600">{error}</p>}
 
       {/* Create form */}
@@ -258,12 +300,20 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                     ))}
                   </div>
                 )}
-                <a
-                  href={`/groups/${encodeURIComponent((selectedGroup as unknown as { slug?: string }).slug ?? "")}`}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60"
-                >
-                  <QrCode weight="duotone" className="size-3.5" /> {t("groupPageLink")}
-                </a>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <a
+                    href={`/groups/${encodeURIComponent(selectedGroup.slug ?? "")}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60"
+                  >
+                    <QrCode weight="duotone" className="size-3.5" /> {t("groupPageLink")}
+                  </a>
+                  {myMembership === "owner" || myMembership === "admin" ? (
+                    <button type="button" onClick={() => void generateInvite(selectedGroup.id)} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700 transition-colors border border-stone-200 dark:border-stone-600">
+                      <QrCode weight="duotone" className="size-3.5" /> {t("generateInvite")}
+                    </button>
+                  ) : null}
+                  {inviteCode ? <span className="font-mono tracking-[0.2em] text-xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-900/30 px-2 py-1 rounded-lg select-all">{inviteCode}</span> : null}
+                </div>
               </div>
               <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4">
                 <div className="flex gap-2">

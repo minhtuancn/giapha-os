@@ -1,12 +1,14 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { ThumbsUp, Heart, Smiley, SmileyNervous, HandsPraying, ChatCircleDots, ShareNetwork, Check } from "@phosphor-icons/react";
+import { ThumbsUp, Heart, Smiley, SmileyNervous, HandsPraying, ChatCircleDots, ShareNetwork, Check, Flag } from "@phosphor-icons/react";
 
 export interface FeedPost {
   id: string;
   content: string;
+  image_url?: string | null;
   created_at: string;
   family_id: string;
   group_id?: string | null;
@@ -132,6 +134,7 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
   return (
     <article className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-5">
       <p className="text-sm text-stone-700 dark:text-stone-200 whitespace-pre-wrap break-words">{post.content}</p>
+      {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="mt-3 max-h-96 w-full rounded-xl object-cover" />}
       <footer className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-stone-400">
         {familyName && <span className="font-medium text-stone-500 dark:text-stone-300">{familyName}</span>}
         {post.group?.name && (<span>· {post.group.name}</span>)}
@@ -170,6 +173,18 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
           className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-700 transition-colors"
         >
           {copied ? <Check weight="duotone" className="size-4 text-teal-600" /> : <ShareNetwork weight="duotone" className="size-4" />} {copied ? t("copied") : t("share")}
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            const reason = window.prompt(t("reportPrompt"));
+            if (!reason || !reason.trim()) return;
+            await fetch(`/api/v1/posts/${encodeURIComponent(post.id)}/report`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: reason.trim() }) });
+          }}
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/30 transition-colors"
+          aria-label={t("reportPost")}
+        >
+          <Flag weight="duotone" className="size-4" />
         </button>
         <button
           type="button"

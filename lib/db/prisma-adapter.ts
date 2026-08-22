@@ -56,6 +56,7 @@ const TABLE_TO_MODEL: Record<string, string> = {
   posts: "post",
   post_reactions: "postReaction",
   post_comments: "postComment",
+  post_reports: "postReport",
   ocr_configs: "ocrConfig",
   password_reset_tokens: "passwordResetToken",
   person_details_private: "personDetailsPrivate",

@@ -3450,6 +3450,7 @@
     "title": "Share"
   },
   "social": {
+    "addImage": "Add image",
     "cancel": "Cancel",
     "commentPlaceholder": "Write a comment...",
     "comments": "{count} comments",
@@ -3462,6 +3463,7 @@
     "family": "Family",
     "feedSubtitle": "Posts from all families you belong to.",
     "feedTitle": "News feed",
+    "generateInvite": "Generate invite",
     "groupDescPlaceholder": "Short description...",
     "groupJoinHint": "Join this family to see group posts.",
     "groupNamePlaceholder": "Group name, e.g. Doan clan committee",
@@ -3472,6 +3474,8 @@
     "groupsSubtitle": "Create groups for branches, clans, committees, or events within your family.",
     "groupsTitle": "Family groups",
     "hoursAgo": "{count} hours ago",
+    "inviteCodePlaceholder": "8-character invite code",
+    "joinByCode": "Join by code",
     "joinGroup": "Join group",
     "justNow": "Just now",
     "leaveGroup": "Leave group",
@@ -3490,12 +3494,15 @@
     "reactLove": "Love",
     "reactPrayer": "Prayer",
     "reactSad": "Sad",
+    "reportPost": "Report post",
+    "reportPrompt": "Reason (sent to family admins):",
     "save": "Save",
     "search": "Search",
     "searchPosts": "Search posts...",
     "selectGroupHint": "Select a group to view posts.",
     "share": "Share",
     "unknownAuthor": "Member",
-    "unknownFamily": "Family"
+    "unknownFamily": "Family",
+    "uploading": "Uploading..."
   }
 }

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import PostCard from "./PostCard";
-import { PaperPlaneTilt } from "@phosphor-icons/react";
+import { PaperPlaneTilt, ImageSquare } from "@phosphor-icons/react";
 
 interface FamilyOption { id: string; name: string }
 interface FeedPost { id: string; content: string; created_at: string; family_id: string; group_id?: string | null; author?: { full_name?: string } | null; group?: { name?: string } | null }
@@ -25,6 +25,8 @@ export default function NewsFeed({ families }: NewsFeedProps) {
   const [hasMore, setHasMore] = useState(false);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
   const [highlightPost, setHighlightPost] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [activeFamily, setActiveFamily] = useState(families[0]?.id ?? "");
 
   const load = useCallback(async (search = "", before: string | null = null) => {
@@ -62,6 +64,16 @@ export default function NewsFeed({ families }: NewsFeedProps) {
     return () => window.clearTimeout(id);
   }, [load]);
 
+  const uploadImage = async (file: File) => {
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/v1/posts/upload", { method: "POST", credentials: "include", body: form });
+      if (res.ok) setImageUrl(((await res.json()) as { url?: string }).url ?? null);
+    } catch { /* non-fatal */ } finally { setUploading(false); }
+  };
+
   const createPost = async () => {
     if (!content.trim()) return;
     const target = activeFamily || families[0]?.id;
@@ -71,10 +83,11 @@ export default function NewsFeed({ families }: NewsFeedProps) {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ family_id: target, content: content.trim() }),
+        body: JSON.stringify({ family_id: target, content: content.trim(), image_url: imageUrl }),
       });
       if (res.ok) {
         setContent("");
+        setImageUrl(null);
         void load();
       }
     } catch { /* non-fatal */ }
@@ -111,6 +124,10 @@ export default function NewsFeed({ families }: NewsFeedProps) {
             className="flex-1 rounded-lg px-3 py-2 text-sm bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
           <div className="flex flex-col gap-2">
+            <label className="inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg px-3 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 cursor-pointer border border-stone-200 dark:border-stone-600">
+              <ImageSquare weight="duotone" className="size-4" /> {uploading ? t("uploading") : t("addImage")}
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(f); }} />
+            </label>
             <select
               value={activeFamily}
               onChange={(e) => setActiveFamily(e.target.value)}

@@ -3450,6 +3450,7 @@
     "title": "分享"
   },
   "social": {
+    "addImage": "添加图片",
     "cancel": "取消",
     "commentPlaceholder": "写评论…",
     "comments": "{count} 条评论",
@@ -3462,6 +3463,7 @@
     "family": "家庭",
     "feedSubtitle": "来自您所属所有家庭的文章。",
     "feedTitle": "信息流",
+    "generateInvite": "生成邀请码",
     "groupDescPlaceholder": "简短描述…",
     "groupJoinHint": "加入此家庭以查看群组文章。",
     "groupNamePlaceholder": "群组名称，例如：段氏联络委员会",
@@ -3472,6 +3474,8 @@
     "groupsSubtitle": "为家庭中的分支、氏族、委员会或活动创建群组。",
     "groupsTitle": "家庭群组",
     "hoursAgo": "{count} 小时前",
+    "inviteCodePlaceholder": "8位邀请码",
+    "joinByCode": "使用邀请码加入",
     "joinGroup": "加入群组",
     "justNow": "刚刚",
     "leaveGroup": "退出群组",
@@ -3490,12 +3494,15 @@
     "reactLove": "爱心",
     "reactPrayer": "祈祷",
     "reactSad": "难过",
+    "reportPost": "举报",
+    "reportPrompt": "原因（发送给家庭管理员）：",
     "save": "保存",
     "search": "搜索",
     "searchPosts": "搜索文章…",
     "selectGroupHint": "选择一个群组查看文章。",
     "share": "分享",
     "unknownAuthor": "成员",
-    "unknownFamily": "家庭"
+    "unknownFamily": "家庭",
+    "uploading": "正在上传…"
   }
 }

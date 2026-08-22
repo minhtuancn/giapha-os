@@ -252,3 +252,11 @@ Tất cả 10 milestone đã implement → test → commit → push → build �
 - **Nav**: Bảng tin + Nhóm trong section Cộng đồng; i18n `social` (29 keys) + nav.feed/groups.
 
 **Tiếp theo có thể**: reactions/comments trên posts, nhóm công khai có slug + QR, member claiming, feed trong home dashboard.
+
+## S10 — Reactions, Comments, Group Pages & Home Newsfeed (2026-08-22) ✅ `2a6f6c0` + `aec8177` + `20d12c7` deployed
+- **Reactions**: post_reactions (like/love/laugh/sad/prayer, toggle) + API + nút cảm xúc trong PostCard.
+- **Comments**: post_comments (list/create) + API + inline comments trong PostCard.
+- **Group slug + QR**: groups.slug tự sinh; group detail có link 'Trang nhóm & QR'.
+- **Trang nhóm công khai** `/groups/[slug]`: private → 404 với người ngoài; public → hiển thị info + QR; chỉ member mới thấy bài đăng (privacy first); /groups thêm vào PUBLIC_ROUTES.
+- **NewsFeed vào home dashboard** thay activity feed hệ thống.
+- Migration v2.12.0_social_interactions.sql applied to prod.

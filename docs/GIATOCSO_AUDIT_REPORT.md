@@ -244,3 +244,11 @@ Nguyên tắc: backend enforcement là chỗ duy nhất kiểm tra quyền (khô
 
 ## ✅ Roadmap M1-M10 hoàn tất (2026-08-21)
 Tất cả 10 milestone đã implement → test → commit → push → build → deploy → verify health trên giapha.go7s.net. 1058 Jest tests pass, lint 0, tsc clean, i18n 2934 keys.
+
+## S9 — Nền tảng mạng xã hội (2026-08-22) ✅ `79cec9f` deployed
+- **Groups**: bảng `groups` + `group_members` (owner/admin/member) + API CRUD (tenant isolation qua hasFamilyAccess); user tạo nhóm theo gia đình (chi, ban liên lạc, sự kiện...).
+- **Newsfeed**: bảng `posts` (family + optional group) + API feed/CRUD (author hoặc family admin mới sửa/xóa); `NewsFeed` tổng hợp bài đăng từ tất cả gia đình user tham gia.
+- **UI**: `/dashboard/groups` (tạo nhóm, chọn nhóm, đăng bài trong nhóm), `/dashboard/feed` (bảng tin tổng hợp).
+- **Nav**: Bảng tin + Nhóm trong section Cộng đồng; i18n `social` (29 keys) + nav.feed/groups.
+
+**Tiếp theo có thể**: reactions/comments trên posts, nhóm công khai có slug + QR, member claiming, feed trong home dashboard.

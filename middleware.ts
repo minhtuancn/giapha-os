@@ -12,6 +12,7 @@ const PUBLIC_ROUTES = [
   "/public",
   "/join",
   "/memorial",
+  "/groups",
   "/about",
   "/docs",
   "/families",

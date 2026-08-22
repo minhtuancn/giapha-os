@@ -12,11 +12,11 @@ export async function OPTIONS(request: Request) {
 }
 
 // GET /api/v1/groups/[id]/members — list group members (group members only)
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {
-    const { id } = await params;
+    const id = (await params).slug;
     const db = getDb(auth.familyId);
     const { data: group } = await db.from("groups").select("family_id").eq("id", id).maybeSingle();
     if (!group || !hasFamilyAccess(auth, (group as { family_id?: string }).family_id)) {
@@ -39,11 +39,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 // POST /api/v1/groups/[id]/members — join a group (family member)
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {
-    const { id } = await params;
+    const id = (await params).slug;
     const db = getDb(auth.familyId);
     const { data: group } = await db.from("groups").select("family_id").eq("id", id).maybeSingle();
     if (!group || !hasFamilyAccess(auth, (group as { family_id?: string }).family_id)) {
@@ -69,11 +69,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 }
 
 // DELETE /api/v1/groups/[id]/members — leave group (or owner removes another member)
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {
-    const { id } = await params;
+    const id = (await params).slug;
     const userId = request.nextUrl.searchParams.get("user_id") || auth.userId!;
     const db = getDb(auth.familyId);
     const { data: membership } = await db

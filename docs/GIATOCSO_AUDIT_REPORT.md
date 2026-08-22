@@ -267,3 +267,9 @@ Tất cả 10 milestone đã implement → test → commit → push → build �
 - **Post share**: nút Chia sẻ copy deep link /dashboard/feed?post=ID; feed highlight bài được trỏ tới.
 - **Feed search + phân trang**: API posts hỗ trợ q= (tìm nội dung) + before= (cursor) với hasMore/nextBefore; NewsFeed có ô tìm kiếm + nút Xem thêm.
 - **UI consistency**: nav phủ mọi dashboard route; bỏ metadata title hard-code; group page nhận slug từ server (không window.location trong render).
+
+## S12 — Social Polish: Notifications, Invites, Media, Moderation (2026-08-22) ✅ `e4ae549` deployed
+- **Reaction/comment notifications**: tác giả bài nhận NotificationBell khi có người react/comment (skip self-action).
+- **Group invite codes**: owner/admin tạo mã 8 ký tự; family member join bằng mã; UI input + generate.
+- **Post media**: upload secure JPEG/PNG/WebP (10MB, sharp rotate + resize 1600px, rate limit); composer chọn ảnh; PostCard hiển thị ảnh.
+- **Moderation**: report post + family admin hide/unhide; hidden post không hiện với non-admin.

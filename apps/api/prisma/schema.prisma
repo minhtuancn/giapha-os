@@ -941,6 +941,7 @@ model SocialGroup {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   family_id   String   @db.Uuid
   name        String
+  slug        String?
   description String?
   avatar_url  String?
   is_public   Boolean  @default(false)
@@ -976,6 +977,27 @@ model Post {
   @@index([family_id, created_at(sort: Desc)])
   @@index([group_id, created_at(sort: Desc)])
   @@map("posts")
+}
+model PostReaction {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  post_id       String   @db.Uuid
+  user_id       String   @db.Uuid
+  reaction_type String   @default("like") // like, love, laugh, sad, prayer
+  created_at    DateTime @default(now()) @db.Timestamptz
+
+  @@unique([post_id, user_id])
+  @@map("post_reactions")
+}
+
+model PostComment {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  post_id    String   @db.Uuid
+  author_id  String   @db.Uuid
+  content    String
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  @@index([post_id, created_at])
+  @@map("post_comments")
 }
 model SyncLog {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

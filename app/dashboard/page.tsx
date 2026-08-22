@@ -16,7 +16,7 @@ import {
 import { getTranslations } from "next-intl/server";
 import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
 import DailyFortuneCard from "@/components/DailyFortuneCard";
-import FamilyActivityFeed from "@/components/FamilyActivityFeed";
+import NewsFeed from "@/components/social/NewsFeed";
 import PlanBanner from "@/components/PlanBanner";
 import WeatherCard from "@/components/WeatherCard";
 import { getPlanTier } from "@/lib/plan";
@@ -331,11 +331,13 @@ export default async function PersonalHomePage() {
           <p className="mt-3 text-xs text-stone-400">{t("chooseFamilyHint")}</p>
         </section>
 
-        {/* Social activity feed across all families */}
+        {/* Social news feed across all families */}
         <section>
-          <FamilyActivityFeed
-            familyIds={families.map((f: any) => f.id)}
-            familyNames={Object.fromEntries(families.map((f: any) => [f.id, f.name]))}
+          <h2 className="text-sm font-bold uppercase tracking-widest text-stone-400 mb-3">
+            {t("activityFeed")}
+          </h2>
+          <NewsFeed
+            families={families.map((f: any) => ({ id: f.id, name: f.name }))}
           />
         </section>
 

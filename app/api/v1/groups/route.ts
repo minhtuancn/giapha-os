@@ -49,10 +49,11 @@ export async function POST(request: NextRequest) {
     const isPublic = body.is_public === true;
     if (!name) return errorResponse(request, "Name required", "VALIDATION_ERROR", 400);
     if (name.length > 80) return errorResponse(request, "Name too long", "VALIDATION_ERROR", 400);
+    const baseSlug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "nhom";
     const db = getDb(targetFamily);
     const { data, error } = await db
       .from("groups")
-      .insert([{ family_id: targetFamily, name, description, is_public: isPublic, created_by: auth.userId! }])
+      .insert([{ family_id: targetFamily, name, slug: baseSlug, description, is_public: isPublic, created_by: auth.userId! }])
       .select("*")
       .single();
     if (error) return errorResponse(request, "Failed to create group", "DB_ERROR", 500);

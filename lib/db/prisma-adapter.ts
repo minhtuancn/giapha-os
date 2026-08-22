@@ -54,6 +54,8 @@ const TABLE_TO_MODEL: Record<string, string> = {
   groups: "socialGroup",
   group_members: "groupMember",
   posts: "post",
+  post_reactions: "postReaction",
+  post_comments: "postComment",
   ocr_configs: "ocrConfig",
   password_reset_tokens: "passwordResetToken",
   person_details_private: "personDetailsPrivate",

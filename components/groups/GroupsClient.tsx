@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { UsersThree, Plus, Trash, ChatCircleDots } from "@phosphor-icons/react";
+import { UsersThree, Plus, Trash, ChatCircleDots, QrCode } from "@phosphor-icons/react";
+import PostCard from "@/components/social/PostCard";
 
 interface FamilyOption { id: string; name: string; slug: string }
 interface SocialGroup { id: string; name: string; description?: string | null; is_public: boolean; created_at: string; member_count?: number }
-interface Post { id: string; content: string; created_at: string; group_id?: string | null; author?: { full_name?: string } | null }
+interface Post { id: string; content: string; created_at: string; family_id: string; group_id?: string | null; author?: { full_name?: string } | null }
 
 interface GroupsClientProps { families: FamilyOption[] }
 
@@ -18,6 +19,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const [selectedFamily, setSelectedFamily] = useState<string>(families[0]?.id ?? "");
   const [groups, setGroups] = useState<SocialGroup[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<SocialGroup | null>(null);
+  const selectedFamilyName = families.find((f) => f.id === selectedFamily)?.name ?? "";
   const [posts, setPosts] = useState<Post[]>([]);
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState("");
@@ -107,17 +109,6 @@ export default function GroupsClient({ families }: GroupsClientProps) {
         void selectGroup(selectedGroup);
       }
     } catch { /* non-fatal */ }
-  };
-
-  const timeAgo = (iso: string) => {
-    const diff = Date.now() - new Date(iso).getTime();
-    const mins = Math.floor(diff / 60000);
-    if (mins < 1) return t("justNow");
-    if (mins < 60) return t("minutesAgo", { count: mins });
-    const hours = Math.floor(mins / 60);
-    if (hours < 24) return t("hoursAgo", { count: hours });
-    const days = Math.floor(hours / 24);
-    return t("daysAgo", { count: days });
   };
 
   return (
@@ -213,6 +204,12 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                 <h3 className="font-serif font-bold text-lg text-stone-800 dark:text-stone-100">{selectedGroup.name}</h3>
                 {selectedGroup.description && <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">{selectedGroup.description}</p>}
                 <p className="text-xs text-stone-400 mt-2">{t("memberCount", { count: selectedGroup.member_count ?? 0 })}</p>
+                <a
+                  href={`/groups/${encodeURIComponent((selectedGroup as unknown as { slug?: string }).slug ?? "")}`}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60"
+                >
+                  <QrCode weight="duotone" className="size-3.5" /> {t("groupPageLink")}
+                </a>
               </div>
               <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4">
                 <div className="flex gap-2">
@@ -235,10 +232,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
               {posts.length === 0 ? (
                 <p className="text-sm text-stone-400 text-center py-6">{t("noPosts")}</p>
               ) : posts.map((post) => (
-                <div key={post.id} className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4">
-                  <p className="text-sm text-stone-700 dark:text-stone-200 whitespace-pre-wrap break-words">{post.content}</p>
-                  <p className="text-[11px] text-stone-400 mt-2">{post.author?.full_name ?? t("unknownAuthor")} · {timeAgo(post.created_at)}</p>
-                </div>
+                <PostCard key={post.id} post={post} familyName={selectedFamilyName} onChanged={() => void selectGroup(selectedGroup)} />
               ))}
             </div>
           )}

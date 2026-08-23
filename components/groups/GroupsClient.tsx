@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -8,7 +9,7 @@ import PostCard from "@/components/social/PostCard";
 interface FamilyOption { id: string; name: string; slug: string }
 interface SocialGroup { id: string; name: string; slug?: string | null; invite_code?: string | null; description?: string | null; is_public: boolean; created_at: string; member_count?: number }
 interface Post { id: string; content: string; created_at: string; family_id: string; group_id?: string | null; author?: { full_name?: string } | null }
-interface GroupMember { id: string; role: string; user_id?: string; is_me?: boolean; user?: { id?: string } | null }
+interface GroupMember { id: string; role: string; user_id?: string; is_me?: boolean; display_name?: string | null; user?: { id?: string } | null }
 
 interface GroupsClientProps { families: FamilyOption[] }
 
@@ -31,6 +32,8 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const [error, setError] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [joinCode, setJoinCode] = useState("");
+  const [groupTab, setGroupTab] = useState<"posts" | "media">("posts");
+  const [media, setMedia] = useState<Array<{ id: string; image_url: string; content?: string }>>([]);
 
   const loadGroups = useCallback(async (familyId: string) => {
     setLoading(true);
@@ -89,7 +92,12 @@ export default function GroupsClient({ families }: GroupsClientProps) {
 
   const selectGroup = async (group: SocialGroup) => {
     setSelectedGroup(group);
+    setGroupTab("posts");
     void loadMembers(group.id);
+    void fetch("/api/v1/groups/" + encodeURIComponent(group.id) + "/media", { credentials: "include" })
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => { if (data) setMedia((data as { media: Array<{ id: string; image_url: string; content?: string }> }).media ?? []); })
+      .catch(() => undefined);
     try {
       const res = await fetch(`/api/v1/posts?family_id=${encodeURIComponent(selectedFamily)}&group_id=${encodeURIComponent(group.id)}&limit=50`, { credentials: "include" });
       if (res.ok) {
@@ -295,7 +303,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {members.map((m) => (
                       <span key={m.id} className="inline-flex items-center gap-1 rounded-full bg-stone-100 dark:bg-stone-700/50 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-stone-300">
-                        {m.role === "owner" ? "👑" : m.role === "admin" ? "🛡️" : "👤"} {m.user?.id ?? m.id.slice(0, 8)}
+                        {m.role === "owner" ? "👑" : m.role === "admin" ? "🛡️" : "👤"} {m.display_name ?? m.user?.id ?? m.id.slice(0, 8)}
                       </span>
                     ))}
                   </div>
@@ -333,7 +341,13 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                   </button>
                 </div>
               </div>
-              {posts.length === 0 ? (
+              <div className="flex gap-1 border-b border-stone-200 dark:border-stone-700 pb-2">
+                <button type="button" onClick={() => setGroupTab("posts")} className={groupTab === "posts" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500"}>{t("groupPostsTab")}</button>
+                <button type="button" onClick={() => setGroupTab("media")} className={groupTab === "media" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500"}>{t("groupMediaTab")}</button>
+              </div>
+              {groupTab === "media" ? (
+                media.length === 0 ? <p className="text-sm text-stone-400 text-center py-6">{t("noMedia")}</p> : <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{media.map((item) => <img key={item.id} src={item.image_url} alt={item.content || ""} loading="lazy" className="aspect-square w-full rounded-xl object-cover bg-stone-100 dark:bg-stone-700" />)}</div>
+              ) : posts.length === 0 ? (
                 <p className="text-sm text-stone-400 text-center py-6">{t("noPosts")}</p>
               ) : posts.map((post) => (
                 <PostCard key={post.id} post={post} familyName={selectedFamilyName} onChanged={() => void selectGroup(selectedGroup)} />

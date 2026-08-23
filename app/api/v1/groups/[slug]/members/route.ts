@@ -28,10 +28,28 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       .eq("group_id", id)
       .execute();
     if (error) return errorResponse(request, "Failed to fetch members", "DB_ERROR", 500);
-    const enriched = (members ?? []).map((m) => ({
-      ...m,
-      is_me: (m as { user_id?: string }).user_id === auth.userId!,
-    }));
+    // Resolve real member names via profiles.linked_person_id → persons.full_name.
+    const list = members ?? [];
+    const personIds = [...new Set(list
+      .map((m) => ((m as { user?: { linked_person_id?: string } | null }).user?.linked_person_id))
+      .filter(Boolean))] as string[];
+    let nameMap = new Map<string, string>();
+    if (personIds.length > 0) {
+      const { data: persons } = await db
+        .from("persons")
+        .select("id, full_name")
+        .in("id", personIds)
+        .execute();
+      nameMap = new Map((persons ?? []).map((p: { id: string; full_name: string }) => [p.id, p.full_name]));
+    }
+    const enriched = list.map((m) => {
+      const linked = (m as { user?: { linked_person_id?: string } | null }).user?.linked_person_id;
+      return {
+        ...m,
+        display_name: (linked && nameMap.get(linked)) || null,
+        is_me: (m as { user_id?: string }).user_id === auth.userId!,
+      };
+    });
     return Response.json({ members: enriched }, { status: 200, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);

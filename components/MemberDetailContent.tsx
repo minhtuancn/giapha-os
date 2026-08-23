@@ -626,6 +626,7 @@ export default function MemberDetailContent({
                 url={`/dashboard/members/${person.id}`}
                 name={`${person.full_name} — hồ sơ gia phả`}
                 privateLink
+                collapsible
               />
             </motion.div>
             <motion.div variants={itemVariants}>

@@ -504,10 +504,10 @@ describe("PrismaAdapter", () => {
 
     await adapter.from("persons").select("*").order("created_at", { ascending: false }).execute();
 
-    // snake_case DB columns are translated to camelCase Prisma fields
+    // Person keeps plain snake_case columns (no @map), so created_at stays as-is.
     expect(mockPerson.findMany).toHaveBeenCalledWith({
       where: {},
-      orderBy: { createdAt: "desc" },
+      orderBy: { created_at: "desc" },
     });
   });
 

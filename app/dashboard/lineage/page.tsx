@@ -13,7 +13,7 @@ export default function LineagePage() {
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
   const [relationships, setRelationships] = useState<any[]>([]);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -21,13 +21,7 @@ export default function LineagePage() {
         setLoading(true);
         setError(null);
 
-        // Check admin status
-        const meRes = await apiClient.get("/api/v1/auth/me");
-        const userRole = (meRes.data as any)?.user?.role;
-        if (userRole !== "admin") {
-          setError(t("adminRequired"));
-          return;
-        }
+        // Editors and admins may manage lineage ordering; backend enforces family access.
         setIsAdmin(true);
 
         // Fetch persons and relationships
@@ -91,10 +85,6 @@ export default function LineagePage() {
         </div>
       </main>
     );
-  }
-
-  if (!isAdmin) {
-    return null;
   }
 
   return (

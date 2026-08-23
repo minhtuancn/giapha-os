@@ -38,6 +38,27 @@ export async function POST(request: NextRequest) {
       .insert([{ group_id: groupId, user_id: auth.userId!, role: "member" }])
       .execute();
     if (error) return errorResponse(request, "Failed to join group", "DB_ERROR", 500);
+    // Notify the group owner that a new member joined via invite code.
+    void (async () => {
+      try {
+        const { data: ownerRows } = await db
+          .from("group_members")
+          .select("user_id")
+          .eq("group_id", groupId)
+          .eq("role", "owner")
+          .execute();
+        for (const o of ownerRows ?? []) {
+          if ((o as { user_id: string }).user_id === auth.userId!) continue;
+          await db.from("notifications").insert([{
+            user_id: (o as { user_id: string }).user_id,
+            title: "Thành viên mới trong nhóm",
+            body: `Có thành viên vừa tham gia nhóm ${(group as { name: string }).name} qua mã mời.`,
+            type: "group",
+            link: "/dashboard/groups",
+          }]).execute();
+        }
+      } catch { /* non-fatal */ }
+    })();
     return Response.json({ ok: true, name: (group as { name: string }).name }, { status: 201, headers: getCorsHeaders(request, "POST, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);

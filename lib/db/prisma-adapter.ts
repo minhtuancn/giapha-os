@@ -142,6 +142,7 @@ const PLAIN_FIELDS = new Set([
   'birth_order', 'display_order', 'sort_order', 'setting_key', 'setting_value',
   'member_id', 'grave_id', 'photo_id', 'family_id', 'user_id', 'author_id',
   'group_id', 'name', 'description', 'content', 'role', 'created_by',
+  'created_at', 'updated_at', 'sent_at', 'scheduled_date', 'deleted_at',
 ]);
 function toCamelField(column: string): string {
   if (!column.includes('_')) return column;

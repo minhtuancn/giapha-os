@@ -12,6 +12,8 @@ interface ShareCardProps {
   name: string;
   /** When true, the card warns that the link is private (auth required). */
   privateLink?: boolean;
+  /** Show a compact "Share" button that reveals the QR on click. */
+  collapsible?: boolean;
 }
 
 /**
@@ -19,11 +21,12 @@ interface ShareCardProps {
  * Privacy: if privateLink is true, the QR encodes a private URL that still
  * requires the viewer to be logged in with access — QR never bypasses auth.
  */
-export default function ShareCard({ url, name, privateLink = false }: ShareCardProps) {
+export default function ShareCard({ url, name, privateLink = false, collapsible = false }: ShareCardProps) {
   const t = useTranslations("share");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [revealed, setRevealed] = useState(!collapsible);
 
   const absoluteUrl =
     url.startsWith("http") ? url : `${typeof window !== "undefined" ? window.location.origin : ""}${url}`;
@@ -58,11 +61,30 @@ export default function ShareCard({ url, name, privateLink = false }: ShareCardP
     }
   };
 
+  if (collapsible && !revealed) {
+    return (
+      <button
+        type="button"
+        onClick={() => setRevealed(true)}
+        className="w-full rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-3 shadow-sm flex items-center justify-center gap-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors"
+      >
+        <LinkSimple weight="duotone" className="size-4" /> {t("title")} — {name}
+      </button>
+    );
+  }
+
   return (
     <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4 shadow-sm">
-      <p className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3 flex items-center gap-2">
-        <LinkSimple weight="duotone" className="size-4 text-teal-500" /> {t("title")}
-      </p>
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-xs font-bold uppercase tracking-widest text-stone-400 flex items-center gap-2">
+          <LinkSimple weight="duotone" className="size-4 text-teal-500" /> {t("title")}
+        </p>
+        {collapsible && (
+          <button type="button" onClick={() => setRevealed(false)} className="text-[11px] font-medium text-stone-400 hover:text-stone-600 dark:hover:text-stone-300">
+            ✕
+          </button>
+        )}
+      </div>
       <div className="flex items-center gap-4">
         <canvas ref={canvasRef} className="rounded-xl shadow-sm border border-stone-100 dark:border-stone-700 shrink-0" />
         <div className="min-w-0 flex-1 space-y-2">

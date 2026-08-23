@@ -273,3 +273,12 @@ Tất cả 10 milestone đã implement → test → commit → push → build �
 - **Group invite codes**: owner/admin tạo mã 8 ký tự; family member join bằng mã; UI input + generate.
 - **Post media**: upload secure JPEG/PNG/WebP (10MB, sharp rotate + resize 1600px, rate limit); composer chọn ảnh; PostCard hiển thị ảnh.
 - **Moderation**: report post + family admin hide/unhide; hidden post không hiện với non-admin.
+
+## S13 — Moderation UI, Real Names, Invites, Group Gallery, Menu Completion (2026-08-23) ✅ `5921762` deployed
+- **Moderation UI** `/dashboard/moderation` (admin-only nav): lọc theo trạng thái (open/resolved/dismissed/all), Resolve/Dismiss từng report; API `/api/v1/moderation/reports` GET/PATCH.
+- **Tên thật group members**: members API join profiles→persons qua linked_person_id, hiển thị display_name thay vì ID rút gọn.
+- **Notification mời nhóm**: khi member join bằng invite code, group owner nhận NotificationBell 'Thành viên mới trong nhóm'.
+- **Group media gallery**: tab 'Thư viện ảnh' trong group detail — grid ảnh từ posts (API /api/v1/groups/[slug]/media).
+- **Menu hoàn thiện 7 trang thiếu**: /dashboard/tree, couples, graves, announcements, branches, families, invitations — mỗi trang là index điều hướng đúng sang gia phả tương ứng.
+- **Fix stats/lineage**: PLAIN_FIELDS bổ sung created_at/updated_at... (sửa lỗi Prisma orderBy createdAt trên Person snake_case — nguyên nhân 'Failed to fetch persons'); lineage bỏ guard admin-only client (editor dùng được).
+- Member ShareCard chuyển sang collapsible: nút Chia sẻ gọn, QR chỉ hiện sau khi bấm.

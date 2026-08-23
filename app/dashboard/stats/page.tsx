@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
-import FamilyBookExport from "@/components/FamilyBookExport";
 import FamilyStats from "@/components/FamilyStats";
 import FamilyPdfExportWizard from "@/components/FamilyPdfExportWizard";
 
@@ -103,11 +102,9 @@ export default function StatsPage() {
             Tổng quan số liệu về các thành viên trong dòng họ
           </p>
         </div>
-        <FamilyBookExport
-          persons={persons}
-          relationships={relationships}
-          familyName={familyName}
-        />
+        <div className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 px-3 py-2 shadow-sm">
+          <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{familyName}</span>
+        </div>
       </div>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 space-y-6">

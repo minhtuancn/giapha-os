@@ -86,6 +86,25 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 }
 
+// PATCH /api/v1/groups/[id]/members — owner/admin changes a member role
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  try {
+    const id = (await params).slug; const body = await request.json();
+    const userId = (body.user_id || "").toString(); const role = (body.role || "").toString();
+    if (!userId || !["admin", "member"].includes(role)) return errorResponse(request, "user_id and valid role required", "VALIDATION_ERROR", 400);
+    const db = getDb(auth.familyId);
+    const { data: mine } = await db.from("group_members").select("role").eq("group_id", id).eq("user_id", auth.userId!).maybeSingle();
+    const myRole = (mine as { role?: string } | null)?.role ?? "";
+    if (myRole !== "owner" && myRole !== "admin" && auth.profileRole !== "admin") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+    const { data: target } = await db.from("group_members").select("role").eq("group_id", id).eq("user_id", userId).maybeSingle();
+    if (!target || (target as { role?: string }).role === "owner") return errorResponse(request, "Cannot change owner", "FORBIDDEN", 403);
+    const { data, error } = await db.from("group_members").update({ role }).eq("group_id", id).eq("user_id", userId).select("*").single();
+    if (error) return errorResponse(request, "Failed to update role", "DB_ERROR", 500);
+    return Response.json({ member: data }, { status: 200, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
+  } catch { return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500); }
+}
 // DELETE /api/v1/groups/[id]/members — leave group (or owner removes another member)
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const auth = await verifyAuth(request);

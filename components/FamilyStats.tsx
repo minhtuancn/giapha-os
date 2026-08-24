@@ -140,9 +140,85 @@ export default function FamilyStats({
   const ts = useTranslations("stats");
   const [yearMode, setYearMode] = useState<"year" | "decade">("year");
   const [selectedBranch, setSelectedBranch] = useState<string>("all");
+  const [selectedRoot, setSelectedRoot] = useState<string>("all");
   const [activeTab, setActiveTab] = useState<"overview" | "analysis">("overview");
 
-  const scopePersons = useMemo(() => selectedBranch === "all" ? persons : persons.filter((p) => p.branch_id === selectedBranch), [persons, selectedBranch]);
+  // Parent → children edges (biological/adopted/parent_child) used to scope
+  // stats to a selected root ancestor and to order people by generation.
+  const parentChildren = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const rel of relationships) {
+      if (
+        (rel.type === "biological_child" || rel.type === "adopted_child" || rel.type === "parent_child") &&
+        rel.person_a &&
+        rel.person_b
+      ) {
+        const arr = map.get(rel.person_a) ?? [];
+        arr.push(rel.person_b);
+        map.set(rel.person_a, arr);
+      }
+    }
+    return map;
+  }, [relationships]);
+
+  // Generation depth per person (BFS from the roots) — used to sort the
+  // root-person picker by đời and to present members in generation order.
+  const personGenDepth = useMemo(() => {
+    const depth = new Map<string, number>();
+    const personIds = new Set(persons.map((p) => p.id));
+    const hasParent = new Set(
+      relationships
+        .filter(
+          (r) =>
+            r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
+        )
+        .map((r) => r.person_b),
+    );
+    const roots = persons.filter((p) => !hasParent.has(p.id)).map((p) => p.id);
+    const stack: Array<[string, number]> = roots.map((id) => [id, 1]);
+    while (stack.length > 0) {
+      const [id, d] = stack.pop()!;
+      if (!personIds.has(id)) continue;
+      if ((depth.get(id) ?? 0) >= d) continue;
+      depth.set(id, d);
+      for (const child of parentChildren.get(id) ?? []) {
+        if (personIds.has(child)) stack.push([child, d + 1]);
+      }
+    }
+    return depth;
+  }, [persons, relationships, parentChildren]);
+
+  // Persons sorted by generation (đời) then birth year for the picker.
+  const rootOptions = useMemo(() => {
+    return [...persons]
+      .map((p) => ({ ...p, depth: personGenDepth.get(p.id) ?? 0 }))
+      .sort(
+        (a, b) =>
+          a.depth - b.depth ||
+          (a.birth_year ?? 9999) - (b.birth_year ?? 9999) ||
+          a.full_name.localeCompare(b.full_name),
+      );
+  }, [persons, personGenDepth]);
+
+  // Descendant ids of the selected root (BFS) — null when "all".
+  const rootSubtreeIds = useMemo(() => {
+    if (selectedRoot === "all") return null;
+    const ids = new Set<string>();
+    const stack = [selectedRoot];
+    while (stack.length > 0) {
+      const id = stack.pop()!;
+      if (ids.has(id)) continue;
+      ids.add(id);
+      for (const child of parentChildren.get(id) ?? []) stack.push(child);
+    }
+    return ids;
+  }, [selectedRoot, parentChildren]);
+
+  const scopePersons = useMemo(() => {
+    let list = selectedBranch === "all" ? persons : persons.filter((p) => p.branch_id === selectedBranch);
+    if (rootSubtreeIds) list = list.filter((p) => rootSubtreeIds.has(p.id));
+    return list;
+  }, [persons, selectedBranch, rootSubtreeIds]);
 
   const stats = useMemo(() => {
     const total = scopePersons.length;
@@ -211,31 +287,55 @@ export default function FamilyStats({
       });
     const coupleCount = coupleSet.size;
 
-    // Unmarried adults (never had a spouse relationship) — the
-    // "không lấy vợ/lấy chồng" people. Children are excluded (under 18).
+    // Unmarried adults — living people in family-building age (18–49) who
+    // never had a spouse relationship (chưa xây dựng gia đình).
     const nowYear = new Date().getFullYear();
-    const unmarriedAdults = scopePersons.filter(
-      (p) =>
-        !marriedIds.has(p.id) &&
-        !p.is_deceased &&
-        (p.birth_year ? nowYear - p.birth_year >= 18 : true),
-    );
-
-    // Chi tiết độ tuổi: trẻ em, thiếu niên, thanh niên, người trong độ tuổi
-    // xây dựng gia đình chưa lập gia đình, người cao tuổi.
     const ageOf = (p: { birth_year?: number | null }) =>
       p.birth_year ? nowYear - p.birth_year : null;
-    const children0_10 = scopePersons.filter((p) => { const a = ageOf(p); return a !== null && a >= 0 && a <= 10; }).length;
-    const teens11_17 = scopePersons.filter((p) => { const a = ageOf(p); return a !== null && a >= 11 && a <= 17; }).length;
-    const youth18_30 = scopePersons.filter((p) => { const a = ageOf(p); return a !== null && a >= 18 && a <= 30; }).length;
-    // 18–40 chưa lập gia đình (độ tuổi xây dựng gia đình nhưng chưa cưới)
+    const unmarriedAdults = scopePersons.filter((p) => {
+      const a = ageOf(p);
+      return (
+        !marriedIds.has(p.id) &&
+        !p.is_deceased &&
+        a !== null &&
+        a >= 18 &&
+        a <= 49
+      );
+    });
+
+    // Lonely people (cô đơn): living, over 40, never married and childless.
+    const parentPersonIds = new Set(
+      relationships
+        .filter(
+          (r) =>
+            r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
+        )
+        .map((r) => r.person_a),
+    );
+    const lonelyOver40 = scopePersons.filter((p) => {
+      const a = ageOf(p);
+      return (
+        !p.is_deceased &&
+        a !== null &&
+        a > 40 &&
+        !marriedIds.has(p.id) &&
+        !parentPersonIds.has(p.id)
+      );
+    });
+
+    // Chi tiết độ tuổi (chỉ tính người còn sống): trẻ em, thiếu niên, thanh
+    // niên, người trong độ tuổi xây dựng gia đình chưa lập gia đình, người cao tuổi.
+    const children0_10 = scopePersons.filter((p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 0 && a <= 10; }).length;
+    const teens11_17 = scopePersons.filter((p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 11 && a <= 17; }).length;
+    const youth18_30 = scopePersons.filter((p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 18 && a <= 30; }).length;
+    // 18–49 chưa lập gia đình (độ tuổi xây dựng gia đình nhưng chưa cưới)
     const unmarried18_30 = scopePersons.filter(
-      (p) => { const a = ageOf(p); return a !== null && a >= 18 && a <= 30 && !marriedIds.has(p.id); },
+      (p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 18 && a <= 30 && !marriedIds.has(p.id); },
     ).length;
     const unmarried31_40 = scopePersons.filter(
-      (p) => { const a = ageOf(p); return a !== null && a >= 31 && a <= 40 && !marriedIds.has(p.id); },
+      (p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 31 && a <= 40 && !marriedIds.has(p.id); },
     ).length;
-    const elderlyOver70 = scopePersons.filter((p) => { const a = ageOf(p); return a !== null && a > 70; }).length;
+    const elderlyOver70 = scopePersons.filter((p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a > 70; }).length;
 
     // Polygamy: people with 2+ spouses
     const polygamyCount = Array.from(spouseCountMap.values()).filter((c) => c >= 2).length;
@@ -466,6 +566,7 @@ export default function FamilyStats({
       coupleCount,
       coupleList,
       unmarriedAdults,
+      lonelyOver40,
       children0_10,
       teens11_17,
       youth18_30,
@@ -640,6 +741,22 @@ export default function FamilyStats({
             <button type="button" onClick={() => setSelectedBranch("all")} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${selectedBranch === "all" ? "bg-teal-600 text-white" : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-teal-50"}`}>{ts("allBranches")}</button>
             {branches.map((b) => (<button key={b.id} type="button" onClick={() => setSelectedBranch(b.id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${selectedBranch === b.id ? "bg-teal-600 text-white" : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-teal-50"}`}>{b.name}</button>))}
           </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 dark:border-stone-700 pt-3">
+          <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{ts("rootScope")}</span>
+          <select
+            value={selectedRoot}
+            onChange={(e) => setSelectedRoot(e.target.value)}
+            className="rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm font-medium text-stone-700 dark:text-stone-200 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+          >
+            <option value="all">{ts("allRoots")}</option>
+            {rootOptions.map((p) => (
+              <option key={p.id} value={p.id}>
+                {ts("generation", { gen: p.depth || 1 })} · {p.full_name}
+                {p.birth_year ? ` (${p.birth_year})` : ""}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="mt-3 flex gap-1 border-t border-stone-100 dark:border-stone-700 pt-3">
           <button type="button" onClick={() => setActiveTab("overview")} className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${activeTab === "overview" ? "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "text-stone-500 dark:text-stone-400 hover:text-teal-700"}`}>{ts("tabOverview")}</button>
@@ -1112,7 +1229,7 @@ export default function FamilyStats({
           <Heart weight="duotone" className="size-4 text-red-500" />
           {ts("familyStats")}
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-red-50/60 dark:bg-red-900/20 rounded-xl p-4 border border-red-100 dark:border-red-800/40">
             <p className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wide mb-1">
               {ts("coupleCount")}
@@ -1135,10 +1252,21 @@ export default function FamilyStats({
               {ts("unmarriedAdultsNote")}
             </p>
           </div>
+          <div className="bg-violet-50/60 dark:bg-violet-900/20 rounded-xl p-4 border border-violet-100 dark:border-violet-800/40">
+            <p className="text-xs font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-1">
+              {ts("lonelyPeople")}
+            </p>
+            <p className="text-3xl font-bold text-violet-700 dark:text-violet-300">
+              {stats.lonelyOver40.length}
+            </p>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+              {ts("lonelyPeopleNote")}
+            </p>
+          </div>
         </div>
         {stats.unmarriedAdults.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
-            {stats.unmarriedAdults.slice(0, 24).map((p) => (
+            {[...stats.unmarriedAdults].sort((a, b) => (personGenDepth.get(a.id) ?? 99) - (personGenDepth.get(b.id) ?? 99) || (a.birth_year ?? 9999) - (b.birth_year ?? 9999)).slice(0, 24).map((p) => (
               <span
                 key={p.id}
                 title={p.full_name}
@@ -1158,6 +1286,35 @@ export default function FamilyStats({
                 +{stats.unmarriedAdults.length - 24}...
               </span>
             )}
+          </div>
+        )}
+        {stats.lonelyOver40.length > 0 && (
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-2">
+              {ts("lonelyPeopleList")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {[...stats.lonelyOver40].sort((a, b) => (personGenDepth.get(a.id) ?? 99) - (personGenDepth.get(b.id) ?? 99) || (a.birth_year ?? 9999) - (b.birth_year ?? 9999)).slice(0, 24).map((p) => (
+                <span
+                  key={p.id}
+                  title={p.full_name}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-50/80 dark:bg-violet-900/30 border border-violet-200/60 dark:border-violet-700/50 text-xs font-medium text-violet-700 dark:text-violet-300"
+                >
+                  <span
+                    className={`size-2 rounded-full ${
+                      p.gender === "male" ? "bg-emerald-400" : p.gender === "female" ? "bg-rose-400" : "bg-stone-400"
+                    }`}
+                  />
+                  <span className="max-w-[120px] truncate">{p.full_name}</span>
+                  {p.birth_year && <span className="text-stone-400">({p.birth_year})</span>}
+                </span>
+              ))}
+              {stats.lonelyOver40.length > 24 && (
+                <span className="text-xs text-stone-400 self-center">
+                  +{stats.lonelyOver40.length - 24}...
+                </span>
+              )}
+            </div>
           </div>
         )}
       </motion.div>
@@ -1188,6 +1345,7 @@ export default function FamilyStats({
               <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-1 leading-tight">{item.label}</p>
             </div>
           ))}
+          <p className="text-xs text-stone-400 mt-3 italic">* {ts("ageDetailNote")}</p>
         </div>
       </motion.div>
 

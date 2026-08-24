@@ -82,11 +82,11 @@ describe("HeaderMenu extended controls", () => {
     expect(screen.getByTestId("language-switcher")).toBeInTheDocument();
   });
 
-  it("renders FamilySelector on mobile (sm:hidden)", () => {
+  it("keeps the panel personal-only: no family selector, no nav sections", () => {
     const onOpenAiChat = jest.fn();
     render(<HeaderMenu onOpenAiChat={onOpenAiChat} />);
     fireEvent.click(screen.getByLabelText(/Account/i));
-    expect(screen.getByTestId("family-selector")).toBeInTheDocument();
+    expect(screen.queryByTestId("family-selector")).not.toBeInTheDocument();
   });
 
   it("has a divider before quick controls", () => {

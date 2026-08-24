@@ -3,18 +3,15 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { CaretDown, Moon, Sun, Robot } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import LogoutButton from "./LogoutButton";
 import { useUser } from "./UserProvider";
 import { useTheme } from "./ThemeProvider";
 import LanguageSwitcher from "./LanguageSwitcher";
-import FamilySelector from "./FamilySelector";
-import { NAV_SECTIONS } from "./navConfig";
 
 export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void }) {
-  const { user, isAdmin } = useUser();
+  const { user } = useUser();
   const { theme, toggle } = useTheme();
   const t = useTranslations();
   const dashboardT = useTranslations("dashboardWorkflow");
@@ -124,44 +121,6 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
               </p>
             </div>
 
-            <div className="px-2 py-2 border-b border-stone-100 dark:border-stone-700 sm:hidden">
-              <div className="px-2 py-1 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1">
-                {t("nav.families")}
-              </div>
-              <FamilySelector />
-            </div>
-
-            <div className="py-1">
-              {NAV_SECTIONS.map((section) => {
-                const visible = section.items.filter(
-                  (item) => !item.adminOnly || isAdmin,
-                );
-                if (visible.length === 0) return null;
-                return (
-                  <div key={section.labelKey} className="mb-1">
-                    <p className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
-                      {t(section.labelKey)}
-                    </p>
-                    {visible.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => closeMenu()}
-                          role="menuitem"
-                          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-stone-700 transition-colors"
-                        >
-                          <Icon weight="duotone" className="size-4 text-stone-400 shrink-0" />
-                          <span className="truncate">{t(item.labelKey)}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
-
             <div className="border-t border-stone-100 dark:border-stone-700 my-1" data-testid="divider" />
             <div className="px-2 py-1">
               <button
@@ -169,7 +128,7 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
                 role="menuitem"
                 onClick={toggle}
                 aria-label={theme === "dark" ? t("common.lightMode") : t("common.darkMode")}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
+                className="flex w-full items-center gap-2 rounded-lg border border-stone-200/70 bg-stone-50 px-2 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
               >
                 {theme === "dark" ? <Sun weight="duotone" className="size-4" /> : <Moon weight="duotone" className="size-4" />}
                 {theme === "dark" ? t("common.lightMode") : t("common.darkMode")}

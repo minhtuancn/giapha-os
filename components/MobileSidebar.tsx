@@ -18,9 +18,11 @@ import { Robot, Sun, Moon } from "@phosphor-icons/react";
 interface MobileSidebarProps {
   /** Called when the user opens the AI assistant chat from the sidebar. */
   onOpenAiChat: () => void;
+  /** Hide hamburger trigger when BottomNav owns menu access. */
+  hideTrigger?: boolean;
 }
 
-export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
+export default function MobileSidebar({ onOpenAiChat, hideTrigger = false }: MobileSidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const t = useTranslations();
@@ -84,7 +86,7 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-stone-300 dark:hover:bg-stone-800 lg:hidden"
+        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-stone-300 dark:hover:bg-stone-800 lg:hidden ${hideTrigger ? "hidden" : ""}`}
         aria-label={t("common.menu")}
         aria-controls={menuId}
         aria-expanded={isOpen}

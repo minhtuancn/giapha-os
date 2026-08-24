@@ -71,8 +71,10 @@ export default function TopNav({ user, hideLogoOnDesktop = false }: TopNavProps)
                 <AdvancedSearch />
                 <SuperAdminButton label={tWorkflow("headerMenu.superAdmin")} />
               </div>
-              <NotificationBell />
-              <MobileSidebar onOpenAiChat={() => setAiChatOpen(true)} />
+              <div className="hidden lg:block">
+                <NotificationBell />
+              </div>
+              <MobileSidebar hideTrigger onOpenAiChat={() => setAiChatOpen(true)} />
               <HeaderMenu onOpenAiChat={() => setAiChatOpen(true)} />
             </>
           ) : (

@@ -2933,18 +2933,19 @@
     "tryAnotherName": "请尝试其他名字"
   },
   "personalHome": {
-    "title": "个人主页",
-    "greeting": "欢迎回来",
-    "myFamilies": "我的家谱",
-    "defaultBadge": "默认",
-    "setDefault": "设为默认",
-    "openFamily": "进入家谱",
-    "noFamilies": "您还没有加入任何家谱",
+    "activityFeed": "社区动态",
+    "chooseFamilyHint": "选择默认家谱 — 下方动态将随您的选择显示。",
     "createFamily": "创建新家谱",
+    "defaultBadge": "默认",
+    "defaultFamilyFeed": "您的默认家谱",
+    "greeting": "欢迎回来",
     "joinFamily": "使用邀请码加入",
     "memberCount": "{count} 位成员",
-    "defaultFamilyFeed": "您的默认家谱",
-    "chooseFamilyHint": "选择默认家谱 — 下方动态将随您的选择显示。"
+    "myFamilies": "我的家谱",
+    "noFamilies": "您还没有加入任何家谱",
+    "openFamily": "进入家谱",
+    "setDefault": "设为默认",
+    "title": "个人主页"
   },
   "preferences": {
     "allBranches": "— 查看所有支系 —",

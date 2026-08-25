@@ -2933,18 +2933,19 @@
     "tryAnotherName": "Thử tìm với tên khác"
   },
   "personalHome": {
-    "title": "Trang cá nhân",
-    "greeting": "Chào mừng trở lại",
-    "myFamilies": "Gia phả của tôi",
-    "defaultBadge": "Mặc định",
-    "setDefault": "Đặt mặc định",
-    "openFamily": "Vào gia phả",
-    "noFamilies": "Bạn chưa tham gia gia phả nào",
+    "activityFeed": "Bảng tin cộng đồng",
+    "chooseFamilyHint": "Chọn gia phả mặc định — feed dưới đây sẽ hiển thị theo gia phả bạn chọn.",
     "createFamily": "Tạo gia phả mới",
+    "defaultBadge": "Mặc định",
+    "defaultFamilyFeed": "Gia phả mặc định của bạn",
+    "greeting": "Chào mừng trở lại",
     "joinFamily": "Tham gia bằng mã mời",
     "memberCount": "{count} thành viên",
-    "defaultFamilyFeed": "Gia phả mặc định của bạn",
-    "chooseFamilyHint": "Chọn gia phả mặc định — feed dưới đây sẽ hiển thị theo gia phả bạn chọn."
+    "myFamilies": "Gia phả của tôi",
+    "noFamilies": "Bạn chưa tham gia gia phả nào",
+    "openFamily": "Vào gia phả",
+    "setDefault": "Đặt mặc định",
+    "title": "Trang cá nhân"
   },
   "preferences": {
     "allBranches": "— Xem tất cả chi —",

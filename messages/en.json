@@ -2933,18 +2933,19 @@
     "tryAnotherName": "Try a different name"
   },
   "personalHome": {
-    "title": "Personal page",
-    "greeting": "Welcome back",
-    "myFamilies": "My family trees",
-    "defaultBadge": "Default",
-    "setDefault": "Set as default",
-    "openFamily": "Open family",
-    "noFamilies": "You are not part of any family yet",
+    "activityFeed": "Community feed",
+    "chooseFamilyHint": "Pick a default family — the feed below follows your selection.",
     "createFamily": "Create a new family",
+    "defaultBadge": "Default",
+    "defaultFamilyFeed": "Your default family",
+    "greeting": "Welcome back",
     "joinFamily": "Join with an invite code",
     "memberCount": "{count} members",
-    "defaultFamilyFeed": "Your default family",
-    "chooseFamilyHint": "Pick a default family — the feed below follows your selection."
+    "myFamilies": "My family trees",
+    "noFamilies": "You are not part of any family yet",
+    "openFamily": "Open family",
+    "setDefault": "Set as default",
+    "title": "Personal page"
   },
   "preferences": {
     "allBranches": "— View all branches —",

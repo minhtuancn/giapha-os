@@ -26,7 +26,7 @@ export default function AppShellInner({ user, children }: { user: any; children:
         <DesktopSidebar />
         <div className="flex-1 min-w-0 flex flex-col">
           <TopNav user={user} hideLogoOnDesktop={true} />
-          <main className="flex-1 flex flex-col relative w-full pb-20 lg:pb-0">
+          <main className="relative flex w-full min-h-0 flex-1 flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
             {children}
           </main>
         </div>

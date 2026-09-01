@@ -2136,6 +2136,7 @@
     "dragOrClick": "拖拽照片到此处或点击选择",
     "empty": "暂无照片",
     "filesSelected": "已选择 {count} 个文件",
+    "familyRequired": "请在顶部栏选择家谱后查看和添加照片。",
     "newAlbumPlaceholder": "新相册名称（例如：家族活动、活动、起源...）",
     "nextImage": "下一张图片",
     "noAlbum": "未分类",

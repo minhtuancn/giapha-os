@@ -2136,6 +2136,7 @@
     "dragOrClick": "Drag photos here or click to select",
     "empty": "No photos yet",
     "filesSelected": "{count} file(s) selected",
+    "familyRequired": "Choose a family in the top bar to view and add photos.",
     "newAlbumPlaceholder": "New album name (e.g. Clan activities, Events, Origins...)",
     "nextImage": "Next image",
     "noAlbum": "Uncategorized",

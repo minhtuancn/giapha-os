@@ -34,7 +34,7 @@ jest.mock("@/lib/db", () => ({
   getDb: () => mockDb,
 }));
 
-import { middleware as proxy, roleRedirect, verifyLocalToken } from "@/middleware";
+import { proxy, roleRedirect, verifyLocalToken } from "@/proxy";
 
 const ADMIN_ROUTES = ["/dashboard/users", "/dashboard/settings/bots"];
 const EDITOR_ROUTES = [

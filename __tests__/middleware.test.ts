@@ -32,7 +32,7 @@ jest.mock("@/lib/redis/client", () => ({
   closeRedis: jest.fn(),
 }));
 
-import { middleware as proxy, roleRedirect, verifyLocalToken } from "@/middleware";
+import { proxy, roleRedirect, verifyLocalToken } from "@/proxy";
 import type { UserRole } from "@/types";
 
 function makeRequest(

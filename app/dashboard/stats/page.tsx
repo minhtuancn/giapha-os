@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import FamilyStats from "@/components/FamilyStats";
 import FamilyPdfExportWizard from "@/components/FamilyPdfExportWizard";
+import { useTranslations } from "next-intl";
 
 export default function StatsPage() {
+  const t = useTranslations("stats");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
   const [relationships, setRelationships] = useState<any[]>([]);
   const [branches, setBranches] = useState<any[]>([]);
-  const [familyName, setFamilyName] = useState("Gia Phả Dòng Họ");
+  const [familyName, setFamilyName] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -35,7 +37,7 @@ export default function StatsPage() {
 
         const personsList = (personsRes.data as any)?.persons || [];
         const relsList = (relsRes.data as any)?.relationships || [];
-        const familyNameValue = (settingsRes.data as any)?.setting_value ?? "Gia Phả Dòng Họ";
+        const familyNameValue = (settingsRes.data as any)?.setting_value ?? "";
         const branchesList = (branchesRes.data as any)?.branches || [];
 
         setPersons(personsList);
@@ -44,28 +46,26 @@ export default function StatsPage() {
         setFamilyName(familyNameValue);
       } catch (err) {
         console.error("Error fetching stats data:", err);
-        setError((err as Error).message || "Failed to load statistics");
+        setError((err as Error).message || t("loadFailed"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, []);
+  }, [t]);
 
   if (loading) {
     return (
       <div className="flex-1 w-full relative flex flex-col pb-12">
         <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-          <h1 className="title">Thống kê gia phả</h1>
-          <p className="text-stone-500 mt-1 text-sm">
-            Tổng quan số liệu về các thành viên trong dòng họ
-          </p>
+          <h1 className="title">{t("title")}</h1>
+          <p className="mt-1 text-sm text-stone-500">{t("description")}</p>
         </div>
         <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex items-center justify-center">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-            <p className="text-sm text-stone-500 mt-3">Đang tải thống kê...</p>
+            <p className="mt-3 text-sm text-stone-500">{t("loading")}</p>
           </div>
         </main>
       </div>
@@ -76,7 +76,7 @@ export default function StatsPage() {
     return (
       <div className="flex-1 w-full relative flex flex-col pb-12">
         <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-          <h1 className="title">Thống kê gia phả</h1>
+          <h1 className="title">{t("title")}</h1>
         </div>
         <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -85,7 +85,7 @@ export default function StatsPage() {
               onClick={() => window.location.reload()}
               className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
             >
-              Thử lại
+              {t("retry")}
             </button>
           </div>
         </main>
@@ -97,10 +97,8 @@ export default function StatsPage() {
     <div className="flex-1 w-full relative flex flex-col pb-12">
       <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="title">Thống kê gia phả</h1>
-          <p className="text-stone-500 mt-1 text-sm">
-            Tổng quan số liệu về các thành viên trong dòng họ
-          </p>
+          <h1 className="title">{t("title")}</h1>
+          <p className="mt-1 text-sm text-stone-500">{t("description")}</p>
         </div>
         <div className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 px-3 py-2 shadow-sm">
           <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{familyName}</span>

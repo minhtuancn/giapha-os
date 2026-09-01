@@ -2868,6 +2868,7 @@
     "members": "Members",
     "membersDesc": "Manage members in the family tree",
     "moderation": "Moderation",
+    "overview": "Overview",
     "settings": "Settings",
     "settingsDesc": "Bots, notifications, access rights",
     "stats": "Statistics",

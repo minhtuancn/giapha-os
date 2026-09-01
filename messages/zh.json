@@ -2868,6 +2868,7 @@
     "members": "族员",
     "membersDesc": "管理家族树中的成员",
     "moderation": "内容审核",
+    "overview": "概览",
     "settings": "设置",
     "settingsDesc": "机器人、通知、访问权限",
     "stats": "统计",

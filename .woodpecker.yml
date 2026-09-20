@@ -1,0 +1,27 @@
+when:
+  event:
+  - push
+  - pull_request
+steps:
+- name: install
+  image: node:22
+  commands:
+  - npm ci
+- name: build
+  image: node:22
+  commands:
+  - npm run build
+  depends_on:
+  - install
+- name: test
+  image: node:22
+  commands:
+  - npm test
+  depends_on:
+  - build
+- name: lint
+  image: node:22
+  commands:
+  - npm run lint
+  depends_on:
+  - install

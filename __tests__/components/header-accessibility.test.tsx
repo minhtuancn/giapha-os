@@ -96,9 +96,13 @@ describe("header accessibility", () => {
   it("shows lineage write actions only to editors", () => {
     const page = readFileSync(resolve(process.cwd(), "app/dashboard/lineage/page.tsx"), "utf8");
     const manager = readFileSync(resolve(process.cwd(), "components/LineageManager.tsx"), "utf8");
+    const meRoute = readFileSync(resolve(process.cwd(), "app/api/v1/me/route.ts"), "utf8");
 
-    expect(page).toContain('const { isEditor } = useUser()');
-    expect(page).toContain('canEdit={isEditor}');
+    expect(page).toContain('apiClient.get("/api/v1/me")');
+    expect(page).toContain("permissions?.canManageLineage");
+    expect(page).toContain("canEdit={canEdit}");
+    expect(page).not.toContain("useUser");
+    expect(meRoute).toContain("canManageLineage");
     expect(manager).toContain("canEdit: boolean");
     expect(manager).toContain("if (!canEdit || !updates) return;");
     expect(manager).toContain("{!canEdit && updates && changedCount > 0 && !applied");

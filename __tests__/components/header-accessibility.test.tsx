@@ -86,6 +86,25 @@ describe("header accessibility", () => {
     }
   });
 
+  it("shows lineage write actions only to editors", () => {
+    const page = readFileSync(resolve(process.cwd(), "app/dashboard/lineage/page.tsx"), "utf8");
+    const manager = readFileSync(resolve(process.cwd(), "components/LineageManager.tsx"), "utf8");
+
+    expect(page).toContain('const { isEditor } = useUser()');
+    expect(page).toContain('canEdit={isEditor}');
+    expect(manager).toContain("canEdit: boolean");
+    expect(manager).toContain("if (!canEdit || !updates) return;");
+    expect(manager).toContain("{!canEdit && updates && changedCount > 0 && !applied");
+    expect(manager).toContain('t("readOnlyHint")');
+
+    for (const locale of ["en", "vi", "zh"]) {
+      const messages = JSON.parse(
+        readFileSync(resolve(process.cwd(), `messages/${locale}.json`), "utf8"),
+      );
+      expect(messages.lineage.readOnlyHint).toBeTruthy();
+    }
+  });
+
   it("gives the icon-only admin link an accessible name", () => {
     const topNav = readFileSync(resolve(process.cwd(), "components/TopNav.tsx"), "utf8");
     expect(topNav).toContain("aria-label={label}");

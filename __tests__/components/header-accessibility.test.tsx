@@ -73,6 +73,9 @@ describe("header accessibility", () => {
     expect(page).toContain('aria-label={tActions("back")}');
     expect(page).not.toContain("Thêm Thành Viên Mới");
     expect(page).not.toContain("Quay lại");
+    expect(page).toContain("getUserFamilies(profile.id)");
+    expect(page).toContain("resolveFamilyForUser(families, requestedFamily)");
+    expect(page).toContain("familyContextRequiredTitle");
 
     for (const locale of ["en", "vi", "zh"]) {
       const messages = JSON.parse(
@@ -83,6 +86,9 @@ describe("header accessibility", () => {
       expect(messages.members.generationTransition).toContain("{from}");
       expect(messages.dashboardWorkflow.accessDeniedTitle).toBeTruthy();
       expect(messages.dashboardWorkflow.addMemberPermissionDenied).toBeTruthy();
+      expect(messages.dashboardWorkflow.familyContextRequiredTitle).toBeTruthy();
+      expect(messages.dashboardWorkflow.familyContextRequired).toBeTruthy();
+      expect(messages.dashboardWorkflow.chooseFamily).toBeTruthy();
     }
   });
 

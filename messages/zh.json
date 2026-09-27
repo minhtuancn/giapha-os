@@ -1265,6 +1265,8 @@
     "viewEventsInYear": "查看本年活动"
   },
   "dashboardWorkflow": {
+    "accessDeniedTitle": "无权访问",
+    "addMemberPermissionDenied": "你没有添加族员的权限。",
     "activeFilters": "{count, plural, =1 {# 筛选} other {# 筛选}}",
     "addChild": "添加子女",
     "addMember": "添加成员",
@@ -2722,6 +2724,9 @@
   "members": {
     "achievements": "成就",
     "addMember": "添加族员",
+    "addMemberPageTitle": "添加新族员",
+    "childOf": "父/母：",
+    "generationTransition": "第 {from} 代 → 第 {to} 代",
     "address": "地址",
     "biography": "简介 / 事业",
     "birthName": "出生名",

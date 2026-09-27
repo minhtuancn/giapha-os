@@ -1311,7 +1311,6 @@
           "title": "Backup & restore"
         },
         "lineage": {
-    "readOnlyHint": "You can preview these changes, but an editor or administrator must apply them.",
           "description": "Arrange and view the system structure",
           "title": "Family order"
         },
@@ -2641,6 +2640,7 @@
     "weekdayWednesday": "Wednesday"
   },
   "lineage": {
+    "readOnlyHint": "You can preview these changes, but an editor or administrator must apply them.",
     "adminRequired": "Administrator permission is required to access this page.",
     "apply": "Apply ({count} changes)",
     "applySuccess": "Successfully applied {count} changes. Reload the page to view the result.",

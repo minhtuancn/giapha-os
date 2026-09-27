@@ -1,4 +1,10 @@
-import { hasMinRole, checkFamilyLimit, slugify, resolveFamilyForUser } from '@/utils/familyAuth'
+import {
+  hasMinRole,
+  checkFamilyLimit,
+  slugify,
+  resolveFamilyForUser,
+  canManageFamilyLineage,
+} from '@/utils/familyAuth'
 import { FamilyMemberRole, FamilyWithRole } from '@/types'
 
 // ── hasMinRole ────────────────────────────────────────────────────────────────
@@ -96,5 +102,25 @@ describe('resolveFamilyForUser', () => {
 
   it('requires an explicit choice when the user belongs to multiple families', () => {
     expect(resolveFamilyForUser([first, second])).toBeNull();
+  });
+});
+
+
+// ── canManageFamilyLineage ────────────────────────────────────────────────────
+describe('canManageFamilyLineage', () => {
+  it.each(['owner', 'admin', 'editor'])(
+    'allows the %s role in the active family',
+    (role) => {
+      expect(canManageFamilyLineage('family-1', role, 'member')).toBe(true);
+    },
+  );
+
+  it('allows a global editor/admin only when a family is active', () => {
+    expect(canManageFamilyLineage('family-1', 'member', 'editor')).toBe(true);
+    expect(canManageFamilyLineage(undefined, 'member', 'editor')).toBe(false);
+  });
+
+  it('does not grant write permission to members', () => {
+    expect(canManageFamilyLineage('family-1', 'member', 'member')).toBe(false);
   });
 });

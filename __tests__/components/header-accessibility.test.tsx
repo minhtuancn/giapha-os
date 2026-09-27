@@ -56,4 +56,18 @@ describe("header accessibility", () => {
     expect(headerMenu).toContain("useTheme");
     expect(headerMenu).toContain("onOpenAiChat");
   });
+
+  it("localizes the guest About link and avoids duplicate tablet menus", () => {
+    const topNav = readFileSync(resolve(process.cwd(), "components/TopNav.tsx"), "utf8");
+
+    expect(topNav).toContain('const tNav = useTranslations("nav")');
+    expect(topNav).toContain('{tNav("about")}');
+    expect(topNav).toContain('<div className="md:hidden">');
+    expect(topNav).not.toContain("Giới thiệu");
+  });
+
+  it("gives the icon-only admin link an accessible name", () => {
+    const topNav = readFileSync(resolve(process.cwd(), "components/TopNav.tsx"), "utf8");
+    expect(topNav).toContain("aria-label={label}");
+  });
 });

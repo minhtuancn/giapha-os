@@ -1,5 +1,5 @@
-import { hasMinRole, checkFamilyLimit, slugify } from '@/utils/familyAuth'
-import { FamilyMemberRole } from '@/types'
+import { hasMinRole, checkFamilyLimit, slugify, resolveFamilyForUser } from '@/utils/familyAuth'
+import { FamilyMemberRole, FamilyWithRole } from '@/types'
 
 // ── hasMinRole ────────────────────────────────────────────────────────────────
 
@@ -74,3 +74,27 @@ describe('slugify', () => {
     expect(slugify('')).toBe('')
   })
 })
+
+
+// ── resolveFamilyForUser ──────────────────────────────────────────────────────
+describe('resolveFamilyForUser', () => {
+  const family = (id: string, slug: string): FamilyWithRole =>
+    ({ id, slug, name: slug, my_role: 'editor' }) as FamilyWithRole;
+  const first = family('family-1', 'first-family');
+  const second = family('family-2', 'second-family');
+
+  it('resolves an explicit family only from the user\'s memberships', () => {
+    expect(resolveFamilyForUser([first, second], 'second-family')).toBe(second);
+    expect(resolveFamilyForUser([first, second], 'family-2')).toBe(second);
+    expect(resolveFamilyForUser([first, second], 'family-outside-membership')).toBeNull();
+  });
+
+  it('uses the only family when no family was selected', () => {
+    expect(resolveFamilyForUser([first])).toBe(first);
+    expect(resolveFamilyForUser([])).toBeNull();
+  });
+
+  it('requires an explicit choice when the user belongs to multiple families', () => {
+    expect(resolveFamilyForUser([first, second])).toBeNull();
+  });
+});

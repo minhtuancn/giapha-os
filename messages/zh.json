@@ -1311,6 +1311,7 @@
           "title": "备份与恢复"
         },
         "lineage": {
+    "readOnlyHint": "你可以预览这些更改，但需要编辑者或管理员来应用。",
           "description": "排列并查看系统结构",
           "title": "家谱顺序"
         },

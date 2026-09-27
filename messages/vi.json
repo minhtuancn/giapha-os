@@ -1265,6 +1265,9 @@
     "viewEventsInYear": "Xem sự kiện trong năm"
   },
   "dashboardWorkflow": {
+    "familyContextRequiredTitle": "Chọn gia đình",
+    "familyContextRequired": "Hãy chọn gia đình trước khi thêm thành viên. Nếu bạn tham gia nhiều gia đình, hãy chọn gia đình cần chỉnh sửa từ trang tổng quan.",
+    "chooseFamily": "Về bảng điều khiển",
     "accessDeniedTitle": "Không có quyền truy cập",
     "addMemberPermissionDenied": "Bạn không có quyền thêm thành viên.",
     "activeFilters": "{count, plural, =1 {# bộ lọc} other {# bộ lọc}}",

@@ -40,9 +40,18 @@ export async function GET(request: NextRequest) {
         .single(),
     ]);
 
+    const canManageLineage = Boolean(auth.familyId) && (
+      auth.userRole === "owner" ||
+      auth.userRole === "admin" ||
+      auth.userRole === "editor" ||
+      auth.profileRole === "admin" ||
+      auth.profileRole === "editor"
+    );
+
     return jsonResponse(request, {
       profile: profileRes.data || null,
       preferences: prefsRes.data || null,
+      permissions: { canManageLineage },
     });
   } catch (err) {
     console.error("Error fetching user data:", err);

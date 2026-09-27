@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { apiClient } from "@/utils/api/client";
 import LineageManager from "@/components/LineageManager";
-import { useUser } from "@/components/UserProvider";
 
 export default function LineagePage() {
   const t = useTranslations("lineage");
@@ -14,7 +13,7 @@ export default function LineagePage() {
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
   const [relationships, setRelationships] = useState<any[]>([]);
-  const { isEditor } = useUser();
+  const [canEdit, setCanEdit] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -23,7 +22,8 @@ export default function LineagePage() {
         setError(null);
 
         // Fetch persons and relationships
-        const [personsRes, relsRes] = await Promise.all([
+        const [meRes, personsRes, relsRes] = await Promise.all([
+          apiClient.get("/api/v1/me"),
           apiClient.get("/api/v1/persons?limit=10000&order_by=birth_year&order_direction=asc"),
           apiClient.get("/api/v1/relationships?limit=10000"),
         ]);
@@ -35,6 +35,7 @@ export default function LineagePage() {
           throw new Error(relsRes.error.message || "Failed to fetch relationships");
         }
 
+        setCanEdit(Boolean((meRes.data as any)?.permissions?.canManageLineage));
         setPersons((personsRes.data as any)?.persons || []);
         setRelationships((relsRes.data as any)?.relationships || []);
       } catch (err) {
@@ -129,7 +130,7 @@ export default function LineagePage() {
         {/* Manager */}
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm p-5 sm:p-8">
           <LineageManager
-            canEdit={isEditor}
+            canEdit={canEdit}
             persons={persons}
             relationships={relationships}
           />

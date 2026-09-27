@@ -76,6 +76,7 @@ describe("header accessibility", () => {
     expect(page).toContain("getUserFamilies(profile.id)");
     expect(page).toContain("resolveFamilyForUser(families, requestedFamily)");
     expect(page).toContain("familyContextRequiredTitle");
+    expect(page).toContain("parentId={validatedParentId}");
 
     for (const locale of ["en", "vi", "zh"]) {
       const messages = JSON.parse(

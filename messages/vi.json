@@ -1311,6 +1311,7 @@
           "title": "Sao lưu & phục hồi"
         },
         "lineage": {
+    "readOnlyHint": "Bạn có thể xem trước thay đổi; quản trị viên hoặc biên tập viên cần áp dụng.",
           "description": "Sắp xếp và xem cấu trúc hệ thống",
           "title": "Thứ tự gia phả"
         },

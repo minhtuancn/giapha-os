@@ -1265,6 +1265,9 @@
     "viewEventsInYear": "查看本年活动"
   },
   "dashboardWorkflow": {
+    "familyContextRequiredTitle": "选择家族",
+    "familyContextRequired": "添加族员前请先选择一个家族。如果你加入了多个家族，请先在仪表板中选择要编辑的家族。",
+    "chooseFamily": "前往仪表板",
     "accessDeniedTitle": "无权访问",
     "addMemberPermissionDenied": "你没有添加族员的权限。",
     "activeFilters": "{count, plural, =1 {# 筛选} other {# 筛选}}",

@@ -1311,7 +1311,6 @@
           "title": "备份与恢复"
         },
         "lineage": {
-    "readOnlyHint": "你可以预览这些更改，但需要编辑者或管理员来应用。",
           "description": "排列并查看系统结构",
           "title": "家谱顺序"
         },
@@ -2641,6 +2640,7 @@
     "weekdayWednesday": "星期三"
   },
   "lineage": {
+    "readOnlyHint": "你可以预览这些更改，但需要编辑者或管理员来应用。",
     "adminRequired": "需要管理员权限才能访问此页面。",
     "apply": "应用（{count} 项变更）",
     "applySuccess": "已成功应用 {count} 项变更。请重新加载页面查看结果。",

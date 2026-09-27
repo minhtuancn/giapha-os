@@ -17,7 +17,7 @@ steps:
 - name: test
   image: node:22
   commands:
-  - pnpm test -- --runInBand
+  - pnpm test
   depends_on:
   - build
 - name: lint

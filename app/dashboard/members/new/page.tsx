@@ -86,14 +86,15 @@ export default async function NewMemberPage({
   ]);
 
   const parentPerson = parentResult?.data;
+  const validatedParentId = parentPerson?.id;
   const initialData = parentPerson?.generation != null
     ? { generation: parentPerson.generation + 1 }
     : undefined;
 
   const familyParam = encodeURIComponent(selectedFamily.slug || selectedFamily.id);
   const memberListHref = `/dashboard/members?family=${familyParam}`;
-  const backHref = parentId
-    ? `/dashboard/members/${encodeURIComponent(parentId)}?family=${familyParam}`
+  const backHref = validatedParentId
+    ? `/dashboard/members/${encodeURIComponent(validatedParentId)}?family=${familyParam}`
     : memberListHref;
 
   return (
@@ -140,7 +141,7 @@ export default async function NewMemberPage({
           branches={branches ?? []}
           initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]}
           familyId={familyId}
-          parentId={parentId}
+          parentId={validatedParentId}
         />
       </main>
     </div>

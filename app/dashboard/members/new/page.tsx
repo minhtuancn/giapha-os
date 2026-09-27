@@ -1,6 +1,10 @@
 import MemberForm from "@/components/MemberForm";
 import { getDb } from "@/lib/db";
-import { getFamilyBySlug } from "@/utils/familyAuth";
+import {
+  getUserFamilies,
+  hasMinRole,
+  resolveFamilyForUser,
+} from "@/utils/familyAuth";
 import { getProfile } from "@/utils/auth/queries";
 import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
@@ -15,9 +19,44 @@ export default async function NewMemberPage({
   const tWorkflow = await getTranslations("dashboardWorkflow");
   const tActions = await getTranslations("actions");
   const profile = await getProfile();
+  const { parent: parentId, family: requestedFamily } = await searchParams;
 
-  const isAdmin = profile?.role === "admin";
-  const canEdit = profile?.role === "admin" || profile?.role === "editor";
+  // Resolve family only from memberships loaded for the signed-in user.
+  const families = profile ? await getUserFamilies(profile.id) : [];
+  const selectedFamily = resolveFamilyForUser(families, requestedFamily);
+
+  if (!selectedFamily) {
+    return (
+      <div className="flex min-h-[60vh] flex-1 items-center justify-center px-4 py-12">
+        <div
+          role="status"
+          className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 text-center shadow-sm"
+        >
+          <h1 className="text-2xl font-bold text-stone-800">
+            {tWorkflow("familyContextRequiredTitle")}
+          </h1>
+          <p className="mt-2 text-stone-600">
+            {tWorkflow("familyContextRequired")}
+          </p>
+          <Link
+            href="/dashboard"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-700"
+          >
+            {tWorkflow("chooseFamily")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const canEdit =
+    profile?.role === "admin" ||
+    profile?.role === "editor" ||
+    hasMinRole(selectedFamily.my_role, "editor");
+  const isAdmin =
+    profile?.role === "admin" ||
+    selectedFamily.my_role === "owner" ||
+    selectedFamily.my_role === "admin";
 
   if (!canEdit) {
     return (
@@ -37,24 +76,7 @@ export default async function NewMemberPage({
     );
   }
 
-  const { parent: parentId, family: familySlug } = await searchParams;
-
-  // Resolve family slug/UUID to database UUID
-  let familyId: string | undefined;
-  if (familySlug) {
-    // Check if family param is already a UUID
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (uuidRegex.test(familySlug)) {
-      familyId = familySlug;
-    } else {
-      // It's a slug — look up the family
-      const family = await getFamilyBySlug(familySlug);
-      if (family) {
-        familyId = family.id;
-      }
-    }
-  }
-
+  const familyId = selectedFamily.id;
   const db = getDb(familyId);
   const [{ data: branches }, parentResult] = await Promise.all([
     db.from("branches").select("id, name").order("name", { ascending: true }).execute(),
@@ -68,13 +90,11 @@ export default async function NewMemberPage({
     ? { generation: parentPerson.generation + 1 }
     : undefined;
 
+  const familyParam = encodeURIComponent(selectedFamily.slug || selectedFamily.id);
+  const memberListHref = `/dashboard/members?family=${familyParam}`;
   const backHref = parentId
-    ? familySlug
-      ? `/dashboard/members/${parentId}?family=${familySlug}`
-      : `/dashboard/members/${parentId}`
-    : familySlug
-      ? `/dashboard/members?family=${familySlug}`
-      : "/dashboard/members";
+    ? `/dashboard/members/${encodeURIComponent(parentId)}?family=${familyParam}`
+    : memberListHref;
 
   return (
     <div className="flex-1 w-full relative flex flex-col pb-8">

@@ -36,6 +36,23 @@ export function slugify(name: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+/**
+ * Resolve the requested family only from the caller's already-authorized
+ * memberships. A single membership can be selected implicitly; multiple
+ * memberships require an explicit choice to avoid using the wrong family.
+ */
+export function resolveFamilyForUser(
+  families: FamilyWithRole[],
+  requestedFamily?: string,
+): FamilyWithRole | null {
+  if (requestedFamily) {
+    return families.find(
+      (family) => family.id === requestedFamily || family.slug === requestedFamily,
+    ) ?? null;
+  }
+  return families.length === 1 ? families[0] : null;
+}
+
 // ── DB queries ────────────────────────────────────────────────────────────────
 
 export const getFamilyBySlug = cache(async (slug: string): Promise<Family | null> => {

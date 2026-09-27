@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { canManageFamilyLineage } from "@/utils/familyAuth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -40,12 +41,10 @@ export async function GET(request: NextRequest) {
         .single(),
     ]);
 
-    const canManageLineage = Boolean(auth.familyId) && (
-      auth.userRole === "owner" ||
-      auth.userRole === "admin" ||
-      auth.userRole === "editor" ||
-      auth.profileRole === "admin" ||
-      auth.profileRole === "editor"
+    const canManageLineage = canManageFamilyLineage(
+      auth.familyId,
+      auth.userRole,
+      auth.profileRole,
     );
 
     return jsonResponse(request, {

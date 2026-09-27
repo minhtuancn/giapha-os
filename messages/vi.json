@@ -1265,9 +1265,14 @@
     "viewEventsInYear": "Xem sự kiện trong năm"
   },
   "dashboardWorkflow": {
+    "accessDeniedTitle": "Không có quyền truy cập",
+    "addMemberPermissionDenied": "Bạn không có quyền thêm thành viên.",
     "activeFilters": "{count, plural, =1 {# bộ lọc} other {# bộ lọc}}",
     "addChild": "Thêm con",
     "addMember": "Thêm thành viên",
+    "addMemberPageTitle": "Thêm thành viên mới",
+    "childOf": "Con của",
+    "generationTransition": "Đời {from} → Đời {to}",
     "addRelationship": "Thêm quan hệ",
     "addSpouse": "Thêm vợ/chồng",
     "adminOnly": "Chỉ quản trị viên",

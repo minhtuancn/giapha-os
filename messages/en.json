@@ -1265,6 +1265,9 @@
     "viewEventsInYear": "View events this year"
   },
   "dashboardWorkflow": {
+    "familyContextRequiredTitle": "Choose a family",
+    "familyContextRequired": "Choose a family before adding members. If you belong to several, select the family you want to edit from the dashboard first.",
+    "chooseFamily": "Go to dashboard",
     "accessDeniedTitle": "Access denied",
     "addMemberPermissionDenied": "You don't have permission to add family members.",
     "activeFilters": "{count, plural, =1 {# filter} other {# filters}}",

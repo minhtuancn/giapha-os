@@ -53,6 +53,20 @@ export function resolveFamilyForUser(
   return families.length === 1 ? families[0] : null;
 }
 
+export function canManageFamilyLineage(
+  familyId: string | undefined,
+  familyRole?: string,
+  profileRole?: string,
+): boolean {
+  return Boolean(familyId) && (
+    familyRole === "owner" ||
+    familyRole === "admin" ||
+    familyRole === "editor" ||
+    profileRole === "admin" ||
+    profileRole === "editor"
+  );
+}
+
 // ── DB queries ────────────────────────────────────────────────────────────────
 
 export const getFamilyBySlug = cache(async (slug: string): Promise<Family | null> => {

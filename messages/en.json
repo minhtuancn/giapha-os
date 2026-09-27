@@ -1311,6 +1311,7 @@
           "title": "Backup & restore"
         },
         "lineage": {
+    "readOnlyHint": "You can preview these changes, but an editor or administrator must apply them.",
           "description": "Arrange and view the system structure",
           "title": "Family order"
         },

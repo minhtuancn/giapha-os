@@ -2,7 +2,8 @@ import MemberForm from "@/components/MemberForm";
 import { getDb } from "@/lib/db";
 import { getFamilyBySlug } from "@/utils/familyAuth";
 import { getProfile } from "@/utils/auth/queries";
-import {ArrowLeft} from "@phosphor-icons/react/ssr"
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 export default async function NewMemberPage({
@@ -10,6 +11,9 @@ export default async function NewMemberPage({
 }: {
   searchParams: Promise<{ parent?: string; family?: string }>;
 }) {
+  const tMembers = await getTranslations("members");
+  const tWorkflow = await getTranslations("dashboardWorkflow");
+  const tActions = await getTranslations("actions");
   const profile = await getProfile();
 
   const isAdmin = profile?.role === "admin";
@@ -17,10 +21,17 @@ export default async function NewMemberPage({
 
   if (!canEdit) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-stone-800">Truy cập bị từ chối</h1>
-          <p className="text-stone-600 mt-2">Bạn không có quyền thêm thành viên.</p>
+      <div className="flex min-h-[60vh] flex-1 items-center justify-center px-4 py-12">
+        <div
+          role="alert"
+          className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm"
+        >
+          <h1 className="text-2xl font-bold text-stone-800">
+            {tWorkflow("accessDeniedTitle")}
+          </h1>
+          <p className="mt-2 text-stone-600">
+            {tWorkflow("addMemberPermissionDenied")}
+          </p>
         </div>
       </div>
     );
@@ -68,22 +79,28 @@ export default async function NewMemberPage({
   return (
     <div className="flex-1 w-full relative flex flex-col pb-8">
       <div className="w-full relative z-20 py-4 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Link
             href={backHref}
-            className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors"
-            title="Quay lại"
+            className="p-2 -ml-2 shrink-0 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors"
+            aria-label={tActions("back")}
+            title={tActions("back")}
           >
             <ArrowLeft weight="duotone" className="size-5" />
           </Link>
-          <div>
-            <h1 className="title">Thêm Thành Viên Mới</h1>
+          <div className="min-w-0">
+            <h1 className="title">{tMembers("addMemberPageTitle")}</h1>
             {parentPerson && (
-              <p className="text-sm text-stone-500 mt-0.5">
-                Con của{" "}
+              <p className="mt-0.5 truncate text-sm text-stone-500">
+                {tMembers("childOf")}{" "}
                 <span className="font-semibold text-stone-700">{parentPerson.full_name}</span>
                 {parentPerson.generation != null && (
-                  <span className="ml-1 text-emerald-600">(Đời {parentPerson.generation} → Đời {parentPerson.generation + 1})</span>
+                  <span className="ml-1 text-emerald-600">
+                    {tMembers("generationTransition", {
+                      from: parentPerson.generation,
+                      to: parentPerson.generation + 1,
+                    })}
+                  </span>
                 )}
               </p>
             )}
@@ -91,9 +108,9 @@ export default async function NewMemberPage({
         </div>
         <Link
           href={backHref}
-          className="px-4 py-2 bg-stone-100/80 text-stone-700 rounded-lg hover:bg-stone-200 hover:text-stone-900 font-medium text-sm transition-all shadow-sm"
+          className="ml-3 shrink-0 px-4 py-2 bg-stone-100/80 text-stone-700 rounded-lg hover:bg-stone-200 hover:text-stone-900 font-medium text-sm transition-all shadow-sm"
         >
-          Hủy
+          {tWorkflow("cancel")}
         </Link>
       </div>
 

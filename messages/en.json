@@ -1265,9 +1265,14 @@
     "viewEventsInYear": "View events this year"
   },
   "dashboardWorkflow": {
+    "accessDeniedTitle": "Access denied",
+    "addMemberPermissionDenied": "You don't have permission to add family members.",
     "activeFilters": "{count, plural, =1 {# filter} other {# filters}}",
     "addChild": "Add child",
     "addMember": "Add member",
+    "addMemberPageTitle": "Add new family member",
+    "childOf": "Child of",
+    "generationTransition": "Generation {from} → Generation {to}",
     "addRelationship": "Add relationship",
     "addSpouse": "Add spouse",
     "adminOnly": "Administrators only",

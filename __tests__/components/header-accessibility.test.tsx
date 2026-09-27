@@ -66,6 +66,26 @@ describe("header accessibility", () => {
     expect(topNav).not.toContain("Giới thiệu");
   });
 
+  it("localizes the add-member page across supported languages", () => {
+    const page = readFileSync(resolve(process.cwd(), "app/dashboard/members/new/page.tsx"), "utf8");
+    expect(page).toContain('getTranslations("members")');
+    expect(page).toContain('getTranslations("dashboardWorkflow")');
+    expect(page).toContain('aria-label={tActions("back")}');
+    expect(page).not.toContain("Thêm Thành Viên Mới");
+    expect(page).not.toContain("Quay lại");
+
+    for (const locale of ["en", "vi", "zh"]) {
+      const messages = JSON.parse(
+        readFileSync(resolve(process.cwd(), `messages/${locale}.json`), "utf8"),
+      );
+      expect(messages.members.addMemberPageTitle).toBeTruthy();
+      expect(messages.members.childOf).toBeTruthy();
+      expect(messages.members.generationTransition).toContain("{from}");
+      expect(messages.dashboardWorkflow.accessDeniedTitle).toBeTruthy();
+      expect(messages.dashboardWorkflow.addMemberPermissionDenied).toBeTruthy();
+    }
+  });
+
   it("gives the icon-only admin link an accessible name", () => {
     const topNav = readFileSync(resolve(process.cwd(), "components/TopNav.tsx"), "utf8");
     expect(topNav).toContain("aria-label={label}");

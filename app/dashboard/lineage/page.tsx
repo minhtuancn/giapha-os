@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { apiClient } from "@/utils/api/client";
 import LineageManager from "@/components/LineageManager";
+import { useUser } from "@/components/UserProvider";
 
 export default function LineagePage() {
   const t = useTranslations("lineage");
@@ -13,16 +14,13 @@ export default function LineagePage() {
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
   const [relationships, setRelationships] = useState<any[]>([]);
-  const [, setIsAdmin] = useState(false);
+  const { isEditor } = useUser();
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
         setError(null);
-
-        // Editors and admins may manage lineage ordering; backend enforces family access.
-        setIsAdmin(true);
 
         // Fetch persons and relationships
         const [personsRes, relsRes] = await Promise.all([
@@ -130,7 +128,11 @@ export default function LineagePage() {
 
         {/* Manager */}
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm p-5 sm:p-8">
-          <LineageManager persons={persons} relationships={relationships} />
+          <LineageManager
+            canEdit={isEditor}
+            persons={persons}
+            relationships={relationships}
+          />
         </div>
       </div>
     </main>

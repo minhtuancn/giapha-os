@@ -1311,7 +1311,6 @@
           "title": "Sao lưu & phục hồi"
         },
         "lineage": {
-    "readOnlyHint": "Bạn có thể xem trước thay đổi; quản trị viên hoặc biên tập viên cần áp dụng.",
           "description": "Sắp xếp và xem cấu trúc hệ thống",
           "title": "Thứ tự gia phả"
         },
@@ -2641,6 +2640,7 @@
     "weekdayWednesday": "Thứ Tư"
   },
   "lineage": {
+    "readOnlyHint": "Bạn có thể xem trước thay đổi; quản trị viên hoặc biên tập viên cần áp dụng.",
     "adminRequired": "Bạn cần quyền Quản trị viên để truy cập trang này.",
     "apply": "Áp dụng ({count} thay đổi)",
     "applySuccess": "Đã áp dụng thành công {count} thay đổi! Tải lại trang để xem kết quả.",

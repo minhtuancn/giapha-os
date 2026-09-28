@@ -11,18 +11,21 @@ steps:
 - name: build
   image: node:22
   commands:
+  - npm install --global pnpm@10.31.0
   - pnpm build
   depends_on:
   - install
 - name: test
   image: node:22
   commands:
+  - npm install --global pnpm@10.31.0
   - pnpm test
   depends_on:
   - build
 - name: lint
   image: node:22
   commands:
+  - npm install --global pnpm@10.31.0
   - pnpm lint
   depends_on:
   - install

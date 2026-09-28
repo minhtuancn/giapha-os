@@ -112,4 +112,107 @@ describe("PATCH /api/v1/persons/batch-update", () => {
       birth_order: 2,
     });
   });
+
+  it("rejects malformed generation (string) and negative birth_order before accessing the database", async () => {
+    mockRequireFamilyContext.mockResolvedValue({
+      familyId: "family-1",
+      auth: {
+        valid: true,
+        userId: "user-1",
+        userRole: "editor",
+        profileRole: "member",
+        familyId: "family-1",
+        familyIds: ["family-1", "family-2"],
+      },
+    });
+
+    const request = makeRequest(
+      "PATCH",
+      "http://localhost:3000/api/v1/persons/batch-update",
+      {
+        updates: [
+          {
+            id: "person-1",
+            generation: "4",
+            birth_order: -1,
+          },
+        ],
+      },
+      { "x-family-id": "family-1" },
+    );
+    const response = await PATCH(request as any);
+
+    expect(response.status).toBe(400);
+    const json = await response.json();
+    expect(json.code).toBe("VALIDATION_ERROR");
+    expect(mockGetDb).not.toHaveBeenCalled();
+    expect(mockDb.from).not.toHaveBeenCalled();
+  });
+
+  it("rejects empty updates array before accessing the database", async () => {
+    mockRequireFamilyContext.mockResolvedValue({
+      familyId: "family-1",
+      auth: {
+        valid: true,
+        userId: "user-1",
+        userRole: "editor",
+        profileRole: "member",
+        familyId: "family-1",
+        familyIds: ["family-1", "family-2"],
+      },
+    });
+
+    const request = makeRequest(
+      "PATCH",
+      "http://localhost:3000/api/v1/persons/batch-update",
+      { updates: [] },
+      { "x-family-id": "family-1" },
+    );
+    const response = await PATCH(request as any);
+
+    expect(response.status).toBe(400);
+    const json = await response.json();
+    expect(json.code).toBe("VALIDATION_ERROR");
+    expect(mockGetDb).not.toHaveBeenCalled();
+    expect(mockDb.from).not.toHaveBeenCalled();
+  });
+
+  it("accepts null generation and birth_order as valid lineage values", async () => {
+    mockRequireFamilyContext.mockResolvedValue({
+      familyId: "family-1",
+      auth: {
+        valid: true,
+        userId: "user-1",
+        userRole: "editor",
+        profileRole: "member",
+        familyId: "family-1",
+        familyIds: ["family-1", "family-2"],
+      },
+    });
+
+    const request = makeRequest(
+      "PATCH",
+      "http://localhost:3000/api/v1/persons/batch-update",
+      {
+        updates: [
+          {
+            id: "person-1",
+            generation: null,
+            birth_order: null,
+          },
+        ],
+      },
+      { "x-family-id": "family-1" },
+    );
+    const response = await PATCH(request as any);
+    const json = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(json).toMatchObject({ updated: 1, total: 1 });
+    expect(mockGetDb).toHaveBeenCalledWith("family-1");
+    expect(mockDb._chain.update).toHaveBeenCalledWith({
+      generation: null,
+      birth_order: null,
+    });
+  });
 });

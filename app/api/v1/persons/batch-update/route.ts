@@ -53,10 +53,48 @@ export async function PATCH(request: NextRequest) {
     }
 
     for (const update of updates) {
-      if (!update.id) {
+      if (typeof update !== "object" || update === null) {
         return errorResponse(
           request,
-          "Each update must have an 'id' field",
+          "Each update must be an object",
+          "VALIDATION_ERROR",
+          400,
+        );
+      }
+      if (!update.id || typeof update.id !== "string") {
+        return errorResponse(
+          request,
+          "Each update must have a non-empty string 'id' field",
+          "VALIDATION_ERROR",
+          400,
+        );
+      }
+      if (
+        "generation" in update &&
+        update.generation !== undefined &&
+        update.generation !== null &&
+        (typeof update.generation !== "number" ||
+          !Number.isInteger(update.generation) ||
+          update.generation < 0)
+      ) {
+        return errorResponse(
+          request,
+          "Each update's 'generation' must be null, undefined, or a non-negative integer",
+          "VALIDATION_ERROR",
+          400,
+        );
+      }
+      if (
+        "birth_order" in update &&
+        update.birth_order !== undefined &&
+        update.birth_order !== null &&
+        (typeof update.birth_order !== "number" ||
+          !Number.isInteger(update.birth_order) ||
+          update.birth_order < 0)
+      ) {
+        return errorResponse(
+          request,
+          "Each update's 'birth_order' must be null, undefined, or a non-negative integer",
           "VALIDATION_ERROR",
           400,
         );

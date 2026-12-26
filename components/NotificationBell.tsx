@@ -100,6 +100,7 @@ export default function NotificationBell() {
   };
 
   const timeAgo = (iso: string) => {
+    // eslint-disable-next-line react-hooks/purity -- "5 minutes ago" is relative to now
     const diff = Date.now() - new Date(iso).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return t("justNow");

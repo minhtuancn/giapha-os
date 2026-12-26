@@ -31,6 +31,12 @@ const eslintConfig = defineConfig([
       ],
       // Disabled — codebase has 200+ `any` usages in API routes and utils, impractical to enforce
       "@typescript-eslint/no-explicit-any": "off",
+      // React Compiler advice; the compiler is not enabled. Loading data in an
+      // effect is how most client components here work (see docs/ROADMAP.md).
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/preserve-manual-memoization": "off",
+      // Signing in and out reloads the page on purpose, to drop all state.
+      "@next/next/no-location-assign-relative-destination": "off",
     },
   },
   // Test files — relaxed rules for mock/setup code

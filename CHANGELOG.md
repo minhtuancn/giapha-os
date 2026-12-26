@@ -12,6 +12,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đọc [OPERATIONS.md](docs/OPERATIONS.md) trước khi nâng cấp.
 
 ### Bảo mật
+- Nâng Next.js 16.5, fastify, `@fastify/jwt`, sharp, axios và các thư viện khác để vá lỗ hổng đã công bố; `pnpm verify` chặn lỗ hổng mức cao trở lên.
 - Không còn tin header `x-user-*` từ trình duyệt; API key quản trị yêu cầu super_admin.
 - Mọi API và trang dashboard giới hạn theo dòng họ; mỗi dòng họ có link chia sẻ riêng (link chung cũ hết hiệu lực).
 - Bot Telegram đăng ký mới có mã bí mật cho webhook; bot cũ cần đăng ký lại.
@@ -38,6 +39,8 @@ Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đ�
 - Địa chỉ dòng họ mới không dấu; địa chỉ cũ có dấu vẫn dùng được.
 
 ### Sửa
+- Ô tìm người trong liên kết gia phả mất con trỏ sau mỗi phím gõ.
+- Dịch vụ API riêng (`apps/api`) không khởi động được.
 - Cài mới không được vì image MinIO đã bị gỡ khỏi Docker Hub.
 - Người cài đặt không vào được `/admin` trên máy chủ mới.
 - Build Docker lỗi khi thiếu `JWT_SECRET`; container luôn báo unhealthy.

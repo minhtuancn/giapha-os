@@ -215,7 +215,7 @@ Database adapter wrapping Prisma:
 
 - No hardcoded secrets in codebase (test placeholders only: `sk-test`, `sk-abcdef...`)
 - `.gitignore` covers `.env*`, `.next/`, `node_modules/`, `*.tar.gz`, `*.tsbuildinfo`
-- `pnpm audit --prod`: 0 production vulns (34 dev vulns in Next.js build chain)
+- `pnpm audit --audit-level=high` must pass; `pnpm verify` runs it
 - All env vars via Coolify database (encrypted), not committed
 
 ## Database Schema (40+ Tables)

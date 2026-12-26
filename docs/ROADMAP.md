@@ -42,6 +42,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 - [x] Test API chạy với PostgreSQL thật, gồm bộ dò rò rỉ giữa hai dòng họ
 - [x] Test trình duyệt cho các luồng chính, chạy trong `pnpm verify`
+- [ ] Tải dữ liệu không qua `setState` trong `useEffect` (35 chỗ), rồi bật lại quy tắc lint `react-hooks/set-state-in-effect`
 - [ ] Dọn các file `e2e/` cũ chỉ chụp ảnh mà không kiểm tra gì
 - [ ] Bật lại CodeQL
 - [x] Trả 404 thay vì 500 khi sửa bản ghi không thuộc dòng họ

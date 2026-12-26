@@ -60,7 +60,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
             <YAxis tick={{ fontSize: 11, fill: "#78716c" }} allowDecimals={false} />
             <Tooltip
               contentStyle={{ fontSize: 12, borderRadius: 8 }}
-              labelFormatter={(label) => t("analytics.charts.date", { date: label })}
+              labelFormatter={(label) => t("analytics.charts.date", { date: String(label ?? "") })}
             />
             <Bar dataKey="count" fill="#d97706" radius={[3, 3, 0, 0]} name={t("analytics.charts.requests")} />
           </BarChart>

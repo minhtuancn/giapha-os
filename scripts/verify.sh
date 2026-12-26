@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every check a release needs, on this machine: lint, types, translations, unit
+# Every check a release needs, on this machine: lint, vulnerable libraries, types, translations, unit
 # tests, build, schema and seed on a fresh database, tests against that
 # database, and the browser tests. No CI service is involved.
 #
@@ -94,10 +94,12 @@ do_lint() { check lint npx eslint . --ext .ts,.tsx,.js,.jsx --max-warnings 0; }
 do_messages() { check messages messages; }
 do_database() { check database fresh_database; }
 do_schema() { check schema-sql scripts/generate-schema-sql.sh --check; }
+# Known holes in the libraries, from the npm registry.
+do_audit() { check audit pnpm audit --audit-level=high; }
 do_unit() { check unit npx jest --silent; }
 
 check prisma prisma generate
-run_together lint messages schema database unit
+run_together lint audit messages schema database unit
 check database-tests npx jest -c jest.db.config.js --silent
 if [ -z "${SKIP_BUILD:-}" ]; then
   check build pnpm build # includes the type check

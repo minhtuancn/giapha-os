@@ -42,7 +42,7 @@ export default function WizardClient({ userName }: { userName: string }) {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(WIZARD_DRAFT_KEY)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
       if (saved) setData(JSON.parse(saved))
     } catch {}
   }, [])
@@ -57,7 +57,7 @@ export default function WizardClient({ userName }: { userName: string }) {
   // Auto-generate name when type changes
   useEffect(() => {
     if (!data.type) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setData(d => {
       if (d.name !== '') return d
       const suggested = getDefaultFamilyName(d.type, userName, {
@@ -71,7 +71,7 @@ export default function WizardClient({ userName }: { userName: string }) {
 
   // Check slug availability with debounce
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     if (!data.slug) { setSlugStatus('idle'); return }
     setSlugStatus('checking')
     const timer = setTimeout(async () => {

@@ -351,7 +351,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
 
   // ── Social login handler ──
   const handleSocialLogin = (provider: SocialProvider) => {
-    window.location.href = `/api/v1/auth/social?provider=${provider.id}`;
+    window.location.assign(`/api/v1/auth/social?provider=${provider.id}`);
   };
 
   // ── Toggle mode ──

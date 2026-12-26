@@ -1,5 +1,5 @@
 import { getProfile, getUser } from "@/utils/auth/queries";
-import { getFamilyPermissions } from "@/utils/auth/family-access";
+import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { UserProvider } from "./UserProvider";
 import AppShellInner from "./AppShellInner";
 import React from "react";
@@ -10,9 +10,11 @@ export default async function AppShell({ children }: { children: React.ReactNode
 
   const family = user ? await getFamilyPermissions() : undefined;
 
+  const activeFamilyId = user ? await getActiveFamilyId() : undefined;
+
   return (
     <UserProvider user={user} profile={profile} family={family}>
-      <AppShellInner user={user}>{children}</AppShellInner>
+      <AppShellInner user={user} activeFamilyId={activeFamilyId}>{children}</AppShellInner>
     </UserProvider>
   );
 }

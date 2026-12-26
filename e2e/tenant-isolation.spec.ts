@@ -90,6 +90,7 @@ const PAGES = [
   "/dashboard/branches",
   `/dashboard/branches/${BRANCH}`,
   "/dashboard/graves",
+  "/dashboard/graves/3d",
   `/dashboard/graves/${GRAVE}`,
   "/dashboard/family-events",
   `/dashboard/family-events/${FAMILY_EVENT}`,

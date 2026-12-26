@@ -1,0 +1,69 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Recorded by e2e/seed-isolation.sql in the sample family.
+const ANCESTOR = "Nguyễn Cụ Kỵ";
+const GRAVE = "a3000000-0000-0000-0000-000000000001";
+
+function watchErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" && !/Failed to load resource|tile\.openstreetmap/.test(message.text())) errors.push(message.text());
+  });
+  return errors;
+}
+
+test("a visit and incense are recorded on the grave and shown in the 3D cemetery", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/dashboard/graves");
+  await page.getByRole("main").getByRole("link", { name: ANCESTOR }).first().click();
+  await expect(page).toHaveURL(`/dashboard/graves/${GRAVE}`);
+  await expect(page.getByRole("heading", { level: 1, name: ANCESTOR })).toBeVisible();
+  await page.getByRole("button", { name: "Thắp hương" }).click();
+  await expect(page.getByText("Đã thắp một nén hương.")).toBeVisible();
+  await page.getByRole("button", { name: "Đã chăm sóc" }).click();
+  await expect(page.getByText("Đã ghi nhận chăm sóc hôm nay.")).toBeVisible();
+
+  await page.getByRole("main").getByRole("link", { name: "Khu mộ 3D" }).last().click();
+  await expect(page.locator("canvas")).toBeVisible();
+  const list = page.getByRole("complementary").getByRole("button", { name: new RegExp(ANCESTOR) });
+  await expect(list.getByLabel("Đang có hương")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Hồ sơ mộ" })).toHaveAttribute("href", `/dashboard/graves/${GRAVE}`);
+
+  await page.goto("/dashboard/cemetery-map");
+  await expect(page.locator(".leaflet-marker-icon").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("the family tree stands in 3D", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/f/gia-pha-nguyen/tree?view=3d");
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Xem toàn cây" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a phone reaches every area from the bottom bar and the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Mộ phần", exact: true }).last().click();
+  await expect(page).toHaveURL(/\/dashboard\/graves$/);
+  await page.getByRole("link", { name: "Bản đồ", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard\/cemetery-map$/);
+
+  await page.getByRole("button", { name: "Menu" }).last().click();
+  const menu = page.getByRole("dialog");
+  await expect(menu).toBeVisible();
+  await menu.getByRole("link", { name: "Thống kê" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/stats$/);
+  await expect(menu).toBeHidden();
+});
+
+test("a family's address opens the section of that family", async ({ page }) => {
+  await page.goto("/f/gia-pha-nguyen/graves");
+  await expect(page).toHaveURL(/\/dashboard\/graves$/);
+  const picked = (await page.context().cookies()).find(({ name }) => name === "current_family_id");
+  expect(picked?.value).toBeTruthy();
+  await page.goto("/f/gia-pha-nguyen/khong-co");
+  await expect(page.getByText("404")).toBeVisible();
+});

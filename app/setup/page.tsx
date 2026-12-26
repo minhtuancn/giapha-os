@@ -1,7 +1,7 @@
 import Footer from "@/components/Footer";
 import { checkMigrationStatus } from "@/utils/checkMigrations";
 import { promises as fs } from "fs";
-import {ArrowLeft, CheckCircle, Database, Download, SignIn, Play, XCircle} from "@phosphor-icons/react/ssr"
+import {ArrowLeft, CheckCircle, Database, Download, SignIn, XCircle} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import path from "path";
 import { getTranslations } from "next-intl/server";
@@ -23,7 +23,6 @@ export default async function SetupPage() {
   const migrations = await checkMigrationStatus();
   const installedCount = migrations.filter((m) => m.exists).length;
   const missingMigrations = migrations.filter((m) => !m.exists);
-  const missingSql = missingMigrations.map((m) => `-- ${m.name}\n${m.sql}`).join("\n\n");
   const allInstalled = missingMigrations.length === 0;
 
   return (
@@ -135,50 +134,6 @@ export default async function SetupPage() {
               </div>
             ))}
           </div>
-
-          {/* Missing SQL section */}
-          {!allInstalled && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="font-semibold text-stone-800 flex items-center gap-2 dark:text-stone-100">
-                  <Play weight="duotone" className="size-4 text-amber-500" />
-                  {t("missingSqlTitle")}
-                </h3>
-                <CopyButton content={missingSql} />
-              </div>
-              <div className="border border-stone-200 dark:border-stone-700 rounded-2xl overflow-hidden bg-[#1e1e1e]">
-                <div className="bg-[#2d2d2d] px-4 py-2 flex items-center gap-2 border-b border-stone-700">
-                  <span className="size-3 rounded-full bg-rose-500/70 inline-block" />
-                  <span className="size-3 rounded-full bg-amber-500/70 inline-block" />
-                  <span className="size-3 rounded-full bg-emerald-500/70 inline-block" />
-                  <span className="text-stone-400 text-xs font-mono ml-2">
-                    missing-tables.sql
-                  </span>
-                </div>
-                <div className="p-4 overflow-y-auto max-h-[400px] custom-scrollbar">
-                  <pre className="text-xs sm:text-sm font-mono text-stone-300 leading-relaxed whitespace-pre">
-                    <code>{missingSql}</code>
-                  </pre>
-                </div>
-              </div>
-              <ol className="list-decimal list-inside space-y-2 text-stone-600 text-sm bg-stone-50 border border-stone-200 rounded-2xl p-5 dark:text-stone-300 dark:bg-stone-800/60 dark:border-stone-700">
-                <li className="leading-relaxed">
-                  {t("copyStep", { button: t("copySql") })}
-                </li>
-                <li className="leading-relaxed">
-                  {t("openStepBefore")}{" "}
-                  <code className="font-mono font-bold">pnpm db:push</code>
-                  {" "}{t("openStepAfter")}
-                </li>
-                <li className="leading-relaxed">
-                  {t("pasteStep")}
-                </li>
-                <li className="leading-relaxed">
-                  {t("reloadStep")}
-                </li>
-              </ol>
-            </div>
-          )}
         </div>
 
         {/* Collapsible full schema */}

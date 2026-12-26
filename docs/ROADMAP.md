@@ -42,12 +42,12 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 - [x] Test API chạy với PostgreSQL thật, gồm bộ dò rò rỉ giữa hai dòng họ
 - [x] Test trình duyệt cho các luồng chính, chạy trong `pnpm verify`
-- [ ] Tải dữ liệu không qua `setState` trong `useEffect` (35 chỗ), rồi bật lại quy tắc lint `react-hooks/set-state-in-effect`
-- [ ] Dọn các file `e2e/` cũ chỉ chụp ảnh mà không kiểm tra gì
-- [ ] Bật lại CodeQL
+- [x] Tải dữ liệu không qua `setState` trong `useEffect` (35 chỗ), rồi bật lại quy tắc lint `react-hooks/set-state-in-effect`
+- [x] Dọn các file `e2e/` cũ chỉ chụp ảnh mà không kiểm tra gì
+- [x] Bật lại CodeQL
 - [x] Trả 404 thay vì 500 khi sửa bản ghi không thuộc dòng họ
 - [x] Một nguồn schema duy nhất: `docs/schema.sql` sinh từ `schema.prisma`
-- [ ] Giới hạn tần suất cho API đọc
+- [x] Giới hạn tần suất cho API đọc
 
 **Hoàn thành khi:** `pnpm verify` báo lỗi nếu một API quên giới hạn dòng họ.
 
@@ -55,12 +55,25 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 **Mục tiêu:** người lớn tuổi tự nhập được gia phả trên điện thoại.
 
-- [ ] Chọn vợ/chồng, cha mẹ ngay trong form thêm thành viên
-- [ ] Đưa chuỗi tiếng Việt viết cứng vào file dịch (đăng nhập, dòng họ, người dùng, phiên, cây, breadcrumb)
-- [ ] Thống nhất màu nút: hiện lẫn teal, cam, tím, xanh dương
-- [ ] Bảng người dùng và lịch sử dạng thẻ trên điện thoại
-- [ ] Cây gia phả công khai (`/gia-pha-cong-khai`) hiện chỉ là trang chờ
-- [ ] Sao lưu gồm cả ảnh, chi/nhánh, sự kiện
+- [x] Chọn vợ/chồng, cha mẹ ngay trong form thêm thành viên
+- [x] Đưa chuỗi tiếng Việt viết cứng vào file dịch (đăng nhập, dòng họ, người dùng, phiên, cây, breadcrumb)
+- [x] Thống nhất màu nút: teal cho thao tác chính, hổ phách cho lời mời dùng
+- [x] Bảng người dùng và lịch sử dạng thẻ trên điện thoại
+- [x] Cây gia phả công khai (`/gia-pha-cong-khai`), che thông tin người còn sống
+- [x] Sao lưu gồm cả ảnh, chi/nhánh, sự kiện
+
+## Giai đoạn 5 — Giao diện trực quan và chăm sóc mộ phần
+
+**Mục tiêu:** con cháu ở xa thăm được mộ tổ tiên và biết mộ nào cần người đến.
+
+- [x] Trang Mộ phần: đếm ngược Thanh Minh, giỗ sắp tới, mộ hơn một năm chưa được chăm sóc, người đã mất chưa có hồ sơ mộ
+- [x] Hồ sơ mộ, khu mộ 3D và bản đồ liên kết với thành viên, sự kiện và trang tưởng nhớ; thắp hương và ghi nhận chăm sóc
+- [x] Cây gia phả 3D
+- [x] Menu theo nhóm trên máy tính, thanh biểu tượng trên máy tính bảng, thanh dưới và bảng menu trên điện thoại
+- [x] Trang tổng quan, trang dòng họ, trang giới thiệu mới; chế độ tối trên mọi trang
+- [ ] Đo tốc độ khung hình 3D trên điện thoại thật đời cũ
+
+**Hoàn thành khi:** một người trong họ thử trên điện thoại của mình và tự tìm được đường đến một ngôi mộ.
 
 ## Sau đó
 

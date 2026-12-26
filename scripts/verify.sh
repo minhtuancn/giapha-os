@@ -98,7 +98,8 @@ do_database() { check database fresh_database; }
 do_schema() { check schema-sql scripts/generate-schema-sql.sh --check; }
 # Known holes in the libraries, from the npm registry.
 do_audit() { check audit pnpm audit --audit-level=high; }
-do_unit() { check unit npx jest --silent; }
+# The unit tests check the default limit on API reads.
+do_unit() { check unit env -u API_READS_PER_MINUTE npx jest --silent; }
 
 check prisma prisma generate
 run_together lint audit messages schema database unit

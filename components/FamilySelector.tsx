@@ -13,7 +13,7 @@ interface Family {
   user_role: string;
 }
 
-export default function FamilySelector() {
+export default function FamilySelector({ activeFamilyId }: { activeFamilyId?: string }) {
   const [families, setFamilies] = useState<Family[]>([]);
   const [currentFamilyId, setCurrentFamilyId] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -31,15 +31,13 @@ export default function FamilySelector() {
           const data = await res.json();
           const list: Family[] = data.families || [];
           setFamilies(list);
-          setCurrentFamilyId(saved);
-
-          // Nothing selected yet, or a family the user has left
-          if (list.length > 0 && !list.some((family) => family.id === saved)) {
-            const firstId = list[0].id;
-            selectFamily(firstId);
-            setCurrentFamilyId(firstId);
-            // Reload page to apply changes everywhere
-            window.location.reload();
+          if (list.some((family) => family.id === saved)) {
+            setCurrentFamilyId(saved);
+          } else if (activeFamilyId) {
+            // Nothing picked yet, or a family the user has left: keep the one
+            // the page already shows, without reloading under the user's hands.
+            selectFamily(activeFamilyId);
+            setCurrentFamilyId(activeFamilyId);
           }
         }
       } catch (err) {
@@ -50,7 +48,7 @@ export default function FamilySelector() {
     }
     
     loadFamilies();
-  }, []);
+  }, [activeFamilyId]);
 
   useEffect(() => {
     // Close dropdown when clicking outside

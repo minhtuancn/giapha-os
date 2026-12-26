@@ -12,6 +12,7 @@ jest.mock("@/utils/auth/queries", () => ({
 }));
 
 jest.mock("@/utils/auth/family-access", () => ({
+  getActiveFamilyId: jest.fn().mockResolvedValue("family-1"),
   getFamilyPermissions: jest.fn().mockResolvedValue({ role: null, canEdit: false, isAdmin: false }),
 }));
 

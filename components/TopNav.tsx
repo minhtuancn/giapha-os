@@ -19,6 +19,8 @@ import { useState } from "react";
 
 interface TopNavProps {
   user: any | null; // From server auth
+  /** The family the server shows. */
+  activeFamilyId?: string;
   /** Hide the brand logo on lg+ (the desktop sidebar shows it). */
   hideLogoOnDesktop?: boolean;
 }
@@ -38,7 +40,7 @@ function SuperAdminButton({ label }: { label: string }) {
   );
 }
 
-export default function TopNav({ user, hideLogoOnDesktop = false }: TopNavProps) {
+export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false }: TopNavProps) {
   const pathname = usePathname();
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
@@ -60,7 +62,7 @@ export default function TopNav({ user, hideLogoOnDesktop = false }: TopNavProps)
           <BrandLogo variant={user ? "dashboard" : "public"} className={hideLogoOnDesktop ? "lg:hidden" : undefined} />
           {user && (
             <div className="hidden sm:block">
-              <FamilySelector />
+              <FamilySelector activeFamilyId={activeFamilyId} />
             </div>
           )}
         </div>

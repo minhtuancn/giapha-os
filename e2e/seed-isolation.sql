@@ -53,3 +53,8 @@ INSERT INTO persons (id, full_name, gender, generation, birth_year, death_year, 
   ('c0000000-0000-0000-0000-000000000002', 'Trần Văn Khánh', 'male', 2, 1960, NULL, false, 'SECRETC note', '00000000-0000-0000-0000-0000000000c2') ON CONFLICT DO NOTHING;
 INSERT INTO relationships (id, type, person_a, person_b, note, family_id)
   VALUES ('c4000000-0000-0000-0000-000000000001', 'biological_child', 'c0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'SECRETC', '00000000-0000-0000-0000-0000000000c2') ON CONFLICT DO NOTHING;
+
+-- A grave in the sample family, for graves.spec.ts.
+INSERT INTO grave_records (id, person_id, grave_status, cemetery_name, epitaph, gps_lat, gps_lng, family_id)
+  SELECT 'a3000000-0000-0000-0000-000000000001', id, 'has_grave', 'Nghĩa trang Đồng Sen', 'Cây có cội, nước có nguồn', 21.11, 106.02, family_id
+  FROM persons WHERE id = '10000000-0000-0000-0000-000000000001' ON CONFLICT DO NOTHING;

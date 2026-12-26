@@ -624,7 +624,11 @@ function createUpdateBuilder(
       const foreign = await findForeignParent(table, [data], scope, (t) => getModel(client, t));
       if (foreign) throw new Error(`Tenant scope violation: ${foreign} belongs to another family`);
     }
-    return toPrismaData(meta, data);
+    const record = toPrismaData(meta, data);
+    // The database has no trigger for this, and clients sync by updated_at.
+    const updatedAt = findField(meta, "updated_at");
+    if (updatedAt && !(updatedAt.name in record)) record[updatedAt.name] = new Date();
+    return record;
   }
 
   async function updateOne(): Promise<any> {

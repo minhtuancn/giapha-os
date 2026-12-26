@@ -3,6 +3,7 @@ import { verifyAuth } from "@/utils/api/auth";
 import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { isMissingRowError } from "@/lib/db/types";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });
@@ -29,6 +30,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
     const db = getDb(tenantScope(auth));
     const { data, error } = await db.from("branches").update(updates).eq("id", id).select("*").single();
+    if (isMissingRowError(error)) return errorResponse(request, "Branch not found", "NOT_FOUND", 404);
     if (error) return errorResponse(request, "Failed to update branch", "DB_ERROR", 500);
     return jsonResponse(request, { branch: data });
   } catch {
@@ -46,6 +48,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const db = getDb(tenantScope(auth));
     const { error } = await db.from("branches").delete().eq("id", id).execute();
+    if (isMissingRowError(error)) return errorResponse(request, "Branch not found", "NOT_FOUND", 404);
     if (error) return errorResponse(request, "Failed to delete branch", "DB_ERROR", 500);
     return new Response(null, { status: 204, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });
   } catch {

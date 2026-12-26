@@ -117,22 +117,9 @@ export async function GET(request: NextRequest) {
     if (userRole === "member") {
       // Members only get public data or data they're linked to
       personsQuery = personsQuery.eq("privacy_level", "public");
-    } else if (userRole === "editor") {
-      // Editors require branch_id parameter
-      if (!branchIdParam) {
-      return NextResponse.json(
-        { error: "Editors must specify branch_id parameter", code: "MISSING_BRANCH_ID" },
-        { status: 400, headers: getCorsHeaders(request, "GET, OPTIONS") }
-      );
-      }
+    } else if (branchIdParam) {
       personsQuery = personsQuery.eq("branch_id", branchIdParam);
-    } else if (userRole === "admin") {
-      // Admins can optionally filter by branch
-      if (branchIdParam) {
-        personsQuery = personsQuery.eq("branch_id", branchIdParam);
-      }
     }
-    // Admins without branch_id get all data (no filter)
 
     const { data: persons, error: personsError } = await personsQuery.execute();
 

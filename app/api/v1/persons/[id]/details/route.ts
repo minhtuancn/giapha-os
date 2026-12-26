@@ -3,6 +3,7 @@ import { verifyAuth } from "@/utils/api/auth";
 import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { isMissingRowError } from "@/lib/db/types";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
@@ -99,6 +100,9 @@ export async function PATCH(
       .select()
       .single();
 
+    if (isMissingRowError(error)) {
+      return errorResponse(request, "Person not found", "NOT_FOUND", 404);
+    }
     if (error) {
       console.error("DB error:", error);
       return errorResponse(request, "Failed to update details", "DB_ERROR", 500);

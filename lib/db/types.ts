@@ -96,3 +96,12 @@ export interface DatabaseAdapter {
     params?: Record<string, any>
   ): Promise<SingleResult>;
 }
+
+/**
+ * True when a write failed because its row, or a row it points to, does not
+ * exist in the caller's family. Answer 404: whether it exists elsewhere is not
+ * the caller's business.
+ */
+export function isMissingRowError(error: string | undefined | null): boolean {
+  return /required but not found|belongs to another family/.test(error ?? "");
+}

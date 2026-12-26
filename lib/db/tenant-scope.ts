@@ -21,6 +21,8 @@ const DIRECT_TABLES: Record<string, string> = {
   posts: "post",
   webhooks: "webhook",
   api_keys: "apiKey",
+  notification_settings: "notificationSettings",
+  notification_log: "notificationLog",
 };
 
 /** Tables owned through a parent: any listed relation in the family grants access. */
@@ -28,6 +30,7 @@ const RELATED_TABLES: Record<string, string[]> = {
   // `family` is missing on events and invitations older than their family_id column.
   custom_events: ["family", "person", "branch"],
   person_details_private: ["person"],
+  branch_bots: ["branch"],
   person_photos: ["person"],
   person_verifications: ["person"],
   audit_log: ["person"],
@@ -63,6 +66,8 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   stories: { person_id: "persons" },
   story_comments: { story_id: "stories" },
   invitations: { branch_id: "branches" },
+  branch_bots: { branch_id: "branches" },
+  notification_log: { person_id: "persons" },
 };
 
 /** Family column of the related model, where it is not `family_id`. */

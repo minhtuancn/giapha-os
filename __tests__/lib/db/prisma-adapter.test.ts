@@ -214,7 +214,7 @@ describe("PrismaAdapter", () => {
 
     expect(mockPerson.update).toHaveBeenCalledWith({
       where: { id: "1" },
-      data: { full_name: "Updated" },
+      data: { full_name: "Updated", updated_at: expect.any(Date) },
     });
     expect(result.data).toEqual([updated]);
   });
@@ -274,7 +274,7 @@ describe("PrismaAdapter", () => {
 
     expect(mockPerson.updateMany).toHaveBeenCalledWith({
       where: { full_name: "Old" },
-      data: { full_name: "Updated" },
+      data: { full_name: "Updated", updated_at: expect.any(Date) },
     });
     expect(result.count).toBe(1);
   });
@@ -366,7 +366,7 @@ describe("PrismaAdapter", () => {
 
     expect(mockPerson.update).toHaveBeenCalledWith({
       where: { id: "1", AND: [{ family_id: "family-1" }] },
-      data: { full_name: "Updated" },
+      data: { full_name: "Updated", updated_at: expect.any(Date) },
     });
     expect(result.data).toEqual([{ id: "1", full_name: "Updated", family_id: "family-1" }]);
   });
@@ -394,7 +394,7 @@ describe("PrismaAdapter", () => {
 
     expect(mockPerson.update).toHaveBeenCalledWith({
       where: { id: "1" },
-      data: { full_name: "Updated" },
+      data: { full_name: "Updated", updated_at: expect.any(Date) },
     });
   });
 
@@ -676,7 +676,7 @@ describe("PrismaAdapter", () => {
 
     expect(mockPerson.update).toHaveBeenCalledWith({
       where: { id: "1" },
-      data: { full_name: "Updated" },
+      data: { full_name: "Updated", updated_at: expect.any(Date) },
       select: { id: true, full_name: true },
     });
   });

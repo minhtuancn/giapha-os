@@ -25,7 +25,7 @@ export const createPersonSchema = z.object({
   religion: z.string().optional().nullable(),
   marital_status: z.enum(['single', 'married', 'divorced', 'widowed', 'unknown']).optional().nullable(),
   privacy_level: z.enum(['public', 'masked', 'private']).optional().nullable(),
-  branch_id: z.string().uuid().optional().nullable(),
+  branch_id: z.string().guid().optional().nullable(),
 });
 
 export type CreatePersonRequest = z.infer<typeof createPersonSchema>;

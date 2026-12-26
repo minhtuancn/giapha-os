@@ -13,6 +13,7 @@ import {
   isAccessTokenValid,
   shouldRefreshToken,
   getCurrentUser,
+  getRememberMe,
 } from '@/utils/auth/jwt';
 import { useCallback, useState, useEffect } from 'react';
 import { apiClient } from '@/utils/api/client';
@@ -34,40 +35,16 @@ export function useJWT(): UseJWTReturn {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Initialize tokens from localStorage
-  useEffect(() => {
-    const access = getAccessToken();
-    const refresh = getRefreshToken();
-
-    setAccessToken(access);
-    setRefreshToken(refresh);
-    setIsLoading(false);
-
-    // Set up auto-refresh interval
-    if (access && !shouldRefreshToken()) {
-      const _timeUntilRefresh = 5 * 60 * 1000; // 5 minutes before expiry
-      const interval = setInterval(() => {
-        if (shouldRefreshToken()) {
-          refresh_internal();
-        }
-      }, 60000); // Check every minute
-
-      return () => clearInterval(interval);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Internal refresh function
-  const refresh_internal = useCallback(async (): Promise<boolean> => {
-    const refresh = getRefreshToken();
-    if (!refresh) {
+  const refresh = useCallback(async (): Promise<boolean> => {
+    const current = getRefreshToken();
+    if (!current) {
       setError('No refresh token available');
       return false;
     }
 
     try {
       const response = await apiClient.post('/api/v1/auth/refresh', {
-        refresh_token: refresh,
+        refresh_token: current,
       });
 
       if (response.error || !response.data) {
@@ -80,8 +57,8 @@ export function useJWT(): UseJWTReturn {
 
       const data = response.data as Record<string, unknown>;
       const newAccess = (data.access_token || data.accessToken) as string;
-      const newRefresh = (data.refresh_token || data.refreshToken || refresh) as string;
-      setTokens(newAccess, newRefresh);
+      const newRefresh = (data.refresh_token || data.refreshToken || current) as string;
+      setTokens(newAccess, newRefresh, getRememberMe());
       setAccessToken(newAccess);
       setRefreshToken(newRefresh);
       setError(null);
@@ -96,9 +73,25 @@ export function useJWT(): UseJWTReturn {
     }
   }, []);
 
-  // Public refresh method
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const refresh = useCallback(refresh_internal, []);
+  // Initialize tokens from localStorage
+  useEffect(() => {
+    const access = getAccessToken();
+
+    setAccessToken(access);
+    setRefreshToken(getRefreshToken());
+    setIsLoading(false);
+
+    // Set up auto-refresh interval
+    if (access && !shouldRefreshToken()) {
+      const interval = setInterval(() => {
+        if (shouldRefreshToken()) {
+          refresh();
+        }
+      }, 60000); // Check every minute
+
+      return () => clearInterval(interval);
+    }
+  }, [refresh]);
 
   // Logout
   const logout = useCallback(async (): Promise<void> => {

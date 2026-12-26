@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import Fastify from 'fastify';
 import { createErrorResponse, ApiError, ErrorCodes } from './errors';
 import { configureErrorHandling } from './middleware/errorHandler';
@@ -191,7 +192,7 @@ export async function startServer(): Promise<void> {
 }
 
 // Start server if this is the main module
-if (require.main === module) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   startServer();
 }
 

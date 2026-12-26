@@ -19,7 +19,7 @@ export async function getPerson(
     }
 
     const { id } = paramsSchema.parse(request.params);
-    if (!z.string().uuid().safeParse(id).success) {
+    if (!z.string().guid().safeParse(id).success) {
       throw new ApiError('NOT_FOUND', 404, 'Person not found');
     }
 

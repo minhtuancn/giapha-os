@@ -116,7 +116,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               type="text"
               defaultValue={personFilter}
               placeholder={t("memberPlaceholder")}
-              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
+              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-transparent min-w-[180px]"
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -127,7 +127,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               id="action"
               name="action"
               defaultValue={actionFilter}
-              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-transparent"
             >
               <option value="">{t("all")}</option>
               <option value="create">{t("actions.create")}</option>
@@ -138,7 +138,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
           <input type="hidden" name="page" value="1" />
           <button
             type="submit"
-            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm"
+            className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm"
           >
             {t("filter")}
           </button>
@@ -161,7 +161,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="table-cards w-full text-sm">
                 <thead className="bg-stone-50 dark:bg-stone-900 border-b border-stone-200 dark:border-stone-700">
                   <tr>
                     <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.member")}</th>
@@ -175,7 +175,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                 <tbody className="divide-y divide-stone-100">
                   {entries.map((entry) => (
                     <tr key={entry.id} className="hover:bg-stone-50/60 transition-colors">
-                      <td className="px-4 py-3 font-medium text-stone-800">
+                      <td data-label={t("columns.member")} className="px-4 py-3 font-medium text-stone-800">
                         {entry.person_name ? (
                           entry.person_id ? (
                             <Link
@@ -191,7 +191,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                           <span className="text-stone-400 italic">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label={t("columns.action")} className="px-4 py-3">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${ACTION_BADGE[entry.action] ?? "bg-stone-100 text-stone-700"}`}
                         >
@@ -204,10 +204,10 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                                 : entry.action}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-stone-600">
+                      <td data-label={t("columns.field")} className="px-4 py-3 text-stone-600">
                         {entry.field_changed ?? <span className="text-stone-300">—</span>}
                       </td>
-                      <td className="px-4 py-3 text-stone-600 max-w-xs">
+                      <td data-label={t("columns.oldToNew")} className="px-4 py-3 text-stone-600 max-w-xs">
                         {entry.old_value || entry.new_value ? (
                           <span className="flex items-center gap-1 flex-wrap">
                             {entry.old_value && (
@@ -228,10 +228,10 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                           <span className="text-stone-300">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-stone-500 text-xs">
+                      <td data-label={t("columns.actor")} className="px-4 py-3 text-stone-500 text-xs">
                         {entry.changed_by_email ?? <span className="text-stone-300">—</span>}
                       </td>
-                      <td className="px-4 py-3 text-stone-500 text-xs whitespace-nowrap">
+                      <td data-label={t("columns.time")} className="px-4 py-3 text-stone-500 text-xs whitespace-nowrap">
                         {new Date(entry.changed_at).toLocaleString(locale, {
                           year: "numeric",
                           month: "2-digit",

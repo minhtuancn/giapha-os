@@ -143,7 +143,7 @@ export default function FamilyPdfExportWizard({
     }
   };
 
-  const inputCls = 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 rounded-lg border border-stone-300 dark:border-stone-600 px-3 py-2 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none';
+  const inputCls = 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 rounded-lg border border-stone-300 dark:border-stone-600 px-3 py-2 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none';
 
   return (
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 shadow-sm p-6 space-y-5">
@@ -221,18 +221,18 @@ export default function FamilyPdfExportWizard({
           <div className="bg-white dark:bg-stone-800 rounded-lg p-2"><p className="text-lg font-bold text-emerald-600">{preview.male}</p><p className="text-[10px] text-stone-500">{t('male')}</p></div>
           <div className="bg-white dark:bg-stone-800 rounded-lg p-2"><p className="text-lg font-bold text-rose-600">{preview.female}</p><p className="text-[10px] text-stone-500">{t('female')}</p></div>
           <div className="bg-white dark:bg-stone-800 rounded-lg p-2"><p className="text-lg font-bold text-amber-600">{preview.couples}</p><p className="text-[10px] text-stone-500">{t('couples')}</p></div>
-          <div className="bg-white dark:bg-stone-800 rounded-lg p-2"><p className="text-lg font-bold text-violet-600">{preview.singleUnder40}</p><p className="text-[10px] text-stone-500">{t('singleUnder40')}</p></div>
+          <div className="bg-white dark:bg-stone-800 rounded-lg p-2"><p className="text-lg font-bold text-teal-600">{preview.singleUnder40}</p><p className="text-[10px] text-stone-500">{t('singleUnder40')}</p></div>
           <div className="bg-white dark:bg-stone-800 rounded-lg p-2"><p className="text-lg font-bold text-sky-600">{preview.kids}</p><p className="text-[10px] text-stone-500">{t('kids')}</p></div>
           <div className="bg-white dark:bg-stone-800 rounded-lg p-2"><p className="text-lg font-bold text-orange-600">{preview.elderly}</p><p className="text-[10px] text-stone-500">{t('elderly')}</p></div>
         </div>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-rose-600">{error}</p>}
 
       <button
         onClick={handleExport}
         disabled={exporting}
-        className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white rounded-xl font-semibold text-sm transition-colors"
+        className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl font-semibold text-sm transition-colors"
       >
         {exporting ? <CircleNotch className="size-4 animate-spin" /> : <Download weight="duotone" className="size-4" />}
         {exporting ? t('exporting') : t('exportButton')}

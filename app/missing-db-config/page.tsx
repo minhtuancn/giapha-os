@@ -13,19 +13,19 @@ export default function MissingDBConfigPage() {
       {/* Decorative background grid and blurs */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none"></div>
       <div className="absolute top-0 inset-x-0 h-screen overflow-hidden pointer-events-none flex justify-center">
-        <div className="absolute top-[-10%] right-[-5%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-red-300/20 rounded-full blur-[100px] mix-blend-multiply" />
+        <div className="absolute top-[-10%] right-[-5%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-rose-300/20 rounded-full blur-[100px] mix-blend-multiply" />
         <div className="absolute bottom-[0%] left-[-10%] w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] bg-amber-200/20 rounded-full blur-[120px] mix-blend-multiply" />
       </div>
 
       <div className="flex-1 flex items-center justify-center px-4 py-12 relative z-10 w-full">
         <motion.div
-          className="max-w-2xl w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-red-100 relative overflow-hidden"
+          className="max-w-2xl w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-rose-100 relative overflow-hidden"
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
           <div className="flex items-center gap-4 mb-6">
-            <div className="p-4 bg-red-50 text-red-600 rounded-2xl">
+            <div className="p-4 bg-rose-50 text-rose-600 rounded-2xl">
               <Database weight="duotone" className="size-8" />
             </div>
             <div>
@@ -77,7 +77,7 @@ DIRECT_URL=postgresql://user:password@localhost:5432/giapha_os`}
             <div className="flex justify-center pt-2">
               <Link
                 href="/"
-                className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl transition-colors shadow-sm"
+                className="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl transition-colors shadow-sm"
               >
                 {t("reload")}
               </Link>

@@ -69,7 +69,7 @@ function PersonSelector({ containerRef, ...props }: {
       <button
         type="button"
         onClick={() => props.setOpen(!props.open)}
-        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-amber-400 transition-all outline-none"
+        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-teal-400 transition-all outline-none"
       >
         <MagnifyingGlass weight="duotone" className="size-4 text-stone-400 shrink-0" />
         <span className="min-w-0 flex-1 truncate">
@@ -93,7 +93,7 @@ function PersonSelector({ containerRef, ...props }: {
                 value={props.search}
                 onChange={(e) => props.setSearch(e.target.value)}
                 placeholder={props.placeholder}
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-700 border border-stone-200 dark:border-stone-600 text-sm outline-none focus:ring-2 focus:ring-amber-500/20"
+                className="w-full pl-9 pr-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-700 border border-stone-200 dark:border-stone-600 text-sm outline-none focus:ring-2 focus:ring-teal-500/20"
               />
               {props.search && (
                 <button
@@ -409,7 +409,7 @@ export default function FamilyLinksSettings() {
       {/* ---------- heading + action buttons ---------- */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-indigo-100 rounded-xl text-indigo-700">
+          <div className="p-2 bg-teal-100 rounded-xl text-teal-700">
             <ArrowsIn weight="duotone" className="size-5" />
           </div>
           <div>
@@ -440,7 +440,7 @@ export default function FamilyLinksSettings() {
               setShowCreate(true);
               setShowAccept(false);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors"
           >
             <LinkIcon weight="duotone" className="size-4" />
             {t("createInvite")}
@@ -485,7 +485,7 @@ export default function FamilyLinksSettings() {
                   e.target.value as "marriage" | "parent_child" | "blood_relative",
                 )
               }
-              className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-amber-500/20"
+              className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               {CONNECTION_TYPES.map((ct) => (
                 <option key={ct} value={ct}>
@@ -501,7 +501,7 @@ export default function FamilyLinksSettings() {
               type="button"
               onClick={handleCreateInvite}
               disabled={creating || !createSourcePerson}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors"
             >
               {creating ? (
                 <CircleNotch className="size-4 animate-spin" />
@@ -578,7 +578,7 @@ export default function FamilyLinksSettings() {
               value={acceptCode}
               onChange={(e) => setAcceptCode(e.target.value.toUpperCase())}
               placeholder="LINK-XXXX-XXXX"
-              className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-stone-900 dark:text-stone-100 font-mono outline-none focus:ring-2 focus:ring-amber-500/20"
+              className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-stone-900 dark:text-stone-100 font-mono outline-none focus:ring-2 focus:ring-teal-500/20"
             />
           </div>
 
@@ -777,7 +777,7 @@ function LinkGroup({
                   <button
                     type="button"
                     onClick={() => onCopy(link.invite_code)}
-                    className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors"
+                    className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors"
                     title={t("copyCode")}
                   >
                     {copied ? (

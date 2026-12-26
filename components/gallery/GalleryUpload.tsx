@@ -78,7 +78,7 @@ export default function GalleryUpload({
   return (
     <>
       <button onClick={() => setOpen(true)}
-        className="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm hover:bg-amber-700 transition-colors">
+        className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm hover:bg-teal-700 transition-colors">
         + {t('uploadButton')}
       </button>
       {open && (
@@ -86,7 +86,7 @@ export default function GalleryUpload({
           <div className="bg-white dark:bg-stone-800 rounded-2xl p-6 w-full max-w-lg space-y-4" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold text-lg">{t('uploadTitle')}</h3>
             {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 text-red-700 text-sm px-3 py-2 rounded-lg">
+              <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 text-rose-700 text-sm px-3 py-2 rounded-lg">
                 {error}
               </div>
             )}
@@ -104,7 +104,7 @@ export default function GalleryUpload({
               </select>
             )}
             <div
-              className="border-2 border-dashed border-stone-300 dark:border-stone-600 rounded-xl p-8 text-center cursor-pointer hover:border-amber-400 transition-colors"
+              className="border-2 border-dashed border-stone-300 dark:border-stone-600 rounded-xl p-8 text-center cursor-pointer hover:border-teal-400 transition-colors"
               onClick={() => inputRef.current?.click()}
             >
               {files.length ? (

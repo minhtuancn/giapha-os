@@ -89,13 +89,13 @@ export default function GalleryGrid({ familyId, refreshKey = 0 }: { familyId: st
             {item.title && <p className="font-medium text-sm truncate">{item.title}</p>}
             {item.tags?.length > 0 && (
               <div className="flex gap-1 mt-1 flex-wrap">
-                {item.tags.map(tag => <span key={tag} className="text-[10px] bg-gray-100 dark:bg-stone-700 px-1.5 py-0.5 rounded">{tag}</span>)}
+                {item.tags.map(tag => <span key={tag} className="text-[10px] bg-stone-100 dark:bg-stone-700 px-1.5 py-0.5 rounded">{tag}</span>)}
               </div>
             )}
           </div>
           <button
             onClick={e => { e.stopPropagation(); handleDelete(item.id) }}
-            className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+            className="absolute top-2 right-2 bg-rose-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
           >
             {t('delete')}
           </button>

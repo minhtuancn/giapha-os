@@ -141,9 +141,9 @@ export default async function SettingsPage() {
       {/* Branch / Chi Management quick link */}
       <Link
         href="/dashboard/settings/branches"
-        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
+        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group"
       >
-        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 group-hover:bg-amber-100 transition-colors">
+        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 group-hover:bg-teal-100 transition-colors">
           <GitBranch weight="duotone" className="size-5" />
         </div>
         <div>
@@ -152,7 +152,7 @@ export default async function SettingsPage() {
             {t("settingsPage.branchManagementDescription")}
           </p>
         </div>
-        <span className="ml-auto text-stone-300 group-hover:text-amber-500 transition-colors">→</span>
+        <span className="ml-auto text-stone-300 group-hover:text-teal-500 transition-colors">→</span>
       </Link>
 
       {/* Invitation Links quick link */}

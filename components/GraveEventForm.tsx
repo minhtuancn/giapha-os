@@ -49,7 +49,7 @@ export default function GraveEventForm({
     }
   }
 
-  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
+  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-400/50 focus:border-teal-400 transition-colors";
   const labelCls = "block text-xs font-medium text-stone-600 dark:text-stone-300 mb-1";
 
   return (
@@ -110,7 +110,7 @@ export default function GraveEventForm({
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>
+            <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg">{error}</p>
           )}
 
           <div className="flex gap-2 pt-1">
@@ -124,7 +124,7 @@ export default function GraveEventForm({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 px-4 py-2 text-sm font-medium text-white bg-amber-500 rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors"
+              className="flex-1 px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 disabled:opacity-50 transition-colors"
             >
               {isSubmitting ? tActions("saving") : tActions("save")}
             </button>

@@ -68,7 +68,7 @@ export default function DashboardTreeClient({
           <div className="mb-6">
             <Link
               href={`/f/${slug}/dashboard`}
-              className="text-sm text-stone-500 hover:text-amber-600 transition-colors flex items-center gap-1"
+              className="text-sm text-stone-500 hover:text-teal-600 transition-colors flex items-center gap-1"
             >
               ← {familyName}
             </Link>

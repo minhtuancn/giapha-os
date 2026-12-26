@@ -79,7 +79,7 @@ export default function AdminUnitsClient({ provinces, wards }: Props) {
         <button
           onClick={handleImport}
           disabled={isPending}
-          className="flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 rounded-md bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50 transition-colors"
         >
           <ArrowClockwise className={`size-4 ${isPending ? "animate-spin" : ""}`} />
           {t("adminUnits.importFromApi")}
@@ -89,7 +89,7 @@ export default function AdminUnitsClient({ provinces, wards }: Props) {
       {isPending && <div className="h-1 bg-amber-200 animate-pulse" />}
 
       {importMsg && (
-        <div className="rounded-lg p-3 text-sm text-green-700 bg-green-50 dark:bg-green-900/30 dark:text-green-300">
+        <div className="rounded-lg p-3 text-sm text-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-300">
           {importMsg}
         </div>
       )}
@@ -122,7 +122,7 @@ export default function AdminUnitsClient({ provinces, wards }: Props) {
                     e.stopPropagation();
                     setAddProvince(prov.id);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-700 text-xs font-medium hover:bg-amber-200 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-700 text-xs font-medium hover:bg-teal-200 transition-colors"
                 >
                   <Plus className="size-3.5" />
                   {t("adminUnits.addWard")}
@@ -158,7 +158,7 @@ export default function AdminUnitsClient({ provinces, wards }: Props) {
                               <button
                                 onClick={handleSaveEdit}
                                 disabled={isPending || !editName.trim()}
-                                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg bg-green-100 text-green-700 hover:bg-green-200 transition-colors"
+                                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors"
                               >
                                 <Check className="size-4" />
                               </button>
@@ -195,7 +195,7 @@ export default function AdminUnitsClient({ provinces, wards }: Props) {
                               </button>
                               <button
                                 onClick={() => handleDelete(w.id)}
-                                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 transition-colors"
+                                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-stone-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/30 transition-colors"
                                 title={t("delete")}
                               >
                                 <Trash className="size-4" />
@@ -215,19 +215,19 @@ export default function AdminUnitsClient({ provinces, wards }: Props) {
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
                       placeholder={t("adminUnits.namePlaceholder")}
-                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                     />
                     <input
                       type="text"
                       value={newCode}
                       onChange={(e) => setNewCode(e.target.value)}
                       placeholder={t("adminUnits.codePlaceholder")}
-                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                     />
                     <select
                       value={newType}
                       onChange={(e) => setNewType(e.target.value as "xa" | "phuong" | "thi-tran")}
-                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                      className="w-full rounded-xl border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                     >
                       <option value="xa">{t("adminUnits.types.xa")}</option>
                       <option value="phuong">{t("adminUnits.types.phuong")}</option>
@@ -243,7 +243,7 @@ export default function AdminUnitsClient({ provinces, wards }: Props) {
                       <button
                         onClick={() => handleAdd(prov.id)}
                         disabled={!newName.trim()}
-                        className="px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 disabled:opacity-50 transition-colors"
+                        className="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 disabled:opacity-50 transition-colors"
                       >
                         {t("save")}
                       </button>

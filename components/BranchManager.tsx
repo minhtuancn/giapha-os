@@ -76,7 +76,7 @@ export default function BranchManager({
   };
 
   const inputClasses =
-    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -226,7 +226,7 @@ export default function BranchManager({
             </h4>
             <div>
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
-                {t("branches.name")} <span className="text-red-500">*</span>
+                {t("branches.name")} <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -336,7 +336,7 @@ export default function BranchManager({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             onClick={() => setIsAdding(true)}
-            className="w-full py-3 border-2 border-dashed border-stone-200 rounded-2xl text-stone-400 hover:border-amber-300 hover:text-amber-600 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+            className="w-full py-3 border-2 border-dashed border-stone-200 rounded-2xl text-stone-400 hover:border-teal-300 hover:text-teal-600 transition-colors text-sm font-medium flex items-center justify-center gap-2"
           >
             <Plus className="size-4" />
             {t("branches.addNew")}

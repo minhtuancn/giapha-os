@@ -101,7 +101,7 @@ export default async function FamilyDetailPage({
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                 family.is_public
-                  ? "bg-blue-50 text-blue-700 border-blue-200"
+                  ? "bg-teal-50 text-teal-700 border-teal-200"
                   : "bg-stone-50 text-stone-500 border-stone-200"
               }`}
             >
@@ -110,10 +110,10 @@ export default async function FamilyDetailPage({
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                 family.status === "active"
-                  ? "bg-green-50 text-green-700 border-green-200"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                   : family.status === "inactive"
-                  ? "bg-yellow-50 text-yellow-700 border-yellow-200"
-                  : "bg-red-50 text-red-700 border-red-200"
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : "bg-rose-50 text-rose-700 border-rose-200"
               }`}
             >
               {statusLabels[family.status] || family.status}
@@ -181,7 +181,7 @@ export default async function FamilyDetailPage({
                 family.created_by ? (
                   <Link
                     href={`/dashboard/users/${family.created_by}`}
-                    className="text-indigo-600 hover:underline"
+                    className="text-teal-600 hover:underline"
                   >
                     {creatorName || family.created_by}
                   </Link>

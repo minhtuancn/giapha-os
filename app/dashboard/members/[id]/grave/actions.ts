@@ -3,6 +3,7 @@
 import { getActiveFamilyDb, getFamilyPermissions, getPersonPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser as getAuthUser } from "@/utils/auth/queries";
 import { getStorage } from "@/lib/storage";
+import { storedPath } from "@/lib/storage/stored-file";
 import { revalidatePath } from "next/cache";
 import type { BurialType, GraveStatus, RemainsStatus, GraveEventType } from "@/types";
 
@@ -213,7 +214,7 @@ export async function deleteGravePhoto(photoId: string) {
 
   if (photo) {
     const storage = getStorage();
-    await storage.delete("grave-photos", [photo.storage_path]);
+    await storage.delete("grave-photos", [storedPath(storage, photo.storage_path)]);
   }
 
   const { error } = await db

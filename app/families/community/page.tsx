@@ -61,7 +61,7 @@ export default async function CommunityPage() {
           </div>
           <Link
             href="/families"
-            className="text-xs text-stone-400 hover:text-amber-600 transition-colors shrink-0"
+            className="text-xs text-stone-400 hover:text-teal-600 transition-colors shrink-0"
           >
             {t('backToMyFamilies')}
           </Link>
@@ -103,7 +103,7 @@ export default async function CommunityPage() {
                   ) : (
                     <Link
                       href="/login"
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 rounded-lg transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-teal-100 dark:hover:bg-teal-900/40 rounded-lg transition-colors"
                     >
                       {t('loginToClone')}
                     </Link>

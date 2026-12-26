@@ -94,8 +94,8 @@ export default async function UserDetailPage({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
               userProfile.is_active
-                ? "bg-green-50 text-green-700 border-green-200"
-                : "bg-yellow-50 text-yellow-700 border-yellow-200"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-amber-50 text-amber-700 border-amber-200"
             }`}
           >
             {userProfile.is_active ? t("active") : t("inactive")}
@@ -142,7 +142,7 @@ export default async function UserDetailPage({
                 userProfile.linked_person_id ? (
                   <Link
                     href={`/dashboard/members/${userProfile.linked_person_id}`}
-                    className="text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1"
                   >
                     <LinkIcon weight="duotone" className="w-4 h-4" />
                     {linkedPersonName || t("memberDetails")}

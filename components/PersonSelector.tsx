@@ -84,8 +84,8 @@ export default function PersonSelector({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full flex items-center gap-3 bg-white/60 dark:bg-stone-800/60 border rounded-xl px-3 py-2 text-sm shadow-sm transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 group
-          ${isOpen ? "border-amber-300 bg-white dark:bg-stone-800 shadow-md ring-2 ring-amber-500/10" : "border-stone-200/60 dark:border-stone-700/60 hover:border-amber-300 hover:bg-white/90 dark:hover:bg-stone-800/90 hover:shadow-md"}`}
+        className={`w-full flex items-center gap-3 bg-white/60 dark:bg-stone-800/60 border rounded-xl px-3 py-2 text-sm shadow-sm transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500/20 group
+          ${isOpen ? "border-amber-300 bg-white dark:bg-stone-800 shadow-md ring-2 ring-amber-500/10" : "border-stone-200/60 dark:border-stone-700/60 hover:border-teal-300 hover:bg-white/90 dark:hover:bg-stone-800/90 hover:shadow-md"}`}
       >
         <div className="relative shrink-0">
           <div
@@ -170,7 +170,7 @@ export default function PersonSelector({
                 <input
                   type="text"
                   aria-label={t("searchAriaLabel")}
-                  className="w-full text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700/80 rounded-lg pl-9 pr-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition-all shadow-sm"
+                  className="w-full text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700/80 rounded-lg pl-9 pr-3 py-2 text-sm outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20 transition-all shadow-sm"
                   placeholder={t("searchPlaceholder")}
                   value={searchTerm}
                   onChange={(e) => {

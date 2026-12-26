@@ -93,7 +93,7 @@ function PersonSelector({
         className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left transition-all ${
           selected
             ? "bg-amber-50 border-amber-300 text-stone-800"
-            : "bg-white/80 dark:bg-stone-800/80 border-stone-200 dark:border-stone-700 text-stone-400 hover:border-amber-200"
+            : "bg-white/80 dark:bg-stone-800/80 border-stone-200 dark:border-stone-700 text-stone-400 hover:border-teal-200"
         }`}
       >
         <div className="relative shrink-0">
@@ -157,7 +157,7 @@ function PersonSelector({
                   autoFocus
                   aria-label={t("selector.searchAria")}
                   placeholder={t("selector.searchPlaceholder")}
-                  className="w-full pl-9 pr-4 py-2 text-base sm:text-sm rounded-xl border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-amber-400"
+                  className="w-full pl-9 pr-4 py-2 text-base sm:text-sm rounded-xl border border-stone-200 dark:border-stone-700 focus:outline-none focus:border-teal-400"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -177,7 +177,7 @@ function PersonSelector({
                       setOpen(false);
                       setSearch("");
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-amber-50 transition-colors text-left"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-teal-50 transition-colors text-left"
                   >
                     <div className="relative shrink-0">
                       <div
@@ -298,7 +298,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
           <button
             onClick={swap}
             title={t("swap")}
-            className="size-10 shrink-0 sm:mb-0.5 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-amber-100 hover:text-amber-600 text-stone-500 dark:text-stone-400 transition-all border border-stone-200 dark:border-stone-700"
+            className="size-10 shrink-0 sm:mb-0.5 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-teal-100 hover:text-teal-600 text-stone-500 dark:text-stone-400 transition-all border border-stone-200 dark:border-stone-700"
           >
             <ArrowsLeftRight weight="duotone" className="size-4 rotate-90 sm:rotate-0" />
           </button>
@@ -423,7 +423,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
       <div className="border-t border-stone-200/60 dark:border-stone-700/60 pt-6 space-y-4">
         <button
           onClick={() => setShowGuide((v) => !v)}
-          className="flex items-center gap-2 text-sm font-semibold text-stone-500 dark:text-stone-400 hover:text-amber-600 transition-colors"
+          className="flex items-center gap-2 text-sm font-semibold text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors"
         >
           <BookOpenText weight="duotone" className="size-4" />
           {showGuide ? t("hideGuide") : t("showGuide")}

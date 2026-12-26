@@ -171,8 +171,8 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
             role="switch"
             aria-checked={aiEnabled}
             onClick={() => setAiEnabled((v) => !v)}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-1 ${
-              aiEnabled ? "bg-amber-500" : "bg-stone-300"
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-offset-1 ${
+              aiEnabled ? "bg-teal-600" : "bg-stone-300"
             }`}
           >
             <span
@@ -197,7 +197,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 setProvider(e.target.value as AIProvider);
                 setModel("");
               }}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
             >
               {PROVIDER_OPTIONS.map((providerOption) => (
                 <option key={providerOption} value={providerOption}>
@@ -217,7 +217,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               value={model}
               onChange={(e) => setModel(e.target.value)}
               placeholder={MODEL_EXAMPLES[provider]}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
             />
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               {t("botAi.model.example")}: <code className="rounded bg-stone-100 px-1">{MODEL_EXAMPLES[provider]}</code>
@@ -235,7 +235,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
                 placeholder="http://localhost:4000/v1"
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
               />
               <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                 {t("botAi.baseUrl.description")}
@@ -254,7 +254,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="sk-…"
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 pr-10 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 pr-10 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
               />
               <button
                 type="button"
@@ -294,7 +294,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               onChange={(e) => setSystemPrompt(e.target.value)}
               rows={4}
               placeholder={t("botAi.systemPrompt.placeholder")}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200 resize-none"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 resize-none"
             />
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               {t("botAi.systemPrompt.description")}
@@ -305,13 +305,13 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
 
       {/* Feedback */}
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+        <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
           <XCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {error}
         </div>
       )}
       {success && (
-        <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-sm text-green-700">
+        <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
           <CheckCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {success}
         </div>
@@ -322,7 +322,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
         <button
           onClick={handleSave}
           disabled={saving || testing}
-          className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {saving ? <CircleNotch className="size-4 animate-spin" /> : <Robot weight="duotone" className="size-4" />}
           {t("botAi.actions.save")}

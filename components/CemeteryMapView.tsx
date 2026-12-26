@@ -100,7 +100,7 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
               )}
               <Link
                 href={`/dashboard/members/${g.person_id}`}
-                className="block mt-2 text-xs font-medium text-amber-600 hover:text-amber-800"
+                className="block mt-2 text-xs font-medium text-amber-600 hover:text-teal-800"
               >
                 {t("viewDetails")}
               </Link>

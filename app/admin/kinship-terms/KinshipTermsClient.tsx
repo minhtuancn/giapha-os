@@ -114,8 +114,8 @@ function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps
         <div
           className={`rounded-lg px-4 py-3 text-sm font-medium ${
             message.type === 'error'
-              ? 'bg-red-50 text-red-700'
-              : 'bg-green-50 text-green-700'
+              ? 'bg-rose-50 text-rose-700'
+              : 'bg-emerald-50 text-emerald-700'
           }`}
         >
           {message.text}
@@ -130,7 +130,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps
           type="button"
           onClick={handleReset}
           disabled={isPending}
-          className="flex items-center gap-1.5 text-sm text-stone-500 hover:text-red-600 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-1.5 text-sm text-stone-500 hover:text-rose-600 disabled:opacity-50 transition-colors"
         >
           {isPending ? (
             <CircleNotch className="size-4 animate-spin" />
@@ -142,7 +142,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-stone-200">
-        <table className="w-full text-sm">
+        <table className="table-cards w-full text-sm">
           <thead>
             <tr className="bg-stone-50 border-b border-stone-200">
               <th className="text-left px-4 py-3 font-medium text-stone-600 w-1/3">{t('kinshipTerms.columns.key')}</th>
@@ -154,27 +154,27 @@ function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps
           <tbody className="divide-y divide-stone-100">
             {rows.map((row) => (
               <tr key={row.term_key} className="hover:bg-stone-50/50">
-                <td className="px-4 py-2.5">
+                <td data-label={t('kinshipTerms.columns.key')} className="px-4 py-2.5">
                   <span className="font-mono text-xs text-stone-500">{row.term_key}</span>
                   {row.description && (
                     <p className="text-xs text-stone-400 mt-0.5">{row.description}</p>
                   )}
                 </td>
-                <td className="px-4 py-2.5">
+                <td data-label={t('kinshipTerms.columns.male')} className="px-4 py-2.5">
                   <input
                     type="text"
                     value={row.male_term}
                     onChange={(e) => handleChange(row.term_key, 'male_term', e.target.value)}
-                    className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
                     aria-label={t('kinshipTerms.maleTermAria', { term: row.term_key })}
                   />
                 </td>
-                <td className="px-4 py-2.5">
+                <td data-label={t('kinshipTerms.columns.female')} className="px-4 py-2.5">
                   <input
                     type="text"
                     value={row.female_term}
                     onChange={(e) => handleChange(row.term_key, 'female_term', e.target.value)}
-                    className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
                     aria-label={t('kinshipTerms.femaleTermAria', { term: row.term_key })}
                   />
                 </td>
@@ -183,7 +183,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps
                     type="button"
                     onClick={() => handleSaveRow(row.term_key)}
                     disabled={saving === row.term_key}
-                    className="flex items-center gap-1 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white px-2.5 py-1.5 text-xs font-medium transition-colors"
+                    className="flex items-center gap-1 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white px-2.5 py-1.5 text-xs font-medium transition-colors"
                     aria-label={t('kinshipTerms.saveAria', { term: row.term_key })}
                   >
                     {saving === row.term_key ? (

@@ -40,7 +40,7 @@ export default async function NewMemberPage({
           </p>
           <Link
             href="/dashboard"
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-700"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
           >
             {tWorkflow("chooseFamily")}
           </Link>

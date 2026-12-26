@@ -30,7 +30,7 @@ export default async function SetupPage() {
     <div className="min-h-screen flex flex-col bg-[#fafaf9] select-none selection:bg-amber-200 selection:text-amber-900 relative overflow-hidden">
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none"></div>
       <div className="absolute top-0 inset-x-0 h-screen overflow-hidden pointer-events-none flex justify-center">
-        <div className="absolute top-[-10%] right-[-5%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-indigo-300/20 rounded-full blur-[100px] mix-blend-multiply" />
+        <div className="absolute top-[-10%] right-[-5%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-teal-300/20 rounded-full blur-[100px] mix-blend-multiply" />
         <div className="absolute bottom-[0%] left-[-10%] w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] bg-teal-200/20 rounded-full blur-[120px] mix-blend-multiply" />
       </div>
 
@@ -38,11 +38,11 @@ export default async function SetupPage() {
         {/* Header card */}
         <div className="w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-stone-200 dark:border-stone-700 relative overflow-hidden mb-6">
           {!allInstalled && (
-            <div className="flex items-start gap-3 px-5 py-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm mb-6">
-              <XCircle weight="duotone" className="size-5 text-red-500 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 px-5 py-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm mb-6">
+              <XCircle weight="duotone" className="size-5 text-rose-500 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">{t("databaseNotReady")}</p>
-                <p className="mt-0.5 font-normal text-red-700">
+                <p className="mt-0.5 font-normal text-rose-700">
                   {t("databaseNotReadyBefore")}{" "}
                   <code className="font-mono font-bold">pnpm db:push</code>
                   {" "}{t("databaseNotReadyAfter")}
@@ -65,7 +65,7 @@ export default async function SetupPage() {
           )}
 
           <div className="flex items-start gap-4 mb-6">
-            <div className="p-4 bg-indigo-50 text-indigo-600 rounded-2xl shrink-0">
+            <div className="p-4 bg-teal-50 text-teal-600 rounded-2xl shrink-0">
               <Database weight="duotone" className="size-8" />
             </div>
             <div className="min-w-0">
@@ -148,9 +148,9 @@ export default async function SetupPage() {
               </div>
               <div className="border border-stone-200 dark:border-stone-700 rounded-2xl overflow-hidden bg-[#1e1e1e]">
                 <div className="bg-[#2d2d2d] px-4 py-2 flex items-center gap-2 border-b border-stone-700">
-                  <span className="size-3 rounded-full bg-red-500/70 inline-block" />
-                  <span className="size-3 rounded-full bg-yellow-500/70 inline-block" />
-                  <span className="size-3 rounded-full bg-green-500/70 inline-block" />
+                  <span className="size-3 rounded-full bg-rose-500/70 inline-block" />
+                  <span className="size-3 rounded-full bg-amber-500/70 inline-block" />
+                  <span className="size-3 rounded-full bg-emerald-500/70 inline-block" />
                   <span className="text-stone-400 text-xs font-mono ml-2">
                     missing-tables.sql
                   </span>
@@ -198,7 +198,7 @@ export default async function SetupPage() {
                   <a
                     href="/api/setup/schema.sql"
                     download="giapha-os-schema.sql"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-colors"
                   >
                     <Download className="size-3.5" />
                     {t("downloadSql")}

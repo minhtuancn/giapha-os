@@ -14,9 +14,9 @@ interface PageProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  active:    "bg-green-100 text-green-700",
+  active:    "bg-emerald-100 text-emerald-700",
   suspended: "bg-amber-100 text-amber-700",
-  deleted:   "bg-red-100 text-red-700",
+  deleted:   "bg-rose-100 text-rose-700",
 };
 
 export default async function AdminFamiliesPage({ searchParams }: PageProps) {
@@ -76,7 +76,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
   return (
     <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <TreeEvergreen weight="duotone" className="size-6 text-green-600" />
+        <TreeEvergreen weight="duotone" className="size-6 text-emerald-600" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("families.title")}</h1>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">{t("families.description")}</p>
@@ -102,7 +102,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
 
       {/* Table */}
       <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm overflow-hidden">
-        <table className="w-full text-sm">
+        <table className="table-cards w-full text-sm">
           <thead className="bg-stone-50 dark:bg-stone-800 border-b border-stone-200 dark:border-stone-700">
             <tr>
               <th className="px-4 py-3 text-left font-medium text-stone-600 dark:text-stone-400">{t("families.columns.name")}</th>
@@ -125,16 +125,16 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
             )}
             {rows.map((f) => (
               <tr key={f.id} className="hover:bg-stone-50 dark:hover:bg-stone-700/50 transition-colors">
-                <td className="px-4 py-3 font-medium text-stone-800 dark:text-stone-100">{f.name}</td>
-                <td className="px-4 py-3 text-stone-500 font-mono text-xs">{f.slug}</td>
-                <td className="px-4 py-3 text-stone-700">{f.memberCount}</td>
-                <td className="px-4 py-3"><FamilyPlanActions familyId={f.id} plan={f.plan} /></td>
-                <td className="px-4 py-3">
+                <td data-label={t("families.columns.name")} className="px-4 py-3 font-medium text-stone-800 dark:text-stone-100">{f.name}</td>
+                <td data-label={t("families.columns.slug")} className="px-4 py-3 text-stone-500 font-mono text-xs">{f.slug}</td>
+                <td data-label={t("families.columns.members")} className="px-4 py-3 text-stone-700">{f.memberCount}</td>
+                <td data-label={t("subscription.plan")} className="px-4 py-3"><FamilyPlanActions familyId={f.id} plan={f.plan} /></td>
+                <td data-label={t("families.columns.status")} className="px-4 py-3">
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLORS[f.status] ?? "bg-stone-100 text-stone-700"}`}>
                     {t(`families.status.${f.status}`)}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td data-label={t("families.columns.template")} className="px-4 py-3">
                   <form action={async () => {
                     "use server";
                     await toggleFamilyTemplate(f.id, !f.is_template);
@@ -151,10 +151,10 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                     </button>
                   </form>
                 </td>
-                <td className="px-4 py-3 text-stone-500">
+                <td data-label={t("families.columns.created")} className="px-4 py-3 text-stone-500">
                   {new Date(f.created_at).toLocaleDateString(locale)}
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td data-label={t("families.columns.actions")} className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
                     {f.status === "active" && (
                       <form action={async () => {
@@ -163,7 +163,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                       }}>
                         <button
                           type="submit"
-                          className="rounded-lg border border-amber-200 px-2.5 py-1 text-xs text-amber-700 hover:bg-amber-50 transition-colors"
+                          className="rounded-lg border border-amber-200 px-2.5 py-1 text-xs text-amber-700 hover:bg-teal-50 transition-colors"
                         >
                           {t("families.suspend")}
                         </button>
@@ -176,7 +176,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                       }}>
                         <button
                           type="submit"
-                          className="rounded-lg border border-green-200 px-2.5 py-1 text-xs text-green-700 hover:bg-green-50 transition-colors"
+                          className="rounded-lg border border-emerald-200 px-2.5 py-1 text-xs text-emerald-700 hover:bg-emerald-50 transition-colors"
                         >
                           {t("families.restore")}
                         </button>
@@ -189,7 +189,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                       }}>
                         <button
                           type="submit"
-                          className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 transition-colors"
+                          className="rounded-lg border border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50 transition-colors"
                           title={t("families.forceDelete")}
                         >
                           <Trash weight="duotone" className="size-3.5" />

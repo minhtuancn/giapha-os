@@ -13,6 +13,11 @@ describe('ngayTot', () => {
       expect(t1).toBe(t2)
     })
 
+    it('is Kiến when the day and the solar month share a branch', () => {
+      // 28/12/2026 is Bính Tý, in the Tý month
+      expect(tinhTruc(28, 12, 2026)).toBe('Kiến')
+    })
+
     it('different dates give different Truc', () => {
       const t1 = tinhTruc(1, 1, 2026)
       const t2 = tinhTruc(2, 1, 2026)

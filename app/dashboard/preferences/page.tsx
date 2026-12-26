@@ -93,11 +93,11 @@ export default function PreferencesPage() {
             <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
           </div>
         </div>
-        <div className="text-center py-8 bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="text-center py-8 bg-rose-50 border border-rose-200 rounded-lg p-4">
+          <p className="text-sm text-rose-700">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+            className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
           >
             {t("retry")}
           </button>

@@ -43,9 +43,9 @@ export default async function AdminAISettingsPage() {
         initialBaseUrl={map["platform_ai_base_url"] ?? ""}
       />
 
-      <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800 space-y-1">
+      <div className="rounded-xl border border-teal-100 bg-teal-50 p-4 text-sm text-teal-800 space-y-1">
         <p className="font-medium">{t("aiSettings.noteTitle")}</p>
-        <ul className="list-disc list-inside space-y-0.5 text-blue-700">
+        <ul className="list-disc list-inside space-y-0.5 text-teal-700">
           <li>{t("aiSettings.notes.platformKey")}</li>
           <li>
             {t("aiSettings.notes.storagePrefix")} <code>family_settings</code>. {t("aiSettings.notes.storageSuffix")}

@@ -52,7 +52,7 @@ function PricingTable() {
           {freeFeatures.map((f) => (
             <li key={f.key} className="flex items-start gap-2 text-sm">
               {f.included ? (
-                <CheckCircle weight="duotone" className="size-4 text-green-500 mt-0.5 shrink-0" />
+                <CheckCircle weight="duotone" className="size-4 text-emerald-500 mt-0.5 shrink-0" />
               ) : (
                 <X className="size-4 text-stone-300 dark:text-stone-600 mt-0.5 shrink-0" />
               )}
@@ -88,7 +88,7 @@ function PricingTable() {
         <ul className="space-y-3 flex-1">
           {proFeatures.map((f) => (
             <li key={f.key} className="flex items-start gap-2 text-sm">
-              <CheckCircle weight="duotone" className="size-4 text-green-500 mt-0.5 shrink-0" />
+              <CheckCircle weight="duotone" className="size-4 text-emerald-500 mt-0.5 shrink-0" />
               <span className="text-stone-700 dark:text-stone-300">{t(f.key)}</span>
             </li>
           ))}

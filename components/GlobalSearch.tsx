@@ -135,7 +135,7 @@ export default function GlobalSearch() {
     <>
       <button
         onClick={openSearch}
-        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
         title={t("search.globalTrigger")}
         aria-label={t("search.globalLabel")}
       >

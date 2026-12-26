@@ -145,7 +145,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
             <>
               <Link
                 href={`/dashboard/members/new?parent=${id}${familySlug ? `&family=${familySlug}` : ""}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md hover:bg-amber-100 font-medium text-sm transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md hover:bg-teal-100 font-medium text-sm transition-colors shadow-xs"
                 title={t("addChildTitle")}
               >
                 <UserPlus weight="duotone" className="size-4" />

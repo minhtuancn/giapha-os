@@ -208,7 +208,7 @@ export default function LinkAccountPerson() {
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-amber-400 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all outline-none"
+          className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-teal-400 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all outline-none"
         >
           <MagnifyingGlass weight="duotone" className="size-4 text-stone-400 shrink-0" />
           <span className="flex-1 truncate">
@@ -238,7 +238,7 @@ export default function LinkAccountPerson() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t("linkPersonSelect")}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-700 border border-stone-200 dark:border-stone-600 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 outline-none focus:ring-2 focus:ring-amber-500/20"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-700 border border-stone-200 dark:border-stone-600 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 outline-none focus:ring-2 focus:ring-teal-500/20"
                 />
                 {search && (
                   <button
@@ -306,7 +306,7 @@ export default function LinkAccountPerson() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors"
           >
             {saving ? (
               <CircleNotch className="size-4 animate-spin" />

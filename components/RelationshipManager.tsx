@@ -668,7 +668,7 @@ export default function RelationshipManager({
                         )}
                         <button
                           onClick={() => handleDelete(rel.id)}
-                          className="text-stone-300 hover:text-red-500 hover:bg-red-50 p-2 sm:p-2.5 rounded-lg transition-colors flex items-center justify-center"
+                          className="text-stone-300 hover:text-rose-500 hover:bg-rose-50 p-2 sm:p-2.5 rounded-lg transition-colors flex items-center justify-center"
                           title={t("relationships.delete")}
                           aria-label={t("relationships.delete")}
                         >
@@ -709,7 +709,7 @@ export default function RelationshipManager({
         <div className="flex flex-col sm:flex-row gap-3 mt-4">
           <button
             onClick={() => setIsAdding(true)}
-            className="flex-1 py-3 border-2 border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/50 hover:bg-stone-50 dark:hover:bg-stone-700/50 rounded-xl sm:rounded-2xl text-stone-500 dark:text-stone-400 font-medium text-sm hover:border-amber-400 hover:text-amber-700 transition-all duration-200"
+            className="flex-1 py-3 border-2 border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-800/50 hover:bg-stone-50 dark:hover:bg-stone-700/50 rounded-xl sm:rounded-2xl text-stone-500 dark:text-stone-400 font-medium text-sm hover:border-teal-400 hover:text-teal-700 transition-all duration-200"
           >
             + {t("addRelationship")}
           </button>
@@ -731,10 +731,10 @@ export default function RelationshipManager({
       )}
 
       {error && !isAddingSpouse && (
-        <div className="mt-4 text-sm text-red-600 bg-red-50 p-3 rounded-xl border border-red-100 flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-2">
+        <div className="mt-4 text-sm text-rose-600 bg-rose-50 p-3 rounded-xl border border-rose-100 flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-2">
           <div className="flex items-center gap-2">
             <svg
-              className="w-5 h-5 shrink-0 text-red-500"
+              className="w-5 h-5 shrink-0 text-rose-500"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -750,7 +750,7 @@ export default function RelationshipManager({
           </div>
           <button
             onClick={() => setError(null)}
-            className="text-red-400 hover:text-red-600 transition-colors p-1"
+            className="text-rose-400 hover:text-rose-600 transition-colors p-1"
           >
             <svg
               className="w-4 h-4"
@@ -786,7 +786,7 @@ export default function RelationshipManager({
                 placeholder={t("relationships.notePlaceholder")}
                 value={newRelNote}
                 onChange={(e) => setNewRelNote(e.target.value)}
-                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border mb-3 transition-colors"
+                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 sm:p-2.5 border mb-3 transition-colors"
               />
             </div>
 
@@ -811,7 +811,7 @@ export default function RelationshipManager({
                         | "godchild",
                     )
                   }
-                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 sm:p-2.5 border transition-colors"
                 >
                   <optgroup label={t("relationships.primaryGroup")}>
                     <option value="parent">{t("relationships.direction.parent")}</option>
@@ -853,7 +853,7 @@ export default function RelationshipManager({
                   onChange={(e) =>
                     setNewRelType(e.target.value as RelationshipType)
                   }
-                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 sm:p-2.5 border transition-colors"
                 >
                   <option value="biological_child">{t("relationships.biologicalChild")}</option>
                   <option value="adopted_child">{t("relationships.adoptedChild")}</option>
@@ -870,7 +870,7 @@ export default function RelationshipManager({
                 <select
                   value={newRelMarriageOrder}
                   onChange={(e) => setNewRelMarriageOrder(parseInt(e.target.value))}
-                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
+                  className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 sm:p-2.5 border transition-colors"
                 >
                   {[1, 2, 3, 4, 5].map((n) => (
                     <option key={n} value={n}>
@@ -893,7 +893,7 @@ export default function RelationshipManager({
                 placeholder={t("relationships.findRelativePlaceholder")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-2 sm:p-2.5 border transition-colors"
+                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 sm:p-2.5 border transition-colors"
               />
               {/* Search Results Dropdown */}
               {(searchResults.length > 0 ||
@@ -917,7 +917,7 @@ export default function RelationshipManager({
                         setSearchTerm(p.full_name);
                         setSearchResults([]);
                       }}
-                      className="px-3 py-2 hover:bg-amber-50 text-sm flex items-center justify-between border-b border-stone-100 last:border-0"
+                      className="px-3 py-2 hover:bg-teal-50 text-sm flex items-center justify-between border-b border-stone-100 last:border-0"
                     >
                       <div className="flex items-center gap-2">
                         <span
@@ -952,7 +952,7 @@ export default function RelationshipManager({
                 </div>
               )}
               {selectedTargetId && (
-                <p className="text-xs text-green-600 mt-1">
+                <p className="text-xs text-emerald-600 mt-1">
                   {t("relationships.selected", { name: searchTerm })}
                 </p>
               )}
@@ -962,7 +962,7 @@ export default function RelationshipManager({
               <button
                 onClick={handleAddRelationship}
                 disabled={!selectedTargetId || processing}
-                className="flex-1 bg-amber-700 text-white py-2 sm:py-2.5 rounded-md sm:rounded-lg text-sm font-medium hover:bg-amber-800 disabled:opacity-50 transition-colors"
+                className="flex-1 bg-teal-600 text-white py-2 sm:py-2.5 rounded-md sm:rounded-lg text-sm font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors"
               >
                 {processing ? t("saving") : t("relationships.save")}
               </button>
@@ -1075,7 +1075,7 @@ export default function RelationshipManager({
                       }
                       setBulkChildren(newBulk);
                     }}
-                    className="text-stone-400 hover:text-red-500 p-2"
+                    className="text-stone-400 hover:text-rose-500 p-2"
                   >
                     ✕
                   </button>
@@ -1218,7 +1218,7 @@ export default function RelationshipManager({
                   </div>
                 )}
                 {selectedExistingSpouseId && (
-                  <p className="text-xs text-green-600 mt-1">
+                  <p className="text-xs text-emerald-600 mt-1">
                     {t("relationships.selected", { name: spouseSearchTerm })}
                   </p>
                 )}
@@ -1311,7 +1311,7 @@ export default function RelationshipManager({
               </button>
             </div>
             {error && (
-              <div className="mt-2 text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
+              <div className="mt-2 text-sm text-rose-600 bg-rose-50 p-3 rounded-lg border border-rose-100 flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
                 <svg
                   className="w-4 h-4 shrink-0"
                   fill="none"

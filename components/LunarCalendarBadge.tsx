@@ -15,19 +15,19 @@ export default function LunarCalendarBadge() {
   const yyyy = now.getFullYear();
 
   return (
-    <div className="bg-white dark:bg-stone-800 border border-slate-200 dark:border-stone-700 shadow-sm rounded-xl px-5 py-3 flex items-center justify-center gap-3 text-sm font-medium text-slate-700 dark:text-stone-300 mx-auto max-w-2xl">
+    <div className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 shadow-sm rounded-xl px-5 py-3 flex items-center justify-center gap-3 text-sm font-medium text-stone-700 dark:text-stone-300 mx-auto max-w-2xl">
       <span className="flex items-center gap-1.5 shrink-0">
         <span className="text-lg">☀️</span>
         {t("calendarSolar")}: {weekday}, {dd}/{mm}/{yyyy}
       </span>
-      <span className="text-slate-300 dark:text-stone-500 hidden sm:inline">|</span>
+      <span className="text-stone-300 dark:text-stone-500 hidden sm:inline">|</span>
       <span className="flex items-center gap-1.5 shrink-0">
         <span className="text-lg">🌙</span>
         {t("calendarLunar")}: {lunar.day}/{lunar.month}{lunar.isLeap ? ` ${t("calendarLeap")}` : ""} &middot; {lunar.canChiYear}
       </span>
-      <span className="text-slate-300 dark:text-stone-500 hidden sm:inline">|</span>
-      <span className="flex items-center gap-1.5 shrink-0 text-blue-600">
-        <span className="inline-flex items-center justify-center size-5 rounded bg-blue-100 text-xs font-bold">🔮</span>
+      <span className="text-stone-300 dark:text-stone-500 hidden sm:inline">|</span>
+      <span className="flex items-center gap-1.5 shrink-0 text-teal-600">
+        <span className="inline-flex items-center justify-center size-5 rounded bg-teal-100 text-xs font-bold">🔮</span>
         {t("calendarDay", { day: dayCanChi })} {isHoangDao ? `— ${t("calendarAuspicious")}` : ""}
       </span>
     </div>

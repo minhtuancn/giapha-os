@@ -131,7 +131,7 @@ function EventDialog({
   };
 
   const inputClasses =
-    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
 
   return (
         <motion.div
@@ -192,7 +192,7 @@ function EventDialog({
                 >
                   <div>
                     <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                      {t("name")} <span className="text-red-500">*</span>
+                      {t("name")} <span className="text-rose-500">*</span>
                     </label>
                     <input
                       required
@@ -211,9 +211,9 @@ function EventDialog({
                         type="checkbox"
                         checked={isLunar}
                         onChange={(e) => setIsLunar(e.target.checked)}
-                        className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
+                        className="rounded text-amber-600 focus:ring-teal-500 cursor-pointer size-4"
                       />
-                      <Moon weight="duotone" className="size-4 text-indigo-500" />
+                      <Moon weight="duotone" className="size-4 text-teal-500" />
                       {t("repeatLunar")}
                     </label>
                   </div>
@@ -221,7 +221,7 @@ function EventDialog({
                   {isLunar ? (
                     <div>
                       <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                        {t("lunarDate")} <span className="text-red-500">*</span>
+                        {t("lunarDate")} <span className="text-rose-500">*</span>
                       </label>
                       <div className="flex gap-3">
                         <div className="flex-1">
@@ -259,7 +259,7 @@ function EventDialog({
                     <div>
                       <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                         {t("solarDate")}{" "}
-                        <span className="text-red-500">*</span>
+                        <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
                         <CalendarIcon weight="duotone" className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-stone-400" />

@@ -501,18 +501,18 @@ export default function ExportButton() {
             initial={{ opacity: 0, scale: 0.95, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -10 }}
-            className="absolute top-full right-0 mt-2 w-64 p-3 bg-red-50 border border-red-200 rounded-lg shadow-lg z-50 flex flex-col gap-1"
+            className="absolute top-full right-0 mt-2 w-64 p-3 bg-rose-50 border border-rose-200 rounded-lg shadow-lg z-50 flex flex-col gap-1"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-2">
-                <Warning weight="duotone" className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
-                <span className="text-sm font-medium text-red-800 leading-snug">
+                <Warning weight="duotone" className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
+                <span className="text-sm font-medium text-rose-800 leading-snug">
                   {error}
                 </span>
               </div>
               <button
                 onClick={() => setError(null)}
-                className="text-red-400 hover:text-red-600 transition-colors shrink-0"
+                className="text-rose-400 hover:text-rose-600 transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

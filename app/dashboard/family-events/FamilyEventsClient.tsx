@@ -144,7 +144,7 @@ export default function FamilyEventsClient({
   };
 
   const inputCls =
-    "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white dark:bg-stone-800";
+    "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white dark:bg-stone-800";
 
   return (
     <div className="space-y-6">
@@ -153,7 +153,7 @@ export default function FamilyEventsClient({
         <div className="flex justify-end">
           <button
             onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-colors shadow-sm"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition-colors shadow-sm"
           >
             <Plus className="size-4" />
             {t("add")}
@@ -266,7 +266,7 @@ export default function FamilyEventsClient({
                 id="is_public"
                 checked={form.is_public}
                 onChange={(e) => setForm((f) => ({ ...f, is_public: e.target.checked }))}
-                className="rounded accent-amber-500"
+                className="rounded accent-teal-500"
               />
               <label htmlFor="is_public" className="text-sm text-stone-600 cursor-pointer">
                 {t("showPublic")}
@@ -289,7 +289,7 @@ export default function FamilyEventsClient({
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors disabled:opacity-60"
+              className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-colors disabled:opacity-60"
             >
               {saving ? t("saving") : editingId ? t("update") : t("create")}
             </button>
@@ -344,7 +344,7 @@ export default function FamilyEventsClient({
                         <button
                           onClick={(e) => { e.stopPropagation(); openEdit(evt); }}
                           aria-label={tActions("edit")}
-                          className="p-1.5 rounded-lg hover:bg-amber-50 text-stone-400 hover:text-amber-600 transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-teal-50 text-stone-400 hover:text-teal-600 transition-colors"
                         >
                           <PencilSimple weight="duotone" className="size-3.5" />
                         </button>

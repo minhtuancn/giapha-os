@@ -57,7 +57,7 @@ export default function PersonVerificationButton({
   return (
     <div className="flex items-center gap-3 bg-white dark:bg-stone-800 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 shadow-sm mt-3">
       <div className="flex items-center gap-1.5 text-stone-600 dark:text-stone-400 text-sm font-medium">
-        <ShieldCheck weight="duotone" className="size-4 text-green-600" />
+        <ShieldCheck weight="duotone" className="size-4 text-emerald-600" />
         <span>{t("count", { count })}</span>
       </div>
       
@@ -67,7 +67,7 @@ export default function PersonVerificationButton({
           disabled={loading}
           className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 ${
             hasVerified
-              ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:bg-green-100"
+              ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100"
               : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-400 hover:bg-stone-200"
           }`}
         >

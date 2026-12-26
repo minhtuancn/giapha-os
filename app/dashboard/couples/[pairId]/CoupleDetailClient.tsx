@@ -130,7 +130,7 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
         <div className="flex flex-wrap justify-center gap-2 mt-4">
           <a
             href={`/api/v1/export/giapha-pdf?rootId=${aId}&familyName=${encodeURIComponent(spouseNames)}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-medium hover:bg-amber-700 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors"
           >
             <Download weight="duotone" className="size-4" /> {t('exportPdf')}
           </a>
@@ -176,7 +176,7 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
       {/* Couple info */}
       <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-6 mb-8">
         <h2 className="text-lg font-bold text-stone-800 dark:text-stone-100 mb-4 flex items-center gap-2">
-          <Heart weight="duotone" className="size-5 text-red-500" /> {t('coupleInfo')}
+          <Heart weight="duotone" className="size-5 text-rose-500" /> {t('coupleInfo')}
         </h2>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1">{t('husband')}</dt><dd className="font-semibold">{personA.full_name} {personA.birth_year ? `(${personA.birth_year})` : ''}</dd></div>

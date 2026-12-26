@@ -149,11 +149,11 @@ export default function TimelinePage() {
     return (
       <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
         <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <p className="text-sm text-red-700">{error}</p>
+          <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
+            <p className="text-sm text-rose-700">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+              className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
             >
               {t("retry")}
             </button>

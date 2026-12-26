@@ -144,7 +144,7 @@ export default function PendingApprovalQueue({
           type="checkbox"
           checked={selected.size === users.length && users.length > 0}
           onChange={toggleAll}
-          className="rounded border-amber-300 accent-amber-500"
+          className="rounded border-amber-300 accent-teal-500"
           id="select-all-pending"
         />
         <label htmlFor="select-all-pending" className="text-xs font-medium text-amber-700 cursor-pointer">
@@ -158,14 +158,14 @@ export default function PendingApprovalQueue({
           <li
             key={user.id}
             className={`flex items-center gap-3 px-5 py-3.5 transition-colors ${
-              selected.has(user.id) ? "bg-amber-50 dark:bg-amber-900/20" : "bg-white dark:bg-stone-800 hover:bg-amber-50/30"
+              selected.has(user.id) ? "bg-amber-50 dark:bg-amber-900/20" : "bg-white dark:bg-stone-800 hover:bg-teal-50/30"
             }`}
           >
             <input
               type="checkbox"
               checked={selected.has(user.id)}
               onChange={() => toggleSelect(user.id)}
-              className="rounded border-stone-300 accent-amber-500 shrink-0"
+              className="rounded border-stone-300 accent-teal-500 shrink-0"
             />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-stone-800 truncate">{user.email}</p>

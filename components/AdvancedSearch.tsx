@@ -124,13 +124,13 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
   };
 
   const inputClasses =
-    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
 
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
         title={t("search.advancedTrigger")}
         aria-label={t("search.advancedTrigger")}
       >

@@ -92,7 +92,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
               <span
                 role="heading"
                 aria-level={3}
-                className="block text-lg sm:text-xl font-extrabold text-stone-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate mb-1 tracking-tight"
+                className="block text-lg sm:text-xl font-extrabold text-stone-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors truncate mb-1 tracking-tight"
               >
                 {person.full_name}
               </span>

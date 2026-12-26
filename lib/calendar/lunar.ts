@@ -7,7 +7,7 @@ const GAN_VI: Record<string, string> = {
   壬: "Nhâm", 癸: "Quý",
 };
 
-const ZHI_VI: Record<string, string> = {
+export const ZHI_VI: Record<string, string> = {
   子: "Tý",  丑: "Sửu", 寅: "Dần", 卯: "Mão",
   辰: "Thìn", 巳: "Tỵ", 午: "Ngọ", 未: "Mùi",
   申: "Thân", 酉: "Dậu", 戌: "Tuất", 亥: "Hợi",

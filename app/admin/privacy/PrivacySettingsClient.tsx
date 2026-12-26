@@ -19,9 +19,9 @@ const LEVEL_ICONS: Record<string, typeof Eye> = {
 }
 
 const LEVEL_COLORS: Record<string, string> = {
-  public: 'text-green-700 bg-green-50 border-green-200',
+  public: 'text-emerald-700 bg-emerald-50 border-emerald-200',
   members: 'text-amber-700 bg-amber-50 border-amber-200',
-  admin: 'text-red-700 bg-red-50 border-red-200',
+  admin: 'text-rose-700 bg-rose-50 border-rose-200',
 }
 
 export default function PrivacySettingsClient({ defaultSettings, currentSettings }: Props) {
@@ -57,7 +57,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
       {message && (
         <div
           className={`rounded-lg px-4 py-3 text-sm font-medium ${
-            message.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+            message.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
           }`}
         >
           {message.text}
@@ -65,7 +65,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
       )}
 
       <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden">
-        <table className="w-full text-sm">
+        <table className="table-cards w-full text-sm">
           <thead className="bg-stone-50 border-b border-stone-200">
             <tr>
               <th className="text-left px-4 py-3 font-medium text-stone-600">{t('privacy.columns.field')}</th>
@@ -77,11 +77,11 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
               const level = settings[field]
               return (
                 <tr key={field} className="hover:bg-stone-50">
-                  <td className="px-4 py-3">
+                  <td data-label={t('privacy.columns.field')} className="px-4 py-3">
                     <span className="text-stone-800">{t(`privacy.fields.${field}`)}</span>
                     <span className="text-xs text-stone-400 ml-2 font-mono">({field})</span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label={t('privacy.columns.visibility')} className="px-4 py-3">
                     <div className="flex gap-2">
                       {(['public', 'members', 'admin'] as const).map((opt) => {
                         const IconBtn = LEVEL_ICONS[opt]
@@ -116,7 +116,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50 transition-colors"
         >
           <FloppyDisk weight="duotone" className="size-4" />
           {saving ? t('privacy.saving') : t('privacy.save')}

@@ -170,10 +170,10 @@ export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDi
              <label htmlFor="grave-ocr-image" className="block text-sm font-medium text-stone-700 dark:text-stone-200">{t("image")}</label>
              <input id="grave-ocr-image" aria-label={t("image")} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setFile(event.target.files?.[0] ?? null); setGravePhotoId(""); }} className="mt-1 block w-full text-sm" />
            </div>
-          <button type="button" onClick={handleScan} disabled={isProcessing} className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">
+          <button type="button" onClick={handleScan} disabled={isProcessing} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">
             {isProcessing ? t("processing") : t("scan")}
           </button>
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
 
           {draft && (
             <>
@@ -191,7 +191,7 @@ export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDi
               </div>
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-700">{t("cancel")}</button>
-                <button type="button" onClick={handleApply} disabled={isApplying} className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">{isApplying ? t("processing") : t("apply")}</button>
+                <button type="button" onClick={handleApply} disabled={isApplying} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50">{isApplying ? t("processing") : t("apply")}</button>
               </div>
             </>
           )}

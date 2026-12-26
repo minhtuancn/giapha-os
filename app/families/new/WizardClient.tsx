@@ -147,8 +147,8 @@ function Wizard({ userName }: { userName: string }) {
           {stepLabels.map((label, i) => (
             <div key={label} className="flex items-center gap-2 flex-1">
               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                step > i + 1 ? 'bg-green-500 text-white' :
-                step === i + 1 ? 'bg-amber-600 text-white' :
+                step > i + 1 ? 'bg-emerald-500 text-white' :
+                step === i + 1 ? 'bg-teal-600 text-white' :
                 'bg-stone-200 dark:bg-stone-700 text-stone-400'
               }`}>
                 {step > i + 1 ? <Check size={12} /> : i + 1}
@@ -176,7 +176,7 @@ function Wizard({ userName }: { userName: string }) {
                     className={`p-4 rounded-xl border-2 text-left transition-all ${
                       data.type === opt.value
                         ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                        : 'border-stone-200 dark:border-stone-600 hover:border-amber-300'
+                        : 'border-stone-200 dark:border-stone-600 hover:border-teal-300'
                     }`}
                   >
                     <div className="font-semibold text-sm text-stone-800 dark:text-stone-100">{opt.label}</div>
@@ -200,15 +200,15 @@ function Wizard({ userName }: { userName: string }) {
                     value={data.name}
                     onChange={e => update('name', e.target.value)}
                     placeholder={t('namePlaceholder')}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
                     {t('url')}
                     {slugStatus === 'checking' && <span className="ml-2 text-xs text-stone-400">{t('urlChecking')}</span>}
-                    {slugStatus === 'free' && <span className="ml-2 text-xs text-green-600">{t('urlAvailable')}</span>}
-                    {slugStatus === 'taken' && <span className="ml-2 text-xs text-red-500">{t('urlUsed')}</span>}
+                    {slugStatus === 'free' && <span className="ml-2 text-xs text-emerald-600">{t('urlAvailable')}</span>}
+                    {slugStatus === 'taken' && <span className="ml-2 text-xs text-rose-500">{t('urlUsed')}</span>}
                   </label>
                   <div className="flex items-center gap-1">
                     <span className="text-sm text-stone-400 shrink-0">/f/</span>
@@ -216,7 +216,7 @@ function Wizard({ userName }: { userName: string }) {
                       type="text"
                       value={data.slug}
                       onChange={e => update('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                      className="flex-1 px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="flex-1 px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>
@@ -227,7 +227,7 @@ function Wizard({ userName }: { userName: string }) {
                     onChange={e => update('description', e.target.value)}
                     rows={2}
                     placeholder={t('descriptionPlaceholder')}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
                   />
                 </div>
               </div>
@@ -247,7 +247,7 @@ function Wizard({ userName }: { userName: string }) {
                     value={data.founderName}
                     onChange={e => update('founderName', e.target.value)}
                     placeholder={t('founderPlaceholder')}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div className="grid grid-cols-3 gap-3">
@@ -256,7 +256,7 @@ function Wizard({ userName }: { userName: string }) {
                     <select
                       value={data.founderGender}
                       onChange={e => update('founderGender', e.target.value)}
-                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     >
                       <option value="">--</option>
                       <option value="male">{t('male')}</option>
@@ -271,7 +271,7 @@ function Wizard({ userName }: { userName: string }) {
                       onChange={e => update('founderBirthYear', e.target.value)}
                       placeholder="VD: 1920"
                       min="1000" max={new Date().getFullYear()}
-                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                   <div>
@@ -282,7 +282,7 @@ function Wizard({ userName }: { userName: string }) {
                       onChange={e => update('founderDeathYear', e.target.value)}
                       placeholder="VD: 1990"
                       min="1000" max={new Date().getFullYear()}
-                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>
@@ -304,7 +304,7 @@ function Wizard({ userName }: { userName: string }) {
                   onChange={e => update('inviteEmails', e.target.value)}
                   rows={4}
                   placeholder={"nguyen.van.a@example.com\ntran.thi.b@example.com"}
-                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none font-mono text-sm"
+                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none font-mono text-sm"
                 />
               </div>
               <p className="text-xs text-stone-400 mt-2">
@@ -315,7 +315,7 @@ function Wizard({ userName }: { userName: string }) {
 
           {/* Error */}
           {error && (
-            <p className="mt-4 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">
+            <p className="mt-4 text-sm text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 px-3 py-2 rounded-lg">
               {error}
             </p>
           )}
@@ -335,7 +335,7 @@ function Wizard({ userName }: { userName: string }) {
               <button
                 type="button"
                 onClick={goNext}
-                className="flex items-center gap-2 px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
+                className="flex items-center gap-2 px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition-colors"
               >
                 {t('next')} <ArrowRight weight="duotone" size={16} />
               </button>
@@ -344,7 +344,7 @@ function Wizard({ userName }: { userName: string }) {
                 type="button"
                 onClick={() => handleSubmit(true)}
                 disabled={loading || slugStatus === 'taken' || slugStatus === 'checking'}
-                className="flex items-center gap-2 px-5 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
+                className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
               >
                 {loading ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
                 {loading ? t('creating') : t('submit')}

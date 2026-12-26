@@ -132,7 +132,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="pl-9 pr-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
+              className="pl-9 pr-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-transparent min-w-[180px]"
             />
           </div>
         </div>
@@ -145,7 +145,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as TimelineEvent["type"] | "all")}
-            className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+            className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-transparent"
           >
             <option value="all">{t("all")}</option>
             <option value="birth">{t("birth")}</option>
@@ -166,7 +166,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
               onChange={(e) =>
                 setGenerationFilter(e.target.value === "" ? null : Number(e.target.value))
               }
-              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-transparent"
             >
               <option value="">{t("allGenerations")}</option>
               {generations.map((g) => (

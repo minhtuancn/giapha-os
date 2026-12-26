@@ -145,11 +145,11 @@ export default function FamilyTreePage() {
   if (error) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
+          <p className="text-sm text-rose-700">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+            className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
           >
             {t("tryAgain")}
           </button>
@@ -185,7 +185,7 @@ export default function FamilyTreePage() {
             <button
               onClick={handleFindDuplicates}
               disabled={dupLoading}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-amber-200 text-amber-700 hover:bg-teal-50 disabled:opacity-50 transition-colors"
             >
               <ShieldWarning weight="duotone" className="size-4" />
               {dupLoading ? t("familyTree.scanningDuplicates") : t("familyTree.findDuplicates")}

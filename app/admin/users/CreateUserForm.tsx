@@ -59,21 +59,21 @@ export default function CreateUserForm({ open, onClose }: Props) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-stone-700 mb-1">
-              {t("users.create.email")} <span className="text-red-500">*</span>
+              {t("users.create.email")} <span className="text-rose-500">*</span>
             </label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-400 focus:ring-2 focus:ring-teal-100 outline-none"
               placeholder="user@example.com"
             />
           </div>
 
           <div>
             <label htmlFor="new-user-password" className="block text-sm font-medium text-stone-700 mb-1">
-              {t("users.create.password")} <span className="text-red-500">*</span>
+              {t("users.create.password")} <span className="text-rose-500">*</span>
             </label>
             <input
               id="new-user-password"
@@ -83,7 +83,7 @@ export default function CreateUserForm({ open, onClose }: Props) {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-400 focus:ring-2 focus:ring-teal-100 outline-none"
             />
           </div>
 
@@ -95,7 +95,7 @@ export default function CreateUserForm({ open, onClose }: Props) {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-400 focus:ring-2 focus:ring-teal-100 outline-none"
               placeholder={t("users.create.namePlaceholder")}
             />
           </div>
@@ -105,7 +105,7 @@ export default function CreateUserForm({ open, onClose }: Props) {
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as "admin" | "editor" | "member")}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none bg-white"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-400 focus:ring-2 focus:ring-teal-100 outline-none bg-white"
             >
               <option value="member">{t("users.roles.member")}</option>
               <option value="editor">{t("users.roles.editor")}</option>
@@ -114,7 +114,7 @@ export default function CreateUserForm({ open, onClose }: Props) {
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
               {error}
             </p>
           )}
@@ -130,7 +130,7 @@ export default function CreateUserForm({ open, onClose }: Props) {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 disabled:opacity-50"
+              className="flex-1 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
             >
               {loading ? t("users.create.creating") : t("users.create.submit")}
             </button>

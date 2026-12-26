@@ -250,14 +250,14 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   <>
                     <Link
                       href={`/dashboard/members/${person.id}`}
-                      className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-amber-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-teal-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors"
                     >
                       <ArrowSquareOut weight="duotone" className="size-4" />
                       <span className="hidden sm:inline">{t("viewDetails")}</span>
                     </Link>
                     <button
                       onClick={() => setIsEditing(true)}
-                      className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-amber-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-teal-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors"
                     >
                       <PencilSimple weight="duotone" className="size-4" />
                       <span className="hidden sm:inline">{tActions("edit")}</span>
@@ -266,7 +266,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                       <button
                         onClick={handleDelete}
                         disabled={deleting}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-red-50/80 text-red-700 rounded-full hover:bg-red-100 font-semibold text-sm shadow-sm border border-red-200/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center gap-1.5 px-4 py-2 bg-rose-50/80 text-rose-700 rounded-full hover:bg-rose-100 font-semibold text-sm shadow-sm border border-rose-200/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <Trash weight="duotone" className="size-4" />
                         <span className="hidden sm:inline">
@@ -293,10 +293,10 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
               </div>
             ) : error ? (
               <div className="flex-1 min-h-[400px] flex items-center justify-center flex-col gap-4 p-8 text-center">
-                <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-2 shadow-inner">
+                <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-2 shadow-inner">
                   <Warning weight="duotone" className="size-8" />
                 </div>
-                <p className="text-red-600 font-medium text-lg">{error}</p>
+                <p className="text-rose-600 font-medium text-lg">{error}</p>
                 <button
                   onClick={closeModal}
                   className="mt-2 px-6 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-stone-200 font-semibold rounded-full transition-colors"

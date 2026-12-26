@@ -31,7 +31,7 @@ function SuperAdminButton({ label }: { label: string }) {
       href="/admin"
       title={label}
       aria-label={label}
-      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-amber-600 transition-colors hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-900/20"
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-amber-600 transition-colors hover:bg-teal-50 dark:text-amber-400 dark:hover:bg-teal-900/20"
     >
       <ShieldCheck weight="duotone" className="size-5" />
     </Link>

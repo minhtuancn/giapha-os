@@ -104,8 +104,8 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
   return (
     <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="size-10 rounded-xl bg-violet-50 dark:bg-violet-900/30 flex items-center justify-center">
-          <Robot weight="duotone" className="size-5 text-violet-600" />
+        <div className="size-10 rounded-xl bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center">
+          <Robot weight="duotone" className="size-5 text-teal-600" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-stone-800 dark:text-stone-100">
@@ -127,7 +127,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
           <select
             value={provider}
             onChange={(e) => handleProviderChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none"
+            className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none"
           >
             {PROVIDERS.map((providerOption) => (
               <option key={providerOption} value={providerOption}>
@@ -146,7 +146,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             value={model}
             onChange={(e) => setModel(e.target.value)}
             placeholder="gpt-4o-mini"
-            className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none"
+            className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none"
           />
           <datalist id="model-suggestions">
             {(MODEL_SUGGESTIONS[provider] || []).map((m) => (
@@ -163,7 +163,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
             placeholder="https://api.openai.com/v1"
-            className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none"
+            className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none"
           />
         </div>
 
@@ -177,7 +177,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="sk-..."
-              className="w-full px-3 py-2 pr-10 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none"
+              className="w-full px-3 py-2 pr-10 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none"
             />
             <button
               type="button"
@@ -196,7 +196,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             id="ai-active"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="rounded border-stone-300 text-violet-600 focus:ring-violet-500"
+            className="rounded border-stone-300 text-teal-600 focus:ring-teal-500"
           />
           <label htmlFor="ai-active" className="text-sm text-stone-600 dark:text-stone-300">
             {t("aiChat.enable")}
@@ -204,7 +204,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
         </div>
 
         {error && (
-          <p className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-lg p-2">
+          <p className="text-sm text-rose-600 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-lg p-2">
             {error}
           </p>
         )}
@@ -213,7 +213,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors disabled:opacity-50"
           >
             {saving ? <CircleNotch className="size-4 animate-spin" /> : <FloppyDisk weight="duotone" className="size-4" />}
             {t("aiChat.actions.save")}
@@ -235,7 +235,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
           </p>
         )}
         {testResult === "fail" && (
-          <p className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 rounded-lg p-2">
+          <p className="text-sm text-rose-600 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-lg p-2">
             {testError || t("aiChat.errors.connectionFailed")}
           </p>
         )}

@@ -90,13 +90,13 @@ export default async function AdminBotsPage() {
                       {bot.branch_id ? `${bot.branch_id.slice(0, 8)}…` : "—"}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${bot.is_active ? "bg-green-100 text-green-700" : "bg-stone-100 text-stone-500"}`}>
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${bot.is_active ? "bg-emerald-100 text-emerald-700" : "bg-stone-100 text-stone-500"}`}>
                         {bot.is_active ? t("bots.status.active") : t("bots.status.inactive")}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       {failures > 0 ? (
-                        <span className="text-red-600 font-semibold">{failures}</span>
+                        <span className="text-rose-600 font-semibold">{failures}</span>
                       ) : (
                         <span className="text-stone-400">0</span>
                       )}
@@ -113,8 +113,8 @@ export default async function AdminBotsPage() {
                           type="submit"
                           className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                             bot.is_active
-                              ? "border border-red-200 text-red-600 hover:bg-red-50"
-                              : "border border-green-200 text-green-700 hover:bg-green-50"
+                              ? "border border-rose-200 text-rose-600 hover:bg-rose-50"
+                              : "border border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                           }`}
                         >
                           {bot.is_active ? t("bots.deactivate") : t("bots.activate")}
@@ -166,7 +166,7 @@ export default async function AdminBotsPage() {
                       {l.id.slice(0, 8)}…
                     </td>
                     <td className="px-4 py-3 text-stone-700 capitalize">{l.reminder_type}</td>
-                    <td className="px-4 py-3 text-red-600 text-xs max-w-xs truncate">
+                    <td className="px-4 py-3 text-rose-600 text-xs max-w-xs truncate">
                       {l.error_message ?? "—"}
                     </td>
                     <td className="px-4 py-3 text-stone-500">
@@ -179,7 +179,7 @@ export default async function AdminBotsPage() {
                       }}>
                         <button
                           type="submit"
-                          className="flex items-center gap-1.5 ml-auto rounded-lg border border-blue-200 px-2.5 py-1 text-xs text-blue-700 hover:bg-blue-50 transition-colors"
+                          className="flex items-center gap-1.5 ml-auto rounded-lg border border-teal-200 px-2.5 py-1 text-xs text-teal-700 hover:bg-teal-50 transition-colors"
                         >
                           <ArrowClockwise className="size-3" />
                           {t("bots.retry")}

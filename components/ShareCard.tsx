@@ -103,7 +103,7 @@ export default function ShareCard({ url, name, privateLink = false, collapsible 
               type="button"
               onClick={handleDownload}
               disabled={!dataUrl}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white bg-amber-500 hover:bg-amber-600 disabled:opacity-40 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-40 transition-colors"
             >
               <Download weight="duotone" className="size-3.5" /> {t("downloadQr")}
             </button>

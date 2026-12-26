@@ -237,7 +237,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
               <div className="flex items-center gap-2 mb-1">
                 <Link
                   href="/families"
-                  className="text-xs text-stone-400 hover:text-amber-600 transition-colors"
+                  className="text-xs text-stone-400 hover:text-teal-600 transition-colors"
                 >
                   ← {tDash("familyList")}
                 </Link>
@@ -352,9 +352,9 @@ export default async function FamilyDashboardPage({ params }: Props) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`fade-in stagger-${idx + 1} flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-amber-400 hover:shadow-2xs hover:-translate-y-0.5 transition-all duration-200 group`}
+                className={`fade-in stagger-${idx + 1} flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-teal-400 hover:shadow-2xs hover:-translate-y-0.5 transition-all duration-200 group`}
               >
-                <div className="p-1.5 bg-amber-50 dark:bg-amber-900/20 rounded-lg group-hover:bg-amber-100 transition-colors">
+                <div className="p-1.5 bg-amber-50 dark:bg-amber-900/20 rounded-lg group-hover:bg-teal-100 transition-colors">
                   <item.icon size={16} className="text-amber-600 dark:text-amber-400" />
                 </div>
                 <span className="font-medium text-stone-700 dark:text-stone-200 text-xs truncate">
@@ -367,10 +367,10 @@ export default async function FamilyDashboardPage({ params }: Props) {
             {membership.role === "owner" && (
               <Link
                 href={`/f/${slug}/settings/delete`}
-                className="flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-red-300 hover:shadow-2xs transition-all group"
+                className="flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-rose-300 hover:shadow-2xs transition-all group"
               >
-                <div className="p-1.5 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                  <Gear weight="duotone" size={16} className="text-red-400" />
+                <div className="p-1.5 bg-rose-50 dark:bg-rose-900/20 rounded-lg">
+                  <Gear weight="duotone" size={16} className="text-rose-400" />
                 </div>
                 <span className="font-medium text-stone-700 dark:text-stone-200 text-xs truncate">
                   {tDash("manage")}

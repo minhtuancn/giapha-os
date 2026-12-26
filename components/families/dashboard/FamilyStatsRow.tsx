@@ -49,12 +49,12 @@ export async function FamilyStatsRow({
 
       {/* Gender Ratio */}
       <div className="fade-in stagger-3 hover-lift bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-4 flex items-center gap-3">
-        <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400 shrink-0">
+        <div className="p-2.5 bg-teal-50 dark:bg-teal-900/20 rounded-lg text-teal-600 dark:text-teal-400 shrink-0">
           <GenderIntersex weight="duotone" size={24} />
         </div>
         <div>
           <div className="text-xl font-serif font-bold text-stone-800 dark:text-stone-100 flex items-center gap-1">
-            <span className="text-blue-600 dark:text-blue-400">{maleCount}</span>
+            <span className="text-teal-600 dark:text-teal-400">{maleCount}</span>
             <span className="text-stone-300 dark:text-stone-600">/</span>
             <span className="text-rose-500 dark:text-rose-400">{femaleCount}</span>
           </div>

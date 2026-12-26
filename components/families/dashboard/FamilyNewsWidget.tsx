@@ -30,7 +30,7 @@ export async function FamilyNewsWidget({ slug, familyId, canEdit }: FamilyNewsWi
         </h3>
         <Link
           href={`/f/${slug}/events`}
-          className="text-xs text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-1 font-medium hover:translate-x-0.5 transition-transform duration-200"
+          className="text-xs text-amber-600 hover:text-teal-700 dark:text-amber-400 flex items-center gap-1 font-medium hover:translate-x-0.5 transition-transform duration-200"
         >
           {t('viewAll')} <ArrowRight weight="bold" size={12} />
         </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLoad } from "@/hooks/useLoad";
+import { getCanChiDay, getHoangDaoDay } from "@/utils/canChi";
 import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { Sun, Moon, Sparkle, LinkSimple, Plus, Trash, CalendarDots } from "@phosphor-icons/react";
@@ -13,18 +14,8 @@ interface FavLink {
   icon?: string;
 }
 
-// Ngày tốt/xấu (hoàng đạo / hắc đạo) theo Can Chi ngày + các mẹo dân gian.
 function getDayQuality(date: Date): { label: string; isGood: boolean } {
-  const days = Math.floor((date.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
-  const stems = ["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"];
-  const branches = ["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
-  const stem = stems[((days % 10) + 10) % 10];
-  const branch = branches[((days % 12) + 12) % 12];
-  const canChi = `${stem} ${branch}`;
-  // Hoàng đạo (tốt) khi ngày thuộc các chi: Dần, Thân, Tỵ, Hợi, Mão, Dậu
-  const goodBranches = ["Dần","Thân","Tỵ","Hợi","Mão","Dậu"];
-  const isGood = goodBranches.includes(branch);
-  return { label: canChi, isGood };
+  return { label: getCanChiDay(date), isGood: getHoangDaoDay(date) };
 }
 
 /**

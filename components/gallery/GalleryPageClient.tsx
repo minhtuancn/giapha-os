@@ -125,7 +125,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
             {creating ? t('creating') : t('createAlbum')}
           </button>
         </div>
-        {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
+        {error && <p className="text-sm text-rose-600 mt-2">{error}</p>}
         {albums.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-3">
             {albums.map(a => (
@@ -134,7 +134,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
                 {a.name}
                 <button
                   onClick={() => handleDeleteAlbum(a.id)}
-                  className="text-teal-400 hover:text-red-500 transition-colors"
+                  className="text-teal-400 hover:text-rose-500 transition-colors"
                   aria-label={t('deleteAlbum')}
                 >
                   <Trash weight="duotone" className="size-3.5" />

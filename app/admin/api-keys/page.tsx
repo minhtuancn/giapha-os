@@ -72,7 +72,7 @@ export default function AdminApiKeysPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('apiKeys.title')}</h1>
         <button onClick={() => setShowCreate(!showCreate)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">
+          className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm">
           {t('apiKeys.createNew')}
         </button>
       </div>
@@ -83,22 +83,22 @@ export default function AdminApiKeysPage() {
           <input name="family_id" placeholder={t('apiKeys.familyIdPlaceholder')} required className="w-full border rounded px-3 py-2 text-sm" />
           <input name="name" placeholder={t('apiKeys.namePlaceholder')} className="w-full border rounded px-3 py-2 text-sm" />
           <input name="quota_limit" type="number" defaultValue={1000} className="w-full border rounded px-3 py-2 text-sm" />
-          <button type="submit" className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm">{t('apiKeys.create')}</button>
+          <button type="submit" className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm">{t('apiKeys.create')}</button>
         </form>
       )}
 
       {newKey && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 space-y-2">
-          <p className="font-bold text-yellow-800">{t('apiKeys.createdNotice')}</p>
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+          <p className="font-bold text-amber-800">{t('apiKeys.createdNotice')}</p>
           <div className="bg-white rounded p-3 font-mono text-sm select-all">{newKey.plainKey}</div>
-          <p className="text-xs text-yellow-600">{t('apiKeys.createdWarning')}</p>
-          <button onClick={() => setNewKey(null)} className="text-sm text-blue-600">{t('apiKeys.copied')}</button>
+          <p className="text-xs text-amber-600">{t('apiKeys.createdWarning')}</p>
+          <button onClick={() => setNewKey(null)} className="text-sm text-teal-600">{t('apiKeys.copied')}</button>
         </div>
       )}
 
       <div className="bg-white rounded-xl border overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50">
+        <table className="table-cards w-full text-sm">
+          <thead className="bg-stone-50">
             <tr>
               <th className="p-3 text-left">{t('apiKeys.columns.name')}</th>
               <th className="p-3 text-left">{t('apiKeys.columns.family')}</th>
@@ -111,18 +111,18 @@ export default function AdminApiKeysPage() {
           <tbody>
             {keys.map(k => (
               <tr key={k.id} className="border-t">
-                <td className="p-3">{k.name || '—'}</td>
-                <td className="p-3 font-mono text-xs">{k.family_id.slice(0, 8)}...</td>
-                <td className="p-3 font-mono text-xs">{k.key_prefix}...</td>
-                <td className="p-3 text-right">{k.quota_used}/{k.quota_limit}</td>
-                <td className="p-3 text-center">
-                  <span className={`px-2 py-0.5 rounded text-xs ${k.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                <td data-label={t('apiKeys.columns.name')} className="p-3">{k.name || '—'}</td>
+                <td data-label={t('apiKeys.columns.family')} className="p-3 font-mono text-xs">{k.family_id.slice(0, 8)}...</td>
+                <td data-label={t('apiKeys.columns.key')} className="p-3 font-mono text-xs">{k.key_prefix}...</td>
+                <td data-label={t('apiKeys.columns.quota')} className="p-3 text-right">{k.quota_used}/{k.quota_limit}</td>
+                <td data-label={t('apiKeys.columns.status')} className="p-3 text-center">
+                  <span className={`px-2 py-0.5 rounded text-xs ${k.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                     {k.is_active ? t('apiKeys.status.active') : t('apiKeys.status.inactive')}
                   </span>
                 </td>
-                <td className="p-3 text-center">
+                <td data-label={t('apiKeys.columns.actions')} className="p-3 text-center">
                   <button onClick={() => toggleKey(k.id, !k.is_active)}
-                    className={`text-xs px-2 py-1 rounded ${k.is_active ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
+                    className={`text-xs px-2 py-1 rounded ${k.is_active ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'}`}>
                     {k.is_active ? t('apiKeys.disable') : t('apiKeys.enable')}
                   </button>
                 </td>

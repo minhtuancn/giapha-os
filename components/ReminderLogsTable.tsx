@@ -21,8 +21,8 @@ interface Props {
 }
 
 const STATUS_ICON = {
-  sent: <CheckCircle weight="duotone" className="size-4 text-green-600" />,
-  failed: <XCircle weight="duotone" className="size-4 text-red-600" />,
+  sent: <CheckCircle weight="duotone" className="size-4 text-emerald-600" />,
+  failed: <XCircle weight="duotone" className="size-4 text-rose-600" />,
   pending: <Clock weight="duotone" className="size-4 text-amber-500" />,
 };
 
@@ -67,7 +67,7 @@ export default function ReminderLogsTable({ logs }: Props) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="table-cards w-full text-sm">
         <thead>
           <tr className="border-b border-stone-100 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs text-stone-500 dark:text-stone-400 uppercase tracking-wide">
             <th className="px-4 py-2.5 text-left">{t("reminderLogs.statusLabel")}</th>
@@ -81,7 +81,7 @@ export default function ReminderLogsTable({ logs }: Props) {
         <tbody className="divide-y divide-stone-50 dark:divide-stone-800">
           {logs.map((log) => (
             <tr key={log.id} className="hover:bg-stone-50/50 dark:hover:bg-stone-800/50 transition-colors">
-              <td className="px-4 py-3">
+              <td data-label={t("reminderLogs.statusLabel")} className="px-4 py-3">
                 <div className="flex items-center gap-1.5">
                   {STATUS_ICON[log.status as keyof typeof STATUS_ICON] ?? (
                     <Clock weight="duotone" className="size-4 text-stone-400" />
@@ -89,9 +89,9 @@ export default function ReminderLogsTable({ logs }: Props) {
                   <span
                     className={
                       log.status === "sent"
-                        ? "text-green-700"
+                        ? "text-emerald-700"
                         : log.status === "failed"
-                          ? "text-red-700"
+                          ? "text-rose-700"
                           : "text-amber-700"
                     }
                   >
@@ -103,7 +103,7 @@ export default function ReminderLogsTable({ logs }: Props) {
                   </span>
                 </div>
               </td>
-              <td className="px-4 py-3 text-stone-700 dark:text-stone-200">
+              <td data-label={t("reminderLogs.type")} className="px-4 py-3 text-stone-700 dark:text-stone-200">
                 {log.reminder_type
                   ? TYPE_LABEL_KEYS[log.reminder_type]
                     ? t(TYPE_LABEL_KEYS[log.reminder_type])
@@ -115,20 +115,20 @@ export default function ReminderLogsTable({ logs }: Props) {
                   </span>
                 )}
               </td>
-              <td className="px-4 py-3">
+              <td data-label={t("reminderLogs.platform")} className="px-4 py-3">
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700 capitalize">
                   {(Array.isArray(log.branch_bots) ? log.branch_bots[0] : log.branch_bots)?.platform ?? emptyValue}
                 </span>
               </td>
-              <td className="px-4 py-3 text-stone-600 dark:text-stone-300">
+              <td data-label={t("reminderLogs.scheduledDate")} className="px-4 py-3 text-stone-600 dark:text-stone-300">
                 {log.scheduled_date ?? emptyValue}
               </td>
-              <td className="px-4 py-3 text-stone-500 dark:text-stone-400 text-xs">
+              <td data-label={t("reminderLogs.sentAt")} className="px-4 py-3 text-stone-500 dark:text-stone-400 text-xs">
                 {formatDate(log.sent_at, locale, emptyValue)}
               </td>
-              <td className="px-4 py-3 max-w-xs">
+              <td data-label={t("reminderLogs.error")} className="px-4 py-3 max-w-xs">
                 {log.error_message ? (
-                  <span className="text-xs text-red-600 truncate block" title={log.error_message}>
+                  <span className="text-xs text-rose-600 truncate block" title={log.error_message}>
                     {log.error_message}
                   </span>
                 ) : (

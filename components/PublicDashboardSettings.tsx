@@ -73,7 +73,7 @@ export default function PublicDashboardSettings({
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700">
+        <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-700">
           <Globe weight="duotone" className="size-5" />
         </div>
         <div>
@@ -101,7 +101,7 @@ export default function PublicDashboardSettings({
           aria-pressed={enabled}
           disabled={isPending}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-60 ${
-            enabled ? "bg-blue-500" : "bg-stone-200"
+            enabled ? "bg-teal-500" : "bg-stone-200"
           }`}
           aria-label={t("publicDashboard.toggleAriaLabel")}
         >

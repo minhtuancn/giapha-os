@@ -226,7 +226,7 @@ export default function GraveSection({
     }
   }
 
-  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 transition-colors";
+  const inputCls = "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-400/50 focus:border-teal-400 transition-colors";
   const labelCls = "block text-xs font-medium text-stone-500 dark:text-stone-400 mb-1";
 
   // ─── NO RECORD + cannot edit ────────────────────────────────────────────────
@@ -242,7 +242,7 @@ export default function GraveSection({
   if (!record && !isEditing) {
     return (
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => setIsEditing(true)} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition-colors">
+        <button onClick={() => setIsEditing(true)} className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg hover:bg-teal-100 transition-colors">
           <Plus className="size-4" />
           {t("addGrave")}
         </button>
@@ -259,9 +259,9 @@ export default function GraveSection({
   if (isEditing) {
     return (
       <form onSubmit={handleSave} className="space-y-4">
-        <label className="flex items-center gap-2 cursor-pointer p-3 rounded-lg border border-violet-200 bg-violet-50 dark:bg-violet-950/30 dark:border-violet-800">
-          <input type="checkbox" checked={form.is_prepared} onChange={(e) => set("is_prepared", e.target.checked)} className="rounded border-stone-300 text-violet-500 focus:ring-violet-400" />
-          <span className="text-sm font-medium text-violet-700 dark:text-violet-300">{t("preparedDescription")}</span>
+        <label className="flex items-center gap-2 cursor-pointer p-3 rounded-lg border border-teal-200 bg-teal-50 dark:bg-teal-950/30 dark:border-teal-800">
+          <input type="checkbox" checked={form.is_prepared} onChange={(e) => set("is_prepared", e.target.checked)} className="rounded border-stone-300 text-teal-500 focus:ring-teal-400" />
+          <span className="text-sm font-medium text-teal-700 dark:text-teal-300">{t("preparedDescription")}</span>
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -332,7 +332,7 @@ export default function GraveSection({
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <p className="font-medium">{tOcr("personFieldsStaged")}</p>
             {Object.entries(stagedPersonDraft).map(([field, value]) => <p key={field}>{tOcr(field)}: {value}</p>)}
-            <button type="button" onClick={applyStagedPersonDraft} className="mt-2 rounded-lg bg-amber-600 px-3 py-2 text-sm font-medium text-white hover:bg-amber-700">
+            <button type="button" onClick={applyStagedPersonDraft} className="mt-2 rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">
               {tOcr("applyPersonDraft")}
             </button>
           </div>
@@ -344,12 +344,12 @@ export default function GraveSection({
         </div>
 
         <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={form.public_memorial} onChange={(e) => set("public_memorial", e.target.checked)} className="rounded border-stone-300 text-amber-500 focus:ring-amber-400" />
+          <input type="checkbox" checked={form.public_memorial} onChange={(e) => set("public_memorial", e.target.checked)} className="rounded border-stone-300 text-amber-500 focus:ring-teal-400" />
           <span className="text-sm text-stone-700">{t("publicMemorialDescription")} (<code className="text-xs">/memorial/{personId.slice(0, 8)}...</code>)</span>
         </label>
 
         {error && (
-          <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>
+          <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg">{error}</p>
         )}
 
         <div className="flex gap-2 pt-1">
@@ -360,7 +360,7 @@ export default function GraveSection({
               {tActions("cancel")}
             </button>
 
-          <button type="submit" disabled={isSaving} className="px-4 py-2 text-sm font-medium text-white bg-amber-500 rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors">
+          <button type="submit" disabled={isSaving} className="px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 disabled:opacity-50 transition-colors">
             {isSaving ? tActions("saving") : t("saveInfo")}
           </button>
         </div>
@@ -379,25 +379,25 @@ export default function GraveSection({
           {record!.burial_type && <BurialTypeBadge type={record!.burial_type} />}
           {record!.remains_status && <RemainsStatusBadge status={record!.remains_status} />}
           {record!.is_prepared && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/40 dark:text-violet-300 dark:border-violet-700">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-700">
               {t("prepared")}
             </span>
           )}
           {record!.public_memorial && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-violet-100 text-violet-700 border-violet-200">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-teal-100 text-teal-700 border-teal-200">
               🌐 {t("public")}
             </span>
           )}
         </div>
         {canEdit && (
           <div className="flex gap-1.5">
-            <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={tOcr("scanAction")} title={tOcr("scanAction")} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+            <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={tOcr("scanAction")} title={tOcr("scanAction")} className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors">
               <Scan weight="duotone" aria-hidden="true" className="size-3.5" />
             </button>
-            <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" aria-label={t("edit")} title={t("edit")}>
+            <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors" aria-label={t("edit")} title={t("edit")}>
               <Pencil weight="duotone" className="size-3.5" />
             </button>
-            <button onClick={handleDelete} className="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 transition-colors" aria-label={t("delete")} title={t("delete")}>
+            <button onClick={handleDelete} className="p-1.5 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-50 transition-colors" aria-label={t("delete")} title={t("delete")}>
               <Trash weight="duotone" className="size-3.5" />
             </button>
           </div>
@@ -431,7 +431,7 @@ export default function GraveSection({
               href={`https://www.openstreetmap.org/?mlat=${record!.gps_lat}&mlon=${record!.gps_lng}#map=17/${record!.gps_lat}/${record!.gps_lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 font-medium text-amber-600 hover:text-amber-800 transition-colors"
+              className="flex items-center gap-1 font-medium text-amber-600 hover:text-teal-800 transition-colors"
             >
               <MapPin weight="duotone" className="size-3.5" />
               {t("viewOnMap", { coordinates: `${record!.gps_lat}, ${record!.gps_lng}` })}

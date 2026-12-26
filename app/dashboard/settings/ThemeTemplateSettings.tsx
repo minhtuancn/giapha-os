@@ -74,13 +74,13 @@ export default function ThemeTemplateSettings({ initialTheme, slug, isListedPubl
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg bg-rose-50 p-3 text-sm text-rose-600 dark:bg-rose-900/20 dark:text-rose-400">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="rounded-lg bg-green-50 p-3 text-sm text-green-600 dark:bg-green-900/20 dark:text-green-400">
+        <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">
           {t("saved")}
         </div>
       )}
@@ -95,7 +95,7 @@ export default function ThemeTemplateSettings({ initialTheme, slug, isListedPubl
             className={`relative flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all ${
               theme === template.id
                 ? "border-amber-500 bg-amber-50 ring-1 ring-amber-500 dark:bg-amber-900/20"
-                : "border-stone-200 hover:border-amber-300 dark:border-stone-700 dark:hover:border-stone-600"
+                : "border-stone-200 hover:border-teal-300 dark:border-stone-700 dark:hover:border-stone-600"
             }`}
           >
             <div className="flex w-full items-center justify-between">

@@ -66,7 +66,7 @@ describe("POST /api/v1/graves/ocr", () => {
     mockGetFamilyOcrProvider.mockResolvedValue({ name: "tesseract", recognize });
     mockExtractGraveDetails.mockReturnValue({ fullName: "Nguyễn Văn An" });
     recognize.mockResolvedValue({ rawText: "Nguyễn Văn An", confidence: 0.92 });
-    mockGetStorage.mockReturnValue({ download } as never);
+    mockGetStorage.mockReturnValue({ download, getPublicUrl: (bucket: string, path: string) => `/uploads/${bucket}/${path}` } as never);
   });
 
   it("returns 401 without auth", async () => {

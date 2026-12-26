@@ -204,7 +204,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
       </div>
 
       {error && (
-        <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg p-2">
+        <p className="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2">
           {t("error", { error })}
         </p>
       )}

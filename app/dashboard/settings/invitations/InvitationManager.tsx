@@ -92,7 +92,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
   };
 
   const inputCls =
-    "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white dark:bg-stone-800";
+    "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white dark:bg-stone-800";
 
   return (
     <div className="space-y-6">
@@ -100,7 +100,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       <div className="flex justify-end">
         <button
           onClick={() => { setShowForm(!showForm); setError(null); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-colors shadow-sm"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition-colors shadow-sm"
         >
           {showForm ? <X className="size-4" /> : <Plus className="size-4" />}
           {showForm ? t("cancel") : t("createLink")}
@@ -206,7 +206,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors disabled:opacity-60"
+              className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-colors disabled:opacity-60"
             >
               {saving ? t("creating") : t("createLink")}
             </button>
@@ -268,7 +268,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={() => copyLink(inv.token)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 hover:bg-amber-50 border border-stone-200 dark:border-stone-700 hover:border-amber-200 text-stone-500 dark:text-stone-400 hover:text-amber-700 text-xs font-medium transition-colors"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 hover:bg-teal-50 border border-stone-200 dark:border-stone-700 hover:border-teal-200 text-stone-500 dark:text-stone-400 hover:text-teal-700 text-xs font-medium transition-colors"
                     >
                       {copiedToken === inv.token ? (
                         <Check className="size-3.5 text-emerald-500" />

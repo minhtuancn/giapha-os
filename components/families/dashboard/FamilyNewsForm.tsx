@@ -49,20 +49,20 @@ export default function FamilyNewsForm({ familyId }: { familyId: string }) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder={t('titlePlaceholder')}
-        className="w-full text-sm bg-transparent border-b border-stone-200 dark:border-stone-700 focus:border-amber-500 outline-none px-1 py-1.5 text-stone-800 dark:text-stone-100 placeholder-stone-400"
+        className="w-full text-sm bg-transparent border-b border-stone-200 dark:border-stone-700 focus:border-teal-500 outline-none px-1 py-1.5 text-stone-800 dark:text-stone-100 placeholder-stone-400"
       />
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder={t('contentPlaceholder')}
         rows={2}
-        className="w-full text-xs bg-transparent border border-stone-200 dark:border-stone-700 focus:border-amber-500 outline-none rounded-lg px-2 py-1.5 text-stone-700 dark:text-stone-200 placeholder-stone-400 resize-none"
+        className="w-full text-xs bg-transparent border border-stone-200 dark:border-stone-700 focus:border-teal-500 outline-none rounded-lg px-2 py-1.5 text-stone-700 dark:text-stone-200 placeholder-stone-400 resize-none"
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-rose-600">{error}</p>}
       <button
         type="submit"
         disabled={posting || !title.trim()}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-medium hover:bg-amber-700 disabled:opacity-50 transition-colors"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors"
       >
         {posting ? <CircleNotch className="size-3.5 animate-spin" /> : <PaperPlaneTilt weight="duotone" className="size-3.5" />}
         {t('post')}

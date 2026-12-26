@@ -34,7 +34,7 @@ export default function TuViAnalysis({ memberId }: { memberId: string }) {
       <button
         onClick={loadAnalysis}
         disabled={loading}
-        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+        className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 text-sm"
       >
         {loading ? t('analysisLoading') : t('aiAnalysis')}
       </button>

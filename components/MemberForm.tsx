@@ -587,7 +587,7 @@ export default function MemberForm({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="md:col-span-1">
             <label htmlFor="field-fullname" className="block text-sm font-semibold text-stone-700 mb-1.5">
-              {memberT("fullName")} <span className="text-red-500">*</span>
+              {memberT("fullName")} <span className="text-rose-500">*</span>
             </label>
             <input
               id="field-fullname"
@@ -623,7 +623,7 @@ export default function MemberForm({
                         href={`/dashboard/members/${d.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="shrink-0 text-amber-600 hover:text-amber-800"
+                        className="shrink-0 text-amber-600 hover:text-teal-800"
                         title={t("viewDetails")}
                       >
                         <ArrowSquareOut weight="duotone" className="size-3.5" />
@@ -650,7 +650,7 @@ export default function MemberForm({
 
           <div>
             <label htmlFor="field-gender" className="block text-sm font-semibold text-stone-700 mb-1.5">
-              {memberT("gender")} <span className="text-red-500">*</span>
+              {memberT("gender")} <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <select
@@ -793,7 +793,7 @@ export default function MemberForm({
                     />
                     <button
                       type="button"
-                      className="flex items-center gap-2 text-sm font-medium px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200/50 hover:bg-amber-100 hover:border-amber-300 transition-colors rounded-lg"
+                      className="flex items-center gap-2 text-sm font-medium px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200/50 hover:bg-teal-100 hover:border-teal-300 transition-colors rounded-lg"
                     >
                       <Images weight="duotone" className="size-4" />
                       {t("chooseNewAvatar")}
@@ -911,7 +911,7 @@ export default function MemberForm({
                 type="checkbox"
                 checked={birth.lunarIsLeap}
                 onChange={(e) => setBirth(withLunar(birth, { lunarIsLeap: e.target.checked }))}
-                className="size-4 accent-amber-600 rounded"
+                className="size-4 accent-teal-600 rounded"
               />
               {t("lunarLeapMonth")}
             </label>
@@ -1033,7 +1033,7 @@ export default function MemberForm({
                       type="checkbox"
                       checked={death.lunarIsLeap}
                       onChange={(e) => setDeath(withLunar(death, { lunarIsLeap: e.target.checked }))}
-                      className="size-4 accent-amber-600 rounded"
+                      className="size-4 accent-teal-600 rounded"
                     />
                     {t("lunarLeapMonth")}
                   </label>
@@ -1555,7 +1555,7 @@ export default function MemberForm({
                 {t("memberForm.planLimitHint")}
               </p>
             </div>
-            <UpgradeProButton compact className="bg-amber-500 hover:bg-amber-600 text-white shrink-0" />
+            <UpgradeProButton compact className="bg-teal-600 hover:bg-teal-700 text-white shrink-0" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -1581,7 +1581,7 @@ export default function MemberForm({
               type="submit"
               form="member-form"
               disabled={loading}
-              className="flex-1 min-h-11 px-4 py-2.5 bg-amber-600 text-white rounded-xl font-semibold hover:bg-amber-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+              className="flex-1 min-h-11 px-4 py-2.5 bg-teal-600 text-white rounded-xl font-semibold hover:bg-teal-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
             >
               {loading && <CircleNotch className="size-4 animate-spin" />}
               {loading

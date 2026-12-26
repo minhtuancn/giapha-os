@@ -174,9 +174,9 @@ export default function GravePhotoGallery({
     <div className="space-y-6">
       {/* Error */}
       {error && (
-        <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">
+        <div className="flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600">
+          <button onClick={() => setError(null)} className="text-rose-400 hover:text-rose-600">
             <X className="size-4" />
           </button>
         </div>
@@ -193,7 +193,7 @@ export default function GravePhotoGallery({
             {activePanoUrl && (
               <button
                 onClick={() => setShowPanorama((v) => !v)}
-                className="text-xs px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-700 font-medium rounded-lg transition-colors"
+                className="text-xs px-3 py-1.5 bg-amber-100 hover:bg-teal-200 text-amber-700 font-medium rounded-lg transition-colors"
               >
                 {showPanorama ? t("hide") : t("view360")}
               </button>
@@ -234,7 +234,7 @@ export default function GravePhotoGallery({
             {canEdit && panoramaPhoto && (
               <button
                 onClick={() => handleDelete(panoramaPhoto, photos.indexOf(panoramaPhoto))}
-                className="ml-auto text-red-500 hover:text-red-700"
+                className="ml-auto text-rose-500 hover:text-rose-700"
                 title={t("deletePanorama")}
               >
                 <X className="size-4" />
@@ -270,7 +270,7 @@ export default function GravePhotoGallery({
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white font-medium rounded-lg transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-teal-600 hover:bg-teal-700 disabled:bg-teal-300 text-white font-medium rounded-lg transition-colors"
               >
                 {uploading ? (
                   <CircleNotch className="size-3.5 animate-spin" />
@@ -327,7 +327,7 @@ export default function GravePhotoGallery({
                       e.stopPropagation();
                       handleDelete(photo, idx);
                     }}
-                    className="absolute top-1.5 right-1.5 size-6 flex items-center justify-center bg-black/50 hover:bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
+                    className="absolute top-1.5 right-1.5 size-6 flex items-center justify-center bg-black/50 hover:bg-rose-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
                     title={t("deletePhoto")}
                   >
                     <X className="size-3.5" />

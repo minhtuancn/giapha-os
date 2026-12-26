@@ -25,12 +25,12 @@ export async function QuickToolsPanel() {
             <Link
               key={idx}
               href={tool.href}
-              className={`fade-in stagger-${idx + 1} flex items-center gap-3 p-3 rounded-xl border border-stone-100 dark:border-stone-700/60 hover:border-amber-400 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group`}
+              className={`fade-in stagger-${idx + 1} flex items-center gap-3 p-3 rounded-xl border border-stone-100 dark:border-stone-700/60 hover:border-teal-400 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group`}
             >
               <div className={`p-2 rounded-lg shrink-0 ${tool.color} group-hover:scale-110 transition-transform duration-200`}>
                 <IconComponent weight="duotone" size={20} />
               </div>
-              <span className="text-sm font-medium text-stone-800 dark:text-stone-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors duration-200">
+              <span className="text-sm font-medium text-stone-800 dark:text-stone-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors duration-200">
                 {tool.label}
               </span>
             </Link>

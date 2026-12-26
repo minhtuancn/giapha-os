@@ -229,7 +229,7 @@ export default function MemberDetailContent({
             {person.civil_title || person.religious_title ? (
               <p className="mt-1 text-sm text-stone-500 flex items-center gap-1.5 flex-wrap">
                 {person.civil_title && (
-                  <span className="inline-flex items-center gap-1 bg-blue-50 border border-blue-200/60 text-blue-700 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1 bg-teal-50 border border-teal-200/60 text-teal-700 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider">
                     <StarFour weight="duotone" className="size-3" />{person.civil_title}
                   </span>
                 )}
@@ -266,7 +266,7 @@ export default function MemberDetailContent({
                       </span>
                     )}
                     {person.birth_day && person.birth_month && getZodiacSign(person.birth_day, person.birth_month) && (
-                      <span className="text-[10px] font-sans font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider">
+                      <span className="text-[10px] font-sans font-bold text-teal-700 bg-teal-50 border border-teal-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider">
                         {getZodiacSign(person.birth_day, person.birth_month)}
                       </span>
                     )}

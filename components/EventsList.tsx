@@ -123,7 +123,7 @@ function EventCard({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p
-            className={`font-semibold text-stone-800 truncate transition-colors group-hover:text-amber-700`}
+            className={`font-semibold text-stone-800 truncate transition-colors group-hover:text-teal-700`}
           >
             {event.personName}
           </p>
@@ -391,7 +391,7 @@ export default function EventsList({
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                 filter === tab.key
                   ? "bg-teal-600 text-white shadow-sm"
-                  : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700 hover:border-amber-200 hover:text-amber-700"
+                  : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700 hover:border-teal-200 hover:text-teal-700"
               }`}
             >
               {tab.label}
@@ -409,7 +409,7 @@ export default function EventsList({
               type="checkbox"
               checked={showDeceasedBirthdays}
               onChange={(e) => setShowDeceasedBirthdays(e.target.checked)}
-              className="rounded-md border-stone-300 text-amber-500 focus:ring-amber-500 size-4 transition-all"
+              className="rounded-md border-stone-300 text-amber-500 focus:ring-teal-500 size-4 transition-all"
             />
             {t("showDeceasedBirthdays")}
           </label>
@@ -445,7 +445,7 @@ export default function EventsList({
       {upcoming.length > showCount && (
         <button
           onClick={() => setShowCount((n) => n + 20)}
-          className="w-full py-3 text-sm font-semibold text-stone-500 hover:text-amber-600 transition-colors"
+          className="w-full py-3 text-sm font-semibold text-stone-500 hover:text-teal-600 transition-colors"
         >
           {t("loadMore", { count: upcoming.length - showCount })}
         </button>

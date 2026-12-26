@@ -33,7 +33,7 @@ export async function MiniTreeCard({ slug }: MiniTreeCardProps) {
 
         <Link
           href={`/f/${slug}/tree`}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-stone-900 font-semibold text-xs rounded-xl transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 animate-pulse-soft"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs rounded-xl transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 animate-pulse-soft"
         >
           <span>{t('button')}</span>
           <ArrowRight weight="bold" size={14} className="group-hover:translate-x-0.5 transition-transform" />

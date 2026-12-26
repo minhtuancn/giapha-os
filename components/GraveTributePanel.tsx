@@ -106,7 +106,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
                 onClick={() => setKind(k.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                   active
-                    ? 'bg-amber-600 text-white'
+                    ? 'bg-teal-600 text-white'
                     : 'bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-200'
                 }`}
               >
@@ -121,7 +121,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('namePlaceholder')}
-          className="w-full text-sm bg-transparent border-b border-stone-200 dark:border-stone-700 focus:border-amber-500 outline-none px-1 py-1.5 text-stone-800 dark:text-stone-100 placeholder-stone-400"
+          className="w-full text-sm bg-transparent border-b border-stone-200 dark:border-stone-700 focus:border-teal-500 outline-none px-1 py-1.5 text-stone-800 dark:text-stone-100 placeholder-stone-400"
         />
         {kind === 'condolence' && (
           <textarea
@@ -129,14 +129,14 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t('messagePlaceholder')}
             rows={2}
-            className="w-full text-xs bg-transparent border border-stone-200 dark:border-stone-700 focus:border-amber-500 outline-none rounded-lg px-2 py-1.5 text-stone-700 dark:text-stone-200 placeholder-stone-400 resize-none"
+            className="w-full text-xs bg-transparent border border-stone-200 dark:border-stone-700 focus:border-teal-500 outline-none rounded-lg px-2 py-1.5 text-stone-700 dark:text-stone-200 placeholder-stone-400 resize-none"
           />
         )}
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-xs text-rose-600">{error}</p>}
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 text-white text-sm font-medium hover:bg-amber-700 disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors"
         >
           {sending ? <CircleNotch className="size-4 animate-spin" /> : <Flame weight="duotone" className="size-4" />}
           {t('send')}

@@ -59,14 +59,14 @@ export default function NgayTotCalendar() {
             <p className="text-sm mb-2 flex items-center gap-1.5"><Info weight="duotone" className="size-4 text-teal-600" /><strong>{t('dutyLabel')}</strong> {data.truc}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {Object.entries(data.danhGia || {}).map(([event, dg]: [string, any]) => (
-                <div key={event} className={`rounded-lg border p-2.5 text-xs ${dg.diem === 5 ? 'bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800' : dg.diem >= 4 ? 'bg-emerald-50/60 border-emerald-200/70 dark:bg-emerald-900/10 dark:border-emerald-800/60' : 'bg-gray-50 border-gray-200 dark:bg-stone-800 dark:border-stone-700'}`}>
+                <div key={event} className={`rounded-lg border p-2.5 text-xs ${dg.diem === 5 ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-800' : dg.diem >= 4 ? 'bg-emerald-50/60 border-emerald-200/70 dark:bg-emerald-900/10 dark:border-emerald-800/60' : 'bg-stone-50 border-stone-200 dark:bg-stone-800 dark:border-stone-700'}`}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-stone-700 dark:text-stone-200">{event}</span>
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${dg.diem >= 4 ? 'bg-green-200 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-gray-200 text-gray-600 dark:bg-stone-700 dark:text-stone-400'}`}>
+                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${dg.diem >= 4 ? 'bg-emerald-200 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200' : 'bg-stone-200 text-stone-600 dark:bg-stone-700 dark:text-stone-400'}`}>
                       {dg.diem}/5
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-600 dark:text-stone-400 mt-1 leading-relaxed">{dg.nhanXet}</p>
+                  <p className="text-[11px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{dg.nhanXet}</p>
                 </div>
               ))}
             </div>

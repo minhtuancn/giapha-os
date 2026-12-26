@@ -35,12 +35,12 @@ export default function LandingPage() {
              <Globe weight="duotone" className="size-4" aria-hidden="true" />
              {t("eyebrow")}
            </p>
-<h1 className="mx-auto mb-6 max-w-5xl font-serif text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-slate-100 sm:text-5xl md:text-6xl lg:text-7xl">
+<h1 className="mx-auto mb-6 max-w-5xl font-serif text-4xl font-bold leading-[1.1] tracking-tight text-stone-900 dark:text-stone-100 sm:text-5xl md:text-6xl lg:text-7xl">
              {t("heroTitlePrefix")} <span className="text-amber-600 dark:text-amber-400">{t("heroTitleAccent")}</span>
              <br />
              {t("heroTitleSuffix")}
            </h1>
-          <p className="mx-auto mb-10 max-w-3xl text-lg leading-relaxed text-slate-500 dark:text-slate-400 sm:text-xl">
+          <p className="mx-auto mb-10 max-w-3xl text-lg leading-relaxed text-stone-500 dark:text-stone-400 sm:text-xl">
             {t("heroDescription")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -48,7 +48,7 @@ export default function LandingPage() {
                <StartFreeLabel />
                <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
              </Link>
-            <Link href="/about" className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-8 py-4 text-base font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            <Link href="/about" className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-stone-200 bg-white px-8 py-4 text-base font-bold text-stone-700 transition-colors hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700">
               {t("learnMore")}
             </Link>
           </div>
@@ -57,8 +57,8 @@ export default function LandingPage() {
 
       <section className="mx-auto max-w-6xl px-4">
         <div className="mb-12 text-center">
-          <h2 className="mb-4 font-serif text-3xl font-bold text-slate-900 dark:text-slate-100 sm:text-4xl">{t("featuresHeading")}</h2>
-          <p className="mx-auto max-w-2xl text-slate-500 dark:text-slate-400">{t("featuresDescription")}</p>
+          <h2 className="mb-4 font-serif text-3xl font-bold text-stone-900 dark:text-stone-100 sm:text-4xl">{t("featuresHeading")}</h2>
+          <p className="mx-auto max-w-2xl text-stone-500 dark:text-stone-400">{t("featuresDescription")}</p>
         </div>
         <div className="grid grid-cols-1 border-y border-stone-200 dark:border-stone-700 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, description }) => (

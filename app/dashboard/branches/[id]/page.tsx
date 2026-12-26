@@ -113,7 +113,7 @@ export default async function BranchDetailPage({
               value={rootPersonName ? (
                 <Link
                   href={`/dashboard/members/${branch.root_person_id}`}
-                  className="text-indigo-600 hover:underline"
+                  className="text-teal-600 hover:underline"
                 >
                   {rootPersonName}
                 </Link>

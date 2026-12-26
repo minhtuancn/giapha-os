@@ -23,8 +23,8 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
   const statusBadge = (
     <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
       sub.is_active
-        ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-        : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+        : "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400"
     }`}>
       {sub.is_active ? t("subscriptionDetail.active") : t("subscriptionDetail.inactive")}
     </span>
@@ -45,10 +45,10 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
         badge={statusBadge}
         actions={
           <div className="flex gap-2">
-            <button className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-sm transition-colors">
+            <button className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 rounded-lg text-sm transition-colors">
               {t("subscriptionDetail.extend")}
             </button>
-            <button className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm transition-colors">
+            <button className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm transition-colors">
               {t("subscriptionDetail.updatePlan")}
             </button>
           </div>
@@ -73,9 +73,9 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
           <DetailField
             label={t("subscriptionDetail.fields.progress")}
             value={
-              <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-2">
+              <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 mt-2">
                 <div
-                  className="bg-indigo-500 h-2 rounded-full"
+                  className="bg-teal-500 h-2 rounded-full"
                   style={{ width: `${Math.min(100, (sub.ai_requests_used / (sub.ai_requests_limit || 1)) * 100)}%` }}
                 ></div>
               </div>
@@ -85,7 +85,7 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
       </div>
 
       <DetailSection title={t("subscriptionDetail.sections.resetHistory")} icon={<Clock weight="duotone" className="size-5" />}>
-        <div className="p-6 text-sm text-slate-500 italic">
+        <div className="p-6 text-sm text-stone-500 italic">
           {Array.isArray(sub.reset_history) && sub.reset_history.length > 0
             ? JSON.stringify(sub.reset_history)
             : t("subscriptionDetail.noResetHistory")}

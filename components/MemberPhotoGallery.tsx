@@ -125,9 +125,9 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     <div>
       {/* Error toast */}
       {error && (
-        <div className="mb-4 flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">
+        <div className="mb-4 flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="shrink-0 text-red-400 hover:text-red-600">
+          <button onClick={() => setError(null)} className="shrink-0 text-rose-400 hover:text-rose-600">
             <X className="size-4" />
           </button>
         </div>
@@ -148,7 +148,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white text-sm font-semibold rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:bg-teal-300 text-white text-sm font-semibold rounded-xl transition-colors"
           >
             {uploading ? (
               <CircleNotch className="size-4 animate-spin" />
@@ -199,7 +199,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
                     e.stopPropagation();
                     handleDelete(photo);
                   }}
-                  className="absolute top-1.5 right-1.5 size-6 flex items-center justify-center bg-black/50 hover:bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
+                  className="absolute top-1.5 right-1.5 size-6 flex items-center justify-center bg-black/50 hover:bg-rose-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
                   title={t("delete")}
                 >
                   <X className="size-3.5" />

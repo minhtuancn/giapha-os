@@ -20,7 +20,7 @@ export const DetailBreadcrumb: React.FC<DetailBreadcrumbProps> = ({ items }) => 
         <li className="inline-flex items-center">
           <Link
             href="/dashboard"
-            className="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-white"
+            className="inline-flex items-center text-sm font-medium text-stone-700 hover:text-teal-600 dark:text-stone-400 dark:hover:text-white"
           >
             <House weight="duotone" className="w-4 h-4 mr-2" />
             {t("home")}
@@ -29,16 +29,16 @@ export const DetailBreadcrumb: React.FC<DetailBreadcrumbProps> = ({ items }) => 
         {items.map((item, index) => (
           <li key={index}>
             <div className="flex items-center">
-              <CaretRight weight="duotone" className="w-4 h-4 text-gray-400 mx-1" />
+              <CaretRight weight="duotone" className="w-4 h-4 text-stone-400 mx-1" />
               {item.href ? (
                 <Link
                   href={item.href}
-                  className="ml-1 text-sm font-medium text-gray-700 hover:text-indigo-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+                  className="ml-1 text-sm font-medium text-stone-700 hover:text-teal-600 md:ml-2 dark:text-stone-400 dark:hover:text-white"
                 >
                   {item.label}
                 </Link>
               ) : (
-                <span className="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-500">
+                <span className="ml-1 text-sm font-medium text-stone-500 md:ml-2 dark:text-stone-500">
                   {item.label}
                 </span>
               )}

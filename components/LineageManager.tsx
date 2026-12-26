@@ -339,7 +339,7 @@ export default function LineageManager({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex items-start gap-3 bg-red-50 text-red-700 border border-red-200 rounded-xl p-4 text-sm font-medium"
+            className="flex items-start gap-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl p-4 text-sm font-medium"
           >
             <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
             {error}
@@ -378,7 +378,7 @@ export default function LineageManager({
 
           <div className="rounded-2xl border border-stone-200/80 dark:border-stone-700/80 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="table-cards w-full text-sm">
                 <thead>
                   <tr className="bg-stone-50 border-b border-stone-200/80 dark:border-stone-700/80">
                     <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">
@@ -403,10 +403,10 @@ export default function LineageManager({
                         u.changed ? "bg-teal-50/40" : ""
                       } ${i % 2 === 0 && !u.changed ? "bg-white dark:bg-stone-800" : !u.changed ? "bg-stone-50/30" : ""}`}
                     >
-                      <td className="px-4 py-3 font-medium text-stone-800">
+                      <td data-label={t("table.name")} className="px-4 py-3 font-medium text-stone-800">
                         {u.full_name}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label={t("table.generation")} className="px-4 py-3 text-center">
                         <span className="text-stone-400">
                           {u.old_generation ?? "—"}
                         </span>
@@ -419,7 +419,7 @@ export default function LineageManager({
                           </>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label={t("table.birthOrder")} className="px-4 py-3 text-center">
                         <span className="text-stone-400">
                           {u.old_birth_order ?? "—"}
                         </span>
@@ -432,7 +432,7 @@ export default function LineageManager({
                           </>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label={t("table.status")} className="px-4 py-3 text-center">
                         {u.changed ? (
                           <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-700 border border-teal-200/60">
                             {t("updated")}

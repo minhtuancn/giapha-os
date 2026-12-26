@@ -225,7 +225,7 @@ export default function AdminUserList({
               notification.type === "success"
                 ? "bg-emerald-50/90 border-emerald-200 text-emerald-800"
                 : notification.type === "error"
-                  ? "bg-red-50/90 border-red-200 text-red-800"
+                  ? "bg-rose-50/90 border-rose-200 text-rose-800"
                   : "bg-amber-50/90 border-amber-200 text-amber-800"
             }`}
           >
@@ -303,7 +303,7 @@ export default function AdminUserList({
 
       <div className="bg-white/60 dark:bg-stone-800/60 backdrop-blur-xl rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
         <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left text-sm whitespace-nowrap">
+          <table className="table-cards w-full text-left text-sm whitespace-nowrap">
             <thead className="uppercase tracking-wider border-b border-stone-200/60 bg-stone-50/50 dark:border-stone-700/60 dark:bg-stone-800/50">
               <tr>
                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
@@ -335,10 +335,10 @@ export default function AdminUserList({
                   key={user.id}
                   className="hover:bg-stone-50/80 transition-colors dark:hover:bg-stone-700/80"
                 >
-                  <td className="px-6 py-4 font-medium text-stone-900 dark:text-stone-100">
+                  <td data-label="Email" className="px-6 py-4 font-medium text-stone-900 dark:text-stone-100">
                     {user.email}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label={t("users.role")} className="px-6 py-4">
                     {user.id === currentUserId ? (
                       <span
                         className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium ${
@@ -358,7 +358,7 @@ export default function AdminUserList({
                           handleRoleChange(user.id, e.target.value as UserRole)
                         }
                         disabled={loadingId === user.id}
-                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
+                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-teal-500 focus:border-teal-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
                       >
                         <option value="admin">{t("users.roles.admin")}</option>
                         <option value="editor">{t("users.roles.editor")}</option>
@@ -366,7 +366,7 @@ export default function AdminUserList({
                       </select>
                     )}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label={t("users.statusLabel")} className="px-6 py-4">
                     <button
                       disabled={
                         loadingId === user.id || user.id === currentUserId
@@ -394,10 +394,10 @@ export default function AdminUserList({
                       {t(user.is_active ? "users.active" : "users.pending")}
                     </button>
                   </td>
-                   <td className="px-6 py-4 text-stone-500 dark:text-stone-400 text-xs">
+                   <td data-label={t("users.createdAt")} className="px-6 py-4 text-stone-500 dark:text-stone-400 text-xs">
                      {new Date(user.created_at).toLocaleDateString(locale)}
                    </td>
-                   <td className="px-6 py-4">
+                   <td data-label={t("users.columns.accounts")} className="px-6 py-4">
                      {user.accounts && user.accounts.length > 0 ? (
                        <div className="flex flex-wrap gap-1">
                          {user.accounts.map((acc, i) => (
@@ -426,13 +426,13 @@ export default function AdminUserList({
                        <span className="text-stone-400 text-xs">—</span>
                      )}
                    </td>
-                   <td className="px-6 py-4">
+                   <td data-label={t("users.linkedMember")} className="px-6 py-4">
                      {persons.length > 0 ? (
                       <select
                         value={user.linked_person_id ?? ""}
                         onChange={(e) => handleLinkPerson(user.id, e.target.value || null)}
                         disabled={loadingId === user.id}
-                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none max-w-[180px] dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
+                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-teal-500 focus:border-teal-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none max-w-[180px] dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
                       >
                         <option value="">{t("users.notLinked")}</option>
                         {persons.map((p) => (
@@ -445,14 +445,14 @@ export default function AdminUserList({
                       <span className="text-stone-400 text-xs">—</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td data-label={t("common.actions")} className="px-6 py-4 text-right">
                     {user.id !== currentUserId && (
                       <div className="flex justify-end items-center gap-2">
                         <button
                           title={t("users.delete")}
                           disabled={loadingId === user.id}
                           onClick={() => handleDelete(user.id)}
-                          className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50 dark:hover:bg-red-900/30"
+                          className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30"
                         >
                           <Trash weight="duotone" className="size-4" />
                         </button>
@@ -511,27 +511,27 @@ export default function AdminUserList({
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-                    Email <span className="text-red-500">*</span>
+                    Email <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="email"
                     name="email"
                     required
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors"
                     placeholder="email@example.com"
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-                    {t("users.password")} <span className="text-red-500">*</span>
+                    {t("users.password")} <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="password"
                     name="password"
                     required
                     minLength={6}
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors"
                     placeholder={t("users.passwordPlaceholder")}
                   />
                 </div>
@@ -542,7 +542,7 @@ export default function AdminUserList({
                   </label>
                   <select
                     name="role"
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors"
                     defaultValue="member"
                   >
                     <option value="member">{t("users.roles.member")}</option>
@@ -557,7 +557,7 @@ export default function AdminUserList({
                   </label>
                   <select
                     name="is_active"
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors"
                     defaultValue="true"
                   >
                     <option value="true">{t("users.active")}</option>

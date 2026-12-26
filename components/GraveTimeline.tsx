@@ -82,7 +82,7 @@ export default function GraveTimeline({
                 {canEdit && onDeleteEvent && (
                   <button
                     onClick={() => onDeleteEvent(ev.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all flex-shrink-0"
+                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all flex-shrink-0"
                     title={t("deleteEvent")}
                   >
                     <Trash weight="duotone" className="size-3.5" />
@@ -97,7 +97,7 @@ export default function GraveTimeline({
       {canEdit && onAddEvent && (
         <button
           onClick={onAddEvent}
-          className="flex items-center gap-1.5 text-sm text-amber-600 hover:text-amber-800 font-medium mt-2 transition-colors"
+          className="flex items-center gap-1.5 text-sm text-amber-600 hover:text-teal-800 font-medium mt-2 transition-colors"
         >
           <Plus className="size-4" />
           {t("addEvent")}

@@ -34,7 +34,7 @@ export default async function JoinPage({ params }: Props) {
           </p>
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-white font-semibold text-sm hover:bg-amber-600 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-sm hover:bg-teal-700 transition-colors"
           >
             {t("goToLogin")}
           </Link>

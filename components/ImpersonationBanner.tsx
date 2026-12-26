@@ -69,7 +69,7 @@ export default function ImpersonationBanner() {
             localStorage.removeItem("giapha_refresh_token");
             window.location.href = "/login";
           }}
-          className="text-sm font-bold text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 ml-2 underline underline-offset-2"
+          className="text-sm font-bold text-amber-700 dark:text-amber-300 hover:text-teal-800 dark:hover:text-teal-200 ml-2 underline underline-offset-2"
         >
           {t("exit")}
         </button>

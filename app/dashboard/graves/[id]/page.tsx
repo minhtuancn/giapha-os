@@ -179,7 +179,7 @@ export default async function GraveDetailPage({
               value={
                 <Link
                   href={`/dashboard/members/${grave.person_id}`}
-                  className="text-indigo-600 hover:underline flex items-center gap-1"
+                  className="text-teal-600 hover:underline flex items-center gap-1"
                 >
                   <User weight="duotone" className="w-4 h-4" />
                   {person?.full_name || t("viewMember")}
@@ -197,7 +197,7 @@ export default async function GraveDetailPage({
                 grave.caretaker_person_id ? (
                   <Link
                     href={`/dashboard/members/${grave.caretaker_person_id}`}
-                    className="text-indigo-600 hover:underline"
+                    className="text-teal-600 hover:underline"
                   >
                     {caretakerName || t("viewCaretaker")}
                   </Link>

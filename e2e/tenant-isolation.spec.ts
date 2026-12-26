@@ -28,6 +28,8 @@ const API_READS = [
   "/branches",
   "/cemeteries",
   "/events?limit=1000",
+  "/backup",
+  "/backup/files?file=storage://photos/x/y.jpg",
   "/export",
   "/export?format=json",
   "/export?format=csv",

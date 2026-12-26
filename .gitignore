@@ -64,3 +64,6 @@ docker-compose.yml.bak
 
 # never commit workspace package installs (pnpm links are machine-specific)
 node_modules/
+
+# Pictures kept on disk when STORAGE_PROVIDER=local
+/public/uploads/

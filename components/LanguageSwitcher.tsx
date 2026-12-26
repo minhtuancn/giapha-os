@@ -67,7 +67,7 @@ export default function LanguageSwitcher() {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((isOpen) => !isOpen)}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-300 dark:hover:bg-stone-700"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:text-stone-300 dark:hover:bg-stone-700"
         aria-label={t("language")}
         aria-controls={menuId}
         aria-expanded={open}

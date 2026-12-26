@@ -70,18 +70,18 @@ export default async function AdminReminderLogsPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center gap-3">
-          <CheckCircle weight="duotone" className="size-5 text-green-600 shrink-0" />
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3">
+          <CheckCircle weight="duotone" className="size-5 text-emerald-600 shrink-0" />
           <div>
-            <p className="text-2xl font-bold text-green-700">{totalSent ?? 0}</p>
-            <p className="text-xs text-green-600">{t("reminderLogs.status.sent")}</p>
+            <p className="text-2xl font-bold text-emerald-700">{totalSent ?? 0}</p>
+            <p className="text-xs text-emerald-600">{t("reminderLogs.status.sent")}</p>
           </div>
         </div>
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3">
-          <XCircle weight="duotone" className="size-5 text-red-600 shrink-0" />
+        <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center gap-3">
+          <XCircle weight="duotone" className="size-5 text-rose-600 shrink-0" />
           <div>
-            <p className="text-2xl font-bold text-red-700">{totalFailed ?? 0}</p>
-            <p className="text-xs text-red-600">{t("reminderLogs.status.failed")}</p>
+            <p className="text-2xl font-bold text-rose-700">{totalFailed ?? 0}</p>
+            <p className="text-xs text-rose-600">{t("reminderLogs.status.failed")}</p>
           </div>
         </div>
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3">
@@ -100,7 +100,7 @@ export default async function AdminReminderLogsPage() {
             {t("reminderLogs.recentRecords")}
           </p>
           {(totalFailed ?? 0) > 0 && (
-            <div className="flex items-center gap-1.5 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
+            <div className="flex items-center gap-1.5 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1">
               <ArrowClockwise className="size-3" />
               <span>{t("reminderLogs.failureNotice", { count: totalFailed ?? 0 })}</span>
             </div>

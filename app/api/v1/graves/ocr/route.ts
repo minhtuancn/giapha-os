@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { extractGraveDetails } from "@/lib/ocr/extractGraveDetails";
 import { getFamilyOcrProvider } from "@/lib/ocr/getOcrProvider";
 import { getStorage } from "@/lib/storage";
+import { storedPath } from "@/lib/storage/stored-file";
 import { StorageObjectTooLargeError } from "@/lib/storage/types";
 import { verifyAuth } from "@/utils/api/auth";
 import { isFamilyEditor } from "@/utils/api/permissions";
@@ -74,7 +75,8 @@ async function findFamilyPhoto(gravePhotoId: string, familyId: string): Promise<
 }
 
 async function readSavedPhoto(photo: GravePhoto): Promise<OcrInput | null> {
-  const object = await getStorage().download("grave-photos", photo.storage_path, { maxBytes: MAX_IMAGE_BYTES });
+  const storage = getStorage();
+  const object = await storage.download("grave-photos", storedPath(storage, photo.storage_path), { maxBytes: MAX_IMAGE_BYTES });
   if ((object.contentType !== undefined && !isAllowedImageMimeType(object.contentType)) || (object.contentLength !== undefined && object.contentLength > MAX_IMAGE_BYTES)) {
     return null;
   }

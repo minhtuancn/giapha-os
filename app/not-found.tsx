@@ -17,7 +17,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/dashboard"
-          className="inline-block mt-4 px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+          className="inline-block mt-4 px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
         >
           {t("home")}
         </Link>

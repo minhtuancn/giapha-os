@@ -1,3 +1,4 @@
+import { getDayInfo } from "@/lib/calendar/lunar";
 import { Solar } from "lunar-javascript";
 
 // Thiên Can / Địa Chi cho năm (dương lịch → âm lịch năm). Ví dụ 1981 → Tân Dậu.
@@ -12,19 +13,16 @@ export function getCanChiYear(year: number): string {
   return `${can} ${chi}`;
 }
 
-// Keep getCanChiDay — this is unique (day-level calculation)
+/** Can chi of a day, e.g. 26/12/2026 → "Giáp Tuất". */
 export function getCanChiDay(solarDate: Date): string {
-  const daysSince1900 = Math.floor((solarDate.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
-  const stems = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
-  const branches = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
-  return `${stems[((daysSince1900 % 10) + 10) % 10]} ${branches[((daysSince1900 % 12) + 12) % 12]}`;
+  return getDayInfo(solarDate).canChi.day;
 }
 
-// Keep getHoangDaoDay — this is unique (day-level check)
+/** Whether a day is hoàng đạo; the six lucky branches change with the lunar month. */
 export function getHoangDaoDay(solarDate: Date): boolean {
-  const days = Math.floor((solarDate.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
-  const branch = ((days % 12) + 12) % 12;
-  return [2, 6, 9].includes(branch);
+  const solar = Solar.fromYmd(solarDate.getFullYear(), solarDate.getMonth() + 1, solarDate.getDate());
+  const lunar = solar.getLunar() as unknown as { getDayTianShenType(): string };
+  return lunar.getDayTianShenType() === "黄道";
 }
 
 // Reuse logic for getLunarDate

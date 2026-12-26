@@ -25,11 +25,11 @@ export default function GalleryLightbox({
       <button aria-label={t('closeLightbox')} onClick={onClose} className="absolute top-4 right-4 text-white text-2xl">&times;</button>
       {currentIndex > 0 && (
         <button aria-label={t('previousImage')} onClick={e => { e.stopPropagation(); onNavigate(currentIndex - 1) }}
-          className="absolute left-4 text-white text-3xl hover:text-gray-300">&lsaquo;</button>
+          className="absolute left-4 text-white text-3xl hover:text-stone-300">&lsaquo;</button>
       )}
       {currentIndex < items.length - 1 && (
         <button aria-label={t('nextImage')} onClick={e => { e.stopPropagation(); onNavigate(currentIndex + 1) }}
-          className="absolute right-4 text-white text-3xl hover:text-gray-300">&rsaquo;</button>
+          className="absolute right-4 text-white text-3xl hover:text-stone-300">&rsaquo;</button>
       )}
       <div onClick={e => e.stopPropagation()} className="max-w-[90vw] max-h-[90vh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}

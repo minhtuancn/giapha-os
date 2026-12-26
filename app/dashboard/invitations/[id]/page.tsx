@@ -81,10 +81,10 @@ export default async function InvitationDetailPage({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
               isExpired
-                ? "bg-red-50 text-red-700 border-red-200"
+                ? "bg-rose-50 text-rose-700 border-rose-200"
                 : isExhausted
-                ? "bg-yellow-50 text-yellow-700 border-yellow-200"
-                : "bg-green-50 text-green-700 border-green-200"
+                ? "bg-amber-50 text-amber-700 border-amber-200"
+                : "bg-emerald-50 text-emerald-700 border-emerald-200"
             }`}
           >
             {isExpired ? t("expired") : isExhausted ? t("exhausted") : t("active")}
@@ -114,7 +114,7 @@ export default async function InvitationDetailPage({
                 invitation.branch_id ? (
                   <Link
                     href={`/dashboard/branches/${invitation.branch_id}`}
-                    className="text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1"
                   >
                     <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("viewBranch")}
@@ -133,7 +133,7 @@ export default async function InvitationDetailPage({
               label={t("expirationDate")}
               value={
                 formattedExpiresAt ? (
-                  <span className={isExpired ? "text-red-600 font-medium" : undefined}>
+                  <span className={isExpired ? "text-rose-600 font-medium" : undefined}>
                     {formattedExpiresAt}
                   </span>
                 ) : (
@@ -148,7 +148,7 @@ export default async function InvitationDetailPage({
                 invitation.invited_by ? (
                   <Link
                     href={`/dashboard/users/${invitation.invited_by}`}
-                    className="text-indigo-600 hover:underline"
+                    className="text-teal-600 hover:underline"
                   >
                     {inviterName || invitation.invited_by}
                   </Link>

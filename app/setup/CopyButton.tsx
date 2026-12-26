@@ -30,7 +30,7 @@ export default function CopyButton({ content }: { content: string }) {
         className={`w-full flex items-center justify-center gap-2 py-3 px-6 rounded-xl font-bold transition-all duration-300 shadow-sm ${
           copied
             ? "bg-teal-500 hover:bg-teal-600 text-white"
-            : "bg-indigo-600 hover:bg-indigo-700 text-white hover:shadow-md"
+            : "bg-teal-600 hover:bg-teal-700 text-white hover:shadow-md"
         }`}
       >
         {copied ? (
@@ -46,7 +46,7 @@ export default function CopyButton({ content }: { content: string }) {
         )}
       </button>
       {error && (
-        <div className="mt-2 text-sm text-red-600 bg-red-50 p-2 rounded-lg border border-red-100 flex items-center gap-2 justify-center animate-in fade-in slide-in-from-top-1">
+        <div className="mt-2 text-sm text-rose-600 bg-rose-50 p-2 rounded-lg border border-rose-100 flex items-center gap-2 justify-center animate-in fade-in slide-in-from-top-1">
           {error}
         </div>
       )}

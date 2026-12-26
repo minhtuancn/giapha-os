@@ -73,7 +73,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
             type="text"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+            className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
             placeholder={t("fullNamePlaceholder")}
           />
         </div>
@@ -85,7 +85,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
             type="tel"
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+            className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
             placeholder="0912 345 678"
             required
           />
@@ -100,7 +100,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
         <button
           type="submit"
           disabled={saving || !phoneNumber}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-colors disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition-colors disabled:opacity-60"
         >
           {saving ? (
             <CircleNotch className="size-4 animate-spin" />

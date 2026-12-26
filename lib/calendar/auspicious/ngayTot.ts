@@ -1,4 +1,4 @@
-import { ngayThangNamCanChi } from '@/lib/tuvi'
+import { getDayInfo } from '@/lib/calendar/lunar'
 import type { NgayDanhGia } from './types'
 
 const TRUC = ['Kiến', 'Trừ', 'Mãn', 'Bình', 'Định', 'Chấp', 'Phá', 'Nguy', 'Thành', 'Thu', 'Khai', 'Bế']
@@ -21,10 +21,7 @@ const TRUC_GOOD_FOR: Record<string, string[]> = {
 const EVENTS = ['cưới hỏi', 'xây nhà', 'an táng', 'cải táng', 'khai trương', 'xuất hành', 'ký hợp đồng', 'nhập trạch', 'mua xe', 'sửa nhà', 'tẩy uế', 'cắt may', 'chữa bệnh', 'xây tường', 'đắp nền', 'phá dỡ', 'đào ao']
 
 export function tinhTruc(ngay: number, thang: number, nam: number): string {
-  const { canNam } = ngayThangNamCanChi(ngay, thang, nam)
-  const tietKhiStart = ((canNam - 1) % 5) * 3
-  const offset = (ngay + thang * 3 + tietKhiStart) % 12
-  return TRUC[offset]
+  return getDayInfo(new Date(nam, thang - 1, ngay)).truc
 }
 
 export function danhGiaNgay(ngay: number, thang: number, nam: number): Record<string, NgayDanhGia> {

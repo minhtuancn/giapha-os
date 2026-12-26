@@ -114,8 +114,8 @@ export default function NotificationSettings({
           onClick={() => setEnabled((v) => !v)}
           aria-label={t("emailToggleAria")}
           aria-pressed={enabled}
-          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-            enabled ? "bg-amber-500" : "bg-stone-300"
+          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+            enabled ? "bg-teal-600" : "bg-stone-300"
           }`}
         >
           <span
@@ -127,12 +127,12 @@ export default function NotificationSettings({
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">
+        <p className="text-sm text-rose-600 bg-rose-50 rounded-lg px-3 py-2">
           {error}
         </p>
       )}
       {success && (
-        <p className="text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">
+        <p className="text-sm text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2">
           {success}
         </p>
       )}
@@ -151,7 +151,7 @@ export default function NotificationSettings({
                   onClick={() => toggleDay(day)}
                   className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                     daysBefore.includes(day)
-                      ? "bg-amber-500 border-amber-500 text-white"
+                      ? "bg-teal-600 border-teal-500 text-white"
                       : "bg-stone-50 border-stone-200 dark:border-stone-700 text-stone-600 hover:bg-stone-100"
                   }`}
                 >
@@ -183,7 +183,7 @@ export default function NotificationSettings({
                     </span>
                     <button
                       onClick={() => removeEmail(email)}
-                      className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors text-stone-400 hover:text-red-500"
+                      className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors text-stone-400 hover:text-rose-500"
                       title={t("deleteRecipient")}
                     >
                       <Trash weight="duotone" className="size-3.5" />
@@ -201,7 +201,7 @@ export default function NotificationSettings({
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addEmail()}
                 placeholder="example@email.com"
-                className="flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent placeholder:text-stone-400"
+                className="flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent placeholder:text-stone-400"
               />
               <button
                 onClick={addEmail}
@@ -225,7 +225,7 @@ export default function NotificationSettings({
               onClick={() => setThanhMinhEnabled((v) => !v)}
               aria-label={t("qingmingToggleAria")}
               aria-pressed={thanhMinhEnabled}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${thanhMinhEnabled ? "bg-amber-500" : "bg-stone-300"}`}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${thanhMinhEnabled ? "bg-teal-600" : "bg-stone-300"}`}
             >
               <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${thanhMinhEnabled ? "translate-x-6" : "translate-x-1"}`} />
             </button>
@@ -244,7 +244,7 @@ export default function NotificationSettings({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-500 text-white hover:bg-amber-600 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-teal-600 text-white hover:bg-teal-700 transition-colors disabled:opacity-50"
         >
           {saving && <CircleNotch className="size-4 animate-spin" />}
           {t("saveSettings")}

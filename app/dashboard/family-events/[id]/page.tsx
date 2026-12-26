@@ -108,7 +108,7 @@ export default async function FamilyEventDetailPage({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
               event.is_public
-                ? "bg-blue-50 text-blue-700 border-blue-200"
+                ? "bg-teal-50 text-teal-700 border-teal-200"
                 : "bg-stone-50 text-stone-500 border-stone-200"
             }`}
           >
@@ -139,7 +139,7 @@ export default async function FamilyEventDetailPage({
                 event.organizer_person_id ? (
                   <Link
                     href={`/dashboard/members/${event.organizer_person_id}`}
-                    className="text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1"
                   >
                     <User weight="duotone" className="w-4 h-4" />
                     {organizerName || t("viewMember")}
@@ -158,7 +158,7 @@ export default async function FamilyEventDetailPage({
                 event.branch_id ? (
                   <Link
                     href={`/dashboard/branches/${event.branch_id}`}
-                    className="text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1"
                   >
                     <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("viewBranch")}

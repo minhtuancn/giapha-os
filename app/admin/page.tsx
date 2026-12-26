@@ -62,7 +62,7 @@ function MiniBarChart({ bars }: { bars: { date: string; count: number }[] }) {
       {bars.map((b) => (
         <div key={b.date} className="flex flex-col items-center gap-0.5 flex-1 group relative">
           <div
-            className="w-full rounded-sm bg-amber-400 group-hover:bg-amber-500 transition-colors"
+            className="w-full rounded-sm bg-amber-400 group-hover:bg-teal-500 transition-colors"
             style={{ height: `${Math.round((b.count / max) * 40)}px`, minHeight: 2 }}
           />
           <span className="text-[9px] text-stone-400 hidden group-hover:block absolute -bottom-5 whitespace-nowrap">
@@ -225,15 +225,15 @@ export default async function AdminDashboardPage() {
           <Link
             key={href}
             href={href}
-            className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
+            className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group"
           >
             <div className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${bg}`}>
               <Icon className={`size-4 ${color}`} />
             </div>
-            <span className="text-sm font-medium text-stone-800 group-hover:text-amber-700 transition-colors flex-1">
+            <span className="text-sm font-medium text-stone-800 group-hover:text-teal-700 transition-colors flex-1">
               {t(`dashboard.navigation.${key}`)}
             </span>
-            <CaretRight weight="duotone" className="size-3.5 text-stone-400 group-hover:text-amber-500 shrink-0" />
+            <CaretRight weight="duotone" className="size-3.5 text-stone-400 group-hover:text-teal-500 shrink-0" />
           </Link>
         ))}
       </div>

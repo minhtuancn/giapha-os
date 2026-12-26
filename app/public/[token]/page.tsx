@@ -105,14 +105,14 @@ export default async function PublicFamilyTreePage({
           <div className="flex items-center gap-2.5 text-xs">
             <Link
               href={`/public/${token}/tree`}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-lg hover:bg-amber-100 font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-lg hover:bg-teal-100 font-medium transition-colors"
             >
               <TreeEvergreen weight="duotone" className="size-3.5" />
               {t("tree")}
             </Link>
             <Link
               href={`/public/${token}/kinship`}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-700 border border-violet-200/60 rounded-lg hover:bg-violet-100 font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 text-teal-700 border border-teal-200/60 rounded-lg hover:bg-teal-100 font-medium transition-colors"
             >
               <UsersThree weight="duotone" className="size-3.5" />
               {t("kinship")}
@@ -133,7 +133,7 @@ export default async function PublicFamilyTreePage({
             name="q"
             defaultValue={q}
             placeholder={tSearch("publicMemberPlaceholder")}
-            className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+            className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent"
           />
           {q && (
             <Link

@@ -29,21 +29,21 @@ export default function GioHoangDao({ date: initialDate }: { date?: string }) {
       </div>
       {data && (
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-green-50 rounded-lg p-3 border border-green-200 dark:bg-green-900/20 dark:border-green-800">
-            <h4 className="text-sm font-bold text-green-700 dark:text-green-400 mb-2">{t('auspiciousHours', { count: data.hoangDao?.length || 0 })}</h4>
+          <div className="bg-emerald-50 rounded-lg p-3 border border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-800">
+            <h4 className="text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-2">{t('auspiciousHours', { count: data.hoangDao?.length || 0 })}</h4>
             <div className="space-y-1">
               {data.hoangDao?.map((h: any, i: number) => (
-                <div key={i} className="text-xs text-green-800 dark:text-green-300">
+                <div key={i} className="text-xs text-emerald-800 dark:text-emerald-300">
                   <span className="font-medium">{h.khung}:</span> {h.sao} — {h.gio}
                 </div>
               ))}
             </div>
           </div>
-          <div className="bg-red-50 rounded-lg p-3 border border-red-200 dark:bg-red-900/20 dark:border-red-800">
-            <h4 className="text-sm font-bold text-red-700 dark:text-red-400 mb-2">{t('inauspiciousHours', { count: data.hacDao?.length || 0 })}</h4>
+          <div className="bg-rose-50 rounded-lg p-3 border border-rose-200 dark:bg-rose-900/20 dark:border-rose-800">
+            <h4 className="text-sm font-bold text-rose-700 dark:text-rose-400 mb-2">{t('inauspiciousHours', { count: data.hacDao?.length || 0 })}</h4>
             <div className="space-y-1">
               {data.hacDao?.map((h: any, i: number) => (
-                <div key={i} className="text-xs text-red-800 dark:text-red-300">
+                <div key={i} className="text-xs text-rose-800 dark:text-rose-300">
                   <span className="font-medium">{h.khung}:</span> {h.sao} — {h.gio}
                 </div>
               ))}

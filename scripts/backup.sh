@@ -15,7 +15,7 @@ set -euo pipefail
 
 COMPOSE_DIR=""
 COMPOSE=()
-BUCKETS=(avatars photos documents gallery)
+BUCKETS=(avatars photos documents gallery grave-photos)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 BACKUPS_DIR="$PROJECT_ROOT/backups"
@@ -99,12 +99,15 @@ backup_minio() {
   mkdir -p "$snapshot"
   if [[ -n "$COMPOSE_DIR" ]]; then
     for bucket in "${BUCKETS[@]}"; do
+      # Servers set up before 2.10.0 never had this bucket.
+      if [[ "$bucket" == grave-photos ]] && ! compose_mc "$snapshot" "mc ls local/$bucket" >/dev/null 2>&1; then continue; fi
       mkdir -p "$snapshot/$bucket"
       compose_mc "$snapshot" "mc mirror --quiet local/$bucket /backup/$bucket" >/dev/null || fail "Could not back up bucket: $bucket"
     done
   else
     mc alias set "$alias_name" "$MINIO_ENDPOINT" "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY" --api S3v4 >/dev/null
     for bucket in "${BUCKETS[@]}"; do
+      if [[ "$bucket" == grave-photos ]] && ! mc ls "$alias_name/$bucket" >/dev/null 2>&1; then continue; fi
       mc ls "$alias_name/$bucket" >/dev/null || fail "Required MinIO bucket is unavailable: $bucket"
       mc mirror "$alias_name/$bucket" "$snapshot/$bucket" --quiet
     done

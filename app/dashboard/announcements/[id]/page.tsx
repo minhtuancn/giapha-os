@@ -79,7 +79,7 @@ export default async function AnnouncementDetailPage({
               </span>
             )}
             {isExpired && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-red-50 text-red-700 border-red-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-rose-50 text-rose-700 border-rose-200">
                 {t("expired")}
               </span>
             )}
@@ -130,7 +130,7 @@ export default async function AnnouncementDetailPage({
                 announcement.created_by ? (
                   <Link
                     href={`/dashboard/users/${announcement.created_by}`}
-                    className="text-indigo-600 hover:underline"
+                    className="text-teal-600 hover:underline"
                   >
                     {creatorName || announcement.created_by}
                   </Link>

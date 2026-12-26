@@ -102,7 +102,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
         {canEdit && !isAdding && (
           <button
             onClick={() => setIsAdding(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg hover:bg-amber-100 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg hover:bg-teal-100 transition-colors"
           >
             <Plus className="size-4" />
             {t("add")}
@@ -117,14 +117,14 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
             placeholder={t("titlePlaceholder")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
           <textarea
             placeholder={t("contentPlaceholder")}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -141,7 +141,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
             <button
               onClick={handleSubmit}
               disabled={!content.trim()}
-              className="px-4 py-2 text-sm bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 transition-colors"
+              className="px-4 py-2 text-sm bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 transition-colors"
             >
               {t("save")}
             </button>
@@ -183,13 +183,13 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleEdit(story)}
-                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-amber-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-teal-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
                       >
                         <PencilSimple weight="duotone" className="size-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(story.id)}
-                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-red-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-rose-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
                       >
                         <Trash weight="duotone" className="size-4" />
                       </button>

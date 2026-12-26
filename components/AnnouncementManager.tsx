@@ -70,7 +70,7 @@ export default function AnnouncementManager({
         </h3>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-sm font-medium transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-teal-100 border border-amber-200 text-amber-700 text-sm font-medium transition-colors"
         >
           {showForm ? <X className="size-4" /> : <Plus className="size-4" />}
           {showForm ? t("cancel") : t("add")}
@@ -91,7 +91,7 @@ export default function AnnouncementManager({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t("titlePlaceholder")}
-              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
               required
             />
           </div>
@@ -104,7 +104,7 @@ export default function AnnouncementManager({
               onChange={(e) => setContent(e.target.value)}
               placeholder={t("contentPlaceholder")}
               rows={3}
-              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
+              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 resize-none"
             />
           </div>
           <div className="flex items-center gap-4 flex-wrap">
@@ -113,7 +113,7 @@ export default function AnnouncementManager({
                 type="checkbox"
                 checked={isPinned}
                 onChange={(e) => setIsPinned(e.target.checked)}
-                className="rounded border-stone-300 accent-amber-500"
+                className="rounded border-stone-300 accent-teal-500"
               />
               <span className="text-sm text-stone-600 flex items-center gap-1">
                 <PushPin weight="duotone" className="size-3.5" />
@@ -128,7 +128,7 @@ export default function AnnouncementManager({
                 type="date"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="flex-1 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+                className="flex-1 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
               />
             </div>
           </div>
@@ -143,7 +143,7 @@ export default function AnnouncementManager({
             <button
               type="submit"
               disabled={saving || !title.trim()}
-              className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors disabled:opacity-50"
+              className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-colors disabled:opacity-50"
             >
               {saving ? t("saving") : t("publish")}
             </button>

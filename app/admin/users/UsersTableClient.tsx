@@ -86,7 +86,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
 
         <button
           onClick={() => setCreateOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-amber-500 px-3 py-2 text-sm font-medium text-white hover:bg-amber-600 transition-colors"
+          className="flex items-center gap-2 rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700 transition-colors"
         >
           <UserPlus weight="duotone" className="size-4" />
           {t("users.create.button")}
@@ -95,7 +95,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
 
       {/* Table */}
       <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="table-cards w-full min-w-[640px] text-sm">
           <thead className="bg-stone-50 border-b border-stone-200">
             <tr>
               <th className="px-4 py-3 text-left font-medium text-stone-600">{t("users.columns.nameEmail")}</th>
@@ -117,24 +117,24 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
               const statusLabel = !u.is_active ? "blocked" : u.account_status;
               return (
                 <tr key={u.id} className="hover:bg-stone-50 transition-colors">
-                  <td className="px-4 py-3">
+                  <td data-label={t("users.columns.nameEmail")} className="px-4 py-3">
                     <p className="font-medium text-stone-800">{u.full_name ?? t("users.noName")}</p>
                     <p className="text-xs text-stone-500">{u.email}</p>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label={t("users.columns.role")} className="px-4 py-3">
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${ROLE_COLORS[u.role] ?? "bg-stone-100 text-stone-700"}`}>
                       {t(`users.roles.${u.role}`)}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label={t("users.columns.status")} className="px-4 py-3">
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLORS[statusLabel] ?? "bg-stone-100 text-stone-700"}`}>
                       {t(`users.status.${statusLabel}`)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-stone-500">
+                  <td data-label={t("users.columns.joined")} className="px-4 py-3 text-stone-500">
                     {new Date(u.created_at).toLocaleDateString(locale)}
                   </td>
-                  <td className="px-4 py-3 text-right relative">
+                  <td data-label={t("users.columns.actions")} className="px-4 py-3 text-right relative">
                     <button
                       onClick={() => setOpenMenu(openMenu === u.id ? null : u.id)}
                       className="rounded-md p-1.5 hover:bg-stone-100 transition-colors"

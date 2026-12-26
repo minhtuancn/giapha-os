@@ -1,6 +1,7 @@
 import { buildReminderEmailHtml, sendEmail } from "@/utils/email/resend";
 import { getIsAdmin } from "@/utils/auth/queries";
 import { NextRequest, NextResponse } from "next/server";
+import { getSiteUrl } from "@/utils/siteUrl";
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const isAdmin = await getIsAdmin();
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     personName: "Nguyễn Văn A",
     daysUntil: 3,
     dateLabel: "15/03",
-    dashboardUrl: process.env.NEXT_PUBLIC_APP_URL ?? "https://giapha-os-rose.vercel.app",
+    dashboardUrl: getSiteUrl(),
   });
 
   const result = await sendEmail(body.apiKey, {

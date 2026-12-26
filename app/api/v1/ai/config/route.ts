@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { encrypt, keyHint } from "@/utils/encryption";
@@ -24,14 +25,13 @@ export async function OPTIONS() {
 
 /** GET /api/v1/ai/config → returns config WITHOUT raw key */
 export async function GET(req: NextRequest) {
-  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
-  if (auth.userRole !== "admin") {
+  if (!isFamilyAdmin(auth)) {
     return json({ error: "Forbidden: admin only" }, 403);
   }
 
-  const db = getDb(familyId);
+  const db = getDb(tenantScope(auth));
   const { data, error } = (await db
     .from("ai_configs")
     .select("id, provider, model, base_url, api_key_hint, is_active")
@@ -57,7 +57,7 @@ export async function PUT(req: NextRequest) {
   const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
-  if (auth.userRole !== "admin") {
+  if (!isFamilyAdmin(auth)) {
     return json({ error: "Forbidden: admin only" }, 403);
   }
 
@@ -74,7 +74,7 @@ export async function PUT(req: NextRequest) {
     return json({ error: "Invalid provider" }, 400);
   }
 
-  const db = getDb(familyId);
+  const db = getDb(tenantScope(auth));
   const _authFamilyId = auth.familyId ?? "";
 
   const existing = await db

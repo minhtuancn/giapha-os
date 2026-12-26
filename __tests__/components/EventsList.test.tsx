@@ -83,7 +83,7 @@ describe("EventsList", () => {
   });
 
   it("renders upcoming events", () => {
-    render(<EventsList persons={[]} />);
+    render(<EventsList onChanged={jest.fn()} persons={[]} />);
     expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
   });
 
@@ -93,7 +93,7 @@ describe("EventsList", () => {
     ["zh", "打开Nguyễn Văn A的生日"],
   ] as const)("opens an upcoming event through its accessible keyboard control in %s", (locale, label) => {
     __setLocaleForTest(locale);
-    render(<EventsList persons={[]} />);
+    render(<EventsList onChanged={jest.fn()} persons={[]} />);
 
     const eventControl = screen.getByRole("button", { name: label });
     fireEvent.keyDown(eventControl, { key: "Enter" });
@@ -102,12 +102,12 @@ describe("EventsList", () => {
   });
 
   it("shows days until event", () => {
-    render(<EventsList persons={[]} />);
+    render(<EventsList onChanged={jest.fn()} persons={[]} />);
     expect(screen.getByText(/5 ngày/i)).toBeInTheDocument();
   });
 
   it("filters out past events when showAll is false", () => {
-    render(<EventsList persons={[]} />);
+    render(<EventsList onChanged={jest.fn()} persons={[]} />);
     expect(screen.queryByText("Nguyễn Văn B")).not.toBeInTheDocument();
   });
 });

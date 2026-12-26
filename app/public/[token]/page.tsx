@@ -2,7 +2,7 @@ import config from "@/app/config";
 import { maskName, shouldMask } from "@/utils/privacy";
 import { formatAgeCard } from "@/utils/ageHelpers";
 import { getDb } from "@/lib/db";
-import { timingSafeEqual } from "crypto";
+import { resolvePublicShare } from "@/lib/family/public-share";
 import {
   CalendarDots,
   MagnifyingGlass,
@@ -50,21 +50,9 @@ export default async function PublicFamilyTreePage({
   const tSearch = await getTranslations("search");
   const page = Math.max(1, parseInt(pageParam ?? "1", 10));
 
-  const db = getDb();
+  const familyId = await resolvePublicShare(token);
 
-  const [{ data: tokenSetting }, { data: enabledSetting }] = await Promise.all([
-    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_token").maybeSingle(),
-    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_enabled").maybeSingle(),
-  ]);
-
-  const isEnabled = enabledSetting?.setting_value === "true";
-  const storedToken = tokenSetting?.setting_value ?? "";
-  const isValidToken =
-    storedToken.length > 0 &&
-    token.length === storedToken.length &&
-    timingSafeEqual(Buffer.from(token), Buffer.from(storedToken));
-
-  if (!isEnabled || !isValidToken) {
+  if (!familyId) {
     return (
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
@@ -85,7 +73,7 @@ export default async function PublicFamilyTreePage({
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
-  let query = db
+  let query = getDb(familyId)
     .from("persons")
     .select(
       "id, full_name, gender, birth_year, death_year, is_deceased, is_in_law, generation, birth_order",

@@ -39,6 +39,23 @@ function limitStreamSize(body: ReadableStream<Uint8Array>, maxBytes: number | un
   })
 }
 
+// The buckets are public and share the site's origin, so a type the browser
+// could run (HTML, SVG) is never served as such, whatever the uploader claims.
+const CONTENT_TYPES: Record<string, string> = {
+  avif: 'image/avif',
+  gif: 'image/gif',
+  jpeg: 'image/jpeg',
+  jpg: 'image/jpeg',
+  pdf: 'application/pdf',
+  png: 'image/png',
+  webp: 'image/webp',
+}
+
+function contentTypeFor(filePath: string): string {
+  const extension = filePath.split('.').pop()?.toLowerCase() ?? ''
+  return CONTENT_TYPES[extension] ?? 'application/octet-stream'
+}
+
 export class MinioStorageProvider implements StorageProvider {
   private readonly client: S3Client
 
@@ -64,16 +81,13 @@ export class MinioStorageProvider implements StorageProvider {
       const buffer = Buffer.isBuffer(file)
         ? file
         : Buffer.from(await (file as File).arrayBuffer())
-      const contentType = Buffer.isBuffer(file)
-        ? 'application/octet-stream'
-        : (file as File).type
 
       await this.client.send(
         new PutObjectCommand({
           Bucket: bucket,
           Key: filePath,
           Body: buffer,
-          ContentType: contentType,
+          ContentType: contentTypeFor(filePath),
         })
       )
 

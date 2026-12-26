@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
 import { getCorsHeaders } from "@/utils/api/cors";
@@ -38,7 +39,7 @@ export async function GET(
     const url = new URL(request.url);
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 1000);
 
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: rows, error } = await db
       .from("person_photos")
       .select("id, person_id, storage_path, caption, created_at")
@@ -147,7 +148,7 @@ export async function POST(
     }
 
     // Verify person belongs to an accessible family
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: person, error: personError } = await db
       .from("persons")
       .select("id")
@@ -251,7 +252,7 @@ export async function DELETE(
       );
     }
 
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
 
     // Get the photo to find its storage path for cleanup
     const { data: photo, error: fetchError } = await db

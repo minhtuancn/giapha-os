@@ -1,5 +1,6 @@
 "use client";
 
+import { customFetch } from "@/utils/api/fetch";
 import { useState, useEffect, Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -33,7 +34,7 @@ function LinkedAccountsContent() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/v1/auth/social/link").then((r) => r.json()),
+      customFetch("/api/v1/auth/social/link").then((r) => r.json()),
       fetch("/api/v1/settings/social/status").then((r) => r.json()),
     ])
       .then(([linkData, statusData]) => {
@@ -66,7 +67,7 @@ function LinkedAccountsContent() {
     setError(null);
     setSuccess(null);
     try {
-      const res = await fetch(`/api/v1/auth/social/link/${provider}`, { method: "DELETE" });
+      const res = await customFetch(`/api/v1/auth/social/link/${provider}`, { method: "DELETE" });
       const data = await res.json();
       if (res.ok) {
         setLinked((prev) => prev.filter((a) => a.provider !== provider));

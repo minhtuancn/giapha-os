@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -19,12 +20,11 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ graveId: string; photoId: string }> }
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -32,14 +32,14 @@ export async function DELETE(
   try {
     const { graveId, photoId } = await params;
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Verify photo exists and belongs to this grave
     const { data: photo } = await db
       .from("grave_photos")
       .select("id")
       .eq("id", photoId)
-      .eq("graveId", graveId)
+      .eq("grave_id", graveId)
       .single();
 
     if (!photo) {

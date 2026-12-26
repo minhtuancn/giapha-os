@@ -1,26 +1,42 @@
 "use server";
 
-import { getDb } from "@/lib/db";
+import { getActiveFamilyDb, getFamilyPermissions, getPersonPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser as getAuthUser } from "@/utils/auth/queries";
 import { getStorage } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
 import type { BurialType, GraveStatus, RemainsStatus, GraveEventType } from "@/types";
 
-async function requireEditor() {
-  const db = getDb();
+/** Requires edit rights in the family that owns the person. */
+async function requirePersonEditor(personId: string) {
   const user = await getAuthUser();
   if (!user) throw new Error("Unauthorized");
+  const { canEdit } = await getPersonPermissions(personId);
+  if (!canEdit) throw new Error("Forbidden: Editor or Admin role required");
+  return { db: await getScopedDb(), user };
+}
 
-  const { data: profile } = await db
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile || !["admin", "editor"].includes(profile.role)) {
+/** Requires edit rights in the family that owns the grave. */
+async function requireGraveEditor(graveId: string | null | undefined) {
+  const user = await getAuthUser();
+  if (!user) throw new Error("Unauthorized");
+  const db = await getScopedDb();
+  const { data: grave } = graveId
+    ? await db.from("grave_records").select("family_id").eq("id", graveId).maybeSingle()
+    : { data: null };
+  if (!grave?.family_id || !(await getFamilyPermissions(grave.family_id)).canEdit) {
     throw new Error("Forbidden: Editor or Admin role required");
   }
   return { db, user };
+}
+
+/** The grave a child row (event, photo) belongs to, if the caller can see it. */
+async function findGraveId(table: "grave_events" | "grave_photos", id: string) {
+  const { data } = await (await getScopedDb())
+    .from(table)
+    .select("grave_id")
+    .eq("id", id)
+    .maybeSingle();
+  return data?.grave_id as string | undefined;
 }
 
 // ==========================================
@@ -43,7 +59,7 @@ export async function upsertGraveRecord(personId: string, data: {
   public_memorial?: boolean;
   is_prepared?: boolean;
 }) {
-  const { db } = await requireEditor();
+  const { db } = await requirePersonEditor(personId);
 
   // Auto-set grave_type based on person status
   if (!data.grave_type) {
@@ -55,9 +71,13 @@ export async function upsertGraveRecord(personId: string, data: {
     }
   }
 
+  const { data: owner } = await db.from("persons").select("family_id").eq("id", personId).single();
   const { error } = await db
     .from("grave_records")
-    .upsert({ ...data, person_id: personId }, { onConflict: "person_id" })
+    .upsert(
+      { ...data, person_id: personId, family_id: owner?.family_id },
+      { onConflict: "person_id" },
+    )
     .execute();
 
   if (error) throw new Error(error);
@@ -65,7 +85,7 @@ export async function upsertGraveRecord(personId: string, data: {
 }
 
 export async function deleteGraveRecord(personId: string) {
-  const { db } = await requireEditor();
+  const { db } = await requirePersonEditor(personId);
 
   const { error } = await db
     .from("grave_records")
@@ -78,7 +98,7 @@ export async function deleteGraveRecord(personId: string) {
 }
 
 export async function getGraveRecord(personId: string) {
-  const db = getDb();
+  const db = await getScopedDb();
 
   const { data, error } = await db
     .from("grave_records")
@@ -104,7 +124,7 @@ export async function addGraveEvent(graveId: string, data: {
   notes?: string | null;
   conducted_by?: string | null;
 }) {
-  const { db } = await requireEditor();
+  const { db } = await requireGraveEditor(graveId);
 
   const { error } = await db
     .from("grave_events")
@@ -124,7 +144,7 @@ export async function updateGraveEvent(eventId: string, data: {
   notes?: string | null;
   conducted_by?: string | null;
 }) {
-  const { db } = await requireEditor();
+  const { db } = await requireGraveEditor(await findGraveId("grave_events", eventId));
 
   const { error } = await db
     .from("grave_events")
@@ -136,7 +156,7 @@ export async function updateGraveEvent(eventId: string, data: {
 }
 
 export async function deleteGraveEvent(eventId: string, personId: string) {
-  const { db } = await requireEditor();
+  const { db } = await requireGraveEditor(await findGraveId("grave_events", eventId));
 
   const { error } = await db
     .from("grave_events")
@@ -149,7 +169,7 @@ export async function deleteGraveEvent(eventId: string, personId: string) {
 }
 
 export async function getGraveEvents(graveId: string) {
-  const db = getDb();
+  const db = await getScopedDb();
 
   const { data, error } = await db
     .from("grave_events")
@@ -172,7 +192,7 @@ export async function addGravePhoto(graveId: string, data: {
   photo_tag?: string | null;
   is_panorama?: boolean;
 }) {
-  const { db, user } = await requireEditor();
+  const { db, user } = await requireGraveEditor(graveId);
 
   const { error } = await db
     .from("grave_photos")
@@ -183,7 +203,7 @@ export async function addGravePhoto(graveId: string, data: {
 }
 
 export async function deleteGravePhoto(photoId: string) {
-  const { db } = await requireEditor();
+  const { db } = await requireGraveEditor(await findGraveId("grave_photos", photoId));
 
   const { data: photo } = await db
     .from("grave_photos")
@@ -206,7 +226,7 @@ export async function deleteGravePhoto(photoId: string) {
 }
 
 export async function getGravePhotos(graveId: string) {
-  const db = getDb();
+  const db = await getScopedDb();
 
   const { data, error } = await db
     .from("grave_photos")
@@ -224,7 +244,7 @@ export async function getGravePhotos(graveId: string) {
 // ==========================================
 
 export async function getDistinctCemeteryNames(): Promise<string[]> {
-  const db = getDb();
+  const db = await getActiveFamilyDb();
   const { data } = await db
     .from("grave_records")
     .select("cemetery_name")
@@ -241,7 +261,7 @@ export async function getDistinctCemeteryNames(): Promise<string[]> {
 // ==========================================
 
 export async function getAllGravesWithGPS() {
-  const db = getDb();
+  const db = await getActiveFamilyDb();
 
   const { data, error } = await db
     .from("grave_records")

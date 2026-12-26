@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { redeemInvitationToken } from "@/app/dashboard/settings/invitations/actions";
 import {CircleNotch, SignIn} from "@phosphor-icons/react"
-import Link from "next/link";
+import { selectFamily } from "@/utils/family/selection";
 import { useTranslations } from "next-intl";
 
 interface Props {
@@ -26,7 +26,8 @@ export default function JoinForm({ token, invitedRole }: Props) {
     setSaving(true);
     setError(null);
     try {
-      await redeemInvitationToken(token, { full_name: fullName, phone_number: phoneNumber });
+      const joined = await redeemInvitationToken(token, { full_name: fullName, phone_number: phoneNumber });
+      selectFamily(joined.family_id);
       setStep("success");
       setTimeout(() => router.push("/dashboard"), 2000);
     } catch (err) {
@@ -61,15 +62,6 @@ export default function JoinForm({ token, invitedRole }: Props) {
         <p className="text-stone-500 dark:text-stone-400 text-sm mt-1">
           {t("completeDescription")}
         </p>
-      </div>
-
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
-        <p className="font-semibold mb-1">{t("instructions")}:</p>
-        <ol className="list-decimal list-inside space-y-1 text-amber-700">
-          <li>{t("instructionOne")}</li>
-          <li>{t("instructionTwo")}</li>
-          <li>{t("instructionThree")}</li>
-        </ol>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -118,13 +110,6 @@ export default function JoinForm({ token, invitedRole }: Props) {
           {saving ? t("activating") : t("activate")}
         </button>
       </form>
-
-      <p className="text-center text-xs text-stone-400">
-        {t("noAccount")} {" "}
-        <Link href="/login" className="text-amber-600 hover:underline font-medium">
-          {t("loginOrRegister")}
-        </Link>
-      </p>
     </div>
   );
 }

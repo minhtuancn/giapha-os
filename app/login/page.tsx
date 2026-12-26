@@ -43,13 +43,14 @@ export default function LoginPage() {
           <div className="text-center mb-8 relative z-10">
             <Link
               href="/"
+              aria-label="Gia Tộc Số"
               className="inline-flex items-center justify-center p-3.5 bg-white dark:bg-stone-700 rounded-2xl mb-5 shadow-sm ring-1 ring-stone-100 dark:ring-stone-600 hover:scale-105 hover:shadow-md transition-all duration-300"
             >
               <ShieldCheck weight="duotone" className="size-8 text-teal-600" />
             </Link>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight">
               Đăng nhập
-            </h2>
+            </h1>
             <p className="mt-3 text-sm text-stone-500 dark:text-stone-400 font-medium tracking-wide">
               Đăng nhập để truy cập gia phả.
             </p>

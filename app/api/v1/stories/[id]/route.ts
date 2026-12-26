@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -19,7 +20,6 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -34,7 +34,7 @@ export async function PUT(
       return errorResponse(request, "Content is required", "BAD_REQUEST", 400);
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     
     // Check permission
     const { data: existing, error: checkError } = await db
@@ -52,7 +52,7 @@ export async function PUT(
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
     
-    const isAdminLevel = auth.userRole === "admin" || auth.profileRole === "admin";
+    const isAdminLevel = isFamilyAdmin(auth);
     if (existing.author_id !== auth.userId! && !isAdminLevel) {
       return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
     }
@@ -81,7 +81,6 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -89,7 +88,7 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     
     // Check permission
     const { data: existing, error: checkError } = await db
@@ -107,7 +106,7 @@ export async function DELETE(
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
     
-    const isAdminLevel = auth.userRole === "admin" || auth.profileRole === "admin";
+    const isAdminLevel = isFamilyAdmin(auth);
     if (existing.author_id !== auth.userId! && !isAdminLevel) {
       return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
     }

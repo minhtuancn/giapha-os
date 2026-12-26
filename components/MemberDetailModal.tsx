@@ -14,7 +14,12 @@ import { useDashboard } from "./DashboardContext";
 import { useUser } from "./UserProvider";
 import { customFetch } from "@/utils/api/fetch";
 
-export default function MemberDetailModal() {
+interface MemberDetailModalProps {
+  /** Reload the page's own copy of the members; defaults to refreshing server components. */
+  onChanged?: () => void;
+}
+
+export default function MemberDetailModal({ onChanged }: MemberDetailModalProps) {
   const t = useTranslations("dashboardWorkflow");
   const tActions = useTranslations("actions");
   const tCommon = useTranslations("common");
@@ -25,9 +30,10 @@ export default function MemberDetailModal() {
     showCreateMember,
     setShowCreateMember,
   } = useDashboard();
-  const { isAdmin, isEditor: canEdit, profile } = useUser();
-  const role = profile?.role === "admin" || profile?.role === "editor" ? profile.role : "member";
+  const { family: { isAdmin, canEdit }, profile } = useUser();
+  const role = isAdmin ? "admin" : canEdit ? "editor" : "member";
   const router = useRouter();
+  const refresh = onChanged ?? router.refresh;
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -79,7 +85,7 @@ export default function MemberDetailModal() {
         throw new Error(msg);
       }
       setMemberModalId(null);
-      router.refresh();
+      refresh();
     } catch (err) {
       alert((err as Error).message || t("deleteMemberFailed"));
     } finally {
@@ -183,7 +189,7 @@ export default function MemberDetailModal() {
     setPrivateData(null);
     fetchData(savedPersonId);
     // Revalidate Next.js server component cache so the dashboard list/members updates
-    router.refresh();
+    refresh();
   };
 
   // Called by MemberForm after a successful CREATE
@@ -194,7 +200,7 @@ export default function MemberDetailModal() {
     // Delay refresh so React commits state changes first,
     // ensuring the server component re-fetches the updated member list.
     setTimeout(() => {
-      router.refresh();
+      refresh();
     }, 100);
   };
 

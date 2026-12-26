@@ -706,6 +706,9 @@ describe("LocalAuthProvider", () => {
           }),
         },
         password_reset_tokens: { update: updateMock, insert: insertMock },
+        family_settings: {
+          select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }),
+        },
       });
       process.env.RESEND_API_KEY = "test-key";
 

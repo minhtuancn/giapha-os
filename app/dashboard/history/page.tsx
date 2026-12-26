@@ -1,5 +1,4 @@
-import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getActiveFamilyDb, getFamilyPermissions } from "@/utils/auth/family-access";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {ClockCounterClockwise} from "@phosphor-icons/react/ssr"
@@ -37,9 +36,9 @@ interface PageProps {
 export default async function AuditHistoryPage({ searchParams }: PageProps) {
   const t = await getTranslations("history");
   const locale = await getLocale();
-  const profile = await getProfile();
+  const { isAdmin } = await getFamilyPermissions();
 
-  if (profile?.role !== "admin") {
+  if (!isAdmin) {
     redirect("/dashboard");
   }
 
@@ -48,7 +47,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
   const actionFilter = params.action ?? "";
   const personFilter = params.person ?? "";
 
-  const db = getDb();
+  const db = await getActiveFamilyDb();
 
   let query = db
     .from("audit_log")

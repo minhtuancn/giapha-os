@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { isMissingRowError } from "@/lib/db/types";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });
@@ -14,10 +16,9 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
 
   const { id } = await params;
@@ -27,8 +28,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     for (const key of ["name", "description", "display_order", "color", "icon"]) {
       if (key in body) updates[key] = body[key];
     }
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error } = await db.from("branches").update(updates).eq("id", id).select("*").single();
+    if (isMissingRowError(error)) return errorResponse(request, "Branch not found", "NOT_FOUND", 404);
     if (error) return errorResponse(request, "Failed to update branch", "DB_ERROR", 500);
     return jsonResponse(request, { branch: data });
   } catch {
@@ -37,16 +39,16 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) return errorResponse(request, "Admin only", "FORBIDDEN", 403);
 
   const { id } = await params;
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { error } = await db.from("branches").delete().eq("id", id).execute();
+    if (isMissingRowError(error)) return errorResponse(request, "Branch not found", "NOT_FOUND", 404);
     if (error) return errorResponse(request, "Failed to delete branch", "DB_ERROR", 500);
     return new Response(null, { status: 204, headers: getCorsHeaders(request, "PATCH, DELETE, OPTIONS") });
   } catch {

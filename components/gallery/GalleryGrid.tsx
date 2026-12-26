@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { ImageSquare } from "@phosphor-icons/react"
 import { useTranslations } from 'next-intl'
 import GalleryLightbox from './GalleryLightbox'
 import { customFetch } from "@/utils/api/fetch";
@@ -20,7 +21,7 @@ interface GalleryItem {
 
 const API = '/api/v1/gallery'
 
-export default function GalleryGrid({ familyId }: { familyId: string }) {
+export default function GalleryGrid({ familyId, refreshKey = 0 }: { familyId: string; refreshKey?: number }) {
   const t = useTranslations('gallery')
   const tCommon = useTranslations('common')
   const [items, setItems] = useState<GalleryItem[]>([])
@@ -41,7 +42,7 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
       setLoading(false)
     }
     fetchItems()
-  }, [familyId])
+  }, [familyId, refreshKey])
 
   const handleDelete = async (id: string) => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
@@ -52,7 +53,9 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
     setItems(prev => prev.filter(i => i.id !== id))
   }
 
-  if (loading) return <div className="text-center py-8">{tCommon('loading')}</div>
+  if (loading) {
+    return <div className="py-12 text-center text-sm text-stone-500" aria-busy="true">{tCommon("loading")}</div>
+  }
 
   // Group by album: album_id null → "Chưa phân loại" section
   const grouped = new Map<string, GalleryItem[]>()
@@ -106,7 +109,13 @@ export default function GalleryGrid({ familyId }: { familyId: string }) {
 
   return (
     <>
-      {items.length === 0 && <div className="text-center py-12 text-stone-400">{t('empty')}</div>}
+      {items.length === 0 && (
+        <div className="py-16 text-center" role="status">
+          <ImageSquare weight="duotone" className="mx-auto size-10 text-stone-300 dark:text-stone-600" aria-hidden="true" />
+          <p className="mt-3 text-sm font-medium text-stone-700 dark:text-stone-200">{t("empty")}</p>
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{t("dragOrClick")}</p>
+        </div>
+      )}
 
       {ungrouped.length > 0 && (
         <section className="mb-8">

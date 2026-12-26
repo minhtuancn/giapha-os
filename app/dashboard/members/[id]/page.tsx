@@ -1,8 +1,7 @@
 import DeleteMemberButton from "@/components/DeleteMemberButton";
 import MemberDetailContent from "@/components/MemberDetailContent";
 import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
-import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import {UserPlus} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,12 +17,7 @@ interface PageProps {
 export default async function MemberDetailPage({ params }: PageProps) {
   const { id } = await params;
 
-  const profile = await getProfile();
-
-  const isAdmin = profile?.role === "admin";
-  const canEdit = profile?.role === "admin" || profile?.role === "editor";
-
-  const db = getDb();
+  const db = await getScopedDb();
 
   // Fetch Person Public Data (include family_id for family-scoped links)
   const { data: person, error } = await db
@@ -35,6 +29,8 @@ export default async function MemberDetailPage({ params }: PageProps) {
   if (error || !person) {
     notFound();
   }
+
+  const { canEdit, isAdmin } = await getFamilyPermissions(person.family_id);
 
   // Look up family slug for family-scoped navigation
   let familySlug: string | null = null;
@@ -74,7 +70,12 @@ export default async function MemberDetailPage({ params }: PageProps) {
   let cemeteryNames: string[] = [];
   if (canEdit) {
     const [personsResult, names] = await Promise.all([
-      db.from("persons").select("id, full_name").order("full_name").execute(),
+      db
+        .from("persons")
+        .select("id, full_name")
+        .eq("family_id", person.family_id)
+        .order("full_name")
+        .execute(),
       getDistinctCemeteryNames(),
     ]);
     persons = personsResult.data ?? [];
@@ -100,7 +101,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-5xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
@@ -158,7 +159,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
         person={person}
         privateData={privateData}
         isAdmin={isAdmin}
-        role={profile?.role === "admin" || profile?.role === "editor" ? profile.role : "member"}
+        role={isAdmin ? "admin" : canEdit ? "editor" : "member"}
         canEdit={canEdit}
         graveRecord={graveRecord}
         persons={persons}

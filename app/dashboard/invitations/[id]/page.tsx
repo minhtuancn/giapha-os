@@ -1,5 +1,5 @@
-import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getAccountNames } from "@/utils/accountNames";
+import { getActiveFamilyDb, getFamilyPermissions } from "@/utils/auth/family-access";
 import { redirect, notFound } from "next/navigation";
 import {
   DetailHeader,
@@ -11,6 +11,7 @@ import { formatDateTime } from "@/utils/format";
 import {Envelope, GitBranch, User, CalendarDots, Key, Clock} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { getSiteUrl } from "@/utils/siteUrl";
 
 export default async function InvitationDetailPage({
   params,
@@ -18,13 +19,11 @@ export default async function InvitationDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const t = await getTranslations("invitations");
-  const profile = await getProfile();
-  if (!profile || profile.role !== "admin") {
-    redirect("/dashboard");
-  }
+  const { isAdmin } = await getFamilyPermissions();
+  if (!isAdmin) redirect("/dashboard");
 
   const { id } = await params;
-  const db = getDb();
+  const db = await getActiveFamilyDb();
 
   const { data: invitation, error } = await db
     .from("invitations")
@@ -48,17 +47,7 @@ export default async function InvitationDetailPage({
   }
 
   // Get inviter name if exists
-  let inviterName = null;
-  if (invitation.invited_by) {
-    const { data: inviterProfile } = await db
-      .from("profiles")
-      .select("id")
-      .eq("id", invitation.invited_by)
-      .maybeSingle();
-    if (inviterProfile) {
-      inviterName = inviterProfile.id;
-    }
-  }
+  const inviterName = (await getAccountNames([invitation.invited_by])).get(invitation.invited_by ?? "");
 
   const isExpired = invitation.expires_at && new Date(invitation.expires_at) < new Date();
   const isExhausted = invitation.uses_count >= invitation.max_uses;
@@ -81,7 +70,7 @@ export default async function InvitationDetailPage({
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
@@ -192,7 +181,7 @@ export default async function InvitationDetailPage({
               label={t("registrationLink")}
               value={
                 <code className="text-xs bg-stone-50 border border-stone-200 px-2 py-1 rounded break-all max-w-[280px]">
-                  {`${process.env.NEXT_PUBLIC_APP_URL || "https://giapha.app"}/join?token=${invitation.token}`}
+                  {`${getSiteUrl()}/join/${invitation.token}`}
                 </code>
               }
               colSpan={2}

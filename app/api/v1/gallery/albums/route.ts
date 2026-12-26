@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -20,7 +21,9 @@ export async function GET(request: NextRequest) {
   const familyId = headerFamilyId || request.nextUrl.searchParams.get("family_id");
   if (!familyId) return errorResponse(request, "family_id required", "MISSING_FAMILY_ID", 400);
 
-  const db = getDb(familyId);
+  const auth = await verifyAuth(request);
+  if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  const db = getDb(tenantScope(auth));
   const { data, error } = await db
     .from("gallery_albums")
     .select("*")
@@ -39,7 +42,7 @@ export async function POST(request: NextRequest) {
 
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
 
   try {
@@ -47,7 +50,7 @@ export async function POST(request: NextRequest) {
     const name = (body.name || "").toString().trim();
     if (!name) return errorResponse(request, "Album name required", "VALIDATION_ERROR", 400);
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error } = await db
       .from("gallery_albums")
       .insert([{
@@ -74,11 +77,11 @@ export async function DELETE(request: NextRequest) {
 
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { error } = await db.from("gallery_albums").delete().eq("id", id).execute();
     if (error) return errorResponse(request, "Failed to delete album", "DB_ERROR", 500);
     return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") });

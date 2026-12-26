@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
@@ -26,7 +26,7 @@ export default async function GraveDetailPage({
   }
 
   const { id } = await params;
-  const db = getDb();
+  const db = await getScopedDb();
 
   const { data: grave, error } = await db
     .from("grave_records")
@@ -87,22 +87,22 @@ export default async function GraveDetailPage({
   const burialTypeLabels: Record<string, string> = {
     burial: t("burialType.burial"),
     cremation: t("burialType.cremation"),
-    cremation_urn: t("burialType.cremationUrn"),
-    sea_burial: t("burialType.seaBurial"),
+    cremation_urn: t("burialType.cremation_urn"),
+    sea_burial: t("burialType.sea_burial"),
     other: t("burialType.other")
   };
 
-  const canEdit = profile.role === "admin" || profile.role === "editor";
+  const { canEdit } = await getFamilyPermissions(grave.family_id);
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
         title={person?.full_name ? t("detailTitle", { name: person.full_name }) : t("detailTitleFallback")}
         subtitle={grave.cemetery_name || t("locationUnknown")}
         canEdit={canEdit}
-        editHref={`/dashboard/members/${grave.person_id}/grave`}
+        editHref={`/dashboard/members/${grave.person_id}`}
         backHref="/dashboard/cemetery-map"
         badge={
           <span

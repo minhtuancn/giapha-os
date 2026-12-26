@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
@@ -15,8 +15,7 @@ const STATUS_CONFIG: Record<string, { key: string; class: string; icon: React.Re
 
 export default async function ReminderLogDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("admin");
-  const profile = await getProfile();
-  if (profile?.role !== "admin") redirect("/dashboard");
+  if (!(await getIsAdmin())) redirect("/dashboard");
   const { id } = await params;
   const db = getDb();
   const { data: log, error } = await db.from("reminder_logs").select("*, branch_bot(*)").eq("id", id).single();

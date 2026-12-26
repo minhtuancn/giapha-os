@@ -24,6 +24,7 @@ model Profile {
   is_active                 Boolean   @default(false)
   account_status            String?   @default("active") // pending, active, rejected, suspended
   phone_number              String?
+  full_name                 String?
   rejection_reason          String?
   approved_by               String?   @db.Uuid
   approved_at               DateTime? @db.Timestamptz
@@ -62,6 +63,7 @@ model UserPreferences {
   default_root_person_id String?  @db.Uuid
   default_branch_id      String?  @db.Uuid
   default_family_id      String?  @db.Uuid
+  default_generation_from Int?
   tree_view_mode         String   @default("tree")
   kinship_region         String?  @map("kinship_region")
   gio_to_lunar_month     Int?     @map("gio_to_lunar_month") @db.SmallInt
@@ -288,17 +290,20 @@ model CustomEvent {
   created_by  String?   @db.Uuid
   lunar_month Int?      @db.SmallInt
   lunar_day   Int?      @db.SmallInt
+  family_id   String?   @db.Uuid
   person_id   String?   @db.Uuid
   branch_id   String?   @db.Uuid
   created_at  DateTime  @default(now()) @db.Timestamptz
   updated_at  DateTime  @default(now()) @db.Timestamptz
 
   // Relations
+  family Family? @relation(fields: [family_id], references: [id], onDelete: Cascade)
   person Person? @relation(fields: [person_id], references: [id], onDelete: Cascade)
   branch Branch? @relation(fields: [branch_id], references: [id], onDelete: Cascade)
 
   @@index([event_date])
   @@index([created_by])
+  @@index([family_id])
   @@map("custom_events")
 }
 
@@ -524,6 +529,9 @@ model NotificationSettings {
   grave_maintenance_days_before Int[]    @default([3, 1]) @map("grave_maintenance_days_before")
   grave_maintenance_custom_lunar_days Int[] @default([1, 15]) @map("grave_maintenance_custom_lunar_days")
   updated_at                   DateTime @default(now()) @db.Timestamptz
+  family_id                    String?  @unique @db.Uuid
+
+  family Family? @relation(fields: [family_id], references: [id], onDelete: Cascade)
 
   @@map("notification_settings")
 }
@@ -534,11 +542,14 @@ model NotificationLog {
   event_type     String
   scheduled_date DateTime @db.Date
   sent_at        DateTime @default(now()) @db.Timestamptz
+  family_id      String?  @db.Uuid
 
   // Relations
   person Person? @relation(fields: [person_id], references: [id], onDelete: Cascade)
+  family Family? @relation(fields: [family_id], references: [id], onDelete: Cascade)
 
   @@index([person_id, event_type, scheduled_date])
+  @@index([family_id, sent_at])
   @@map("notification_log")
 }
 
@@ -548,6 +559,7 @@ model NotificationToken {
   token        String    @unique
   platform     String    @default("web") // ios, android, web
   device_name  String?
+  device_os_version String?
   is_active    Boolean   @default(true)
   last_used_at DateTime? @db.Timestamptz
   created_at   DateTime  @default(now()) @db.Timestamptz
@@ -589,6 +601,7 @@ model AuditLog {
 model Invitation {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   token      String    @unique
+  family_id  String?   @db.Uuid
   branch_id  String?   @db.Uuid
   invited_by String?   @db.Uuid
   role       String    @default("member") // member, editor
@@ -599,6 +612,7 @@ model Invitation {
   created_at DateTime  @default(now()) @db.Timestamptz
 
   // Relations
+  family  Family?  @relation(fields: [family_id], references: [id], onDelete: Cascade)
   branch  Branch?  @relation(fields: [branch_id], references: [id], onDelete: SetNull)
   inviter Profile? @relation("invited_by", fields: [invited_by], references: [id])
 
@@ -720,6 +734,7 @@ model BranchBot {
   bot_username       String?
   chat_id            String?
   webhook_registered Boolean?  @default(false)
+  webhook_secret     String?
   is_active          Boolean?  @default(true)
   created_by         String?   @db.Uuid
   created_at         DateTime? @default(now()) @db.Timestamptz
@@ -924,6 +939,7 @@ model UserFavorite {
   @@index([user_id, sort_order])
   @@map("user_favorites")
 }
+
 model Notification {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id    String   @db.Uuid
@@ -937,6 +953,7 @@ model Notification {
   @@index([user_id, is_read, created_at(sort: Desc)])
   @@map("notifications")
 }
+
 model SocialGroup {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   family_id   String   @db.Uuid
@@ -982,6 +999,7 @@ model Post {
   @@index([group_id, created_at(sort: Desc)])
   @@map("posts")
 }
+
 model PostReaction {
   id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   post_id       String   @db.Uuid
@@ -1003,6 +1021,7 @@ model PostComment {
   @@index([post_id, created_at])
   @@map("post_comments")
 }
+
 model PostReport {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   post_id     String   @db.Uuid
@@ -1043,17 +1062,24 @@ model Family {
   status         String    @default("active")
   cloned_from    String?   @db.Uuid
   deleted_at     DateTime? @db.Timestamptz
+  archived_at        DateTime? @db.Timestamptz
+  gio_to_lunar_month Int       @default(1) @db.SmallInt
+  gio_to_lunar_day   Int       @default(12) @db.SmallInt
+  gio_to_name        String    @default("Giỗ tổ dòng họ")
   kinship_region String    @default("bac") @map("kinship_region")
   created_at     DateTime  @default(now()) @db.Timestamptz
   updated_at     DateTime  @default(now()) @db.Timestamptz
 
   members FamilyMember[]
+  custom_events CustomEvent[]
+  invitations   Invitation[]
 
   default_preferences UserPreferences[] @relation("default_family_preferences")
 
   ai_config  AiConfig?
   ocr_config OcrConfig?
   webhooks   Webhook[]
+  api_keys   ApiKey[]
 
   public_profile      FamilyPublicProfile?
   source_family_links FamilyLink[]         @relation("source_family_links")
@@ -1069,6 +1095,8 @@ model Family {
   family_news    FamilyNews[]   @relation("family_news")
   cemeteries     Cemetery[]     @relation("family_cemeteries")
   subscription  Subscription?
+  notification_settings NotificationSettings?
+  notification_log      NotificationLog[]
 
   @@index([slug])
   @@index([status])
@@ -1117,11 +1145,14 @@ model FamilyPublicProfile {
   theme_template   String   @default("classic")
   custom_css       String?
   is_listed_public Boolean  @default(false)
+  share_enabled    Boolean  @default(false) // private link /public/<share_token>
+  share_token      String?
   created_at       DateTime @default(now()) @db.Timestamptz
   updated_at       DateTime @default(now()) @db.Timestamptz
 
   family Family @relation(fields: [family_id], references: [id], onDelete: Cascade)
 
+  @@index([share_token])
   @@index([is_listed_public])
   @@map("family_public_profiles")
 }
@@ -1391,4 +1422,28 @@ model WebhookDelivery {
   @@index([webhookId])
   @@index([createdAt])
   @@map("webhook_deliveries")
+}
+
+model ApiKey {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id      String    @db.Uuid
+  name           String    @default("") @db.VarChar(255)
+  key_prefix     String    @db.VarChar(8) // First 8 chars, for display
+  key_hash       String // SHA-256 of the full key
+  permissions    String[]  @default([])
+  quota_limit    Int       @default(1000)
+  quota_used     Int       @default(0)
+  quota_period   String    @default("day") @db.VarChar(20) // day | month
+  quota_reset_at DateTime  @default(now()) @db.Timestamptz
+  expires_at     DateTime? @db.Timestamptz
+  is_active      Boolean   @default(true)
+  last_used_at   DateTime? @db.Timestamptz
+  created_at     DateTime  @default(now()) @db.Timestamptz
+  updated_at     DateTime  @default(now()) @db.Timestamptz
+
+  family Family @relation(fields: [family_id], references: [id], onDelete: Cascade)
+
+  @@index([family_id])
+  @@index([key_hash])
+  @@map("api_keys")
 }

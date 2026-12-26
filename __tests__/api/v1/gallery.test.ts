@@ -5,7 +5,9 @@
 
 import { makeRequest, makeMockDb } from '../../utils';
 
+jest.mock('jose', () => ({ jwtVerify: jest.fn() }));
 jest.mock('@/utils/api/auth', () => ({
+  ...jest.requireActual('@/utils/api/auth'),
   verifyAuth: jest.fn(),
 }));
 jest.mock('@/lib/db', () => ({
@@ -139,9 +141,17 @@ describe('Gallery API', () => {
       expect(res.status).toBe(403);
     });
 
-    it('deletes gallery item successfully', async () => {
+    it('returns 403 when a member deletes what someone else uploaded', async () => {
       mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member', familyId: 'f1' });
-      mockDb._chain.single.mockResolvedValue({ data: { id: 'g1', family_id: 'f1' }, error: undefined });
+      mockDb._chain.single.mockResolvedValue({ data: { id: 'g1', family_id: 'f1', uploaded_by: 'u2' }, error: undefined });
+      const req = makeRequest('DELETE', 'http://localhost:3000/api/v1/gallery/g1');
+      const res = await DELETE(req as any, { params: Promise.resolve({ id: 'g1' }) });
+      expect(res.status).toBe(403);
+    });
+
+    it('lets a member delete their own upload', async () => {
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member', familyId: 'f1' });
+      mockDb._chain.single.mockResolvedValue({ data: { id: 'g1', family_id: 'f1', uploaded_by: 'u1' }, error: undefined });
       mockDb._chain.execute.mockResolvedValue({ data: null, error: undefined });
       const req = makeRequest('DELETE', 'http://localhost:3000/api/v1/gallery/g1');
       const res = await DELETE(req as any, { params: Promise.resolve({ id: 'g1' }) });

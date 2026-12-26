@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -18,7 +19,7 @@ export async function OPTIONS(request: Request) {
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Forbidden: admin only", "FORBIDDEN", 403);
+  if (!isFamilyAdmin(auth)) return errorResponse(request, "Forbidden: admin only", "FORBIDDEN", 403);
   if (!auth.familyId) return errorResponse(request, "Forbidden: family context required", "FORBIDDEN", 403);
   const targetFamilyId = auth.familyId;
 

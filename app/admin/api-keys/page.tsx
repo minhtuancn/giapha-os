@@ -52,7 +52,7 @@ export default function AdminApiKeysPage() {
     if (json.plainKey) {
       setNewKey({ plainKey: json.plainKey, family_id: form.get('family_id') as string, name: form.get('name') as string, quota_limit: parseInt(form.get('quota_limit') as string) || 1000 })
       setShowCreate(false)
-      loadKeys()
+      setKeys(await loadKeys())
     }
   }
 
@@ -62,7 +62,7 @@ export default function AdminApiKeysPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ is_active: active }),
     })
-    loadKeys()
+    setKeys(await loadKeys())
   }
 
   if (loading) return <div className="p-6">{t('apiKeys.loading')}</div>

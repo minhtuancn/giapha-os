@@ -113,8 +113,8 @@ export default async function AdminDashboardPage() {
     db.from("profiles").select("id").gte("created_at", startOfMonth).execute(),
     db.from("families").select("id, status").execute(),
     db.from("subscriptions").select("ai_requests_used, ai_requests_limit").execute(),
-    db.from("reminder_logs").select("status").gte("created_at", since30d).execute(),
-    db.from("reminder_logs").select("id").eq("status", "failed").gte("created_at", since7d).execute(),
+    db.from("reminder_logs").select("status").gte("sent_at", since30d).execute(),
+    db.from("reminder_logs").select("id").eq("status", "failed").gte("sent_at", since7d).execute(),
     db.from("ai_usage_events").select("created_at").gte("created_at", since7d).execute(),
   ]);
 

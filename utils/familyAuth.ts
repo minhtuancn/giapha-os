@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { getDb} from "@/lib/db"
 import { Family, FamilyMember, FamilyMemberRole, FamilyWithRole } from '@/types'
+import { decodeSlug } from '@/utils/slugify'
 
 // ── Role weights ──────────────────────────────────────────────────────────────
 
@@ -28,12 +29,35 @@ export function checkFamilyLimit(
   return currentCount < maxFamilies
 }
 
-export function slugify(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+/**
+ * Resolve the requested family only from the caller's already-authorized
+ * memberships. A single membership can be selected implicitly; multiple
+ * memberships require an explicit choice to avoid using the wrong family.
+ */
+export function resolveFamilyForUser(
+  families: FamilyWithRole[],
+  requestedFamily?: string,
+): FamilyWithRole | null {
+  if (requestedFamily) {
+    return families.find(
+      (family) => family.id === requestedFamily || family.slug === requestedFamily,
+    ) ?? null;
+  }
+  return families.length === 1 ? families[0] : null;
+}
+
+export function canManageFamilyLineage(
+  familyId: string | undefined,
+  familyRole?: string,
+  profileRole?: string,
+): boolean {
+  return Boolean(familyId) && (
+    familyRole === "owner" ||
+    familyRole === "admin" ||
+    familyRole === "editor" ||
+    profileRole === "admin" ||
+    profileRole === "editor"
+  );
 }
 
 // ── DB queries ────────────────────────────────────────────────────────────────
@@ -43,7 +67,7 @@ export const getFamilyBySlug = cache(async (slug: string): Promise<Family | null
   const { data, error } = await db
     .from('families')
     .select('*')
-    .eq('slug', slug)
+    .eq('slug', decodeSlug(slug))
     .eq('status', 'active')
     .single()
   if (error && error !== 'No rows found') console.error('getFamilyBySlug error:', error)
@@ -57,7 +81,7 @@ export const getFamilyBySlugForManagement = cache(async function getFamilyBySlug
   const { data, error } = await db
     .from('families')
     .select('*')
-    .eq('slug', slug)
+    .eq('slug', decodeSlug(slug))
     .maybeSingle()
   if (error) console.error('[getFamilyBySlugForManagement]', error)
   return data as Family | null

@@ -1,9 +1,11 @@
 "use server";
 
 import { getDb } from "@/lib/db";
+import { getPublicShare, savePublicProfile } from "@/lib/family/public-share";
+import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { getIsAdmin, getUser } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
-import { customFetch } from "@/utils/api/fetch";
+import { sendAppEmail } from "@/lib/notifications/email";
 
 function generateApiKey(): string {
   const bytes = new Uint8Array(16);
@@ -14,49 +16,29 @@ function generateApiKey(): string {
   return `giapha_${hex}`;
 }
 
-export async function togglePublicShare(enabled: boolean) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const user = await getUser();
-  const db = getDb();
-
-  const { error } = await db.from("family_settings").upsert(
-    {
-      setting_key: "public_share_enabled",
-      setting_value: enabled ? "true" : "false",
-      updated_by: user?.id,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "setting_key" },
-  ).execute();
-
-  if (error) throw new Error(error);
-  revalidatePath("/dashboard/settings");
+/** The active family, for settings each family controls itself. */
+async function requireFamilyAdmin(): Promise<string> {
+  const familyId = await getActiveFamilyId();
+  const { isAdmin } = await getFamilyPermissions(familyId);
+  if (!familyId || !isAdmin) throw new Error("Unauthorized");
+  return familyId;
 }
 
-export async function regenerateToken() {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const user = await getUser();
-  const db = getDb();
-
-  const newToken = crypto.randomUUID();
-
-  const { error } = await db.from("family_settings").upsert(
-    {
-      setting_key: "public_share_token",
-      setting_value: newToken,
-      updated_by: user?.id,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "setting_key" },
-  ).execute();
-
-  if (error) throw new Error(error);
+/** Turns the share link on or off; returns its token, created on first use. */
+export async function togglePublicShare(enabled: boolean): Promise<string | null> {
+  const familyId = await requireFamilyAdmin();
+  const token = (await getPublicShare(familyId)).token ?? (enabled ? crypto.randomUUID() : null);
+  await savePublicProfile(familyId, { share_enabled: enabled, share_token: token });
   revalidatePath("/dashboard/settings");
-  return newToken;
+  return token;
+}
+
+export async function regenerateToken(): Promise<string> {
+  const familyId = await requireFamilyAdmin();
+  const token = crypto.randomUUID();
+  await savePublicProfile(familyId, { share_enabled: true, share_token: token });
+  revalidatePath("/dashboard/settings");
+  return token;
 }
 
 export async function toggleApiKey(enabled: boolean) {
@@ -139,35 +121,29 @@ export interface NotificationSettingsData {
   thanh_minh_enabled: boolean;
 }
 
+/** Reminder settings of the active family. */
 export async function getNotificationSettings(): Promise<NotificationSettingsData> {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const db = getDb();
-  const { data } = await db
+  const familyId = await requireFamilyAdmin();
+  const { data } = await getDb(familyId)
     .from("notification_settings")
-    .select("*")
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .single();
-
-  if (!data) {
-    return { id: null, enabled: false, days_before: [7], email_recipients: [], thanh_minh_enabled: false };
-  }
+    .select("id, enabled, days_before, email_recipients, thanh_minh_enabled")
+    .maybeSingle();
 
   return {
-    id: data.id as string,
-    enabled: data.enabled as boolean,
-    days_before: (data.days_before as number[]) ?? [7],
-    email_recipients: (data.email_recipients as string[]) ?? [],
-    thanh_minh_enabled: (data.thanh_minh_enabled as boolean) ?? false,
+    id: data?.id ?? null,
+    enabled: data?.enabled ?? false,
+    days_before: data?.days_before ?? [7],
+    email_recipients: data?.email_recipients ?? [],
+    thanh_minh_enabled: data?.thanh_minh_enabled ?? false,
   };
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_RECIPIENTS = 50;
 
-function isValidEmail(email: string): boolean {
-  return EMAIL_REGEX.test(email) && !/[\r\n]/.test(email);
+function assertRecipients(recipients: string[]): void {
+  if (recipients.length > MAX_RECIPIENTS) throw new Error(`Tối đa ${MAX_RECIPIENTS} email nhận thông báo`);
+  if (!recipients.every((email) => EMAIL_REGEX.test(email))) throw new Error("Có địa chỉ email không hợp lệ");
 }
 
 export async function saveNotificationSettings(
@@ -176,86 +152,44 @@ export async function saveNotificationSettings(
   emailRecipients: string[],
   thanhMinhEnabled: boolean = false,
 ): Promise<void> {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
+  const familyId = await requireFamilyAdmin();
+  assertRecipients(emailRecipients);
 
-  if (!emailRecipients.every(isValidEmail)) {
-    throw new Error("One or more email addresses are invalid");
-  }
-
-  const db = getDb();
-
-  // Get existing row id if any
-  const { data: existing } = await db
+  const { error } = await getDb(familyId)
     .from("notification_settings")
-    .select("id")
-    .limit(1)
-    .single();
-
-  if (existing?.id) {
-    const { error } = await db
-      .from("notification_settings")
-      .update({
+    .upsert(
+      {
+        family_id: familyId,
         enabled,
         days_before: daysBefore,
         email_recipients: emailRecipients,
         thanh_minh_enabled: thanhMinhEnabled,
         updated_at: new Date().toISOString(),
-      })
-      .eq("id", existing.id)
-      .execute();
-    if (error) throw new Error(error);
-  } else {
-    const { error } = await db.from("notification_settings").insert({
-      enabled,
-      days_before: daysBefore,
-      email_recipients: emailRecipients,
-      thanh_minh_enabled: thanhMinhEnabled,
-      updated_at: new Date().toISOString(),
-    }).execute();
-    if (error) throw new Error(error);
-  }
-
+      },
+      { onConflict: "family_id" },
+    )
+    .execute();
+  if (error) throw new Error(error);
   revalidatePath("/dashboard/settings");
 }
 
-export async function sendTestNotificationEmail(
-  recipients: string[],
-): Promise<void> {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
+/** Sends a test message to the saved recipients only, so it cannot be used to mail strangers. */
+export async function sendTestNotificationEmail(): Promise<string[]> {
+  const { email_recipients: recipients } = await getNotificationSettings();
+  if (recipients.length === 0) throw new Error("Hãy lưu danh sách email nhận trước khi gửi thử");
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  if (!resendApiKey) throw new Error("RESEND_API_KEY is not configured");
-  if (recipients.length === 0) throw new Error("No email recipients configured");
-
-  const html = `
+  const result = await sendAppEmail({
+    to: recipients,
+    subject: "🔔 Email thông báo thử nghiệm — Gia Tộc Số",
+    html: `
 <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 24px;">
   <h2 style="color: #78350f;">🔔 Email thông báo thử nghiệm</h2>
   <p>Đây là email thử nghiệm từ hệ thống thông báo Gia Tộc Số.</p>
   <p>Nếu bạn nhận được email này, tức là cấu hình email của bạn đã hoạt động đúng.</p>
-  <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 16px 0;" />
-  <p style="color: #78716c; font-size: 13px;">Gia Tộc Số — Nền tảng kết nối gia đình và dòng họ</p>
-</div>`;
-
-  const response = await customFetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${resendApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: "Gia Tộc Số <onboarding@resend.dev>",
-      to: recipients,
-      subject: "🔔 Email thông báo thử nghiệm — Gia Tộc Số",
-      html,
-    }),
+</div>`,
   });
-
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Resend API error: ${response.status} ${body}`);
-  }
+  if (!result.ok) throw new Error(result.error);
+  return recipients;
 }
 
 // ── Public Dashboard ────────────────────────────────────────────────────────
@@ -327,53 +261,21 @@ export async function deleteAnnouncement(id: string) {
 
 export async function saveResendEmailSettings(
   resendApiKey: string,
-  notificationEmail: string,
 ): Promise<void> {
   const isAdmin = await getIsAdmin();
   if (!isAdmin) throw new Error("Unauthorized");
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (notificationEmail && !emailRegex.test(notificationEmail)) {
-    throw new Error("Email không hợp lệ");
-  }
-
-  const db = getDb();
-
-  const upserts = [];
-  if (resendApiKey !== undefined) {
-    upserts.push({ setting_key: "resend_api_key", setting_value: resendApiKey });
-  }
-  if (notificationEmail !== undefined) {
-    upserts.push({ setting_key: "notification_email", setting_value: notificationEmail });
-  }
-
-  if (upserts.length > 0) {
-    const { error } = await db
-      .from("family_settings")
-      .upsert(upserts, { onConflict: "setting_key" })
-      .execute();
-    if (error) throw new Error(error);
-  }
+  const { error } = await getDb()
+    .from("family_settings")
+    .upsert({ setting_key: "resend_api_key", setting_value: resendApiKey }, { onConflict: "setting_key" })
+    .execute();
+  if (error) throw new Error(error);
 
   revalidatePath("/dashboard/settings");
 }
 
 export async function updateThemeTemplate(theme: string) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const db = getDb();
-  
-  // First ensure FamilyPublicProfile exists
-  const { data: existing } = await db.from("family_public_profiles").select("*").maybeSingle();
-  
-  if (!existing) {
-    await db.from("family_public_profiles").insert({
-      display_name: "Gia Phả",
-      theme_template: theme,
-      is_listed_public: false
-    });
-  } else {
-    await db.from("family_public_profiles").update({ theme_template: theme }).eq("family_id", existing.family_id);
-  }
+  const familyId = await requireFamilyAdmin();
+  await savePublicProfile(familyId, { theme_template: theme });
+  revalidatePath("/dashboard/settings");
 }

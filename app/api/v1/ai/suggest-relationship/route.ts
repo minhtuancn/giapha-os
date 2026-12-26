@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { checkRateLimit } from "@/utils/bot/rateLimiter";
@@ -27,7 +28,6 @@ export async function OPTIONS() {
 
 /** POST /api/v1/ai/suggest-relationship — AI explains relationship between two persons */
 export async function POST(req: NextRequest) {
-  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
   if (!["owner", "admin", "editor"].includes(auth.userRole ?? "")) {
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Fetch both persons, family-scoped
     const { data: personsRows, error: pErr } = await db

@@ -4,6 +4,7 @@ import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import type { QueryBuilder } from "@/lib/db/types";
+import { tenantScope } from "@/utils/api/permissions";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -18,13 +19,18 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Try JWT auth first (web dashboard), then fall back to API key (external clients)
   const jwtAuth = await verifyAuth(request);
+  const apiKeyFamily = request.headers.get("x-family-id") || undefined;
+  const scope = jwtAuth.valid ? tenantScope(jwtAuth) : apiKeyFamily;
   if (!jwtAuth.valid) {
     const apiAuth = await validateApiKey(request);
     if (!apiAuth.valid) {
       return errorResponse(request, apiAuth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+    }
+    // The key is instance-wide, so it must always name the family it reads.
+    if (!apiKeyFamily) {
+      return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
     }
   }
 
@@ -47,7 +53,7 @@ export async function GET(request: NextRequest) {
     const sortBy = url.searchParams.get("sort_by") || "birth_year";
     const sortDir = url.searchParams.get("sort_direction") === "asc" ? "asc" : "desc";
 
-    const db = getDb(familyId);
+    const db = getDb(scope);
     let query: QueryBuilder = db
       .from("persons")
       .select("id, full_name, birth_year, death_year, gender, avatar_url, generation, is_deceased, branch_id");

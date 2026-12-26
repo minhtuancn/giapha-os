@@ -48,7 +48,8 @@ jest.config.*
 playwright.config.*
 
 # Documentation
-docs
+docs/*
+!docs/migrations
 *.md
 !README.md
 

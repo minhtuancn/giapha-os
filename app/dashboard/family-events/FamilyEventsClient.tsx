@@ -19,6 +19,10 @@ import {
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+/** Imported data may carry event types this page does not know. */
+const knownType = (type: string): FamilyEventType =>
+  type in EVENT_TYPE_ICONS ? (type as FamilyEventType) : "other";
+
 const EVENT_TYPE_ICONS: Record<FamilyEventType, string> = {
   gio_ho: "🕯️",
   wedding: "💍",
@@ -59,6 +63,7 @@ export default function FamilyEventsClient({
   isAdmin,
 }: Props) {
   const t = useTranslations("familyEvents");
+  const tActions = useTranslations("actions");
   const locale = useLocale();
   const [events, setEvents] = useState<FamilyEvent[]>(initialEvents);
   const [showForm, setShowForm] = useState(false);
@@ -316,7 +321,7 @@ export default function FamilyEventsClient({
                   onClick={() => setExpandedId(isExpanded ? null : evt.id)}
                 >
                   <div className={`shrink-0 px-2.5 py-1 rounded-lg border text-xs font-semibold ${colorCls}`}>
-                    {EVENT_TYPE_ICONS[evt.event_type]} {t(`types.${evt.event_type}`)}
+                    {EVENT_TYPE_ICONS[knownType(evt.event_type)]} {t(`types.${knownType(evt.event_type)}`)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-stone-800 truncate">{evt.title}</p>
@@ -338,12 +343,14 @@ export default function FamilyEventsClient({
                       <>
                         <button
                           onClick={(e) => { e.stopPropagation(); openEdit(evt); }}
+                          aria-label={tActions("edit")}
                           className="p-1.5 rounded-lg hover:bg-amber-50 text-stone-400 hover:text-amber-600 transition-colors"
                         >
                           <PencilSimple weight="duotone" className="size-3.5" />
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); handleDelete(evt.id); }}
+                          aria-label={tActions("delete")}
                           disabled={deletingId === evt.id}
                           className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50"
                         >

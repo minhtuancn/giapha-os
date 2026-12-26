@@ -1,4 +1,5 @@
-# This workflow warns and then closes issues and PRs that have had no activity for a specified amount of time.
+# This workflow labels issues and PRs that have had no activity. It never closes
+# them: it used to close unmerged security fixes nobody had looked at yet.
 #
 # You can adjust the behavior by modifying this file.
 # For more information, see:
@@ -25,3 +26,4 @@ jobs:
         stale-pr-message: 'Stale pull request message'
         stale-issue-label: 'no-issue-activity'
         stale-pr-label: 'no-pr-activity'
+        days-before-close: -1

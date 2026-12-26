@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getStorage } from "@/lib/storage";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
@@ -23,27 +24,14 @@ async function hasAuthorizedPersons(personIds: string[], familyId: string): Prom
   const uniquePersonIds = [...new Set(personIds)];
   const { data: persons, error: personsError } = await db
     .from("persons")
-    .select("id, branch_id")
+    .select("id")
     .in("id", uniquePersonIds)
     .execute();
 
-  if (personsError || !persons || !uniquePersonIds.every((personId) => persons.some((person) => person.id === personId))) return false;
-
-  const branchIds = [...new Set(persons.map((person) => person.branch_id).filter(Boolean))] as string[];
-  if (branchIds.length === 0) return false;
-
-  const { data: branches, error: branchesError } = await db
-    .from("branches")
-    .select("id")
-    .in("id", branchIds)
-    .eq("family_id", familyId)
-    .execute();
-
-  return !branchesError && branches?.length === branchIds.length;
+  return !personsError && persons.length === uniquePersonIds.length;
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(
@@ -114,7 +102,7 @@ export async function POST(request: NextRequest) {
     }
 
     const storage = getStorage();
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const created: unknown[] = [];
     const errors: { index: number; error: string }[] = [];
 

@@ -1,9 +1,12 @@
 import { test, expect } from '@playwright/test';
 
+// The home page of a signed-in user is a dashboard; these are about the public one.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test('Homepage shows public dashboard (no login)', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('heading', { name: /Gia Phả OS/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Gia Tộc Số/i })).toBeVisible();
   await page.screenshot({ path: 'e2e/screenshots/homepage-public.png', fullPage: true });
   console.log(`URL: ${page.url()}`);
 });
@@ -13,7 +16,7 @@ test('Homepage mobile viewport', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   // Page renders without crashing at 375px
-  await expect(page.getByRole('heading', { name: /Gia Phả OS/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Gia Tộc Số/i })).toBeVisible();
   await page.screenshot({ path: 'e2e/screenshots/homepage-public-mobile.png', fullPage: true });
 });
 

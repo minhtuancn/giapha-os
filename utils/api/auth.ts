@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
-interface AuthResult {
+export interface AuthResult {
   valid: boolean;
   userId?: string;
   userRole?: string;
@@ -127,6 +127,7 @@ export function hasFamilyAccess(auth: AuthResult, familyId: string | null | unde
   if (auth.familyId) return auth.familyId === familyId;
   return auth.familyIds?.includes(familyId) ?? false;
 }
+
 /**
  * Resolve the authenticated family context for family-scoped routes.
  * Returns { familyId, auth } when the caller is authenticated and has a

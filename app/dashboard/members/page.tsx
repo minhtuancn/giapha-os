@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
+import { selectFamily } from "@/utils/family/selection";
 import { DashboardProvider } from "@/components/DashboardContext";
 import DashboardViews from "@/components/DashboardViews";
 import MemberDetailModal from "@/components/MemberDetailModal";
@@ -21,6 +22,8 @@ export default function FamilyTreePage() {
   
   const [familyResolved, setFamilyResolved] = useState(!familySlug);
   const [loading, setLoading] = useState(true);
+  const [reloadCount, setReloadCount] = useState(0);
+  const reload = () => setReloadCount((count) => count + 1);
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
   const [relationships, setRelationships] = useState<any[]>([]);
@@ -35,7 +38,8 @@ export default function FamilyTreePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
+        // A reload keeps the list, and any open dialog, on screen
+        if (reloadCount === 0) setLoading(true);
         setError(null);
 
         // ── Resolve family scope from ?family= param ──────────────────────
@@ -44,13 +48,13 @@ export default function FamilyTreePage() {
             // Check if family param is already a UUID
             const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
             if (uuidRegex.test(familySlug)) {
-              localStorage.setItem("current_family_id", familySlug);
+              selectFamily(familySlug);
             } else {
               const famRes = await apiClient.get("/api/v1/families");
               const famData = famRes.data as any;
               const found = famData?.families?.find((f: any) => f.slug === familySlug);
               if (found) {
-                localStorage.setItem("current_family_id", found.id);
+                selectFamily(found.id);
               }
             }
           } catch (e) {
@@ -114,7 +118,7 @@ export default function FamilyTreePage() {
         }
 
         setFinalRootId(finalId);
-        setCanEdit(user?.role === "admin" || user?.role === "editor");
+        setCanEdit(Boolean(meData?.permissions?.canEdit));
       } catch (err) {
         console.error("Error fetching family tree data:", err);
         setError((err as Error).message || "Failed to load family tree");
@@ -125,7 +129,7 @@ export default function FamilyTreePage() {
 
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rootId]);
+  }, [rootId, reloadCount]);
 
   if (loading) {
     return (
@@ -189,19 +193,20 @@ export default function FamilyTreePage() {
           {canEdit && (
             <BatchPhotoUpload
               persons={persons.map((p: any) => ({ id: p.id, full_name: p.full_name, avatar_url: p.avatar_url }))}
-              onUploaded={() => {}}
+              onUploaded={reload}
             />
           )}
         </div>
       </div>
       <DashboardViews
+        onChanged={reload}
         persons={persons}
         relationships={relationships}
         branches={branches}
         canEdit={canEdit}
       />
 
-      <MemberDetailModal />
+      <MemberDetailModal onChanged={reload} />
       <DuplicateResultsModal
         open={dupOpen}
         onClose={() => setDupOpen(false)}

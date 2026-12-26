@@ -373,6 +373,7 @@ export interface UserPreferences {
 export interface Invitation {
   id: string;
   token: string;
+  family_id?: string | null;
   branch_id?: string | null;
   invited_by?: string | null;
   role: "member" | "editor";
@@ -575,6 +576,7 @@ export interface CustomEvent {
   content?: string | null;
   event_date?: string | null;
   location?: string | null;
+  family_id?: string | null;
   person_id?: string | null;
   branch_id?: string | null;
   created_by?: string | null;

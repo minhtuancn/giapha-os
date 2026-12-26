@@ -29,7 +29,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
 }) => {
   return (
     <div className="flex flex-col gap-4 pb-6 border-b border-gray-200 dark:border-gray-800 mb-6">
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <Link
           href={backHref || '#'}
           className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
@@ -39,22 +39,23 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
         </Link>
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white truncate">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white max-w-full break-words">
               {title}
             </h1>
             {badge}
           </div>
           {subtitle && (
-            <p className="text-sm text-gray-500 dark:text-gray-400 truncate mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-400 break-words mt-1">
               {subtitle}
             </p>
           )}
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           {actions}
           {canEdit && editHref && (
             <Link
               href={editHref}
+              aria-label="Chỉnh sửa"
               className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors"
             >
               <PencilSimple weight="duotone" className="w-4 h-4" />

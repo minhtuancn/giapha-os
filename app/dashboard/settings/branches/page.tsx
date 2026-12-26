@@ -1,6 +1,5 @@
-import { cookies } from "next/headers";
-import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getPublicShare } from "@/lib/family/public-share";
+import { getActiveFamilyDb, getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import {GitBranch} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import BranchManager from "@/components/BranchManager";
@@ -8,44 +7,26 @@ import { getTranslations } from "next-intl/server";
 
 export default async function BranchesSettingsPage() {
   const t = await getTranslations("branches");
-  const profile = await getProfile();
-  if (profile?.role !== "admin") redirect("/dashboard");
+  const { isAdmin } = await getFamilyPermissions();
+  if (!isAdmin) redirect("/dashboard");
 
-  // Scope to the family the user is currently working in (set by the
-  // FamilySelector dropdown). Falls back to all families when unknown.
-  const cookieStore = await cookies();
-  const familyId = cookieStore.get("current_family_id")?.value || undefined;
+  const db = await getActiveFamilyDb();
 
-  const db = getDb(familyId);
-
-  let branchesQuery = db
+  const { data: branches } = await db
     .from("branches")
     .select("id, name, description, root_person_id, color, icon")
-    .order("created_at", { ascending: true });
-  if (familyId) branchesQuery = branchesQuery.eq("family_id", familyId);
-  const { data: branches } = await branchesQuery.execute();
+    .order("created_at", { ascending: true })
+    .execute();
 
-  let personsQuery = db
+  const { data: persons } = await db
     .from("persons")
     .select("id, full_name, birth_year")
-    .order("full_name", { ascending: true });
-  if (familyId) personsQuery = personsQuery.eq("family_id", familyId);
-  const { data: persons } = await personsQuery.execute();
+    .order("full_name", { ascending: true })
+    .execute();
 
   // Public-share settings so each branch card can generate a QR pointing to
   // the public tree filtered to that branch (?branchId=...).
-  const [publicEnabledRow, publicTokenRow] = await Promise.all([
-    db
-      .from("family_settings")
-      .select("setting_value")
-      .eq("setting_key", "public_share_enabled")
-      .maybeSingle(),
-    db
-      .from("family_settings")
-      .select("setting_value")
-      .eq("setting_key", "public_share_token")
-      .maybeSingle(),
-  ]);
+  const share = await getPublicShare((await getActiveFamilyId())!);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
@@ -62,8 +43,8 @@ export default async function BranchesSettingsPage() {
       <BranchManager
         initialBranches={branches ?? []}
         persons={persons ?? []}
-        publicShareEnabled={publicEnabledRow?.data?.setting_value === "true"}
-        publicShareToken={publicTokenRow?.data?.setting_value ?? null}
+        publicShareEnabled={share.enabled}
+        publicShareToken={share.token}
       />
     </div>
   );

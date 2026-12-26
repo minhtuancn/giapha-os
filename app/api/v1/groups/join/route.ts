@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const code = (body.invite_code || "").toString().trim().toUpperCase();
     if (!code) return errorResponse(request, "invite_code required", "VALIDATION_ERROR", 400);
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: group } = await db.from("groups").select("id, family_id, name").eq("invite_code", code).maybeSingle();
     if (!group || !hasFamilyAccess(auth, (group as { family_id: string }).family_id)) {
       return errorResponse(request, "Invalid invite code", "NOT_FOUND", 404);

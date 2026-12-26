@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
@@ -25,7 +25,7 @@ export default async function CustomEventDetailPage({
   }
 
   const { id } = await params;
-  const db = getDb();
+  const db = await getScopedDb();
 
   const { data: event, error } = await db
     .from("custom_events")
@@ -39,14 +39,16 @@ export default async function CustomEventDetailPage({
 
   // Get associated person if exists
   let personName = null;
+  let familyId: string | null = null;
   if (event.person_id) {
     const { data: person } = await db
       .from("persons")
-      .select("full_name")
+      .select("full_name, family_id")
       .eq("id", event.person_id)
       .maybeSingle();
     if (person) {
       personName = person.full_name;
+      familyId = person.family_id;
     }
   }
 
@@ -55,11 +57,12 @@ export default async function CustomEventDetailPage({
   if (event.branch_id) {
     const { data: branch } = await db
       .from("branches")
-      .select("name")
+      .select("name, family_id")
       .eq("id", event.branch_id)
       .maybeSingle();
     if (branch) {
       branchName = branch.name;
+      familyId ??= branch.family_id;
     }
   }
 
@@ -76,10 +79,10 @@ export default async function CustomEventDetailPage({
     : null;
   const formattedCreatedAt = formatDateSync(event.created_at, settings);
 
-  const canEdit = profile.role === "admin" || profile.role === "editor";
+  const { canEdit } = await getFamilyPermissions(familyId);
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

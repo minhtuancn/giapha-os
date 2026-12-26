@@ -65,7 +65,7 @@ describe("OCR config API", () => {
   });
 
   it("returns a configuration hint without encrypted or raw keys", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({
+    mockDb._chain.maybeSingle.mockResolvedValueOnce({
       data: {
         provider: "google-vision",
         api_key_hint: "....1234",
@@ -88,7 +88,7 @@ describe("OCR config API", () => {
   });
 
   it("returns 500 rather than configured false when the config lookup fails", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: new Error("database unavailable") });
+    mockDb._chain.maybeSingle.mockResolvedValueOnce({ data: null, error: new Error("database unavailable") });
 
     const response = await GET(makeRequest("GET", "http://localhost:3000/api/v1/ocr/config") as never);
 
@@ -97,7 +97,7 @@ describe("OCR config API", () => {
   });
 
   it("rejects initial Google Vision configuration without a key", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
+    mockDb._chain.maybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
     const response = await PUT(
       makeRequest("PUT", "http://localhost:3000/api/v1/ocr/config", { provider: "google-vision" }) as never,
@@ -107,7 +107,7 @@ describe("OCR config API", () => {
   });
 
   it("rejects switching a Tesseract configuration to Google Vision without a key", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({
+    mockDb._chain.maybeSingle.mockResolvedValueOnce({
       data: { id: "config-1", provider: "tesseract", api_key_encrypted: null },
       error: null,
     });
@@ -121,7 +121,7 @@ describe("OCR config API", () => {
   });
 
   it("encrypts and stores a valid Google Vision key for the authenticated family", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
+    mockDb._chain.maybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
     const response = await PUT(
       makeRequest("PUT", "http://localhost:3000/api/v1/ocr/config", {
@@ -144,7 +144,7 @@ describe("OCR config API", () => {
   });
 
   it("stores no encrypted key for a valid Tesseract configuration", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
+    mockDb._chain.maybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
     const response = await PUT(
       makeRequest("PUT", "http://localhost:3000/api/v1/ocr/config", { provider: "tesseract" }) as never,
@@ -167,7 +167,7 @@ describe("OCR config API", () => {
     { operation: "update", lookupResult: { data: { id: "config-1", api_key_encrypted: null }, error: null }, writeResult: { data: null, error: new Error("update failed") } },
     { operation: "insert", lookupResult: { data: null, error: null }, writeResult: { data: null, error: new Error("insert failed") } },
   ])("returns 500 when the config $operation fails", async ({ lookupResult, writeResult }) => {
-    mockDb._chain.single.mockResolvedValueOnce(lookupResult as never);
+    mockDb._chain.maybeSingle.mockResolvedValueOnce(lookupResult as never);
     if (writeResult) {
       mockDb._chain.execute.mockResolvedValueOnce(writeResult as never);
     }

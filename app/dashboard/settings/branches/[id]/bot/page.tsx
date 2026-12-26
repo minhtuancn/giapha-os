@@ -1,5 +1,4 @@
-import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import {Robot} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import BotSettings from "@/components/BotSettings";
@@ -12,19 +11,18 @@ export default async function BotSettingsPage({
   params: Promise<{ id: string }>;
 }) {
   const t = await getTranslations("branches");
-  const profile = await getProfile();
-  if (profile?.role !== "admin") redirect("/dashboard");
-
   const { id } = await params;
-  const db = getDb();
+  const db = await getScopedDb();
 
   const { data: branch } = await db
     .from("branches")
-    .select("id, name, description")
+    .select("id, name, description, family_id")
     .eq("id", id)
     .single();
 
   if (!branch) redirect("/dashboard/settings/branches");
+  const { isAdmin } = await getFamilyPermissions(branch.family_id);
+  if (!isAdmin) redirect("/dashboard");
 
   const { data: botConfig } = await db
     .from("branch_bots")

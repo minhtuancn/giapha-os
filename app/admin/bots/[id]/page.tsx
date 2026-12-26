@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
   DetailHeader,
@@ -18,8 +18,7 @@ export default async function BotDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const t = await getTranslations("admin");
-  const profile = await getProfile();
-  if (!profile || profile.role !== "admin") {
+  if (!(await getIsAdmin())) {
     redirect("/dashboard");
   }
 

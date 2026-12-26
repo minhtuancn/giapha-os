@@ -8,6 +8,7 @@
 import { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getCorsHeaders } from "@/utils/api/cors";
 import {
   WEBHOOK_EVENT_TYPES,
@@ -28,13 +29,12 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers?.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Admin only", "FORBIDDEN", 403);
+  if (!isFamilyAdmin(auth)) return errorResponse(request, "Admin only", "FORBIDDEN", 403);
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error } = await db
       .from("webhooks")
       .select("id, family_id, url, events, is_active, description, created_at, updated_at, last_success_at, last_failure_at")
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
   const familyId = request.headers?.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Admin only", "FORBIDDEN", 403);
+  if (!isFamilyAdmin(auth)) return errorResponse(request, "Admin only", "FORBIDDEN", 403);
   if (!familyId) return errorResponse(request, "x-family-id required", "MISSING_FAMILY", 400);
 
   let body: CreateWebhookBody;
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
   const secretHash = encryptSecret(secret);
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error } = await db
       .from("webhooks")
       .insert({

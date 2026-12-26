@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope, isPlatformAdmin } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {
     const { slug } = await params;
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     // The slug param carries the GROUP ID here (see groups/[slug]/posts).
     const { data: membership } = await db
       .from("group_members")
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .eq("user_id", auth.userId!)
       .maybeSingle();
     const role = (membership as { role?: string } | null)?.role ?? "";
-    if (role !== "owner" && role !== "admin" && auth.profileRole !== "admin") {
+    if (role !== "owner" && role !== "admin" && !isPlatformAdmin(auth)) {
       return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     }
     const code = Array.from({ length: 8 }, () =>

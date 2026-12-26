@@ -5,7 +5,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1: Install dependencies
 # ---------------------------------------------------------------------------
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 
 RUN apk add --no-cache libc6-compat
 RUN corepack enable && corepack prepare pnpm@10.31.0 --activate
@@ -24,7 +24,7 @@ RUN pnpm install --frozen-lockfile
 # ---------------------------------------------------------------------------
 # Stage 2: Build the Next.js application
 # ---------------------------------------------------------------------------
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 RUN corepack enable && corepack prepare pnpm@10.31.0 --activate
 
@@ -50,7 +50,7 @@ RUN pnpm build --webpack
 # ---------------------------------------------------------------------------
 # Stage 3: Production runner (minimal image)
 # ---------------------------------------------------------------------------
-FROM node:20-bookworm-slim AS runner
+FROM node:22-bookworm-slim AS runner
 
 RUN apt-get update && apt-get install -y ca-certificates curl tesseract-ocr-vie && rm -rf /var/lib/apt/lists/*
 
@@ -103,13 +103,34 @@ RUN mkdir -p /tmp/sharpfix && cd /tmp/sharpfix && npm init -y >/dev/null 2>&1 &&
     mkdir -p /app/node_modules/@img && cp -r /tmp/sharpfix/node_modules/@img/. /app/node_modules/@img/ && \
     rm -rf /tmp/sharpfix && chmod -R a+rX /app/node_modules/@img
 
+# Migrations applied on start, in name order
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.9.0_schema_alignment.sql /app/migrations/01_v2.9.0.sql
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.10.0_family_notifications.sql /app/migrations/02_v2.10.0.sql
+
 COPY <<"STARTUP" /app/startup.sh
 #!/bin/sh
 set -e
 
 echo "Running Prisma schema sync..."
 cd /app/apps/api
-HOME=/tmp prisma db push --accept-data-loss --skip-generate --schema=prisma/schema.prisma
+# Never drop columns or tables on a normal start: a schema change that would
+# lose data stops the container instead. After taking a backup, start once with
+# DB_PUSH_ACCEPT_DATA_LOSS=true to allow it.
+FLAGS=""
+# An existing database first gets the SQL migrations: they move data that a
+# schema sync cannot. Each is idempotent. A new database has nothing to move.
+if echo 'SELECT 1 FROM families LIMIT 1;' | HOME=/tmp prisma db execute --stdin --schema=prisma/schema.prisma >/dev/null 2>&1; then
+  for FILE in /app/migrations/*.sql; do
+    echo "Applying $(basename "$FILE")..."
+    HOME=/tmp prisma db execute --file "$FILE" --schema=prisma/schema.prisma
+  done
+fi
+if [ "$DB_PUSH_ACCEPT_DATA_LOSS" = "true" ]; then FLAGS="--accept-data-loss"; fi
+if ! HOME=/tmp prisma db push $FLAGS --skip-generate --schema=prisma/schema.prisma; then
+  echo "Schema sync failed; the application was not started. If the message above"
+  echo "warns about data loss, back up the database and see docs/OPERATIONS.md."
+  exit 1
+fi
 cd /app
 echo "Starting application..."
 exec node server.js
@@ -121,6 +142,6 @@ USER nextjs
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD curl -f http://localhost:3000/ || exit 1
+  CMD curl -fsS http://localhost:3000/api/health/live || exit 1
 
 CMD ["/app/startup.sh"]

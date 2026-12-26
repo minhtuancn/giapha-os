@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
-import { NAV_SECTIONS } from "@/components/navConfig";
+import { isNavItemVisible, NAV_SECTIONS } from "@/components/navConfig";
 import FamilySelector from "@/components/FamilySelector";
 import GlobalSearch from "@/components/GlobalSearch";
 import { useUser } from "@/components/UserProvider";
@@ -27,7 +27,7 @@ export default function MobileSidebar({ onOpenAiChat, hideTrigger = false }: Mob
   const pathname = usePathname();
   const t = useTranslations();
   const dashboardT = useTranslations("dashboardWorkflow");
-  const { isAdmin } = useUser();
+  const viewer = useUser();
   const { theme, toggle } = useTheme();
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -148,7 +148,7 @@ export default function MobileSidebar({ onOpenAiChat, hideTrigger = false }: Mob
               <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label={t("common.menu")}>
                 {NAV_SECTIONS.map((section) => {
                   const visible = section.items.filter(
-                    (item) => !item.adminOnly || isAdmin,
+                    (item) => isNavItemVisible(item, viewer),
                   );
                   if (visible.length === 0) return null;
                   return (

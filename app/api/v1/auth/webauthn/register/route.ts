@@ -7,6 +7,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { generateRegistrationOptions } from "@/lib/auth/webauthn";
@@ -16,7 +17,6 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Get user email
     const { data: authUser } = await db

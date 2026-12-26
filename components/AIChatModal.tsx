@@ -47,7 +47,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
     setInput("");
 
     try {
-      const res = await apiClient.post("/api/v1/ai/chat", { message: text });
+      const res = await apiClient.post("/api/v1/ai/chat", { message: text, history: messages });
       if (res.error) throw new Error(res.error.message || "Chat failed");
       const data = res.data as { reply: string };
       setMessages((prev) => [...prev, { role: "assistant", content: data.reply }]);
@@ -60,7 +60,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
     } finally {
       setLoading(false);
     }
-  }, [input, loading, t]);
+  }, [input, loading, messages, t]);
 
   if (!open) return null;
 

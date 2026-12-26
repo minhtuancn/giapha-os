@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { Tree } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import { decodeSlug } from "@/utils/slugify";
 // We need to reuse the D3 tree component. It currently fetches from API, so we might need a special fetch logic or pass initialData.
 // For the MVP, we just render a placeholder or a very basic view if the real PersonTree requires auth.
 // Let's create a read-only container.
@@ -17,7 +18,7 @@ export default async function PublicFamilyTreePage({
   const { data: family } = await db
     .from("families")
     .select("id, name, description")
-    .eq("slug", slug)
+    .eq("slug", decodeSlug(slug))
     .eq("is_demo", true)
     .single();
 
@@ -56,7 +57,7 @@ export default async function PublicFamilyTreePage({
               {family.description || "Giao diện cây gia phả công khai đang được hoàn thiện. Hãy đăng ký tài khoản miễn phí để tự tạo gia phả của riêng bạn với đầy đủ tính năng tương tác."}
             </p>
             <Link 
-              href="/register" 
+              href="/login" 
               className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-amber-600 hover:bg-amber-700 transition-colors"
             >
               Tạo gia phả miễn phí

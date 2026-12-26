@@ -24,7 +24,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
+  
   const ip = getClientIp(request);
   const rateLimit = rateLimitMiddleware(`provinces:${ip}`);
   if (!rateLimit.allowed) {

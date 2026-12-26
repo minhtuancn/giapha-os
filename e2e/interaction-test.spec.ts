@@ -150,7 +150,7 @@ test.describe('Feature Interactions', () => {
 
   test('10. Responsive - mobile filters', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/dashboard/members?family=ho-nguyen-viet-nam&view=list');
+    await page.goto('/dashboard/members?view=list');
     await page.waitForLoadState('networkidle');
 
     const advancedFilters = page.locator('[data-testid="advanced-filters"]');

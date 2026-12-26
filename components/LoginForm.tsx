@@ -10,6 +10,7 @@
 import config from "@/app/config";
 import { apiClient } from "@/utils/api/client";
 import { setTokens } from "@/utils/auth/jwt";
+import { selectFamily } from "@/utils/family/selection";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Envelope,
@@ -50,6 +51,8 @@ function validateConfirmPassword(password: string, confirm: string): string | nu
 export interface LoginFormProps {
   /** Called after successful login/register (default: redirect to /dashboard) */
   onSuccess?: () => void;
+  /** From a join link: registering accepts it, signing in goes back to it */
+  invitationToken?: string;
 }
 
 // ─── Social login config (placeholder — add env vars to activate) ─────
@@ -134,8 +137,31 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
 
 // ─── LoginForm ───────────────────────────────────────────────────────────
 
-export default function LoginForm({ onSuccess }: LoginFormProps) {
+const ERROR_KEYS: Record<string, string> = {
+  AUTH_FAILED: "wrongCredentials",
+  ACCOUNT_PENDING: "accountPending",
+  ACCOUNT_DISABLED: "accountDisabled",
+  ACCOUNT_INACTIVE: "accountDisabled",
+  EMAIL_TAKEN: "emailTaken",
+  RATE_LIMITED: "tooManyAttempts",
+};
+
+export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps) {
   const t = useTranslations("auth");
+  const errorText = (error: { code?: string; message?: string }, fallback: string) => {
+    const key = ERROR_KEYS[error.code ?? ""];
+    return key ? t(key) : error.message || fallback;
+  };
+
+  /** Where to go once signed in. `joined` is the family the invitation led to. */
+  const proceed = (joined: unknown) => {
+    if (typeof joined === "string") selectFamily(joined);
+    setTimeout(() => {
+      if (onSuccess) onSuccess();
+      else if (invitationToken && !joined) window.location.href = `/join/${invitationToken}`;
+      else window.location.href = "/dashboard";
+    }, 800);
+  };
   const [socialProviders, setSocialProviders] = useState<SocialProvider[]>([]);
 
   // Fetch social login availability
@@ -164,7 +190,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
   }, []);
 
   // ── Mode ──
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(!invitationToken);
   const [step, setStep] = useState(0); // 0=account, 1=profile, 2=done
   const totalSteps = 3;
 
@@ -245,22 +271,18 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         const response = await apiClient.post("/api/v1/auth/login", {
           email: email.trim(),
           password,
+          invitation_token: invitationToken,
         });
 
         if (response.error) {
-          setGlobalError(response.error.message || t("loginError"));
+          setGlobalError(errorText(response.error, t("loginError")));
         } else {
           const data = response.data as Record<string, unknown>;
           const token = (data.access_token || data.accessToken) as string;
           const refresh = (data.refresh_token || data.refreshToken) as string;
           setTokens(token, refresh, rememberMe);
           setSuccessMessage("Đăng nhập thành công!");
-          // Brief delay for toast visibility then redirect
-          if (onSuccess) {
-            setTimeout(onSuccess, 800);
-          } else {
-            setTimeout(() => { window.location.href = "/dashboard"; }, 800);
-          }
+          proceed(data.family_id);
         }
       } else {
         // ── REGISTER (multi-step wizard) ──
@@ -295,10 +317,11 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
           password,
           full_name: fullName.trim(),
           phone: phone.trim() || undefined,
+          invitation_token: invitationToken,
         });
 
         if (response.error) {
-          setGlobalError(response.error.message || t("unexpectedError"));
+          setGlobalError(errorText(response.error, t("unexpectedError")));
           setStep(1); // Go back to fix
         } else {
           const data = response.data as Record<string, unknown>;
@@ -308,11 +331,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
           if (regToken && regRefresh) {
             setTokens(regToken, regRefresh, rememberMe);
             setSuccessMessage("Đăng ký thành công!");
-            if (onSuccess) {
-              setTimeout(onSuccess, 800);
-            } else {
-              setTimeout(() => { window.location.href = "/dashboard"; }, 800);
-            }
+            proceed(data.family_id);
           } else {
             setSuccessMessage(t("registrationPending"));
             setStep(0);

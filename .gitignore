@@ -61,3 +61,6 @@ e2e/.auth/
 .env.local
 tailwindcss-3591287.log
 docker-compose.yml.bak
+
+# never commit workspace package installs (pnpm links are machine-specific)
+node_modules/

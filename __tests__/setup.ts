@@ -8,7 +8,7 @@ import '@testing-library/jest-dom'
 // Mock environment variables for testing
 process.env.AUTH_PROVIDER = 'local';
 process.env.DB_PROVIDER = 'prisma';
-process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/giapha_test';
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? 'postgresql://test:test@localhost:5432/giapha_test';
 process.env.JWT_SECRET = 'test-jwt-secret-key-for-testing-only';
 process.env.CRON_SECRET = 'test-cron-secret';
 

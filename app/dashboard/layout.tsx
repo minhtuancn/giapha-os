@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import ImpersonationBanner from "@/components/ImpersonationBanner";
 import LogoutButton from "@/components/LogoutButton";
 import { UserProvider } from "@/components/UserProvider";
+import { getFamilyPermissions } from "@/utils/auth/family-access";
 import { getProfile, getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -69,8 +70,8 @@ export default async function DashboardLayout({
   }
 
   return (
-    <UserProvider user={user} profile={profile}>
-      <div className="flex-1 flex flex-col bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+    <UserProvider user={user} profile={profile} family={await getFamilyPermissions()}>
+      <div className="flex min-h-0 flex-1 flex-col [&>*]:w-full">
         <ImpersonationBanner />
         {children}
         <Footer

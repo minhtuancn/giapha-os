@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
-import { getUser } from '@/utils/auth/queries'
+import { UserProvider } from '@/components/UserProvider'
+import { getFamilyPermissions } from '@/utils/auth/family-access'
+import { getProfile, getUser } from '@/utils/auth/queries'
 import { getFamilyBySlug, getFamilyMembership } from '@/utils/familyAuth'
 import React from 'react'
 
@@ -29,5 +31,13 @@ export default async function FamilyLayout({ children, params }: Props) {
     redirect('/families')
   }
 
-  return <>{children}</>
+  return (
+    <UserProvider
+      user={user}
+      profile={await getProfile(user.id)}
+      family={await getFamilyPermissions(family.id)}
+    >
+      {children}
+    </UserProvider>
+  )
 }

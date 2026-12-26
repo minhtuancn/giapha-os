@@ -1,4 +1,4 @@
-import { getAccessToken } from "@/utils/auth/jwt";
+import { apiClient } from "@/utils/api/client";
 
 export async function customFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const familyId = typeof window !== 'undefined' ? localStorage.getItem('current_family_id') : null;
@@ -11,13 +11,13 @@ export async function customFetch(input: RequestInfo | URL, init?: RequestInit):
     const headers = new Headers(options.headers);
 
     // Add JWT token for authenticated API calls
-    const token = getAccessToken();
+    const token = await apiClient.getValidToken();
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
     }
 
-    // Add family context header
-    if (familyId) {
+    // Lists that mix several families name the family of each request themselves
+    if (familyId && !headers.has('x-family-id')) {
       headers.set('x-family-id', familyId);
     }
 

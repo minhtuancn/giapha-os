@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isPlatformAdmin, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { getSystemSettings, invalidateSettingsCache } from "@/lib/settings";
@@ -13,14 +14,13 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   // Admin only — check profile role (system-wide), not family membership role
-  if (auth.profileRole !== "admin") {
+  if (!isPlatformAdmin(auth)) {
     return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
   }
 
@@ -37,14 +37,13 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
   // Admin only — check profile role (system-wide), not family membership role
-  if (auth.profileRole !== "admin") {
+  if (!isPlatformAdmin(auth)) {
     return errorResponse(request, "Forbidden", "FORBIDDEN", 403);
   }
 
@@ -56,7 +55,7 @@ export async function PUT(request: NextRequest) {
       return errorResponse(request, "Missing category or values", "INVALID_INPUT", 400);
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Validate category (general, localization, currency, calendar)
     const validCategories = ["general", "localization", "currency", "calendar", "platform"];

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const body = await request.json();
     const type = (body.type || "like").toString();
     if (!ALLOWED.includes(type)) return errorResponse(request, "Invalid reaction type", "VALIDATION_ERROR", 400);
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: post } = await db.from("posts").select("family_id").eq("id", id).maybeSingle();
     if (!post || !hasFamilyAccess(auth, (post as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);

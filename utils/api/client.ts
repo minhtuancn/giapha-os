@@ -6,10 +6,13 @@
 import {
   getAccessToken,
   getRefreshToken,
+  getRememberMe,
   setTokens,
   clearTokens,
   isTokenExpired,
 } from '@/utils/auth/jwt';
+
+import { clearSelectedFamily } from '@/utils/family/selection';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
@@ -42,6 +45,12 @@ function normalizeError(data: any, status: number): ApiErrorResponse {
   };
 }
 
+/** True when the API refused the x-family-id header rather than the token. */
+export async function isStaleFamily(response: Response): Promise<boolean> {
+  const body = await response.clone().json().catch(() => null);
+  return body?.error === 'Not a member of this family';
+}
+
 class ApiClient {
   private baseUrl: string;
   private isRefreshing = false;
@@ -69,7 +78,7 @@ class ApiClient {
   /**
    * Refresh the access token using refresh token
    */
-  private async refreshAccessToken(): Promise<string | null> {
+  async refreshAccessToken(): Promise<string | null> {
     const refreshToken = getRefreshToken();
     if (!refreshToken) {
       clearTokens();
@@ -94,13 +103,35 @@ class ApiClient {
       const newAccessToken = data.access_token || data.accessToken;
       const newRefreshToken = data.refresh_token || data.refreshToken || refreshToken;
 
-      setTokens(newAccessToken, newRefreshToken);
+      setTokens(newAccessToken, newRefreshToken, getRememberMe());
       return newAccessToken;
     } catch (error) {
       console.error('Token refresh failed:', error);
       clearTokens();
       return null;
     }
+  }
+
+  /**
+   * The access token, refreshed first when it has expired
+   */
+  async getValidToken(): Promise<string | null> {
+    let token = getAccessToken();
+
+    if (token && isTokenExpired(token)) {
+      if (!this.isRefreshing) {
+        this.isRefreshing = true;
+        token = await this.refreshAccessToken();
+        this.isRefreshing = false;
+        this.processRefreshQueue(token || '');
+      } else {
+        // Wait for refresh to complete
+        await new Promise(resolve => this.queueRefresh(() => resolve(null)));
+        token = getAccessToken();
+      }
+    }
+
+    return token;
   }
 
   /**
@@ -120,21 +151,7 @@ class ApiClient {
           ...((options?.headers as Record<string, string>) || {}),
         };
 
-    let token = getAccessToken();
-
-    if (token && isTokenExpired(token)) {
-      if (!this.isRefreshing) {
-        this.isRefreshing = true;
-        token = await this.refreshAccessToken();
-        this.isRefreshing = false;
-        this.processRefreshQueue(token || '');
-      } else {
-        // Wait for refresh to complete
-        await new Promise(resolve => this.queueRefresh(() => resolve(null)));
-        token = getAccessToken();
-      }
-    }
-
+    const token = await this.getValidToken();
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
@@ -163,6 +180,14 @@ class ApiClient {
       ...options,
       headers,
     });
+
+    // The remembered family is one the user has left: forget it, keep the session
+    if (response.status === 401 && headers['x-family-id'] && (await isStaleFamily(response))) {
+      clearSelectedFamily();
+      if (options?.method !== 'GET') return response;
+      const { 'x-family-id': _stale, ...rest } = headers;
+      return fetch(url, { ...options, headers: rest });
+    }
 
     // Handle 401 - token might need refresh
     if (response.status === 401) {

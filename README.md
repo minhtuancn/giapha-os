@@ -274,7 +274,7 @@ The project exposes **30+ REST API endpoints** under `/api/v1/`, all requiring a
 - `/api/v1/export` — Export v2.0: JSON, CSV, GEDCOM 7.0, PDF, SVG (40+ person fields, graves, events)
 - `/api/v1/persons`, `/api/v1/persons/[id]` — CRUD for family members
 - `/api/v1/me` — Current user profile
-- `/api/v1/notifications/send` — Multi-channel notification dispatch
+- `/api/cron/reminders` — Reminders by email, Telegram and push, per family
 - `/api/v1/notifications/log` — Notification history
 - `/api/v1/stats` — Aggregated family statistics
 - Telegram & Zalo bot webhooks (`/api/telegram/`, `/api/zalo/`)

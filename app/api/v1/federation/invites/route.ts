@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import crypto from "crypto";
@@ -25,7 +26,7 @@ function generateInviteCode(): string {
 export async function POST(request: NextRequest) {
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Forbidden: admin only", "FORBIDDEN", 403);
+  if (!isFamilyAdmin(auth)) return errorResponse(request, "Forbidden: admin only", "FORBIDDEN", 403);
   if (!auth.familyId) return errorResponse(request, "Forbidden: family context required", "FORBIDDEN", 403);
   const familyId = auth.familyId;
 
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "source_person_id and connection_type are required", "BAD_REQUEST", 400);
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     
     // Verify person belongs to family
     const { data: person } = await db.from("persons").select("id").eq("id", source_person_id).eq("family_id", familyId).single();

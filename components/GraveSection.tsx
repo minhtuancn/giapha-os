@@ -392,7 +392,7 @@ export default function GraveSection({
         </div>
         {canEdit && (
           <div className="flex gap-1.5">
-            <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={t("scanAction")} title={t("scanAction")} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+            <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={tOcr("scanAction")} title={tOcr("scanAction")} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors">
               <Scan weight="duotone" aria-hidden="true" className="size-3.5" />
             </button>
             <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" aria-label={t("edit")} title={t("edit")}>

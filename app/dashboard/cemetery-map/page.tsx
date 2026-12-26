@@ -94,9 +94,9 @@ export default function CemeteryMapPage() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden">
+    <div className="flex flex-col md:flex-row md:h-[calc(100vh-64px)] gap-4 p-4 md:overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-full md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
+      <aside className="max-h-64 w-full md:max-h-none md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
         <div className="px-4 py-3 border-b border-stone-100 bg-stone-50/50">
           <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-200">🪦 {t("mapSidebarTitle")}</h2>
           <p className="text-xs text-stone-400 mt-0.5">{t("gpsGraveCount", { count: graves.length })}</p>
@@ -155,7 +155,7 @@ export default function CemeteryMapPage() {
             {t("cemeteryMapDescription")}
           </p>
         </div>
-        <div className="flex-1 min-h-0">
+        <div className="h-[60vh] md:h-auto md:flex-1 md:min-h-0">
           <CemeteryMapWrapper graves={graves} />
         </div>
       </main>

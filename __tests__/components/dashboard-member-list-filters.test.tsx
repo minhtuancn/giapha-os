@@ -43,7 +43,7 @@ jest.mock("@/components/DashboardContext", () => ({
 }));
 
 jest.mock("@/components/UserProvider", () => ({
-  useUser: () => ({ isAdmin: false }),
+  useUser: () => ({ isAdmin: false, family: { canEdit: false, isAdmin: false } }),
 }));
 
 jest.mock("next/navigation", () => ({

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server"
 import { verifyAuth } from "@/utils/api/auth"
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db"
 import { getCorsHeaders } from "@/utils/api/cors"
 import { lapLaSo } from '@/lib/tuvi'
@@ -39,7 +40,6 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401)
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "Both memberId1 and memberId2 required", "VALIDATION_ERROR", 400)
     }
 
-    const db = getDb(familyId)
+    const db = getDb(tenantScope(auth))
     const [chart1, chart2] = await Promise.all([
       getMemberChart(db, memberId1),
       getMemberChart(db, memberId2),

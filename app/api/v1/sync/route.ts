@@ -47,7 +47,6 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     // Verify authentication
     const authResult = await verifyAuth(request);
@@ -105,7 +104,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const db = getDb(familyId);
+    const db = getDb(authResult.familyId);
 
     // Fetch changed persons since timestamp (with role-based filtering)
     let personsQuery = db
@@ -117,23 +116,10 @@ export async function GET(request: NextRequest) {
     // Apply role-based filtering
     if (userRole === "member") {
       // Members only get public data or data they're linked to
-      personsQuery = personsQuery.eq("is_public", true);
-    } else if (userRole === "editor") {
-      // Editors require branch_id parameter
-      if (!branchIdParam) {
-      return NextResponse.json(
-        { error: "Editors must specify branch_id parameter", code: "MISSING_BRANCH_ID" },
-        { status: 400, headers: getCorsHeaders(request, "GET, OPTIONS") }
-      );
-      }
+      personsQuery = personsQuery.eq("privacy_level", "public");
+    } else if (branchIdParam) {
       personsQuery = personsQuery.eq("branch_id", branchIdParam);
-    } else if (userRole === "admin") {
-      // Admins can optionally filter by branch
-      if (branchIdParam) {
-        personsQuery = personsQuery.eq("branch_id", branchIdParam);
-      }
     }
-    // Admins without branch_id get all data (no filter)
 
     const { data: persons, error: personsError } = await personsQuery.execute();
 

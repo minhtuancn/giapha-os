@@ -66,7 +66,7 @@ describe("Auth API Endpoints", () => {
       expect(response.status).toBe(400);
     });
 
-    it("should return 201 for first user as admin", async () => {
+    it("should return 201 for first user as super admin", async () => {
       mockGetAuth.mockReturnValue({
         signUp: jest.fn().mockResolvedValue({
           user: { id: 'user-admin' },
@@ -93,7 +93,7 @@ describe("Auth API Endpoints", () => {
       }
 
       expect(response.status).toBe(201);
-      expect(json.user_role).toBe('admin');
+      expect(json.user_role).toBe('super_admin');
       expect(json.message).toContain('Admin');
     });
 

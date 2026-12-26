@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyAuth } from "@/utils/api/auth"
+import { hasFamilyAccess, verifyAuth } from "@/utils/api/auth"
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db"
 import { getStorage } from "@/lib/storage"
 import { getCorsHeaders } from "@/utils/api/cors"
@@ -17,7 +18,6 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Rate limit: 20 uploads per minute per IP
   const ip = getClientIp(request)
   const rl = rateLimitMiddleware(`gallery-upload:${ip}`, { maxTokens: 20, refillRate: 0.33, windowMs: 60_000 })
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Verify user belongs to this family
-    if (auth.familyId && auth.familyId !== familyId) {
+    if (!hasFamilyAccess(auth, familyId)) {
       return NextResponse.json(
         { error: "Access denied to this family", code: "FORBIDDEN" },
         { status: 403, headers: getCorsHeaders(request, "POST, OPTIONS") }
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const db = getDb(familyId)
+    const db = getDb(tenantScope(auth))
     const tags = tagsStr ? tagsStr.split(',').map((t: string) => t.trim()).filter(Boolean) : []
     const { data, error } = await db
       .from('gallery_items')

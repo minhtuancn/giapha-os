@@ -84,8 +84,8 @@ export default function NotificationSettings({
     setError(null);
     setSuccess(null);
     try {
-      await sendTestNotificationEmail(emailRecipients);
-      setSuccess(t("testSent", { recipients: emailRecipients.join(", ") }));
+      const recipients = await sendTestNotificationEmail();
+      setSuccess(t("testSent", { recipients: recipients.join(", ") }));
       setTimeout(() => setSuccess(null), 5000);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("sendError"));
@@ -230,52 +230,6 @@ export default function NotificationSettings({
               <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${thanhMinhEnabled ? "translate-x-6" : "translate-x-1"}`} />
             </button>
           </div>
-
-          {/* Actions */}
-          <div className="flex flex-wrap gap-2 pt-1">
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-500 text-white hover:bg-amber-600 transition-colors disabled:opacity-50"
-            >
-              {saving && <CircleNotch className="size-4 animate-spin" />}
-              {t("saveSettings")}
-            </button>
-
-            <button
-              onClick={handleTestEmail}
-              disabled={testing || emailRecipients.length === 0}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
-            >
-              {testing ? (
-                <CircleNotch className="size-4 animate-spin" />
-              ) : (
-                <PaperPlane weight="duotone" className="size-4" />
-              )}
-              {t("sendTestEmail")}
-            </button>
-          </div>
-
-          {/* Cron info */}
-          <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 p-4 space-y-2 text-xs text-stone-500 dark:text-stone-400">
-            <p className="font-medium text-stone-600">{t("cronTitle")}</p>
-            <p>
-              {t("cronDescription")}
-            </p>
-            <code className="block bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-3 py-2 font-mono text-stone-700 dark:text-stone-200 break-all">
-              GET /api/notifications/send?token=CRON_SECRET
-            </code>
-            <p>
-              {t("vercelCronHelp")}{" "}
-              <code className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded px-1">
-                vercel.json
-              </code>
-              :
-            </p>
-            <code className="block bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-3 py-2 font-mono text-stone-700 dark:text-stone-200 whitespace-pre">
-              {`{\n  "crons": [{\n    "path": "/api/notifications/send?token=CRON_SECRET",\n    "schedule": "0 7 * * *"\n  }]\n}`}
-            </code>
-          </div>
         </>
       )}
 
@@ -284,6 +238,31 @@ export default function NotificationSettings({
           {t("disabledHelp")}
         </p>
       )}
+
+      {/* Actions */}
+      <div className="flex flex-wrap gap-2 pt-1">
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-500 text-white hover:bg-amber-600 transition-colors disabled:opacity-50"
+        >
+          {saving && <CircleNotch className="size-4 animate-spin" />}
+          {t("saveSettings")}
+        </button>
+
+        <button
+          onClick={handleTestEmail}
+          disabled={testing || !enabled || emailRecipients.length === 0}
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
+        >
+          {testing ? (
+            <CircleNotch className="size-4 animate-spin" />
+          ) : (
+            <PaperPlane weight="duotone" className="size-4" />
+          )}
+          {t("sendTestEmail")}
+        </button>
+      </div>
     </div>
   );
 }

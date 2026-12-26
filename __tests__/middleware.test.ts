@@ -32,7 +32,7 @@ jest.mock("@/lib/redis/client", () => ({
   closeRedis: jest.fn(),
 }));
 
-import { middleware as proxy, roleRedirect, verifyLocalToken } from "@/middleware";
+import { proxy, roleRedirect, verifyLocalToken } from "@/proxy";
 import type { UserRole } from "@/types";
 
 function makeRequest(
@@ -76,9 +76,14 @@ describe("proxy.ts", () => {
       expect(result).toBeNull();
     });
 
-    test("redirects member from editor route", () => {
+    test("leaves family-role checks to the page, since the token only has the platform role", () => {
       const result = roleRedirect("/dashboard/settings", "member", "http://localhost:3000");
-      expect(result).not.toBeNull();
+      expect(result).toBeNull();
+    });
+
+    test("only a super admin reaches /admin", () => {
+      expect(roleRedirect("/admin/users", "admin", "http://localhost:3000")).not.toBeNull();
+      expect(roleRedirect("/admin/users", "super_admin", "http://localhost:3000")).toBeNull();
     });
 
     test("allows editor to editor route", () => {

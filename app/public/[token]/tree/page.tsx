@@ -1,6 +1,11 @@
 import config from "@/app/config";
 import { getDb } from "@/lib/db";
-import { timingSafeEqual } from "crypto";
+import {
+  maskPublicPerson,
+  PUBLIC_PERSON_COLUMNS,
+  PUBLIC_RELATIONSHIP_COLUMNS,
+  resolvePublicShare,
+} from "@/lib/family/public-share";
 import {ArrowLeft, TreeEvergreen} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import PublicTreeView from "@/components/PublicTreeView";
@@ -16,21 +21,9 @@ export default async function PublicTreePage({ params, searchParams }: PageProps
   const { branchId } = await searchParams;
   const t = await getTranslations("public");
 
-  const db = getDb();
+  const familyId = await resolvePublicShare(token);
 
-  const [{ data: tokenSetting }, { data: enabledSetting }] = await Promise.all([
-    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_token").maybeSingle(),
-    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_enabled").maybeSingle(),
-  ]);
-
-  const isEnabled = enabledSetting?.setting_value === "true";
-  const storedToken = tokenSetting?.setting_value ?? "";
-  const isValidToken =
-    storedToken.length > 0 &&
-    token.length === storedToken.length &&
-    timingSafeEqual(Buffer.from(token), Buffer.from(storedToken));
-
-  if (!isEnabled || !isValidToken) {
+  if (!familyId) {
     return (
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
@@ -44,21 +37,24 @@ export default async function PublicTreePage({ params, searchParams }: PageProps
     );
   }
 
-  const [{ data: persons }, { data: relationships }, { data: branches }] = await Promise.all([
-    db.from("persons").select("*").order("generation", { ascending: true, nullsFirst: false }).execute(),
-    db.from("relationships").select("*").execute(),
-    db.from("branches").select("*").order("display_order", { ascending: true }).execute(),
+  const db = getDb(familyId);
+  const [{ data: allPersons }, { data: relationships }, { data: branches }] = await Promise.all([
+    db.from("persons").select(PUBLIC_PERSON_COLUMNS).order("generation", { ascending: true, nullsFirst: false }).execute(),
+    db.from("relationships").select(PUBLIC_RELATIONSHIP_COLUMNS).execute(),
+    db.from("branches").select("id, name, color, icon, root_person_id").order("display_order", { ascending: true }).execute(),
   ]);
+
+  const persons = (allPersons ?? []).map(maskPublicPerson);
 
   // Branch-scoped public tree (?branchId=...): show only members of that
   // branch plus their relationships, so a QR code can point to one chi.
-  let scopedPersons = persons ?? [];
+  let scopedPersons = persons;
   let scopedRelationships = relationships ?? [];
   if (branchId) {
     const branchMemberIds = new Set(
-      (persons ?? []).filter((p) => p.branch_id === branchId).map((p) => p.id),
+      persons.filter((p) => p.branch_id === branchId).map((p) => p.id),
     );
-    scopedPersons = (persons ?? []).filter((p) => branchMemberIds.has(p.id));
+    scopedPersons = persons.filter((p) => branchMemberIds.has(p.id));
     scopedRelationships = (relationships ?? []).filter(
       (r) => branchMemberIds.has(r.person_a) && branchMemberIds.has(r.person_b),
     );
@@ -90,7 +86,7 @@ export default async function PublicTreePage({ params, searchParams }: PageProps
       </div>
 
       <main className="flex-1 relative overflow-hidden" style={{ height: "calc(100vh - 56px)" }}>
-<PublicTreeView
+        <PublicTreeView
          persons={(scopedPersons ?? []) as Parameters<typeof PublicTreeView>[0]["persons"]}
          relationships={(scopedRelationships ?? []) as Parameters<typeof PublicTreeView>[0]["relationships"]}
          branches={(branches ?? []) as Parameters<typeof PublicTreeView>[0]["branches"]}

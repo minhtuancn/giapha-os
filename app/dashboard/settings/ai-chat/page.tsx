@@ -1,22 +1,21 @@
 import AIChatSettings from "@/components/AIChatSettings";
-import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getActiveFamilyDb, getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 export default async function AIChatSettingsPage() {
   const t = await getTranslations("aiChat");
-  const profile = await getProfile();
-  if (profile?.role !== "admin") {
+  const { isAdmin } = await getFamilyPermissions();
+  if (!isAdmin) {
     redirect("/dashboard");
   }
 
-  const db = getDb();
+  const db = await getActiveFamilyDb();
   const { data } = await db
     .from("ai_configs")
     .select("provider, model, base_url, api_key_hint, is_active")
-    .eq("family_id", profile.family_id ?? "")
-    .single();
+    .eq("family_id", await getActiveFamilyId())
+    .maybeSingle();
 
   const initial = data
     ? {

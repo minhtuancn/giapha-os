@@ -7,10 +7,10 @@ import { DashboardProvider } from "@/components/DashboardContext";
 import DashboardViews from "@/components/DashboardViews";
 import KinshipFinderModal from "@/components/KinshipFinderModal";
 import MemberDetailModal from "@/components/MemberDetailModal";
-import { UserProvider } from "@/components/UserProvider";
+import { selectFamily } from "@/utils/family/selection";
 import ViewToggle from "@/components/ViewToggle";
 import { useTranslations } from "next-intl";
-import type { Branch, Person, Profile, Relationship } from "@/types";
+import type { Branch, Person, Relationship } from "@/types";
 
 interface Props {
   slug: string;
@@ -21,8 +21,6 @@ interface Props {
   branches?: Branch[];
   defaultRootId: string | null;
   canEdit: boolean;
-  user: { id: string; email?: string } | null;
-  profile: Profile | null;
   view: "list" | "tree" | "mindmap" | "bubble";
   urlRootId?: string | null;
   urlAvatar?: string | null;
@@ -38,8 +36,6 @@ export default function DashboardTreeClient({
   branches = [],
   defaultRootId,
   canEdit,
-  user,
-  profile,
   view,
   urlRootId,
   urlAvatar,
@@ -50,20 +46,14 @@ export default function DashboardTreeClient({
   // family. current_family_id must be the family UUID (x-family-id header),
   // not the slug.
   useEffect(() => {
-    if (typeof window !== "undefined" && familyId) {
-      try {
-        window.localStorage.setItem("current_family_id", familyId);
-      } catch {
-        // storage unavailable — non-fatal
-      }
-    }
+    if (familyId) selectFamily(familyId);
   }, [familyId]);
 
   const [kinshipOpen, setKinshipOpen] = useState(false);
   const tWorkflow = useTranslations("dashboardWorkflow");
 
   return (
-    <UserProvider user={user} profile={profile}>
+    <>
       <DashboardProvider
         initialRootId={defaultRootId}
         initialView={view}
@@ -114,6 +104,6 @@ export default function DashboardTreeClient({
         />
         <MemberDetailModal />
       </DashboardProvider>
-    </UserProvider>
+    </>
   );
 }

@@ -15,7 +15,7 @@ export async function retryReminderLog(logId: string) {
   const db = getDb();
   await db
     .from("reminder_logs")
-    .update({ status: "pending", error_message: null, retry_count: 0 })
+    .update({ status: "pending", error_message: null })
     .eq("id", logId)
     .execute();
   revalidatePath("/admin/bots");

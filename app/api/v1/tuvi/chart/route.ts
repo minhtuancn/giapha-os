@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server"
 import { verifyAuth } from "@/utils/api/auth"
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db"
 import { getCorsHeaders } from "@/utils/api/cors"
 import { lapLaSo, cached, setCache } from '@/lib/tuvi'
@@ -18,7 +19,6 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401)
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "memberId is required", "VALIDATION_ERROR", 400)
     }
 
-    const db = getDb(familyId)
+    const db = getDb(tenantScope(auth))
 
     const { data: members, error: memberError } = await db
       .from('persons')
@@ -49,7 +49,9 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "Member has no birth data", "VALIDATION_ERROR", 400)
     }
 
-    const chartKey = `tuvi:${memberId}`
+    // Editing the birth date or gender must produce a new chart.
+    const chartHash = `${m.birth_day}-${m.birth_month}-${m.birth_year}-${m.gender}`
+    const chartKey = `tuvi:${memberId}:${chartHash}`
 
     // Check in-memory cache first (fastest)
     if (!forceRefresh) {
@@ -65,7 +67,8 @@ export async function POST(request: NextRequest) {
         .from('tuvi_charts')
         .select('chart_data')
         .eq('member_id', memberId)
-        .single()
+        .eq('chart_hash', chartHash)
+        .maybeSingle()
       if (dbCached && dbCached.chart_data) {
         setCache(chartKey, dbCached.chart_data as LaSoData, 3600000) // 1h memory cache
         return jsonResponse(request, { success: true, chart: dbCached.chart_data, cached: true, source: 'db' })
@@ -91,7 +94,7 @@ export async function POST(request: NextRequest) {
       .upsert({
         member_id: memberId,
         chart_data: chart,
-        chart_hash: `${m.birth_day}-${m.birth_month}-${m.birth_year}`,
+        chart_hash: chartHash,
       }, { onConflict: 'member_id' })
       .execute()
 

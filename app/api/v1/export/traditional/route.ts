@@ -1,4 +1,5 @@
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { NextRequest, NextResponse } from "next/server";
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
     const orientation = (req.nextUrl.searchParams.get("orientation") || "portrait") as "portrait" | "landscape";
     let familyName = req.nextUrl.searchParams.get("familyName") || "";
     let familySummary = "";
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Resolve the family name + summary from the DB when not passed
     // explicitly (the client may not know them — keeps the cover accurate).

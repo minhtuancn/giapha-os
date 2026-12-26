@@ -187,7 +187,7 @@ custom_events: {
 
 ### Notification System — Multi-Channel
 - **Channels:** Email (Resend), Telegram (bot), Firebase (push notifications)
-- **Endpoint:** `POST /api/v1/notifications/send` — sends to all configured channels
+- **Endpoint:** `GET /api/cron/reminders` — sends to all configured channels, one family at a time
 - **Logs:** `GET /api/v1/notifications/logs` — admin view with person name join
 - **Tokens:** `POST /api/v1/notifications/tokens` — register push notification device tokens
 - **Architecture:** Each channel is attempted independently; partial delivery is valid

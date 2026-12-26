@@ -1,6 +1,6 @@
 "use client";
 
-import { House, GitBranch, Users, CalendarDots, List } from "@phosphor-icons/react";
+import { House, GitBranch, Images, List, Newspaper } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -22,8 +22,8 @@ export default function BottomNav() {
   const items = [
     { href: "/dashboard", label: t("nav.dashboard"), icon: House },
     { href: "/dashboard/tree", label: t("nav.tree"), icon: GitBranch },
-    { href: "/dashboard/members", label: t("nav.members"), icon: Users },
-    { href: "/dashboard/events", label: t("nav.events"), icon: CalendarDots },
+    { href: "/dashboard/feed", label: t("nav.feed"), icon: Newspaper },
+    { href: "/dashboard/gallery", label: t("dashboardWorkflow.headerMenu.gallery"), icon: Images },
   ];
 
   const isActive = (href: string) =>

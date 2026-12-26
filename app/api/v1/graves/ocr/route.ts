@@ -5,6 +5,7 @@ import { getFamilyOcrProvider } from "@/lib/ocr/getOcrProvider";
 import { getStorage } from "@/lib/storage";
 import { StorageObjectTooLargeError } from "@/lib/storage/types";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor } from "@/utils/api/permissions";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { checkRateLimit, getClientIp } from "@/utils/api/rateLimit";
 
@@ -12,9 +13,6 @@ const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const OCR_RATE_LIMIT = { maxTokens: 10, refillRate: 10 / 60, windowMs: 60_000 };
 
 type GravePhoto = { storage_path: string; grave_id: string };
-type GraveRecord = { person_id: string };
-type Person = { branch_id: string | null };
-type Branch = { family_id: string };
 type OcrInput = { buffer: Buffer; mimeType: string };
 
 function json(request: Request, data: unknown, status = 200) {
@@ -69,14 +67,8 @@ async function findFamilyPhoto(gravePhotoId: string, familyId: string): Promise<
   const { data: photo, error: photoError } = await db.from("grave_photos").select("storage_path, grave_id").eq("id", gravePhotoId).single() as { data: GravePhoto | null; error?: string };
   if (photoError || !photo) return null;
 
-  const { data: grave, error: graveError } = await db.from("grave_records").select("person_id").eq("id", photo.grave_id).single() as { data: GraveRecord | null; error?: string };
+  const { data: grave, error: graveError } = await db.from("grave_records").select("id").eq("id", photo.grave_id).single();
   if (graveError || !grave) return null;
-
-  const { data: person, error: personError } = await db.from("persons").select("branch_id").eq("id", grave.person_id).single() as { data: Person | null; error?: string };
-  if (personError || !person?.branch_id) return null;
-
-  const { data: branch, error: branchError } = await db.from("branches").select("family_id").eq("id", person.branch_id).single() as { data: Branch | null; error?: string };
-  if (branchError || !branch || branch.family_id !== familyId) return null;
 
   return photo;
 }
@@ -99,10 +91,9 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
-  const _familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return json(request, { error: "Unauthorized" }, 401);
-  if (auth.userRole !== "admin" && auth.userRole !== "editor") return json(request, { error: "Forbidden" }, 403);
+  if (!isFamilyEditor(auth)) return json(request, { error: "Forbidden" }, 403);
   if (!auth.userId || !auth.familyId) return json(request, { error: "Forbidden" }, 403);
 
   const rateLimit = checkRateLimit(`grave-ocr:${auth.userId}:${getClientIp(request)}`, OCR_RATE_LIMIT);

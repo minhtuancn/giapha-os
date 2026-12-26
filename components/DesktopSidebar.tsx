@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { NAV_SECTIONS } from "@/components/navConfig";
+import { isNavItemVisible, NAV_SECTIONS } from "@/components/navConfig";
 import { useUser } from "@/components/UserProvider";
 import BrandLogo from "@/components/BrandLogo";
 
@@ -15,7 +15,7 @@ import BrandLogo from "@/components/BrandLogo";
 export default function DesktopSidebar() {
   const pathname = usePathname();
   const t = useTranslations();
-  const { isAdmin } = useUser();
+  const viewer = useUser();
 
   const isActive = (href: string) => {
     if (href === "/dashboard") return pathname === "/dashboard" || pathname?.startsWith("/dashboard/couples");
@@ -29,7 +29,7 @@ export default function DesktopSidebar() {
       </div>
       <nav className="flex-1 px-3 py-4 space-y-5" aria-label={t("common.menu")}>
         {NAV_SECTIONS.map((section) => {
-          const visible = section.items.filter((item) => !item.adminOnly || isAdmin);
+          const visible = section.items.filter((item) => isNavItemVisible(item, viewer));
           if (visible.length === 0) return null;
           return (
             <div key={section.labelKey}>

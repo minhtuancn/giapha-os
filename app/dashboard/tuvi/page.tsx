@@ -1,6 +1,5 @@
 import { getProfile, getUser } from '@/utils/auth/queries'
-import { getUserFamilies } from '@/utils/familyAuth'
-import { getDb } from '@/lib/db'
+import { getActiveFamilyDb } from "@/utils/auth/family-access";
 import { redirect } from 'next/navigation'
 import ToolPageHeader from '@/components/tools/ToolPageHeader'
 import ToolCard from '@/components/tools/ToolCard'
@@ -14,28 +13,21 @@ export default async function TuViPage() {
   const user = await getUser();
   if (!user) redirect("/login");
 
-  const [profile, t, families] = await Promise.all([
+  const [profile, t, db] = await Promise.all([
     getProfile(),
     getTranslations('tuVi'),
-    getUserFamilies(user.id),
+    getActiveFamilyDb(),
   ]);
 
-  const defaultFamily = families[0] ?? null;
-  let members: { id: string; full_name: string }[] = [];
-
-  if (defaultFamily) {
-    const db = getDb();
-    const { data } = await db
-      .from("persons")
-      .select("id, full_name")
-      .eq("family_id", defaultFamily.id)
-      .order("full_name")
-      .execute();
-    members = (data ?? []) as { id: string; full_name: string }[];
-  }
+  const { data } = await db
+    .from("persons")
+    .select("id, full_name")
+    .order("full_name")
+    .execute();
+  const members = (data ?? []) as { id: string; full_name: string }[];
 
   return (
-    <div className="max-w-6xl mx-auto py-6 space-y-6">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <ToolPageHeader
         title={t('title')}
         subtitle={t('description')}

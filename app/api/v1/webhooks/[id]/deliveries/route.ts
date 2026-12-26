@@ -6,6 +6,7 @@
 import { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -24,17 +25,16 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers?.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Admin only", "FORBIDDEN", 403);
+  if (!isFamilyAdmin(auth)) return errorResponse(request, "Admin only", "FORBIDDEN", 403);
 
   const { id } = await params;
   const url = new URL(request.url);
   const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "50"), 100);
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error } = await db
       .from("webhook_deliveries")
       .select(

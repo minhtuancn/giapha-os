@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
+import { withAuthors } from "@/utils/accountNames";
 import { getCorsHeaders } from "@/utils/api/cors";
 /**
  * Extract @mentions from post content. Mentions are @full_name tokens
@@ -34,21 +36,21 @@ export async function GET(request: NextRequest) {
     const q = (url.searchParams.get("q") || "").toString().trim();
     const before = url.searchParams.get("before") || undefined;
     const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "50", 10), 100);
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     let query = db
       .from("posts")
-      .select("*, image_url, author:profiles(id, full_name, role), group:groups(id, name)")
+      .select("*, group:groups(id, name)")
       .order("created_at", { ascending: false })
       .limit(limit + 1);
     if (groupId) query = query.eq("group_id", groupId);
     if (q) query = query.ilike("content", `%${q}%`);
     if (before) query = query.lt("created_at", before);
     // Moderation: hidden posts stay visible only to family admins.
-    const isAdminViewer = auth.profileRole === "admin" || auth.userRole === "owner" || auth.userRole === "admin";
+    const isAdminViewer = isFamilyAdmin(auth);
     if (!isAdminViewer) query = query.neq("is_hidden", true);
     const { data: raw, error } = await query.execute();
     if (error) return errorResponse(request, "Failed to fetch posts", "DB_ERROR", 500);
-    const posts = (raw || []).slice(0, limit);
+    const posts = await withAuthors((raw || []).slice(0, limit));
     const hasMore = (raw || []).length > limit;
     return Response.json({ posts, hasMore, nextBefore: hasMore ? (posts.at(-1) as { created_at?: string } | undefined)?.created_at ?? null : null }, {
       status: 200,
@@ -73,7 +75,7 @@ export async function POST(request: NextRequest) {
     }
     if (!content) return errorResponse(request, "Content required", "VALIDATION_ERROR", 400);
     if (content.length > 5000) return errorResponse(request, "Content too long (max 5000)", "VALIDATION_ERROR", 400);
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     // If posting to a group, ensure the caller is a member of that group.
     if (groupId) {
       const { data: membership } = await db
@@ -138,12 +140,12 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json();
     const content = (body.content || "").toString().trim();
     if (!content) return errorResponse(request, "Content required", "VALIDATION_ERROR", 400);
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: post } = await db.from("posts").select("author_id, family_id").eq("id", id).maybeSingle();
     if (!post || !hasFamilyAccess(auth, (post as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
-    const isAdmin = auth.profileRole === "admin" || auth.userRole === "owner" || auth.userRole === "admin";
+    const isAdmin = isFamilyAdmin(auth);
     if ((post as { author_id: string }).author_id !== auth.userId! && !isAdmin) {
       return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     }
@@ -162,12 +164,12 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return errorResponse(request, "id required", "VALIDATION_ERROR", 400);
   try {
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: post } = await db.from("posts").select("author_id, family_id").eq("id", id).maybeSingle();
     if (!post || !hasFamilyAccess(auth, (post as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
-    const isAdmin = auth.profileRole === "admin" || auth.userRole === "owner" || auth.userRole === "admin";
+    const isAdmin = isFamilyAdmin(auth);
     if ((post as { author_id: string }).author_id !== auth.userId! && !isAdmin) {
       return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     }

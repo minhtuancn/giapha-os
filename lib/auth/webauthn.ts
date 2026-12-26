@@ -5,6 +5,7 @@
  * Registration: create credential → store public key → login with biometric.
  */
 
+import { getSiteUrl } from "@/utils/siteUrl";
 import type {
   VerifiedRegistrationResponse,
   VerifiedAuthenticationResponse,
@@ -21,12 +22,13 @@ async function getServer() {
 }
 
 const RP_NAME = "Gia Tộc Số";
-const RP_ID = process.env.WEBAUTHN_RP_ID || process.env.NEXT_PUBLIC_APP_URL || "localhost";
 
 function getOrigin(): string {
-  const url = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  return url;
+  return new URL(getSiteUrl()).origin;
 }
+
+/** The relying party is a host name, not a URL. */
+const RP_ID = process.env.WEBAUTHN_RP_ID || new URL(getSiteUrl()).hostname;
 
 /**
  * Generate registration options for the browser to create a new credential.

@@ -1,7 +1,10 @@
 "use server";
 
-import { getDb } from "@/lib/db";
-import { getIsAdmin, getUser } from "@/utils/auth/queries";
+import { randomBytes } from "crypto";
+import { getActiveFamilyDb, getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
+import { getUser } from "@/utils/auth/queries";
+import { acceptInvitation } from "@/lib/invitations/accept";
+import { emailInvitations } from "@/lib/notifications/invitations";
 import { revalidatePath } from "next/cache";
 
 export async function createInvitation(data: {
@@ -11,11 +14,12 @@ export async function createInvitation(data: {
   max_uses: number;
   expires_days: number | null;
 }) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
+  const { isAdmin } = await getFamilyPermissions();
+  const familyId = await getActiveFamilyId();
+  if (!isAdmin || !familyId) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const db = getDb();
+  const db = await getActiveFamilyDb();
 
   const expires_at = data.expires_days
     ? new Date(Date.now() + data.expires_days * 86400 * 1000).toISOString()
@@ -24,26 +28,35 @@ export async function createInvitation(data: {
   const { data: created, error } = await db
     .from("invitations")
     .insert({
+      token: randomBytes(32).toString("hex"),
+      family_id: familyId,
       branch_id: data.branch_id,
       invited_by: user?.id,
-      role: data.role,
+      role: data.role === "editor" ? "editor" : "member",
       email: data.email || null,
       max_uses: data.max_uses,
       expires_at,
     })
-    .select("token")
+    .select("id, token")
     .single();
 
   if (error) throw new Error(error);
   revalidatePath("/dashboard/settings/invitations");
-  return created?.token;
+  if (!created) return null;
+
+  let emailed = false;
+  if (data.email && user) {
+    const { data: family } = await db.from("families").select("name").eq("id", familyId).maybeSingle();
+    emailed = (await emailInvitations([{ email: data.email, token: created.token }], { name: family?.name ?? "" }, user.id)) > 0;
+  }
+  return { id: created.id as string, token: created.token as string, emailed };
 }
 
 export async function deleteInvitation(id: string) {
-  const isAdmin = await getIsAdmin();
+  const { isAdmin } = await getFamilyPermissions();
   if (!isAdmin) throw new Error("Unauthorized");
 
-  const db = getDb();
+  const db = await getActiveFamilyDb();
   const { error } = await db.from("invitations").delete().eq("id", id).execute();
   if (error) throw new Error(error);
   revalidatePath("/dashboard/settings/invitations");
@@ -53,52 +66,10 @@ export async function redeemInvitationToken(
   token: string,
   userData: { full_name: string; phone_number: string },
 ) {
-  const db = getDb();
   const user = await getUser();
   if (!user) throw new Error("Chưa đăng nhập");
 
-  // Verify token
-  const { data: inv, error: invError } = await db
-    .from("invitations")
-    .select("*")
-    .eq("token", token)
-    .single();
-
-  if (invError || !inv) throw new Error("Mã mời không hợp lệ");
-  if (inv.uses_count >= inv.max_uses) throw new Error("Mã mời đã hết lượt sử dụng");
-  if (inv.expires_at && new Date(inv.expires_at) < new Date())
-    throw new Error("Mã mời đã hết hạn");
-
-  // Atomically increment uses_count with a conditional check to prevent race conditions.
-  // The .lt("uses_count", inv.max_uses) filter ensures the update only succeeds
-  // if another concurrent request hasn't already exhausted the quota.
-  const { data: updated, error: incrementError } = await db
-    .from("invitations")
-    .update({ uses_count: inv.uses_count + 1 })
-    .eq("id", inv.id)
-    .lt("uses_count", inv.max_uses)
-    .select("id")
-    .maybeSingle();
-
-  if (incrementError) throw new Error(incrementError);
-  if (!updated) throw new Error("Mã mời đã hết lượt sử dụng");
-
-  // Update profile
-  const { error: profileError } = await db
-    .from("profiles")
-    .update({
-      account_status: "active",
-      is_active: true,
-      phone_number: userData.phone_number || null,
-      onboarding_completed: true,
-      invited_via_token: token,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", user.id)
-    .execute();
-
-  if (profileError) throw new Error(profileError);
-
+  const joined = await acceptInvitation(token, user, userData);
   revalidatePath("/dashboard");
-  return { branch_id: inv.branch_id };
+  return joined;
 }

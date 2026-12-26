@@ -69,6 +69,7 @@
  */
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { checkMemberLimit, checkGenerationLimit } from "@/lib/plan";
@@ -88,7 +89,6 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const ip = getClientIp(request);
   const rateLimit = rateLimitMiddleware(`persons:${ip}`);
   if (!rateLimit.allowed) {
@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
       limit: parseInt(url.searchParams.get("limit") || "50"),
     });
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const SAFE_FIELDS = "id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, is_in_law, birth_order, generation, other_names, place_of_birth, avatar_url, note, birth_name, common_name, saint_name, religion, religious_title, civil_title, career_description, privacy_level, branch_id, marital_status, occupation_detail, company, position, education_level, school_name, hobbies, created_at, updated_at";
     const query = db.from("persons").select(SAFE_FIELDS);
 
@@ -201,7 +201,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Only admin and editor can create persons
-  if (auth.userRole !== "owner" && auth.userRole !== "admin" && auth.userRole !== "editor" && auth.profileRole !== "admin" && auth.profileRole !== "editor") {
+  if (!isFamilyEditor(auth)) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
@@ -251,7 +251,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     const { data: newPerson, error } = await db
       .from("persons")

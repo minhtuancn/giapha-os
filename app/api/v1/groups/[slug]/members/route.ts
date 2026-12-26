@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { tenantScope, isPlatformAdmin } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
+import { getAccountNames } from "@/utils/accountNames";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
@@ -17,7 +19,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {
     const id = (await params).slug;
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: group } = await db.from("groups").select("family_id").eq("id", id).maybeSingle();
     if (!group || !hasFamilyAccess(auth, (group as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
@@ -28,28 +30,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       .eq("group_id", id)
       .execute();
     if (error) return errorResponse(request, "Failed to fetch members", "DB_ERROR", 500);
-    // Resolve real member names via profiles.linked_person_id → persons.full_name.
     const list = members ?? [];
-    const personIds = [...new Set(list
-      .map((m) => ((m as { user?: { linked_person_id?: string } | null }).user?.linked_person_id))
-      .filter(Boolean))] as string[];
-    let nameMap = new Map<string, string>();
-    if (personIds.length > 0) {
-      const { data: persons } = await db
-        .from("persons")
-        .select("id, full_name")
-        .in("id", personIds)
-        .execute();
-      nameMap = new Map((persons ?? []).map((p: { id: string; full_name: string }) => [p.id, p.full_name]));
-    }
-    const enriched = list.map((m) => {
-      const linked = (m as { user?: { linked_person_id?: string } | null }).user?.linked_person_id;
-      return {
-        ...m,
-        display_name: (linked && nameMap.get(linked)) || null,
-        is_me: (m as { user_id?: string }).user_id === auth.userId!,
-      };
-    });
+    const names = await getAccountNames(list.map((m) => (m as { user_id: string }).user_id));
+    const enriched = list.map((m) => ({
+      ...m,
+      display_name: names.get((m as { user_id: string }).user_id) ?? null,
+      is_me: (m as { user_id?: string }).user_id === auth.userId!,
+    }));
     return Response.json({ members: enriched }, { status: 200, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
@@ -62,7 +49,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {
     const id = (await params).slug;
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: group } = await db.from("groups").select("family_id").eq("id", id).maybeSingle();
     if (!group || !hasFamilyAccess(auth, (group as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
@@ -94,10 +81,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const id = (await params).slug; const body = await request.json();
     const userId = (body.user_id || "").toString(); const role = (body.role || "").toString();
     if (!userId || !["admin", "member"].includes(role)) return errorResponse(request, "user_id and valid role required", "VALIDATION_ERROR", 400);
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: mine } = await db.from("group_members").select("role").eq("group_id", id).eq("user_id", auth.userId!).maybeSingle();
     const myRole = (mine as { role?: string } | null)?.role ?? "";
-    if (myRole !== "owner" && myRole !== "admin" && auth.profileRole !== "admin") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+    if (myRole !== "owner" && myRole !== "admin" && !isPlatformAdmin(auth)) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     const { data: target } = await db.from("group_members").select("role").eq("group_id", id).eq("user_id", userId).maybeSingle();
     if (!target || (target as { role?: string }).role === "owner") return errorResponse(request, "Cannot change owner", "FORBIDDEN", 403);
     const { data, error } = await db.from("group_members").update({ role }).eq("group_id", id).eq("user_id", userId).select("*").single();
@@ -112,7 +99,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const id = (await params).slug;
     const userId = request.nextUrl.searchParams.get("user_id") || auth.userId!;
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: membership } = await db
       .from("group_members")
       .select("role")
@@ -121,7 +108,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       .maybeSingle();
     const myRole = (membership as { role?: string } | null)?.role ?? "";
     // Owner can remove anyone; others can only leave themselves.
-    if (userId !== auth.userId! && myRole !== "owner" && myRole !== "admin" && auth.profileRole !== "admin") {
+    if (userId !== auth.userId! && myRole !== "owner" && myRole !== "admin" && !isPlatformAdmin(auth)) {
       return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     }
     const { error } = await db

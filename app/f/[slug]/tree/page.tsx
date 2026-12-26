@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
-import { getProfile, getUser } from "@/utils/auth/queries";
+import { getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import DashboardTreeClient from "./DashboardTreeClient";
 
@@ -19,8 +19,6 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
   const user = await getUser();
   if (!user) redirect("/login");
 
-  const profile = await getProfile(user.id);
-
   const family = await getFamilyBySlug(slug);
   if (!family) redirect("/families");
 
@@ -32,7 +30,7 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
     membership.role === "admin" ||
     membership.role === "editor";
 
-  const db = getDb();
+  const db = getDb(family.id);
 
   // Fetch branches for this family so the tree can color/label per branch
   const { data: branches } = await db
@@ -85,8 +83,6 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
       branches={branches ?? []}
       defaultRootId={defaultRootId}
       canEdit={canEdit}
-      user={user}
-      profile={profile}
       view={typeof view === "string" ? (view as "list" | "tree" | "mindmap" | "bubble") : "mindmap"}
       urlRootId={typeof urlRootId === "string" ? urlRootId : null}
       urlAvatar={typeof urlAvatar === "string" ? urlAvatar : null}

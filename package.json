@@ -1,6 +1,6 @@
 {
   "name": "giapha-os",
-  "version": "2.4.0",
+  "version": "2.10.0",
   "private": true,
   "packageManager": "pnpm@10.31.0",
   "scripts": {
@@ -14,6 +14,7 @@
     "test:coverage": "jest --coverage",
     "test:debug": "node --inspect-brk node_modules/.bin/jest --runInBand",
     "audit:react-doctor": "pnpm dlx react-doctor@0.7.8",
+    "verify": "bash scripts/verify.sh",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
@@ -31,7 +32,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@types/leaflet": "^1.9.21",
     "@types/qrcode": "^1.5.6",
-    "axios": "^1.16.1",
+    "axios": "^1.18.0",
     "bcryptjs": "^3.0.3",
     "d3": "^7.9.0",
     "framer-motion": "^12.35.0",
@@ -42,8 +43,8 @@
     "jszip": "^3.10.1",
     "leaflet": "^1.9.4",
     "lunar-javascript": "^1.7.7",
-    "next": "16.2.6",
-    "next-intl": "^4.8.3",
+    "next": "16.2.11",
+    "next-intl": "^4.9.2",
     "next-swagger-doc": "^0.4.1",
     "papaparse": "^5.5.3",
     "prisma": "^5.22.0",

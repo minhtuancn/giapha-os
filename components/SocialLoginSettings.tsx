@@ -322,6 +322,7 @@ export default function SocialLoginSettings() {
 
                       <button
                         onClick={() => handleToggle(providerId, provider.enabled)}
+                        aria-label={t(`provider.${providerId}.label`)}
                         aria-pressed={provider.enabled}
                         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
                           provider.enabled ? "bg-teal-600" : "bg-stone-300 dark:bg-stone-700"

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-// All tests use global storageState from auth.setup.ts — no browser login needed.
+// The home page of a signed-in user is a dashboard; these are about the public one.
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe('Verify Language Fix', () => {
   test('Switch to English and verify text changes', async ({ page }) => {

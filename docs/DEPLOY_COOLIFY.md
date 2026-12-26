@@ -103,7 +103,7 @@ Trong Coolify → Application → tab **Environment Variables**, thêm từng bi
 | Tên biến | Giá trị | Mô tả |
 |----------|---------|-------|
 | `RESEND_API_KEY` | `re_xxxxxxxxxxxx` | API key từ [resend.com](https://resend.com) |
-| `CRON_SECRET` | chuỗi ngẫu nhiên | Bảo vệ endpoint `/api/notifications/send` |
+| `CRON_SECRET` | chuỗi ngẫu nhiên | Bảo vệ các endpoint `/api/cron/*` |
 
 Tạo `CRON_SECRET` ngẫu nhiên bằng lệnh:
 ```bash
@@ -151,7 +151,7 @@ Nếu bạn muốn nhận email nhắc sinh nhật / giỗ hằng ngày:
 1. Coolify → **Scheduled Tasks** → **Add**
 2. Cấu hình:
    ```
-   Command:  curl -s "https://giapha.example.com/api/notifications/send?token=YOUR_CRON_SECRET"
+   Command:  curl -fsS -H "Authorization: Bearer YOUR_CRON_SECRET" https://giapha.example.com/api/cron/reminders
    Schedule: 0 7 * * *   (chạy lúc 7:00 sáng mỗi ngày)
    ```
 
@@ -161,7 +161,7 @@ Thêm file `vercel.json` vào root:
 ```json
 {
   "crons": [{
-    "path": "/api/notifications/send?token=YOUR_CRON_SECRET",
+    "path": "/api/cron/reminders",
     "schedule": "0 0 * * *"
   }]
 }

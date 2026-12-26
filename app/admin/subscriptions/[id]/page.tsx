@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
 import { getSystemSettings } from "@/lib/settings";
@@ -9,8 +9,7 @@ import { getTranslations } from "next-intl/server";
 
 export default async function SubscriptionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("admin");
-  const profile = await getProfile();
-  if (profile?.role !== "admin") redirect("/dashboard");
+  if (!(await getIsAdmin())) redirect("/dashboard");
   const { id } = await params;
   const db = getDb();
   const { data: sub, error } = await db.from("subscriptions").select("*").eq("id", id).single();

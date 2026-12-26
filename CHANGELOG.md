@@ -7,6 +7,50 @@ Các mục phát hành cũ có thể nhắc Supabase để phản ánh lịch s�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.10.0] - Chưa phát hành
+
+Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đọc [OPERATIONS.md](docs/OPERATIONS.md) trước khi nâng cấp.
+
+### Bảo mật
+- Không còn tin header `x-user-*` từ trình duyệt; API key quản trị yêu cầu super_admin.
+- Mọi API và trang dashboard giới hạn theo dòng họ; mỗi dòng họ có link chia sẻ riêng (link chung cũ hết hiệu lực).
+- Bot Telegram đăng ký mới có mã bí mật cho webhook; bot cũ cần đăng ký lại.
+- Email nhắc giỗ, sinh nhật chỉ gồm sự kiện của dòng họ mình (trước đây gộp mọi dòng họ).
+- Kho ảnh MinIO không phục vụ HTML/SVG như trang web.
+- Giới hạn đăng nhập chỉ đếm lần sai mật khẩu, nên nhiều người dùng chung mạng không bị khóa nhầm.
+
+### Thêm mới
+- `pnpm verify`: chạy mọi kiểm thử trên máy, gồm bộ dò rò rỉ giữa hai dòng họ. Bỏ cấu hình Woodpecker.
+- Người được mời tạo tài khoản và vào gia phả ngay từ link mời, không chờ duyệt.
+- Gửi email lời mời tự động; thông báo đẩy qua Firebase HTTP v1.
+- `backup.sh` và `restore.sh` chạy được với Docker Compose (`--compose`).
+- API thêm, sửa, xóa sự kiện tùy chỉnh.
+- Trình lập dòng họ tạo luôn thủy tổ và lời mời đã nhập.
+- Bản sao lưu JSON có số điện thoại, nghề nghiệp, nơi ở.
+
+### Thay đổi
+- Cấu hình nhắc nhở theo từng dòng họ, do quản trị dòng họ đặt.
+- Bỏ `/api/notifications/send` và `/api/v1/notifications/send`; dùng `/api/cron/reminders`.
+- Container tự chạy migration khi khởi động trên database cũ; Node.js 22.
+- `docs/schema.sql` sinh từ `schema.prisma` và dựng được database mới.
+- Container dừng thay vì xóa cột khi schema lệch (`DB_PUSH_ACCEPT_DATA_LOSS`).
+- Phục hồi JSON chạy trong một giao dịch, chỉ thay dòng họ đang chọn, giữ ảnh của người còn trong file.
+- Địa chỉ dòng họ mới không dấu; địa chỉ cũ có dấu vẫn dùng được.
+
+### Sửa
+- Cài mới không được vì image MinIO đã bị gỡ khỏi Docker Hub.
+- Người cài đặt không vào được `/admin` trên máy chủ mới.
+- Build Docker lỗi khi thiếu `JWT_SECRET`; container luôn báo unhealthy.
+- Sao lưu bỏ sót kho ảnh `gallery`.
+- Tắt nhắc nhở nhưng không có nút lưu.
+- Họ tên, số điện thoại khi đăng ký bị bỏ mất; lỗi đăng nhập hiện tiếng Anh.
+- Không chọn "ghi nhớ đăng nhập": mở tab mới làm mọi tab bị đăng xuất.
+- Biên tập viên không đồng bộ được (`/api/v1/sync` trả lỗi 400).
+- `updated_at` không đổi khi sửa, nên đồng bộ bỏ sót thay đổi.
+- Lập dòng họ, lời mời, tạo người dùng, tùy chọn cá nhân, bảng tin, bản đồ, tử vi, nhắc giỗ.
+- Danh sách thành viên và sự kiện cập nhật ngay sau khi thay đổi.
+- Bố cục di động và trang quản trị, nhãn cho trình đọc màn hình, chuỗi dịch còn thiếu.
+
 ## [2.9.0] - 2026-08-21
 
 ### Thêm mới

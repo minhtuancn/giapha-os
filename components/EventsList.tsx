@@ -16,13 +16,14 @@ import {
   StarFour,
 } from "@phosphor-icons/react";
 import { Solar } from "lunar-javascript";
-import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import CustomEventModal from "./CustomEventModal";
 import { useDashboard } from "./DashboardContext";
 
 interface EventsListProps {
+  /** Reload the events after one is added, edited or deleted. */
+  onChanged: () => void;
   persons: {
     id: string;
     full_name: string;
@@ -135,9 +136,9 @@ function EventCard({
             )}
         </div>
         <div className="flex flex-col gap-1 mt-1">
-          <p className="text-sm text-stone-500 flex items-center gap-1.5 leading-tight">
+          <p className="text-sm text-stone-500 flex flex-wrap items-center gap-1.5 leading-tight">
             <CalendarDots weight="duotone" className="size-3.5 shrink-0" />
-            {eventTypeLabel(event.type)} —{" "}
+            <span className="whitespace-nowrap">{eventTypeLabel(event.type)} —</span>
             <span className="font-medium text-stone-600">
               {event.eventDateLabel}
             </span>
@@ -201,10 +202,10 @@ function EventCard({
 }
 
 export default function EventsList({
+  onChanged,
   persons,
   customEvents = [],
 }: EventsListProps) {
-  const router = useRouter();
   const t = useTranslations("events");
   const locale = useLocale();
   const [filter, setFilter] = useState<
@@ -232,7 +233,7 @@ export default function EventsList({
   };
 
   const handleModalSuccess = () => {
-    router.refresh();
+    onChanged();
   };
 
   const [todayDate] = useState(() => {

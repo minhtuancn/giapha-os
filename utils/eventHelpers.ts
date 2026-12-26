@@ -8,6 +8,8 @@ export type EventType = "birthday" | "death_anniversary" | "custom_event" | "gra
 
 export interface FamilyEvent {
   personId: string | null;
+  /** The custom event this comes from, when it has no person */
+  eventId?: string;
   personName: string;
   type: EventType;
   /** Solar date of the next occurrence */
@@ -392,6 +394,7 @@ export function computeEventsWithLunar(
         const daysUntil = Math.round((next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
         events.push({
           personId: null,
+          eventId: c.id,
           personName: c.name || "Sự kiện",
           type: "custom_event",
           nextOccurrence: next,
@@ -400,7 +403,21 @@ export function computeEventsWithLunar(
           isDeceased: false,
         });
       } catch { /* skip */ }
+      continue;
     }
+    const [year, month, day] = (c.event_date ?? "").split("-").map(Number);
+    if (!year || !month || !day) continue;
+    const next = new Date(year, month - 1, day);
+    events.push({
+      personId: null,
+      eventId: c.id,
+      personName: c.name || "Sự kiện",
+      type: "custom_event",
+      nextOccurrence: next,
+      daysUntil: Math.round((next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)),
+      eventDateLabel: `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}`,
+      isDeceased: false,
+    });
   }
   return events;
 }

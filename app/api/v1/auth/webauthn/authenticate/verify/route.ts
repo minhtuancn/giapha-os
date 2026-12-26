@@ -15,8 +15,7 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers.get("x-family-id") || undefined;
-  const db = getDb(familyId);
+  const db = getDb();
 
   try {
     const body = await request.json();

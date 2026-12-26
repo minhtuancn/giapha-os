@@ -34,14 +34,9 @@ jest.mock("@/lib/db", () => ({
   getDb: () => mockDb,
 }));
 
-import { middleware as proxy, roleRedirect, verifyLocalToken } from "@/middleware";
+import { proxy, roleRedirect, verifyLocalToken } from "@/proxy";
 
 const ADMIN_ROUTES = ["/dashboard/users", "/dashboard/settings/bots"];
-const EDITOR_ROUTES = [
-  "/dashboard/settings",
-  "/dashboard/members",
-  "/dashboard/events",
-];
 
 // Helper to make a NextRequest-like object
 function makeRequest(
@@ -143,13 +138,13 @@ describe("roleRedirect", () => {
     expect(res).toBeNull();
   });
 
-  test("editor route blocks member", () => {
+  test("family owners with the platform role member reach settings", () => {
     const res = roleRedirect(
       "/dashboard/settings",
       "member",
       "http://localhost"
     );
-    expect(res).not.toBeNull();
+    expect(res).toBeNull();
   });
 
   test("editor route allows editor", () => {
@@ -211,6 +206,16 @@ describe("proxy() protected routes redirect when missing token", () => {
     const res = await proxy(makeRequest("/dashboard"));
     // NextResponse.redirect returns 307/302/308 depending on config
     expect([302, 303, 307, 308]).toContain(res.status);
+    expect(res.headers.get("location")).toContain("/login");
+  });
+
+  test("?family= does not make a protected page public", async () => {
+    const res = await proxy(makeRequest("/dashboard/members?family=gia-pha"));
+    expect(res.headers.get("location")).toContain("/login");
+  });
+
+  test("/p being public does not cover other paths starting with p", async () => {
+    const res = await proxy(makeRequest("/persons"));
     expect(res.headers.get("location")).toContain("/login");
   });
 });

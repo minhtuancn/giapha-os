@@ -37,18 +37,21 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
+    setNotice(null);
     try {
-      const token = await createInvitation(form);
-      if (token) {
+      const created = await createInvitation(form);
+      if (created) {
+        if (created.emailed) setNotice(t("emailed", { email: form.email }));
         setInvitations((prev) => [
           {
-            id: crypto.randomUUID(),
-            token,
+            id: created.id,
+            token: created.token,
             branch_id: form.branch_id,
             invited_by: null,
             role: form.role,
@@ -105,6 +108,12 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       </div>
 
       {/* Create form */}
+      {notice && (
+        <p role="status" className="text-sm text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-100">
+          {notice}
+        </p>
+      )}
+
       {showForm && (
         <form
           onSubmit={handleCreate}

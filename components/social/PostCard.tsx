@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ThumbsUp, Heart, Smiley, SmileyNervous, HandsPraying, ChatCircleDots, ShareNetwork, Check, Flag } from "@phosphor-icons/react";
@@ -44,6 +45,13 @@ const REACTIONS = [
  */
 export default function PostCard({ post, familyName, onChanged }: PostCardProps) {
   const t = useTranslations("social");
+  // The feed mixes families; act in the one the post belongs to.
+  const familyId = post.family_id;
+  const postFetch = useCallback((url: string, init: RequestInit) => {
+    const headers = new Headers(init.headers);
+    headers.set("x-family-id", familyId);
+    return customFetch(url, { ...init, headers });
+  }, [familyId]);
   const [reactions, setReactions] = useState<Record<string, number>>({});
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [comments, setComments] = useState<PostComment[]>([]);
@@ -54,13 +62,13 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
 
   const loadComments = useCallback(() => {
     const id = window.setTimeout(() => {
-      void fetch(`/api/v1/posts/${encodeURIComponent(post.id)}/comments`, { credentials: "include" })
+      void postFetch(`/api/v1/posts/${encodeURIComponent(post.id)}/comments`, { credentials: "include" })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => { if (data) setComments((data as { comments: PostComment[] }).comments ?? []); })
         .catch(() => undefined);
     }, 0);
     return () => window.clearTimeout(id);
-  }, [post.id]);
+  }, [post.id, postFetch]);
 
   useEffect(() => {
     return loadComments();
@@ -68,7 +76,7 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
 
   const toggleReaction = async (type: string) => {
     try {
-      const res = await fetch(`/api/v1/posts/${encodeURIComponent(post.id)}/reactions`, {
+      const res = await postFetch(`/api/v1/posts/${encodeURIComponent(post.id)}/reactions`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -97,7 +105,7 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
   const addComment = async () => {
     if (!commentText.trim()) return;
     try {
-      const res = await fetch(`/api/v1/posts/${encodeURIComponent(post.id)}/comments`, {
+      const res = await postFetch(`/api/v1/posts/${encodeURIComponent(post.id)}/comments`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -179,7 +187,7 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
           onClick={async () => {
             const reason = window.prompt(t("reportPrompt"));
             if (!reason || !reason.trim()) return;
-            await fetch(`/api/v1/posts/${encodeURIComponent(post.id)}/report`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: reason.trim() }) });
+            await postFetch(`/api/v1/posts/${encodeURIComponent(post.id)}/report`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: reason.trim() }) });
           }}
           className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/30 transition-colors"
           aria-label={t("reportPost")}

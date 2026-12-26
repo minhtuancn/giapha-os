@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin, isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { logger } from "@/lib/logger";
@@ -16,7 +17,6 @@ export async function OPTIONS(request: NextRequest) {
  * full_name and avatar_url are derived from linked_person → persons, or null.
  */
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(
@@ -26,12 +26,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // 1. Fetch profile (only columns that exist in Prisma Profile model)
     const { data: profile, error: profileError } = await db
       .from("profiles")
-      .select("id, role, is_active, account_status, phone_number, linked_person_id, onboarding_completed, created_at, updated_at")
+      .select("id, full_name, role, is_active, account_status, phone_number, linked_person_id, onboarding_completed, created_at, updated_at")
       .eq("id", auth.userId)
       .single();
 
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
       .single();
 
     // 3. Derive full_name + avatar from linked_person (if any)
-    let full_name: string | null = null;
+    let full_name: string | null = profile.full_name ?? null;
     let avatar_url: string | null = null;
     if (profile.linked_person_id) {
       const { data: person } = await db
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
         .eq("id", profile.linked_person_id)
         .single();
       if (person) {
-        full_name = person.full_name ?? null;
+        full_name = person.full_name ?? full_name;
         avatar_url = person.avatar_url ?? null;
       }
     }
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
     // 4. Fetch family memberships
     const { data: memberships } = await db
       .from("family_members")
-      .select("family_id, role, joined_at")
+      .select("family_id, role, created_at")
       .eq("user_id", auth.userId)
       .execute();
 
@@ -81,11 +81,14 @@ export async function GET(request: NextRequest) {
           is_active: profile.is_active,
           account_status: profile.account_status,
           avatar_url,
+          linked_person_id: profile.linked_person_id ?? null,
           phone: profile.phone_number ?? null,
           created_at: profile.created_at,
           updated_at: profile.updated_at,
         },
         families: memberships || [],
+        // Rights in the active family; `user.role` is the platform role.
+        permissions: { canEdit: isFamilyEditor(auth), isAdmin: isFamilyAdmin(auth) },
       },
       { status: 200, headers: getCorsHeaders(request, "GET, OPTIONS") }
     );

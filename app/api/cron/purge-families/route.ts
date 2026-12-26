@@ -1,13 +1,6 @@
 import { getDb } from "@/lib/db";
 import { NextRequest, NextResponse } from 'next/server'
-import {} from '@/lib/db'
-
-function isAuthorized(req: NextRequest): boolean {
-  const cronSecret = process.env.CRON_SECRET
-  if (!cronSecret) return false // always require secret
-  const auth = req.headers.get('authorization')
-  return auth === `Bearer ${cronSecret}`
-}
+import { isCronRequest } from '@/lib/auth/cron'
 
 /**
  * GET /api/cron/purge-families
@@ -15,7 +8,7 @@ function isAuthorized(req: NextRequest): boolean {
  * Triggered by Vercel Cron (daily). Requires CRON_SECRET bearer token.
  */
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!isCronRequest(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

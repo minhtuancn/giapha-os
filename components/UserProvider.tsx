@@ -4,6 +4,14 @@ import { Profile } from "@/types";
 import { useJWT } from "@/hooks/useJWT";
 import { createContext, useContext, ReactNode, useEffect, useState } from "react";
 
+export interface FamilyPermissions {
+  canView: boolean;
+  canEdit: boolean;
+  isAdmin: boolean;
+}
+
+const NO_FAMILY: FamilyPermissions = { canView: false, canEdit: false, isAdmin: false };
+
 interface UserState {
   user: {
     id: string;
@@ -13,6 +21,8 @@ interface UserState {
   isAdmin: boolean;
   isSuperAdmin: boolean;
   isEditor: boolean;
+  /** Rights in the family being viewed; the flags above are platform roles. */
+  family: FamilyPermissions;
   logout: () => Promise<void>;
   isLoading: boolean;
 }
@@ -23,10 +33,12 @@ export function UserProvider({
   children,
   user,
   profile,
+  family = NO_FAMILY,
 }: {
   children: ReactNode;
   user: any; // Accept user shape from server auth bootstrap
   profile: Profile | null;
+  family?: FamilyPermissions;
 }) {
   const { logout: jwtLogout, hasValidToken, isLoading: jwtLoading } = useJWT();
   const [validatedUser, setValidatedUser] = useState<UserState["user"]>(user ? {
@@ -75,7 +87,8 @@ export function UserProvider({
         profile: validatedProfile, 
         isAdmin,
         isSuperAdmin,
-        isEditor, 
+        isEditor,
+        family: validatedUser ? family : NO_FAMILY,
         logout,
         isLoading,
       }}

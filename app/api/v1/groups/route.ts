@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { tenantScope, isPlatformAdmin } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -20,14 +21,14 @@ export async function GET(request: NextRequest) {
     return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
   }
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data: groups, error } = await db
       .from("groups")
       .select("*, member_count:group_members(count)")
       .order("created_at", { ascending: false })
       .execute();
     if (error) return errorResponse(request, "Failed to fetch groups", "DB_ERROR", 500);
-    return Response.json({ groups: groups || [] }, { status: 200, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
+    return Response.json({ groups: (groups || []).map((group) => ({ ...group, member_count: group.member_count?.[0]?.count ?? 0 }))  }, { status: 200, headers: getCorsHeaders(request, "GET, POST, PATCH, DELETE, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }
@@ -75,7 +76,7 @@ export async function PATCH(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return errorResponse(request, "id required", "VALIDATION_ERROR", 400);
   try {
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: group } = await db.from("groups").select("family_id").eq("id", id).maybeSingle();
     if (!group || !hasFamilyAccess(auth, (group as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
@@ -88,7 +89,7 @@ export async function PATCH(request: NextRequest) {
       .eq("user_id", auth.userId!)
       .maybeSingle();
     const role = (membership as { role?: string } | null)?.role ?? "member";
-    if (role !== "owner" && role !== "admin" && auth.profileRole !== "admin") {
+    if (role !== "owner" && role !== "admin" && !isPlatformAdmin(auth)) {
       return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     }
     const body = await request.json();
@@ -112,7 +113,7 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return errorResponse(request, "id required", "VALIDATION_ERROR", 400);
   try {
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: membership } = await db
       .from("group_members")
       .select("role")
@@ -120,7 +121,7 @@ export async function DELETE(request: NextRequest) {
       .eq("user_id", auth.userId!)
       .maybeSingle();
     const role = (membership as { role?: string } | null)?.role ?? "member";
-    if (role !== "owner" && auth.profileRole !== "admin") {
+    if (role !== "owner" && !isPlatformAdmin(auth)) {
       return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     }
     const { error } = await db.from("groups").delete().eq("id", id).execute();

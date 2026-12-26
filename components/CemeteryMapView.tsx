@@ -9,12 +9,9 @@ import { useTranslations } from "next-intl";
 
 // Fix Leaflet default marker icons
 L.Icon.Default.mergeOptions({
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  iconUrl: require("leaflet/dist/images/marker-icon.png"),
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  iconRetinaUrl: require("leaflet/dist/images/marker-icon-2x.png"),
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  shadowUrl: require("leaflet/dist/images/marker-shadow.png"),
+  iconUrl: "/leaflet/marker-icon.png",
+  iconRetinaUrl: "/leaflet/marker-icon-2x.png",
+  shadowUrl: "/leaflet/marker-shadow.png",
 });
 
 // Color-coded circle markers by grave status
@@ -66,7 +63,7 @@ export default function CemeteryMapView({ graves }: CemeteryMapViewProps) {
     : [21.0285, 105.8542]; // Hanoi default
 
   return (
-    <div className="relative z-0 overflow-hidden rounded-xl"><MapContainer
+    <div className="relative z-0 h-full overflow-hidden rounded-xl"><MapContainer
       center={center}
       zoom={13}
       style={{ height: "100%", width: "100%", borderRadius: "12px" }}

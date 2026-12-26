@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { isPlatformAdmin } from "@/utils/api/permissions";
 
 export async function POST(request: NextRequest) {
   const cors = getCorsHeaders(request, "POST, OPTIONS");
@@ -9,7 +10,7 @@ export async function POST(request: NextRequest) {
   if (!auth.valid) {
     return Response.json({ error: auth.error ?? "Unauthorized" }, { status: 401, headers: cors });
   }
-  if (auth.profileRole !== "admin" && auth.profileRole !== "super_admin" && auth.profileRole !== "super_admin") {
+  if (!isPlatformAdmin(auth)) {
     return Response.json({ error: "Forbidden" }, { status: 403, headers: cors });
   }
 

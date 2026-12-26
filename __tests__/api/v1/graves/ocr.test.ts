@@ -105,7 +105,7 @@ describe("POST /api/v1/graves/ocr", () => {
     expect((await POST(fileRequest(imageFile, "photo-1") as never)).status).toBe(400);
   });
 
-  it("returns 404 when a saved photo, grave, person, or family association is missing", async () => {
+  it("returns 404 when the saved photo or its grave is not visible to the family", async () => {
     const db = createSequentialDb([{ data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } }, { data: null }]);
     mockGetDb.mockReturnValue(db as never);
 
@@ -116,12 +116,10 @@ describe("POST /api/v1/graves/ocr", () => {
     expect(download).not.toHaveBeenCalled();
   });
 
-  it("reads an authorized saved image through the grave person's branch family and returns its normalized draft", async () => {
+  it("reads an authorized saved image through the family-scoped database and returns its normalized draft", async () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-1" } },
+      { data: { id: "grave-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -131,20 +129,17 @@ describe("POST /api/v1/graves/ocr", () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ rawText: "Nguyễn Văn An", confidence: 0.92, suggested: { fullName: "Nguyễn Văn An" } });
-    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_photos", "grave_records", "persons", "branches"]);
+    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_photos", "grave_records"]);
     expect(db.chains[0].eq).toHaveBeenCalledWith("id", "photo-1");
     expect(db.chains[1].eq).toHaveBeenCalledWith("id", "grave-1");
-    expect(db.chains[2].eq).toHaveBeenCalledWith("id", "person-1");
-    expect(db.chains[3].eq).toHaveBeenCalledWith("id", "branch-1");
+    expect(mockGetDb).toHaveBeenCalledWith("family-1");
     expect(download).toHaveBeenCalledWith("grave-photos", "grave/photo.jpg", { maxBytes: 10 * 1024 * 1024 });
   });
 
   it("accepts a local saved JPEG when storage metadata is absent", async () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-1" } },
+      { data: { id: "grave-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]);
@@ -157,9 +152,7 @@ describe("POST /api/v1/graves/ocr", () => {
   it("rejects a saved object without image metadata or image magic bytes", async () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-1" } },
+      { data: { id: "grave-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
     const text = new TextEncoder().encode("not an image");
@@ -172,9 +165,7 @@ describe("POST /api/v1/graves/ocr", () => {
   it("rejects saved images with invalid MIME or an oversized content length before reading", async () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-1" } },
+      { data: { id: "grave-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
     download.mockResolvedValue({ contentType: "text/plain", contentLength: 10, body: new ReadableStream() });
@@ -185,9 +176,7 @@ describe("POST /api/v1/graves/ocr", () => {
   it("returns 400 when local storage rejects an oversized saved photo before buffering", async () => {
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-1" } },
+      { data: { id: "grave-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
     const error = Object.assign(new Error("Storage object exceeds maximum size"), { code: "STORAGE_OBJECT_TOO_LARGE" });
@@ -204,9 +193,7 @@ describe("POST /api/v1/graves/ocr", () => {
     download.mockRejectedValue(new Error("storage unavailable"));
     const db = createSequentialDb([
       { data: { storage_path: "grave/photo.jpg", grave_id: "grave-1" } },
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-1" } },
+      { data: { id: "grave-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
     const response = await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never);

@@ -35,7 +35,7 @@ export default function LaBanSVG() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <svg width={SVG_SIZE} height={SVG_SIZE} viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`} className="drop-shadow-lg">
+      <svg width={SVG_SIZE} height={SVG_SIZE} viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`} className="h-auto max-w-full drop-shadow-lg">
         <defs>
           <radialGradient id="compassGrad">
             <stop offset="0%" stopColor="#FFF8E7" />

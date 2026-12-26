@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
@@ -17,7 +18,6 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const ip = getClientIp(request);
   const rateLimit = rateLimitMiddleware(`stories:${ip}`);
   if (!rateLimit.allowed) {
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
       return errorResponse(request, "Missing person_id", "BAD_REQUEST", 400);
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Tenant isolation: the person must belong to a family the caller can read.
     const { data: person } = await db
@@ -79,7 +79,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const ip = getClientIp(request);
   const rateLimit = rateLimitMiddleware(`stories:post:${ip}`);
   if (!rateLimit.allowed) {
@@ -99,7 +98,7 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "person_id and content are required", "BAD_REQUEST", 400);
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Tenant isolation: only members of the person's family may post stories.
     const { data: person } = await db

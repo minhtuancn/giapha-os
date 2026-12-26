@@ -64,9 +64,6 @@ describe("POST /api/v1/photos/batch-upload", () => {
       if (table === "persons") {
         return { select: () => ({ in: (column: string, personIds: string[]) => ({ execute: () => ({ data: personIds.map((id) => ({ id, branch_id: "branch-1" })), error: null }) }) }) };
       }
-      if (table === "branches") {
-        return { select: () => ({ in: () => ({ eq: () => ({ execute: () => ({ data: [{ id: "branch-1" }], error: null }) }) }) }) };
-      }
       return mockDb._chain;
     });
     mockGetDb.mockReturnValue(mockDb as any);
@@ -116,14 +113,9 @@ describe("POST /api/v1/photos/batch-upload", () => {
 
   it("rejects photo uploads for persons outside the active family", async () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "u1", userRole: "editor", familyId: "family-1" });
-    (mockDb.from as jest.Mock).mockImplementation((table: string) => {
-      if (table === "persons") {
-        return { select: () => ({ in: () => ({ execute: () => ({ data: [{ id: "p1", branch_id: "foreign-branch" }], error: null }) }) }) };
-      }
-      if (table === "branches") {
-        return { select: () => ({ in: () => ({ eq: () => ({ execute: () => ({ data: [], error: null }) }) }) }) };
-      }
-      return mockDb._chain;
+    // The family-scoped client does not see the other family's person.
+    (mockDb.from as jest.Mock).mockReturnValue({
+      select: () => ({ in: () => ({ execute: () => ({ data: [], error: null }) }) }),
     });
 
     const req = makeFormRequest(
@@ -133,6 +125,7 @@ describe("POST /api/v1/photos/batch-upload", () => {
     const res = await POST(req as any);
 
     expect(res.status).toBe(404);
+    expect(mockGetDb).toHaveBeenCalledWith("family-1");
     expect(mockUpload).not.toHaveBeenCalled();
   });
 

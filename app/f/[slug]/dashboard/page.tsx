@@ -61,7 +61,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
   if (!membership) redirect("/families");
 
   // Parallel fetch: family members and custom events
-  const db = getDb();
+  const db = getDb(family.id);
   const [personsRes, customEventsRes, relationshipsRes] = await Promise.all([
     db
       .from("persons")
@@ -73,11 +73,10 @@ export default async function FamilyDashboardPage({ params }: Props) {
     db
       .from("custom_events")
       .select("id, name, content, event_date, location, created_by")
-      .eq("family_id", family.id)
       .execute(),
     db
       .from("relationships")
-      .select("id, from_person_id, to_person_id, relationship_type")
+      .select("id, person_a, person_b, type")
       .eq("family_id", family.id)
       .execute(),
   ]);
@@ -99,11 +98,13 @@ export default async function FamilyDashboardPage({ params }: Props) {
   // members have no explicit generation field assigned.
   const generationsCount = (() => {
     if (declaredGenerations > 0) return declaredGenerations;
+    const isParentLink = (rel: { type: string }) =>
+      ["biological_child", "adopted_child", "parent_child"].includes(rel.type);
     const childrenOf = new Map<string, string[]>();
     for (const rel of relationships) {
-      if (rel.relationship_type === "biological_child" && rel.from_person_id && rel.to_person_id) {
-        const parent = rel.from_person_id;
-        const child = rel.to_person_id;
+      if (isParentLink(rel)) {
+        const parent = rel.person_a;
+        const child = rel.person_b;
         if (!childrenOf.has(parent)) childrenOf.set(parent, []);
         childrenOf.get(parent)!.push(child);
       }
@@ -113,7 +114,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
     const roots = persons.filter((p) => {
       // a root has no parent edge pointing to it
       const hasParent = relationships.some(
-        (r) => r.relationship_type === "biological_child" && r.to_person_id === p.id,
+        (r) => isParentLink(r) && r.person_b === p.id,
       );
       return !hasParent;
     });

@@ -26,9 +26,9 @@ test.describe('D. Backend API Tests', () => {
     const body = await resp.json();
     expect(body.access_token).toBeTruthy();
     expect(body.refresh_token).toBeTruthy();
-    expect(body.user_role).toBe('admin');
+    expect(body.user_role).toBe('member');
     expect(body.token_type).toBe('Bearer');
-    console.log('D1: Login OK - admin role, tokens received');
+    console.log('D1: Login OK - tokens received');
   });
 
   test('D2. Auth - Refresh token', async ({ request }) => {
@@ -71,7 +71,7 @@ test.describe('D. Backend API Tests', () => {
     const resp = await request.get(`/api/v1/me`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
-    expect(body.profile.role).toBe('admin');
+    expect(body.profile.role).toBe('member');
     expect(body.profile.is_active).toBe(true);
     console.log(`D5: /me OK - role=${body.profile.role}`);
   });

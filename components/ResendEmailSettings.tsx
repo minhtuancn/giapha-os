@@ -8,13 +8,12 @@ import { customFetch } from "@/utils/api/fetch";
 
 interface Props {
   initialApiKey: string | null;
-  initialNotificationEmail: string | null;
 }
 
-export default function ResendEmailSettings({ initialApiKey, initialNotificationEmail }: Props) {
+export default function ResendEmailSettings({ initialApiKey }: Props) {
   const t = useTranslations("admin");
   const [apiKey, setApiKey] = useState(initialApiKey ?? "");
-  const [email, setEmail] = useState(initialNotificationEmail ?? "");
+  const [email, setEmail] = useState("");
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -28,7 +27,7 @@ export default function ResendEmailSettings({ initialApiKey, initialNotification
   const handleSave = async () => {
     setSaving(true);
     try {
-      await saveResendEmailSettings(apiKey.trim(), email.trim());
+      await saveResendEmailSettings(apiKey.trim());
       showMsg("success", t("resend.saveSuccess"));
     } catch (err) {
       showMsg("error", err instanceof Error ? err.message : t("resend.saveError"));

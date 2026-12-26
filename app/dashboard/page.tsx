@@ -18,7 +18,6 @@ import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
 import DailyFortuneCard from "@/components/DailyFortuneCard";
 import NewsFeed from "@/components/social/NewsFeed";
 import PlanBanner from "@/components/PlanBanner";
-import WeatherCard from "@/components/WeatherCard";
 import { getPlanTier } from "@/lib/plan";
 import FamilyFeed, {
   FeedEvent,
@@ -45,14 +44,15 @@ export default async function PersonalHomePage() {
 
   const db = getDb();
 
-  const families = await getUserFamilies(user.id);
-
-  // User's default family preference
-  const { data: prefs } = await db
-    .from("user_preferences")
-    .select("default_family_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const [families, prefsResult] = await Promise.all([
+    getUserFamilies(user.id),
+    db
+      .from("user_preferences")
+      .select("default_family_id")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+  ]);
+  const { data: prefs } = prefsResult;
   const defaultFamilyId =
     (prefs as { default_family_id?: string | null } | null)?.default_family_id ?? null;
 
@@ -84,22 +84,14 @@ export default async function PersonalHomePage() {
   let todayLabel = "";
   let todayLunarLabel = "";
 
-      // Plan banner for default family
-    let planTier = "free";
-    let planMemberCount = 0;
-    let planMemberMax = 50;
-    if (defaultFamily) {
-      planTier = await getPlanTier(defaultFamily.id);
-      const { count } = await db
-        .from("persons")
-        .select("id", { count: "exact", head: true })
-        .eq("family_id", defaultFamily.id)
-        .execute();
-      planMemberCount = count ?? 0;
-      planMemberMax = planTier === "pro" ? Infinity : 50;
-    }
+  const defaultSummary = defaultFamily
+    ? counts.find(({ familyId }) => familyId === defaultFamily.id)
+    : null;
+  const planTier = defaultSummary?.planTier ?? "free";
+  const planMemberCount = defaultSummary?.count ?? 0;
+  const planMemberMax = planTier === "pro" ? Infinity : 50;
 
-    if (defaultFamily) {
+  if (defaultFamily) {
     const [personsRes, customEventsRes, photosRes, gravesRes] =
       await Promise.all([
         db
@@ -109,15 +101,15 @@ export default async function PersonalHomePage() {
           )
           .eq("family_id", defaultFamily.id)
           .execute(),
-        db
+        getDb(defaultFamily.id)
           .from("custom_events")
           .select("id, name, content, event_date, location, created_by")
-          .eq("family_id", defaultFamily.id)
           .execute(),
-        db
+        getDb(defaultFamily.id)
           .from("person_photos")
           .select("id, person_id, storage_path, caption, created_at")
           .order("created_at", { ascending: false })
+          .limit(6)
           .execute(),
         db
           .from("grave_records")
@@ -222,17 +214,13 @@ export default async function PersonalHomePage() {
           </Link>
         </div>
 
-        {/* Lịch âm dương + ngày tốt xấu + liên kết nhanh */}
         <DailyFortuneCard
-          favLinks={families.slice(0, 9).map((f: any) => ({
+          favLinks={families.slice(0, 6).map((f: any) => ({
             label: f.name,
             href: `/f/${f.slug}/tree`,
-            icon: '🌳',
+            icon: "🌳",
           }))}
         />
-
-        {/* Thời tiết — location from profile setting with Hanoi fallback */}
-        <WeatherCard lat={21.0285} lon={105.8542} locationLabel="Hà Nội" />
 
         {/* Plan Upgrade Banner for default family */}
         {defaultFamily && planTier === "free" && (

@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { isMissingRowError } from "@/lib/db/types";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
@@ -19,12 +21,11 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -32,7 +33,7 @@ export async function GET(
   try {
     const { id } = await params;
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     const { data: details, error } = await db
       .from("person_details_private")
@@ -61,12 +62,11 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -85,7 +85,7 @@ export async function PATCH(
       if (key in body) filteredBody[key] = body[key];
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Upsert person_details_private (insert if not exists, update if exists)
     const { data: result, error } = await db
@@ -100,6 +100,9 @@ export async function PATCH(
       .select()
       .single();
 
+    if (isMissingRowError(error)) {
+      return errorResponse(request, "Person not found", "NOT_FOUND", 404);
+    }
     if (error) {
       console.error("DB error:", error);
       return errorResponse(request, "Failed to update details", "DB_ERROR", 500);

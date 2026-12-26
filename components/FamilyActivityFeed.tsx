@@ -1,5 +1,6 @@
 "use client";
 
+import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Icon, UserPlus, Camera, MapPin, GitCommit, Flag, Note } from "@phosphor-icons/react";
@@ -51,7 +52,7 @@ export default function FamilyActivityFeed({ familyIds, familyNames }: FamilyAct
       const all: Array<FeedActivity & { familyName?: string }> = [];
       for (const familyId of familyIds) {
         try {
-          const res = await fetch(`/api/v1/activity-feed?limit=10`, {
+          const res = await customFetch(`/api/v1/activity-feed?limit=10`, {
             credentials: "include",
             headers: { "x-family-id": familyId },
           });

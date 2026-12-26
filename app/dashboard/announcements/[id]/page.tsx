@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getAccountNames } from "@/utils/accountNames";
+import { getIsAdmin, getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
   DetailHeader,
@@ -40,17 +41,9 @@ export default async function AnnouncementDetailPage({
   }
 
   // Get creator name
-  let creatorName = null;
-  if (announcement.created_by) {
-    const { data: creator } = await db
-      .from("profiles")
-      .select("full_name")
-      .eq("id", announcement.created_by)
-      .maybeSingle();
-    if (creator) {
-      creatorName = creator.full_name;
-    }
-  }
+  const creatorName = announcement.created_by
+    ? (await getAccountNames([announcement.created_by])).get(announcement.created_by)
+    : null;
 
   const isExpired = announcement.expires_at && new Date(announcement.expires_at) < new Date();
 
@@ -65,10 +58,10 @@ export default async function AnnouncementDetailPage({
     ? formatDateSync(announcement.expires_at, settings)
     : null;
 
-  const canEdit = profile.role === "admin";
+  const canEdit = await getIsAdmin();
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

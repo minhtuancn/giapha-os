@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
@@ -25,7 +25,7 @@ export default async function FamilyEventDetailPage({
   }
 
   const { id } = await params;
-  const db = getDb();
+  const db = await getScopedDb();
 
   const { data: event, error } = await db
     .from("family_events")
@@ -82,10 +82,10 @@ export default async function FamilyEventDetailPage({
   const formattedCreatedAt = formatDateSync(event.created_at, settings);
   const formattedUpdatedAt = formatDateSync(event.updated_at, settings);
 
-  const canEdit = profile.role === "admin" || profile.role === "editor";
+  const { canEdit } = await getFamilyPermissions(event.family_id);
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
@@ -100,9 +100,7 @@ export default async function FamilyEventDetailPage({
                 ? t("types.reunion")
                 : event.event_type === "ceremony"
                   ? t("types.ceremony")
-                  : event.event_type === "other"
-                    ? t("types.other")
-                    : event.event_type}
+                  : t("types.other")}
         canEdit={canEdit}
         editHref={`/dashboard/family-events`}
         backHref="/dashboard/family-events"

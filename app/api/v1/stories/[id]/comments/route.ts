@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -19,7 +20,6 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -27,7 +27,7 @@ export async function GET(
 
   try {
     const { id } = await params;
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     
     const { data: comments, error } = await db
       .from("story_comments")
@@ -49,7 +49,6 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -64,7 +63,7 @@ export async function POST(
       return errorResponse(request, "content is required", "BAD_REQUEST", 400);
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     
     // Check if story exists
     const { data: story, error: storyError } = await db

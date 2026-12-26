@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 // All tests use global storageState from auth.setup.ts — no browser login needed.
 
 test.describe('A. Ngôn ngữ / i18n', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
   test('A1. Chuyển sang English', async ({ page }) => {
     // Home page has PublicHeader with LanguageSwitcher
     await page.goto('/');
@@ -268,13 +269,13 @@ test.describe('C. Chi tiết tính năng', () => {
   });
 
   test('C9. PWA manifest check', async ({ page }) => {
-    const resp = await page.goto('/manifest.json');
+    const resp = await page.goto('/manifest.webmanifest');
     const manifest = await resp?.json();
     console.log(`PWA name: ${manifest?.name}`);
     console.log(`PWA display: ${manifest?.display}`);
     console.log(`PWA start: ${manifest?.start_url}`);
     console.log(`PWA icons: ${manifest?.icons?.length}`);
-    expect(manifest?.name).toBe('Gia Phả OS');
+    expect(manifest?.name).toBe('Gia Tộc Số');
     expect(manifest?.display).toBe('standalone');
   });
 });

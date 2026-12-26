@@ -1,5 +1,7 @@
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
+import { getPublicShare } from "@/lib/family/public-share";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { NextRequest, NextResponse } from "next/server";
 import { registerPdfFonts, setBodyFont, setBoldFont, setMonoFont } from "@/lib/export/pdfFonts";
@@ -95,14 +97,14 @@ export async function GET(req: NextRequest) {
     const orientation = (sp.get("orientation") || "portrait") as "portrait" | "landscape";
     const familyName = sp.get("familyName") || "";
 
-    const db = getDb(familyId);
-    const [familiesRes, personsRes, relsRes, tokenRes] = await Promise.all([
+    const db = getDb(tenantScope(auth));
+    const [familiesRes, personsRes, relsRes, share] = await Promise.all([
       familyId
         ? db.from("families").select("name, description").eq("id", familyId).execute()
         : Promise.resolve({ data: null } as any),
       db.from("persons").select("*").execute(),
       db.from("relationships").select("*").execute(),
-      db.from("family_settings").select("setting_value").eq("setting_key", "public_share_token").maybeSingle(),
+      familyId ? getPublicShare(familyId) : null,
     ]);
 
     if (personsRes.error || relsRes.error) {
@@ -201,7 +203,7 @@ export async function GET(req: NextRequest) {
     const lines = renderTreeText(tree);
 
     // QR public link
-    const shareToken = (tokenRes?.data as { setting_value?: string } | null)?.setting_value || "";
+    const shareToken = share?.enabled ? share.token : null;
     const origin = req.nextUrl.origin;
     const publicUrl = shareToken
       ? `${origin}/public/${shareToken}/tree${branchId ? `?branchId=${branchId}` : ""}`

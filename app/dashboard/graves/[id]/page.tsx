@@ -72,7 +72,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
     <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <DetailBreadcrumb items={[{ label: tNav("graves"), href: "/dashboard/graves" }, { label: grave.name }]} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <TombPreview
           className="h-80 sm:h-96 lg:h-auto lg:min-h-[28rem]"
           tomb={{
@@ -103,7 +103,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
             <blockquote className="mt-4 border-l-2 border-teal-600 pl-4 font-serif italic text-stone-600 dark:text-stone-300">{grave.inscription}</blockquote>
           )}
 
-          <dl className="mt-5 grid flex-1 content-start gap-4 sm:grid-cols-2">
+          <dl className="mt-5 grid grid-cols-1 flex-1 content-start gap-4 sm:grid-cols-2">
             {!grave.prepared && (
               <Fact icon={<CalendarHeart weight="duotone" className={iconClass} />} label={t("anniversary")}>
                 {grave.anniversary

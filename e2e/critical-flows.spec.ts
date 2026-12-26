@@ -73,6 +73,16 @@ test("a new owner creates a family with a founder and invites relatives", async 
   await expect(page.getByText(`Họ Đỗ ${stamp}`).first()).toBeVisible();
 });
 
+test("the first request after signing in names a family", async ({ page }) => {
+  await signIn(page, "admin@example.com");
+  await page.goto("about:blank");
+  await page.context().clearCookies({ name: "current_family_id" });
+  await page.addInitScript(() => localStorage.removeItem("current_family_id"));
+  const request = page.waitForRequest(/\/api\/v1\/persons/);
+  await page.goto("/dashboard/stats");
+  expect(await (await request).headerValue("x-family-id")).toBeTruthy();
+});
+
 test("an administrator downloads a backup of the family", async ({ page }) => {
   await signIn(page, "admin@example.com");
   await page.goto("/dashboard/data?family=gia-pha-nguyen");

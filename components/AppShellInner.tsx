@@ -5,7 +5,8 @@ import TopNav from "./TopNav";
 import DesktopSidebar from "./DesktopSidebar";
 import BottomNav from "./BottomNav";
 import SectionTabs from "./SectionTabs";
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
+import { selectFamily } from "@/utils/family/selection";
 
 interface AppShellInnerProps {
   user: any;
@@ -15,6 +16,12 @@ interface AppShellInnerProps {
 
 export default function AppShellInner({ user, activeFamilyId, children }: AppShellInnerProps) {
   const pathname = usePathname();
+  // API calls name the family this page shows. A layout effect runs before the
+  // effects of the page, so even its first request does.
+  useLayoutEffect(() => {
+    if (activeFamilyId) selectFamily(activeFamilyId);
+  }, [activeFamilyId]);
+
   // Sidebar and bottom navigation for the application, including a family's own pages.
   const isDashboard = /^\/(dashboard|f)(\/|$)/.test(pathname ?? "");
 

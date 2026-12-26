@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Recorded by e2e/seed-isolation.sql in the sample family.
+// From scripts/seed_sample_data.sql.
 const ANCESTOR = "Nguyễn Cụ Kỵ";
-const GRAVE = "a3000000-0000-0000-0000-000000000001";
+const GRAVE = "40000000-0000-0000-0000-000000000001";
 
 function watchErrors(page: Page) {
   const errors: string[] = [];

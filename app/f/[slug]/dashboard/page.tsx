@@ -272,7 +272,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
         deceasedCount={deceasedCount}
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <UpcomingEventsWidget slug={slug} events={upcomingEvents} />
         <GravesCard slug={slug} familyId={family.id} />
       </div>
@@ -281,12 +281,12 @@ export default async function FamilyDashboardPage({ params }: Props) {
 
       <QuickToolsPanel />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <FamilyNewsWidget slug={slug} familyId={family.id} canEdit={canEdit} />
         <RecentActivitiesWidget activities={recentActivities} />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <AssignSelfToFamily familyId={family.id} familyName={family.name} familySlug={slug} />
         <ShareCard
           url={`/f/${slug}/tree`}

@@ -85,7 +85,7 @@ export default function GravesOverviewClient({ graves, withoutGrave, living, can
 
   return (
     <>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-emerald-700 p-6 text-white shadow-lg lg:col-span-2">
           <FlowerLotus weight="duotone" className="absolute -bottom-10 -right-6 size-52 text-white/10" aria-hidden="true" />
           <h2 className="font-serif text-2xl font-bold">
@@ -191,7 +191,7 @@ export default function GravesOverviewClient({ graves, withoutGrave, living, can
             {graves.length === 0 ? t("noGraves") : t("noMatch")}
           </p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((grave) => (
               <li
                 key={grave.id}

@@ -220,7 +220,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Navigation Grid */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {NAV_LINKS.map(({ href, icon: Icon, key, color, bg }) => (
           <Link
             key={href}

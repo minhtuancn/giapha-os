@@ -26,7 +26,7 @@ export default function LandingPage() {
   return (
     <div className="w-full space-y-20 pb-16">
       <section className="relative overflow-hidden bg-gradient-to-b from-teal-50 via-stone-50 to-stone-50 dark:from-teal-950/60 dark:via-stone-900 dark:to-stone-900">
-        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pb-8 pt-12 sm:px-6 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:py-10">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-6 px-4 pb-8 pt-12 sm:px-6 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:py-10">
           <div className="text-center lg:text-left">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-teal-100 px-4 py-1.5 text-sm font-medium text-teal-800 dark:bg-teal-900/50 dark:text-teal-200">
               <Tree weight="duotone" className="size-4" aria-hidden="true" />
@@ -62,7 +62,7 @@ export default function LandingPage() {
           <h2 className="mb-3 font-serif text-3xl font-bold text-stone-900 sm:text-4xl dark:text-stone-100">{t("featuresHeading")}</h2>
           <p className="mx-auto max-w-2xl text-stone-600 dark:text-stone-400">{t("featuresDescription")}</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article className="relative flex flex-col justify-end overflow-hidden rounded-3xl bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-700 p-7 text-white sm:col-span-2 lg:row-span-2">
             <FlowerLotus weight="duotone" className="pointer-events-none absolute -right-10 -top-10 size-64 text-white/10" aria-hidden="true" />
             <FlowerLotus weight="duotone" className="mb-16 size-10 text-amber-300" aria-hidden="true" />

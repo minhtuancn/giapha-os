@@ -43,7 +43,7 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
   const { aiByDay, usersByMonth, reminderStatus, familiesByMonth } = data;
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
       {/* 1. AI Requests by Day */}
       <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-800">
         <h2 className="text-sm font-semibold text-stone-700 mb-4 dark:text-stone-200">

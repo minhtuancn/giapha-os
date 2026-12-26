@@ -129,7 +129,7 @@ export default function PublicDashboard({
       )}
 
       {/* ── Two column grid: Events + Members ── */}
-      <div className="grid sm:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {/* Upcoming Events */}
         {upcomingEvents.length > 0 ? (
           <section className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200/60 dark:border-stone-700 shadow-sm overflow-hidden">

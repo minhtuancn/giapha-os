@@ -196,7 +196,7 @@ export default function SubscriptionManager() {
         <h2 className="font-semibold text-stone-700 dark:text-stone-200 mb-3 text-sm uppercase tracking-wide">
           {t("subscription.availablePlans")}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {PLANS.map((plan) => {
             const isCurrent = sub?.plan === plan.id;
             return (

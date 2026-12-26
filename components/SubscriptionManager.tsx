@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/hooks/useLoad";
+import { useCallback, useState } from "react";
 import {CreditCard, ArrowClockwise, CheckCircle, CircleNotch, Warning, Lightning} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
@@ -83,9 +84,7 @@ export default function SubscriptionManager() {
     }
   }
 
-  useEffect(() => {
-    loadSub();
-  }, [loadSub]);
+  useLoad(loadSub);
 
   const usedPercent =
     sub && sub.ai_requests_limit > 0

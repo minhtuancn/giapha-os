@@ -78,7 +78,7 @@ export default async function NewMemberPage({
   const [{ data: branches }, parentResult] = await Promise.all([
     db.from("branches").select("id, name").order("name", { ascending: true }).execute(),
     parentId
-      ? db.from("persons").select("id, full_name, generation").eq("id", parentId).single()
+      ? db.from("persons").select("id, full_name, birth_year, generation").eq("id", parentId).single()
       : Promise.resolve({ data: null }),
   ]);
 
@@ -134,11 +134,12 @@ export default async function NewMemberPage({
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 w-full flex-1">
         <MemberForm
+          key={familyId}
           isAdmin={isAdmin}
           branches={branches ?? []}
           initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]}
           familyId={familyId}
-          parentId={validatedParentId}
+          parent={parentPerson ?? undefined}
         />
       </main>
     </div>

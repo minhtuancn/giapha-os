@@ -27,6 +27,28 @@ test("an editor adds an event and it stays after a reload", async ({ page }) => 
   await expect(page.getByText(name).first()).toBeVisible();
 });
 
+test("an editor adds a child and links the parents in the same form", async ({ page }) => {
+  await signIn(page, "test@test.com");
+  await page.goto("/dashboard/members/new");
+  const name = `Nguyễn Con ${stamp}`;
+
+  const choose = async (label: string, person: string) => {
+    await page.getByLabel(label, { exact: true }).fill(person);
+    await page.getByRole("list", { name: label, exact: true }).getByRole("button", { name: person }).click();
+    await expect(page.getByRole("button", { name: `Bỏ chọn ${person}` })).toBeVisible();
+  };
+  await choose("Cha hoặc mẹ", "Nguyễn Văn Cha");
+  await choose("Vợ hoặc chồng", "Nguyễn Bà Tư");
+  await expect(page.getByPlaceholder("Ví dụ: 1, 2, 3...").last()).toHaveValue("5");
+
+  await page.fill("#field-fullname", name);
+  await page.locator('#member-form button[type="submit"]').first().click();
+  await page.waitForURL(/\/dashboard\/members\/[0-9a-f-]{36}/);
+  await expect(page.getByRole("heading", { name }).first()).toBeVisible();
+  await expect(page.getByText("Nguyễn Văn Cha").first()).toBeVisible();
+  await expect(page.getByText("Nguyễn Bà Tư").first()).toBeVisible();
+});
+
 test("a new owner creates a family with a founder and invites relatives", async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page, "admin@example.com");

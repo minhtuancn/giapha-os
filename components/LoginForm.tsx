@@ -7,6 +7,7 @@
  * Supports password show/hide toggle, field-level validation, and social login buttons.
  */
 
+import { useClientValue } from "@/hooks/useClientValue";
 import config from "@/app/config";
 import { apiClient } from "@/utils/api/client";
 import { setTokens } from "@/utils/auth/jwt";
@@ -146,6 +147,8 @@ const ERROR_KEYS: Record<string, string> = {
   RATE_LIMITED: "tooManyAttempts",
 };
 
+const onDemoHost = () => window.location.hostname === config.demoDomain;
+
 export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps) {
   const t = useTranslations("auth");
   const errorText = (error: { code?: string; message?: string }, fallback: string) => {
@@ -208,23 +211,19 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
   const [rememberMe, setRememberMe] = useState(true);
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [isDemo, setIsDemo] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>({});
 
   // ── Demo auto-fill ──
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const hostname = window.location.hostname;
-      if (hostname === config.demoDomain) {
-        setIsDemo(true);
-        if (config.exampleEmail && config.examplePassword) {
-          setEmail(config.exampleEmail);
-          setPassword(config.examplePassword);
-        }
-        setRememberMe(false);
-      }
+  const isDemo = useClientValue(onDemoHost, false);
+  const [demoFilled, setDemoFilled] = useState(false);
+  if (isDemo && !demoFilled) {
+    setDemoFilled(true);
+    setRememberMe(false);
+    if (config.exampleEmail && config.examplePassword) {
+      setEmail(config.exampleEmail);
+      setPassword(config.examplePassword);
     }
-  }, []);
+  }
 
   // ── Field-level validation on blur ──
   const validateFields = useCallback((): boolean => {

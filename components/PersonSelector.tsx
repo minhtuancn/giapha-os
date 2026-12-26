@@ -82,6 +82,7 @@ export default function PersonSelector({
   return (
     <div className={`relative ${className}`} ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full flex items-center gap-3 bg-white/60 dark:bg-stone-800/60 border rounded-xl px-3 py-2 text-sm shadow-sm transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-amber-500/20 group
           ${isOpen ? "border-amber-300 bg-white dark:bg-stone-800 shadow-md ring-2 ring-amber-500/10" : "border-stone-200/60 dark:border-stone-700/60 hover:border-amber-300 hover:bg-white/90 dark:hover:bg-stone-800/90 hover:shadow-md"}`}
@@ -183,6 +184,7 @@ export default function PersonSelector({
             <div className="overflow-y-auto flex-1 p-1.5 custom-scrollbar">
               {showAllOption && searchTerm.toLowerCase() === "" && (
                 <button
+                  type="button"
                   onClick={() => handleSelect(null)}
                   className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-all duration-200 group/item mb-1
                      ${
@@ -215,6 +217,7 @@ export default function PersonSelector({
                     const isSelected = person.id === selectedId;
                     return (
                       <button
+                        type="button"
                         key={person.id}
                         onClick={() => handleSelect(person.id)}
                         className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-all duration-200 group/item
@@ -294,6 +297,7 @@ export default function PersonSelector({
 
               {hasMore && (
                 <button
+                  type="button"
                   onClick={() => setVisibleCount((n) => n + 20)}
                   className="w-full mt-1 px-3 py-2.5 text-sm font-semibold text-teal-600 hover:text-teal-700 hover:bg-teal-50/60 dark:hover:bg-teal-900/20 rounded-lg transition-colors border-t border-stone-100/80 dark:border-stone-700/60"
                 >

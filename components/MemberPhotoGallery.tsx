@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import { apiClient } from "@/utils/api/client";
 import { Images, X, CaretLeft, CaretRight, Plus, CircleNotch } from "@phosphor-icons/react";
 import Image from "next/image";
@@ -54,9 +55,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     }
   }, [personId]);
 
-  useEffect(() => {
-    fetchPhotos();
-  }, [fetchPhotos]);
+  useLoad(fetchPhotos);
 
   // Keyboard navigation for lightbox
   useEffect(() => {

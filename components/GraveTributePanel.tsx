@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useLoad } from "@/hooks/useLoad";
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { customFetch } from '@/utils/api/fetch';
 import { Flame, Fire, FlowerLotus, ChatCircleText, CircleNotch } from '@phosphor-icons/react';
@@ -39,7 +40,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
     } catch { /* ignore */ }
   }, [graveId]);
 
-  useEffect(() => { load(); }, [load]);
+  useLoad(load);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

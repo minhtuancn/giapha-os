@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/hooks/useLoad";
+import { useCallback, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import { DashboardProvider } from "@/components/DashboardContext";
 import EventsList from "@/components/EventsList";
@@ -38,9 +39,7 @@ export default function EventsPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadEvents();
-  }, [loadEvents]);
+  useLoad(loadEvents);
 
   if (loading) {
     return (

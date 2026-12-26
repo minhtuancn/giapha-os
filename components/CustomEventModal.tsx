@@ -22,12 +22,16 @@ interface CustomEventModalProps {
   eventToEdit?: CustomEventRecord | null;
 }
 
-export default function CustomEventModal({
-  isOpen,
+/** The dialog is mounted while open, so each opening starts from the event it edits. */
+export default function CustomEventModal({ isOpen, ...props }: CustomEventModalProps) {
+  return <AnimatePresence>{isOpen && <EventDialog {...props} />}</AnimatePresence>;
+}
+
+function EventDialog({
   onClose,
   onSuccess,
   eventToEdit,
-}: CustomEventModalProps) {
+}: Omit<CustomEventModalProps, "isOpen">) {
   const t = useTranslations("customEvents");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,41 +44,13 @@ export default function CustomEventModal({
   const [lunarMonth, setLunarMonth] = useState(eventToEdit?.lunar_month?.toString() || "");
   const [lunarDay, setLunarDay] = useState(eventToEdit?.lunar_day?.toString() || "");
 
-  useEffect(() => {
-    if (isOpen) {
-      if (eventToEdit) {
-        setName(eventToEdit.name);
-        setEventDate(eventToEdit.event_date || "");
-        setLocation(eventToEdit.location || "");
-        setContent(eventToEdit.content || "");
-        const hasLunar = !!(eventToEdit.lunar_month && eventToEdit.lunar_day);
-        setIsLunar(hasLunar);
-        setLunarMonth(eventToEdit.lunar_month?.toString() || "");
-        setLunarDay(eventToEdit.lunar_day?.toString() || "");
-      } else {
-        setName("");
-        setEventDate("");
-        setLocation("");
-        setContent("");
-        setIsLunar(false);
-        setLunarMonth("");
-        setLunarDay("");
-      }
-      setError(null);
-    }
-  }, [isOpen, eventToEdit]);
-
   // Prevent background scrolling when modal is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [isOpen]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,8 +134,6 @@ export default function CustomEventModal({
     "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
 
   return (
-    <AnimatePresence>
-      {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -376,7 +350,5 @@ export default function CustomEventModal({
             </div>
           </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

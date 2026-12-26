@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import MemberDetailContent from "@/components/MemberDetailContent";
 import MemberForm from "@/components/MemberForm";
 import { Person } from "@/types";
@@ -34,7 +35,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
   const role = isAdmin ? "admin" : canEdit ? "editor" : "member";
   const router = useRouter();
   const refresh = onChanged ?? router.refresh;
-  const [isOpen, setIsOpen] = useState(false);
+  const isOpen = Boolean(memberId) || showCreateMember;
   const [isEditing, setIsEditing] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -132,28 +133,20 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
     [isAdmin, t],
   );
 
-  // Sync state with URL parameter or create mode
-  useEffect(() => {
-    if (memberId) {
-      setIsOpen(true);
-      setIsEditing(false); // always start on detail view when opening
-      fetchData(memberId);
-    } else if (showCreateMember) {
-      setIsOpen(true);
-      setIsEditing(false);
-      setPerson(null);
-      setPrivateData(null);
-      setError(null);
-    } else {
-      setIsOpen(false);
-      setTimeout(() => {
-        setPerson(null);
-        setPrivateData(null);
-        setError(null);
-        setIsEditing(false);
-      }, 300);
-    }
-  }, [memberId, showCreateMember, fetchData, setShowCreateMember]);
+  // Another member, or none: start again on the detail view.
+  const [shownId, setShownId] = useState(memberId);
+  if (shownId !== memberId) {
+    setShownId(memberId);
+    setIsEditing(false);
+    setPerson(null);
+    setPrivateData(null);
+    setError(null);
+  }
+
+  const loadShown = useCallback(async () => {
+    if (memberId) await fetchData(memberId);
+  }, [memberId, fetchData]);
+  useLoad(loadShown);
 
   // Close modal on Escape key
   useEffect(() => {

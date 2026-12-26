@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useLoad } from "@/hooks/useLoad";
+import { useState, useCallback } from "react";
 import {Plus, PencilSimple, Trash, Chat, Clock} from "@phosphor-icons/react"
 import { customFetch } from "@/utils/api/fetch";
 
@@ -33,9 +34,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
     }
   }, [personId]);
 
-  useEffect(() => {
-    fetchStories();
-  }, [fetchStories]);
+  useLoad(fetchStories);
 
   const handleSubmit = async () => {
     if (!content.trim()) return;

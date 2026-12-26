@@ -16,7 +16,9 @@ export default function LanguageSwitcher() {
   const t = useTranslations("common");
   const router = useRouter();
   const requestLocale = resolveLocale(useLocale());
-  const [current, setCurrent] = useState<Locale>(requestLocale);
+  // Shown at once; the page follows when the server has rendered it again.
+  const [picked, setPicked] = useState<Locale | null>(null);
+  const current = picked ?? requestLocale;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -28,10 +30,6 @@ export default function LanguageSwitcher() {
       requestAnimationFrame(() => triggerRef.current?.focus());
     }
   };
-
-  useEffect(() => {
-    setCurrent(requestLocale);
-  }, [requestLocale]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -58,7 +56,7 @@ export default function LanguageSwitcher() {
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
     // eslint-disable-next-line react-hooks/immutability
     document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; SameSite=Lax${secure}`;
-    setCurrent(locale);
+    setPicked(locale);
     closeMenu();
     router.refresh();
   }

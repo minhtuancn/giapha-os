@@ -5,8 +5,9 @@
  * Used in /dashboard/settings.
  */
 
+import { useLoad } from "@/hooks/useLoad";
 import { apiClient } from "@/utils/api/client";
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import {
   Monitor,
@@ -51,9 +52,7 @@ export default function UserSessionSettings() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchSessions();
-  }, [fetchSessions]);
+  useLoad(fetchSessions);
 
   const handleRevoke = useCallback(async () => {
     if (!revokeTarget) return;

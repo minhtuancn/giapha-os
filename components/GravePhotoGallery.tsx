@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import { apiClient } from "@/utils/api/client";
 import type { GravePhoto } from "@/types";
 import { Camera, Images, CircleNotch, Plus, Scan, X } from "@phosphor-icons/react";
@@ -63,9 +64,7 @@ export default function GravePhotoGallery({
     }
   }, [graveId, t]);
 
-  useEffect(() => {
-    loadPhotos();
-  }, [loadPhotos]);
+  useLoad(loadPhotos);
 
   useEffect(() => {
     if (lightboxIndex === null) return;

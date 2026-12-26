@@ -30,7 +30,6 @@ export default function FamilyTree({
   const [hideDau, setHideDau] = useState(false);
   const [hideMales, setHideMales] = useState(false);
   const [hideFemales, setHideFemales] = useState(false);
-  const [highlightedPath, setHighlightedPath] = useState<Set<string> | null>(null);
   // Generation range filter — generation 1 = root. null = no limit.
   const [genFrom, setGenFrom] = useState<number | null>(null);
   const [genTo, setGenTo] = useState<number | null>(null);
@@ -48,12 +47,14 @@ export default function FamilyTree({
 
   const { showAvatar, setMemberModalId } = useDashboard();
 
-  // Clear the hover-highlight when filters/root change: filtered-out nodes are
-  // removed from the DOM without firing mouseleave, which used to leave the
-  // whole tree stuck at opacity-25.
-  useEffect(() => {
-    setHighlightedPath(null);
-  }, [roots, hideRes, hideDau, hideMales, hideFemales, personsMap, genFrom, genTo]);
+  // The hover highlight belongs to the tree it was made on. A filter can remove
+  // the hovered node without a mouseleave, which would leave the rest faded.
+  const [highlight, setHighlight] = useState<{ tree: string; path: Set<string> } | null>(null);
+  const treeKey = [roots.map((r) => r.id), hideRes, hideDau, hideMales, hideFemales, genFrom, genTo, personsMap.size].join("|");
+  const highlightedPath = highlight?.tree === treeKey ? highlight.path : null;
+  const setHighlightedPath = (path: Set<string> | null) =>
+    setHighlight(path && { tree: treeKey, path });
+
 
   const branchesMap = useMemo(() => {
     const m = new Map<string, Branch>();

@@ -28,7 +28,6 @@ test.describe('D. Backend API Tests', () => {
     expect(body.refresh_token).toBeTruthy();
     expect(body.user_role).toBe('member');
     expect(body.token_type).toBe('Bearer');
-    console.log('D1: Login OK - tokens received');
   });
 
   test('D2. Auth - Refresh token', async ({ request }) => {
@@ -41,14 +40,8 @@ test.describe('D. Backend API Tests', () => {
     const resp = await request.post(`/api/v1/auth/refresh`, {
       data: { refresh_token },
     });
-    // Refresh may require Redis which isn't always available in test
-    console.log(`D2: refresh status=${resp.status()}`);
-    expect([200, 401]).toContain(resp.status());
-    if (resp.ok()) {
-      const body = await resp.json();
-      expect(body.access_token).toBeTruthy();
-      console.log('D2: Token refresh OK');
-    }
+    expect(resp.status()).toBe(200);
+    expect((await resp.json()).access_token).toBeTruthy();
   });
 
   test('D3. Auth - Wrong credentials rejected', async ({ request }) => {
@@ -58,13 +51,11 @@ test.describe('D. Backend API Tests', () => {
     expect(resp.status()).toBe(401);
     const body = await resp.json();
     expect(body.code).toBe('AUTH_FAILED');
-    console.log('D3: Wrong credentials rejected');
   });
 
   test('D4. Auth - Missing token rejected', async ({ request }) => {
     const resp = await request.get(`/api/v1/me`);
     expect(resp.status()).toBe(401);
-    console.log('D4: No-auth request rejected');
   });
 
   test('D5. GET /api/v1/me', async ({ request }) => {
@@ -73,7 +64,6 @@ test.describe('D. Backend API Tests', () => {
     const body = await resp.json();
     expect(body.profile.role).toBe('member');
     expect(body.profile.is_active).toBe(true);
-    console.log(`D5: /me OK - role=${body.profile.role}`);
   });
 
   test('D6. GET /api/v1/persons', async ({ request }) => {
@@ -82,7 +72,6 @@ test.describe('D. Backend API Tests', () => {
     const body = await resp.json();
     expect(body.persons).toBeInstanceOf(Array);
     expect(body.persons.length).toBeGreaterThan(0);
-    console.log(`D6: Persons count=${body.persons.length}`);
 
     // Check data shape
     const p = body.persons[0];
@@ -99,7 +88,6 @@ test.describe('D. Backend API Tests', () => {
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body.persons.length).toBeLessThanOrEqual(3);
-    console.log(`D7: Ordered persons: ${body.persons.map((p:any) => `${p.full_name}(${p.birth_year})`).join(', ')}`);
   });
 
   test('D8. GET /api/v1/relationships', async ({ request }) => {
@@ -107,7 +95,6 @@ test.describe('D. Backend API Tests', () => {
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body.relationships).toBeInstanceOf(Array);
-    console.log(`D8: Relationships count=${body.relationships.length}`);
 
     if (body.relationships.length > 0) {
       const r = body.relationships[0];
@@ -122,7 +109,6 @@ test.describe('D. Backend API Tests', () => {
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body.branches).toBeInstanceOf(Array);
-    console.log(`D9: Branches count=${body.branches.length}`);
   });
 
   test('D10. GET /api/v1/persons/:id', async ({ request }) => {
@@ -134,7 +120,6 @@ test.describe('D. Backend API Tests', () => {
     const resp = await request.get(`/api/v1/persons/${personId}`, { headers: authHeaders() });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
-    console.log(`D10: Person detail - ${body.data?.full_name || body.person?.full_name || 'found'}`);
   });
 
   test('D11. GET /api/v1/export', async ({ request }) => {
@@ -144,7 +129,6 @@ test.describe('D. Backend API Tests', () => {
     expect(body).toHaveProperty('persons');
     expect(body).toHaveProperty('relationships');
     expect(body).toHaveProperty('version');
-    console.log(`D11: Export - ${body.persons.length} persons, ${body.relationships.length} rels, v${body.version}`);
   });
 
   test('D12. GET /api/v1/sync', async ({ request }) => {
@@ -154,25 +138,18 @@ test.describe('D. Backend API Tests', () => {
     expect(body).toHaveProperty('timestamp');
     expect(body).toHaveProperty('persons');
     expect(body).toHaveProperty('relationships');
-    console.log(`D12: Sync - ${body.changes.persons} persons, ${body.changes.relationships} rels`);
   });
 
   test('D13. GET /api/v1/persons/search', async ({ request }) => {
-    const resp = await request.get(`/api/v1/persons/search?q=Nguyen`, { headers: authHeaders() });
-    // This endpoint uses validateApiKey, may fail with JWT
-    console.log(`D13: Search status=${resp.status()}`);
+    const resp = await request.get(`/api/v1/persons/search?q=${encodeURIComponent("Nguyễn")}`, { headers: authHeaders() });
+    expect(resp.status()).toBe(200);
+    expect((await resp.json()).persons.length).toBeGreaterThan(0);
   });
 
   test('D14. GET /api/v1/docs', async ({ request }) => {
     const resp = await request.get(`/api/v1/docs`);
-    console.log(`D14: status=${resp.status()}`);
-    if (resp.ok()) {
-      const body = await resp.json();
-      // OpenAPI spec has info.title
-      const title = body.title || body.info?.title;
-      expect(title).toBeTruthy();
-      console.log(`D14: API Docs - ${title}`);
-    }
+    expect(resp.status()).toBe(200);
+    expect((await resp.json()).info.title).toBeTruthy();
   });
 
   test('D15. POST /api/v1/persons - Create person', async ({ request }) => {
@@ -188,23 +165,9 @@ test.describe('D. Backend API Tests', () => {
     expect(resp.status()).toBe(201);
     const body = await resp.json();
     expect(body.person.full_name).toBe('Test Playwright Person');
-    console.log(`D15: Created person id=${body.person.id}`);
-
-    // Cleanup - delete via direct API (if available)
-    // The person will remain in DB for now
   });
 
-  test('D16. CORS headers present', async ({ request }) => {
-    const resp = await request.fetch(`/api/v1/persons`, {
-      method: 'OPTIONS',
-    });
-    const headers = resp.headers();
-    console.log(`D16: CORS Allow-Origin: ${headers['access-control-allow-origin'] || 'not set'}`);
-    console.log(`D16: CORS Allow-Methods: ${headers['access-control-allow-methods'] || 'not set'}`);
-  });
-
-  test('D17. Rate limiting on login', async ({ request }) => {
-    // Don't actually trigger rate limit, just verify format
+  test('D17. Login checks its input', async ({ request }) => {
     const resp = await request.post(`/api/v1/auth/login`, {
       data: { email: 'x', password: 'short' },
     });
@@ -212,6 +175,5 @@ test.describe('D. Backend API Tests', () => {
     expect(resp.status()).toBe(400);
     const body = await resp.json();
     expect(body.code).toBe('INVALID_EMAIL');
-    console.log('D17: Input validation before rate limit check');
   });
 });

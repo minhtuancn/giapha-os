@@ -1,9 +1,10 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { Sun, Moon, Sparkle, LinkSimple, Plus, Trash, CalendarDots } from "@phosphor-icons/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 interface FavLink {
   id?: string;
@@ -66,9 +67,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
     }
   }, []);
 
-  useEffect(() => {
-    void loadFavorites();
-  }, [loadFavorites]);
+  useLoad(loadFavorites);
 
   const addFavorite = async () => {
     if (!label.trim() || !href.trim()) return;

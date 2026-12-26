@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { UsersThree, Plus, Trash, ChatCircleDots, QrCode } from "@phosphor-icons/react";
 import PostCard from "@/components/social/PostCard";
 
@@ -62,9 +63,10 @@ export default function GroupsClient({ families }: GroupsClientProps) {
     }
   }, [t]);
 
-  useEffect(() => {
-    if (selectedFamily) void loadGroups(selectedFamily);
+  const loadSelected = useCallback(async () => {
+    if (selectedFamily) await loadGroups(selectedFamily);
   }, [selectedFamily, loadGroups]);
+  useLoad(loadSelected);
 
   const createGroup = async () => {
     if (!name.trim() || !selectedFamily) return;

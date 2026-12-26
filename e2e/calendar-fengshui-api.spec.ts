@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test.describe('New Features: API only', () => {
+test.describe('Calendar and feng shui APIs', () => {
   test.describe('Calendar API', () => {
     test('GET /api/v1/calendar/hoang-dao returns 12 hours', async ({ request }) => {
       const res = await request.get(`/api/v1/calendar/hoang-dao?date=2026-06-02`)

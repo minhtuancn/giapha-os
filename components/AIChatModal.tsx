@@ -16,21 +16,18 @@ interface AIChatModalProps {
   contextName?: string;
 }
 
-export default function AIChatModal({ open, onClose, contextName }: AIChatModalProps) {
+/** Every opening starts a new conversation. */
+export default function AIChatModal({ open, ...props }: AIChatModalProps) {
+  return open ? <AIChat {...props} /> : null;
+}
+
+function AIChat({ onClose, contextName }: Omit<AIChatModalProps, "open">) {
   const t = useTranslations("dashboardWorkflow");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (open) {
-      setMessages([]);
-      setError(null);
-      setInput("");
-    }
-  }, [open]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -61,8 +58,6 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
       setLoading(false);
     }
   }, [input, loading, messages, t]);
-
-  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={onClose}>

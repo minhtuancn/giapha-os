@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
         status: 200,
         headers: {
           ...getCorsHeaders(request, "GET, POST, DELETE, OPTIONS"),
-          "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+          "Cache-Control": "private, no-cache",
         },
       }
     );

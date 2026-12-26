@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import {
   upsertGraveRecord,
   deleteGraveRecord,
@@ -25,7 +26,7 @@ import type {
 } from "@/types";
 import {MapPin, Pencil, Trash, Plus, Scan} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
 
 const BURIAL_OPTIONS: BurialType[] = ["burial", "cremation", "cremation_urn", "sea_burial", "other"];
@@ -107,9 +108,7 @@ export default function GraveSection({
     }
   }, [record?.id]);
 
-  useEffect(() => {
-    loadEvents();
-  }, [loadEvents]);
+  useLoad(loadEvents);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();

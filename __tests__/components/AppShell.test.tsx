@@ -21,7 +21,7 @@ const mockHasValidToken = jest.fn(() => true);
 jest.mock("@/hooks/useJWT", () => ({
   useJWT: () => ({
     logout: mockLogout,
-    hasValidToken: mockHasValidToken,
+    hasSession: mockHasValidToken,
     isLoading: false,
   }),
 }));

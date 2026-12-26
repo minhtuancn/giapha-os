@@ -114,8 +114,6 @@ export default function GlobalSearch() {
       })()
     : persons.slice(0, 8);
 
-  useEffect(() => setActiveIndex(0), [query]);
-
   const handleSelect = (person: SearchPerson) => {
     closeSearch();
     router.push(`/dashboard/members/${person.id}`);
@@ -180,12 +178,18 @@ export default function GlobalSearch() {
                     placeholder={t("search.globalInputPlaceholder")}
                     className="flex-1 text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-transparent outline-none text-base"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setActiveIndex(0);
+                    }}
                     onKeyDown={handleKeyDown}
                   />
                   {query && (
                     <button
-                      onClick={() => setQuery("")}
+                      onClick={() => {
+                        setQuery("");
+                        setActiveIndex(0);
+                      }}
                       className="text-stone-400 hover:text-stone-600 transition-colors"
                     >
                       <X className="size-4" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import { customFetch } from "@/utils/api/fetch";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, CheckCircle } from "@phosphor-icons/react";
@@ -45,8 +46,8 @@ export default function NotificationBell() {
     }
   }, []);
 
+  useLoad(load);
   useEffect(() => {
-    void load();
     const id = window.setInterval(() => void load(), 60_000);
     return () => window.clearInterval(id);
   }, [load]);

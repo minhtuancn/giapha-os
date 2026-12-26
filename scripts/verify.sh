@@ -63,6 +63,8 @@ DB=giapha_verify_test
 export DATABASE_URL="$TEST_PG_URL/$DB" DIRECT_URL="$TEST_PG_URL/$DB" TEST_DATABASE_URL="$TEST_PG_URL/$DB"
 export REDIS_URL=$TEST_REDIS_URL AUTH_PROVIDER=local DB_PROVIDER=prisma STORAGE_PROVIDER=local
 export JWT_SECRET=verify-only-0123456789abcdef0123456789abcdef CRON_SECRET=verify-only
+# All browser tests share one address.
+export API_READS_PER_MINUTE=100000
 # Never send anything from a test run.
 export RESEND_API_KEY="" FIREBASE_SERVICE_ACCOUNT=""
 

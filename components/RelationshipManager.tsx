@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import { DashboardContext, useDashboard } from "@/components/DashboardContext";
 import { Person, RelationshipType } from "@/types";
 import { formatDisplayDate } from "@/utils/dateHelpers";
@@ -138,9 +139,7 @@ export default function RelationshipManager({
     }
   }, [personId]);
 
-  useEffect(() => {
-    fetchRelationships();
-  }, [fetchRelationships]);
+  useLoad(fetchRelationships);
 
   // Search for people to add
   useEffect(() => {

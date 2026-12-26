@@ -73,7 +73,7 @@ import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { checkMemberLimit, checkGenerationLimit } from "@/lib/plan";
-import { parsePagination, buildPaginationMeta } from "@/lib/api/pagination";
+import { parsePagination, toPage } from "@/lib/api/pagination";
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -117,21 +117,14 @@ export async function GET(request: NextRequest) {
     const orderBy = SORTABLE_FIELDS.includes(rawOrderBy) ? rawOrderBy : "created_at";
     const orderDir = url.searchParams.get("order_direction") || "asc";
 
-    const { limit, cursorCreatedAt, cursorId } = parsePagination({
-      cursor: url.searchParams.get("cursor") || undefined,
-      limit: parseInt(url.searchParams.get("limit") || "50"),
+    const page = parsePagination({
+      cursor: url.searchParams.get("cursor"),
+      limit: url.searchParams.get("limit"),
     });
 
     const db = getDb(tenantScope(auth));
     const SAFE_FIELDS = "id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, is_deceased, is_in_law, birth_order, generation, other_names, place_of_birth, avatar_url, note, birth_name, common_name, saint_name, religion, religious_title, civil_title, career_description, privacy_level, branch_id, marital_status, occupation_detail, company, position, education_level, school_name, hobbies, created_at, updated_at";
     const query = db.from("persons").select(SAFE_FIELDS);
-
-    if (cursorCreatedAt && cursorId) {
-      const gtOp = orderDir === "desc" ? "lt" : "gt";
-      query.or(
-        `${orderBy}.${gtOp}.${cursorCreatedAt},and(${orderBy}.eq.${cursorCreatedAt},id.${gtOp}.${cursorId})`
-      );
-    }
 
     if (orderDir === "desc") {
       query.order(orderBy, { ascending: false });
@@ -139,15 +132,17 @@ export async function GET(request: NextRequest) {
       query.order(orderBy, { ascending: true });
     }
 
-    const { data: persons, error } = await query.limit(limit + 1).execute();
+    const { data: persons, error } = await query
+      .order("id", { ascending: true })
+      .range(page.offset, page.offset + page.limit)
+      .execute();
 
     if (error) {
       console.error("DB error:", error);
       return errorResponse(request, "Failed to fetch persons", "DB_ERROR", 500);
     }
 
-    const pagination = buildPaginationMeta(persons || [], limit);
-    const data = pagination.hasMore ? (persons || []).slice(0, limit) : (persons || []);
+    const { data, pagination } = toPage(persons || [], page);
 
     return Response.json(
       { persons: data, pagination },
@@ -155,7 +150,7 @@ export async function GET(request: NextRequest) {
         status: 200,
         headers: {
           ...getCorsHeaders(request, "GET, POST, OPTIONS"),
-          "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+          "Cache-Control": "private, no-cache",
         },
       }
     );
@@ -253,6 +248,27 @@ export async function POST(request: NextRequest) {
 
     const db = getDb(tenantScope(auth));
 
+    // Relatives chosen together with the new member, checked before anything is written.
+    const parentIds = body.parent_ids ?? [];
+    const spouseId = body.spouse_id ?? null;
+    if (
+      !Array.isArray(parentIds) ||
+      parentIds.length > 2 ||
+      ![...parentIds, ...(spouseId ? [spouseId] : [])].every((id) => typeof id === "string")
+    ) {
+      return errorResponse(request, "parent_ids must hold at most two ids and spouse_id one", "VALIDATION_ERROR", 400);
+    }
+    const relativeIds: string[] = spouseId ? [...parentIds, spouseId] : parentIds;
+    if (new Set(relativeIds).size !== relativeIds.length) {
+      return errorResponse(request, "The same person was chosen twice", "VALIDATION_ERROR", 400);
+    }
+    if (relativeIds.length > 0) {
+      const { data: found } = await db.from("persons").select("id").in("id", relativeIds).execute();
+      if ((found ?? []).length !== relativeIds.length) {
+        return errorResponse(request, "Relative not found in this family", "NOT_FOUND", 404);
+      }
+    }
+
     const { data: newPerson, error } = await db
       .from("persons")
       .insert([personData])
@@ -262,6 +278,23 @@ export async function POST(request: NextRequest) {
     if (error) {
       console.error("DB error:", error);
       return errorResponse(request, "Failed to create person", "DB_ERROR", 500);
+    }
+
+    if (relativeIds.length > 0) {
+      const { error: linkError } = await db
+        .from("relationships")
+        .insert([
+          ...parentIds.map((id: string) => ({ person_a: id, person_b: newPerson.id, type: "biological_child" })),
+          ...(spouseId ? [{ person_a: spouseId, person_b: newPerson.id, type: "marriage" }] : []),
+        ])
+        .execute();
+      if (linkError) {
+        // Without its links the member would be added again on the next try.
+        console.error("DB error linking the new person:", linkError);
+        await db.from("relationships").delete().eq("person_b", newPerson.id).execute();
+        await db.from("persons").delete().eq("id", newPerson.id).execute();
+        return errorResponse(request, "Failed to link the new person", "DB_ERROR", 500);
+      }
     }
 
     // Fire member.created webhook (best-effort; never block the response).

@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useLoad } from '@/hooks/useLoad'
+import { useCallback, useState } from 'react'
 import GalleryUpload, { AlbumOption } from '@/components/gallery/GalleryUpload'
 import GalleryGrid from '@/components/gallery/GalleryGrid'
 import { useTranslations } from 'next-intl'
@@ -32,6 +33,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
   headers['x-family-id'] = familyId
 
   const fetchAlbums = useCallback(async () => {
+    if (!familyId) return
     const tk = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
     const h: Record<string, string> = {}
     if (tk) h['Authorization'] = `Bearer ${tk}`
@@ -45,10 +47,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
     } catch { /* ignore */ }
   }, [familyId])
 
-  useEffect(() => {
-    fetchAlbums()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [familyId])
+  useLoad(fetchAlbums)
 
   const handleCreateAlbum = async () => {
     if (!newAlbumName.trim()) return

@@ -2,6 +2,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useHydrated } from '@/hooks/useClientValue'
 import { useRouter } from 'next/navigation'
 import { createFamily, checkSlugAvailable } from './actions'
 import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, validateStep } from './wizardHelpers'
@@ -22,7 +23,20 @@ const EMPTY_DATA: WizardData = {
   inviteEmails: '',
 }
 
+function readDraft(): WizardData {
+  try {
+    const saved = localStorage.getItem(WIZARD_DRAFT_KEY)
+    if (saved) return { ...EMPTY_DATA, ...JSON.parse(saved) }
+  } catch {}
+  return EMPTY_DATA
+}
+
+/** The draft is in localStorage, so the form exists only in the browser. */
 export default function WizardClient({ userName }: { userName: string }) {
+  return useHydrated() ? <Wizard userName={userName} /> : null
+}
+
+function Wizard({ userName }: { userName: string }) {
   const t = useTranslations('families.create')
   const typeOptions = [
     { value: 'noi', label: t('typeNoi'), desc: t('typeNoiDescription') },
@@ -33,19 +47,15 @@ export default function WizardClient({ userName }: { userName: string }) {
   const stepLabels = [t('stepType'), t('stepDetails'), t('stepFounder'), t('stepInvite')]
   const router = useRouter()
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
-  const [data, setData] = useState<WizardData>(EMPTY_DATA)
+  const [data, setData] = useState<WizardData>(readDraft)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [slugStatus, setSlugStatus] = useState<'idle' | 'checking' | 'taken' | 'free'>('idle')
-
-  // Load draft from localStorage on mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(WIZARD_DRAFT_KEY)
-       
-      if (saved) setData(JSON.parse(saved))
-    } catch {}
-  }, [])
+  const [checked, setChecked] = useState<{ slug: string; free: boolean } | null>(null)
+  const slugStatus = !data.slug
+    ? 'idle'
+    : checked?.slug !== data.slug
+      ? 'checking'
+      : checked.free ? 'free' : 'taken'
 
   // Save draft to localStorage on every change
   useEffect(() => {
@@ -54,29 +64,14 @@ export default function WizardClient({ userName }: { userName: string }) {
     } catch {}
   }, [data])
 
-  // Auto-generate name when type changes
-  useEffect(() => {
-    if (!data.type) return
-     
-    setData(d => {
-      if (d.name !== '') return d
-      const suggested = getDefaultFamilyName(d.type, userName, {
-        noi: t('typeNoi'),
-        ngoai: t('typeNgoai'),
-        vo_chong: t('typeSpouse'),
-      })
-      return suggested ? { ...d, name: suggested, slug: slugify(suggested) } : d
-    })
-  }, [data.type, t, userName])
-
   // Check slug availability with debounce
   useEffect(() => {
      
-    if (!data.slug) { setSlugStatus('idle'); return }
-    setSlugStatus('checking')
+    const slug = data.slug
+    if (!slug) return
     const timer = setTimeout(async () => {
-      const available = await checkSlugAvailable(data.slug)
-      setSlugStatus(available ? 'free' : 'taken')
+      const free = await checkSlugAvailable(slug)
+      setChecked({ slug, free })
     }, 500)
     return () => clearTimeout(timer)
   }, [data.slug])
@@ -87,6 +82,15 @@ export default function WizardClient({ userName }: { userName: string }) {
       // Auto-sync slug when name changes (only if slug hasn't been manually edited)
       if (field === 'name' && d.slug === slugify(d.name)) {
         next.slug = slugify(value)
+      }
+      // Suggest a name for the chosen type until there is one
+      if (field === 'type' && d.name === '') {
+        const suggested = getDefaultFamilyName(next.type, userName, {
+          noi: t('typeNoi'),
+          ngoai: t('typeNgoai'),
+          vo_chong: t('typeSpouse'),
+        })
+        if (suggested) return { ...next, name: suggested, slug: slugify(suggested) }
       }
       return next
     })

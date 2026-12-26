@@ -22,21 +22,20 @@ export default function FamilySelector() {
   const t = useTranslations("common");
 
   useEffect(() => {
-    // Read from localStorage initially
     const saved = localStorage.getItem("current_family_id");
-    setCurrentFamilyId(saved);
 
-    // Fetch user's families
     async function loadFamilies() {
       try {
         const res = await customFetch("/api/v1/families");
         if (res.ok) {
           const data = await res.json();
-          setFamilies(data.families || []);
-          
-          // Auto-select first family if none selected
-          if (!saved && data.families?.length > 0) {
-            const firstId = data.families[0].id;
+          const list: Family[] = data.families || [];
+          setFamilies(list);
+          setCurrentFamilyId(saved);
+
+          // Nothing selected yet, or a family the user has left
+          if (list.length > 0 && !list.some((family) => family.id === saved)) {
+            const firstId = list[0].id;
             selectFamily(firstId);
             setCurrentFamilyId(firstId);
             // Reload page to apply changes everywhere

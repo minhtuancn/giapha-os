@@ -24,14 +24,13 @@ export default function LocationPicker({
 }: LocationPickerProps) {
   const t = useTranslations('locationPicker')
   const [provinces, setProvinces] = useState<Province[]>([])
-  const [wards, setWards] = useState<Ward[]>([])
-  const [wardFetchId, setWardFetchId] = useState<number | null>(provinceId)
+  // The province picked here, until the parent passes another one.
+  const [picked, setPicked] = useState({ prop: provinceId, id: provinceId })
+  const wardFetchId = picked.prop === provinceId ? picked.id : provinceId
+  const [loaded, setLoaded] = useState<{ provinceId: number; wards: Ward[] } | null>(null)
+  const wards = loaded && loaded.provinceId === wardFetchId ? loaded.wards : []
+  const loadingWard = wardFetchId !== null && loaded?.provinceId !== wardFetchId
   const [loadingProvince, setLoadingProvince] = useState(true)
-  const [loadingWard, setLoadingWard] = useState(false)
-
-  useEffect(() => {
-    setWardFetchId(provinceId)
-  }, [provinceId])
 
   useEffect(() => {
     customFetch('/api/v1/provinces')
@@ -44,24 +43,24 @@ export default function LocationPicker({
   }, [])
 
   useEffect(() => {
-    if (!wardFetchId) {
-      setWards([])
-      return
+    if (!wardFetchId) return
+    let current = true
+    const show = (list: Ward[]) => {
+      if (current) setLoaded({ provinceId: wardFetchId, wards: list })
     }
-    setLoadingWard(true)
     customFetch(`/api/v1/wards?province_id=${wardFetchId}`)
       .then(res => res.json())
-      .then(data => {
-        setWards(data)
-        setLoadingWard(false)
-      })
-      .catch(() => setLoadingWard(false))
+      .then(show)
+      .catch(() => show([]))
+    return () => {
+      current = false
+    }
   }, [wardFetchId])
 
   const handleProvinceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value
     const newProvinceId = val ? Number(val) : null
-    setWardFetchId(newProvinceId)
+    setPicked({ prop: provinceId, id: newProvinceId })
     onChange({ provinceId: newProvinceId, wardId: null })
   }
 

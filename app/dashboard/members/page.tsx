@@ -177,6 +177,7 @@ export default function FamilyTreePage() {
 
   return (
     <DashboardProvider initialRootId={finalRootId}>
+      <h1 className="px-4 pt-3 text-xl font-serif font-bold text-stone-800 no-export print:hidden">{t("familyTree.pageTitle")}</h1>
       <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 px-4 py-2 no-export">
         <ViewToggle />
         <div className="flex items-center gap-2 flex-wrap justify-center">

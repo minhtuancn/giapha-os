@@ -1,5 +1,6 @@
 "use client";
 
+import { useClientValue } from "@/hooks/useClientValue";
 import {
   adminCreateUser,
   changeUserRole,
@@ -12,7 +13,7 @@ import { AdminUserData, UserRole } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import {Trash} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface PersonOption {
   id: string;
@@ -32,6 +33,8 @@ interface Notification {
   type: "success" | "error" | "info";
 }
 
+const onDemoHost = () => window.location.hostname === config.demoDomain;
+
 export default function AdminUserList({
   initialUsers,
   currentUserId,
@@ -44,13 +47,7 @@ export default function AdminUserList({
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [notification, setNotification] = useState<Notification | null>(null);
-  const [isDemo, setIsDemo] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setIsDemo(window.location.hostname === config.demoDomain);
-    }
-  }, []);
+  const isDemo = useClientValue(onDemoHost, false);
 
   const showNotification = (
     message: string,

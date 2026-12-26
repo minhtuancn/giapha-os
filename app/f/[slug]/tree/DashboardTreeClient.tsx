@@ -41,6 +41,7 @@ export default function DashboardTreeClient({
   urlAvatar,
   urlMemberModalId,
 }: Props) {
+  const t = useTranslations("treeIndex");
   // Keep the client-side family scope in sync so apiClient calls from this
   // page (add member, add relationship, branch ops) are scoped to this
   // family. current_family_id must be the family UUID (x-family-id header),
@@ -72,7 +73,7 @@ export default function DashboardTreeClient({
               ← {familyName}
             </Link>
             <h1 className="text-2xl font-serif font-bold text-stone-800 dark:text-stone-100 mt-2">
-              Cây gia phả
+              {t("title")}
             </h1>
           </div>
           {/* View switcher + kinship lookup — previously missing on this page */}

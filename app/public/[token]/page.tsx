@@ -44,6 +44,7 @@ export default async function PublicFamilyTreePage({
   params,
   searchParams,
 }: PageProps) {
+  const tAge = await getTranslations("age");
   const { token } = await params;
   const { page: pageParam, q } = await searchParams;
   const t = await getTranslations("public");
@@ -179,7 +180,7 @@ export default async function PublicFamilyTreePage({
                       {(person.birth_year || person.death_year) && (
                         <span className="flex items-center gap-1">
                           <CalendarDots weight="duotone" className="size-3" />
-                          {formatAgeCard(person)}
+                          {formatAgeCard(person, tAge)}
                         </span>
                       )}
                       {person.generation && (

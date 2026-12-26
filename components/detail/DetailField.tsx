@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React from 'react';
 
 interface DetailFieldProps {
@@ -24,8 +25,9 @@ export const DetailField: React.FC<DetailFieldProps> = ({
   colSpan,
   helpText,
 }) => {
+  const t = useTranslations("detailPage");
   const displayValue = value || (
-    <span className="text-gray-400 dark:text-gray-600 italic">Chưa cập nhật</span>
+    <span className="text-gray-400 dark:text-gray-600 italic">{t("notSet")}</span>
   );
 
   return (

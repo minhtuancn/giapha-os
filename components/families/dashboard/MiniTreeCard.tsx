@@ -22,7 +22,7 @@ export async function MiniTreeCard({ slug }: MiniTreeCardProps) {
       <div className="relative z-10">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold mb-3 animate-shimmer">
           <GitMerge weight="bold" size={12} />
-          <span>Sơ đồ phả hệ</span>
+          <span>{t("diagram")}</span>
         </div>
         <h3 className="text-lg font-serif font-bold text-stone-100 mb-1">
           {t('title')}

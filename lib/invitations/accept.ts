@@ -1,3 +1,4 @@
+import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 
 /**
@@ -18,15 +19,15 @@ export async function acceptInvitation(
     .eq("token", token)
     .maybeSingle();
 
-  if (!inv) throw new Error("Mã mời không hợp lệ");
+  if (!inv) throw new Error(await actionError("inviteInvalid"));
   if (inv.expires_at && new Date(inv.expires_at) < new Date())
-    throw new Error("Mã mời đã hết hạn");
+    throw new Error(await actionError("inviteExpired"));
   if (inv.email && inv.email.toLowerCase() !== user.email?.toLowerCase())
-    throw new Error("Mã mời này dành cho một địa chỉ email khác");
+    throw new Error(await actionError("inviteOtherEmail"));
 
   // Invitations created before family_id existed belong to their branch's family.
   const familyId: string | null = inv.family_id ?? inv.branch?.family_id ?? null;
-  if (!familyId) throw new Error("Mã mời không gắn với dòng họ nào. Hãy xin mã mới.");
+  if (!familyId) throw new Error(await actionError("inviteNoFamily"));
 
   const { data: membership } = await db
     .from("family_members")
@@ -46,7 +47,7 @@ export async function acceptInvitation(
         .lt("uses_count", inv.max_uses)
         .execute();
       if (used.error) throw new Error(used.error);
-      if (used.count !== 1) throw new Error("Mã mời đã hết lượt sử dụng");
+      if (used.count !== 1) throw new Error(await actionError("inviteUsedUp"));
 
       const joined = await tx
         .from("family_members")

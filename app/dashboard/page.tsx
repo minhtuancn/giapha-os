@@ -295,7 +295,7 @@ export default async function PersonalHomePage() {
                     {planMap.get(fam.id) === "free" && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                         <Crown weight="fill" className="size-3.5" />
-                        Gói Miễn phí
+                        {t("freePlan")}
                       </span>
                     )}
                     {planMap.get(fam.id) === "pro" && (

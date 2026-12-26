@@ -1,16 +1,12 @@
+import { useTranslations } from "next-intl";
 import { Person } from "@/types";
 
 interface PrintMemberListProps {
   persons: Person[];
 }
 
-const genderLabel = (gender: string) => {
-  if (gender === "male") return "Nam";
-  if (gender === "female") return "Nữ";
-  return "Khác";
-};
-
 export default function PrintMemberList({ persons }: PrintMemberListProps) {
+  const t = useTranslations("printList");
   const printDate = new Date().toLocaleDateString("vi-VN", {
     day: "2-digit",
     month: "2-digit",
@@ -28,7 +24,7 @@ export default function PrintMemberList({ persons }: PrintMemberListProps) {
             marginBottom: "4pt",
           }}
         >
-          Danh sách Gia phả
+          {t("title")}
         </h1>
         <p
           style={{
@@ -38,7 +34,7 @@ export default function PrintMemberList({ persons }: PrintMemberListProps) {
             marginBottom: "16pt",
           }}
         >
-          Ngày in: {printDate} — Tổng số: {persons.length} thành viên
+          {t("summary", { date: printDate, count: persons.length })}
         </p>
 
         <table
@@ -50,13 +46,13 @@ export default function PrintMemberList({ persons }: PrintMemberListProps) {
         >
           <thead>
             <tr style={{ backgroundColor: "#f5f0e8" }}>
-              <th style={thStyle}>STT</th>
-              <th style={thStyle}>Họ tên</th>
-              <th style={thStyle}>Năm sinh</th>
-              <th style={thStyle}>Năm mất</th>
-              <th style={thStyle}>Giới tính</th>
-              <th style={thStyle}>Thế hệ</th>
-              <th style={{ ...thStyle, width: "30%" }}>Ghi chú</th>
+              <th style={thStyle}>{t("index")}</th>
+              <th style={thStyle}>{t("name")}</th>
+              <th style={thStyle}>{t("birthYear")}</th>
+              <th style={thStyle}>{t("deathYear")}</th>
+              <th style={thStyle}>{t("genderLabel")}</th>
+              <th style={thStyle}>{t("generation")}</th>
+              <th style={{ ...thStyle, width: "30%" }}>{t("note")}</th>
             </tr>
           </thead>
           <tbody>
@@ -82,10 +78,10 @@ export default function PrintMemberList({ persons }: PrintMemberListProps) {
                   {person.death_year ?? (person.is_deceased ? "?" : "—")}
                 </td>
                 <td style={{ ...tdStyle, textAlign: "center" }}>
-                  {genderLabel(person.gender)}
+                  {t(`gender.${person.gender}`)}
                 </td>
                 <td style={{ ...tdStyle, textAlign: "center" }}>
-                  {person.generation != null ? `Đời ${person.generation}` : "—"}
+                  {person.generation != null ? t("generationNumber", { generation: person.generation }) : "—"}
                 </td>
                 <td style={tdStyle}>{person.note ?? ""}</td>
               </tr>

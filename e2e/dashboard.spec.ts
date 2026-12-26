@@ -117,6 +117,6 @@ test("the language switcher translates the page", async ({ browser }) => {
   await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   await page.context().addCookies([{ name: "NEXT_LOCALE", value: "en", url: "http://localhost:8765" }]);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
   await context.close();
 });

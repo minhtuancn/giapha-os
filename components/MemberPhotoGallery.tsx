@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useLoad } from "@/hooks/useLoad";
 import { apiClient } from "@/utils/api/client";
 import { Images, X, CaretLeft, CaretRight, Plus, CircleNotch } from "@phosphor-icons/react";
@@ -20,6 +21,7 @@ interface MemberPhotoGalleryProps {
 }
 
 export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGalleryProps) {
+  const t = useTranslations("memberDetail.photos");
   const [photos, setPhotos] = useState<PersonPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -35,7 +37,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       );
 
       if (response.error) {
-        setError("Không thể tải ảnh.");
+        setError(t("loadFailed"));
         setLoading(false);
         return;
       }
@@ -49,11 +51,11 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
 
       setPhotos(withUrls);
     } catch {
-      setError("Không thể tải ảnh.");
+      setError(t("loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [personId]);
+  }, [personId, t]);
 
   useLoad(fetchPhotos);
 
@@ -77,7 +79,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     const MAX_SIZE = 10 * 1024 * 1024; // 10 MB (server-side limit)
     const oversized = Array.from(files).find((f) => f.size > MAX_SIZE);
     if (oversized) {
-      setError(`Ảnh "${oversized.name}" vượt quá 10MB.`);
+      setError(t("tooLarge", { name: oversized.name }));
       return;
     }
 
@@ -95,7 +97,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       );
 
       if (response.error) {
-        setError(`Lỗi tải ảnh "${file.name}": ${response.error.message ?? response.error.error}`);
+        setError(t("uploadFailed", { name: file.name, error: response.error.message ?? response.error.error }));
       }
     }
 
@@ -109,7 +111,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     );
 
     if (response.error) {
-      setError(`Lỗi xóa ảnh: ${response.error.message ?? response.error.error}`);
+      setError(t("deleteFailed", { error: response.error.message ?? response.error.error }));
       return;
     }
 
@@ -166,7 +168,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       ) : photos.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-10 text-stone-400 gap-2">
           <Images weight="duotone" className="size-8 opacity-40" />
-          <p className="text-sm italic">Chưa có ảnh nào.</p>
+          <p className="text-sm italic">{t("empty")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -178,7 +180,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
             >
               <Image
                 src={photo.publicUrl}
-                alt={photo.caption ?? `Ảnh ${index + 1}`}
+                alt={photo.caption ?? t("photoNumber", { number: index + 1 })}
                 fill
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                 sizes="(max-width: 640px) 50vw, 33vw"
@@ -198,7 +200,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
                     handleDelete(photo);
                   }}
                   className="absolute top-1.5 right-1.5 size-6 flex items-center justify-center bg-black/50 hover:bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
-                  title="Xóa ảnh"
+                  title={t("delete")}
                 >
                   <X className="size-3.5" />
                 </button>
@@ -231,7 +233,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
           >
             <Image
               src={photos[lightboxIndex].publicUrl}
-              alt={photos[lightboxIndex].caption ?? `Ảnh ${lightboxIndex + 1}`}
+              alt={photos[lightboxIndex].caption ?? t("photoNumber", { number: lightboxIndex + 1 })}
               width={1200}
               height={900}
               className="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl"

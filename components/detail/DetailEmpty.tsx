@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React from 'react';
 import {Question, Plus} from "@phosphor-icons/react/ssr";
 import Link from 'next/link';
@@ -11,22 +12,23 @@ interface DetailEmptyProps {
 }
 
 export const DetailEmpty: React.FC<DetailEmptyProps> = ({
-  title = 'Không tìm thấy thông tin',
-  description = 'Hiện tại chưa có dữ liệu nào được ghi nhận.',
+  title,
+  description,
   addUrl,
-  addLabel = 'Thêm mới',
+  addLabel,
   action,
 }) => {
+  const t = useTranslations("detailPage");
   return (
     <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
       <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
         <Question weight="duotone" className="w-8 h-8 text-gray-400 dark:text-gray-600" />
       </div>
       <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-        {title}
+        {title ?? t("emptyTitle")}
       </h3>
       <p className="text-gray-500 dark:text-gray-400 max-w-md mb-8">
-        {description}
+        {description ?? t("emptyDescription")}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-4">
         {action}
@@ -36,7 +38,7 @@ export const DetailEmpty: React.FC<DetailEmptyProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors"
           >
             <Plus className="w-4 h-4" />
-            {addLabel}
+            {addLabel ?? t("add")}
           </Link>
         )}
       </div>

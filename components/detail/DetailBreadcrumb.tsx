@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React from 'react';
 import Link from 'next/link';
 import {CaretRight, House} from "@phosphor-icons/react/ssr";
@@ -12,6 +13,7 @@ interface DetailBreadcrumbProps {
 }
 
 export const DetailBreadcrumb: React.FC<DetailBreadcrumbProps> = ({ items }) => {
+  const t = useTranslations("detailPage");
   return (
     <nav className="flex mb-6 overflow-x-auto whitespace-nowrap pb-2 no-scrollbar" aria-label="Breadcrumb">
       <ol className="inline-flex items-center space-x-1 md:space-x-3">
@@ -21,7 +23,7 @@ export const DetailBreadcrumb: React.FC<DetailBreadcrumbProps> = ({ items }) => 
             className="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-white"
           >
             <House weight="duotone" className="w-4 h-4 mr-2" />
-            Trang chủ
+            {t("home")}
           </Link>
         </li>
         {items.map((item, index) => (

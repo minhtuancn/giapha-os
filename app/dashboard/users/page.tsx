@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import AdminUserList from "@/components/AdminUserList";
 import PendingApprovalQueue from "@/components/PendingApprovalQueue";
@@ -7,6 +8,7 @@ import { getScopedDb } from "@/utils/auth/family-access";
 import { getIsAdmin, getUser } from "@/utils/auth/queries";
 
 export default async function AdminUsersPage() {
+  const t = await getTranslations("userDetail");
   const [user, isAdmin] = await Promise.all([getUser(), getIsAdmin()]);
   if (!user || !isAdmin) redirect("/dashboard");
 
@@ -44,9 +46,9 @@ export default async function AdminUsersPage() {
       <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
         <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <div>
-            <h1 className="title">Quản lý Người dùng</h1>
+            <h1 className="title">{t("listTitle")}</h1>
             <p className="text-stone-500 mt-2 text-sm sm:text-base">
-              Danh sách các tài khoản đang tham gia vào hệ thống.
+              {t("listDescription")}
             </p>
           </div>
         </div>

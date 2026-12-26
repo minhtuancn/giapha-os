@@ -16,6 +16,7 @@ interface PersonCardProps {
 }
 
 export default function PersonCard({ person, branch = null, showVerticalName = false }: PersonCardProps) {
+  const tAge = useTranslations("age");
   const { setMemberModalId } = useDashboard();
   const t = useTranslations("personCard");
 
@@ -82,7 +83,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
               />
               <div className="flex-1 min-w-0">
                 <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
-                  {formatAgeCard(person)}
+                  {formatAgeCard(person, tAge)}
                 </span>
               </div>
             </div>
@@ -96,7 +97,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
                 {person.full_name}
               </span>
               <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
-                {formatAgeCard(person)}
+                {formatAgeCard(person, tAge)}
               </span>
             </>
           )}

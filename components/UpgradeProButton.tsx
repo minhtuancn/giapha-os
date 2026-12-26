@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { getAccessToken } from "@/utils/auth/jwt";
 import { customFetch } from "@/utils/api/fetch";
@@ -32,6 +33,7 @@ export default function UpgradeProButton({
   compact = false,
   className = "",
 }: UpgradeProButtonProps) {
+  const t = useTranslations("pricing.upgrade");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [families, setFamilies] = useState<FamilyOption[] | null>(null);
@@ -57,13 +59,13 @@ export default function UpgradeProButton({
         return;
       }
       if (data.code && data.code.endsWith("_NOT_CONFIGURED")) {
-        setError("Cổng thanh toán chưa được cấu hình.");
+        setError(t("notConfigured"));
         setNotConfigured(true);
       } else {
-        setError(data.error || "Không thể tạo đơn thanh toán. Vui lòng thử lại.");
+        setError(data.error || t("orderFailed"));
       }
     } catch {
-      setError("Lỗi kết nối. Vui lòng thử lại.");
+      setError(t("connectionError"));
     } finally {
       setBusy(false);
     }
@@ -86,7 +88,7 @@ export default function UpgradeProButton({
       const data = await res.json().catch(() => ({}));
       const list: FamilyOption[] = data.families || [];
       if (list.length === 0) {
-        setError("Bạn chưa là thành viên của gia phả nào. Vào phần Gia phả để tạo mới.");
+        setError(t("noFamily"));
         return;
       }
       if (list.length === 1) {
@@ -96,7 +98,7 @@ export default function UpgradeProButton({
       setFamilies(list);
       setPicking(true);
     } catch {
-      setError("Không tải được danh sách gia phả. Vui lòng thử lại.");
+      setError(t("familiesFailed"));
     }
   }
 
@@ -110,7 +112,7 @@ export default function UpgradeProButton({
     <div className="inline-flex flex-col items-stretch gap-2">
       <button type="button" disabled={busy} onClick={handleClick} className={base + (busy ? " opacity-60" : "")}>
         {busy ? <CircleNotch className="size-4 animate-spin" /> : <CreditCard weight="duotone" className="size-4" />}
-        {busy ? "Đang tạo đơn..." : `Nâng cấp Pro — ${PRO_PRICE_VND.toLocaleString("vi-VN")}đ/năm`}
+        {busy ? t("creating") : t("button", { price: PRO_PRICE_VND.toLocaleString("vi-VN") })}
       </button>
       {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
       {notConfigured && (
@@ -118,13 +120,13 @@ export default function UpgradeProButton({
           href="/admin/families"
           className="text-sm text-teal-600 dark:text-teal-400 font-medium underline underline-offset-2 hover:text-teal-700"
         >
-          Nếu bạn là quản trị viên — kích hoạt gói Pro trực tiếp tại Trang quản trị →
+          {t("adminHint")}
         </a>
       )}
 
       {picking && families && (
         <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-3 shadow-lg space-y-2">
-          <p className="text-sm font-medium text-stone-700 dark:text-stone-200">Chọn gia phả để nâng cấp:</p>
+          <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("choose")}</p>
           {families.map((f) => (
             <button
               key={f.id}

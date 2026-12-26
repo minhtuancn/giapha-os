@@ -62,6 +62,7 @@ function EventCard({
   const isToday = event.daysUntil === 0;
   const isSoon = event.daysUntil <= 7;
 
+  const t = useTranslations("events");
   const { setMemberModalId } = useDashboard();
 
   const handleClick = () => {
@@ -150,7 +151,7 @@ function EventCard({
                 )}
                 {event.ageAtDeath != null && (
                   <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap">
-                    <span className="opacity-60">†</span> {event.ageAtDeath} tuổi
+                    <span className="opacity-60">†</span> {t("ageYears", { age: event.ageAtDeath })}
                   </span>
                 )}
               </>

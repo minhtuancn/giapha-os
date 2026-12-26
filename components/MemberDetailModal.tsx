@@ -21,6 +21,7 @@ interface MemberDetailModalProps {
 }
 
 export default function MemberDetailModal({ onChanged }: MemberDetailModalProps) {
+  const tAge = useTranslations("age");
   const t = useTranslations("dashboardWorkflow");
   const tActions = useTranslations("actions");
   const tCommon = useTranslations("common");
@@ -345,7 +346,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   currentUserId={profile?.id}
                 />
                 {(() => {
-                  const age = formatAgeDetail(person);
+                  const age = formatAgeDetail(person, tAge);
                   return (
                     <div className="flex flex-wrap gap-2 mt-2 px-6 sm:px-8 pb-4">
                       {age.huongTho && (

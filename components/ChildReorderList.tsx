@@ -50,6 +50,7 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
     zIndex: isDragging ? 50 : "auto",
   };
 
+  const t = useTranslations("childReorder");
   return (
     <div
       ref={setNodeRef}
@@ -101,8 +102,8 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
       <div className="flex-1 min-w-0">
         <span className="text-stone-900 font-medium text-sm truncate">{child.full_name}</span>
         <div className="flex items-center gap-2 text-xs text-stone-400">
-          {child.birth_year && <span>Sinh {child.birth_year}</span>}
-          {child.is_deceased && <span>· Đã mất</span>}
+          {child.birth_year && <span>{t("born", { year: String(child.birth_year) })}</span>}
+          {child.is_deceased && <span>· {t("deceased")}</span>}
         </div>
       </div>
     </div>
@@ -160,7 +161,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
       setTimeout(() => setSaved(false), 3000);
       void result;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Lỗi khi sắp xếp");
+      setError(err instanceof Error ? err.message : t("failed"));
       setTimeout(() => setError(null), 5000);
     } finally {
       setSaving(false);

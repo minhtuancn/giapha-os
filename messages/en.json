@@ -1,4 +1,52 @@
 {
+  "actionErrors": {
+    "accountNotFound": "Account not found.",
+    "accountOwnsFamily": "This account owns a family tree. Transfer the ownership before deleting it.",
+    "alreadyArchived": "The family tree is already archived.",
+    "archiveFirst": "Archive the family tree before deleting it.",
+    "bulkDeleteDenied": "Only administrators may delete members.",
+    "checkRelationsFailed": "Could not check the family relationships.",
+    "choiceNotFound": "The selected item was not found.",
+    "createAccountFailed": "Could not create the account.",
+    "createFamilyFailed": "Could not create the family tree.",
+    "deleteAccountFailed": "Could not delete the account.",
+    "deleteMemberDenied": "Only administrators and editors may delete a person.",
+    "deleteMemberFailed": "Could not delete the person.",
+    "editMemberDenied": "Only administrators and editors may edit.",
+    "emailAndPasswordRequired": "Email and password are required.",
+    "familyLimit": "You have reached the limit of {limit} family trees on the {plan} plan",
+    "familyNameTooLong": "The family tree name is too long.",
+    "familyNameTooShort": "The family tree name needs at least 3 characters.",
+    "familyNotFound": "Family tree not found.",
+    "hasRelations": "Has family relationships and cannot be deleted.",
+    "invalidEmails": "One of the email addresses is invalid.",
+    "invalidPhone": "Invalid phone number.",
+    "invalidRole": "Invalid role.",
+    "inviteExpired": "The invitation has expired.",
+    "inviteInvalid": "Invalid invitation.",
+    "inviteNoFamily": "This invitation belongs to no family. Ask for a new one.",
+    "inviteOtherEmail": "This invitation is for another email address.",
+    "inviteUsedUp": "The invitation has been used up.",
+    "loadGenerationsFailed": "Could not load the generations.",
+    "loadRelationsFailed": "Could not load the relationships.",
+    "nameMismatch": "The family tree name does not match.",
+    "noPermission": "You are not allowed to do this.",
+    "notArchived": "Only an archived family tree can be restored.",
+    "notLoggedIn": "You are not logged in.",
+    "ownAccount": "You cannot change your own account here.",
+    "ownerOnly": "Only the owner may do this.",
+    "ownershipFailed": "Could not set the ownership.",
+    "passwordTooShort": "The password needs at least 8 characters.",
+    "removeAccountsFirst": "Remove all other accounts before archiving the family tree.",
+    "removeRelationsFirst": "Remove all of this person's family relationships first.",
+    "saveRecipientsFirst": "Save the recipient list before sending a test.",
+    "slugFailed": "Could not create a unique address. Please try again.",
+    "slugTaken": "This address is already taken. Please choose another name.",
+    "templateNotFound": "Sample family tree not found.",
+    "tooManyRecipients": "At most {max} notification recipients",
+    "updateGenerationsFailed": "Some later generations could not be updated.",
+    "webhookHttps": "The webhook URL must start with https://"
+  },
   "actions": {
     "add": "Add",
     "approve": "Approve",
@@ -416,6 +464,10 @@
       "suspend": "Suspend",
       "title": "Families",
       "yes": "Yes"
+    },
+    "impersonation": {
+      "exit": "Exit",
+      "notice": "You are viewing the app as another user"
     },
     "kinshipTerms": {
       "columns": {
@@ -842,6 +894,13 @@
       "webhookUrl": "Webhook URL"
     }
   },
+  "age": {
+    "age": "{age} years old",
+    "deceased": "Deceased",
+    "livedTo": "lived to {age}",
+    "unknown": "Unknown",
+    "years": "{count} years ago"
+  },
   "aiChat": {
     "configuration": "AI Chat configuration",
     "configured": "Configured",
@@ -929,18 +988,31 @@
   "auth": {
     "accountDisabled": "This account is disabled. Please contact the administrator.",
     "accountPending": "This account is waiting for an administrator's approval.",
+    "backToLogin": "Back to login",
     "confirmPassword": "Confirm password",
     "confirmPasswordPlaceholder": "Re-enter password",
+    "confirmRequired": "Please confirm the password",
     "createAccount": "Create account",
     "demoNotice": "Demo website uses fictional data.",
     "demoRegistrationBlocked": "This is a demo; please use the demo account to login.",
     "email": "Email",
+    "emailInvalid": "Invalid email address",
+    "emailInvalidHint": "Please enter a valid email address.",
+    "emailRequired": "Please enter your email",
     "emailTaken": "This email already has an account. Please sign in.",
     "expiredToken": "Invitation link has expired",
+    "finishHint": "Press “Finish” to create the account.",
     "finishStep": "Finish",
+    "forgotDescription": "Enter your email to receive a reset link.",
+    "forgotFailed": "Could not send the request. Please try again.",
     "forgotPassword": "Forgot password?",
+    "forgotSent": "If the email exists, reset instructions are on their way. Check your inbox and spam folder.",
+    "forgotTitle": "Forgot password",
     "fullName": "Full name",
+    "fullNamePlaceholder": "Jane Smith",
+    "fullNameRequired": "Please enter your full name",
     "fullToken": "Invitation link has been used",
+    "hidePassword": "Hide password",
     "home": "Home",
     "inactive": "Account not activated",
     "invalidToken": "Invalid invitation link",
@@ -953,10 +1025,13 @@
     "loginError": "Invalid email or password",
     "loginSuccess": "Login successful!",
     "loginTitle": "Log in to Gia Phả",
+    "loginWith": "Log in with {provider}",
     "logout": "Log out",
     "logoutConfirm": "Are you sure you want to log out?",
     "logoutConfirmTitle": "Log out",
+    "logoutFailed": "Could not log out. Please try again.",
     "logoutSuccess": "Logged out successfully!",
+    "newPassword": "New password",
     "nextStep": "Next",
     "noAccount": "Don't have an account?",
     "onboarding": "Complete registration",
@@ -964,28 +1039,41 @@
     "password": "Password",
     "passwordMismatch": "Passwords do not match.",
     "passwordPlaceholder": "Enter password",
+    "passwordRequired": "Please enter a password",
+    "passwordRules": "The password needs at least 8 characters with a capital letter, a digit and a special character.",
     "passwordStrength": {
       "label": "Password strength",
       "medium": "Medium",
       "strong": "Strong",
       "weak": "Weak"
     },
+    "passwordTooShort": "The password needs at least 8 characters",
     "pendingApproval": "Account pending approval",
     "pendingDesc": "An administrator will review and approve your account.",
     "phone": "Phone number",
     "processing": "Processing...",
     "register": "Register",
     "registerDescription": "Create a new member account.",
+    "registerSuccess": "Account created!",
     "registerTitle": "Register",
     "registrationPending": "Registration successful! Please wait for an administrator to activate your account.",
     "rememberMe": "Remember me",
+    "resetDescription": "The link works once, within one hour.",
+    "resetDone": "The password has been reset. Older sessions were logged out.",
+    "resetFailed": "Could not reset the password. Please try again.",
+    "resetInvalid": "The reset link is invalid or has expired.",
+    "resetTitle": "Reset password",
+    "sending": "Sending...",
+    "sendReset": "Send reset link",
     "sessionList": "View and revoke active sessions",
     "sessionManagement": "Session Management",
+    "showPassword": "Show password",
     "socialLogin": "Or continue with",
     "switchToLogin": "Already have an account? Log in",
     "switchToRegister": "Don't have an account? Register",
     "tooManyAttempts": "Too many attempts. Please wait a few minutes.",
     "unexpectedError": "An unexpected error occurred.",
+    "updating": "Updating...",
     "wrongCredentials": "Wrong email or password."
   },
   "batchUpload": {
@@ -1047,14 +1135,31 @@
     "dateLabel": "Date:",
     "dayAssessmentDesc": "Good/bad day lookup by lunar month: golden days, black days, construction days. Pick wedding, opening, renovation dates.",
     "dayAssessmentSection": "Day assessment",
+    "dayBad": "✗ Bad day",
+    "dayGood": "✓ Good day",
+    "dayNeutral": "◐ Ordinary day",
     "description": "Lunar-Solar calendar tools: auspicious hours, good days, zodiac compatibility, five elements. Based on the accurate Vietnamese calendar.",
     "dutyLabel": "Duty:",
+    "explainHours": "the six best hours of the day for travel, openings, weddings and groundbreaking. Avoid the others.",
+    "explainScore": "very favourable today. With a lower score, think twice before starting anything important.",
+    "explainTruc": "the day's officer, which decides how favourable it is to start something.",
     "firstBirthYear": "Birth year 1",
     "firstElement": "Element 1:",
     "firstZodiac": "Zodiac 1",
     "fiveElementsDesc": "Five Elements (Metal Wood Water Fire Earth) generation and destruction cycles. Look up element, lucky colors, directions, numbers by birth year.",
     "fiveElementsSection": "Five element compatibility",
+    "goodCount": "{good} of {total} activities are favourable",
+    "heritage": {
+      "avoid": "Avoid",
+      "canChiDate": "Day {day}, month {month}, year {year}",
+      "good": "Good for (Trực {truc})",
+      "lunarDate": "Lunar day {day}, month {month}, year {year}",
+      "nothingToAvoid": "Nothing in particular",
+      "ordinary": "An ordinary day"
+    },
+    "hideExplanation": "Hide explanation",
     "hoangDaoHours": "Auspicious hours",
+    "hourNumber": "Hour {number}",
     "inauspiciousHours": "Inauspicious hours ({count} hours)",
     "lookup": "Look up",
     "monthlyCalendar": "Monthly calendar (Solar + Lunar)",
@@ -1064,7 +1169,9 @@
     "secondBirthYear": "Birth year 2",
     "secondElement": "Element 2:",
     "secondZodiac": "Zodiac 2",
+    "showExplanation": "Explain more",
     "title": "Choose an auspicious day",
+    "today": "Today",
     "zodiac": {
       "1": "Rat",
       "2": "Ox",
@@ -1083,9 +1190,12 @@
     "zodiacCompatibilitySection": "Zodiac compatibility / conflict"
   },
   "childReorder": {
+    "born": "Born {year}",
+    "deceased": "Deceased",
     "description": "Drag and drop to reorder children",
     "dragHandle": "Drag to reorder",
     "error": "Failed to reorder: {error}",
+    "failed": "Could not reorder",
     "minChildren": "At least 2 children are needed to reorder.",
     "orderPrefix": "No. ",
     "saveButton": "Save Order",
@@ -1140,6 +1250,7 @@
     "publicEmpty": "No public family trees yet.",
     "publicEmptyHelp": "Enable “Public visibility” in your family tree settings.",
     "publicTitle": "Family community",
+    "sample": "Sample",
     "searchPlaceholder": "Search family trees...",
     "title": "Community family trees",
     "view": "View",
@@ -1189,7 +1300,12 @@
     "welcome": "Welcome back"
   },
   "dashboardFamily": {
+    "ancestorDay": "Ancestors' memorial day",
     "dataHealth": "Data Completeness",
+    "familyList": "Family trees",
+    "manage": "Manage the family tree",
+    "memberCount": "{count} members",
+    "quickNav": "Quick links",
     "quickTools": {
       "fengshui": "Feng Shui",
       "goodDay": "Auspicious Days",
@@ -1201,6 +1317,7 @@
       "empty": "No recent activity recorded",
       "title": "Recent Activities"
     },
+    "shareName": "{name} — Family tree",
     "stats": {
       "deceased": "Deceased",
       "genderRatio": "Male / Female Ratio",
@@ -1210,6 +1327,7 @@
     "treeCard": {
       "button": "Open Family Tree",
       "description": "Explore interactive connections and relationships across the entire lineage.",
+      "diagram": "Family diagram",
       "title": "Interactive Family Tree"
     },
     "upcomingEvents": {
@@ -1791,7 +1909,43 @@
     "solarLabel": "Solar:",
     "year": "Year"
   },
+  "deleteFamily": {
+    "archive": "Archive the family tree",
+    "archived": "The family tree is archived. You can restore it at any time.",
+    "archiveDescription": "Hides the family tree from the lists. The data is kept and can be restored at any time. Only possible when you are the last remaining account in it.",
+    "back": "Back to the dashboard",
+    "confirmName": "Type the family tree name to confirm:",
+    "delete": "Delete the family tree",
+    "deleteDescription": "The data is erased 30 days after deletion. After those 30 days this <strong>cannot be undone</strong>.",
+    "deleteTitle": "Delete permanently",
+    "export": "Export data",
+    "exportDescription": "Download the whole family tree as GEDCOM before doing anything here.",
+    "exportGedcom": "Export GEDCOM",
+    "namePlaceholder": "The exact family tree name…",
+    "ownerOnly": "Only the owner can see this page.",
+    "processing": "Processing…",
+    "restore": "Restore",
+    "title": "Manage the family tree"
+  },
+  "detailPage": {
+    "add": "Add",
+    "back": "Back",
+    "delete": "Delete",
+    "edit": "Edit",
+    "emptyDescription": "Nothing has been recorded yet.",
+    "emptyTitle": "Nothing found",
+    "errorDescription": "Something went wrong while loading the data.",
+    "errorTitle": "Could not load the details",
+    "home": "Home",
+    "notSet": "Not set",
+    "retry": "Try again"
+  },
   "errors": {
+    "dashboardNotFound": {
+      "back": "Back to the overview",
+      "description": "The page you are looking for does not exist.",
+      "title": "Page not found"
+    },
     "goHome": "Go home",
     "invalidData": "Invalid data",
     "networkError": "Network connection error",
@@ -1822,6 +1976,7 @@
   },
   "events": {
     "addEvent": "Add event",
+    "ageYears": "age {age}",
     "all": "All",
     "anniversary": "Anniversary",
     "birthday": "Birthday",
@@ -1882,8 +2037,10 @@
     "exporting": "Exporting...",
     "heightMm": "Height (mm)",
     "landscape": "Landscape",
+    "landscapeShort": "landscape",
     "pdfOptions": "PDF options",
     "portrait": "Portrait",
+    "portraitShort": "portrait",
     "saveBook": "Genealogy info (PDF)",
     "savePdf": "Save as PDF",
     "savePng": "Save as image (PNG)",
@@ -2001,6 +2158,40 @@
     "traditionalTreePdfTitle": "Export traditional family tree PDF",
     "unknownGeneration": "Unknown generation",
     "unlimited": "Unlimited"
+  },
+  "familyDetail": {
+    "createdAt": "Created",
+    "createdBy": "Created by",
+    "description": "Description",
+    "familyId": "Family ID",
+    "familySection": "Family",
+    "memberCount": "{count} people",
+    "members": "Members",
+    "myFamilies": "My family trees",
+    "name": "Family name",
+    "private": "Private",
+    "privateHint": "Private - members only",
+    "public": "Public",
+    "publicHint": "Public - anyone can view it",
+    "region": "Region (kinship terms)",
+    "regionCentral": "Central Vietnam",
+    "regionNorth": "Northern Vietnam",
+    "regionSouth": "Southern Vietnam",
+    "roleLine": "Role: {role}",
+    "roles": {
+      "admin": "Administrator",
+      "editor": "Editor",
+      "member": "Member",
+      "owner": "Owner"
+    },
+    "status": "Status",
+    "statusActive": "Active",
+    "statusArchived": "Archived",
+    "statusInactive": "Inactive",
+    "systemSection": "System information",
+    "template": "Template",
+    "updatedAt": "Last updated",
+    "visibility": "Visibility"
   },
   "familyEventDetail": {
     "attendeeCount": "Attendees",
@@ -2727,6 +2918,12 @@
     "death": "Death",
     "deceased": "Deceased",
     "deceasedYears": "Deceased for {years} years",
+    "delete": {
+      "button": "Delete",
+      "confirm": "Delete this person? This cannot be undone.",
+      "deleting": "Deleting...",
+      "failed": "Could not delete the person."
+    },
     "eldest": "Eldest child",
     "extendedProfile": "Extended profile",
     "family": "Family",
@@ -2739,9 +2936,51 @@
     "lunar": "Lunar",
     "noNote": "No note yet.",
     "notUpdated": "Not updated",
+    "page": {
+      "accessDenied": "Access denied",
+      "addChild": "Add child",
+      "addChildTitle": "Add a child of this person",
+      "backToList": "Back to the list",
+      "birthOrder": "Child no. {order}",
+      "cannotEdit": "You may not edit members.",
+      "daughterInLaw": "Daughter-in-law",
+      "deceased": "Deceased",
+      "editTitle": "Edit member",
+      "firstborn": "Firstborn",
+      "generation": "Generation {generation}",
+      "members": "Members",
+      "otherNames": "Other names: {names}",
+      "sonInLaw": "Son-in-law"
+    },
     "photoGallery": "Photo gallery",
+    "photos": {
+      "delete": "Delete photo",
+      "deleteFailed": "Could not delete the photo: {error}",
+      "empty": "No photos yet.",
+      "loadFailed": "Could not load the photos.",
+      "photoNumber": "Photo {number}",
+      "tooLarge": "The photo \"{name}\" is over 10 MB.",
+      "uploadFailed": "Could not upload \"{name}\": {error}"
+    },
     "readMore": "Read more",
-    "unknown": "Unknown"
+    "shareName": "{name} — family tree profile",
+    "stories": {
+      "add": "Add a story",
+      "cancel": "Cancel",
+      "commentCount": "{count} comments",
+      "confirmDelete": "Delete this story?",
+      "contentPlaceholder": "The story or memory...",
+      "empty": "No stories shared yet.",
+      "save": "Save",
+      "title": "Memories & stories",
+      "titlePlaceholder": "Title (optional)"
+    },
+    "unknown": "Unknown",
+    "verification": {
+      "count": "{count} verifications",
+      "verified": "Verified",
+      "verify": "Verify the details"
+    }
   },
   "members": {
     "addMemberPageTitle": "Add new family member",
@@ -2964,6 +3203,7 @@
     "createFamily": "Create a new family",
     "defaultBadge": "Default",
     "defaultFamilyFeed": "Your default family",
+    "freePlan": "Free plan",
     "greeting": "Welcome back",
     "joinFamily": "Join with an invite code",
     "memberCount": "{count} members",
@@ -3001,6 +3241,11 @@
     "title": "Personal preferences"
   },
   "pricing": {
+    "banner": {
+      "atLimit": "Limit reached: {count}/{max} members — upgrade to Pro for unlimited members",
+      "free": "Free plan",
+      "usage": "{count}/{max} members — Pro has unlimited members, PDF export, photo gallery and AI chat"
+    },
     "comingSoon": "Coming soon",
     "forever": "forever",
     "freeAvatar": "Avatar photos (≤600x600)",
@@ -3025,8 +3270,36 @@
     "proUnlimitedMembers": "Unlimited members",
     "startFree": "Create free family tree",
     "title": "Pricing",
+    "upgrade": {
+      "adminHint": "If you are an administrator, activate Pro on the admin page →",
+      "button": "Upgrade to Pro — {price}₫/year",
+      "choose": "Choose a family tree to upgrade:",
+      "connectionError": "Connection error. Please try again.",
+      "creating": "Creating the payment...",
+      "familiesFailed": "Could not load your family trees. Please try again.",
+      "noFamily": "You are not in any family tree yet. Create one under Families.",
+      "notConfigured": "The payment gateway is not set up yet.",
+      "orderFailed": "Could not create the payment. Please try again."
+    },
     "upgradeDesc": "Unlock all features for your family.",
     "upgradeTitle": "Upgrade to Pro"
+  },
+  "printList": {
+    "birthYear": "Born",
+    "deathYear": "Died",
+    "gender": {
+      "female": "Female",
+      "male": "Male",
+      "other": "Other"
+    },
+    "genderLabel": "Gender",
+    "generation": "Generation",
+    "generationNumber": "Gen. {generation}",
+    "index": "No.",
+    "name": "Name",
+    "note": "Note",
+    "summary": "Printed {date} — {count} members",
+    "title": "Family member list"
   },
   "privacy": {
     "loginToView": "Login to view",
@@ -3053,10 +3326,13 @@
     "clear": "Clear",
     "errorFallback": "Please try again later.",
     "errorTitle": "Something went wrong",
+    "familyNotFound": "This family tree does not exist",
     "familyStats": "Family Stats",
     "female": "Female",
     "footerBy": "by",
     "footerDisclaimer": "Content may be incomplete. Please contribute to make the family history more accurate.",
+    "footerLocation": "Ninh Binh, Vietnam",
+    "founder": "Founding ancestor: {name}",
     "generation": "Generation {generation}",
     "home": "Back to home",
     "inLaw": "In-law",
@@ -3074,6 +3350,7 @@
     "memberCount": "{count} members",
     "next": "Next",
     "noMembers": "No members found.",
+    "notPublic": "This family tree is not public.",
     "noUpcomingEvents": "No upcoming events",
     "notFoundDescription": "The page you requested does not exist or has moved.",
     "notFoundTitle": "Page not found",
@@ -3081,6 +3358,7 @@
     "offlineTitle": "You are offline",
     "pageOf": "Page {page} / {total}",
     "previous": "Previous",
+    "private": "Private",
     "publicBadge": "Public family page",
     "publicTagline": "Preserving traditions and connecting family generations",
     "publicView": "Public view",
@@ -3090,12 +3368,42 @@
     "tree": "Tree view",
     "treeLoading": "Loading tree..."
   },
+  "publicTree": {
+    "back": "All public family trees",
+    "close": "Close",
+    "createYours": "Create your own",
+    "description": "Browse the sample trees and the families that chose to share theirs.",
+    "emptyDescription": "No family has shared its tree yet. Please come back later.",
+    "emptyTitle": "No public family trees yet",
+    "generation": "Generation {generation}",
+    "memberCount": "{count} members",
+    "noMembers": "This family tree has no members yet.",
+    "privacyNote": "Names of living people are partly hidden to protect their privacy.",
+    "public": "Public",
+    "title": "Public family trees",
+    "viewTree": "View the family tree"
+  },
   "search": {
     "publicFamilyPlaceholder": "Search public families...",
     "publicMemberPlaceholder": "Search by name…"
   },
   "settings": {
     "apiKey": "API Key",
+    "apiKeyPanel": {
+      "confirmNew": "A new API key disables the old one, and applications using it will stop working. Continue?",
+      "copied": "Copied!",
+      "copy": "Copy key",
+      "creating": "Creating the API key...",
+      "description": "Let external applications read the family tree through the REST API.",
+      "docs": "API documentation",
+      "enableHint": "Turn the API on to create and manage the API key.",
+      "error": "Something went wrong",
+      "hide": "Hide key",
+      "newKey": "New API key",
+      "show": "Show key",
+      "title": "API Key (external integrations)",
+      "useHeader": "Send the header:"
+    },
     "botToken": "Bot Token",
     "branches": "Manage Branches",
     "chatId": "Chat ID",
@@ -3105,11 +3413,13 @@
     "invitations": "Manage Invitations",
     "linkedAccounts": {
       "alreadyLinked": "This account is already linked to another user.",
+      "back": "Back",
       "description": "Linking social accounts helps you log in faster without a password.",
       "lastLoginMethod": "Cannot remove. At least one login method is required.",
       "link": "Link",
       "linkSuccess": "Linked successfully!",
       "linked": "Linked",
+      "notEnabled": "Not enabled",
       "notLinked": "Not linked",
       "title": "Linked Accounts",
       "unlink": "Unlink",
@@ -3118,8 +3428,74 @@
       "unlinkSuccess": "Account unlinked successfully."
     },
     "notifications": "Notifications",
+    "passkeys": {
+      "add": "Add passkey",
+      "description": "Log in with a fingerprint, Face ID or Windows Hello",
+      "empty": "No passkeys yet. Press “Add passkey” to register one.",
+      "lastUsed": "Last used: {date}",
+      "neverUsed": "Never used",
+      "registered": "Passkey added!",
+      "registerFailed": "Could not add the passkey",
+      "registering": "Adding...",
+      "startFailed": "Could not start the registration",
+      "title": "Passkey / Fingerprint",
+      "unsupported": "Your browser does not support WebAuthn. Please use a current Chrome, Edge, Safari or Firefox.",
+      "verifyFailed": "Verification failed. Please try again."
+    },
     "publicDashboard": "Public homepage",
     "publicShare": "Public sharing",
+    "publicSharePanel": {
+      "confirmNew": "A new link disables the old one. Continue?",
+      "copied": "Copied!",
+      "copy": "Copy link",
+      "description": "Create a link that lets others view the family tree without logging in.",
+      "enableHint": "Turn sharing on to create a public link.",
+      "error": "Something went wrong",
+      "newLink": "New link",
+      "notice": "Anyone with this link can see the list of family members. Sensitive details (phone, address, occupation) stay hidden.",
+      "openNewTab": "Open in a new tab",
+      "title": "Public sharing"
+    },
+    "publicThemes": {
+      "classic": {
+        "description": "A traditional family tree look in warm browns.",
+        "name": "Classic"
+      },
+      "description": "Choose how your family's public page looks.",
+      "lotus": {
+        "description": "A look with a strong Vietnamese character.",
+        "name": "Lotus"
+      },
+      "modern": {
+        "description": "Minimal, with the data up front.",
+        "name": "Modern"
+      },
+      "saved": "Theme saved!",
+      "saveFailed": "Could not save the theme.",
+      "title": "Public page theme",
+      "view": "View public page",
+      "zen": {
+        "description": "Quiet and light, in greens.",
+        "name": "Zen"
+      }
+    },
+    "sessions": {
+      "adminDescription": "View and revoke active sessions",
+      "adminEmpty": "No active sessions",
+      "adminRevokeDescription": "{email} will be logged out on this device.",
+      "adminTitle": "Login sessions",
+      "cancel": "Cancel",
+      "empty": "No sessions",
+      "loading": "Loading...",
+      "refresh": "Refresh",
+      "revoke": "Revoke",
+      "revoked": "Session revoked",
+      "revokeDescription": "You will be logged out on this device.",
+      "revokeError": "Error while revoking the session",
+      "revokeFailed": "Could not revoke the session",
+      "revokeThis": "Revoke this session",
+      "revokeTitle": "Revoke session"
+    },
     "socialLogin": {
       "configured": "Configured",
       "description": "Configure Google and Facebook login to allow users to sign in quickly.",
@@ -3173,6 +3549,18 @@
     "installed": "✅ Installed",
     "lineCount": "docs/schema.sql — {count} lines",
     "login": "Sign in",
+    "missingDb": {
+      "description": "The application has no PostgreSQL connection configured.",
+      "home": "Home",
+      "howTo": "How to fix it:",
+      "reload": "Reload after configuring",
+      "stepAdd": "Add this to the file:",
+      "stepFile": "If it is missing, create .env.local in the project root.",
+      "stepRestart": "Restart the server:",
+      "stepRunning": "Check that PostgreSQL is running and that you have the file",
+      "stepUrls": "Check that DATABASE_URL and DIRECT_URL point to PostgreSQL.",
+      "title": "No database connection"
+    },
     "missingSqlTitle": "Missing SQL — run pnpm db:push",
     "missingTables": " — {count} tables still need to be created",
     "notInstalled": "⚠️ Not installed",
@@ -3362,6 +3750,10 @@
       "zoomOut": "Zoom out"
     }
   },
+  "treeIndex": {
+    "description": "Choose a family to open its tree.",
+    "title": "Family tree"
+  },
   "tuVi": {
     "aiAnalysis": "AI analysis",
     "analysisLoading": "Analyzing...",
@@ -3398,6 +3790,38 @@
     "title": "Tử Vi chart",
     "triet": "Triet",
     "tuan": "Tuan"
+  },
+  "userDetail": {
+    "account": "Family tree account",
+    "accountId": "Account ID (UUID)",
+    "accountSection": "Account",
+    "active": "Active",
+    "approvalStatus": "Approval status",
+    "approved": "Approved",
+    "approvedAt": "Approved on",
+    "approvedBy": "Approved by (ID)",
+    "createdAt": "Created",
+    "inactive": "Not activated",
+    "linkedMember": "Linked member",
+    "listDescription": "Every account in the system.",
+    "listTitle": "Users",
+    "memberDetails": "Member details",
+    "notLinked": "Not linked to a member of the tree",
+    "pending": "Pending",
+    "phone": "Phone number",
+    "rejected": "Rejected",
+    "rejectionReason": "Rejection reason",
+    "roleAdmin": "Administrator",
+    "roleEditor": "Editor",
+    "roleLine": "Role: {role}",
+    "roleMember": "Member",
+    "securitySection": "Security & approval",
+    "systemRole": "System role",
+    "systemSection": "System information",
+    "updatedAt": "Last updated",
+    "users": "Users",
+    "verificationAttempts": "Verification attempts",
+    "verificationScore": "Verification score"
   },
   "viewToggle": {
     "bubble": "Bubble",
@@ -3442,7 +3866,8 @@
     "failed": "Failed to send",
     "namePlaceholder": "Your name (default: Visitor)",
     "messagePlaceholder": "Condolence message, memories...",
-    "preparedTomb": "PREPARED TOMB"
+    "preparedTomb": "PREPARED TOMB",
+    "visitor": "A visitor"
   },
   "couples": {
     "backToStats": "← Back to stats",
@@ -3468,7 +3893,8 @@
     "totalDescendants": "Total descendants",
     "weddingDate": "Wedding date",
     "weddingUnknown": "Wedding year unknown",
-    "wife": "Wife"
+    "wife": "Wife",
+    "years": "{count} years"
   },
   "dashboardHome": {
     "activityDefault": "New update in the family tree",
@@ -3500,6 +3926,7 @@
     "copied": "Copied!",
     "copyLink": "Copy link",
     "downloadQr": "Download QR (PNG)",
+    "downloadQrPng": "Download QR code (PNG)",
     "privateHint": "Private link: viewers must sign in and have access to this family tree — QR does not bypass authentication.",
     "title": "Share"
   },

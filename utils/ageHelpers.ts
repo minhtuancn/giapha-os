@@ -19,34 +19,27 @@ interface AgeInput {
   is_deceased?: boolean;
 }
 
-export function formatAgeCard(person: AgeInput): string {
+/** Translator for the `age` messages. */
+type AgeText = (key: string, values?: Record<string, number>) => string;
+
+export function formatAgeCard(person: AgeInput, t: AgeText): string {
   const { birth_year, death_year, is_deceased } = person;
-  if (!birth_year) return "Chưa rõ";
+  if (!birth_year) return t("unknown");
   if (is_deceased && death_year) {
-    const tuoiMu = calcTuoiMu(birth_year, death_year);
-    const soNam = calcSoNamMat(death_year);
-    return `${birth_year}-${death_year} · HT ${tuoiMu} tuổi · ${soNam} năm`;
+    const age = t("livedTo", { age: calcTuoiMu(birth_year, death_year) ?? 0 });
+    return `${birth_year}-${death_year} · ${age} · ${t("years", { count: calcSoNamMat(death_year) ?? 0 })}`;
   }
-  if (is_deceased && !death_year) return `${birth_year} · Đã mất`;
-  const tuoi = calcTuoiHienTai(birth_year);
-  return `${birth_year} · ${tuoi} tuổi`;
+  if (is_deceased) return `${birth_year} · ${t("deceased")}`;
+  return `${birth_year} · ${t("age", { age: calcTuoiHienTai(birth_year) ?? 0 })}`;
 }
 
-export function formatAgeDetail(person: AgeInput) {
+export function formatAgeDetail(person: AgeInput, t: AgeText) {
   const { birth_year = null, death_year = null, is_deceased } = person;
-  if (is_deceased && birth_year && death_year) {
-    return {
-      huongTho: `${calcTuoiMu(birth_year, death_year)} tuổi`,
-      soNamMat: `${calcSoNamMat(death_year)} năm`,
-      tuoiHienTai: undefined,
-      birthYear: birth_year,
-      deathYear: death_year,
-    };
-  }
+  const dead = is_deceased && birth_year && death_year;
   return {
-    huongTho: undefined,
-    soNamMat: undefined,
-    tuoiHienTai: birth_year ? `${calcTuoiHienTai(birth_year)} tuổi` : undefined,
+    huongTho: dead ? t("age", { age: calcTuoiMu(birth_year, death_year) ?? 0 }) : undefined,
+    soNamMat: dead ? t("years", { count: calcSoNamMat(death_year) ?? 0 }) : undefined,
+    tuoiHienTai: !dead && birth_year ? t("age", { age: calcTuoiHienTai(birth_year) ?? 0 }) : undefined,
     birthYear: birth_year,
     deathYear: death_year,
   };

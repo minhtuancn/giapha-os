@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useLoad } from "@/hooks/useLoad";
 import { useState, useCallback } from "react";
 import {Plus, PencilSimple, Trash, Chat, Clock} from "@phosphor-icons/react"
@@ -12,6 +13,7 @@ interface MemberStoriesProps {
 }
 
 export default function MemberStories({ personId, canEdit, currentUserId }: MemberStoriesProps) {
+  const t = useTranslations("memberDetail.stories");
   const [stories, setStories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
@@ -68,7 +70,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa câu chuyện này?")) return;
+    if (!confirm(t("confirmDelete"))) return;
     try {
       const res = await customFetch(`/api/v1/stories/${id}`, { method: "DELETE" });
       if (res.ok) {
@@ -95,7 +97,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold flex items-center gap-2 text-stone-800 dark:text-stone-100">
           <Chat weight="duotone" className="size-5 text-amber-600" />
-          Ký ức & Câu chuyện
+          {t("title")}
         </h3>
         {canEdit && !isAdding && (
           <button
@@ -103,7 +105,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg hover:bg-amber-100 transition-colors"
           >
             <Plus className="size-4" />
-            Thêm câu chuyện
+            {t("add")}
           </button>
         )}
       </div>
@@ -112,13 +114,13 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
         <div className="bg-white dark:bg-stone-800 p-4 rounded-xl border border-stone-200 dark:border-stone-700 shadow-sm space-y-3">
           <input
             type="text"
-            placeholder="Tiêu đề (Tùy chọn)"
+            placeholder={t("titlePlaceholder")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
           />
           <textarea
-            placeholder="Nội dung câu chuyện hoặc kỷ niệm..."
+            placeholder={t("contentPlaceholder")}
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={4}
@@ -134,14 +136,14 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
               }}
               className="px-4 py-2 text-sm text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-700 rounded-lg transition-colors"
             >
-              Hủy
+              {t("cancel")}
             </button>
             <button
               onClick={handleSubmit}
               disabled={!content.trim()}
               className="px-4 py-2 text-sm bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 transition-colors"
             >
-              Lưu
+              {t("save")}
             </button>
           </div>
         </div>
@@ -149,7 +151,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
 
       {stories.length === 0 && !isAdding ? (
         <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6 bg-stone-50 rounded-xl border border-dashed border-stone-200 dark:border-stone-700">
-          Chưa có câu chuyện nào được chia sẻ.
+          {t("empty")}
         </p>
       ) : (
         <div className="space-y-4">
@@ -171,7 +173,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                       {story.comments?.length > 0 && (
                         <>
                           <span className="w-1 h-1 bg-stone-300 rounded-full mx-1" />
-                          <span>{story.comments[0].count} bình luận</span>
+                          <span>{t("commentCount", { count: story.comments[0].count })}</span>
                         </>
                       )}
                     </div>

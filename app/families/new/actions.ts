@@ -1,4 +1,5 @@
 "use server"
+import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 // apps/web/app/families/new/actions.ts
 
@@ -42,11 +43,11 @@ export async function createFamily(
   input: CreateFamilyInput
 ): Promise<{ error?: string; slug?: string; familyId?: string; invited?: number }> {
   const user = await getUser()
-  if (!user) return { error: 'Chưa đăng nhập' }
+  if (!user) return { error: await actionError("notLoggedIn") }
 
   const trimmedName = input.name.trim()
-  if (trimmedName.length < 3) return { error: 'Tên gia phả phải có ít nhất 3 ký tự' }
-  if (trimmedName.length > 120) return { error: 'Tên gia phả quá dài' }
+  if (trimmedName.length < 3) return { error: await actionError("familyNameTooShort") }
+  if (trimmedName.length > 120) return { error: await actionError("familyNameTooLong") }
 
   // Check family creation limit
   const db = getDb()
@@ -59,7 +60,7 @@ export async function createFamily(
   const limit = await getFamilyLimit(plan)
   const existing = await getUserFamilies(user.id)
   if (!checkFamilyLimit(existing.length, limit)) {
-    return { error: `Bạn đã đạt giới hạn ${limit} gia phả cho gói ${plan}` }
+    return { error: await actionError("familyLimit", { limit: limit ?? 0, plan }) }
   }
 
   // Validate slug uniqueness
@@ -68,7 +69,7 @@ export async function createFamily(
 
   const { data: existingSlug } = await db.from('families').select('id').eq('slug', finalSlug).maybeSingle()
   const slugFree = existingSlug === null
-  if (!slugFree) return { error: 'Địa chỉ URL này đã được sử dụng, vui lòng chọn tên khác' }
+  if (!slugFree) return { error: await actionError("slugTaken") }
 
   // Giỗ tổ (clan ancestor day) — default 12th of 1st lunar month (12 Tết)
   const gioToMonth = input.gioToLunarMonth ?? 1
@@ -147,6 +148,6 @@ export async function createFamily(
     return { slug: finalSlug, familyId, invited: emails.length }
   } catch (error) {
     console.error('createFamily failed:', error)
-    return { error: 'Lỗi tạo gia phả' }
+    return { error: await actionError("createFamilyFailed") }
   }
 }

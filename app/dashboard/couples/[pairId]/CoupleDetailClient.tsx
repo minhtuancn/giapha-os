@@ -168,7 +168,7 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
         </div>
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center">
           <Cake weight="duotone" className="size-5 text-amber-500 mx-auto mb-1" />
-          <p className="text-lg font-bold text-stone-800 dark:text-stone-100">{oldestAge >= 60 ? `${oldestAge} tuổi` : '—'}</p>
+          <p className="text-lg font-bold text-stone-800 dark:text-stone-100">{oldestAge >= 60 ? t('years', { count: oldestAge }) : '—'}</p>
           <p className="text-[10px] text-stone-500">{t('longevity')}</p>
         </div>
       </div>

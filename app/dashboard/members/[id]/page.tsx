@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import DeleteMemberButton from "@/components/DeleteMemberButton";
 import MemberDetailContent from "@/components/MemberDetailContent";
 import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
@@ -15,6 +16,7 @@ interface PageProps {
 }
 
 export default async function MemberDetailPage({ params }: PageProps) {
+  const t = await getTranslations("memberDetail.page");
   const { id } = await params;
 
   const db = await getScopedDb();
@@ -96,7 +98,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
   }>;
 
   const breadcrumbItems = [
-    { label: "Thành viên", href: "/dashboard/members" },
+    { label: t("members"), href: "/dashboard/members" },
     { label: person.full_name },
   ];
 
@@ -106,7 +108,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
 
       <DetailHeader
         title={person.full_name}
-        subtitle={person.other_names ? `Tên khác: ${person.other_names}` : undefined}
+        subtitle={person.other_names ? t("otherNames", { names: person.other_names }) : undefined}
         canEdit={canEdit}
         editHref={`/dashboard/members/${id}/edit`}
         backHref="/dashboard/members"
@@ -114,7 +116,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
           <div className="flex gap-2 flex-wrap">
             {person.is_deceased && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-stone-100 text-stone-700 border-stone-200">
-                Đã mất
+                {t("deceased")}
               </span>
             )}
             {person.is_in_law && (
@@ -123,17 +125,17 @@ export default async function MemberDetailPage({ params }: PageProps) {
                   ? "bg-rose-50 text-rose-700 border-rose-200"
                   : "bg-sky-50 text-sky-700 border-sky-200"
               }`}>
-                {person.gender === "female" ? "Dâu" : "Rể"}
+                {person.gender === "female" ? t("daughterInLaw") : t("sonInLaw")}
               </span>
             )}
             {person.birth_order != null && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200">
-                {person.birth_order === 1 ? "Con trưởng" : `Con thứ ${person.birth_order}`}
+                {person.birth_order === 1 ? t("firstborn") : t("birthOrder", { order: person.birth_order })}
               </span>
             )}
             {person.generation != null && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-emerald-50 text-emerald-700 border-emerald-200">
-                Đời thứ {person.generation}
+                {t("generation", { generation: person.generation })}
               </span>
             )}
           </div>
@@ -144,10 +146,10 @@ export default async function MemberDetailPage({ params }: PageProps) {
               <Link
                 href={`/dashboard/members/new?parent=${id}${familySlug ? `&family=${familySlug}` : ""}`}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md hover:bg-amber-100 font-medium text-sm transition-colors shadow-xs"
-                title="Thêm con của thành viên này"
+                title={t("addChildTitle")}
               >
                 <UserPlus weight="duotone" className="size-4" />
-                <span className="hidden sm:inline">Thêm con</span>
+                <span className="hidden sm:inline">{t("addChild")}</span>
               </Link>
               <DeleteMemberButton memberId={id} />
             </>

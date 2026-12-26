@@ -8,6 +8,7 @@
  * snapshot is read during render (no setState-in-effect cascade).
  */
 
+import { useTranslations } from "next-intl";
 import { parseToken } from "@/utils/auth/jwt";
 import { useCallback, useSyncExternalStore } from "react";
 import { ShieldCheck } from "@phosphor-icons/react";
@@ -29,6 +30,7 @@ function readImpersonatorId(): string | null {
 }
 
 export default function ImpersonationBanner() {
+  const t = useTranslations("admin.impersonation");
   const subscribe = useCallback(
     (onChange: () => void) => {
       if (typeof window === "undefined") return () => undefined;
@@ -58,7 +60,7 @@ export default function ImpersonationBanner() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-center gap-2.5">
         <ShieldCheck weight="duotone" className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
         <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
-          Bạn đang xem với tư cách người dùng khác (Impersonation)
+          {t("notice")}
         </p>
         <button
           onClick={() => {
@@ -69,7 +71,7 @@ export default function ImpersonationBanner() {
           }}
           className="text-sm font-bold text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 ml-2 underline underline-offset-2"
         >
-          Thoát
+          {t("exit")}
         </button>
       </div>
     </div>

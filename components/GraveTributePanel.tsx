@@ -50,7 +50,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
       const res = await customFetch(`/api/v1/graves/${graveId}/tributes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ grave_id: graveId, kind, name: name.trim() || 'Khách viếng', message: message.trim() }),
+        body: JSON.stringify({ grave_id: graveId, kind, name: name.trim() || t('visitor'), message: message.trim() }),
       });
       if (!res.ok) throw new Error(t('failed'));
       setName('');

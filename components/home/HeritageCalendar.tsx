@@ -8,7 +8,7 @@ export default function HeritageCalendar() {
   // Initialize lazily so we don't need a setState-in-effect.
   // Re-computation is acceptable: getActivities is pure and cheap.
   const [today] = useState<ReturnType<typeof getActivities>>(() => getActivities(new Date()));
-  const _t = useTranslations("common");
+  const t = useTranslations("calendarTools.heritage");
 
   if (!today) return <div className="h-48 animate-pulse bg-stone-100 dark:bg-stone-800 rounded-2xl" />;
 
@@ -19,31 +19,31 @@ export default function HeritageCalendar() {
           {today.solar.weekDay}, {today.solar.day}/{today.solar.month}/{today.solar.year}
         </h2>
         <p className="text-amber-700 dark:text-amber-600 font-medium text-lg">
-          Ngày {today.lunar.day} Tháng {today.lunar.month} Năm {today.lunar.year} (ÂL)
+          {t("lunarDate", { day: today.lunar.day, month: today.lunar.month, year: String(today.lunar.year) })}
         </p>
         <p className="text-amber-600/80 dark:text-amber-600/60 text-sm mt-1">
-          Ngày {today.canChi.day}, Tháng {today.canChi.month}, Năm {today.canChi.year}
+          {t("canChiDate", { day: today.canChi.day, month: today.canChi.month, year: today.canChi.year })}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white/60 dark:bg-stone-800/60 p-4 rounded-xl">
-          <h3 className="font-bold text-emerald-700 dark:text-emerald-500 mb-2 flex items-center gap-2">⭐ Nên làm (Trực {today.truc})</h3>
+          <h3 className="font-bold text-emerald-700 dark:text-emerald-500 mb-2 flex items-center gap-2">⭐ {t("good", { truc: today.truc })}</h3>
           <ul className="list-disc list-inside text-sm text-stone-700 dark:text-stone-300 ml-2 space-y-1">
             {today.goodActivities.length > 0 ? (
               today.goodActivities.map(a => <li key={a}>{a}</li>)
             ) : (
-              <li className="italic text-stone-500">Bình thường</li>
+              <li className="italic text-stone-500">{t("ordinary")}</li>
             )}
           </ul>
         </div>
         <div className="bg-white/60 dark:bg-stone-800/60 p-4 rounded-xl">
-          <h3 className="font-bold text-rose-700 dark:text-rose-500 mb-2 flex items-center gap-2">⚠️ Tránh làm</h3>
+          <h3 className="font-bold text-rose-700 dark:text-rose-500 mb-2 flex items-center gap-2">⚠️ {t("avoid")}</h3>
           <ul className="list-disc list-inside text-sm text-stone-700 dark:text-stone-300 ml-2 space-y-1">
             {today.badActivities.length > 0 ? (
               today.badActivities.map(a => <li key={a}>{a}</li>)
             ) : (
-              <li className="italic text-stone-500">Không có kiêng kỵ đặc biệt</li>
+              <li className="italic text-stone-500">{t("nothingToAvoid")}</li>
             )}
           </ul>
         </div>

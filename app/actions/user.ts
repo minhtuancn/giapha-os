@@ -1,4 +1,5 @@
 "use server";
+import { actionError } from "@/utils/actionError";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
@@ -14,17 +15,17 @@ async function requireAdmin() {
 /** Why the current admin may not change this account, or null when they may. */
 async function accountGuard(userId: string): Promise<string | null> {
   const me = await getProfile();
-  if (!me) return "Không có quyền thực hiện.";
-  if (me.id === userId) return "Bạn không thể tự thay đổi tài khoản của mình tại đây.";
+  if (!me) return await actionError("noPermission");
+  if (me.id === userId) return await actionError("ownAccount");
   const target = await getProfile(userId);
-  if (!target) return "Không tìm thấy tài khoản.";
-  if (target.role === "super_admin" && me.role !== "super_admin") return "Không có quyền thực hiện.";
+  if (!target) return await actionError("accountNotFound");
+  if (target.role === "super_admin" && me.role !== "super_admin") return await actionError("noPermission");
   return null;
 }
 
 export async function changeUserRole(userId: string, newRole: UserRole) {
-  try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  if (!["admin", "editor", "member"].includes(newRole)) return { error: "Vai trò không hợp lệ." };
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
+  if (!["admin", "editor", "member"].includes(newRole)) return { error: await actionError("invalidRole") };
   const denied = await accountGuard(userId);
   if (denied) return { error: denied };
   const { error } = await getDb()
@@ -43,7 +44,7 @@ export async function changeUserRole(userId: string, newRole: UserRole) {
 }
 
 export async function deleteUser(userId: string) {
-  try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
   const denied = await accountGuard(userId);
   if (denied) return { error: denied };
   const db = getDb();
@@ -54,7 +55,7 @@ export async function deleteUser(userId: string) {
     .eq("role", "owner")
     .execute();
   if (ownedFamilies) {
-    return { error: "Tài khoản đang là chủ sở hữu gia phả. Hãy chuyển quyền sở hữu trước khi xoá." };
+    return { error: await actionError("accountOwnsFamily") };
   }
 
   const error = await db
@@ -74,7 +75,7 @@ export async function deleteUser(userId: string) {
       if (failed) throw new Error(failed.error);
       return undefined;
     })
-    .catch((e: unknown) => (e instanceof Error ? e.message : "Không thể xoá tài khoản."));
+    .catch(async (e: unknown) => (e instanceof Error ? e.message : await actionError("deleteAccountFailed")));
 
   if (error) {
     console.error("Failed to delete user:", error);
@@ -86,29 +87,29 @@ export async function deleteUser(userId: string) {
 }
 
 export async function adminCreateUser(formData: FormData) {
-  try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
   const email = formData.get("email")?.toString();
   const password = formData.get("password")?.toString();
   const role = formData.get("role")?.toString() || "member";
 
   if (role !== "admin" && role !== "editor" && role !== "member") {
-    return { error: "Vai trò không hợp lệ." };
+    return { error: await actionError("invalidRole") };
   }
 
   const isActiveStr = formData.get("is_active")?.toString();
   const isActive = isActiveStr === "false" ? false : true;
 
   if (!email || !password) {
-    return { error: "Email và mật khẩu là bắt buộc." };
+    return { error: await actionError("emailAndPasswordRequired") };
   }
 
   if (password.length < 8) {
-    return { error: "Mật khẩu phải có ít nhất 8 ký tự." };
+    return { error: await actionError("passwordTooShort") };
   }
 
   const created = await getAuth().createUser(email, password);
   if (created.error || !created.user) {
-    return { error: created.error ?? "Không thể tạo tài khoản." };
+    return { error: created.error ?? (await actionError("createAccountFailed")) };
   }
 
   const { error } = await getDb()
@@ -132,7 +133,7 @@ export async function adminCreateUser(formData: FormData) {
 }
 
 export async function toggleUserStatus(userId: string, newStatus: boolean) {
-  try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
   const denied = await accountGuard(userId);
   if (denied) return { error: denied };
   const { error } = await getDb()
@@ -155,7 +156,7 @@ export async function toggleUserStatus(userId: string, newStatus: boolean) {
 }
 
 export async function approveUser(userId: string) {
-  try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
   const db = getDb();
   const { error } = await db
     .from("profiles")
@@ -174,7 +175,7 @@ export async function approveUser(userId: string) {
 }
 
 export async function rejectUser(userId: string) {
-  try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
   const db = getDb();
   const { error } = await db
     .from("profiles")
@@ -193,7 +194,7 @@ export async function rejectUser(userId: string) {
 }
 
 export async function batchApproveUsers(userIds: string[]) {
-  try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
   const db = getDb();
   const { error } = await db
     .from("profiles")
@@ -212,7 +213,7 @@ export async function batchApproveUsers(userIds: string[]) {
 }
 
 export async function linkUserToPerson(userId: string, personId: string | null) {
-  try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
   const db = getDb();
   const { error } = await db
     .from("profiles")

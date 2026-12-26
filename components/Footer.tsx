@@ -56,7 +56,7 @@ export default function Footer({
           >
             Minh Tuấn
           </a>
-          &mdash; Ninh Bình, Việt Nam
+          &mdash; {t("footerLocation")}
         </p>
       </div>
     </footer>

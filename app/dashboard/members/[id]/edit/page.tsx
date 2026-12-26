@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import MemberForm from "@/components/MemberForm";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import {ArrowLeft} from "@phosphor-icons/react/ssr"
@@ -9,6 +10,7 @@ interface PageProps {
 }
 
 export default async function EditMemberPage({ params }: PageProps) {
+  const t = await getTranslations("memberDetail.page");
   const { id } = await params;
 
 
@@ -31,10 +33,10 @@ export default async function EditMemberPage({ params }: PageProps) {
       <div className="min-h-screen flex items-center justify-center bg-stone-50">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-stone-800">
-            Truy cập bị từ chối
+            {t("accessDenied")}
           </h1>
           <p className="text-stone-600 mt-2">
-            Bạn không có quyền chỉnh sửa thành viên.
+            {t("cannotEdit")}
           </p>
         </div>
       </div>
@@ -66,11 +68,11 @@ export default async function EditMemberPage({ params }: PageProps) {
           <Link
             href={`/dashboard/members/${id}`}
             className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors"
-            title="Quay lại danh sách"
+            title={t("backToList")}
           >
             <ArrowLeft weight="duotone" className="size-5" />
           </Link>
-          <h1 className="title">Chỉnh Sửa Thành Viên</h1>
+          <h1 className="title">{t("editTitle")}</h1>
         </div>
       </div>
 

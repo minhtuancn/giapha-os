@@ -176,7 +176,7 @@ function LinkedAccountsContent() {
               )
             ) : (
               <span className="text-xs text-stone-400 dark:text-stone-500 italic">
-                Chưa được kích hoạt
+                {t("notEnabled")}
               </span>
             )}
           </div>

@@ -19,7 +19,7 @@ export default async function LinkedAccountsPage() {
         <Link
           href="/dashboard/settings"
           className="p-2 -ml-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-full transition-colors"
-          title="Quay lại"
+          title={t("back")}
         >
           <ArrowLeft weight="duotone" className="size-5" />
         </Link>

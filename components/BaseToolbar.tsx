@@ -22,6 +22,7 @@ export interface BaseToolbarProps {
   genTo?: number | null;
   setGenTo?: (val: number | null) => void;
   canEdit?: boolean;
+  canExport?: boolean;
   children?: React.ReactNode;
 }
 
@@ -38,6 +39,7 @@ export default function BaseToolbar({
   setGenFrom,
   genTo,
   setGenTo,
+  canExport = true,
   children,
 }: BaseToolbarProps) {
   const t = useTranslations("tree");
@@ -230,8 +232,8 @@ export default function BaseToolbar({
         </AnimatePresence>
       </div>
 
-      {/* Export Button — available to all authenticated users (read-only action) */}
-      <ExportButton />
+      {/* Export Button — needs an account, but no edit rights */}
+      {canExport && <ExportButton />}
     </div>,
     portalNode,
   );

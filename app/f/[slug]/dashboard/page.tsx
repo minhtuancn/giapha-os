@@ -177,7 +177,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
             const daysUntil = Math.round((candidate.getTime() - today.getTime()) / 86400000);
             return {
               id: "gio-to",
-              name: family.gio_to_name || "Giỗ tổ dòng họ",
+              name: family.gio_to_name || tDash("ancestorDay"),
               dateStr: `${String(gDay).padStart(2, "0")}/${String(gMonth).padStart(2, "0")} ÂL`,
               type: "death_anniversary" as const,
               daysUntil,
@@ -239,7 +239,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
                   href="/families"
                   className="text-xs text-stone-400 hover:text-amber-600 transition-colors"
                 >
-                  ← Danh sách gia phả
+                  ← {tDash("familyList")}
                 </Link>
               </div>
               <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">
@@ -257,7 +257,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
                 </span>
                 <span className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                   <UsersThree weight="duotone" size={14} />
-                  {totalMembers} thành viên
+                  {tDash("memberCount", { count: totalMembers })}
                 </span>
               </div>
             </div>
@@ -286,7 +286,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
         <div className="fade-in stagger-1 mb-6">
           <ShareCard
             url={`/f/${slug}/tree`}
-            name={`${family.name} — Cây gia phả`}
+            name={tDash("shareName", { name: family.name })}
             privateLink={!family.is_public}
           />
         </div>
@@ -345,7 +345,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
         {/* Bottom Navigation Hub / Settings Shortcuts */}
         <div className="fade-in stagger-4 pt-4 border-t border-stone-200 dark:border-stone-800">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-3">
-            Điều hướng nhanh
+            {tDash("quickNav")}
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {navItems.map((item, idx) => (
@@ -373,7 +373,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
                   <Gear weight="duotone" size={16} className="text-red-400" />
                 </div>
                 <span className="font-medium text-stone-700 dark:text-stone-200 text-xs truncate">
-                  Quản lý gia phả
+                  {tDash("manage")}
                 </span>
               </Link>
             )}

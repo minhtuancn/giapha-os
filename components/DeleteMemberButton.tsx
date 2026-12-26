@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { deleteMemberProfile } from "@/app/actions/member";
 import {Warning, X} from "@phosphor-icons/react"
 import { isRedirectError } from "next/dist/client/components/redirect-error";
@@ -12,13 +13,14 @@ interface DeleteMemberButtonProps {
 export default function DeleteMemberButton({
   memberId,
 }: DeleteMemberButtonProps) {
+  const t = useTranslations("memberDetail.delete");
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleDelete = async () => {
     if (
       !window.confirm(
-        "Bạn có chắc chắn muốn xoá hồ sơ này không? Hành động này không thể hoàn tác.",
+        t("confirm"),
       )
     ) {
       return;
@@ -40,7 +42,7 @@ export default function DeleteMemberButton({
       }
       console.error("Delete failed:", err);
       setError(
-        err instanceof Error ? err.message : "Đã xảy ra lỗi khi xoá hồ sơ.",
+        err instanceof Error ? err.message : t("failed"),
       );
       setIsDeleting(false);
     }
@@ -53,7 +55,7 @@ export default function DeleteMemberButton({
         disabled={isDeleting}
         className="px-4 py-2 bg-red-100 text-red-800 rounded-md hover:bg-red-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
-        {isDeleting ? "Đang xoá..." : "Xoá hồ sơ"}
+        {isDeleting ? t("deleting") : t("button")}
       </button>
 
       {error && (

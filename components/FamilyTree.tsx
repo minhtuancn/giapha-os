@@ -17,12 +17,14 @@ export default function FamilyTree({
   roots,
   branches,
   canEdit,
+  canExport,
 }: {
   personsMap: Map<string, Person>;
   relationships: Relationship[];
   roots: Person[];
   branches?: Branch[];
   canEdit?: boolean;
+  canExport?: boolean;
 }) {
   const t = useTranslations("tree");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -427,6 +429,7 @@ export default function FamilyTree({
         genTo={genTo}
         setGenTo={setGenTo}
         canEdit={canEdit}
+        canExport={canExport}
       />
 
       <div

@@ -418,7 +418,7 @@ export default function ExportButton() {
                 className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-stone-500 hover:text-stone-700"
               >
                 <span>{t("pdfOptions")}</span>
-                <span>{pdfSize.toUpperCase()}{pdfOrientation === "landscape" ? " · ngang" : " · dọc"}</span>
+                <span>{pdfSize.toUpperCase()}{pdfOrientation === "landscape" ? ` · ${t("landscapeShort")}` : ` · ${t("portraitShort")}`}</span>
               </button>
               {showPdfOptions && (
                 <div className="mt-2 space-y-2 px-2">

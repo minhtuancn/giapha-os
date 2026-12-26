@@ -20,6 +20,8 @@ interface DashboardViewsProps {
   relationships: Relationship[];
   branches?: Branch[];
   canEdit?: boolean;
+  /** Exporting needs an account; false for visitors of a public tree. */
+  canExport?: boolean;
 }
 
 export default function DashboardViews({
@@ -28,6 +30,7 @@ export default function DashboardViews({
   relationships,
   branches = [],
   canEdit = false,
+  canExport = true,
 }: DashboardViewsProps) {
   const { view: currentView, rootId, branchId, setBranchId } = useDashboard();
   const t = useTranslations("branchFilter");
@@ -150,6 +153,7 @@ export default function DashboardViews({
               roots={roots}
               branches={branches}
               canEdit={canEdit}
+              canExport={canExport}
             />
           )}
           {currentView === "mindmap" && (

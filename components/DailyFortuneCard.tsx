@@ -14,7 +14,7 @@ interface FavLink {
 }
 
 // Ngày tốt/xấu (hoàng đạo / hắc đạo) theo Can Chi ngày + các mẹo dân gian.
-function getDayQuality(date: Date): { label: string; isGood: boolean; detail: string } {
+function getDayQuality(date: Date): { label: string; isGood: boolean } {
   const days = Math.floor((date.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
   const stems = ["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"];
   const branches = ["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
@@ -24,10 +24,7 @@ function getDayQuality(date: Date): { label: string; isGood: boolean; detail: st
   // Hoàng đạo (tốt) khi ngày thuộc các chi: Dần, Thân, Tỵ, Hợi, Mão, Dậu
   const goodBranches = ["Dần","Thân","Tỵ","Hợi","Mão","Dậu"];
   const isGood = goodBranches.includes(branch);
-  const detail = isGood
-    ? `Ngày ${canChi} — Hoàng đạo, thuận lợi cho việc khởi sự, cưới hỏi, động thổ.`
-    : `Ngày ${canChi} — Hắc đạo, nên tránh việc lớn; phù hợp nghỉ ngơi, tế lễ.`;
-  return { label: canChi, isGood, detail };
+  return { label: canChi, isGood };
 }
 
 /**
@@ -129,7 +126,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
               </p>
             </div>
           </div>
-          <p className="text-[10px] text-stone-400 leading-snug">{todayQ.detail}</p>
+          <p className="text-[10px] text-stone-400 leading-snug">{t(todayQ.isGood ? "goodDay" : "badDay", { day: todayQ.label })}</p>
           <a
             href="/dashboard/calendar"
             className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-600 dark:text-teal-300 mt-1"

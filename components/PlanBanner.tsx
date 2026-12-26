@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import UpgradeProButton from "@/components/UpgradeProButton";
 import { Crown, UsersThree } from "@phosphor-icons/react";
 
@@ -23,6 +24,7 @@ export default function PlanBanner({
   familyId,
   className = "",
 }: PlanBannerProps) {
+  const t = useTranslations("pricing.banner");
   if (tier === "pro") return null;
 
   const atLimit = memberCount >= memberMax;
@@ -35,13 +37,13 @@ export default function PlanBanner({
         </div>
         <div>
           <p className="font-semibold text-sm text-stone-800 dark:text-stone-100">
-            Gói miễn phí
+            {t("free")}
           </p>
           <p className="text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1">
             <UsersThree weight="duotone" className="size-3.5" />
             {atLimit
-              ? `Đã đạt giới hạn ${memberCount}/${memberMax} thành viên — nâng cấp Pro để thêm không giới hạn`
-              : `${memberCount}/${memberMax} thành viên — gói Pro không giới hạn thành viên + xuất PDF, thư viện ảnh, AI chat`}
+              ? t("atLimit", { count: memberCount, max: memberMax })
+              : t("usage", { count: memberCount, max: memberMax })}
           </p>
         </div>
       </div>

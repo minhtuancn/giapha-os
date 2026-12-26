@@ -27,23 +27,32 @@ import {
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
 
+type FieldErrorKey =
+  | "emailRequired"
+  | "emailInvalid"
+  | "passwordRequired"
+  | "passwordTooShort"
+  | "confirmRequired"
+  | "passwordMismatch"
+  | "fullNameRequired";
+
 // ─── Validation helpers ─────────────────────────────────────────────────
 
-function validateEmail(email: string): string | null {
-  if (!email.trim()) return "Vui lòng nhập email";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return "Email không hợp lệ";
+function validateEmail(email: string): FieldErrorKey | null {
+  if (!email.trim()) return "emailRequired";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return "emailInvalid";
   return null;
 }
 
-function validatePassword(password: string): string | null {
-  if (!password) return "Vui lòng nhập mật khẩu";
-  if (password.length < 8) return "Mật khẩu phải có ít nhất 8 ký tự";
+function validatePassword(password: string): FieldErrorKey | null {
+  if (!password) return "passwordRequired";
+  if (password.length < 8) return "passwordTooShort";
   return null;
 }
 
-function validateConfirmPassword(password: string, confirm: string): string | null {
-  if (!confirm) return "Vui lòng xác nhận mật khẩu";
-  if (password !== confirm) return "Mật khẩu xác nhận không khớp";
+function validateConfirmPassword(password: string, confirm: string): FieldErrorKey | null {
+  if (!confirm) return "confirmRequired";
+  if (password !== confirm) return "passwordMismatch";
   return null;
 }
 
@@ -67,6 +76,7 @@ interface SocialProvider {
 // ─── Password strength meter ─────────────────────────────────────────────
 
 function PasswordStrength({ password }: { password: string }) {
+  const t = useTranslations("auth");
   if (!password) return null;
 
   let score = 0;
@@ -82,11 +92,6 @@ function PasswordStrength({ password }: { password: string }) {
     weak: "bg-rose-400 dark:bg-rose-500",
     medium: "bg-amber-400 dark:bg-amber-500",
     strong: "bg-emerald-400 dark:bg-emerald-500",
-  };
-  const labels = {
-    weak: "Yếu",
-    medium: "Trung bình",
-    strong: "Mạnh",
   };
   const pct = Math.min(100, (score / 6) * 100);
 
@@ -109,7 +114,7 @@ function PasswordStrength({ password }: { password: string }) {
         level === "medium" ? "text-amber-600 dark:text-amber-400" :
         "text-emerald-600 dark:text-emerald-400"
       }`}>
-        {labels[level]}
+        {t(`passwordStrength.${level}`)}
       </p>
     </motion.div>
   );
@@ -280,7 +285,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
           const token = (data.access_token || data.accessToken) as string;
           const refresh = (data.refresh_token || data.refreshToken) as string;
           setTokens(token, refresh, rememberMe);
-          setSuccessMessage("Đăng nhập thành công!");
+          setSuccessMessage(t("loginSuccess"));
           proceed(data.family_id);
         }
       } else {
@@ -301,7 +306,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
         if (step === 1) {
           // Profile info step — minimal validation
           if (!fullName.trim()) {
-            setFieldErrors({ fullName: "Vui lòng nhập họ và tên" });
+            setFieldErrors({ fullName: "fullNameRequired" });
             setLoading(false);
             return;
           }
@@ -329,7 +334,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
 
           if (regToken && regRefresh) {
             setTokens(regToken, regRefresh, rememberMe);
-            setSuccessMessage("Đăng ký thành công!");
+            setSuccessMessage(t("registerSuccess"));
             proceed(data.family_id);
           } else {
             setSuccessMessage(t("registrationPending"));
@@ -411,7 +416,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
             </div>
             {fieldErrors.email && (
               <p className="mt-1 text-[12px] text-rose-600 dark:text-rose-400 font-medium ml-1">
-                {fieldErrors.email}
+                {t(fieldErrors.email)}
               </p>
             )}
           </div>
@@ -448,7 +453,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                 onClick={() => setShowPassword(!showPassword)}
                 tabIndex={-1}
                 className="absolute right-3.5 p-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
-                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                aria-label={showPassword ? t("hidePassword") : t("showPassword")}
               >
                 {showPassword ? (
                   <EyeSlash weight="duotone" className="size-5" />
@@ -459,7 +464,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
             </div>
             {fieldErrors.password && (
               <p className="mt-1 text-[12px] text-rose-600 dark:text-rose-400 font-medium ml-1">
-                {fieldErrors.password}
+                {t(fieldErrors.password)}
               </p>
             )}
 
@@ -511,7 +516,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       tabIndex={-1}
                       className="absolute right-3.5 p-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
-                      aria-label={showConfirmPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                      aria-label={showConfirmPassword ? t("hidePassword") : t("showPassword")}
                     >
                       {showConfirmPassword ? (
                         <EyeSlash weight="duotone" className="size-5" />
@@ -522,7 +527,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                   </div>
                   {fieldErrors.confirmPassword && (
                     <p className="mt-1 text-[12px] text-rose-600 dark:text-rose-400 font-medium ml-1">
-                      {fieldErrors.confirmPassword}
+                      {t(fieldErrors.confirmPassword)}
                     </p>
                   )}
                 </motion.div>
@@ -552,14 +557,14 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                         className={`bg-white/50 dark:bg-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 block w-full rounded-xl border border-stone-200/80 dark:border-stone-600 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] outline-none transition-all duration-200 px-4 py-3.5 focus:border-teal-500 focus:ring-teal-500 focus:bg-white dark:focus:bg-stone-600 ${
                           fieldErrors.fullName ? "border-rose-300 dark:border-rose-600" : ""
                         }`}
-                        placeholder="Nguyễn Văn A"
+                        placeholder={t("fullNamePlaceholder")}
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                       />
                     </div>
                     {fieldErrors.fullName && (
                       <p className="mt-1 text-[12px] text-rose-600 dark:text-rose-400 font-medium ml-1">
-                        {fieldErrors.fullName}
+                        {t(fieldErrors.fullName)}
                       </p>
                     )}
                   </div>
@@ -625,7 +630,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                   )}
                   {!isLogin && (
                     <p className="pt-2 text-[12px] text-stone-400 dark:text-stone-500 italic">
-                      Nhấn &quot;Hoàn tất&quot; để tạo tài khoản.
+                      {t("finishHint")}
                     </p>
                   )}
                 </motion.div>
@@ -681,7 +686,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
               />
             </div>
             <span className="text-sm font-medium text-stone-600 dark:text-stone-300 group-hover:text-stone-800 dark:group-hover:text-stone-200 transition-colors">
-              Ghi nhớ đăng nhập
+              {t("rememberMe")}
             </span>
           </label>
         )}
@@ -706,8 +711,8 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                 {isLogin
                   ? t("loginButton")
                   : step < 2
-                  ? "Tiếp tục"
-                  : "Hoàn tất"}
+                  ? t("nextStep")
+                  : t("finishStep")}
                 {!isLogin && step < 2 && <UserPlus weight="duotone" className="size-4 ml-1" />}
               </>
             )}
@@ -786,13 +791,14 @@ function SocialButton({
   onClick: () => void;
   loading: boolean;
 }) {
+  const t = useTranslations("auth");
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={loading}
       className="flex items-center justify-center gap-2.5 py-3 px-4 text-sm font-semibold rounded-xl border bg-white dark:bg-stone-700 border-stone-200/80 dark:border-stone-600 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-600 hover:shadow-md transition-all duration-200 disabled:opacity-50"
-      title={`Đăng nhập bằng ${provider.label}`}
+      title={t("loginWith", { provider: provider.label })}
     >
       {provider.icon}
       <span>{provider.label}</span>

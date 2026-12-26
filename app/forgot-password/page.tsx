@@ -1,11 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Footer from "@/components/Footer";
 import { ArrowLeft, Envelope, ShieldCheck, WarningCircle, CheckCircle } from "@phosphor-icons/react";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -24,12 +26,12 @@ export default function ForgotPasswordPage() {
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(data?.error || "Vui lòng nhập email hợp lệ.");
+        setError(data?.error || t("emailInvalidHint"));
         return;
       }
       setSubmitted(true);
     } catch {
-      setError("Không thể gửi yêu cầu. Vui lòng thử lại.");
+      setError(t("forgotFailed"));
     } finally {
       setLoading(false);
     }
@@ -44,18 +46,18 @@ export default function ForgotPasswordPage() {
             <div className="inline-flex p-3.5 bg-white dark:bg-stone-700 rounded-2xl mb-5 shadow-sm ring-1 ring-stone-100 dark:ring-stone-600">
               <ShieldCheck weight="duotone" className="size-8 text-teal-600" />
             </div>
-            <h1 className="text-3xl font-serif font-bold text-stone-900 dark:text-stone-100">Quên mật khẩu</h1>
-            <p className="mt-3 text-sm text-stone-500 dark:text-stone-400">Nhập email để nhận liên kết đặt lại mật khẩu.</p>
+            <h1 className="text-3xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("forgotTitle")}</h1>
+            <p className="mt-3 text-sm text-stone-500 dark:text-stone-400">{t("forgotDescription")}</p>
           </div>
 
           {submitted ? (
             <div className="space-y-5">
               <div className="flex items-start gap-3 rounded-2xl bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-800 p-4 text-sm text-teal-800 dark:text-teal-200">
                 <CheckCircle weight="duotone" className="size-5 shrink-0" />
-                <p>Nếu email tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi. Kiểm tra hộp thư và thư rác.</p>
+                <p>{t("forgotSent")}</p>
               </div>
               <Link href="/login" className="block text-center text-sm font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400">
-                Quay lại đăng nhập
+                {t("backToLogin")}
               </Link>
             </div>
           ) : (
@@ -85,11 +87,11 @@ export default function ForgotPasswordPage() {
                 </p>
               )}
               <button type="submit" disabled={loading} className="w-full rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 transition-colors disabled:opacity-60">
-                {loading ? "Đang gửi..." : "Gửi liên kết đặt lại"}
+                {loading ? t("sending") : t("sendReset")}
               </button>
               <Link href="/login" className="flex items-center justify-center gap-2 text-sm font-semibold text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200">
                 <ArrowLeft weight="duotone" className="size-4" />
-                Quay lại đăng nhập
+                {t("backToLogin")}
               </Link>
             </form>
           )}

@@ -13,8 +13,6 @@ interface FamilyNodeCardProps {
   role?: string; // e.g., "Chồng", "Vợ"
   note?: string | null;
   branchesMap?: Map<string, Branch>;
-  onClickCard?: () => void;
-  onClickName?: (e: React.MouseEvent) => void;
   isExpandable?: boolean;
   isExpanded?: boolean;
   onToggleExpand?: (e: React.MouseEvent) => void;
@@ -28,8 +26,6 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
   person,
   role,
   branchesMap,
-  onClickCard,
-  onClickName,
   isExpandable = false,
   isExpanded = false,
   onToggleExpand,
@@ -52,7 +48,6 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
 
   const content = (
     <div
-      onClick={onClickCard}
       className={`
         group py-3 px-2 flex flex-col items-center justify-start rounded-2xl relative h-full glass-panel hover-lift transition-all duration-200
         ${isDeceased ? "grayscale-[0.4] opacity-80" : ""}
@@ -111,26 +106,6 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
         </div>
       )}
 
-      {/* Expand/Collapse Indicator */}
-      {isExpandable && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            onToggleExpand?.(e);
-          }}
-          aria-label={isExpanded ? t("collapse") : t("expand")}
-          className="export-hide absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:border-teal-300 transition-colors cursor-pointer"
-        >
-          {isExpanded ? (
-            <Minus className="w-3.5 h-3.5" />
-          ) : (
-            <Plus className="w-3.5 h-3.5" />
-          )}
-        </button>
-      )}
-
       {/* 1. Avatar */}
       {showAvatar && (
         <div className="relative z-10 mb-1.5 sm:mb-2">
@@ -171,19 +146,9 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
           </div>
         )}
         <div
-          className={`
-            text-[11px] sm:text-[13px] md:text-sm font-extrabold text-transparent bg-clip-text bg-linear-to-r from-teal-700 to-teal-500 dark:from-teal-400 dark:to-teal-200 text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full drop-shadow-sm
-            ${onClickName ? "hover:scale-105" : ""}
-          `}
+          className="text-[11px] sm:text-[13px] md:text-sm font-extrabold text-transparent bg-clip-text bg-linear-to-r from-teal-700 to-teal-500 dark:from-teal-400 dark:to-teal-200 text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full drop-shadow-sm"
           style={nameStyle}
           title={`${person.saint_name ? person.saint_name + " " : ""}${person.full_name}`}
-          onClick={(e) => {
-            if (onClickName) {
-              e.stopPropagation();
-              e.preventDefault();
-              onClickName(e);
-            }
-          }}
         >
           {person.full_name}
         </div>
@@ -198,14 +163,28 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
     </div>
   );
 
-  if (onClickCard || onClickName) {
-    return content;
-  }
-
   return (
-    <button onClick={() => setMemberModalId(person.id)} className="block w-fit">
-      {content}
-    </button>
+    <div className="relative flex w-fit">
+      <button type="button" onClick={() => setMemberModalId(person.id)} className="block w-fit">
+        {content}
+      </button>
+
+      {/* Expand/Collapse Indicator */}
+      {isExpandable && (
+        <button
+          type="button"
+          onClick={onToggleExpand}
+          aria-label={isExpanded ? t("collapse") : t("expand")}
+          className="export-hide absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:border-teal-300 transition-colors cursor-pointer"
+        >
+          {isExpanded ? (
+            <Minus className="w-3.5 h-3.5" />
+          ) : (
+            <Plus className="w-3.5 h-3.5" />
+          )}
+        </button>
+      )}
+    </div>
   );
 });
 

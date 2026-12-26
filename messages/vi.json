@@ -1,4 +1,52 @@
 {
+  "actionErrors": {
+    "accountNotFound": "Không tìm thấy tài khoản.",
+    "accountOwnsFamily": "Tài khoản đang là chủ sở hữu gia phả. Hãy chuyển quyền sở hữu trước khi xoá.",
+    "alreadyArchived": "Gia phả đã được archive",
+    "archiveFirst": "Vui lòng archive gia phả trước khi yêu cầu xóa",
+    "bulkDeleteDenied": "Chỉ Admin mới có thể xoá thành viên.",
+    "checkRelationsFailed": "Lỗi kiểm tra mối quan hệ gia đình.",
+    "choiceNotFound": "Không tìm thấy dữ liệu đã chọn",
+    "createAccountFailed": "Không thể tạo tài khoản.",
+    "createFamilyFailed": "Lỗi tạo gia phả",
+    "deleteAccountFailed": "Không thể xoá tài khoản.",
+    "deleteMemberDenied": "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền xoá hồ sơ.",
+    "deleteMemberFailed": "Đã xảy ra lỗi khi xoá hồ sơ.",
+    "editMemberDenied": "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền chỉnh sửa.",
+    "emailAndPasswordRequired": "Email và mật khẩu là bắt buộc.",
+    "familyLimit": "Bạn đã đạt giới hạn {limit} gia phả cho gói {plan}",
+    "familyNameTooLong": "Tên gia phả quá dài",
+    "familyNameTooShort": "Tên gia phả phải có ít nhất 3 ký tự",
+    "familyNotFound": "Không tìm thấy gia phả",
+    "hasRelations": "Có mối quan hệ gia đình, không thể xoá.",
+    "invalidEmails": "Có địa chỉ email không hợp lệ",
+    "invalidPhone": "Số điện thoại không hợp lệ",
+    "invalidRole": "Vai trò không hợp lệ.",
+    "inviteExpired": "Mã mời đã hết hạn",
+    "inviteInvalid": "Mã mời không hợp lệ",
+    "inviteNoFamily": "Mã mời không gắn với dòng họ nào. Hãy xin mã mới.",
+    "inviteOtherEmail": "Mã mời này dành cho một địa chỉ email khác",
+    "inviteUsedUp": "Mã mời đã hết lượt sử dụng",
+    "loadGenerationsFailed": "Lỗi lấy thông tin thế hệ",
+    "loadRelationsFailed": "Lỗi lấy danh sách quan hệ",
+    "nameMismatch": "Tên gia phả không khớp, vui lòng nhập lại chính xác",
+    "noPermission": "Không có quyền thực hiện.",
+    "notArchived": "Chỉ có thể khôi phục gia phả đang ở trạng thái archive",
+    "notLoggedIn": "Chưa đăng nhập",
+    "ownAccount": "Bạn không thể tự thay đổi tài khoản của mình tại đây.",
+    "ownerOnly": "Chỉ chủ sở hữu mới có quyền thực hiện thao tác này",
+    "ownershipFailed": "Lỗi thiết lập quyền sở hữu",
+    "passwordTooShort": "Mật khẩu phải có ít nhất 8 ký tự.",
+    "removeAccountsFirst": "Vui lòng xóa tất cả thành viên khác trước khi archive gia phả",
+    "removeRelationsFirst": "Không thể xoá. Vui lòng xoá hết các mối quan hệ gia đình của người này trước.",
+    "saveRecipientsFirst": "Hãy lưu danh sách email nhận trước khi gửi thử",
+    "slugFailed": "Không thể tạo slug duy nhất, vui lòng thử lại",
+    "slugTaken": "Địa chỉ URL này đã được sử dụng, vui lòng chọn tên khác",
+    "templateNotFound": "Không tìm thấy gia phả mẫu",
+    "tooManyRecipients": "Tối đa {max} email nhận thông báo",
+    "updateGenerationsFailed": "Có lỗi xảy ra khi cập nhật một số thế hệ sau",
+    "webhookHttps": "Webhook URL phải bắt đầu bằng https://"
+  },
   "actions": {
     "add": "Thêm",
     "approve": "Duyệt",
@@ -416,6 +464,10 @@
       "suspend": "Tạm ngưng",
       "title": "Quản lý gia phả",
       "yes": "Có"
+    },
+    "impersonation": {
+      "exit": "Thoát",
+      "notice": "Bạn đang xem với tư cách người dùng khác (Impersonation)"
     },
     "kinshipTerms": {
       "columns": {
@@ -842,6 +894,13 @@
       "webhookUrl": "URL webhook"
     }
   },
+  "age": {
+    "age": "{age} tuổi",
+    "deceased": "Đã mất",
+    "livedTo": "HT {age} tuổi",
+    "unknown": "Chưa rõ",
+    "years": "{count} năm"
+  },
   "aiChat": {
     "configuration": "Cấu hình AI Chat",
     "configured": "Đã cấu hình",
@@ -929,18 +988,31 @@
   "auth": {
     "accountDisabled": "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.",
     "accountPending": "Tài khoản đang chờ quản trị viên duyệt.",
+    "backToLogin": "Quay lại đăng nhập",
     "confirmPassword": "Xác nhận mật khẩu",
     "confirmPasswordPlaceholder": "Nhập lại mật khẩu",
+    "confirmRequired": "Vui lòng xác nhận mật khẩu",
     "createAccount": "Tạo tài khoản",
     "demoNotice": "Website demo sử dụng dữ liệu hư cấu.",
     "demoRegistrationBlocked": "Đây là trang demo; hãy dùng tài khoản demo để truy cập.",
     "email": "Email",
+    "emailInvalid": "Email không hợp lệ",
+    "emailInvalidHint": "Vui lòng nhập email hợp lệ.",
+    "emailRequired": "Vui lòng nhập email",
     "emailTaken": "Email này đã có tài khoản. Hãy đăng nhập.",
     "expiredToken": "Link mời đã hết hạn",
+    "finishHint": "Nhấn \"Hoàn tất\" để tạo tài khoản.",
     "finishStep": "Hoàn tất",
+    "forgotDescription": "Nhập email để nhận liên kết đặt lại mật khẩu.",
+    "forgotFailed": "Không thể gửi yêu cầu. Vui lòng thử lại.",
     "forgotPassword": "Quên mật khẩu?",
+    "forgotSent": "Nếu email tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi. Kiểm tra hộp thư và thư rác.",
+    "forgotTitle": "Quên mật khẩu",
     "fullName": "Họ và tên",
+    "fullNamePlaceholder": "Nguyễn Văn A",
+    "fullNameRequired": "Vui lòng nhập họ và tên",
     "fullToken": "Link mời đã hết lượt sử dụng",
+    "hidePassword": "Ẩn mật khẩu",
     "home": "Trang chủ",
     "inactive": "Tài khoản chưa được kích hoạt",
     "invalidToken": "Link mời không hợp lệ",
@@ -953,10 +1025,13 @@
     "loginError": "Email hoặc mật khẩu không đúng",
     "loginSuccess": "Đăng nhập thành công!",
     "loginTitle": "Đăng nhập vào Gia Phả",
+    "loginWith": "Đăng nhập bằng {provider}",
     "logout": "Đăng xuất",
     "logoutConfirm": "Bạn có chắc chắn muốn đăng xuất?",
     "logoutConfirmTitle": "Đăng xuất",
+    "logoutFailed": "Lỗi khi đăng xuất. Vui lòng thử lại.",
     "logoutSuccess": "Đã đăng xuất thành công!",
+    "newPassword": "Mật khẩu mới",
     "nextStep": "Tiếp tục",
     "noAccount": "Chưa có tài khoản?",
     "onboarding": "Hoàn tất đăng ký",
@@ -964,28 +1039,41 @@
     "password": "Mật khẩu",
     "passwordMismatch": "Mật khẩu xác nhận không khớp.",
     "passwordPlaceholder": "Nhập mật khẩu",
+    "passwordRequired": "Vui lòng nhập mật khẩu",
+    "passwordRules": "Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ số và ký tự đặc biệt.",
     "passwordStrength": {
       "label": "Độ mạnh mật khẩu",
       "medium": "Trung bình",
       "strong": "Mạnh",
       "weak": "Yếu"
     },
+    "passwordTooShort": "Mật khẩu phải có ít nhất 8 ký tự",
     "pendingApproval": "Tài khoản đang chờ phê duyệt",
     "pendingDesc": "Quản trị viên sẽ xem xét và phê duyệt tài khoản của bạn.",
     "phone": "Số điện thoại",
     "processing": "Đang xử lý...",
     "register": "Đăng ký",
     "registerDescription": "Tạo tài khoản thành viên mới.",
+    "registerSuccess": "Đăng ký thành công!",
     "registerTitle": "Đăng ký",
     "registrationPending": "Đăng ký thành công! Vui lòng chờ quản trị viên kích hoạt tài khoản.",
     "rememberMe": "Ghi nhớ đăng nhập",
+    "resetDescription": "Liên kết có hiệu lực trong 1 giờ và chỉ dùng một lần.",
+    "resetDone": "Mật khẩu đã được đặt lại. Các phiên đăng nhập cũ đã bị đăng xuất.",
+    "resetFailed": "Không thể đặt lại mật khẩu. Vui lòng thử lại.",
+    "resetInvalid": "Liên kết đặt lại không hợp lệ hoặc đã hết hạn.",
+    "resetTitle": "Đặt lại mật khẩu",
+    "sending": "Đang gửi...",
+    "sendReset": "Gửi liên kết đặt lại",
     "sessionList": "Xem và thu hồi các phiên đang hoạt động",
     "sessionManagement": "Quản lý phiên đăng nhập",
+    "showPassword": "Hiện mật khẩu",
     "socialLogin": "Hoặc đăng nhập với",
     "switchToLogin": "Đã có tài khoản? Đăng nhập",
     "switchToRegister": "Chưa có tài khoản? Đăng ký ngay",
     "tooManyAttempts": "Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút.",
     "unexpectedError": "Đã xảy ra lỗi không mong muốn.",
+    "updating": "Đang cập nhật...",
     "wrongCredentials": "Email hoặc mật khẩu không đúng."
   },
   "batchUpload": {
@@ -1047,14 +1135,31 @@
     "dateLabel": "Ngày:",
     "dayAssessmentDesc": "Xem ngày tốt/xấu theo tháng âm lịch: ngày hoàng đạo, ngày hắc đạo, ngày tháng bâtiment, ngày tháng sát. Hỗ trợ chọn ngày cưới, khai trương, sửa nhà.",
     "dayAssessmentSection": "Đánh giá ngày",
+    "dayBad": "✗ Ngày xấu",
+    "dayGood": "✓ Ngày tốt",
+    "dayNeutral": "◐ Ngày bình thường",
     "description": "Công cụ lịch âm - dương, giờ hoàng đạo, ngày tốt, tuổi hợp, ngũ hành. Tính theo chuẩn lịch Việt Nam chính xác.",
     "dutyLabel": "Trực:",
+    "explainHours": "6 giờ tốt nhất trong ngày để xuất hành, khai trương, cưới hỏi, động thổ. Tránh các giờ hắc đạo còn lại.",
+    "explainScore": "việc rất tốt trong ngày, nên ưu tiên thực hiện. Điểm thấp hơn: nên cân nhắc, tránh khởi sự việc lớn.",
+    "explainTruc": "ngày thuộc trực (sao trực) này ảnh hưởng đến mức độ tốt xấu của các việc khởi sự.",
     "firstBirthYear": "Năm sinh 1",
     "firstElement": "Mệnh 1:",
     "firstZodiac": "Tuổi 1",
     "fiveElementsDesc": "Ngũ hành (Kim Mộc Thủy Hỏa Thổ) tương sinh tương khắc. Tra cứu hành của năm sinh, màu sắc hợp, hướng tốt, số may mắn.",
     "fiveElementsSection": "Ngũ hành tương sinh / tương khắc",
+    "goodCount": "{good}/{total} việc được đánh giá tốt",
+    "heritage": {
+      "avoid": "Tránh làm",
+      "canChiDate": "Ngày {day}, Tháng {month}, Năm {year}",
+      "good": "Nên làm (Trực {truc})",
+      "lunarDate": "Ngày {day} Tháng {month} Năm {year} (ÂL)",
+      "nothingToAvoid": "Không có kiêng kỵ đặc biệt",
+      "ordinary": "Bình thường"
+    },
+    "hideExplanation": "Ẩn giải nghĩa",
     "hoangDaoHours": "Giờ hoàng đạo",
+    "hourNumber": "Giờ {number}",
     "inauspiciousHours": "Giờ hắc đạo ({count} giờ)",
     "lookup": "Tra cứu",
     "monthlyCalendar": "Lịch tháng (Dương + Âm)",
@@ -1064,7 +1169,9 @@
     "secondBirthYear": "Năm sinh 2",
     "secondElement": "Mệnh 2:",
     "secondZodiac": "Tuổi 2",
+    "showExplanation": "Giải nghĩa thêm",
     "title": "Chọn ngày tốt",
+    "today": "Hôm nay",
     "zodiac": {
       "1": "Tý",
       "2": "Sửu",
@@ -1083,9 +1190,12 @@
     "zodiacCompatibilitySection": "Tuổi hợp / xung"
   },
   "childReorder": {
+    "born": "Sinh {year}",
+    "deceased": "Đã mất",
     "description": "Kéo thả để sắp xếp thứ tự con cái",
     "dragHandle": "Kéo để sắp xếp",
     "error": "Lỗi khi sắp xếp: {error}",
+    "failed": "Lỗi khi sắp xếp",
     "minChildren": "Cần ít nhất 2 con để sắp xếp thứ tự.",
     "orderPrefix": "Thứ ",
     "saveButton": "Lưu thứ tự",
@@ -1140,6 +1250,7 @@
     "publicEmpty": "Chưa có dòng họ công khai nào.",
     "publicEmptyHelp": "Hãy kích hoạt “Hiển thị công khai” trong cài đặt dòng họ của bạn.",
     "publicTitle": "Cộng đồng dòng họ",
+    "sample": "Mẫu",
     "searchPlaceholder": "Tìm kiếm dòng họ...",
     "title": "Gia phả cộng đồng",
     "view": "Xem",
@@ -1189,7 +1300,12 @@
     "welcome": "Chào mừng trở lại"
   },
   "dashboardFamily": {
+    "ancestorDay": "Giỗ tổ dòng họ",
     "dataHealth": "Độ hoàn thiện dữ liệu",
+    "familyList": "Danh sách gia phả",
+    "manage": "Quản lý gia phả",
+    "memberCount": "{count} thành viên",
+    "quickNav": "Điều hướng nhanh",
     "quickTools": {
       "fengshui": "Phong Thuỷ",
       "goodDay": "Xem Ngày",
@@ -1201,6 +1317,7 @@
       "empty": "Chưa có ghi nhận hoạt động nào",
       "title": "Hoạt động mới nhất"
     },
+    "shareName": "{name} — Cây gia phả",
     "stats": {
       "deceased": "Đã khuất",
       "genderRatio": "Tỷ lệ Nam / Nữ",
@@ -1210,6 +1327,7 @@
     "treeCard": {
       "button": "Vào sơ đồ cây",
       "description": "Xem trực quan kết nối phả hệ và mối quan hệ giữa các thành viên trong dòng họ.",
+      "diagram": "Sơ đồ phả hệ",
       "title": "Cây gia phả tương tác"
     },
     "upcomingEvents": {
@@ -1791,7 +1909,43 @@
     "solarLabel": "Dương lịch:",
     "year": "Năm"
   },
+  "deleteFamily": {
+    "archive": "Archive gia phả",
+    "archived": "Gia phả đã được archive. Bạn có thể khôi phục bất cứ lúc nào.",
+    "archiveDescription": "Ẩn gia phả khỏi danh sách. Dữ liệu được giữ nguyên và có thể khôi phục bất cứ lúc nào. Chỉ thực hiện được khi không còn thành viên nào khác ngoài bạn.",
+    "back": "Quay lại dashboard",
+    "confirmName": "Nhập tên gia phả để xác nhận:",
+    "delete": "Xóa gia phả",
+    "deleteDescription": "Sau khi xóa, dữ liệu sẽ bị xóa hoàn toàn sau 30 ngày. Thao tác này <strong>không thể hoàn tác</strong> sau 30 ngày.",
+    "deleteTitle": "Xóa vĩnh viễn",
+    "export": "Xuất dữ liệu",
+    "exportDescription": "Tải xuống toàn bộ dữ liệu gia phả dưới định dạng GEDCOM trước khi thực hiện bất kỳ thao tác nào.",
+    "exportGedcom": "Xuất GEDCOM",
+    "namePlaceholder": "Nhập tên gia phả chính xác…",
+    "ownerOnly": "Chỉ chủ sở hữu mới thấy trang này.",
+    "processing": "Đang xử lý…",
+    "restore": "Khôi phục",
+    "title": "Quản lý gia phả"
+  },
+  "detailPage": {
+    "add": "Thêm mới",
+    "back": "Quay lại",
+    "delete": "Xóa",
+    "edit": "Chỉnh sửa",
+    "emptyDescription": "Hiện tại chưa có dữ liệu nào được ghi nhận.",
+    "emptyTitle": "Không tìm thấy thông tin",
+    "errorDescription": "Đã xảy ra lỗi khi tải dữ liệu.",
+    "errorTitle": "Không thể tải thông tin",
+    "home": "Trang chủ",
+    "notSet": "Chưa cập nhật",
+    "retry": "Thử lại"
+  },
   "errors": {
+    "dashboardNotFound": {
+      "back": "Về tổng quan",
+      "description": "Trang bạn tìm không tồn tại trong hệ thống.",
+      "title": "Không tìm thấy trang"
+    },
     "goHome": "Về trang chủ",
     "invalidData": "Dữ liệu không hợp lệ",
     "networkError": "Lỗi kết nối mạng",
@@ -1822,6 +1976,7 @@
   },
   "events": {
     "addEvent": "Thêm sự kiện",
+    "ageYears": "{age} tuổi",
     "all": "Tất cả",
     "anniversary": "Ngày giỗ",
     "birthday": "Sinh nhật",
@@ -1882,8 +2037,10 @@
     "exporting": "Đang xuất...",
     "heightMm": "Dài (mm)",
     "landscape": "Ngang",
+    "landscapeShort": "ngang",
     "pdfOptions": "Tùy chọn PDF",
     "portrait": "Dọc",
+    "portraitShort": "dọc",
     "saveBook": "Thông tin phả hệ (PDF)",
     "savePdf": "Lưu thành PDF",
     "savePng": "Lưu thành Ảnh (PNG)",
@@ -2001,6 +2158,40 @@
     "traditionalTreePdfTitle": "Xuất Sơ Đồ Cây Gia Phả Truyền Thống PDF",
     "unknownGeneration": "Chưa xác định thế hệ",
     "unlimited": "Không giới hạn"
+  },
+  "familyDetail": {
+    "createdAt": "Ngày tạo",
+    "createdBy": "Người tạo",
+    "description": "Mô tả",
+    "familyId": "ID Dòng họ",
+    "familySection": "Thông tin dòng họ",
+    "memberCount": "{count} người",
+    "members": "Số thành viên",
+    "myFamilies": "Gia phả của tôi",
+    "name": "Tên dòng họ",
+    "private": "Nội bộ",
+    "privateHint": "Nội bộ - chỉ thành viên mới xem được",
+    "public": "Công khai",
+    "publicHint": "Công khai - ai cũng có thể xem",
+    "region": "Vùng miền (thân tộc)",
+    "regionCentral": "Trung Bộ",
+    "regionNorth": "Bắc Bộ",
+    "regionSouth": "Nam Bộ",
+    "roleLine": "Vai trò: {role}",
+    "roles": {
+      "admin": "Quản trị viên",
+      "editor": "Biên tập viên",
+      "member": "Thành viên",
+      "owner": "Trưởng tộc"
+    },
+    "status": "Trạng thái",
+    "statusActive": "Đang hoạt động",
+    "statusArchived": "Đã lưu trữ",
+    "statusInactive": "Ngừng hoạt động",
+    "systemSection": "Thông tin hệ thống",
+    "template": "Mẫu",
+    "updatedAt": "Cập nhật lần cuối",
+    "visibility": "Phạm vi"
   },
   "familyEventDetail": {
     "attendeeCount": "Số người tham gia",
@@ -2727,6 +2918,12 @@
     "death": "Mất",
     "deceased": "Đã mất",
     "deceasedYears": "Đã mất {years} năm",
+    "delete": {
+      "button": "Xoá hồ sơ",
+      "confirm": "Bạn có chắc chắn muốn xoá hồ sơ này không? Hành động này không thể hoàn tác.",
+      "deleting": "Đang xoá...",
+      "failed": "Đã xảy ra lỗi khi xoá hồ sơ."
+    },
     "eldest": "Trưởng nữ/Nam",
     "extendedProfile": "Hồ sơ mở rộng",
     "family": "Gia đình",
@@ -2739,9 +2936,51 @@
     "lunar": "Âm lịch",
     "noNote": "Chưa có ghi chú.",
     "notUpdated": "Chưa cập nhật",
+    "page": {
+      "accessDenied": "Truy cập bị từ chối",
+      "addChild": "Thêm con",
+      "addChildTitle": "Thêm con của thành viên này",
+      "backToList": "Quay lại danh sách",
+      "birthOrder": "Con thứ {order}",
+      "cannotEdit": "Bạn không có quyền chỉnh sửa thành viên.",
+      "daughterInLaw": "Dâu",
+      "deceased": "Đã mất",
+      "editTitle": "Chỉnh Sửa Thành Viên",
+      "firstborn": "Con trưởng",
+      "generation": "Đời thứ {generation}",
+      "members": "Thành viên",
+      "otherNames": "Tên khác: {names}",
+      "sonInLaw": "Rể"
+    },
     "photoGallery": "Thư viện ảnh",
+    "photos": {
+      "delete": "Xóa ảnh",
+      "deleteFailed": "Lỗi xóa ảnh: {error}",
+      "empty": "Chưa có ảnh nào.",
+      "loadFailed": "Không thể tải ảnh.",
+      "photoNumber": "Ảnh {number}",
+      "tooLarge": "Ảnh \"{name}\" vượt quá 10MB.",
+      "uploadFailed": "Lỗi tải ảnh \"{name}\": {error}"
+    },
     "readMore": "Xem thêm",
-    "unknown": "Chưa rõ"
+    "shareName": "{name} — hồ sơ gia phả",
+    "stories": {
+      "add": "Thêm câu chuyện",
+      "cancel": "Hủy",
+      "commentCount": "{count} bình luận",
+      "confirmDelete": "Bạn có chắc chắn muốn xóa câu chuyện này?",
+      "contentPlaceholder": "Nội dung câu chuyện hoặc kỷ niệm...",
+      "empty": "Chưa có câu chuyện nào được chia sẻ.",
+      "save": "Lưu",
+      "title": "Ký ức & Câu chuyện",
+      "titlePlaceholder": "Tiêu đề (Tùy chọn)"
+    },
+    "unknown": "Chưa rõ",
+    "verification": {
+      "count": "{count} lượt xác minh",
+      "verified": "Đã xác minh",
+      "verify": "Xác minh thông tin"
+    }
   },
   "members": {
     "addMemberPageTitle": "Thêm thành viên mới",
@@ -2964,6 +3203,7 @@
     "createFamily": "Tạo gia phả mới",
     "defaultBadge": "Mặc định",
     "defaultFamilyFeed": "Gia phả mặc định của bạn",
+    "freePlan": "Gói Miễn phí",
     "greeting": "Chào mừng trở lại",
     "joinFamily": "Tham gia bằng mã mời",
     "memberCount": "{count} thành viên",
@@ -3001,6 +3241,11 @@
     "title": "Tùy chọn cá nhân"
   },
   "pricing": {
+    "banner": {
+      "atLimit": "Đã đạt giới hạn {count}/{max} thành viên — nâng cấp Pro để thêm không giới hạn",
+      "free": "Gói miễn phí",
+      "usage": "{count}/{max} thành viên — gói Pro không giới hạn thành viên + xuất PDF, thư viện ảnh, AI chat"
+    },
     "comingSoon": "Sắp ra mắt",
     "forever": "mãi mãi",
     "freeAvatar": "Ảnh đại diện (≤600x600)",
@@ -3025,8 +3270,36 @@
     "proUnlimitedMembers": "Không giới hạn thành viên",
     "startFree": "Tạo gia phả miễn phí",
     "title": "Bảng giá",
+    "upgrade": {
+      "adminHint": "Nếu bạn là quản trị viên — kích hoạt gói Pro trực tiếp tại Trang quản trị →",
+      "button": "Nâng cấp Pro — {price}đ/năm",
+      "choose": "Chọn gia phả để nâng cấp:",
+      "connectionError": "Lỗi kết nối. Vui lòng thử lại.",
+      "creating": "Đang tạo đơn...",
+      "familiesFailed": "Không tải được danh sách gia phả. Vui lòng thử lại.",
+      "noFamily": "Bạn chưa là thành viên của gia phả nào. Vào phần Gia phả để tạo mới.",
+      "notConfigured": "Cổng thanh toán chưa được cấu hình.",
+      "orderFailed": "Không thể tạo đơn thanh toán. Vui lòng thử lại."
+    },
     "upgradeDesc": "Mở khóa toàn bộ tính năng cho dòng họ của bạn.",
     "upgradeTitle": "Nâng cấp Pro"
+  },
+  "printList": {
+    "birthYear": "Năm sinh",
+    "deathYear": "Năm mất",
+    "gender": {
+      "female": "Nữ",
+      "male": "Nam",
+      "other": "Khác"
+    },
+    "genderLabel": "Giới tính",
+    "generation": "Thế hệ",
+    "generationNumber": "Đời {generation}",
+    "index": "STT",
+    "name": "Họ tên",
+    "note": "Ghi chú",
+    "summary": "Ngày in: {date} — Tổng số: {count} thành viên",
+    "title": "Danh sách Gia phả"
   },
   "privacy": {
     "loginToView": "Đăng nhập để xem",
@@ -3053,10 +3326,13 @@
     "clear": "Xoá",
     "errorFallback": "Vui lòng thử lại sau.",
     "errorTitle": "Đã xảy ra lỗi",
+    "familyNotFound": "Gia phả không tồn tại",
     "familyStats": "Thống kê gia phả",
     "female": "Nữ",
     "footerBy": "bởi",
     "footerDisclaimer": "Nội dung có thể thiếu sót. Vui lòng đóng góp để gia phả chính xác hơn.",
+    "footerLocation": "Ninh Bình, Việt Nam",
+    "founder": "Thuỷ tổ: {name}",
     "generation": "Đời {generation}",
     "home": "Về trang chủ",
     "inLaw": "Dâu/Rể",
@@ -3074,6 +3350,7 @@
     "memberCount": "{count} thành viên",
     "next": "Tiếp",
     "noMembers": "Không tìm thấy thành viên nào.",
+    "notPublic": "Gia phả này chưa được thiết lập chế độ hiển thị công khai.",
     "noUpcomingEvents": "Chưa có sự kiện sắp tới",
     "notFoundDescription": "Trang bạn tìm không tồn tại hoặc đã được di chuyển.",
     "notFoundTitle": "Không tìm thấy trang",
@@ -3081,6 +3358,7 @@
     "offlineTitle": "Bạn đang ngoại tuyến",
     "pageOf": "Trang {page} / {total}",
     "previous": "Trước",
+    "private": "Riêng tư",
     "publicBadge": "Gia phả công khai",
     "publicTagline": "Nơi lưu giữ truyền thống và kết nối các thế hệ gia đình",
     "publicView": "Chế độ xem công khai",
@@ -3090,12 +3368,42 @@
     "tree": "Sơ đồ cây",
     "treeLoading": "Đang tải sơ đồ..."
   },
+  "publicTree": {
+    "back": "Danh sách gia phả công khai",
+    "close": "Đóng",
+    "createYours": "Tạo gia phả của bạn",
+    "description": "Xem gia phả mẫu và những dòng họ đã chọn chia sẻ công khai.",
+    "emptyDescription": "Chưa có dòng họ nào chia sẻ gia phả. Vui lòng quay lại sau.",
+    "emptyTitle": "Chưa có gia phả công khai",
+    "generation": "Đời thứ {generation}",
+    "memberCount": "{count} thành viên",
+    "noMembers": "Gia phả này chưa có thành viên.",
+    "privacyNote": "Tên người còn sống được che một phần để bảo vệ quyền riêng tư.",
+    "public": "Công khai",
+    "title": "Gia phả công khai",
+    "viewTree": "Xem cây gia phả"
+  },
   "search": {
     "publicFamilyPlaceholder": "Tìm kiếm gia tộc công khai...",
     "publicMemberPlaceholder": "Tìm kiếm theo tên…"
   },
   "settings": {
     "apiKey": "API Key",
+    "apiKeyPanel": {
+      "confirmNew": "Tạo API key mới sẽ vô hiệu hoá key cũ. Các ứng dụng đang dùng key cũ sẽ bị lỗi. Bạn có chắc không?",
+      "copied": "Đã sao chép!",
+      "copy": "Sao chép key",
+      "creating": "Đang tạo API key...",
+      "description": "Cho phép ứng dụng bên ngoài đọc dữ liệu gia phả qua REST API.",
+      "docs": "Xem tài liệu API",
+      "enableHint": "Bật API để tạo và quản lý API key.",
+      "error": "Đã xảy ra lỗi",
+      "hide": "Ẩn key",
+      "newKey": "Tạo API key mới",
+      "show": "Hiện key",
+      "title": "API Key (Tích hợp bên ngoài)",
+      "useHeader": "Sử dụng header:"
+    },
     "botToken": "Bot Token",
     "branches": "Quản lý Chi / Nhánh",
     "chatId": "Chat ID",
@@ -3105,11 +3413,13 @@
     "invitations": "Quản lý Lời mời",
     "linkedAccounts": {
       "alreadyLinked": "Tài khoản này đã được liên kết với người dùng khác.",
+      "back": "Quay lại",
       "description": "Liên kết tài khoản mạng xã hội giúp bạn đăng nhập nhanh hơn mà không cần mật khẩu.",
       "lastLoginMethod": "Không thể hủy. Cần ít nhất một phương thức đăng nhập.",
       "link": "Liên kết",
       "linkSuccess": "Liên kết thành công!",
       "linked": "Đã liên kết",
+      "notEnabled": "Chưa được kích hoạt",
       "notLinked": "Chưa liên kết",
       "title": "Tài khoản liên kết",
       "unlink": "Hủy liên kết",
@@ -3118,8 +3428,74 @@
       "unlinkSuccess": "Đã hủy liên kết tài khoản."
     },
     "notifications": "Thông báo",
+    "passkeys": {
+      "add": "Thêm passkey",
+      "description": "Đăng nhập bằng vân tay, Face ID hoặc Windows Hello",
+      "empty": "Chưa có passkey nào. Nhấn “Thêm passkey” để đăng ký.",
+      "lastUsed": "Lần cuối: {date}",
+      "neverUsed": "Chưa sử dụng",
+      "registered": "Đã đăng ký passkey thành công!",
+      "registerFailed": "Lỗi khi đăng ký passkey",
+      "registering": "Đang đăng ký...",
+      "startFailed": "Không thể bắt đầu đăng ký",
+      "title": "Passkey / Vân tay",
+      "unsupported": "Trình duyệt của bạn không hỗ trợ WebAuthn. Vui lòng sử dụng Chrome, Edge, Safari hoặc Firefox mới nhất.",
+      "verifyFailed": "Xác minh thất bại. Vui lòng thử lại."
+    },
     "publicDashboard": "Trang chủ công khai",
     "publicShare": "Chia sẻ công khai",
+    "publicSharePanel": {
+      "confirmNew": "Tạo link mới sẽ vô hiệu hoá link cũ. Bạn có chắc không?",
+      "copied": "Đã sao chép!",
+      "copy": "Sao chép link",
+      "description": "Tạo link để người khác xem gia phả mà không cần đăng nhập.",
+      "enableHint": "Bật chia sẻ để tạo link công khai.",
+      "error": "Đã xảy ra lỗi",
+      "newLink": "Tạo link mới",
+      "notice": "Người có link này có thể xem danh sách thành viên gia đình. Thông tin nhạy cảm (số điện thoại, địa chỉ, nghề nghiệp) sẽ được ẩn.",
+      "openNewTab": "Mở trong tab mới",
+      "title": "Chia sẻ công khai"
+    },
+    "publicThemes": {
+      "classic": {
+        "description": "Giao diện gia phả truyền thống với màu nâu ấm.",
+        "name": "Cổ điển"
+      },
+      "description": "Chọn giao diện cho trang Gia Phả Công Khai của dòng họ bạn.",
+      "lotus": {
+        "description": "Giao diện mang đậm bản sắc văn hoá Việt Nam.",
+        "name": "Hoa Sen"
+      },
+      "modern": {
+        "description": "Thiết kế tối giản, tập trung vào dữ liệu.",
+        "name": "Hiện đại"
+      },
+      "saved": "Đã lưu giao diện thành công!",
+      "saveFailed": "Đã xảy ra lỗi khi lưu giao diện.",
+      "title": "Marketplace Giao Diện (Theme)",
+      "view": "Xem Public",
+      "zen": {
+        "description": "Phong cách tĩnh lặng, nhẹ nhàng với tông xanh lá.",
+        "name": "Thiền (Zen)"
+      }
+    },
+    "sessions": {
+      "adminDescription": "Xem và thu hồi các phiên làm việc đang hoạt động",
+      "adminEmpty": "Không có phiên làm việc nào đang hoạt động",
+      "adminRevokeDescription": "Người dùng {email} sẽ bị đăng xuất khỏi thiết bị này.",
+      "adminTitle": "Quản lý phiên đăng nhập",
+      "cancel": "Hủy",
+      "empty": "Không có phiên làm việc nào",
+      "loading": "Đang tải...",
+      "refresh": "Làm mới",
+      "revoke": "Thu hồi",
+      "revoked": "Đã thu hồi phiên làm việc",
+      "revokeDescription": "Bạn sẽ bị đăng xuất khỏi thiết bị này.",
+      "revokeError": "Lỗi khi thu hồi phiên làm việc",
+      "revokeFailed": "Không thể thu hồi phiên làm việc",
+      "revokeThis": "Thu hồi phiên này",
+      "revokeTitle": "Thu hồi phiên làm việc"
+    },
     "socialLogin": {
       "configured": "Đã cấu hình",
       "description": "Cấu hình đăng nhập bằng Google và Facebook cho phép người dùng đăng nhập nhanh chóng.",
@@ -3173,6 +3549,18 @@
     "installed": "✅ Đã cài đặt",
     "lineCount": "docs/schema.sql — {count} dòng",
     "login": "Đăng nhập",
+    "missingDb": {
+      "description": "Ứng dụng hiện chưa được cấu hình kết nối PostgreSQL.",
+      "home": "Trang chủ",
+      "howTo": "Hướng dẫn khắc phục:",
+      "reload": "Tải lại trang sau khi cấu hình",
+      "stepAdd": "Thêm cấu hình sau vào file:",
+      "stepFile": "Nếu chưa có, tạo file .env.local ở thư mục gốc của dự án.",
+      "stepRestart": "Khởi động lại server:",
+      "stepRunning": "Kiểm tra PostgreSQL đang chạy và đã có file",
+      "stepUrls": "Kiểm tra DATABASE_URL và DIRECT_URL trỏ đến PostgreSQL.",
+      "title": "Chưa kết nối cơ sở dữ liệu"
+    },
     "missingSqlTitle": "SQL còn thiếu — chạy bằng pnpm db:push",
     "missingTables": " — Còn {count} bảng chưa được tạo",
     "notInstalled": "⚠️ Chưa cài đặt",
@@ -3362,6 +3750,10 @@
       "zoomOut": "Thu nhỏ"
     }
   },
+  "treeIndex": {
+    "description": "Chọn gia đình để xem cây phả hệ.",
+    "title": "Cây gia phả"
+  },
   "tuVi": {
     "aiAnalysis": "Luận giải AI",
     "analysisLoading": "Đang luận giải...",
@@ -3398,6 +3790,38 @@
     "title": "Lá số Tử vi",
     "triet": "Triệt",
     "tuan": "Tuần"
+  },
+  "userDetail": {
+    "account": "Tài khoản Gia phả",
+    "accountId": "Tài khoản ID (UUID)",
+    "accountSection": "Thông tin tài khoản",
+    "active": "Đang hoạt động",
+    "approvalStatus": "Trạng thái phê duyệt",
+    "approved": "Đã duyệt",
+    "approvedAt": "Ngày phê duyệt",
+    "approvedBy": "Người phê duyệt (ID)",
+    "createdAt": "Ngày tạo",
+    "inactive": "Chưa kích hoạt",
+    "linkedMember": "Thành viên liên kết",
+    "listDescription": "Danh sách các tài khoản đang tham gia vào hệ thống.",
+    "listTitle": "Quản lý Người dùng",
+    "memberDetails": "Chi tiết thành viên",
+    "notLinked": "Chưa liên kết với thành viên gia phả",
+    "pending": "Đang chờ",
+    "phone": "Số điện thoại",
+    "rejected": "Từ chối",
+    "rejectionReason": "Lý do từ chối",
+    "roleAdmin": "Quản trị viên",
+    "roleEditor": "Biên tập viên",
+    "roleLine": "Vai trò: {role}",
+    "roleMember": "Thành viên",
+    "securitySection": "Thông tin bảo mật & phê duyệt",
+    "systemRole": "Vai trò hệ thống",
+    "systemSection": "Thông tin hệ thống",
+    "updatedAt": "Cập nhật lần cuối",
+    "users": "Người dùng",
+    "verificationAttempts": "Số lần thử xác minh",
+    "verificationScore": "Điểm xác minh"
   },
   "viewToggle": {
     "bubble": "Bong bóng",
@@ -3442,7 +3866,8 @@
     "failed": "Không thể gửi",
     "namePlaceholder": "Tên của bạn (mặc định: Khách viếng)",
     "messagePlaceholder": "Lời thăm hỏi, kỷ niệm...",
-    "preparedTomb": "LĂNG SINH PHẦN"
+    "preparedTomb": "LĂNG SINH PHẦN",
+    "visitor": "Khách viếng"
   },
   "couples": {
     "backToStats": "← Về thống kê",
@@ -3468,7 +3893,8 @@
     "totalDescendants": "Tổng con cháu",
     "weddingDate": "Ngày kết hôn",
     "weddingUnknown": "Chưa rõ năm cưới",
-    "wife": "Vợ"
+    "wife": "Vợ",
+    "years": "{count} tuổi"
   },
   "dashboardHome": {
     "activityDefault": "Đã có cập nhật mới trong gia phả",
@@ -3500,6 +3926,7 @@
     "copied": "Đã sao chép!",
     "copyLink": "Sao chép liên kết",
     "downloadQr": "Tải QR (PNG)",
+    "downloadQrPng": "Tải QR xuống (PNG)",
     "privateHint": "Liên kết riêng tư: người xem cần đăng nhập và có quyền truy cập gia phả này — QR không bỏ qua xác thực.",
     "title": "Chia sẻ"
   },

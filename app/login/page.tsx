@@ -49,10 +49,10 @@ export default function LoginPage() {
               <ShieldCheck weight="duotone" className="size-8 text-teal-600" />
             </Link>
             <h1 className="text-3xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight">
-              Đăng nhập
+              {t("login")}
             </h1>
             <p className="mt-3 text-sm text-stone-500 dark:text-stone-400 font-medium tracking-wide">
-              Đăng nhập để truy cập gia phả.
+              {t("loginDescription")}
             </p>
           </div>
 

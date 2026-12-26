@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { getDb } from "@/lib/db";
 import { getIsAdmin, getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
@@ -17,6 +18,7 @@ export default async function UserDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("userDetail");
   const profile = await getProfile();
   if (!profile) {
     redirect("/dashboard");
@@ -59,8 +61,17 @@ export default async function UserDetailPage({
     }
   }
 
+  const roleLabel =
+    userProfile.role === "super_admin"
+      ? "Super Admin"
+      : userProfile.role === "admin"
+        ? t("roleAdmin")
+        : userProfile.role === "editor"
+          ? t("roleEditor")
+          : t("roleMember");
+
   const breadcrumbItems = [
-    { label: "Người dùng", href: isAdmin ? "/dashboard/users" : undefined },
+    { label: t("users"), href: isAdmin ? "/dashboard/users" : undefined },
     { label: userProfile.phone_number || userProfile.id }
   ];
 
@@ -74,8 +85,8 @@ export default async function UserDetailPage({
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
-        title={userProfile.phone_number || "Tài khoản Gia phả"}
-        subtitle={`Vai trò: ${userProfile.role}`}
+        title={userProfile.phone_number || t("account")}
+        subtitle={t("roleLine", { role: roleLabel })}
         canEdit={isAdmin}
         editHref={isAdmin ? "/dashboard/users" : undefined}
         backHref={isAdmin ? "/dashboard/users" : "/dashboard"}
@@ -87,50 +98,46 @@ export default async function UserDetailPage({
                 : "bg-yellow-50 text-yellow-700 border-yellow-200"
             }`}
           >
-            {userProfile.is_active ? "Đang hoạt động" : "Chưa kích hoạt"}
+            {userProfile.is_active ? t("active") : t("inactive")}
           </span>
         }
       />
 
       <div className="space-y-6">
         <DetailSection
-          title="Thông tin tài khoản"
+          title={t("accountSection")}
           icon={<UserIcon weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Số điện thoại"
+              label={t("phone")}
               value={userProfile.phone_number}
               icon={<Envelope weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
-              label="Vai trò hệ thống"
+              label={t("systemRole")}
               value={
                 <span className="capitalize font-medium">
-                  {userProfile.role === "admin"
-                    ? "Quản trị viên"
-                    : userProfile.role === "editor"
-                    ? "Biên tập viên"
-                    : "Thành viên"}
+                  {roleLabel}
                 </span>
               }
               icon={<Shield weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
-              label="Trạng thái phê duyệt"
+              label={t("approvalStatus")}
               value={
                 <span className="capitalize font-medium">
                   {userProfile.account_status === "active"
-                    ? "Đã duyệt"
+                    ? t("approved")
                     : userProfile.account_status === "pending"
-                    ? "Đang chờ"
-                    : "Từ chối"}
+                    ? t("pending")
+                    : t("rejected")}
                 </span>
               }
               icon={<CheckCircle weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
-              label="Thành viên liên kết"
+              label={t("linkedMember")}
               value={
                 userProfile.linked_person_id ? (
                   <Link
@@ -138,16 +145,16 @@ export default async function UserDetailPage({
                     className="text-indigo-600 hover:underline flex items-center gap-1"
                   >
                     <LinkIcon weight="duotone" className="w-4 h-4" />
-                    {linkedPersonName || "Chi tiết thành viên"}
+                    {linkedPersonName || t("memberDetails")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">Chưa liên kết với thành viên gia phả</span>
+                  <span className="text-stone-400 italic">{t("notLinked")}</span>
                 )
               }
             />
             {userProfile.rejection_reason && (
               <DetailField
-                label="Lý do từ chối"
+                label={t("rejectionReason")}
                 value={userProfile.rejection_reason}
                 colSpan={2}
               />
@@ -156,27 +163,27 @@ export default async function UserDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Thông tin bảo mật & phê duyệt"
+          title={t("securitySection")}
           icon={<Shield weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Điểm xác minh"
+              label={t("verificationScore")}
               value={`${userProfile.verification_score || 0} / 100`}
             />
             <DetailField
-              label="Số lần thử xác minh"
+              label={t("verificationAttempts")}
               value={userProfile.verification_attempts || 0}
             />
             {formattedApprovedAt && (
               <DetailField
-                label="Ngày phê duyệt"
+                label={t("approvedAt")}
                 value={formattedApprovedAt}
               />
             )}
             {userProfile.approved_by && (
               <DetailField
-                label="Người phê duyệt (ID)"
+                label={t("approvedBy")}
                 value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{userProfile.approved_by}</code>}
               />
             )}
@@ -184,20 +191,20 @@ export default async function UserDetailPage({
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("systemSection")}
           icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Ngày tạo"
+              label={t("createdAt")}
               value={formattedCreatedAt}
             />
             <DetailField
-              label="Cập nhật lần cuối"
+              label={t("updatedAt")}
               value={formattedUpdatedAt}
             />
             <DetailField
-              label="Tài khoản ID (UUID)"
+              label={t("accountId")}
               value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{userProfile.id}</code>}
               colSpan={2}
             />

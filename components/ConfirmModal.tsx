@@ -17,6 +17,7 @@
  * />
  */
 
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { WarningCircle, X } from "@phosphor-icons/react";
 import { useEffect, useCallback } from "react";
@@ -39,11 +40,12 @@ export default function ConfirmModal({
   onConfirm,
   title,
   description,
-  confirmText = "Xác nhận",
-  cancelText = "Hủy",
+  confirmText,
+  cancelText,
   variant = "primary",
   loading = false,
 }: ConfirmModalProps) {
+  const t = useTranslations("actions");
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape" && !loading) onClose();
@@ -132,7 +134,7 @@ export default function ConfirmModal({
                 disabled={loading}
                 className="flex-1 rounded-xl border border-stone-200 dark:border-stone-600 bg-white dark:bg-stone-700 px-4 py-2.5 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-600 transition-colors disabled:opacity-50"
               >
-                {cancelText}
+                {cancelText ?? t("cancel")}
               </button>
               <button
                 onClick={onConfirm}
@@ -162,10 +164,10 @@ export default function ConfirmModal({
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       />
                     </svg>
-                    Đang xử lý...
+                    {t("processing")}
                   </span>
                 ) : (
-                  confirmText
+                  confirmText ?? t("confirm")
                 )}
               </button>
             </div>

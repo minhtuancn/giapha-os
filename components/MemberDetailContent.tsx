@@ -624,7 +624,7 @@ export default function MemberDetailContent({
             <motion.div variants={itemVariants}>
               <ShareCard
                 url={`/dashboard/members/${person.id}`}
-                name={`${person.full_name} — hồ sơ gia phả`}
+                name={t("memberDetail.shareName", { name: person.full_name })}
                 privateLink
                 collapsible
               />

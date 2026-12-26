@@ -84,6 +84,7 @@ export default async function PublicMarketplacePage({
   params,
   searchParams,
 }: PageProps) {
+  const tAge = await getTranslations("age");
   const { slug } = await params;
   const { page: pageParam, q } = await searchParams;
   const t = await getTranslations("public");
@@ -98,7 +99,7 @@ export default async function PublicMarketplacePage({
   if (!family) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
-        <h1>Gia phả không tồn tại</h1>
+        <h1>{t("familyNotFound")}</h1>
       </div>
     );
   }
@@ -118,10 +119,10 @@ export default async function PublicMarketplacePage({
             <TreeEvergreen weight="duotone" className="size-7 text-stone-400" />
           </div>
           <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">
-            Riêng tư
+            {t("private")}
           </h1>
           <p className="text-stone-500 text-sm">
-            Gia phả này chưa được thiết lập chế độ hiển thị công khai.
+            {t("notPublic")}
           </p>
         </div>
       </div>
@@ -167,7 +168,7 @@ export default async function PublicMarketplacePage({
                 {publicProfile.display_name || family.name}
               </h1>
               {publicProfile.founder_name && (
-                <p className="text-xs opacity-70">Thuỷ tổ: {publicProfile.founder_name}</p>
+                <p className="text-xs opacity-70">{t("founder", { name: publicProfile.founder_name })}</p>
               )}
             </div>
           </div>
@@ -229,7 +230,7 @@ export default async function PublicMarketplacePage({
                       {(person.birth_year || person.death_year) && (
                         <span className="flex items-center gap-1">
                           <CalendarDots weight="duotone" className="size-3" />
-                          {formatAgeCard(person)}
+                          {formatAgeCard(person, tAge)}
                         </span>
                       )}
                       {person.generation && (
@@ -250,7 +251,7 @@ export default async function PublicMarketplacePage({
       </main>
 
       <footer className="py-6 text-center text-xs opacity-50">
-        {config.siteName} · Giao diện Marketplace
+        {config.siteName}
       </footer>
     </div>
   );

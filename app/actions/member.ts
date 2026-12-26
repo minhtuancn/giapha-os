@@ -1,5 +1,6 @@
 "use server";
 
+import { actionError } from "@/utils/actionError";
 import { logAudit } from "@/utils/auditLog";
 import { getPersonPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { revalidatePath } from "next/cache";
@@ -11,7 +12,7 @@ export async function deleteMemberProfile(memberId: string) {
 
   if (!canEdit) {
     return {
-      error: "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền xoá hồ sơ.",
+      error: await actionError("deleteMemberDenied"),
     };
   }
 
@@ -25,13 +26,13 @@ export async function deleteMemberProfile(memberId: string) {
 
   if (relationshipError) {
     console.error("Error checking relationships:", relationshipError);
-    return { error: "Lỗi kiểm tra mối quan hệ gia đình." };
+    return { error: await actionError("checkRelationsFailed") };
   }
 
   if (relationships && relationships.length > 0) {
     return {
       error:
-        "Không thể xoá. Vui lòng xoá hết các mối quan hệ gia đình của người này trước.",
+        await actionError("removeRelationsFirst"),
     };
   }
 
@@ -51,7 +52,7 @@ export async function deleteMemberProfile(memberId: string) {
 
   if (deleteResult.error) {
     console.error("Error deleting person:", deleteResult.error);
-    return { error: "Đã xảy ra lỗi khi xoá hồ sơ." };
+    return { error: await actionError("deleteMemberFailed") };
   }
 
   // 5. Log the deletion
@@ -77,7 +78,7 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
 
   for (const memberId of memberIds) {
     if (!(await getPersonPermissions(memberId)).isAdmin) {
-      failed.push({ id: memberId, error: "Chỉ Admin mới có thể xoá thành viên." });
+      failed.push({ id: memberId, error: await actionError("bulkDeleteDenied") });
       continue;
     }
 
@@ -89,14 +90,14 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
       .execute();
 
     if (relationshipError) {
-      failed.push({ id: memberId, error: "Lỗi kiểm tra mối quan hệ gia đình." });
+      failed.push({ id: memberId, error: await actionError("checkRelationsFailed") });
       continue;
     }
 
     if (relationships && relationships.length > 0) {
       failed.push({
         id: memberId,
-        error: "Có mối quan hệ gia đình, không thể xoá.",
+        error: await actionError("hasRelations"),
       });
       continue;
     }
@@ -114,7 +115,7 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
       .execute();
 
     if (deleteResult.error) {
-      failed.push({ id: memberId, error: "Lỗi khi xoá hồ sơ." });
+      failed.push({ id: memberId, error: await actionError("deleteMemberFailed") });
       continue;
     }
 
@@ -147,7 +148,7 @@ export async function updateDescendantGenerationsAction(
   const db = await getScopedDb();
 
   if (!canEdit) {
-    return { error: "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền chỉnh sửa." };
+    return { error: await actionError("editMemberDenied") };
   }
 
   // 1. Build children map (person_a is parent, person_b is child)
@@ -159,7 +160,7 @@ export async function updateDescendantGenerationsAction(
 
   if (relError) {
     console.error("Error fetching relationships:", relError);
-    return { error: "Lỗi lấy danh sách quan hệ" };
+    return { error: await actionError("loadRelationsFailed") };
   }
 
   const childrenMap = new Map<string, string[]>();
@@ -194,7 +195,7 @@ export async function updateDescendantGenerationsAction(
 
   if (personsError) {
     console.error("Error fetching persons:", personsError);
-    return { error: "Lỗi lấy thông tin thế hệ" };
+    return { error: await actionError("loadGenerationsFailed") };
   }
 
   // 4. Update each descendant's generation
@@ -219,7 +220,7 @@ export async function updateDescendantGenerationsAction(
   revalidatePath("/f/[slug]/tree");
 
   if (hasError) {
-    return { error: "Có lỗi xảy ra khi cập nhật một số thế hệ sau" };
+    return { error: await actionError("updateGenerationsFailed") };
   }
 
   return { success: true, updatedCount: descendants.size };

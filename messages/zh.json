@@ -1,4 +1,52 @@
 {
+  "actionErrors": {
+    "accountNotFound": "找不到账户。",
+    "accountOwnsFamily": "此账户拥有家谱，请先转移所有权再删除。",
+    "alreadyArchived": "家谱已归档。",
+    "archiveFirst": "请先归档家谱再请求删除。",
+    "bulkDeleteDenied": "只有管理员才能删除成员。",
+    "checkRelationsFailed": "检查家庭关系时出错。",
+    "choiceNotFound": "找不到所选数据。",
+    "createAccountFailed": "无法创建账户。",
+    "createFamilyFailed": "创建家谱时出错。",
+    "deleteAccountFailed": "无法删除账户。",
+    "deleteMemberDenied": "只有管理员或编辑才能删除资料。",
+    "deleteMemberFailed": "删除资料时出错。",
+    "editMemberDenied": "只有管理员或编辑才能编辑。",
+    "emailAndPasswordRequired": "邮箱和密码为必填项。",
+    "familyLimit": "您已达到 {plan} 套餐 {limit} 个家谱的上限",
+    "familyNameTooLong": "家谱名称过长。",
+    "familyNameTooShort": "家谱名称至少需要 3 个字符。",
+    "familyNotFound": "找不到家谱。",
+    "hasRelations": "存在家庭关系，无法删除。",
+    "invalidEmails": "存在无效的邮箱地址。",
+    "invalidPhone": "电话号码无效。",
+    "invalidRole": "角色无效。",
+    "inviteExpired": "邀请码已过期。",
+    "inviteInvalid": "邀请码无效。",
+    "inviteNoFamily": "此邀请码未关联任何家族，请索取新的邀请码。",
+    "inviteOtherEmail": "此邀请码属于其他邮箱地址。",
+    "inviteUsedUp": "邀请码的使用次数已用完。",
+    "loadGenerationsFailed": "无法加载世代信息。",
+    "loadRelationsFailed": "无法加载关系列表。",
+    "nameMismatch": "家谱名称不匹配，请准确输入。",
+    "noPermission": "您没有执行此操作的权限。",
+    "notArchived": "只能恢复已归档的家谱。",
+    "notLoggedIn": "您尚未登录。",
+    "ownAccount": "您不能在此更改自己的账户。",
+    "ownerOnly": "只有所有者才能执行此操作。",
+    "ownershipFailed": "设置所有权时出错。",
+    "passwordTooShort": "密码至少需要 8 个字符。",
+    "removeAccountsFirst": "归档家谱前请先移除所有其他成员账户。",
+    "removeRelationsFirst": "请先删除此人的所有家庭关系。",
+    "saveRecipientsFirst": "请先保存收件人列表再发送测试。",
+    "slugFailed": "无法生成唯一地址，请重试。",
+    "slugTaken": "此网址已被使用，请选择其他名称。",
+    "templateNotFound": "找不到示例家谱。",
+    "tooManyRecipients": "最多 {max} 个通知收件人",
+    "updateGenerationsFailed": "更新部分后代世代时出错。",
+    "webhookHttps": "Webhook URL 必须以 https:// 开头"
+  },
   "actions": {
     "add": "添加",
     "approve": "批准",
@@ -416,6 +464,10 @@
       "suspend": "暂停",
       "title": "家族管理",
       "yes": "是"
+    },
+    "impersonation": {
+      "exit": "退出",
+      "notice": "您正在以其他用户的身份查看"
     },
     "kinshipTerms": {
       "columns": {
@@ -842,6 +894,13 @@
       "webhookUrl": "Webhook URL"
     }
   },
+  "age": {
+    "age": "{age} 岁",
+    "deceased": "已故",
+    "livedTo": "享年 {age} 岁",
+    "unknown": "不详",
+    "years": "{count} 年前"
+  },
   "aiChat": {
     "configuration": "AI 聊天配置",
     "configured": "已配置",
@@ -929,18 +988,31 @@
   "auth": {
     "accountDisabled": "此账户已停用，请联系管理员。",
     "accountPending": "此账户正在等待管理员批准。",
+    "backToLogin": "返回登录",
     "confirmPassword": "确认密码",
     "confirmPasswordPlaceholder": "再次输入密码",
+    "confirmRequired": "请确认密码",
     "createAccount": "创建账户",
     "demoNotice": "演示网站使用虚构数据。",
     "demoRegistrationBlocked": "这是演示站点；请使用演示账户登录。",
     "email": "邮箱",
+    "emailInvalid": "邮箱地址无效",
+    "emailInvalidHint": "请输入有效的邮箱地址。",
+    "emailRequired": "请输入邮箱",
     "emailTaken": "该邮箱已有账户，请直接登录。",
     "expiredToken": "邀请链接已过期",
+    "finishHint": "点击“完成”创建账户。",
     "finishStep": "完成",
+    "forgotDescription": "输入邮箱以接收重置链接。",
+    "forgotFailed": "无法发送请求，请重试。",
     "forgotPassword": "忘记密码？",
+    "forgotSent": "如果该邮箱存在，重置说明已发送。请检查收件箱和垃圾邮件。",
+    "forgotTitle": "忘记密码",
     "fullName": "姓名",
+    "fullNamePlaceholder": "张三",
+    "fullNameRequired": "请输入姓名",
     "fullToken": "邀请链接已使用",
+    "hidePassword": "隐藏密码",
     "home": "首页",
     "inactive": "账户未激活",
     "invalidToken": "邀请链接无效",
@@ -953,10 +1025,13 @@
     "loginError": "邮箱或密码错误",
     "loginSuccess": "登录成功！",
     "loginTitle": "登录到 Gia Phả",
+    "loginWith": "使用 {provider} 登录",
     "logout": "登出",
     "logoutConfirm": "您确定要退出登录吗？",
     "logoutConfirmTitle": "退出登录",
+    "logoutFailed": "退出时出错，请重试。",
     "logoutSuccess": "已成功退出登录！",
+    "newPassword": "新密码",
     "nextStep": "下一步",
     "noAccount": "没有账户？",
     "onboarding": "完成注册",
@@ -964,28 +1039,41 @@
     "password": "密码",
     "passwordMismatch": "密码不匹配。",
     "passwordPlaceholder": "输入密码",
+    "passwordRequired": "请输入密码",
+    "passwordRules": "密码至少 8 个字符，包含大写字母、数字和特殊字符。",
     "passwordStrength": {
       "label": "密码强度",
       "medium": "中",
       "strong": "强",
       "weak": "弱"
     },
+    "passwordTooShort": "密码至少需要 8 个字符",
     "pendingApproval": "账户待批准",
     "pendingDesc": "管理员将审核并批准您的账户。",
     "phone": "电话号码",
     "processing": "处理中...",
     "register": "注册",
     "registerDescription": "创建新成员账户。",
+    "registerSuccess": "注册成功！",
     "registerTitle": "注册",
     "registrationPending": "注册成功！请等待管理员激活您的账户。",
     "rememberMe": "记住我",
+    "resetDescription": "链接在 1 小时内有效，且只能使用一次。",
+    "resetDone": "密码已重置，旧的登录会话已退出。",
+    "resetFailed": "无法重置密码，请重试。",
+    "resetInvalid": "重置链接无效或已过期。",
+    "resetTitle": "重置密码",
+    "sending": "发送中...",
+    "sendReset": "发送重置链接",
     "sessionList": "查看和管理活动会话",
     "sessionManagement": "会话管理",
+    "showPassword": "显示密码",
     "socialLogin": "或使用以下方式登录",
     "switchToLogin": "已有账户？登录",
     "switchToRegister": "没有账户？立即注册",
     "tooManyAttempts": "尝试次数过多，请稍等几分钟。",
     "unexpectedError": "发生意外错误。",
+    "updating": "更新中...",
     "wrongCredentials": "邮箱或密码不正确。"
   },
   "batchUpload": {
@@ -1047,14 +1135,31 @@
     "dateLabel": "日期：",
     "dayAssessmentDesc": "按农历月份查询吉凶日：黄道日、黑道日、建除日。挑选婚嫁、开业、修房日期。",
     "dayAssessmentSection": "日子评估",
+    "dayBad": "✗ 凶日",
+    "dayGood": "✓ 吉日",
+    "dayNeutral": "◐ 平日",
     "description": "农历-公历工具：黄道吉时、吉日、生肖配对、五行。按越南准确历法计算。",
     "dutyLabel": "值日：",
+    "explainHours": "一天中最适合出行、开业、婚嫁、动土的六个时辰，其余时辰宜避开。",
+    "explainScore": "当天非常适宜，可优先进行。分数较低时应慎重，避免开始大事。",
+    "explainTruc": "当日所属的“直”，影响起事的吉凶。",
     "firstBirthYear": "出生年份 1",
     "firstElement": "命理 1：",
     "firstZodiac": "生肖 1",
     "fiveElementsDesc": "五行（金木水火土）相生相克。按出生年查询五行、吉祥色、吉向、幸运数字。",
     "fiveElementsSection": "五行相生 / 相克",
+    "goodCount": "{total} 项中有 {good} 项为吉",
+    "heritage": {
+      "avoid": "忌",
+      "canChiDate": "{year}年 {month}月 {day}日",
+      "good": "宜（Trực {truc}）",
+      "lunarDate": "农历{year}年{month}月{day}日",
+      "nothingToAvoid": "无特别禁忌",
+      "ordinary": "平常"
+    },
+    "hideExplanation": "隐藏解释",
     "hoangDaoHours": "吉时",
+    "hourNumber": "第 {number} 时",
     "inauspiciousHours": "凶时（{count} 时）",
     "lookup": "查询",
     "monthlyCalendar": "月历（公历+农历）",
@@ -1064,7 +1169,9 @@
     "secondBirthYear": "出生年份 2",
     "secondElement": "命理 2：",
     "secondZodiac": "生肖 2",
+    "showExplanation": "更多解释",
     "title": "择吉日",
+    "today": "今天",
     "zodiac": {
       "1": "鼠",
       "2": "牛",
@@ -1083,9 +1190,12 @@
     "zodiacCompatibilitySection": "生肖相合 / 相冲"
   },
   "childReorder": {
+    "born": "生于 {year}",
+    "deceased": "已故",
     "description": "拖放以重新排列子女顺序",
     "dragHandle": "拖动以排序",
     "error": "排序失败：{error}",
+    "failed": "排序时出错",
     "minChildren": "至少需要 2 名子女才能排序。",
     "orderPrefix": "第 ",
     "saveButton": "保存顺序",
@@ -1140,6 +1250,7 @@
     "publicEmpty": "暂无公开家谱。",
     "publicEmptyHelp": "请在家谱设置中启用“公开显示”。",
     "publicTitle": "家族社区",
+    "sample": "示例",
     "searchPlaceholder": "搜索家谱...",
     "title": "社区家谱",
     "view": "查看",
@@ -1189,7 +1300,12 @@
     "welcome": "欢迎回来"
   },
   "dashboardFamily": {
+    "ancestorDay": "祖先祭日",
     "dataHealth": "数据完整度",
+    "familyList": "家谱列表",
+    "manage": "管理家谱",
+    "memberCount": "{count} 名成员",
+    "quickNav": "快速导航",
     "quickTools": {
       "fengshui": "风水排盘",
       "goodDay": "择日查询",
@@ -1201,6 +1317,7 @@
       "empty": "暂无活动记录",
       "title": "最新动态"
     },
+    "shareName": "{name} — 家谱树",
     "stats": {
       "deceased": "已故",
       "genderRatio": "男女比例",
@@ -1210,6 +1327,7 @@
     "treeCard": {
       "button": "查看家族树",
       "description": "以交互可视化图表探索家族成员全貌及亲缘联系。",
+      "diagram": "世系图",
       "title": "交互式家族图谱"
     },
     "upcomingEvents": {
@@ -1791,7 +1909,43 @@
     "solarLabel": "阳历：",
     "year": "年"
   },
+  "deleteFamily": {
+    "archive": "归档家谱",
+    "archived": "家谱已归档，您可以随时恢复。",
+    "archiveDescription": "从列表中隐藏家谱。数据会保留，可随时恢复。仅当除您之外没有其他成员账户时才能执行。",
+    "back": "返回仪表板",
+    "confirmName": "输入家谱名称以确认：",
+    "delete": "删除家谱",
+    "deleteDescription": "删除后，数据将在 30 天后彻底清除。30 天后此操作<strong>无法撤销</strong>。",
+    "deleteTitle": "永久删除",
+    "export": "导出数据",
+    "exportDescription": "在执行任何操作之前，请先以 GEDCOM 格式下载全部家谱数据。",
+    "exportGedcom": "导出 GEDCOM",
+    "namePlaceholder": "输入准确的家谱名称…",
+    "ownerOnly": "仅所有者可见此页面。",
+    "processing": "处理中…",
+    "restore": "恢复",
+    "title": "管理家谱"
+  },
+  "detailPage": {
+    "add": "新增",
+    "back": "返回",
+    "delete": "删除",
+    "edit": "编辑",
+    "emptyDescription": "目前还没有记录任何数据。",
+    "emptyTitle": "未找到信息",
+    "errorDescription": "加载数据时出错。",
+    "errorTitle": "无法加载信息",
+    "home": "首页",
+    "notSet": "未更新",
+    "retry": "重试"
+  },
   "errors": {
+    "dashboardNotFound": {
+      "back": "返回概览",
+      "description": "您访问的页面不存在。",
+      "title": "找不到页面"
+    },
     "goHome": "返回首页",
     "invalidData": "数据无效",
     "networkError": "网络连接错误",
@@ -1822,6 +1976,7 @@
   },
   "events": {
     "addEvent": "添加活动",
+    "ageYears": "{age} 岁",
     "all": "全部",
     "anniversary": "忌日",
     "birthday": "生日",
@@ -1882,8 +2037,10 @@
     "exporting": "正在导出...",
     "heightMm": "高 (mm)",
     "landscape": "横向",
+    "landscapeShort": "横向",
     "pdfOptions": "PDF 选项",
     "portrait": "纵向",
+    "portraitShort": "纵向",
     "saveBook": "族谱信息（PDF）",
     "savePdf": "保存为 PDF",
     "savePng": "保存为图片（PNG）",
@@ -2001,6 +2158,40 @@
     "traditionalTreePdfTitle": "导出传统家谱树 PDF",
     "unknownGeneration": "未知世代",
     "unlimited": "不限"
+  },
+  "familyDetail": {
+    "createdAt": "创建日期",
+    "createdBy": "创建人",
+    "description": "描述",
+    "familyId": "家族 ID",
+    "familySection": "家族信息",
+    "memberCount": "{count} 人",
+    "members": "成员数",
+    "myFamilies": "我的家谱",
+    "name": "家族名称",
+    "private": "内部",
+    "privateHint": "内部 - 仅成员可查看",
+    "public": "公开",
+    "publicHint": "公开 - 任何人都可查看",
+    "region": "地区（亲属称谓）",
+    "regionCentral": "越南中部",
+    "regionNorth": "越南北部",
+    "regionSouth": "越南南部",
+    "roleLine": "角色：{role}",
+    "roles": {
+      "admin": "管理员",
+      "editor": "编辑",
+      "member": "成员",
+      "owner": "族长"
+    },
+    "status": "状态",
+    "statusActive": "使用中",
+    "statusArchived": "已归档",
+    "statusInactive": "已停用",
+    "systemSection": "系统信息",
+    "template": "模板",
+    "updatedAt": "最后更新",
+    "visibility": "可见范围"
   },
   "familyEventDetail": {
     "attendeeCount": "参与人数",
@@ -2727,6 +2918,12 @@
     "death": "去世",
     "deceased": "已故",
     "deceasedYears": "已故{years}年",
+    "delete": {
+      "button": "删除资料",
+      "confirm": "确定删除此人的资料吗？此操作无法撤销。",
+      "deleting": "正在删除...",
+      "failed": "删除资料时出错。"
+    },
     "eldest": "长子/长女",
     "extendedProfile": "扩展档案",
     "family": "家庭",
@@ -2739,9 +2936,51 @@
     "lunar": "农历",
     "noNote": "暂无备注。",
     "notUpdated": "未更新",
+    "page": {
+      "accessDenied": "访问被拒绝",
+      "addChild": "添加子女",
+      "addChildTitle": "添加此成员的子女",
+      "backToList": "返回列表",
+      "birthOrder": "第 {order} 个孩子",
+      "cannotEdit": "您没有编辑成员的权限。",
+      "daughterInLaw": "儿媳",
+      "deceased": "已故",
+      "editTitle": "编辑成员",
+      "firstborn": "长子/长女",
+      "generation": "第 {generation} 代",
+      "members": "成员",
+      "otherNames": "其他名字：{names}",
+      "sonInLaw": "女婿"
+    },
     "photoGallery": "相册",
+    "photos": {
+      "delete": "删除照片",
+      "deleteFailed": "删除照片失败：{error}",
+      "empty": "还没有照片。",
+      "loadFailed": "无法加载照片。",
+      "photoNumber": "照片 {number}",
+      "tooLarge": "照片“{name}”超过 10MB。",
+      "uploadFailed": "上传“{name}”失败：{error}"
+    },
     "readMore": "查看更多",
-    "unknown": "不详"
+    "shareName": "{name} — 家谱资料",
+    "stories": {
+      "add": "添加故事",
+      "cancel": "取消",
+      "commentCount": "{count} 条评论",
+      "confirmDelete": "确定删除这个故事吗？",
+      "contentPlaceholder": "故事或回忆内容...",
+      "empty": "还没有分享的故事。",
+      "save": "保存",
+      "title": "回忆与故事",
+      "titlePlaceholder": "标题（可选）"
+    },
+    "unknown": "不详",
+    "verification": {
+      "count": "{count} 次核实",
+      "verified": "已核实",
+      "verify": "核实信息"
+    }
   },
   "members": {
     "achievements": "成就",
@@ -2964,6 +3203,7 @@
     "createFamily": "创建新家谱",
     "defaultBadge": "默认",
     "defaultFamilyFeed": "您的默认家谱",
+    "freePlan": "免费版",
     "greeting": "欢迎回来",
     "joinFamily": "使用邀请码加入",
     "memberCount": "{count} 位成员",
@@ -3001,6 +3241,11 @@
     "title": "个人偏好"
   },
   "pricing": {
+    "banner": {
+      "atLimit": "已达上限：{count}/{max} 名成员 — 升级 Pro 后不限人数",
+      "free": "免费版",
+      "usage": "{count}/{max} 名成员 — Pro 不限成员数，并支持 PDF 导出、相册和 AI 聊天"
+    },
     "comingSoon": "即将推出",
     "forever": "永久",
     "freeAvatar": "头像照片 (≤600x600)",
@@ -3025,8 +3270,36 @@
     "proUnlimitedMembers": "无限成员",
     "startFree": "免费创建家谱",
     "title": "价格",
+    "upgrade": {
+      "adminHint": "如果您是管理员，可在管理页面直接启用 Pro →",
+      "button": "升级 Pro — {price}₫/年",
+      "choose": "选择要升级的家谱：",
+      "connectionError": "连接错误，请重试。",
+      "creating": "正在创建付款...",
+      "familiesFailed": "无法加载家谱列表，请重试。",
+      "noFamily": "您还不是任何家谱的成员。请在“家谱”中创建。",
+      "notConfigured": "支付网关尚未配置。",
+      "orderFailed": "无法创建付款，请重试。"
+    },
     "upgradeDesc": "为您的家族解锁所有功能。",
     "upgradeTitle": "升级到专业版"
+  },
+  "printList": {
+    "birthYear": "出生年",
+    "deathYear": "去世年",
+    "gender": {
+      "female": "女",
+      "male": "男",
+      "other": "其他"
+    },
+    "genderLabel": "性别",
+    "generation": "世代",
+    "generationNumber": "第 {generation} 代",
+    "index": "序号",
+    "name": "姓名",
+    "note": "备注",
+    "summary": "打印日期：{date} — 共 {count} 名成员",
+    "title": "家谱成员名单"
   },
   "privacy": {
     "loginToView": "登录后查看",
@@ -3053,10 +3326,13 @@
     "clear": "清除",
     "errorFallback": "请稍后重试。",
     "errorTitle": "发生错误",
+    "familyNotFound": "家谱不存在",
     "familyStats": "家族统计",
     "female": "女",
     "footerBy": "作者",
     "footerDisclaimer": "内容可能不完整。欢迎贡献资料，让家谱更准确。",
+    "footerLocation": "越南宁平",
+    "founder": "始祖：{name}",
     "generation": "第 {generation} 代",
     "home": "返回首页",
     "inLaw": "姻亲",
@@ -3074,6 +3350,7 @@
     "memberCount": "{count} 名成员",
     "next": "下一页",
     "noMembers": "未找到成员。",
+    "notPublic": "此家谱尚未设置为公开。",
     "noUpcomingEvents": "暂无即将举行的活动",
     "notFoundDescription": "您访问的页面不存在或已移动。",
     "notFoundTitle": "未找到页面",
@@ -3081,6 +3358,7 @@
     "offlineTitle": "您当前处于离线状态",
     "pageOf": "第 {page} / {total} 页",
     "previous": "上一页",
+    "private": "私密",
     "publicBadge": "公开家谱页面",
     "publicTagline": "传承传统，连接家族世代",
     "publicView": "公开视图",
@@ -3090,12 +3368,42 @@
     "tree": "家谱图",
     "treeLoading": "正在加载家谱图..."
   },
+  "publicTree": {
+    "back": "所有公开家谱",
+    "close": "关闭",
+    "createYours": "创建您的家谱",
+    "description": "浏览示例家谱以及选择公开分享的家族。",
+    "emptyDescription": "还没有家族公开家谱，请稍后再来。",
+    "emptyTitle": "暂无公开家谱",
+    "generation": "第 {generation} 代",
+    "memberCount": "{count} 名成员",
+    "noMembers": "此家谱还没有成员。",
+    "privacyNote": "为保护隐私，在世者的姓名已部分隐藏。",
+    "public": "公开",
+    "title": "公开家谱",
+    "viewTree": "查看家谱树"
+  },
   "search": {
     "publicFamilyPlaceholder": "搜索公开家族...",
     "publicMemberPlaceholder": "按姓名搜索…"
   },
   "settings": {
     "apiKey": "API密钥",
+    "apiKeyPanel": {
+      "confirmNew": "创建新的 API Key 会使旧的失效，正在使用旧 Key 的应用将出错。确定继续吗？",
+      "copied": "已复制！",
+      "copy": "复制 Key",
+      "creating": "正在创建 API Key...",
+      "description": "允许外部应用通过 REST API 读取家谱数据。",
+      "docs": "查看 API 文档",
+      "enableHint": "开启 API 以创建和管理 API Key。",
+      "error": "发生错误",
+      "hide": "隐藏 Key",
+      "newKey": "新建 API Key",
+      "show": "显示 Key",
+      "title": "API Key（外部集成）",
+      "useHeader": "使用请求头："
+    },
     "botToken": "机器人令牌",
     "branches": "管理支系",
     "chatId": "聊天ID",
@@ -3105,11 +3413,13 @@
     "invitations": "管理邀请",
     "linkedAccounts": {
       "alreadyLinked": "该账号已被其他用户关联。",
+      "back": "返回",
       "description": "关联社交账号可帮助您在没有密码的情况下更快登录。",
       "lastLoginMethod": "无法取消。至少需要一种登录方式。",
       "link": "关联",
       "linkSuccess": "关联成功！",
       "linked": "已关联",
+      "notEnabled": "未启用",
       "notLinked": "未关联",
       "title": "关联账号",
       "unlink": "取消关联",
@@ -3118,8 +3428,74 @@
       "unlinkSuccess": "账号已成功取消关联。"
     },
     "notifications": "通知",
+    "passkeys": {
+      "add": "添加通行密钥",
+      "description": "使用指纹、Face ID 或 Windows Hello 登录",
+      "empty": "还没有通行密钥。点击“添加通行密钥”进行注册。",
+      "lastUsed": "上次使用：{date}",
+      "neverUsed": "从未使用",
+      "registered": "通行密钥添加成功！",
+      "registerFailed": "添加通行密钥时出错",
+      "registering": "正在添加...",
+      "startFailed": "无法开始注册",
+      "title": "通行密钥 / 指纹",
+      "unsupported": "您的浏览器不支持 WebAuthn。请使用最新版 Chrome、Edge、Safari 或 Firefox。",
+      "verifyFailed": "验证失败，请重试。"
+    },
     "publicDashboard": "公开首页",
     "publicShare": "公开分享",
+    "publicSharePanel": {
+      "confirmNew": "创建新链接会使旧链接失效。确定继续吗？",
+      "copied": "已复制！",
+      "copy": "复制链接",
+      "description": "创建链接，让他人无需登录即可查看家谱。",
+      "enableHint": "开启分享以创建公开链接。",
+      "error": "发生错误",
+      "newLink": "新建链接",
+      "notice": "拥有此链接的人可以查看家族成员列表。敏感信息（电话、地址、职业）将被隐藏。",
+      "openNewTab": "在新标签页中打开",
+      "title": "公开分享"
+    },
+    "publicThemes": {
+      "classic": {
+        "description": "传统家谱风格，暖棕色调。",
+        "name": "经典"
+      },
+      "description": "选择您家族公开页面的外观。",
+      "lotus": {
+        "description": "富有越南文化特色的外观。",
+        "name": "莲花"
+      },
+      "modern": {
+        "description": "简约设计，突出数据。",
+        "name": "现代"
+      },
+      "saved": "主题已保存！",
+      "saveFailed": "保存主题时出错。",
+      "title": "公开页面主题",
+      "view": "查看公开页面",
+      "zen": {
+        "description": "宁静轻盈的绿色调。",
+        "name": "禅意"
+      }
+    },
+    "sessions": {
+      "adminDescription": "查看并撤销活动会话",
+      "adminEmpty": "没有活动会话",
+      "adminRevokeDescription": "用户 {email} 将在此设备上退出登录。",
+      "adminTitle": "登录会话管理",
+      "cancel": "取消",
+      "empty": "没有会话",
+      "loading": "加载中...",
+      "refresh": "刷新",
+      "revoke": "撤销",
+      "revoked": "会话已撤销",
+      "revokeDescription": "您将在此设备上退出登录。",
+      "revokeError": "撤销会话时出错",
+      "revokeFailed": "无法撤销会话",
+      "revokeThis": "撤销此会话",
+      "revokeTitle": "撤销会话"
+    },
     "socialLogin": {
       "configured": "已配置",
       "description": "配置 Google 和 Facebook 登录以允许用户快速登录。",
@@ -3173,6 +3549,18 @@
     "installed": "✅ 已安装",
     "lineCount": "docs/schema.sql — {count} 行",
     "login": "登录",
+    "missingDb": {
+      "description": "应用尚未配置 PostgreSQL 连接。",
+      "home": "首页",
+      "howTo": "解决方法：",
+      "reload": "配置后重新加载",
+      "stepAdd": "在文件中添加以下配置：",
+      "stepFile": "如果没有，请在项目根目录创建 .env.local。",
+      "stepRestart": "重启服务器：",
+      "stepRunning": "确认 PostgreSQL 正在运行，并且已有文件",
+      "stepUrls": "检查 DATABASE_URL 和 DIRECT_URL 是否指向 PostgreSQL。",
+      "title": "未连接数据库"
+    },
     "missingSqlTitle": "缺少 SQL — 请运行 pnpm db:push",
     "missingTables": " — 还有 {count} 张表尚未创建",
     "notInstalled": "⚠️ 未安装",
@@ -3362,6 +3750,10 @@
       "zoomOut": "缩小"
     }
   },
+  "treeIndex": {
+    "description": "选择家族以查看家谱树。",
+    "title": "家谱树"
+  },
   "tuVi": {
     "aiAnalysis": "AI 解读",
     "analysisLoading": "正在解读...",
@@ -3398,6 +3790,38 @@
     "title": "紫微斗数命盘",
     "triet": "截",
     "tuan": "旬"
+  },
+  "userDetail": {
+    "account": "家谱账户",
+    "accountId": "账户 ID（UUID）",
+    "accountSection": "账户信息",
+    "active": "已启用",
+    "approvalStatus": "审批状态",
+    "approved": "已批准",
+    "approvedAt": "批准日期",
+    "approvedBy": "批准人（ID）",
+    "createdAt": "创建日期",
+    "inactive": "未激活",
+    "linkedMember": "关联成员",
+    "listDescription": "系统中的所有账户。",
+    "listTitle": "用户管理",
+    "memberDetails": "成员详情",
+    "notLinked": "未关联家谱成员",
+    "pending": "待审批",
+    "phone": "电话号码",
+    "rejected": "已拒绝",
+    "rejectionReason": "拒绝原因",
+    "roleAdmin": "管理员",
+    "roleEditor": "编辑",
+    "roleLine": "角色：{role}",
+    "roleMember": "成员",
+    "securitySection": "安全与审批",
+    "systemRole": "系统角色",
+    "systemSection": "系统信息",
+    "updatedAt": "最后更新",
+    "users": "用户",
+    "verificationAttempts": "验证尝试次数",
+    "verificationScore": "验证分数"
   },
   "viewToggle": {
     "bubble": "气泡图",
@@ -3442,7 +3866,8 @@
     "failed": "发送失败",
     "namePlaceholder": "您的姓名（默认：访客）",
     "messagePlaceholder": "悼念留言、回忆...",
-    "preparedTomb": "预修墓"
+    "preparedTomb": "预修墓",
+    "visitor": "访客"
   },
   "couples": {
     "backToStats": "← 返回统计",
@@ -3468,7 +3893,8 @@
     "totalDescendants": "后代总数",
     "weddingDate": "结婚日期",
     "weddingUnknown": "结婚年份未知",
-    "wife": "妻子"
+    "wife": "妻子",
+    "years": "{count} 岁"
   },
   "dashboardHome": {
     "activityDefault": "家谱有新的更新",
@@ -3500,6 +3926,7 @@
     "copied": "已复制！",
     "copyLink": "复制链接",
     "downloadQr": "下载二维码 (PNG)",
+    "downloadQrPng": "下载二维码（PNG）",
     "privateHint": "私密链接：查看者必须登录并有权访问此家谱 — 二维码不会绕过身份验证。",
     "title": "分享"
   },

@@ -5,6 +5,7 @@
  * Users can register passkeys (Touch ID, Face ID, Windows Hello) for passwordless login.
  */
 
+import { useTranslations } from "next-intl";
 import { apiClient } from "@/utils/api/client";
 import { useState, useCallback } from "react";
 import { Fingerprint, CheckCircle } from "@phosphor-icons/react";
@@ -19,6 +20,7 @@ interface Passkey {
 }
 
 export default function PasskeySettings() {
+  const t = useTranslations("settings.passkeys");
   const [passkeys, setPasskeys] = useState<Passkey[]>([]);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
@@ -48,7 +50,7 @@ export default function PasskeySettings() {
       // 1. Get registration options from server
       const optsResponse = await apiClient.post("/api/v1/auth/webauthn/register", {});
       if (optsResponse.error || !optsResponse.data) {
-        setToast({ type: "error", message: "Không thể bắt đầu đăng ký" });
+        setToast({ type: "error", message: t("startFailed") });
         return;
       }
 
@@ -66,25 +68,25 @@ export default function PasskeySettings() {
       });
 
       if (verifyResponse.error) {
-        setToast({ type: "error", message: "Xác minh thất bại. Vui lòng thử lại." });
+        setToast({ type: "error", message: t("verifyFailed") });
       } else {
-        setToast({ type: "success", message: "Đã đăng ký passkey thành công!" });
+        setToast({ type: "success", message: t("registered") });
         await fetchPasskeys();
       }
     } catch (err: any) {
       if (err?.name === "AbortError" || err?.message?.includes("cancelled")) {
         // User cancelled
       } else {
-        setToast({ type: "error", message: "Lỗi khi đăng ký passkey" });
+        setToast({ type: "error", message: t("registerFailed") });
         console.error(err);
       }
     } finally {
       setRegistering(false);
     }
-  }, [fetchPasskeys]);
+  }, [fetchPasskeys, t]);
 
   const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return "Chưa sử dụng";
+    if (!dateStr) return t("neverUsed");
     return new Date(dateStr).toLocaleDateString("vi-VN", {
       day: "2-digit",
       month: "2-digit",
@@ -98,10 +100,10 @@ export default function PasskeySettings() {
         <div>
           <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
             <Fingerprint weight="duotone" className="size-5 text-teal-600" />
-            Passkey / Vân tay
+            {t("title")}
           </h3>
           <p className="text-sm text-stone-500 dark:text-stone-400">
-            Đăng nhập bằng vân tay, Face ID hoặc Windows Hello
+            {t("description")}
           </p>
         </div>
         <button
@@ -109,14 +111,14 @@ export default function PasskeySettings() {
           disabled={registering}
           className="px-4 py-2 text-sm font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600 text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
         >
-          {registering ? "Đang đăng ký..." : "Thêm passkey"}
+          {registering ? t("registering") : t("add")}
         </button>
       </div>
 
       {/* Feature explanation for browsers that don't support WebAuthn */}
       {typeof window !== "undefined" && !window.PublicKeyCredential && (
         <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-sm font-medium">
-          Trình duyệt của bạn không hỗ trợ WebAuthn. Vui lòng sử dụng Chrome, Edge, Safari hoặc Firefox mới nhất.
+          {t("unsupported")}
         </div>
       )}
 
@@ -126,7 +128,7 @@ export default function PasskeySettings() {
 
       {!loading && passkeys.length === 0 && (
         <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">
-          Chưa có passkey nào. Nhấn &ldquo;Thêm passkey&rdquo; để đăng ký.
+          {t("empty")}
         </p>
       )}
 
@@ -144,7 +146,7 @@ export default function PasskeySettings() {
                     {pk.device_name || "Passkey"}
                   </p>
                   <p className="text-[11px] text-stone-400 dark:text-stone-500">
-                    Lần cuối: {formatDate(pk.last_used_at)}
+                    {t("lastUsed", { date: formatDate(pk.last_used_at) })}
                   </p>
                 </div>
               </div>

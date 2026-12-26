@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {CheckCircle, ShieldCheck} from "@phosphor-icons/react"
 import { customFetch } from "@/utils/api/fetch";
@@ -17,6 +18,7 @@ export default function PersonVerificationButton({
   currentUserId,
   onVerifyChanged,
 }: PersonVerificationButtonProps) {
+  const t = useTranslations("memberDetail.verification");
   const [loading, setLoading] = useState(false);
   const [localVerifications, setLocalVerifications] = useState(verifications);
   
@@ -56,7 +58,7 @@ export default function PersonVerificationButton({
     <div className="flex items-center gap-3 bg-white dark:bg-stone-800 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 shadow-sm mt-3">
       <div className="flex items-center gap-1.5 text-stone-600 dark:text-stone-400 text-sm font-medium">
         <ShieldCheck weight="duotone" className="size-4 text-green-600" />
-        <span>{count} lượt xác minh</span>
+        <span>{t("count", { count })}</span>
       </div>
       
       {currentUserId && (
@@ -71,10 +73,10 @@ export default function PersonVerificationButton({
         >
           {hasVerified ? (
             <>
-              <CheckCircle weight="duotone" className="size-3.5" /> Đã xác minh
+              <CheckCircle weight="duotone" className="size-3.5" /> {t("verified")}
             </>
           ) : (
-            "Xác minh thông tin"
+            t("verify")
           )}
         </button>
       )}

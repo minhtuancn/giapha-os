@@ -4,6 +4,8 @@ import { SignJWT, jwtVerify } from "jose";
 import { getDb } from "@/lib/db";
 import { createHash, randomBytes } from "node:crypto";
 import { buildResetEmailHtml, getResetUrl } from "@/utils/password-reset";
+import { getJwtSecret } from "@/lib/auth/jwt-secret";
+import { getResendApiKey } from "@/lib/notifications/email";
 
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
@@ -21,7 +23,7 @@ function generateResetToken(): { token: string; tokenHash: string; expiresAt: st
 }
 
 async function sendResetEmail(email: string, token: string): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = await getResendApiKey();
   if (!apiKey) return;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -38,9 +40,6 @@ async function sendResetEmail(email: string, token: string): Promise<void> {
 
 const PASSWORD_RESET_TABLE = "password_reset_tokens";
 
-const JWT_SECRET_KEY = new TextEncoder().encode(
-  process.env.JWT_SECRET || "local-dev-secret-change-in-production"
-);
 const ACCESS_TOKEN_EXPIRY = "7d";
 const REFRESH_TOKEN_EXPIRY_DAYS = 30;
 const BCRYPT_ROUNDS = 12;
@@ -55,7 +54,7 @@ export async function generateAccessToken(
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(ACCESS_TOKEN_EXPIRY)
-    .sign(JWT_SECRET_KEY);
+    .sign(getJwtSecret());
 }
 
 async function generateRefreshToken(): Promise<string> {
@@ -155,7 +154,7 @@ export class LocalAuthProvider implements AuthProvider {
 
     if (error)
       return {
-        error: error.includes("unique")
+        error: /unique/i.test(error)
           ? "Email already registered"
           : error,
       };
@@ -184,7 +183,7 @@ export class LocalAuthProvider implements AuthProvider {
 
   async signOut(token: string): Promise<void> {
     try {
-      const { payload } = await jwtVerify(token, JWT_SECRET_KEY);
+      const { payload } = await jwtVerify(token, getJwtSecret());
       if (payload.exp && payload.sub) {
         const { getRedis } = await import("@/lib/redis/client");
         const redis = getRedis();
@@ -213,7 +212,7 @@ export class LocalAuthProvider implements AuthProvider {
     token: string
   ): Promise<{ user: AuthUser | null; error?: string }> {
     try {
-      const { payload } = await jwtVerify(token, JWT_SECRET_KEY);
+      const { payload } = await jwtVerify(token, getJwtSecret());
       if (!payload.sub || !payload.email)
         return { user: null, error: "Invalid token" };
       return {

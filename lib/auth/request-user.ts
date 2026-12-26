@@ -2,16 +2,8 @@
 // server components, so identity never depends on forwardable request headers.
 
 import { jwtVerify } from "jose";
+import { getJwtSecret } from "@/lib/auth/jwt-secret";
 import type { UserRole } from "@/types";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET ||
-    (process.env.NODE_ENV === "production"
-      ? (() => {
-          throw new Error("JWT_SECRET must be set in production");
-        })()
-      : "local-dev-secret-change-in-production"),
-);
 
 export interface TokenUser {
   id: string;
@@ -23,7 +15,7 @@ export interface TokenUser {
 
 export async function verifyLocalToken(token: string): Promise<TokenUser | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecret());
     if (!payload.sub || !payload.email) return null;
 
     // Check Redis blacklist

@@ -58,7 +58,7 @@ export default function PersonSearchField({
   if (value) {
     return (
       <div>
-        <p className="mb-1.5 text-sm font-semibold text-stone-700">{label}</p>
+        <p className="mb-1.5 text-sm font-semibold text-stone-700 dark:text-stone-200">{label}</p>
         <div className="flex min-h-11 items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm dark:border-teal-800 dark:bg-teal-900/30">
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold text-stone-800 dark:text-stone-100">{value.full_name}</span>
@@ -71,7 +71,7 @@ export default function PersonSearchField({
               requestAnimationFrame(() => inputRef.current?.focus());
             }}
             aria-label={t("remove", { name: value.full_name })}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full text-stone-500 hover:bg-white hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full text-stone-500 hover:bg-white hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:text-stone-400"
           >
             <X className="size-4" />
           </button>
@@ -84,7 +84,7 @@ export default function PersonSearchField({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-stone-700">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-stone-700 dark:text-stone-200">{label}</label>
       <div className="relative">
         <MagnifyingGlass weight="duotone" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
         <input
@@ -99,7 +99,7 @@ export default function PersonSearchField({
             if (e.key === "Enter") e.preventDefault();
           }}
           placeholder={t("searchPlaceholder")}
-          className="block w-full rounded-xl border border-stone-300 bg-white py-3 pl-10 pr-4 text-sm text-stone-900 placeholder-stone-500 shadow-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:bg-stone-800 dark:text-stone-100 dark:placeholder-stone-400"
+          className="block w-full rounded-xl border border-stone-300 bg-white py-3 pl-10 pr-4 text-sm text-stone-900 placeholder-stone-500 shadow-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:bg-stone-800 dark:text-stone-100 dark:placeholder-stone-400 dark:border-stone-600"
         />
         {searching && <CircleNotch className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-stone-400" />}
       </div>

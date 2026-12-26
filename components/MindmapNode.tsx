@@ -87,7 +87,7 @@ export const MindmapNode = memo(
         {level > 0 && (
           <>
             <div
-              className="absolute border-l-[1.5px] border-stone-300"
+              className="absolute border-l-[1.5px] border-stone-300 dark:border-stone-600"
               style={{
                 left: "0",
                 top: isLast ? "-16px" : "-16px",
@@ -96,7 +96,7 @@ export const MindmapNode = memo(
               }}
             ></div>
             <div
-              className="absolute border-l-[1.5px] border-b-[1.5px] border-stone-300 rounded-bl-xl"
+              className="absolute border-l-[1.5px] border-b-[1.5px] border-stone-300 rounded-bl-xl dark:border-stone-600"
               style={{
                 left: "0",
                 top: "24px",
@@ -113,7 +113,7 @@ export const MindmapNode = memo(
             {hasChildren ? (
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="size-5 flex items-center justify-center bg-white dark:bg-stone-800 hover:bg-teal-50 border border-stone-200 dark:border-stone-700 rounded shadow-sm text-stone-500 dark:text-stone-400 hover:text-teal-600 focus:outline-none transition-colors"
+                className="size-5 flex items-center justify-center bg-white dark:bg-stone-800 hover:bg-teal-50 border border-stone-200 dark:border-stone-700 rounded shadow-sm text-stone-500 dark:text-stone-400 hover:text-teal-600 focus:outline-none transition-colors dark:hover:bg-teal-900/30 dark:hover:text-teal-400"
                 aria-label={isExpanded ? t("collapse") : t("expand")}
               >
                 {isExpanded ? (
@@ -172,7 +172,7 @@ export const MindmapNode = memo(
                           {data.person.saint_name}
                         </span>
                       )}
-                      <span className="font-bold text-[14px] text-stone-900 dark:text-stone-100 group-hover/card:text-teal-700 transition-colors leading-tight truncate mb-0.5">
+                      <span className="font-bold text-[14px] text-stone-900 dark:text-stone-100 group-hover/card:text-teal-700 transition-colors leading-tight truncate mb-0.5 dark:group-hover/card:text-teal-300">
                         {data.person.full_name}
                       </span>
                       <span className="text-[11px] text-stone-500 dark:text-stone-400 font-medium truncate flex items-center gap-1">
@@ -205,10 +205,10 @@ export const MindmapNode = memo(
                             <span
                               className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest shadow-xs border ${
                                 data.person.gender === "male"
-                                  ? "bg-sky-50 text-sky-700 border-sky-200/60"
+                                  ? "bg-sky-50 text-sky-700 border-sky-200/60 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800/60"
                                   : data.person.gender === "female"
-                                    ? "bg-rose-50 text-rose-700 border-rose-200/60"
-                                    : "bg-stone-50 text-stone-700 border-stone-200/60"
+                                    ? "bg-rose-50 text-rose-700 border-rose-200/60 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800/60"
+                                    : "bg-stone-50 text-stone-700 border-stone-200/60 dark:bg-stone-800/60 dark:text-stone-200 dark:border-stone-700/60"
                               }`}
                             >
                               {data.person.gender === "male"
@@ -270,7 +270,7 @@ export const MindmapNode = memo(
                                 )}
                               </div>
                             )}
-                            <span className="text-[10px] font-bold text-stone-600 truncate max-w-[50px] text-center">
+                            <span className="text-[10px] font-bold text-stone-600 truncate max-w-[50px] text-center dark:text-stone-300">
                               {spouseData.person.full_name.split(" ").pop()}
                             </span>
                           </button>

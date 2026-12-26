@@ -4,8 +4,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import QRCodeSection from "@/components/QRCodeSection";
-import Headstone3D from "@/components/Headstone3D";
-import GraveTributePanel from "@/components/GraveTributePanel";
+import Headstone3D from "@/components/graves/Headstone3D";
+import TombPreview from "@/components/graves/TombPreview";
+import { tombKind } from "@/lib/graves/tomb";
+import GraveTributePanel from "@/components/graves/GraveTributePanel";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
 
@@ -144,7 +146,7 @@ export default async function MemorialPage({ params }: PageProps) {
           </div>
 
           {/* Name & Dates */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold mb-4 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-50 via-white to-amber-100 drop-shadow-sm">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold leading-[1.35]! mb-2 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-50 via-white to-amber-100 drop-shadow-sm">
             {person.full_name}
           </h1>
           <p className="text-amber-200/90 text-lg sm:text-xl font-light tracking-widest mb-8">
@@ -162,18 +164,32 @@ export default async function MemorialPage({ params }: PageProps) {
             </div>
           )}
 
-          {/* 3D headstone mockup — embeds real person info */}
-          <div className="mt-10 flex justify-center">
-            <Headstone3D
-              name={person.full_name}
-              birthYear={person.birth_year}
-              deathYear={person.death_year}
-              epitaph={grave.epitaph}
-              headstoneText={grave.headstone_text}
-              gender={person.gender}
-              isPrepared={grave.is_prepared}
-            />
-          </div>
+          {/* The grave in the evening, with a drawing where 3D is not available */}
+          <TombPreview
+            night
+            className="mx-auto mt-10 h-80 max-w-3xl border-stone-700! sm:h-[26rem]"
+            tomb={{
+              id: grave.id,
+              name: person.full_name,
+              kind: tombKind(grave.grave_status),
+              prepared: Boolean(grave.is_prepared) && !person.is_deceased,
+              burning: true,
+              lines: [person.birth_year || person.death_year ? `${person.birth_year ?? "?"} – ${person.death_year ?? ""}` : ""],
+            }}
+            fallback={
+              <div className="flex h-full items-center justify-center">
+                <Headstone3D
+                  name={person.full_name}
+                  birthYear={person.birth_year}
+                  deathYear={person.death_year}
+                  epitaph={grave.epitaph}
+                  headstoneText={grave.headstone_text}
+                  gender={person.gender}
+                  isPrepared={grave.is_prepared}
+                />
+              </div>
+            }
+          />
         </div>
       </div>
 

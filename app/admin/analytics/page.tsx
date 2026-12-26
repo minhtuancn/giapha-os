@@ -45,10 +45,10 @@ export default async function AdminAnalyticsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <ChartBar weight="duotone" className="size-6 text-purple-600" />
+        <ChartBar weight="duotone" className="size-6 text-purple-600 dark:text-purple-400" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("analytics.title")}</h1>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("analytics.title")}</h1>
+          <p className="text-sm text-stone-500 mt-0.5 dark:text-stone-400">
             {t("analytics.description")}
           </p>
         </div>

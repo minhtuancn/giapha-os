@@ -58,7 +58,7 @@ export default function FamilyNewsForm({ familyId }: { familyId: string }) {
         rows={2}
         className="w-full text-xs bg-transparent border border-stone-200 dark:border-stone-700 focus:border-teal-500 outline-none rounded-lg px-2 py-1.5 text-stone-700 dark:text-stone-200 placeholder-stone-400 resize-none"
       />
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
       <button
         type="submit"
         disabled={posting || !title.trim()}

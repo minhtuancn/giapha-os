@@ -68,7 +68,7 @@ export default function PublicDashboard({
         <div className="flex items-center justify-center gap-3 pt-1">
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:shadow-amber-200 hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold text-sm transition-all shadow-sm hover:shadow-amber-200 hover:-translate-y-0.5"
           >
             <SignIn weight="duotone" className="size-4" />
             {tp("loginToViewFull")}
@@ -245,7 +245,7 @@ export default function PublicDashboard({
         <p className="text-stone-500 dark:text-stone-400 text-sm">{tp("loginCTADesc")}</p>
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
         >
           <SignIn weight="duotone" className="size-4" />
           {tp("loginNow")}

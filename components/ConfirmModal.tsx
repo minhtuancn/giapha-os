@@ -61,7 +61,7 @@ export default function ConfirmModal({
   const confirmColors =
     variant === "danger"
       ? "bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600 focus:ring-rose-500 text-white"
-      : "bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600 focus:ring-teal-500 text-white";
+      : "bg-teal-600 hover:bg-teal-700 dark:hover:bg-teal-500 focus:ring-teal-500 text-white";
 
   return (
     <AnimatePresence>

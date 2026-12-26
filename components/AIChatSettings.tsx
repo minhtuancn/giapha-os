@@ -105,7 +105,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
     <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-6">
       <div className="flex items-center gap-3 mb-6">
         <div className="size-10 rounded-xl bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center">
-          <Robot weight="duotone" className="size-5 text-teal-600" />
+          <Robot weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-stone-800 dark:text-stone-100">
@@ -182,7 +182,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             <button
               type="button"
               onClick={() => setShowKey(!showKey)}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-stone-600"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
               aria-label={showKey ? t("aiChat.apiKey.hide") : t("aiChat.apiKey.show")}
             >
               {showKey ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
@@ -196,7 +196,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             id="ai-active"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="rounded border-stone-300 text-teal-600 focus:ring-teal-500"
+            className="rounded border-stone-300 text-teal-600 focus:ring-teal-500 dark:border-stone-600 dark:text-teal-400"
           />
           <label htmlFor="ai-active" className="text-sm text-stone-600 dark:text-stone-300">
             {t("aiChat.enable")}
@@ -204,7 +204,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
         </div>
 
         {error && (
-          <p className="text-sm text-rose-600 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-lg p-2">
+          <p className="text-sm text-rose-600 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-lg p-2 dark:text-rose-400">
             {error}
           </p>
         )}
@@ -230,12 +230,12 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
         </div>
 
         {testResult === "ok" && (
-          <p className="text-sm text-emerald-600 flex items-center gap-1.5">
+          <p className="text-sm text-emerald-600 flex items-center gap-1.5 dark:text-emerald-400">
             <CheckCircle weight="duotone" className="size-4" /> {t("aiChat.success.connection")}
           </p>
         )}
         {testResult === "fail" && (
-          <p className="text-sm text-rose-600 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-lg p-2">
+          <p className="text-sm text-rose-600 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800 rounded-lg p-2 dark:text-rose-400">
             {testError || t("aiChat.errors.connectionFailed")}
           </p>
         )}

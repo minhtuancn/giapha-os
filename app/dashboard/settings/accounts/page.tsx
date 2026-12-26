@@ -24,7 +24,7 @@ export default async function LinkedAccountsPage() {
           <ArrowLeft weight="duotone" className="size-5" />
         </Link>
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-teal-100 rounded-xl text-teal-700">
+          <div className="p-2 bg-teal-100 rounded-xl text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
             <LinkIcon weight="duotone" className="size-5" />
           </div>
           <div>

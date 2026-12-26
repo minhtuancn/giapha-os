@@ -12,6 +12,7 @@ declare module "lunar-javascript" {
     toFullString(): string;
   }
   export class Lunar {
+    getJieQiTable(): Record<string, Solar>;
     static fromYmd(year: number, month: number, day: number): Lunar;
     getDay(): number;
     /** Returns negative value when this is a leap month (e.g. -3 = leap 3rd month) */

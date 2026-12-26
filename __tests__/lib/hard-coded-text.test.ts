@@ -25,6 +25,7 @@ const ALLOWED: Record<string, RegExp> = {
   "components/fengshui/BatTrachPanel.tsx": /nữ/,
   "components/fengshui/LaBanSVG.tsx": /value:/,
   "components/kinship/KinshipLookup.tsx": /./, // the Vietnamese kinship vocabulary itself
+  "components/tree3d/DemoTree3D.tsx": /^  \["/, // names of an invented family
   "components/tuvi/TuViAnalysis.tsx": /prompt/,
   "components/tuvi/TuViPalaceCard.tsx": /#/,
 };

@@ -47,7 +47,7 @@ export default function PlanBanner({
           </p>
         </div>
       </div>
-      <UpgradeProButton familyId={familyId} compact className="bg-amber-500 hover:bg-amber-600 text-white" />
+      <UpgradeProButton familyId={familyId} compact className="bg-amber-500 hover:bg-amber-600 text-stone-950" />
     </div>
   );
 }

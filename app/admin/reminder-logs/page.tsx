@@ -59,7 +59,7 @@ export default async function AdminReminderLogsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <Bell weight="duotone" className="size-6 text-orange-600" />
+        <Bell weight="duotone" className="size-6 text-orange-600 dark:text-orange-400" />
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("reminderLogs.title")}</h1>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
@@ -70,37 +70,37 @@ export default async function AdminReminderLogsPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3">
-          <CheckCircle weight="duotone" className="size-5 text-emerald-600 shrink-0" />
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3 dark:bg-emerald-900/30 dark:border-emerald-800">
+          <CheckCircle weight="duotone" className="size-5 text-emerald-600 shrink-0 dark:text-emerald-400" />
           <div>
-            <p className="text-2xl font-bold text-emerald-700">{totalSent ?? 0}</p>
-            <p className="text-xs text-emerald-600">{t("reminderLogs.status.sent")}</p>
+            <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{totalSent ?? 0}</p>
+            <p className="text-xs text-emerald-600 dark:text-emerald-400">{t("reminderLogs.status.sent")}</p>
           </div>
         </div>
-        <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center gap-3">
-          <XCircle weight="duotone" className="size-5 text-rose-600 shrink-0" />
+        <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-center gap-3 dark:bg-rose-900/30 dark:border-rose-800">
+          <XCircle weight="duotone" className="size-5 text-rose-600 shrink-0 dark:text-rose-400" />
           <div>
-            <p className="text-2xl font-bold text-rose-700">{totalFailed ?? 0}</p>
-            <p className="text-xs text-rose-600">{t("reminderLogs.status.failed")}</p>
+            <p className="text-2xl font-bold text-rose-700 dark:text-rose-300">{totalFailed ?? 0}</p>
+            <p className="text-xs text-rose-600 dark:text-rose-400">{t("reminderLogs.status.failed")}</p>
           </div>
         </div>
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3">
-          <Clock weight="duotone" className="size-5 text-amber-600 shrink-0" />
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3 dark:bg-amber-900/30 dark:border-amber-800">
+          <Clock weight="duotone" className="size-5 text-amber-600 shrink-0 dark:text-amber-400" />
           <div>
-            <p className="text-2xl font-bold text-amber-700">{totalPending ?? 0}</p>
-            <p className="text-xs text-amber-600">{t("reminderLogs.status.pending")}</p>
+            <p className="text-2xl font-bold text-amber-700 dark:text-amber-300">{totalPending ?? 0}</p>
+            <p className="text-xs text-amber-600 dark:text-amber-400">{t("reminderLogs.status.pending")}</p>
           </div>
         </div>
       </div>
 
       {/* Logs Table */}
       <div className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl overflow-hidden shadow-sm">
-        <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between dark:border-stone-700">
           <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
             {t("reminderLogs.recentRecords")}
           </p>
           {(totalFailed ?? 0) > 0 && (
-            <div className="flex items-center gap-1.5 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1">
+            <div className="flex items-center gap-1.5 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
               <ArrowClockwise className="size-3" />
               <span>{t("reminderLogs.failureNotice", { count: totalFailed ?? 0 })}</span>
             </div>

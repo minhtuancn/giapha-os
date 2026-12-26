@@ -130,7 +130,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-stone-700 dark:bg-stone-700 dark:text-stone-400 dark:hover:bg-stone-600"
         title={t("search.advancedTrigger")}
         aria-label={t("search.advancedTrigger")}
       >
@@ -156,7 +156,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
             >
               <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 overflow-hidden flex flex-col max-h-[90vh]">
                 <form onSubmit={handleSubmit}>
-                  <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100">
+                  <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100 dark:border-stone-700">
                     <MagnifyingGlass weight="duotone" className="size-5 text-stone-400 shrink-0" />
                     <input
                       ref={inputRef}
@@ -171,16 +171,16 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
-                      className="text-stone-400 hover:text-stone-600 transition-colors ml-1"
+                      className="text-stone-400 hover:text-stone-600 transition-colors ml-1 dark:hover:text-stone-300"
                       aria-label={t("search.close")}
                     >
                       <X className="size-4" />
                     </button>
                   </div>
 
-                  <div className="px-4 py-3 border-b border-stone-100 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="px-4 py-3 border-b border-stone-100 grid grid-cols-2 sm:grid-cols-3 gap-3 dark:border-stone-700">
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.birthYearFrom")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.birthYearFrom")}</label>
                       <input
                         type="number"
                         value={birthYearMin}
@@ -190,7 +190,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.birthYearTo")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.birthYearTo")}</label>
                       <input
                         type="number"
                         value={birthYearMax}
@@ -200,7 +200,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.deathYearFrom")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.deathYearFrom")}</label>
                       <input
                         type="number"
                         value={deathYearMin}
@@ -210,7 +210,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.deathYearTo")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.deathYearTo")}</label>
                       <input
                         type="number"
                         value={deathYearMax}
@@ -220,7 +220,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.generationFrom")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.generationFrom")}</label>
                       <input
                         type="number"
                         value={generationMin}
@@ -230,7 +230,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.generationTo")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.generationTo")}</label>
                       <input
                         type="number"
                         value={generationMax}
@@ -240,7 +240,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.gender")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.gender")}</label>
                       <select
                         value={gender}
                         onChange={(e) => setGender(e.target.value)}
@@ -253,7 +253,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.status")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.status")}</label>
                       <select
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
@@ -265,7 +265,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.branch")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.branch")}</label>
                       <select
                         value={branchId}
                         onChange={(e) => setBranchId(e.target.value)}
@@ -280,7 +280,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.sortBy")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.sortBy")}</label>
                       <select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
@@ -293,7 +293,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-500 mb-1">{t("search.order")}</label>
+                      <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.order")}</label>
                       <select
                         value={sortDir}
                         onChange={(e) => setSortDir(e.target.value)}
@@ -305,7 +305,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                     </div>
                   </div>
 
-                  <div className="px-4 py-2 flex items-center gap-2 border-b border-stone-100">
+                  <div className="px-4 py-2 flex items-center gap-2 border-b border-stone-100 dark:border-stone-700">
                     <button
                       type="submit"
                       disabled={loading || !hasFilters}
@@ -318,7 +318,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="text-xs text-stone-400 hover:text-stone-600 ml-2"
+                        className="text-xs text-stone-400 hover:text-stone-600 ml-2 dark:hover:text-stone-300"
                       >
                         {t("search.clearFilters")}
                       </button>
@@ -346,13 +346,13 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                           <button
                             className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                               i === activeIndex
-                                ? "bg-amber-50 text-amber-900"
+                                ? "bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-300"
                                 : "hover:bg-stone-50 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200"
                             }`}
                             onClick={() => handleSelect(person)}
                             onMouseEnter={() => setActiveIndex(i)}
                           >
-                            <div className="shrink-0 size-9 rounded-full overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center">
+                            <div className="shrink-0 size-9 rounded-full overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center dark:border-stone-700 dark:bg-stone-700">
                               {person.avatar_url ? (
                                 <Image
                                   src={person.avatar_url}
@@ -375,10 +375,10 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                             </div>
                             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                               person.gender === "male"
-                                ? "text-blue-600 bg-blue-50"
+                                ? "text-blue-600 bg-blue-50 dark:text-blue-400 dark:bg-blue-900/30"
                                 : person.gender === "female"
-                                ? "text-pink-600 bg-pink-50"
-                                : "text-stone-400 bg-stone-100"
+                                ? "text-pink-600 bg-pink-50 dark:text-pink-400 dark:bg-pink-900/30"
+                                : "text-stone-400 bg-stone-100 dark:bg-stone-700"
                             }`}>
                               {person.gender === "male" ? t("search.male") : person.gender === "female" ? t("search.female") : t("search.other")}
                             </span>

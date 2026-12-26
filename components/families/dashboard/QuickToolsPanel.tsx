@@ -1,20 +1,20 @@
 import React from 'react';
 import Link from 'next/link';
-import { CalendarDots, StarFour, Compass, ClockAfternoon } from '@phosphor-icons/react/ssr';
+import { CalendarDots, StarFour, Compass, Users } from '@phosphor-icons/react/ssr';
 import { getTranslations } from 'next-intl/server';
 
 export async function QuickToolsPanel() {
   const t = await getTranslations('dashboardFamily.quickTools');
 
   const tools = [
-    { href: '/dashboard/calendar', icon: CalendarDots, label: t('lunar'), color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/20' },
-    { href: '/dashboard/tuvi', icon: StarFour, label: t('tuvi'), color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/20' },
-    { href: '/dashboard/fengshui', icon: Compass, label: t('fengshui'), color: 'text-teal-600 bg-teal-50 dark:bg-teal-900/20' },
-    { href: '/dashboard/calendar', icon: ClockAfternoon, label: t('goodDay'), color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20' },
+    { href: '/dashboard/calendar', icon: CalendarDots, label: t('lunar'), color: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-900/30' },
+    { href: '/dashboard/tuvi', icon: StarFour, label: t('tuvi'), color: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-900/30' },
+    { href: '/dashboard/fengshui', icon: Compass, label: t('fengshui'), color: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-900/30' },
+    { href: '/dashboard/kinship', icon: Users, label: t('kinship'), color: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-900/30' },
   ];
 
   return (
-    <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 p-5 mb-6">
+    <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 p-5">
       <h3 className="text-sm font-semibold text-stone-700 dark:text-stone-300 mb-3.5">
         {t('title')}
       </h3>

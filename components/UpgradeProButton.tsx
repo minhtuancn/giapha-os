@@ -106,7 +106,7 @@ export default function UpgradeProButton({
     "inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5 " +
     (compact ? "px-4 py-2 " : "px-6 py-3 ") +
     className ||
-    "bg-amber-500 hover:bg-amber-600 text-white";
+    "bg-amber-500 hover:bg-amber-600 text-stone-950";
 
   return (
     <div className="inline-flex flex-col items-stretch gap-2">
@@ -118,7 +118,7 @@ export default function UpgradeProButton({
       {notConfigured && (
         <a
           href="/admin/families"
-          className="text-sm text-teal-600 dark:text-teal-400 font-medium underline underline-offset-2 hover:text-teal-700"
+          className="text-sm text-teal-600 dark:text-teal-400 font-medium underline underline-offset-2 hover:text-teal-700 dark:hover:text-teal-300"
         >
           {t("adminHint")}
         </a>
@@ -135,7 +135,7 @@ export default function UpgradeProButton({
               onClick={() => startCheckout(f.id)}
               className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-700 hover:bg-amber-50 dark:hover:bg-stone-600 text-left text-sm text-stone-800 dark:text-stone-100"
             >
-              <CheckCircle weight="duotone" className="size-4 text-teal-600 shrink-0" />
+              <CheckCircle weight="duotone" className="size-4 text-teal-600 shrink-0 dark:text-teal-400" />
               <span className="truncate">{f.name}</span>
             </button>
           ))}

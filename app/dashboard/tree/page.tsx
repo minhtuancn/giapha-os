@@ -19,8 +19,8 @@ export default async function TreeIndexPage() {
         <h1 className="text-2xl font-serif font-bold text-stone-800 dark:text-stone-100">{t("title")}</h1>
         <p className="text-sm text-stone-500 dark:text-stone-400">{t("description")}</p>
         {(families ?? []).map((f: { id: string; name: string; slug: string; description?: string }) => (
-          <Link key={f.id} href={`/f/${f.slug}/tree`} className="block rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-5 hover:border-teal-300 transition-colors">
-            <p className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2"><Tree weight="duotone" className="size-5 text-teal-600" /> {f.name}</p>
+          <Link key={f.id} href={`/f/${f.slug}/tree`} className="block rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-5 hover:border-teal-300 transition-colors dark:hover:border-teal-800">
+            <p className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2"><Tree weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" /> {f.name}</p>
             {f.description && <p className="text-xs text-stone-400 mt-1 line-clamp-1">{f.description}</p>}
           </Link>
         ))}

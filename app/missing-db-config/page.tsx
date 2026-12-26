@@ -19,13 +19,13 @@ export default function MissingDBConfigPage() {
 
       <div className="flex-1 flex items-center justify-center px-4 py-12 relative z-10 w-full">
         <motion.div
-          className="max-w-2xl w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-rose-100 relative overflow-hidden"
+          className="max-w-2xl w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-rose-100 relative overflow-hidden dark:border-rose-800"
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
           <div className="flex items-center gap-4 mb-6">
-            <div className="p-4 bg-rose-50 text-rose-600 rounded-2xl">
+            <div className="p-4 bg-rose-50 text-rose-600 rounded-2xl dark:bg-rose-900/30 dark:text-rose-400">
               <Database weight="duotone" className="size-8" />
             </div>
             <div>
@@ -45,7 +45,7 @@ export default function MissingDBConfigPage() {
                 {t("howTo")}
               </h3>
 
-              <ol className="list-decimal list-inside space-y-4 text-stone-600">
+              <ol className="list-decimal list-inside space-y-4 text-stone-600 dark:text-stone-300">
                 <li className="leading-relaxed">
                   {t("stepRunning")}{" "}
                   <code className="font-mono font-semibold">.env.local</code>
@@ -88,7 +88,7 @@ DIRECT_URL=postgresql://user:password@localhost:5432/giapha_os`}
 
       <Link
         href="/"
-        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md"
+        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md dark:text-stone-400 dark:hover:text-stone-100 dark:hover:border-stone-600"
       >
         <ArrowLeft weight="duotone" className="size-4" />
         {t("home")}

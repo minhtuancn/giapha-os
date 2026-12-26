@@ -125,9 +125,9 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     <div>
       {/* Error toast */}
       {error && (
-        <div className="mb-4 flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl">
+        <div className="mb-4 flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="shrink-0 text-rose-400 hover:text-rose-600">
+          <button onClick={() => setError(null)} className="shrink-0 text-rose-400 hover:text-rose-600 dark:hover:text-rose-400">
             <X className="size-4" />
           </button>
         </div>
@@ -175,7 +175,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
           {photos.map((photo, index) => (
             <div
               key={photo.id}
-              className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200/60 dark:border-stone-700/60 shadow-sm bg-stone-100 cursor-pointer"
+              className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200/60 dark:border-stone-700/60 shadow-sm bg-stone-100 cursor-pointer dark:bg-stone-700"
               onClick={() => setLightboxIndex(index)}
             >
               <Image

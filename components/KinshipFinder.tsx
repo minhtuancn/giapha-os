@@ -42,9 +42,9 @@ interface Props {
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 const getGenderStyle = (gender: string) => {
-  if (gender === "male") return "bg-sky-100 text-sky-600";
-  if (gender === "female") return "bg-rose-100 text-rose-600";
-  return "bg-stone-100 text-stone-600";
+  if (gender === "male") return "bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400";
+  if (gender === "female") return "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400";
+  return "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300";
 };
 
 const getAvatarBg = (gender: string) => {
@@ -92,14 +92,14 @@ function PersonSelector({
         onClick={() => setOpen((v) => !v)}
         className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left transition-all ${
           selected
-            ? "bg-amber-50 border-amber-300 text-stone-800"
-            : "bg-white/80 dark:bg-stone-800/80 border-stone-200 dark:border-stone-700 text-stone-400 hover:border-teal-200"
+            ? "bg-amber-50 border-amber-300 text-stone-800 dark:bg-amber-900/30 dark:border-amber-800 dark:text-stone-100"
+            : "bg-white/80 dark:bg-stone-800/80 border-stone-200 dark:border-stone-700 text-stone-400 hover:border-teal-200 dark:hover:border-teal-800"
         }`}
       >
         <div className="relative shrink-0">
           <div
             className={`size-10 rounded-full flex items-center justify-center text-sm font-bold text-white overflow-hidden ring-2 ring-white shadow-sm
-            ${selected ? getAvatarBg(selected.gender) : "bg-stone-100 text-stone-400"}`}
+            ${selected ? getAvatarBg(selected.gender) : "bg-stone-100 text-stone-400 dark:bg-stone-700"}`}
           >
             {selected ? (
               selected.avatar_url ? (
@@ -150,7 +150,7 @@ function PersonSelector({
             transition={{ duration: 0.15 }}
             className="absolute top-full mt-2 left-0 right-0 z-50 bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700/60 overflow-hidden"
           >
-            <div className="p-3 border-b border-stone-100">
+            <div className="p-3 border-b border-stone-100 dark:border-stone-700">
               <div className="relative">
                 <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                 <input
@@ -177,7 +177,7 @@ function PersonSelector({
                       setOpen(false);
                       setSearch("");
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-teal-50 transition-colors text-left"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-teal-50 transition-colors text-left dark:hover:bg-teal-900/30"
                   >
                     <div className="relative shrink-0">
                       <div
@@ -217,7 +217,7 @@ function PersonSelector({
                       </span>
                     )}
                     {p.generation != null && (
-                      <span className="text-xs text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md shrink-0">
+                      <span className="text-xs text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md shrink-0 dark:text-emerald-400 dark:bg-emerald-900/30">
                         {t("generationShort", { generation: p.generation })}
                       </span>
                     )}
@@ -298,7 +298,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
           <button
             onClick={swap}
             title={t("swap")}
-            className="size-10 shrink-0 sm:mb-0.5 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-teal-100 hover:text-teal-600 text-stone-500 dark:text-stone-400 transition-all border border-stone-200 dark:border-stone-700"
+            className="size-10 shrink-0 sm:mb-0.5 flex items-center justify-center rounded-xl bg-stone-100 hover:bg-teal-100 hover:text-teal-600 text-stone-500 dark:text-stone-400 transition-all border border-stone-200 dark:border-stone-700 dark:bg-stone-700 dark:hover:bg-teal-900/40 dark:hover:text-teal-400"
           >
             <ArrowsLeftRight weight="duotone" className="size-4 rotate-90 sm:rotate-0" />
           </button>
@@ -339,9 +339,9 @@ export default function KinshipFinder({ persons, relationships }: Props) {
             className="space-y-4"
           >
             {/* Description badge */}
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 flex items-center gap-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 flex items-center gap-3 dark:bg-amber-900/30 dark:border-amber-800">
               <Sparkle weight="duotone" className="size-5 text-amber-500 shrink-0" />
-              <p className="text-amber-800 font-semibold">
+              <p className="text-amber-800 font-semibold dark:text-amber-300">
                 {result.description}
               </p>
             </div>
@@ -357,7 +357,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">
                   {t("callsRelation", { caller: personA.full_name, callee: personB.full_name })}
                 </p>
-                <p className="text-4xl font-serif font-bold text-amber-600 capitalize">
+                <p className="text-4xl font-serif font-bold text-amber-600 capitalize dark:text-amber-400">
                   {result.aCallsB}
                 </p>
               </motion.div>
@@ -371,7 +371,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 <p className="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3">
                   {t("callsRelation", { caller: personB.full_name, callee: personA.full_name })}
                 </p>
-                <p className="text-4xl font-serif font-bold text-amber-600 capitalize">
+                <p className="text-4xl font-serif font-bold text-amber-600 capitalize dark:text-amber-400">
                   {result.bCallsA}
                 </p>
               </motion.div>
@@ -383,7 +383,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.25 }}
-                className="bg-stone-50 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl px-6 py-5"
+                className="bg-stone-50 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl px-6 py-5 dark:bg-stone-800/60"
               >
                 <div className="flex items-center gap-2 mb-4">
                   <GitMerge weight="duotone" className="size-4 text-stone-400" />
@@ -399,7 +399,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                           {i + 1}
                         </span>
                       </div>
-                      <p className="text-sm text-stone-600 leading-relaxed pt-1">
+                      <p className="text-sm text-stone-600 leading-relaxed pt-1 dark:text-stone-300">
                         {label}
                       </p>
                     </div>
@@ -423,7 +423,7 @@ export default function KinshipFinder({ persons, relationships }: Props) {
       <div className="border-t border-stone-200/60 dark:border-stone-700/60 pt-6 space-y-4">
         <button
           onClick={() => setShowGuide((v) => !v)}
-          className="flex items-center gap-2 text-sm font-semibold text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors"
+          className="flex items-center gap-2 text-sm font-semibold text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
         >
           <BookOpenText weight="duotone" className="size-4" />
           {showGuide ? t("hideGuide") : t("showGuide")}
@@ -440,12 +440,12 @@ export default function KinshipFinder({ persons, relationships }: Props) {
             >
               <div className="space-y-5">
                 {/* How it works */}
-                <div className="bg-teal-50/60 border border-teal-100 rounded-2xl p-5">
-                  <p className="text-sm font-bold text-teal-700 flex items-center gap-2 mb-3">
+                <div className="bg-teal-50/60 border border-teal-100 rounded-2xl p-5 dark:bg-teal-900/30 dark:border-teal-800">
+                  <p className="text-sm font-bold text-teal-700 flex items-center gap-2 mb-3 dark:text-teal-300">
                     <Info weight="duotone" className="size-4" />
                     {t("guide.howItWorks")}
                   </p>
-                  <ol className="space-y-2 text-sm text-teal-800">
+                  <ol className="space-y-2 text-sm text-teal-800 dark:text-teal-300">
                     <li className="flex gap-2">
                       <span className="font-bold shrink-0">1.</span>
                       {t("guide.steps.1")}
@@ -470,12 +470,12 @@ export default function KinshipFinder({ persons, relationships }: Props) {
                 </div>
 
                 {/* Data requirements */}
-                <div className="bg-amber-50/60 border border-amber-100 rounded-2xl p-5">
-                  <p className="text-sm font-bold text-amber-700 flex items-center gap-2 mb-2">
+                <div className="bg-amber-50/60 border border-amber-100 rounded-2xl p-5 dark:bg-amber-900/30 dark:border-amber-800">
+                  <p className="text-sm font-bold text-amber-700 flex items-center gap-2 mb-2 dark:text-amber-300">
                     <Info weight="duotone" className="size-4" />
                     {t("guide.dataRequirements")}
                   </p>
-                  <ul className="space-y-1.5 text-sm text-amber-800">
+                  <ul className="space-y-1.5 text-sm text-amber-800 dark:text-amber-300">
                     <li className="flex gap-2">
                       <span className="text-amber-400 shrink-0">•</span>
                       {t("guide.requirements.parentChild")}
@@ -493,22 +493,22 @@ export default function KinshipFinder({ persons, relationships }: Props) {
 
                 {/* Reference table */}
                 <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl overflow-hidden">
-                  <div className="px-5 py-3 border-b border-stone-100 bg-stone-50/50">
-                    <p className="text-sm font-bold text-stone-600">
+                  <div className="px-5 py-3 border-b border-stone-100 bg-stone-50/50 dark:border-stone-700 dark:bg-stone-800/60">
+                    <p className="text-sm font-bold text-stone-600 dark:text-stone-300">
                       {t("reference.title")}
                     </p>
                   </div>
-                  <div className="divide-y divide-stone-100">
+                  <div className="divide-y divide-stone-100 dark:divide-stone-700">
                     {referenceTerms.map((term) => (
                       <div
                         key={term}
                         className="flex items-start gap-4 px-5 py-3"
                       >
-                        <span className="text-sm font-bold text-amber-700 w-48 shrink-0">
+                        <span className="text-sm font-bold text-amber-700 w-48 shrink-0 dark:text-amber-300">
                           {t(`reference.${term}.relation`)}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-sm text-stone-600">{t(`reference.${term}.description`)}</p>
+                          <p className="text-sm text-stone-600 dark:text-stone-300">{t(`reference.${term}.description`)}</p>
                           <p className="text-xs text-stone-400 mt-0.5">
                             {t(`reference.${term}.example`)}
                           </p>

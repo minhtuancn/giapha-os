@@ -38,11 +38,11 @@ export default async function SetupPage() {
         {/* Header card */}
         <div className="w-full bg-white dark:bg-stone-800 p-8 sm:p-10 rounded-3xl shadow-xl border border-stone-200 dark:border-stone-700 relative overflow-hidden mb-6">
           {!allInstalled && (
-            <div className="flex items-start gap-3 px-5 py-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm mb-6">
+            <div className="flex items-start gap-3 px-5 py-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm mb-6 dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300">
               <XCircle weight="duotone" className="size-5 text-rose-500 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">{t("databaseNotReady")}</p>
-                <p className="mt-0.5 font-normal text-rose-700">
+                <p className="mt-0.5 font-normal text-rose-700 dark:text-rose-300">
                   {t("databaseNotReadyBefore")}{" "}
                   <code className="font-mono font-bold">pnpm db:push</code>
                   {" "}{t("databaseNotReadyAfter")}
@@ -52,9 +52,9 @@ export default async function SetupPage() {
           )}
 
           {allInstalled && (
-            <div className="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800 text-sm mb-6">
+            <div className="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800 text-sm mb-6 dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-300">
               <div className="flex items-center gap-3">
-                <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0" />
+                <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0 dark:text-teal-400" />
                 <p className="font-semibold">{t("databaseReady")}</p>
               </div>
               <Link href="/login" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm whitespace-nowrap transition-colors">
@@ -65,7 +65,7 @@ export default async function SetupPage() {
           )}
 
           <div className="flex items-start gap-4 mb-6">
-            <div className="p-4 bg-teal-50 text-teal-600 rounded-2xl shrink-0">
+            <div className="p-4 bg-teal-50 text-teal-600 rounded-2xl shrink-0 dark:bg-teal-900/30 dark:text-teal-400">
               <Database weight="duotone" className="size-8" />
             </div>
             <div className="min-w-0">
@@ -82,12 +82,12 @@ export default async function SetupPage() {
           <div
             className={`flex items-center gap-3 px-5 py-3 rounded-2xl border font-semibold text-sm mb-8 ${
               allInstalled
-                ? "bg-teal-50 border-teal-200 text-teal-800"
-                : "bg-amber-50 border-amber-200 text-amber-800"
+                ? "bg-teal-50 border-teal-200 text-teal-800 dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-300"
+                : "bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-300"
             }`}
           >
             {allInstalled ? (
-              <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0" />
+              <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0 dark:text-teal-400" />
             ) : (
               <XCircle weight="duotone" className="size-5 text-amber-500 shrink-0" />
             )}
@@ -106,8 +106,8 @@ export default async function SetupPage() {
                 key={m.table}
                 className={`flex items-start gap-3 px-4 py-3 rounded-2xl border ${
                   m.exists
-                    ? "bg-teal-50/60 border-teal-200"
-                    : "bg-amber-50/60 border-amber-200"
+                    ? "bg-teal-50/60 border-teal-200 dark:bg-teal-900/30 dark:border-teal-800"
+                    : "bg-amber-50/60 border-amber-200 dark:bg-amber-900/30 dark:border-amber-800"
                 }`}
               >
                 {m.exists ? (
@@ -116,17 +116,17 @@ export default async function SetupPage() {
                   <XCircle weight="duotone" className="size-5 text-amber-400 shrink-0 mt-0.5" />
                 )}
                 <div className="min-w-0">
-                  <p className="font-semibold text-stone-800 text-sm leading-tight">
+                  <p className="font-semibold text-stone-800 text-sm leading-tight dark:text-stone-100">
                     {m.name}
                   </p>
-                  <p className="text-stone-500 text-xs mt-0.5 leading-snug">
+                  <p className="text-stone-500 text-xs mt-0.5 leading-snug dark:text-stone-400">
                     {m.description}
                   </p>
                   <span
                     className={`inline-block mt-1.5 text-xs font-mono px-2 py-0.5 rounded-md ${
                       m.exists
-                        ? "bg-teal-100 text-teal-700"
-                        : "bg-amber-100 text-amber-700"
+                        ? "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300"
+                        : "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
                     }`}
                   >
                     {m.exists ? t("installed") : t("notInstalled")}
@@ -140,7 +140,7 @@ export default async function SetupPage() {
           {!allInstalled && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-4">
-                <h3 className="font-semibold text-stone-800 flex items-center gap-2">
+                <h3 className="font-semibold text-stone-800 flex items-center gap-2 dark:text-stone-100">
                   <Play weight="duotone" className="size-4 text-amber-500" />
                   {t("missingSqlTitle")}
                 </h3>
@@ -161,7 +161,7 @@ export default async function SetupPage() {
                   </pre>
                 </div>
               </div>
-              <ol className="list-decimal list-inside space-y-2 text-stone-600 text-sm bg-stone-50 border border-stone-200 rounded-2xl p-5">
+              <ol className="list-decimal list-inside space-y-2 text-stone-600 text-sm bg-stone-50 border border-stone-200 rounded-2xl p-5 dark:text-stone-300 dark:bg-stone-800/60 dark:border-stone-700">
                 <li className="leading-relaxed">
                   {t("copyStep", { button: t("copySql") })}
                 </li>
@@ -213,7 +213,7 @@ export default async function SetupPage() {
 
       <Link
         href="/login"
-        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md"
+        className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md dark:text-stone-400 dark:hover:text-stone-100 dark:hover:border-stone-600"
       >
         <ArrowLeft weight="duotone" className="size-4" />
         {t("backToLogin")}

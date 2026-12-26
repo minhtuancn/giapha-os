@@ -1,3 +1,4 @@
+import { nextThanhMinh } from "@/lib/calendar/thanhMinh";
 import { getDb } from "@/lib/db";
 import { computeEventsAsync, type FamilyEvent } from "@/utils/eventHelpers";
 import { telegramRequest } from "@/utils/bot/telegram";
@@ -37,8 +38,7 @@ const TYPE_LABELS: Record<FamilyEvent["type"], string> = {
   grave_maintenance: "🪦 Chăm sóc mộ phần",
 };
 
-/** The Thanh Minh tomb-sweeping day, on the 3rd of the 3rd lunar month. */
-const THANH_MINH = { id: "thanh_minh", name: "Tết Thanh Minh — thăm mộ phần", lunar_month: 3, lunar_day: 3 };
+const THANH_MINH = { id: "thanh_minh", name: "Tết Thanh Minh — thăm mộ phần" };
 
 function isoDate(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
@@ -165,7 +165,7 @@ async function remindFamily(settings: ReminderSettings, stats: ReminderStats): P
   if (persons.error || customEvents.error) throw new Error(String(persons.error ?? customEvents.error));
 
   const extra = settings.thanh_minh_enabled
-    ? [{ ...THANH_MINH, content: null, event_date: "", location: null, created_by: null }]
+    ? [{ ...THANH_MINH, content: null, event_date: isoDate(nextThanhMinh(new Date())), location: null, created_by: null }]
     : [];
   const daysBefore = settings.days_before?.length ? settings.days_before : [7];
   const all = await computeEventsAsync(persons.data ?? [], [...(customEvents.data ?? []), ...extra]);

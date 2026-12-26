@@ -44,14 +44,14 @@ export default function DuplicateResultsModal({
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-700">
           <div className="flex items-center gap-2">
-            <ShieldWarning weight="duotone" className="size-5 text-amber-600" />
+            <ShieldWarning weight="duotone" className="size-5 text-amber-600 dark:text-amber-400" />
             <span className="font-semibold text-stone-800 dark:text-stone-100">
               {t("duplicateTitle", { count: visible.length })}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-600 transition-colors"
+            className="text-stone-400 hover:text-stone-600 transition-colors dark:hover:text-stone-300"
             aria-label={t("close")}
           >
             <X className="size-5" />
@@ -79,7 +79,7 @@ export default function DuplicateResultsModal({
                       {c.b.full_name}
                     </span>
                   </div>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300">
                     {(c.score * 100).toFixed(0)}%
                   </span>
                 </div>
@@ -87,7 +87,7 @@ export default function DuplicateResultsModal({
                   {c.reasons.map((r, i) => (
                     <span
                       key={i}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-700 text-stone-500"
+                      className="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-700 text-stone-500 dark:text-stone-400"
                     >
                       {r}
                     </span>
@@ -99,7 +99,7 @@ export default function DuplicateResultsModal({
                       setIgnored((prev) => new Set(prev).add(`${c.a.id}-${c.b.id}`));
                       onIgnore(c);
                     }}
-                    className="text-xs text-stone-400 hover:text-stone-600 flex items-center gap-1"
+                    className="text-xs text-stone-400 hover:text-stone-600 flex items-center gap-1 dark:hover:text-stone-300"
                   >
                     <Copy className="size-3" /> {t("ignoreDuplicatePair")}
                   </button>

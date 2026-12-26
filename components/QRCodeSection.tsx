@@ -39,7 +39,7 @@ export default function QRCodeSection({ url, name }: QRCodeSectionProps) {
     <div className="flex flex-col items-center gap-4">
       <canvas
         ref={canvasRef}
-        className="rounded-xl shadow-sm border border-stone-100"
+        className="rounded-xl shadow-sm border border-stone-100 dark:border-stone-700"
       />
       <button
         onClick={handleDownload}

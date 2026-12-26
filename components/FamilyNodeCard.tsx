@@ -101,7 +101,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
 
       {/* Generation Badge — numbered by tree level (generation 1 = root) */}
       {(person.generation != null || level >= 0) && (
-        <div className="absolute top-1 left-1 z-20 text-[9px] font-bold text-teal-700 bg-teal-50/80 border border-teal-200/60 rounded px-1 leading-tight">
+        <div className="absolute top-1 left-1 z-20 text-[9px] font-bold text-teal-700 bg-teal-50/80 border border-teal-200/60 rounded px-1 leading-tight dark:text-teal-300 dark:bg-teal-900/30 dark:border-teal-800/60">
           {t("generationShort", { generation: level + 1 })}
         </div>
       )}
@@ -175,7 +175,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
           type="button"
           onClick={onToggleExpand}
           aria-label={isExpanded ? t("collapse") : t("expand")}
-          className="export-hide absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:border-teal-300 transition-colors cursor-pointer"
+          className="export-hide absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:border-teal-300 transition-colors cursor-pointer dark:hover:text-teal-400 dark:hover:border-teal-800"
         >
           {isExpanded ? (
             <Minus className="w-3.5 h-3.5" />

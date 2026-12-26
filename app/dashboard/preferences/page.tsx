@@ -67,17 +67,17 @@ export default function PreferencesPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="flex items-center gap-3">
-          <GearSix weight="duotone" className="size-6 text-amber-600" />
+          <GearSix weight="duotone" className="size-6 text-amber-600 dark:text-amber-400" />
           <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
-            <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
+            <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("title")}</h1>
+            <p className="text-sm text-stone-500 mt-0.5 dark:text-stone-400">{t("description")}</p>
           </div>
         </div>
         <div className="text-center py-8">
           <div className="inline-block">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
           </div>
-          <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
+          <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">{t("loading")}</p>
         </div>
       </div>
     );
@@ -87,14 +87,14 @@ export default function PreferencesPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="flex items-center gap-3">
-          <GearSix weight="duotone" className="size-6 text-amber-600" />
+          <GearSix weight="duotone" className="size-6 text-amber-600 dark:text-amber-400" />
           <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
-            <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
+            <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("title")}</h1>
+            <p className="text-sm text-stone-500 mt-0.5 dark:text-stone-400">{t("description")}</p>
           </div>
         </div>
-        <div className="text-center py-8 bg-rose-50 border border-rose-200 rounded-lg p-4">
-          <p className="text-sm text-rose-700">{error}</p>
+        <div className="text-center py-8 bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
+          <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
           <button
             onClick={() => window.location.reload()}
             className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
@@ -109,10 +109,10 @@ export default function PreferencesPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="flex items-center gap-3">
-        <GearSix weight="duotone" className="size-6 text-amber-600" />
+        <GearSix weight="duotone" className="size-6 text-amber-600 dark:text-amber-400" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
-          <p className="text-sm text-stone-500 mt-0.5">{t("description")}</p>
+          <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("title")}</h1>
+          <p className="text-sm text-stone-500 mt-0.5 dark:text-stone-400">{t("description")}</p>
         </div>
       </div>
 

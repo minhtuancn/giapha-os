@@ -37,7 +37,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
           className="p-2 -ml-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-full transition-colors"
           aria-label={t("back")}
         >
-          <CaretLeft weight="duotone" className="w-5 h-5 text-stone-500" />
+          <CaretLeft weight="duotone" className="w-5 h-5 text-stone-500 dark:text-stone-400" />
         </Link>
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
@@ -67,7 +67,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
           {canDelete && deleteId && onDelete && (
             <button
               onClick={() => onDelete(deleteId)}
-              className="p-2 text-stone-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-md transition-colors"
+              className="p-2 text-stone-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-md transition-colors dark:text-stone-400 dark:hover:text-rose-400"
               aria-label={t("delete")}
             >
               <Trash weight="duotone" className="w-5 h-5" />

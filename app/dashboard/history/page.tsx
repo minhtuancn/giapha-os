@@ -7,9 +7,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 const PAGE_SIZE = 25;
 
 const ACTION_BADGE: Record<string, string> = {
-  create: "bg-green-100 text-green-800",
-  update: "bg-blue-100 text-blue-800",
-  delete: "bg-red-100 text-red-800",
+  create: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
+  update: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
+  delete: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
 };
 
 interface AuditLogEntry {
@@ -85,16 +85,16 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
   };
 
   return (
-    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
       <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
         {/* Header */}
         <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="title flex items-center gap-2">
-              <ClockCounterClockwise weight="duotone" className="size-6 text-stone-600" />
+              <ClockCounterClockwise weight="duotone" className="size-6 text-stone-600 dark:text-stone-300" />
               {t("title")}
             </h1>
-            <p className="text-stone-500 mt-2 text-sm sm:text-base">
+            <p className="text-stone-500 mt-2 text-sm sm:text-base dark:text-stone-400">
               {t("description")}
             </p>
           </div>
@@ -107,7 +107,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
           className="mb-6 flex flex-wrap gap-3 items-end"
         >
           <div className="flex flex-col gap-1">
-            <label htmlFor="person" className="text-xs font-medium text-stone-500 uppercase tracking-wide">
+            <label htmlFor="person" className="text-xs font-medium text-stone-500 uppercase tracking-wide dark:text-stone-400">
               {t("memberSearch")}
             </label>
             <input
@@ -120,7 +120,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="action" className="text-xs font-medium text-stone-500 uppercase tracking-wide">
+            <label htmlFor="action" className="text-xs font-medium text-stone-500 uppercase tracking-wide dark:text-stone-400">
               {t("actionType")}
             </label>
             <select
@@ -145,7 +145,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
           {(actionFilter || personFilter) && (
             <Link
               href="/dashboard/history"
-              className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium rounded-lg transition-colors"
+              className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium rounded-lg transition-colors dark:bg-stone-700 dark:hover:bg-stone-600 dark:text-stone-200"
             >
               {t("clearFilters")}
             </Link>
@@ -164,23 +164,23 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               <table className="table-cards w-full text-sm">
                 <thead className="bg-stone-50 dark:bg-stone-900 border-b border-stone-200 dark:border-stone-700">
                   <tr>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.member")}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.action")}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.field")}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.oldToNew")}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.actor")}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">{t("columns.time")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">{t("columns.member")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">{t("columns.action")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">{t("columns.field")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">{t("columns.oldToNew")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">{t("columns.actor")}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">{t("columns.time")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100">
+                <tbody className="divide-y divide-stone-100 dark:divide-stone-700">
                   {entries.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-stone-50/60 transition-colors">
-                      <td data-label={t("columns.member")} className="px-4 py-3 font-medium text-stone-800">
+                    <tr key={entry.id} className="hover:bg-stone-50/60 transition-colors dark:hover:bg-stone-700/60">
+                      <td data-label={t("columns.member")} className="px-4 py-3 font-medium text-stone-800 dark:text-stone-100">
                         {entry.person_name ? (
                           entry.person_id ? (
                             <Link
                               href={`/dashboard/members/${entry.person_id}`}
-                              className="text-amber-700 hover:underline"
+                              className="text-amber-700 hover:underline dark:text-amber-300"
                             >
                               {entry.person_name}
                             </Link>
@@ -193,7 +193,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                       </td>
                       <td data-label={t("columns.action")} className="px-4 py-3">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${ACTION_BADGE[entry.action] ?? "bg-stone-100 text-stone-700"}`}
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${ACTION_BADGE[entry.action] ?? "bg-stone-100 text-stone-700 dark:bg-stone-700 dark:text-stone-200"}`}
                         >
                           {entry.action === "create"
                             ? t("actions.create")
@@ -204,14 +204,14 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                                 : entry.action}
                         </span>
                       </td>
-                      <td data-label={t("columns.field")} className="px-4 py-3 text-stone-600">
+                      <td data-label={t("columns.field")} className="px-4 py-3 text-stone-600 dark:text-stone-300">
                         {entry.field_changed ?? <span className="text-stone-300">—</span>}
                       </td>
-                      <td data-label={t("columns.oldToNew")} className="px-4 py-3 text-stone-600 max-w-xs">
+                      <td data-label={t("columns.oldToNew")} className="px-4 py-3 text-stone-600 max-w-xs dark:text-stone-300">
                         {entry.old_value || entry.new_value ? (
                           <span className="flex items-center gap-1 flex-wrap">
                             {entry.old_value && (
-                              <span className="bg-red-50 text-red-700 px-1.5 py-0.5 rounded text-xs font-mono truncate max-w-[120px]">
+                              <span className="bg-red-50 text-red-700 px-1.5 py-0.5 rounded text-xs font-mono truncate max-w-[120px] dark:bg-red-900/30 dark:text-red-300">
                                 {entry.old_value}
                               </span>
                             )}
@@ -219,7 +219,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                               <span className="text-stone-400">→</span>
                             )}
                             {entry.new_value && (
-                              <span className="bg-green-50 text-green-700 px-1.5 py-0.5 rounded text-xs font-mono truncate max-w-[120px]">
+                              <span className="bg-green-50 text-green-700 px-1.5 py-0.5 rounded text-xs font-mono truncate max-w-[120px] dark:bg-green-900/30 dark:text-green-300">
                                 {entry.new_value}
                               </span>
                             )}
@@ -228,10 +228,10 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                           <span className="text-stone-300">—</span>
                         )}
                       </td>
-                      <td data-label={t("columns.actor")} className="px-4 py-3 text-stone-500 text-xs">
+                      <td data-label={t("columns.actor")} className="px-4 py-3 text-stone-500 text-xs dark:text-stone-400">
                         {entry.changed_by_email ?? <span className="text-stone-300">—</span>}
                       </td>
-                      <td data-label={t("columns.time")} className="px-4 py-3 text-stone-500 text-xs whitespace-nowrap">
+                      <td data-label={t("columns.time")} className="px-4 py-3 text-stone-500 text-xs whitespace-nowrap dark:text-stone-400">
                         {new Date(entry.changed_at).toLocaleString(locale, {
                           year: "numeric",
                           month: "2-digit",
@@ -258,7 +258,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               {page > 1 && (
                 <Link
                   href={buildUrl({ page: page - 1 })}
-                  className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
+                  className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors dark:hover:bg-stone-700"
                 >
                   {t("previous")}
                 </Link>
@@ -266,7 +266,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
               {page < totalPages && (
                 <Link
                   href={buildUrl({ page: page + 1 })}
-                  className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors"
+                  className="px-3 py-1.5 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg hover:bg-stone-50 transition-colors dark:hover:bg-stone-700"
                 >
                   {t("next")}
                 </Link>

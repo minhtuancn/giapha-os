@@ -80,7 +80,7 @@ export default async function SystemSettingsPage() {
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
             {t("systemSettings.title")}
           </h1>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <p className="text-sm text-stone-500 mt-0.5 dark:text-stone-400">
             {t("systemSettings.description")}
           </p>
         </div>

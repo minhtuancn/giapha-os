@@ -33,12 +33,12 @@ const EVENT_TYPE_ICONS: Record<FamilyEventType, string> = {
 };
 
 const EVENT_TYPE_COLORS: Record<FamilyEventType, string> = {
-  gio_ho: "bg-purple-50 text-purple-700 border-purple-200",
-  wedding: "bg-pink-50 text-pink-700 border-pink-200",
-  funeral: "bg-stone-50 text-stone-600 border-stone-200",
-  reunion: "bg-blue-50 text-blue-700 border-blue-200",
-  ceremony: "bg-amber-50 text-amber-700 border-amber-200",
-  other: "bg-stone-50 text-stone-500 border-stone-200",
+  gio_ho: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800",
+  wedding: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-900/30 dark:text-pink-300 dark:border-pink-800",
+  funeral: "bg-stone-50 text-stone-600 border-stone-200 dark:bg-stone-800/60 dark:text-stone-300 dark:border-stone-700",
+  reunion: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800",
+  ceremony: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800",
+  other: "bg-stone-50 text-stone-500 border-stone-200 dark:bg-stone-800/60 dark:text-stone-400 dark:border-stone-700",
 };
 
 interface Props {
@@ -165,23 +165,23 @@ export default function FamilyEventsClient({
       {showForm && isAdmin && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white dark:bg-stone-800 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4"
+          className="bg-white dark:bg-stone-800 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4 dark:border-amber-800"
         >
           <div className="flex items-center justify-between mb-1">
-            <h3 className="font-semibold text-stone-800">
+            <h3 className="font-semibold text-stone-800 dark:text-stone-100">
               {editingId ? t("editTitle") : t("createTitle")}
             </h3>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="p-1 rounded-lg hover:bg-stone-100 text-stone-400"
+              className="p-1 rounded-lg hover:bg-stone-100 text-stone-400 dark:hover:bg-stone-700"
             >
               <X className="size-4" />
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("title")} *
               </label>
               <input
@@ -194,7 +194,7 @@ export default function FamilyEventsClient({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("eventType")}
               </label>
               <select
@@ -208,7 +208,7 @@ export default function FamilyEventsClient({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("eventDate")} *
               </label>
               <input
@@ -220,7 +220,7 @@ export default function FamilyEventsClient({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("location")}
               </label>
               <input
@@ -233,7 +233,7 @@ export default function FamilyEventsClient({
             </div>
             {branches.length > 0 && (
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">
+                <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                   {t("branchOptional")}
                 </label>
                 <select
@@ -249,7 +249,7 @@ export default function FamilyEventsClient({
               </div>
             )}
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("description")}
               </label>
               <textarea
@@ -268,13 +268,13 @@ export default function FamilyEventsClient({
                 onChange={(e) => setForm((f) => ({ ...f, is_public: e.target.checked }))}
                 className="rounded accent-teal-500"
               />
-              <label htmlFor="is_public" className="text-sm text-stone-600 cursor-pointer">
+              <label htmlFor="is_public" className="text-sm text-stone-600 cursor-pointer dark:text-stone-300">
                 {t("showPublic")}
               </label>
             </div>
           </div>
           {error && (
-            <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100">
+            <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100 dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
               {error}
             </p>
           )}
@@ -282,7 +282,7 @@ export default function FamilyEventsClient({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
+              className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors dark:text-stone-300 dark:hover:bg-stone-700"
             >
               {t("cancel")}
             </button>
@@ -324,14 +324,14 @@ export default function FamilyEventsClient({
                     {EVENT_TYPE_ICONS[knownType(evt.event_type)]} {t(`types.${knownType(evt.event_type)}`)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-stone-800 truncate">{evt.title}</p>
+                    <p className="font-semibold text-stone-800 truncate dark:text-stone-100">{evt.title}</p>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
-                      <span className="flex items-center gap-1 text-xs text-stone-500">
+                      <span className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                         <CalendarDots weight="duotone" className="size-3" />
                         {new Date(evt.event_date).toLocaleDateString(locale)}
                       </span>
                       {evt.location && (
-                        <span className="flex items-center gap-1 text-xs text-stone-500">
+                        <span className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                           <MapPin weight="duotone" className="size-3" />
                           {evt.location}
                         </span>
@@ -344,7 +344,7 @@ export default function FamilyEventsClient({
                         <button
                           onClick={(e) => { e.stopPropagation(); openEdit(evt); }}
                           aria-label={tActions("edit")}
-                          className="p-1.5 rounded-lg hover:bg-teal-50 text-stone-400 hover:text-teal-600 transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-teal-50 text-stone-400 hover:text-teal-600 transition-colors dark:hover:bg-teal-900/30 dark:hover:text-teal-400"
                         >
                           <PencilSimple weight="duotone" className="size-3.5" />
                         </button>
@@ -352,7 +352,7 @@ export default function FamilyEventsClient({
                           onClick={(e) => { e.stopPropagation(); handleDelete(evt.id); }}
                           aria-label={tActions("delete")}
                           disabled={deletingId === evt.id}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50"
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
                         >
                           <Trash weight="duotone" className="size-3.5" />
                         </button>
@@ -366,8 +366,8 @@ export default function FamilyEventsClient({
                   </div>
                 </div>
                 {isExpanded && evt.description && (
-                  <div className="px-4 pb-4 pt-0 border-t border-stone-100">
-                    <p className="text-sm text-stone-600 whitespace-pre-line leading-relaxed mt-3">
+                  <div className="px-4 pb-4 pt-0 border-t border-stone-100 dark:border-stone-700">
+                    <p className="text-sm text-stone-600 whitespace-pre-line leading-relaxed mt-3 dark:text-stone-300">
                       {evt.description}
                     </p>
                   </div>

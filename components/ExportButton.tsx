@@ -379,33 +379,33 @@ export default function ExportButton() {
           >
             <button
               onClick={() => handleExport("png")}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left dark:hover:text-teal-300 dark:hover:bg-teal-900/30"
             >
               <FileImage weight="duotone" className="size-4" />
               {t("savePng")}
             </button>
             <button
               onClick={() => handleExport("pdf")}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left dark:hover:text-teal-300 dark:hover:bg-teal-900/30"
             >
               <FileText weight="duotone" className="size-4" />
               {t("savePdf")}
             </button>
             <button
               onClick={handleExportSvg}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left dark:hover:text-teal-300 dark:hover:bg-teal-900/30"
             >
               <Images weight="duotone" className="size-4" aria-hidden="true" />
               SVG (Vector)
             </button>
             <button
               onClick={handleExportBook}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left dark:hover:text-teal-300 dark:hover:bg-teal-900/30"
             >
               <BookOpen weight="duotone" className="size-4" />
               <span className="flex-1">{t("saveBook")}</span>
               {branchId && (
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-600">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
                   {t("bookScopeBranch")}
                 </span>
               )}
@@ -415,7 +415,7 @@ export default function ExportButton() {
               <button
                 type="button"
                 onClick={() => setShowPdfOptions((v) => !v)}
-                className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-stone-500 hover:text-stone-700"
+                className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
               >
                 <span>{t("pdfOptions")}</span>
                 <span>{pdfSize.toUpperCase()}{pdfOrientation === "landscape" ? ` · ${t("landscapeShort")}` : ` · ${t("portraitShort")}`}</span>
@@ -431,7 +431,7 @@ export default function ExportButton() {
                         className={`rounded px-2 py-1 text-[11px] font-semibold ${
                           pdfSize === s
                             ? "bg-teal-600 text-white"
-                            : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                            : "bg-stone-100 text-stone-600 hover:bg-stone-200 dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600"
                         }`}
                       >
                         {s.toUpperCase()}
@@ -445,7 +445,7 @@ export default function ExportButton() {
                       className={`flex-1 rounded px-2 py-1 text-[11px] font-semibold ${
                         pdfOrientation === "landscape"
                           ? "bg-teal-600 text-white"
-                          : "bg-stone-100 text-stone-600"
+                          : "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300"
                       }`}
                     >
                       {t("landscape")}
@@ -456,7 +456,7 @@ export default function ExportButton() {
                       className={`flex-1 rounded px-2 py-1 text-[11px] font-semibold ${
                         pdfOrientation === "portrait"
                           ? "bg-teal-600 text-white"
-                          : "bg-stone-100 text-stone-600"
+                          : "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300"
                       }`}
                     >
                       {t("portrait")}
@@ -469,24 +469,24 @@ export default function ExportButton() {
                         value={customW}
                         onChange={(e2) => setCustomW(e2.target.value)}
                         placeholder={t("widthMm")}
-                        className="w-full rounded border border-stone-200 px-2 py-1 text-[11px]"
+                        className="w-full rounded border border-stone-200 px-2 py-1 text-[11px] dark:border-stone-700"
                       />
                       <input
                         type="number"
                         value={customH}
                         onChange={(e2) => setCustomH(e2.target.value)}
                         placeholder={t("heightMm")}
-                        className="w-full rounded border border-stone-200 px-2 py-1 text-[11px]"
+                        className="w-full rounded border border-stone-200 px-2 py-1 text-[11px] dark:border-stone-700"
                       />
                     </div>
                   )}
                 </div>
               )}
             </div>
-            <div className="h-px bg-stone-100 mx-2" />
+            <div className="h-px bg-stone-100 mx-2 dark:bg-stone-700" />
             <button
               onClick={handleExportJson}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:text-teal-700 hover:bg-teal-50 transition-colors text-left dark:hover:text-teal-300 dark:hover:bg-teal-900/30"
             >
               <Database weight="duotone" className="size-4" />
               {rootId ? t("exportBranchJson") : t("exportAllJson")}
@@ -501,18 +501,18 @@ export default function ExportButton() {
             initial={{ opacity: 0, scale: 0.95, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -10 }}
-            className="absolute top-full right-0 mt-2 w-64 p-3 bg-rose-50 border border-rose-200 rounded-lg shadow-lg z-50 flex flex-col gap-1"
+            className="absolute top-full right-0 mt-2 w-64 p-3 bg-rose-50 border border-rose-200 rounded-lg shadow-lg z-50 flex flex-col gap-1 dark:bg-rose-900/30 dark:border-rose-800"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-2">
                 <Warning weight="duotone" className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
-                <span className="text-sm font-medium text-rose-800 leading-snug">
+                <span className="text-sm font-medium text-rose-800 leading-snug dark:text-rose-300">
                   {error}
                 </span>
               </div>
               <button
                 onClick={() => setError(null)}
-                className="text-rose-400 hover:text-rose-600 transition-colors shrink-0"
+                className="text-rose-400 hover:text-rose-600 transition-colors shrink-0 dark:hover:text-rose-400"
               >
                 <X className="w-4 h-4" />
               </button>

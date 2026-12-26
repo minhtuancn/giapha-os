@@ -108,7 +108,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
       {/* Album manager */}
       <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <FolderPlus weight="duotone" className="size-5 text-amber-600" />
+          <FolderPlus weight="duotone" className="size-5 text-amber-600 dark:text-amber-400" />
           <input
             type="text"
             value={newAlbumName}
@@ -125,7 +125,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
             {creating ? t('creating') : t('createAlbum')}
           </button>
         </div>
-        {error && <p className="text-sm text-rose-600 mt-2">{error}</p>}
+        {error && <p className="text-sm text-rose-600 mt-2 dark:text-rose-400">{error}</p>}
         {albums.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-3">
             {albums.map(a => (

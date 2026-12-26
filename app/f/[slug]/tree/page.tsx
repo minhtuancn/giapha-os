@@ -1,3 +1,4 @@
+import type { ViewMode } from "@/components/ViewToggle";
 import { getDb } from "@/lib/db";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
 import { getUser } from "@/utils/auth/queries";
@@ -83,7 +84,7 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
       branches={branches ?? []}
       defaultRootId={defaultRootId}
       canEdit={canEdit}
-      view={typeof view === "string" ? (view as "list" | "tree" | "mindmap" | "bubble") : "mindmap"}
+      view={typeof view === "string" ? (view as ViewMode) : "mindmap"}
       urlRootId={typeof urlRootId === "string" ? urlRootId : null}
       urlAvatar={typeof urlAvatar === "string" ? urlAvatar : null}
       urlMemberModalId={typeof urlMemberModalId === "string" ? urlMemberModalId : null}

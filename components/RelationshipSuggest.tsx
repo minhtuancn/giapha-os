@@ -137,7 +137,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
           <button
             onClick={handleReset}
             disabled={loading}
-            className="px-4 py-2.5 text-sm text-stone-500 hover:text-stone-700 transition-colors disabled:opacity-50"
+            className="px-4 py-2.5 text-sm text-stone-500 hover:text-stone-700 transition-colors disabled:opacity-50 dark:text-stone-400 dark:hover:text-stone-200"
           >
             {t("reset")}
           </button>

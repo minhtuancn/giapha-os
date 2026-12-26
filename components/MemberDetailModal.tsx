@@ -239,7 +239,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   onClick={() => {
                     setIsEditing(false);
                   }}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-stone-100/80 text-stone-700 rounded-full hover:bg-stone-200 font-semibold text-sm shadow-sm border border-stone-200/50 transition-colors"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-stone-100/80 text-stone-700 rounded-full hover:bg-stone-200 font-semibold text-sm shadow-sm border border-stone-200/50 transition-colors dark:bg-stone-700/80 dark:text-stone-200 dark:hover:bg-stone-600 dark:border-stone-700/50"
                 >
                   <ArrowLeft weight="duotone" className="size-4" />
                   <span className="hidden sm:inline">{tActions("back")}</span>
@@ -250,14 +250,14 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   <>
                     <Link
                       href={`/dashboard/members/${person.id}`}
-                      className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-teal-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-teal-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors dark:bg-amber-900/40 dark:text-amber-300 dark:hover:bg-teal-900/50 dark:border-amber-800/50"
                     >
                       <ArrowSquareOut weight="duotone" className="size-4" />
                       <span className="hidden sm:inline">{t("viewDetails")}</span>
                     </Link>
                     <button
                       onClick={() => setIsEditing(true)}
-                      className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-teal-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-teal-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors dark:bg-amber-900/40 dark:text-amber-300 dark:hover:bg-teal-900/50 dark:border-amber-800/50"
                     >
                       <PencilSimple weight="duotone" className="size-4" />
                       <span className="hidden sm:inline">{tActions("edit")}</span>
@@ -266,7 +266,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                       <button
                         onClick={handleDelete}
                         disabled={deleting}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-rose-50/80 text-rose-700 rounded-full hover:bg-rose-100 font-semibold text-sm shadow-sm border border-rose-200/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center gap-1.5 px-4 py-2 bg-rose-50/80 text-rose-700 rounded-full hover:bg-rose-100 font-semibold text-sm shadow-sm border border-rose-200/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed dark:bg-rose-900/30 dark:text-rose-300 dark:hover:bg-rose-900/40 dark:border-rose-800/50"
                       >
                         <Trash weight="duotone" className="size-4" />
                         <span className="hidden sm:inline">
@@ -279,7 +279,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
               )}
               <button
                 onClick={closeModal}
-                className="size-10 flex items-center justify-center bg-stone-100/80 text-stone-600 rounded-full hover:bg-stone-200 hover:text-stone-900 shadow-sm border border-stone-200/50 transition-colors"
+                className="size-10 flex items-center justify-center bg-stone-100/80 text-stone-600 rounded-full hover:bg-stone-200 hover:text-stone-900 shadow-sm border border-stone-200/50 transition-colors dark:bg-stone-700/80 dark:text-stone-300 dark:hover:bg-stone-600 dark:hover:text-stone-100 dark:border-stone-700/50"
                 aria-label={t("closeDialog")}
               >
                 <X className="size-5" />
@@ -293,13 +293,13 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
               </div>
             ) : error ? (
               <div className="flex-1 min-h-[400px] flex items-center justify-center flex-col gap-4 p-8 text-center">
-                <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-2 shadow-inner">
+                <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-2 shadow-inner dark:bg-rose-900/30">
                   <Warning weight="duotone" className="size-8" />
                 </div>
-                <p className="text-rose-600 font-medium text-lg">{error}</p>
+                <p className="text-rose-600 font-medium text-lg dark:text-rose-400">{error}</p>
                 <button
                   onClick={closeModal}
-                  className="mt-2 px-6 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-stone-200 font-semibold rounded-full transition-colors"
+                  className="mt-2 px-6 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-stone-200 font-semibold rounded-full transition-colors dark:bg-stone-700 dark:hover:bg-stone-600"
                 >
                   {t("closeDialog")}
                 </button>
@@ -307,7 +307,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
             ) : isEditing && formInitialData ? (
               /* ── EDIT MODE ── */
               <div className="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-8 pt-16 pb-8">
-                <h2 className="text-xl font-serif font-bold text-stone-800 mb-6">
+                <h2 className="text-xl font-serif font-bold text-stone-800 mb-6 dark:text-stone-100">
                   {tMembers("editMember")}
                 </h2>
                 <MemberForm
@@ -325,7 +325,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
             ) : showCreateMember ? (
               /* ── CREATE MODE ── */
               <div className="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-8 pt-16 pb-8">
-                <h2 className="text-xl font-serif font-bold text-stone-800 mb-6">
+                <h2 className="text-xl font-serif font-bold text-stone-800 mb-6 dark:text-stone-100">
                   {t("addMember")}
                 </h2>
                 <MemberForm

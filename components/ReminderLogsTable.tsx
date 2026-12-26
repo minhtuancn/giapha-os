@@ -21,8 +21,8 @@ interface Props {
 }
 
 const STATUS_ICON = {
-  sent: <CheckCircle weight="duotone" className="size-4 text-emerald-600" />,
-  failed: <XCircle weight="duotone" className="size-4 text-rose-600" />,
+  sent: <CheckCircle weight="duotone" className="size-4 text-emerald-600 dark:text-emerald-400" />,
+  failed: <XCircle weight="duotone" className="size-4 text-rose-600 dark:text-rose-400" />,
   pending: <Clock weight="duotone" className="size-4 text-amber-500" />,
 };
 
@@ -60,7 +60,7 @@ export default function ReminderLogsTable({ logs }: Props) {
     return (
       <div className="py-16 text-center">
         <Warning weight="duotone" className="size-8 text-stone-300 mx-auto mb-2" />
-        <p className="text-stone-500 text-sm">{t("reminderLogs.empty")}</p>
+        <p className="text-stone-500 text-sm dark:text-stone-400">{t("reminderLogs.empty")}</p>
       </div>
     );
   }
@@ -89,10 +89,10 @@ export default function ReminderLogsTable({ logs }: Props) {
                   <span
                     className={
                       log.status === "sent"
-                        ? "text-emerald-700"
+                        ? "text-emerald-700 dark:text-emerald-300"
                         : log.status === "failed"
-                          ? "text-rose-700"
-                          : "text-amber-700"
+                          ? "text-rose-700 dark:text-rose-300"
+                          : "text-amber-700 dark:text-amber-300"
                     }
                   >
                     {log.status
@@ -116,7 +116,7 @@ export default function ReminderLogsTable({ logs }: Props) {
                 )}
               </td>
               <td data-label={t("reminderLogs.platform")} className="px-4 py-3">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700 capitalize">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700 capitalize dark:bg-teal-900/30 dark:text-teal-300">
                   {(Array.isArray(log.branch_bots) ? log.branch_bots[0] : log.branch_bots)?.platform ?? emptyValue}
                 </span>
               </td>
@@ -128,7 +128,7 @@ export default function ReminderLogsTable({ logs }: Props) {
               </td>
               <td data-label={t("reminderLogs.error")} className="px-4 py-3 max-w-xs">
                 {log.error_message ? (
-                  <span className="text-xs text-rose-600 truncate block" title={log.error_message}>
+                  <span className="text-xs text-rose-600 truncate block dark:text-rose-400" title={log.error_message}>
                     {log.error_message}
                   </span>
                 ) : (

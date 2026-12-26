@@ -45,8 +45,8 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       {/* 1. AI Requests by Day */}
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-stone-700 mb-4">
+      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-800">
+        <h2 className="text-sm font-semibold text-stone-700 mb-4 dark:text-stone-200">
           {t("analytics.charts.aiRequests")}
         </h2>
         <ResponsiveContainer width="100%" height={220}>
@@ -68,8 +68,8 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
       </div>
 
       {/* 2. User Growth by Month */}
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-stone-700 mb-4">
+      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-800">
+        <h2 className="text-sm font-semibold text-stone-700 mb-4 dark:text-stone-200">
           {t("analytics.charts.newUsers")}
         </h2>
         <ResponsiveContainer width="100%" height={220}>
@@ -95,8 +95,8 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
       </div>
 
       {/* 3. Reminder Status Pie */}
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-stone-700 mb-4">
+      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-800">
+        <h2 className="text-sm font-semibold text-stone-700 mb-4 dark:text-stone-200">
           {t("analytics.charts.reminderStatus")}
         </h2>
         <ResponsiveContainer width="100%" height={220}>
@@ -131,8 +131,8 @@ export default function AnalyticsClient({ data }: { data: AnalyticsData }) {
       </div>
 
       {/* 4. Families Created by Month */}
-      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-stone-700 mb-4">
+      <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-800">
+        <h2 className="text-sm font-semibold text-stone-700 mb-4 dark:text-stone-200">
           {t("analytics.charts.familiesCreated")}
         </h2>
         <ResponsiveContainer width="100%" height={220}>

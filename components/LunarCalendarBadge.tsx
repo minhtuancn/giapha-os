@@ -26,8 +26,8 @@ export default function LunarCalendarBadge() {
         {t("calendarLunar")}: {lunar.day}/{lunar.month}{lunar.isLeap ? ` ${t("calendarLeap")}` : ""} &middot; {lunar.canChiYear}
       </span>
       <span className="text-stone-300 dark:text-stone-500 hidden sm:inline">|</span>
-      <span className="flex items-center gap-1.5 shrink-0 text-teal-600">
-        <span className="inline-flex items-center justify-center size-5 rounded bg-teal-100 text-xs font-bold">🔮</span>
+      <span className="flex items-center gap-1.5 shrink-0 text-teal-600 dark:text-teal-400">
+        <span className="inline-flex items-center justify-center size-5 rounded bg-teal-100 text-xs font-bold dark:bg-teal-900/40">🔮</span>
         {t("calendarDay", { day: dayCanChi })} {isHoangDao ? `— ${t("calendarAuspicious")}` : ""}
       </span>
     </div>

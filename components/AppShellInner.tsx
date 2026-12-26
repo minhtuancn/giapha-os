@@ -4,12 +4,13 @@ import { usePathname } from "next/navigation";
 import TopNav from "./TopNav";
 import DesktopSidebar from "./DesktopSidebar";
 import BottomNav from "./BottomNav";
+import SectionTabs from "./SectionTabs";
 import type { ReactNode } from "react";
 
 export default function AppShellInner({ user, children }: { user: any; children: ReactNode }) {
   const pathname = usePathname();
-  // App-shell chrome (sidebar + bottom nav) only for the application dashboard.
-  const isDashboard = pathname?.startsWith("/dashboard") ?? false;
+  // Sidebar and bottom navigation for the application, including a family's own pages.
+  const isDashboard = /^\/(dashboard|f)(\/|$)/.test(pathname ?? "");
 
   if (!isDashboard) {
     return (
@@ -26,7 +27,8 @@ export default function AppShellInner({ user, children }: { user: any; children:
         <DesktopSidebar />
         <div className="flex-1 min-w-0 flex flex-col">
           <TopNav user={user} hideLogoOnDesktop={true} />
-          <main className="relative flex w-full min-h-0 flex-1 flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+          <main className="relative flex w-full min-h-0 flex-1 flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
+            <SectionTabs />
             {children}
           </main>
         </div>

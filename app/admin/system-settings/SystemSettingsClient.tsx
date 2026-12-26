@@ -31,7 +31,7 @@ export default function SystemSettingsClient({ planLimits, templateFamilies }: P
             className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px ${
               activeTab === tab
                 ? 'border-amber-500 text-amber-700 dark:text-amber-400'
-                : 'border-transparent text-stone-500 hover:text-stone-700 dark:hover:text-stone-300'
+                : 'border-transparent text-stone-500 hover:text-stone-700 dark:hover:text-stone-300 dark:text-stone-400'
             }`}
           >
             {t(`systemSettings.tabs.${tab}`)}
@@ -174,7 +174,7 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
               </div>
               <Link
                 href={`/f/${f.slug}/dashboard`}
-                className="p-1.5 text-stone-400 hover:text-teal-600 transition-colors"
+                className="p-1.5 text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
                 title={t('systemSettings.openDashboard')}
               >
                 <ArrowSquareOut weight="duotone" size={14} aria-hidden="true" />

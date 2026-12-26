@@ -25,12 +25,12 @@ export async function FamilyNewsWidget({ slug, familyId, canEdit }: FamilyNewsWi
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 p-5 flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-2">
-          <Megaphone weight="duotone" size={20} className="text-amber-600" />
+          <Megaphone weight="duotone" size={20} className="text-teal-600 dark:text-teal-400" />
           {t('title')}
         </h3>
         <Link
           href={`/f/${slug}/events`}
-          className="text-xs text-amber-600 hover:text-teal-700 dark:text-amber-400 flex items-center gap-1 font-medium hover:translate-x-0.5 transition-transform duration-200"
+          className="text-xs text-teal-700 hover:text-teal-800 dark:text-teal-300 flex items-center gap-1 font-medium hover:translate-x-0.5 transition-transform duration-200 dark:hover:text-teal-300"
         >
           {t('viewAll')} <ArrowRight weight="bold" size={12} />
         </Link>

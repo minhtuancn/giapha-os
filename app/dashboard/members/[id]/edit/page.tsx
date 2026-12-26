@@ -30,12 +30,12 @@ export default async function EditMemberPage({ params }: PageProps) {
   const { canEdit, isAdmin } = await getFamilyPermissions(person.family_id);
   if (!canEdit) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
+      <div className="min-h-screen flex items-center justify-center bg-stone-50 dark:bg-stone-900">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-stone-800">
+          <h1 className="text-2xl font-bold text-stone-800 dark:text-stone-100">
             {t("accessDenied")}
           </h1>
-          <p className="text-stone-600 mt-2">
+          <p className="text-stone-600 mt-2 dark:text-stone-300">
             {t("cannotEdit")}
           </p>
         </div>
@@ -67,7 +67,7 @@ export default async function EditMemberPage({ params }: PageProps) {
         <div className="flex items-center gap-3">
           <Link
             href={`/dashboard/members/${id}`}
-            className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors"
+            className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700"
             title={t("backToList")}
           >
             <ArrowLeft weight="duotone" className="size-5" />

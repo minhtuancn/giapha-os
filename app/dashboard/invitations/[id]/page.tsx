@@ -81,10 +81,10 @@ export default async function InvitationDetailPage({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
               isExpired
-                ? "bg-rose-50 text-rose-700 border-rose-200"
+                ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800"
                 : isExhausted
-                ? "bg-amber-50 text-amber-700 border-amber-200"
-                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800"
+                : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
             }`}
           >
             {isExpired ? t("expired") : isExhausted ? t("exhausted") : t("active")}
@@ -114,7 +114,7 @@ export default async function InvitationDetailPage({
                 invitation.branch_id ? (
                   <Link
                     href={`/dashboard/branches/${invitation.branch_id}`}
-                    className="text-teal-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1 dark:text-teal-400"
                   >
                     <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("viewBranch")}
@@ -133,7 +133,7 @@ export default async function InvitationDetailPage({
               label={t("expirationDate")}
               value={
                 formattedExpiresAt ? (
-                  <span className={isExpired ? "text-rose-600 font-medium" : undefined}>
+                  <span className={isExpired ? "text-rose-600 font-medium dark:text-rose-400" : undefined}>
                     {formattedExpiresAt}
                   </span>
                 ) : (
@@ -148,7 +148,7 @@ export default async function InvitationDetailPage({
                 invitation.invited_by ? (
                   <Link
                     href={`/dashboard/users/${invitation.invited_by}`}
-                    className="text-teal-600 hover:underline"
+                    className="text-teal-600 hover:underline dark:text-teal-400"
                   >
                     {inviterName || invitation.invited_by}
                   </Link>
@@ -169,7 +169,7 @@ export default async function InvitationDetailPage({
               label="Token"
               value={
                 <div className="flex items-center gap-2">
-                  <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all max-w-[280px]">
+                  <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all max-w-[280px] dark:bg-stone-700">
                     {invitation.token}
                   </code>
                 </div>
@@ -180,7 +180,7 @@ export default async function InvitationDetailPage({
             <DetailField
               label={t("registrationLink")}
               value={
-                <code className="text-xs bg-stone-50 border border-stone-200 px-2 py-1 rounded break-all max-w-[280px]">
+                <code className="text-xs bg-stone-50 border border-stone-200 px-2 py-1 rounded break-all max-w-[280px] dark:bg-stone-800/60 dark:border-stone-700">
                   {`${getSiteUrl()}/join/${invitation.token}`}
                 </code>
               }
@@ -200,7 +200,7 @@ export default async function InvitationDetailPage({
             />
             <DetailField
               label={t("invitationId")}
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{invitation.id}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{invitation.id}</code>}
               colSpan={2}
             />
           </div>

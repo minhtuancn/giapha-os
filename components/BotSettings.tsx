@@ -107,7 +107,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
       {/* Config form */}
       <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-5 shadow-sm">
         <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
-          <Robot weight="duotone" className="size-4 text-amber-600" />
+          <Robot weight="duotone" className="size-4 text-amber-600 dark:text-amber-400" />
           {t("bot.title", { branchName })}
         </h2>
 
@@ -141,7 +141,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
                 href="https://t.me/BotFather"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-amber-600 hover:underline inline-flex items-center gap-0.5"
+                className="text-amber-600 hover:underline inline-flex items-center gap-0.5 dark:text-amber-400"
               >
                 @BotFather <ArrowSquareOut weight="duotone" className="size-3" />
               </a>
@@ -242,7 +242,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
                 href="https://t.me/BotFather"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium underline underline-offset-2 hover:text-teal-700"
+                className="font-medium underline underline-offset-2 hover:text-teal-700 dark:hover:text-teal-300"
               >
                 @BotFather
               </a>
@@ -269,7 +269,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
                 href="https://t.me/userinfobot"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium underline underline-offset-2 hover:text-teal-700"
+                className="font-medium underline underline-offset-2 hover:text-teal-700 dark:hover:text-teal-300"
               >
                 @userinfobot
               </a>{" "}
@@ -278,7 +278,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
                 href="https://t.me/getidsbot"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium underline underline-offset-2 hover:text-teal-700"
+                className="font-medium underline underline-offset-2 hover:text-teal-700 dark:hover:text-teal-300"
               >
                 @getidsbot
               </a>

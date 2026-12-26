@@ -245,7 +245,7 @@ export default function MonthlyLunarCalendar() {
                   ))}
                 </ul>
               </div>
-              <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 dark:border-rose-900/20 dark:border-rose-800">
+              <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 dark:border-rose-900/20 dark:border-rose-800 dark:bg-rose-900/30">
                 <h5 className="mb-2 text-xs font-bold text-rose-700 dark:text-rose-400">
                   {t('inauspiciousHours', { count: hours.hacDao.length })}
                 </h5>

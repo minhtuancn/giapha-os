@@ -61,7 +61,7 @@ export default async function CommunityPage() {
           </div>
           <Link
             href="/families"
-            className="text-xs text-stone-400 hover:text-teal-600 transition-colors shrink-0"
+            className="text-xs text-stone-400 hover:text-teal-600 transition-colors shrink-0 dark:hover:text-teal-400"
           >
             {t('backToMyFamilies')}
           </Link>

@@ -57,7 +57,7 @@ export default function TuViCompare({ members }: { members: Member[] }) {
           {loading ? t('comparing') : t('compare')}
         </button>
       </div>
-      {failed && <p role="alert" className="text-sm text-rose-600">{t('compareFailed')}</p>}
+      {failed && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{t('compareFailed')}</p>}
       {result && (
         <div className="bg-stone-50 rounded-lg p-4 text-sm space-y-2 dark:bg-stone-800">
           <p><strong>{t('element')}</strong> {(result as any).compatibility?.menh}</p>

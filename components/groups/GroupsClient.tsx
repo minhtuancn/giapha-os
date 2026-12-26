@@ -227,7 +227,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
           {t("joinByCode")}
         </button>
       </div>
-      {error && <p className="text-sm text-rose-600">{error}</p>}
+      {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
 
       {/* Create form */}
       {showCreate && (
@@ -265,11 +265,11 @@ export default function GroupsClient({ families }: GroupsClientProps) {
           ) : groups.length === 0 ? (
             <p className="text-sm text-stone-400">{t("noGroups")}</p>
           ) : groups.map((g) => (
-            <div key={g.id} className={`rounded-2xl border p-4 transition-colors cursor-pointer ${selectedGroup?.id === g.id ? "border-teal-300 bg-teal-50/50 dark:bg-teal-900/20" : "border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 hover:border-teal-200"}`} onClick={() => void selectGroup(g)}>
+            <div key={g.id} className={`rounded-2xl border p-4 transition-colors cursor-pointer ${selectedGroup?.id === g.id ? "border-teal-300 bg-teal-50/50 dark:bg-teal-900/20 dark:border-teal-800" : "border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 hover:border-teal-200 dark:hover:border-teal-800"}`} onClick={() => void selectGroup(g)}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold text-sm text-stone-800 dark:text-stone-100 truncate flex items-center gap-1.5">
-                    <UsersThree weight="duotone" className="size-4 text-teal-600 shrink-0" /> {g.name}
+                    <UsersThree weight="duotone" className="size-4 text-teal-600 shrink-0 dark:text-teal-400" /> {g.name}
                   </p>
                   {g.description && <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">{g.description}</p>}
                   <p className="text-[11px] text-stone-400 mt-1">{g.member_count ?? 0} {t("members")}</p>
@@ -277,7 +277,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); void deleteGroup(g.id); }}
-                  className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors"
+                  className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors dark:hover:text-rose-400"
                   aria-label={t("deleteGroup")}
                 >
                   <Trash className="size-3.5" />
@@ -317,7 +317,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                           <select value={m.role} onChange={async (e) => { const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members`, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: m.user_id, role: e.target.value }) }); if (res.ok) void loadMembers(selectedGroup.id); }} className="bg-transparent text-[10px] text-teal-700 dark:text-teal-300 focus:outline-none" aria-label={t("changeRole")}><option value="member">{t("roleMember")}</option><option value="admin">{t("roleAdmin")}</option></select>
                         ) : null}
                         {myMembership === "owner" && m.role !== "owner" ? (
-                          <button type="button" onClick={async () => { await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members?user_id=${encodeURIComponent(m.user_id ?? "")}`, { method: "DELETE", credentials: "include" }); void loadMembers(selectedGroup.id); }} className="text-stone-400 hover:text-rose-600" aria-label={t("removeMember")}>✕</button>
+                          <button type="button" onClick={async () => { await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members?user_id=${encodeURIComponent(m.user_id ?? "")}`, { method: "DELETE", credentials: "include" }); void loadMembers(selectedGroup.id); }} className="text-stone-400 hover:text-rose-600 dark:hover:text-rose-400" aria-label={t("removeMember")}>✕</button>
                         ) : null}
                       </span>
                     ))}
@@ -357,8 +357,8 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                 </div>
               </div>
               <div className="flex gap-1 border-b border-stone-200 dark:border-stone-700 pb-2">
-                <button type="button" onClick={() => setGroupTab("posts")} className={groupTab === "posts" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500"}>{t("groupPostsTab")}</button>
-                <button type="button" onClick={() => setGroupTab("media")} className={groupTab === "media" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500"}>{t("groupMediaTab")}</button>
+                <button type="button" onClick={() => setGroupTab("posts")} className={groupTab === "posts" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400"}>{t("groupPostsTab")}</button>
+                <button type="button" onClick={() => setGroupTab("media")} className={groupTab === "media" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400"}>{t("groupMediaTab")}</button>
               </div>
               {groupTab === "media" ? (
                 media.length === 0 ? <p className="text-sm text-stone-400 text-center py-6">{t("noMedia")}</p> : <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{media.map((item) => <img key={item.id} src={item.image_url} alt={item.content || ""} loading="lazy" className="aspect-square w-full rounded-xl object-cover bg-stone-100 dark:bg-stone-700" />)}</div>

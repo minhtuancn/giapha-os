@@ -51,7 +51,7 @@ export default function FamilyDefaultsClient({ familyId, isDefault }: Props) {
       type="button"
       onClick={setDefault}
       disabled={saving}
-      className="inline-flex items-center gap-1 rounded-full border border-stone-200 dark:border-stone-600 px-2.5 py-1 text-[11px] font-semibold text-stone-500 hover:border-teal-400 hover:text-teal-600 disabled:opacity-50 transition-colors"
+      className="inline-flex items-center gap-1 rounded-full border border-stone-200 dark:border-stone-600 px-2.5 py-1 text-[11px] font-semibold text-stone-500 hover:border-teal-400 hover:text-teal-600 disabled:opacity-50 transition-colors dark:text-stone-400 dark:hover:text-teal-400"
     >
       {saving ? (
         <CircleNotch className="size-3 animate-spin" />

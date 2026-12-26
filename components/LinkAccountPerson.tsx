@@ -179,7 +179,7 @@ export default function LinkAccountPerson() {
       {/* header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-teal-50 text-teal-600">
+          <div className="p-1.5 rounded-lg bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
             <User weight="duotone" className="size-4" />
           </div>
           <span className="text-sm font-semibold text-stone-700 dark:text-stone-200">
@@ -189,12 +189,12 @@ export default function LinkAccountPerson() {
 
         {/* current linked badge */}
         {linkedPerson ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-medium border border-teal-200">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-medium border border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800">
             <CheckCircle weight="fill" className="size-3" />
             {t("linkedPersonCurrent", { name: linkedPerson.full_name })}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-400 text-xs font-medium">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-400 text-xs font-medium dark:bg-stone-700">
             {t("linkedPersonNone")}
           </span>
         )}
@@ -244,7 +244,7 @@ export default function LinkAccountPerson() {
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
                   >
                     <X className="size-4" />
                   </button>
@@ -268,7 +268,7 @@ export default function LinkAccountPerson() {
                       onClick={() => handleSelect(p.id)}
                       className={`w-full text-left px-3 py-2.5 text-sm flex items-center gap-2 transition-colors ${
                         isActive
-                          ? "bg-amber-50 text-amber-700 font-medium"
+                          ? "bg-amber-50 text-amber-700 font-medium dark:bg-amber-900/30 dark:text-amber-300"
                           : "text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700"
                       }`}
                     >
@@ -323,7 +323,7 @@ export default function LinkAccountPerson() {
             type="button"
             onClick={handleUnlink}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 text-rose-600 text-sm font-medium hover:bg-rose-50 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 text-rose-600 text-sm font-medium hover:bg-rose-50 disabled:opacity-50 transition-colors dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-900/30"
           >
             <Trash weight="duotone" className="size-4" />
             {t("linkedPersonRemove")}
@@ -333,13 +333,13 @@ export default function LinkAccountPerson() {
 
       {/* feedback */}
       {saved && (
-        <p className="mt-2 text-xs text-emerald-600 flex items-center gap-1">
+        <p className="mt-2 text-xs text-emerald-600 flex items-center gap-1 dark:text-emerald-400">
           <CheckCircle weight="fill" className="size-3" />
           {t("linkAccountSaved")}
         </p>
       )}
       {error && (
-        <p className="mt-2 text-xs text-rose-600">{error}</p>
+        <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{error}</p>
       )}
     </SectionShell>
   );

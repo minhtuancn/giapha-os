@@ -99,7 +99,7 @@ export default function PasskeySettings() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-            <Fingerprint weight="duotone" className="size-5 text-teal-600" />
+            <Fingerprint weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
             {t("title")}
           </h3>
           <p className="text-sm text-stone-500 dark:text-stone-400">
@@ -109,7 +109,7 @@ export default function PasskeySettings() {
         <button
           onClick={handleRegister}
           disabled={registering}
-          className="px-4 py-2 text-sm font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600 text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
+          className="px-4 py-2 text-sm font-semibold rounded-xl bg-teal-600 hover:bg-teal-700 dark:hover:bg-teal-500 text-white transition-colors disabled:opacity-50 disabled:cursor-wait"
         >
           {registering ? t("registering") : t("add")}
         </button>

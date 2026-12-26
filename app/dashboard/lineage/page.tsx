@@ -51,14 +51,14 @@ export default function LineagePage() {
 
   if (loading) {
     return (
-      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
         <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
           <div className="mb-8">
             <h1 className="title">{t("title")}</h1>
           </div>
           <div className="text-center py-8">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-            <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
+            <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">{t("loading")}</p>
           </div>
         </div>
       </main>
@@ -67,13 +67,13 @@ export default function LineagePage() {
 
   if (error) {
     return (
-      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
         <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
           <div className="mb-8">
             <h1 className="title">{t("title")}</h1>
           </div>
-          <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
-            <p className="text-sm text-rose-700">{error}</p>
+          <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
+            <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
             <button
               onClick={() => window.location.reload()}
               className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
@@ -87,7 +87,7 @@ export default function LineagePage() {
   }
 
   return (
-    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
       <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
         {/* Header */}
         <div className="mb-8">
@@ -103,7 +103,7 @@ export default function LineagePage() {
             <div className="flex items-start gap-3">
               <span className="text-2xl">🌳</span>
               <div>
-                <h3 className="font-bold text-stone-800 text-sm mb-1">
+                <h3 className="font-bold text-stone-800 text-sm mb-1 dark:text-stone-100">
                   {t("generation.title")}
                 </h3>
                 <p className="text-stone-500 dark:text-stone-400 text-xs leading-relaxed">
@@ -116,7 +116,7 @@ export default function LineagePage() {
             <div className="flex items-start gap-3">
               <span className="text-2xl">👶</span>
               <div>
-                <h3 className="font-bold text-stone-800 text-sm mb-1">
+                <h3 className="font-bold text-stone-800 text-sm mb-1 dark:text-stone-100">
                   {t("birthOrder.title")}
                 </h3>
                 <p className="text-stone-500 dark:text-stone-400 text-xs leading-relaxed">

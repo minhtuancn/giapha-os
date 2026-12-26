@@ -133,7 +133,7 @@ export default function BranchManager({
   return (
     <div className="space-y-4">
       {error && (
-        <div className="text-rose-700 text-sm bg-rose-50 border border-rose-200 p-3 rounded-xl">
+        <div className="text-rose-700 text-sm bg-rose-50 border border-rose-200 p-3 rounded-xl dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-800">
           {error}
         </div>
       )}
@@ -193,7 +193,7 @@ export default function BranchManager({
             <div className="flex flex-col items-center gap-2 shrink-0">
               <button
                 onClick={() => handleShare(branch)}
-                className="text-stone-300 hover:text-teal-600 transition-colors"
+                className="text-stone-300 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
                 title={t("branches.shareBranch")}
               >
                 <ShareNetwork weight="duotone" className="size-4" />
@@ -219,9 +219,9 @@ export default function BranchManager({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -5 }}
             onSubmit={handleAdd}
-            className="bg-amber-50/60 border border-amber-200/60 rounded-2xl p-5 space-y-4"
+            className="bg-amber-50/60 border border-amber-200/60 rounded-2xl p-5 space-y-4 dark:bg-amber-900/30 dark:border-amber-800/60"
           >
-            <h4 className="font-semibold text-amber-900 flex items-center gap-2">
+            <h4 className="font-semibold text-amber-900 flex items-center gap-2 dark:text-amber-300">
               <Plus className="size-4" /> {t("branches.addNew")}
             </h4>
             <div>
@@ -287,7 +287,7 @@ export default function BranchManager({
                   type="button"
                   onClick={() => setNewColor("")}
                   className={`size-7 rounded-full border-2 border-dashed flex items-center justify-center text-[10px] text-stone-400 transition-all ${
-                    !newColor ? "border-stone-800 scale-110" : "border-stone-300"
+                    !newColor ? "border-stone-800 scale-110" : "border-stone-300 dark:border-stone-600"
                   }`}
                   title={t("branches.noColor")}
                 >
@@ -307,8 +307,8 @@ export default function BranchManager({
                     onClick={() => setNewIcon(ic)}
                     className={`size-8 flex items-center justify-center rounded-lg border text-lg transition-all ${
                       newIcon === ic
-                        ? "border-amber-500 bg-amber-50 scale-110 shadow-sm"
-                        : "border-transparent hover:border-stone-300"
+                        ? "border-amber-500 bg-amber-50 scale-110 shadow-sm dark:bg-amber-900/30"
+                        : "border-transparent hover:border-stone-300 dark:hover:border-stone-600"
                     }`}
                   >
                     {ic}
@@ -336,7 +336,7 @@ export default function BranchManager({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             onClick={() => setIsAdding(true)}
-            className="w-full py-3 border-2 border-dashed border-stone-200 rounded-2xl text-stone-400 hover:border-teal-300 hover:text-teal-600 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+            className="w-full py-3 border-2 border-dashed border-stone-200 rounded-2xl text-stone-400 hover:border-teal-300 hover:text-teal-600 transition-colors text-sm font-medium flex items-center justify-center gap-2 dark:border-stone-700 dark:hover:border-teal-800 dark:hover:text-teal-400"
           >
             <Plus className="size-4" />
             {t("branches.addNew")}

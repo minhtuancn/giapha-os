@@ -72,12 +72,12 @@ export default function RichNoteEditor({
   }
 
   const toolbarBtn =
-    "px-2.5 py-1 text-sm rounded-lg border border-stone-300 bg-white dark:bg-stone-800 hover:bg-teal-50 hover:border-teal-400 text-stone-700 dark:text-stone-200 transition-colors font-medium leading-none select-none cursor-pointer";
+    "px-2.5 py-1 text-sm rounded-lg border border-stone-300 bg-white dark:bg-stone-800 hover:bg-teal-50 hover:border-teal-400 text-stone-700 dark:text-stone-200 transition-colors font-medium leading-none select-none cursor-pointer dark:border-stone-600 dark:hover:bg-teal-900/30";
 
   return (
-    <div className="flex flex-col gap-0 rounded-xl border border-stone-300 shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 bg-white dark:bg-stone-800 overflow-hidden transition-all">
+    <div className="flex flex-col gap-0 rounded-xl border border-stone-300 shadow-sm focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 bg-white dark:bg-stone-800 overflow-hidden transition-all dark:border-stone-600">
       {/* Toolbar */}
-      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-stone-200 dark:border-stone-700 bg-stone-50/80">
+      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-800/60">
         <button
           type="button"
           title={t("richNoteBoldTitle")}
@@ -128,7 +128,7 @@ export default function RichNoteEditor({
       />
 
       {/* Footer: character count */}
-      <div className="flex justify-end px-3 py-1.5 border-t border-stone-100 bg-stone-50/50">
+      <div className="flex justify-end px-3 py-1.5 border-t border-stone-100 bg-stone-50/50 dark:border-stone-700 dark:bg-stone-800/60">
         <span className="text-[11px] text-stone-400">{t("characterCount", { count: value.length })}</span>
       </div>
     </div>

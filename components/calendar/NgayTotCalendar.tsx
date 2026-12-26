@@ -56,7 +56,7 @@ export default function NgayTotCalendar() {
 
           {/* Trực + detail grid */}
           <div>
-            <p className="text-sm mb-2 flex items-center gap-1.5"><Info weight="duotone" className="size-4 text-teal-600" /><strong>{t('dutyLabel')}</strong> {data.truc}</p>
+            <p className="text-sm mb-2 flex items-center gap-1.5"><Info weight="duotone" className="size-4 text-teal-600 dark:text-teal-400" /><strong>{t('dutyLabel')}</strong> {data.truc}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {Object.entries(data.danhGia || {}).map(([event, dg]: [string, any]) => (
                 <div key={event} className={`rounded-lg border p-2.5 text-xs ${dg.diem === 5 ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-800' : dg.diem >= 4 ? 'bg-emerald-50/60 border-emerald-200/70 dark:bg-emerald-900/10 dark:border-emerald-800/60' : 'bg-stone-50 border-stone-200 dark:bg-stone-800 dark:border-stone-700'}`}>

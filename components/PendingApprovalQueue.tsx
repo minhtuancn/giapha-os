@@ -87,21 +87,21 @@ export default function PendingApprovalQueue({
   };
 
   return (
-    <div className="bg-amber-50 border border-amber-200 rounded-2xl overflow-hidden mb-8">
+    <div className="bg-amber-50 border border-amber-200 rounded-2xl overflow-hidden mb-8 dark:bg-amber-900/30 dark:border-amber-800">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-amber-200 bg-amber-100/50">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-amber-200 bg-amber-100/50 dark:border-amber-800 dark:bg-amber-900/40">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <UserCheck weight="duotone" className="size-5 text-amber-700" />
+            <UserCheck weight="duotone" className="size-5 text-amber-700 dark:text-amber-300" />
             <span className="absolute -top-1.5 -right-1.5 size-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
               {users.length}
             </span>
           </div>
           <div>
-            <h2 className="font-semibold text-amber-900 text-sm">
+            <h2 className="font-semibold text-amber-900 text-sm dark:text-amber-300">
               {t("approvals.title")}
             </h2>
-            <p className="text-xs text-amber-700/70">
+            <p className="text-xs text-amber-700/70 dark:text-amber-300">
               {t("approvals.description")}
             </p>
           </div>
@@ -127,8 +127,8 @@ export default function PendingApprovalQueue({
         <div
           className={`mx-4 mt-3 px-3 py-2 rounded-lg text-sm font-medium flex items-center justify-between ${
             message.type === "success"
-              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-              : "bg-rose-50 text-rose-700 border border-rose-200"
+              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
+              : "bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800"
           }`}
         >
           {message.text}
@@ -139,21 +139,21 @@ export default function PendingApprovalQueue({
       )}
 
       {/* Select All */}
-      <div className="px-5 py-2 flex items-center gap-2 border-b border-amber-100">
+      <div className="px-5 py-2 flex items-center gap-2 border-b border-amber-100 dark:border-amber-800">
         <input
           type="checkbox"
           checked={selected.size === users.length && users.length > 0}
           onChange={toggleAll}
-          className="rounded border-amber-300 accent-teal-500"
+          className="rounded border-amber-300 accent-teal-500 dark:border-amber-800"
           id="select-all-pending"
         />
-        <label htmlFor="select-all-pending" className="text-xs font-medium text-amber-700 cursor-pointer">
+        <label htmlFor="select-all-pending" className="text-xs font-medium text-amber-700 cursor-pointer dark:text-amber-300">
           {t("approvals.selectAll")}
         </label>
       </div>
 
       {/* User list */}
-      <ul className="divide-y divide-amber-100">
+      <ul className="divide-y divide-amber-100 dark:divide-amber-800">
         {users.map((user) => (
           <li
             key={user.id}
@@ -165,10 +165,10 @@ export default function PendingApprovalQueue({
               type="checkbox"
               checked={selected.has(user.id)}
               onChange={() => toggleSelect(user.id)}
-              className="rounded border-stone-300 accent-teal-500 shrink-0"
+              className="rounded border-stone-300 accent-teal-500 shrink-0 dark:border-stone-600"
             />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-stone-800 truncate">{user.email}</p>
+              <p className="text-sm font-semibold text-stone-800 truncate dark:text-stone-100">{user.email}</p>
               <p className="text-xs text-stone-400">
                 {t("approvals.registeredAt", {
                   date: new Date(user.created_at).toLocaleDateString(locale),
@@ -180,7 +180,7 @@ export default function PendingApprovalQueue({
               <button
                 onClick={() => handleApprove(user.id)}
                 disabled={loadingId === user.id}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition-colors disabled:opacity-50"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition-colors disabled:opacity-50 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/40 dark:border-emerald-800 dark:text-emerald-300"
               >
                 {loadingId === user.id ? (
                   <CircleNotch className="size-3 animate-spin" />
@@ -192,7 +192,7 @@ export default function PendingApprovalQueue({
               <button
                 onClick={() => handleReject(user.id)}
                 disabled={loadingId === user.id + "_reject"}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-semibold transition-colors disabled:opacity-50"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-semibold transition-colors disabled:opacity-50 dark:bg-rose-900/30 dark:hover:bg-rose-900/40 dark:border-rose-800 dark:text-rose-400"
               >
                 {loadingId === user.id + "_reject" ? (
                   <CircleNotch className="size-3 animate-spin" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
 import { Download, Copy, Check, LinkSimple, LockSimple } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
@@ -16,6 +16,8 @@ interface ShareCardProps {
   collapsible?: boolean;
 }
 
+const neverChanges = () => () => {};
+
 /**
  * ShareCard — canonical share URL with QR code + copy button.
  * Privacy: if privateLink is true, the QR encodes a private URL that still
@@ -28,8 +30,8 @@ export default function ShareCard({ url, name, privateLink = false, collapsible 
   const [copied, setCopied] = useState(false);
   const [revealed, setRevealed] = useState(!collapsible);
 
-  const absoluteUrl =
-    url.startsWith("http") ? url : `${typeof window !== "undefined" ? window.location.origin : ""}${url}`;
+  const origin = useSyncExternalStore(neverChanges, () => window.location.origin, () => "");
+  const absoluteUrl = url.startsWith("http") ? url : `${origin}${url}`;
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -85,9 +87,9 @@ export default function ShareCard({ url, name, privateLink = false, collapsible 
           </button>
         )}
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col items-center gap-4 sm:flex-row">
         <canvas ref={canvasRef} className="rounded-xl shadow-sm border border-stone-100 dark:border-stone-700 shrink-0" />
-        <div className="min-w-0 flex-1 space-y-2">
+        <div className="w-full min-w-0 flex-1 space-y-2">
           <p className="text-sm font-semibold text-stone-800 dark:text-stone-100 truncate">{name}</p>
           <p className="text-xs text-stone-400 break-all line-clamp-2">{absoluteUrl}</p>
           <div className="flex flex-wrap gap-2 pt-1">

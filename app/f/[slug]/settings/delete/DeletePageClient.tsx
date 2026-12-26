@@ -62,11 +62,11 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
     <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-6 sm:p-8">
       <div className="max-w-xl mx-auto">
         <div className="mb-6">
-          <Link href={`/f/${slug}/dashboard`} className="text-sm text-stone-400 hover:text-teal-600 transition-colors">
+          <Link href={`/f/${slug}/dashboard`} className="text-sm text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400">
             ← {t("back")}
           </Link>
           <h1 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mt-3">{t("title")}</h1>
-          <p className="text-stone-500 text-sm mt-1">{t("ownerOnly")}</p>
+          <p className="text-stone-500 text-sm mt-1 dark:text-stone-400">{t("ownerOnly")}</p>
         </div>
 
         {message && (
@@ -84,7 +84,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
           <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2 mb-2">
             <FileArrowDown weight="duotone" size={16} className="text-stone-400" aria-hidden="true" /> {t("export")}
           </h2>
-          <p className="text-sm text-stone-500 mb-3">
+          <p className="text-sm text-stone-500 mb-3 dark:text-stone-400">
             {t("exportDescription")}
           </p>
           <Link
@@ -100,7 +100,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
           <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2 mb-2">
             <Archive weight="duotone" size={16} className="text-amber-500" aria-hidden="true" /> {t("archive")}
           </h2>
-          <p className="text-sm text-stone-500 mb-4">
+          <p className="text-sm text-stone-500 mb-4 dark:text-stone-400">
             {t("archiveDescription")}
           </p>
           <div className="flex gap-3">
@@ -117,7 +117,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
                 type="button"
                 onClick={handleRestore}
                 disabled={!!loading}
-                className="flex items-center gap-1.5 px-4 py-2 text-stone-500 hover:text-stone-700 text-sm transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 px-4 py-2 text-stone-500 hover:text-stone-700 text-sm transition-colors disabled:opacity-50 dark:text-stone-400 dark:hover:text-stone-200"
               >
                 <ArrowCounterClockwise weight="duotone" size={14} aria-hidden="true" /> {t("restore")}
               </button>
@@ -131,7 +131,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
             <h2 className="font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-2 mb-2">
               <Warning weight="duotone" size={16} aria-hidden="true" /> {t("deleteTitle")}
             </h2>
-            <p className="text-sm text-stone-500 mb-4">
+            <p className="text-sm text-stone-500 mb-4 dark:text-stone-400">
               {t.rich("deleteDescription", { strong: (chunks) => <strong>{chunks}</strong> })}
             </p>
             <p className="text-sm text-stone-600 dark:text-stone-300 mb-2">

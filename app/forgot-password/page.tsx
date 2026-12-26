@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
         <main className="max-w-md w-full bg-white/80 dark:bg-stone-800/80 backdrop-blur-xl p-8 sm:p-10 rounded-3xl shadow-xl border border-stone-200/80 dark:border-stone-700">
           <div className="text-center mb-8">
             <div className="inline-flex p-3.5 bg-white dark:bg-stone-700 rounded-2xl mb-5 shadow-sm ring-1 ring-stone-100 dark:ring-stone-600">
-              <ShieldCheck weight="duotone" className="size-8 text-teal-600" />
+              <ShieldCheck weight="duotone" className="size-8 text-teal-600 dark:text-teal-400" />
             </div>
             <h1 className="text-3xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("forgotTitle")}</h1>
             <p className="mt-3 text-sm text-stone-500 dark:text-stone-400">{t("forgotDescription")}</p>
@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
                 <CheckCircle weight="duotone" className="size-5 shrink-0" />
                 <p>{t("forgotSent")}</p>
               </div>
-              <Link href="/login" className="block text-center text-sm font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400">
+              <Link href="/login" className="block text-center text-sm font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300">
                 {t("backToLogin")}
               </Link>
             </div>

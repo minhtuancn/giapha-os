@@ -89,7 +89,7 @@ export default async function BranchDetailPage({
           <Link
             href={`/dashboard/settings/branches/${branch.id}/bot`}
             aria-label={t("configureBot")}
-            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md hover:bg-stone-50 transition-colors"
+            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md hover:bg-stone-50 transition-colors dark:text-stone-200 dark:bg-stone-800 dark:border-stone-600 dark:hover:bg-stone-700"
           >
             <Gear weight="duotone" className="w-4 h-4" />
             <span className="hidden sm:inline">{t("configureBot")}</span>
@@ -113,7 +113,7 @@ export default async function BranchDetailPage({
               value={rootPersonName ? (
                 <Link
                   href={`/dashboard/members/${branch.root_person_id}`}
-                  className="text-teal-600 hover:underline"
+                  className="text-teal-600 hover:underline dark:text-teal-400"
                 >
                   {rootPersonName}
                 </Link>
@@ -130,7 +130,7 @@ export default async function BranchDetailPage({
               value={
                 <div className="flex items-center gap-2">
                   <div
-                    className="w-4 h-4 rounded-full border border-stone-200"
+                    className="w-4 h-4 rounded-full border border-stone-200 dark:border-stone-700"
                     style={{ backgroundColor: branch.color }}
                   />
                   <span>{branch.color}</span>
@@ -159,7 +159,7 @@ export default async function BranchDetailPage({
             />
             <DetailField
               label="ID"
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{branch.id}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{branch.id}</code>}
               colSpan={2}
             />
           </div>

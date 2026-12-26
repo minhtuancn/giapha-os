@@ -40,7 +40,7 @@ export default async function GroupPublicPage({ params }: { params: Promise<{ sl
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h1 className="text-2xl font-serif font-bold text-stone-800 dark:text-stone-100 flex items-center gap-2">
-                <UsersThree weight="duotone" className="size-6 text-teal-600 shrink-0" /> {group.name}
+                <UsersThree weight="duotone" className="size-6 text-teal-600 shrink-0 dark:text-teal-400" /> {group.name}
               </h1>
               {group.description && <p className="text-sm text-stone-500 dark:text-stone-400 mt-2">{group.description}</p>}
               <p className="text-xs text-stone-400 mt-3 flex items-center gap-1.5">

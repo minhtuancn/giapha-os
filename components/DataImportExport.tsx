@@ -201,7 +201,7 @@ export default function DataImportExport() {
                 exit={{ opacity: 0, height: 0 }}
                 className="mt-4"
               >
-                <div className="text-sm text-rose-600 bg-rose-50 p-3 rounded-lg border border-rose-100 flex items-center gap-2 text-left">
+                <div className="text-sm text-rose-600 bg-rose-50 p-3 rounded-lg border border-rose-100 flex items-center gap-2 text-left dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
                   <Warning weight="duotone" className="w-5 h-5 shrink-0 text-rose-500" />
                   <span>{exportError}</span>
                 </div>
@@ -218,7 +218,7 @@ export default function DataImportExport() {
           </div>
 
           <div className="flex items-start gap-4 mb-4 relative z-10">
-            <div className="p-3 bg-rose-50 rounded-xl text-rose-600">
+            <div className="p-3 bg-rose-50 rounded-xl text-rose-600 dark:bg-rose-900/30 dark:text-rose-400">
               <Upload className="size-6" />
             </div>
             <div>
@@ -227,7 +227,7 @@ export default function DataImportExport() {
               </h3>
               <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
                 {t("restoreDescription")}
-                <span className="font-semibold text-rose-600 ml-1">
+                <span className="font-semibold text-rose-600 ml-1 dark:text-rose-400">
                   {t("restoreWarning")}
                 </span>
               </p>
@@ -273,19 +273,19 @@ export default function DataImportExport() {
               className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 p-6 w-full max-w-md relative z-10"
             >
               <div className="flex items-start gap-4 mb-5">
-                <div className="p-3 bg-rose-100/50 rounded-full text-rose-600 shrink-0 mt-1">
+                <div className="p-3 bg-rose-100/50 rounded-full text-rose-600 shrink-0 mt-1 dark:bg-rose-900/40 dark:text-rose-400">
                   <Warning weight="duotone" className="size-6" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
                     {t("confirmRestoreTitle")}
                   </h3>
-                  <p className="text-sm text-stone-600 mt-2 leading-relaxed">
+                  <p className="text-sm text-stone-600 mt-2 leading-relaxed dark:text-stone-300">
                     {t("confirmRestoreDescription", {
                       fileName: selectedFile?.name ?? "",
                     })}
                   </p>
-                  <p className="text-sm text-rose-600 font-semibold mt-2">
+                  <p className="text-sm text-rose-600 font-semibold mt-2 dark:text-rose-400">
                     {t("irreversibleWarning")}
                   </p>
                 </div>
@@ -295,7 +295,7 @@ export default function DataImportExport() {
                 <button
                   onClick={() => setShowConfirm(false)}
                   disabled={isImporting}
-                  className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors dark:text-stone-300 dark:hover:text-stone-100 dark:bg-stone-700 dark:hover:bg-stone-600"
                 >
                   {t("cancel")}
                 </button>
@@ -321,8 +321,8 @@ export default function DataImportExport() {
             exit={{ opacity: 0, y: -10 }}
             className={`p-4 rounded-xl flex items-center gap-3 border ${
               importStatus.type === "success"
-                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                : "bg-rose-50 border-rose-200 text-rose-800"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-900/30 dark:border-emerald-800 dark:text-emerald-300"
+                : "bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300"
             }`}
           >
             {importStatus.type === "success" ? (

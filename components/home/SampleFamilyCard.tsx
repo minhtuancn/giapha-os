@@ -21,7 +21,7 @@ export default function SampleFamilyCard({ slug, name, desc }: SampleFamilyCardP
         <Tree weight="duotone" className="size-6" />
       </div>
       
-      <h3 className="mb-2 font-serif text-xl font-bold text-stone-900 dark:text-stone-100 group-hover:text-teal-600 transition-colors">
+      <h3 className="mb-2 font-serif text-xl font-bold text-stone-900 dark:text-stone-100 group-hover:text-teal-600 transition-colors dark:group-hover:text-teal-400">
         {name}
       </h3>
       

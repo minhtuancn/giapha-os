@@ -86,7 +86,7 @@ export default function SystemSettingsForm({
             className={`flex-1 min-w-[100px] px-2.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all ${
               activeTab === key
                 ? 'bg-white dark:bg-stone-700 text-stone-900 dark:text-stone-100 shadow-sm'
-                : 'text-stone-500 hover:text-stone-700 dark:hover:text-stone-300'
+                : 'text-stone-500 hover:text-stone-700 dark:hover:text-stone-300 dark:text-stone-400'
             }`}
           >
             {t(`systemSettings.tabs.${key}`)}
@@ -147,7 +147,7 @@ export default function SystemSettingsForm({
       {activeTab === 'platform' && (
         <div className="bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-6 space-y-4">
           <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t('systemSettings.platformTitle')}</h3>
-          <p className="text-sm text-stone-500">{t('systemSettings.platformDescription')}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">{t('systemSettings.platformDescription')}</p>
           <ToggleRow
             label={t('systemSettings.registrationEnabled')}
             checked={settings.platform?.registration_enabled ?? true}
@@ -322,7 +322,7 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
               </div>
               <Link
                 href={`/f/${f.slug}/dashboard`}
-                className="p-1.5 text-stone-400 hover:text-teal-600 transition-colors"
+                className="p-1.5 text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
                 title={t("systemSettings.openDashboard")}
               >
                 <ArrowSquareOut weight="duotone" size={14} aria-hidden="true" />

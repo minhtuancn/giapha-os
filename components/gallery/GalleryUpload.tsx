@@ -86,7 +86,7 @@ export default function GalleryUpload({
           <div className="bg-white dark:bg-stone-800 rounded-2xl p-6 w-full max-w-lg space-y-4" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold text-lg">{t('uploadTitle')}</h3>
             {error && (
-              <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 text-rose-700 text-sm px-3 py-2 rounded-lg">
+              <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 text-rose-700 text-sm px-3 py-2 rounded-lg dark:border-rose-800 dark:text-rose-300">
                 {error}
               </div>
             )}

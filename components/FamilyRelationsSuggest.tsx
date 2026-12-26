@@ -67,7 +67,7 @@ export default function FamilyRelationsSuggest({ personId, persons, relationship
               <button
                 key={p.id}
                 onClick={() => onSelect?.(p.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100/80 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-sm font-medium text-stone-700 dark:text-stone-200 hover:border-teal-300 hover:text-teal-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100/80 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-sm font-medium text-stone-700 dark:text-stone-200 hover:border-teal-300 hover:text-teal-700 transition-colors dark:hover:border-teal-800 dark:hover:text-teal-300"
               >
                 <span className={`size-2 rounded-full ${p.gender === 'male' ? 'bg-emerald-400' : p.gender === 'female' ? 'bg-rose-400' : 'bg-stone-400'}`} />
                 <span className="truncate max-w-[140px]">{p.full_name}</span>

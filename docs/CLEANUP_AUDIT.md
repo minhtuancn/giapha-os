@@ -59,7 +59,7 @@
    - Uses: Photo uploads to Storage
    - Status: ✅ Migrated metadata operations, kept file storage
 
-3. **components/GravePhotoGallery.tsx** (400 lines)
+3. **components/graves/GravePhotoGallery.tsx** (400 lines)
    - Uses: Grave photo uploads
    - Status: ✅ Migrated metadata operations, kept file storage
 

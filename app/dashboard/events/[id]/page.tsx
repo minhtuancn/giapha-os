@@ -126,7 +126,7 @@ export default async function CustomEventDetailPage({
                 event.person_id ? (
                   <Link
                     href={`/dashboard/members/${event.person_id}`}
-                    className="text-teal-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1 dark:text-teal-400"
                   >
                     <User weight="duotone" className="w-4 h-4" />
                     {personName || t("viewMember")}
@@ -142,7 +142,7 @@ export default async function CustomEventDetailPage({
                 event.branch_id ? (
                   <Link
                     href={`/dashboard/branches/${event.branch_id}`}
-                    className="text-teal-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1 dark:text-teal-400"
                   >
                     <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("viewBranch")}
@@ -172,7 +172,7 @@ export default async function CustomEventDetailPage({
             />
             <DetailField
               label={t("id")}
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{event.id}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{event.id}</code>}
             />
           </div>
         </DetailSection>

@@ -126,7 +126,7 @@ function PersonSelector({ containerRef, ...props }: {
                     }}
                     className={`w-full text-left px-3 py-2.5 text-sm flex items-center gap-2 transition-colors ${
                       isActive
-                        ? "bg-amber-50 text-amber-700 font-medium"
+                        ? "bg-amber-50 text-amber-700 font-medium dark:bg-amber-900/30 dark:text-amber-300"
                         : "text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700"
                     }`}
                   >
@@ -302,11 +302,11 @@ export default function FamilyLinksSettings() {
   const statusColor = (status: string) => {
     switch (status) {
       case "active":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200";
+        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800";
       case "pending":
-        return "bg-amber-50 text-amber-700 border-amber-200";
+        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800";
       default:
-        return "bg-stone-100 text-stone-400 border-stone-200";
+        return "bg-stone-100 text-stone-400 border-stone-200 dark:bg-stone-700 dark:border-stone-700";
     }
   };
 
@@ -409,7 +409,7 @@ export default function FamilyLinksSettings() {
       {/* ---------- heading + action buttons ---------- */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-teal-100 rounded-xl text-teal-700">
+          <div className="p-2 bg-teal-100 rounded-xl text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
             <ArrowsIn weight="duotone" className="size-5" />
           </div>
           <div>
@@ -429,7 +429,7 @@ export default function FamilyLinksSettings() {
               setShowAccept(true);
               setShowCreate(false);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-700"
           >
             <Plus weight="duotone" className="size-4" />
             {t("acceptInvite")}
@@ -457,7 +457,7 @@ export default function FamilyLinksSettings() {
 
           {/* person selector */}
           <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">
+            <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
               {t("selectPerson")}
             </label>
             <PersonSelector
@@ -475,7 +475,7 @@ export default function FamilyLinksSettings() {
 
           {/* connection type */}
           <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">
+            <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
               {t("selectConnectionType")}
             </label>
             <select
@@ -517,7 +517,7 @@ export default function FamilyLinksSettings() {
                 setCreatedCode(null);
                 setCreateError(null);
               }}
-              className="px-3 py-2 text-sm text-stone-500 hover:text-stone-700"
+              className="px-3 py-2 text-sm text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
             >
               <X className="size-4" />
             </button>
@@ -525,13 +525,13 @@ export default function FamilyLinksSettings() {
 
           {/* created feedback */}
           {createdCode && (
-            <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-sm space-y-2">
-              <p className="text-teal-700 font-medium flex items-center gap-1.5">
+            <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-sm space-y-2 dark:bg-teal-900/30 dark:border-teal-800">
+              <p className="text-teal-700 font-medium flex items-center gap-1.5 dark:text-teal-300">
                 <CheckCircle weight="fill" className="size-4" />
                 {t("inviteCreated")}
               </p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 px-2 py-1 rounded bg-white border border-teal-200 text-teal-800 text-xs font-mono select-all">
+                <code className="flex-1 px-2 py-1 rounded bg-white border border-teal-200 text-teal-800 text-xs font-mono select-all dark:bg-stone-800 dark:border-teal-800 dark:text-teal-300">
                   {createdCode}
                 </code>
                 <button
@@ -556,7 +556,7 @@ export default function FamilyLinksSettings() {
           )}
 
           {createError && (
-            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg">
+            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
               {t("createError")}: {createError}
             </p>
           )}
@@ -571,7 +571,7 @@ export default function FamilyLinksSettings() {
           </h3>
 
           <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">
+            <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
               {t("enterCode")}
             </label>
             <input
@@ -583,7 +583,7 @@ export default function FamilyLinksSettings() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">
+            <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
               {t("selectPerson")}
             </label>
             <PersonSelector
@@ -620,21 +620,21 @@ export default function FamilyLinksSettings() {
                 setAcceptError(null);
                 setAcceptSuccess(false);
               }}
-              className="px-3 py-2 text-sm text-stone-500 hover:text-stone-700"
+              className="px-3 py-2 text-sm text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
             >
               <X className="size-4" />
             </button>
           </div>
 
           {acceptSuccess && (
-            <p className="text-xs text-emerald-600 flex items-center gap-1">
+            <p className="text-xs text-emerald-600 flex items-center gap-1 dark:text-emerald-400">
               <CheckCircle weight="fill" className="size-3" />
               {t("copied")}
             </p>
           )}
 
           {acceptError && (
-            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg">
+            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
               {t("acceptInvite")}: {acceptError}
             </p>
           )}
@@ -733,7 +733,7 @@ function LinkGroup({
 }) {
   return (
     <div>
-      <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">
+      <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2 dark:text-stone-400">
         {title} ({links.length})
       </h4>
       <div className="space-y-2">
@@ -777,7 +777,7 @@ function LinkGroup({
                   <button
                     type="button"
                     onClick={() => onCopy(link.invite_code)}
-                    className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors"
+                    className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30"
                     title={t("copyCode")}
                   >
                     {copied ? (
@@ -793,7 +793,7 @@ function LinkGroup({
                   type="button"
                   onClick={() => onDelete(link.id)}
                   disabled={deletingId === link.id}
-                  className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50"
+                  className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50 dark:hover:text-rose-400 dark:hover:bg-rose-900/30"
                   title={t("deleteLink")}
                 >
                   {deletingId === link.id ? (

@@ -37,7 +37,7 @@ export default async function PublicFamiliesPage() {
           <div className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-12 text-center">
             <Tree weight="duotone" className="size-12 text-stone-300 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-stone-900 dark:text-stone-100">{t("emptyTitle")}</h3>
-            <p className="text-stone-500 mt-2">{t("emptyDescription")}</p>
+            <p className="text-stone-500 mt-2 dark:text-stone-400">{t("emptyDescription")}</p>
           </div>
         )}
       </div>

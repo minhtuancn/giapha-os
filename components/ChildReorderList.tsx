@@ -63,14 +63,14 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
       <button
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing text-stone-300 hover:text-stone-500 touch-none flex items-center"
+        className="cursor-grab active:cursor-grabbing text-stone-300 hover:text-stone-500 touch-none flex items-center dark:hover:text-stone-400"
         aria-label={dragHandleLabel}
       >
         <DotsThreeVertical weight="duotone" className="size-4" />
       </button>
 
       {/* Order badge */}
-      <span className="shrink-0 size-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold">
+      <span className="shrink-0 size-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold dark:bg-teal-900/40 dark:text-teal-300">
         {orderPrefix}{index + 1}
       </span>
 
@@ -100,7 +100,7 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
 
       {/* Name + info */}
       <div className="flex-1 min-w-0">
-        <span className="text-stone-900 font-medium text-sm truncate">{child.full_name}</span>
+        <span className="text-stone-900 font-medium text-sm truncate dark:text-stone-100">{child.full_name}</span>
         <div className="flex items-center gap-2 text-xs text-stone-400">
           {child.birth_year && <span>{t("born", { year: String(child.birth_year) })}</span>}
           {child.is_deceased && <span>· {t("deceased")}</span>}
@@ -181,7 +181,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-stone-500 flex items-center gap-1.5">
+        <p className="text-xs text-stone-500 flex items-center gap-1.5 dark:text-stone-400">
           <DotsThreeVertical weight="duotone" className="size-3.5" />
           {t("description")}
         </p>
@@ -189,12 +189,12 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-xs font-medium hover:bg-teal-100 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-xs font-medium hover:bg-teal-100 transition-colors disabled:opacity-50 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800 dark:hover:bg-teal-900/40"
           >
             {saving ? (
               <CircleNotch className="size-3.5 animate-spin" />
             ) : saved ? (
-              <CheckCircle weight="duotone" className="size-3.5 text-emerald-600" />
+              <CheckCircle weight="duotone" className="size-3.5 text-emerald-600 dark:text-emerald-400" />
             ) : (
               <Copy className="size-3.5" />
             )}
@@ -204,7 +204,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
       </div>
 
       {error && (
-        <p className="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2">
+        <p className="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2 dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
           {t("error", { error })}
         </p>
       )}

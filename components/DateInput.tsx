@@ -173,7 +173,7 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
           <label className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300 select-none">
             <input type="checkbox" aria-label={t("leapMonth")} checked={value.lunar.isLeapMonth}
               onChange={(e) => handleLeapMonthToggle(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-stone-300 dark:border-stone-600 text-amber-600 focus:ring-teal-500" />
+              className="h-3.5 w-3.5 rounded border-stone-300 dark:border-stone-600 text-amber-600 focus:ring-teal-500 dark:text-amber-400" />
             {t("leapMonth")}
           </label>
           {ganZhiYearLabel && <p className="text-xs text-stone-400 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}

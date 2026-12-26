@@ -159,13 +159,13 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
     <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-6 shadow-sm">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2">
-          <Sparkle weight="duotone" className="size-4 text-amber-600" />
+          <Sparkle weight="duotone" className="size-4 text-amber-600 dark:text-amber-400" />
           {t("botAi.title", { branchName })}
         </h2>
 
         {/* Enable toggle */}
         <label className="flex items-center gap-2 cursor-pointer select-none">
-          <span className="text-sm text-stone-600">{t("botAi.enable")}</span>
+          <span className="text-sm text-stone-600 dark:text-stone-300">{t("botAi.enable")}</span>
           <button
             type="button"
             role="switch"
@@ -197,7 +197,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 setProvider(e.target.value as AIProvider);
                 setModel("");
               }}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-stone-600"
             >
               {PROVIDER_OPTIONS.map((providerOption) => (
                 <option key={providerOption} value={providerOption}>
@@ -217,10 +217,10 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               value={model}
               onChange={(e) => setModel(e.target.value)}
               placeholder={MODEL_EXAMPLES[provider]}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-stone-600"
             />
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              {t("botAi.model.example")}: <code className="rounded bg-stone-100 px-1">{MODEL_EXAMPLES[provider]}</code>
+              {t("botAi.model.example")}: <code className="rounded bg-stone-100 px-1 dark:bg-stone-700">{MODEL_EXAMPLES[provider]}</code>
             </p>
           </div>
 
@@ -235,7 +235,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
                 placeholder="http://localhost:4000/v1"
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-stone-600"
               />
               <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                 {t("botAi.baseUrl.description")}
@@ -254,12 +254,12 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="sk-…"
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 pr-10 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 pr-10 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-stone-600"
               />
               <button
                 type="button"
                 onClick={() => setShowKey((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
                 aria-label={showKey ? t("botAi.apiKey.hide") : t("botAi.apiKey.show")}
               >
                 {showKey ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
@@ -275,7 +275,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
                     href={API_KEY_LINKS[provider]!.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-amber-600 hover:underline inline-flex items-center gap-0.5"
+                    className="text-amber-600 hover:underline inline-flex items-center gap-0.5 dark:text-amber-400"
                   >
                     {API_KEY_LINKS[provider]!.label} <ArrowSquareOut weight="duotone" className="size-3" />
                   </a>
@@ -294,7 +294,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               onChange={(e) => setSystemPrompt(e.target.value)}
               rows={4}
               placeholder={t("botAi.systemPrompt.placeholder")}
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 resize-none"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 resize-none dark:border-stone-600"
             />
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               {t("botAi.systemPrompt.description")}
@@ -305,13 +305,13 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
 
       {/* Feedback */}
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
+        <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-800 dark:bg-rose-900/30 dark:text-rose-300">
           <XCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {error}
         </div>
       )}
       {success && (
-        <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
+        <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
           <CheckCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {success}
         </div>

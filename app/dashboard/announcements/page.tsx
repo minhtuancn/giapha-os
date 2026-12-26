@@ -35,7 +35,7 @@ export default async function AnnouncementsIndexPage() {
     <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-4 sm:p-6 lg:p-8">
       <div className="max-w-3xl mx-auto space-y-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-600">
+          <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-400">
             <Megaphone weight="duotone" className="size-5" />
           </div>
           <div>
@@ -60,7 +60,7 @@ export default async function AnnouncementsIndexPage() {
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="font-bold text-stone-800 dark:text-stone-100 flex items-center gap-2">
                       {a.is_pinned && (
-                        <span className="text-xs font-semibold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2 py-0.5">
+                        <span className="text-xs font-semibold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2 py-0.5 dark:text-amber-300">
                           📌 {t("pin")}
                         </span>
                       )}

@@ -600,7 +600,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                   className="p-4 rounded-xl bg-teal-50/50 dark:bg-teal-900/20 border border-teal-100 dark:border-teal-800/50 space-y-2"
                 >
                   <div className="flex items-center gap-3">
-                    <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0" />
+                    <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0 dark:text-teal-400" />
                     <div>
                       <p className="text-sm font-semibold text-stone-800 dark:text-stone-200">
                         {t("fullName")}
@@ -609,7 +609,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0" />
+                    <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0 dark:text-teal-400" />
                     <div>
                       <p className="text-sm font-semibold text-stone-800 dark:text-stone-200">
                         Email
@@ -619,7 +619,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                   </div>
                   {phone && (
                     <div className="flex items-center gap-3">
-                      <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0" />
+                      <CheckCircle weight="duotone" className="size-5 text-teal-600 shrink-0 dark:text-teal-400" />
                       <div>
                         <p className="text-sm font-semibold text-stone-800 dark:text-stone-200">
                           {t("phone")}
@@ -696,7 +696,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
           <button
             type="submit"
             disabled={loading}
-            className="group relative w-full flex justify-center items-center gap-2 py-4 px-4 text-[15px] font-bold rounded-xl text-white bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600 border border-teal-700 dark:border-teal-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600 dark:focus:ring-teal-400 disabled:opacity-70 disabled:cursor-wait transition-all duration-300 shadow-xl shadow-teal-600/10 hover:shadow-2xl hover:shadow-teal-600/20 hover:-translate-y-0.5"
+            className="group relative w-full flex justify-center items-center gap-2 py-4 px-4 text-[15px] font-bold rounded-xl text-white bg-teal-600 hover:bg-teal-700 dark:hover:bg-teal-500 border border-teal-700 dark:border-teal-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600 dark:focus:ring-teal-400 disabled:opacity-70 disabled:cursor-wait transition-all duration-300 shadow-xl shadow-teal-600/10 hover:shadow-2xl hover:shadow-teal-600/20 hover:-translate-y-0.5"
           >
             {loading ? (
               <span className="flex items-center gap-2.5">

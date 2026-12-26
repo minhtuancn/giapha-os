@@ -71,7 +71,7 @@ function PricingTable() {
 
         <Link
           href="/login"
-          className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
+          className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
         >
           <StartFreeLabel />
         </Link>
@@ -94,7 +94,7 @@ function PricingTable() {
           ))}
         </ul>
 
-        <UpgradeProButton className="mt-6 bg-amber-500 hover:bg-amber-600 text-white" />
+        <UpgradeProButton className="mt-6 bg-amber-500 hover:bg-amber-600 text-stone-950" />
       </div>
     </div>
   );

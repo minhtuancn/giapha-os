@@ -101,8 +101,8 @@ export default async function FamilyDetailPage({
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                 family.is_public
-                  ? "bg-teal-50 text-teal-700 border-teal-200"
-                  : "bg-stone-50 text-stone-500 border-stone-200"
+                  ? "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800"
+                  : "bg-stone-50 text-stone-500 border-stone-200 dark:bg-stone-800/60 dark:text-stone-400 dark:border-stone-700"
               }`}
             >
               {family.is_public ? t("public") : t("private")}
@@ -110,16 +110,16 @@ export default async function FamilyDetailPage({
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                 family.status === "active"
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
                   : family.status === "inactive"
-                  ? "bg-amber-50 text-amber-700 border-amber-200"
-                  : "bg-rose-50 text-rose-700 border-rose-200"
+                  ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800"
+                  : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800"
               }`}
             >
               {statusLabels[family.status] || family.status}
             </span>
             {family.is_template && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-purple-50 text-purple-700 border-purple-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800">
                 {t("template")}
               </span>
             )}
@@ -140,7 +140,7 @@ export default async function FamilyDetailPage({
             />
             <DetailField
               label="Slug URL"
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{family.slug}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{family.slug}</code>}
               icon={<Tag weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
@@ -181,7 +181,7 @@ export default async function FamilyDetailPage({
                 family.created_by ? (
                   <Link
                     href={`/dashboard/users/${family.created_by}`}
-                    className="text-teal-600 hover:underline"
+                    className="text-teal-600 hover:underline dark:text-teal-400"
                   >
                     {creatorName || family.created_by}
                   </Link>
@@ -199,7 +199,7 @@ export default async function FamilyDetailPage({
             />
             <DetailField
               label={t("familyId")}
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{family.id}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{family.id}</code>}
               colSpan={2}
             />
           </div>

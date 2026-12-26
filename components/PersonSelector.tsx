@@ -11,9 +11,9 @@ import { FemaleIcon, MaleIcon } from "./GenderIcons";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 const getGenderStyle = (gender: string) => {
-  if (gender === "male") return "bg-sky-100 text-sky-600";
-  if (gender === "female") return "bg-rose-100 text-rose-600";
-  return "bg-stone-100 text-stone-600";
+  if (gender === "male") return "bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400";
+  if (gender === "female") return "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400";
+  return "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300";
 };
 
 const getAvatarBg = (gender: string) => {
@@ -85,7 +85,7 @@ export default function PersonSelector({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full flex items-center gap-3 bg-white/60 dark:bg-stone-800/60 border rounded-xl px-3 py-2 text-sm shadow-sm transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500/20 group
-          ${isOpen ? "border-amber-300 bg-white dark:bg-stone-800 shadow-md ring-2 ring-amber-500/10" : "border-stone-200/60 dark:border-stone-700/60 hover:border-teal-300 hover:bg-white/90 dark:hover:bg-stone-800/90 hover:shadow-md"}`}
+          ${isOpen ? "border-amber-300 bg-white dark:bg-stone-800 shadow-md ring-2 ring-amber-500/10 dark:border-amber-800" : "border-stone-200/60 dark:border-stone-700/60 hover:border-teal-300 hover:bg-white/90 dark:hover:bg-stone-800/90 hover:shadow-md dark:hover:border-teal-800"}`}
       >
         <div className="relative shrink-0">
           <div
@@ -95,7 +95,7 @@ export default function PersonSelector({
                 ? `${getAvatarBg(currentPerson.gender)} text-white`
                 : showAllOption && selectedId === null
                   ? "bg-stone-500 text-white"
-                  : "bg-stone-100 text-stone-400"
+                  : "bg-stone-100 text-stone-400 dark:bg-stone-700"
             }`}
           >
             {currentPerson ? (
@@ -136,7 +136,7 @@ export default function PersonSelector({
               {resolvedLabel}
             </p>
           )}
-          <p className="truncate text-stone-800 font-semibold select-none leading-tight">
+          <p className="truncate text-stone-800 font-semibold select-none leading-tight dark:text-stone-100">
             {currentPerson
               ? `${currentPerson.full_name} ${currentPerson.birth_year ? `(${currentPerson.birth_year})` : ""}`
               : showAllOption && !selectedId
@@ -150,7 +150,7 @@ export default function PersonSelector({
           transition={{ duration: 0.3, ease: "easeInOut" }}
         >
           <CaretDown weight="duotone"
-            className={`size-4 shrink-0 transition-colors ${isOpen ? "text-amber-600" : "text-stone-400 group-hover:text-stone-600"}`}
+            className={`size-4 shrink-0 transition-colors ${isOpen ? "text-amber-600 dark:text-amber-400" : "text-stone-400 group-hover:text-stone-600 dark:group-hover:text-stone-300"}`}
           />
         </motion.div>
       </button>
@@ -164,7 +164,7 @@ export default function PersonSelector({
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="absolute z-50 w-full mt-2 bg-white/95 dark:bg-stone-800/95 backdrop-blur-xl border border-stone-200/80 dark:border-stone-700/80 rounded-xl shadow-xl max-h-80 flex flex-col overflow-hidden ring-1 ring-black/5"
           >
-            <div className="p-2 border-b border-stone-100/80 bg-stone-50/50 backdrop-blur-sm sticky top-0 z-10">
+            <div className="p-2 border-b border-stone-100/80 bg-stone-50/50 backdrop-blur-sm sticky top-0 z-10 dark:border-stone-700/80 dark:bg-stone-800/60">
               <div className="relative">
                 <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
                 <input
@@ -189,8 +189,8 @@ export default function PersonSelector({
                   className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-all duration-200 group/item mb-1
                      ${
                        selectedId === null
-                         ? "bg-amber-50 text-amber-900 border border-amber-200/50 shadow-sm"
-                         : "text-stone-700 hover:bg-stone-100/80 border border-transparent"
+                         ? "bg-amber-50 text-amber-900 border border-amber-200/50 shadow-sm dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50"
+                         : "text-stone-700 hover:bg-stone-100/80 border border-transparent dark:text-stone-200 dark:hover:bg-stone-700/80"
                      }`}
                 >
                   <div className="relative shrink-0">
@@ -200,13 +200,13 @@ export default function PersonSelector({
                   </div>
                   <div className="flex-1 min-w-0 text-left">
                     <p
-                      className={`truncate ${selectedId === null ? "font-bold" : "font-medium group-hover/item:text-stone-900"}`}
+                      className={`truncate ${selectedId === null ? "font-bold" : "font-medium group-hover/item:text-stone-900 dark:group-hover/item:text-stone-100"}`}
                     >
                       {resolvedAllOptionLabel}
                     </p>
                   </div>
                   {selectedId === null && (
-                    <Check className="size-4 text-amber-600 shrink-0" />
+                    <Check className="size-4 text-amber-600 shrink-0 dark:text-amber-400" />
                   )}
                 </button>
               )}
@@ -223,8 +223,8 @@ export default function PersonSelector({
                         className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-all duration-200 group/item
                           ${
                             isSelected
-                              ? "bg-amber-50 text-amber-900 border border-amber-200/50 shadow-sm"
-                              : "text-stone-700 hover:bg-stone-100/80 border border-transparent"
+                              ? "bg-amber-50 text-amber-900 border border-amber-200/50 shadow-sm dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50"
+                              : "text-stone-700 hover:bg-stone-100/80 border border-transparent dark:text-stone-200 dark:hover:bg-stone-700/80"
                           }`}
                       >
                         <div className="relative shrink-0">
@@ -258,7 +258,7 @@ export default function PersonSelector({
 
                         <div className="flex-1 min-w-0 text-left">
                           <p
-                            className={`truncate ${isSelected ? "font-bold" : "font-medium group-hover/item:text-stone-900"}`}
+                            className={`truncate ${isSelected ? "font-bold" : "font-medium group-hover/item:text-stone-900 dark:group-hover/item:text-stone-100"}`}
                           >
                             {person.full_name}{" "}
                             {person.birth_year ? (
@@ -275,7 +275,7 @@ export default function PersonSelector({
                         </div>
 
                         {isSelected && (
-                          <Check className="size-4 text-amber-600 shrink-0" />
+                          <Check className="size-4 text-amber-600 shrink-0 dark:text-amber-400" />
                         )}
                       </button>
                     );
@@ -283,10 +283,10 @@ export default function PersonSelector({
                 </div>
               ) : (
                 <div className="px-4 py-8 text-center flex flex-col items-center justify-center gap-2">
-                  <div className="size-10 rounded-full bg-stone-100 flex items-center justify-center mb-1">
+                  <div className="size-10 rounded-full bg-stone-100 flex items-center justify-center mb-1 dark:bg-stone-700">
                     <MagnifyingGlass weight="duotone" className="size-5 text-stone-300" />
                   </div>
-                  <div className="text-sm font-medium text-stone-600">
+                  <div className="text-sm font-medium text-stone-600 dark:text-stone-300">
                     {t("noResults")}
                   </div>
                   <div className="text-xs text-stone-400">
@@ -299,7 +299,7 @@ export default function PersonSelector({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((n) => n + 20)}
-                  className="w-full mt-1 px-3 py-2.5 text-sm font-semibold text-teal-600 hover:text-teal-700 hover:bg-teal-50/60 dark:hover:bg-teal-900/20 rounded-lg transition-colors border-t border-stone-100/80 dark:border-stone-700/60"
+                  className="w-full mt-1 px-3 py-2.5 text-sm font-semibold text-teal-600 hover:text-teal-700 hover:bg-teal-50/60 dark:hover:bg-teal-900/20 rounded-lg transition-colors border-t border-stone-100/80 dark:border-stone-700/60 dark:text-teal-400 dark:hover:text-teal-300"
                 >
                   {t("loadMore", { count: allFiltered.length - filteredPersons.length })}
                 </button>

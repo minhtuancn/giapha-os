@@ -94,7 +94,7 @@ export default function UserSessionSettings() {
     if (lower.includes("mobile") || lower.includes("iphone") || lower.includes("android")) {
       return <DeviceMobile weight="duotone" className="size-5 text-teal-500" />;
     }
-    return <Monitor weight="duotone" className="size-5 text-stone-500" />;
+    return <Monitor weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />;
   };
 
   return (

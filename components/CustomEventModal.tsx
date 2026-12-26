@@ -131,7 +131,7 @@ function EventDialog({
   };
 
   const inputClasses =
-    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none! dark:placeholder-stone-400";
 
   return (
         <motion.div
@@ -157,7 +157,7 @@ function EventDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="size-10 flex items-center justify-center bg-stone-100/80 text-stone-600 rounded-full hover:bg-stone-200 hover:text-stone-900 shadow-sm border border-stone-200/50 transition-colors"
+                className="size-10 flex items-center justify-center bg-stone-100/80 text-stone-600 rounded-full hover:bg-stone-200 hover:text-stone-900 shadow-sm border border-stone-200/50 transition-colors dark:bg-stone-700/80 dark:text-stone-300 dark:hover:bg-stone-600 dark:hover:text-stone-100 dark:border-stone-700/50"
                 aria-label={t("close")}
               >
                 <X className="size-5" />
@@ -175,7 +175,7 @@ function EventDialog({
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm font-medium flex items-start gap-3 shadow-sm"
+                    className="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm font-medium flex items-start gap-3 shadow-sm dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300"
                   >
                     <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
                     <p>{error}</p>
@@ -206,12 +206,12 @@ function EventDialog({
 
                   {/* Lunar toggle */}
                   <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer select-none">
+                    <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer select-none dark:text-stone-300">
                       <input
                         type="checkbox"
                         checked={isLunar}
                         onChange={(e) => setIsLunar(e.target.checked)}
-                        className="rounded text-amber-600 focus:ring-teal-500 cursor-pointer size-4"
+                        className="rounded text-amber-600 focus:ring-teal-500 cursor-pointer size-4 dark:text-amber-400"
                       />
                       <Moon weight="duotone" className="size-4 text-teal-500" />
                       {t("repeatLunar")}
@@ -225,7 +225,7 @@ function EventDialog({
                       </label>
                       <div className="flex gap-3">
                         <div className="flex-1">
-                          <label className="block text-xs text-stone-500 mb-1">{t("lunarMonth")}</label>
+                          <label className="block text-xs text-stone-500 mb-1 dark:text-stone-400">{t("lunarMonth")}</label>
                           <input
                             required={isLunar}
                             type="number"
@@ -238,7 +238,7 @@ function EventDialog({
                           />
                         </div>
                         <div className="flex-1">
-                          <label className="block text-xs text-stone-500 mb-1">{t("lunarDay")}</label>
+                          <label className="block text-xs text-stone-500 mb-1 dark:text-stone-400">{t("lunarDay")}</label>
                           <input
                             required={isLunar}
                             type="number"
@@ -319,7 +319,7 @@ function EventDialog({
                       type="button"
                       onClick={handleDelete}
                       disabled={loading}
-                      className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors disabled:opacity-50 border border-rose-200/50"
+                      className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors disabled:opacity-50 border border-rose-200/50 dark:text-rose-400 dark:bg-rose-900/30 dark:hover:bg-rose-900/40 dark:border-rose-800/50"
                     >
                       {t("delete")}
                     </button>

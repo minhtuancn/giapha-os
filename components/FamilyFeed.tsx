@@ -7,9 +7,6 @@ import {
   UserPlus,
   Images,
   MapPin,
-  CalendarDots,
-  GitCommit,
-  BookOpen,
 } from "@phosphor-icons/react/ssr";
 
 /* ------------------------------------------------------------------ */
@@ -58,8 +55,6 @@ interface Props {
   newestMembers: FeedMember[];
   photos: FeedPhoto[];
   graves: FeedGrave[];
-  todayLabel: string;
-  todayLunarLabel: string;
 }
 
 /**
@@ -72,8 +67,6 @@ export default async function FamilyFeed({
   newestMembers,
   photos,
   graves,
-  todayLabel,
-  todayLunarLabel,
 }: Props) {
   const t = await getTranslations("familyFeed");
 
@@ -88,7 +81,7 @@ export default async function FamilyFeed({
     {
       title: t("upcomingEvents"),
       href: `/f/${familySlug}/events`,
-      icon: <FlowerTulip weight="duotone" className="size-5 text-purple-600" />,
+      icon: <FlowerTulip weight="duotone" className="size-5 text-purple-600 dark:text-purple-400" />,
       content:
         sortedEvents.length === 0 ? (
           <p className="text-sm text-stone-400 italic">{t("noEvents")}</p>
@@ -130,21 +123,22 @@ export default async function FamilyFeed({
     {
       title: t("newestMembers"),
       href: `/f/${familySlug}/members`,
-      icon: <UserPlus weight="duotone" className="size-5 text-teal-600" />,
+      icon: <UserPlus weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />,
       content:
         newestMembers.length === 0 ? (
           <p className="text-sm text-stone-400 italic">{t("noMembers")}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul>
             {newestMembers.map((m) => (
-              <li key={m.id} className="flex items-center gap-2.5 text-sm">
+              <li key={m.id}>
+              <Link href={`/dashboard/members/${m.id}`} className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm hover:bg-stone-50 dark:hover:bg-stone-700/50">
                 <span className="relative">
                   {m.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={m.avatar_url}
                       alt={m.full_name}
-                      className="size-8 rounded-full object-cover bg-stone-100"
+                      className="size-8 rounded-full object-cover bg-stone-100 dark:bg-stone-700"
                     />
                   ) : (
                     <span className="flex size-8 items-center justify-center rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 text-xs font-bold">
@@ -158,6 +152,7 @@ export default async function FamilyFeed({
                 <span className="text-xs text-stone-400">
                   {m.created_at ? new Date(m.created_at).toLocaleDateString("vi-VN") : ""}
                 </span>
+              </Link>
               </li>
             ))}
           </ul>
@@ -173,7 +168,7 @@ export default async function FamilyFeed({
         ) : (
           <div className="grid grid-cols-3 gap-1.5">
             {photos.slice(0, 6).map((ph) => (
-              <div key={ph.id} className="relative aspect-square overflow-hidden rounded-lg bg-stone-100">
+              <div key={ph.id} className="relative aspect-square overflow-hidden rounded-lg bg-stone-100 dark:bg-stone-700">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={ph.storage_path}
@@ -191,15 +186,16 @@ export default async function FamilyFeed({
     },
     {
       title: t("graves"),
-      href: `/f/${familySlug}/map`,
-      icon: <MapPin weight="duotone" className="size-5 text-emerald-600" />,
+      href: `/f/${familySlug}/graves`,
+      icon: <MapPin weight="duotone" className="size-5 text-emerald-600 dark:text-emerald-400" />,
       content:
         graves.length === 0 ? (
           <p className="text-sm text-stone-400 italic">{t("noGraves")}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul>
             {graves.slice(0, 5).map((g) => (
-              <li key={g.id} className="flex items-center gap-2.5 text-sm">
+              <li key={g.id}>
+              <Link href={`/dashboard/graves/${g.id}`} className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm hover:bg-stone-50 dark:hover:bg-stone-700/50">
                 <MapPin weight="fill" className="size-3.5 shrink-0 text-emerald-500" />
                 <span className="flex-1 truncate font-medium text-stone-700 dark:text-stone-200">
                   {g.person_name}
@@ -207,6 +203,7 @@ export default async function FamilyFeed({
                 <span className="text-xs text-stone-400">
                   {g.cemetery_name ?? (g.gps_lat ? `${g.gps_lat.toFixed(4)}, ${g.gps_lng?.toFixed(4)}` : t("noCoords"))}
                 </span>
+              </Link>
               </li>
             ))}
           </ul>
@@ -215,28 +212,6 @@ export default async function FamilyFeed({
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Today banner */}
-      <div className="rounded-2xl border border-amber-200/60 dark:border-amber-800/40 bg-linear-to-r from-amber-50 to-white dark:from-amber-950/30 dark:to-stone-900 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-amber-600/70">
-            {t("today")}
-          </p>
-          <p className="text-xl font-serif font-bold text-stone-800 dark:text-stone-100">
-            {todayLabel}
-          </p>
-          <p className="text-sm font-medium text-amber-700/80 dark:text-amber-300/80">
-            {todayLunarLabel}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <QuickLink href="/dashboard/timeline" icon={<GitCommit weight="duotone" className="size-4" />} label={t("timeline")} />
-          <QuickLink href={`/f/${familySlug}/events`} icon={<CalendarDots weight="duotone" className="size-4" />} label={t("events")} />
-          <QuickLink href={`/f/${familySlug}/map`} icon={<MapPin weight="duotone" className="size-4" />} label={t("map")} />
-          <QuickLink href={`/f/${familySlug}/dashboard`} icon={<BookOpen weight="duotone" className="size-4" />} label={t("familyHome")} />
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {feedCards.map((card) => (
           <section
@@ -250,7 +225,7 @@ export default async function FamilyFeed({
               </h3>
               <Link
                 href={card.href}
-                className="text-xs font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400"
+                className="text-xs font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300"
               >
                 {t("viewAll")}
               </Link>
@@ -259,26 +234,5 @@ export default async function FamilyFeed({
           </section>
         ))}
       </div>
-    </div>
-  );
-}
-
-function QuickLink({
-  href,
-  icon,
-  label,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:border-teal-400 hover:text-teal-600 transition-colors"
-    >
-      {icon}
-      {label}
-    </Link>
   );
 }

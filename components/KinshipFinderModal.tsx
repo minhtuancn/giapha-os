@@ -52,7 +52,7 @@ export default function KinshipFinderModal({
           >
             <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-stone-50/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/60 dark:border-stone-700/60">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-amber-50 dark:bg-amber-900/30 rounded-xl text-amber-600">
+                <div className="p-2 bg-amber-50 dark:bg-amber-900/30 rounded-xl text-amber-600 dark:text-amber-400">
                   <GitMerge weight="duotone" className="size-5" />
                 </div>
                 <div>

@@ -127,12 +127,12 @@ export default function NotificationSettings({
       </div>
 
       {error && (
-        <p className="text-sm text-rose-600 bg-rose-50 rounded-lg px-3 py-2">
+        <p className="text-sm text-rose-600 bg-rose-50 rounded-lg px-3 py-2 dark:text-rose-400 dark:bg-rose-900/30">
           {error}
         </p>
       )}
       {success && (
-        <p className="text-sm text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2">
+        <p className="text-sm text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2 dark:text-emerald-300 dark:bg-emerald-900/30">
           {success}
         </p>
       )}
@@ -152,7 +152,7 @@ export default function NotificationSettings({
                   className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                     daysBefore.includes(day)
                       ? "bg-teal-600 border-teal-500 text-white"
-                      : "bg-stone-50 border-stone-200 dark:border-stone-700 text-stone-600 hover:bg-stone-100"
+                      : "bg-stone-50 border-stone-200 dark:border-stone-700 text-stone-600 hover:bg-stone-100 dark:bg-stone-800/60 dark:text-stone-300 dark:hover:bg-stone-700"
                   }`}
                 >
                   {t("days", { count: day })}
@@ -175,7 +175,7 @@ export default function NotificationSettings({
                 {emailRecipients.map((email) => (
                   <li
                     key={email}
-                    className="flex items-center gap-2 px-3 py-2 bg-stone-50 rounded-xl border border-stone-200 dark:border-stone-700"
+                    className="flex items-center gap-2 px-3 py-2 bg-stone-50 rounded-xl border border-stone-200 dark:border-stone-700 dark:bg-stone-800/60"
                   >
                     <Envelope weight="duotone" className="size-4 text-stone-400 shrink-0" />
                     <span className="min-w-0 flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
@@ -183,7 +183,7 @@ export default function NotificationSettings({
                     </span>
                     <button
                       onClick={() => removeEmail(email)}
-                      className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors text-stone-400 hover:text-rose-500"
+                      className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors text-stone-400 hover:text-rose-500 dark:hover:bg-stone-600"
                       title={t("deleteRecipient")}
                     >
                       <Trash weight="duotone" className="size-3.5" />
@@ -201,12 +201,12 @@ export default function NotificationSettings({
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addEmail()}
                 placeholder="example@email.com"
-                className="flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent placeholder:text-stone-400"
+                className="flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent placeholder:text-stone-400 dark:bg-stone-800/60"
               />
               <button
                 onClick={addEmail}
                 disabled={!newEmail.trim()}
-                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-xl bg-stone-100 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-200 transition-colors disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-xl bg-stone-100 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-200 transition-colors disabled:opacity-40 dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600"
               >
                 <Plus className="size-4" />
                 {t("add")}
@@ -215,7 +215,7 @@ export default function NotificationSettings({
           </div>
 
           {/* Thanh Minh reminder */}
-          <div className="flex items-center justify-between p-4 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50">
+          <div className="flex items-center justify-between p-4 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/60">
             <div>
               <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("qingmingTitle")}</p>
               <p className="text-xs text-stone-400 mt-0.5">{t("qingmingDescription")}</p>
@@ -227,7 +227,7 @@ export default function NotificationSettings({
               aria-pressed={thanhMinhEnabled}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${thanhMinhEnabled ? "bg-teal-600" : "bg-stone-300"}`}
             >
-              <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${thanhMinhEnabled ? "translate-x-6" : "translate-x-1"}`} />
+              <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform dark:bg-stone-800 ${thanhMinhEnabled ? "translate-x-6" : "translate-x-1"}`} />
             </button>
           </div>
         </>
@@ -253,7 +253,7 @@ export default function NotificationSettings({
         <button
           onClick={handleTestEmail}
           disabled={testing || !enabled || emailRecipients.length === 0}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50 dark:bg-stone-800/60 dark:text-stone-300 dark:hover:bg-stone-700"
         >
           {testing ? (
             <CircleNotch className="size-4 animate-spin" />

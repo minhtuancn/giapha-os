@@ -46,7 +46,7 @@ export default function CopyButton({ content }: { content: string }) {
         )}
       </button>
       {error && (
-        <div className="mt-2 text-sm text-rose-600 bg-rose-50 p-2 rounded-lg border border-rose-100 flex items-center gap-2 justify-center animate-in fade-in slide-in-from-top-1">
+        <div className="mt-2 text-sm text-rose-600 bg-rose-50 p-2 rounded-lg border border-rose-100 flex items-center gap-2 justify-center animate-in fade-in slide-in-from-top-1 dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
           {error}
         </div>
       )}

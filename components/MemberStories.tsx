@@ -96,13 +96,13 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
     <div className="space-y-4 mt-6">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold flex items-center gap-2 text-stone-800 dark:text-stone-100">
-          <Chat weight="duotone" className="size-5 text-amber-600" />
+          <Chat weight="duotone" className="size-5 text-amber-600 dark:text-amber-400" />
           {t("title")}
         </h3>
         {canEdit && !isAdding && (
           <button
             onClick={() => setIsAdding(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg hover:bg-teal-100 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg hover:bg-teal-100 transition-colors dark:hover:bg-teal-900/40"
           >
             <Plus className="size-4" />
             {t("add")}
@@ -150,7 +150,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
       )}
 
       {stories.length === 0 && !isAdding ? (
-        <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6 bg-stone-50 rounded-xl border border-dashed border-stone-200 dark:border-stone-700">
+        <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6 bg-stone-50 rounded-xl border border-dashed border-stone-200 dark:border-stone-700 dark:bg-stone-800/60">
           {t("empty")}
         </p>
       ) : (
@@ -183,13 +183,13 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleEdit(story)}
-                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-teal-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-teal-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors dark:hover:text-teal-400"
                       >
                         <PencilSimple weight="duotone" className="size-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(story.id)}
-                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-rose-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-rose-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors dark:hover:text-rose-400"
                       >
                         <Trash weight="duotone" className="size-4" />
                       </button>

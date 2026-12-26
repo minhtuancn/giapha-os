@@ -51,7 +51,7 @@ export default function EventsPage() {
           <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex items-center justify-center">
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-              <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
+              <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">{t("loading")}</p>
             </div>
           </main>
         </div>
@@ -67,8 +67,8 @@ export default function EventsPage() {
             <h1 className="title">{t("title")}</h1>
           </div>
           <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
-            <div className="bg-rose-50 border border-rose-200 rounded-lg p-4">
-              <p className="text-sm text-rose-700">{error}</p>
+            <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
+              <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
               <button
                 onClick={() => window.location.reload()}
                 className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
@@ -87,7 +87,7 @@ export default function EventsPage() {
       <div className="flex-1 w-full relative flex flex-col pb-12">
         <div className="w-full relative z-20 py-6 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
           <h1 className="title">{t("title")}</h1>
-          <p className="text-stone-500 mt-1 text-sm">
+          <p className="text-stone-500 mt-1 text-sm dark:text-stone-400">
             {t("description")}
           </p>
         </div>

@@ -30,7 +30,7 @@ function PublicPersonCard({ persons }: { persons: Person[] }) {
         type="button"
         onClick={() => setMemberModalId(null)}
         aria-label={t("close")}
-        className="absolute right-2 top-2 flex size-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700"
+        className="absolute right-2 top-2 flex size-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700 dark:text-stone-400"
       >
         <X className="size-4" />
       </button>

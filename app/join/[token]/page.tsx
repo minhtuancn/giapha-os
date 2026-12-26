@@ -28,7 +28,7 @@ export default async function JoinPage({ params }: Props) {
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex items-center justify-center p-4">
         <div className="max-w-sm w-full text-center bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-8">
           <div className="text-4xl mb-4">❌</div>
-          <h1 className="text-xl font-bold text-stone-800 mb-2">{t("invalidTitle")}</h1>
+          <h1 className="text-xl font-bold text-stone-800 mb-2 dark:text-stone-100">{t("invalidTitle")}</h1>
           <p className="text-stone-500 dark:text-stone-400 text-sm mb-6">
             {t("invalidDescription")}
           </p>
@@ -51,7 +51,7 @@ export default async function JoinPage({ params }: Props) {
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex items-center justify-center p-4">
         <div className="max-w-sm w-full text-center bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-8">
           <div className="text-4xl mb-4">⏰</div>
-          <h1 className="text-xl font-bold text-stone-800 mb-2">
+          <h1 className="text-xl font-bold text-stone-800 mb-2 dark:text-stone-100">
             {isExpired ? t("expiredTitle") : t("fullTitle")}
           </h1>
           <p className="text-stone-500 dark:text-stone-400 text-sm mb-6">
@@ -59,7 +59,7 @@ export default async function JoinPage({ params }: Props) {
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 text-stone-700 font-semibold text-sm hover:bg-stone-200 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 text-stone-700 font-semibold text-sm hover:bg-stone-200 transition-colors dark:bg-stone-700 dark:text-stone-200 dark:hover:bg-stone-600"
           >
             {t("home")}
           </Link>
@@ -73,7 +73,7 @@ export default async function JoinPage({ params }: Props) {
       <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-30%,#fef3c7,transparent)] pointer-events-none" />
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-serif font-bold text-stone-800">{config.siteName}</h1>
+          <h1 className="text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">{config.siteName}</h1>
           <p className="text-stone-500 dark:text-stone-400 mt-2 text-sm">{t("invited")}</p>
         </div>
         {user ? (

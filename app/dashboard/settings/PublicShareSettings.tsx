@@ -98,7 +98,7 @@ export default function PublicShareSettings({
       </div>
 
       {error && (
-        <p className="text-sm text-rose-600 bg-rose-50 rounded-lg px-3 py-2">
+        <p className="text-sm text-rose-600 bg-rose-50 rounded-lg px-3 py-2 dark:text-rose-400 dark:bg-rose-900/30">
           {error}
         </p>
       )}
@@ -114,17 +114,17 @@ export default function PublicShareSettings({
               href={publicUrl ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors"
+              className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors dark:hover:bg-stone-600"
               title={t("openNewTab")}
             >
-              <ArrowSquareOut weight="duotone" className="size-4 text-stone-500" />
+              <ArrowSquareOut weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
             </a>
           </div>
 
           <div className="flex gap-2">
             <button
               onClick={handleCopy}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-teal-100 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-teal-100 transition-colors dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800 dark:hover:bg-teal-900/40"
             >
               {copied ? (
                 <Check className="size-4" />
@@ -137,7 +137,7 @@ export default function PublicShareSettings({
             <button
               onClick={handleRegenerate}
               disabled={regenerating}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50 dark:text-stone-300 dark:hover:bg-stone-700"
             >
               <ArrowClockwise
                 className={`size-4 ${regenerating ? "animate-spin" : ""}`}

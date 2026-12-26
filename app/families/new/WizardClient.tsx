@@ -166,7 +166,7 @@ function Wizard({ userName }: { userName: string }) {
           {step === 1 && (
             <div>
               <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('typeTitle')}</h1>
-              <p className="text-sm text-stone-500 mb-6">{t('typeDescription')}</p>
+              <p className="text-sm text-stone-500 mb-6 dark:text-stone-400">{t('typeDescription')}</p>
               <div className="grid grid-cols-2 gap-3">
                 {typeOptions.map(opt => (
                   <button
@@ -176,11 +176,11 @@ function Wizard({ userName }: { userName: string }) {
                     className={`p-4 rounded-xl border-2 text-left transition-all ${
                       data.type === opt.value
                         ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                        : 'border-stone-200 dark:border-stone-600 hover:border-teal-300'
+                        : 'border-stone-200 dark:border-stone-600 hover:border-teal-300 dark:hover:border-teal-800'
                     }`}
                   >
                     <div className="font-semibold text-sm text-stone-800 dark:text-stone-100">{opt.label}</div>
-                    <div className="text-xs text-stone-500 mt-1">{opt.desc}</div>
+                    <div className="text-xs text-stone-500 mt-1 dark:text-stone-400">{opt.desc}</div>
                   </button>
                 ))}
               </div>
@@ -191,7 +191,7 @@ function Wizard({ userName }: { userName: string }) {
           {step === 2 && (
             <div>
               <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('detailsTitle')}</h1>
-              <p className="text-sm text-stone-500 mb-6">{t('detailsDescription')}</p>
+              <p className="text-sm text-stone-500 mb-6 dark:text-stone-400">{t('detailsDescription')}</p>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('name')}</label>
@@ -238,7 +238,7 @@ function Wizard({ userName }: { userName: string }) {
           {step === 3 && (
             <div>
               <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('founderTitle')}</h1>
-              <p className="text-sm text-stone-500 mb-6">{t('founderDescription')}</p>
+              <p className="text-sm text-stone-500 mb-6 dark:text-stone-400">{t('founderDescription')}</p>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('fullName')}</label>
@@ -294,7 +294,7 @@ function Wizard({ userName }: { userName: string }) {
           {step === 4 && (
             <div>
               <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('inviteTitle')}</h1>
-              <p className="text-sm text-stone-500 mb-6">{t('inviteDescription')}</p>
+              <p className="text-sm text-stone-500 mb-6 dark:text-stone-400">{t('inviteDescription')}</p>
               <div>
                 <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
                   {t('emails')}
@@ -325,7 +325,7 @@ function Wizard({ userName }: { userName: string }) {
             <button
               type="button"
               onClick={step === 1 ? () => router.push('/families') : goBack}
-              className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
+              className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors dark:text-stone-400"
             >
               <ArrowLeft weight="duotone" size={16} />
               {step === 1 ? t('cancel') : t('back')}

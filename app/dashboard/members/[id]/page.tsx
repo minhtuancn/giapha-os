@@ -13,9 +13,10 @@ import {
 
 interface PageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ prepareGrave?: string }>;
 }
 
-export default async function MemberDetailPage({ params }: PageProps) {
+export default async function MemberDetailPage({ params, searchParams }: PageProps) {
   const t = await getTranslations("memberDetail.page");
   const { id } = await params;
 
@@ -115,26 +116,26 @@ export default async function MemberDetailPage({ params }: PageProps) {
         badge={
           <div className="flex gap-2 flex-wrap">
             {person.is_deceased && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-stone-100 text-stone-700 border-stone-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-stone-100 text-stone-700 border-stone-200 dark:bg-stone-700 dark:text-stone-200 dark:border-stone-700">
                 {t("deceased")}
               </span>
             )}
             {person.is_in_law && (
               <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                 person.gender === "female"
-                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                  : "bg-sky-50 text-sky-700 border-sky-200"
+                  ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800"
+                  : "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800"
               }`}>
                 {person.gender === "female" ? t("daughterInLaw") : t("sonInLaw")}
               </span>
             )}
             {person.birth_order != null && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800">
                 {person.birth_order === 1 ? t("firstborn") : t("birthOrder", { order: person.birth_order })}
               </span>
             )}
             {person.generation != null && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-emerald-50 text-emerald-700 border-emerald-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800">
                 {t("generation", { generation: person.generation })}
               </span>
             )}
@@ -145,7 +146,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
             <>
               <Link
                 href={`/dashboard/members/new?parent=${id}${familySlug ? `&family=${familySlug}` : ""}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md hover:bg-teal-100 font-medium text-sm transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md hover:bg-teal-100 font-medium text-sm transition-colors shadow-xs dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800 dark:hover:bg-teal-900/40"
                 title={t("addChildTitle")}
               >
                 <UserPlus weight="duotone" className="size-4" />
@@ -164,6 +165,7 @@ export default async function MemberDetailPage({ params }: PageProps) {
         role={isAdmin ? "admin" : canEdit ? "editor" : "member"}
         canEdit={canEdit}
         graveRecord={graveRecord}
+        prepareGrave={canEdit && (await searchParams).prepareGrave === "1"}
         persons={persons}
         relationships={relationships}
         cemeteryNames={cemeteryNames}

@@ -1,4 +1,5 @@
 import * as lunarNamespace from "lunar-javascript";
+import { nextThanhMinh } from "@/lib/calendar/thanhMinh";
 
 // Normalize ESM/CJS interop: named exports may land on .default in some builds.
 const Lunar = ((lunarNamespace as any).Lunar ?? (lunarNamespace as any).default?.Lunar) as typeof import("lunar-javascript").Lunar;
@@ -262,7 +263,6 @@ export function computeEvents(
   // ── Recurring family occasions (tảo mộ, rằm, lễ đầu/cuối năm) ──────────
   // Các ngày lễ chung của dòng họ, không gắn với một cá nhân cụ thể.
   const recurring: Array<{ month: number; day: number; type: EventType; label: string }> = [
-    { month: 3, day: 5, type: "custom_event", label: "Tảo mộ (Thanh Minh)" },
     { month: 1, day: 15, type: "custom_event", label: "Rằm tháng Giêng" },
     { month: 7, day: 15, type: "custom_event", label: "Rằm tháng Bảy (Vu Lan)" },
     { month: 10, day: 15, type: "custom_event", label: "Rằm tháng Mười" },
@@ -284,6 +284,18 @@ export function computeEvents(
       });
     } catch { /* skip invalid */ }
   }
+
+  const tombSweeping = nextThanhMinh(today);
+  events.push({
+    personId: null,
+    personName: "Tảo mộ (Thanh Minh)",
+    type: "custom_event",
+    nextOccurrence: tombSweeping,
+    daysUntil: Math.round((tombSweeping.getTime() - today.getTime()) / 86_400_000),
+    eventDateLabel: `${String(tombSweeping.getDate()).padStart(2, "0")}/${String(tombSweeping.getMonth() + 1).padStart(2, "0")}`,
+    originYear: null,
+    isDeceased: false,
+  });
 
   // Sort: soonest first
   events.sort((a, b) => a.daysUntil - b.daysUntil);

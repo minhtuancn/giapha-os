@@ -94,8 +94,8 @@ export default async function UserDetailPage({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
               userProfile.is_active
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                : "bg-amber-50 text-amber-700 border-amber-200"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
+                : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800"
             }`}
           >
             {userProfile.is_active ? t("active") : t("inactive")}
@@ -142,7 +142,7 @@ export default async function UserDetailPage({
                 userProfile.linked_person_id ? (
                   <Link
                     href={`/dashboard/members/${userProfile.linked_person_id}`}
-                    className="text-teal-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1 dark:text-teal-400"
                   >
                     <LinkIcon weight="duotone" className="w-4 h-4" />
                     {linkedPersonName || t("memberDetails")}
@@ -184,7 +184,7 @@ export default async function UserDetailPage({
             {userProfile.approved_by && (
               <DetailField
                 label={t("approvedBy")}
-                value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{userProfile.approved_by}</code>}
+                value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{userProfile.approved_by}</code>}
               />
             )}
           </div>
@@ -205,7 +205,7 @@ export default async function UserDetailPage({
             />
             <DetailField
               label={t("accountId")}
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{userProfile.id}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{userProfile.id}</code>}
               colSpan={2}
             />
           </div>

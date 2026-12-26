@@ -349,7 +349,7 @@ export default function FamilyTree({
                                   e.stopPropagation();
                                   setMemberModalId(parent.id);
                                 }}
-                                className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 text-[9px] font-medium text-stone-600 dark:text-stone-300 hover:border-teal-300 hover:text-teal-700 transition-colors"
+                                className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 text-[9px] font-medium text-stone-600 dark:text-stone-300 hover:border-teal-300 hover:text-teal-700 transition-colors dark:hover:border-teal-800 dark:hover:text-teal-300"
                                 title={parent.full_name}
                               >
                                 <span className="text-stone-400">
@@ -404,7 +404,7 @@ export default function FamilyTree({
 
   if (roots.length === 0)
     return (
-      <div className="text-center p-10 text-stone-500">
+      <div className="text-center p-10 text-stone-500 dark:text-stone-400">
         {t("noData")}
       </div>
     );
@@ -542,7 +542,7 @@ export default function FamilyTree({
                 .map(([, gen]) => (
                   <div
                     key={gen}
-                    className="generation-label text-xs font-bold text-amber-600/70 bg-amber-50/80 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap"
+                    className="generation-label text-xs font-bold text-amber-600/70 bg-amber-50/80 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap dark:text-amber-400 dark:bg-amber-900/30 dark:border-amber-800/40"
                     data-generation={gen}
                   >
                     {t("generation", { generation: gen })}

@@ -19,9 +19,9 @@ const LEVEL_ICONS: Record<string, typeof Eye> = {
 }
 
 const LEVEL_COLORS: Record<string, string> = {
-  public: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-  members: 'text-amber-700 bg-amber-50 border-amber-200',
-  admin: 'text-rose-700 bg-rose-50 border-rose-200',
+  public: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800',
+  members: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800',
+  admin: 'text-rose-700 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-800',
 }
 
 export default function PrivacySettingsClient({ defaultSettings, currentSettings }: Props) {
@@ -57,28 +57,28 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
       {message && (
         <div
           className={`rounded-lg px-4 py-3 text-sm font-medium ${
-            message.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+            message.type === 'success' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300'
           }`}
         >
           {message.text}
         </div>
       )}
 
-      <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-stone-200 bg-white shadow-sm overflow-hidden dark:border-stone-700 dark:bg-stone-800">
         <table className="table-cards w-full text-sm">
-          <thead className="bg-stone-50 border-b border-stone-200">
+          <thead className="bg-stone-50 border-b border-stone-200 dark:bg-stone-800/60 dark:border-stone-700">
             <tr>
-              <th className="text-left px-4 py-3 font-medium text-stone-600">{t('privacy.columns.field')}</th>
-              <th className="text-left px-4 py-3 font-medium text-stone-600">{t('privacy.columns.visibility')}</th>
+              <th className="text-left px-4 py-3 font-medium text-stone-600 dark:text-stone-300">{t('privacy.columns.field')}</th>
+              <th className="text-left px-4 py-3 font-medium text-stone-600 dark:text-stone-300">{t('privacy.columns.visibility')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100">
+          <tbody className="divide-y divide-stone-100 dark:divide-stone-700">
             {PRIVACY_FIELDS.map((field) => {
               const level = settings[field]
               return (
-                <tr key={field} className="hover:bg-stone-50">
+                <tr key={field} className="hover:bg-stone-50 dark:hover:bg-stone-700">
                   <td data-label={t('privacy.columns.field')} className="px-4 py-3">
-                    <span className="text-stone-800">{t(`privacy.fields.${field}`)}</span>
+                    <span className="text-stone-800 dark:text-stone-100">{t(`privacy.fields.${field}`)}</span>
                     <span className="text-xs text-stone-400 ml-2 font-mono">({field})</span>
                   </td>
                   <td data-label={t('privacy.columns.visibility')} className="px-4 py-3">
@@ -94,7 +94,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
                             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                               isActive
                                 ? LEVEL_COLORS[opt]
-                                : 'text-stone-500 border-stone-200 hover:bg-stone-50'
+                                : 'text-stone-500 border-stone-200 hover:bg-stone-50 dark:text-stone-400 dark:border-stone-700 dark:hover:bg-stone-700'
                             }`}
                           >
                             <IconBtn className="size-3.5" />

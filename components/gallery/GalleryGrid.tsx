@@ -54,7 +54,7 @@ export default function GalleryGrid({ familyId, refreshKey = 0 }: { familyId: st
   }
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-stone-500" aria-busy="true">{tCommon("loading")}</div>
+    return <div className="py-12 text-center text-sm text-stone-500 dark:text-stone-400" aria-busy="true">{tCommon("loading")}</div>
   }
 
   // Group by album: album_id null → "Chưa phân loại" section

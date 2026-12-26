@@ -15,12 +15,12 @@ export default function CollapsibleSection({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="border border-stone-200 rounded-2xl overflow-hidden">
+    <div className="border border-stone-200 rounded-2xl overflow-hidden dark:border-stone-700">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-6 py-4 bg-stone-50 hover:bg-stone-100 transition-colors text-left"
+        className="w-full flex items-center justify-between px-6 py-4 bg-stone-50 hover:bg-stone-100 transition-colors text-left dark:bg-stone-800/60 dark:hover:bg-stone-700"
       >
-        <span className="font-semibold text-stone-700 text-sm">{title}</span>
+        <span className="font-semibold text-stone-700 text-sm dark:text-stone-200">{title}</span>
         {open ? (
           <CaretUp weight="duotone" className="size-4 text-stone-400 shrink-0" />
         ) : (

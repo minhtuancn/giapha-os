@@ -68,7 +68,7 @@ function AIChat({ onClose, contextName }: Omit<AIChatModalProps, "open">) {
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100 dark:border-stone-700">
           <div className="flex items-center gap-2">
-            <Robot weight="duotone" className="size-5 text-teal-600" />
+            <Robot weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
             <span className="font-semibold text-stone-800 dark:text-stone-100">
               {t("assistantTitle")}
             </span>
@@ -78,7 +78,7 @@ function AIChat({ onClose, contextName }: Omit<AIChatModalProps, "open">) {
           </div>
           <button
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-600 transition-colors"
+            className="text-stone-400 hover:text-stone-600 transition-colors dark:hover:text-stone-300"
             aria-label={t("closeDialog")}
           >
             <X className="size-5" />
@@ -111,7 +111,7 @@ function AIChat({ onClose, contextName }: Omit<AIChatModalProps, "open">) {
           {loading && (
             <div className="flex justify-start">
               <div className="bg-stone-100 dark:bg-stone-700 rounded-2xl rounded-bl-sm px-3 py-2">
-                <CircleNotch className="size-4 animate-spin text-stone-500" />
+                <CircleNotch className="size-4 animate-spin text-stone-500 dark:text-stone-400" />
               </div>
             </div>
           )}

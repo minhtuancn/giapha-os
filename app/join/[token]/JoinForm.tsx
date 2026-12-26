@@ -39,9 +39,9 @@ export default function JoinForm({ token, invitedRole }: Props) {
 
   if (step === "success") {
     return (
-      <div className="bg-white dark:bg-stone-800 rounded-2xl border border-emerald-200 shadow-sm p-8 text-center">
+      <div className="bg-white dark:bg-stone-800 rounded-2xl border border-emerald-200 shadow-sm p-8 text-center dark:border-emerald-800">
         <div className="text-4xl mb-4">🎉</div>
-        <h2 className="text-xl font-bold text-stone-800 mb-2">{t("welcomeTitle")}</h2>
+        <h2 className="text-xl font-bold text-stone-800 mb-2 dark:text-stone-100">{t("welcomeTitle")}</h2>
         <p className="text-stone-500 dark:text-stone-400 text-sm">
           {t("activatedDescription")}
         </p>
@@ -55,10 +55,10 @@ export default function JoinForm({ token, invitedRole }: Props) {
   return (
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 sm:p-8 space-y-6">
       <div className="text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold mb-3">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold mb-3 dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-300">
           {t("invitation")} · {invitedRole === "editor" ? t("editor") : t("member")}
         </div>
-        <h2 className="text-xl font-bold text-stone-800">{t("completeTitle")}</h2>
+        <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100">{t("completeTitle")}</h2>
         <p className="text-stone-500 dark:text-stone-400 text-sm mt-1">
           {t("completeDescription")}
         </p>
@@ -66,7 +66,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1">
+          <label className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-200">
             {t("fullName")}
           </label>
           <input
@@ -78,7 +78,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
           />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1">
+          <label className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-200">
             {t("phone")} *
           </label>
           <input
@@ -92,7 +92,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
         </div>
 
         {error && (
-          <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 text-sm text-rose-700">
+          <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 text-sm text-rose-700 dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300">
             {error}
           </div>
         )}

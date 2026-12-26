@@ -288,7 +288,7 @@ export default function BatchPhotoUpload({
                 </span>
                 <button
                   onClick={clearAll}
-                  className="text-sm text-rose-500 hover:text-rose-600"
+                  className="text-sm text-rose-500 hover:text-rose-600 dark:hover:text-rose-400"
                 >
                   {t("clearAll")}
                 </button>

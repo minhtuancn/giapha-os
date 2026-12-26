@@ -30,7 +30,7 @@ export default function Footer({
             href="https://github.com/minhtuancn/giapha-os"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-stone-600 dark:text-stone-300 hover:text-teal-700 transition-colors inline-flex items-center gap-1.5"
+            className="font-semibold text-stone-600 dark:text-stone-300 hover:text-teal-700 transition-colors inline-flex items-center gap-1.5 dark:hover:text-teal-300"
           >
             <svg
               viewBox="0 0 24 24"
@@ -52,7 +52,7 @@ export default function Footer({
           {t("footerBy")}
           <a
             href="mailto:vietkeynet@gmail.com"
-            className="font-semibold text-emerald-600 dark:text-emerald-400 hover:text-teal-700 transition-colors inline-flex items-center gap-1.5"
+            className="font-semibold text-emerald-600 dark:text-emerald-400 hover:text-teal-700 transition-colors inline-flex items-center gap-1.5 dark:hover:text-teal-300"
           >
             Minh Tuấn
           </a>

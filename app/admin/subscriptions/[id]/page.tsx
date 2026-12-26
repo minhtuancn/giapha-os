@@ -85,7 +85,7 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
       </div>
 
       <DetailSection title={t("subscriptionDetail.sections.resetHistory")} icon={<Clock weight="duotone" className="size-5" />}>
-        <div className="p-6 text-sm text-stone-500 italic">
+        <div className="p-6 text-sm text-stone-500 italic dark:text-stone-400">
           {Array.isArray(sub.reset_history) && sub.reset_history.length > 0
             ? JSON.stringify(sub.reset_history)
             : t("subscriptionDetail.noResetHistory")}

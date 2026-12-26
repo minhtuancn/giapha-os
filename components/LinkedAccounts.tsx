@@ -90,7 +90,7 @@ function LinkedAccountsContent() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-8">
-        <CircleNotch weight="duotone" className="size-8 animate-spin text-teal-600" />
+        <CircleNotch weight="duotone" className="size-8 animate-spin text-teal-600 dark:text-teal-400" />
       </div>
     );
   }
@@ -134,7 +134,7 @@ function LinkedAccountsContent() {
               {id === "google" ? (
                 <GoogleLogo weight="duotone" className="size-8 text-rose-500" />
               ) : (
-                <FacebookLogo weight="duotone" className="size-8 text-blue-600" />
+                <FacebookLogo weight="duotone" className="size-8 text-blue-600 dark:text-blue-400" />
               )}
               <div>
                 <p className="font-medium text-stone-900 dark:text-stone-100">
@@ -156,7 +156,7 @@ function LinkedAccountsContent() {
                 <button
                   onClick={() => handleUnlink(id)}
                   disabled={isUnlinking}
-                  className="text-sm px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors flex items-center gap-2 hover:text-rose-600 hover:border-rose-200 disabled:opacity-50"
+                  className="text-sm px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors flex items-center gap-2 hover:text-rose-600 hover:border-rose-200 disabled:opacity-50 dark:hover:text-rose-400 dark:hover:border-rose-800"
                 >
                   {isUnlinking ? (
                     <CircleNotch weight="duotone" className="size-4 animate-spin text-stone-400" />
@@ -190,7 +190,7 @@ export default function LinkedAccounts() {
   return (
     <Suspense fallback={
       <div className="flex justify-center items-center py-8">
-        <CircleNotch weight="duotone" className="size-8 animate-spin text-teal-600" />
+        <CircleNotch weight="duotone" className="size-8 animate-spin text-teal-600 dark:text-teal-400" />
       </div>
     }>
       <LinkedAccountsContent />

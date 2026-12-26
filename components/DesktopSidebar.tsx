@@ -3,63 +3,60 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { isNavItemVisible, NAV_SECTIONS } from "@/components/navConfig";
+import { findActive, visibleSections, visibleTabs } from "@/components/navConfig";
 import { useUser } from "@/components/UserProvider";
 import BrandLogo from "@/components/BrandLogo";
 
-/**
- * DesktopSidebar — persistent application navigation for lg+ screens.
- * Uses the same NAV_SECTIONS config as the mobile sidebar and account menu
- * so ordering and grouping stay consistent across breakpoints.
- */
+/** Navigation at the side: icons with short labels on a tablet, full on a desktop. */
 export default function DesktopSidebar() {
   const pathname = usePathname();
   const t = useTranslations();
   const viewer = useUser();
-
-  const isActive = (href: string) => {
-    if (href === "/dashboard") return pathname === "/dashboard" || pathname?.startsWith("/dashboard/couples");
-    return pathname?.startsWith(href) ?? false;
-  };
+  const active = findActive(pathname)?.item;
 
   return (
-    <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 sticky top-0 h-screen overflow-y-auto no-export">
-      <div className="px-5 py-4 border-b border-stone-100 dark:border-stone-800">
+    <aside className="no-export sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-stone-200 bg-white md:flex md:w-24 lg:w-64 dark:border-stone-800 dark:bg-stone-900">
+      <div className="hidden h-16 items-center border-b border-stone-200 px-5 lg:flex dark:border-stone-800">
         <BrandLogo variant="dashboard" />
       </div>
-      <nav className="flex-1 px-3 py-4 space-y-5" aria-label={t("common.menu")}>
-        {NAV_SECTIONS.map((section) => {
-          const visible = section.items.filter((item) => isNavItemVisible(item, viewer));
-          if (visible.length === 0) return null;
-          return (
-            <div key={section.labelKey}>
-              <p className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">
+      <nav className="flex-1 overflow-y-auto px-2 py-3 lg:px-3" aria-label={t("common.menu")}>
+        {visibleSections(viewer).map((section, index) => (
+          <div
+            key={section.labelKey}
+            className={index > 0 ? "mt-2 border-t border-stone-100 pt-2 lg:mt-4 lg:border-0 lg:pt-0 dark:border-stone-800" : ""}
+          >
+            {index > 0 && (
+              <p className="hidden px-3 pb-1.5 text-xs font-semibold text-stone-500 lg:block dark:text-stone-400">
                 {t(section.labelKey)}
               </p>
-              <div className="space-y-0.5">
-                {visible.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors ${
-                        active
-                          ? "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
-                          : "text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-teal-700"
-                      }`}
-                    >
-                      <Icon weight="duotone" className={`size-4 shrink-0 ${active ? "text-teal-600" : "text-stone-400"}`} />
-                      <span className="truncate">{t(item.labelKey)}</span>
-                    </Link>
-                  );
-                })}
-              </div>
+            )}
+            <div className="space-y-0.5">
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const current = item === active;
+                return (
+                  <Link
+                    key={item.labelKey}
+                    href={visibleTabs(item, viewer)[0].href}
+                    aria-current={current ? "page" : undefined}
+                    className={`group flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors lg:min-h-10 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-left lg:text-sm ${
+                      current
+                        ? "bg-teal-600 text-white shadow-sm shadow-teal-900/20 dark:bg-teal-700"
+                        : "text-stone-600 hover:bg-teal-50 hover:text-teal-800 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-teal-200"
+                    }`}
+                  >
+                    <Icon
+                      weight={current ? "fill" : "duotone"}
+                      aria-hidden="true"
+                      className={`size-6 shrink-0 transition-transform group-hover:scale-110 lg:size-5 ${current ? "" : "text-teal-700 dark:text-teal-400"}`}
+                    />
+                    <span className="lg:truncate">{t(item.labelKey)}</span>
+                  </Link>
+                );
+              })}
             </div>
-          );
-        })}
+          </div>
+        ))}
       </nav>
     </aside>
   );

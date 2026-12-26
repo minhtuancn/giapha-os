@@ -148,7 +148,7 @@ export default function NotificationBell() {
                 <button
                   type="button"
                   onClick={() => void markAllRead()}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-600 dark:text-teal-300"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-600 dark:text-teal-300 dark:hover:text-teal-400"
                 >
                   <CheckCircle weight="duotone" className="size-3.5" /> {t("markAllRead")}
                 </button>

@@ -29,7 +29,7 @@ export default async function PublicFamilyTreePage({ params }: PageProps) {
       <header className="border-b border-stone-200 bg-white px-4 py-3 dark:border-stone-700 dark:bg-stone-800 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <Link href="/gia-pha-cong-khai" className="text-sm text-stone-500 hover:text-teal-700 dark:text-stone-400">
+            <Link href="/gia-pha-cong-khai" className="text-sm text-stone-500 hover:text-teal-700 dark:text-stone-400 dark:hover:text-teal-300">
               ← {t("back")}
             </Link>
             <h1 className="break-words font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
@@ -41,7 +41,7 @@ export default async function PublicFamilyTreePage({ params }: PageProps) {
           </div>
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center rounded-xl bg-amber-500 px-4 text-sm font-semibold text-white hover:bg-amber-600"
+            className="inline-flex min-h-11 items-center rounded-xl bg-amber-500 px-4 text-sm font-semibold text-stone-950 hover:bg-amber-600"
           >
             {t("createYours")}
           </Link>

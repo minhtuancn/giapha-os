@@ -33,7 +33,7 @@ export default function HeritageCalendar() {
             {today.goodActivities.length > 0 ? (
               today.goodActivities.map(a => <li key={a}>{a}</li>)
             ) : (
-              <li className="italic text-stone-500">{t("ordinary")}</li>
+              <li className="italic text-stone-500 dark:text-stone-400">{t("ordinary")}</li>
             )}
           </ul>
         </div>
@@ -43,7 +43,7 @@ export default function HeritageCalendar() {
             {today.badActivities.length > 0 ? (
               today.badActivities.map(a => <li key={a}>{a}</li>)
             ) : (
-              <li className="italic text-stone-500">{t("nothingToAvoid")}</li>
+              <li className="italic text-stone-500 dark:text-stone-400">{t("nothingToAvoid")}</li>
             )}
           </ul>
         </div>

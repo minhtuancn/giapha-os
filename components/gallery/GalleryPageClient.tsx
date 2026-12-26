@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import GalleryUpload, { AlbumOption } from '@/components/gallery/GalleryUpload'
 import GalleryGrid from '@/components/gallery/GalleryGrid'
 import { useTranslations } from 'next-intl'
@@ -20,12 +19,12 @@ interface GalleryPageClientProps {
 }
 
 export default function GalleryPageClient({ familyId }: GalleryPageClientProps) {
-  const router = useRouter()
   const t = useTranslations('gallery')
   const [albums, setAlbums] = useState<Album[]>([])
   const [newAlbumName, setNewAlbumName] = useState('')
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [galleryVersion, setGalleryVersion] = useState(0)
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
   const headers: Record<string, string> = {}
@@ -90,12 +89,20 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
 
   const albumOptions: AlbumOption[] = albums.map(a => ({ id: a.id, name: a.name }))
 
+  if (!familyId) {
+    return (
+      <main className="mx-auto flex min-h-64 max-w-6xl items-center px-4 py-6 sm:px-6" role="status">
+        <p className="text-sm text-stone-600 dark:text-stone-300">{t("familyRequired")}</p>
+      </main>
+    )
+  }
+
   return (
-    <div className="max-w-6xl mx-auto py-6 space-y-6">
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <div className="flex items-center gap-2">
-          <GalleryUpload familyId={familyId} albums={albumOptions} onUploaded={() => router.refresh()} />
+          <GalleryUpload familyId={familyId} albums={albumOptions} onUploaded={() => setGalleryVersion((version) => version + 1)} />
         </div>
       </div>
 
@@ -139,7 +146,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
         )}
       </div>
 
-      <GalleryGrid familyId={familyId} />
-    </div>
+      <GalleryGrid familyId={familyId} refreshKey={galleryVersion} />
+    </main>
   )
 }

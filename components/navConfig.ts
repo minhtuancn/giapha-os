@@ -58,23 +58,33 @@ export interface NavSection {
 
 export const NAV_SECTIONS: NavSection[] = [
   {
-    labelKey: "nav.genealogy",
+    labelKey: "nav.overview",
     items: [
       { labelKey: "nav.dashboard", href: "/dashboard", icon: Graph },
-      { labelKey: "nav.tree", href: "/dashboard/tree", icon: TreeStructure },
+      { labelKey: "nav.feed", href: "/dashboard/feed", icon: Newspaper },
+    ],
+  },
+  {
+    labelKey: "nav.genealogy",
+    items: [
       { labelKey: "nav.members", href: "/dashboard/members", icon: Users },
+      { labelKey: "nav.tree", href: "/dashboard/tree", icon: TreeStructure },
+      { labelKey: "nav.branches", href: "/dashboard/branches", icon: GitBranch },
+      { labelKey: "dashboardWorkflow.headerMenu.kinship", href: "/dashboard/kinship", icon: UsersThree },
       { labelKey: "nav.lineage", href: "/dashboard/lineage", icon: GitFork },
-      { labelKey: "nav.stats", href: "/dashboard/stats", icon: ChartBar },
       { labelKey: "nav.couples", href: "/dashboard/couples", icon: Heart },
+      { labelKey: "nav.stats", href: "/dashboard/stats", icon: ChartBar },
     ],
   },
   {
     labelKey: "nav.events",
     items: [
-      { labelKey: "nav.timeline", href: "/dashboard/timeline", icon: GitCommit },
       { labelKey: "nav.events", href: "/dashboard/events", icon: CalendarDots },
-      { labelKey: "nav.familyEvents", href: "/dashboard/family-events", icon: CalendarHeart },
       { labelKey: "dashboardWorkflow.headerMenu.calendar", href: "/dashboard/calendar", icon: CalendarBlank },
+      { labelKey: "nav.announcements", href: "/dashboard/announcements", icon: Megaphone },
+      { labelKey: "dashboardWorkflow.headerMenu.gallery", href: "/dashboard/gallery", icon: Images },
+      { labelKey: "nav.familyEvents", href: "/dashboard/family-events", icon: CalendarHeart },
+      { labelKey: "nav.timeline", href: "/dashboard/timeline", icon: GitCommit },
     ],
   },
   {
@@ -86,24 +96,20 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    labelKey: "nav.community",
+    items: [
+      { labelKey: "nav.groups", href: "/dashboard/groups", icon: Stack },
+      { labelKey: "nav.families", href: "/dashboard/families", icon: House },
+      { labelKey: "nav.invitations", href: "/dashboard/invitations", icon: EnvelopeSimple },
+    ],
+  },
+  {
     labelKey: "dashboardWorkflow.headerMenu.tools",
     items: [
       { labelKey: "dashboardWorkflow.headerMenu.astrology", href: "/dashboard/tuvi", icon: StarFour },
       { labelKey: "dashboardWorkflow.headerMenu.fengShui", href: "/dashboard/fengshui", icon: Compass },
-      { labelKey: "dashboardWorkflow.headerMenu.kinship", href: "/dashboard/kinship", icon: UsersThree },
       { labelKey: "nav.aiRelationship", href: "/dashboard/ai-relationship", icon: ChatCircleDots },
-    ],
-  },
-  {
-    labelKey: "nav.community",
-    items: [
-      { labelKey: "dashboardWorkflow.headerMenu.gallery", href: "/dashboard/gallery", icon: Images },
-      { labelKey: "nav.feed", href: "/dashboard/feed", icon: Newspaper },
-      { labelKey: "nav.groups", href: "/dashboard/groups", icon: Stack },
-      { labelKey: "nav.announcements", href: "/dashboard/announcements", icon: Megaphone },
-      { labelKey: "nav.branches", href: "/dashboard/branches", icon: GitBranch },
-      { labelKey: "nav.families", href: "/dashboard/families", icon: House },
-      { labelKey: "nav.invitations", href: "/dashboard/invitations", icon: EnvelopeSimple },
+      { labelKey: "nav.data", href: "/dashboard/data", icon: HardDrives, adminOnly: true },
     ],
   },
   {
@@ -113,7 +119,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { labelKey: "nav.history", href: "/dashboard/history", icon: ClockCounterClockwise, adminOnly: true },
       { labelKey: "nav.settings", href: "/dashboard/settings", icon: Gear, adminOnly: true },
       { labelKey: "nav.moderation", href: "/dashboard/moderation", icon: Flag, adminOnly: true },
-      { labelKey: "nav.data", href: "/dashboard/data", icon: HardDrives, adminOnly: true },
       { labelKey: "dashboardWorkflow.headerMenu.preferences", href: "/dashboard/preferences", icon: GearSix },
     ],
   },

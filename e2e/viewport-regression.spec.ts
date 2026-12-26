@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
 
 const VIEWPORTS = [
-  { width: 320, height: 568 },   // iPhone SE
-  { width: 375, height: 812 },   // iPhone X
+  { width: 360, height: 800 },   // compact Android
+  { width: 390, height: 844 },   // compact iPhone
   { width: 768, height: 1024 },  // iPad
-  { width: 1280, height: 800 },  // Desktop
+  { width: 1280, height: 800 },  // desktop
+  { width: 1440, height: 1000 }, // wide desktop
 ] as const;
 
 const PUBLIC_ROUTES = [

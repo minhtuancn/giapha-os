@@ -1,10 +1,9 @@
-import { getDb } from "@/lib/db"
-import GalleryPageClient from '@/components/gallery/GalleryPageClient'
+import { cookies } from "next/headers";
+import GalleryPageClient from "@/components/gallery/GalleryPageClient";
 
 export default async function GalleryPage() {
-  const db = getDb()
-  const { data: families } = await db.from('families').select('id').limit(1).execute()
-  const familyId = families?.[0]?.id || ''
+  const cookieStore = await cookies();
+  const familyId = cookieStore.get("current_family_id")?.value ?? "";
 
-  return <GalleryPageClient familyId={familyId} />
+  return <GalleryPageClient familyId={familyId} />;
 }

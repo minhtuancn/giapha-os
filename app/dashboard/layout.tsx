@@ -70,7 +70,7 @@ export default async function DashboardLayout({
 
   return (
     <UserProvider user={user} profile={profile}>
-      <div className="flex-1 flex flex-col bg-stone-50 dark:bg-stone-800 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+      <div className="flex min-h-0 flex-1 flex-col">
         <ImpersonationBanner />
         {children}
         <Footer

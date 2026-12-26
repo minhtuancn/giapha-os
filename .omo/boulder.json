@@ -1,14 +1,22 @@
 {
   "schema_version": 2,
-  "active_work_id": "ui-i18n-mobile-remediation",
+  "active_work_id": "giapha-family-scope-ux-completion",
   "works": {
     "ui-i18n-mobile-remediation": {
       "work_id": "ui-i18n-mobile-remediation",
       "active_plan": ".omo/plans/ui-i18n-mobile-remediation.md",
       "plan_name": "ui-i18n-mobile-remediation",
       "session_ids": ["codex:root"],
-      "status": "active",
+      "status": "complete",
       "worktree_path": null
+    },
+    "giapha-family-scope-ux-completion": {
+      "work_id": "giapha-family-scope-ux-completion",
+      "active_plan": ".omo/plans/giapha-family-scope-ux-completion.md",
+      "plan_name": "giapha-family-scope-ux-completion",
+      "session_ids": ["codex:root"],
+      "status": "active",
+      "worktree_path": "/home/dev/giapha-os/.claude/worktrees/codex-giapha-family-scope-ux"
     }
   }
 }

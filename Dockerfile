@@ -109,7 +109,16 @@ set -e
 
 echo "Running Prisma schema sync..."
 cd /app/apps/api
-HOME=/tmp prisma db push --accept-data-loss --skip-generate --schema=prisma/schema.prisma
+# Never drop columns or tables on a normal start: a schema change that would
+# lose data stops the container instead. After taking a backup, start once with
+# DB_PUSH_ACCEPT_DATA_LOSS=true to allow it.
+FLAGS=""
+if [ "$DB_PUSH_ACCEPT_DATA_LOSS" = "true" ]; then FLAGS="--accept-data-loss"; fi
+if ! HOME=/tmp prisma db push $FLAGS --skip-generate --schema=prisma/schema.prisma; then
+  echo "Schema sync failed; the application was not started. If the message above"
+  echo "warns about data loss, back up the database and see docs/OPERATIONS.md."
+  exit 1
+fi
 cd /app
 echo "Starting application..."
 exec node server.js
@@ -121,6 +130,6 @@ USER nextjs
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD curl -f http://localhost:3000/ || exit 1
+  CMD curl -fsS http://localhost:3000/api/health/live || exit 1
 
 CMD ["/app/startup.sh"]

@@ -10,17 +10,29 @@ import type {
   QueryResult,
   SingleResult,
 } from "./types";
+import {
+  coerceValue,
+  findField,
+  getModelMeta,
+  getModelMetaByType,
+  toDbRow,
+  toFieldName,
+  toPrismaData,
+  type ModelMeta,
+} from "./model-metadata";
+import { buildTenantWhere, findForeignParent, isTenantTable } from "./tenant-scope";
 
 /**
  * Maps DB table names (snake_case plural) to Prisma model accessor names
  * (camelCase, as they appear on the PrismaClient instance).
  */
-const TABLE_TO_MODEL: Record<string, string> = {
+export const TABLE_TO_MODEL: Record<string, string> = {
   accounts: "account",
   activity_feed: "activityFeed",
   ai_configs: "aiConfig",
   ai_usage_events: "aiUsageEvent",
   announcements: "announcement",
+  api_keys: "apiKey",
   audit_log: "auditLog",
   auth_sessions: "authSession",
   auth_users: "authUser",
@@ -73,11 +85,11 @@ const TABLE_TO_MODEL: Record<string, string> = {
   subscriptions: "subscription",
   sync_logs: "syncLog",
   system_settings: "systemSettings",
-  tuvi_charts: "tuviChart",
+  tuvi_charts: "tuViChart",
   user_preferences: "userPreferences",
   user_favorites: "userFavorite",
   wards: "ward",
-  webauthn_credentials: "webauthnCredential",
+  webauthn_credentials: "webAuthnCredential",
   webhook_deliveries: "webhookDelivery",
   webhooks: "webhook",
 };
@@ -94,8 +106,26 @@ function getModel(client: any, table: string): any {
   return model;
 }
 
+function metaFor(table: string): ModelMeta | undefined {
+  return getModelMeta(TABLE_TO_MODEL[table]);
+}
+
+/**
+ * Callers often ignore the returned `error`, which used to hide broken
+ * queries completely. Always leave a trace in the server log.
+ */
+function reportError(table: string, operation: string, e: any): string {
+  // Prisma prints the whole query first; the reason is on the last line.
+  const message = String(e?.message ?? e).trim().split("\n").pop() ?? "Unknown error";
+  // P2002/P2025 (duplicate / not found) are normal control flow for callers.
+  if (process.env.NODE_ENV !== "test" && e?.code !== "P2002" && e?.code !== "P2025") {
+    console.error(`[db] ${operation} ${table} failed: ${message}`);
+  }
+  return message;
+}
+
 // ---------------------------------------------------------------------------
-// Helpers to convert legacy filter strings into Prisma where clauses
+// Filters
 // ---------------------------------------------------------------------------
 
 /**
@@ -106,279 +136,346 @@ function stripWildcards(pattern: string): string {
   return pattern.replace(/^%|%$/g, "");
 }
 
-/**
- * Parse a legacy `.or()` filter string into a Prisma `OR` array.
- *
- * Example input: "person_a.eq.abc,person_b.eq.abc"
- * Output:        [{ person_a: "abc" }, { person_b: "abc" }]
- *
- * Supported operators: eq, neq, gt, gte, lt, lte, like, ilike, is, in
- */
-
-/**
- * Convert known snake_case DB columns to their camelCase Prisma field name.
- * Only columns that Prisma maps via @map (timestamps, *_id FK columns) need
- * this; ordinary snake_case fields like Person.full_name keep their name.
- */
-// Ordinary snake_case fields that keep their name in Prisma (no @map):
-// e.g. Person.full_name, birth_year, avatar_url... These must NOT be converted.
-const PLAIN_FIELDS = new Set([
-  'full_name', 'birth_year', 'birth_month', 'birth_day', 'death_year',
-  'death_month', 'death_day', 'lunar_birth_year', 'lunar_birth_month',
-  'lunar_birth_day', 'lunar_death_year', 'lunar_death_month',
-  'lunar_death_day', 'lunar_birth_is_leap_month', 'lunar_death_is_leap_month',
-  'is_in_law', 'is_deceased', 'is_public', 'is_prepared', 'is_pinned',
-  'is_active', 'is_primary', 'place_of_birth', 'current_residence',
-  'avatar_url', 'panorama_url', 'other_names', 'birth_name', 'common_name',
-  'saint_name', 'religious_title', 'civil_title', 'career_description',
-  'occupation_detail', 'education_level', 'school_name', 'last_words',
-  'social_links', 'person_id', 'branch_id', 'root_person_id',
-  'caretaker_person_id', 'branch_head_person_id', 'cemetery_name',
-  'cemetery_address', 'cause_of_death', 'epitaph', 'headstone_text',
-  'grave_size', 'grave_shape', 'storage_path', 'mime_type', 'file_size',
-  'event_date', 'event_lunar_day', 'event_lunar_month', 'event_lunar_year',
-  'event_lunar_is_leap', 'conducted_by', 'notes', 'gps_lat', 'gps_lng',
-  'marriage_start_year', 'marriage_end_year', 'marriage_order',
-  'birth_order', 'display_order', 'sort_order', 'setting_key', 'setting_value',
-  'member_id', 'grave_id', 'photo_id', 'family_id', 'user_id', 'author_id',
-  'group_id', 'name', 'description', 'content', 'role', 'created_by',
-  'created_at', 'updated_at', 'sent_at', 'scheduled_date', 'deleted_at',
-]);
-function toCamelField(column: string): string {
-  if (!column.includes('_')) return column;
-  // Keep known plain snake_case fields as-is (they are NOT @map'd in Prisma)
-  if (PLAIN_FIELDS.has(column)) return column;
-  // Everything else (created_at, updated_at, *_id FKs that ARE @map'd) → camelCase
-  return column.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+function buildCondition(operator: string, value: any): any {
+  switch (operator) {
+    case "neq":
+      return { not: value };
+    case "gt":
+    case "gte":
+    case "lt":
+    case "lte":
+    case "in":
+      return { [operator]: value };
+    case "like":
+      return { contains: stripWildcards(value) };
+    case "ilike":
+      return { contains: stripWildcards(value), mode: "insensitive" };
+    case "eq":
+    case "is":
+    default:
+      return value;
+  }
 }
 
-function parseOrFilter(filterString: string): Record<string, any>[] {
-  // Split on commas that separate conditions (column.op.value)
-  // We need to be careful with values that might contain commas (e.g., in() lists)
-  const parts = filterString.split(",");
-  const merged: string[] = [];
+function isConditionObject(value: any): value is Record<string, any> {
+  return value !== null && typeof value === "object" && !Array.isArray(value) && !(value instanceof Date);
+}
 
-  for (const part of parts) {
-    // Check if this looks like a new condition (has column.operator pattern at start)
+/** Accumulates filters; several operators on one column are combined, not overwritten. */
+class WhereState {
+  readonly columns: Record<string, any> = {};
+  readonly and: Record<string, any>[] = [];
+  readonly or: Record<string, any>[][] = [];
+  readonly not: Record<string, any>[] = [];
+
+  constructor(private readonly meta: ModelMeta | undefined) {}
+
+  condition(column: string, operator: string, value: any): Record<string, any> {
+    const field = findField(this.meta, column);
+    return { [field?.name ?? column]: buildCondition(operator, coerceValue(field, value)) };
+  }
+
+  add(column: string, operator: string, value: any): void {
+    const [[name, next]] = Object.entries(this.condition(column, operator, value));
+    if (!(name in this.columns)) {
+      this.columns[name] = next;
+      return;
+    }
+    const current = this.columns[name];
+    const disjoint =
+      isConditionObject(current) &&
+      isConditionObject(next) &&
+      Object.keys(next).every((key) => !(key in current));
+    if (disjoint) this.columns[name] = { ...current, ...next };
+    else this.and.push({ [name]: next });
+  }
+
+  build(tenantWhere?: Record<string, any>): Record<string, any> {
+    const where: Record<string, any> = { ...this.columns };
+    const and = [...this.and];
+    if (this.or.length === 1) where.OR = this.or[0];
+    else for (const group of this.or) and.push({ OR: group });
+    if (this.not.length > 0) where.NOT = this.not.length === 1 ? this.not[0] : this.not;
+    // Kept apart from caller filters so .eq("family_id", x) can never widen it.
+    if (tenantWhere) and.push(tenantWhere);
+    if (and.length > 0) where.AND = and;
+    return where;
+  }
+}
+
+/**
+ * Parse a legacy `.or()` filter string into conditions.
+ * "person_a.eq.abc,person_b.eq.abc" → [{ person_a: "abc" }, { person_b: "abc" }]
+ */
+function parseOrFilter(state: WhereState, filterString: string): Record<string, any>[] {
+  const merged: string[] = [];
+  for (const part of filterString.split(",")) {
     if (/^[a-zA-Z_][a-zA-Z0-9_]*\.(eq|neq|gt|gte|lt|lte|like|ilike|is|in)\./.test(part)) {
       merged.push(part);
     } else if (merged.length > 0) {
-      // Continuation of previous value (e.g., in list)
+      // Continuation of the previous value (e.g. an in-list)
       merged[merged.length - 1] += "," + part;
     }
   }
-
-  const conditions: Record<string, any>[] = [];
-  for (const segment of merged) {
-    const dotIdx = segment.indexOf(".");
-    const column = segment.substring(0, dotIdx);
-    const rest = segment.substring(dotIdx + 1);
-    const opIdx = rest.indexOf(".");
-    const operator = rest.substring(0, opIdx);
-    const rawValue = rest.substring(opIdx + 1);
-
-    conditions.push(buildPrismaCondition(column, operator, rawValue));
-  }
-
-  return conditions;
+  return merged.map((segment) => {
+    const [, column, operator, raw] = /^([^.]+)\.([^.]+)\.([\s\S]*)$/.exec(segment) as RegExpExecArray;
+    let value: any = raw;
+    if (operator === "is") value = raw === "null" ? null : raw === "true";
+    if (operator === "in") value = raw.replace(/^\(|\)$/g, "").split(",");
+    return state.condition(column, operator, value);
+  });
 }
 
-function buildPrismaCondition(column: string, operator: string, rawValue: string): Record<string, any> {
-  switch (operator) {
-    case "eq":
-      return { [column]: rawValue };
-    case "neq":
-      return { [column]: { not: rawValue } };
-    case "gt":
-      return { [column]: { gt: rawValue } };
-    case "gte":
-      return { [column]: { gte: rawValue } };
-    case "lt":
-      return { [column]: { lt: rawValue } };
-    case "lte":
-      return { [column]: { lte: rawValue } };
-    case "like":
-      return { [column]: { contains: stripWildcards(rawValue) } };
-    case "ilike":
-      return { [column]: { contains: stripWildcards(rawValue), mode: "insensitive" } };
-    case "is": {
-      const val = rawValue === "null" ? null : rawValue === "true";
-      return { [column]: val };
+// ---------------------------------------------------------------------------
+// Select columns, including PostgREST-style embeds: alias:table!hint(columns)
+// ---------------------------------------------------------------------------
+
+interface Embed {
+  output: string;
+  relation?: string;
+  /** Embedded table; joined through `<alias>_id` when Prisma has no relation. */
+  target: string;
+  countOnly: boolean;
+  parsed?: ParsedSelect;
+}
+
+interface ParsedSelect {
+  /** Prisma select/include arguments for this level. */
+  args: { select?: Record<string, any>; include?: Record<string, any> };
+  meta?: ModelMeta;
+  embeds: Embed[];
+}
+
+function splitTopLevel(columns: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of columns) {
+    if (char === "(") depth++;
+    if (char === ")") depth--;
+    if (char === "," && depth === 0) {
+      parts.push(current.trim());
+      current = "";
+    } else {
+      current += char;
     }
-    case "in": {
-      // value looks like "(a,b,c)"
-      const inner = rawValue.replace(/^\(|\)$/g, "");
-      return { [column]: { in: inner.split(",") } };
+  }
+  parts.push(current.trim());
+  return parts.filter(Boolean);
+}
+
+function parseSelect(meta: ModelMeta | undefined, columns?: string): ParsedSelect {
+  const fields: Record<string, any> = {};
+  const relations: Record<string, any> = {};
+  const embeds: Embed[] = [];
+  let all = !columns;
+
+  for (const part of splitTopLevel(columns ?? "")) {
+    if (part === "*") {
+      all = true;
+      continue;
     }
-    default:
-      return { [column]: rawValue };
+    const embed = /^(?:(\w+)\s*:\s*)?(\w+)(?:!(\w+))?(?:!\w+)?\s*\(([\s\S]*)\)$/.exec(part);
+    if (!embed) {
+      const column = part.split(":").pop()!.trim();
+      fields[toFieldName(meta, column)] = true;
+      continue;
+    }
+    const [, alias, target, hint, inner] = embed;
+    const targetMeta = metaFor(target);
+    const candidates = (meta?.fields ?? []).filter(
+      (field) => field.kind === "object" && field.type === targetMeta?.name,
+    );
+    const relation =
+      candidates.find((field) => field.relationName === hint) ??
+      candidates.find((field) => field.name === alias || field.name === target) ??
+      (candidates.length === 1 ? candidates[0] : undefined);
+    const countOnly = inner.trim() === "count";
+    const parsed = countOnly ? undefined : parseSelect(getModelMetaByType(relation?.type ?? "") ?? targetMeta, inner);
+    embeds.push({ output: alias ?? target, relation: relation?.name, target, countOnly, parsed });
+    if (relation) {
+      if (countOnly) relations._count = { select: { ...relations._count?.select, [relation.name]: true } };
+      else relations[relation.name] = Object.keys(parsed!.args).length > 0 ? parsed!.args : true;
+    }
   }
+
+  const hasRelations = Object.keys(relations).length > 0;
+  let args: ParsedSelect["args"] = {};
+  if (all) args = hasRelations ? { include: relations } : {};
+  else if (hasRelations || Object.keys(fields).length > 0) args = { select: { ...fields, ...relations } };
+  return { args, meta, embeds };
+}
+
+function shapeRow(parsed: ParsedSelect, row: any): any {
+  if (row === null || row === undefined) return row;
+  const result = toDbRow(parsed.meta, row);
+  if (parsed.embeds.length === 0) return result;
+  const shaped: Record<string, any> = { ...result };
+  for (const embed of parsed.embeds) {
+    if (!embed.relation) {
+      shaped[embed.output] = embed.countOnly ? [{ count: 0 }] : null;
+    } else if (embed.countOnly) {
+      shaped[embed.output] = [{ count: row._count?.[embed.relation] ?? 0 }];
+    } else {
+      const value = row[embed.relation];
+      if (embed.output !== embed.relation) delete shaped[embed.relation];
+      shaped[embed.output] = Array.isArray(value)
+        ? value.map((item) => shapeRow(embed.parsed!, item))
+        : shapeRow(embed.parsed!, value ?? null);
+    }
+  }
+  delete shaped._count;
+  return shaped;
+}
+
+/**
+ * Fills embeds that have no Prisma relation (posts, groups and their members),
+ * joining on the naming convention: `author:profiles(...)` uses `author_id`,
+ * `member_count:group_members(count)` uses `group_id` of the counted table.
+ */
+async function fillLooseEmbeds(
+  client: any,
+  table: string,
+  parsed: ParsedSelect,
+  rows: any[],
+  scope: string[] | undefined,
+): Promise<any[]> {
+  for (const embed of parsed.embeds) {
+    if (embed.relation || rows.length === 0) continue;
+    const model = getModel(client, embed.target);
+    const tenant = scope ? buildTenantWhere(embed.target, scope) : undefined;
+    const inScope = (where: Record<string, any>) => (tenant ? { ...where, AND: [tenant] } : where);
+
+    if (embed.countOnly) {
+      const key = toFieldName(metaFor(embed.target), `${table.replace(/s$/, "")}_id`);
+      const groups = await model.groupBy({
+        by: [key],
+        where: inScope({ [key]: { in: rows.map((row) => row.id) } }),
+        _count: true,
+      });
+      const counts = new Map(groups.map((group: any) => [group[key], group._count]));
+      for (const row of rows) row[embed.output] = [{ count: counts.get(row.id) ?? 0 }];
+      continue;
+    }
+
+    const key = `${embed.output}_id`;
+    const ids = [...new Set(rows.map((row) => row[key]).filter(Boolean))];
+    if (ids.length === 0) continue;
+    const args = embed.parsed!.args.select
+      ? { select: { ...embed.parsed!.args.select, id: true } }
+      : embed.parsed!.args;
+    const found = await model.findMany({ where: inScope({ id: { in: ids } }), ...args });
+    const byId = new Map(found.map((item: any) => [item.id, shapeRow(embed.parsed!, item)]));
+    for (const row of rows) row[embed.output] = byId.get(row[key]) ?? null;
+  }
+  return rows;
 }
 
 // ---------------------------------------------------------------------------
-// Parse select columns — returns Prisma `select` object or undefined for "*"
+// Query builder
 // ---------------------------------------------------------------------------
 
-function parseSelect(columns: string): Record<string, true> | undefined {
-  if (!columns) return undefined;
-  const result: Record<string, true> = {};
-  for (const col of columns.split(",")) {
-    const trimmed = col.trim();
-    if (!trimmed) continue;
-    // A bare "*" (optionally followed by PostgREST-style relation includes
-    // like "author:profiles(...)") means "select all base columns". Prisma
-    // has no literal "*" field, so fall back to selecting everything.
-    // Relation includes are not supported by this adapter.
-    if (trimmed === "*") return undefined;
-    result[trimmed] = true;
-  }
-  return Object.keys(result).length ? result : undefined;
-}
+function createQueryBuilder(client: any, table: string, scope?: string[]): QueryBuilder {
+  const tenantWhere = scope ? buildTenantWhere(table, scope) : undefined;
+  const meta = metaFor(table);
+  const filters = new WhereState(meta);
+  let parsed = parseSelect(meta);
+  const orderBy: Record<string, string>[] = [];
+  let take: number | undefined;
+  let skip: number | undefined;
+  let countRows = false;
+  let headOnly = false;
 
-// ---------------------------------------------------------------------------
-// PrismaQueryBuilder
-// ---------------------------------------------------------------------------
-
-function createQueryBuilder(client: any, table: string): QueryBuilder {
-  const state = {
-    table,
-    selectColumns: undefined as Record<string, true> | undefined,
-    where: {} as Record<string, any>,
-    orConditions: [] as Record<string, any>[],
-    notConditions: [] as Record<string, any>[],
-    orderBy: undefined as Record<string, string> | undefined,
-    limitCount: undefined as number | undefined,
-    offsetCount: undefined as number | undefined,
-    countMode: undefined as string | undefined,
-    headMode: false,
+  const add = (operator: string) => (column: string, value: any) => {
+    filters.add(column, operator, value);
+    return builder;
   };
+
+  const orderArg = () => (orderBy.length === 1 ? orderBy[0] : orderBy);
+
+  async function findOne(): Promise<any> {
+    const args: any = { where: filters.build(tenantWhere), ...parsed.args };
+    if (orderBy.length > 0) args.orderBy = orderArg();
+    if (skip !== undefined) args.skip = skip;
+    const row = await getModel(client, table).findFirst(args);
+    if (!row) return null;
+    const [shaped] = await fillLooseEmbeds(client, table, parsed, [shapeRow(parsed, row)], scope);
+    return shaped;
+  }
 
   const builder: QueryBuilder = {
-    select(columns: string, options?: { count?: string; head?: boolean }) {
-      state.selectColumns = parseSelect(columns);
-      if (options?.count) state.countMode = options.count;
-      if (options?.head) state.headMode = true;
+    select(columns, options) {
+      parsed = parseSelect(meta, columns);
+      countRows = Boolean(options?.count);
+      headOnly = Boolean(options?.head);
       return builder;
     },
-    eq(column: string, value: any) {
-      state.where[column] = value;
-      return builder;
-    },
-    neq(column: string, value: any) {
-      state.where[column] = { not: value };
-      return builder;
-    },
-    gt(column: string, value: any) {
-      state.where[column] = { gt: value };
-      return builder;
-    },
-    gte(column: string, value: any) {
-      state.where[column] = { gte: value };
-      return builder;
-    },
-    lt(column: string, value: any) {
-      state.where[column] = { lt: value };
-      return builder;
-    },
-    lte(column: string, value: any) {
-      state.where[column] = { lte: value };
-      return builder;
-    },
-    like(column: string, pattern: string) {
-      state.where[column] = { contains: stripWildcards(pattern) };
-      return builder;
-    },
-    ilike(column: string, pattern: string) {
-      state.where[column] = { contains: stripWildcards(pattern), mode: "insensitive" };
-      return builder;
-    },
-    in(column: string, values: any[]) {
-      state.where[column] = { in: values };
-      return builder;
-    },
-    is(column: string, value: null | boolean) {
-      state.where[column] = value;
-      return builder;
-    },
-    not(column: string, operator: string, value: any) {
+    eq: add("eq"),
+    neq: add("neq"),
+    gt: add("gt"),
+    gte: add("gte"),
+    lt: add("lt"),
+    lte: add("lte"),
+    like: add("like"),
+    ilike: add("ilike"),
+    in: add("in"),
+    is: add("is"),
+    not(column, operator, value) {
       // .not("id", "in", ["a","b"]) → NOT: { id: { in: [...] } }
-      let condition: Record<string, any>;
-      if (operator === "in") {
-        condition = { [column]: { in: value } };
-      } else if (operator === "eq") {
-        condition = { [column]: value };
-      } else {
-        condition = { [column]: { [operator]: value } };
-      }
-      state.notConditions.push(condition);
+      filters.not.push(filters.condition(column, operator, value));
       return builder;
     },
-    or(filters: string) {
-      state.orConditions = parseOrFilter(filters);
+    or(filterString) {
+      filters.or.push(parseOrFilter(filters, filterString));
       return builder;
     },
-    order(column: string, options?: { ascending?: boolean; nullsFirst?: boolean }) {
-      const direction = options?.ascending === false ? "desc" : "asc";
-      state.orderBy = { [toCamelField(column)]: direction };
+    order(column, options) {
+      orderBy.push({ [toFieldName(meta, column)]: options?.ascending === false ? "desc" : "asc" });
       return builder;
     },
-    limit(count: number) {
-      state.limitCount = count;
+    limit(count) {
+      take = count;
       return builder;
     },
-    range(from: number, to: number) {
-      state.offsetCount = from;
-      state.limitCount = to - from + 1;
+    range(from, to) {
+      skip = from;
+      take = to - from + 1;
       return builder;
     },
     async single(): Promise<SingleResult> {
       try {
-        const model = getModel(client, state.table);
-        const where = buildFinalWhere(state);
-        const args: any = { where };
-        if (state.selectColumns) args.select = state.selectColumns;
-        const data = await model.findFirst(args);
-        if (!data) return { data: null, error: "No rows found" };
-        return { data, error: undefined };
+        const data = await findOne();
+        return data ? { data, error: undefined } : { data: null, error: "No rows found" };
       } catch (e: any) {
-        return { data: null, error: e.message };
+        return { data: null, error: reportError(table, "select", e) };
       }
     },
     async maybeSingle(): Promise<SingleResult> {
       try {
-        const model = getModel(client, state.table);
-        const where = buildFinalWhere(state);
-        const args: any = { where };
-        if (state.selectColumns) args.select = state.selectColumns;
-        const data = await model.findFirst(args);
-        return { data: data ?? null, error: undefined };
+        return { data: await findOne(), error: undefined };
       } catch (e: any) {
-        return { data: null, error: e.message };
+        return { data: null, error: reportError(table, "select", e) };
       }
     },
     async execute(): Promise<QueryResult> {
       try {
-        const model = getModel(client, state.table);
-        const where = buildFinalWhere(state);
-        const args: any = { where };
-        if (state.selectColumns) args.select = state.selectColumns;
-        if (state.orderBy) args.orderBy = state.orderBy;
-        if (state.limitCount !== undefined) args.take = state.limitCount;
-        if (state.offsetCount !== undefined) args.skip = state.offsetCount;
-
-        if (state.headMode && state.countMode) {
-          const count = await model.count({ where });
-          return { data: [], count, error: undefined };
+        const model = getModel(client, table);
+        const where = filters.build(tenantWhere);
+        if (headOnly && countRows) {
+          return { data: [], count: await model.count({ where }), error: undefined };
         }
-
-        const data = await model.findMany(args);
-        let count: number | undefined;
-        if (state.countMode) {
-          count = await model.count({ where });
-        }
+        const args: any = { where, ...parsed.args };
+        if (orderBy.length > 0) args.orderBy = orderArg();
+        if (take !== undefined) args.take = take;
+        if (skip !== undefined) args.skip = skip;
+        const rows = await model.findMany(args);
+        const count = countRows ? await model.count({ where }) : undefined;
+        const data = rows
+          ? await fillLooseEmbeds(client, table, parsed, rows.map((row: any) => shapeRow(parsed, row)), scope)
+          : rows;
         return { data, error: undefined, count };
       } catch (e: any) {
-        return { data: [], error: e.message };
+        return { data: [], error: reportError(table, "select", e) };
       }
     },
   };
@@ -386,105 +483,95 @@ function createQueryBuilder(client: any, table: string): QueryBuilder {
   return builder;
 }
 
-function buildFinalWhere(state: {
-  where: Record<string, any>;
-  orConditions: Record<string, any>[];
-  notConditions: Record<string, any>[];
-}): Record<string, any> {
-  const where: Record<string, any> = { ...state.where };
+// ---------------------------------------------------------------------------
+// Insert / upsert builder
+// ---------------------------------------------------------------------------
 
-  if (state.orConditions.length > 0) {
-    where.OR = state.orConditions;
+/** Whether Prisma can address one row by these fields. Assumed so without metadata. */
+function isUniqueKey(meta: ModelMeta | undefined, fields: string[]): boolean {
+  if (!meta) return true;
+  if (fields.length === 1) {
+    const field = meta.fields.find(({ name }) => name === fields[0]);
+    if (field?.isId || field?.isUnique) return true;
   }
-  if (state.notConditions.length > 0) {
-    where.NOT = state.notConditions.length === 1 ? state.notConditions[0] : state.notConditions;
-  }
-  return where;
+  return [meta.primaryKey?.fields ?? [], ...(meta.uniqueFields ?? [])].some(
+    (unique) => unique.length === fields.length && unique.every((name, i) => name === fields[i]),
+  );
 }
 
-// ---------------------------------------------------------------------------
-// PrismaInsertBuilder
-// ---------------------------------------------------------------------------
+function createInsertBuilder(
+  client: any,
+  table: string,
+  data: Record<string, any> | Record<string, any>[],
+  scope: string[] | undefined,
+  upsertOn?: string[],
+): InsertBuilder {
+  const meta = metaFor(table);
+  let parsed = parseSelect(meta);
+  const input = Array.isArray(data) ? data : [data];
 
-function createInsertBuilder(client: any, table: string, data: Record<string, any> | Record<string, any>[], isUpsert = false, onConflict?: string): InsertBuilder {
-  let selectColumns: Record<string, true> | undefined;
+  /** Default the family, then refuse rows that belong to, or point at, another family. */
+  async function prepare(rows: Record<string, any>[]): Promise<Record<string, any>[]> {
+    if (!scope) return rows.map((row) => toPrismaData(meta, row));
+    const scoped = rows.map((row) => {
+      if (!isTenantTable(table)) return row;
+      const familyId = row.family_id || (scope.length === 1 ? scope[0] : undefined);
+      if (!familyId || !scope.includes(familyId)) {
+        throw new Error("Tenant scope violation: a family you belong to is required");
+      }
+      return { ...row, family_id: familyId };
+    });
+    const foreign = await findForeignParent(table, scoped, scope, (t) => getModel(client, t));
+    if (foreign) throw new Error(`Tenant scope violation: ${foreign} belongs to another family`);
+    return scoped.map((row) => toPrismaData(meta, row));
+  }
+
+  function write(record: Record<string, any>): Promise<any> {
+    const model = getModel(client, table);
+    if (!upsertOn) return model.create({ data: record, ...parsed.args });
+    const fields = upsertOn.map((column) => toFieldName(meta, column));
+    const key = Object.fromEntries(fields.map((field) => [field, record[field]]));
+    // Prisma names a compound unique after its fields: { a_b: { a, b } }
+    const where = fields.length === 1 ? key : { [fields.join("_")]: key };
+    const tenant = scope ? buildTenantWhere(table, scope) : undefined;
+    if (!isUniqueKey(meta, fields)) {
+      // No unique index to upsert on, so look the row up first.
+      return model
+        .findFirst({ where: { ...key, ...(tenant ? { AND: [tenant] } : {}) }, select: { id: true } })
+        .then((existing: { id: string } | null) =>
+          existing
+            ? model.update({ where: { id: existing.id }, data: record, ...parsed.args })
+            : model.create({ data: record, ...parsed.args }),
+        );
+    }
+    return model.upsert({
+      where: tenant ? { ...where, AND: [tenant] } : where,
+      create: record,
+      update: record,
+      ...parsed.args,
+    });
+  }
 
   const builder: InsertBuilder = {
-    select(columns?: string) {
-      selectColumns = columns ? parseSelect(columns) : undefined;
+    select(columns) {
+      parsed = parseSelect(meta, columns);
       return builder;
     },
     async single(): Promise<SingleResult> {
       try {
-        const model = getModel(client, table);
-        const record = Array.isArray(data) ? data[0] : data;
-
-        let result: any;
-        if (isUpsert) {
-          const conflictFields = onConflict ? onConflict.split(",").map((s) => s.trim()) : ["id"];
-          const whereKey = conflictFields.length === 1
-            ? { [conflictFields[0]]: record[conflictFields[0]] }
-            : Object.fromEntries(conflictFields.map((f) => [f, record[f]]));
-          result = await model.upsert({
-            where: whereKey,
-            create: record,
-            update: record,
-            ...(selectColumns ? { select: selectColumns } : {}),
-          });
-        } else {
-          result = await model.create({
-            data: record,
-            ...(selectColumns ? { select: selectColumns } : {}),
-          });
-        }
-        return { data: result, error: undefined };
+        const [record] = await prepare(input.slice(0, 1));
+        return { data: shapeRow(parsed, await write(record)), error: undefined };
       } catch (e: any) {
-        return { data: null, error: e.message };
+        return { data: null, error: reportError(table, "insert", e) };
       }
     },
     async execute(): Promise<QueryResult> {
       try {
-        const model = getModel(client, table);
-        if (isUpsert) {
-          // Upsert each record individually (Prisma has no bulk upsert)
-          const records = Array.isArray(data) ? data : [data];
-          const conflictFields = onConflict ? onConflict.split(",").map((s) => s.trim()) : ["id"];
-          const results = await Promise.all(
-            records.map((record) => {
-              const whereKey = conflictFields.length === 1
-                ? { [conflictFields[0]]: record[conflictFields[0]] }
-                : Object.fromEntries(conflictFields.map((f) => [f, record[f]]));
-              return model.upsert({
-                where: whereKey,
-                create: record,
-                update: record,
-                ...(selectColumns ? { select: selectColumns } : {}),
-              });
-            })
-          );
-          return { data: results, error: undefined };
-        }
-
-        if (Array.isArray(data)) {
-          // Prisma createMany doesn't return records, so use individual creates
-          const results = await Promise.all(
-            data.map((record) =>
-              model.create({
-                data: record,
-                ...(selectColumns ? { select: selectColumns } : {}),
-              })
-            )
-          );
-          return { data: results, error: undefined };
-        }
-
-        const result = await model.create({
-          data,
-          ...(selectColumns ? { select: selectColumns } : {}),
-        });
-        return { data: [result], error: undefined };
+        // createMany does not return rows, so write records individually.
+        const results = await Promise.all((await prepare(input)).map(write));
+        return { data: results.map((row) => shapeRow(parsed, row)), error: undefined };
       } catch (e: any) {
-        return { data: [], error: e.message };
+        return { data: [], error: reportError(table, "insert", e) };
       }
     },
   };
@@ -493,97 +580,8 @@ function createInsertBuilder(client: any, table: string, data: Record<string, an
 }
 
 // ---------------------------------------------------------------------------
-// PrismaUpdateBuilder
+// Update / delete builders
 // ---------------------------------------------------------------------------
-
-function createUpdateBuilder(client: any, table: string, data: Record<string, any>): UpdateBuilder {
-  const where: Record<string, any> = {};
-  let selectColumns: Record<string, true> | undefined;
-
-  const builder: UpdateBuilder = {
-    eq(column: string, value: any) {
-      where[column] = value;
-      return builder;
-    },
-    neq(column: string, value: any) {
-      where[column] = { not: value };
-      return builder;
-    },
-    in(column: string, values: any[]) {
-      where[column] = { in: values };
-      return builder;
-    },
-    gt(column: string, value: any) {
-      where[column] = { gt: value };
-      return builder;
-    },
-    gte(column: string, value: any) {
-      where[column] = { gte: value };
-      return builder;
-    },
-    lt(column: string, value: any) {
-      where[column] = { lt: value };
-      return builder;
-    },
-    lte(column: string, value: any) {
-      where[column] = { lte: value };
-      return builder;
-    },
-    select(columns?: string) {
-      selectColumns = columns ? parseSelect(columns) : undefined;
-      return builder;
-    },
-    async single(): Promise<SingleResult> {
-      try {
-        const model = getModel(client, table);
-        const result = await model.update({
-          where,
-          data,
-          ...(selectColumns ? { select: selectColumns } : {}),
-        });
-        return { data: result, error: undefined };
-      } catch (e: any) {
-        return { data: null, error: e.message };
-      }
-    },
-    async maybeSingle(): Promise<SingleResult> {
-      try {
-        const model = getModel(client, table);
-        const result = await model.update({
-          where,
-          data,
-          ...(selectColumns ? { select: selectColumns } : {}),
-        });
-        return { data: result ?? null, error: undefined };
-      } catch (e: any) {
-        return { data: null, error: e.message };
-      }
-    },
-    async execute(): Promise<QueryResult> {
-      try {
-        const model = getModel(client, table);
-        if (hasUniqueSelector(table, where) && !hasNestedCondition(Object.values(where)[0])) {
-          const result = await model.update({
-            where,
-            data,
-            ...(selectColumns ? { select: selectColumns } : {}),
-          });
-          return { data: [result], error: undefined };
-        }
-        const { count } = await model.updateMany({ where, data });
-        return { data: [], error: undefined, count };
-      } catch (e: any) {
-        return { data: [], error: e.message };
-      }
-    },
-  };
-
-  return builder;
-}
-
-function hasNestedCondition(value: any): boolean {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
 
 const UNIQUE_FILTER_FIELDS: Record<string, Set<string>> = {
   profiles: new Set(["id"]),
@@ -594,49 +592,116 @@ const UNIQUE_FILTER_FIELDS: Record<string, Set<string>> = {
   password_reset_tokens: new Set(["id", "token_hash"]),
 };
 
-function hasUniqueSelector(table: string, where: Record<string, any>): boolean {
-  const keys = Object.keys(where);
-  // Nested conditions (e.g. id: { in: [...] }) never select a single row.
-  if (keys.length === 0 || Object.values(where).some(hasNestedCondition)) return false;
-  // The where may carry extra scalar filters (e.g. tenant family_id) alongside
-  // a unique key — Prisma accepts those on update/delete as long as a unique
-  // field is present.
-  return keys.includes("id") || keys.some((k) => UNIQUE_FILTER_FIELDS[table]?.has(k) === true);
+/** True when a unique column is matched by a plain value, i.e. at most one row. */
+function hasUniqueSelector(table: string, columns: Record<string, any>): boolean {
+  if (Object.values(columns).some(isConditionObject)) return false;
+  return Object.keys(columns).some(
+    (key) => key === "id" || UNIQUE_FILTER_FIELDS[table]?.has(key) === true,
+  );
 }
 
-// ---------------------------------------------------------------------------
-// PrismaDeleteBuilder
-// ---------------------------------------------------------------------------
+function createUpdateBuilder(
+  client: any,
+  table: string,
+  data: Record<string, any>,
+  scope: string[] | undefined,
+): UpdateBuilder {
+  const meta = metaFor(table);
+  const filters = new WhereState(meta);
+  const tenantWhere = scope ? buildTenantWhere(table, scope) : undefined;
+  let parsed = parseSelect(meta);
 
-function createDeleteBuilder(client: any, table: string): DeleteBuilder {
-  const where: Record<string, any> = {};
+  const add = (operator: string) => (column: string, value: any) => {
+    filters.add(column, operator, value);
+    return builder;
+  };
+
+  async function prepare(): Promise<Record<string, any>> {
+    if (scope) {
+      if (isTenantTable(table) && data.family_id !== undefined && !scope.includes(data.family_id)) {
+        throw new Error("Tenant scope violation: cannot move a record to another family");
+      }
+      const foreign = await findForeignParent(table, [data], scope, (t) => getModel(client, t));
+      if (foreign) throw new Error(`Tenant scope violation: ${foreign} belongs to another family`);
+    }
+    return toPrismaData(meta, data);
+  }
+
+  async function updateOne(): Promise<any> {
+    const record = await prepare();
+    const row = await getModel(client, table).update({
+      where: filters.build(tenantWhere),
+      data: record,
+      ...parsed.args,
+    });
+    return shapeRow(parsed, row) ?? null;
+  }
+
+  async function single(): Promise<SingleResult> {
+    try {
+      return { data: await updateOne(), error: undefined };
+    } catch (e: any) {
+      return { data: null, error: reportError(table, "update", e) };
+    }
+  }
+
+  const builder: UpdateBuilder = {
+    eq: add("eq"),
+    neq: add("neq"),
+    in: add("in"),
+    gt: add("gt"),
+    gte: add("gte"),
+    lt: add("lt"),
+    lte: add("lte"),
+    select(columns) {
+      parsed = parseSelect(meta, columns);
+      return builder;
+    },
+    single,
+    maybeSingle: single,
+    async execute(): Promise<QueryResult> {
+      try {
+        if (hasUniqueSelector(table, filters.columns)) {
+          return { data: [await updateOne()], error: undefined };
+        }
+        const record = await prepare();
+        const { count } = await getModel(client, table).updateMany({
+          where: filters.build(tenantWhere),
+          data: record,
+        });
+        return { data: [], error: undefined, count };
+      } catch (e: any) {
+        return { data: [], error: reportError(table, "update", e) };
+      }
+    },
+  };
+
+  return builder;
+}
+
+function createDeleteBuilder(client: any, table: string, tenantWhere?: Record<string, any>): DeleteBuilder {
+  const filters = new WhereState(metaFor(table));
+
+  const add = (operator: string) => (column: string, value: any) => {
+    filters.add(column, operator, value);
+    return builder;
+  };
 
   const builder: DeleteBuilder = {
-    eq(column: string, value: any) {
-      where[column] = value;
-      return builder;
-    },
-    neq(column: string, value: any) {
-      where[column] = { not: value };
-      return builder;
-    },
-    in(column: string, values: any[]) {
-      where[column] = { in: values };
-      return builder;
-    },
+    eq: add("eq"),
+    neq: add("neq"),
+    in: add("in"),
     async execute(): Promise<QueryResult> {
       try {
         const model = getModel(client, table);
-        if (hasUniqueSelector(table, where) && !hasNestedCondition(Object.values(where)[0])) {
-          const result = await model.delete({
-            where,
-          });
-          return { data: [result], error: undefined };
+        const where = filters.build(tenantWhere);
+        if (hasUniqueSelector(table, filters.columns)) {
+          return { data: [await model.delete({ where })], error: undefined };
         }
         const { count } = await model.deleteMany({ where });
         return { data: [], error: undefined, count };
       } catch (e: any) {
-        return { data: [], error: e.message };
+        return { data: [], error: reportError(table, "delete", e) };
       }
     },
   };
@@ -648,37 +713,35 @@ function createDeleteBuilder(client: any, table: string): DeleteBuilder {
 // PrismaAdapter
 // ---------------------------------------------------------------------------
 
+/** Prisma defaults to 5 seconds, too short to import a large family tree. */
+const TRANSACTION_LIMITS = { maxWait: 10_000, timeout: 120_000 };
+
 /**
  * PrismaAdapter implements DatabaseAdapter by translating the fluent query
- * query builder chain into Prisma client calls.
+ * builder chain into Prisma client calls.
  *
- * Accepts an optional Prisma client instance for dependency injection (testing).
- * When none is provided, lazily loads the singleton from `./prisma-client`.
+ * `tenantScope` limits every tenant-owned table to those families, for reads
+ * and writes. An empty array matches nothing; undefined means unscoped and is
+ * reserved for platform administration, cron jobs and explicitly public pages.
  */
 export class PrismaAdapter implements DatabaseAdapter {
   private client: any;
-  private tenantId?: string;
+  private scope?: string[];
 
-  constructor(client?: any, tenantId?: string) {
-    if (client) {
-      this.client = client;
-    }
-    this.tenantId = tenantId;
+  constructor(client?: any, tenantScope?: string | string[]) {
+    if (client) this.client = client;
+    this.scope = typeof tenantScope === "string" ? [tenantScope] : tenantScope;
   }
 
   async transaction<T>(callback: (db: DatabaseAdapter) => Promise<T>): Promise<T> {
     return this.getClient().$transaction(async (tx: any) => {
-      return callback(new PrismaAdapter(tx, this.tenantId));
-    });
+      return callback(new PrismaAdapter(tx, this.scope));
+    }, TRANSACTION_LIMITS);
   }
 
   private getClient(): any {
     if (!this.client) {
-      // Lazy-load prisma-client at runtime only when PrismaAdapter is actually used.
-      // We use eval("require") to prevent Next.js Turbopack from statically
-      // tracing this dependency at build time, since @prisma/client may not
-      // be installed when DB_PROVIDER !== "prisma".
-      // This is a standard webpack/turbopack pattern for optional dependencies.
+      // Loaded at runtime only when PrismaAdapter is actually used.
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { PrismaClient } = require("@prisma/client");
       const globalForPrisma = globalThis as unknown as { __prisma: any };
@@ -692,60 +755,28 @@ export class PrismaAdapter implements DatabaseAdapter {
 
   from(table: string) {
     const client = this.getClient();
-    const tenantId = this.tenantId;
-    
-    // Tables that require tenant isolation
-    const TENANT_TABLES = [
-      "persons", "branches", "relationships", "family_events", "grave_records", "stories", "person_verifications"
-    ];
-    
-    const applyTenantSelect = (qb: QueryBuilder) => {
-      if (tenantId && TENANT_TABLES.includes(table)) {
-        return qb.eq("family_id", tenantId);
-      }
-      return qb;
-    };
-    
-    const applyTenantInsert = (data: any) => {
-      if (tenantId && TENANT_TABLES.includes(table)) {
-        if (Array.isArray(data)) {
-          return data.map(item => ({ ...item, family_id: item.family_id || tenantId }));
-        }
-        return { ...data, family_id: data.family_id || tenantId };
-      }
-      return data;
-    };
+    const scope = this.scope;
+    const tenantWhere = scope ? buildTenantWhere(table, scope) : undefined;
 
     return {
       select(columns?: string, options?: { count?: "exact" | "planned" | "estimated"; head?: boolean }): QueryBuilder {
-        const qb = createQueryBuilder(client, table);
-        return applyTenantSelect(qb.select(columns ?? "*", options));
+        return createQueryBuilder(client, table, scope).select(columns ?? "*", options);
       },
       insert(data: Record<string, any> | Record<string, any>[]): InsertBuilder {
-        return createInsertBuilder(client, table, applyTenantInsert(data));
+        return createInsertBuilder(client, table, data, scope);
       },
       update(data: Record<string, any>): UpdateBuilder {
-        const builder = createUpdateBuilder(client, table, data);
-        // Tenant-scope writes too: when operating inside a family context,
-        // constrain updates to rows of that family (route-level .eq("id", ...)
-        // merges into the same Prisma where clause).
-        if (tenantId && TENANT_TABLES.includes(table)) {
-          builder.eq("family_id", tenantId);
-        }
-        return builder;
+        return createUpdateBuilder(client, table, data, scope);
       },
       delete(): DeleteBuilder {
-        const builder = createDeleteBuilder(client, table);
-        if (tenantId && TENANT_TABLES.includes(table)) {
-          builder.eq("family_id", tenantId);
-        }
-        return builder;
+        return createDeleteBuilder(client, table, tenantWhere);
       },
       upsert(
         data: Record<string, any> | Record<string, any>[],
         options?: { onConflict: string }
       ): InsertBuilder {
-        return createInsertBuilder(client, table, applyTenantInsert(data), true, options?.onConflict);
+        const conflict = (options?.onConflict ?? "id").split(",").map((column) => column.trim());
+        return createInsertBuilder(client, table, data, scope, conflict);
       },
     };
   }

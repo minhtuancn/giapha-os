@@ -365,7 +365,7 @@ describe("PrismaAdapter", () => {
       .execute();
 
     expect(mockPerson.update).toHaveBeenCalledWith({
-      where: { family_id: "family-1", id: "1" },
+      where: { id: "1", AND: [{ family_id: "family-1" }] },
       data: { full_name: "Updated" },
     });
     expect(result.data).toEqual([{ id: "1", full_name: "Updated", family_id: "family-1" }]);
@@ -382,7 +382,7 @@ describe("PrismaAdapter", () => {
       .execute();
 
     expect(mockPerson.delete).toHaveBeenCalledWith({
-      where: { family_id: "family-1", id: "1" },
+      where: { id: "1", AND: [{ family_id: "family-1" }] },
     });
     expect(result.data).toEqual([{ id: "1", family_id: "family-1" }]);
   });

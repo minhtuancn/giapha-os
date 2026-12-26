@@ -1265,6 +1265,11 @@
     "viewEventsInYear": "查看本年活动"
   },
   "dashboardWorkflow": {
+    "familyContextRequiredTitle": "选择家族",
+    "familyContextRequired": "添加族员前请先选择一个家族。如果你加入了多个家族，请先在仪表板中选择要编辑的家族。",
+    "chooseFamily": "前往仪表板",
+    "accessDeniedTitle": "无权访问",
+    "addMemberPermissionDenied": "你没有添加族员的权限。",
     "activeFilters": "{count, plural, =1 {# 筛选} other {# 筛选}}",
     "addChild": "添加子女",
     "addMember": "添加成员",
@@ -2638,6 +2643,7 @@
     "weekdayWednesday": "星期三"
   },
   "lineage": {
+    "readOnlyHint": "你可以预览这些更改，但需要编辑者或管理员来应用。",
     "adminRequired": "需要管理员权限才能访问此页面。",
     "apply": "应用（{count} 项变更）",
     "applySuccess": "已成功应用 {count} 项变更。请重新加载页面查看结果。",
@@ -2722,6 +2728,9 @@
   "members": {
     "achievements": "成就",
     "addMember": "添加族员",
+    "addMemberPageTitle": "添加新族员",
+    "childOf": "父/母：",
+    "generationTransition": "第 {from} 代 → 第 {to} 代",
     "address": "地址",
     "biography": "简介 / 事业",
     "birthName": "出生名",

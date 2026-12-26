@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { canManageFamilyLineage } from "@/utils/familyAuth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -40,9 +41,16 @@ export async function GET(request: NextRequest) {
         .single(),
     ]);
 
+    const canManageLineage = canManageFamilyLineage(
+      auth.familyId,
+      auth.userRole,
+      auth.profileRole,
+    );
+
     return jsonResponse(request, {
       profile: profileRes.data || null,
       preferences: prefsRes.data || null,
+      permissions: { canManageLineage },
     });
   } catch (err) {
     console.error("Error fetching user data:", err);

@@ -56,4 +56,68 @@ describe("header accessibility", () => {
     expect(headerMenu).toContain("useTheme");
     expect(headerMenu).toContain("onOpenAiChat");
   });
+
+  it("localizes the guest About link and avoids duplicate tablet menus", () => {
+    const topNav = readFileSync(resolve(process.cwd(), "components/TopNav.tsx"), "utf8");
+
+    expect(topNav).toContain('const tNav = useTranslations("nav")');
+    expect(topNav).toContain('{tNav("about")}');
+    expect(topNav).toContain('<div className="md:hidden">');
+    expect(topNav).not.toContain("Giới thiệu");
+  });
+
+  it("localizes the add-member page across supported languages", () => {
+    const page = readFileSync(resolve(process.cwd(), "app/dashboard/members/new/page.tsx"), "utf8");
+    expect(page).toContain('getTranslations("members")');
+    expect(page).toContain('getTranslations("dashboardWorkflow")');
+    expect(page).toContain('aria-label={tActions("back")}');
+    expect(page).not.toContain("Thêm Thành Viên Mới");
+    expect(page).not.toContain("Quay lại");
+    expect(page).toContain("getUserFamilies(profile.id)");
+    expect(page).toContain("resolveFamilyForUser(families, requestedFamily)");
+    expect(page).toContain("familyContextRequiredTitle");
+    expect(page).toContain("parentId={validatedParentId}");
+
+    for (const locale of ["en", "vi", "zh"]) {
+      const messages = JSON.parse(
+        readFileSync(resolve(process.cwd(), `messages/${locale}.json`), "utf8"),
+      );
+      expect(messages.members.addMemberPageTitle).toBeTruthy();
+      expect(messages.members.childOf).toBeTruthy();
+      expect(messages.members.generationTransition).toContain("{from}");
+      expect(messages.dashboardWorkflow.accessDeniedTitle).toBeTruthy();
+      expect(messages.dashboardWorkflow.addMemberPermissionDenied).toBeTruthy();
+      expect(messages.dashboardWorkflow.familyContextRequiredTitle).toBeTruthy();
+      expect(messages.dashboardWorkflow.familyContextRequired).toBeTruthy();
+      expect(messages.dashboardWorkflow.chooseFamily).toBeTruthy();
+    }
+  });
+
+  it("shows lineage write actions only to editors", () => {
+    const page = readFileSync(resolve(process.cwd(), "app/dashboard/lineage/page.tsx"), "utf8");
+    const manager = readFileSync(resolve(process.cwd(), "components/LineageManager.tsx"), "utf8");
+    const meRoute = readFileSync(resolve(process.cwd(), "app/api/v1/me/route.ts"), "utf8");
+
+    expect(page).toContain('apiClient.get("/api/v1/me")');
+    expect(page).toContain("permissions?.canManageLineage");
+    expect(page).toContain("canEdit={canEdit}");
+    expect(page).not.toContain("useUser");
+    expect(meRoute).toContain("canManageLineage");
+    expect(manager).toContain("canEdit: boolean");
+    expect(manager).toContain("if (!canEdit || !updates) return;");
+    expect(manager).toContain("{!canEdit && updates && changedCount > 0 && !applied");
+    expect(manager).toContain('t("readOnlyHint")');
+
+    for (const locale of ["en", "vi", "zh"]) {
+      const messages = JSON.parse(
+        readFileSync(resolve(process.cwd(), `messages/${locale}.json`), "utf8"),
+      );
+      expect(messages.lineage.readOnlyHint).toBeTruthy();
+    }
+  });
+
+  it("gives the icon-only admin link an accessible name", () => {
+    const topNav = readFileSync(resolve(process.cwd(), "components/TopNav.tsx"), "utf8");
+    expect(topNav).toContain("aria-label={label}");
+  });
 });

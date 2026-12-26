@@ -1265,6 +1265,11 @@
     "viewEventsInYear": "Xem sự kiện trong năm"
   },
   "dashboardWorkflow": {
+    "familyContextRequiredTitle": "Chọn gia đình",
+    "familyContextRequired": "Hãy chọn gia đình trước khi thêm thành viên. Nếu bạn tham gia nhiều gia đình, hãy chọn gia đình cần chỉnh sửa từ trang tổng quan.",
+    "chooseFamily": "Về bảng điều khiển",
+    "accessDeniedTitle": "Không có quyền truy cập",
+    "addMemberPermissionDenied": "Bạn không có quyền thêm thành viên.",
     "activeFilters": "{count, plural, =1 {# bộ lọc} other {# bộ lọc}}",
     "addChild": "Thêm con",
     "addMember": "Thêm thành viên",
@@ -2638,6 +2643,7 @@
     "weekdayWednesday": "Thứ Tư"
   },
   "lineage": {
+    "readOnlyHint": "Bạn có thể xem trước thay đổi; quản trị viên hoặc biên tập viên cần áp dụng.",
     "adminRequired": "Bạn cần quyền Quản trị viên để truy cập trang này.",
     "apply": "Áp dụng ({count} thay đổi)",
     "applySuccess": "Đã áp dụng thành công {count} thay đổi! Tải lại trang để xem kết quả.",
@@ -2720,6 +2726,9 @@
     "unknown": "Chưa rõ"
   },
   "members": {
+    "addMemberPageTitle": "Thêm thành viên mới",
+    "childOf": "Con của",
+    "generationTransition": "Đời {from} → Đời {to}",
     "achievements": "Thành tích",
     "addMember": "Thêm thành viên",
     "address": "Địa chỉ",

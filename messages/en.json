@@ -1265,6 +1265,11 @@
     "viewEventsInYear": "View events this year"
   },
   "dashboardWorkflow": {
+    "familyContextRequiredTitle": "Choose a family",
+    "familyContextRequired": "Choose a family before adding members. If you belong to several, select the family you want to edit from the dashboard first.",
+    "chooseFamily": "Go to dashboard",
+    "accessDeniedTitle": "Access denied",
+    "addMemberPermissionDenied": "You don't have permission to add family members.",
     "activeFilters": "{count, plural, =1 {# filter} other {# filters}}",
     "addChild": "Add child",
     "addMember": "Add member",
@@ -2638,6 +2643,7 @@
     "weekdayWednesday": "Wednesday"
   },
   "lineage": {
+    "readOnlyHint": "You can preview these changes, but an editor or administrator must apply them.",
     "adminRequired": "Administrator permission is required to access this page.",
     "apply": "Apply ({count} changes)",
     "applySuccess": "Successfully applied {count} changes. Reload the page to view the result.",
@@ -2720,6 +2726,9 @@
     "unknown": "Unknown"
   },
   "members": {
+    "addMemberPageTitle": "Add new family member",
+    "childOf": "Child of",
+    "generationTransition": "Generation {from} → Generation {to}",
     "achievements": "Achievements",
     "addMember": "Add member",
     "address": "Address",

@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 interface LineageManagerProps {
   persons: Person[];
   relationships: Relationship[];
+  canEdit: boolean;
 }
 
 interface ComputedUpdate {
@@ -199,6 +200,7 @@ function computeBirthOrders(
 export default function LineageManager({
   persons,
   relationships,
+  canEdit,
 }: LineageManagerProps) {
   const t = useTranslations("lineage");
   const [updates, setUpdates] = useState<ComputedUpdate[] | null>(null);
@@ -251,7 +253,7 @@ export default function LineageManager({
   };
 
   const handleApply = async () => {
-    if (!updates) return;
+    if (!canEdit || !updates) return;
     setApplying(true);
     setError(null);
 
@@ -303,7 +305,7 @@ export default function LineageManager({
           {computing ? t("computing") : t("compute")}
         </button>
 
-        {updates && changedCount > 0 && !applied && (
+        {canEdit && updates && changedCount > 0 && !applied && (
           <button
             onClick={handleApply}
             disabled={applying}
@@ -320,6 +322,15 @@ export default function LineageManager({
           </button>
         )}
       </div>
+
+      {!canEdit && updates && changedCount > 0 && !applied && (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+        >
+          {t("readOnlyHint")}
+        </p>
+      )}
 
       {/* Error */}
       <AnimatePresence>

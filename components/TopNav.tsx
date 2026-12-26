@@ -30,6 +30,7 @@ function SuperAdminButton({ label }: { label: string }) {
     <Link
       href="/admin"
       title={label}
+      aria-label={label}
       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-amber-600 transition-colors hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-900/20"
     >
       <ShieldCheck weight="duotone" className="size-5" />
@@ -40,6 +41,8 @@ function SuperAdminButton({ label }: { label: string }) {
 export default function TopNav({ user, hideLogoOnDesktop = false }: TopNavProps) {
   const pathname = usePathname();
   const tAuth = useTranslations("auth");
+  const tCommon = useTranslations("common");
+  const tNav = useTranslations("nav");
   const tWorkflow = useTranslations("dashboardWorkflow");
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
@@ -80,13 +83,13 @@ export default function TopNav({ user, hideLogoOnDesktop = false }: TopNavProps)
           ) : (
             // Guest state
             <>
-              <nav className="hidden items-center gap-1 md:flex" aria-label="Menu">
+              <nav className="hidden items-center gap-1 md:flex" aria-label={tCommon("menu")}>
                 <Link
                   href="/about"
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-stone-600 dark:text-stone-300 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-900/30 text-sm font-medium transition-all duration-150"
                 >
                   <Info className="size-4 opacity-70" />
-                  Giới thiệu
+                  {tNav("about")}
                 </Link>
                 <Link
                   href="/login"
@@ -98,25 +101,27 @@ export default function TopNav({ user, hideLogoOnDesktop = false }: TopNavProps)
                 <LanguageSwitcher />
               </nav>
               {/* Mobile guest menu */}
-              <DashboardOverflowMenu>
-                <Link
-                  href="/about"
-                  className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
-                >
-                  <Info className="size-5 shrink-0 opacity-70" aria-hidden="true" />
-                  Giới thiệu
-                </Link>
-                <Link
-                  href="/login"
-                  className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-teal-700 transition-colors hover:bg-stone-100 dark:hover:bg-stone-700"
-                >
-                  <SignIn className="size-5 shrink-0" aria-hidden="true" />
-                  {tAuth("login")}
-                </Link>
-                <div className="px-3 py-1">
-                  <LanguageSwitcher />
-                </div>
-              </DashboardOverflowMenu>
+              <div className="md:hidden">
+                <DashboardOverflowMenu>
+                  <Link
+                    href="/about"
+                    className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
+                  >
+                    <Info className="size-5 shrink-0 opacity-70" aria-hidden="true" />
+                    {tNav("about")}
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="inline-flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-teal-700 transition-colors hover:bg-stone-100 dark:hover:bg-stone-700"
+                  >
+                    <SignIn className="size-5 shrink-0" aria-hidden="true" />
+                    {tAuth("login")}
+                  </Link>
+                  <div className="px-3 py-1">
+                    <LanguageSwitcher />
+                  </div>
+                </DashboardOverflowMenu>
+              </div>
             </>
           )}
         </div>

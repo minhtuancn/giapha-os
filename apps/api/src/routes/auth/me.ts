@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { ApiError, ErrorCodes } from "../../errors";
-import { findUserById, userResponse } from "../../utils/local-auth";
+import { ApiError, ErrorCodes } from "../../errors.js";
+import { findUserById, userResponse } from "../../utils/local-auth.js";
 
 export async function getCurrentUser(request: FastifyRequest, reply: FastifyReply) {
   try {

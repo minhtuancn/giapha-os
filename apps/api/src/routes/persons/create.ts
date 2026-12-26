@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { createPersonSchema, personResponseSchema } from '../../validation/persons';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { createPersonSchema, personResponseSchema } from '../../validation/persons.js';
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 
 export async function createPerson(

@@ -1,7 +1,7 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { ApiError } from "../../errors";
-import { logoutSchema } from "../../utils/validation";
-import { findUserForRefreshToken, revokeRefreshToken } from "../../utils/local-auth";
+import { ApiError } from "../../errors.js";
+import { logoutSchema } from "../../utils/validation.js";
+import { findUserForRefreshToken, revokeRefreshToken } from "../../utils/local-auth.js";
 
 export async function logout(request: FastifyRequest, reply: FastifyReply) {
   const { refreshToken } = logoutSchema.parse(request.body ?? {});

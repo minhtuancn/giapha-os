@@ -1,13 +1,13 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { ApiError, ErrorCodes } from "../../errors";
-import { refreshSchema } from "../../utils/validation";
+import { ApiError, ErrorCodes } from "../../errors.js";
+import { refreshSchema } from "../../utils/validation.js";
 import {
   findUserById,
   findUserForRefreshToken,
   issueTokens,
   revokeStoredRefreshToken,
   userResponse,
-} from "../../utils/local-auth";
+} from "../../utils/local-auth.js";
 
 export async function refresh(request: FastifyRequest, reply: FastifyReply) {
   const { refreshToken } = refreshSchema.parse(request.body);

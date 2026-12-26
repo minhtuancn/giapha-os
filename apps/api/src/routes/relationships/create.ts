@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { createRelationshipSchema, relationshipResponseSchema } from '../../validation/relationships';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { createRelationshipSchema, relationshipResponseSchema } from '../../validation/relationships.js';
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 
 export async function createRelationship(

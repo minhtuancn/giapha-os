@@ -1,1 +1,1 @@
-export { getStats } from './get';
+export { getStats } from './get.js';

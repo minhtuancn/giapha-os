@@ -1,5 +1,5 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { prisma } from "../../lib/prisma";
+import { prisma } from "../../lib/prisma.js";
 import { ApiError } from '../../errors.js';
 import { updatePhotoSchema } from '../../validation/photos.js';
 

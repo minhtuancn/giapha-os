@@ -1,8 +1,8 @@
 import { FastifyInstance } from 'fastify';
-import { createServer } from '../index';
+import { createServer } from '../index.js';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
-import { hashPassword } from '../../src/utils/password';
+import { hashPassword } from '../../src/utils/password.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret';
 const USER_EMAILS = {

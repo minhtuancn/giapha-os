@@ -1,35 +1,34 @@
-import { pathToFileURL } from 'node:url';
 import Fastify from 'fastify';
-import { createErrorResponse, ApiError, ErrorCodes } from './errors';
-import { configureErrorHandling } from './middleware/errorHandler';
-import { configureCors } from './middleware/cors';
-import { configureJwt } from './middleware/auth';
-import { configureRateLimit } from './middleware/rateLimit';
-import { register, login, refresh, logout, forgotPassword, resetPassword, getCurrentUser } from './routes/auth';
+import { createErrorResponse, ApiError, ErrorCodes } from './errors.js';
+import { configureErrorHandling } from './middleware/errorHandler.js';
+import { configureCors } from './middleware/cors.js';
+import { configureJwt } from './middleware/auth.js';
+import { configureRateLimit } from './middleware/rateLimit.js';
+import { register, login, refresh, logout, forgotPassword, resetPassword, getCurrentUser } from './routes/auth/index.js';
 import {
   listPersons, createPerson, getPerson, updatePerson, deletePerson
-} from './routes/persons';
+} from './routes/persons/index.js';
 import {
   listRelationships, createRelationship, updateRelationship, deleteRelationship
-} from './routes/relationships';
+} from './routes/relationships/index.js';
 import {
   listBranches, createBranch, updateBranch, deleteBranch
-} from './routes/branches';
-import { getSettings, updateSettings } from './routes/settings';
-import { getStats } from './routes/stats';
-import { listPhotos, createPhoto, getPhoto, updatePhoto, deletePhoto } from './routes/photos';
-import { listEvents, createEvent, updateEvent, deleteEvent } from './routes/events';
-import { listGraves, createGrave, updateGrave, deleteGrave } from './routes/graves';
-import { listInvitations, createInvitation, acceptInvitation } from './routes/invitations';
+} from './routes/branches/index.js';
+import { getSettings, updateSettings } from './routes/settings/index.js';
+import { getStats } from './routes/stats/index.js';
+import { listPhotos, createPhoto, getPhoto, updatePhoto, deletePhoto } from './routes/photos/index.js';
+import { listEvents, createEvent, updateEvent, deleteEvent } from './routes/events/index.js';
+import { listGraves, createGrave, updateGrave, deleteGrave } from './routes/graves/index.js';
+import { listInvitations, createInvitation, acceptInvitation } from './routes/invitations/index.js';
 import {
   getNotificationSettings, updateNotificationSettings, getNotificationChannels, listNotificationLogs, getNotificationLog
-} from './routes/notifications';
+} from './routes/notifications/index.js';
 import {
   getTelegramBot, createTelegramBot, updateTelegramBot, deleteTelegramBot
-} from './routes/telegram-bot';
+} from './routes/telegram-bot/index.js';
 import {
   getDashboardStats, listAdminMembers, listAuditLogs
-} from './routes/admin';
+} from './routes/admin/index.js';
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -189,10 +188,5 @@ export async function startServer(): Promise<void> {
     console.error('Failed to start server:', err);
     process.exit(1);
   }
-}
-
-// Start server if this is the main module
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  startServer();
 }
 

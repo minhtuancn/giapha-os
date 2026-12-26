@@ -1,9 +1,9 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { ApiError, ErrorCodes } from "../../errors";
-import { forgotPasswordSchema } from "../../utils/validation";
-import { rateLimiters } from "../../middleware/rateLimit";
-import { prisma } from "../../lib/prisma";
-import { createResetToken, sendResetEmail } from "../../utils/password-reset";
+import { ApiError, ErrorCodes } from "../../errors.js";
+import { forgotPasswordSchema } from "../../utils/validation.js";
+import { rateLimiters } from "../../middleware/rateLimit.js";
+import { prisma } from "../../lib/prisma.js";
+import { createResetToken, sendResetEmail } from "../../utils/password-reset.js";
 
 const GENERIC_MESSAGE = "If this email exists, password reset instructions will be sent.";
 

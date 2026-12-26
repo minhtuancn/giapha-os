@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { createBranchSchema, branchResponseSchema } from '../../validation/branches';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { createBranchSchema, branchResponseSchema } from '../../validation/branches.js';
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 
 export async function createBranch(

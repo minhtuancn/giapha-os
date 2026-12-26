@@ -1,1 +1,1 @@
-export * from './auth/register';
+export * from './auth/register.js';

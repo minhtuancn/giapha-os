@@ -9,6 +9,7 @@
  * 5. Generate JWT + refresh token and redirect to dashboard
  */
 
+import { startSession } from "@/lib/auth/refresh-tokens";
 import { NextRequest, NextResponse } from "next/server";
 import { getSocialConfig } from "@/lib/auth/social";
 import { getDb } from "@/lib/db";
@@ -170,21 +171,10 @@ export async function GET(
     );
 
     // 5. Generate refresh token (simple random)
-    const refreshTokenBytes = new Uint8Array(32);
-    crypto.getRandomValues(refreshTokenBytes);
-    const refreshToken = Array.from(refreshTokenBytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    const refreshHash = await bcrypt.hash(refreshToken, 10);
-
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 30);
-
-    await db.from("refresh_tokens").insert({
-      user_id: userId,
-      token_hash: refreshHash,
-      ip_address: request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown",
-      user_agent: request.headers.get("user-agent") || "social-login",
-      expires_at: expiresAt.toISOString(),
-    }).execute();
+    const refreshToken = await startSession(userId, {
+      ip: request.headers.get("x-forwarded-for")?.split(",")[0],
+      userAgent: request.headers.get("user-agent") ?? "social-login",
+    });
 
     // 6. Redirect to dashboard with tokens in fragment (hash) to avoid server logs
     // Actually set cookies directly for the redirect

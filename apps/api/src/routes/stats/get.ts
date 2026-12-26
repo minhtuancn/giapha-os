@@ -1,6 +1,6 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 interface GenerationStat {
   generation: number;

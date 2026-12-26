@@ -1,5 +1,5 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { prisma } from "../../lib/prisma";
+import { prisma } from "../../lib/prisma.js";
 import { randomBytes } from 'crypto';
 import { ApiError } from '../../errors.js';
 import { createInvitationSchema } from '../../validation/invitations.js';

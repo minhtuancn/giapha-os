@@ -3,6 +3,7 @@
  * DELETE /api/v1/admin/sessions — revoke any session (body: { sessionId, userId })
  */
 
+import { endSession } from "@/lib/auth/refresh-tokens";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
@@ -98,11 +99,8 @@ export async function DELETE(request: NextRequest) {
 
     const db = getDb();
 
-    await db
-      .from("auth_sessions")
-      .update({ expires_at: new Date().toISOString() })
-      .eq("id", sessionId)
-      .execute();
+    const { data: session } = await db.from("auth_sessions").select("refresh_token_hash").eq("id", sessionId).maybeSingle();
+    if (session) await endSession(session.refresh_token_hash);
 
     return NextResponse.json(
       { message: "Session revoked" },

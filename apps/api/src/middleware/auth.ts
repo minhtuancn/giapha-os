@@ -1,7 +1,7 @@
 import jwt from '@fastify/jwt';
 import { FastifyInstance, FastifyRequest } from 'fastify';
-import { ApiError } from '../errors';
-import { findUserById } from '../utils/local-auth';
+import { ApiError } from '../errors.js';
+import { findUserById } from '../utils/local-auth.js';
 
 /**
  * Configure JWT authentication middleware for Fastify

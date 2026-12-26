@@ -3,6 +3,7 @@
  * DELETE /api/v1/auth/sessions — revoke a session (body: { sessionId })
  */
 
+import { endSession } from "@/lib/auth/refresh-tokens";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
@@ -77,7 +78,7 @@ export async function DELETE(request: NextRequest) {
     // Verify the session belongs to this user
     const { data: session } = await db
       .from("auth_sessions")
-      .select("id")
+      .select("refresh_token_hash")
       .eq("id", sessionId)
       .eq("user_id", auth.userId)
       .single();
@@ -89,15 +90,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    // Delete the session (or set expires_at to now)
-    await db
-      .from("auth_sessions")
-      .update({ expires_at: new Date().toISOString() }) // effectively revoke
-      .eq("id", sessionId)
-      .execute();
-
-    // Also revoke associated refresh tokens
-    // (we can't easily link session to specific refresh tokens, so we rely on session expiry)
+    await endSession(session.refresh_token_hash);
 
     return NextResponse.json(
       { message: "Session revoked" },

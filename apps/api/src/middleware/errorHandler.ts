@@ -1,7 +1,7 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
-import { ApiError } from '../errors';
+import { ApiError } from '../errors.js';
 
 /**
  * Configure error handling and request tracking middleware

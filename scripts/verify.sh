@@ -104,6 +104,8 @@ do_unit() { check unit env -u API_READS_PER_MINUTE npx jest --silent; }
 check prisma prisma generate
 run_together lint audit messages schema database unit
 check database-tests npx jest -c jest.db.config.js --silent
+api_tests() { (cd apps/api && env -u API_READS_PER_MINUTE npx jest --silent); }
+check api-tests api_tests
 if [ -z "${SKIP_BUILD:-}" ]; then
   check build pnpm build # includes the type check
 fi

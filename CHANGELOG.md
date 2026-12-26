@@ -17,6 +17,7 @@ Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đ�
 - Mọi API và trang dashboard giới hạn theo dòng họ; mỗi dòng họ có link chia sẻ riêng (link chung cũ hết hiệu lực).
 - Bot Telegram đăng ký mới có mã bí mật cho webhook; bot cũ cần đăng ký lại.
 - Email nhắc giỗ, sinh nhật chỉ gồm sự kiện của dòng họ mình (trước đây gộp mọi dòng họ).
+- "Đăng xuất thiết bị" thu hồi hẳn phiên; trước đây thiết bị vẫn tự gia hạn được đến 30 ngày.
 - Địa chỉ máy chủ AI và webhook do người dùng nhập không còn gọi được vào mạng nội bộ. LiteLLM chạy nội bộ cần khai báo `TRUSTED_PRIVATE_HOSTS`.
 - CodeQL chạy trên mỗi pull request và báo lỗi khi có lỗ hổng mức cao.
 - Kho ảnh MinIO không phục vụ HTML/SVG như trang web.
@@ -49,6 +50,8 @@ Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đ�
 - Địa chỉ dòng họ mới không dấu; địa chỉ cũ có dấu vẫn dùng được.
 
 ### Sửa
+- Khi có hơn 100 phiên đăng nhập, người dùng bị đăng xuất ngẫu nhiên. Sau khi nâng cấp, mọi người cần đăng nhập lại một lần.
+- Bản biên dịch của `apps/api` không khởi động được.
 - Thanh Minh tính theo tiết khí (4 hoặc 5/4), không còn theo một ngày âm lịch cố định.
 - Lần đầu đăng nhập, trang tự tải lại và đưa người dùng về trang cũ.
 - Liên kết của một dòng họ mở nhầm dữ liệu dòng họ đang chọn.

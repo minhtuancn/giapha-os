@@ -36,7 +36,7 @@ export async function GET() {
   const { data: reminderRows } = await db
     .from("reminder_logs")
     .select("status")
-    .gte("created_at", since30d)
+    .gte("sent_at", since30d)
     .execute();
 
   const reminderStatusMap: Record<string, number> = {};

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyAuth } from "@/utils/api/auth"
+import { hasFamilyAccess, verifyAuth } from "@/utils/api/auth"
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db"
 import { getCorsHeaders } from "@/utils/api/cors"
 
@@ -11,7 +12,6 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return NextResponse.json(
@@ -21,12 +21,12 @@ export async function DELETE(
   }
 
   const { id } = await params
-  const db = getDb(familyId)
+  const db = getDb(tenantScope(auth))
 
   // Verify item exists and belongs to user's family
   const { data: item } = await db
     .from('gallery_items')
-    .select('id, family_id')
+    .select('id, family_id, uploaded_by')
     .eq('id', id)
     .single()
 
@@ -37,9 +37,16 @@ export async function DELETE(
     )
   }
 
-  if (auth.familyId && auth.familyId !== item.family_id) {
+  if (!hasFamilyAccess(auth, item.family_id)) {
     return NextResponse.json(
       { error: "Access denied", code: "FORBIDDEN" },
+      { status: 403, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
+    )
+  }
+
+  if (!isFamilyEditor(auth) && item.uploaded_by !== auth.userId) {
+    return NextResponse.json(
+      { error: "Insufficient permissions", code: "FORBIDDEN" },
       { status: 403, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }
     )
   }
@@ -58,7 +65,6 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return NextResponse.json(
@@ -68,7 +74,7 @@ export async function PATCH(
   }
 
   // Only admin/editor can update gallery metadata
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return NextResponse.json(
       { error: "Insufficient permissions", code: "FORBIDDEN" },
@@ -78,7 +84,7 @@ export async function PATCH(
 
   const { id } = await params
   const body = await request.json()
-  const db = getDb(familyId)
+  const db = getDb(tenantScope(auth))
 
   // Verify item belongs to user's family
   const { data: item } = await db
@@ -94,7 +100,7 @@ export async function PATCH(
     )
   }
 
-  if (auth.familyId && auth.familyId !== item.family_id) {
+  if (!hasFamilyAccess(auth, item.family_id)) {
     return NextResponse.json(
       { error: "Access denied", code: "FORBIDDEN" },
       { status: 403, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") }

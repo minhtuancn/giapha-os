@@ -21,10 +21,10 @@ export default function StatsPage() {
         setLoading(true);
         setError(null);
 
-        const [personsRes, relsRes, settingsRes, branchesRes] = await Promise.all([
+        const [personsRes, relsRes, familiesRes, branchesRes] = await Promise.all([
           apiClient.get("/api/v1/persons?limit=10000"),
           apiClient.get("/api/v1/relationships?limit=10000"),
-          apiClient.get("/api/v1/settings/family-name"),
+          apiClient.get("/api/v1/families"),
           apiClient.get("/api/v1/branches"),
         ]);
 
@@ -37,7 +37,9 @@ export default function StatsPage() {
 
         const personsList = (personsRes.data as any)?.persons || [];
         const relsList = (relsRes.data as any)?.relationships || [];
-        const familyNameValue = (settingsRes.data as any)?.setting_value ?? "";
+        const families = ((familiesRes.data as any)?.families ?? []) as { id: string; name: string }[];
+        const activeId = localStorage.getItem("current_family_id");
+        const familyNameValue = (families.find((f) => f.id === activeId) ?? families[0])?.name ?? "";
         const branchesList = (branchesRes.data as any)?.branches || [];
 
         setPersons(personsList);

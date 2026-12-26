@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -36,7 +37,6 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: getCorsHeaders(request, "POST, OPTIONS") });
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body: ImportData = await request.json();
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     if (!Array.isArray(body.persons)) {
       return NextResponse.json({ error: "persons array is required" }, { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") });

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -16,12 +17,11 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
-  if (auth.userRole !== "admin") {
+  if (!isFamilyAdmin(auth)) {
     return errorResponse(request, "Admin access required", "FORBIDDEN", 403);
   }
 
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 1000);
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data: invitations, error } = await db
       .from("invitations")
       .select("*")

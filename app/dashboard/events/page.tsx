@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import { DashboardProvider } from "@/components/DashboardContext";
 import EventsList from "@/components/EventsList";
@@ -14,36 +14,33 @@ export default function EventsPage() {
   const [persons, setPersons] = useState<any[]>([]);
   const [customEvents, setCustomEvents] = useState<any[]>([]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+  const loadEvents = useCallback(async () => {
+    try {
+      const [personsRes, eventsRes] = await Promise.all([
+        apiClient.get("/api/v1/persons?limit=10000"),
+        apiClient.get("/api/v1/events?limit=10000"),
+      ]);
 
-        const [personsRes, eventsRes] = await Promise.all([
-          apiClient.get("/api/v1/persons?limit=10000"),
-          apiClient.get("/api/v1/events?limit=10000"),
-        ]);
-
-        if (personsRes.error) {
-          throw new Error(personsRes.error.message || "Failed to fetch persons");
-        }
-        if (eventsRes.error) {
-          throw new Error(eventsRes.error.message || "Failed to fetch events");
-        }
-
-        setPersons((personsRes.data as any)?.persons || []);
-        setCustomEvents((eventsRes.data as any)?.events || []);
-      } catch (err) {
-        console.error("Error fetching events data:", err);
-        setError((err as Error).message || "Failed to load events");
-      } finally {
-        setLoading(false);
+      if (personsRes.error) {
+        throw new Error(personsRes.error.message || "Failed to fetch persons");
       }
-    };
+      if (eventsRes.error) {
+        throw new Error(eventsRes.error.message || "Failed to fetch events");
+      }
 
-    fetchData();
+      setPersons((personsRes.data as any)?.persons || []);
+      setCustomEvents((eventsRes.data as any)?.events || []);
+    } catch (err) {
+      console.error("Error fetching events data:", err);
+      setError((err as Error).message || "Failed to load events");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadEvents();
+  }, [loadEvents]);
 
   if (loading) {
     return (
@@ -100,12 +97,13 @@ export default function EventsPage() {
           <EventsList
             persons={persons}
             customEvents={customEvents}
+            onChanged={loadEvents}
           />
         </main>
       </div>
 
       {/* Modal for member details when clicking an event card */}
-      <MemberDetailModal />
+      <MemberDetailModal onChanged={loadEvents} />
     </DashboardProvider>
   );
 }

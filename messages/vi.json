@@ -723,6 +723,7 @@
       "zaloTitle": "Cài đặt Zalo"
     },
     "users": {
+      "actions": "Thao tác",
       "active": "Đang hoạt động",
       "add": "Thêm người dùng",
       "approve": "Phê duyệt",
@@ -748,6 +749,7 @@
         "error": "Không thể tạo người dùng.",
         "fullName": "Họ và tên",
         "namePlaceholder": "Nhập họ và tên",
+        "password": "Mật khẩu ban đầu (tối thiểu 8 ký tự)",
         "role": "Vai trò",
         "submit": "Tạo người dùng",
         "title": "Tạo người dùng",
@@ -780,7 +782,8 @@
       "roles": {
         "admin": "Quản trị viên",
         "editor": "Biên tập viên",
-        "member": "Thành viên"
+        "member": "Thành viên",
+        "super_admin": "Quản trị hệ thống"
       },
       "setRole": "Đặt vai trò: {role}",
       "status": {
@@ -1444,6 +1447,7 @@
       "gallery": "Thư viện",
       "kinship": "Tên gọi họ hàng",
       "preferences": "Tùy chọn cá nhân",
+      "settings": "Cài đặt",
       "superAdmin": "Quản trị cấp cao",
       "tools": "Công cụ"
     },
@@ -1730,7 +1734,7 @@
     "backupTitle": "Sao lưu dữ liệu",
     "cancel": "Huỷ bỏ",
     "checkingPermissions": "Đang kiểm tra quyền...",
-    "confirmRestoreDescription": "Hệ thống sẽ xoá toàn bộ dữ liệu thành viên và mối quan hệ hiện tại để thay thế bằng dữ liệu từ file {fileName}.",
+    "confirmRestoreDescription": "Hệ thống sẽ thay thành viên và mối quan hệ hiện tại bằng dữ liệu từ file {fileName}. Người không có trong file sẽ bị xoá cùng ảnh, thông tin riêng và sự kiện của họ.",
     "confirmRestoreTitle": "Xác nhận phục hồi",
     "continueRestore": "Vẫn tiếp tục",
     "csvRestoreRequiresZip": "Vui lòng phục hồi bằng file .zip được tạo ra từ chức năng Xuất CSV.",
@@ -2223,6 +2227,7 @@
     "confirmDeleteRecord": "Xóa toàn bộ thông tin mộ phần? Thao tác không thể hoàn tác.",
     "createdAt": "Ngày tạo",
     "deathYear": "Mất: {year}",
+    "deceased": "Đã mất",
     "delete": "Xóa",
     "deleteEvent": "Xóa sự kiện",
     "deletePanorama": "Xóa ảnh 360°",
@@ -2269,6 +2274,7 @@
     "hide": "Ẩn",
     "latitudeLabel": "GPS — Vĩ độ (Latitude)",
     "leapMonth": " (nhuận)",
+    "living": "Còn sống",
     "loadMapFailed": "Không thể tải bản đồ mộ phần.",
     "location": "Vị trí",
     "locationAndSpecification": "Vị trí & Quy cách",
@@ -3355,11 +3361,12 @@
     "chartDesc": "Bản đồ tử vi 12 cung chính xác theo lịch âm Việt Nam. Chọn thành viên để xem chi tiết.",
     "chartTitle": "Bản đồ 12 cung",
     "compare": "So sánh",
+    "compareFailed": "Không so sánh được. Hãy kiểm tra ngày sinh của hai thành viên.",
     "compareTitle": "So sánh lá số",
     "comparing": "Đang so sánh...",
     "description": "Công cụ tử vi đẩu số truyền thống, hỗ trợ tra cứu bản đồ 12 cung, menh chủ, thân chủ, an sao. Dữ liệu tính theo lịch âm chính xác.",
     "element": "Mệnh:",
-    "firstMemberId": "Mã thành viên 1",
+    "firstMember": "Thành viên thứ nhất",
     "guideText1": "Nhấn vào tên cung để xem chi tiết các sao chính, sao phụ và tứ hóa.",
     "guideText2": "Tử vi đẩu số là khoa học dự báo vận mệnh, không phải mê tín dị đoan. Hãy dùng làm tham khảo để quyết định cuộc sống.",
     "guideTitle": "Hướng dẫn sử dụng",
@@ -3373,7 +3380,7 @@
     "overview": "Tổng quan:",
     "rulingBody": "Thân chủ:",
     "rulingElement": "Mệnh chủ:",
-    "secondMemberId": "Mã thành viên 2",
+    "secondMember": "Thành viên thứ hai",
     "selectMember": "Chọn một thành viên để xem lá số",
     "selectMemberHint": "Chọn thành viên trong gia phả để xem tử vi",
     "solarAbbreviation": "DL",

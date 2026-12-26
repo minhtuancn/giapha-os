@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { buildVnpayPaymentUrl, getVnpayConfig, isVnpayConfigured } from "@/lib/payment/vnpay";
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: "family_id is required" }, { status: 400, headers: cors });
     }
     // User must be a member of the family.
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data: membership } = await db
       .from("family_members")
       .select("family_id, role")

@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { requireFamilyContext } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { isFamilyEditor } from "@/utils/api/permissions";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "PATCH, OPTIONS") });
@@ -28,14 +29,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   const { familyId, auth } = familyContext;
-  const isAdminLevel =
-    auth.userRole === "owner" ||
-    auth.userRole === "admin" ||
-    auth.userRole === "editor" ||
-    auth.profileRole === "admin" ||
-    auth.profileRole === "editor";
-
-  if (!isAdminLevel) {
+  if (!isFamilyEditor(auth)) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 

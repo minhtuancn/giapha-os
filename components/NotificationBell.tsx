@@ -1,5 +1,6 @@
 "use client";
 
+import { customFetch } from "@/utils/api/fetch";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, CheckCircle } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
@@ -31,7 +32,7 @@ export default function NotificationBell() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/v1/notifications?limit=10", { credentials: "include" });
+      const res = await customFetch("/api/v1/notifications?limit=10", { credentials: "include" });
       if (res.ok) {
         const data = (await res.json()) as { notifications: AppNotification[]; unreadCount: number };
         setItems(data.notifications ?? []);
@@ -70,7 +71,7 @@ export default function NotificationBell() {
 
   const markAllRead = async () => {
     try {
-      await fetch("/api/v1/notifications", {
+      await customFetch("/api/v1/notifications", {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -85,7 +86,7 @@ export default function NotificationBell() {
 
   const markOneRead = async (id: string) => {
     try {
-      await fetch("/api/v1/notifications", {
+      await customFetch("/api/v1/notifications", {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

@@ -1,5 +1,6 @@
 "use client";
 
+import { selectFamily } from "@/utils/family/selection";
 import { useEffect, useState, useRef } from "react";
 import { customFetch } from "@/utils/api/fetch";
 import {CaretDown, UsersThree, Check} from "@phosphor-icons/react"
@@ -36,8 +37,7 @@ export default function FamilySelector() {
           // Auto-select first family if none selected
           if (!saved && data.families?.length > 0) {
             const firstId = data.families[0].id;
-            localStorage.setItem("current_family_id", firstId);
-            document.cookie = `current_family_id=${firstId}; path=/; max-age=31536000`; // 1 year
+            selectFamily(firstId);
             setCurrentFamilyId(firstId);
             // Reload page to apply changes everywhere
             window.location.reload();
@@ -66,8 +66,7 @@ export default function FamilySelector() {
 
   const handleSelect = (id: string) => {
     if (id !== currentFamilyId) {
-      localStorage.setItem("current_family_id", id);
-      document.cookie = `current_family_id=${id}; path=/; max-age=31536000`; // 1 year
+      selectFamily(id);
       setCurrentFamilyId(id);
       setIsOpen(false);
       // Force a full reload so all queries use the new family

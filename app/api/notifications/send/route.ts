@@ -392,11 +392,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
 
     // ── Deduplicate via notification_log ────────────────────────────────────
-    const today = toISODate(new Date());
     const { data: existingLogs } = await db
       .from("notification_log")
       .select("person_id, event_type, scheduled_date")
-      .eq("sent_at::date", today)
+      .gte("sent_at", `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`)
       .execute();
 
     const sentKeys = new Set(

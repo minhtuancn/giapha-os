@@ -14,6 +14,8 @@ const MindmapTree = dynamic(() => import("@/components/MindmapTree"));
 const BubbleMapTree = dynamic(() => import("@/components/BubbleMapTree"));
 
 interface DashboardViewsProps {
+  /** Reload the members after a change; defaults to refreshing server components. */
+  onChanged?: () => void;
   persons: Person[];
   relationships: Relationship[];
   branches?: Branch[];
@@ -21,6 +23,7 @@ interface DashboardViewsProps {
 }
 
 export default function DashboardViews({
+  onChanged,
   persons,
   relationships,
   branches = [],
@@ -134,7 +137,7 @@ export default function DashboardViews({
 
         {currentView === "list" && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full relative z-10">
-          <DashboardMemberList initialPersons={scopedPersons} branches={branches} canEdit={canEdit} relationships={scopedRelationships} />
+          <DashboardMemberList onChanged={onChanged} initialPersons={scopedPersons} branches={branches} canEdit={canEdit} relationships={scopedRelationships} />
           </div>
         )}
 

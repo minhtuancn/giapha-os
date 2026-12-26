@@ -57,14 +57,13 @@ describe("GET /api/v1/graves/[graveId]/photos", () => {
 
   it("returns 404 without revealing a grave in another family", async () => {
     const db = createDb([
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-2" } },
+      { data: null },
     ]);
     mockGetDb.mockReturnValue(db as never);
 
     expect((await GET(request(), { params: Promise.resolve({ graveId: "grave-1" }) })).status).toBe(404);
-    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_records", "persons", "branches"]);
+    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_records"]);
+    expect(mockGetDb).toHaveBeenCalledWith("family-1");
   });
 
   it("returns 404 to a family member without OCR photo access", async () => {
@@ -77,9 +76,7 @@ describe("GET /api/v1/graves/[graveId]/photos", () => {
   it.each(["admin", "editor"] as const)("lists photos for an authorized %s", async (userRole) => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "user-1", userRole, familyId: "family-1" });
     const db = createDb([
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-1" } },
+      { data: { id: "grave-1" } },
       { data: [{ id: "photo-1", grave_id: "grave-1" }] },
     ]);
     mockGetDb.mockReturnValue(db as never);
@@ -99,24 +96,21 @@ describe("POST /api/v1/graves/[graveId]/photos", () => {
 
   it("returns 404 for a grave in another family before inserting a photo", async () => {
     const db = createDb([
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-2" } },
+      { data: null },
     ]);
     mockGetDb.mockReturnValue(db as never);
 
     const response = await POST(postRequest(), { params: Promise.resolve({ graveId: "grave-1" }) });
 
     expect(response.status).toBe(404);
-    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_records", "persons", "branches"]);
+    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_records"]);
+    expect(mockGetDb).toHaveBeenCalledWith("family-1");
   });
 
   it.each(["admin", "editor"] as const)("creates a photo for an authorized %s", async (userRole) => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "user-1", userRole, familyId: "family-1" });
     const db = createDb([
-      { data: { person_id: "person-1" } },
-      { data: { branch_id: "branch-1" } },
-      { data: { family_id: "family-1" } },
+      { data: { id: "grave-1" } },
       { data: { id: "photo-1", grave_id: "grave-1" } },
     ]);
     mockGetDb.mockReturnValue(db as never);
@@ -124,6 +118,6 @@ describe("POST /api/v1/graves/[graveId]/photos", () => {
     const response = await POST(postRequest(), { params: Promise.resolve({ graveId: "grave-1" }) });
 
     expect(response.status).toBe(201);
-    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_records", "persons", "branches", "grave_photos"]);
+    expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_records", "grave_photos"]);
   });
 });

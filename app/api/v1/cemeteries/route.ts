@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -41,13 +42,13 @@ export async function POST(request: NextRequest) {
   const { familyId, error } = await resolveFamilyId(request);
   if (error) return errorResponse(request, error.message, error.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", error.status);
   const auth = await verifyAuth(request);
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   try {
     const body = await request.json();
     const name = (body.name || "").toString().trim();
     if (!name) return errorResponse(request, "Name required", "VALIDATION_ERROR", 400);
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error: dbError } = await db.from("cemeteries").insert([{
       family_id: familyId,
       name,
@@ -66,15 +67,15 @@ export async function POST(request: NextRequest) {
 
 // DELETE /api/v1/cemeteries?id=xxx — delete
 export async function DELETE(request: NextRequest) {
-  const { familyId, error } = await resolveFamilyId(request);
+  const { error } = await resolveFamilyId(request);
   if (error) return errorResponse(request, error.message, error.status === 401 ? "UNAUTHORIZED" : "FORBIDDEN", error.status);
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return errorResponse(request, "id required", "VALIDATION_ERROR", 400);
   const auth = await verifyAuth(request);
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     // Tenant isolation: ensure the target record belongs to the caller family.
     const { data: existing } = await db.from("cemeteries").select("family_id").eq("id", id).single();
     if (!existing || !hasFamilyAccess(auth, (existing as { family_id?: string | null }).family_id)) {

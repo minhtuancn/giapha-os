@@ -1,6 +1,5 @@
 import MemberForm from "@/components/MemberForm";
-import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import {ArrowLeft} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,9 +11,22 @@ interface PageProps {
 export default async function EditMemberPage({ params }: PageProps) {
   const { id } = await params;
 
-  const profile = await getProfile();
 
-  if (profile?.role !== "admin" && profile?.role !== "editor") {
+  const db = await getScopedDb();
+
+  // Fetch Public Data
+  const { data: person, error } = await db
+    .from("persons")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !person) {
+    notFound();
+  }
+
+  const { canEdit, isAdmin } = await getFamilyPermissions(person.family_id);
+  if (!canEdit) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-stone-50">
         <div className="text-center">
@@ -29,31 +41,21 @@ export default async function EditMemberPage({ params }: PageProps) {
     );
   }
 
-  const db = getDb();
-
-  // Fetch Public Data
-  const { data: person, error } = await db
-    .from("persons")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  if (error || !person) {
-    notFound();
-  }
-
-  // Fetch Private Data
-  const { data: privateData } = await db
-    .from("person_details_private")
-    .select("*")
-    .eq("person_id", id)
-    .single();
+  // Private details stay with family admins, as on the detail page
+  const { data: privateData } = isAdmin
+    ? await db
+        .from("person_details_private")
+        .select("*")
+        .eq("person_id", id)
+        .maybeSingle()
+    : { data: null };
 
   const initialData = { ...person, ...privateData };
 
   const { data: branches } = await db
     .from("branches")
     .select("id, name")
+    .eq("family_id", person.family_id)
     .order("name", { ascending: true })
     .execute();
 
@@ -73,7 +75,7 @@ export default async function EditMemberPage({ params }: PageProps) {
       </div>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 w-full flex-1">
-        <MemberForm initialData={initialData} isEditing={true} isAdmin={true} branches={branches ?? []} />
+        <MemberForm initialData={initialData} isEditing={true} isAdmin={isAdmin} branches={branches ?? []} />
       </main>
     </div>
   );

@@ -1,51 +1,12 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { apiClient } from "@/utils/api/client";
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import DataImportExport from "@/components/DataImportExport";
+import { getFamilyPermissions } from "@/utils/auth/family-access";
 
-export default function DataManagementPage() {
-  const t = useTranslations("dataManagement");
-  const router = useRouter();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const checkAdmin = async () => {
-      try {
-        const response = await apiClient.get("/api/v1/auth/me");
-        const userRole = (response.data as any)?.user?.role;
-        if (userRole !== "admin") {
-          router.push("/dashboard");
-          return;
-        }
-        setIsAdmin(true);
-      } catch {
-        router.push("/dashboard");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkAdmin();
-  }, [router]);
-
-  if (loading) {
-    return (
-      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-          <p className="text-sm text-stone-500 mt-3">{t("checkingPermissions")}</p>
-        </div>
-      </main>
-    );
-  }
-
-  if (!isAdmin) {
-    return null;
-  }
+export default async function DataManagementPage() {
+  const { isAdmin } = await getFamilyPermissions();
+  if (!isAdmin) redirect("/dashboard");
+  const t = await getTranslations("dataManagement");
 
   return (
     <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">

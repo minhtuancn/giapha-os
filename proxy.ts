@@ -1,6 +1,8 @@
-import { jwtVerify } from "jose";
 import { type NextRequest, NextResponse } from "next/server";
+import { resolveRequestUser, verifyLocalToken } from "@/lib/auth/request-user";
 import type { UserRole } from "@/types";
+
+export { verifyLocalToken };
 
 const PUBLIC_ROUTES = [
   "/login",
@@ -16,164 +18,71 @@ const PUBLIC_ROUTES = [
   "/about",
   "/docs",
   "/families",
+  "/community",
+  "/gia-pha-cong-khai",
+  "/p",
 ];
 
 const ADMIN_ROUTES = ["/dashboard/users", "/dashboard/settings/bots"];
 
 const SUPER_ADMIN_ROUTES = ["/admin"];
 
-const EDITOR_ROUTES = [
-  "/dashboard/settings",
-  "/dashboard/members",
-  "/dashboard/events",
-];
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET ||
-    (process.env.NODE_ENV === "production"
-      ? (() => {
-          throw new Error("JWT_SECRET must be set in production");
-        })()
-      : "local-dev-secret-change-in-production"),
-);
-
-export async function verifyLocalToken(
-  token: string,
-): Promise<{ id: string; email: string; role?: string; is_active?: boolean; account_status?: string } | null> {
-  try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
-    if (!payload.sub || !payload.email) return null;
-
-    // Check Redis blacklist
-    try {
-      if (process.env.NEXT_RUNTIME !== 'edge') {
-        const { getRedis } = await import("@/lib/redis/client");
-        const redis = getRedis();
-        const blacklisted = await redis.get(`bl:${payload.sub}:${token.slice(-16)}`);
-        if (blacklisted) return null; // Token đã bị logout
-      }
-    } catch {
-      // Redis offline — fallback: cho phép đi tiếp
-    }
-
-    return {
-      id: payload.sub as string,
-      email: payload.email as string,
-      role: payload.role as string | undefined,
-      is_active: payload.is_active as boolean | undefined,
-      account_status: payload.account_status as string | undefined,
-    };
-  } catch {
-    return null;
-  }
+/** Segment-aware prefix match, so "/p" does not also cover "/persons". */
+function matchesRoute(pathname: string, routes: string[]): boolean {
+  return routes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 }
 
+function isStaticFile(pathname: string): boolean {
+  return (
+    !matchesRoute(pathname, ["/dashboard", "/admin", "/f"]) &&
+    /\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|json|txt|xml|webmanifest)$/.test(pathname)
+  );
+}
+
+/**
+ * Platform-role guards. Family roles are not in the token, so pages holding
+ * family data check them with `getFamilyPermissions` instead.
+ */
 export function roleRedirect(
   pathname: string,
   userRole: UserRole,
   requestUrl: string,
 ): NextResponse | null {
+  const isSuperAdmin = userRole === "super_admin";
+  const isAdmin = userRole === "admin" || isSuperAdmin;
+
   if (
-    ADMIN_ROUTES.some((r) => pathname.startsWith(r)) &&
-    userRole !== "admin" &&
-    userRole !== "super_admin"
-  )
+    (matchesRoute(pathname, ADMIN_ROUTES) && !isAdmin) ||
+    (matchesRoute(pathname, SUPER_ADMIN_ROUTES) && !isSuperAdmin)
+  ) {
     return NextResponse.redirect(new URL("/dashboard", requestUrl));
-  if (
-    SUPER_ADMIN_ROUTES.some((r) => pathname.startsWith(r)) &&
-    userRole !== "super_admin"
-  )
-    return NextResponse.redirect(new URL("/dashboard", requestUrl));
-  if (
-    EDITOR_ROUTES.some((r) => pathname.startsWith(r)) &&
-    userRole !== "admin" &&
-    userRole !== "super_admin" &&
-    userRole !== "editor"
-  )
-    return NextResponse.redirect(new URL("/dashboard", requestUrl));
+  }
   return null;
 }
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  if (pathname === "/") {
-    return NextResponse.next();
-  }
-
-  if (PUBLIC_ROUTES.some((route) => pathname.startsWith(route))) {
-    // For public routes, still verify token and set auth headers
-    // so Server Components that call getUser() work for logged-in users
-    const authHeader = request.headers.get("authorization");
-    const token =
-      authHeader?.replace("Bearer ", "") ||
-      request.cookies.get("access_token")?.value;
-
-    if (token) {
-      const tokenUser = await verifyLocalToken(token);
-      if (tokenUser && tokenUser.role) {
-        // Read profile status from JWT claims (embedded at login/refresh)
-        const isActive = tokenUser.is_active !== false;
-        const accountActive = !tokenUser.account_status || tokenUser.account_status === "active";
-        if (isActive && accountActive) {
-          const userRole: UserRole = (tokenUser.role as UserRole) || "member";
-          const requestHeaders = new Headers(request.headers);
-          requestHeaders.set("x-user-id", tokenUser.id);
-          requestHeaders.set("x-user-email", tokenUser.email);
-          requestHeaders.set("x-user-role", userRole);
-          return NextResponse.next({ request: { headers: requestHeaders } });
-        }
-      }
-    }
-    return NextResponse.next();
-  }
-
   if (
+    pathname === "/" ||
+    matchesRoute(pathname, PUBLIC_ROUTES) ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/_next") ||
-    pathname.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg)$/)
+    isStaticFile(pathname)
   ) {
     return NextResponse.next();
   }
 
-  const authHeader = request.headers.get("authorization");
-  const token =
-    authHeader?.replace("Bearer ", "") ||
-    request.cookies.get("access_token")?.value;
-
-  if (!token) {
+  // Profile claims are embedded in the JWT at login/refresh, so no DB query here.
+  const user = await resolveRequestUser(
+    request.headers.get("authorization"),
+    request.cookies.get("access_token")?.value,
+  );
+  if (!user) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  const tokenUser = await verifyLocalToken(token);
-  if (!tokenUser) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
-  // Profile claims are embedded in JWT at login/refresh time
-  // (Edge middleware cannot use Prisma to query DB)
-  const isActive = tokenUser.is_active !== false;
-  const accountActive = !tokenUser.account_status || tokenUser.account_status === "active";
-  if (!isActive || !accountActive) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
-  const userRole: UserRole = (tokenUser.role as UserRole) || "member";
-
-  // Skip EDITOR/ADMIN route guards when ?family= param is present.
-  // Family-scoped pages (e.g. /f/[slug]/members) already verify family membership
-  // in their server component before redirecting to /dashboard/* with ?family=.
-  const hasFamilyParam = request.nextUrl.searchParams.has("family");
-  if (!hasFamilyParam) {
-    const roleCheck = roleRedirect(pathname, userRole, request.url);
-    if (roleCheck) return roleCheck;
-  }
-
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-user-id", tokenUser.id);
-  requestHeaders.set("x-user-email", tokenUser.email);
-  requestHeaders.set("x-user-role", userRole);
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  return roleRedirect(pathname, user.role, request.url) ?? NextResponse.next();
 }
 
 export const config = {

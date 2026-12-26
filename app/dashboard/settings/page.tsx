@@ -6,7 +6,9 @@ import TelegramSettings from "@/components/TelegramSettings";
 import UserSessionSettings from "@/components/UserSessionSettings";
 import PasskeySettings from "@/components/PasskeySettings";
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getPublicShare } from "@/lib/family/public-share";
+import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
+import { getIsAdmin } from "@/utils/auth/queries";
 import FamilyLinksSettings from "@/components/FamilyLinksSettings";
 import {GitBranch, Link as LinkIcon, Gear} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
@@ -21,27 +23,28 @@ import SocialLoginSettings from "@/components/SocialLoginSettings";
 
 export default async function SettingsPage() {
   const t = await getTranslations("dashboardWorkflow");
-  const profile = await getProfile();
-
-  if (profile?.role !== "admin") {
-    redirect("/dashboard");
-  }
+  // Family settings belong to the active family; the rest apply to the whole
+  // deployment and are for platform administrators only.
+  const [familyId, isPlatformAdmin] = await Promise.all([getActiveFamilyId(), getIsAdmin()]);
+  const { isAdmin: isFamilyAdmin } = await getFamilyPermissions(familyId);
+  if (!isFamilyAdmin && !isPlatformAdmin) redirect("/dashboard/preferences");
 
   const db = getDb();
-  
-  // We need to know which family is currently active to get its slug
-  // For the server component, we just fetch the active family the user is in context of
-  const { data: family } = await db.from("families").select("id, slug").maybeSingle();
+  const [{ data: family }, { data: publicProfile }, share] = familyId
+    ? await Promise.all([
+        db.from("families").select("slug").eq("id", familyId).maybeSingle(),
+        db
+          .from("family_public_profiles")
+          .select("theme_template, is_listed_public")
+          .eq("family_id", familyId)
+          .maybeSingle(),
+        getPublicShare(familyId),
+      ])
+    : [{ data: null }, { data: null }, { enabled: false, token: null }];
 
-  const { data: publicProfile } = await db
-    .from("family_public_profiles")
-    .select("theme_template, is_listed_public")
-    .maybeSingle();
-
-  const { data: settings } = await db
-    .from("family_settings")
-    .select("setting_key, setting_value")
-    .execute();
+  const { data: settings } = isPlatformAdmin
+    ? await db.from("family_settings").select("setting_key, setting_value").execute()
+    : { data: [] };
 
   const settingsMap = Object.fromEntries(
     (settings ?? []).map((s: { setting_key: string; setting_value: string | null }) => [
@@ -79,23 +82,24 @@ export default async function SettingsPage() {
         </div>
         <div>
           <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
-            {t("headerMenu.preferences")}
+            {t("headerMenu.settings")}
           </h1>
           <p className="text-sm text-stone-500 dark:text-stone-400">{t("settingsDescription")}</p>
         </div>
       </div>
 
-      <PublicShareSettings
-        initialEnabled={settingsMap.public_share_enabled === "true"}
-        initialToken={settingsMap.public_share_token ?? null}
-      />
+      {isFamilyAdmin && (<>
+      <PublicShareSettings initialEnabled={share.enabled} initialToken={share.token} />
 
-      <ThemeTemplateSettings 
+      <ThemeTemplateSettings
         initialTheme={publicProfile?.theme_template || "classic"} 
         slug={family?.slug}
         isListedPublic={publicProfile?.is_listed_public || false}
       />
 
+      </>)}
+
+      {isPlatformAdmin && (<>
       <PublicDashboardSettings
         initialEnabled={settingsMap.public_dashboard_enabled === "true"}
         initialAnnouncements={announcements ?? []}
@@ -127,7 +131,9 @@ export default async function SettingsPage() {
       />
 
       <OcrSettings role="admin" />
+      </>)}
 
+      {isFamilyAdmin && (<>
       {/* Family Connections */}
       <section className="p-6 bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm">
         <FamilyLinksSettings />
@@ -166,6 +172,8 @@ export default async function SettingsPage() {
         </div>
         <span className="ml-auto text-stone-300 group-hover:text-emerald-500 transition-colors">→</span>
       </Link>
+
+      </>)}
 
       {/* Linked Accounts quick link */}
       <Link

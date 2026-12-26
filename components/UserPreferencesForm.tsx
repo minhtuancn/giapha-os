@@ -1,6 +1,6 @@
 "use client";
 
-import { apiClient } from "@/utils/api/client";
+import { saveUserPreferences } from "@/app/dashboard/preferences/actions";
 import {CircleNotch, FloppyDisk} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -53,16 +53,11 @@ export default function UserPreferencesForm({
     setError(null);
     setSaved(false);
     try {
-      // Use apiClient to save preferences
-      const response = await apiClient.patch("/api/v1/settings", {
+      await saveUserPreferences({
         default_root_person_id: rootPersonId || null,
         default_branch_id: branchId || null,
         default_generation_from: generationFrom === "" ? null : Number(generationFrom),
       });
-
-      if (response.error) {
-        throw response.error;
-      }
 
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);

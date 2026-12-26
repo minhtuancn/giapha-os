@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { UsersThree, Plus, Trash, ChatCircleDots, QrCode } from "@phosphor-icons/react";
@@ -32,6 +33,12 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const [error, setError] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [joinCode, setJoinCode] = useState("");
+  // This page can show a family other than the one picked in the switcher.
+  const familyFetch = (url: string, init: RequestInit) => {
+    const headers = new Headers(init.headers);
+    headers.set("x-family-id", selectedFamily);
+    return customFetch(url, { ...init, headers });
+  };
   const [groupTab, setGroupTab] = useState<"posts" | "media">("posts");
   const [media, setMedia] = useState<Array<{ id: string; image_url: string; content?: string }>>([]);
 
@@ -39,7 +46,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/v1/groups?family_id=${encodeURIComponent(familyId)}`, { credentials: "include" });
+      const res = await customFetch(`/api/v1/groups?family_id=${encodeURIComponent(familyId)}`, { credentials: "include", headers: { "x-family-id": familyId } });
       if (res.ok) {
         const data = (await res.json()) as { groups: SocialGroup[] };
         setGroups(data.groups ?? []);
@@ -62,7 +69,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const createGroup = async () => {
     if (!name.trim() || !selectedFamily) return;
     try {
-      const res = await fetch("/api/v1/groups", {
+      const res = await familyFetch("/api/v1/groups", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -85,7 +92,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const deleteGroup = async (id: string) => {
     if (!window.confirm(t("deleteGroupConfirm"))) return;
     try {
-      const res = await fetch(`/api/v1/groups?id=${encodeURIComponent(id)}`, { method: "DELETE", credentials: "include" });
+      const res = await familyFetch(`/api/v1/groups?id=${encodeURIComponent(id)}`, { method: "DELETE", credentials: "include" });
       if (res.ok) void loadGroups(selectedFamily);
     } catch { /* non-fatal */ }
   };
@@ -94,12 +101,12 @@ export default function GroupsClient({ families }: GroupsClientProps) {
     setSelectedGroup(group);
     setGroupTab("posts");
     void loadMembers(group.id);
-    void fetch("/api/v1/groups/" + encodeURIComponent(group.id) + "/media", { credentials: "include" })
+    void familyFetch("/api/v1/groups/" + encodeURIComponent(group.id) + "/media", { credentials: "include" })
       .then((res) => res.ok ? res.json() : null)
       .then((data) => { if (data) setMedia((data as { media: Array<{ id: string; image_url: string; content?: string }> }).media ?? []); })
       .catch(() => undefined);
     try {
-      const res = await fetch(`/api/v1/posts?family_id=${encodeURIComponent(selectedFamily)}&group_id=${encodeURIComponent(group.id)}&limit=50`, { credentials: "include" });
+      const res = await familyFetch(`/api/v1/posts?family_id=${encodeURIComponent(selectedFamily)}&group_id=${encodeURIComponent(group.id)}&limit=50`, { credentials: "include" });
       if (res.ok) {
         const data = (await res.json()) as { posts: Post[] };
         setPosts(data.posts ?? []);
@@ -112,7 +119,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
 
   const loadMembers = async (groupId: string) => {
     try {
-      const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { credentials: "include" });
+      const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { credentials: "include" });
       if (res.ok) {
         const data = (await res.json()) as { members: GroupMember[] };
         setMembers(data.members ?? []);
@@ -123,7 +130,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
 
   const joinGroup = async (groupId: string) => {
     try {
-      const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { method: "POST", credentials: "include" });
+      const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { method: "POST", credentials: "include" });
       if (res.ok) {
         void loadGroups(selectedFamily);
         void selectGroup(selectedGroup!);
@@ -133,7 +140,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
 
   const leaveGroup = async (groupId: string) => {
     try {
-      const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { method: "DELETE", credentials: "include" });
+      const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(groupId)}/members`, { method: "DELETE", credentials: "include" });
       if (res.ok) {
         void loadGroups(selectedFamily);
         void selectGroup(selectedGroup!);
@@ -143,7 +150,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
 
   const generateInvite = async (groupId: string) => {
     try {
-      const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/invite`, { method: "POST", credentials: "include" });
+      const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(groupId)}/invite`, { method: "POST", credentials: "include" });
       if (res.ok) setInviteCode(((await res.json()) as { group?: { invite_code?: string } }).group?.invite_code ?? "");
     } catch { /* non-fatal */ }
   };
@@ -151,7 +158,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const joinByCode = async () => {
     if (!joinCode.trim()) return;
     try {
-      const res = await fetch("/api/v1/groups/join", {
+      const res = await familyFetch("/api/v1/groups/join", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -166,7 +173,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const createPost = async () => {
     if (!postContent.trim() || !selectedGroup) return;
     try {
-      const res = await fetch("/api/v1/posts", {
+      const res = await familyFetch("/api/v1/posts", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -305,10 +312,10 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                       <span key={m.id} className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 dark:bg-stone-700/50 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-stone-300">
                         {m.role === "owner" ? "👑" : m.role === "admin" ? "🛡️" : "👤"} {m.display_name ?? m.user?.id ?? m.id.slice(0, 8)}
                         {(myMembership === "owner" || myMembership === "admin") && m.role !== "owner" ? (
-                          <select value={m.role} onChange={async (e) => { const res = await fetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members`, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: m.user_id, role: e.target.value }) }); if (res.ok) void loadMembers(selectedGroup.id); }} className="bg-transparent text-[10px] text-teal-700 dark:text-teal-300 focus:outline-none" aria-label={t("changeRole")}><option value="member">{t("roleMember")}</option><option value="admin">{t("roleAdmin")}</option></select>
+                          <select value={m.role} onChange={async (e) => { const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members`, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: m.user_id, role: e.target.value }) }); if (res.ok) void loadMembers(selectedGroup.id); }} className="bg-transparent text-[10px] text-teal-700 dark:text-teal-300 focus:outline-none" aria-label={t("changeRole")}><option value="member">{t("roleMember")}</option><option value="admin">{t("roleAdmin")}</option></select>
                         ) : null}
                         {myMembership === "owner" && m.role !== "owner" ? (
-                          <button type="button" onClick={async () => { await fetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members?user_id=${encodeURIComponent(m.user_id ?? "")}`, { method: "DELETE", credentials: "include" }); void loadMembers(selectedGroup.id); }} className="text-stone-400 hover:text-rose-600" aria-label={t("removeMember")}>✕</button>
+                          <button type="button" onClick={async () => { await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members?user_id=${encodeURIComponent(m.user_id ?? "")}`, { method: "DELETE", credentials: "include" }); void loadMembers(selectedGroup.id); }} className="text-stone-400 hover:text-rose-600" aria-label={t("removeMember")}>✕</button>
                         ) : null}
                       </span>
                     ))}

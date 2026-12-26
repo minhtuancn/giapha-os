@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -12,10 +13,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {
     const { id } = await params; const body = await request.json();
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: post } = await db.from("posts").select("family_id").eq("id", id).maybeSingle();
     if (!post || !hasFamilyAccess(auth, (post as { family_id?: string }).family_id)) return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
-    const isAdmin = auth.profileRole === "admin" || auth.userRole === "owner" || auth.userRole === "admin";
+    const isAdmin = isFamilyAdmin(auth);
     if (!isAdmin) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
     const hidden = body.hidden === true;
     const { data, error } = await db.from("posts").update({ is_hidden: hidden }).eq("id", id).select("*").single();

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { redeemInvitationToken } from "@/app/dashboard/settings/invitations/actions";
 import {CircleNotch, SignIn} from "@phosphor-icons/react"
+import { selectFamily } from "@/utils/family/selection";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -26,7 +27,8 @@ export default function JoinForm({ token, invitedRole }: Props) {
     setSaving(true);
     setError(null);
     try {
-      await redeemInvitationToken(token, { full_name: fullName, phone_number: phoneNumber });
+      const joined = await redeemInvitationToken(token, { full_name: fullName, phone_number: phoneNumber });
+      selectFamily(joined.family_id);
       setStep("success");
       setTimeout(() => router.push("/dashboard"), 2000);
     } catch (err) {

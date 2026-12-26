@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { decodeSlug } from "@/utils/slugify";
 
 const PAGE_SIZE = 50;
 
@@ -92,7 +93,7 @@ export default async function PublicMarketplacePage({
   const db = getDb();
 
   // Find family by slug
-  const { data: family } = await db.from("families").select("id, name").eq("slug", slug).maybeSingle();
+  const { data: family } = await db.from("families").select("id, name").eq("slug", decodeSlug(slug)).maybeSingle();
 
   if (!family) {
     return (

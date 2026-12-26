@@ -1,5 +1,6 @@
 "use client";
 
+import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import PostCard, { FeedPost } from "@/components/social/PostCard";
@@ -26,7 +27,7 @@ export default function GroupPageClient({ groupId, groupSlug, isMember, initialP
     const id = window.setTimeout(() => {
       void (async () => {
         try {
-          const res = await fetch(`/api/v1/groups/${encodeURIComponent(groupId)}/posts`, { credentials: "include" });
+          const res = await customFetch(`/api/v1/groups/${encodeURIComponent(groupId)}/posts`, { credentials: "include" });
           if (res.ok) {
             const data = (await res.json()) as { posts: FeedPost[]; group_name?: string };
             setPosts(data.posts ?? []);

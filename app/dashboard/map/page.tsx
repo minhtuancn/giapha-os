@@ -1,10 +1,10 @@
-import { getDb } from "@/lib/db";
+import { getActiveFamilyDb } from "@/utils/auth/family-access";
 import type { Person } from "@/types";
 import MapViewWrapper from "@/components/MapViewWrapper";
 import { getTranslations } from "next-intl/server";
 
 export default async function MapPage() {
-  const db = getDb();
+  const db = await getActiveFamilyDb();
   const t = await getTranslations("map");
 
   const [withLocationRes, withoutLocationRes] = await Promise.all([
@@ -26,9 +26,9 @@ export default async function MapPage() {
   const withoutLocation: Person[] = withoutLocationRes.data ?? [];
 
   return (
-    <div className="flex flex-col md:flex-row h-[calc(100vh-64px)] gap-4 p-4 overflow-hidden">
+    <div className="flex flex-col md:flex-row md:h-[calc(100vh-64px)] gap-4 p-4 md:overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-full md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700 overflow-hidden">
+      <aside className="max-h-64 w-full md:max-h-none md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700 overflow-hidden">
         <div className="px-4 py-3 border-b border-stone-100 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-900/50">
           <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-300">
             {t("memberList")}

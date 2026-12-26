@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import {Cpu} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -7,9 +7,8 @@ import PlatformAIForm from "@/components/PlatformAIForm";
 
 export default async function AdminAISettingsPage() {
   const t = await getTranslations("admin");
-  const profile = await getProfile();
   // TODO: restrict to super_admin role once that role is added
-  if (profile?.role !== "admin") redirect("/dashboard");
+  if (!(await getIsAdmin())) redirect("/dashboard");
 
   const db = getDb();
 

@@ -5,6 +5,7 @@ import { apiClient } from "@/utils/api/client";
 
 import {GearSix} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
+import { getUserPreferences } from "./actions";
 import LinkAccountPerson from "@/components/LinkAccountPerson";
 import UserPreferencesForm from "@/components/UserPreferencesForm";
 export default function PreferencesPage() {
@@ -25,7 +26,7 @@ export default function PreferencesPage() {
         const [personsRes, branchesRes, prefsRes] = await Promise.all([
           apiClient.get("/api/v1/persons?limit=1000&order_by=generation&order_direction=asc"),
           apiClient.get("/api/v1/branches?limit=1000"),
-          fetchUserPreferences(),
+          getUserPreferences(),
         ]);
 
         if (personsRes.error) {
@@ -124,18 +125,4 @@ export default function PreferencesPage() {
       <LinkAccountPerson />
     </div>
   );
-}
-
-async function fetchUserPreferences() {
-  try {
-    const response = await apiClient.get("/api/v1/settings");
-    if (response.error) {
-      console.warn("Failed to fetch preferences:", response.error.message);
-      return null;
-    }
-    return response.data;
-  } catch (err) {
-    console.warn("Error fetching preferences:", err);
-    return null;
-  }
 }

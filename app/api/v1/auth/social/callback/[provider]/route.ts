@@ -29,9 +29,7 @@ export async function GET(
   const code = searchParams.get("code");
   const state = searchParams.get("state");
   const error = searchParams.get("error");
-
-  const familyId = request.headers.get("x-family-id") || undefined;
-  const db = getDb(familyId);
+  const db = getDb();
 
   // Handle provider error (user denied)
   if (error) {

@@ -28,20 +28,14 @@ async function buildUserContext(
   // Find the member record for this user (if linked)
   const { data: myProfile } = await db
     .from("profiles")
-    .select("family_id, full_name")
+    .select("linked_person_id")
     .eq("id", userId)
     .single();
 
-  // Find persons belonging to this user via person_details or created_by
-  const { data: myPersons } = await db
-    .from("persons")
-    .select("id, full_name, birth_year, death_year, gender, generation")
-    .eq("family_id", familyId)
-    .eq("created_by", userId)
-    .limit(5)
-    .execute();
-
-  const rootPersonId = (myPersons ?? [])[0]?.id;
+  const rootPersonId = myProfile?.linked_person_id as string | undefined;
+  const { data: me } = rootPersonId
+    ? await db.from("persons").select("full_name").eq("id", rootPersonId).maybeSingle()
+    : { data: null };
 
   // Immediate family: parents, siblings, spouse, children
   let familyContext = "Chưa có thông tin thành viên.";
@@ -91,7 +85,7 @@ async function buildUserContext(
     .join(", ");
 
   return `Bạn là trợ lý gia phả thông minh của dòng họ.
-Thông tin về thành viên đang xem (${myProfile?.full_name ?? "thành viên"}):
+Thông tin về thành viên đang xem (${me?.full_name ?? "thành viên"}):
 - Gia đình trực hệ: ${familyContext}
 
 Tổ tiên đầu tiên của dòng họ:
@@ -99,6 +93,18 @@ ${ancestorList || "Chưa có thông tin"}
 
 Hãy trả lời câu hỏi của người dùng bằng tiếng Việt, ngắn gọn, dựa trên dữ liệu trên.
 Nếu không có thông tin, hãy nói rõ bạn không có dữ liệu đó.`;
+}
+
+/** The last turns of the open chat window; conversations are not stored. */
+function recentHistory(history: unknown): AIMessage[] {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter(
+      (item): item is AIMessage =>
+        (item?.role === "user" || item?.role === "assistant") && typeof item.content === "string",
+    )
+    .slice(-10)
+    .map(({ role, content }) => ({ role, content: content.slice(0, 4000) }));
 }
 
 /** POST /api/v1/ai/chat → Kinship Q&A */
@@ -109,7 +115,7 @@ export async function POST(req: NextRequest) {
   if (!auth.familyId) return json({ error: "No family context" }, 400);
   const familyId = auth.familyId;
 
-  let body: { message?: string; conversation_id?: string };
+  let body: { message?: string; conversation_id?: string; history?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -130,60 +136,23 @@ export async function POST(req: NextRequest) {
     return json({ error: reason }, 429);
   }
 
-  const db = getDb(familyId);
-
   const userId = auth.userId ?? "";
-
-  // Load last 10 messages for this user in this family
-  const { data: history } = await db
-    .from("bot_conversations")
-    .select("role, content")
-    .eq("family_id", familyId)
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(10)
-    .execute();
-
-  const recentHistory: AIMessage[] = (history ?? [])
-    .reverse()
-    .map((h: any) => ({ role: h.role as "user" | "assistant", content: h.content }));
 
   const systemContent = await buildUserContext(familyId ?? "", userId);
 
   const messages: AIMessage[] = [
     { role: "system", content: systemContent },
-    ...recentHistory,
+    ...recentHistory(body.history),
     { role: "user", content: body.message },
   ];
 
   try {
-    const { content: reply, tokensUsed } = await callAI(
+    const { content: reply } = await callAI(
       config.apiKey,
       config.baseUrl,
       config.model,
       messages,
     );
-
-    // Save conversation
-    await db
-      .from("bot_conversations")
-      .insert([
-        {
-          family_id: familyId,
-          user_id: userId,
-          role: "user",
-          content: body.message,
-          tokens_used: 0,
-        },
-        {
-          family_id: familyId,
-          user_id: userId,
-          role: "assistant",
-          content: reply,
-          tokens_used: tokensUsed,
-        },
-      ])
-      .execute();
 
     return json({ reply, conversation_id: body.conversation_id ?? null });
   } catch (e) {

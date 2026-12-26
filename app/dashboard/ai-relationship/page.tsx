@@ -1,21 +1,19 @@
-import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getActiveFamilyDb, getFamilyPermissions } from "@/utils/auth/family-access";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import RelationshipSuggest from "@/components/RelationshipSuggest";
 
 export default async function AIRelationshipPage() {
   const t = await getTranslations("aiRelationship");
-  const profile = await getProfile();
-  if (profile?.role !== "admin" && profile?.role !== "editor") {
+  const { canEdit } = await getFamilyPermissions();
+  if (!canEdit) {
     redirect("/dashboard");
   }
 
-  const db = getDb();
+  const db = await getActiveFamilyDb();
   const { data: persons } = await db
     .from("persons")
     .select("id, full_name, gender, birth_year")
-    .eq("family_id", profile?.family_id ?? "")
     .order("birth_year", { ascending: true })
     .limit(1000)
     .execute();
@@ -34,7 +32,7 @@ export default async function AIRelationshipPage() {
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
-              d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 2 0 010 2.828l-7 7a2 2 2 0 01-2.828 0l-7-7A1.99 1.99 0 013 12V7a4 4 0 014-4z"
+              d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.99 1.99 0 013 12V7a4 4 0 014-4z"
             />
           </svg>
         </div>

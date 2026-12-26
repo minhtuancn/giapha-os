@@ -2,16 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { encrypt, keyHint } from "@/utils/encryption";
 
 const ALLOWED_PROVIDERS = ["google-vision", "tesseract"] as const;
 type OcrProviderName = (typeof ALLOWED_PROVIDERS)[number];
-
-type DatabaseError = { code?: string } | null | undefined;
-
-function isMissingConfigError(error: DatabaseError) {
-  return error?.code === "PGRST116";
-}
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, {
@@ -33,19 +28,18 @@ export async function OPTIONS() {
 }
 
 export async function GET(req: NextRequest) {
-  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
-  if (auth.userRole !== "admin") return json({ error: "Forbidden: admin only" }, 403);
+  if (!isFamilyAdmin(auth)) return json({ error: "Forbidden: admin only" }, 403);
   if (!auth.familyId) return json({ error: "Forbidden: family context required" }, 403);
 
-  const { data, error } = (await getDb(familyId)
+  const { data, error } = (await getDb(tenantScope(auth))
     .from("ocr_configs")
     .select("provider, api_key_hint, is_active")
     .eq("family_id", auth.familyId)
-    .single()) as { data: { provider: OcrProviderName; api_key_hint: string | null; is_active: boolean } | null; error: unknown };
+    .maybeSingle()) as { data: { provider: OcrProviderName; api_key_hint: string | null; is_active: boolean } | null; error: unknown };
 
-  if (error && !isMissingConfigError(error as DatabaseError)) {
+  if (error) {
     return json({ error: "Failed to load OCR configuration" }, 500);
   }
 
@@ -64,7 +58,7 @@ export async function GET(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
-  if (auth.userRole !== "admin") return json({ error: "Forbidden: admin only" }, 403);
+  if (!isFamilyAdmin(auth)) return json({ error: "Forbidden: admin only" }, 403);
   if (!auth.familyId) return json({ error: "Forbidden: family context required" }, 403);
 
   let body: { provider?: unknown; api_key?: unknown; is_active?: unknown };
@@ -88,14 +82,14 @@ export async function PUT(req: NextRequest) {
 
   try {
     const familyId = auth.familyId;
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data: existing, error: lookupError } = (await db
       .from("ocr_configs")
       .select("id, api_key_encrypted")
       .eq("family_id", familyId)
-      .single()) as { data: { id: string; api_key_encrypted: string | null } | null; error: unknown };
+      .maybeSingle()) as { data: { id: string; api_key_encrypted: string | null } | null; error: unknown };
 
-    if (lookupError && !isMissingConfigError(lookupError as DatabaseError)) {
+    if (lookupError) {
       return json({ error: "Failed to save OCR configuration" }, 500);
     }
 

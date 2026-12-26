@@ -15,7 +15,7 @@ export default function AppShellInner({ user, children }: { user: any; children:
     return (
       <div className="min-h-screen flex flex-col font-sans bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100">
         <TopNav user={user} />
-        <main className="flex-1 flex flex-col relative w-full">{children}</main>
+        <main className="flex-1 flex flex-col relative w-full [&>*]:w-full">{children}</main>
       </div>
     );
   }

@@ -3,6 +3,7 @@ import { validateApiKey } from "@/utils/validateApiKey";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { tenantScope } from "@/utils/api/permissions";
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
   return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -13,9 +14,10 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Try JWT auth first (web dashboard), then fall back to API key (external clients)
   const jwtAuth = await verifyAuth(request);
+  const apiKeyFamily = request.headers.get("x-family-id") || undefined;
+  const scope = jwtAuth.valid ? tenantScope(jwtAuth) : apiKeyFamily;
   if (!jwtAuth.valid) {
     const apiAuth = await validateApiKey(request);
     if (!apiAuth.valid) {
@@ -24,11 +26,11 @@ export async function GET(request: NextRequest) {
   }
   // Tenant isolation: without a resolved family the query would scan every
   // family — reject instead of leaking aggregate data.
-  if (!jwtAuth.familyId && !familyId) {
+  if (jwtAuth.valid ? !jwtAuth.familyId : !apiKeyFamily) {
     return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
   }
 
-  const db = getDb(familyId);
+  const db = getDb(scope);
 
   const { data: persons, error } = await db
     .from("persons")

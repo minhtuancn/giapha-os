@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyAuth } from "@/utils/api/auth"
+import { hasFamilyAccess, verifyAuth } from "@/utils/api/auth"
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db"
 import { getCorsHeaders } from "@/utils/api/cors"
 
@@ -26,14 +27,14 @@ export async function GET(request: NextRequest) {
   }
 
   // Verify user belongs to this family
-  if (auth.familyId && auth.familyId !== familyId) {
+  if (!hasFamilyAccess(auth, familyId)) {
     return NextResponse.json(
       { error: "Access denied to this family", code: "FORBIDDEN" },
       { status: 403, headers: getCorsHeaders(request, "GET, POST, OPTIONS") }
     )
   }
 
-  const db = getDb(familyId)
+  const db = getDb(tenantScope(auth))
   const { data, error } = await db
     .from('gallery_items')
     .select('*')
@@ -46,7 +47,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request)
   if (!auth.valid) {
     return NextResponse.json(
@@ -65,14 +65,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Verify user belongs to this family
-    if (auth.familyId && auth.familyId !== body.family_id) {
+    if (!hasFamilyAccess(auth, body.family_id)) {
       return NextResponse.json(
         { error: "Access denied to this family", code: "FORBIDDEN" },
         { status: 403, headers: getCorsHeaders(request, "GET, POST, OPTIONS") }
       )
     }
 
-    const db = getDb(familyId)
+    const db = getDb(tenantScope(auth))
     const { data, error } = await db
       .from('gallery_items')
       .insert({

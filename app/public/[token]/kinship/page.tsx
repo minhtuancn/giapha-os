@@ -1,6 +1,11 @@
 import config from "@/app/config";
 import { getDb } from "@/lib/db";
-import { timingSafeEqual } from "crypto";
+import {
+  maskPublicPerson,
+  PUBLIC_PERSON_COLUMNS,
+  PUBLIC_RELATIONSHIP_COLUMNS,
+  resolvePublicShare,
+} from "@/lib/family/public-share";
 import {ArrowLeft, TreeEvergreen} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import KinshipFinder from "@/components/KinshipFinder";
@@ -14,21 +19,9 @@ export default async function PublicKinshipPage({ params }: PageProps) {
   const { token } = await params;
   const t = await getTranslations("public");
 
-  const db = getDb();
+  const familyId = await resolvePublicShare(token);
 
-  const [{ data: tokenSetting }, { data: enabledSetting }] = await Promise.all([
-    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_token").maybeSingle(),
-    db.from("family_settings").select("setting_value").eq("setting_key", "public_share_enabled").maybeSingle(),
-  ]);
-
-  const isEnabled = enabledSetting?.setting_value === "true";
-  const storedToken = tokenSetting?.setting_value ?? "";
-  const isValidToken =
-    storedToken.length > 0 &&
-    token.length === storedToken.length &&
-    timingSafeEqual(Buffer.from(token), Buffer.from(storedToken));
-
-  if (!isEnabled || !isValidToken) {
+  if (!familyId) {
     return (
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
@@ -42,13 +35,14 @@ export default async function PublicKinshipPage({ params }: PageProps) {
     );
   }
 
+  const db = getDb(familyId);
   const [{ data: persons }, { data: relationships }] = await Promise.all([
     db
       .from("persons")
-      .select("id, full_name, gender, birth_year, death_year, is_deceased, is_in_law, generation, birth_order, avatar_url")
+      .select(PUBLIC_PERSON_COLUMNS)
       .order("generation", { ascending: true, nullsFirst: false })
       .execute(),
-    db.from("relationships").select("*").execute(),
+    db.from("relationships").select(PUBLIC_RELATIONSHIP_COLUMNS).execute(),
   ]);
 
   return (
@@ -80,7 +74,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
         </div>
 
         <KinshipFinder
-          persons={(persons ?? []) as any}
+          persons={(persons ?? []).map(maskPublicPerson) as any}
           relationships={(relationships ?? []) as any}
         />
       </main>

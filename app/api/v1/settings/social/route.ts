@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isPlatformAdmin } from "@/utils/api/permissions";
 import { getSocialSettingsFromDb, saveSocialSettingsToDb, encryptValue } from "@/lib/auth/social-encryption";
 
 const DEFAULT_PROVIDERS: Record<string, { enabled: boolean; client_id: string; client_secret: string; callback_url: string; label: string }> = {
@@ -9,7 +10,7 @@ const DEFAULT_PROVIDERS: Record<string, { enabled: boolean; client_id: string; c
 
 export async function GET(request: NextRequest) {
   const auth = await verifyAuth(request);
-  if (auth.profileRole !== "admin") {
+  if (!isPlatformAdmin(auth)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   const auth = await verifyAuth(request);
-  if (auth.profileRole !== "admin") {
+  if (!isPlatformAdmin(auth)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 

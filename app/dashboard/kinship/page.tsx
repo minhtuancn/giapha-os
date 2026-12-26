@@ -15,7 +15,7 @@ export default async function KinshipPage() {
   const t = await getTranslations("kinship");
 
   return (
-    <div className="max-w-6xl mx-auto py-6 space-y-6">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <ToolPageHeader title={t("title")} subtitle={t("description")} />
 
       <ToolCard icon={<UsersThree weight="duotone" className="size-5" />}>

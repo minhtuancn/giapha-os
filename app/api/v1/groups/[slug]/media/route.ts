@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   try {
     const groupId = (await params).slug;
-    const db = getDb(auth.familyId);
+    const db = getDb(tenantScope(auth));
     const { data: group } = await db.from("groups").select("family_id").eq("id", groupId).maybeSingle();
     if (!group || !hasFamilyAccess(auth, (group as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);

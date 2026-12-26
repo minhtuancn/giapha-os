@@ -1,13 +1,12 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import AdminUnitsClient from "./AdminUnitsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminUnitsPage() {
-  const profile = await getProfile();
-  if (profile?.role !== "admin") redirect("/dashboard");
+  if (!(await getIsAdmin())) redirect("/dashboard");
 
   const db = getDb();
 

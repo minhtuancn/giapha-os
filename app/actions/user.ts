@@ -1,8 +1,9 @@
 "use server";
+import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
 import { UserRole } from "@/types";
-import { getIsAdmin } from "@/utils/auth/queries";
+import { getIsAdmin, getProfile } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
 
 async function requireAdmin() {
@@ -10,13 +11,27 @@ async function requireAdmin() {
   if (!isAdmin) throw new Error("Unauthorized: Admin role required");
 }
 
+/** Why the current admin may not change this account, or null when they may. */
+async function accountGuard(userId: string): Promise<string | null> {
+  const me = await getProfile();
+  if (!me) return "Không có quyền thực hiện.";
+  if (me.id === userId) return "Bạn không thể tự thay đổi tài khoản của mình tại đây.";
+  const target = await getProfile(userId);
+  if (!target) return "Không tìm thấy tài khoản.";
+  if (target.role === "super_admin" && me.role !== "super_admin") return "Không có quyền thực hiện.";
+  return null;
+}
+
 export async function changeUserRole(userId: string, newRole: UserRole) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const db = getDb();
-  const { error } = await db.rpc("set_user_role", {
-    target_user_id: userId,
-    new_role: newRole,
-  });
+  if (!["admin", "editor", "member"].includes(newRole)) return { error: "Vai trò không hợp lệ." };
+  const denied = await accountGuard(userId);
+  if (denied) return { error: denied };
+  const { error } = await getDb()
+    .from("profiles")
+    .update({ role: newRole, updated_at: new Date().toISOString() })
+    .eq("id", userId)
+    .execute();
 
   if (error) {
     console.error("Failed to change user role:", error);
@@ -29,10 +44,37 @@ export async function changeUserRole(userId: string, newRole: UserRole) {
 
 export async function deleteUser(userId: string) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
+  const denied = await accountGuard(userId);
+  if (denied) return { error: denied };
   const db = getDb();
-  const { error } = await db.rpc("delete_user", {
-    target_user_id: userId,
-  });
+  const { count: ownedFamilies } = await db
+    .from("family_members")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("role", "owner")
+    .execute();
+  if (ownedFamilies) {
+    return { error: "Tài khoản đang là chủ sở hữu gia phả. Hãy chuyển quyền sở hữu trước khi xoá." };
+  }
+
+  const error = await db
+    .transaction(async (tx) => {
+      // The sign-in account cascades to sessions and tokens. The profile row is
+      // kept, deactivated, because the audit log refers to it.
+      const steps = [
+        await tx.from("family_members").delete().eq("user_id", userId).execute(),
+        await tx
+          .from("profiles")
+          .update({ is_active: false, account_status: "deleted", linked_person_id: null })
+          .eq("id", userId)
+          .execute(),
+        await tx.from("auth_users").delete().eq("id", userId).execute(),
+      ];
+      const failed = steps.find((step) => step.error);
+      if (failed) throw new Error(failed.error);
+      return undefined;
+    })
+    .catch((e: unknown) => (e instanceof Error ? e.message : "Không thể xoá tài khoản."));
 
   if (error) {
     console.error("Failed to delete user:", error);
@@ -64,14 +106,21 @@ export async function adminCreateUser(formData: FormData) {
     return { error: "Mật khẩu phải có ít nhất 8 ký tự." };
   }
 
-  const db = getDb();
+  const created = await getAuth().createUser(email, password);
+  if (created.error || !created.user) {
+    return { error: created.error ?? "Không thể tạo tài khoản." };
+  }
 
-  const { error } = await db.rpc("admin_create_user", {
-    new_email: email,
-    new_password: password,
-    new_role: role,
-    new_active: isActive,
-  });
+  const { error } = await getDb()
+    .from("profiles")
+    .upsert({
+      id: created.user.id,
+      full_name: formData.get("full_name")?.toString().trim() || null,
+      role,
+      is_active: isActive,
+      account_status: isActive ? "active" : "pending",
+    })
+    .execute();
 
   if (error) {
     console.error("Failed to create user:", error);
@@ -84,11 +133,17 @@ export async function adminCreateUser(formData: FormData) {
 
 export async function toggleUserStatus(userId: string, newStatus: boolean) {
   try { await requireAdmin(); } catch { return { error: "Không có quyền thực hiện." }; }
-  const db = getDb();
-  const { error } = await db.rpc("set_user_active_status", {
-    target_user_id: userId,
-    new_status: newStatus,
-  });
+  const denied = await accountGuard(userId);
+  if (denied) return { error: denied };
+  const { error } = await getDb()
+    .from("profiles")
+    .update({
+      is_active: newStatus,
+      ...(newStatus ? { account_status: "active" } : {}),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", userId)
+    .execute();
 
   if (error) {
     console.error("Failed to change user status:", error);

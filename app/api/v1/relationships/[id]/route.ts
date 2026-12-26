@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -21,13 +22,12 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  const isAdminLevel = auth.userRole !== "member" && auth.profileRole !== "member";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -47,7 +47,7 @@ export async function PATCH(
       return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     const { data: updated, error } = await db
       .from("relationships")
@@ -82,13 +82,12 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  const isAdminLevel = auth.userRole !== "member" && auth.profileRole !== "member";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -105,7 +104,7 @@ export async function DELETE(
       );
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Verify relationship exists
     const { data: rel } = await db

@@ -33,18 +33,14 @@ export default function PublicShareSettings({
     setError(null);
     try {
       const next = !enabled;
-      await togglePublicShare(next);
+      setToken(await togglePublicShare(next));
       setEnabled(next);
-      if (next && !token) {
-        const newToken = await regenerateToken();
-        setToken(newToken);
-      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Đã xảy ra lỗi");
     } finally {
       setToggling(false);
     }
-  }, [enabled, token]);
+  }, [enabled]);
 
   const handleRegenerate = useCallback(async () => {
     if (!confirm("Tạo link mới sẽ vô hiệu hoá link cũ. Bạn có chắc không?"))
@@ -85,6 +81,7 @@ export default function PublicShareSettings({
         <button
           onClick={handleToggle}
           disabled={toggling}
+          aria-label="Chia sẻ công khai"
           aria-pressed={enabled}
           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50 ${
             enabled ? "bg-amber-500" : "bg-stone-300"

@@ -28,11 +28,13 @@ import PrintMemberList from "./PrintMemberList";
 import { useUser } from "./UserProvider";
 
 export default function DashboardMemberList({
+  onChanged,
   initialPersons,
   branches = [],
   canEdit = false,
   relationships = [],
 }: {
+  onChanged?: () => void;
   initialPersons: Person[];
   branches?: Branch[];
   canEdit?: boolean;
@@ -44,7 +46,7 @@ export default function DashboardMemberList({
   const tStats = useTranslations("stats");
   const tActions = useTranslations("actions");
   const { setShowCreateMember, verticalName, setVerticalName } = useDashboard();
-  const { isAdmin } = useUser();
+  const { isAdmin } = useUser().family;
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -293,12 +295,12 @@ export default function DashboardMemberList({
 
         setSelectedIds(new Set());
         setLastSelectedIndex(null);
-        router.refresh();
+        (onChanged ?? router.refresh)();
       } catch {
         showToast("error", t("unexpectedError"));
       }
     });
-  }, [selectedIds, router, showToast, t]);
+  }, [selectedIds, router, onChanged, showToast, t]);
 
   const handleBulkExport = useCallback(() => {
     const ids = selectedIds;
@@ -416,7 +418,7 @@ export default function DashboardMemberList({
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {canEdit && !bulkMode && (
                 <button
                   onClick={() => setBulkMode(true)}
@@ -428,6 +430,7 @@ export default function DashboardMemberList({
               )}
               <button
                 onClick={() => window.print()}
+                aria-label={t("printList")}
                 className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 text-sm font-medium shadow-sm transition-all no-print dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400"
               >
                 <Printer weight="duotone" className="size-4" />

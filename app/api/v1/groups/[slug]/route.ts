@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
+import { withAuthors } from "@/utils/accountNames";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       description: (group as { description?: string }).description,
       avatar_url: (group as { avatar_url?: string }).avatar_url,
       is_public: (group as { is_public: boolean }).is_public,
-      member_count: (group as { member_count?: unknown }).member_count ?? 0,
+      member_count: (group as { member_count?: Array<{ count: number }> }).member_count?.[0]?.count ?? 0,
     };
 
     if (!isMember) {
@@ -52,12 +53,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     // Member: include family posts from this group.
     const { data: posts } = await db
       .from("posts")
-      .select("*, author:profiles(id, full_name)")
+      .select("*")
       .eq("group_id", (group as { id: string }).id)
       .order("created_at", { ascending: false })
       .limit(50)
       .execute();
-    return Response.json({ group: safe, posts: posts || [], isMember: true }, {
+    return Response.json({ group: safe, posts: await withAuthors(posts || []), isMember: true }, {
       status: 200,
       headers: getCorsHeaders(request, "GET, OPTIONS"),
     });

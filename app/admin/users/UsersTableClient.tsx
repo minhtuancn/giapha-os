@@ -139,6 +139,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
                       onClick={() => setOpenMenu(openMenu === u.id ? null : u.id)}
                       className="rounded-md p-1.5 hover:bg-stone-100 transition-colors"
                       disabled={loading === u.id}
+                      aria-label={t("users.actions")}
                     >
                       <DotsThreeVertical weight="duotone" className="size-4 text-stone-500" />
                     </button>

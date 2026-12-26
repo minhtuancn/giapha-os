@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
@@ -20,12 +20,12 @@ export default async function BranchDetailPage({
 }) {
   const t = await getTranslations("branches");
   const profile = await getProfile();
-  if (!profile || (profile.role !== "admin" && profile.role !== "editor")) {
+  if (!profile) {
     redirect("/dashboard");
   }
 
   const { id } = await params;
-  const db = getDb();
+  const db = await getScopedDb();
 
   const { data: branch, error } = await db
     .from("branches")
@@ -35,6 +35,10 @@ export default async function BranchDetailPage({
 
   if (error || !branch) {
     notFound();
+  }
+  const { canEdit, isAdmin } = await getFamilyPermissions(branch.family_id);
+  if (!canEdit) {
+    redirect("/dashboard");
   }
 
   let rootPersonName = null;
@@ -60,13 +64,13 @@ export default async function BranchDetailPage({
   const formattedUpdatedAt = formatDateSync(branch.updated_at, settings);
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
         title={branch.name}
         subtitle={branch.description || t("noDescription")}
-        canEdit={profile.role === "admin"}
+        canEdit={isAdmin}
         editHref={`/dashboard/settings/branches`}
         backHref="/dashboard/settings/branches"
         badge={
@@ -84,6 +88,7 @@ export default async function BranchDetailPage({
         actions={
           <Link
             href={`/dashboard/settings/branches/${branch.id}/bot`}
+            aria-label={t("configureBot")}
             className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md hover:bg-stone-50 transition-colors"
           >
             <Gear weight="duotone" className="w-4 h-4" />

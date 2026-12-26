@@ -101,15 +101,15 @@ export default async function PersonalHomePage() {
           )
           .eq("family_id", defaultFamily.id)
           .execute(),
-        db
+        getDb(defaultFamily.id)
           .from("custom_events")
           .select("id, name, content, event_date, location, created_by")
-          .eq("family_id", defaultFamily.id)
           .execute(),
-        db
+        getDb(defaultFamily.id)
           .from("person_photos")
           .select("id, person_id, storage_path, caption, created_at")
           .order("created_at", { ascending: false })
+          .limit(6)
           .execute(),
         db
           .from("grave_records")

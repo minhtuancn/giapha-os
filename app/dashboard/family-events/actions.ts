@@ -1,7 +1,7 @@
 "use server";
 
-import { getDb } from "@/lib/db";
-import { getIsAdmin, getUser } from "@/utils/auth/queries";
+import { getActiveFamilyDb, getActiveFamilyId, getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
+import { getUser } from "@/utils/auth/queries";
 import { FamilyEventType } from "@/types";
 import { revalidatePath } from "next/cache";
 import { logActivity } from "@/utils/activityLogger";
@@ -17,15 +17,16 @@ export async function createFamilyEvent(data: {
   branch_id: string | null;
   is_public: boolean;
 }) {
-  const isAdmin = await getIsAdmin();
+  const { isAdmin } = await getFamilyPermissions();
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
-  const db = getDb();
+  const db = await getActiveFamilyDb();
 
   const { data: created, error } = await db
     .from("family_events")
     .insert({
+      family_id: await getActiveFamilyId(),
       title: data.title,
       event_type: data.event_type,
       event_date: data.event_date,
@@ -64,6 +65,20 @@ export async function createFamilyEvent(data: {
   return created?.id;
 }
 
+/** Database for an event the caller may manage; throws otherwise. */
+async function requireEventAdmin(id: string) {
+  const db = await getScopedDb();
+  const { data: event } = await db
+    .from("family_events")
+    .select("family_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!event?.family_id || !(await getFamilyPermissions(event.family_id)).isAdmin) {
+    throw new Error("Unauthorized");
+  }
+  return db;
+}
+
 export async function updateFamilyEvent(
   id: string,
   data: {
@@ -76,10 +91,7 @@ export async function updateFamilyEvent(
     is_public: boolean;
   },
 ) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const db = getDb();
+  const db = await requireEventAdmin(id);
   const { error } = await db
     .from("family_events")
     .update({
@@ -100,10 +112,7 @@ export async function updateFamilyEvent(
 }
 
 export async function deleteFamilyEvent(id: string) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const db = getDb();
+  const db = await requireEventAdmin(id);
   const { error } = await db.from("family_events").delete().eq("id", id).execute();
   if (error) throw new Error(error);
   revalidatePath("/dashboard/family-events");

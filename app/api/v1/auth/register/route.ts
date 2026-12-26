@@ -10,7 +10,6 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Rate limit: 5 registrations per 15 minutes per IP
   const ip = getClientIp(request);
   const rl = rateLimitMiddleware(`register:${ip}`, { maxTokens: 5, refillRate: 0.0056, windowMs: 900_000 });
@@ -27,7 +26,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email and password (min 8 chars) required", code: "VALIDATION_ERROR" }, { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") });
     }
 
-    const db = getDb(familyId);
+    const db = getDb();
     // Check if first user → auto admin (before signUp to avoid race condition)
     const { count } = await db.from("profiles").select("id", { count: "exact", head: true }).execute();
     const isFirstUser = (count ?? 0) === 0;

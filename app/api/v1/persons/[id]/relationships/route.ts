@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { validateApiKey } from "@/utils/validateApiKey";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -20,19 +21,20 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   // Support both API key and JWT auth
   const apiKeyAuth = await validateApiKey(request);
-  if (!apiKeyAuth.valid) {
-    const auth = await verifyAuth(request);
-    if (!auth.valid) {
-      return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-    }
+  const auth = apiKeyAuth.valid ? null : await verifyAuth(request);
+  if (auth && !auth.valid) {
+    return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
+  }
+  const scope = auth ? tenantScope(auth) : request.headers.get("x-family-id");
+  if (!scope) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
   }
 
   try {
     const { id } = await params;
-    const db = getDb(familyId);
+    const db = getDb(scope);
 
     // Get all relationships where this person is involved (both directions)
     const { data: relsA, error: errA } = await db

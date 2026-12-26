@@ -10,6 +10,7 @@
  * header (apiClient reads localStorage current_family_id).
  */
 
+import { selectFamily } from "@/utils/family/selection";
 import { apiClient } from "@/utils/api/client";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -61,7 +62,7 @@ export default function AssignSelfToFamily({
   /* ---- fetch profile + this family's persons ---- */
   useEffect(() => {
     try {
-      window.localStorage.setItem("current_family_id", familyId);
+      selectFamily(familyId);
     } catch {
       // storage unavailable — non-fatal
     }

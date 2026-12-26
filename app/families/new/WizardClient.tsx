@@ -4,7 +4,9 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createFamily, checkSlugAvailable } from './actions'
-import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, slugify, validateStep } from './wizardHelpers'
+import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, validateStep } from './wizardHelpers'
+import { selectFamily } from '@/utils/family/selection'
+import { slugify } from '@/utils/slugify'
 import {ArrowLeft, ArrowRight, Check, CircleNotch} from "@phosphor-icons/react/ssr"
 import { useTranslations } from 'next-intl'
 
@@ -94,6 +96,7 @@ export default function WizardClient({ userName }: { userName: string }) {
   function goNext() {
     const err = validateStep(step, data)
     if (err) { setError(t(err)); return }
+    if (step === 2 && slugStatus === 'taken') { setError(t('urlTaken')); return }
     setError('')
     setStep(s => (s + 1) as typeof step)
   }
@@ -103,7 +106,7 @@ export default function WizardClient({ userName }: { userName: string }) {
     setStep(s => (s - 1) as typeof step)
   }
 
-  async function handleSubmit() {
+  async function handleSubmit(withInvitations: boolean) {
     const err = validateStep(step, data)
     if (err) { setError(t(err)); return }
     if (slugStatus === 'taken') { setError(t('urlTaken')); return }
@@ -114,13 +117,22 @@ export default function WizardClient({ userName }: { userName: string }) {
       name: data.name,
       slug: data.slug || slugify(data.name),
       description: data.description,
+      founder: {
+        name: data.founderName,
+        gender: data.founderGender,
+        birthYear: data.founderBirthYear,
+        deathYear: data.founderDeathYear,
+      },
+      inviteEmails: withInvitations ? data.inviteEmails : '',
     })
     setLoading(false)
 
-    if (result.error) { setError(result.error); return }
+    if (result.error || !result.familyId) { setError(result.error ?? ''); return }
 
     localStorage.removeItem(WIZARD_DRAFT_KEY)
-    router.push(`/f/${result.slug}/dashboard`)
+    selectFamily(result.familyId)
+    // Invitation links are shared by hand, so show them right away
+    router.push(result.invited ? '/dashboard/settings/invitations' : `/f/${result.slug}/dashboard`)
   }
 
   return (
@@ -149,7 +161,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Step 1 */}
           {step === 1 && (
             <div>
-              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('typeTitle')}</h2>
+              <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('typeTitle')}</h1>
               <p className="text-sm text-stone-500 mb-6">{t('typeDescription')}</p>
               <div className="grid grid-cols-2 gap-3">
                 {typeOptions.map(opt => (
@@ -174,7 +186,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Step 2 */}
           {step === 2 && (
             <div>
-              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('detailsTitle')}</h2>
+              <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('detailsTitle')}</h1>
               <p className="text-sm text-stone-500 mb-6">{t('detailsDescription')}</p>
               <div className="space-y-4">
                 <div>
@@ -221,7 +233,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Step 3 */}
           {step === 3 && (
             <div>
-              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('founderTitle')}</h2>
+              <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('founderTitle')}</h1>
               <p className="text-sm text-stone-500 mb-6">{t('founderDescription')}</p>
               <div className="space-y-4">
                 <div>
@@ -277,7 +289,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {/* Step 4 */}
           {step === 4 && (
             <div>
-              <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('inviteTitle')}</h2>
+              <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('inviteTitle')}</h1>
               <p className="text-sm text-stone-500 mb-6">{t('inviteDescription')}</p>
               <div>
                 <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
@@ -326,7 +338,7 @@ export default function WizardClient({ userName }: { userName: string }) {
             ) : (
               <button
                 type="button"
-                onClick={handleSubmit}
+                onClick={() => handleSubmit(true)}
                 disabled={loading || slugStatus === 'taken' || slugStatus === 'checking'}
                 className="flex items-center gap-2 px-5 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
               >
@@ -341,7 +353,7 @@ export default function WizardClient({ userName }: { userName: string }) {
             <div className="text-center mt-3">
               <button
                 type="button"
-                onClick={step === 4 ? handleSubmit : goNext}
+                onClick={step === 4 ? () => handleSubmit(false) : goNext}
                 className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 underline"
               >
                 {step === 4 ? t('skipAndCreate') : t('skip')}

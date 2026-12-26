@@ -166,6 +166,8 @@ export default function TelegramSettings({
               <button
                 type="button"
                 onClick={() => setTgEnabled((v) => !v)}
+                aria-label={t("telegram.botTitle")}
+                aria-pressed={tgEnabled}
                 className={`relative inline-flex h-5 w-9 rounded-full transition-colors ${
                   tgEnabled ? "bg-blue-500" : "bg-stone-300"
                 }`}
@@ -274,6 +276,8 @@ export default function TelegramSettings({
               <button
                 type="button"
                 onClick={() => setZaloEnabled((v) => !v)}
+                aria-label={t("telegram.zaloTitle")}
+                aria-pressed={zaloEnabled}
                 className={`relative inline-flex h-5 w-9 rounded-full transition-colors ${
                   zaloEnabled ? "bg-emerald-500" : "bg-stone-300"
                 }`}

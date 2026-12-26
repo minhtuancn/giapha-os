@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin } from "@/utils/auth/queries";
 import {Bell, CheckCircle, XCircle, Clock, ArrowClockwise} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import ReminderLogsTable from "@/components/ReminderLogsTable";
@@ -13,8 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AdminReminderLogsPage() {
   const t = await getTranslations("admin");
-  const profile = await getProfile();
-  if (profile?.role !== "admin") redirect("/dashboard");
+  if (!(await getIsAdmin())) redirect("/dashboard");
 
   const db = getDb();
 

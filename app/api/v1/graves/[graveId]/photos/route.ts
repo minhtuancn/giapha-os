@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
 import { getCorsHeaders } from "@/utils/api/cors";
@@ -18,30 +19,13 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 async function getAuthorizedGrave(graveId: string, familyId: string | undefined) {
-  const db = getDb(familyId);
+  const db = getDb(familyId ?? []);
   const { data: grave } = await db
     .from("grave_records")
-    .select("person_id")
+    .select("id")
     .eq("id", graveId)
-    .single();
-
-  if (!grave) return { db, authorized: false };
-
-  const { data: person } = await db
-    .from("persons")
-    .select("branch_id")
-    .eq("id", grave.person_id)
-    .single();
-
-  const { data: branch } = person
-    ? await db
-      .from("branches")
-      .select("family_id")
-      .eq("id", person.branch_id)
-      .single()
-    : { data: null };
-
-  return { db, authorized: Boolean(branch && familyId && branch.family_id === familyId) };
+    .maybeSingle();
+  return { db, authorized: Boolean(grave) };
 }
 
 export async function GET(
@@ -58,7 +42,7 @@ export async function GET(
       },
     );
   }
-  if (auth.userRole !== "admin" && auth.userRole !== "editor" && auth.profileRole !== "admin" && auth.profileRole !== "editor") {
+  if (!isFamilyEditor(auth)) {
     return NextResponse.json(
       { error: "Grave record not found", code: "NOT_FOUND" },
       {
@@ -87,7 +71,7 @@ export async function GET(
     const { data: photos, error } = await db
       .from("grave_photos")
       .select("id, grave_id, storage_path, caption, photo_tag, is_panorama, created_at")
-      .eq("graveId", graveId)
+      .eq("grave_id", graveId)
       .order("created_at", { ascending: false })
       .limit(limit)
       .execute();
@@ -139,7 +123,7 @@ export async function POST(
       },
     );
   }
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return NextResponse.json(
       { error: "Insufficient permissions", code: "FORBIDDEN" },
@@ -264,7 +248,7 @@ export async function POST(
     const { data: photo, error } = await db
       .from("grave_photos")
       .insert([{
-        graveId: graveId,
+        grave_id: graveId,
         storage_path: storagePath,
         caption,
         photo_tag: photoTag,
@@ -321,7 +305,7 @@ export async function DELETE(
       },
     );
   }
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return NextResponse.json(
       { error: "Insufficient permissions", code: "FORBIDDEN" },
@@ -363,7 +347,7 @@ export async function DELETE(
       .from("grave_photos")
       .select("id")
       .eq("id", photoId)
-      .eq("graveId", graveId)
+      .eq("grave_id", graveId)
       .maybeSingle();
 
     if (!photo) {

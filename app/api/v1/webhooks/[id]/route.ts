@@ -7,6 +7,7 @@
 import { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { WEBHOOK_EVENT_TYPES, type WebhookEventType } from "@/lib/webhooks/dispatcher";
 
@@ -42,15 +43,14 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers?.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Admin only", "FORBIDDEN", 403);
+  if (!isFamilyAdmin(auth)) return errorResponse(request, "Admin only", "FORBIDDEN", 403);
 
   const { id } = await params;
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error } = await db
       .from("webhooks")
       .select(SAFE_COLUMNS)
@@ -76,10 +76,9 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers?.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Admin only", "FORBIDDEN", 403);
+  if (!isFamilyAdmin(auth)) return errorResponse(request, "Admin only", "FORBIDDEN", 403);
 
   const { id } = await params;
 
@@ -117,7 +116,7 @@ export async function PATCH(
   }
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error } = await db
       .from("webhooks")
       .update(updates)
@@ -140,15 +139,14 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const familyId = request.headers?.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin") return errorResponse(request, "Admin only", "FORBIDDEN", 403);
+  if (!isFamilyAdmin(auth)) return errorResponse(request, "Admin only", "FORBIDDEN", 403);
 
   const { id } = await params;
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { error } = await db.from("webhooks").delete().eq("id", id).execute();
 
     if (error) {

@@ -1,4 +1,6 @@
 "use client";
+import { customFetch } from "@/utils/api/fetch";
+import { selectFamily } from "@/utils/family/selection";
 import UpgradeProButton from "@/components/UpgradeProButton";
 
 import { logAudit } from "@/utils/auditLog";
@@ -92,7 +94,7 @@ export default function MemberForm({
   // Sync localStorage + state when the prop changes (parent navigation etc.)
   useEffect(() => {
     if (propFamilyId) {
-      localStorage.setItem("current_family_id", propFamilyId);
+      selectFamily(propFamilyId);
       setCurrentFamilyId(propFamilyId);
     }
   }, [propFamilyId]);
@@ -101,7 +103,7 @@ export default function MemberForm({
   useEffect(() => {
     const fetchFamilies = async () => {
       try {
-        const res = await fetch("/api/v1/families");
+        const res = await customFetch("/api/v1/families");
         const data = await res.json();
         if (data?.families?.length) {
           setUserFamilies(data.families.map((f: any) => ({ id: f.id, name: f.name, slug: f.slug })));
@@ -114,7 +116,7 @@ export default function MemberForm({
   }, []);
 
   const handleFamilyChange = (newFamilyId: string) => {
-    localStorage.setItem("current_family_id", newFamilyId);
+    selectFamily(newFamilyId);
     setCurrentFamilyId(newFamilyId);
   };
   // ── End family scoping ─────────────────────────────────────────────────────

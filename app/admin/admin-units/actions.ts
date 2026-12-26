@@ -1,14 +1,14 @@
 "use server";
 
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin, getProfile } from "@/utils/auth/queries";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { customFetch } from "@/utils/api/fetch";
 
 async function requireAdmin() {
   const profile = await getProfile();
-  if (profile?.role !== "admin") redirect("/dashboard");
+  if (!(await getIsAdmin())) redirect("/dashboard");
   return profile;
 }
 

@@ -402,24 +402,6 @@ async function handleLegacy(
   }
 
   if (!tokens || tokens.length === 0) {
-    try {
-      await db
-        .from("notification_logs")
-        .insert([
-          {
-            user_id,
-            notification_type,
-            title,
-            body: notificationBody,
-            failed_at: new Date().toISOString(),
-            error_message: "No active tokens registered",
-          },
-        ])
-        .execute();
-    } catch (err) {
-      console.error("Failed to log notification:", err);
-    }
-
     return NextResponse.json(
       { sent: 0, failed: 0, skipped: 1 },
       { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") },
@@ -428,46 +410,33 @@ async function handleLegacy(
 
   let sent = 0;
   let failed = 0;
+  let skipped = 0;
 
   const firebaseServerKey = process.env.FIREBASE_SERVER_KEY;
 
   for (const tokenRecord of tokens as Array<{ id: string; token: string; platform: string }>) {
     try {
-      // Actually send via Firebase if configured
-      if (firebaseServerKey) {
-        const fcmRes = await fetch("https://fcm.googleapis.com/fcm/send", {
-          method: "POST",
-          headers: {
-            Authorization: `key=${firebaseServerKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            to: tokenRecord.token,
-            notification: { title, body: notificationBody },
-          }),
-        });
-
-        if (!fcmRes.ok) {
-          const errText = await fcmRes.text();
-          throw new Error(`FCM error: ${fcmRes.status} ${errText}`);
-        }
-      } else {
-        console.log(`[notifications/send] Push skipped for token ${tokenRecord.id}: FIREBASE_SERVER_KEY not configured`);
+      if (!firebaseServerKey) {
+        skipped++;
+        continue;
       }
 
-      await db
-        .from("notification_logs")
-        .insert([
-          {
-            user_id,
-            notification_token_id: tokenRecord.id,
-            notification_type,
-            title,
-            body: notificationBody,
-            sent_at: new Date().toISOString(),
-          },
-        ])
-        .execute();
+      const fcmRes = await fetch("https://fcm.googleapis.com/fcm/send", {
+        method: "POST",
+        headers: {
+          Authorization: `key=${firebaseServerKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          to: tokenRecord.token,
+          notification: { title, body: notificationBody },
+        }),
+      });
+
+      if (!fcmRes.ok) {
+        const errText = await fcmRes.text();
+        throw new Error(`FCM error: ${fcmRes.status} ${errText}`);
+      }
 
       try {
         await db
@@ -483,30 +452,11 @@ async function handleLegacy(
     } catch (error) {
       console.error(`Failed to send to token ID ${tokenRecord.id}:`, error);
       failed++;
-
-      try {
-        await db
-          .from("notification_logs")
-          .insert([
-            {
-              user_id,
-              notification_token_id: tokenRecord.id,
-              notification_type,
-              title,
-              body: notificationBody,
-              failed_at: new Date().toISOString(),
-              error_message: String(error),
-            },
-          ])
-          .execute();
-      } catch (logError) {
-        console.error("Failed to log error:", logError);
-      }
     }
   }
 
   return NextResponse.json(
-    { sent, failed, total: tokens.length },
+    { sent, failed, skipped, total: tokens.length },
     { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") },
   );
 }

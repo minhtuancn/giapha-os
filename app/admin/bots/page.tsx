@@ -22,18 +22,18 @@ export default async function AdminBotsPage() {
       .select("id, platform, branch_id, is_active, created_at")
       .execute(),
     db.from("reminder_logs")
-      .select("id, bot_id, status, error_message, created_at, event_type")
+      .select("id, branch_bot_id, status, error_message, sent_at, reminder_type")
       .eq("status", "failed")
-      .gte("created_at", since7d)
+      .gte("sent_at", since7d)
       .execute(),
   ]);
 
   // Count failures per bot
   const failureCount = new Map<string, number>();
   for (const log of failedLogs ?? []) {
-    const row = log as { bot_id: string };
-    if (row.bot_id) {
-      failureCount.set(row.bot_id, (failureCount.get(row.bot_id) ?? 0) + 1);
+    const { branch_bot_id: botId } = log as { branch_bot_id: string | null };
+    if (botId) {
+      failureCount.set(botId, (failureCount.get(botId) ?? 0) + 1);
     }
   }
 
@@ -76,7 +76,7 @@ export default async function AdminBotsPage() {
                 const bot = b as {
                   id: string;
                   platform: string;
-                  branch_id: string;
+                  branch_id: string | null;
                   is_active: boolean;
                   created_at: string;
                 };
@@ -87,7 +87,7 @@ export default async function AdminBotsPage() {
                       {bot.platform}
                     </td>
                     <td className="px-4 py-3 text-stone-500 font-mono text-xs">
-                      {bot.branch_id.slice(0, 8)}…
+                      {bot.branch_id ? `${bot.branch_id.slice(0, 8)}…` : "—"}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${bot.is_active ? "bg-green-100 text-green-700" : "bg-stone-100 text-stone-500"}`}>
@@ -156,21 +156,21 @@ export default async function AdminBotsPage() {
               {(failedLogs ?? []).map((log) => {
                 const l = log as {
                   id: string;
-                  event_type: string;
+                  reminder_type: string;
                   error_message: string | null;
-                  created_at: string;
+                  sent_at: string;
                 };
                 return (
                   <tr key={l.id} className="hover:bg-stone-50 transition-colors">
                     <td className="px-4 py-3 font-mono text-xs text-stone-500">
                       {l.id.slice(0, 8)}…
                     </td>
-                    <td className="px-4 py-3 text-stone-700 capitalize">{l.event_type}</td>
+                    <td className="px-4 py-3 text-stone-700 capitalize">{l.reminder_type}</td>
                     <td className="px-4 py-3 text-red-600 text-xs max-w-xs truncate">
                       {l.error_message ?? "—"}
                     </td>
                     <td className="px-4 py-3 text-stone-500">
-                      {new Date(l.created_at).toLocaleString(locale)}
+                      {new Date(l.sent_at).toLocaleString(locale)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <form action={async () => {

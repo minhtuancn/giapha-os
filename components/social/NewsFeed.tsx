@@ -1,5 +1,6 @@
 "use client";
 
+import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import PostCard from "./PostCard";
@@ -38,7 +39,7 @@ export default function NewsFeed({ families }: NewsFeedProps) {
         let url = `/api/v1/posts?family_id=${encodeURIComponent(family.id)}&limit=20`;
         if (search) url += `&q=${encodeURIComponent(search)}`;
         if (before) url += `&before=${encodeURIComponent(before)}`;
-        const res = await fetch(url, { credentials: "include" });
+        const res = await customFetch(url, { credentials: "include", headers: { "x-family-id": family.id } });
         if (res.ok) {
           const data = (await res.json()) as { posts: FeedPost[]; hasMore?: boolean; nextBefore?: string | null };
           all.push(...(data.posts ?? []));
@@ -69,7 +70,7 @@ export default function NewsFeed({ families }: NewsFeedProps) {
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await fetch("/api/v1/posts/upload", { method: "POST", credentials: "include", body: form });
+      const res = await customFetch("/api/v1/posts/upload", { method: "POST", credentials: "include", body: form });
       if (res.ok) setImageUrl(((await res.json()) as { url?: string }).url ?? null);
     } catch { /* non-fatal */ } finally { setUploading(false); }
   };
@@ -79,10 +80,10 @@ export default function NewsFeed({ families }: NewsFeedProps) {
     const target = activeFamily || families[0]?.id;
     if (!target) return;
     try {
-      const res = await fetch("/api/v1/posts", {
+      const res = await customFetch("/api/v1/posts", {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-family-id": target },
         body: JSON.stringify({ family_id: target, content: content.trim(), image_url: imageUrl }),
       });
       if (res.ok) {
@@ -115,7 +116,7 @@ export default function NewsFeed({ families }: NewsFeedProps) {
 
       {/* Composer */}
       <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4">
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}

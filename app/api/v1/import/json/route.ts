@@ -14,6 +14,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import type { Person } from "@/types";
@@ -381,7 +382,6 @@ export async function OPTIONS(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) {
     return NextResponse.json(
@@ -425,7 +425,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const persons = (body.persons ?? []).map(normalizePerson);
     const authorizedBranchIds = await getAuthorizedBranchIds(db, auth.familyId);
     const branchError = validatePersonBranches(persons, authorizedBranchIds);

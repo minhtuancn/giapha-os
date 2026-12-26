@@ -46,8 +46,8 @@ export interface NavItem {
   labelKey: string;
   href: string;
   icon: Icon;
-  /** Show only to family admins (and above). */
-  adminOnly?: boolean;
+  /** Show only to admins of the family, or to platform admins. */
+  adminOnly?: "family" | "platform";
 }
 
 export interface NavSection {
@@ -100,7 +100,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { labelKey: "nav.groups", href: "/dashboard/groups", icon: Stack },
       { labelKey: "nav.families", href: "/dashboard/families", icon: House },
-      { labelKey: "nav.invitations", href: "/dashboard/invitations", icon: EnvelopeSimple },
+      { labelKey: "nav.invitations", href: "/dashboard/invitations", icon: EnvelopeSimple, adminOnly: "family" },
     ],
   },
   {
@@ -109,17 +109,26 @@ export const NAV_SECTIONS: NavSection[] = [
       { labelKey: "dashboardWorkflow.headerMenu.astrology", href: "/dashboard/tuvi", icon: StarFour },
       { labelKey: "dashboardWorkflow.headerMenu.fengShui", href: "/dashboard/fengshui", icon: Compass },
       { labelKey: "nav.aiRelationship", href: "/dashboard/ai-relationship", icon: ChatCircleDots },
-      { labelKey: "nav.data", href: "/dashboard/data", icon: HardDrives, adminOnly: true },
+      { labelKey: "nav.data", href: "/dashboard/data", icon: HardDrives, adminOnly: "family" },
     ],
   },
   {
     labelKey: "nav.administration",
     items: [
-      { labelKey: "nav.users", href: "/dashboard/users", icon: UserCircle, adminOnly: true },
-      { labelKey: "nav.history", href: "/dashboard/history", icon: ClockCounterClockwise, adminOnly: true },
-      { labelKey: "nav.settings", href: "/dashboard/settings", icon: Gear, adminOnly: true },
-      { labelKey: "nav.moderation", href: "/dashboard/moderation", icon: Flag, adminOnly: true },
+      { labelKey: "nav.users", href: "/dashboard/users", icon: UserCircle, adminOnly: "platform" },
+      { labelKey: "nav.history", href: "/dashboard/history", icon: ClockCounterClockwise, adminOnly: "family" },
+      { labelKey: "nav.settings", href: "/dashboard/settings", icon: Gear, adminOnly: "family" },
+      { labelKey: "nav.moderation", href: "/dashboard/moderation", icon: Flag, adminOnly: "family" },
       { labelKey: "dashboardWorkflow.headerMenu.preferences", href: "/dashboard/preferences", icon: GearSix },
     ],
   },
 ];
+
+export function isNavItemVisible(
+  item: NavItem,
+  { isAdmin, family }: { isAdmin: boolean; family: { isAdmin: boolean } },
+): boolean {
+  if (item.adminOnly === "platform") return isAdmin;
+  if (item.adminOnly === "family") return family.isAdmin;
+  return true;
+}

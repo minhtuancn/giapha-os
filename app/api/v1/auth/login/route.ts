@@ -63,12 +63,11 @@ const fallbackStore = new Map<string, { count: number; resetAt: number }>();
 
 async function checkRateLimit(
   ip: string,
-  familyId?: string,
   maxAttempts: number = 30,
   windowMs: number = 5 * 60 * 1000,
 ): Promise<{ allowed: boolean; retryAfter?: number }> {
   try {
-    const db = getDb(familyId);
+    const db = getDb();
     const windowStart = new Date(Date.now() - windowMs).toISOString();
 
     // Count recent failed login attempts from this IP
@@ -121,14 +120,13 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || 
                request.headers.get("x-real-ip") || 
                "unknown";
 
     // Check rate limiting
-    const rateLimit = await checkRateLimit(ip, familyId);
+    const rateLimit = await checkRateLimit(ip);
     if (!rateLimit.allowed) {
       return NextResponse.json(
         {
@@ -185,7 +183,7 @@ export async function POST(request: NextRequest) {
 
     // Get auth provider and database adapter
     const auth = getAuth();
-    const db = getDb(familyId);
+    const db = getDb();
 
     // Authenticate user via AuthProvider
     const authResult = await auth.signIn(email, password);

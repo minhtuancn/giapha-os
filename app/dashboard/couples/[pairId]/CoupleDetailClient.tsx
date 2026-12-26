@@ -113,7 +113,7 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
   );
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-5xl mx-auto py-8 px-4 sm:px-6">
       <Link href="/dashboard/stats" className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-teal-600 mb-4">
         <ArrowLeft weight="duotone" className="size-4" /> {t('backToStats')}
       </Link>

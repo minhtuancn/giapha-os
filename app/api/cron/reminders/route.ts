@@ -70,7 +70,7 @@ async function sendEmail(
 async function sendTelegramIfConfigured(
   db: ReturnType<typeof getDb>,
   message: string,
-): Promise<void> {
+): Promise<boolean> {
   try {
     const { data } = await db
       .from("family_settings")
@@ -96,10 +96,10 @@ async function sendTelegramIfConfigured(
       !map["telegram_bot_token"] ||
       !map["telegram_chat_id"]
     ) {
-      return;
+      return false;
     }
 
-    await fetch(
+    const response = await fetch(
       `https://api.telegram.org/bot${map["telegram_bot_token"]}/sendMessage`,
       {
         method: "POST",
@@ -111,8 +111,9 @@ async function sendTelegramIfConfigured(
         }),
       },
     );
+    return response.ok;
   } catch {
-    // Non-critical
+    return false;
   }
 }
 
@@ -241,18 +242,21 @@ export async function GET(request: NextRequest) {
 
     // 6. Check duplicates and send
     const eventsToSend: typeof matchingEvents = [];
+    const startOfToday = `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
 
     for (const event of matchingEvents) {
       // Build a scheduled_date string for dedup (the actual event date)
       const scheduledDate = event.nextOccurrence.toISOString().slice(0, 10);
 
-      // Check notification_logs for duplicate
+      // Skip events already announced today. Earlier days do not count: one
+      // event is announced once per configured "days before" value.
       const { data: existing } = await db
-        .from("notification_logs")
+        .from("notification_log")
         .select("id")
         .eq("person_id", event.personId)
-        .eq("notification_type", event.type)
+        .eq("event_type", event.type)
         .eq("scheduled_date", scheduledDate)
+        .gte("sent_at", startOfToday)
         .limit(1)
         .execute();
 
@@ -293,31 +297,25 @@ export async function GET(request: NextRequest) {
             : "Su kien";
       return `- <b>${e.personName}</b>: ${typeLabel} (${e.eventDateLabel}, con ${e.daysUntil} ngay)`;
     });
-    await sendTelegramIfConfigured(
+    const telegramSent = await sendTelegramIfConfigured(
       db,
       `<b>Nhac nho su kien gia pha</b>\n\n${telegramLines.join("\n")}`,
     );
 
-    // 9. Log sent notifications to prevent duplicates
-    for (const event of eventsToSend) {
-      const scheduledDate = event.nextOccurrence.toISOString().slice(0, 10);
-      try {
-        await db
-          .from("notification_logs")
-          .insert({
+    // 9. Log delivered notifications to prevent duplicates. A failed run is
+    // not logged, so the next run retries it.
+    if (emailResult.ok || telegramSent) {
+      const { error: logError } = await db
+        .from("notification_log")
+        .insert(
+          eventsToSend.map((event) => ({
             person_id: event.personId,
-            notification_type: event.type,
-            scheduled_date: scheduledDate,
-            title: subject,
-            body: `${event.personName} — ${event.type}`,
-            sent_at: emailResult.ok ? new Date().toISOString() : null,
-            failed_at: emailResult.ok ? null : new Date().toISOString(),
-            error_message: emailResult.ok ? null : emailResult.error,
-          })
-          .execute();
-      } catch (logErr) {
-        console.error("Failed to log notification:", logErr);
-      }
+            event_type: event.type,
+            scheduled_date: event.nextOccurrence.toISOString().slice(0, 10),
+          })),
+        )
+        .execute();
+      if (logError) console.error("Failed to log notifications:", logError);
     }
 
     return NextResponse.json(stats);

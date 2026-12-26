@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin, getProfile } from "@/utils/auth/queries";
 import { getDb } from "@/lib/db";
 
 async function requireAdmin() {
   const profile = await getProfile();
-  if (profile?.role !== "admin") return null;
+  if (!(await getIsAdmin())) return null;
   return profile;
 }
 

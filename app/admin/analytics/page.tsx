@@ -23,7 +23,7 @@ export default async function AdminAnalyticsPage() {
     await Promise.all([
       db.from("ai_usage_events").select("created_at").gte("created_at", since30d).execute(),
       db.from("profiles").select("created_at").gte("created_at", since12m).execute(),
-      db.from("reminder_logs").select("status").gte("created_at", since30d).execute(),
+      db.from("reminder_logs").select("status").gte("sent_at", since30d).execute(),
       db.from("families").select("created_at").gte("created_at", since12m).execute(),
     ]);
 

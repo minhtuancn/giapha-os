@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -16,7 +17,6 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 10000);
     const orderBy = url.searchParams.get("order_by") || "display_order";
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data: branches, error } = await db
       .from("branches")
       .select("*")
@@ -57,17 +57,16 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
-  if (auth.userRole !== "admin" && auth.userRole !== "editor" && auth.profileRole !== "admin" && auth.profileRole !== "editor") return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
+  if (!isFamilyEditor(auth)) return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
 
   try {
     const body = await request.json();
     const { name } = body;
     if (!name) return errorResponse(request, "Branch name required", "VALIDATION_ERROR", 400);
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data, error } = await db.from("branches").insert([{
       name,
       description: body.description || null,

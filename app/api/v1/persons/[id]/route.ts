@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { validateApiKey } from "@/utils/validateApiKey";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
@@ -64,7 +65,7 @@ export async function GET(
 
   try {
     const { id } = await params;
-    const db = getDb(familyId);
+    const db = getDb(auth ? tenantScope(auth) : familyId);
 
     const { data: person, error } = await db
       .from("persons")
@@ -103,14 +104,14 @@ export async function PATCH(
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
   try {
     const { id } = await params;
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Tenant isolation: the person must belong to a family the caller can edit.
     const { data: existing } = await db
@@ -192,7 +193,7 @@ export async function DELETE(
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -200,7 +201,7 @@ export async function DELETE(
   const { id } = await params;
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Tenant isolation: the person must belong to a family the caller can edit.
     const { data: existing } = await db

@@ -723,6 +723,7 @@
       "zaloTitle": "Zalo 通知"
     },
     "users": {
+      "actions": "操作",
       "active": "已启用",
       "add": "添加用户",
       "approve": "通过",
@@ -748,6 +749,7 @@
         "error": "无法创建用户。",
         "fullName": "全名",
         "namePlaceholder": "输入全名",
+        "password": "初始密码（至少 8 个字符）",
         "role": "角色",
         "submit": "创建",
         "title": "创建新用户",
@@ -780,7 +782,8 @@
       "roles": {
         "admin": "管理员",
         "editor": "编辑者",
-        "member": "成员"
+        "member": "成员",
+        "super_admin": "平台管理员"
       },
       "setRole": "设为 {role}",
       "status": {
@@ -1444,6 +1447,7 @@
       "gallery": "相册",
       "kinship": "亲属称谓",
       "preferences": "个人偏好",
+      "settings": "设置",
       "superAdmin": "超级管理员",
       "tools": "工具"
     },
@@ -1730,7 +1734,7 @@
     "backupTitle": "备份数据",
     "cancel": "取消",
     "checkingPermissions": "正在检查权限...",
-    "confirmRestoreDescription": "系统将删除所有当前成员和关系数据，并替换为文件 {fileName} 中的数据。",
+    "confirmRestoreDescription": "系统将用文件 {fileName} 中的数据替换当前成员和关系。文件中没有的成员及其照片、私人信息和事件将被删除。",
     "confirmRestoreTitle": "确认恢复",
     "continueRestore": "仍要继续",
     "csvRestoreRequiresZip": "请使用 CSV 导出功能生成的 .zip 文件进行恢复。",
@@ -2223,6 +2227,7 @@
     "confirmDeleteRecord": "删除所有墓地信息？此操作无法撤销。",
     "createdAt": "创建时间",
     "deathYear": "逝世：{year}",
+    "deceased": "已故",
     "delete": "删除",
     "deleteEvent": "删除事件",
     "deletePanorama": "删除 360° 照片",
@@ -2269,6 +2274,7 @@
     "hide": "隐藏",
     "latitudeLabel": "GPS — 纬度",
     "leapMonth": "（闰月）",
+    "living": "在世",
     "loadMapFailed": "无法加载墓园地图。",
     "location": "位置",
     "locationAndSpecification": "位置与规格",
@@ -3355,11 +3361,12 @@
     "chartDesc": "按越南农历计算的12宫紫微斗数命盘。选择家族成员查看详情。",
     "chartTitle": "12宫命盘",
     "compare": "对比",
+    "compareFailed": "无法比较。请检查两位成员的出生日期。",
     "compareTitle": "命盘对比",
     "comparing": "正在对比...",
     "description": "传统越南紫微斗数工具：12宫命盘、命主、身主、安星。按准确农历计算。",
     "element": "命理：",
-    "firstMemberId": "成员 ID 1",
+    "firstMember": "第一位成员",
     "guideText1": "点击宫位名称查看主星、辅星和四化。",
     "guideText2": "紫微斗数是传统命理预测——仅作参考，不替代现实决策。",
     "guideTitle": "使用指南",
@@ -3373,7 +3380,7 @@
     "overview": "概览：",
     "rulingBody": "身主：",
     "rulingElement": "命主：",
-    "secondMemberId": "成员 ID 2",
+    "secondMember": "第二位成员",
     "selectMember": "选择成员以查看命盘",
     "selectMemberHint": "选择家族成员查看命盘",
     "solarAbbreviation": "阳历",

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -16,7 +17,6 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 10000);
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data: relationships, error } = await db
       .from("relationships")
       .select("*")
@@ -58,7 +58,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -66,7 +65,7 @@ export async function POST(request: NextRequest) {
   if (!auth.familyId) {
     return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
   }
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -102,7 +101,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Verify both persons exist
     const [{ data: personA }, { data: personB }] = await Promise.all([
@@ -198,7 +197,6 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -206,7 +204,7 @@ export async function DELETE(request: NextRequest) {
   if (!auth.familyId) {
     return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
   }
-  const isAdminLevel = auth.userRole === "owner" || auth.userRole === "admin" || auth.userRole === "editor" || auth.profileRole === "admin" || auth.profileRole === "editor";
+  const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
@@ -224,7 +222,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Verify relationship exists and belongs to the caller family
     const { data: rel } = await db

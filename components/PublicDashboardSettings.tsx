@@ -98,6 +98,7 @@ export default function PublicDashboardSettings({
         </div>
         <button
           onClick={handleToggle}
+          aria-pressed={enabled}
           disabled={isPending}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-60 ${
             enabled ? "bg-blue-500" : "bg-stone-200"

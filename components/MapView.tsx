@@ -8,14 +8,12 @@ import type { Person } from "@/types";
 import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
 
-// Fix Leaflet's broken default marker icons in webpack/Next.js
+// Leaflet looks for its marker images next to its CSS, which a bundler moves;
+// serve them from public/ instead.
 L.Icon.Default.mergeOptions({
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  iconUrl: require("leaflet/dist/images/marker-icon.png"),
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  iconRetinaUrl: require("leaflet/dist/images/marker-icon-2x.png"),
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  shadowUrl: require("leaflet/dist/images/marker-shadow.png"),
+  iconUrl: "/leaflet/marker-icon.png",
+  iconRetinaUrl: "/leaflet/marker-icon-2x.png",
+  shadowUrl: "/leaflet/marker-shadow.png",
 });
 
 interface NominatimResult {

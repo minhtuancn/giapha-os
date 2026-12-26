@@ -4,7 +4,7 @@
 import { useState } from "react";
 import {X} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
-import { customFetch } from "@/utils/api/fetch";
+import { adminCreateUser } from "@/app/actions/user";
 
 interface Props {
   open: boolean;
@@ -14,6 +14,7 @@ interface Props {
 export default function CreateUserForm({ open, onClose }: Props) {
   const t = useTranslations("admin");
   const [email, setEmail]       = useState("");
+  const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [role, setRole]         = useState<"admin" | "editor" | "member">("member");
   const [loading, setLoading]   = useState(false);
@@ -26,15 +27,13 @@ export default function CreateUserForm({ open, onClose }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await customFetch("/api/v1/admin/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, full_name: fullName, role }),
-      });
-      if (!res.ok) {
-        const json = await res.json() as { error?: string };
-        throw new Error(json.error ?? t("users.create.error"));
-      }
+      const form = new FormData();
+      form.set("email", email);
+      form.set("password", password);
+      form.set("full_name", fullName);
+      form.set("role", role);
+      const result = await adminCreateUser(form);
+      if (result.error) throw new Error(result.error);
       onClose();
       window.location.reload();
     } catch (err) {
@@ -69,6 +68,22 @@ export default function CreateUserForm({ open, onClose }: Props) {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none"
               placeholder="user@example.com"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="new-user-password" className="block text-sm font-medium text-stone-700 mb-1">
+              {t("users.create.password")} <span className="text-red-500">*</span>
+            </label>
+            <input
+              id="new-user-password"
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-400 focus:ring-2 focus:ring-amber-100 outline-none"
             />
           </div>
 

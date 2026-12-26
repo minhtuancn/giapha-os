@@ -1,5 +1,6 @@
 "use client";
 
+import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { Sun, Moon, Sparkle, LinkSimple, Plus, Trash, CalendarDots } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
@@ -53,7 +54,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
 
   const loadFavorites = useCallback(async () => {
     try {
-      const res = await fetch("/api/v1/favorites", { credentials: "include" });
+      const res = await customFetch("/api/v1/favorites", { credentials: "include" });
       if (res.ok) {
         const data = (await res.json()) as { favorites: FavLink[] };
         setFavorites((data.favorites ?? []).map((f) => ({ ...f })));
@@ -72,7 +73,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
   const addFavorite = async () => {
     if (!label.trim() || !href.trim()) return;
     try {
-      const res = await fetch("/api/v1/favorites", {
+      const res = await customFetch("/api/v1/favorites", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -93,7 +94,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
   const removeFavorite = async (id: string | undefined) => {
     if (!id) return;
     try {
-      await fetch(`/api/v1/favorites?id=${encodeURIComponent(id)}`, { method: "DELETE", credentials: "include" });
+      await customFetch(`/api/v1/favorites?id=${encodeURIComponent(id)}`, { method: "DELETE", credentials: "include" });
       setFavorites((prev) => prev.filter((f) => f.id !== id));
     } catch {
       // Non-fatal.

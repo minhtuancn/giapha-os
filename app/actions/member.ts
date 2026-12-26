@@ -1,16 +1,15 @@
 "use server";
 
-import { getDb } from "@/lib/db";
 import { logAudit } from "@/utils/auditLog";
-import { getProfile } from "@/utils/auth/queries";
+import { getPersonPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function deleteMemberProfile(memberId: string) {
-  const profile = await getProfile();
-  const db = getDb();
+  const { canEdit } = await getPersonPermissions(memberId);
+  const db = await getScopedDb();
 
-  if (profile?.role !== "admin" && profile?.role !== "editor") {
+  if (!canEdit) {
     return {
       error: "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền xoá hồ sơ.",
     };
@@ -71,20 +70,17 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
   deleted: string[];
   failed: Array<{ id: string; error: string }>;
 }> {
-  const profile = await getProfile();
-  const db = getDb();
-
-  if (profile?.role !== "admin") {
-    return {
-      deleted: [],
-      failed: memberIds.map((id) => ({ id, error: "Chỉ Admin mới có thể xoá thành viên." })),
-    };
-  }
+  const db = await getScopedDb();
 
   const deleted: string[] = [];
   const failed: Array<{ id: string; error: string }> = [];
 
   for (const memberId of memberIds) {
+    if (!(await getPersonPermissions(memberId)).isAdmin) {
+      failed.push({ id: memberId, error: "Chỉ Admin mới có thể xoá thành viên." });
+      continue;
+    }
+
     const { data: relationships, error: relationshipError } = await db
       .from("relationships")
       .select("id")
@@ -131,7 +127,7 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
     deleted.push(memberId);
   }
 
-revalidatePath("/dashboard/members");
+  revalidatePath("/dashboard/members");
 
   return { deleted, failed };
 }
@@ -147,10 +143,10 @@ export async function updateDescendantGenerationsAction(
 ) {
   if (generationDelta === 0) return { success: true };
 
-  const profile = await getProfile();
-  const db = getDb();
+  const { canEdit } = await getPersonPermissions(personId);
+  const db = await getScopedDb();
 
-  if (profile?.role !== "admin" && profile?.role !== "editor") {
+  if (!canEdit) {
     return { error: "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền chỉnh sửa." };
   }
 

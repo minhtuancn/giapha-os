@@ -11,6 +11,10 @@ jest.mock("@/utils/auth/queries", () => ({
   getProfile: jest.fn(),
 }));
 
+jest.mock("@/utils/auth/family-access", () => ({
+  getFamilyPermissions: jest.fn().mockResolvedValue({ role: null, canEdit: false, isAdmin: false }),
+}));
+
 const mockLogout = jest.fn();
 const mockHasValidToken = jest.fn(() => true);
 

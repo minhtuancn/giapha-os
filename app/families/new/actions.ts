@@ -4,8 +4,8 @@ import { getDb } from "@/lib/db";
 
 import { getUser } from '@/utils/auth/queries'
 import { getUserFamilies, getFamilyLimit, checkFamilyLimit } from '@/utils/familyAuth'
-import { slugify } from './wizardHelpers'
-import {} from '@/lib/db'
+import { slugify } from '@/utils/slugify'
+import { randomBytes } from 'crypto'
 import { revalidatePath } from 'next/cache'
 
 export interface CreateFamilyInput {
@@ -16,6 +16,17 @@ export interface CreateFamilyInput {
   gioToLunarMonth?: number
   gioToLunarDay?: number
   gioToName?: string
+  /** First person of the tree, as typed in the wizard; skipped without a name. */
+  founder?: { name: string; gender: string; birthYear: string; deathYear: string }
+  /** Addresses to invite, separated by spaces, commas or new lines. */
+  inviteEmails?: string
+}
+
+const MAX_WIZARD_INVITATIONS = 50
+
+function parseYear(value: string): number | null {
+  const year = Number.parseInt(value, 10)
+  return year >= 1 && year <= new Date().getFullYear() ? year : null
 }
 
 export async function checkSlugAvailable(slug: string): Promise<boolean> {
@@ -28,7 +39,7 @@ export async function checkSlugAvailable(slug: string): Promise<boolean> {
 
 export async function createFamily(
   input: CreateFamilyInput
-): Promise<{ error?: string; slug?: string }> {
+): Promise<{ error?: string; slug?: string; familyId?: string; invited?: number }> {
   const user = await getUser()
   if (!user) return { error: 'Chưa đăng nhập' }
 
@@ -51,8 +62,8 @@ export async function createFamily(
   }
 
   // Validate slug uniqueness
-  const finalSlug = input.slug || slugify(input.name)
-  if (!finalSlug) return { error: 'Không thể tạo slug từ tên gia phả' }
+  // Names in scripts without Latin letters leave nothing to build a slug from
+  const finalSlug = slugify(input.slug || input.name) || `gia-pha-${randomBytes(3).toString('hex')}`
 
   const { data: existingSlug } = await db.from('families').select('id').eq('slug', finalSlug).maybeSingle()
   const slugFree = existingSlug === null
@@ -63,41 +74,76 @@ export async function createFamily(
   const gioToDay = input.gioToLunarDay ?? 12
   const gioToName = (input.gioToName?.trim() || 'Giỗ tổ dòng họ')
 
-  // Create the family record
-  const { data: family, error: familyError } = await db
-    .from('families')
-    .insert({
-      name: trimmedName,
-      slug: finalSlug,
-      description: input.description?.trim() || null,
-      created_by: user.id,
-      is_public: false,
-      is_template: false,
-      status: 'active',
-      gio_to_lunar_month: gioToMonth,
-      gio_to_lunar_day: gioToDay,
-      gio_to_name: gioToName,
+  const founderName = input.founder?.name.trim()
+  const emails = [...new Set((input.inviteEmails ?? '').toLowerCase().split(/[\s,;]+/))]
+    .filter((email) => /^[^@]+@[^@]+\.[^@]+$/.test(email))
+    .slice(0, MAX_WIZARD_INVITATIONS)
+
+  try {
+    const familyId = await db.transaction(async (tx) => {
+      const { data: family, error } = await tx
+        .from('families')
+        .insert({
+          name: trimmedName,
+          slug: finalSlug,
+          description: input.description?.trim() || null,
+          created_by: user.id,
+          is_public: false,
+          is_template: false,
+          status: 'active',
+          gio_to_lunar_month: gioToMonth,
+          gio_to_lunar_day: gioToDay,
+          gio_to_name: gioToName,
+        })
+        .select('id')
+        .single()
+      if (error || !family) throw new Error(error ?? 'families insert returned no row')
+
+      const owner = await tx
+        .from('family_members')
+        .insert({ family_id: family.id, user_id: user.id, role: 'owner' })
+        .execute()
+      if (owner.error) throw new Error(owner.error)
+
+      if (input.founder && founderName) {
+        const deathYear = parseYear(input.founder.deathYear)
+        const founder = await tx
+          .from('persons')
+          .insert({
+            family_id: family.id,
+            full_name: founderName,
+            gender: ['male', 'female'].includes(input.founder.gender) ? input.founder.gender : 'other',
+            birth_year: parseYear(input.founder.birthYear),
+            death_year: deathYear,
+            is_deceased: deathYear !== null,
+            generation: 1,
+          })
+          .execute()
+        if (founder.error) throw new Error(founder.error)
+      }
+
+      if (emails.length > 0) {
+        const invitations = await tx
+          .from('invitations')
+          .insert(
+            emails.map((email) => ({
+              token: randomBytes(32).toString('hex'),
+              family_id: family.id,
+              invited_by: user.id,
+              role: 'member',
+              email,
+            })),
+          )
+          .execute()
+        if (invitations.error) throw new Error(invitations.error)
+      }
+      return family.id as string
     })
-    .select('id, slug')
-    .single()
 
-  if (familyError || !family) {
-    return { error: familyError ?? 'Lỗi tạo gia phả' }
+    revalidatePath('/families')
+    return { slug: finalSlug, familyId, invited: emails.length }
+  } catch (error) {
+    console.error('createFamily failed:', error)
+    return { error: 'Lỗi tạo gia phả' }
   }
-
-  // Add creator as owner (service role bypasses RLS chicken-and-egg)
-  const { error: memberError } = await db.from('family_members').insert({
-    family_id: family.id,
-    user_id: user.id,
-    role: 'owner',
-  }).execute()
-
-  if (memberError) {
-    // Rollback family if membership insert fails
-    await db.from('families').delete().eq('id', family.id).execute()
-    return { error: 'Lỗi thiết lập quyền sở hữu' }
-  }
-
-  revalidatePath('/families')
-  return { slug: family.slug }
 }

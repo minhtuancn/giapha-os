@@ -1,10 +1,10 @@
 import {
   hasMinRole,
   checkFamilyLimit,
-  slugify,
   resolveFamilyForUser,
   canManageFamilyLineage,
 } from '@/utils/familyAuth'
+import { decodeSlug, slugify } from '@/utils/slugify'
 import { FamilyMemberRole, FamilyWithRole } from '@/types'
 
 // ── hasMinRole ────────────────────────────────────────────────────────────────
@@ -65,15 +65,25 @@ describe('checkFamilyLimit', () => {
 
 describe('slugify', () => {
   it('lowercases and replaces spaces with hyphens', () => {
-    expect(slugify('Họ Nguyễn Ninh Bình')).toBe('họ-nguyễn-ninh-bình')
+    expect(slugify('Họ Nguyễn Ninh Bình')).toBe('ho-nguyen-ninh-binh')
   })
 
   it('collapses multiple spaces/hyphens', () => {
-    expect(slugify('Họ   Trần--Nam Định')).toBe('họ-trần-nam-định')
+    expect(slugify('Họ   Trần--Nam Định')).toBe('ho-tran-nam-dinh')
   })
 
   it('trims leading and trailing hyphens', () => {
-    expect(slugify('  Họ Lê  ')).toBe('họ-lê')
+    expect(slugify('  Họ Lê  ')).toBe('ho-le')
+  })
+
+  it('handles đ, punctuation and scripts without Latin letters', () => {
+    expect(slugify('Họ Đỗ (chi 2)')).toBe('ho-do-chi-2')
+    expect(slugify('阮氏')).toBe('')
+  })
+
+  it('finds families whose slug still has diacritics', () => {
+    expect(decodeSlug(encodeURIComponent('họ-lê'))).toBe('họ-lê')
+    expect(decodeSlug('100%')).toBe('100%')
   })
 
   it('handles empty string', () => {

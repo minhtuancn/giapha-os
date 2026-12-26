@@ -1,6 +1,6 @@
 "use server";
 
-import { getDb } from "@/lib/db";
+import type { DatabaseAdapter } from "@/lib/db/types";
 import {
   Relationship,
   Religion,
@@ -9,7 +9,7 @@ import {
   WorkHistoryEntry,
   EducationHistoryEntry,
 } from "@/types";
-import { getIsAdmin } from "@/utils/auth/queries";
+import { getActiveFamilyDb, getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { revalidatePath } from "next/cache";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -283,10 +283,13 @@ function validateImportPayload(payload: unknown): string | null {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
+/** Stored in person_details_private, not in persons. */
+const PRIVATE_FIELDS = ["phone_number", "occupation", "current_residence"] as const;
+
 // Các field được phép insert vào bảng persons (loại bỏ created_at/updated_at)
 function sanitizePerson(
   p: PersonExport,
-): Omit<PersonExport, "created_at" | "updated_at"> {
+): Omit<PersonExport, "created_at" | "updated_at" | "national_id_verified" | (typeof PRIVATE_FIELDS)[number]> {
   return {
     id: p.id,
     full_name: p.full_name,
@@ -333,7 +336,6 @@ function sanitizePerson(
 
     // National ID
     national_id: p.national_id ?? null,
-    national_id_verified: p.national_id_verified ?? false,
 
     // Extended fields (v1.9.3)
     occupation_detail: p.occupation_detail ?? null,
@@ -347,11 +349,6 @@ function sanitizePerson(
     social_links: p.social_links ?? null,
     address: p.address ?? null,
     email: p.email ?? null,
-
-    // Private fields
-    phone_number: p.phone_number ?? null,
-    occupation: p.occupation ?? null,
-    current_residence: p.current_residence ?? null,
   };
 }
 
@@ -431,22 +428,23 @@ function sanitizeFamilyEvent(
 export async function exportData(
   exportRootId?: string,
 ): Promise<BackupPayload | { error: string }> {
-  const isAdmin = await getIsAdmin();
+  const { isAdmin } = await getFamilyPermissions();
   if (!isAdmin) {
     return { error: "Từ chối truy cập. Chỉ admin mới có quyền này." };
   }
 
-  const db = getDb();
+  const db = await getActiveFamilyDb();
 
-  // Fetch ALL persons and relationships first to perform traversal in memory.
+  // Fetch all of the family's persons and relationships first to perform traversal in memory.
   // This is safe since typical family trees are < 10,000 nodes, easily fitting in memory.
-  const [personsResult, relsResult, gravesResult, graveEventsResult, familyEventsResult] =
+  const [personsResult, relsResult, gravesResult, graveEventsResult, familyEventsResult, privateResult] =
     await Promise.all([
       db.from("persons").select("*").order("created_at", { ascending: true }).execute(),
       db.from("relationships").select("*").order("created_at", { ascending: true }).execute(),
       db.from("grave_records").select("*").order("created_at", { ascending: true }).execute(),
       db.from("grave_events").select("*").order("created_at", { ascending: true }).execute(),
       db.from("family_events").select("*").order("created_at", { ascending: true }).execute(),
+      db.from("person_details_private").select("person_id, phone_number, occupation, current_residence").execute(),
     ]);
 
   if (personsResult.error)
@@ -466,7 +464,18 @@ export async function exportData(
   if (familyEventsResult.error)
     return { error: "Lỗi tải dữ liệu family_events: " + familyEventsResult.error };
 
-  let exportPersons = (personsResult.data ?? []) as PersonExport[];
+  if (privateResult.error)
+    return { error: "Lỗi tải thông tin riêng: " + privateResult.error };
+
+  const privateById = new Map(
+    ((privateResult.data ?? []) as ({ person_id: string } & Pick<PersonExport, (typeof PRIVATE_FIELDS)[number]>)[]).map(
+      ({ person_id, ...details }) => [person_id, details],
+    ),
+  );
+  let exportPersons = ((personsResult.data ?? []) as PersonExport[]).map((person) => ({
+    ...person,
+    ...privateById.get(person.id),
+  }));
   let exportRels = (relsResult.data ?? []) as RelationshipExport[];
   let exportGraves = (gravesResult.data ?? []) as GraveExport[];
   let exportGraveEvents = (graveEventsResult.data ?? []) as GraveEventExport[];
@@ -547,20 +556,40 @@ export async function exportData(
 
 // ─── Import ───────────────────────────────────────────────────────────────────
 
+/**
+ * Replaces the active family's data with a backup. Runs in one transaction, so
+ * a bad file leaves the existing data untouched.
+ */
 export async function importData(
   importPayload: ImportPayload,
 ) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) {
+  const { isAdmin } = await getFamilyPermissions();
+  const familyId = await getActiveFamilyId();
+  if (!isAdmin || !familyId) {
     return { error: "Từ chối truy cập. Chỉ admin mới có quyền này." };
   }
-
-  const db = getDb();
 
   // Validate payload structure and data integrity before touching the database
   const validationError = validateImportPayload(importPayload);
   if (validationError) return { error: validationError };
 
+  let imported;
+  try {
+    const db = await getActiveFamilyDb();
+    imported = await db.transaction((tx) => replaceFamilyData(tx, importPayload));
+  } catch (error) {
+    console.error("Import failed, rolled back:", error);
+    return { error: error instanceof Error ? error.message : "Lỗi khi nhập dữ liệu" };
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/members");
+  revalidatePath("/dashboard/data");
+
+  return { success: true, imported };
+}
+
+async function replaceFamilyData(db: DatabaseAdapter, importPayload: ImportPayload) {
   // Detect if payload has v2 data (graves, family_events)
   const payload = importPayload as Record<string, unknown>;
   const hasGraves = Array.isArray(payload.graves) && (payload.graves as unknown[]).length > 0;
@@ -575,7 +604,7 @@ export async function importData(
       .neq("id", "00000000-0000-0000-0000-000000000000")
       .execute();
     if (delGraveEventsResult.error)
-      return { error: "Lỗi khi xoá grave_events cũ: " + delGraveEventsResult.error };
+      throw new Error("Lỗi khi xoá grave_events cũ: " + delGraveEventsResult.error);
   }
 
   // 2. Xoá grave_records (FK constraint to persons)
@@ -586,7 +615,7 @@ export async function importData(
       .neq("id", "00000000-0000-0000-0000-000000000000")
       .execute();
     if (delGravesResult.error)
-      return { error: "Lỗi khi xoá grave_records cũ: " + delGravesResult.error };
+      throw new Error("Lỗi khi xoá grave_records cũ: " + delGravesResult.error);
   }
 
   // 3. Xoá family_events
@@ -597,7 +626,7 @@ export async function importData(
       .neq("id", "00000000-0000-0000-0000-000000000000")
       .execute();
     if (delFamilyEventsResult.error)
-      return { error: "Lỗi khi xoá family_events cũ: " + delFamilyEventsResult.error };
+      throw new Error("Lỗi khi xoá family_events cũ: " + delFamilyEventsResult.error);
   }
 
   // 4. Xoá relationships trước (FK constraint)
@@ -608,29 +637,49 @@ export async function importData(
     .execute();
 
   if (delRelResult.error)
-    return { error: "Lỗi khi xoá relationships cũ: " + delRelResult.error };
+    throw new Error("Lỗi khi xoá relationships cũ: " + delRelResult.error);
 
-  // 5. Xoá persons
-  const delPersonsResult = await db
-    .from("persons")
-    .delete()
-    .neq("id", "00000000-0000-0000-0000-000000000000")
-    .execute();
-
-  if (delPersonsResult.error)
-    return { error: "Lỗi khi xoá persons cũ: " + delPersonsResult.error };
-
-  // 6. Insert persons (sanitized — chỉ giữ các field schema hiện tại)
+  // 5. Remove only the people missing from the backup. Deleting everyone would
+  // cascade to photos, private details, stories and personal events, none of
+  // which are part of the file.
   const CHUNK = 200;
-  const persons = importPayload.persons.map(sanitizePerson);
+  // Branches are not part of a backup, so one may have been deleted since.
+  const branchRows = await db.from("branches").select("id").execute();
+  if (branchRows.error) throw new Error("Lỗi khi đọc branches hiện tại: " + branchRows.error);
+  const branchIds = new Set(((branchRows.data ?? []) as { id: string }[]).map(({ id }) => id));
+  const knownBranch = (id?: string | null) => (id && branchIds.has(id) ? id : null);
+  const persons = importPayload.persons.map((person) => {
+    const row = sanitizePerson(person);
+    return { ...row, branch_id: knownBranch(row.branch_id) };
+  });
+  const kept = new Set(persons.map((person) => person.id));
+  const current = await db.from("persons").select("id").execute();
+  if (current.error) throw new Error("Lỗi khi đọc persons hiện tại: " + current.error);
+  const removed = ((current.data ?? []) as { id: string }[]).map(({ id }) => id).filter((id) => !kept.has(id));
+  for (let i = 0; i < removed.length; i += CHUNK) {
+    const { error } = await db.from("persons").delete().in("id", removed.slice(i, i + CHUNK)).execute();
+    if (error) throw new Error("Lỗi khi xoá persons cũ: " + error);
+  }
 
+  // 6. Restore persons (sanitized — chỉ giữ các field schema hiện tại)
   for (let i = 0; i < persons.length; i += CHUNK) {
     const chunk = persons.slice(i, i + CHUNK);
-    const insertResult = await db.from("persons").insert(chunk).execute();
-    if (insertResult.error)
-      return {
-        error: `Lỗi khi import persons (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
-      };
+    const { error } = await db.from("persons").upsert(chunk, { onConflict: "id" }).execute();
+    if (error) throw new Error(`Lỗi khi import persons (chunk ${i / CHUNK + 1}): ${error}`);
+  }
+
+  const privateDetails = importPayload.persons
+    .filter((person) => PRIVATE_FIELDS.some((field) => person[field]))
+    .map((person) => ({
+      person_id: person.id,
+      ...Object.fromEntries(PRIVATE_FIELDS.map((field) => [field, person[field] ?? null])),
+    }));
+  for (let i = 0; i < privateDetails.length; i += CHUNK) {
+    const { error } = await db
+      .from("person_details_private")
+      .upsert(privateDetails.slice(i, i + CHUNK), { onConflict: "person_id" })
+      .execute();
+    if (error) throw new Error("Lỗi khi import thông tin riêng: " + error);
   }
 
   // 7. Insert relationships (stripped of id/created_at to avoid conflicts)
@@ -640,9 +689,7 @@ export async function importData(
     const chunk = relationships.slice(i, i + CHUNK);
     const insertResult = await db.from("relationships").insert(chunk).execute();
     if (insertResult.error)
-      return {
-        error: `Lỗi khi import relationships (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
-      };
+      throw new Error(`Lỗi khi import relationships (chunk ${i / CHUNK + 1}): ${insertResult.error}`);
   }
 
   // 8. Insert grave_records (v2 format)
@@ -654,9 +701,7 @@ export async function importData(
       const chunk = graves.slice(i, i + CHUNK);
       const insertResult = await db.from("grave_records").insert(chunk).execute();
       if (insertResult.error)
-        return {
-          error: `Lỗi khi import grave_records (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
-        };
+        throw new Error(`Lỗi khi import grave_records (chunk ${i / CHUNK + 1}): ${insertResult.error}`);
     }
   }
 
@@ -669,39 +714,31 @@ export async function importData(
       const chunk = graveEvents.slice(i, i + CHUNK);
       const insertResult = await db.from("grave_events").insert(chunk).execute();
       if (insertResult.error)
-        return {
-          error: `Lỗi khi import grave_events (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
-        };
+        throw new Error(`Lỗi khi import grave_events (chunk ${i / CHUNK + 1}): ${insertResult.error}`);
     }
   }
 
   // 10. Insert family_events (v2 format)
   let familyEventsCount = 0;
   if (hasFamilyEvents) {
-    const familyEvents = (payload.family_events as FamilyEventExport[]).map(sanitizeFamilyEvent);
+    const familyEvents = (payload.family_events as FamilyEventExport[]).map((event) => {
+      const row = sanitizeFamilyEvent(event);
+      return { ...row, branch_id: knownBranch(row.branch_id) };
+    });
     familyEventsCount = familyEvents.length;
     for (let i = 0; i < familyEvents.length; i += CHUNK) {
       const chunk = familyEvents.slice(i, i + CHUNK);
       const insertResult = await db.from("family_events").insert(chunk).execute();
       if (insertResult.error)
-        return {
-          error: `Lỗi khi import family_events (chunk ${i / CHUNK + 1}): ${insertResult.error}`,
-        };
+        throw new Error(`Lỗi khi import family_events (chunk ${i / CHUNK + 1}): ${insertResult.error}`);
     }
   }
 
-  revalidatePath("/dashboard");
-  revalidatePath("/dashboard/members");
-  revalidatePath("/dashboard/data");
-
   return {
-    success: true,
-    imported: {
-      persons: persons.length,
-      relationships: relationships.length,
-      graves: gravesCount,
-      grave_events: graveEventsCount,
-      family_events: familyEventsCount,
-    },
+    persons: persons.length,
+    relationships: relationships.length,
+    graves: gravesCount,
+    grave_events: graveEventsCount,
+    family_events: familyEventsCount,
   };
 }

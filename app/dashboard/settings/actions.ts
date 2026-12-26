@@ -1,6 +1,8 @@
 "use server";
 
 import { getDb } from "@/lib/db";
+import { getPublicShare, savePublicProfile } from "@/lib/family/public-share";
+import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { getIsAdmin, getUser } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
 import { customFetch } from "@/utils/api/fetch";
@@ -14,49 +16,29 @@ function generateApiKey(): string {
   return `giapha_${hex}`;
 }
 
-export async function togglePublicShare(enabled: boolean) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const user = await getUser();
-  const db = getDb();
-
-  const { error } = await db.from("family_settings").upsert(
-    {
-      setting_key: "public_share_enabled",
-      setting_value: enabled ? "true" : "false",
-      updated_by: user?.id,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "setting_key" },
-  ).execute();
-
-  if (error) throw new Error(error);
-  revalidatePath("/dashboard/settings");
+/** The active family, for settings each family controls itself. */
+async function requireFamilyAdmin(): Promise<string> {
+  const familyId = await getActiveFamilyId();
+  const { isAdmin } = await getFamilyPermissions(familyId);
+  if (!familyId || !isAdmin) throw new Error("Unauthorized");
+  return familyId;
 }
 
-export async function regenerateToken() {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const user = await getUser();
-  const db = getDb();
-
-  const newToken = crypto.randomUUID();
-
-  const { error } = await db.from("family_settings").upsert(
-    {
-      setting_key: "public_share_token",
-      setting_value: newToken,
-      updated_by: user?.id,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "setting_key" },
-  ).execute();
-
-  if (error) throw new Error(error);
+/** Turns the share link on or off; returns its token, created on first use. */
+export async function togglePublicShare(enabled: boolean): Promise<string | null> {
+  const familyId = await requireFamilyAdmin();
+  const token = (await getPublicShare(familyId)).token ?? (enabled ? crypto.randomUUID() : null);
+  await savePublicProfile(familyId, { share_enabled: enabled, share_token: token });
   revalidatePath("/dashboard/settings");
-  return newToken;
+  return token;
+}
+
+export async function regenerateToken(): Promise<string> {
+  const familyId = await requireFamilyAdmin();
+  const token = crypto.randomUUID();
+  await savePublicProfile(familyId, { share_enabled: true, share_token: token });
+  revalidatePath("/dashboard/settings");
+  return token;
 }
 
 export async function toggleApiKey(enabled: boolean) {
@@ -359,21 +341,7 @@ export async function saveResendEmailSettings(
 }
 
 export async function updateThemeTemplate(theme: string) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const db = getDb();
-  
-  // First ensure FamilyPublicProfile exists
-  const { data: existing } = await db.from("family_public_profiles").select("*").maybeSingle();
-  
-  if (!existing) {
-    await db.from("family_public_profiles").insert({
-      display_name: "Gia Phả",
-      theme_template: theme,
-      is_listed_public: false
-    });
-  } else {
-    await db.from("family_public_profiles").update({ theme_template: theme }).eq("family_id", existing.family_id);
-  }
+  const familyId = await requireFamilyAdmin();
+  await savePublicProfile(familyId, { theme_template: theme });
+  revalidatePath("/dashboard/settings");
 }

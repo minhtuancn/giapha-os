@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { getWechatConfig, isWechatConfigured, wechatAuthHeader } from "@/lib/payment/wechat";
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     if (!familyId) {
       return Response.json({ error: "family_id is required" }, { status: 400, headers: cors });
     }
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data: membership } = await db
       .from("family_members")
       .select("family_id, role")

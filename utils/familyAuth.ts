@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { getDb} from "@/lib/db"
 import { Family, FamilyMember, FamilyMemberRole, FamilyWithRole } from '@/types'
+import { decodeSlug } from '@/utils/slugify'
 
 // ── Role weights ──────────────────────────────────────────────────────────────
 
@@ -26,14 +27,6 @@ export function checkFamilyLimit(
 ): boolean {
   if (maxFamilies === null) return true
   return currentCount < maxFamilies
-}
-
-export function slugify(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
 }
 
 /**
@@ -74,7 +67,7 @@ export const getFamilyBySlug = cache(async (slug: string): Promise<Family | null
   const { data, error } = await db
     .from('families')
     .select('*')
-    .eq('slug', slug)
+    .eq('slug', decodeSlug(slug))
     .eq('status', 'active')
     .single()
   if (error && error !== 'No rows found') console.error('getFamilyBySlug error:', error)
@@ -88,7 +81,7 @@ export const getFamilyBySlugForManagement = cache(async function getFamilyBySlug
   const { data, error } = await db
     .from('families')
     .select('*')
-    .eq('slug', slug)
+    .eq('slug', decodeSlug(slug))
     .maybeSingle()
   if (error) console.error('[getFamilyBySlugForManagement]', error)
   return data as Family | null

@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db";
-import { getProfile } from "@/utils/auth/queries";
+import { getIsAdmin, getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
   DetailHeader,
@@ -24,9 +24,10 @@ export default async function UserDetailPage({
 
   const { id } = await params;
 
-  // Only admin/editor or the user themselves can view this detail
+  // Only platform admins or the user themselves can view this detail
   const isSelf = profile.id === id;
-  const isAuthorized = profile.role === "admin" || profile.role === "editor" || isSelf;
+  const isAdmin = await getIsAdmin();
+  const isAuthorized = isAdmin || isSelf;
 
   if (!isAuthorized) {
     redirect("/dashboard");
@@ -59,7 +60,7 @@ export default async function UserDetailPage({
   }
 
   const breadcrumbItems = [
-    { label: "Người dùng", href: profile.role === "admin" ? "/admin/users" : "/dashboard/users" },
+    { label: "Người dùng", href: isAdmin ? "/dashboard/users" : undefined },
     { label: userProfile.phone_number || userProfile.id }
   ];
 
@@ -69,15 +70,15 @@ export default async function UserDetailPage({
   const formattedApprovedAt = userProfile.approved_at ? formatDateSync(userProfile.approved_at, settings) : null;
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
         title={userProfile.phone_number || "Tài khoản Gia phả"}
         subtitle={`Vai trò: ${userProfile.role}`}
-        canEdit={profile.role === "admin"}
-        editHref={profile.role === "admin" ? `/admin/users` : undefined}
-        backHref={profile.role === "admin" ? "/admin/users" : "/dashboard"}
+        canEdit={isAdmin}
+        editHref={isAdmin ? "/dashboard/users" : undefined}
+        backHref={isAdmin ? "/dashboard/users" : "/dashboard"}
         badge={
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${

@@ -2,6 +2,7 @@
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
+import { getAccountNames } from "@/utils/accountNames";
 import {UsersThree} from "@phosphor-icons/react/ssr"
 import UsersTableClient from "./UsersTableClient";
 import { getTranslations } from "next-intl/server";
@@ -36,6 +37,8 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
     .select("id, email, created_at")
     .execute();
 
+  const names = await getAccountNames((profiles ?? []).map((p: { id: string }) => p.id));
+
   // Merge by id
   const authMap = new Map(
     (authUsers ?? []).map((u: { id: string; email: string; created_at: string }) => [u.id, u]),
@@ -51,6 +54,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
       created_at: string;
     }) => ({
       ...p,
+      full_name: names.get(p.id) ?? null,
       email: authMap.get(p.id)?.email ?? "",
     }),
   );

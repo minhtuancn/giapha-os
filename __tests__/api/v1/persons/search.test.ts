@@ -61,14 +61,26 @@ describe("GET /api/v1/persons/search", () => {
     expect(res.status).toBe(401);
   });
 
-  it("accepts API key auth", async () => {
-    mockVerifyAuth.mockResolvedValue({ valid: false });
-    mockValidateApiKey.mockResolvedValue({ valid: true });
+  describe("with the instance-wide API key", () => {
+    beforeEach(() => {
+      mockVerifyAuth.mockResolvedValue({ valid: false });
+      mockValidateApiKey.mockResolvedValue({ valid: true });
+    });
 
-    mockDb._chain.execute.mockResolvedValueOnce({ data: [], error: undefined });
-    const req = makeRequest("GET", baseUrl + "?q=nguyen");
-    const res = await GET(req as any);
-    expect(res.status).toBe(200);
+    it("rejects a request that does not name a family", async () => {
+      const res = await GET(makeRequest("GET", baseUrl + "?q=nguyen") as any);
+      expect(res.status).toBe(403);
+      expect(mockGetDb).not.toHaveBeenCalled();
+    });
+
+    it("reads only the family named in x-family-id", async () => {
+      mockDb._chain.execute.mockResolvedValueOnce({ data: [], error: undefined });
+      const req = makeRequest("GET", baseUrl + "?q=nguyen");
+      req.headers.set("x-family-id", "family-1");
+      const res = await GET(req as any);
+      expect(res.status).toBe(200);
+      expect(mockGetDb).toHaveBeenCalledWith("family-1");
+    });
   });
 
   it("applies birth_year range filters", async () => {

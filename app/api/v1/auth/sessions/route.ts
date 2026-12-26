@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { logger } from "@/lib/logger";
@@ -17,7 +18,6 @@ export async function OPTIONS(request: NextRequest) {
  * GET — list all active sessions for the current user.
  */
 export async function GET(request: NextRequest) {
-  const familyId = request.headers.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     const { data: sessions } = await db
       .from("auth_sessions")
       .select("id, device_name, ip_address, last_active_at, created_at, expires_at")
@@ -53,7 +53,6 @@ export async function GET(request: NextRequest) {
  * DELETE — revoke a specific session.
  */
 export async function DELETE(request: NextRequest) {
-  const familyId = request.headers.get("x-family-id") || undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return NextResponse.json(
@@ -73,7 +72,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
 
     // Verify the session belongs to this user
     const { data: session } = await db

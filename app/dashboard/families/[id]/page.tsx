@@ -1,4 +1,4 @@
-import { getDb } from "@/lib/db";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
 import {
@@ -23,7 +23,11 @@ export default async function FamilyDetailPage({
   }
 
   const { id } = await params;
-  const db = getDb();
+  const { canView, isAdmin } = await getFamilyPermissions(id);
+  if (!canView) {
+    notFound();
+  }
+  const db = await getScopedDb();
 
   const { data: family, error } = await db
     .from("families")
@@ -58,7 +62,7 @@ export default async function FamilyDetailPage({
   }
 
   const breadcrumbItems = [
-    { label: "Quản lý dòng họ", href: "/admin/families" },
+    { label: "Gia phả của tôi", href: "/dashboard/families" },
     { label: family.name }
   ];
 
@@ -78,18 +82,18 @@ export default async function FamilyDetailPage({
     nam: "Nam Bộ"
   };
 
-  const canEdit = profile.role === "admin";
+  const canEdit = isAdmin;
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader
         title={family.name}
         subtitle={family.slug ? `slug: ${family.slug}` : undefined}
         canEdit={canEdit}
-        editHref={`/admin/families`}
-        backHref="/admin/families"
+        editHref={`/f/${family.slug}/settings`}
+        backHref="/dashboard/families"
         badge={
           <div className="flex gap-2">
             <span

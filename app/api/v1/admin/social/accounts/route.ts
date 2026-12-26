@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { isPlatformAdmin } from "@/utils/api/permissions";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (auth.profileRole !== "admin" && auth.profileRole !== "super_admin" && auth.profileRole !== "super_admin") {
+  if (!isPlatformAdmin(auth)) {
     return NextResponse.json(
       { error: "Forbidden", code: "FORBIDDEN" },
       { status: 403, headers: getCorsHeaders(request, "GET, OPTIONS") },

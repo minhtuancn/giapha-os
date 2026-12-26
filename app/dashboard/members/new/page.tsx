@@ -50,11 +50,8 @@ export default async function NewMemberPage({
   }
 
   const canEdit =
-    profile?.role === "admin" ||
-    profile?.role === "editor" ||
     hasMinRole(selectedFamily.my_role, "editor");
   const isAdmin =
-    profile?.role === "admin" ||
     selectedFamily.my_role === "owner" ||
     selectedFamily.my_role === "admin";
 

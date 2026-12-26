@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
+import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { parsePagination, buildPaginationMeta } from "@/lib/api/pagination";
@@ -17,7 +18,6 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
     const personId = url.searchParams.get("person_id");
     const cemeteryName = url.searchParams.get("cemetery_name");
 
-    const db = getDb(familyId);
+    const db = getDb(tenantScope(auth));
     let query = db.from("grave_records").select("*");
 
     if (withGps) {

@@ -723,6 +723,7 @@
       "zaloTitle": "Zalo notifications"
     },
     "users": {
+      "actions": "Actions",
       "active": "Active",
       "add": "Add user",
       "approve": "Approve",
@@ -748,6 +749,7 @@
         "error": "Could not create user.",
         "fullName": "Full name",
         "namePlaceholder": "Enter full name",
+        "password": "Initial password (at least 8 characters)",
         "role": "Role",
         "submit": "Create user",
         "title": "Create user",
@@ -780,7 +782,8 @@
       "roles": {
         "admin": "Administrator",
         "editor": "Editor",
-        "member": "Member"
+        "member": "Member",
+        "super_admin": "Platform administrator"
       },
       "setRole": "Set role",
       "status": {
@@ -1444,6 +1447,7 @@
       "gallery": "Gallery",
       "kinship": "Kinship terms",
       "preferences": "Personal preferences",
+      "settings": "Settings",
       "superAdmin": "Super administrator",
       "tools": "Tools"
     },
@@ -1730,7 +1734,7 @@
     "backupTitle": "Back up data",
     "cancel": "Cancel",
     "checkingPermissions": "Checking permissions...",
-    "confirmRestoreDescription": "The system will delete all current member and relationship data and replace it with data from {fileName}.",
+    "confirmRestoreDescription": "The system will replace the current members and relationships with the data from {fileName}. People who are not in the file are deleted along with their photos, private details and events.",
     "confirmRestoreTitle": "Confirm restore",
     "continueRestore": "Continue anyway",
     "csvRestoreRequiresZip": "Please restore using the .zip file created by the CSV export feature.",
@@ -2223,6 +2227,7 @@
     "confirmDeleteRecord": "Delete all grave information? This cannot be undone.",
     "createdAt": "Created at",
     "deathYear": "Died: {year}",
+    "deceased": "Deceased",
     "delete": "Delete",
     "deleteEvent": "Delete event",
     "deletePanorama": "Delete 360° photo",
@@ -2269,6 +2274,7 @@
     "hide": "Hide",
     "latitudeLabel": "GPS — Latitude",
     "leapMonth": " (leap)",
+    "living": "Living",
     "loadMapFailed": "Could not load the cemetery map.",
     "location": "Location",
     "locationAndSpecification": "Location & specifications",
@@ -3355,11 +3361,12 @@
     "chartDesc": "12-palace Ba Zi astrology chart computed from the Vietnamese lunar calendar. Pick a family member to view details.",
     "chartTitle": "12-Palace Chart",
     "compare": "Compare",
+    "compareFailed": "Could not compare. Check the birth dates of both members.",
     "compareTitle": "Compare charts",
     "comparing": "Comparing...",
     "description": "Traditional Vietnamese Ba Zi (Tử Vi) tool: 12-palace chart, natal stars, fortune analysis. Computed from the exact lunar calendar.",
     "element": "Element:",
-    "firstMemberId": "Member ID 1",
+    "firstMember": "First member",
     "guideText1": "Click a palace name to view its major stars, minor stars and annual transformations.",
     "guideText2": "Tử Vi Đẩu Số is a traditional forecasting practice — use it as reference, not as a substitute for real decisions.",
     "guideTitle": "How to use",
@@ -3373,7 +3380,7 @@
     "overview": "Overview:",
     "rulingBody": "Ruling body:",
     "rulingElement": "Ruling element:",
-    "secondMemberId": "Member ID 2",
+    "secondMember": "Second member",
     "selectMember": "Select a member to view their chart",
     "selectMemberHint": "Choose a family member to read their chart",
     "solarAbbreviation": "Solar",

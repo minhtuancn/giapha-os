@@ -106,7 +106,7 @@ Trong khi đó, Server Component `app/families/page.tsx` gọi `getUser()` đọ
 2. **Trên iPhone Safari:**
    - Xóa Website Data cho `giapha.go7s.net` (Settings → Safari → Advanced → Website Data → Delete)
    - Mở **Private Tab** → truy cập `https://giapha.go7s.net/login`
-   - Đăng nhập: `vietkeynet@gmail.com` / `Vkn@181213`
+   - Đăng nhập: `vietkeynet@gmail.com` / `<mật khẩu lưu ngoài repo>`
 
 3. **Kiểm tra:**
    - Đăng nhập thành công → chuyển hướng dashboard

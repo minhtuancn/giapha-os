@@ -1,5 +1,7 @@
 # Multi-Tenant Family Scope API Security Audit & Backlog Plan
 
+> **Trạng thái 2026-12-26: đã xong.** Kết quả ở `docs/reports/2026-12-26-project-audit.md`; phần còn lại ở `docs/ROADMAP.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Thoroughly audit and classify multi-tenant isolation, role authorization, and database scoping (`getDb(familyId)` and `requireFamilyContext`) across all relevant REST API routes and endpoints in GiaPha-OS; establish regression tests for any confirmed defect and document backlogs for broader workflows.

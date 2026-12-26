@@ -124,7 +124,7 @@ pnpm lint && npx tsc --noEmit
 - [ ] **Step 1.5: Manual verify on local Docker**
 
 ```bash
-TOKEN=$(curl -s -X POST http://localhost:3000/api/v1/auth/login -H 'Content-Type: application/json' -d '{"email":"vietkeynet@gmail.com","password":"Vkn@1234561"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+TOKEN=$(curl -s -X POST http://localhost:3000/api/v1/auth/login -H 'Content-Type: application/json' -d '{"email":"vietkeynet@gmail.com","password":"<mật khẩu lưu ngoài repo>"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
 curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:3000/api/v1/persons/d0000020-0000-0000-0000-000000000001/relationships" | python3 -c "import sys,json;d=json.load(sys.stdin);print(f'Status: OK, rels: {len(d)}')"
 # Expected: Status: OK, rels: N
 ```

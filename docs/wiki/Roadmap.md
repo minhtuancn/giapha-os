@@ -1,5 +1,7 @@
 # 🗺️ Roadmap — Kế Hoạch Phát Triển Tương Lai
 
+> Tài liệu lịch sử. Lộ trình hiện hành: [docs/ROADMAP.md](../ROADMAP.md).
+
 > Trạng thái: **v1.9.5 Released** — Security & Polish. Xem [Changelog](Changelog.md) cho chi tiết.
 
 ---

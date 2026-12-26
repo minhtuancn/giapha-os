@@ -70,7 +70,7 @@ docker run -d \
   --restart unless-stopped \
   -e POSTGRES_DB=giapha_os \
   -e POSTGRES_USER=giapha \
-  -e POSTGRES_PASSWORD=2e87ab0d61c4f9387ba0e1cf5d94a2b81c6e45f9d3a07e6b28f1c9d47a5e30bf \
+  -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
   -p 5434:5432 \
   postgres:16-alpine
 ```
@@ -156,7 +156,7 @@ Sau đó seed user test (xem mục 7).
 | Trường | Giá trị |
 |--------|---------|
 | Email | `vietkeynet@gmail.com` |
-| Password | `Vkn@181213` |
+| Password | `<mật khẩu lưu ngoài repo>` |
 | Role | `admin` (owner của family `Gia Phả Nguyễn`) |
 
 ### 7.2 Test user (cũ)

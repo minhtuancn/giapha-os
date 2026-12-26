@@ -114,10 +114,10 @@ Each family gets its own isolated branch with slug-based routing (`/f/[slug]`). 
 - **Self-hosted mode:** Redis supports token revocation on logout
 
 - Migration-only import scripts remain under `scripts/legacy/supabase-import/`; they are not runtime dependencies.
-- **Middleware** (`middleware.ts`) validates JWT and enforces route guards (PUBLIC_ROUTES, ADMIN_ROUTES, EDITOR_ROUTES)
-- **Three roles:** **admin** > **editor** > **member**
+- **Middleware** (`proxy.ts`, the Next.js 16 name) validates JWT and enforces route guards (PUBLIC_ROUTES, ADMIN_ROUTES, SUPER_ADMIN_ROUTES)
+- **Two role levels:** family role (`auth.userRole`: owner > admin > editor > member) and platform role (`auth.profileRole`: super_admin, admin, editor, member). Check them with `utils/api/permissions.ts` (API) and `utils/auth/family-access.ts` (server pages/actions)
 - **Redis** used for token revocation on logout (self-hosted mode)
-- API routes verify token via X-User-* headers set by middleware
+- API routes verify the token with `verifyAuth`; never trust `x-user-*` headers in an API route, the proxy does not run there
 
 ### Database Adapter Pattern (`lib/db/`)
 Database adapter wrapping Prisma:
@@ -126,6 +126,9 @@ Database adapter wrapping Prisma:
 - `prisma-client.ts` — Prisma client singleton
 - Usage: `getDb().from("persons").select("*").eq("branch_id", id).execute()`
 - All runtime DB access goes through the adapter
+- `getDb()` without arguments sees **every** family. Use `getDb(tenantScope(auth))` in API routes and `getActiveFamilyDb()` in pages/actions
+- `tenant-scope.ts` — how each table belongs to a family; a new family-owned table must be registered there
+- `model-metadata.ts` — column/field names, JSON and date conversion from Prisma metadata
 - Migration-only vendor import scripts are isolated under `scripts/legacy/supabase-import/`.
 
 ### Path Aliases (tsconfig.json)
@@ -294,10 +297,11 @@ SaaS subscription model with Free/Pro tiers:
 - `public/giapha-*.png` — App screenshots (about, community, dashboard, events, homepage, members, settings, stats, timeline, tree)
 - `public/view-screenshots.html` — Gallery viewer
 
-## Middleware Route Protection (`middleware.ts`)
-- **PUBLIC_ROUTES**: /login, /setup, /offline, /missing-db-config, /public, /join, /memorial, /about, /docs, /families
+## Middleware Route Protection (`proxy.ts`)
+- **PUBLIC_ROUTES**: /login, /setup, /offline, /missing-db-config, /public, /join, /memorial, /groups, /about, /docs, /families, /community, /gia-pha-cong-khai, /p, /forgot-password, /reset-password
 - **ADMIN_ROUTES**: /dashboard/users, /dashboard/settings/bots
-- **EDITOR_ROUTES**: /dashboard/settings, /dashboard/members, /dashboard/events
+- **SUPER_ADMIN_ROUTES**: /admin
+- Family-level permissions are checked by each page, not by the proxy
 - Validates JWT token from Authorization header or `access_token` cookie
 - Checks Redis blacklist for revoked tokens (graceful fallback if Redis offline)
 - Verifies `is_active` and `account_status` from profiles table
@@ -324,8 +328,9 @@ SaaS subscription model with Free/Pro tiers:
 - `Caddyfile` — Reverse proxy config for self-hosted. Strips `/storage` prefix to MinIO at `minio:9000`
 - `vercel.json` — Vercel deployment config (crons: reminders at 7 AM UTC, purge-families at 2 AM UTC)
 - `postcss.config.mjs` — Tailwind CSS 4 PostCSS plugin config (single plugin: `@tailwindcss/postcss`)
-- `Dockerfile` — Multi-stage build (deps → builder → runner). Node 20 Alpine. Runs Prisma `db push` on startup via `startup.sh`
+- `Dockerfile` — Multi-stage build (deps → builder → runner). Node 20 Alpine. Runs Prisma `db push` on startup via `startup.sh`; refuses to drop columns unless `DB_PUSH_ACCEPT_DATA_LOSS=true` (see `docs/OPERATIONS.md`)
 - `docker-compose.override.yml` — Local dev overrides (exposes postgres on port 5433, app on 3000)
 - `docs/DEPLOY_GO7S_SELFHOSTED.md` — **Cấu hình deploy thực tế** trên `10.20.10.103` (go7s.net): NPM→3000, systemd, PostgreSQL Docker 5434, UFW, migration fixes, test credentials
 - `.env.example` — Full env reference. For self-hosted: `AUTH_PROVIDER=local`, `DB_PROVIDER=prisma`, `STORAGE_PROVIDER=minio`. MinIO, Resend, Telegram, Zalo, AI keys
 - `CHANGELOG.md` — Release history
+- `docs/ROADMAP.md`, `docs/HANDOFF_CURRENT_STATE.md`, `docs/OPERATIONS.md` — phased plan, coding rules, operations runbook

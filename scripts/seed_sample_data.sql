@@ -1,7 +1,7 @@
 -- ============================================================
 -- Gia Phả OS — seed_sample_data.sql
 -- Tạo dữ liệu mẫu 5 đời (cụ kỵ → chắt → chít)
--- + super admin: vietkeynet@gmail.com / Vkn@181213
+-- + super admin: admin@example.com / Test12345! (local/dev only — never run on production)
 -- ============================================================
 
 DO $$
@@ -42,19 +42,26 @@ DECLARE
   v_event_id  UUID := '30000000-0000-0000-0000-000000000001';
   v_grave_id  UUID := '40000000-0000-0000-0000-000000000001';
 
-  v_admin_hash TEXT := '$2b$12$KiwlYq3dzWcZ85AHsVW5kufbtkisxSWBZ0Ya1XVngM9phojCZMaQa';
+  v_admin_hash TEXT := '$2b$12$mnc9hgICW2wds0UUPlHE2eVapsTreGbNxF3IJmsT1QeyFxlDBm5oO';
   v_test_hash  TEXT := '$2b$12$mnc9hgICW2wds0UUPlHE2eVapsTreGbNxF3IJmsT1QeyFxlDBm5oO';
 BEGIN
 
   -- ============================================================
   -- 1. USERS & FAMILY
   -- ============================================================
-  INSERT INTO auth_users (id, email, password_hash) VALUES (v_admin_id, 'vietkeynet@gmail.com', v_admin_hash)
-  ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash;
+  INSERT INTO auth_users (id, email, password_hash) VALUES (v_admin_id, 'admin@example.com', v_admin_hash)
+  ON CONFLICT (email) DO NOTHING;
 
   INSERT INTO profiles (id, role, is_active, account_status)
   VALUES (v_admin_id, 'admin', true, 'active')
   ON CONFLICT (id) DO UPDATE SET role='admin', is_active=true, account_status='active';
+
+  INSERT INTO auth_users (id, email, password_hash) VALUES (v_test_id, 'test@test.com', v_test_hash)
+  ON CONFLICT (email) DO NOTHING;
+
+  INSERT INTO profiles (id, role, is_active, account_status)
+  VALUES (v_test_id, 'member', true, 'active')
+  ON CONFLICT (id) DO NOTHING;
 
   INSERT INTO families (id, name, slug, created_by, is_public, status)
   VALUES (v_family_id, 'Gia Phả Nguyễn', 'gia-pha-nguyen', v_admin_id, true, 'active')
@@ -195,5 +202,16 @@ BEGIN
     (v_grave_id, p1_1, 'traditional', 'Nghĩa trang làng, xã ABC, huyện XXX, Bắc Ninh',
      21.0612, 106.0421, 'good', 'Mộ cụ kỵ Nguyễn Cụ Kỵ - xây năm 1976, tường đá hoa cương')
   ON CONFLICT (id) DO NOTHING;
+
+  -- ============================================================
+  -- 8. TENANT SCOPE — every record belongs to the sample family
+  -- (the app filters all tenant tables by family_id)
+  -- ============================================================
+  UPDATE branches SET family_id = v_family_id WHERE id = v_branch_id;
+  UPDATE persons SET family_id = v_family_id WHERE branch_id = v_branch_id;
+  UPDATE relationships SET family_id = v_family_id
+    WHERE person_a IN (SELECT id FROM persons WHERE family_id = v_family_id);
+  UPDATE family_events SET family_id = v_family_id WHERE id = v_event_id;
+  UPDATE grave_records SET family_id = v_family_id WHERE id = v_grave_id;
 
 END $$;

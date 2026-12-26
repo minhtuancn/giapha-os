@@ -7,6 +7,30 @@ Các mục phát hành cũ có thể nhắc Supabase để phản ánh lịch s�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [2.10.0] - Chưa phát hành
+
+Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đọc [OPERATIONS.md](docs/OPERATIONS.md) trước khi nâng cấp.
+
+### Bảo mật
+- Không còn tin header `x-user-*` từ trình duyệt; API key quản trị yêu cầu super_admin.
+- Mọi API và trang dashboard giới hạn theo dòng họ; mỗi dòng họ có link chia sẻ riêng (link chung cũ hết hiệu lực).
+- Bot Telegram đăng ký mới có mã bí mật cho webhook; bot cũ cần đăng ký lại.
+
+### Thêm mới
+- API thêm, sửa, xóa sự kiện tùy chỉnh.
+- Trình lập dòng họ tạo luôn thủy tổ và lời mời đã nhập.
+- Bản sao lưu JSON có số điện thoại, nghề nghiệp, nơi ở.
+
+### Thay đổi
+- Container dừng thay vì xóa cột khi schema lệch (`DB_PUSH_ACCEPT_DATA_LOSS`).
+- Phục hồi JSON chạy trong một giao dịch, chỉ thay dòng họ đang chọn, giữ ảnh của người còn trong file.
+- Địa chỉ dòng họ mới không dấu; địa chỉ cũ có dấu vẫn dùng được.
+
+### Sửa
+- Lập dòng họ, lời mời, tạo người dùng, tùy chọn cá nhân, bảng tin, bản đồ, tử vi, nhắc giỗ.
+- Danh sách thành viên và sự kiện cập nhật ngay sau khi thay đổi.
+- Bố cục di động và trang quản trị, nhãn cho trình đọc màn hình, chuỗi dịch còn thiếu.
+
 ## [2.9.0] - 2026-08-21
 
 ### Thêm mới

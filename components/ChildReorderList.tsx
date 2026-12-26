@@ -70,7 +70,7 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
       </button>
 
       {/* Order badge */}
-      <span className="shrink-0 size-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold dark:bg-teal-900/40 dark:text-teal-300">
+      <span className="shrink-0 whitespace-nowrap rounded-full bg-teal-100 px-2 py-0.5 text-teal-700 flex items-center justify-center text-xs font-bold dark:bg-teal-900/40 dark:text-teal-300">
         {orderPrefix}{index + 1}
       </span>
 

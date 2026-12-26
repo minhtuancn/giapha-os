@@ -53,7 +53,8 @@ export default function LaBanSVG() {
 
         {/* 24 Sơn labels (middle ring) */}
         {sonList.map((s, i) => {
-          const midAngle = (s.start + s.end) / 2
+          // Each spans 15 degrees; the first crosses north, so its ends cannot be averaged.
+          const midAngle = (s.start + 7.5) % 360
           const pos = polarToCartesian(midAngle, (OUTER_R + MID_R) / 2)
           const isActive = son.son === s.ten
           return (

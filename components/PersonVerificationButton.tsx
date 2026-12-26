@@ -55,7 +55,7 @@ export default function PersonVerificationButton({
   };
 
   return (
-    <div className="flex items-center gap-3 bg-white dark:bg-stone-800 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 shadow-sm mt-3">
+    <div className="flex items-center gap-3 bg-white font-sans dark:bg-stone-800 px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 shadow-sm">
       <div className="flex items-center gap-1.5 text-stone-600 dark:text-stone-400 text-sm font-medium">
         <ShieldCheck weight="duotone" className="size-4 text-emerald-600 dark:text-emerald-400" />
         <span>{t("count", { count })}</span>

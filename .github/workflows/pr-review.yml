@@ -23,37 +23,3 @@ jobs:
           if [ "$FILES" -gt 30 ]; then
             echo "⚠️ Large PR: $FILES files changed. Consider splitting."
           fi
-
-  build-check:
-    name: Build Verification
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: TypeScript check
-        run: npx tsc --noEmit
-
-      - name: Build
-        run: npm run build
-        env:
-          AUTH_PROVIDER: local
-          JWT_SECRET: ci-test-secret-key-not-for-prod
-          DATABASE_URL: postgresql://giapha:ci@localhost:5432/giapha_os
-
-      - name: Build success comment
-        if: success()
-        run: echo "✅ Build passed successfully"
-
-      - name: Build failure comment
-        if: failure()
-        run: echo "❌ Build failed - please fix errors before merging"

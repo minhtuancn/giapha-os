@@ -1,5 +1,6 @@
 "use server";
 
+import { publicFetch } from "@/utils/publicFetch";
 import { getDb } from "@/lib/db";
 
 async function getZaloWebhook(): Promise<string | null> {
@@ -31,7 +32,7 @@ export async function notifyZalo(message: string): Promise<void> {
     const webhookUrl = await getZaloWebhook();
     if (!webhookUrl) return;
 
-    await fetch(webhookUrl, {
+    await publicFetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: message }),
@@ -46,7 +47,7 @@ export async function sendZaloTest(
   webhookUrl: string,
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await fetch(webhookUrl, {
+    const res = await publicFetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

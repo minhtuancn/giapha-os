@@ -1,0 +1,5 @@
+# CodeQL findings that were read and are not a problem: rule, file, reason.
+js/request-forgery utils/publicFetch.ts Refuses private addresses at connection time.
+js/request-forgery utils/notifyTelegram.ts The host is always api.telegram.org.
+js/request-forgery utils/bot/telegram.ts The host is always api.telegram.org.
+js/missing-rate-limiting apps/api/src/middleware/auth.ts configureRateLimit limits every route.

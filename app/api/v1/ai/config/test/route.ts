@@ -4,7 +4,7 @@ import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { decrypt } from "@/utils/encryption";
-void decrypt;
+import { publicFetch } from "@/utils/publicFetch";
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: getCorsHeaders(new Request("http://localhost"), "POST, OPTIONS") });
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   const endpoint = base_url.replace(/\/$/, "") + "/chat/completions";
 
   try {
-    const res = await fetch(endpoint, {
+    const res = await publicFetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -1,3 +1,4 @@
+import { randomInt } from 'crypto';
 import * as bcrypt from 'bcrypt';
 
 const SALT_ROUNDS = 12;
@@ -67,19 +68,21 @@ export function generateRandomPassword(): string {
   const special = '!@#$%^&*()_+-=[]{};\':"|,.<>/?';
 
   let password = '';
-  password += uppercase[Math.floor(Math.random() * uppercase.length)];
-  password += digits[Math.floor(Math.random() * digits.length)];
-  password += special[Math.floor(Math.random() * special.length)];
+  password += uppercase[randomInt(uppercase.length)];
+  password += digits[randomInt(digits.length)];
+  password += special[randomInt(special.length)];
 
   // Fill the rest with random characters from all sets
   const all = uppercase + lowercase + digits + special;
   for (let i = password.length; i < 16; i++) {
-    password += all[Math.floor(Math.random() * all.length)];
+    password += all[randomInt(all.length)];
   }
 
   // Shuffle the password
   return password
     .split('')
-    .sort(() => Math.random() - 0.5)
+    .map((char) => ({ char, order: randomInt(2 ** 32) }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ char }) => char)
     .join('');
 }

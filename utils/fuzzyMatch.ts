@@ -57,10 +57,9 @@ export function levenshtein(a: string, b: string): number {
  */
 export function vietnameseMetaphone(s: string): string {
   let t = normalizeName(s);
-  t = t.replace(/đ/g, "d").replace(/d/g, "d");
+  t = t.replace(/đ/g, "d");
   t = t.replace(/gi/g, "g");
   t = t.replace(/nh/g, "n");
-  t = t.replace(/ng/g, "ng");
   t = t.replace(/ph/g, "f");
   t = t.replace(/th/g, "t");
   t = t.replace(/tr/g, "c");

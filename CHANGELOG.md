@@ -17,6 +17,8 @@ Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đ�
 - Mọi API và trang dashboard giới hạn theo dòng họ; mỗi dòng họ có link chia sẻ riêng (link chung cũ hết hiệu lực).
 - Bot Telegram đăng ký mới có mã bí mật cho webhook; bot cũ cần đăng ký lại.
 - Email nhắc giỗ, sinh nhật chỉ gồm sự kiện của dòng họ mình (trước đây gộp mọi dòng họ).
+- Địa chỉ máy chủ AI và webhook do người dùng nhập không còn gọi được vào mạng nội bộ. LiteLLM chạy nội bộ cần khai báo `TRUSTED_PRIVATE_HOSTS`.
+- CodeQL chạy trên mỗi pull request và báo lỗi khi có lỗ hổng mức cao.
 - Kho ảnh MinIO không phục vụ HTML/SVG như trang web.
 - Giới hạn đăng nhập chỉ đếm lần sai mật khẩu, nên nhiều người dùng chung mạng không bị khóa nhầm.
 

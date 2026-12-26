@@ -1,5 +1,6 @@
 "use server";
 
+import { publicFetch } from "@/utils/publicFetch";
 import { getDb } from "@/lib/db";
 import { sendTelegramMessage } from "@/utils/bot/telegram";
 import type { TelegramMessage } from "@/utils/bot/telegram";
@@ -116,7 +117,7 @@ export async function callAI(
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const res = await fetch(endpoint, {
+      const res = await publicFetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,9 +1,10 @@
 "use server";
 
 import { randomBytes } from "crypto";
-import { getDb } from "@/lib/db";
 import { getActiveFamilyDb, getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
+import { acceptInvitation } from "@/lib/invitations/accept";
+import { emailInvitations } from "@/lib/notifications/invitations";
 import { revalidatePath } from "next/cache";
 
 export async function createInvitation(data: {
@@ -36,12 +37,19 @@ export async function createInvitation(data: {
       max_uses: data.max_uses,
       expires_at,
     })
-    .select("token")
+    .select("id, token")
     .single();
 
   if (error) throw new Error(error);
   revalidatePath("/dashboard/settings/invitations");
-  return created?.token;
+  if (!created) return null;
+
+  let emailed = false;
+  if (data.email && user) {
+    const { data: family } = await db.from("families").select("name").eq("id", familyId).maybeSingle();
+    emailed = (await emailInvitations([{ email: data.email, token: created.token }], { name: family?.name ?? "" }, user.id)) > 0;
+  }
+  return { id: created.id as string, token: created.token as string, emailed };
 }
 
 export async function deleteInvitation(id: string) {
@@ -58,69 +66,10 @@ export async function redeemInvitationToken(
   token: string,
   userData: { full_name: string; phone_number: string },
 ) {
-  const db = getDb();
   const user = await getUser();
   if (!user) throw new Error("Chưa đăng nhập");
 
-  const { data: inv } = await db
-    .from("invitations")
-    .select("*, branch:branches(family_id)")
-    .eq("token", token)
-    .maybeSingle();
-
-  if (!inv) throw new Error("Mã mời không hợp lệ");
-  if (inv.expires_at && new Date(inv.expires_at) < new Date())
-    throw new Error("Mã mời đã hết hạn");
-  if (inv.email && inv.email.toLowerCase() !== user.email?.toLowerCase())
-    throw new Error("Mã mời này dành cho một địa chỉ email khác");
-
-  // Invitations created before family_id existed belong to their branch's family.
-  const familyId: string | null = inv.family_id ?? inv.branch?.family_id ?? null;
-  if (!familyId) throw new Error("Mã mời không gắn với dòng họ nào. Hãy xin mã mới.");
-
-  const { data: membership } = await db
-    .from("family_members")
-    .select("id")
-    .eq("family_id", familyId)
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  await db.transaction(async (tx) => {
-    if (!membership) {
-      // Conditional update: a concurrent request may have used the last slot.
-      const used = await tx
-        .from("invitations")
-        .update({ uses_count: inv.uses_count + 1 })
-        .in("id", [inv.id])
-        .eq("uses_count", inv.uses_count)
-        .lt("uses_count", inv.max_uses)
-        .execute();
-      if (used.error) throw new Error(used.error);
-      if (used.count !== 1) throw new Error("Mã mời đã hết lượt sử dụng");
-
-      const joined = await tx
-        .from("family_members")
-        .insert({ family_id: familyId, user_id: user.id, role: inv.role })
-        .execute();
-      if (joined.error) throw new Error(joined.error);
-    }
-
-    const { error } = await tx
-      .from("profiles")
-      .update({
-        account_status: "active",
-        is_active: true,
-        ...(userData.full_name.trim() ? { full_name: userData.full_name.trim() } : {}),
-        phone_number: userData.phone_number || null,
-        onboarding_completed: true,
-        invited_via_token: token,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", user.id)
-      .execute();
-    if (error) throw new Error(error);
-  });
-
+  const joined = await acceptInvitation(token, user, userData);
   revalidatePath("/dashboard");
-  return { family_id: familyId, branch_id: inv.branch_id };
+  return joined;
 }

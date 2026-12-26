@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 
 import { getUser } from '@/utils/auth/queries'
 import { getUserFamilies, getFamilyLimit, checkFamilyLimit } from '@/utils/familyAuth'
+import { emailInvitations } from '@/lib/notifications/invitations'
 import { slugify } from '@/utils/slugify'
 import { randomBytes } from 'crypto'
 import { revalidatePath } from 'next/cache'
@@ -79,6 +80,8 @@ export async function createFamily(
     .filter((email) => /^[^@]+@[^@]+\.[^@]+$/.test(email))
     .slice(0, MAX_WIZARD_INVITATIONS)
 
+  const invitations = emails.map((email) => ({ email, token: randomBytes(32).toString('hex') }))
+
   try {
     const familyId = await db.transaction(async (tx) => {
       const { data: family, error } = await tx
@@ -123,23 +126,23 @@ export async function createFamily(
       }
 
       if (emails.length > 0) {
-        const invitations = await tx
+        const inserted = await tx
           .from('invitations')
           .insert(
-            emails.map((email) => ({
-              token: randomBytes(32).toString('hex'),
+            invitations.map((invitation) => ({
+              ...invitation,
               family_id: family.id,
               invited_by: user.id,
               role: 'member',
-              email,
             })),
           )
           .execute()
-        if (invitations.error) throw new Error(invitations.error)
+        if (inserted.error) throw new Error(inserted.error)
       }
       return family.id as string
     })
 
+    await emailInvitations(invitations, { name: trimmedName }, user.id)
     revalidatePath('/families')
     return { slug: finalSlug, familyId, invited: emails.length }
   } catch (error) {

@@ -11,6 +11,7 @@ import { formatDateTime } from "@/utils/format";
 import {Envelope, GitBranch, User, CalendarDots, Key, Clock} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { getSiteUrl } from "@/utils/siteUrl";
 
 export default async function InvitationDetailPage({
   params,
@@ -180,7 +181,7 @@ export default async function InvitationDetailPage({
               label={t("registrationLink")}
               value={
                 <code className="text-xs bg-stone-50 border border-stone-200 px-2 py-1 rounded break-all max-w-[280px]">
-                  {`${process.env.NEXT_PUBLIC_APP_URL || "https://giapha.app"}/join/${invitation.token}`}
+                  {`${getSiteUrl()}/join/${invitation.token}`}
                 </code>
               }
               colSpan={2}

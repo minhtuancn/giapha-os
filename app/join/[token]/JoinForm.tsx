@@ -5,7 +5,6 @@ import { useState } from "react";
 import { redeemInvitationToken } from "@/app/dashboard/settings/invitations/actions";
 import {CircleNotch, SignIn} from "@phosphor-icons/react"
 import { selectFamily } from "@/utils/family/selection";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 interface Props {
@@ -65,15 +64,6 @@ export default function JoinForm({ token, invitedRole }: Props) {
         </p>
       </div>
 
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
-        <p className="font-semibold mb-1">{t("instructions")}:</p>
-        <ol className="list-decimal list-inside space-y-1 text-amber-700">
-          <li>{t("instructionOne")}</li>
-          <li>{t("instructionTwo")}</li>
-          <li>{t("instructionThree")}</li>
-        </ol>
-      </div>
-
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-stone-700 mb-1">
@@ -120,13 +110,6 @@ export default function JoinForm({ token, invitedRole }: Props) {
           {saving ? t("activating") : t("activate")}
         </button>
       </form>
-
-      <p className="text-center text-xs text-stone-400">
-        {t("noAccount")} {" "}
-        <Link href="/login" className="text-amber-600 hover:underline font-medium">
-          {t("loginOrRegister")}
-        </Link>
-      </p>
     </div>
   );
 }

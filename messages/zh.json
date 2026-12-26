@@ -558,8 +558,8 @@
       "getKeyAt": "获取 API 密钥：",
       "hideKey": "隐藏 API 密钥",
       "missingFields": "请填写 API 密钥和通知邮箱。",
-      "notificationEmail": "通知邮箱",
-      "notificationEmailHelp": "测试邮件和系统通知将发送至此地址。",
+      "notificationEmail": "测试收件人",
+      "notificationEmailHelp": "仅用于发送测试邮件。提醒的收件人由各家族自行设置。",
       "saveError": "无法保存邮件设置。",
       "saveSettings": "保存邮件设置",
       "saveSuccess": "邮件设置已保存。",
@@ -927,12 +927,15 @@
     "viewProfile": "查看资料"
   },
   "auth": {
+    "accountDisabled": "此账户已停用，请联系管理员。",
+    "accountPending": "此账户正在等待管理员批准。",
     "confirmPassword": "确认密码",
     "confirmPasswordPlaceholder": "再次输入密码",
     "createAccount": "创建账户",
     "demoNotice": "演示网站使用虚构数据。",
     "demoRegistrationBlocked": "这是演示站点；请使用演示账户登录。",
     "email": "邮箱",
+    "emailTaken": "该邮箱已有账户，请直接登录。",
     "expiredToken": "邀请链接已过期",
     "finishStep": "完成",
     "forgotPassword": "忘记密码？",
@@ -981,7 +984,9 @@
     "socialLogin": "或使用以下方式登录",
     "switchToLogin": "已有账户？登录",
     "switchToRegister": "没有账户？立即注册",
-    "unexpectedError": "发生意外错误。"
+    "tooManyAttempts": "尝试次数过多，请稍等几分钟。",
+    "unexpectedError": "发生意外错误。",
+    "wrongCredentials": "邮箱或密码不正确。"
   },
   "batchUpload": {
     "allFailed": "没有照片上传成功",
@@ -2402,6 +2407,7 @@
     "editor": "编辑员",
     "emailOptional": "邮箱（可选）",
     "emailPlaceholder": "仅邀请此邮箱地址",
+    "emailed": "邀请已发送至 {email}",
     "empty": "暂无邀请链接。",
     "exhausted": "已用完",
     "expirationDate": "到期日期",
@@ -2440,7 +2446,7 @@
     "activate": "激活账户",
     "activatedDescription": "您的账户已激活，正在跳转...",
     "activating": "正在激活...",
-    "completeDescription": "请先登录，然后填写资料以激活账户。",
+    "completeDescription": "确认信息后点击激活即可进入家谱。",
     "completeTitle": "完成注册",
     "contactAdmin": "请联系管理员获取新的邀请链接。",
     "editor": "编辑者",
@@ -2449,18 +2455,13 @@
     "fullNamePlaceholder": "例如：Nguyen Van A",
     "fullTitle": "链接已达使用上限",
     "goToLogin": "前往登录",
+    "guestDescription": "创建账户即可立即加入，已有账户请登录。",
     "home": "返回首页",
-    "instructionOne": "在登录页登录或创建账户。",
-    "instructionThree": "填写资料并激活账户。",
-    "instructionTwo": "登录后返回此页面。",
-    "instructions": "操作说明",
     "invalidDescription": "此邀请不存在或已被删除。",
     "invalidTitle": "链接无效",
     "invitation": "邀请",
     "invited": "您已被邀请加入家族",
-    "loginOrRegister": "登录 / 创建账户",
     "member": "成员",
-    "noAccount": "还没有账户？",
     "phone": "电话号码",
     "unknownError": "发生未知错误。",
     "welcomeTitle": "欢迎！"
@@ -2897,8 +2898,6 @@
   },
   "notifications": {
     "add": "添加",
-    "cronDescription": "要每天自动发送邮件，请配置调用以下端点的定时任务：",
-    "cronTitle": "设置定时任务",
     "days": "{count} 天",
     "daysAgo": "{count} 天前",
     "deleteRecipient": "删除邮箱",
@@ -2926,8 +2925,7 @@
     "sendError": "发送邮件时发生错误",
     "sendTestEmail": "发送测试邮件",
     "testSent": "测试邮件已发送至 {recipients}。",
-    "title": "通知",
-    "vercelCronHelp": "使用 Vercel Cron 时，请添加到"
+    "title": "通知"
   },
   "personCard": {
     "childNumber": "第{number}个孩子",

@@ -39,19 +39,29 @@ export function parseToken(token: string): TokenPayload | null {
 }
 
 /**
- * Get access token — reads localStorage first, then sessionStorage as fallback
+ * Without "remember me" the tokens are in sessionStorage, which a new tab does
+ * not have, while the cookie is shared: without this the new tab would find no
+ * token and sign every tab out.
  */
-export function getAccessToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(ACCESS_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY);
+function readCookie(name: string): string | null {
+  const entry = document.cookie.split('; ').find((part) => part.startsWith(`${name}=`));
+  return entry?.slice(name.length + 1) || null;
 }
 
 /**
- * Get refresh token — reads localStorage first, then sessionStorage as fallback
+ * Get access token — localStorage, then sessionStorage, then the cookie
+ */
+export function getAccessToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(ACCESS_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY) || readCookie('access_token');
+}
+
+/**
+ * Get refresh token — localStorage, then sessionStorage, then the cookie
  */
 export function getRefreshToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY);
+  return localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY) || readCookie('refresh_token');
 }
 
 /**

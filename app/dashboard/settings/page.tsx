@@ -97,6 +97,13 @@ export default async function SettingsPage() {
         isListedPublic={publicProfile?.is_listed_public || false}
       />
 
+      <NotificationSettings
+        initialEnabled={notificationSettings.enabled}
+        initialDaysBefore={notificationSettings.days_before}
+        initialEmailRecipients={notificationSettings.email_recipients}
+        initialThanhMinhEnabled={notificationSettings.thanh_minh_enabled ?? false}
+      />
+
       </>)}
 
       {isPlatformAdmin && (<>
@@ -112,13 +119,6 @@ export default async function SettingsPage() {
 
       <SocialLoginSettings />
 
-      <NotificationSettings
-        initialEnabled={notificationSettings.enabled}
-        initialDaysBefore={notificationSettings.days_before}
-        initialEmailRecipients={notificationSettings.email_recipients}
-        initialThanhMinhEnabled={notificationSettings.thanh_minh_enabled ?? false}
-      />
-
       <TelegramSettings
         initialTelegram={telegramZaloSettings.telegram}
         initialZalo={telegramZaloSettings.zalo}
@@ -127,7 +127,6 @@ export default async function SettingsPage() {
 
       <ResendEmailSettings
         initialApiKey={settingsMap.resend_api_key ?? null}
-        initialNotificationEmail={settingsMap.notification_email ?? null}
       />
 
       <OcrSettings role="admin" />

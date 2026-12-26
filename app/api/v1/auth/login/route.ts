@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { acceptInvitation } from "@/lib/invitations/accept";
 
 /**
  * @swagger
@@ -87,12 +88,6 @@ async function checkRateLimit(
       };
     }
 
-    // Log this attempt
-    await db.from("login_attempts").insert({
-      ip_address: ip,
-      attempted_at: new Date().toISOString(),
-    }).execute();
-
     return { allowed: true };
   } catch {
     // Fallback to in-memory if login_attempts table doesn't exist yet
@@ -106,13 +101,24 @@ async function checkRateLimit(
           retryAfter: Math.ceil((record.resetAt - now) / 1000),
         };
       }
-      record.count++;
-    } else {
-      fallbackStore.set(ip, { count: 1, resetAt: now + windowMs });
     }
 
     return { allowed: true };
   }
+}
+
+/** Only failures count: a household shares one address and signs in often. */
+async function recordFailedLogin(ip: string, windowMs: number = 5 * 60 * 1000): Promise<void> {
+  const { error } = await getDb()
+    .from("login_attempts")
+    .insert({ ip_address: ip, attempted_at: new Date().toISOString() })
+    .execute();
+  if (!error) return;
+
+  const now = Date.now();
+  const record = fallbackStore.get(ip);
+  if (record && record.resetAt > now) record.count++;
+  else fallbackStore.set(ip, { count: 1, resetAt: now + windowMs });
 }
 
 export async function OPTIONS(request: NextRequest) {
@@ -145,7 +151,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Parse request body
-    let body: { email?: string; password?: string };
+    let body: { email?: string; password?: string; invitation_token?: string };
     try {
       body = await request.json();
     } catch {
@@ -189,6 +195,7 @@ export async function POST(request: NextRequest) {
     const authResult = await auth.signIn(email, password);
 
     if (authResult.error || !authResult.user) {
+      await recordFailedLogin(ip);
       return NextResponse.json(
         {
           error: "Invalid email or password",
@@ -217,8 +224,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check account status
-    if (!profile.is_active) {
+    // Someone who registered first and was invited later need not wait.
+    let familyId: string | undefined;
+    if (profile.account_status === "pending" && typeof body.invitation_token === "string" && body.invitation_token) {
+      try {
+        familyId = (await acceptInvitation(body.invitation_token, { id: userId, email: authResult.user.email })).family_id;
+        profile.account_status = "active";
+        profile.is_active = true;
+      } catch (error) {
+        console.warn("Invitation not accepted at login:", error);
+      }
+    }
+
+    // Check account status. A new account is both inactive and pending; the
+    // second tells the person what to do.
+    if (!profile.is_active && profile.account_status !== "pending") {
       return NextResponse.json(
         {
           error: "Account is deactivated",
@@ -232,7 +252,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: `Account status: ${profile.account_status}`,
-          code: "ACCOUNT_INACTIVE",
+          code: profile.account_status === "pending" ? "ACCOUNT_PENDING" : "ACCOUNT_INACTIVE",
         },
         { status: 403, headers: getCorsHeaders(request, "POST, OPTIONS") }
       );
@@ -282,6 +302,7 @@ export async function POST(request: NextRequest) {
         user_role: userRole,
         user_email: authResult.user?.email ?? null,
         user_name: full_name,
+        family_id: familyId,
       },
       {
         status: 200,

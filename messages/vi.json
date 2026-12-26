@@ -558,8 +558,8 @@
       "getKeyAt": "Lấy API key tại",
       "hideKey": "Ẩn API key",
       "missingFields": "Vui lòng điền đầy đủ các trường bắt buộc.",
-      "notificationEmail": "Email nhận thông báo",
-      "notificationEmailHelp": "Email này sẽ nhận các thông báo hệ thống.",
+      "notificationEmail": "Email nhận thử",
+      "notificationEmailHelp": "Chỉ dùng để gửi thử. Người nhận nhắc nhở do từng dòng họ tự đặt.",
       "saveError": "Không thể lưu cài đặt Resend.",
       "saveSettings": "Lưu cài đặt",
       "saveSuccess": "Đã lưu cài đặt Resend.",
@@ -927,12 +927,15 @@
     "viewProfile": "Xem hồ sơ"
   },
   "auth": {
+    "accountDisabled": "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.",
+    "accountPending": "Tài khoản đang chờ quản trị viên duyệt.",
     "confirmPassword": "Xác nhận mật khẩu",
     "confirmPasswordPlaceholder": "Nhập lại mật khẩu",
     "createAccount": "Tạo tài khoản",
     "demoNotice": "Website demo sử dụng dữ liệu hư cấu.",
     "demoRegistrationBlocked": "Đây là trang demo; hãy dùng tài khoản demo để truy cập.",
     "email": "Email",
+    "emailTaken": "Email này đã có tài khoản. Hãy đăng nhập.",
     "expiredToken": "Link mời đã hết hạn",
     "finishStep": "Hoàn tất",
     "forgotPassword": "Quên mật khẩu?",
@@ -981,7 +984,9 @@
     "socialLogin": "Hoặc đăng nhập với",
     "switchToLogin": "Đã có tài khoản? Đăng nhập",
     "switchToRegister": "Chưa có tài khoản? Đăng ký ngay",
-    "unexpectedError": "Đã xảy ra lỗi không mong muốn."
+    "tooManyAttempts": "Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút.",
+    "unexpectedError": "Đã xảy ra lỗi không mong muốn.",
+    "wrongCredentials": "Email hoặc mật khẩu không đúng."
   },
   "batchUpload": {
     "allFailed": "Không có ảnh nào được tải lên",
@@ -2402,6 +2407,7 @@
     "editor": "Biên tập viên",
     "emailOptional": "Email (tuỳ chọn)",
     "emailPlaceholder": "Chỉ mời đúng email này",
+    "emailed": "Đã gửi lời mời tới {email}",
     "empty": "Chưa có link mời nào.",
     "exhausted": "Đã dùng hết",
     "expirationDate": "Ngày hết hạn",
@@ -2440,7 +2446,7 @@
     "activate": "Kích hoạt tài khoản",
     "activatedDescription": "Tài khoản của bạn đã được kích hoạt. Đang chuyển hướng...",
     "activating": "Đang kích hoạt...",
-    "completeDescription": "Vui lòng đăng nhập trước, sau đó điền thông tin để kích hoạt tài khoản.",
+    "completeDescription": "Kiểm tra thông tin rồi bấm kích hoạt để vào gia phả.",
     "completeTitle": "Hoàn tất đăng ký",
     "contactAdmin": "Vui lòng liên hệ quản trị viên để nhận lời mời mới.",
     "editor": "Biên tập viên",
@@ -2449,18 +2455,13 @@
     "fullNamePlaceholder": "Ví dụ: Nguyễn Văn A",
     "fullTitle": "Liên kết đã hết lượt sử dụng",
     "goToLogin": "Đến trang đăng nhập",
+    "guestDescription": "Tạo tài khoản để tham gia ngay, hoặc đăng nhập nếu bạn đã có.",
     "home": "Về trang chủ",
-    "instructionOne": "Đăng nhập hoặc tạo tài khoản tại trang đăng nhập.",
-    "instructionThree": "Điền thông tin và kích hoạt tài khoản.",
-    "instructionTwo": "Quay lại trang này sau khi đăng nhập.",
-    "instructions": "Hướng dẫn",
     "invalidDescription": "Lời mời này không tồn tại hoặc đã bị xoá.",
     "invalidTitle": "Liên kết không hợp lệ",
     "invitation": "Lời mời",
     "invited": "Bạn được mời tham gia dòng họ",
-    "loginOrRegister": "Đăng nhập / Tạo tài khoản",
     "member": "Thành viên",
-    "noAccount": "Chưa có tài khoản?",
     "phone": "Số điện thoại",
     "unknownError": "Đã xảy ra lỗi không xác định.",
     "welcomeTitle": "Chào mừng bạn!"
@@ -2897,8 +2898,6 @@
   },
   "notifications": {
     "add": "Thêm",
-    "cronDescription": "Để tự động gửi email mỗi ngày, hãy cấu hình cron gọi endpoint sau:",
-    "cronTitle": "Thiết lập cron job",
     "days": "{count} ngày",
     "daysAgo": "{count} ngày trước",
     "deleteRecipient": "Xoá email",
@@ -2926,8 +2925,7 @@
     "sendError": "Đã xảy ra lỗi khi gửi email",
     "sendTestEmail": "Gửi email thử",
     "testSent": "Email thử nghiệm đã được gửi tới {recipients}.",
-    "title": "Thông báo",
-    "vercelCronHelp": "Với Vercel Cron: thêm vào"
+    "title": "Thông báo"
   },
   "personCard": {
     "childNumber": "Con thứ {number}",

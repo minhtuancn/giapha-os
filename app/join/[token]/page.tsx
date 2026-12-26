@@ -1,4 +1,6 @@
 import { getDb } from "@/lib/db";
+import LoginForm from "@/components/LoginForm";
+import { getUser } from "@/utils/auth/queries";
 import JoinForm from "./JoinForm";
 import config from "@/app/config";
 import Link from "next/link";
@@ -12,6 +14,7 @@ export default async function JoinPage({ params }: Props) {
   const { token } = await params;
   const t = await getTranslations("join");
   const db = getDb();
+  const user = await getUser();
 
   // Verify token is valid
   const { data: inv } = await db
@@ -73,7 +76,16 @@ export default async function JoinPage({ params }: Props) {
           <h1 className="text-3xl font-serif font-bold text-stone-800">{config.siteName}</h1>
           <p className="text-stone-500 dark:text-stone-400 mt-2 text-sm">{t("invited")}</p>
         </div>
-        <JoinForm token={token} invitedRole={inv.role} />
+        {user ? (
+          <JoinForm token={token} invitedRole={inv.role} />
+        ) : (
+          <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 sm:p-8">
+            <p className="text-stone-500 dark:text-stone-400 text-sm text-center mb-6">
+              {t("guestDescription")}
+            </p>
+            <LoginForm invitationToken={token} />
+          </div>
+        )}
       </div>
     </div>
   );

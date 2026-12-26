@@ -3,6 +3,7 @@ import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
+import { acceptInvitation } from "@/lib/invitations/accept";
 import { logger } from "@/lib/logger";
 
 export async function OPTIONS(request: NextRequest) {
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { email, password } = await request.json();
+    const { email, password, full_name, phone, invitation_token } = await request.json();
     if (!email || !password || password.length < 8) {
       return NextResponse.json({ error: "Email and password (min 8 chars) required", code: "VALIDATION_ERROR" }, { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") });
     }
@@ -34,26 +35,49 @@ export async function POST(request: NextRequest) {
     const auth = getAuth();
     const result = await auth.signUp(email, password);
     if (result.error || !result.user) {
-      return NextResponse.json({ error: result.error || "Registration failed", code: "REGISTER_FAILED" }, { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") });
+      return NextResponse.json({ error: result.error || "Registration failed", code: result.error === "Email already registered" ? "EMAIL_TAKEN" : "REGISTER_FAILED" }, { status: 400, headers: getCorsHeaders(request, "POST, OPTIONS") });
     }
 
-    const role = isFirstUser ? "admin" : "member";
-    const accountStatus = role === "admin" ? "active" : "pending";
+    // Whoever installs the system runs it: only super_admin can open /admin,
+    // and only a super_admin can appoint another.
+    const role = isFirstUser ? "super_admin" : "member";
+    let accountStatus = isFirstUser ? "active" : "pending";
+    const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim().slice(0, 200) : null);
 
-    await db.from("profiles").upsert({
+    const { error: profileError } = await db.from("profiles").upsert({
       id: result.user.id,
       role,
-      is_active: role === "admin",
+      is_active: isFirstUser,
       account_status: accountStatus,
+      full_name: text(full_name),
+      phone_number: text(phone),
     }).execute();
+    if (profileError) throw new Error(profileError);
 
-    if (role === "admin" && result.accessToken) {
+    let familyId: string | undefined;
+    if (typeof invitation_token === "string" && invitation_token) {
+      try {
+        familyId = (await acceptInvitation(invitation_token, { id: result.user.id, email })).family_id;
+        accountStatus = "active";
+      } catch (err) {
+        // The account stays, waiting for approval like any other.
+        logger.warn("Invitation not accepted at registration", { error: String(err) });
+      }
+    }
+
+    if (accountStatus === "active" && result.refreshToken) {
+      // The token from signUp was made before the profile, so it has no role.
+      const { generateAccessToken } = await import("@/lib/auth/local-auth");
       return NextResponse.json({
-        access_token: result.accessToken,
+        access_token: await generateAccessToken(
+          { id: result.user.id, email: result.user.email ?? email },
+          { role, is_active: true, account_status: accountStatus },
+        ),
         refresh_token: result.refreshToken,
         user_id: result.user.id,
         user_role: role,
-        message: "Admin account created",
+        family_id: familyId,
+        message: isFirstUser ? "Admin account created" : "Invitation accepted",
       }, { status: 201, headers: getCorsHeaders(request, "POST, OPTIONS") });
     }
 

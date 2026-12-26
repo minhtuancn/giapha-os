@@ -14,13 +14,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      security-events: write
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
           build-mode: none
       - uses: github/codeql-action/analyze@v4
+        with:
+          # GitHub only stores results for repositories with code scanning, so
+          # the next step reads them itself.
+          upload: never
+          output: codeql-results
+      - name: Report findings
+        run: |
+          jq -r '
+            .runs[] | ([.tool.driver.rules[]?, .tool.extensions[]?.rules[]?]
+              | map({key: .id, value: (.properties["security-severity"] // "0" | tonumber)}) | from_entries) as $severity
+            | .results[]
+            | [$severity[.ruleId] // 0, .ruleId,
+               "\(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)",
+               (.message.text | gsub("\n"; " "))] | @tsv
+          ' codeql-results/*.sarif | sort -rn | tee findings.tsv
+          echo "$(wc -l < findings.tsv) findings"
+          # 7.0 and above is "high".
+          awk -F'\t' '$1 >= 7 { high++ } END { if (high) { print high " of high severity"; exit 1 } }' findings.tsv

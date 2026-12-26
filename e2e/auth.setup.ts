@@ -1,4 +1,4 @@
-import { test as setup } from '@playwright/test';
+import { expect, test as setup } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -43,8 +43,8 @@ function writeAuthState(accessToken: string, refreshToken: string) {
       {
         origin: 'http://localhost:8765',
         localStorage: [
-          { name: 'access_token', value: accessToken },
-          { name: 'refresh_token', value: refreshToken },
+          { name: 'giapha_access_token', value: accessToken },
+          { name: 'giapha_refresh_token', value: refreshToken },
         ],
       },
     ],
@@ -53,31 +53,11 @@ function writeAuthState(accessToken: string, refreshToken: string) {
 }
 
 setup('authenticate', async ({ request }) => {
-  // Login via the Docker API (full stack) to obtain real tokens.
-  // Use test@test.com which exists in the database
-  let data: LoginResponse | null = null;
-  try {
-    const response = await request.post(`${API_URL}/api/v1/auth/login`, {
-      data: { email: 'test@test.com', password: 'Test12345!' },
-      timeout: 15000,
-    });
-    if (response.ok()) {
-      data = (await response.json()) as LoginResponse;
-    } else {
-      const body = await response.json();
-      console.warn(`Auth API responded ${response.status()}: ${JSON.stringify(body)}, using fallback mock state.`);
-    }
-  } catch (err) {
-    console.warn(`Auth API unreachable (${(err as Error).message}), using fallback mock state.`);
-  }
-
-  if (data?.access_token && data.access_token !== 'undefined') {
-    writeAuthState(data.access_token, data.refresh_token);
-    console.log('Auth state written from live API tokens.');
-  } else {
-    // Fallback: tests that need real API data are skipped in CI; this keeps
-    // them from crashing with "undefined" tokens.
-    writeAuthState('mock-token-for-playwright-tests', 'mock-refresh-token');
-    console.log('Auth state written from fallback mock tokens.');
-  }
+  // From scripts/seed_sample_data.sql. Without it nothing below can be tested.
+  const response = await request.post(`${API_URL}/api/v1/auth/login`, {
+    data: { email: 'test@test.com', password: 'Test12345!' },
+  });
+  expect(response.status()).toBe(200);
+  const data = (await response.json()) as LoginResponse;
+  writeAuthState(data.access_token, data.refresh_token);
 });

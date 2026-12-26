@@ -14,6 +14,7 @@
     "test:coverage": "jest --coverage",
     "test:debug": "node --inspect-brk node_modules/.bin/jest --runInBand",
     "audit:react-doctor": "pnpm dlx react-doctor@0.7.8",
+    "verify": "bash scripts/verify.sh",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },

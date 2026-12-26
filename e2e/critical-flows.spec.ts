@@ -1,0 +1,141 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The things a family cannot do without, through the real screens and
+// database. Each test signs in as the person who would do it.
+
+const stamp = Date.now().toString(36);
+
+async function signIn(page: Page, email: string) {
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', "Test12345!");
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/(dashboard|families)/);
+}
+
+test("an editor adds an event and it stays after a reload", async ({ page }) => {
+  await signIn(page, "test@test.com");
+  await page.goto("/dashboard/events");
+  await page.getByRole("button", { name: /thêm sự kiện/i }).click();
+  const name = `Họp họ ${stamp}`;
+  await page.locator('form input[type="text"]').first().fill(name);
+  await page.locator('form input[type="date"]').first().fill(`${new Date().getFullYear() + 1}-01-05`);
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.getByText(name).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(name).first()).toBeVisible();
+});
+
+test("a new owner creates a family with a founder and invites relatives", async ({ page }) => {
+  test.setTimeout(60_000);
+  await signIn(page, "admin@example.com");
+  await page.goto("/families/new");
+  await page.getByText("Tùy chỉnh", { exact: true }).click();
+  for (let step = 0; step < 4; step++) {
+    for (const input of await page.locator('input[type="text"]').all()) {
+      if ((await input.isVisible()) && !(await input.inputValue())) await input.fill(`Họ Đỗ ${stamp}`);
+    }
+    const last = page.getByRole("button", { name: /tạo gia phả/i });
+    if (await last.count()) {
+      await page.locator("textarea").fill(`relative-${stamp}@example.com`);
+      await last.first().click();
+      break;
+    }
+    const heading = await page.locator("main").first().innerText();
+    await page.getByRole("button", { name: "Tiếp theo" }).click();
+    await expect.poll(() => page.locator("main").first().innerText()).not.toBe(heading);
+  }
+  await expect(page).not.toHaveURL(/\/families\/new/);
+  await page.goto("/dashboard/members");
+  await expect(page.getByText(`Họ Đỗ ${stamp}`).first()).toBeVisible();
+});
+
+test("an administrator downloads a backup of the family", async ({ page }) => {
+  await signIn(page, "admin@example.com");
+  await page.goto("/dashboard/data?family=gia-pha-nguyen");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Xuất JSON" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.json$/);
+});
+
+test("an administrator saves reminders for their own family", async ({ page }) => {
+  await signIn(page, "admin@example.com");
+  await page.goto("/dashboard/settings?family=gia-pha-nguyen");
+  const toggle = page.getByRole("button", { name: "Bật thông báo email" });
+  if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
+  const recipient = `reminders-${stamp}@example.com`;
+  await page.getByPlaceholder("example@email.com").fill(recipient);
+  await page.getByPlaceholder("example@email.com").press("Enter");
+  const card = page.locator("div", { has: toggle }).filter({ hasText: recipient }).last();
+  await card.getByRole("button", { name: /^lưu/i }).click();
+  await expect(page.getByText(/đã lưu/i).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("listitem").getByText(recipient)).toBeVisible();
+});
+
+test("a relative without an account joins through the invitation link", async ({ page, browser }) => {
+  test.setTimeout(60_000);
+  await signIn(page, "admin@example.com");
+  await page.goto("/dashboard/settings/invitations?family=gia-pha-nguyen");
+  await page.getByRole("button", { name: /tạo link mời/i }).first().click();
+  const email = `invited-${stamp}@example.com`;
+  await page.locator('form input[type="email"]').fill(email);
+  await page.locator('form button[type="submit"]').click();
+  const link = await page.getByText(/\/join\/[0-9a-f]{64}/).first().innerText();
+  const path = link.match(/\/join\/[0-9a-f]{64}/)![0];
+
+  const guest = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const guestPage = await guest.newPage();
+  await guestPage.goto(`http://localhost:8765${path}`);
+  await guestPage.fill('input[name="email"]', email);
+  await guestPage.fill('input[name="password"]', "Test12345!");
+  await guestPage.locator('input[type="password"]').nth(1).fill("Test12345!");
+  await guestPage.locator('button[type="submit"]').click();
+  await guestPage.locator('input[autocomplete="name"], input[name="full_name"], input[name="fullName"]').first().fill("Người Được Mời");
+  await guestPage.locator('button[type="submit"]').click();
+  await guestPage.locator('button[type="submit"]').click();
+  await guestPage.waitForURL(/\/dashboard/);
+  await guestPage.goto("http://localhost:8765/dashboard/members");
+  await expect(guestPage.getByText(/Nguyễn/).first()).toBeVisible();
+  await guest.close();
+});
+
+test("someone without an invitation is told to wait for approval", async ({ request }) => {
+  const account = { email: `waiting-${stamp}@example.com`, password: "Test12345!" };
+  expect((await request.post("/api/v1/auth/register", { data: account })).status()).toBe(201);
+  const response = await request.post("/api/v1/auth/login", { data: account });
+  expect(response.status()).toBe(403);
+  expect((await response.json()).code).toBe("ACCOUNT_PENDING");
+});
+
+test("wrong passwords are limited, correct ones are not", async ({ request }) => {
+  // An address of its own, so the limit does not reach the other tests.
+  const headers = { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` };
+  const attempt = (password: string) =>
+    request.post("/api/v1/auth/login", { headers, data: { email: "test@test.com", password } });
+  for (let i = 0; i < 3; i++) expect((await attempt("Test12345!")).status()).toBe(200);
+  const statuses = [];
+  for (let i = 0; i < 31; i++) statuses.push((await attempt("wrong-password")).status());
+  expect(statuses.slice(0, 30)).toEqual(Array(30).fill(401));
+  expect(statuses[30]).toBe(429);
+});
+
+test("a session without 'remember me' survives a new tab", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, baseURL: "http://localhost:8765" });
+  const first = await context.newPage();
+  await first.goto("/login");
+  await first.getByText("Ghi nhớ đăng nhập").click();
+  await expect(first.locator('input[type="checkbox"]')).not.toBeChecked();
+  await first.fill('input[name="email"]', "test@test.com");
+  await first.fill('input[name="password"]', "Test12345!");
+  await first.click('button[type="submit"]');
+  await first.waitForURL(/\/dashboard/);
+
+  const second = await context.newPage();
+  await second.goto("/dashboard/members");
+  await expect(second.locator("[data-testid='advanced-filters']")).toBeVisible();
+  await first.goto("/dashboard/members");
+  await expect(first).toHaveURL(/\/dashboard\/members/);
+  await context.close();
+});

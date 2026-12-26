@@ -6,13 +6,14 @@ import { test, expect } from '@playwright/test';
 // A. PUBLIC PAGES (no auth needed)
 // ═══════════════════════════════════════════════════════
 test.describe('A. Public Pages', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
   test.use({ storageState: { cookies: [], origins: [] } }); // No auth
 
   test('A1. Homepage with public dashboard', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    // Use first() to avoid strict mode violation (multiple "Gia Phả OS" elements)
-    await expect(page.getByText('Gia Phả OS').first()).toBeVisible();
+    // Use first() to avoid strict mode violation (multiple "Gia Tộc Số" elements)
+    await expect(page.getByText('Gia Tộc Số').first()).toBeVisible();
   });
 
   test('A2. Login page', async ({ page }) => {
@@ -42,11 +43,8 @@ test.describe('A. Public Pages', () => {
     console.log(`A5: manifest.webmanifest status=${resp.status()}, content-type=${resp.headers()['content-type']}`);
     if (text.startsWith('{')) {
       const m = JSON.parse(text);
-      expect(m.name).toBe('Gia Phả OS');
+      expect(m.name).toBe('Gia Tộc Số');
     }
-    // Also verify manifest.json endpoint exists
-    const resp2 = await request.get('/manifest.json');
-    console.log(`A5: manifest.json status=${resp2.status()}`);
   });
 
   test('A6. 404 page', async ({ page }) => {
@@ -75,7 +73,7 @@ test.describe('B. Auth API', () => {
     expect(r.status()).toBe(200);
     const b = await r.json();
     expect(b.access_token).toBeTruthy();
-    expect(b.user_role).toBe('admin');
+    expect(b.user_role).toBe('member');
   });
 
   test('B2. Refresh token', async ({ request }) => {
@@ -135,7 +133,7 @@ test.describe('C. Backend API', () => {
   test('C1. GET /me', async ({ request }) => {
     const h = authHeader();
     const b = await (await request.get(`/api/v1/me`, { headers: h })).json();
-    expect(b.profile.role).toBe('admin');
+    expect(b.profile.role).toBe('member');
   });
 
   test('C2. GET /persons', async ({ request }) => {
@@ -283,6 +281,7 @@ test.describe('D. Dashboard Pages', () => {
 // E. i18n (uses shared auth)
 // ═══════════════════════════════════════════════════════
 test.describe('E. i18n', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
   test('E1. English public homepage', async ({ page }) => {
     await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', url: 'http://localhost:8765' }]);
     await page.goto('/');

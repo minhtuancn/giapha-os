@@ -1,28 +1,17 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-async function loginAsAdmin(page: any) {
-  await page.goto('/login');
-  await page.getByLabel(/email/i).fill('test@test.com');
-  await page.getByLabel(/mật khẩu/i).fill('Test12345!');
-  await page.getByRole('button', { name: /đăng nhập/i }).click();
-  await page.waitForURL(/dashboard/, { timeout: 15000 });
-}
+// Signed in through the storageState of auth.setup.ts, as a family editor.
 
-test.describe('Dashboard (authenticated)', () => {
-  test('dashboard loads after login', async ({ page }) => {
-    await loginAsAdmin(page);
-    await expect(page.locator('body')).toBeVisible();
-  });
-
-  test('admin dashboard accessible', async ({ page }) => {
-    await loginAsAdmin(page);
-    await page.goto('/admin');
-    await expect(page.locator('body')).toBeVisible();
-  });
-
-  test('kinship terms page loads', async ({ page }) => {
-    await loginAsAdmin(page);
-    await page.goto('/admin/kinship-terms');
-    await expect(page.locator('body')).toBeVisible();
-  });
+test('dashboard loads for a signed-in user', async ({ page }) => {
+  const response = await page.goto('/dashboard');
+  expect(response?.status()).toBe(200);
+  await page.waitForLoadState('networkidle');
+  await expect(page).toHaveURL(/\/dashboard/);
 });
+
+for (const path of ['/admin', '/admin/kinship-terms']) {
+  test(`${path} is closed to a family editor`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).not.toHaveURL(/\/admin/);
+  });
+}

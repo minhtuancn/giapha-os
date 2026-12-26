@@ -51,7 +51,9 @@ Bản đồ mất hình ghim và cao 0px, trang quản trị bị bóp hẹp, tr
 
 - Nâng cấp thử: database dựng từ schema cũ, chạy migration 2 lần rồi `db push`. Không lỗi, không mất dữ liệu, sự kiện cũ được gán đúng dòng họ.
 
-**Chưa kiểm tra:** gửi email, Telegram, Zalo, Firebase, MinIO, OCR và AI chat với dịch vụ thật; bộ Playwright trong `e2e/`; build Docker image; nâng cấp từ bản sao database production.
+Đợt hai cùng ngày, `pnpm verify` đạt toàn bộ: unit test, test trên PostgreSQL thật, build, bộ Playwright. Bản Docker Node 22 đã chạy thử với cài mới, nâng cấp từ schema cũ, cron, tải ảnh lên MinIO, sao lưu và phục hồi.
+
+**Chưa kiểm tra:** gửi thật qua Resend, Telegram, Zalo, Firebase; OCR và AI chat với dịch vụ thật; volume MinIO cũ với image mới; nâng cấp trên bản sao database production.
 
 ## Issue, PR và nhánh
 
@@ -64,4 +66,4 @@ Không còn issue hay PR mở. PR #2 và #3 chưa merge nhưng bị bot đóng v
 | `fix/product-ux-production-polish` | Đã gộp |
 | `worktree-ui-nav-profile-filters` | Chưa gộp: quá cũ (chậm 112 commit). Ý tưởng chọn vợ/chồng trong form thành viên đưa vào lộ trình |
 
-GitHub Actions không nhận được máy chạy (`runner_id=0`), CodeQL đang tắt. Woodpecker chạy được.
+GitHub Actions không nhận được máy chạy (`runner_id=0`), CodeQL đang tắt. Theo yêu cầu, dự án không dùng Woodpecker nữa: mọi kiểm thử chạy trên máy bằng `pnpm verify`.

@@ -369,29 +369,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 
 ## Notification Endpoints
 
-### POST /api/v1/notifications/send
-**Description:** Send notifications via multiple channels (Email, Telegram, Firebase push)
-**Auth:** Required (editor+)
-**Request:**
-```json
-{
-  "person_id": "uuid",
-  "channels": ["email", "telegram", "firebase"],
-  "message": "Notification content",
-  "type": "birthday|death_anniversary|custom"
-}
-```
-
-**Response (200):**
-```json
-{
-  "sent": ["email", "telegram"],
-  "failed": [],
-  "total_sent": 2
-}
-```
-
-**Note:** Rewritten to support multi-channel delivery. Each channel is attempted independently; partial success is possible.
+### GET /api/cron/reminders
+**Description:** Sends the reminders due today, for every family with reminders on
+**Auth:** `Authorization: Bearer $CRON_SECRET`
+**Response (200):** `{ "families": 2, "checked": 14, "sent": 3, "skipped_duplicate": 0, "errors": 0 }`
 
 ---
 

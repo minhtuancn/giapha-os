@@ -13,22 +13,25 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 **Mục tiêu:** người dùng thật dùng bản đã sửa, không mất dữ liệu.
 
 - [ ] Đổi mật khẩu quản trị, mật khẩu PostgreSQL và token `origin` đã lộ
+- [x] Kiểm thử chạy ngay trên máy bằng `pnpm verify`, không dùng Woodpecker
+- [x] Dựng thử cả cụm Docker: cài mới, nâng cấp từ database cũ (dữ liệu mẫu), sao lưu và phục hồi
+- [x] Thay image MinIO đã bị gỡ khỏi Docker Hub
+- [ ] Lưu image MinIO cũ trên máy chủ, thử image mới với bản sao volume
 - [ ] Thử nâng cấp trên bản sao database production
-- [ ] Build Docker image, triển khai theo [OPERATIONS.md](OPERATIONS.md)
-- [ ] Phục hồi thử một bản sao lưu
+- [ ] Triển khai theo [OPERATIONS.md](OPERATIONS.md)
 - [ ] Đăng ký lại webhook Telegram
-- [ ] Sửa máy chạy GitHub Actions hoặc bỏ hẳn, chỉ dùng Woodpecker
+- [ ] Chọn một nơi chạy production. Tài liệu đang mô tả hai: PM2 trên `10.20.10.103` và Coolify trên `10.20.10.100`
 
 **Hoàn thành khi:** health check xanh 7 ngày, không có lỗi 5xx mới, đã phục hồi thử thành công.
 
 ## Giai đoạn 2 — Thông báo đúng người
 
-**Mục tiêu:** mỗi dòng họ chỉ nhận nhắc nhở của mình. Đây là lỗi riêng tư còn lại lớn nhất.
+**Mục tiêu:** mỗi dòng họ chỉ nhận nhắc nhở của mình. Phần mã đã xong; còn thử với dịch vụ thật.
 
-- [ ] Chuyển `notification_settings` từ dùng chung sang theo dòng họ
-- [ ] Email nhắc giỗ chỉ gồm sự kiện của dòng họ người nhận
-- [ ] Chuyển Firebase sang HTTP v1 (API cũ đã ngừng)
-- [ ] Tự gửi email lời mời, thay vì chép link
+- [x] Chuyển `notification_settings` từ dùng chung sang theo dòng họ
+- [x] Email nhắc giỗ chỉ gồm sự kiện của dòng họ người nhận
+- [x] Chuyển Firebase sang HTTP v1 (API cũ đã ngừng)
+- [x] Tự gửi email lời mời, thay vì chép link
 - [ ] Thử thật: Resend, Telegram, Zalo, Firebase
 
 **Hoàn thành khi:** hai dòng họ trên cùng máy chủ nhận đúng nhắc nhở của mình, có test tự động.
@@ -37,14 +40,15 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 **Mục tiêu:** lỗi như đợt này bị chặn trước khi merge.
 
-- [ ] Test API chạy với PostgreSQL thật, gồm bộ dò rò rỉ giữa hai dòng họ
-- [ ] Rút gọn `e2e/` còn các luồng chính, chạy trong CI
+- [x] Test API chạy với PostgreSQL thật, gồm bộ dò rò rỉ giữa hai dòng họ
+- [x] Test trình duyệt cho các luồng chính, chạy trong `pnpm verify`
+- [ ] Dọn các file `e2e/` cũ chỉ chụp ảnh mà không kiểm tra gì
 - [ ] Bật lại CodeQL
-- [ ] Trả 404 thay vì 500 khi sửa bản ghi không thuộc dòng họ
-- [ ] Chọn một nguồn schema duy nhất. `docs/schema.sql` không dựng được database mới (còn dùng vai trò Supabase); hiện chỉ `schema.prisma` là đúng
+- [x] Trả 404 thay vì 500 khi sửa bản ghi không thuộc dòng họ
+- [x] Một nguồn schema duy nhất: `docs/schema.sql` sinh từ `schema.prisma`
 - [ ] Giới hạn tần suất cho API đọc
 
-**Hoàn thành khi:** CI đỏ nếu một API quên giới hạn dòng họ.
+**Hoàn thành khi:** `pnpm verify` báo lỗi nếu một API quên giới hạn dòng họ.
 
 ## Giai đoạn 4 — Hoàn thiện trải nghiệm
 

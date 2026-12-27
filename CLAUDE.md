@@ -188,9 +188,8 @@ Database adapter wrapping Prisma:
 ## Deployment (Self-hosted on go7s.net)
 
 **Production URL:** `https://giapha.go7s.net` (via Coolify Proxy / Traefik v3.6)  
-**Coolify server:** `10.20.10.100` (Proxmox LXC, 2GB RAM)  
-**Local build machine:** `10.20.10.103` (21GB RAM) — build Docker images locally to avoid OOM  
-**Registry:** `ghcr.io/minhtuancn/giapha-os:prod` (multi-stage Docker)  
+**Coolify server:** `10.20.10.100` (Proxmox LXC, 5GB RAM)  
+**Registry:** `ghcr.io/minhtuancn/giapha-os:sha-<commit>` (multi-stage Docker, built by GitHub Actions)  
 **Database:** PostgreSQL 16, Prisma ORM  
 **Cache:** Redis 7, MaxMemory 256MB  
 **Object storage:** MinIO, port 9000 internal  
@@ -203,14 +202,9 @@ Database adapter wrapping Prisma:
 **Required env:** `JWT_SECRET`, `CRON_SECRET`, `MINIO_SECRET_KEY`, `REDIS_PASSWORD`
 
 ### Deployment Workflow
-1. Build on `10.20.10.103`: `docker build -t ghcr.io/minhtuancn/giapha-os:prod .`
-2. Push: `docker push ghcr.io/minhtuancn/giapha-os:prod`
-3. On server `10.20.10.100`:
-   ```bash
-   docker pull ghcr.io/minhtuancn/giapha-os:prod
-   cd /data/coolify/services/hg2lcthfdr5aswogm6n99lzz
-   docker compose up -d app
-   ```
+1. Merge to `main`: GitHub Actions ("Docker Build") publishes `ghcr.io/minhtuancn/giapha-os:sha-<full commit>`.
+2. Take a backup first: `docker exec backup-kyq3nw6wgj18iwhpws6jbard sh /run.sh` on `10.20.10.100`.
+3. In Coolify (project GiaPhaOS, service giapha-os), set the image of `app` to that tag, in step with `docker-compose.coolify.yml`, and restart the service.
 4. Verify: `curl -s https://giapha.go7s.net/api/health/ready`
 
 ## Security Checklist
@@ -333,7 +327,8 @@ SaaS subscription model with Free/Pro tiers:
 - `postcss.config.mjs` — Tailwind CSS 4 PostCSS plugin config (single plugin: `@tailwindcss/postcss`)
 - `Dockerfile` — Multi-stage build (deps → builder → runner). Node 22. Runs the latest migrations, then Prisma `db push` on startup via `startup.sh`; refuses to drop columns unless `DB_PUSH_ACCEPT_DATA_LOSS=true` (see `docs/OPERATIONS.md`)
 - `docker-compose.override.yml` — Local dev overrides (exposes postgres on port 5433, app on 3000)
-- `docs/DEPLOY_GO7S_SELFHOSTED.md` — **Cấu hình deploy thực tế** trên `10.20.10.103` (go7s.net): NPM→3000, systemd, PostgreSQL Docker 5434, UFW, migration fixes, test credentials
+- `docker-compose.coolify.yml` — the production stack as saved in Coolify
+- `docs/DEPLOY_GO7S_SELFHOSTED.md` — Cấu hình cũ, máy này không còn trên `10.20.10.103` (go7s.net): NPM→3000, systemd, PostgreSQL Docker 5434, UFW, migration fixes, test credentials
 - `.env.example` — Full env reference. For self-hosted: `AUTH_PROVIDER=local`, `DB_PROVIDER=prisma`, `STORAGE_PROVIDER=minio`. MinIO, Resend, Telegram, Zalo, AI keys
 - `CHANGELOG.md` — Release history
 - `docs/ROADMAP.md`, `docs/HANDOFF_CURRENT_STATE.md`, `docs/OPERATIONS.md` — phased plan, coding rules, operations runbook

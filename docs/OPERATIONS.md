@@ -4,7 +4,7 @@ Hướng dẫn cho người triển khai bản tự host (Docker/Coolify). Cập
 
 ## 1. Việc phải làm ngay
 
-1. **Đổi hai mật khẩu đã lộ**: tài khoản quản trị production và PostgreSQL production. Cả hai từng nằm trong tài liệu của repo. Bản hiện tại đã xóa, nhưng lịch sử git vẫn còn, nên chỉ đổi mật khẩu mới an toàn.
+1. **Đổi mật khẩu quản trị production đã lộ.** Nó từng nằm trong tài liệu của repo; lịch sử git vẫn còn, nên chỉ đổi mật khẩu mới an toàn. Mật khẩu PostgreSQL đã thay mới khi dựng lại máy chủ ngày 2026-12-27.
 2. **Thu hồi token trong URL `origin`** của máy dev. Kế hoạch ngày 2026-09-27 ghi nhận token này đã lộ.
 3. **Đăng ký lại webhook Telegram** cho từng chi. Bot cũ vẫn chạy nhưng chưa có mã bí mật, nên người khác giả được tin nhắn Telegram gửi tới.
 
@@ -116,4 +116,6 @@ MINIO_IMAGE=minio/minio:latest
 
 Healthcheck mới gọi `bash` trong image. Nếu image cũ báo unhealthy, đổi `test` của service `minio` về `["CMD", "mc", "ready", "local"]`.
 
-Coolify giữ bản sao `docker-compose.yml` riêng. Thay đổi trong repo (image MinIO, healthcheck dùng `curl`, `FIREBASE_SERVICE_ACCOUNT`) phải được chép sang đó.
+Coolify giữ cấu hình riêng, ghi lại trong `docker-compose.coolify.yml`. Sửa file đó thì phải chép sang Coolify.
+
+Kho ảnh cho mở tệp khi có link nhưng không cho liệt kê. Máy chủ cài trước 2.10.0 dùng `mc anonymous set download`, cho người lạ liệt kê mọi tệp: chạy lại `minio-init` bản mới để sửa.

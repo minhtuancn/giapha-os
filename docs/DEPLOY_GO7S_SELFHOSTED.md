@@ -1,5 +1,7 @@
 # Gia Phả OS — Deployment Thực Tế trên go7s.net (Self-Hosted, 10.20.10.103)
 
+> **Tài liệu cũ.** Máy `10.20.10.103` không còn (kiểm tra 2026-12-27). Production chạy trên Coolify, xem [HANDOFF_CURRENT_STATE.md](HANDOFF_CURRENT_STATE.md).
+
 Tài liệu này mô tả cấu hình deploy **thực tế đang chạy** cho domain `giapha.go7s.net`
 tại thời điểm 2026-07-20. Mục tiêu: ghi lại chính xác những gì đã làm để có thể
 reproduce / khôi phục khi cần.

@@ -1,0 +1,159 @@
+# The production stack, as saved in Coolify (service giapha-os on 10.20.10.100).
+# Coolify keeps its own copy: after changing this file, paste it there and restart.
+# Coolify generates every SERVICE_PASSWORD_* value; no secret belongs in this file.
+services:
+  app:
+    image: ghcr.io/minhtuancn/giapha-os:sha-351c05a4ce4cb9295112f51442c26fbbd35d8648
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=production
+      - NODE_OPTIONS=--max-old-space-size=768
+      - AUTH_PROVIDER=local
+      - DB_PROVIDER=prisma
+      - STORAGE_PROVIDER=minio
+      - NEXT_PUBLIC_SITE_URL=https://giapha.go7s.net
+      - API_CORS_ALLOWED_ORIGINS=https://giapha.go7s.net
+      - DATABASE_URL=postgresql://giapha:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/giapha_os
+      - DIRECT_URL=postgresql://giapha:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/giapha_os
+      - REDIS_URL=redis://:${SERVICE_PASSWORD_REDIS}@redis:6379
+      - JWT_SECRET=${SERVICE_PASSWORD_64_JWT}
+      - CRON_SECRET=${SERVICE_PASSWORD_64_CRON}
+      - MINIO_ENDPOINT=minio
+      - MINIO_PORT=9000
+      - MINIO_USE_SSL=false
+      - MINIO_PUBLIC_URL=https://giapha.go7s.net/storage
+      - MINIO_ACCESS_KEY=giapha_minio
+      - MINIO_SECRET_KEY=${SERVICE_PASSWORD_64_MINIO}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - ZALO_APP_ID=${ZALO_APP_ID:-}
+      - ZALO_OA_SECRET=${ZALO_OA_SECRET:-}
+      - FIREBASE_SERVICE_ACCOUNT=${FIREBASE_SERVICE_ACCOUNT:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - TRUSTED_PRIVATE_HOSTS=${TRUSTED_PRIVATE_HOSTS:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+  cron:
+    image: alpine:3.20
+    depends_on:
+      - app
+    environment:
+      - CRON_SECRET=${SERVICE_PASSWORD_64_CRON}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        { echo '0 7 * * * wget -q -O - --header="Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/reminders >/proc/1/fd/1 2>&1'
+          echo '0 2 * * * wget -q -O - --header="Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/purge-families >/proc/1/fd/1 2>&1'
+          echo '*/5 * * * * wget -q -O /dev/null http://app:3000/api/health/ready || echo "health check failed" >/proc/1/fd/1'
+        } > /etc/crontabs/root && exec crond -f -l 8
+    restart: unless-stopped
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7
+    user: "0:0"
+    command: server /data
+    environment:
+      - MINIO_ROOT_USER=giapha_minio
+      - MINIO_ROOT_PASSWORD=${SERVICE_PASSWORD_64_MINIO}
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /minio/health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && read -r LINE <&3 && [[ $$LINE == *200* ]]"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  minio-init:
+    image: cgr.dev/chainguard/minio-client@sha256:2124981e4aac77dab9d95032ebeb1d505a0d03e3dbbacb977f445a5a13162de3
+    user: "0:0"
+    exclude_from_hc: true
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      - MINIO_SECRET_KEY=${SERVICE_PASSWORD_64_MINIO}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        mc alias set local http://minio:9000 giapha_minio "$$MINIO_SECRET_KEY" >/dev/null || exit 1
+        for B in avatars photos documents gallery grave-photos; do mc mb --ignore-existing local/$$B || exit 1; done
+        for B in avatars photos gallery grave-photos; do
+          echo '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::'$$B'/*"]}]}' > /tmp/policy.json
+          mc anonymous set-json /tmp/policy.json local/$$B || exit 1
+        done
+    restart: on-failure
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=giapha_os
+      - POSTGRES_USER=giapha
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U giapha -d giapha_os"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: ["sh", "-c", "exec redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      - REDIS_PASSWORD=${SERVICE_PASSWORD_REDIS}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  backup:
+    image: postgres:16-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - PGHOST=postgres
+      - PGUSER=giapha
+      - PGDATABASE=giapha_os
+      - PGPASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - /data/backups/giapha-os/daily:/backup
+      - minio-data:/files:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        cat > /run.sh <<'END'
+        set -e
+        umask 077
+        ID=$$(date +%Y%m%d_%H%M%S)
+        pg_dump -Fc --no-owner --no-acl -f /backup/db.tmp
+        pg_restore -l /backup/db.tmp > /dev/null
+        mv /backup/db.tmp /backup/db-$$ID.dump
+        tar -C /files -czf /backup/files.tmp .
+        mv /backup/files.tmp /backup/files-$$ID.tgz
+        for K in db files; do ls -1t /backup/$$K-* | tail -n +31 | xargs -r rm -f; done
+        echo "backup ok $$ID"
+        END
+        echo '17 19 * * * sh /run.sh >/proc/1/fd/1 2>&1' > /etc/crontabs/root && exec crond -f -l 8
+    restart: unless-stopped
+volumes:
+  pgdata:
+  redis-data:
+  minio-data:

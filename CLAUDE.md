@@ -56,7 +56,7 @@ pnpm db:seed     # Seed database
 ```
 root/           ← Main Next.js 16 app (App Router)
 apps/api/       ← Prisma-backed Fastify API service (self-hosted mode)
-apps/mobile/    ← Mobile app (planned)
+apps/mobile/    ← Mobile app (prototype with mock data; phones use the installable web app)
 apps/web/       ← Additional web entry (planned)
 apps/zalo/      ← Zalo integration (planned)
 packages/types/ ← Shared TypeScript types (@giapha-os/types)

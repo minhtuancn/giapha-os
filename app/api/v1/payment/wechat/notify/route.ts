@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { getWechatConfig, wechatVerifyCallback, wechatDecryptResource } from "@/lib/payment/wechat";
-import { activateProPlan } from "@/lib/payment/activate-plan";
+import { settleOrder } from "@/lib/payment/orders";
 
 /** WeChat Pay v3 notify — POST with signature headers + AES-GCM resource. */
 export async function POST(request: NextRequest) {
@@ -22,11 +22,17 @@ export async function POST(request: NextRequest) {
       associatedData: resource.associated_data || "",
       apiV3Key: cfg.apiV3Key,
     });
-    if (plain) {
-      const data = JSON.parse(plain);
-      if (data.trade_state === "SUCCESS") {
-        const [familyId] = (data.out_trade_no || "").split(":");
-        if (familyId) await activateProPlan(familyId);
+    if (!plain) return Response.json({ code: "FAIL", message: "解密失败" }, { status: 400 });
+    const data = JSON.parse(plain);
+    if (data.trade_state === "SUCCESS") {
+      const result = await settleOrder({
+        orderRef: String(data.out_trade_no ?? ""),
+        provider: "wechat",
+        amount: Number(data.amount?.total),
+        providerRef: data.transaction_id,
+      });
+      if (result === "not_found" || result === "wrong_amount") {
+        return Response.json({ code: "FAIL", message: result }, { status: 400 });
       }
     }
     return Response.json({ code: "SUCCESS", message: "成功" }, { status: 200 });

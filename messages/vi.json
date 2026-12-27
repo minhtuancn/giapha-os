@@ -1542,6 +1542,11 @@
     "memberForm": {
       "addingTo": "Đang thêm vào gia phả: <b>{name}</b>",
       "addressPlaceholder": "Địa chỉ liên hệ...",
+      "biographyDraft": "Viết nháp bằng AI",
+      "biographyDraftError": "Chưa viết được bản nháp. Vui lòng thử lại.",
+      "biographyDraftHint": "Viết từ thông tin đã lưu của người này. Hãy đọc và sửa trước khi lưu.",
+      "biographyDraftNoAi": "Dòng họ chưa cấu hình AI. Quản trị viên có thể thêm ở Cài đặt → Trợ lý AI.",
+      "biographyDrafting": "Đang viết…",
       "biographyPlaceholder": "Quá trình công tác, thành tích, đóng góp...",
       "birthNamePlaceholder": "Tên đầy đủ theo giấy khai sinh...",
       "civilTitlePlaceholder": "Ví dụ: Cán bộ, Bộ trưởng, Giáo viên...",
@@ -2581,6 +2586,13 @@
     "previous": "← Trước",
     "title": "Lịch sử chỉnh sửa"
   },
+  "installApp": {
+    "action": "Cài ứng dụng",
+    "description": "Mở gia phả bằng một chạm từ màn hình chính, không cần vào trình duyệt.",
+    "dismiss": "Ẩn",
+    "iosSteps": "Trong Safari, bấm nút Chia sẻ ở thanh dưới, rồi chọn “Thêm vào MH chính”.",
+    "title": "Đưa gia phả ra màn hình chính"
+  },
   "invitations": {
     "active": "Đang hoạt động",
     "allBranches": "Tất cả các chi",
@@ -3068,6 +3080,7 @@
   "nav": {
     "about": "Giới thiệu",
     "administration": "Quản trị",
+    "aiAssistant": "Trợ lý AI",
     "aiRelationship": "Tìm quan hệ họ hàng",
     "announcements": "Thông báo",
     "astrology": "Tử vi",
@@ -3104,6 +3117,7 @@
     "moderation": "Kiểm duyệt",
     "myFamilies": "Gia phả của tôi",
     "overview": "Tổng quan",
+    "plan": "Gói dịch vụ",
     "preferences": "Tùy chọn cá nhân",
     "quick": "Truy cập nhanh",
     "remembrance": "Tưởng nhớ và sự kiện",
@@ -3226,6 +3240,22 @@
     "freeTree": "Cây gia phả đầy đủ",
     "maxGenerations": "Đã đạt giới hạn {max} thế hệ",
     "maxMembers": "Đã đạt giới hạn {max} thành viên",
+    "plan": {
+      "failed": "Thanh toán chưa hoàn tất. Nếu tài khoản đã bị trừ tiền, vui lòng liên hệ quản trị viên.",
+      "freeUsage": "Đang dùng {count}/{max} thành viên",
+      "history": "Lịch sử thanh toán",
+      "noEnd": "Không giới hạn thời gian",
+      "noOrders": "Chưa có thanh toán nào.",
+      "note": "Áp dụng cho cả dòng họ trong một năm. Gia hạn sớm được cộng vào thời gian còn lại; hết hạn thì dữ liệu vẫn được giữ.",
+      "paid": "Đã nhận thanh toán. Cảm ơn bạn!",
+      "status": {
+        "failed": "Không thành công",
+        "paid": "Đã thanh toán",
+        "pending": "Chờ thanh toán"
+      },
+      "title": "Gói dịch vụ",
+      "until": "Dùng đến ngày {date}"
+    },
     "popular": "Phổ biến",
     "proAI": "AI Chat gia phả",
     "proBot": "Bot nhắc giỗ Telegram/Zalo",
@@ -3247,7 +3277,8 @@
       "familiesFailed": "Không tải được danh sách gia phả. Vui lòng thử lại.",
       "noFamily": "Bạn chưa là thành viên của gia phả nào. Vào phần Gia phả để tạo mới.",
       "notConfigured": "Cổng thanh toán chưa được cấu hình.",
-      "orderFailed": "Không thể tạo đơn thanh toán. Vui lòng thử lại."
+      "orderFailed": "Không thể tạo đơn thanh toán. Vui lòng thử lại.",
+      "renew": "Gia hạn thêm 1 năm — {price}đ"
     },
     "upgradeDesc": "Mở khóa toàn bộ tính năng cho dòng họ của bạn.",
     "upgradeTitle": "Nâng cấp Pro"

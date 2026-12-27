@@ -1,4 +1,4 @@
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 
 /**
  * VNPay integration (direction 1 — payment gateway).
@@ -13,7 +13,7 @@ import { createHmac } from "crypto";
  *   VNPAY_HASH_SECRET  - merchant hash secret
  *   VNPAY_API_URL      - default: sandbox pay URL
  *   VNPAY_RETURN_URL   - e.g. https://giapha.go7s.net/api/v1/payment/vnpay/return
- *   VNPAY_IPN_URL      - optional (server-to-server confirmation)
+ * In the merchant portal, set the IPN URL to <site>/api/v1/payment/vnpay/ipn.
  */
 
 const PAY_URL_DEFAULT = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
@@ -42,7 +42,8 @@ export function isVnpayConfigured(cfg: VnpayConfig): boolean {
 }
 
 /**
- * VNPay secure hash (HMAC-SHA512) over the sorted query string.
+ * VNPay secure hash: HMAC-SHA512 over the sorted query string, with the values
+ * URL-encoded exactly as they are sent.
  */
 export function vnpaySecureHash(
   params: Record<string, string>,
@@ -58,7 +59,7 @@ export function vnpaySecureHash(
         params[k] != null,
     )
     .sort();
-  const data = keys.map((k) => k + "=" + params[k]).join("&");
+  const data = new URLSearchParams(keys.map((k) => [k, params[k]])).toString();
   return createHmac("sha512", hashSecret).update(data).digest("hex");
 }
 
@@ -68,13 +69,15 @@ export function vnpaySecureHash(
 export function buildVnpayPaymentUrl(opts: {
   amountVnd: number;
   orderInfo: string;
-  orderRef: string; // our internal reference (e.g. familyId:plan)
+  orderRef: string; // payment_orders.order_ref
+  ipAddress?: string;
   locale?: "vn" | "en";
 }): { url: string; params: Record<string, string>; secureHash: string } {
   const cfg = getVnpayConfig();
   const date = new Date();
+  // yyyyMMddHHmmss, and VNPay reads it as Vietnamese time (GMT+7, no DST).
   const fmt = (d: Date) =>
-    d.toISOString().replace(/[-:TZ]/g, "").slice(0, 14); // yyyyMMddHHmmss
+    new Date(d.getTime() + 7 * 3600 * 1000).toISOString().replace(/[-:TZ]/g, "").slice(0, 14);
 
   const params: Record<string, string> = {
     vnp_Version: "2.1.0",
@@ -87,7 +90,7 @@ export function buildVnpayPaymentUrl(opts: {
     vnp_OrderType: "other",
     vnp_Amount: String(Math.round(opts.amountVnd * 100)),
     vnp_ReturnUrl: cfg.returnUrl,
-    vnp_IpAddr: "127.0.0.1", // updated server-side when possible
+    vnp_IpAddr: opts.ipAddress || "127.0.0.1",
     vnp_CreateDate: fmt(date),
     vnp_ExpireDate: fmt(new Date(date.getTime() + 15 * 60 * 1000)),
   };
@@ -108,24 +111,9 @@ export function verifyVnpayCallback(
   params: Record<string, string>,
   hashSecret: string,
 ): boolean {
-  const incoming = { ...params };
-  const signature = incoming.vnp_SecureHash || incoming.vnp_SecureHashType || "";
-  const hash = vnpaySecureHash(incoming, hashSecret);
-  return hash === signature.toLowerCase();
+  // Without a secret anyone could compute the "signature".
+  if (!hashSecret) return false;
+  const expected = Buffer.from(vnpaySecureHash(params, hashSecret));
+  const received = Buffer.from((params.vnp_SecureHash ?? "").toLowerCase());
+  return expected.length === received.length && timingSafeEqual(expected, received);
 }
-
-export const VNPAY_RESPONSE_CODES: Record<string, string> = {
-  "00": "Giao dịch thành công",
-  "07": "Trừ tiền thành công. Giao dịch bị nghi ngờ (liên quan tới lừa đảo).",
-  "09": "Giao dịch không thành công do: Thẻ/Tài khoản của khách hàng chưa đăng ký dịch vụ InternetBanking.",
-  "10": "Giao dịch không thành công do: Khách hàng xác thực thông tin thẻ/tài khoản quá 3 lần",
-  "11": "Giao dịch không thành công do: Đã hết hạn chờ thanh toán.",
-  "12": "Giao dịch không thành công do: Thẻ/Tài khoản của khách hàng bị khóa.",
-  "13": "Giao dịch không thành công do Quý khách nhập sai mật khẩu xác thực giao dịch (OTP).",
-  "24": "Giao dịch không thành công do: Khách hàng hủy giao dịch.",
-  "51": "Giao dịch không thành công do: Tài khoản của Quý khách không đủ số dư.",
-  "65": "Giao dịch không thành công do: Tài khoản của Quý khách đã vượt quá hạn mức giao dịch.",
-  "75": "Ngân hàng của Quý khách đang bảo trì.",
-  "79": "Giao dịch không thành công do: KH nhập sai mật khẩu thanh toán quá nhiều lần.",
-  "99": "Các lỗi khác (lỗi còn lại, không có trong các mã đã nêu).",
-};

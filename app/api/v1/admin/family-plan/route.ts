@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     if (existing) {
       const res = await db
         .from("subscriptions")
-        .update({ plan, is_active: true, updated_at: new Date().toISOString() })
+        .update({ plan, is_active: true, expires_at: null, updated_at: new Date().toISOString() })
         .eq("family_id", familyId)
         .execute();
       error = res.error;

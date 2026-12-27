@@ -20,6 +20,7 @@ import HeroPanel, { HERO_PRIMARY, HERO_SECONDARY } from "@/components/HeroPanel"
 import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
 import DailyFortuneCard from "@/components/DailyFortuneCard";
 import NewsFeed from "@/components/social/NewsFeed";
+import InstallApp from "@/components/InstallApp";
 import PlanBanner from "@/components/PlanBanner";
 import { getPlanTier } from "@/lib/plan";
 import FamilyFeed, {
@@ -242,6 +243,8 @@ export default async function PersonalHomePage() {
             />
           </section>
         )}
+
+        <InstallApp dismissible />
 
         {/* Plan Upgrade Banner for default family */}
         {defaultFamily && planTier === "free" && (

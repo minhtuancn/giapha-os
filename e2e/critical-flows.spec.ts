@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 // The things a family cannot do without, through the real screens and
@@ -47,6 +48,11 @@ test("an editor adds a child and links the parents in the same form", async ({ p
   await expect(page.getByRole("heading", { name }).first()).toBeVisible();
   await expect(page.getByText("Nguyễn Văn Cha").first()).toBeVisible();
   await expect(page.getByText("Nguyễn Bà Tư").first()).toBeVisible();
+
+  // The family has no AI yet: the draft button says where to set it up.
+  await page.goto(`${new URL(page.url()).pathname}/edit`);
+  await page.getByRole("button", { name: "Viết nháp bằng AI" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "chưa cấu hình AI" })).toBeVisible();
 });
 
 test("a new owner creates a family with a founder and invites relatives", async ({ page }) => {
@@ -89,6 +95,35 @@ test("an administrator downloads a backup of the family", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Xuất JSON" }).click();
   expect((await download).suggestedFilename()).toMatch(/\.json$/);
+});
+
+test("a payment confirmed by VNPay gives the family a year of Pro", async ({ page }) => {
+  const secret = process.env.VNPAY_HASH_SECRET;
+  test.skip(!secret, "VNPAY_HASH_SECRET is not set for this run");
+  await signIn(page, "admin@example.com");
+  await page.goto("/dashboard/plan");
+
+  // VNPay itself is replaced: read the order from the address, sign the answer.
+  let order = new URLSearchParams();
+  await page.route("https://sandbox.vnpayment.vn/**", (route) => {
+    order = new URL(route.request().url()).searchParams;
+    return route.fulfill({ body: "VNPay" });
+  });
+  await page.getByRole("button", { name: /199\.000đ/ }).click();
+  await page.waitForURL(/sandbox\.vnpayment\.vn/);
+  const answer = new URLSearchParams({
+    vnp_Amount: order.get("vnp_Amount")!,
+    vnp_ResponseCode: "00",
+    vnp_TransactionNo: "1",
+    vnp_TransactionStatus: "00",
+    vnp_TxnRef: order.get("vnp_TxnRef")!,
+  });
+  const signature = createHmac("sha512", secret!).update(answer.toString()).digest("hex");
+  await page.goto(`/api/v1/payment/vnpay/return?${answer}&vnp_SecureHash=${signature}`);
+
+  await expect(page.getByRole("status").filter({ hasText: "Đã nhận thanh toán" })).toBeVisible();
+  await expect(page.getByText(/Dùng đến ngày/)).toBeVisible();
+  await expect(page.getByText("Đã thanh toán", { exact: true }).first()).toBeVisible();
 });
 
 test("an administrator saves reminders for their own family", async ({ page }) => {

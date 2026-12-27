@@ -1,19 +1,30 @@
 import { NextRequest } from "next/server";
 import { getAlipayConfig, verifyAlipayCallback } from "@/lib/payment/alipay";
-import { activateProPlan } from "@/lib/payment/activate-plan";
+import { failOrder, settleOrder } from "@/lib/payment/orders";
 
-/** Alipay async notify — form-encoded POST from the gateway. */
+/** Alipay async notify: a form-encoded POST, repeated until it reads "success". */
 export async function POST(request: NextRequest) {
-  const form = await request.formData();
   const params: Record<string, string> = {};
-  form.forEach((v, k) => { if (typeof v === "string") params[k] = v; });
-  const cfg = getAlipayConfig();
-  const ok = verifyAlipayCallback(params, cfg.publicKey);
-  const tradeStatus = params.trade_status || "";
-  const outTradeNo = params.out_trade_no || "";
-  const [familyId] = outTradeNo.split(":");
-  if (ok && (tradeStatus === "TRADE_SUCCESS" || tradeStatus === "TRADE_FINISHED") && familyId) {
-    await activateProPlan(familyId);
+  (await request.formData()).forEach((value, key) => {
+    if (typeof value === "string") params[key] = value;
+  });
+  if (!verifyAlipayCallback(params, getAlipayConfig().publicKey)) return new Response("fail");
+
+  try {
+    const orderRef = params.out_trade_no ?? "";
+    if (params.trade_status === "TRADE_SUCCESS" || params.trade_status === "TRADE_FINISHED") {
+      const result = await settleOrder({
+        orderRef,
+        provider: "alipay",
+        amount: Math.round(Number(params.total_amount) * 100),
+        providerRef: params.trade_no,
+      });
+      return new Response(result === "paid" || result === "already_paid" ? "success" : "fail");
+    }
+    if (params.trade_status === "TRADE_CLOSED") await failOrder(orderRef, "alipay");
+    return new Response("success");
+  } catch (error) {
+    console.error("Alipay notify failed:", error);
+    return new Response("fail");
   }
-  return new Response(ok ? "success" : "fail", { status: 200 });
 }

@@ -1,59 +1,35 @@
 import { NextRequest } from "next/server";
-import { verifyAuth } from "@/utils/api/auth";
-import { tenantScope } from "@/utils/api/permissions";
-import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { authorizeCheckout } from "@/lib/payment/checkout";
+import { createOrder } from "@/lib/payment/orders";
 import { buildVnpayPaymentUrl, getVnpayConfig, isVnpayConfigured } from "@/lib/payment/vnpay";
-
-const PRO_PRICE_VND = Number(process.env.PRO_PRICE_VND || 199000);
+import { PRO_PRICE_VND } from "@/lib/plan/limits";
 
 export async function POST(request: NextRequest) {
   const cors = getCorsHeaders(request, "POST, OPTIONS");
-  const auth = await verifyAuth(request);
-  if (!auth.valid) {
-    return Response.json({ error: "Unauthorized" }, { status: 401, headers: cors });
-  }
-
   try {
-    const body = await request.json();
-    const familyId = (body?.family_id as string) || undefined;
-    if (!familyId) {
-      return Response.json({ error: "family_id is required" }, { status: 400, headers: cors });
-    }
-    // User must be a member of the family.
-    const db = getDb(tenantScope(auth));
-    const { data: membership } = await db
-      .from("family_members")
-      .select("family_id, role")
-      .eq("user_id", auth.userId)
-      .eq("family_id", familyId)
-      .maybeSingle();
-    if (!membership) {
-      return Response.json({ error: "Forbidden" }, { status: 403, headers: cors });
-    }
-
-    const cfg = getVnpayConfig();
-    if (!isVnpayConfigured(cfg)) {
+    const payer = await authorizeCheckout(request);
+    if (payer instanceof Response) return payer;
+    if (!isVnpayConfigured(getVnpayConfig())) {
       return Response.json(
         { error: "VNPay chưa được cấu hình. Vui lòng liên hệ quản trị viên.", code: "VNPAY_NOT_CONFIGURED" },
         { status: 503, headers: cors },
       );
     }
 
-    // Order reference: familyId:plan:ts — the return/IPN handler parses it.
-    const orderRef = familyId + ":pro:" + Date.now();
+    const orderRef = await createOrder({ ...payer, provider: "vnpay", amount: PRO_PRICE_VND, currency: "VND" });
     const { url } = buildVnpayPaymentUrl({
       amountVnd: PRO_PRICE_VND,
-      orderInfo: "Nang cap goi Pro cho gia pha (ma ho: " + familyId.slice(0, 8) + ")",
+      orderInfo: `Nang cap goi Pro cho gia pha ${orderRef}`,
       orderRef,
-      locale: "vn",
+      ipAddress: request.headers.get("x-forwarded-for")?.split(",")[0].trim(),
     });
-
     return Response.json(
-      { paymentUrl: url, orderRef, amountVnd: PRO_PRICE_VND, familyId },
-      { status: 200, headers: cors },
+      { paymentUrl: url, orderRef, amountVnd: PRO_PRICE_VND, familyId: payer.familyId },
+      { headers: cors },
     );
-  } catch {
+  } catch (error) {
+    console.error("VNPay checkout failed:", error);
     return Response.json({ error: "Internal server error" }, { status: 500, headers: cors });
   }
 }

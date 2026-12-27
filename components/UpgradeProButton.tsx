@@ -5,9 +5,9 @@ import { useState } from "react";
 import { getAccessToken } from "@/utils/auth/jwt";
 import { customFetch } from "@/utils/api/fetch";
 import { CircleNotch } from "@phosphor-icons/react";
+import { PRO_PRICE_VND } from "@/lib/plan/limits";
 import { CheckCircle, CreditCard } from "@phosphor-icons/react";
 
-const PRO_PRICE_VND = 199000;
 
 interface FamilyOption {
   id: string;
@@ -18,6 +18,8 @@ interface FamilyOption {
 interface UpgradeProButtonProps {
   /** Optional: fixed family to upgrade. When omitted, the user picks from their families. */
   familyId?: string;
+  /** The family is on Pro already: the payment adds a year. */
+  renew?: boolean;
   /** Compact variant for in-dashboard CTAs. */
   compact?: boolean;
   className?: string;
@@ -30,6 +32,7 @@ interface UpgradeProButtonProps {
  */
 export default function UpgradeProButton({
   familyId,
+  renew = false,
   compact = false,
   className = "",
 }: UpgradeProButtonProps) {
@@ -112,7 +115,7 @@ export default function UpgradeProButton({
     <div className="inline-flex flex-col items-stretch gap-2">
       <button type="button" disabled={busy} onClick={handleClick} className={base + (busy ? " opacity-60" : "")}>
         {busy ? <CircleNotch className="size-4 animate-spin" /> : <CreditCard weight="duotone" className="size-4" />}
-        {busy ? t("creating") : t("button", { price: PRO_PRICE_VND.toLocaleString("vi-VN") })}
+        {busy ? t("creating") : t(renew ? "renew" : "button", { price: PRO_PRICE_VND.toLocaleString("vi-VN") })}
       </button>
       {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
       {notConfigured && (

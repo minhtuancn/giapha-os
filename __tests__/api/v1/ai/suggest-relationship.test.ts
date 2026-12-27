@@ -192,4 +192,13 @@ describe("POST /api/v1/ai/suggest-relationship", () => {
     expect(userMsg!.content).toContain("Nguyễn B");
     expect(userMsg!.content).toContain("Anh");
   });
+
+  it("passes the model and the base URL to the AI client in that order", async () => {
+    await POST(makeRequest("POST", "http://localhost:3000/api/v1/ai/suggest-relationship", {
+      personAId: "pa", personBId: "pb",
+    }) as any);
+    expect(mockCallAI.mock.calls[0].slice(0, 3)).toEqual([
+      "sk-test", "https://api.openai.com/v1", "gpt-4o-mini",
+    ]);
+  });
 });

@@ -23,6 +23,7 @@ const DIRECT_TABLES: Record<string, string> = {
   api_keys: "apiKey",
   notification_settings: "notificationSettings",
   notification_log: "notificationLog",
+  payment_orders: "paymentOrder",
 };
 
 /** Tables owned through a parent: any listed relation in the family grants access. */

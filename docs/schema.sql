@@ -548,6 +548,24 @@ CREATE TABLE "subscriptions" (
 );
 
 -- CreateTable
+CREATE TABLE "payment_orders" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "order_ref" TEXT NOT NULL,
+    "family_id" UUID,
+    "provider" TEXT NOT NULL,
+    "plan" TEXT NOT NULL DEFAULT 'pro',
+    "amount" INTEGER NOT NULL,
+    "currency" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "provider_ref" TEXT,
+    "created_by" UUID,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "paid_at" TIMESTAMPTZ,
+
+    CONSTRAINT "payment_orders_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "auth_users" (
     "id" UUID NOT NULL,
     "email" TEXT NOT NULL,
@@ -1179,6 +1197,12 @@ CREATE INDEX "announcements_is_pinned_created_at_idx" ON "announcements"("is_pin
 CREATE UNIQUE INDEX "subscriptions_family_id_key" ON "subscriptions"("family_id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "payment_orders_order_ref_key" ON "payment_orders"("order_ref");
+
+-- CreateIndex
+CREATE INDEX "payment_orders_family_id_created_at_idx" ON "payment_orders"("family_id", "created_at");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "auth_users_email_key" ON "auth_users"("email");
 
 -- CreateIndex
@@ -1549,6 +1573,9 @@ ALTER TABLE "reminder_logs" ADD CONSTRAINT "reminder_logs_branch_bot_id_fkey" FO
 
 -- AddForeignKey
 ALTER TABLE "subscriptions" ADD CONSTRAINT "subscriptions_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "payment_orders" ADD CONSTRAINT "payment_orders_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "auth_sessions" ADD CONSTRAINT "auth_sessions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth_users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

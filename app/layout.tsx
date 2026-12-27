@@ -49,7 +49,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
         <head>
-          <meta name="theme-color" content="#d97706" />
+          <meta name="theme-color" content="#0d9488" />
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}`,
@@ -57,7 +57,7 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js');})}`,
+            __html: `if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js');})}window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installPrompt=e;window.dispatchEvent(new Event('installpromptchange'))});`,
           }}
         />
       </head>

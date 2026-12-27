@@ -1,26 +1,24 @@
 import { NextRequest } from "next/server";
-import { getVnpayConfig, verifyVnpayCallback } from "@/lib/payment/vnpay";
-import { activateProPlan } from "@/lib/payment/activate-plan";
+import { confirmVnpay, type VnpayOutcome } from "@/lib/payment/vnpay-confirm";
 
-/**
- * VNPay IPN — server-to-server payment confirmation. Must ALWAYS reply
- * with the RspCode=00|01 and Message in the VNPay format, otherwise the
- * gateway retries.
- */
+// The codes VNPay expects. It repeats the call until it gets 00 or 02.
+const REPLIES: Record<VnpayOutcome, [code: string, message: string]> = {
+  paid: ["00", "Confirm Success"],
+  failed: ["00", "Confirm Success"],
+  already_paid: ["02", "Order already confirmed"],
+  not_found: ["01", "Order not found"],
+  wrong_amount: ["04", "Invalid amount"],
+  bad_signature: ["97", "Invalid signature"],
+};
+
+/** VNPay IPN: the server-to-server confirmation. Always answers with status 200. */
 export async function GET(request: NextRequest) {
-  const params = Object.fromEntries(request.nextUrl.searchParams.entries());
-  const cfg = getVnpayConfig();
-  const ok = verifyVnpayCallback(params, cfg.hashSecret);
-  const rspCode = params.vnp_ResponseCode || "";
-  const orderRef = params.vnp_TxnRef || "";
-  const [familyId] = orderRef.split(":");
-
-  if (ok && rspCode === "00" && familyId) {
-    const result = await activateProPlan(familyId);
-    return Response.json(
-      { RspCode: result.ok ? "00" : "99", Message: result.ok ? "Confirm Success" : "Unknown error" },
-      { status: 200 },
-    );
+  let reply: [string, string];
+  try {
+    reply = REPLIES[await confirmVnpay(Object.fromEntries(request.nextUrl.searchParams))];
+  } catch (error) {
+    console.error("VNPay IPN failed:", error);
+    reply = ["99", "Unknown error"];
   }
-  return Response.json({ RspCode: "97", Message: "Invalid signature" }, { status: 200 });
+  return Response.json({ RspCode: reply[0], Message: reply[1] });
 }

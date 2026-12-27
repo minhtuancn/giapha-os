@@ -81,4 +81,9 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 ## Sau đó
 
-Ứng dụng di động, thanh toán gói Pro, AI viết tiểu sử. Chỉ bắt đầu khi xong giai đoạn 3.
+Chỉ bắt đầu khi xong giai đoạn 3.
+
+- [x] AI viết nháp tiểu sử (còn thử với khóa AI thật)
+- [x] Ứng dụng di động: cài bản web lên màn hình chính (Android, iPhone), có trang ngoại tuyến
+- [ ] Đưa lên App Store và Google Play: cần tài khoản nhà phát triển; `apps/mobile` hiện chỉ là mẫu thử với dữ liệu giả
+- [x] Thanh toán gói Pro qua VNPay: mã đã xong; còn cần tài khoản merchant VNPay và thử trên sandbox

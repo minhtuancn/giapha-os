@@ -17,6 +17,7 @@ export async function GET() {
   const { data: subscription, error } = await db
     .from("subscriptions")
     .select("*")
+    .is("family_id", null)
     .eq("is_active", true)
     .maybeSingle();
 
@@ -40,8 +41,8 @@ export async function POST(req: Request) {
 
   const db = getDb();
 
-  // Deactivate current subscription first
-  await db.from("subscriptions").update({ is_active: false }).eq("is_active", true).execute();
+  // Replaces the deployment's own subscription; the families' plans stay.
+  await db.from("subscriptions").update({ is_active: false }).eq("family_id", null).eq("is_active", true).execute();
 
   const planLimits: Record<string, number> = {
     free: 0,
@@ -83,6 +84,7 @@ export async function PUT() {
   const { error } = await db
     .from("subscriptions")
     .update({ ai_requests_used: 0 })
+    .eq("family_id", null)
     .eq("is_active", true)
     .execute();
 

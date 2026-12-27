@@ -1,3 +1,4 @@
+import { createHmac } from "crypto";
 import {
   vnpaySecureHash,
   buildVnpayPaymentUrl,
@@ -68,6 +69,26 @@ describe("VNPay library", () => {
       SECRET,
     );
     expect(tampered).toBe(false);
+  });
+
+  it("signs the encoded values, as VNPay does", () => {
+    const { url, secureHash } = buildVnpayPaymentUrl({ amountVnd: 1000, orderInfo: "Nang cap goi", orderRef: "r1" });
+    const query = url.split("?")[1].split("&").filter((pair) => !pair.startsWith("vnp_SecureHash=")).sort().join("&");
+    expect(query).toContain("vnp_OrderInfo=Nang+cap+goi");
+    expect(secureHash).toBe(createHmac("sha512", SECRET).update(query).digest("hex"));
+  });
+
+  it("gives the time in Vietnam and a quarter of an hour to pay", () => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-12-31T18:30:00Z"));
+    const { params } = buildVnpayPaymentUrl({ amountVnd: 1000, orderInfo: "x", orderRef: "r1" });
+    jest.useRealTimers();
+    expect(params.vnp_CreateDate).toBe("20270101013000");
+    expect(params.vnp_ExpireDate).toBe("20270101014500");
+  });
+
+  it("accepts no signature made with an empty secret", () => {
+    const params = { vnp_TxnRef: "r1", vnp_ResponseCode: "00" };
+    expect(verifyVnpayCallback({ ...params, vnp_SecureHash: vnpaySecureHash(params, "") }, "")).toBe(false);
   });
 
   it("reports config readiness", () => {

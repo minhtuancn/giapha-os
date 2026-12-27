@@ -811,6 +811,28 @@ model Subscription {
   @@map("subscriptions")
 }
 
+/// One attempt to pay for a plan. A gateway's confirmation settles it once.
+model PaymentOrder {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_ref    String    @unique
+  family_id    String?   @db.Uuid
+  provider     String // vnpay, alipay, wechat
+  plan         String    @default("pro")
+  amount       Int // whole units of VND, fen of CNY
+  currency     String
+  status       String    @default("pending") // pending, paid, failed
+  provider_ref String?
+  created_by   String?   @db.Uuid
+  created_at   DateTime  @default(now()) @db.Timestamptz
+  paid_at      DateTime? @db.Timestamptz
+
+  // Kept without its family when the family is deleted: it records money received.
+  family Family? @relation(fields: [family_id], references: [id], onDelete: SetNull)
+
+  @@index([family_id, created_at])
+  @@map("payment_orders")
+}
+
 // ============================================================================
 // Local Auth (used when AUTH_PROVIDER=local)
 // ============================================================================
@@ -1095,6 +1117,7 @@ model Family {
   family_news    FamilyNews[]   @relation("family_news")
   cemeteries     Cemetery[]     @relation("family_cemeteries")
   subscription  Subscription?
+  payment_orders PaymentOrder[]
   notification_settings NotificationSettings?
   notification_log      NotificationLog[]
 

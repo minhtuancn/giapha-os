@@ -63,8 +63,8 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
 
   return (
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
-      <div className="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
-        <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
+      <div className="px-5 py-4 border-b border-stone-100 flex items-center gap-3 dark:border-stone-700">
+        <div className="p-2 bg-teal-50 rounded-xl text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
           <Envelope weight="duotone" className="size-4" />
         </div>
         <div>
@@ -78,7 +78,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
       <div className="p-5 space-y-4">
         {/* API Key */}
         <div>
-          <label className="block text-xs font-semibold text-stone-600 mb-1.5 flex items-center gap-1.5">
+          <label className="block text-xs font-semibold text-stone-600 mb-1.5 flex items-center gap-1.5 dark:text-stone-300">
             <LockKey weight="duotone" className="size-3.5" />
             {t("resend.apiKey")}
           </label>
@@ -88,19 +88,19 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
               placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxxxx"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 pr-20"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 text-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 pr-20 dark:bg-stone-800/60"
             />
             <button
               type="button"
               onClick={() => setShowKey((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
             >
               {t(showKey ? "resend.hideKey" : "resend.showKey")}
             </button>
           </div>
           <p className="text-xs text-stone-400 mt-1">
             {t("resend.getKeyAt")} {" "}
-            <a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-amber-600 hover:underline">
+            <a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-amber-600 hover:underline dark:text-amber-400">
               resend.com/api-keys
             </a>
             {t("resend.freeTier")}
@@ -109,7 +109,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
 
         {/* Notification email */}
         <div>
-          <label className="block text-xs font-semibold text-stone-600 mb-1.5 flex items-center gap-1.5">
+          <label className="block text-xs font-semibold text-stone-600 mb-1.5 flex items-center gap-1.5 dark:text-stone-300">
             <Envelope weight="duotone" className="size-3.5" />
             {t("resend.notificationEmail")}
           </label>
@@ -118,7 +118,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
             placeholder="admin@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
+            className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 text-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 dark:bg-stone-800/60"
           />
           <p className="text-xs text-stone-400 mt-1">
             {t("resend.notificationEmailHelp")}
@@ -129,8 +129,8 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
         {message && (
           <div className={`flex items-center gap-2 p-3 rounded-xl text-sm ${
             message.type === "success"
-              ? "bg-green-50 text-green-700 border border-green-100"
-              : "bg-red-50 text-red-700 border border-red-100"
+              ? "bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
+              : "bg-rose-50 text-rose-700 border border-rose-100 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800"
           }`}>
             {message.type === "success" ? <Check className="size-4 shrink-0" /> : <X className="size-4 shrink-0" />}
             {message.text}
@@ -142,7 +142,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors"
           >
             {saving ? <CircleNotch className="size-4 animate-spin" /> : <Check className="size-4" />}
             {t("resend.saveSettings")}
@@ -150,7 +150,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
           <button
             onClick={handleTest}
             disabled={testing || !apiKey || !email}
-            className="flex items-center gap-2 px-4 py-2 border border-stone-200 dark:border-stone-700 hover:border-stone-300 disabled:opacity-40 text-stone-700 dark:text-stone-200 rounded-xl text-sm font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 border border-stone-200 dark:border-stone-700 hover:border-stone-300 disabled:opacity-40 text-stone-700 dark:text-stone-200 rounded-xl text-sm font-medium transition-colors dark:hover:border-stone-600"
           >
             {testing ? <CircleNotch className="size-4 animate-spin" /> : <PaperPlane weight="duotone" className="size-4" />}
             {t("resend.sendTest")}

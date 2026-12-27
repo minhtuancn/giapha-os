@@ -51,7 +51,7 @@ export default function FamilyPlanActions({ familyId, plan }: Props) {
               ? p === "pro"
                 ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
                 : "bg-stone-200 text-stone-600 dark:bg-stone-700 dark:text-stone-300"
-              : "text-stone-400 hover:text-stone-600 hover:bg-stone-100 dark:hover:bg-stone-700"
+              : "text-stone-400 hover:text-stone-600 hover:bg-stone-100 dark:hover:bg-stone-700 dark:hover:text-stone-300"
           }`}
         >
           {saving === p ? (

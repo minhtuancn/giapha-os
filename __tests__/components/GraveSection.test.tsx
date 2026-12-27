@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import GraveSection from "@/components/GraveSection";
+import GraveSection from "@/components/graves/GraveSection";
 
 const upsertGraveRecord = jest.fn();
 
@@ -18,7 +18,7 @@ jest.mock("@/app/dashboard/members/[id]/grave/actions", () => ({
   deleteGraveEvent: jest.fn(),
 }));
 
-jest.mock("@/components/GraveOcrDialog", () => ({
+jest.mock("@/components/graves/GraveOcrDialog", () => ({
   __esModule: true,
   default: ({ onApply }: { onApply: (draft: { fullName?: string; cemetery?: string; section?: string; plot?: string }) => void }) => (
     <button type="button" onClick={() => onApply({ fullName: "Nguyễn Văn An", cemetery: "Nghĩa trang", section: "Khu A", plot: "Lô 1" })}>

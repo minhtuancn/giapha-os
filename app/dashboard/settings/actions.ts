@@ -1,5 +1,6 @@
 "use server";
 
+import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 import { getPublicShare, savePublicProfile } from "@/lib/family/public-share";
 import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
@@ -141,9 +142,9 @@ export async function getNotificationSettings(): Promise<NotificationSettingsDat
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_RECIPIENTS = 50;
 
-function assertRecipients(recipients: string[]): void {
-  if (recipients.length > MAX_RECIPIENTS) throw new Error(`Tối đa ${MAX_RECIPIENTS} email nhận thông báo`);
-  if (!recipients.every((email) => EMAIL_REGEX.test(email))) throw new Error("Có địa chỉ email không hợp lệ");
+async function assertRecipients(recipients: string[]): Promise<void> {
+  if (recipients.length > MAX_RECIPIENTS) throw new Error(await actionError("tooManyRecipients", { max: MAX_RECIPIENTS }));
+  if (!recipients.every((email) => EMAIL_REGEX.test(email))) throw new Error(await actionError("invalidEmails"));
 }
 
 export async function saveNotificationSettings(
@@ -153,7 +154,7 @@ export async function saveNotificationSettings(
   thanhMinhEnabled: boolean = false,
 ): Promise<void> {
   const familyId = await requireFamilyAdmin();
-  assertRecipients(emailRecipients);
+  await assertRecipients(emailRecipients);
 
   const { error } = await getDb(familyId)
     .from("notification_settings")
@@ -176,7 +177,7 @@ export async function saveNotificationSettings(
 /** Sends a test message to the saved recipients only, so it cannot be used to mail strangers. */
 export async function sendTestNotificationEmail(): Promise<string[]> {
   const { email_recipients: recipients } = await getNotificationSettings();
-  if (recipients.length === 0) throw new Error("Hãy lưu danh sách email nhận trước khi gửi thử");
+  if (recipients.length === 0) throw new Error(await actionError("saveRecipientsFirst"));
 
   const result = await sendAppEmail({
     to: recipients,

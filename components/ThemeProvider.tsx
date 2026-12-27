@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
 
@@ -18,50 +18,43 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 
-export default function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
+function readTheme(): Theme {
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem("theme");
+  } catch {
+    // Storage unavailable: follow the system.
+  }
+  if (stored === "dark" || stored === "light") return stored;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
-  useEffect(() => {
-    const stored = localStorage.getItem("theme") as Theme | null;
-    const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-    const initial = stored ?? preferred;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme(initial);
-    document.documentElement.classList.toggle("dark", initial === "dark");
-  }, []);
-
-  // Sync theme state on external changes (e.g. from System Settings page)
-  useEffect(() => {
-    const syncFromStorage = () => {
-      const stored = localStorage.getItem("theme") as Theme | null;
-      const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-      const current = stored ?? preferred;
-    setTheme(current);
-      document.documentElement.classList.toggle("dark", current === "dark");
-    };
-
-    window.addEventListener("themechange", syncFromStorage);
-    window.addEventListener("storage", (e) => {
-      if (e.key === "theme") syncFromStorage();
-    });
-    return () => {
-      window.removeEventListener("themechange", syncFromStorage);
-      window.removeEventListener("storage", syncFromStorage);
-    };
-  }, []);
-
-  const toggle = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      localStorage.setItem("theme", next);
-      document.documentElement.classList.toggle("dark", next === "dark");
-      return next;
-    });
+// "themechange" comes from this tab (toggle, system settings), "storage" from others.
+function subscribe(onChange: () => void) {
+  window.addEventListener("themechange", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("themechange", onChange);
+    window.removeEventListener("storage", onChange);
   };
+}
+
+function toggle() {
+  try {
+    localStorage.setItem("theme", readTheme() === "dark" ? "light" : "dark");
+  } catch {
+    // Storage unavailable: the theme cannot be kept.
+  }
+  window.dispatchEvent(new Event("themechange"));
+}
+
+export default function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const theme = useSyncExternalStore<Theme>(subscribe, readTheme, () => "light");
+
+  // Reads the theme itself: while hydrating, `theme` is still the server's guess.
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", readTheme() === "dark");
+  }, [theme]);
 
   return (
     <ThemeContext.Provider value={{ theme, toggle }}>

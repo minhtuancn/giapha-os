@@ -1,8 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
-import { personResponseSchema } from '../../validation/persons';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { personResponseSchema } from '../../validation/persons.js';
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 const paramsSchema = z.object({
   id: z.string(),
@@ -19,7 +19,7 @@ export async function getPerson(
     }
 
     const { id } = paramsSchema.parse(request.params);
-    if (!z.string().uuid().safeParse(id).success) {
+    if (!z.string().guid().safeParse(id).success) {
       throw new ApiError('NOT_FOUND', 404, 'Person not found');
     }
 

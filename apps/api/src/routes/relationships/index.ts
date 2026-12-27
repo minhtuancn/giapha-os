@@ -1,4 +1,4 @@
-export { listRelationships } from './list';
-export { createRelationship } from './create';
-export { updateRelationship } from './update';
-export { deleteRelationship } from './delete';
+export { listRelationships } from './list.js';
+export { createRelationship } from './create.js';
+export { updateRelationship } from './update.js';
+export { deleteRelationship } from './delete.js';

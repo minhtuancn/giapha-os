@@ -1,9 +1,9 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import { createHash } from "node:crypto";
-import { ApiError, ErrorCodes } from "../../errors";
-import { resetPasswordSchema } from "../../utils/validation";
-import { prisma } from "../../lib/prisma";
-import { hashPassword } from "../../utils/local-auth";
+import { ApiError, ErrorCodes } from "../../errors.js";
+import { resetPasswordSchema } from "../../utils/validation.js";
+import { prisma } from "../../lib/prisma.js";
+import { hashPassword } from "../../utils/local-auth.js";
 
 export async function resetPassword(request: FastifyRequest, reply: FastifyReply) {
   const { token, password } = resetPasswordSchema.parse(request.body);

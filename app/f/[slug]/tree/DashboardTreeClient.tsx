@@ -1,5 +1,6 @@
 "use client";
 
+import type { ViewMode } from "@/components/ViewToggle";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GitMerge } from "@phosphor-icons/react";
@@ -21,7 +22,7 @@ interface Props {
   branches?: Branch[];
   defaultRootId: string | null;
   canEdit: boolean;
-  view: "list" | "tree" | "mindmap" | "bubble";
+  view: ViewMode;
   urlRootId?: string | null;
   urlAvatar?: string | null;
   urlMemberModalId?: string | null;
@@ -41,6 +42,7 @@ export default function DashboardTreeClient({
   urlAvatar,
   urlMemberModalId,
 }: Props) {
+  const t = useTranslations("treeIndex");
   // Keep the client-side family scope in sync so apiClient calls from this
   // page (add member, add relationship, branch ops) are scoped to this
   // family. current_family_id must be the family UUID (x-family-id header),
@@ -67,12 +69,12 @@ export default function DashboardTreeClient({
           <div className="mb-6">
             <Link
               href={`/f/${slug}/dashboard`}
-              className="text-sm text-stone-500 hover:text-amber-600 transition-colors flex items-center gap-1"
+              className="text-sm text-stone-500 hover:text-teal-600 transition-colors flex items-center gap-1 dark:text-stone-400 dark:hover:text-teal-400"
             >
               ← {familyName}
             </Link>
             <h1 className="text-2xl font-serif font-bold text-stone-800 dark:text-stone-100 mt-2">
-              Cây gia phả
+              {t("title")}
             </h1>
           </div>
           {/* View switcher + kinship lookup — previously missing on this page */}
@@ -80,7 +82,7 @@ export default function DashboardTreeClient({
             <ViewToggle />
             <button
               onClick={() => setKinshipOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm font-medium text-stone-600 dark:text-stone-300 bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 hover:text-teal-700 hover:border-teal-300 shadow-sm backdrop-blur-md transition-all"
+              className="flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm font-medium text-stone-600 dark:text-stone-300 bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 hover:text-teal-700 hover:border-teal-300 shadow-sm backdrop-blur-md transition-all dark:hover:text-teal-300 dark:hover:border-teal-800"
               title={tWorkflow("kinshipLookupHint")}
             >
               <GitMerge weight="duotone" className="size-4" />

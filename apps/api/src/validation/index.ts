@@ -1,11 +1,11 @@
 // Persons
-export * from './persons';
+export * from './persons.js';
 
 // Relationships
-export * from './relationships';
+export * from './relationships.js';
 
 // Branches
-export * from './branches';
+export * from './branches.js';
 
 // Settings & Stats
-export * from './settings';
+export * from './settings.js';

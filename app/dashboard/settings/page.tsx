@@ -77,7 +77,7 @@ export default async function SettingsPage() {
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       <div className="flex items-center gap-3">
-        <div className="p-2 bg-amber-100 rounded-xl text-amber-700">
+        <div className="p-2 bg-amber-100 rounded-xl text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
           <Gear weight="duotone" className="size-5" />
         </div>
         <div>
@@ -141,9 +141,9 @@ export default async function SettingsPage() {
       {/* Branch / Chi Management quick link */}
       <Link
         href="/dashboard/settings/branches"
-        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-amber-300 hover:shadow-md transition-all group"
+        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group dark:hover:border-teal-800"
       >
-        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 group-hover:bg-amber-100 transition-colors">
+        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 group-hover:bg-teal-100 transition-colors dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-300 dark:group-hover:bg-teal-900/40">
           <GitBranch weight="duotone" className="size-5" />
         </div>
         <div>
@@ -152,15 +152,15 @@ export default async function SettingsPage() {
             {t("settingsPage.branchManagementDescription")}
           </p>
         </div>
-        <span className="ml-auto text-stone-300 group-hover:text-amber-500 transition-colors">→</span>
+        <span className="ml-auto text-stone-300 group-hover:text-teal-500 transition-colors">→</span>
       </Link>
 
       {/* Invitation Links quick link */}
       <Link
         href="/dashboard/settings/invitations"
-        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-emerald-300 hover:shadow-md transition-all group"
+        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-emerald-300 hover:shadow-md transition-all group dark:hover:border-emerald-800"
       >
-        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 group-hover:bg-emerald-100 transition-colors">
+        <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 group-hover:bg-emerald-100 transition-colors dark:bg-emerald-900/30 dark:border-emerald-800 dark:text-emerald-300 dark:group-hover:bg-emerald-900/40">
           <LinkIcon weight="duotone" className="size-5" />
         </div>
         <div>
@@ -177,9 +177,9 @@ export default async function SettingsPage() {
       {/* Linked Accounts quick link */}
       <Link
         href="/dashboard/settings/accounts"
-        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group"
+        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group dark:hover:border-teal-800"
       >
-        <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 group-hover:bg-teal-100 transition-colors">
+        <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 group-hover:bg-teal-100 transition-colors dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-300 dark:group-hover:bg-teal-900/40">
           <LinkIcon weight="duotone" className="size-5" />
         </div>
         <div>

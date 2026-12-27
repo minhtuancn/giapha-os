@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {CircleDashed, List, TreeStructure, Graph} from "@phosphor-icons/react"
+import { CircleDashed, CubeTransparent, List, TreeStructure, Graph } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useDashboard } from "./DashboardContext";
 
-export type ViewMode = "list" | "tree" | "mindmap" | "bubble";
+export type ViewMode = "list" | "tree" | "mindmap" | "bubble" | "3d";
 
 export default function ViewToggle() {
   const { view: currentView, setView } = useDashboard();
@@ -32,6 +32,11 @@ export default function ViewToggle() {
       label: t("bubble"),
       icon: <CircleDashed weight="duotone" className="size-6 sm:size-4" />,
     },
+    {
+      id: "3d",
+      label: t("tree3d"),
+      icon: <CubeTransparent weight="duotone" className="size-6 sm:size-4" />,
+    },
   ] as const;
 
   return (
@@ -44,10 +49,10 @@ export default function ViewToggle() {
             aria-label={tab.label}
             aria-pressed={isActive}
             onClick={() => setView(tab.id as ViewMode)}
-            className={`relative min-h-11 min-w-11 px-4 sm:px-6 py-1.5 sm:py-2.5 text-sm font-semibold rounded-full transition-colors duration-300 ease-in-out z-10 flex items-center gap-2 ${
+            className={`relative min-h-11 min-w-11 px-3 sm:px-4 lg:px-6 py-1.5 sm:py-2.5 text-sm font-semibold rounded-full transition-colors duration-300 ease-in-out z-10 flex items-center gap-2 ${
               isActive
                 ? "text-stone-900 dark:text-stone-100"
-                : "text-stone-500 dark:text-stone-400 hover:text-stone-800"
+                : "text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-100"
             }`}
           >
             {isActive && (
@@ -58,11 +63,11 @@ export default function ViewToggle() {
               />
             )}
             <span
-              className={`transition-colors duration-300 ${isActive ? "text-amber-700" : "text-stone-400"}`}
+              className={`transition-colors duration-300 ${isActive ? "text-teal-700 dark:text-teal-300" : "text-stone-400"}`}
             >
               {tab.icon}
             </span>
-            <span className="hidden sm:block tracking-wide">{tab.label}</span>
+            <span className="hidden md:block tracking-wide">{tab.label}</span>
           </button>
         );
       })}

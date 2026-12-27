@@ -25,6 +25,7 @@ services:
       NODE_OPTIONS: ${NODE_OPTIONS:---max-old-space-size=1024}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://giapha.go7s.net}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      TRUSTED_PRIVATE_HOSTS: ${TRUSTED_PRIVATE_HOSTS:-}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
@@ -32,6 +33,7 @@ services:
       SITE_NAME: ${SITE_NAME:-Gia Phả OS}
       STORAGE_PROVIDER: ${STORAGE_PROVIDER:-minio}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      API_READS_PER_MINUTE: ${API_READS_PER_MINUTE:-600}
       ZALO_APP_ID: ${ZALO_APP_ID:-}
       ZALO_OA_SECRET: ${ZALO_OA_SECRET:-}
     expose:
@@ -106,7 +108,7 @@ services:
     depends_on:
       minio:
         condition: service_healthy
-    entrypoint: sh -c "mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-giapha_minio} ${MINIO_SECRET_KEY} && mc mb --ignore-existing local/avatars && mc mb --ignore-existing local/photos && mc mb --ignore-existing local/documents && mc mb --ignore-existing local/gallery && mc anonymous set download local/avatars && mc anonymous set download local/photos && mc anonymous set download local/gallery"
+    entrypoint: sh -c "mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-giapha_minio} ${MINIO_SECRET_KEY} && mc mb --ignore-existing local/avatars && mc mb --ignore-existing local/photos && mc mb --ignore-existing local/documents && mc mb --ignore-existing local/gallery && mc mb --ignore-existing local/grave-photos && mc anonymous set download local/avatars && mc anonymous set download local/photos && mc anonymous set download local/gallery && mc anonymous set download local/grave-photos"
     image: ${MINIO_CLIENT_IMAGE:-cgr.dev/chainguard/minio-client@sha256:2124981e4aac77dab9d95032ebeb1d505a0d03e3dbbacb977f445a5a13162de3}
     user: "0:0"
     restart: on-failure

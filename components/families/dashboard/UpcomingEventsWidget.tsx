@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 interface EventItem {
   id: string;
+  personId?: string | null;
   name: string;
   dateStr: string;
   type: 'birthday' | 'death_anniversary' | 'custom_event' | 'grave_maintenance';
@@ -28,13 +29,13 @@ export async function UpcomingEventsWidget({ slug, events }: UpcomingEventsWidge
   const getEventIcon = (type: string) => {
     switch (type) {
       case 'birthday':
-        return <Cake weight="duotone" size={20} className="text-amber-600" />;
+        return <Cake weight="duotone" size={20} className="text-amber-600 dark:text-amber-400" />;
       case 'death_anniversary':
-        return <FlowerTulip weight="duotone" size={20} className="text-purple-600" />;
+        return <FlowerTulip weight="duotone" size={20} className="text-purple-600 dark:text-purple-400" />;
       case 'grave_maintenance':
-        return <FlowerTulip weight="duotone" size={20} className="text-rose-600" />;
+        return <FlowerTulip weight="duotone" size={20} className="text-rose-600 dark:text-rose-400" />;
       default:
-        return <CalendarDots weight="duotone" size={20} className="text-emerald-600" />;
+        return <CalendarDots weight="duotone" size={20} className="text-emerald-600 dark:text-emerald-400" />;
     }
   };
 
@@ -47,7 +48,7 @@ export async function UpcomingEventsWidget({ slug, events }: UpcomingEventsWidge
           </h3>
           <Link
             href={`/f/${slug}/events`}
-            className="text-xs text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-1 font-medium hover:translate-x-0.5 transition-transform duration-200"
+            className="text-xs text-teal-700 hover:text-teal-800 dark:text-teal-300 flex items-center gap-1 font-medium hover:translate-x-0.5 transition-transform duration-200 dark:hover:text-teal-300"
           >
             {t('viewAll')} <ArrowRight weight="bold" size={12} />
           </Link>
@@ -60,9 +61,10 @@ export async function UpcomingEventsWidget({ slug, events }: UpcomingEventsWidge
         ) : (
           <div className="space-y-3">
             {events.map((ev, idx) => (
-              <div
+              <Link
                 key={ev.id}
-                className={`fade-in stagger-${idx + 1} flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-100 dark:border-stone-700/50 hover:border-amber-300 dark:hover:border-amber-600 hover:shadow-sm transition-all duration-200`}
+                href={ev.personId ? `/dashboard/members/${ev.personId}` : `/f/${slug}/events`}
+                className={`fade-in stagger-${idx + 1} flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-100 dark:border-stone-700/50 hover:border-teal-300 dark:hover:border-teal-600 hover:shadow-sm transition-all duration-200`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="p-2 bg-white dark:bg-stone-700 rounded-lg shadow-2xs shrink-0 group-hover:scale-110 transition-transform">
@@ -80,7 +82,7 @@ export async function UpcomingEventsWidget({ slug, events }: UpcomingEventsWidge
                 <div className="shrink-0 ml-2">
                   {getEventBadge(ev.daysUntil)}
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

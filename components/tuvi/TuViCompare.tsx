@@ -53,13 +53,13 @@ export default function TuViCompare({ members }: { members: Member[] }) {
             ))}
           </select>
         ))}
-        <button onClick={compare} disabled={loading || !id1 || !id2} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50">
+        <button onClick={compare} disabled={loading || !id1 || !id2} className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm disabled:opacity-50">
           {loading ? t('comparing') : t('compare')}
         </button>
       </div>
-      {failed && <p role="alert" className="text-sm text-rose-600">{t('compareFailed')}</p>}
+      {failed && <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">{t('compareFailed')}</p>}
       {result && (
-        <div className="bg-gray-50 rounded-lg p-4 text-sm space-y-2 dark:bg-stone-800">
+        <div className="bg-stone-50 rounded-lg p-4 text-sm space-y-2 dark:bg-stone-800">
           <p><strong>{t('element')}</strong> {(result as any).compatibility?.menh}</p>
           <p><strong>{t('heavenlyStemsEarthlyBranches')}</strong> {(result as any).compatibility?.canChi}</p>
           <p><strong>{t('spouse')}</strong> {(result as any).compatibility?.phuThe}</p>

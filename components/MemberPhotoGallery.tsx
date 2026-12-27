@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useLoad } from "@/hooks/useLoad";
 import { apiClient } from "@/utils/api/client";
 import { Images, X, CaretLeft, CaretRight, Plus, CircleNotch } from "@phosphor-icons/react";
 import Image from "next/image";
@@ -19,6 +21,7 @@ interface MemberPhotoGalleryProps {
 }
 
 export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGalleryProps) {
+  const t = useTranslations("memberDetail.photos");
   const [photos, setPhotos] = useState<PersonPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -34,7 +37,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       );
 
       if (response.error) {
-        setError("Không thể tải ảnh.");
+        setError(t("loadFailed"));
         setLoading(false);
         return;
       }
@@ -48,15 +51,13 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
 
       setPhotos(withUrls);
     } catch {
-      setError("Không thể tải ảnh.");
+      setError(t("loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [personId]);
+  }, [personId, t]);
 
-  useEffect(() => {
-    fetchPhotos();
-  }, [fetchPhotos]);
+  useLoad(fetchPhotos);
 
   // Keyboard navigation for lightbox
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     const MAX_SIZE = 10 * 1024 * 1024; // 10 MB (server-side limit)
     const oversized = Array.from(files).find((f) => f.size > MAX_SIZE);
     if (oversized) {
-      setError(`Ảnh "${oversized.name}" vượt quá 10MB.`);
+      setError(t("tooLarge", { name: oversized.name }));
       return;
     }
 
@@ -96,7 +97,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       );
 
       if (response.error) {
-        setError(`Lỗi tải ảnh "${file.name}": ${response.error.message ?? response.error.error}`);
+        setError(t("uploadFailed", { name: file.name, error: response.error.message ?? response.error.error }));
       }
     }
 
@@ -110,7 +111,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     );
 
     if (response.error) {
-      setError(`Lỗi xóa ảnh: ${response.error.message ?? response.error.error}`);
+      setError(t("deleteFailed", { error: response.error.message ?? response.error.error }));
       return;
     }
 
@@ -124,9 +125,9 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     <div>
       {/* Error toast */}
       {error && (
-        <div className="mb-4 flex items-center justify-between gap-3 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">
+        <div className="mb-4 flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="shrink-0 text-red-400 hover:text-red-600">
+          <button onClick={() => setError(null)} className="shrink-0 text-rose-400 hover:text-rose-600 dark:hover:text-rose-400">
             <X className="size-4" />
           </button>
         </div>
@@ -147,7 +148,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white text-sm font-semibold rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:bg-teal-300 text-white text-sm font-semibold rounded-xl transition-colors"
           >
             {uploading ? (
               <CircleNotch className="size-4 animate-spin" />
@@ -167,19 +168,19 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       ) : photos.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-10 text-stone-400 gap-2">
           <Images weight="duotone" className="size-8 opacity-40" />
-          <p className="text-sm italic">Chưa có ảnh nào.</p>
+          <p className="text-sm italic">{t("empty")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {photos.map((photo, index) => (
             <div
               key={photo.id}
-              className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200/60 dark:border-stone-700/60 shadow-sm bg-stone-100 cursor-pointer"
+              className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200/60 dark:border-stone-700/60 shadow-sm bg-stone-100 cursor-pointer dark:bg-stone-700"
               onClick={() => setLightboxIndex(index)}
             >
               <Image
                 src={photo.publicUrl}
-                alt={photo.caption ?? `Ảnh ${index + 1}`}
+                alt={photo.caption ?? t("photoNumber", { number: index + 1 })}
                 fill
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                 sizes="(max-width: 640px) 50vw, 33vw"
@@ -198,8 +199,8 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
                     e.stopPropagation();
                     handleDelete(photo);
                   }}
-                  className="absolute top-1.5 right-1.5 size-6 flex items-center justify-center bg-black/50 hover:bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
-                  title="Xóa ảnh"
+                  className="absolute top-1.5 right-1.5 size-6 flex items-center justify-center bg-black/50 hover:bg-rose-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all"
+                  title={t("delete")}
                 >
                   <X className="size-3.5" />
                 </button>
@@ -232,7 +233,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
           >
             <Image
               src={photos[lightboxIndex].publicUrl}
-              alt={photos[lightboxIndex].caption ?? `Ảnh ${lightboxIndex + 1}`}
+              alt={photos[lightboxIndex].caption ?? t("photoNumber", { number: lightboxIndex + 1 })}
               width={1200}
               height={900}
               className="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl"

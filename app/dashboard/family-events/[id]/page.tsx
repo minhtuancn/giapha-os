@@ -108,8 +108,8 @@ export default async function FamilyEventDetailPage({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
               event.is_public
-                ? "bg-blue-50 text-blue-700 border-blue-200"
-                : "bg-stone-50 text-stone-500 border-stone-200"
+                ? "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800"
+                : "bg-stone-50 text-stone-500 border-stone-200 dark:bg-stone-800/60 dark:text-stone-400 dark:border-stone-700"
             }`}
           >
             {event.is_public ? t("public") : t("private")}
@@ -139,7 +139,7 @@ export default async function FamilyEventDetailPage({
                 event.organizer_person_id ? (
                   <Link
                     href={`/dashboard/members/${event.organizer_person_id}`}
-                    className="text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1 dark:text-teal-400"
                   >
                     <User weight="duotone" className="w-4 h-4" />
                     {organizerName || t("viewMember")}
@@ -158,7 +158,7 @@ export default async function FamilyEventDetailPage({
                 event.branch_id ? (
                   <Link
                     href={`/dashboard/branches/${event.branch_id}`}
-                    className="text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1 dark:text-teal-400"
                   >
                     <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("viewBranch")}
@@ -195,12 +195,12 @@ export default async function FamilyEventDetailPage({
             />
             <DetailField
               label={t("eventId")}
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{event.id}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{event.id}</code>}
             />
             <DetailField
               label={t("creatorId")}
               value={event.created_by ? (
-                <code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{event.created_by}</code>
+                <code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{event.created_by}</code>
               ) : null}
             />
           </div>

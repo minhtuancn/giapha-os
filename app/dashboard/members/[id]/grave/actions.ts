@@ -3,6 +3,7 @@
 import { getActiveFamilyDb, getFamilyPermissions, getPersonPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser as getAuthUser } from "@/utils/auth/queries";
 import { getStorage } from "@/lib/storage";
+import { storedPath } from "@/lib/storage/stored-file";
 import { revalidatePath } from "next/cache";
 import type { BurialType, GraveStatus, RemainsStatus, GraveEventType } from "@/types";
 
@@ -82,6 +83,7 @@ export async function upsertGraveRecord(personId: string, data: {
 
   if (error) throw new Error(error);
   revalidatePath(`/dashboard/members/${personId}`);
+  revalidatePath("/dashboard/graves", "layout");
 }
 
 export async function deleteGraveRecord(personId: string) {
@@ -95,6 +97,7 @@ export async function deleteGraveRecord(personId: string) {
 
   if (error) throw new Error(error);
   revalidatePath(`/dashboard/members/${personId}`);
+  revalidatePath("/dashboard/graves", "layout");
 }
 
 export async function getGraveRecord(personId: string) {
@@ -166,6 +169,7 @@ export async function deleteGraveEvent(eventId: string, personId: string) {
 
   if (error) throw new Error(error);
   revalidatePath(`/dashboard/members/${personId}`);
+  revalidatePath("/dashboard/graves", "layout");
 }
 
 export async function getGraveEvents(graveId: string) {
@@ -213,7 +217,7 @@ export async function deleteGravePhoto(photoId: string) {
 
   if (photo) {
     const storage = getStorage();
-    await storage.delete("grave-photos", [photo.storage_path]);
+    await storage.delete("grave-photos", [storedPath(storage, photo.storage_path)]);
   }
 
   const { error } = await db
@@ -254,34 +258,4 @@ export async function getDistinctCemeteryNames(): Promise<string[]> {
 
   const names = [...new Set(data?.map((d) => d.cemetery_name).filter(Boolean))] as string[];
   return names;
-}
-
-// ==========================================
-// CEMETERY MAP (all graves with GPS)
-// ==========================================
-
-export async function getAllGravesWithGPS() {
-  const db = await getActiveFamilyDb();
-
-  const { data, error } = await db
-    .from("grave_records")
-    .select(`
-      id,
-      person_id,
-      grave_status,
-      remains_status,
-      cemetery_name,
-      cemetery_address,
-      gps_lat,
-      gps_lng,
-      public_memorial,
-      is_prepared,
-      persons (id, full_name, death_year)
-    `)
-    .not("gps_lat", "is", null)
-    .not("gps_lng", "is", null)
-    .execute();
-
-  if (error) throw new Error(error);
-  return data ?? [];
 }

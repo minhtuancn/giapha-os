@@ -17,12 +17,14 @@ export default function FamilyTree({
   roots,
   branches,
   canEdit,
+  canExport,
 }: {
   personsMap: Map<string, Person>;
   relationships: Relationship[];
   roots: Person[];
   branches?: Branch[];
   canEdit?: boolean;
+  canExport?: boolean;
 }) {
   const t = useTranslations("tree");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -30,7 +32,6 @@ export default function FamilyTree({
   const [hideDau, setHideDau] = useState(false);
   const [hideMales, setHideMales] = useState(false);
   const [hideFemales, setHideFemales] = useState(false);
-  const [highlightedPath, setHighlightedPath] = useState<Set<string> | null>(null);
   // Generation range filter — generation 1 = root. null = no limit.
   const [genFrom, setGenFrom] = useState<number | null>(null);
   const [genTo, setGenTo] = useState<number | null>(null);
@@ -48,12 +49,14 @@ export default function FamilyTree({
 
   const { showAvatar, setMemberModalId } = useDashboard();
 
-  // Clear the hover-highlight when filters/root change: filtered-out nodes are
-  // removed from the DOM without firing mouseleave, which used to leave the
-  // whole tree stuck at opacity-25.
-  useEffect(() => {
-    setHighlightedPath(null);
-  }, [roots, hideRes, hideDau, hideMales, hideFemales, personsMap, genFrom, genTo]);
+  // The hover highlight belongs to the tree it was made on. A filter can remove
+  // the hovered node without a mouseleave, which would leave the rest faded.
+  const [highlight, setHighlight] = useState<{ tree: string; path: Set<string> } | null>(null);
+  const treeKey = [roots.map((r) => r.id), hideRes, hideDau, hideMales, hideFemales, genFrom, genTo, personsMap.size].join("|");
+  const highlightedPath = highlight?.tree === treeKey ? highlight.path : null;
+  const setHighlightedPath = (path: Set<string> | null) =>
+    setHighlight(path && { tree: treeKey, path });
+
 
   const branchesMap = useMemo(() => {
     const m = new Map<string, Branch>();
@@ -346,7 +349,7 @@ export default function FamilyTree({
                                   e.stopPropagation();
                                   setMemberModalId(parent.id);
                                 }}
-                                className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 text-[9px] font-medium text-stone-600 dark:text-stone-300 hover:border-teal-300 hover:text-teal-700 transition-colors"
+                                className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 text-[9px] font-medium text-stone-600 dark:text-stone-300 hover:border-teal-300 hover:text-teal-700 transition-colors dark:hover:border-teal-800 dark:hover:text-teal-300"
                                 title={parent.full_name}
                               >
                                 <span className="text-stone-400">
@@ -401,7 +404,7 @@ export default function FamilyTree({
 
   if (roots.length === 0)
     return (
-      <div className="text-center p-10 text-stone-500">
+      <div className="text-center p-10 text-stone-500 dark:text-stone-400">
         {t("noData")}
       </div>
     );
@@ -426,6 +429,7 @@ export default function FamilyTree({
         genTo={genTo}
         setGenTo={setGenTo}
         canEdit={canEdit}
+        canExport={canExport}
       />
 
       <div
@@ -538,7 +542,7 @@ export default function FamilyTree({
                 .map(([, gen]) => (
                   <div
                     key={gen}
-                    className="generation-label text-xs font-bold text-amber-600/70 bg-amber-50/80 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap"
+                    className="generation-label text-xs font-bold text-amber-600/70 bg-amber-50/80 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap dark:text-amber-400 dark:bg-amber-900/30 dark:border-amber-800/40"
                     data-generation={gen}
                   >
                     {t("generation", { generation: gen })}

@@ -31,10 +31,10 @@ export default async function BranchesSettingsPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3">
-        <GitBranch weight="duotone" className="size-6 text-amber-600" />
+        <GitBranch weight="duotone" className="size-6 text-amber-600 dark:text-amber-400" />
         <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900">{t("title")}</h1>
-          <p className="text-sm text-stone-500 mt-0.5">
+          <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("title")}</h1>
+          <p className="text-sm text-stone-500 mt-0.5 dark:text-stone-400">
             {t("description")}
           </p>
         </div>

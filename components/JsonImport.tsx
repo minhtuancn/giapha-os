@@ -146,7 +146,7 @@ export default function JsonImport() {
     <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700 rounded-2xl p-6 shadow-sm">
       {/* Header */}
       <div className="flex items-start gap-4 mb-6">
-        <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600">
+        <div className="p-3 bg-teal-50 rounded-xl text-teal-600 dark:bg-teal-900/30 dark:text-teal-400">
           <FileJs weight="duotone" className="size-6" />
         </div>
         <div>
@@ -166,7 +166,7 @@ export default function JsonImport() {
             <div
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 i <= activeStepIndex
-                  ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300"
+                  ? "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
                   : "bg-stone-100 text-stone-400 dark:bg-stone-700/50"
               }`}
             >
@@ -189,12 +189,12 @@ export default function JsonImport() {
             exit={{ opacity: 0, height: 0 }}
             className="mb-4"
           >
-            <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 flex items-start gap-2">
-              <Warning weight="duotone" className="w-5 h-5 shrink-0 text-red-500 mt-0.5" />
+            <div className="text-sm text-rose-600 bg-rose-50 p-3 rounded-lg border border-rose-100 flex items-start gap-2 dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
+              <Warning weight="duotone" className="w-5 h-5 shrink-0 text-rose-500 mt-0.5" />
               <span>{error}</span>
               <button
                 onClick={() => setError(null)}
-                className="ml-auto text-red-400 hover:text-red-600"
+                className="ml-auto text-rose-400 hover:text-rose-600 dark:hover:text-rose-400"
               >
                 <X className="size-4" />
               </button>
@@ -216,7 +216,7 @@ export default function JsonImport() {
           />
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="w-full border-2 border-dashed border-stone-300 dark:border-stone-600 rounded-2xl p-8 flex flex-col items-center gap-3 text-stone-500 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
+            className="w-full border-2 border-dashed border-stone-300 dark:border-stone-600 rounded-2xl p-8 flex flex-col items-center gap-3 text-stone-500 hover:border-teal-400 hover:text-teal-600 transition-colors dark:text-stone-400 dark:hover:text-teal-400"
           >
             <Upload className="size-8" />
             <span className="text-sm font-medium">
@@ -234,7 +234,7 @@ export default function JsonImport() {
         <div className="space-y-5">
           {/* File info */}
           <div className="flex items-center gap-3 p-3 bg-stone-50 dark:bg-stone-700/50 rounded-lg">
-            <FileJs weight="duotone" className="size-5 text-indigo-500" />
+            <FileJs weight="duotone" className="size-5 text-teal-500" />
             <div className="flex-1">
               <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
                 {file?.name}
@@ -246,7 +246,7 @@ export default function JsonImport() {
             <button
               onClick={reset}
               disabled={step === "importing"}
-              className="text-stone-400 hover:text-stone-600 disabled:opacity-50"
+              className="text-stone-400 hover:text-stone-600 disabled:opacity-50 dark:hover:text-stone-300"
             >
               <X className="size-4" />
             </button>
@@ -337,8 +337,8 @@ export default function JsonImport() {
                       disabled={step === "importing"}
                       className={`p-3 rounded-lg border text-left transition-colors disabled:opacity-50 ${
                         conflictMode === opt.value
-                          ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20"
-                          : "border-stone-200 dark:border-stone-600 hover:border-stone-300"
+                          ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20"
+                          : "border-stone-200 dark:border-stone-600 hover:border-stone-300 dark:hover:border-stone-600"
                       }`}
                     >
                       <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
@@ -357,14 +357,14 @@ export default function JsonImport() {
             <button
               onClick={reset}
               disabled={step === "importing"}
-              className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors disabled:opacity-50 dark:text-stone-300 dark:hover:text-stone-100 dark:bg-stone-700 dark:hover:bg-stone-600"
             >
               {t("cancel")}
             </button>
             <button
               onClick={handleImport}
               disabled={step === "importing"}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors shadow-sm disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition-colors shadow-sm disabled:opacity-50"
             >
               {step === "importing" ? (
                 <>
@@ -387,7 +387,7 @@ export default function JsonImport() {
         <div className="space-y-5">
           <div className="flex flex-col items-center gap-4 py-6">
             <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center">
-              <CheckCircle weight="duotone" className="size-8 text-emerald-600" />
+              <CheckCircle weight="duotone" className="size-8 text-emerald-600 dark:text-emerald-400" />
             </div>
             <div className="text-center">
               <h4 className="text-lg font-bold text-stone-800 dark:text-stone-100">
@@ -424,7 +424,7 @@ export default function JsonImport() {
 
           <button
             onClick={reset}
-            className="w-full px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors"
+            className="w-full px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors dark:text-stone-300 dark:hover:text-stone-100 dark:bg-stone-700 dark:hover:bg-stone-600"
           >
             {t("importAnother")}
           </button>

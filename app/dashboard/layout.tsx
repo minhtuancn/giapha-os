@@ -38,7 +38,7 @@ export default async function DashboardLayout({
         </header>
         <main className="flex-1 flex flex-col items-center justify-center p-4">
           <div className="max-w-md w-full text-center p-6 sm:p-8 rounded-xl sm:rounded-2xl glass-panel hover-lift fade-in">
-            <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 dark:bg-amber-900/40 dark:text-amber-400">
               <svg
                 className="size-8"
                 fill="none"
@@ -53,13 +53,13 @@ export default async function DashboardLayout({
                 />
               </svg>
             </div>
-            <h2 className="text-2xl font-serif font-bold text-stone-800 mb-2">
+            <h2 className="text-2xl font-serif font-bold text-stone-800 mb-2 dark:text-stone-100">
               {t("pendingApprovalTitle")}
             </h2>
-            <p className="text-stone-600">
+            <p className="text-stone-600 dark:text-stone-300">
               {t("pendingApprovalDescription")}
             </p>
-            <p className="text-stone-500 text-sm mt-4 italic">
+            <p className="text-stone-500 text-sm mt-4 italic dark:text-stone-400">
               {t("pendingApprovalContact")}
             </p>
           </div>

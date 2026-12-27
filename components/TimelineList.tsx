@@ -31,24 +31,24 @@ const TYPE_BORDER: Record<TimelineEvent["type"], string> = {
 };
 
 const TYPE_BG: Record<TimelineEvent["type"], string> = {
-  birth: "bg-emerald-50",
-  death: "bg-rose-50",
-  event: "bg-sky-50",
-  marriage: "bg-purple-50",
+  birth: "bg-emerald-50 dark:bg-emerald-900/30",
+  death: "bg-rose-50 dark:bg-rose-900/30",
+  event: "bg-sky-50 dark:bg-sky-900/30",
+  marriage: "bg-purple-50 dark:bg-purple-900/30",
 };
 
 const TYPE_TEXT: Record<TimelineEvent["type"], string> = {
-  birth: "text-emerald-700",
-  death: "text-rose-700",
-  event: "text-sky-700",
-  marriage: "text-purple-700",
+  birth: "text-emerald-700 dark:text-emerald-300",
+  death: "text-rose-700 dark:text-rose-300",
+  event: "text-sky-700 dark:text-sky-300",
+  marriage: "text-purple-700 dark:text-purple-300",
 };
 
 const TYPE_BADGE: Record<TimelineEvent["type"], string> = {
-  birth: "bg-emerald-100 text-emerald-700",
-  death: "bg-rose-100 text-rose-700",
-  event: "bg-sky-100 text-sky-700",
-  marriage: "bg-purple-100 text-purple-700",
+  birth: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  death: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
+  event: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
+  marriage: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
 };
 
 const TYPE_DOT: Record<TimelineEvent["type"], string> = {
@@ -122,7 +122,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
       <div className="mb-6 flex flex-wrap gap-3 items-end">
         {/* Search */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-stone-500 uppercase tracking-wide">
+          <label className="text-xs font-medium text-stone-500 uppercase tracking-wide dark:text-stone-400">
             {t("search")}
           </label>
           <div className="relative">
@@ -132,20 +132,20 @@ export default function TimelineList({ events, generations }: TimelineListProps)
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t("searchPlaceholder")}
-              className="pl-9 pr-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent min-w-[180px]"
+              className="pl-9 pr-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-transparent min-w-[180px]"
             />
           </div>
         </div>
 
         {/* Type filter */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-stone-500 uppercase tracking-wide">
+          <label className="text-xs font-medium text-stone-500 uppercase tracking-wide dark:text-stone-400">
             {t("eventType")}
           </label>
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as TimelineEvent["type"] | "all")}
-            className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+            className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-transparent"
           >
             <option value="all">{t("all")}</option>
             <option value="birth">{t("birth")}</option>
@@ -158,7 +158,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
         {/* Generation filter */}
         {generations.length > 0 && (
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-stone-500 uppercase tracking-wide">
+            <label className="text-xs font-medium text-stone-500 uppercase tracking-wide dark:text-stone-400">
               {t("generation")}
             </label>
             <select
@@ -166,7 +166,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
               onChange={(e) =>
                 setGenerationFilter(e.target.value === "" ? null : Number(e.target.value))
               }
-              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:border-transparent"
+              className="px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg bg-white dark:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-transparent"
             >
               <option value="">{t("allGenerations")}</option>
               {generations.map((g) => (
@@ -181,7 +181,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
         {hasActiveFilters && (
           <button
             onClick={clearFilters}
-            className="flex items-center gap-1.5 px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-stone-200 text-sm font-medium rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 dark:text-stone-200 text-sm font-medium rounded-lg transition-colors dark:bg-stone-700 dark:hover:bg-stone-600"
           >
             <X className="size-3.5" />
             {t("clearFilters")}
@@ -202,7 +202,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="mt-3 text-sm text-amber-600 hover:underline"
+              className="mt-3 text-sm text-amber-600 hover:underline dark:text-amber-400"
             >
               {t("clearFilters")}
             </button>
@@ -214,17 +214,17 @@ export default function TimelineList({ events, generations }: TimelineListProps)
             <div key={decade}>
               {/* Decade header */}
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-px flex-1 bg-stone-200" />
-                <span className="text-sm font-bold text-stone-500 uppercase tracking-widest whitespace-nowrap">
+                <div className="h-px flex-1 bg-stone-200 dark:bg-stone-600" />
+                <span className="text-sm font-bold text-stone-500 uppercase tracking-widest whitespace-nowrap dark:text-stone-400">
                   {t("decade", { decade })}
                 </span>
-                <div className="h-px flex-1 bg-stone-200" />
+                <div className="h-px flex-1 bg-stone-200 dark:bg-stone-600" />
               </div>
 
               {/* Events in this decade */}
               <div className="relative pl-8">
                 {/* Vertical line */}
-                <div className="absolute left-3 top-0 bottom-0 w-px bg-stone-200" />
+                <div className="absolute left-3 top-0 bottom-0 w-px bg-stone-200 dark:bg-stone-600" />
 
                 <div className="space-y-3">
                   {items.map((event, idx) => {
@@ -246,7 +246,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
 
                         {/* Card */}
                         <div
-                          className={`flex-1 rounded-xl border-l-4 px-4 py-3 ${TYPE_BORDER[event.type]} ${TYPE_BG[event.type]} border border-stone-100`}
+                          className={`flex-1 rounded-xl border-l-4 px-4 py-3 ${TYPE_BORDER[event.type]} ${TYPE_BG[event.type]} border border-stone-100 dark:border-stone-700`}
                         >
                           <div className="flex items-start justify-between gap-2 flex-wrap">
                             <div className="flex items-center gap-2 flex-wrap">
@@ -258,7 +258,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
                                 {event.year}
                               </span>
                               {event.year && getCanChiYear(event.year) && (
-                                <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap">
+                                <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800/60">
                                   {getCanChiYear(event.year)}
                                 </span>
                               )}

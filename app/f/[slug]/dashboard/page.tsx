@@ -6,11 +6,9 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { ElementType } from "react";
 import {
-  UsersThree,
-  GitMerge,
-  CalendarDots,
-  MapTrifold,
+  CubeTransparent,
   Gear,
+  TreeStructure,
   Crown,
   Shield,
   Pencil,
@@ -27,10 +25,10 @@ import { FamilyStatsRow } from "@/components/families/dashboard/FamilyStatsRow";
 import { QuickToolsPanel } from "@/components/families/dashboard/QuickToolsPanel";
 import { UpcomingEventsWidget } from "@/components/families/dashboard/UpcomingEventsWidget";
 import { RecentActivitiesWidget } from "@/components/families/dashboard/RecentActivitiesWidget";
-import { MiniTreeCard } from "@/components/families/dashboard/MiniTreeCard";
+import { GravesCard } from "@/components/families/dashboard/GravesCard";
+import HeroPanel, { HERO_PRIMARY, HERO_SECONDARY } from "@/components/HeroPanel";
 import { FamilyNewsWidget } from "@/components/families/dashboard/FamilyNewsWidget";
 import ShareCard from "@/components/ShareCard";
-import { FamilyOriginsWidget } from "@/components/families/dashboard/FamilyOriginsWidget";
 
 const ROLE_ICONS: Record<FamilyMemberRole, ElementType> = {
   owner: Crown,
@@ -48,8 +46,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
   const user = await getUser();
   if (!user) redirect("/login");
 
-  const [tNav, tFam, tDash] = await Promise.all([
-    getTranslations("nav"),
+  const [tFam, tDash] = await Promise.all([
     getTranslations("families"),
     getTranslations("dashboardFamily"),
   ]);
@@ -151,6 +148,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
     .slice(0, 5)
     .map((e, idx) => ({
       id: `${e.personId ?? "custom"}-${e.type}-${idx}`,
+      personId: e.personId,
       name: e.personName,
       dateStr: e.eventDateLabel,
       type: e.type,
@@ -177,7 +175,8 @@ export default async function FamilyDashboardPage({ params }: Props) {
             const daysUntil = Math.round((candidate.getTime() - today.getTime()) / 86400000);
             return {
               id: "gio-to",
-              name: family.gio_to_name || "Giỗ tổ dòng họ",
+              personId: null,
+              name: family.gio_to_name || tDash("ancestorDay"),
               dateStr: `${String(gDay).padStart(2, "0")}/${String(gMonth).padStart(2, "0")} ÂL`,
               type: "death_anniversary" as const,
               daysUntil,
@@ -219,167 +218,92 @@ export default async function FamilyDashboardPage({ params }: Props) {
     member: tFam("roleMember"),
   };
 
-  const navItems = [
-    { href: `/f/${slug}/members`, icon: UsersThree, label: tNav("members"), desc: tNav("membersDesc") },
-    { href: `/f/${slug}/tree`, icon: GitMerge, label: tNav("tree"), desc: tNav("treeDesc") },
-    { href: `/f/${slug}/events`, icon: CalendarDots, label: tNav("events"), desc: tNav("eventsDesc") },
-    { href: `/f/${slug}/map`, icon: MapTrifold, label: tNav("map"), desc: tNav("mapDesc") },
-    { href: `/f/${slug}/settings`, icon: Gear, label: tNav("settings"), desc: tNav("settingsDesc") },
-  ];
+  const eldest = persons
+    .filter((person) => person.birth_year)
+    .sort((a, b) => a.birth_year - b.birth_year)[0];
 
   return (
-    <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto">
-        {/* Family Header + Data Health Bar */}
-        <div className="fade-in stagger-1 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 p-6 mb-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Link
-                  href="/families"
-                  className="text-xs text-stone-400 hover:text-amber-600 transition-colors"
-                >
-                  ← Danh sách gia phả
-                </Link>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">
-                {family.name}
-              </h1>
-              {family.description && (
-                <p className="text-stone-500 dark:text-stone-400 mt-1 text-sm">
-                  {family.description}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center gap-3 mt-3">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-700 px-3 py-1 rounded-full">
-                  <RoleIcon size={13} className="text-amber-600" />
-                  {roleLabels[membership.role]}
-                </span>
-                <span className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
-                  <UsersThree weight="duotone" size={14} />
-                  {totalMembers} thành viên
-                </span>
-              </div>
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <HeroPanel
+        eyebrow={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
+              <RoleIcon weight="duotone" className="size-4" aria-hidden="true" />
+              {roleLabels[membership.role]}
+            </span>
+            <Link href="/families" className="underline-offset-4 hover:underline">{tDash("familyList")}</Link>
+          </span>
+        }
+        title={family.name}
+        description={
+          <>
+            {family.description && <p className="line-clamp-3 whitespace-pre-wrap">{family.description}</p>}
+            {eldest && <p>{tDash("eldest", { name: eldest.full_name, year: eldest.birth_year })}</p>}
+          </>
+        }
+        watermark={<TreeStructure weight="duotone" />}
+        aside={
+          <div className="w-full rounded-2xl bg-white/10 p-4 lg:w-64">
+            <div className="mb-2 flex justify-between text-sm">
+              <span>{tDash("dataHealth")}</span>
+              <span className="font-bold">{dataHealthPercent}%</span>
             </div>
-
-            {/* Data Health Progress Bar */}
-            <div className="md:w-64 bg-stone-50 dark:bg-stone-700/40 p-3.5 rounded-xl border border-stone-100 dark:border-stone-700">
-              <div className="flex justify-between items-center text-xs font-medium text-stone-600 dark:text-stone-300 mb-1.5">
-                <span>{tDash("dataHealth")}</span>
-                <span className="font-bold text-teal-600 dark:text-teal-400">
-                  {dataHealthPercent}%
-                </span>
-              </div>
-              <div className="w-full bg-stone-200 dark:bg-stone-600 rounded-full h-2 overflow-hidden">
-                <div
-                  className="bg-teal-600 dark:bg-teal-400 h-2 rounded-full transition-all duration-500"
-                  style={{ width: `${dataHealthPercent}%` }}
-                />
-              </div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full rounded-full bg-white dark:bg-stone-800" style={{ width: `${dataHealthPercent}%` }} />
             </div>
           </div>
-        </div>
+        }
+      >
+        <Link href={`/f/${slug}/tree`} className={HERO_PRIMARY}>
+          <TreeStructure weight="duotone" className="size-5" aria-hidden="true" />
+          {tDash("openTree")}
+        </Link>
+        <Link href={`/f/${slug}/tree?view=3d`} className={HERO_SECONDARY}>
+          <CubeTransparent weight="duotone" className="size-5" aria-hidden="true" />
+          {tDash("openTree3d")}
+        </Link>
+      </HeroPanel>
 
-        <PlanBanner tier={planTier} memberCount={totalMembers} memberMax={50} familyId={family.id} />
+      <FamilyStatsRow
+        totalMembers={totalMembers}
+        generationsCount={generationsCount}
+        maleCount={maleCount}
+        femaleCount={femaleCount}
+        deceasedCount={deceasedCount}
+      />
 
-        {/* Share: public tree QR + canonical link (privateLink reflects family visibility) */}
-        <div className="fade-in stagger-1 mb-6">
-          <ShareCard
-            url={`/f/${slug}/tree`}
-            name={`${family.name} — Cây gia phả`}
-            privateLink={!family.is_public}
-          />
-        </div>
-
-        {/* Self-assignment card — link the signed-in account to a member */}
-        <div className="fade-in stagger-1 mb-6">
-          <AssignSelfToFamily
-            familyId={family.id}
-            familyName={family.name}
-            familySlug={slug}
-          />
-        </div>
-
-        {/* Core Stats Row (4 Cards) */}
-        <div className="fade-in stagger-2">
-          <FamilyStatsRow
-            totalMembers={totalMembers}
-            generationsCount={generationsCount}
-            maleCount={maleCount}
-            femaleCount={femaleCount}
-            deceasedCount={deceasedCount}
-          />
-        </div>
-
-        {/* Family origins — cội nguồn dòng họ */}
-        <div className="fade-in stagger-2 mb-6">
-          <FamilyOriginsWidget
-            familyId={family.id}
-            familyName={family.name}
-            description={family.description ?? null}
-          />
-        </div>
-
-        {/* Bento Grid Layout */}
-        <div className="fade-in stagger-3 grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-          {/* Left Main Column (Span 7) */}
-          <div className="lg:col-span-7 flex flex-col">
-            <QuickToolsPanel />
-            <div className="flex-1">
-              <UpcomingEventsWidget slug={slug} events={upcomingEvents} />
-            </div>
-          </div>
-
-          {/* Right Secondary Column (Span 5) */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            <FamilyNewsWidget
-              slug={slug}
-              familyId={family.id}
-              canEdit={canEdit}
-            />
-            <MiniTreeCard slug={slug} />
-            <RecentActivitiesWidget activities={recentActivities} />
-          </div>
-        </div>
-
-        {/* Bottom Navigation Hub / Settings Shortcuts */}
-        <div className="fade-in stagger-4 pt-4 border-t border-stone-200 dark:border-stone-800">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500 mb-3">
-            Điều hướng nhanh
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {navItems.map((item, idx) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`fade-in stagger-${idx + 1} flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-amber-400 hover:shadow-2xs hover:-translate-y-0.5 transition-all duration-200 group`}
-              >
-                <div className="p-1.5 bg-amber-50 dark:bg-amber-900/20 rounded-lg group-hover:bg-amber-100 transition-colors">
-                  <item.icon size={16} className="text-amber-600 dark:text-amber-400" />
-                </div>
-                <span className="font-medium text-stone-700 dark:text-stone-200 text-xs truncate">
-                  {item.label}
-                </span>
-              </Link>
-            ))}
-
-            {/* Archive/Delete — owner only */}
-            {membership.role === "owner" && (
-              <Link
-                href={`/f/${slug}/settings/delete`}
-                className="flex items-center gap-2.5 bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-3 hover:border-red-300 hover:shadow-2xs transition-all group"
-              >
-                <div className="p-1.5 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                  <Gear weight="duotone" size={16} className="text-red-400" />
-                </div>
-                <span className="font-medium text-stone-700 dark:text-stone-200 text-xs truncate">
-                  Quản lý gia phả
-                </span>
-              </Link>
-            )}
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <UpcomingEventsWidget slug={slug} events={upcomingEvents} />
+        <GravesCard slug={slug} familyId={family.id} />
       </div>
+
+      <PlanBanner tier={planTier} memberCount={totalMembers} memberMax={50} familyId={family.id} />
+
+      <QuickToolsPanel />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <FamilyNewsWidget slug={slug} familyId={family.id} canEdit={canEdit} />
+        <RecentActivitiesWidget activities={recentActivities} />
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <AssignSelfToFamily familyId={family.id} familyName={family.name} familySlug={slug} />
+        <ShareCard
+          url={`/f/${slug}/tree`}
+          name={tDash("shareName", { name: family.name })}
+          privateLink={!family.is_public}
+        />
+      </div>
+
+      {membership.role === "owner" && (
+        <Link
+          href={`/f/${slug}/settings/delete`}
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-stone-500 hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400"
+        >
+          <Gear weight="duotone" className="size-5" aria-hidden="true" />
+          {tDash("manage")}
+        </Link>
+      )}
     </main>
   );
 }

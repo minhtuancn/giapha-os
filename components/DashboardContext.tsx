@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { ViewMode } from "./ViewToggle";
 
 interface DashboardState {
@@ -39,40 +39,20 @@ export function DashboardProvider({
   urlAvatar?: string | null;
   urlMemberModalId?: string | null;
 }) {
-  const [memberModalId, setMemberModalId] = useState<string | null>(null);
+  const [memberModalId, setMemberModalId] = useState<string | null>(urlMemberModalId ?? null);
   const [showCreateMember, setShowCreateMember] = useState(false);
-  const [showAvatar, setShowAvatar] = useState<boolean>(true);
+  const [showAvatar, setShowAvatar] = useState<boolean>(urlAvatar !== "hide");
   const [verticalName, setVerticalName] = useState<boolean>(false);
   const [view, setViewState] = useState<ViewMode>(initialView ?? "list");
+  // The URL is read on the server and only sets the first state; changes below
+  // write to it without going through the router.
   // Initialize rootId from urlRootId if provided, otherwise from initialRootId prop
   const [rootId, setRootIdState] = useState<string | null>(urlRootId ?? initialRootId ?? null);
   const [branchId, setBranchId] = useState<string | null>(null);
 
-  // Initialize URL params (avatar, view, memberModalId) once on mount.
-  // rootId is already initialized from props (urlRootId takes priority over initialRootId).
-  useEffect(() => {
-    // Use props passed from server (no useSearchParams to avoid hydration mismatch)
-    if (urlAvatar) {
-      setShowAvatar(urlAvatar !== "hide");
-    }
-
-    // We intentionally ignore memberModalId in the Next.js router loop
-    // to avoid Next.js triggering re-renders on push.
-    // If the URL has it on first load, we use the prop from server.
-    if (urlMemberModalId && !memberModalId) {
-      setMemberModalId(urlMemberModalId);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlAvatar, urlMemberModalId]);
-
-  // Sync rootId from initialRootId when it changes (e.g. members fetch completes).
-  // Only set if we don't already have a rootId (from URL), so we never override the user's
-  // RootSelector choice.
-  useEffect(() => {
-    if (initialRootId && !rootId && !urlRootId) {
-      setRootIdState(initialRootId);
-    }
-  }, [initialRootId, rootId, urlRootId]);
+  // The members, and with them the first root, can arrive after the first
+  // render. A root from the URL or picked by the user is never replaced.
+  if (initialRootId && !rootId && !urlRootId) setRootIdState(initialRootId);
 
   // Sync to URL silently
   const updateModalId = (id: string | null) => {

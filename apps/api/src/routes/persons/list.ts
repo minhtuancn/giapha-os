@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { listPersonsSchema, personListResponseSchema } from '../../validation/persons';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { listPersonsSchema, personListResponseSchema } from '../../validation/persons.js';
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 
 export async function listPersons(

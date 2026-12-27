@@ -1,4 +1,7 @@
 import { calcTuoiMu, calcTuoiHienTai, calcSoNamMat, formatAgeCard, formatAgeDetail } from "@/utils/ageHelpers";
+import { useTranslations as translatorFor } from "next-intl";
+
+const t = translatorFor("age");
 
 describe("ageHelpers", () => {
   describe("calcTuoiMu", () => {
@@ -31,20 +34,20 @@ describe("ageHelpers", () => {
   describe("formatAgeCard", () => {
     it("formats deceased with tuổi mụ", () => {
       const p = { birth_year: 1920, death_year: 1985, is_deceased: true };
-      const r = formatAgeCard(p);
+      const r = formatAgeCard(p, t);
       expect(r).toContain("1920");
       expect(r).toContain("1985");
       expect(r).toContain("HT 66");
     });
     it("formats living with current age", () => {
       const p = { birth_year: 1980, death_year: null, is_deceased: false };
-      const r = formatAgeCard(p);
+      const r = formatAgeCard(p, t);
       expect(r).toContain("1980");
       expect(r).toContain("tuổi");
       expect(r).not.toContain("HT");
     });
     it("returns Chưa rõ when no birth year", () => {
-      expect(formatAgeCard({ birth_year: null, death_year: null, is_deceased: false })).toBe("Chưa rõ");
+      expect(formatAgeCard({ birth_year: null, death_year: null, is_deceased: false }, t)).toBe("Chưa rõ");
     });
   });
 });

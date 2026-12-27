@@ -73,13 +73,13 @@ export default async function AnnouncementDetailPage({
         badge={
           <div className="flex gap-2">
             {announcement.is_pinned && (
-              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200">
+              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800">
                 <PushPin weight="duotone" className="w-3 h-3 fill-amber-500" />
                 {t("pinned")}
               </span>
             )}
             {isExpired && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-red-50 text-red-700 border-red-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800">
                 {t("expired")}
               </span>
             )}
@@ -130,7 +130,7 @@ export default async function AnnouncementDetailPage({
                 announcement.created_by ? (
                   <Link
                     href={`/dashboard/users/${announcement.created_by}`}
-                    className="text-indigo-600 hover:underline"
+                    className="text-teal-600 hover:underline dark:text-teal-400"
                   >
                     {creatorName || announcement.created_by}
                   </Link>
@@ -164,7 +164,7 @@ export default async function AnnouncementDetailPage({
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
               label={t("id")}
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{announcement.id}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{announcement.id}</code>}
               colSpan={2}
             />
           </div>

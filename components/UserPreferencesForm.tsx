@@ -45,7 +45,7 @@ export default function UserPreferencesForm({
   const [error, setError] = useState<string | null>(null);
 
   const inputClasses =
-    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm px-4 py-2.5 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm px-4 py-2.5 transition-all outline-none! dark:border-stone-600";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,12 +126,12 @@ export default function UserPreferencesForm({
       </div>
 
       {error && (
-        <p className="text-rose-600 text-sm bg-rose-50 border border-rose-200 p-3 rounded-xl">{error}</p>
+        <p className="text-rose-600 text-sm bg-rose-50 border border-rose-200 p-3 rounded-xl dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">{error}</p>
       )}
 
       <div className="flex items-center justify-between pt-2">
         {saved && (
-          <p className="text-emerald-600 text-sm font-medium">✓ {t("saveSuccess")}</p>
+          <p className="text-emerald-600 text-sm font-medium dark:text-emerald-400">✓ {t("saveSuccess")}</p>
         )}
         <button type="submit" disabled={loading} className="btn-primary ml-auto">
           {loading ? <CircleNotch className="size-4 animate-spin" /> : <FloppyDisk weight="duotone" className="size-4" />}

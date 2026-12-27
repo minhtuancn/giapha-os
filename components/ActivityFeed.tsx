@@ -11,12 +11,12 @@ const ACTIVITY_ICONS: Record<string, React.ElementType> = {
 };
 
 const ACTIVITY_COLORS: Record<string, string> = {
-  member_added: "bg-emerald-50 text-emerald-600",
-  member_updated: "bg-teal-50 text-teal-600",
-  member_deceased_marked: "bg-teal-50 text-teal-600",
-  family_event_created: "bg-amber-50 text-amber-600",
-  grave_added: "bg-stone-50 text-stone-500",
-  grave_updated: "bg-stone-50 text-stone-500",
+  member_added: "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400",
+  member_updated: "bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400",
+  member_deceased_marked: "bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400",
+  family_event_created: "bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400",
+  grave_added: "bg-stone-50 text-stone-500 dark:bg-stone-800/60 dark:text-stone-400",
+  grave_updated: "bg-stone-50 text-stone-500 dark:bg-stone-800/60 dark:text-stone-400",
 };
 
 interface ActivityFeedProps {
@@ -30,7 +30,7 @@ export default function ActivityFeed({ items }: ActivityFeedProps) {
     <ul className="space-y-3">
       {items.map((item) => {
         const Icon = ACTIVITY_ICONS[item.activity_type] ?? StarFour;
-        const colorCls = ACTIVITY_COLORS[item.activity_type] ?? "bg-stone-50 text-stone-500";
+        const colorCls = ACTIVITY_COLORS[item.activity_type] ?? "bg-stone-50 text-stone-500 dark:bg-stone-800/60 dark:text-stone-400";
         const date = new Date(item.created_at);
 
         return (
@@ -42,7 +42,7 @@ export default function ActivityFeed({ items }: ActivityFeedProps) {
               <Icon className="size-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-stone-800">{item.message}</p>
+              <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{item.message}</p>
               <p className="text-xs text-stone-400 mt-0.5">
                 {date.toLocaleDateString("vi-VN", {
                   day: "2-digit",

@@ -5,8 +5,9 @@
  * Used in /dashboard/settings.
  */
 
+import { useLoad } from "@/hooks/useLoad";
 import { apiClient } from "@/utils/api/client";
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import {
   Monitor,
@@ -30,6 +31,7 @@ interface Session {
 }
 
 export default function UserSessionSettings() {
+  const ts = useTranslations("settings.sessions");
   const t = useTranslations("auth");
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,9 +53,7 @@ export default function UserSessionSettings() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchSessions();
-  }, [fetchSessions]);
+  useLoad(fetchSessions);
 
   const handleRevoke = useCallback(async () => {
     if (!revokeTarget) return;
@@ -64,18 +64,18 @@ export default function UserSessionSettings() {
         body: JSON.stringify({ sessionId: revokeTarget.id }),
       });
       if (response.error) {
-        setToast({ type: "error", message: "Không thể thu hồi phiên làm việc" });
+        setToast({ type: "error", message: ts("revokeFailed") });
       } else {
-        setToast({ type: "success", message: "Đã thu hồi phiên làm việc" });
+        setToast({ type: "success", message: ts("revoked") });
         setSessions((prev) => prev.filter((s) => s.id !== revokeTarget.id));
       }
     } catch {
-      setToast({ type: "error", message: "Lỗi khi thu hồi phiên làm việc" });
+      setToast({ type: "error", message: ts("revokeError") });
     } finally {
       setRevoking(false);
       setRevokeTarget(null);
     }
-  }, [revokeTarget]);
+  }, [revokeTarget, ts]);
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return "—";
@@ -94,7 +94,7 @@ export default function UserSessionSettings() {
     if (lower.includes("mobile") || lower.includes("iphone") || lower.includes("android")) {
       return <DeviceMobile weight="duotone" className="size-5 text-teal-500" />;
     }
-    return <Monitor weight="duotone" className="size-5 text-stone-500" />;
+    return <Monitor weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />;
   };
 
   return (
@@ -113,7 +113,7 @@ export default function UserSessionSettings() {
           disabled={loading}
           className="text-sm font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 transition-colors disabled:opacity-50"
         >
-          {loading ? "..." : "Làm mới"}
+          {loading ? "..." : ts("refresh")}
         </button>
       </div>
 
@@ -128,7 +128,7 @@ export default function UserSessionSettings() {
       {!loading && sessions.length === 0 && (
         <div className="flex items-center gap-3 py-6 text-stone-400 dark:text-stone-500">
           <WifiX weight="duotone" className="size-6 shrink-0" />
-          <p className="text-sm font-medium">Không có phiên làm việc nào</p>
+          <p className="text-sm font-medium">{ts("empty")}</p>
         </div>
       )}
 
@@ -163,7 +163,7 @@ export default function UserSessionSettings() {
               <button
                 onClick={() => setRevokeTarget(session)}
                 className="shrink-0 p-2 rounded-lg text-rose-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all"
-                title="Thu hồi phiên này"
+                title={ts("revokeThis")}
               >
                 <Prohibit weight="duotone" className="size-4" />
               </button>
@@ -176,10 +176,10 @@ export default function UserSessionSettings() {
         open={!!revokeTarget}
         onClose={() => setRevokeTarget(null)}
         onConfirm={handleRevoke}
-        title="Thu hồi phiên làm việc"
-        description="Bạn sẽ bị đăng xuất khỏi thiết bị này."
-        confirmText="Thu hồi"
-        cancelText="Hủy"
+        title={ts("revokeTitle")}
+        description={ts("revokeDescription")}
+        confirmText={ts("revoke")}
+        cancelText={ts("cancel")}
         variant="danger"
         loading={revoking}
       />

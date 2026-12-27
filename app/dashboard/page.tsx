@@ -8,12 +8,15 @@ import Link from "next/link";
 import {
   ArrowRight,
   Crown,
+  FlowerLotus,
   PlusCircle,
   Ticket,
+  TreeStructure,
   UsersThree,
   UserCircle,
 } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
+import HeroPanel, { HERO_PRIMARY, HERO_SECONDARY } from "@/components/HeroPanel";
 import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
 import DailyFortuneCard from "@/components/DailyFortuneCard";
 import NewsFeed from "@/components/social/NewsFeed";
@@ -38,6 +41,7 @@ const ROLE_BADGE: Record<string, string> = {
 export default async function PersonalHomePage() {
   const t = await getTranslations("personalHome");
   const tf = await getTranslations("families");
+  const tNav = await getTranslations("nav");
   const td = await getTranslations("dashboardWorkflow");
   const user = await getUser();
   if (!user) redirect("/login");
@@ -81,8 +85,6 @@ export default async function PersonalHomePage() {
   let newestMembers: FeedMember[] = [];
   let photos: FeedPhoto[] = [];
   let graves: FeedGrave[] = [];
-  let todayLabel = "";
-  let todayLunarLabel = "";
 
   const defaultSummary = defaultFamily
     ? counts.find(({ familyId }) => familyId === defaultFamily.id)
@@ -180,47 +182,66 @@ export default async function PersonalHomePage() {
       gps_lng: g.gps_lng ?? null,
       is_prepared: g.is_prepared ?? null,
     }));
-
-    const lunar = getTodayLunar();
-    const now = new Date();
-    todayLabel = now.toLocaleDateString("vi-VN", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-    todayLunarLabel = `${td("dashboardHome.lunarCalendar")}: ${lunar.lunarDayStr} ${td("dashboardHome.lunarYear", { year: lunar.lunarYear })}`;
   }
 
+  const lunar = getTodayLunar();
+  const now = new Date();
+  const todayLabel = now.toLocaleDateString("vi-VN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  const todayLunarLabel = `${td("dashboardHome.lunarCalendar")}: ${lunar.lunarDayStr} ${td("dashboardHome.lunarYear", { year: lunar.lunarYear })}`;
+
   return (
-    <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
-          <div className="min-w-0">
-            <p className="text-xs sm:text-sm font-medium text-amber-600">
-              {t("greeting")}
-            </p>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold text-stone-800 dark:text-stone-100 break-words">
-              {t("title")}
-            </h1>
-          </div>
-          <Link
-            href="/families"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 transition-colors w-full sm:w-auto"
-          >
-            <UsersThree weight="duotone" className="size-4" />
+    <main className="p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8">
+        <HeroPanel
+          eyebrow={t("greeting")}
+          title={t("title")}
+          description={
+            <>
+              <p className="text-base font-semibold text-white">{todayLabel}</p>
+              <p>{todayLunarLabel}</p>
+            </>
+          }
+          watermark={<TreeStructure weight="duotone" />}
+        >
+          {defaultFamily && (
+            <>
+              <Link href={`/f/${defaultFamily.slug}/tree`} className={HERO_PRIMARY}>
+                <TreeStructure weight="duotone" className="size-5" aria-hidden="true" />
+                {tNav("tree")}
+              </Link>
+              <Link href={`/f/${defaultFamily.slug}/graves`} className={HERO_SECONDARY}>
+                <FlowerLotus weight="duotone" className="size-5" aria-hidden="true" />
+                {tNav("graves")}
+              </Link>
+            </>
+          )}
+          <Link href="/families" className={HERO_SECONDARY}>
+            <UsersThree weight="duotone" className="size-5" aria-hidden="true" />
             {t("myFamilies")}
           </Link>
-        </div>
+        </HeroPanel>
 
-        <DailyFortuneCard
-          favLinks={families.slice(0, 6).map((f: any) => ({
-            label: f.name,
-            href: `/f/${f.slug}/tree`,
-            icon: "🌳",
-          }))}
-        />
+        {/* Default family feed */}
+        {defaultFamily && (
+          <section>
+            <h2 className="flex items-center gap-2 mb-3 font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+              <UserCircle weight="duotone" className="size-4 text-teal-600 dark:text-teal-400" />
+              {t("defaultFamilyFeed")}: {defaultFamily.name}
+            </h2>
+            <FamilyFeed
+              familySlug={defaultFamily.slug}
+              events={feedEvents}
+              newestMembers={newestMembers}
+              photos={photos}
+              graves={graves}
+            />
+          </section>
+        )}
 
         {/* Plan Upgrade Banner for default family */}
         {defaultFamily && planTier === "free" && (
@@ -229,13 +250,12 @@ export default async function PersonalHomePage() {
             memberCount={planMemberCount}
             memberMax={planMemberMax}
             familyId={defaultFamily.id}
-            className="mb-6"
           />
         )}
 
         {/* Family list — clear cards */}
         <section>
-          <h2 className="text-sm font-bold uppercase tracking-widest text-stone-400 mb-3">
+          <h2 className="mb-3 font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
             {t("myFamilies")}
           </h2>
           {families.length === 0 ? (
@@ -246,14 +266,14 @@ export default async function PersonalHomePage() {
               <div className="flex flex-wrap justify-center gap-3">
                 <Link
                   href="/families/new"
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700"
+                  className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700"
                 >
                   <PlusCircle weight="duotone" className="size-4" />
                   {t("createFamily")}
                 </Link>
                 <Link
                   href="/families"
-                  className="inline-flex items-center gap-2 rounded-xl border border-stone-300 dark:border-stone-600 px-4 py-2 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:border-amber-400"
+                  className="inline-flex items-center gap-2 rounded-xl border border-stone-300 dark:border-stone-600 px-4 py-2 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:border-teal-400"
                 >
                   <Ticket weight="duotone" className="size-4" />
                   {t("joinFamily")}
@@ -265,7 +285,7 @@ export default async function PersonalHomePage() {
               {families.map((fam) => (
                 <div
                   key={fam.id}
-                  className="group rounded-2xl border border-stone-200/70 dark:border-stone-700/70 bg-white dark:bg-stone-800 p-4 sm:p-5 shadow-sm hover:border-amber-400 hover:shadow-md transition-all"
+                  className="group rounded-2xl border border-stone-200/70 dark:border-stone-700/70 bg-white dark:bg-stone-800 p-4 sm:p-5 shadow-sm hover:border-teal-400 hover:shadow-md transition-all"
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <h3 className="font-bold text-stone-800 dark:text-stone-100 leading-snug">
@@ -295,7 +315,7 @@ export default async function PersonalHomePage() {
                     {planMap.get(fam.id) === "free" && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                         <Crown weight="fill" className="size-3.5" />
-                        Gói Miễn phí
+                        {t("freePlan")}
                       </span>
                     )}
                     {planMap.get(fam.id) === "pro" && (
@@ -319,9 +339,17 @@ export default async function PersonalHomePage() {
           <p className="mt-3 text-xs text-stone-400">{t("chooseFamilyHint")}</p>
         </section>
 
+        <DailyFortuneCard
+          favLinks={families.slice(0, 6).map((f) => ({
+            label: f.name,
+            href: `/f/${f.slug}/tree`,
+            icon: "🌳",
+          }))}
+        />
+
         {/* Social news feed across all families */}
         <section>
-          <h2 className="text-sm font-bold uppercase tracking-widest text-stone-400 mb-3">
+          <h2 className="mb-3 font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
             {t("activityFeed")}
           </h2>
           <NewsFeed
@@ -329,24 +357,6 @@ export default async function PersonalHomePage() {
           />
         </section>
 
-        {/* Default family feed */}
-        {defaultFamily && (
-          <section>
-            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-stone-400 mb-3">
-              <UserCircle weight="duotone" className="size-4 text-amber-600" />
-              {t("defaultFamilyFeed")}: {defaultFamily.name}
-            </h2>
-            <FamilyFeed
-              familySlug={defaultFamily.slug}
-              events={feedEvents}
-              newestMembers={newestMembers}
-              photos={photos}
-              graves={graves}
-              todayLabel={todayLabel}
-              todayLunarLabel={todayLunarLabel}
-            />
-          </section>
-        )}
       </div>
     </main>
   );

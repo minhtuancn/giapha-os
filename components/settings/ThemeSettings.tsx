@@ -24,7 +24,7 @@ export default function ThemeSettings({ value, onChange }: ThemeSettingsProps) {
           onClick={() => onChange(v)}
           className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all ${
             value === v
-              ? 'bg-amber-50 border-amber-300 text-amber-700 shadow-sm'
+              ? 'bg-amber-50 border-amber-300 text-amber-700 shadow-sm dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-300'
               : 'bg-white border-stone-200 text-stone-500 hover:border-stone-300 dark:bg-stone-800 dark:border-stone-700 dark:text-stone-400 dark:hover:border-stone-600'
           }`}
         >

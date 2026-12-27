@@ -96,7 +96,7 @@ export default function CouplesListClient() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-red-50 border border-red-100 text-red-600">
+          <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-400">
             <Heart weight="duotone" className="size-5" />
           </div>
           <div>
@@ -105,9 +105,9 @@ export default function CouplesListClient() {
           </div>
         </div>
         <div className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 px-3 py-2 shadow-sm">
-          <UsersThree weight="duotone" className="size-4 text-red-500" />
+          <UsersThree weight="duotone" className="size-4 text-rose-500" />
           <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{ts("coupleCount")}</span>
-          <span className="text-lg font-bold text-red-600 dark:text-red-400">{couples.length}</span>
+          <span className="text-lg font-bold text-rose-600 dark:text-rose-400">{couples.length}</span>
         </div>
       </div>
 
@@ -124,14 +124,14 @@ export default function CouplesListClient() {
       {loading && (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-          <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
+          <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">{t("loading")}</p>
         </div>
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-sm text-red-700">{error}</p>
-          <button onClick={() => window.location.reload()} className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
+          <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
+          <button onClick={() => window.location.reload()} className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700">
             {t("retry")}
           </button>
         </div>
@@ -149,7 +149,7 @@ export default function CouplesListClient() {
                 <a
                   key={c.id}
                   href={`/dashboard/couples/${encodeURIComponent(c.personAId)}_${encodeURIComponent(c.personBId)}`}
-                  className="bg-white/80 dark:bg-stone-800/80 rounded-xl p-4 border border-stone-200/60 dark:border-stone-700/60 hover:border-red-300 hover:shadow-md transition-all group"
+                  className="bg-white/80 dark:bg-stone-800/80 rounded-xl p-4 border border-stone-200/60 dark:border-stone-700/60 hover:border-rose-300 hover:shadow-md transition-all group dark:hover:border-rose-800"
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-lg">💑</span>

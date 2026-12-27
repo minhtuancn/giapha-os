@@ -386,7 +386,7 @@ export default function SocialLoginSettings() {
                           <button
                             type="button"
                             onClick={() => setShowSecret((s) => ({ ...s, [providerId]: !s[providerId] }))}
-                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-stone-600"
+                            className="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
                           >
                             {showSec ? <EyeSlash className="size-4" /> : <Eye className="size-4" />}
                           </button>

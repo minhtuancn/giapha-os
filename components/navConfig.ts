@@ -1,57 +1,45 @@
 /**
- * Shared dashboard navigation configuration.
- * Single source of truth for the desktop HeaderMenu and the mobile sidebar,
- * so ordering, grouping, and labels stay consistent across breakpoints.
+ * Navigation of the signed-in application, shared by the desktop sidebar, the
+ * tablet rail, the phone menu and the tabs above each page.
  *
- * labelKey is a full next-intl path (e.g. "nav.dashboard" or
- * "dashboardWorkflow.headerMenu.calendar") resolved through the root
- * useTranslations() hook.
+ * The menu lists areas; the pages of one area are its tabs. Keys are full
+ * next-intl paths.
  */
 import {
-  CalendarBlank,
   CalendarDots,
-  CalendarHeart,
   ChartBar,
-  ChatCircleDots,
-  ClockCounterClockwise,
-  Compass,
-  Cross,
-  EnvelopeSimple,
-  Flag,
+  FlowerLotus,
   Gear,
-  GearSix,
-  GitBranch,
-  GitCommit,
-  GitFork,
-  Graph,
   HardDrives,
-  Heart,
   House,
   Images,
-  MapPin,
-  MapTrifold,
-  Megaphone,
   Newspaper,
-  Stack,
+  ShieldCheck,
   StarFour,
   TreeStructure,
-  UserCircle,
   Users,
+  UsersFour,
   UsersThree,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
-export interface NavItem {
-  /** Full next-intl key path, e.g. "nav.dashboard". */
+/** Show only to admins of the family, or to platform admins. */
+type AdminOnly = "family" | "platform";
+
+export interface NavTab {
   labelKey: string;
   href: string;
+  adminOnly?: AdminOnly;
+}
+
+export interface NavItem {
+  labelKey: string;
   icon: Icon;
-  /** Show only to admins of the family, or to platform admins. */
-  adminOnly?: "family" | "platform";
+  /** Pages of the area; the first one the viewer may see opens from the menu. */
+  tabs: NavTab[];
 }
 
 export interface NavSection {
-  /** Full next-intl key path for the section header. */
   labelKey: string;
   items: NavItem[];
 }
@@ -60,75 +48,148 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     labelKey: "nav.overview",
     items: [
-      { labelKey: "nav.dashboard", href: "/dashboard", icon: Graph },
-      { labelKey: "nav.feed", href: "/dashboard/feed", icon: Newspaper },
+      { labelKey: "nav.dashboard", icon: House, tabs: [{ labelKey: "nav.dashboard", href: "/dashboard" }] },
+      {
+        labelKey: "nav.feed",
+        icon: Newspaper,
+        tabs: [
+          { labelKey: "nav.feed", href: "/dashboard/feed" },
+          { labelKey: "nav.announcements", href: "/dashboard/announcements" },
+          { labelKey: "nav.groups", href: "/dashboard/groups" },
+        ],
+      },
     ],
   },
   {
     labelKey: "nav.genealogy",
     items: [
-      { labelKey: "nav.members", href: "/dashboard/members", icon: Users },
-      { labelKey: "nav.tree", href: "/dashboard/tree", icon: TreeStructure },
-      { labelKey: "nav.branches", href: "/dashboard/branches", icon: GitBranch },
-      { labelKey: "dashboardWorkflow.headerMenu.kinship", href: "/dashboard/kinship", icon: UsersThree },
-      { labelKey: "nav.lineage", href: "/dashboard/lineage", icon: GitFork },
-      { labelKey: "nav.couples", href: "/dashboard/couples", icon: Heart },
-      { labelKey: "nav.stats", href: "/dashboard/stats", icon: ChartBar },
+      { labelKey: "nav.tree", icon: TreeStructure, tabs: [{ labelKey: "nav.tree", href: "/dashboard/tree" }] },
+      {
+        labelKey: "nav.members",
+        icon: Users,
+        tabs: [
+          { labelKey: "nav.members", href: "/dashboard/members" },
+          { labelKey: "nav.couples", href: "/dashboard/couples" },
+          { labelKey: "nav.branches", href: "/dashboard/branches" },
+          { labelKey: "nav.lineage", href: "/dashboard/lineage" },
+        ],
+      },
+      {
+        labelKey: "nav.kinship",
+        icon: UsersThree,
+        tabs: [
+          { labelKey: "nav.kinship", href: "/dashboard/kinship" },
+          { labelKey: "nav.aiRelationship", href: "/dashboard/ai-relationship" },
+        ],
+      },
+      {
+        labelKey: "nav.stats",
+        icon: ChartBar,
+        tabs: [
+          { labelKey: "nav.stats", href: "/dashboard/stats" },
+          { labelKey: "nav.timeline", href: "/dashboard/timeline" },
+          { labelKey: "nav.birthplaces", href: "/dashboard/map" },
+        ],
+      },
     ],
   },
   {
-    labelKey: "nav.events",
+    labelKey: "nav.remembrance",
     items: [
-      { labelKey: "nav.events", href: "/dashboard/events", icon: CalendarDots },
-      { labelKey: "dashboardWorkflow.headerMenu.calendar", href: "/dashboard/calendar", icon: CalendarBlank },
-      { labelKey: "nav.announcements", href: "/dashboard/announcements", icon: Megaphone },
-      { labelKey: "dashboardWorkflow.headerMenu.gallery", href: "/dashboard/gallery", icon: Images },
-      { labelKey: "nav.familyEvents", href: "/dashboard/family-events", icon: CalendarHeart },
-      { labelKey: "nav.timeline", href: "/dashboard/timeline", icon: GitCommit },
-    ],
-  },
-  {
-    labelKey: "nav.graves",
-    items: [
-      { labelKey: "nav.graves", href: "/dashboard/graves", icon: Cross },
-      { labelKey: "dashboardWorkflow.headerMenu.cemeteryMap", href: "/dashboard/cemetery-map", icon: MapTrifold },
-      { labelKey: "nav.map", href: "/dashboard/map", icon: MapPin },
-    ],
-  },
-  {
-    labelKey: "nav.community",
-    items: [
-      { labelKey: "nav.groups", href: "/dashboard/groups", icon: Stack },
-      { labelKey: "nav.families", href: "/dashboard/families", icon: House },
-      { labelKey: "nav.invitations", href: "/dashboard/invitations", icon: EnvelopeSimple, adminOnly: "family" },
-    ],
-  },
-  {
-    labelKey: "dashboardWorkflow.headerMenu.tools",
-    items: [
-      { labelKey: "dashboardWorkflow.headerMenu.astrology", href: "/dashboard/tuvi", icon: StarFour },
-      { labelKey: "dashboardWorkflow.headerMenu.fengShui", href: "/dashboard/fengshui", icon: Compass },
-      { labelKey: "nav.aiRelationship", href: "/dashboard/ai-relationship", icon: ChatCircleDots },
-      { labelKey: "nav.data", href: "/dashboard/data", icon: HardDrives, adminOnly: "family" },
+      {
+        labelKey: "nav.graves",
+        icon: FlowerLotus,
+        tabs: [
+          { labelKey: "nav.gravesOverview", href: "/dashboard/graves" },
+          { labelKey: "nav.graves3d", href: "/dashboard/graves/3d" },
+          { labelKey: "nav.cemeteryMap", href: "/dashboard/cemetery-map" },
+        ],
+      },
+      {
+        labelKey: "nav.eventsAndCalendar",
+        icon: CalendarDots,
+        tabs: [
+          { labelKey: "nav.events", href: "/dashboard/events" },
+          { labelKey: "nav.familyEvents", href: "/dashboard/family-events" },
+          { labelKey: "nav.calendar", href: "/dashboard/calendar" },
+        ],
+      },
+      { labelKey: "nav.gallery", icon: Images, tabs: [{ labelKey: "nav.gallery", href: "/dashboard/gallery" }] },
+      {
+        labelKey: "nav.astrologyAndFengShui",
+        icon: StarFour,
+        tabs: [
+          { labelKey: "nav.astrology", href: "/dashboard/tuvi" },
+          { labelKey: "nav.fengShui", href: "/dashboard/fengshui" },
+        ],
+      },
     ],
   },
   {
     labelKey: "nav.administration",
     items: [
-      { labelKey: "nav.users", href: "/dashboard/users", icon: UserCircle, adminOnly: "platform" },
-      { labelKey: "nav.history", href: "/dashboard/history", icon: ClockCounterClockwise, adminOnly: "family" },
-      { labelKey: "nav.settings", href: "/dashboard/settings", icon: Gear, adminOnly: "family" },
-      { labelKey: "nav.moderation", href: "/dashboard/moderation", icon: Flag, adminOnly: "family" },
-      { labelKey: "dashboardWorkflow.headerMenu.preferences", href: "/dashboard/preferences", icon: GearSix },
+      {
+        labelKey: "nav.myFamilies",
+        icon: UsersFour,
+        tabs: [
+          { labelKey: "nav.myFamilies", href: "/dashboard/families" },
+          { labelKey: "nav.invitations", href: "/dashboard/invitations", adminOnly: "family" },
+        ],
+      },
+      {
+        labelKey: "nav.moderation",
+        icon: ShieldCheck,
+        tabs: [
+          { labelKey: "nav.moderation", href: "/dashboard/moderation", adminOnly: "family" },
+          { labelKey: "nav.history", href: "/dashboard/history", adminOnly: "family" },
+          { labelKey: "nav.users", href: "/dashboard/users", adminOnly: "platform" },
+        ],
+      },
+      { labelKey: "nav.data", icon: HardDrives, tabs: [{ labelKey: "nav.data", href: "/dashboard/data", adminOnly: "family" }] },
+      {
+        labelKey: "nav.settings",
+        icon: Gear,
+        tabs: [
+          { labelKey: "nav.preferences", href: "/dashboard/preferences" },
+          { labelKey: "nav.familySettings", href: "/dashboard/settings", adminOnly: "family" },
+        ],
+      },
     ],
   },
 ];
 
-export function isNavItemVisible(
-  item: NavItem,
-  { isAdmin, family }: { isAdmin: boolean; family: { isAdmin: boolean } },
-): boolean {
-  if (item.adminOnly === "platform") return isAdmin;
-  if (item.adminOnly === "family") return family.isAdmin;
-  return true;
+export interface NavViewer {
+  isAdmin: boolean;
+  family: { isAdmin: boolean };
+}
+
+export function visibleTabs(item: NavItem, { isAdmin, family }: NavViewer): NavTab[] {
+  return item.tabs.filter(({ adminOnly }) =>
+    adminOnly === "platform" ? isAdmin : adminOnly === "family" ? family.isAdmin : true,
+  );
+}
+
+/** The sections and areas the viewer can open. */
+export function visibleSections(viewer: NavViewer): NavSection[] {
+  return NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => visibleTabs(item, viewer).length > 0),
+  })).filter((section) => section.items.length > 0);
+}
+
+/** The area and page a path belongs to: the longest matching address wins. */
+export function findActive(pathname: string | null): { item: NavItem; tab: NavTab } | null {
+  // A family's own pages: its tree, and its overview.
+  const family = pathname?.match(/^\/f\/[^/]+\/(\w+)/);
+  const path = family ? (family[1] === "tree" ? "/dashboard/tree" : "/dashboard") : pathname;
+  if (!path) return null;
+
+  let best: { item: NavItem; tab: NavTab } | null = null;
+  for (const item of NAV_SECTIONS.flatMap(({ items }) => items)) {
+    for (const tab of item.tabs) {
+      const matches = path === tab.href || (tab.href !== "/dashboard" && path.startsWith(`${tab.href}/`));
+      if (matches && (!best || tab.href.length > best.tab.href.length)) best = { item, tab };
+    }
+  }
+  return best;
 }

@@ -31,7 +31,7 @@ export default function SystemSettingsClient({ planLimits, templateFamilies }: P
             className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px ${
               activeTab === tab
                 ? 'border-amber-500 text-amber-700 dark:text-amber-400'
-                : 'border-transparent text-stone-500 hover:text-stone-700 dark:hover:text-stone-300'
+                : 'border-transparent text-stone-500 hover:text-stone-700 dark:hover:text-stone-300 dark:text-stone-400'
             }`}
           >
             {t(`systemSettings.tabs.${tab}`)}
@@ -95,8 +95,8 @@ function PlanLimitsTab({ initialLimits }: { initialLimits: PlanLimits }) {
       {message && (
         <div className={`px-4 py-2 rounded-lg text-sm ${
           message.type === 'error'
-            ? 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400'
-            : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400'
+            ? 'bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400'
+            : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400'
         }`}>
           {message.text}
         </div>
@@ -114,7 +114,7 @@ function PlanLimitsTab({ initialLimits }: { initialLimits: PlanLimits }) {
               value={limits[plan]}
               onChange={e => setLimits(l => ({ ...l, [plan]: e.target.value }))}
               placeholder={t('systemSettings.unlimitedPlaceholder')}
-              className="w-36 px-3 py-1.5 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-36 px-3 py-1.5 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
           </div>
         ))}
@@ -124,7 +124,7 @@ function PlanLimitsTab({ initialLimits }: { initialLimits: PlanLimits }) {
         type="button"
         onClick={handleSave}
         disabled={saving}
-        className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
+        className="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
       >
         {saving ? <CircleNotch size={14} className="animate-spin" /> : <FloppyDisk weight="duotone" size={14} aria-hidden="true" />}
         {saving ? t('systemSettings.saving') : t('systemSettings.save')}
@@ -159,7 +159,7 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
       </p>
 
       {error && (
-        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
       )}
 
       {families.length === 0 ? (
@@ -174,7 +174,7 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
               </div>
               <Link
                 href={`/f/${f.slug}/dashboard`}
-                className="p-1.5 text-stone-400 hover:text-amber-600 transition-colors"
+                className="p-1.5 text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
                 title={t('systemSettings.openDashboard')}
               >
                 <ArrowSquareOut weight="duotone" size={14} aria-hidden="true" />
@@ -184,7 +184,7 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
                 onClick={() => handleRemoveTemplate(f.id)}
                 disabled={removing === f.id}
                 title={t('systemSettings.removeFromCommunity')}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition-colors disabled:opacity-50"
+                className="flex items-center gap-1 px-2.5 py-1 text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-lg transition-colors disabled:opacity-50"
               >
                 {removing === f.id ? <CircleNotch size={12} className="animate-spin" /> : <Trash weight="duotone" size={12} aria-hidden="true" />}
                 {t('systemSettings.removeFromCommunity')}

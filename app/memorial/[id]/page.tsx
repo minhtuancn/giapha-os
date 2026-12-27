@@ -4,8 +4,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import QRCodeSection from "@/components/QRCodeSection";
-import Headstone3D from "@/components/Headstone3D";
-import GraveTributePanel from "@/components/GraveTributePanel";
+import Headstone3D from "@/components/graves/Headstone3D";
+import TombPreview from "@/components/graves/TombPreview";
+import { tombKind } from "@/lib/graves/tomb";
+import GraveTributePanel from "@/components/graves/GraveTributePanel";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
 
@@ -125,8 +127,8 @@ export default async function MemorialPage({ params }: PageProps) {
 
           {/* Premium Avatar */}
           <div className="relative inline-block mb-6 hover-lift">
-            <div className="absolute inset-0 bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-600 rounded-full blur-md opacity-60"></div>
-            <div className="relative p-1 bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-600 rounded-full">
+            <div className="absolute inset-0 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-600 rounded-full blur-md opacity-60"></div>
+            <div className="relative p-1 bg-gradient-to-tr from-amber-400 via-amber-200 to-amber-600 rounded-full">
               {person.avatar_url ? (
                 <Image
                   src={person.avatar_url}
@@ -144,7 +146,7 @@ export default async function MemorialPage({ params }: PageProps) {
           </div>
 
           {/* Name & Dates */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold mb-4 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-50 via-white to-amber-100 drop-shadow-sm">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold leading-[1.35]! mb-2 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-50 via-white to-amber-100 drop-shadow-sm">
             {person.full_name}
           </h1>
           <p className="text-amber-200/90 text-lg sm:text-xl font-light tracking-widest mb-8">
@@ -162,18 +164,32 @@ export default async function MemorialPage({ params }: PageProps) {
             </div>
           )}
 
-          {/* 3D headstone mockup — embeds real person info */}
-          <div className="mt-10 flex justify-center">
-            <Headstone3D
-              name={person.full_name}
-              birthYear={person.birth_year}
-              deathYear={person.death_year}
-              epitaph={grave.epitaph}
-              headstoneText={grave.headstone_text}
-              gender={person.gender}
-              isPrepared={grave.is_prepared}
-            />
-          </div>
+          {/* The grave in the evening, with a drawing where 3D is not available */}
+          <TombPreview
+            night
+            className="mx-auto mt-10 h-80 max-w-3xl border-stone-700! sm:h-[26rem]"
+            tomb={{
+              id: grave.id,
+              name: person.full_name,
+              kind: tombKind(grave.grave_status),
+              prepared: Boolean(grave.is_prepared) && !person.is_deceased,
+              burning: true,
+              lines: [person.birth_year || person.death_year ? `${person.birth_year ?? "?"} – ${person.death_year ?? ""}` : ""],
+            }}
+            fallback={
+              <div className="flex h-full items-center justify-center">
+                <Headstone3D
+                  name={person.full_name}
+                  birthYear={person.birth_year}
+                  deathYear={person.death_year}
+                  epitaph={grave.epitaph}
+                  headstoneText={grave.headstone_text}
+                  gender={person.gender}
+                  isPrepared={grave.is_prepared}
+                />
+              </div>
+            }
+          />
         </div>
       </div>
 
@@ -183,7 +199,7 @@ export default async function MemorialPage({ params }: PageProps) {
 
           {/* Biography */}
           <section className="glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-8 hover-lift fade-in relative overflow-hidden group">
-            <div className="absolute -right-12 -top-12 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl group-hover:bg-amber-500/10 transition-colors pointer-events-none"></div>
+            <div className="absolute -right-12 -top-12 w-32 h-32 bg-amber-500/5 rounded-full blur-2xl group-hover:bg-teal-500/10 transition-colors pointer-events-none"></div>
             <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-6 flex items-center gap-3">
               <span className="w-1.5 h-6 bg-amber-500 rounded-full inline-block shadow-sm shadow-amber-500/20"></span>
               {t("biography")}
@@ -254,7 +270,7 @@ export default async function MemorialPage({ params }: PageProps) {
                           href={`https://www.openstreetmap.org/?mlat=${grave.gps_lat}&mlon=${grave.gps_lng}#map=19/${grave.gps_lat}/${grave.gps_lng}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors font-medium text-sm border border-amber-200/50 dark:border-amber-500/20"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-teal-100 dark:hover:bg-teal-500/20 transition-colors font-medium text-sm border border-amber-200/50 dark:border-amber-500/20"
                         >
                           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                           {t("viewOnMap")}
@@ -279,7 +295,7 @@ export default async function MemorialPage({ params }: PageProps) {
           {/* Timeline */}
           {events && events.length > 0 && (
             <section className="md:col-span-2 glass-panel bg-white/80 dark:bg-stone-900/80 rounded-2xl p-6 md:p-10 hover-lift fade-in relative overflow-hidden group">
-              <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-amber-500/10 transition-colors pointer-events-none"></div>
+              <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-teal-500/10 transition-colors pointer-events-none"></div>
               <h2 className="font-serif font-bold text-stone-800 dark:text-stone-100 text-xl mb-10 flex items-center gap-3">
                 <span className="w-1.5 h-6 bg-amber-500 rounded-full inline-block shadow-sm shadow-amber-500/20"></span>
                 {t("burialHistory")}
@@ -428,7 +444,7 @@ export default async function MemorialPage({ params }: PageProps) {
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                 {photos.map((photo) => {
-                  const src = /^https?:\/\//.test(photo.storage_path)
+                  const src = /^(https?:\/)?\//.test(photo.storage_path)
                     ? photo.storage_path
                     : getStorage().getPublicUrl("grave-photos", photo.storage_path);
                   return (
@@ -457,7 +473,7 @@ export default async function MemorialPage({ params }: PageProps) {
         {/* Footer */}
         <footer className="text-center text-sm font-medium text-stone-400 dark:text-stone-500 mt-16 pb-8 fade-in flex items-center justify-center gap-2">
           <span>{t("createdBy")}</span>
-          <Link href="/" className="text-amber-600 dark:text-amber-500 hover:text-amber-700 dark:hover:text-amber-400 hover:underline underline-offset-4 transition-colors">
+          <Link href="/" className="text-amber-600 dark:text-amber-500 hover:text-teal-700 dark:hover:text-teal-400 hover:underline underline-offset-4 transition-colors">
             Gia Tộc Số
           </Link>
         </footer>

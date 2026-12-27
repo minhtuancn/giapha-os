@@ -40,7 +40,7 @@ export default function TuViPalaceCard({ cung, isInfo }: { cung: Cung; isInfo?: 
         <div key={s.id} className="text-[10px] text-gray-700 dark:text-stone-300">{s.ten}</div>
       ))}
       {tuHoa.map(s => (
-        <div key={s.id} className="text-[10px] text-blue-600 font-medium">{s.ten}</div>
+        <div key={s.id} className="text-[10px] text-blue-600 font-medium dark:text-blue-400">{s.ten}</div>
       ))}
       <div className="mt-1 flex gap-1">
         {cung.coTuan && <span className="text-[9px] bg-gray-200 dark:bg-stone-700 px-1 rounded">{t('tuan')}</span>}

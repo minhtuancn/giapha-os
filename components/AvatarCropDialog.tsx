@@ -126,7 +126,7 @@ export default function AvatarCropDialog({ open, file, onCancel, onConfirm }: Av
           >
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-serif font-bold text-stone-800 dark:text-stone-100 flex items-center gap-2">
-                <Crop weight="duotone" className="size-5 text-teal-600" /> {t("avatarCropTitle")}
+                <Crop weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" /> {t("avatarCropTitle")}
               </h3>
               <button type="button" onClick={onCancel} className="inline-flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-700" aria-label={t("cancel")}>
                 <X className="size-4" />

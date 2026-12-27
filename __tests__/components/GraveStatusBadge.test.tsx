@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import { GraveStatusBadge } from "@/components/GraveStatusBadge";
+import { GraveStatusBadge } from "@/components/graves/GraveStatusBadge";
 import { __setLocaleForTest } from "@/__tests__/mocks/next-intl";
 
 describe("GraveStatusBadge", () => {

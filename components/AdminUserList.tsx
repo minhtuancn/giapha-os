@@ -1,5 +1,6 @@
 "use client";
 
+import { useClientValue } from "@/hooks/useClientValue";
 import {
   adminCreateUser,
   changeUserRole,
@@ -12,7 +13,7 @@ import { AdminUserData, UserRole } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import {Trash} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface PersonOption {
   id: string;
@@ -32,6 +33,8 @@ interface Notification {
   type: "success" | "error" | "info";
 }
 
+const onDemoHost = () => window.location.hostname === config.demoDomain;
+
 export default function AdminUserList({
   initialUsers,
   currentUserId,
@@ -44,13 +47,7 @@ export default function AdminUserList({
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [notification, setNotification] = useState<Notification | null>(null);
-  const [isDemo, setIsDemo] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setIsDemo(window.location.hostname === config.demoDomain);
-    }
-  }, []);
+  const isDemo = useClientValue(onDemoHost, false);
 
   const showNotification = (
     message: string,
@@ -226,10 +223,10 @@ export default function AdminUserList({
             exit={{ opacity: 0, y: -20, x: "-50%" }}
             className={`fixed top-1/2 left-1/2 z-100 px-6 py-3 rounded-xl shadow-lg border flex items-center gap-3 min-w-[320px] max-w-[90vw] ${
               notification.type === "success"
-                ? "bg-emerald-50/90 border-emerald-200 text-emerald-800"
+                ? "bg-emerald-50/90 border-emerald-200 text-emerald-800 dark:bg-emerald-900/30 dark:border-emerald-800 dark:text-emerald-300"
                 : notification.type === "error"
-                  ? "bg-red-50/90 border-red-200 text-red-800"
-                  : "bg-amber-50/90 border-amber-200 text-amber-800"
+                  ? "bg-rose-50/90 border-rose-200 text-rose-800 dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300"
+                  : "bg-amber-50/90 border-amber-200 text-amber-800 dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-300"
             }`}
           >
             {notification.type === "success" && (
@@ -306,28 +303,28 @@ export default function AdminUserList({
 
       <div className="bg-white/60 dark:bg-stone-800/60 backdrop-blur-xl rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700/60 overflow-hidden">
         <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left text-sm whitespace-nowrap">
+          <table className="table-cards w-full text-left text-sm whitespace-nowrap">
             <thead className="uppercase tracking-wider border-b border-stone-200/60 bg-stone-50/50 dark:border-stone-700/60 dark:bg-stone-800/50">
               <tr>
-                <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
+                <th className="px-6 py-4 text-stone-500 font-semibold text-xs dark:text-stone-400">
                   Email
                 </th>
-                <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
+                <th className="px-6 py-4 text-stone-500 font-semibold text-xs dark:text-stone-400">
                   {t("users.role")}
                 </th>
-                <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
+                <th className="px-6 py-4 text-stone-500 font-semibold text-xs dark:text-stone-400">
                   {t("users.statusLabel")}
                 </th>
-                <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
+                <th className="px-6 py-4 text-stone-500 font-semibold text-xs dark:text-stone-400">
                   {t("users.createdAt")}
                 </th>
-                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
+                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs dark:text-stone-400">
                    {t("users.columns.accounts")}
                  </th>
-                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs">
+                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs dark:text-stone-400">
                    {t("users.linkedMember")}
                  </th>
-                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs text-right">
+                 <th className="px-6 py-4 text-stone-500 font-semibold text-xs text-right dark:text-stone-400">
                    {t("common.actions")}
                  </th>
               </tr>
@@ -338,17 +335,17 @@ export default function AdminUserList({
                   key={user.id}
                   className="hover:bg-stone-50/80 transition-colors dark:hover:bg-stone-700/80"
                 >
-                  <td className="px-6 py-4 font-medium text-stone-900 dark:text-stone-100">
+                  <td data-label="Email" className="px-6 py-4 font-medium text-stone-900 dark:text-stone-100">
                     {user.email}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label={t("users.role")} className="px-6 py-4">
                     {user.id === currentUserId ? (
                       <span
                         className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium ${
                           user.role === "admin"
-                            ? "bg-amber-100 text-amber-800 border border-amber-200"
+                            ? "bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800"
                             : user.role === "editor"
-                              ? "bg-sky-100 text-sky-800 border border-sky-200"
+                              ? "bg-sky-100 text-sky-800 border border-sky-200 dark:bg-sky-900/40 dark:text-sky-300 dark:border-sky-800"
                               : "bg-stone-100 text-stone-600 border border-stone-200 dark:bg-stone-700 dark:text-stone-400 dark:border-stone-700"
                         }`}
                       >
@@ -361,7 +358,7 @@ export default function AdminUserList({
                           handleRoleChange(user.id, e.target.value as UserRole)
                         }
                         disabled={loadingId === user.id}
-                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
+                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-teal-500 focus:border-teal-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600 dark:hover:border-stone-600"
                       >
                         <option value="admin">{t("users.roles.admin")}</option>
                         <option value="editor">{t("users.roles.editor")}</option>
@@ -369,7 +366,7 @@ export default function AdminUserList({
                       </select>
                     )}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label={t("users.statusLabel")} className="px-6 py-4">
                     <button
                       disabled={
                         loadingId === user.id || user.id === currentUserId
@@ -379,7 +376,7 @@ export default function AdminUserList({
                       }
                       className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium transition-colors ${
                         user.is_active
-                          ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                          ? "bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800"
                           : "bg-stone-100 text-stone-800 border border-stone-200 dark:bg-stone-700 dark:text-stone-100 dark:border-stone-700"
                       } ${
                         user.id !== currentUserId
@@ -397,10 +394,10 @@ export default function AdminUserList({
                       {t(user.is_active ? "users.active" : "users.pending")}
                     </button>
                   </td>
-                   <td className="px-6 py-4 text-stone-500 dark:text-stone-400 text-xs">
+                   <td data-label={t("users.createdAt")} className="px-6 py-4 text-stone-500 dark:text-stone-400 text-xs">
                      {new Date(user.created_at).toLocaleDateString(locale)}
                    </td>
-                   <td className="px-6 py-4">
+                   <td data-label={t("users.columns.accounts")} className="px-6 py-4">
                      {user.accounts && user.accounts.length > 0 ? (
                        <div className="flex flex-wrap gap-1">
                          {user.accounts.map((acc, i) => (
@@ -429,13 +426,13 @@ export default function AdminUserList({
                        <span className="text-stone-400 text-xs">—</span>
                      )}
                    </td>
-                   <td className="px-6 py-4">
+                   <td data-label={t("users.linkedMember")} className="px-6 py-4">
                      {persons.length > 0 ? (
                       <select
                         value={user.linked_person_id ?? ""}
                         onChange={(e) => handleLinkPerson(user.id, e.target.value || null)}
                         disabled={loadingId === user.id}
-                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-amber-500 focus:border-amber-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none max-w-[180px] dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
+                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-teal-500 focus:border-teal-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none max-w-[180px] dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600 dark:hover:border-stone-600"
                       >
                         <option value="">{t("users.notLinked")}</option>
                         {persons.map((p) => (
@@ -448,14 +445,14 @@ export default function AdminUserList({
                       <span className="text-stone-400 text-xs">—</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td data-label={t("common.actions")} className="px-6 py-4 text-right">
                     {user.id !== currentUserId && (
                       <div className="flex justify-end items-center gap-2">
                         <button
                           title={t("users.delete")}
                           disabled={loadingId === user.id}
                           onClick={() => handleDelete(user.id)}
-                          className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50 dark:hover:bg-red-900/30"
+                          className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
                         >
                           <Trash weight="duotone" className="size-4" />
                         </button>
@@ -514,27 +511,27 @@ export default function AdminUserList({
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-                    Email <span className="text-red-500">*</span>
+                    Email <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="email"
                     name="email"
                     required
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors dark:border-stone-600"
                     placeholder="email@example.com"
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
-                    {t("users.password")} <span className="text-red-500">*</span>
+                    {t("users.password")} <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="password"
                     name="password"
                     required
                     minLength={6}
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors dark:border-stone-600"
                     placeholder={t("users.passwordPlaceholder")}
                   />
                 </div>
@@ -545,7 +542,7 @@ export default function AdminUserList({
                   </label>
                   <select
                     name="role"
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors dark:border-stone-600"
                     defaultValue="member"
                   >
                     <option value="member">{t("users.roles.member")}</option>
@@ -560,7 +557,7 @@ export default function AdminUserList({
                   </label>
                   <select
                     name="is_active"
-                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+                    className="w-full px-3 py-2 sm:py-2.5 bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 border border-stone-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors dark:border-stone-600"
                     defaultValue="true"
                   >
                     <option value="true">{t("users.active")}</option>

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useLoad } from '@/hooks/useLoad'
+import { useState, useCallback } from 'react'
 import type { LaSoData } from '@/lib/tuvi'
 import TuViPalaceCard from './TuViPalaceCard'
 import TuViInfoPanel from './TuViInfoPanel'
@@ -13,14 +14,15 @@ export default function TuViChart({ memberId }: { memberId?: string }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const loadChart = useCallback(async (id: string) => {
+  const loadChart = useCallback(async () => {
+    if (!memberId) return
     setLoading(true)
     setError(null)
     try {
       const res = await customFetch('/api/v1/tuvi/chart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ memberId: id }),
+        body: JSON.stringify({ memberId }),
       })
       const data = await res.json()
       if (data.success) {
@@ -33,17 +35,13 @@ export default function TuViChart({ memberId }: { memberId?: string }) {
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [memberId, t])
 
-  useEffect(() => {
-    if (memberId) {
-      loadChart(memberId)
-    }
-  }, [memberId, loadChart])
+  useLoad(loadChart)
 
-  if (!memberId) return <div className="text-center py-8 text-gray-500 dark:text-stone-400">{t('selectMember')}</div>
+  if (!memberId) return <div className="text-center py-8 text-stone-500 dark:text-stone-400">{t('selectMember')}</div>
   if (loading) return <div className="text-center py-8">{t('loadingChart')}</div>
-  if (error) return <div className="text-red-500 text-center py-8">{error}</div>
+  if (error) return <div className="text-rose-500 text-center py-8">{error}</div>
   if (!chart) return null
 
   return (

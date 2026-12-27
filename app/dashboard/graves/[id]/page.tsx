@@ -1,242 +1,185 @@
-import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
-import { getProfile } from "@/utils/auth/queries";
-import { redirect, notFound } from "next/navigation";
 import {
-  DetailHeader,
-  DetailSection,
-  DetailField,
-  DetailBreadcrumb
-} from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync } from "@/utils/format";
-import {MapPin, User, GitBranch, Info, CalendarDots, Globe} from "@phosphor-icons/react/ssr"
+  Broom,
+  CalendarHeart,
+  CubeTransparent,
+  Globe,
+  MapPin,
+  NavigationArrow,
+  TreeStructure,
+  User,
+  UserCircle,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
+import { DetailBreadcrumb } from "@/components/detail";
+import GraveQuickActions from "@/components/graves/GraveQuickActions";
+import GraveSection from "@/components/graves/GraveSection";
+import Headstone3D from "@/components/graves/Headstone3D";
+import TombPreview from "@/components/graves/TombPreview";
+import { directionsUrl, formatDay } from "@/lib/graves/format";
+import { buildGravesOverview } from "@/lib/graves/overview";
+import { PERSON_COLUMNS } from "@/lib/graves/load";
+import { tombKind } from "@/lib/graves/tomb";
+import type { GraveRecord } from "@/types";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 
-export default async function GraveDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const profile = await getProfile();
-  const t = await getTranslations("graves");
-  const tCommon = await getTranslations("common");
-  if (!profile) {
-    redirect("/dashboard");
-  }
+function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <dt className="mt-0.5 text-teal-700 dark:text-teal-400">
+        {icon}
+        <span className="sr-only">{label}</span>
+      </dt>
+      <dd className="min-w-0">
+        <span className="block text-xs text-stone-500 dark:text-stone-400" aria-hidden="true">{label}</span>
+        <span className="block text-sm font-medium text-stone-800 dark:text-stone-100">{children}</span>
+      </dd>
+    </div>
+  );
+}
 
+export default async function GraveDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const db = await getScopedDb();
+  const { data: record } = await db.from("grave_records").select("*").eq("id", id).maybeSingle();
+  if (!record) notFound();
 
-  const { data: grave, error } = await db
-    .from("grave_records")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const [t, tNav, { canEdit }, people, events, tributes, cemeteryNames] = await Promise.all([
+    getTranslations("graveCare"),
+    getTranslations("nav"),
+    getFamilyPermissions(record.family_id),
+    db.from("persons").select(PERSON_COLUMNS).eq("family_id", record.family_id).order("full_name").execute(),
+    db.from("grave_events").select("grave_id, event_type, event_date").eq("grave_id", id).execute(),
+    db.from("grave_tributes").select("*").eq("grave_id", id).execute(),
+    getDistinctCemeteryNames(),
+  ]);
+  const persons = people.data ?? [];
+  const { graves: [grave] } = await buildGravesOverview({
+    persons,
+    graves: [record],
+    events: events.data ?? [],
+    tributes: tributes.data ?? [],
+  });
+  if (!grave) notFound();
 
-  if (error || !grave) {
-    notFound();
-  }
-
-  // Get person information
-  const { data: person } = await db
-    .from("persons")
-    .select("full_name, branch_id")
-    .eq("id", grave.person_id)
-    .maybeSingle();
-
-  // Get caretaker information
-  let caretakerName = null;
-  if (grave.caretaker_person_id) {
-    const { data: caretaker } = await db
-      .from("persons")
-      .select("full_name")
-      .eq("id", grave.caretaker_person_id)
-      .maybeSingle();
-    if (caretaker) caretakerName = caretaker.full_name;
-  }
-
-  // Get branch name
-  let branchName = null;
-  if (person?.branch_id) {
-    const { data: branch } = await db
-      .from("branches")
-      .select("name")
-      .eq("id", person.branch_id)
-      .maybeSingle();
-    if (branch) branchName = branch.name;
-  }
-
-  const breadcrumbItems = [
-    { label: t("cemeteryMapTitle"), href: "/dashboard/cemetery-map" },
-    { label: person?.full_name || t("title") }
-  ];
-
-  const settings = await getSystemSettings();
-  const formattedCreatedAt = formatDateSync(grave.created_at, settings);
-  const formattedUpdatedAt = formatDateSync(grave.updated_at, settings);
-
-  const statusLabels: Record<string, string> = {
-    has_grave: t("status.hasGrave"),
-    no_grave: t("status.noGrave"),
-    grave_moved: t("status.graveMoved"),
-    cremated_urn: t("status.crematedUrn"),
-    unknown: t("status.unknown")
-  };
-
-  const burialTypeLabels: Record<string, string> = {
-    burial: t("burialType.burial"),
-    cremation: t("burialType.cremation"),
-    cremation_urn: t("burialType.cremation_urn"),
-    sea_burial: t("burialType.sea_burial"),
-    other: t("burialType.other")
-  };
-
-  const { canEdit } = await getFamilyPermissions(grave.family_id);
+  const years = grave.birthYear || grave.deathYear ? `${grave.birthYear ?? "?"} – ${grave.deathYear ?? ""}` : "";
+  const iconClass = "size-5";
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
-      <DetailBreadcrumb items={breadcrumbItems} />
+    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <DetailBreadcrumb items={[{ label: tNav("graves"), href: "/dashboard/graves" }, { label: grave.name }]} />
 
-      <DetailHeader
-        title={person?.full_name ? t("detailTitle", { name: person.full_name }) : t("detailTitleFallback")}
-        subtitle={grave.cemetery_name || t("locationUnknown")}
-        canEdit={canEdit}
-        editHref={`/dashboard/members/${grave.person_id}`}
-        backHref="/dashboard/cemetery-map"
-        badge={
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-              grave.grave_status === "has_grave"
-                ? "bg-stone-50 text-stone-700 border-stone-200"
-                : "bg-stone-50 text-stone-500 border-stone-100"
-            }`}
-          >
-            {statusLabels[grave.grave_status] || grave.grave_status}
-          </span>
-        }
-      />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <TombPreview
+          className="h-80 sm:h-96 lg:h-auto lg:min-h-[28rem]"
+          tomb={{
+            id: grave.id,
+            name: grave.name,
+            kind: tombKind(grave.status),
+            prepared: grave.prepared,
+            burning: grave.incenseBurning,
+            lines: [
+              grave.generation ? t("generation", { number: grave.generation }) : "",
+              years,
+              grave.anniversary ? t("anniversaryOn", { date: grave.anniversary.label }) : "",
+            ],
+          }}
+          fallback={
+            <div className="flex h-full items-center justify-center">
+              <Headstone3D name={grave.name} birthYear={grave.birthYear} deathYear={grave.deathYear} epitaph={grave.inscription} gender={grave.gender ?? undefined} isPrepared={grave.prepared} />
+            </div>
+          }
+        />
 
-      <div className="space-y-6">
-        <DetailSection
-          title={t("locationAndSpecification")}
-          icon={<MapPin weight="duotone" className="w-5 h-5" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2">
-            <DetailField
-              label={t("cemeteryAreaLabel")}
-              value={grave.cemetery_name}
-              icon={<MapPin weight="duotone" className="w-4 h-4" />}
-            />
-            <DetailField
-              label={t("detailedAddress")}
-              value={grave.cemetery_address}
-            />
-            <DetailField
-              label={t("burialSpecification")}
-              value={burialTypeLabels[grave.burial_type] || grave.burial_type}
-            />
-            <DetailField
-              label={t("graveStyle")}
-              value={grave.grave_type}
-            />
-            <DetailField
-              label={t("gpsCoordinates")}
-              value={
-                grave.gps_lat && grave.gps_lng
-                  ? `${grave.gps_lat}, ${grave.gps_lng}`
-                  : null
-              }
-              icon={<Globe weight="duotone" className="w-4 h-4" />}
-            />
-            <DetailField
-              label={t("preparedLabel")}
-              value={grave.is_prepared ? tCommon("yes") : tCommon("no")}
-            />
-            <DetailField
-              label={t("graveSize")}
-              value={grave.grave_size}
-            />
-            <DetailField
-              label={t("graveShape")}
-              value={grave.grave_shape}
-            />
-            <DetailField
-              label={t("headstoneText")}
-              value={grave.headstone_text}
-              colSpan={2}
-            />
-          </div>
-        </DetailSection>
+        <section className="flex flex-col rounded-3xl border border-stone-200 bg-white p-6 dark:border-stone-700 dark:bg-stone-900">
+          <h1 className="font-serif text-2xl font-bold text-stone-900 sm:text-3xl dark:text-stone-100">{grave.name}</h1>
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+            {[grave.generation && t("generation", { number: grave.generation }), years, grave.prepared && t("preparedGrave")].filter(Boolean).join(" · ")}
+          </p>
+          {grave.inscription && (
+            <blockquote className="mt-4 border-l-2 border-teal-600 pl-4 font-serif italic text-stone-600 dark:text-stone-300">{grave.inscription}</blockquote>
+          )}
 
-        <DetailSection
-          title={t("managementAndMemorial")}
-          icon={<Info weight="duotone" className="w-5 h-5" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2">
-            <DetailField
-              label={t("memberLabel")}
-              value={
-                <Link
-                  href={`/dashboard/members/${grave.person_id}`}
-                  className="text-indigo-600 hover:underline flex items-center gap-1"
-                >
-                  <User weight="duotone" className="w-4 h-4" />
-                  {person?.full_name || t("viewMember")}
+          <dl className="mt-5 grid grid-cols-1 flex-1 content-start gap-4 sm:grid-cols-2">
+            {!grave.prepared && (
+              <Fact icon={<CalendarHeart weight="duotone" className={iconClass} />} label={t("anniversary")}>
+                {grave.anniversary
+                  ? t("anniversaryFact", { lunar: grave.anniversary.label, solar: formatDay(grave.anniversary.date), days: grave.anniversary.daysUntil })
+                  : t("anniversaryUnknown")}
+              </Fact>
+            )}
+            <Fact icon={<Broom weight="duotone" className={iconClass} />} label={t("care")}>
+              <span className={grave.careDue ? "text-amber-700 dark:text-amber-400" : ""}>
+                {grave.lastCare ? t("lastCare", { date: formatDay(grave.lastCare) }) : t("neverCared")}
+              </span>
+            </Fact>
+            <Fact icon={<MapPin weight="duotone" className={iconClass} />} label={t("cemetery")}>
+              {[grave.cemetery, grave.address].filter(Boolean).join(", ") || t("unnamedCemetery")}
+            </Fact>
+            <Fact icon={<UserCircle weight="duotone" className={iconClass} />} label={t("caretaker")}>
+              {grave.caretaker ? (
+                <Link href={`/dashboard/members/${grave.caretaker.id}`} className="text-teal-700 hover:underline dark:text-teal-300">
+                  {grave.caretaker.name}
                 </Link>
-              }
-            />
-            <DetailField
-              label={t("branchLabel")}
-              value={branchName}
-              icon={<GitBranch weight="duotone" className="w-4 h-4" />}
-            />
-            <DetailField
-              label={t("caretaker")}
-              value={
-                grave.caretaker_person_id ? (
-                  <Link
-                    href={`/dashboard/members/${grave.caretaker_person_id}`}
-                    className="text-indigo-600 hover:underline"
-                  >
-                    {caretakerName || t("viewCaretaker")}
-                  </Link>
-                ) : null
-              }
-            />
-            <DetailField
-              label={t("publicMemorial")}
-              value={grave.public_memorial ? t("public") : t("private")}
-            />
-            <DetailField
-              label={t("epitaph")}
-              value={grave.epitaph}
-              colSpan={2}
-            />
-          </div>
-        </DetailSection>
+              ) : (
+                t("noCaretaker")
+              )}
+            </Fact>
+          </dl>
 
-        <DetailSection
-          title={t("systemInformation")}
-          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2">
-            <DetailField
-              label={t("createdAt")}
-              value={formattedCreatedAt}
-            />
-            <DetailField
-              label={t("updatedAt")}
-              value={formattedUpdatedAt}
-            />
-            <DetailField
-              label={t("recordId")}
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{grave.id}</code>}
-              colSpan={2}
-            />
+          <div className="mt-6">
+            <GraveQuickActions graveId={grave.id} canEdit={canEdit} canLightIncense={!grave.prepared} tributes={grave.tributes} />
           </div>
-        </DetailSection>
+          <nav aria-label={t("related")} className="mt-3 flex flex-wrap gap-2 border-t border-stone-100 pt-4 dark:border-stone-800">
+            <Link href={`/dashboard/members/${grave.personId}`} className="btn min-h-11">
+              <User weight="duotone" className="size-4" aria-hidden="true" />
+              {t("openMember")}
+            </Link>
+            <Link href={`/dashboard/tree?rootId=${grave.personId}`} className="btn min-h-11">
+              <TreeStructure weight="duotone" className="size-4" aria-hidden="true" />
+              {tNav("tree")}
+            </Link>
+            <Link href={`/dashboard/graves/3d?grave=${grave.id}`} className="btn min-h-11">
+              <CubeTransparent weight="duotone" className="size-4" aria-hidden="true" />
+              {tNav("graves3d")}
+            </Link>
+            {grave.lat != null && grave.lng != null && (
+              <>
+                <Link href={`/dashboard/cemetery-map?grave=${grave.id}`} className="btn min-h-11">
+                  <MapPin weight="duotone" className="size-4" aria-hidden="true" />
+                  {t("openMap")}
+                </Link>
+                <a href={directionsUrl(grave.lat, grave.lng)} target="_blank" rel="noopener noreferrer" className="btn min-h-11">
+                  <NavigationArrow weight="duotone" className="size-4" aria-hidden="true" />
+                  {t("directions")}
+                </a>
+              </>
+            )}
+            {grave.publicMemorial && (
+              <Link href={`/memorial/${grave.personId}`} className="btn min-h-11">
+                <Globe weight="duotone" className="size-4" aria-hidden="true" />
+                {t("openMemorial")}
+              </Link>
+            )}
+          </nav>
+        </section>
       </div>
-    </div>
+
+      <section className="rounded-3xl border border-stone-200 bg-white p-4 sm:p-6 dark:border-stone-700 dark:bg-stone-900">
+        <h2 className="mb-4 font-serif text-xl font-bold text-stone-900 dark:text-stone-100">{t("record")}</h2>
+        <GraveSection
+          key={`${grave.lastCare}`}
+          personId={grave.personId}
+          initialRecord={record as GraveRecord}
+          role={canEdit ? "editor" : "member"}
+          persons={canEdit ? persons.map(({ id: personId, full_name }) => ({ id: personId, full_name })) : []}
+          cemeteryNames={cemeteryNames}
+          isDeceased={!grave.prepared}
+        />
+      </section>
+    </main>
   );
 }

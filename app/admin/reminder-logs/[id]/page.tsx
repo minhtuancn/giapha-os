@@ -8,9 +8,9 @@ import {Bell, CalendarDots, Warning, CheckCircle, XCircle, Clock} from "@phospho
 import { getTranslations } from "next-intl/server";
 
 const STATUS_CONFIG: Record<string, { key: string; class: string; icon: React.ReactNode }> = {
-  sent:     { key: "sent", class: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400", icon: <CheckCircle weight="duotone" className="size-3.5" /> },
-  failed:   { key: "failed", class: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",        icon: <XCircle weight="duotone" className="size-3.5" /> },
-  pending:  { key: "pending", class: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400", icon: <Clock weight="duotone" className="size-3.5" /> },
+  sent:     { key: "sent", class: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400", icon: <CheckCircle weight="duotone" className="size-3.5" /> },
+  failed:   { key: "failed", class: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",        icon: <XCircle weight="duotone" className="size-3.5" /> },
+  pending:  { key: "pending", class: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400", icon: <Clock weight="duotone" className="size-3.5" /> },
 };
 
 export default async function ReminderLogDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +25,7 @@ export default async function ReminderLogDetailPage({ params }: { params: Promis
   const scheduledDate = formatDateSync(log.scheduled_date, settings);
   const sentAt = log.sent_at ? formatDateSync(log.sent_at, settings) : "---";
 
-  const statusCfg = STATUS_CONFIG[log.status] ?? { key: log.status, class: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400", icon: null };
+  const statusCfg = STATUS_CONFIG[log.status] ?? { key: log.status, class: "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400", icon: null };
   const statusLabel = STATUS_CONFIG[log.status] ? t(`reminderLogs.status.${statusCfg.key}`) : statusCfg.key;
 
   return (
@@ -48,10 +48,10 @@ export default async function ReminderLogDetailPage({ params }: { params: Promis
         }
         actions={
           <div className="flex gap-2">
-            <button className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-sm transition-colors">
+            <button className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 rounded-lg text-sm transition-colors">
               {t("reminderLogDetail.delete")}
             </button>
-            <button className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm transition-colors">
+            <button className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm transition-colors">
               {t("reminderLogDetail.resend")}
             </button>
           </div>
@@ -71,7 +71,7 @@ export default async function ReminderLogDetailPage({ params }: { params: Promis
           <DetailField label={t("reminderLogDetail.fields.sentAt")} value={sentAt} />
           {log.error_message && (
             <DetailField label={t("reminderLogDetail.fields.error")} value={
-              <span className="text-red-600 dark:text-red-400 flex items-center gap-1">
+              <span className="text-rose-600 dark:text-rose-400 flex items-center gap-1">
                 <Warning weight="duotone" className="size-3.5 shrink-0" />
                 {log.error_message}
               </span>

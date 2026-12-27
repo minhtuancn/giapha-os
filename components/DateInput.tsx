@@ -102,9 +102,9 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
     ganZhiYearLabel = null;
   }
 
-  const inputClass = "w-20 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500";
+  const inputClass = "w-20 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500";
   const readOnlyClass = "w-20 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-400 dark:text-stone-500 cursor-not-allowed";
-  const activeBtnClass = "px-3 py-1 text-xs font-medium rounded bg-amber-600 text-white";
+  const activeBtnClass = "px-3 py-1 text-xs font-medium rounded bg-teal-600 text-white";
   const inactiveBtnClass = "px-3 py-1 text-xs font-medium rounded bg-stone-200 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-300 dark:hover:bg-stone-600 transition-colors";
 
   return (
@@ -137,7 +137,7 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
               <label htmlFor={solarYearId} className="text-xs text-stone-500 dark:text-stone-400">{t("year")}</label>
               <input id={solarYearId} type="number" min={1} max={9999} placeholder="YYYY" value={value.solar.year ?? ""}
                 onChange={(e) => handleSolarChange("year", e.target.value)}
-                className="w-24 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                className="w-24 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
           </div>
           {ganZhiYearLabel && <p className="text-xs text-stone-400 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
@@ -167,13 +167,13 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
               <label htmlFor={lunarYearId} className="text-xs text-stone-500 dark:text-stone-400">{t("year")}</label>
               <input id={lunarYearId} type="number" min={1} max={9999} placeholder="YYYY" value={value.lunar.year ?? ""}
                 onChange={(e) => handleLunarChange("year", e.target.value)}
-                className="w-24 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                className="w-24 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
           </div>
           <label className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300 select-none">
             <input type="checkbox" aria-label={t("leapMonth")} checked={value.lunar.isLeapMonth}
               onChange={(e) => handleLeapMonthToggle(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-stone-300 dark:border-stone-600 text-amber-600 focus:ring-amber-500" />
+              className="h-3.5 w-3.5 rounded border-stone-300 dark:border-stone-600 text-amber-600 focus:ring-teal-500 dark:text-amber-400" />
             {t("leapMonth")}
           </label>
           {ganZhiYearLabel && <p className="text-xs text-stone-400 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}

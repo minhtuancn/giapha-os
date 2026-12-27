@@ -82,7 +82,7 @@ function StatCard({
       </div>
 
       <p className="text-3xl font-bold text-stone-800 dark:text-stone-100 relative z-10">{value}</p>
-      <p className="text-sm font-medium text-stone-500 mt-0.5 relative z-10">
+      <p className="text-sm font-medium text-stone-500 mt-0.5 relative z-10 dark:text-stone-400">
         {label}
       </p>
 
@@ -114,7 +114,7 @@ function GenerationRow({
   const pct = max > 0 ? (count / max) * 100 : 0;
   return (
     <div className="flex items-center gap-3">
-      <span className="text-xs font-bold text-stone-500 w-14 shrink-0">
+      <span className="text-xs font-bold text-stone-500 w-14 shrink-0 dark:text-stone-400">
         {genLabel}
       </span>
       <div className="flex-1 h-2 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden">
@@ -666,13 +666,13 @@ export default function FamilyStats({
     {
       label: ts("totalMembers"),
       value: stats.total,
-      icon: <UsersThree weight="duotone" className="size-5 text-stone-600" />,
+      icon: <UsersThree weight="duotone" className="size-5 text-stone-600 dark:text-stone-300" />,
       color: "bg-stone-400",
     },
     {
       label: ts("male"),
       value: stats.male,
-      icon: <GenderMale weight="duotone" className="size-5 text-teal-600" />,
+      icon: <GenderMale weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />,
       color: "bg-teal-400",
     },
     {
@@ -714,7 +714,7 @@ export default function FamilyStats({
     {
       label: ts("deceased"),
       value: stats.deceased,
-      icon: <Skull weight="duotone" className="size-5 text-stone-500" />,
+      icon: <Skull weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />,
       color: "bg-stone-400",
     },
     {
@@ -738,8 +738,8 @@ export default function FamilyStats({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{ts("scope")}</span>
           <div className="flex flex-wrap gap-1.5">
-            <button type="button" onClick={() => setSelectedBranch("all")} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${selectedBranch === "all" ? "bg-teal-600 text-white" : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-teal-50"}`}>{ts("allBranches")}</button>
-            {branches.map((b) => (<button key={b.id} type="button" onClick={() => setSelectedBranch(b.id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${selectedBranch === b.id ? "bg-teal-600 text-white" : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-teal-50"}`}>{b.name}</button>))}
+            <button type="button" onClick={() => setSelectedBranch("all")} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${selectedBranch === "all" ? "bg-teal-600 text-white" : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/30"}`}>{ts("allBranches")}</button>
+            {branches.map((b) => (<button key={b.id} type="button" onClick={() => setSelectedBranch(b.id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${selectedBranch === b.id ? "bg-teal-600 text-white" : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/30"}`}>{b.name}</button>))}
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 dark:border-stone-700 pt-3">
@@ -759,8 +759,8 @@ export default function FamilyStats({
           </select>
         </div>
         <div className="mt-3 flex gap-1 border-t border-stone-100 dark:border-stone-700 pt-3">
-          <button type="button" onClick={() => setActiveTab("overview")} className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${activeTab === "overview" ? "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "text-stone-500 dark:text-stone-400 hover:text-teal-700"}`}>{ts("tabOverview")}</button>
-          <button type="button" onClick={() => setActiveTab("analysis")} className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${activeTab === "analysis" ? "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "text-stone-500 dark:text-stone-400 hover:text-teal-700"}`}>{ts("tabAnalysis")}</button>
+          <button type="button" onClick={() => setActiveTab("overview")} className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${activeTab === "overview" ? "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "text-stone-500 dark:text-stone-400 hover:text-teal-700 dark:hover:text-teal-300"}`}>{ts("tabOverview")}</button>
+          <button type="button" onClick={() => setActiveTab("analysis")} className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${activeTab === "analysis" ? "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "text-stone-500 dark:text-stone-400 hover:text-teal-700 dark:hover:text-teal-300"}`}>{ts("tabAnalysis")}</button>
         </div>
       </div>
 
@@ -796,7 +796,7 @@ export default function FamilyStats({
         <div className="space-y-3">
           {stats.ageBrackets.map((bracket, i) => (
             <div key={bracket.label} className="flex items-center gap-3">
-              <span className="text-xs text-stone-500 w-14 shrink-0">{bracket.label}</span>
+              <span className="text-xs text-stone-500 w-14 shrink-0 dark:text-stone-400">{bracket.label}</span>
               <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-5 overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
@@ -849,7 +849,7 @@ export default function FamilyStats({
         className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
       >
         <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-          <UsersThree weight="duotone" className="size-4 text-stone-500" />
+          <UsersThree weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
           {ts("genderDistribution")}
         </h2>
         <div className="flex h-5 rounded-full overflow-hidden gap-px">
@@ -923,7 +923,7 @@ export default function FamilyStats({
             {ts("unmarried")} — {stats.unmarried} ({stats.total > 0 ? Math.round(stats.unmarried / stats.total * 100) : 0}%)
           </span>
           {stats.polygamyCount > 0 && (
-            <span className="flex items-center gap-2 text-violet-600 font-medium">
+            <span className="flex items-center gap-2 text-violet-600 font-medium dark:text-violet-400">
               <HandHeart weight="duotone" className="size-3.5" />
               {ts("polygamy")} — {stats.polygamyCount} {ts("person")}
             </span>
@@ -951,7 +951,7 @@ export default function FamilyStats({
           <div className="space-y-3">
             {stats.religionBreakdown.map(({ key, count }, i) => (
               <div key={key} className="flex items-center gap-3">
-                <span className="text-xs text-stone-500 w-32 shrink-0 truncate">{religionLabelMap[key] ?? key}</span>
+                <span className="text-xs text-stone-500 w-32 shrink-0 truncate dark:text-stone-400">{religionLabelMap[key] ?? key}</span>
                 <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
@@ -982,7 +982,7 @@ export default function FamilyStats({
           <div className="space-y-3">
             {stats.branchBreakdown.map(({ id, name, count }, i) => (
               <div key={id} className="flex items-center gap-3">
-                <span className="text-xs text-stone-500 w-32 shrink-0 truncate" title={name}>{name}</span>
+                <span className="text-xs text-stone-500 w-32 shrink-0 truncate dark:text-stone-400" title={name}>{name}</span>
                 <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
@@ -1016,7 +1016,7 @@ export default function FamilyStats({
           <div className="space-y-3">
             {stats.zodiacBreakdown.map(({ key, count }, i) => (
               <div key={key} className="flex items-center gap-3">
-                <span className="text-xs text-stone-500 w-36 shrink-0 truncate">
+                <span className="text-xs text-stone-500 w-36 shrink-0 truncate dark:text-stone-400">
                   {zodiacEmoji[key] ?? "♈"} {key}
                 </span>
                 <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
@@ -1049,7 +1049,7 @@ export default function FamilyStats({
           <div className="space-y-3">
             {stats.zodiacAnimalBreakdown.map(({ key, count }, i) => (
               <div key={key} className="flex items-center gap-3">
-                <span className="text-xs text-stone-500 w-36 shrink-0 truncate">
+                <span className="text-xs text-stone-500 w-36 shrink-0 truncate dark:text-stone-400">
                   {animalEmoji[key] ?? "🐉"} {key}
                 </span>
                 <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
@@ -1121,7 +1121,7 @@ export default function FamilyStats({
                   </span>
                 </div>
                 <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">
-                  {stats.averageLifespan} <span className="text-sm font-medium text-stone-500">{ts("years")}</span>
+                  {stats.averageLifespan} <span className="text-sm font-medium text-stone-500 dark:text-stone-400">{ts("years")}</span>
                 </p>
                 <p className="text-xs text-stone-400 mt-1">
                   {ts("averageLifespanNote")}
@@ -1145,7 +1145,7 @@ export default function FamilyStats({
               <Warning weight="duotone" className="size-4 text-amber-500" />
               {ts("isolatedMembers")}
             </h2>
-            <span className="text-xs font-bold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2.5 py-1">
+            <span className="text-xs font-bold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2.5 py-1 dark:text-amber-300">
               {stats.isolatedPersons.length}
             </span>
           </div>
@@ -1187,7 +1187,7 @@ export default function FamilyStats({
               <Warning weight="duotone" className="size-4 text-amber-500" />
               {ts("missingBirthYear")}
             </h2>
-            <span className="text-xs font-bold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2.5 py-1">
+            <span className="text-xs font-bold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2.5 py-1 dark:text-amber-300">
               {stats.missingBirthYear.length}
             </span>
           </div>
@@ -1362,7 +1362,7 @@ export default function FamilyStats({
               <Heart weight="duotone" className="size-4 text-red-500" />
               {ts("couplesList")}
             </h2>
-            <span className="text-xs font-bold text-red-600 bg-red-50 dark:bg-red-900/40 border border-red-200/60 rounded-full px-2.5 py-1">
+            <span className="text-xs font-bold text-red-600 bg-red-50 dark:bg-red-900/40 border border-red-200/60 rounded-full px-2.5 py-1 dark:text-red-400 dark:border-red-800/60">
               {stats.coupleCount}
             </span>
           </div>
@@ -1371,7 +1371,7 @@ export default function FamilyStats({
               <a
                 key={c.id}
                 href={`/dashboard/couples/${encodeURIComponent(c.personAId)}_${encodeURIComponent(c.personBId)}`}
-                className="bg-stone-50 dark:bg-stone-700/40 rounded-xl p-4 border border-stone-100 dark:border-stone-700 hover:border-red-300 hover:shadow-md transition-all group"
+                className="bg-stone-50 dark:bg-stone-700/40 rounded-xl p-4 border border-stone-100 dark:border-stone-700 hover:border-red-300 hover:shadow-md transition-all group dark:hover:border-red-800"
               >
                 <div className="flex items-center gap-2">
                   <span className="text-lg">💑</span>
@@ -1412,13 +1412,13 @@ export default function FamilyStats({
             <div className="flex bg-stone-100 dark:bg-stone-700 rounded-full p-0.5 text-xs font-medium">
               <button
                 onClick={() => setYearMode("year")}
-                className={`px-3 py-1 rounded-full transition-colors ${yearMode === "year" ? "bg-white dark:bg-stone-800 text-teal-700 shadow-sm" : "text-stone-500 dark:text-stone-400"}`}
+                className={`px-3 py-1 rounded-full transition-colors ${yearMode === "year" ? "bg-white dark:bg-stone-800 text-teal-700 shadow-sm dark:text-teal-300" : "text-stone-500 dark:text-stone-400"}`}
               >
                 {ts("byYear")}
               </button>
               <button
                 onClick={() => setYearMode("decade")}
-                className={`px-3 py-1 rounded-full transition-colors ${yearMode === "decade" ? "bg-white dark:bg-stone-800 text-teal-700 shadow-sm" : "text-stone-500 dark:text-stone-400"}`}
+                className={`px-3 py-1 rounded-full transition-colors ${yearMode === "decade" ? "bg-white dark:bg-stone-800 text-teal-700 shadow-sm dark:text-teal-300" : "text-stone-500 dark:text-stone-400"}`}
               >
                 {ts("byDecade")}
               </button>
@@ -1466,7 +1466,7 @@ export default function FamilyStats({
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
           <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-4 flex items-center gap-2">
-            <UsersThree weight="duotone" className="size-4 text-emerald-600" />
+            <UsersThree weight="duotone" className="size-4 text-emerald-600 dark:text-emerald-400" />
             {ts("bloodLineGroups")}
           </h2>
           <div className="space-y-3">

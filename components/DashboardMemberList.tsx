@@ -60,30 +60,14 @@ export default function DashboardMemberList({
   // Helper to get branch info for a person
   const getBranch = (person: Person) => person.branch_id ? branchesMap.get(person.branch_id) : undefined;
 
-  // Initialize state from URL params — deferred to an effect (instead of a
-  // useState initializer) so SSR and the first client render agree; otherwise
-  // useSearchParams() without a Suspense boundary causes hydration error #418.
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortOption, setSortOption] = useState("generation_asc");
-  const [filterOption, setFilterOption] = useState("all");
-  const [generationFilter, setGenerationFilter] = useState("all");
-  const [branchFilter, setBranchFilter] = useState("all");
-  const [birthYearMin, setBirthYearMin] = useState("");
-  const [birthYearMax, setBirthYearMax] = useState("");
-  const [urlHydrated, setUrlHydrated] = useState(false);
-
-  useEffect(() => {
-    if (urlHydrated) return;
-    setSearchTerm(searchParams.get("q") ?? "");
-    setSortOption(searchParams.get("sort") ?? "generation_asc");
-    setFilterOption(searchParams.get("filter") ?? "all");
-    setGenerationFilter(searchParams.get("gen") ?? "all");
-    setBranchFilter(searchParams.get("branch") ?? "all");
-    setBirthYearMin(searchParams.get("ymin") ?? "");
-    setBirthYearMax(searchParams.get("ymax") ?? "");
-    setUrlHydrated(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlHydrated]);
+  // The page is rendered per request, so the server sees the same parameters.
+  const [searchTerm, setSearchTerm] = useState(searchParams.get("q") ?? "");
+  const [sortOption, setSortOption] = useState(searchParams.get("sort") ?? "generation_asc");
+  const [filterOption, setFilterOption] = useState(searchParams.get("filter") ?? "all");
+  const [generationFilter, setGenerationFilter] = useState(searchParams.get("gen") ?? "all");
+  const [branchFilter, setBranchFilter] = useState(searchParams.get("branch") ?? "all");
+  const [birthYearMin, setBirthYearMin] = useState(searchParams.get("ymin") ?? "");
+  const [birthYearMax, setBirthYearMax] = useState(searchParams.get("ymax") ?? "");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkMode, setBulkMode] = useState(false);
   const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(null);
@@ -390,8 +374,8 @@ export default function DashboardMemberList({
         <div
           className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-lg text-sm font-medium transition-all ${
             toast.type === "success"
-              ? "bg-green-600 text-white"
-              : "bg-red-600 text-white"
+              ? "bg-emerald-600 text-white"
+              : "bg-rose-600 text-white"
           }`}
         >
           {toast.message}
@@ -422,7 +406,7 @@ export default function DashboardMemberList({
               {canEdit && !bulkMode && (
                 <button
                   onClick={() => setBulkMode(true)}
-                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 text-sm font-medium shadow-sm transition-all no-print dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400"
+                  className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 text-sm font-medium shadow-sm transition-all no-print dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400 dark:hover:text-teal-400"
                 >
                   <CheckSquare weight="duotone" className="size-4" />
                   {t("selectMultiple")}
@@ -431,7 +415,7 @@ export default function DashboardMemberList({
               <button
                 onClick={() => window.print()}
                 aria-label={t("printList")}
-                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 text-sm font-medium shadow-sm transition-all no-print dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400"
+                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 text-sm font-medium shadow-sm transition-all no-print dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400 dark:hover:text-teal-400"
               >
                 <Printer weight="duotone" className="size-4" />
                 <span className="hidden sm:inline">{t("printList")}</span>
@@ -442,8 +426,8 @@ export default function DashboardMemberList({
                 title={groupByFamily ? t("flatList") : t("groupByFamily")}
                 className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-sm font-medium shadow-sm transition-all no-print ${
                   groupByFamily
-                    ? "border-teal-400 bg-teal-50 text-teal-700"
-                    : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400"
+                    ? "border-teal-400 bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
+                    : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400 dark:hover:text-teal-400"
                 }`}
               >
                 {groupByFamily ? <List weight="duotone" className="size-4" /> : <UsersThree weight="duotone" className="size-4" />}
@@ -455,8 +439,8 @@ export default function DashboardMemberList({
                 title={verticalName ? t("horizontalNames") : t("verticalNames")}
                 className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-sm font-medium shadow-sm transition-all no-print ${
                   verticalName
-                    ? "border-teal-400 bg-teal-50 text-teal-700"
-                    : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400"
+                    ? "border-teal-400 bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
+                    : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400 dark:hover:text-teal-400"
                 }`}
               >
                 <TextAa weight="duotone" className="size-4" />
@@ -501,7 +485,7 @@ export default function DashboardMemberList({
                 <>
                   <button
                     onClick={handleBulkExport}
-                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 font-medium border border-teal-200 transition-colors"
+                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 font-medium border border-teal-200 transition-colors dark:bg-teal-900/30 dark:hover:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800"
                   >
                     <Download className="size-3.5" />
                     {t("exportSelected", { count: selectedIds.size })}
@@ -511,7 +495,7 @@ export default function DashboardMemberList({
                   <button
                     onClick={handleBulkDelete}
                     disabled={isPending}
-                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-medium border border-red-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium border border-rose-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed dark:bg-rose-900/30 dark:hover:bg-rose-900/40 dark:text-rose-300 dark:border-rose-800"
                   >
                     <Trash weight="duotone" className="size-3.5" />
                     {isPending ? t("saving") : t("deleteSelected", { count: selectedIds.size })}
@@ -561,7 +545,7 @@ export default function DashboardMemberList({
               <div className="relative">
                 <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
                 <select
-                  className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
+                  className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                   value={filterOption}
                   onChange={(e) => setFilterOption(e.target.value)}
                 >
@@ -582,7 +566,7 @@ export default function DashboardMemberList({
                 <div className="relative">
                   <UsersThree weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
                   <select
-                    className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
+                    className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                     value={generationFilter}
                     onChange={(e) => setGenerationFilter(e.target.value)}
                   >
@@ -602,7 +586,7 @@ export default function DashboardMemberList({
                 <div className="relative">
                   <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-teal-500 pointer-events-none" />
                   <select
-                    className="appearance-none bg-white/90 text-stone-700 w-full sm:w-44 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
+                    className="appearance-none bg-white/90 text-stone-700 w-full sm:w-44 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                     value={branchFilter}
                     onChange={(e) => setBranchFilter(e.target.value)}
                   >
@@ -624,7 +608,7 @@ export default function DashboardMemberList({
                   placeholder={t("birthYearStart")}
                   min={1000}
                   max={new Date().getFullYear()}
-                  className="bg-white/90 text-stone-700 w-24 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-sm transition-all dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80"
+                  className="bg-white/90 text-stone-700 w-24 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 text-sm transition-all dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80"
                   value={birthYearMin}
                   onChange={(e) => setBirthYearMin(e.target.value)}
                 />
@@ -635,7 +619,7 @@ export default function DashboardMemberList({
                   placeholder={t("to")}
                   min={1000}
                   max={new Date().getFullYear()}
-                  className="bg-white/90 text-stone-700 w-20 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-sm transition-all dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80"
+                  className="bg-white/90 text-stone-700 w-20 px-3 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 text-sm transition-all dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80"
                   value={birthYearMax}
                   onChange={(e) => setBirthYearMax(e.target.value)}
                 />
@@ -646,7 +630,7 @@ export default function DashboardMemberList({
             <div className="relative">
               <ArrowsDownUp weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
               <select
-                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-52 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800"
+                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-52 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
               >
@@ -683,7 +667,7 @@ export default function DashboardMemberList({
                     setBirthYearMin("");
                     setBirthYearMax("");
                   }}
-                  className="text-xs text-teal-600 hover:text-teal-700 font-semibold hover:underline transition-colors"
+                  className="text-xs text-teal-600 hover:text-teal-700 font-semibold hover:underline transition-colors dark:text-teal-400 dark:hover:text-teal-300"
                 >
                   {t("resetFilters")}
                 </button>
@@ -759,7 +743,7 @@ export default function DashboardMemberList({
                   bulkMode
                     ? `cursor-pointer ring-2 ${
                         selectedIds.has(person.id)
-                          ? "ring-teal-400 bg-teal-50"
+                          ? "ring-teal-400 bg-teal-50 dark:bg-teal-900/30"
                           : "ring-transparent hover:ring-teal-200"
                       }`
                     : ""

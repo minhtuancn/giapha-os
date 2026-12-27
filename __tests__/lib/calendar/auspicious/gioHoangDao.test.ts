@@ -38,4 +38,10 @@ describe('gioHoangDao', () => {
       expect(r.sao.length).toBeGreaterThan(0)
     })
   })
+
+  it('follows the branch of the day', () => {
+    // 26/12/2026 is Giáp Tuất
+    const lucky = tinhGioHoangDao(26, 12, 2026).filter(r => r.loai === 'Hoàng Đạo').map(r => r.khung)
+    expect(lucky).toEqual(['Dần', 'Thìn', 'Tỵ', 'Thân', 'Dậu', 'Hợi'])
+  })
 })

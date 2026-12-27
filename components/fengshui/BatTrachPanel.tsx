@@ -30,44 +30,44 @@ export default function BatTrachPanel() {
             <option value="nữ">{t('female')}</option>
           </select>
         </div>
-        <button onClick={traCuu} className="px-4 py-1.5 bg-amber-700 text-white rounded-lg text-sm hover:bg-amber-800">{t('lookup')}</button>
+        <button onClick={traCuu} className="px-4 py-1.5 bg-teal-600 text-white rounded-lg text-sm hover:bg-teal-700">{t('lookup')}</button>
       </div>
 
       {result && (
         <div className="space-y-4">
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 dark:border-amber-700 p-4">
-            <p className="text-lg font-bold text-amber-900">{t('lifeGua', { name: result.cungPhi?.ten, group: result.cungPhi?.nhom })}</p>
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 dark:border-amber-700 p-4 dark:from-amber-950/40 dark:to-orange-950/40">
+            <p className="text-lg font-bold text-amber-900 dark:text-amber-300">{t('lifeGua', { name: result.cungPhi?.ten, group: result.cungPhi?.nhom })}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-green-50 rounded-xl border border-green-200 p-4">
-              <h4 className="font-bold text-green-700 mb-3">{t('favorableDirections')}</h4>
+            <div className="bg-emerald-50 rounded-xl border border-emerald-200 p-4 dark:bg-emerald-900/30 dark:border-emerald-800">
+              <h4 className="font-bold text-emerald-700 mb-3 dark:text-emerald-300">{t('favorableDirections')}</h4>
               <div className="space-y-2">
                 {result.huongTot?.map((h: any, i: number) => (
                   <div key={i} className="flex items-center justify-between bg-white dark:bg-stone-800 rounded-lg p-2 shadow-sm">
                     <div>
                       <span className="font-medium text-sm">{h.huong}</span>
-                      <span className="text-xs text-gray-500 dark:text-stone-400 ml-2">({h.degree}°)</span>
+                      <span className="text-xs text-stone-500 dark:text-stone-400 ml-2">({h.degree}°)</span>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs font-bold text-green-600">{h.sao}</div>
-                      <div className="text-[10px] text-green-500">{h.diem}/8</div>
+                      <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{h.sao}</div>
+                      <div className="text-[10px] text-emerald-500">{h.diem}/8</div>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-red-50 rounded-xl border border-red-200 p-4">
-              <h4 className="font-bold text-red-700 mb-3">{t('unfavorableDirections')}</h4>
+            <div className="bg-rose-50 rounded-xl border border-rose-200 p-4 dark:bg-rose-900/30 dark:border-rose-800">
+              <h4 className="font-bold text-rose-700 mb-3 dark:text-rose-300">{t('unfavorableDirections')}</h4>
               <div className="space-y-2">
                 {result.huongXau?.map((h: any, i: number) => (
                   <div key={i} className="flex items-center justify-between bg-white dark:bg-stone-800 rounded-lg p-2 shadow-sm">
                     <div>
                       <span className="font-medium text-sm">{h.huong}</span>
-                      <span className="text-xs text-gray-500 dark:text-stone-400 ml-2">({h.degree}°)</span>
+                      <span className="text-xs text-stone-500 dark:text-stone-400 ml-2">({h.degree}°)</span>
                     </div>
-                    <div className="text-xs font-bold text-red-600">{h.sao}</div>
+                    <div className="text-xs font-bold text-rose-600 dark:text-rose-400">{h.sao}</div>
                   </div>
                 ))}
               </div>

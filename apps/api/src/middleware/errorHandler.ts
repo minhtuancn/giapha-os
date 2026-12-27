@@ -1,7 +1,7 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
-import { ApiError } from '../errors';
+import { ApiError } from '../errors.js';
 
 /**
  * Configure error handling and request tracking middleware
@@ -25,7 +25,7 @@ export async function configureErrorHandling(fastify: FastifyInstance): Promise<
         error: {
           code: 'VALIDATION_ERROR',
           message: 'Request validation failed',
-          details: error.errors.map(e => ({
+          details: error.issues.map(e => ({
             path: e.path.join('.'),
             message: e.message,
           })),

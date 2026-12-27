@@ -13,35 +13,20 @@ interface Family {
   user_role: string;
 }
 
-export default function FamilySelector() {
+export default function FamilySelector({ activeFamilyId }: { activeFamilyId?: string }) {
   const [families, setFamilies] = useState<Family[]>([]);
-  const [currentFamilyId, setCurrentFamilyId] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const t = useTranslations("common");
 
   useEffect(() => {
-    // Read from localStorage initially
-    const saved = localStorage.getItem("current_family_id");
-    setCurrentFamilyId(saved);
-
-    // Fetch user's families
     async function loadFamilies() {
       try {
         const res = await customFetch("/api/v1/families");
         if (res.ok) {
           const data = await res.json();
           setFamilies(data.families || []);
-          
-          // Auto-select first family if none selected
-          if (!saved && data.families?.length > 0) {
-            const firstId = data.families[0].id;
-            selectFamily(firstId);
-            setCurrentFamilyId(firstId);
-            // Reload page to apply changes everywhere
-            window.location.reload();
-          }
         }
       } catch (err) {
         console.error("Failed to fetch families", err);
@@ -65,16 +50,15 @@ export default function FamilySelector() {
   }, []);
 
   const handleSelect = (id: string) => {
-    if (id !== currentFamilyId) {
+    if (id !== activeFamilyId) {
       selectFamily(id);
-      setCurrentFamilyId(id);
       setIsOpen(false);
       // Force a full reload so all queries use the new family
       window.location.reload();
     }
   };
 
-  const currentFamily = families.find((f) => f.id === currentFamilyId);
+  const currentFamily = families.find((f) => f.id === activeFamilyId);
 
   if (isLoading || families.length <= 1) {
     return null; // Don't show switcher if they only have 1 family
@@ -85,7 +69,7 @@ export default function FamilySelector() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex h-10 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 text-sm font-medium text-stone-700 shadow-sm transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+        className="flex h-10 items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 text-sm font-medium text-stone-700 shadow-sm transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
       >
         <UsersThree weight="duotone" className="size-4 text-amber-600 dark:text-amber-500" />
         <span className="max-w-[120px] truncate sm:max-w-[160px]">
@@ -104,13 +88,13 @@ export default function FamilySelector() {
               key={family.id}
               onClick={() => handleSelect(family.id)}
               className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-stone-100 dark:hover:bg-stone-700 ${
-                family.id === currentFamilyId
+                family.id === activeFamilyId
                   ? "bg-amber-50 font-medium text-amber-900 dark:bg-amber-900/30 dark:text-amber-100"
                   : "text-stone-700 dark:text-stone-200"
               }`}
             >
               <div className="flex-1 truncate">{family.name}</div>
-              {family.id === currentFamilyId && <Check className="size-4 text-amber-600 dark:text-amber-500" />}
+              {family.id === activeFamilyId && <Check className="size-4 text-amber-600 dark:text-amber-500" />}
             </button>
           ))}
         </div>

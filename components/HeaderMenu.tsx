@@ -79,12 +79,12 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-transparent px-2 transition-all duration-200 hover:border-stone-200 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:hover:bg-stone-800"
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-transparent px-2 transition-all duration-200 hover:border-stone-200 hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:hover:bg-stone-800 dark:hover:border-stone-700"
         aria-label={t("common.account")}
         aria-controls={menuId}
         aria-expanded={isOpen}
       >
-        <div className="size-8 rounded-full bg-linear-to-br from-teal-200 to-teal-100 text-teal-800 flex items-center justify-center font-bold shadow-sm ring-1 ring-teal-300/50">
+        <div className="size-8 rounded-full bg-linear-to-br from-teal-200 to-teal-100 text-teal-800 flex items-center justify-center font-bold shadow-sm ring-1 ring-teal-300/50 dark:text-teal-100 dark:from-teal-800 dark:to-teal-900">
           {userEmail ? (
             userEmail.charAt(0).toUpperCase()
           ) : (

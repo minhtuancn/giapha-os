@@ -1,8 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
-import { updatePersonSchema, personResponseSchema } from '../../validation/persons';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { updatePersonSchema, personResponseSchema } from '../../validation/persons.js';
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 
 const paramsSchema = z.object({

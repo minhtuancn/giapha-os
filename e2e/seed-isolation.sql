@@ -25,3 +25,31 @@ INSERT INTO relationships (id, type, person_a, person_b, note, family_id)
   VALUES ('b4000000-0000-0000-0000-000000000001', 'biological_child', 'b0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002', 'SECRETB', '00000000-0000-0000-0000-0000000000b2') ON CONFLICT DO NOTHING;
 INSERT INTO custom_events (id, name, content, event_date, family_id)
   VALUES ('b5000000-0000-0000-0000-000000000001', 'SECRETB Event', 'SECRETB', '2026-01-01', '00000000-0000-0000-0000-0000000000b2') ON CONFLICT DO NOTHING;
+INSERT INTO groups (id, family_id, name, slug, description, is_public, created_by)
+  VALUES ('b6000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b2', 'SECRETB Group', 'nhom-bi-mat', 'SECRETB', false, '00000000-0000-0000-0000-0000000000b0') ON CONFLICT DO NOTHING;
+INSERT INTO group_members (group_id, user_id, role)
+  VALUES ('b6000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b0', 'owner') ON CONFLICT DO NOTHING;
+INSERT INTO posts (id, family_id, group_id, author_id, content)
+  VALUES ('b7000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b2', 'b6000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b0', 'SECRETB post') ON CONFLICT DO NOTHING;
+INSERT INTO post_comments (post_id, author_id, content)
+  VALUES ('b7000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b0', 'SECRETB comment');
+INSERT INTO stories (id, person_id, title, content, family_id)
+  VALUES ('b8000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'SECRETB Story', 'SECRETB', '00000000-0000-0000-0000-0000000000b2') ON CONFLICT DO NOTHING;
+INSERT INTO story_comments (story_id, content)
+  VALUES ('b8000000-0000-0000-0000-000000000001', 'SECRETB comment');
+INSERT INTO webhooks (id, family_id, url, secret_hash, events, description, updated_at)
+  VALUES ('b9000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b2', 'https://secretb.example', 'SECRETB', '{person.created}', 'SECRETB', now()) ON CONFLICT DO NOTHING;
+INSERT INTO webhook_deliveries (webhook_id, event_type, payload)
+  VALUES ('b9000000-0000-0000-0000-000000000001', 'person.created', '"SECRETB"');
+
+-- A family that chose to be public: visitors see its tree with the names of
+-- living people masked, and nothing else.
+INSERT INTO families (id, name, slug, created_by, is_public, status)
+  VALUES ('00000000-0000-0000-0000-0000000000c2', 'Họ Công Khai', 'cong-khai', '00000000-0000-0000-0000-0000000000b0', true, 'active') ON CONFLICT DO NOTHING;
+INSERT INTO family_public_profiles (family_id, display_name, is_listed_public)
+  VALUES ('00000000-0000-0000-0000-0000000000c2', 'Họ Công Khai', true) ON CONFLICT DO NOTHING;
+INSERT INTO persons (id, full_name, gender, generation, birth_year, death_year, is_deceased, note, family_id) VALUES
+  ('c0000000-0000-0000-0000-000000000001', 'Trần Thủy Tổ', 'male', 1, 1900, 1970, true, 'SECRETC note', '00000000-0000-0000-0000-0000000000c2'),
+  ('c0000000-0000-0000-0000-000000000002', 'Trần Văn Khánh', 'male', 2, 1960, NULL, false, 'SECRETC note', '00000000-0000-0000-0000-0000000000c2') ON CONFLICT DO NOTHING;
+INSERT INTO relationships (id, type, person_a, person_b, note, family_id)
+  VALUES ('c4000000-0000-0000-0000-000000000001', 'biological_child', 'c0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'SECRETC', '00000000-0000-0000-0000-0000000000c2') ON CONFLICT DO NOTHING;

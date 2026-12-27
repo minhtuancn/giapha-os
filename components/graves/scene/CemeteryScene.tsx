@@ -1,0 +1,302 @@
+"use client";
+
+import { CameraControls, Html, Instance, Instances, useTexture } from "@react-three/drei";
+import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { RepeatWrapping } from "three";
+import { createCanvasTexture, pageFont } from "@/components/three/canvasText";
+import Tomb, { type TombData, useStone } from "./Tomb";
+
+export interface PlacedTomb extends TombData {
+  /** Row from the back: the oldest generation rests at the top. */
+  row: number;
+}
+
+interface CemeterySceneProps {
+  title: string;
+  tombs: PlacedTomb[];
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  night: boolean;
+  reducedMotion: boolean;
+}
+
+const COLUMN = 3.3;
+const ROW = 5;
+const PER_ROW = 9;
+
+interface Spot {
+  tomb: PlacedTomb;
+  x: number;
+  z: number;
+}
+
+/** Rows by generation, centred, wrapped when a generation is large. */
+function layout(tombs: PlacedTomb[]) {
+  const rows = new Map<number, PlacedTomb[]>();
+  for (const tomb of tombs) rows.set(tomb.row, [...(rows.get(tomb.row) ?? []), tomb]);
+  const lines = [...rows]
+    .sort(([a], [b]) => a - b)
+    .flatMap(([, list]) =>
+      Array.from({ length: Math.ceil(list.length / PER_ROW) }, (_, index) => list.slice(index * PER_ROW, (index + 1) * PER_ROW)),
+    );
+  const widest = Math.max(1, ...lines.map((line) => line.length));
+  const depth = lines.length * ROW;
+  const spots: Spot[] = lines.flatMap((line, row) =>
+    line.map((tomb, column) => ({
+      tomb,
+      x: (column - (line.length - 1) / 2) * COLUMN,
+      z: -depth / 2 + row * ROW + ROW / 2,
+    })),
+  );
+  return { spots, width: Math.max(widest * COLUMN + 5, 16), depth: depth + 6 };
+}
+
+/** The same trees at every visit. */
+function treePositions(width: number, depth: number) {
+  const positions: Array<{ x: number; z: number; size: number }> = [];
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let index = 0; index < 46; index++) {
+    const angle = (index / 46) * Math.PI * 2;
+    const spread = 1.35 + random() * 0.9;
+    const x = (Math.cos(angle) * width * spread) / 1.6;
+    const z = (Math.sin(angle) * depth * spread) / 1.6;
+    // Keep the view from the gate open.
+    if (z > depth / 2 - 1 && Math.abs(x) < width / 2 + 2) continue;
+    if (Math.abs(x) < width / 2 + 1.5 && Math.abs(z) < depth / 2 + 1.5) continue;
+    positions.push({ x, z, size: 0.8 + random() * 0.7 });
+  }
+  return positions;
+}
+
+const FOLIAGE = [
+  { position: [0, 2.5, 0], size: 1.15, color: "#5d8f4e" },
+  { position: [0.7, 2.1, 0.3], size: 0.8, color: "#6c9d58" },
+  { position: [-0.6, 2.2, -0.35], size: 0.85, color: "#4f8047" },
+] as const;
+
+function Trees({ width, depth }: { width: number; depth: number }) {
+  const trees = useMemo(() => treePositions(width, depth), [width, depth]);
+  return (
+    <>
+      <Instances limit={60} castShadow>
+        <cylinderGeometry args={[0.12, 0.2, 2, 8]} />
+        <meshStandardMaterial color="#6b4a2f" roughness={1} />
+        {trees.map(({ x, z, size }) => (
+          <Instance key={`${x}`} position={[x, size, z]} scale={size} />
+        ))}
+      </Instances>
+      <Instances limit={180} castShadow>
+        <icosahedronGeometry args={[1, 2]} />
+        <meshStandardMaterial roughness={1} />
+        {trees.flatMap(({ x, z, size }) =>
+          FOLIAGE.map(({ position: [dx, y, dz], size: leaf, color }) => (
+            <Instance key={`${x}${dx}`} position={[x + dx * size, y * size, z + dz * size]} scale={leaf * size} color={color} />
+          )),
+        )}
+      </Instances>
+    </>
+  );
+}
+
+/** Low wall with the gate that carries the name of the cemetery. */
+function Enclosure({ title, width, depth }: { title: string; width: number; depth: number }) {
+  const { granite, wood } = useStone();
+  const sign = useMemo(
+    () =>
+      createCanvasTexture(1024, 160, (context) => {
+        context.fillStyle = "#4a1c14";
+        context.fillRect(0, 0, 1024, 160);
+        context.strokeStyle = "#d9a441";
+        context.lineWidth = 6;
+        context.strokeRect(10, 10, 1004, 140);
+        context.fillStyle = "#f1d08a";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.font = `700 78px ${pageFont("--font-playfair", "Georgia, serif")}`;
+        context.fillText(title, 512, 84, 950);
+      }),
+    [title],
+  );
+  useEffect(() => () => sign.dispose(), [sign]);
+
+  const gate = 5;
+  const side = (width - gate) / 2;
+  const walls: Array<[number, number, number, number]> = [
+    [0, -depth / 2, width, 0.3],
+    [-width / 2, 0, 0.3, depth],
+    [width / 2, 0, 0.3, depth],
+    [-(gate + side) / 2, depth / 2, side, 0.3],
+    [(gate + side) / 2, depth / 2, side, 0.3],
+  ];
+
+  return (
+    <group>
+      {walls.map(([x, z, w, d], index) => (
+        <mesh key={index} position={[x, 0.35, z]} castShadow receiveShadow>
+          <boxGeometry args={[w, 0.7, d]} />
+          <meshStandardMaterial color="#cfc4b2" roughness={0.95} />
+        </mesh>
+      ))}
+      {[-gate / 2, gate / 2].map((x) => (
+        <mesh key={x} position={[x, 1.75, depth / 2]} castShadow>
+          <boxGeometry args={[0.6, 3.5, 0.6]} />
+          <meshStandardMaterial map={granite} color="#d8d0c4" roughness={0.8} />
+        </mesh>
+      ))}
+      <mesh position={[0, 3.35, depth / 2]} castShadow>
+        <boxGeometry args={[gate, 0.95, 0.3]} />
+        <meshStandardMaterial map={wood} roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 3.35, depth / 2 + 0.17]}>
+        <planeGeometry args={[4.6, 0.72]} />
+        <meshStandardMaterial map={sign} roughness={0.5} />
+      </mesh>
+      <group position={[0, 4.15, depth / 2]} scale={[1, 1, 0.24]}>
+        <mesh rotation={[0, Math.PI / 4, 0]} castShadow>
+          <coneGeometry args={[4.6, 0.7, 4]} />
+          <meshStandardMaterial color="#9c4a31" roughness={0.85} flatShading />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function Ground({ depth }: { depth: number }) {
+  const [grass, path] = useTexture(["/textures/grass.webp", "/textures/marble.webp"], (textures) => {
+    const [lawn, stone] = textures as unknown as Array<import("three").Texture>;
+    lawn.wrapS = lawn.wrapT = RepeatWrapping;
+    lawn.repeat.set(40, 40);
+    stone.wrapS = stone.wrapT = RepeatWrapping;
+  });
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[140, 48]} />
+        <meshStandardMaterial map={grass} color="#dcf5b0" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, depth / 2 + 4]} receiveShadow>
+        <planeGeometry args={[3, 13]} />
+        <meshStandardMaterial map={path} roughness={0.9} />
+      </mesh>
+    </>
+  );
+}
+
+function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion }: CemeterySceneProps) {
+  const controls = useRef<CameraControls>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const { spots, width, depth } = useMemo(() => layout(tombs), [tombs]);
+  const selected = spots.find(({ tomb }) => tomb.id === selectedId);
+  // The details cover the right side of a wide view.
+  const wide = useThree(({ size }) => size.width > 640);
+  const hovered = spots.find(({ tomb }) => tomb.id === hoveredId);
+
+  // Walk up to the chosen grave, or step back to see them all.
+  useEffect(() => {
+    const smooth = !reducedMotion;
+    if (selected) {
+      void controls.current?.setLookAt(
+        selected.x + (wide ? 1.6 : 0.7),
+        // Over the headstone of the row in front.
+        3.1,
+        selected.z + 4.6,
+        selected.x + (wide ? 1.1 : 0),
+        wide ? 0.6 : 0.9,
+        selected.z - 0.6,
+        smooth,
+      );
+    } else {
+      const distance = Math.max(depth, width);
+      void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
+    }
+  }, [selected, width, depth, wide, reducedMotion]);
+
+  useEffect(() => {
+    document.body.style.cursor = hoveredId ? "pointer" : "";
+    return () => {
+      document.body.style.cursor = "";
+    };
+  }, [hoveredId]);
+
+  const select = (event: ThreeEvent<MouseEvent>, id: string) => {
+    event.stopPropagation();
+    // The end of a drag is not a click.
+    if (event.delta < 6) onSelect(id);
+  };
+
+  return (
+    <>
+      <color attach="background" args={[night ? "#141c2e" : "#cfe3ea"]} />
+      <fog attach="fog" args={[night ? "#141c2e" : "#cfe3ea", 40, 105]} />
+      <hemisphereLight args={[night ? "#7d8fc0" : "#ffffff", night ? "#1d2a22" : "#8a9a6a", night ? 0.9 : 1.3]} />
+      <directionalLight
+        position={[18, 26, 16]}
+        intensity={night ? 0.7 : 2.4}
+        color={night ? "#a9bdf0" : "#fff0d6"}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0006}
+        shadow-camera-left={-32}
+        shadow-camera-right={32}
+        shadow-camera-top={32}
+        shadow-camera-bottom={-32}
+        shadow-camera-far={90}
+      />
+
+      <Ground depth={depth} />
+      <Enclosure title={title} width={width} depth={depth} />
+      <Trees width={width} depth={depth} />
+
+      {spots.map(({ tomb, x, z }) => (
+        <group
+          key={tomb.id}
+          position={[x, 0, z]}
+          onClick={(event) => select(event, tomb.id)}
+          onPointerOver={(event) => {
+            event.stopPropagation();
+            setHoveredId(tomb.id);
+          }}
+          onPointerOut={() => setHoveredId((id) => (id === tomb.id ? null : id))}
+        >
+          <Tomb tomb={tomb} night={night} highlighted={tomb.id === selectedId || tomb.id === hoveredId} />
+        </group>
+      ))}
+
+      {hovered && hovered !== selected && (
+        <Html position={[hovered.x, hovered.tomb.pavilion ? 4.1 : 2.2, hovered.z]} center style={{ pointerEvents: "none" }}>
+          <span className="whitespace-nowrap rounded-full bg-stone-900/85 px-3 py-1 text-xs font-semibold text-white">
+            {hovered.tomb.name}
+          </span>
+        </Html>
+      )}
+
+      <CameraControls
+        ref={controls}
+        makeDefault
+        minDistance={2.5}
+        maxDistance={70}
+        maxPolarAngle={Math.PI / 2 - 0.05}
+        smoothTime={0.45}
+      />
+    </>
+  );
+}
+
+export default function CemeteryScene(props: CemeterySceneProps) {
+  return (
+    <Canvas
+      shadows
+      dpr={[1, 1.75]}
+      frameloop={props.reducedMotion ? "demand" : "always"}
+      camera={{ fov: 42, position: [8, 18, 40] }}
+      onPointerMissed={() => props.onSelect(null)}
+      aria-hidden="true"
+    >
+      <Suspense fallback={null}>
+        <SceneContent {...props} />
+      </Suspense>
+    </Canvas>
+  );
+}

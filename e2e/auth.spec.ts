@@ -12,15 +12,7 @@ test.describe('Authentication', () => {
     await page.fill('input[name="email"]', 'wrong@test.com');
     await page.fill('input[name="password"]', 'wrongpassword');
     await page.click('button[type="submit"]');
-    // Wait for error to appear (may be in English or Vietnamese)
-    await page.waitForTimeout(5000);
-    const content = await page.textContent('body');
-    const hasError = content?.toLowerCase().includes('error') ||
-      content?.includes('không đúng') ||
-      content?.includes('sai') ||
-      content?.includes('Invalid') ||
-      content?.includes('incorrect');
-    console.log(`Error shown: ${hasError}`);
+    await expect(page.getByText('Email hoặc mật khẩu không đúng')).toBeVisible();
     // Should still be on login page
     expect(page.url()).toContain('/login');
   });

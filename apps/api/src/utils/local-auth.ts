@@ -1,10 +1,14 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { randomBytes } from "node:crypto";
-import { prisma } from "../lib/prisma";
-import { comparePassword, hashPassword } from "./password";
+import { createHash, randomBytes } from "node:crypto";
+import { prisma } from "../lib/prisma.js";
+import { comparePassword, hashPassword } from "./password.js";
 
 const ACCESS_TOKEN_SECONDS = 15 * 60;
 const REFRESH_TOKEN_DAYS = 30;
+
+// 256 random bits need no slow hash, and a plain one can be looked up. Same as
+// lib/auth/refresh-tokens.ts, so both services accept each other's tokens.
+const hashRefreshToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export type LocalAuthUser = {
   id: string;
@@ -40,7 +44,7 @@ export async function issueTokens(
     { expiresIn: ACCESS_TOKEN_SECONDS },
   );
   const refreshToken = randomBytes(32).toString("hex");
-  const refreshTokenHash = await hashPassword(refreshToken);
+  const refreshTokenHash = hashRefreshToken(refreshToken);
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_DAYS);
 
@@ -119,20 +123,10 @@ export async function revokeRefreshToken(token: string): Promise<boolean> {
 }
 
 export async function findUserForRefreshToken(token: string) {
-  const storedTokens = await prisma.refreshToken.findMany({
-    where: {
-      revoked_at: null,
-      expires_at: { gt: new Date() },
-    },
+  return prisma.refreshToken.findFirst({
+    where: { token_hash: hashRefreshToken(token), revoked_at: null, expires_at: { gt: new Date() } },
     select: { id: true, user_id: true, token_hash: true },
-    take: 100,
   });
-
-  for (const stored of storedTokens) {
-    if (await comparePassword(token, stored.token_hash)) return stored;
-  }
-
-  return null;
 }
 
 export async function revokeStoredRefreshToken(id: string): Promise<boolean> {

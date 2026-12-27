@@ -339,7 +339,7 @@ export default function LineageManager({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex items-start gap-3 bg-red-50 text-red-700 border border-red-200 rounded-xl p-4 text-sm font-medium"
+            className="flex items-start gap-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl p-4 text-sm font-medium dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800"
           >
             <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
             {error}
@@ -354,7 +354,7 @@ export default function LineageManager({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex items-center gap-3 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl p-4 text-sm font-semibold"
+            className="flex items-center gap-3 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl p-4 text-sm font-semibold dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
           >
             <CheckCircle weight="duotone" className="size-5 shrink-0" />
             {t("applySuccess", { count: changedCount })}
@@ -367,9 +367,9 @@ export default function LineageManager({
         <div>
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm text-stone-500 dark:text-stone-400 font-medium">
-              <span className="text-stone-800 font-bold">{changedCount}</span>{" "}
+              <span className="text-stone-800 font-bold dark:text-stone-100">{changedCount}</span>{" "}
               {t("membersWillUpdate")} /&nbsp;
-              <span className="text-stone-800 font-bold">
+              <span className="text-stone-800 font-bold dark:text-stone-100">
                 {updates.length}
               </span>{" "}
               {t("total")}
@@ -378,19 +378,19 @@ export default function LineageManager({
 
           <div className="rounded-2xl border border-stone-200/80 dark:border-stone-700/80 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="table-cards w-full text-sm">
                 <thead>
-                  <tr className="bg-stone-50 border-b border-stone-200/80 dark:border-stone-700/80">
-                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">
+                  <tr className="bg-stone-50 border-b border-stone-200/80 dark:border-stone-700/80 dark:bg-stone-800/60">
+                    <th className="text-left px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">
                       {t("table.name")}
                     </th>
-                    <th className="text-center px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">
+                    <th className="text-center px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">
                       {t("table.generation")}
                     </th>
-                    <th className="text-center px-4 py-3 font-semibold text-stone-600 whitespace-nowrap">
+                    <th className="text-center px-4 py-3 font-semibold text-stone-600 whitespace-nowrap dark:text-stone-300">
                       {t("table.birthOrder")}
                     </th>
-                    <th className="text-center px-4 py-3 font-semibold text-stone-600">
+                    <th className="text-center px-4 py-3 font-semibold text-stone-600 dark:text-stone-300">
                       {t("table.status")}
                     </th>
                   </tr>
@@ -403,42 +403,42 @@ export default function LineageManager({
                         u.changed ? "bg-teal-50/40" : ""
                       } ${i % 2 === 0 && !u.changed ? "bg-white dark:bg-stone-800" : !u.changed ? "bg-stone-50/30" : ""}`}
                     >
-                      <td className="px-4 py-3 font-medium text-stone-800">
+                      <td data-label={t("table.name")} className="px-4 py-3 font-medium text-stone-800 dark:text-stone-100">
                         {u.full_name}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label={t("table.generation")} className="px-4 py-3 text-center">
                         <span className="text-stone-400">
                           {u.old_generation ?? "—"}
                         </span>
                         {u.old_generation !== u.new_generation && (
                           <>
                             <span className="mx-2 text-stone-300">→</span>
-                            <span className="font-bold text-teal-700">
+                            <span className="font-bold text-teal-700 dark:text-teal-300">
                               {u.new_generation ?? "—"}
                             </span>
                           </>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label={t("table.birthOrder")} className="px-4 py-3 text-center">
                         <span className="text-stone-400">
                           {u.old_birth_order ?? "—"}
                         </span>
                         {u.old_birth_order !== u.new_birth_order && (
                           <>
                             <span className="mx-2 text-stone-300">→</span>
-                            <span className="font-bold text-teal-700">
+                            <span className="font-bold text-teal-700 dark:text-teal-300">
                               {u.new_birth_order ?? "—"}
                             </span>
                           </>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label={t("table.status")} className="px-4 py-3 text-center">
                         {u.changed ? (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-700 border border-teal-200/60">
+                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-700 border border-teal-200/60 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800/60">
                             {t("updated")}
                           </span>
                         ) : (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-400 border border-stone-200/60 dark:border-stone-700/60">
+                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-400 border border-stone-200/60 dark:border-stone-700/60 dark:bg-stone-700">
                             {t("unchanged")}
                           </span>
                         )}
@@ -453,7 +453,7 @@ export default function LineageManager({
           {updates.length > 20 && (
             <button
               onClick={() => setShowAll(!showAll)}
-              className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-teal-700 transition-colors mx-auto"
+              className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-500 dark:text-stone-400 hover:text-teal-700 transition-colors mx-auto dark:hover:text-teal-300"
             >
               {showAll ? (
                 <>

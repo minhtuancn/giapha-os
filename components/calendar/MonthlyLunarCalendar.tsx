@@ -142,7 +142,7 @@ export default function MonthlyLunarCalendar() {
           onClick={() => goToMonth(-1)}
           aria-label={t('prevMonth')}
           title={t('prevMonth')}
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition-colors hover:border-amber-400 hover:bg-amber-50 hover:text-amber-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-amber-500 dark:hover:bg-amber-900/20 dark:hover:text-amber-400"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition-colors hover:border-teal-400 hover:bg-teal-50 hover:text-teal-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-teal-500 dark:hover:bg-teal-900/20 dark:hover:text-teal-400"
         >
           <CaretLeft weight="duotone" className="size-4" />
         </button>
@@ -154,7 +154,7 @@ export default function MonthlyLunarCalendar() {
           onClick={() => goToMonth(1)}
           aria-label={t('nextMonth')}
           title={t('nextMonth')}
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition-colors hover:border-amber-400 hover:bg-amber-50 hover:text-amber-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-amber-500 dark:hover:bg-amber-900/20 dark:hover:text-amber-400"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition-colors hover:border-teal-400 hover:bg-teal-50 hover:text-teal-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-teal-500 dark:hover:bg-teal-900/20 dark:hover:text-teal-400"
         >
           <CaretRight weight="duotone" className="size-4" />
         </button>
@@ -233,25 +233,25 @@ export default function MonthlyLunarCalendar() {
           )}
           {!loading && !loadFailed && hours && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-green-200 bg-green-50 p-3 dark:border-green-800 dark:bg-green-900/20">
-                <h5 className="mb-2 text-xs font-bold text-green-700 dark:text-green-400">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-900/20">
+                <h5 className="mb-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                   {t('auspiciousHours', { count: hours.hoangDao.length })}
                 </h5>
                 <ul className="space-y-1">
                   {hours.hoangDao.map((hour, index) => (
-                    <li key={index} className="text-xs text-green-800 dark:text-green-300">
+                    <li key={index} className="text-xs text-emerald-800 dark:text-emerald-300">
                       <span className="font-medium">{hour.khung}:</span> {hour.sao} — {hour.gio}
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-900/20 dark:border-red-800">
-                <h5 className="mb-2 text-xs font-bold text-red-700 dark:text-red-400">
+              <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 dark:border-rose-900/20 dark:border-rose-800 dark:bg-rose-900/30">
+                <h5 className="mb-2 text-xs font-bold text-rose-700 dark:text-rose-400">
                   {t('inauspiciousHours', { count: hours.hacDao.length })}
                 </h5>
                 <ul className="space-y-1">
                   {hours.hacDao.map((hour, index) => (
-                    <li key={index} className="text-xs text-red-800 dark:text-red-300">
+                    <li key={index} className="text-xs text-rose-800 dark:text-rose-300">
                       <span className="font-medium">{hour.khung}:</span> {hour.sao} — {hour.gio}
                     </li>
                   ))}

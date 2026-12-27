@@ -195,7 +195,7 @@ export default function AssignSelfToFamily({
   return (
     <div className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5">
       <div className="flex items-center gap-2 mb-1">
-        <UserCircle weight="duotone" className="size-5 text-teal-600" />
+        <UserCircle weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
         <h3 className="text-sm font-bold text-stone-800 dark:text-stone-100">
           {t("title")}
         </h3>
@@ -219,7 +219,7 @@ export default function AssignSelfToFamily({
           </span>
           <a
             href={`/dashboard/members?family=${familySlug}&person=${linkedPerson.id}`}
-            className="text-xs font-medium text-teal-600 hover:text-teal-700 dark:text-teal-400"
+            className="text-xs font-medium text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300"
           >
             {t("viewProfile")}
           </a>
@@ -278,7 +278,7 @@ export default function AssignSelfToFamily({
                     </p>
                     <a
                       href={`/dashboard/members?family=${familySlug}`}
-                      className="mt-2 inline-block text-xs font-medium text-amber-600 hover:underline"
+                      className="mt-2 inline-block text-xs font-medium text-amber-600 hover:underline dark:text-amber-400"
                     >
                       {t("addMemberHint")}
                     </a>
@@ -305,7 +305,7 @@ export default function AssignSelfToFamily({
                         </span>
                       )}
                       {p.id === profile?.linked_person_id && (
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-600">
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
                           {t("myBadge")}
                         </span>
                       )}
@@ -337,9 +337,9 @@ export default function AssignSelfToFamily({
         </div>
       )}
 
-      {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p>}
       {saved && (
-        <p className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-emerald-600">
+        <p className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-emerald-600 dark:text-emerald-400">
           <CheckCircle weight="fill" className="size-4" />
           {t("saved")}
         </p>

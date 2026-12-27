@@ -1,12 +1,42 @@
-import { NAV_SECTIONS } from "@/components/navConfig";
+import fs from "fs";
+import { findActive, NAV_SECTIONS, visibleSections, visibleTabs } from "@/components/navConfig";
 
-describe("NAV_SECTIONS", () => {
-  it("keeps daily navigation before specialist tools", () => {
-    expect(NAV_SECTIONS.slice(0, 4).map(({ labelKey }) => labelKey)).toEqual([
-      "nav.overview",
-      "nav.genealogy",
-      "nav.events",
-      "nav.graves",
-    ]);
+const items = NAV_SECTIONS.flatMap((section) => section.items);
+const tabs = items.flatMap((item) => item.tabs);
+
+describe("navigation", () => {
+  it("links to pages that exist, each once", () => {
+    const missing = tabs.filter(({ href }) => !fs.existsSync(`app${href}/page.tsx`));
+    expect(missing).toEqual([]);
+    expect(new Set(tabs.map(({ href }) => href)).size).toBe(tabs.length);
+  });
+
+  it("reaches every page of the dashboard", () => {
+    const pages = fs
+      .readdirSync("app/dashboard", { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && fs.existsSync(`app/dashboard/${entry.name}/page.tsx`))
+      .map(({ name }) => `/dashboard/${name}`);
+    expect(pages.filter((page) => !tabs.some(({ href }) => href === page))).toEqual([]);
+  });
+
+  it.each([
+    ["/dashboard", "/dashboard"],
+    ["/dashboard/members/123", "/dashboard/members"],
+    ["/dashboard/couples/a_b", "/dashboard/couples"],
+    ["/dashboard/graves/3d", "/dashboard/graves/3d"],
+    ["/dashboard/graves/123", "/dashboard/graves"],
+    ["/dashboard/events", "/dashboard/events"],
+    ["/f/nguyen/tree", "/dashboard/tree"],
+    ["/f/nguyen/dashboard", "/dashboard"],
+  ])("marks %s as part of %s", (path, href) => {
+    expect(findActive(path)?.tab.href).toBe(href);
+  });
+
+  it("shows members only what they can open", () => {
+    const member = { isAdmin: false, family: { isAdmin: false } };
+    const shown = visibleSections(member).flatMap((section) => section.items);
+    expect(shown.map(({ labelKey }) => labelKey)).not.toContain("nav.data");
+    const settings = shown.find(({ labelKey }) => labelKey === "nav.settings")!;
+    expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/preferences"]);
   });
 });

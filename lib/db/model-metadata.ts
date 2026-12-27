@@ -10,6 +10,7 @@ export interface FieldMeta {
   kind: string;
   type: string;
   isList: boolean;
+  isRequired?: boolean;
   isId?: boolean;
   isUnique?: boolean;
   relationName?: string | null;

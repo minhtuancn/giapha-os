@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import GraveOcrDialog from "@/components/GraveOcrDialog";
+import GraveOcrDialog from "@/components/graves/GraveOcrDialog";
 
 jest.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,

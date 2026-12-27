@@ -73,11 +73,11 @@ export default function PublicDashboardSettings({
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700">
+        <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-300">
           <Globe weight="duotone" className="size-5" />
         </div>
         <div>
-          <h2 className="font-semibold text-stone-800 text-lg">
+          <h2 className="font-semibold text-stone-800 text-lg dark:text-stone-100">
             {t("publicDashboard.title")}
           </h2>
           <p className="text-sm text-stone-500 dark:text-stone-400">
@@ -87,9 +87,9 @@ export default function PublicDashboardSettings({
       </div>
 
       {/* Toggle */}
-      <div className="flex items-center justify-between p-4 rounded-xl bg-stone-50 border border-stone-100">
+      <div className="flex items-center justify-between p-4 rounded-xl bg-stone-50 border border-stone-100 dark:bg-stone-800/60 dark:border-stone-700">
         <div>
-          <p className="font-medium text-stone-800 text-sm">
+          <p className="font-medium text-stone-800 text-sm dark:text-stone-100">
             {t("publicDashboard.enable")}
           </p>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
@@ -101,7 +101,7 @@ export default function PublicDashboardSettings({
           aria-pressed={enabled}
           disabled={isPending}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-60 ${
-            enabled ? "bg-blue-500" : "bg-stone-200"
+            enabled ? "bg-teal-500" : "bg-stone-200 dark:bg-stone-600"
           }`}
           aria-label={t("publicDashboard.toggleAriaLabel")}
         >
@@ -118,7 +118,7 @@ export default function PublicDashboardSettings({
       </div>
 
       {error && (
-        <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100">
+        <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100 dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
           {error}
         </p>
       )}

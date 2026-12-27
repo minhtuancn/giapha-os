@@ -10,7 +10,7 @@ import { z } from 'zod';
 export const createBranchSchema = z.object({
   name: z.string().min(1).max(255),
   description: z.string().max(1000).optional().nullable(),
-  family_id: z.string().uuid().optional(),
+  family_id: z.string().guid().optional(),
 });
 
 export type CreateBranchRequest = z.infer<typeof createBranchSchema>;

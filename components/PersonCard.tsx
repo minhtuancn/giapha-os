@@ -16,15 +16,16 @@ interface PersonCardProps {
 }
 
 export default function PersonCard({ person, branch = null, showVerticalName = false }: PersonCardProps) {
+  const tAge = useTranslations("age");
   const { setMemberModalId } = useDashboard();
   const t = useTranslations("personCard");
 
   const isDeceased = person.is_deceased;
 
   const getGenderStyle = (gender: string) => {
-    if (gender === "male") return "bg-sky-100 text-sky-600";
-    if (gender === "female") return "bg-rose-100 text-rose-600";
-    return "bg-stone-100 text-stone-600";
+    if (gender === "male") return "bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400";
+    if (gender === "female") return "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400";
+    return "bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300";
   };
 
   return (
@@ -82,7 +83,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
               />
               <div className="flex-1 min-w-0">
                 <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
-                  {formatAgeCard(person)}
+                  {formatAgeCard(person, tAge)}
                 </span>
               </div>
             </div>
@@ -91,12 +92,12 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
               <span
                 role="heading"
                 aria-level={3}
-                className="block text-lg sm:text-xl font-extrabold text-stone-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate mb-1 tracking-tight"
+                className="block text-lg sm:text-xl font-extrabold text-stone-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors truncate mb-1 tracking-tight"
               >
                 {person.full_name}
               </span>
               <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
-                {formatAgeCard(person)}
+                {formatAgeCard(person, tAge)}
               </span>
             </>
           )}
@@ -106,7 +107,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
             person.generation != null) && (
             <div className="flex flex-wrap items-center gap-2 shrink-0 mt-2.5">
               {isDeceased && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-stone-100/80 text-stone-500 uppercase tracking-widest border border-stone-200/50">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-stone-100/80 text-stone-500 uppercase tracking-widest border border-stone-200/50 dark:bg-stone-700/80 dark:text-stone-400 dark:border-stone-700/50">
                   {t("deceased")}
                 </span>
               )}
@@ -114,10 +115,10 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
                 <span
                   className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold uppercase tracking-widest border ${
                     person.gender === "male"
-                      ? "bg-sky-50/80 text-sky-700 border-sky-200/50"
+                      ? "bg-sky-50/80 text-sky-700 border-sky-200/50 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800/50"
                       : person.gender === "female"
-                        ? "bg-rose-50/80 text-rose-700 border-rose-200/50"
-                        : "bg-stone-50/80 text-stone-700 border-stone-200/50"
+                        ? "bg-rose-50/80 text-rose-700 border-rose-200/50 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800/50"
+                        : "bg-stone-50/80 text-stone-700 border-stone-200/50 dark:bg-stone-800/60 dark:text-stone-200 dark:border-stone-700/50"
                   }`}
                 >
                   {person.gender === "male"
@@ -128,14 +129,14 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
                 </span>
               )}
               {person.birth_order != null && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-amber-50/80 text-amber-700 border border-amber-200/50 uppercase tracking-widest">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-amber-50/80 text-amber-700 border border-amber-200/50 uppercase tracking-widest dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50">
                   {person.birth_order === 1
                     ? t("eldestSon")
                     : t("childNumber", { number: person.birth_order })}
                 </span>
               )}
               {person.generation != null && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-emerald-50/80 text-emerald-700 border border-emerald-200/50 uppercase tracking-widest">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-emerald-50/80 text-emerald-700 border border-emerald-200/50 uppercase tracking-widest dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/50">
                   {t("generation", { number: person.generation })}
                 </span>
               )}

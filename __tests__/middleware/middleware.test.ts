@@ -41,11 +41,12 @@ const ADMIN_ROUTES = ["/dashboard/users", "/dashboard/settings/bots"];
 // Helper to make a NextRequest-like object
 function makeRequest(
   pathname: string,
-  options: { authHeader?: string; cookies?: Record<string, string> } = {}
+  options: { authHeader?: string; cookies?: Record<string, string>; method?: string; ip?: string } = {}
 ) {
   const url = new URL(`http://localhost${pathname}`);
   const headers: Record<string, string> = {};
   if (options.authHeader) headers.authorization = options.authHeader;
+  if (options.ip) headers["x-forwarded-for"] = options.ip;
 
   const cookies = new Map<string, string>();
   for (const [k, v] of Object.entries(options.cookies ?? {})) {
@@ -53,6 +54,7 @@ function makeRequest(
   }
 
   return {
+    method: options.method ?? "GET",
     nextUrl: url,
     url: url.toString(),
     headers: {
@@ -304,5 +306,18 @@ describe("proxy() static asset bypass", () => {
   test("passes /api through", async () => {
     const res = await proxy(makeRequest("/api/v1/persons"));
     expect(res.status).toBe(200);
+  });
+});
+
+describe("proxy() limits API reads by address", () => {
+  const read = async (pathname: string, ip: string, method = "GET") =>
+    (await proxy(makeRequest(pathname, { ip, method }))).status;
+
+  test("one address is stopped, others and health checks are not", async () => {
+    for (let i = 0; i < 600; i++) await read("/api/v1/stats", "10.1.1.1");
+    expect(await read("/api/v1/persons", "10.1.1.1")).toBe(429);
+    expect(await read("/api/v1/persons", "10.1.1.1", "POST")).toBe(200);
+    expect(await read("/api/health/live", "10.1.1.1")).toBe(200);
+    expect(await read("/api/v1/persons", "10.1.1.2")).toBe(200);
   });
 });

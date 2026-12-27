@@ -110,6 +110,8 @@ function metaFor(table: string): ModelMeta | undefined {
   return getModelMeta(TABLE_TO_MODEL[table]);
 }
 
+export { metaFor as getModelMetaByTable };
+
 /**
  * Callers often ignore the returned `error`, which used to hide broken
  * queries completely. Always leave a trace in the server log.

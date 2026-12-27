@@ -20,10 +20,10 @@ export async function FamilyStatsRow({
   const t = await getTranslations('dashboardFamily.stats');
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
       {/* Total Members */}
       <div className="fade-in stagger-1 hover-lift bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-4 flex items-center gap-3">
-        <div className="p-2.5 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400 shrink-0">
+        <div className="p-2.5 bg-teal-50 dark:bg-teal-900/20 rounded-lg text-teal-600 dark:text-teal-400 shrink-0">
           <UsersThree weight="duotone" size={24} />
         </div>
         <div>
@@ -49,12 +49,12 @@ export async function FamilyStatsRow({
 
       {/* Gender Ratio */}
       <div className="fade-in stagger-3 hover-lift bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-4 flex items-center gap-3">
-        <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400 shrink-0">
+        <div className="p-2.5 bg-teal-50 dark:bg-teal-900/20 rounded-lg text-teal-600 dark:text-teal-400 shrink-0">
           <GenderIntersex weight="duotone" size={24} />
         </div>
         <div>
           <div className="text-xl font-serif font-bold text-stone-800 dark:text-stone-100 flex items-center gap-1">
-            <span className="text-blue-600 dark:text-blue-400">{maleCount}</span>
+            <span className="text-emerald-600 dark:text-emerald-400">{maleCount}</span>
             <span className="text-stone-300 dark:text-stone-600">/</span>
             <span className="text-rose-500 dark:text-rose-400">{femaleCount}</span>
           </div>
@@ -64,7 +64,7 @@ export async function FamilyStatsRow({
 
       {/* Deceased Count */}
       <div className="fade-in stagger-4 hover-lift bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-4 flex items-center gap-3">
-        <div className="p-2.5 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600 dark:text-purple-400 shrink-0">
+        <div className="p-2.5 bg-stone-100 dark:bg-stone-700 rounded-lg text-stone-600 dark:text-stone-300 shrink-0">
           <FlowerTulip weight="duotone" size={24} />
         </div>
         <div>

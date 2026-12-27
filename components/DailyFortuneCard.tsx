@@ -1,9 +1,11 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
+import { getCanChiDay, getHoangDaoDay } from "@/utils/canChi";
 import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { Sun, Moon, Sparkle, LinkSimple, Plus, Trash, CalendarDots } from "@phosphor-icons/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 interface FavLink {
   id?: string;
@@ -12,21 +14,8 @@ interface FavLink {
   icon?: string;
 }
 
-// Ngày tốt/xấu (hoàng đạo / hắc đạo) theo Can Chi ngày + các mẹo dân gian.
-function getDayQuality(date: Date): { label: string; isGood: boolean; detail: string } {
-  const days = Math.floor((date.getTime() - new Date(1900, 0, 1).getTime()) / 86400000);
-  const stems = ["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"];
-  const branches = ["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
-  const stem = stems[((days % 10) + 10) % 10];
-  const branch = branches[((days % 12) + 12) % 12];
-  const canChi = `${stem} ${branch}`;
-  // Hoàng đạo (tốt) khi ngày thuộc các chi: Dần, Thân, Tỵ, Hợi, Mão, Dậu
-  const goodBranches = ["Dần","Thân","Tỵ","Hợi","Mão","Dậu"];
-  const isGood = goodBranches.includes(branch);
-  const detail = isGood
-    ? `Ngày ${canChi} — Hoàng đạo, thuận lợi cho việc khởi sự, cưới hỏi, động thổ.`
-    : `Ngày ${canChi} — Hắc đạo, nên tránh việc lớn; phù hợp nghỉ ngơi, tế lễ.`;
-  return { label: canChi, isGood, detail };
+function getDayQuality(date: Date): { label: string; isGood: boolean } {
+  return { label: getCanChiDay(date), isGood: getHoangDaoDay(date) };
 }
 
 /**
@@ -66,9 +55,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
     }
   }, []);
 
-  useEffect(() => {
-    void loadFavorites();
-  }, [loadFavorites]);
+  useLoad(loadFavorites);
 
   const addFavorite = async () => {
     if (!label.trim() || !href.trim()) return;
@@ -112,28 +99,27 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
           <Sparkle weight="duotone" className="size-4 text-amber-500" /> {t("dailyFortune")}
         </h3>
         <div className="space-y-3">
-          <div className={`flex items-start gap-2 p-3 rounded-xl border ${todayQ.isGood ? "bg-emerald-50/70 border-emerald-200/60" : "bg-rose-50/70 border-rose-200/60"}`}>
-            <Sun weight="duotone" className={`size-5 mt-0.5 ${todayQ.isGood ? "text-emerald-600" : "text-rose-500"}`} />
+          <div className={`flex items-start gap-2 p-3 rounded-xl border ${todayQ.isGood ? "bg-emerald-50/70 border-emerald-200/60 dark:bg-emerald-900/20 dark:border-emerald-800/50" : "bg-rose-50/70 border-rose-200/60 dark:bg-rose-900/20 dark:border-rose-800/50"}`}>
+            <Sun weight="duotone" className={`size-5 mt-0.5 ${todayQ.isGood ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"}`} />
             <div>
-              <p className="text-xs font-semibold text-stone-600">{fmt(today)}</p>
-              <p className={`text-sm font-bold ${todayQ.isGood ? "text-emerald-700" : "text-rose-600"}`}>
+              <p className="text-xs font-semibold text-stone-600 dark:text-stone-300">{fmt(today)}</p>
+              <p className={`text-sm font-bold ${todayQ.isGood ? "text-emerald-700 dark:text-emerald-300" : "text-rose-600 dark:text-rose-300"}`}>
                 {todayQ.isGood ? t("goodDay") : t("badDay")} — {todayQ.label}
               </p>
             </div>
           </div>
-          <div className={`flex items-start gap-2 p-3 rounded-xl border ${tomorrowQ.isGood ? "bg-emerald-50/70 border-emerald-200/60" : "bg-rose-50/70 border-rose-200/60"}`}>
-            <Moon weight="duotone" className={`size-5 mt-0.5 ${tomorrowQ.isGood ? "text-emerald-600" : "text-rose-500"}`} />
+          <div className={`flex items-start gap-2 p-3 rounded-xl border ${tomorrowQ.isGood ? "bg-emerald-50/70 border-emerald-200/60 dark:bg-emerald-900/20 dark:border-emerald-800/50" : "bg-rose-50/70 border-rose-200/60 dark:bg-rose-900/20 dark:border-rose-800/50"}`}>
+            <Moon weight="duotone" className={`size-5 mt-0.5 ${tomorrowQ.isGood ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"}`} />
             <div>
-              <p className="text-xs font-semibold text-stone-600">{fmt(tomorrow)}</p>
-              <p className={`text-sm font-bold ${tomorrowQ.isGood ? "text-emerald-700" : "text-rose-600"}`}>
+              <p className="text-xs font-semibold text-stone-600 dark:text-stone-300">{fmt(tomorrow)}</p>
+              <p className={`text-sm font-bold ${tomorrowQ.isGood ? "text-emerald-700 dark:text-emerald-300" : "text-rose-600 dark:text-rose-300"}`}>
                 {tomorrowQ.isGood ? t("goodDay") : t("badDay")} — {tomorrowQ.label}
               </p>
             </div>
           </div>
-          <p className="text-[10px] text-stone-400 leading-snug">{todayQ.detail}</p>
           <a
             href="/dashboard/calendar"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-600 dark:text-teal-300 mt-1"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-600 dark:text-teal-300 mt-1 dark:hover:text-teal-400"
           >
             <CalendarDots weight="duotone" className="size-3.5" /> {t("viewCalendar")}
           </a>
@@ -189,7 +175,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
               <div key={f.href} className="relative group">
                 <a
                   href={f.href}
-                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-sm font-medium text-stone-700 dark:text-stone-200 hover:border-teal-300 hover:text-teal-700 transition-colors pr-7"
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-sm font-medium text-stone-700 dark:text-stone-200 hover:border-teal-300 hover:text-teal-700 transition-colors pr-7 dark:hover:border-teal-800 dark:hover:text-teal-300"
                 >
                   <span className="text-lg">{f.icon ?? "🔗"}</span>
                   <span className="truncate">{f.label}</span>
@@ -199,7 +185,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
                     type="button"
                     aria-label={t("removeLink")}
                     onClick={() => void removeFavorite(f.id)}
-                    className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 inline-flex size-6 items-center justify-center rounded-md text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-opacity"
+                    className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 inline-flex size-6 items-center justify-center rounded-md text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-opacity dark:hover:text-rose-400"
                   >
                     <Trash className="size-3.5" />
                   </button>

@@ -94,7 +94,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
               value={oaId}
               onChange={(e) => setOaId(e.target.value)}
               placeholder={t("zalo.oaId.placeholder")}
-              className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+              className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
             />
           </div>
 
@@ -108,13 +108,13 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
                 value={accessToken}
                 onChange={(e) => setAccessToken(e.target.value)}
                 placeholder={t("zalo.accessToken.placeholder")}
-                className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+                className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
               />
               <button
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
                 aria-label={showToken ? t("zalo.accessToken.hide") : t("zalo.accessToken.show")}
-                className="absolute right-2 top-2 text-stone-400 hover:text-stone-600"
+                className="absolute right-2 top-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
               >
                 {showToken ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
               </button>
@@ -130,7 +130,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
               value={chatId}
               onChange={(e) => setChatId(e.target.value)}
               placeholder={t("zalo.chatId.placeholder")}
-              className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+              className="w-full rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
             />
           </div>
 
@@ -140,15 +140,15 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
               {t("zalo.webhookUrl")}
             </label>
             <div className="flex items-center gap-2">
-              <code className="flex-1 truncate rounded-lg bg-stone-50 border border-stone-200 dark:border-stone-700 px-3 py-2 text-xs text-stone-700 dark:text-stone-200">
+              <code className="flex-1 truncate rounded-lg bg-stone-50 border border-stone-200 dark:border-stone-700 px-3 py-2 text-xs text-stone-700 dark:text-stone-200 dark:bg-stone-800/60">
                 {webhookUrl}
               </code>
               <button
                 onClick={copyWebhook}
-                className="shrink-0 flex items-center gap-1 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs hover:border-blue-300 hover:text-blue-700 transition-colors"
+                className="shrink-0 flex items-center gap-1 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs hover:border-teal-300 hover:text-teal-700 transition-colors dark:hover:border-teal-800 dark:hover:text-teal-300"
               >
                 {copied ? (
-                  <CheckCircle weight="duotone" className="size-3.5 text-green-600" />
+                  <CheckCircle weight="duotone" className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                 ) : (
                   <Copy className="size-3.5" />
                 )}
@@ -165,7 +165,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
           <button
             onClick={handleSave}
             disabled={loading || !accessToken}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors"
           >
             {loading ? <CircleNotch className="size-3.5 animate-spin" /> : null}
             {t("zalo.actions.save")}
@@ -174,7 +174,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
             href="https://developers.zalo.me/docs/api/official-account-api"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm text-stone-500 dark:text-stone-400 hover:text-blue-600 transition-colors"
+            className="flex items-center gap-1.5 text-sm text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
           >
             <ArrowSquareOut weight="duotone" className="size-3.5" />
             {t("zalo.developerPortal")}
@@ -182,20 +182,20 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
         </div>
 
         {success && (
-          <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+          <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800">
             {success}
           </p>
         )}
         {error && (
-          <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-800">
             {error}
           </p>
         )}
       </div>
 
-      <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800 space-y-1">
+      <div className="rounded-xl border border-teal-100 bg-teal-50 p-4 text-sm text-teal-800 space-y-1 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-300">
         <p className="font-medium">{t("zalo.notes.title")}</p>
-        <ul className="list-disc list-inside space-y-0.5 text-blue-700 text-xs">
+        <ul className="list-disc list-inside space-y-0.5 text-teal-700 text-xs dark:text-teal-300">
           <li>{t("zalo.notes.followOnly")}</li>
           <li>{t("zalo.notes.tokenRefresh")}</li>
           <li>

@@ -22,7 +22,7 @@ export default async function FamilyEventsPage() {
     <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
       <div className="mb-8">
         <h1 className="title">{t("title")}</h1>
-        <p className="text-stone-500 mt-1 text-sm">
+        <p className="text-stone-500 mt-1 text-sm dark:text-stone-400">
           {t("description")}
         </p>
       </div>

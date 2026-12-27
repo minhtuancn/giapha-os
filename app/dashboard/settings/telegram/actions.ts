@@ -1,5 +1,6 @@
 "use server";
 
+import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 import type { DatabaseAdapter } from "@/lib/db/types";
 import { getIsAdmin, getUser } from "@/utils/auth/queries";
@@ -93,7 +94,7 @@ export async function saveTelegramSettings(data: {
   if (!isAdmin) throw new Error("Unauthorized");
 
   if (data.phone && !PHONE_REGEX.test(data.phone.trim())) {
-    throw new Error("Số điện thoại không hợp lệ");
+    throw new Error(await actionError("invalidPhone"));
   }
 
   const user = await getUser();
@@ -117,7 +118,7 @@ export async function saveZaloSettings(data: {
   if (!isAdmin) throw new Error("Unauthorized");
 
   if (data.webhookUrl && !isValidUrl(data.webhookUrl)) {
-    throw new Error("Webhook URL phải bắt đầu bằng https://");
+    throw new Error(await actionError("webhookHttps"));
   }
 
   const user = await getUser();

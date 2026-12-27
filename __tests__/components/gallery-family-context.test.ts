@@ -11,8 +11,8 @@ const clientSource = fs.readFileSync(
 );
 
 describe("GalleryPage family context", () => {
-  it("uses selected family cookie instead of an arbitrary family record", () => {
-    expect(source).toContain('cookieStore.get("current_family_id")');
+  it("uses the active family instead of an arbitrary family record", () => {
+    expect(source).toContain('getActiveFamilyId()');
     expect(source).not.toContain(".from('families').select('id').limit(1)");
   });
 

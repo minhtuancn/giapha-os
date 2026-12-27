@@ -2,6 +2,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useHydrated } from '@/hooks/useClientValue'
 import { useRouter } from 'next/navigation'
 import { createFamily, checkSlugAvailable } from './actions'
 import { WizardData, WIZARD_DRAFT_KEY, getDefaultFamilyName, validateStep } from './wizardHelpers'
@@ -22,7 +23,20 @@ const EMPTY_DATA: WizardData = {
   inviteEmails: '',
 }
 
+function readDraft(): WizardData {
+  try {
+    const saved = localStorage.getItem(WIZARD_DRAFT_KEY)
+    if (saved) return { ...EMPTY_DATA, ...JSON.parse(saved) }
+  } catch {}
+  return EMPTY_DATA
+}
+
+/** The draft is in localStorage, so the form exists only in the browser. */
 export default function WizardClient({ userName }: { userName: string }) {
+  return useHydrated() ? <Wizard userName={userName} /> : null
+}
+
+function Wizard({ userName }: { userName: string }) {
   const t = useTranslations('families.create')
   const typeOptions = [
     { value: 'noi', label: t('typeNoi'), desc: t('typeNoiDescription') },
@@ -33,19 +47,15 @@ export default function WizardClient({ userName }: { userName: string }) {
   const stepLabels = [t('stepType'), t('stepDetails'), t('stepFounder'), t('stepInvite')]
   const router = useRouter()
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
-  const [data, setData] = useState<WizardData>(EMPTY_DATA)
+  const [data, setData] = useState<WizardData>(readDraft)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [slugStatus, setSlugStatus] = useState<'idle' | 'checking' | 'taken' | 'free'>('idle')
-
-  // Load draft from localStorage on mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(WIZARD_DRAFT_KEY)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (saved) setData(JSON.parse(saved))
-    } catch {}
-  }, [])
+  const [checked, setChecked] = useState<{ slug: string; free: boolean } | null>(null)
+  const slugStatus = !data.slug
+    ? 'idle'
+    : checked?.slug !== data.slug
+      ? 'checking'
+      : checked.free ? 'free' : 'taken'
 
   // Save draft to localStorage on every change
   useEffect(() => {
@@ -54,29 +64,14 @@ export default function WizardClient({ userName }: { userName: string }) {
     } catch {}
   }, [data])
 
-  // Auto-generate name when type changes
-  useEffect(() => {
-    if (!data.type) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setData(d => {
-      if (d.name !== '') return d
-      const suggested = getDefaultFamilyName(d.type, userName, {
-        noi: t('typeNoi'),
-        ngoai: t('typeNgoai'),
-        vo_chong: t('typeSpouse'),
-      })
-      return suggested ? { ...d, name: suggested, slug: slugify(suggested) } : d
-    })
-  }, [data.type, t, userName])
-
   // Check slug availability with debounce
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!data.slug) { setSlugStatus('idle'); return }
-    setSlugStatus('checking')
+     
+    const slug = data.slug
+    if (!slug) return
     const timer = setTimeout(async () => {
-      const available = await checkSlugAvailable(data.slug)
-      setSlugStatus(available ? 'free' : 'taken')
+      const free = await checkSlugAvailable(slug)
+      setChecked({ slug, free })
     }, 500)
     return () => clearTimeout(timer)
   }, [data.slug])
@@ -87,6 +82,15 @@ export default function WizardClient({ userName }: { userName: string }) {
       // Auto-sync slug when name changes (only if slug hasn't been manually edited)
       if (field === 'name' && d.slug === slugify(d.name)) {
         next.slug = slugify(value)
+      }
+      // Suggest a name for the chosen type until there is one
+      if (field === 'type' && d.name === '') {
+        const suggested = getDefaultFamilyName(next.type, userName, {
+          noi: t('typeNoi'),
+          ngoai: t('typeNgoai'),
+          vo_chong: t('typeSpouse'),
+        })
+        if (suggested) return { ...next, name: suggested, slug: slugify(suggested) }
       }
       return next
     })
@@ -143,8 +147,8 @@ export default function WizardClient({ userName }: { userName: string }) {
           {stepLabels.map((label, i) => (
             <div key={label} className="flex items-center gap-2 flex-1">
               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                step > i + 1 ? 'bg-green-500 text-white' :
-                step === i + 1 ? 'bg-amber-600 text-white' :
+                step > i + 1 ? 'bg-emerald-500 text-white' :
+                step === i + 1 ? 'bg-teal-600 text-white' :
                 'bg-stone-200 dark:bg-stone-700 text-stone-400'
               }`}>
                 {step > i + 1 ? <Check size={12} /> : i + 1}
@@ -162,7 +166,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {step === 1 && (
             <div>
               <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('typeTitle')}</h1>
-              <p className="text-sm text-stone-500 mb-6">{t('typeDescription')}</p>
+              <p className="text-sm text-stone-500 mb-6 dark:text-stone-400">{t('typeDescription')}</p>
               <div className="grid grid-cols-2 gap-3">
                 {typeOptions.map(opt => (
                   <button
@@ -172,11 +176,11 @@ export default function WizardClient({ userName }: { userName: string }) {
                     className={`p-4 rounded-xl border-2 text-left transition-all ${
                       data.type === opt.value
                         ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
-                        : 'border-stone-200 dark:border-stone-600 hover:border-amber-300'
+                        : 'border-stone-200 dark:border-stone-600 hover:border-teal-300 dark:hover:border-teal-800'
                     }`}
                   >
                     <div className="font-semibold text-sm text-stone-800 dark:text-stone-100">{opt.label}</div>
-                    <div className="text-xs text-stone-500 mt-1">{opt.desc}</div>
+                    <div className="text-xs text-stone-500 mt-1 dark:text-stone-400">{opt.desc}</div>
                   </button>
                 ))}
               </div>
@@ -187,7 +191,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {step === 2 && (
             <div>
               <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('detailsTitle')}</h1>
-              <p className="text-sm text-stone-500 mb-6">{t('detailsDescription')}</p>
+              <p className="text-sm text-stone-500 mb-6 dark:text-stone-400">{t('detailsDescription')}</p>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('name')}</label>
@@ -196,15 +200,15 @@ export default function WizardClient({ userName }: { userName: string }) {
                     value={data.name}
                     onChange={e => update('name', e.target.value)}
                     placeholder={t('namePlaceholder')}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
                     {t('url')}
                     {slugStatus === 'checking' && <span className="ml-2 text-xs text-stone-400">{t('urlChecking')}</span>}
-                    {slugStatus === 'free' && <span className="ml-2 text-xs text-green-600">{t('urlAvailable')}</span>}
-                    {slugStatus === 'taken' && <span className="ml-2 text-xs text-red-500">{t('urlUsed')}</span>}
+                    {slugStatus === 'free' && <span className="ml-2 text-xs text-emerald-600">{t('urlAvailable')}</span>}
+                    {slugStatus === 'taken' && <span className="ml-2 text-xs text-rose-500">{t('urlUsed')}</span>}
                   </label>
                   <div className="flex items-center gap-1">
                     <span className="text-sm text-stone-400 shrink-0">/f/</span>
@@ -212,7 +216,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                       type="text"
                       value={data.slug}
                       onChange={e => update('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                      className="flex-1 px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="flex-1 px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>
@@ -223,7 +227,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                     onChange={e => update('description', e.target.value)}
                     rows={2}
                     placeholder={t('descriptionPlaceholder')}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
                   />
                 </div>
               </div>
@@ -234,7 +238,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {step === 3 && (
             <div>
               <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('founderTitle')}</h1>
-              <p className="text-sm text-stone-500 mb-6">{t('founderDescription')}</p>
+              <p className="text-sm text-stone-500 mb-6 dark:text-stone-400">{t('founderDescription')}</p>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">{t('fullName')}</label>
@@ -243,7 +247,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                     value={data.founderName}
                     onChange={e => update('founderName', e.target.value)}
                     placeholder={t('founderPlaceholder')}
-                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div className="grid grid-cols-3 gap-3">
@@ -252,7 +256,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                     <select
                       value={data.founderGender}
                       onChange={e => update('founderGender', e.target.value)}
-                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     >
                       <option value="">--</option>
                       <option value="male">{t('male')}</option>
@@ -267,7 +271,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                       onChange={e => update('founderBirthYear', e.target.value)}
                       placeholder="VD: 1920"
                       min="1000" max={new Date().getFullYear()}
-                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                   <div>
@@ -278,7 +282,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                       onChange={e => update('founderDeathYear', e.target.value)}
                       placeholder="VD: 1990"
                       min="1000" max={new Date().getFullYear()}
-                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>
@@ -290,7 +294,7 @@ export default function WizardClient({ userName }: { userName: string }) {
           {step === 4 && (
             <div>
               <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100 mb-1">{t('inviteTitle')}</h1>
-              <p className="text-sm text-stone-500 mb-6">{t('inviteDescription')}</p>
+              <p className="text-sm text-stone-500 mb-6 dark:text-stone-400">{t('inviteDescription')}</p>
               <div>
                 <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
                   {t('emails')}
@@ -300,7 +304,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                   onChange={e => update('inviteEmails', e.target.value)}
                   rows={4}
                   placeholder={"nguyen.van.a@example.com\ntran.thi.b@example.com"}
-                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none font-mono text-sm"
+                  className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none font-mono text-sm"
                 />
               </div>
               <p className="text-xs text-stone-400 mt-2">
@@ -311,7 +315,7 @@ export default function WizardClient({ userName }: { userName: string }) {
 
           {/* Error */}
           {error && (
-            <p className="mt-4 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-3 py-2 rounded-lg">
+            <p className="mt-4 text-sm text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20 px-3 py-2 rounded-lg">
               {error}
             </p>
           )}
@@ -321,7 +325,7 @@ export default function WizardClient({ userName }: { userName: string }) {
             <button
               type="button"
               onClick={step === 1 ? () => router.push('/families') : goBack}
-              className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
+              className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors dark:text-stone-400"
             >
               <ArrowLeft weight="duotone" size={16} />
               {step === 1 ? t('cancel') : t('back')}
@@ -331,7 +335,7 @@ export default function WizardClient({ userName }: { userName: string }) {
               <button
                 type="button"
                 onClick={goNext}
-                className="flex items-center gap-2 px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
+                className="flex items-center gap-2 px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition-colors"
               >
                 {t('next')} <ArrowRight weight="duotone" size={16} />
               </button>
@@ -340,7 +344,7 @@ export default function WizardClient({ userName }: { userName: string }) {
                 type="button"
                 onClick={() => handleSubmit(true)}
                 disabled={loading || slugStatus === 'taken' || slugStatus === 'checking'}
-                className="flex items-center gap-2 px-5 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
+                className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
               >
                 {loading ? <CircleNotch size={16} className="animate-spin" /> : <Check size={16} />}
                 {loading ? t('creating') : t('submit')}

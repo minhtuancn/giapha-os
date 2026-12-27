@@ -134,11 +134,11 @@ export default function TimelinePage() {
 
   if (loading) {
     return (
-      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
         <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
           <div className="text-center py-8">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-            <p className="text-sm text-stone-500 mt-3">{t("loading")}</p>
+            <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">{t("loading")}</p>
           </div>
         </div>
       </main>
@@ -147,13 +147,13 @@ export default function TimelinePage() {
 
   if (error) {
     return (
-      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
         <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <p className="text-sm text-red-700">{error}</p>
+          <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
+            <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+              className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
             >
               {t("retry")}
             </button>
@@ -164,15 +164,15 @@ export default function TimelinePage() {
   }
 
   return (
-    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full">
+    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
       <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
         {/* Header */}
         <div className="mb-8">
           <h1 className="title flex items-center gap-2">
-            <GitCommit weight="duotone" className="size-6 text-stone-600" />
+            <GitCommit weight="duotone" className="size-6 text-stone-600 dark:text-stone-300" />
             {t("title")}
           </h1>
-          <p className="text-stone-500 mt-2 text-sm sm:text-base">
+          <p className="text-stone-500 mt-2 text-sm sm:text-base dark:text-stone-400">
             {t("description")}
           </p>
         </div>
@@ -182,7 +182,7 @@ export default function TimelinePage() {
         {/* Activity Feed */}
         {activityFeed.length > 0 && (
           <div className="mt-12">
-            <h2 className="text-xl font-serif font-bold text-stone-700 mb-4 flex items-center gap-2">
+            <h2 className="text-xl font-serif font-bold text-stone-700 mb-4 flex items-center gap-2 dark:text-stone-200">
               <span className="w-8 h-px bg-stone-300 rounded-full" />
               {t("recentActivity")}
             </h2>

@@ -1,33 +1,30 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import BottomNav from "@/components/BottomNav";
 
-jest.mock("next/navigation", () => ({
-  usePathname: () => "/dashboard",
-}));
-
-jest.mock("next-intl", () => ({
-  useTranslations: () => (key: string) =>
-    ({
-      "nav.dashboard": "Trang chủ",
-      "nav.tree": "Gia phả",
-      "nav.feed": "Bảng tin",
-      "dashboardWorkflow.headerMenu.gallery": "Ảnh",
-      "common.menu": "Menu",
-    })[key] ?? key,
-}));
+jest.mock("next/navigation", () => ({ usePathname: () => "/dashboard/cemetery-map" }));
+jest.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 
 describe("BottomNav", () => {
-  it("keeps daily destinations and moves members/events to Menu", () => {
+  it("holds the four areas used most and marks the current one", () => {
     render(<BottomNav />);
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/dashboard",
+      "/dashboard/tree",
+      "/dashboard/graves",
+      "/dashboard/events",
+    ]);
+    expect(screen.getByRole("link", { current: "page" })).toHaveAttribute("href", "/dashboard/graves");
+  });
 
-    expect(screen.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/dashboard");
-    expect(screen.getByRole("link", { name: "Gia phả" })).toHaveAttribute("href", "/dashboard/tree");
-    expect(screen.getByRole("link", { name: "Bảng tin" })).toHaveAttribute("href", "/dashboard/feed");
-    expect(screen.getByRole("link", { name: "Ảnh" })).toHaveAttribute("href", "/dashboard/gallery");
-    expect(screen.queryByRole("link", { name: "Thành viên" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Sự kiện" })).not.toBeInTheDocument();
+  it("opens the menu", () => {
+    const open = jest.fn();
+    window.addEventListener("giapha:open-mobile-sidebar", open);
+    render(<BottomNav />);
+    fireEvent.click(screen.getByRole("button", { name: "common.menu" }));
+    expect(open).toHaveBeenCalledTimes(1);
   });
 });

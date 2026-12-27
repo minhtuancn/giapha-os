@@ -1,6 +1,6 @@
 "use client";
 
-import { exportData, importData } from "@/app/actions/data";
+import { createBackup, restoreFromFile, type BackupFormat } from "@/lib/backup/client";
 import { apiClient } from "@/utils/api/client";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
@@ -21,6 +21,7 @@ export default function DataImportExport() {
   } | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
   const [persons, setPersons] = useState<Person[]>([]);
@@ -43,64 +44,26 @@ export default function DataImportExport() {
     fetchPersons();
   }, []);
 
-  const handleExport = async (format: "json" | "gedcom" | "csv") => {
+  const showProgress = (done: number, total: number) => setProgress(total ? { done, total } : null);
+
+  const handleExport = async (format: BackupFormat) => {
     try {
       setIsExporting(true);
-      const rootParam = exportRootId || undefined;
-      const data = await exportData(rootParam);
-
-      if ("error" in data) {
-        setExportError(data.error);
-        setTimeout(() => setExportError(null), 5000);
-        return;
-      }
-
-      if (format === "csv") {
-        const { exportToCsvZip } = await import("@/utils/csv");
-        // @ts-expect-error: BackupPayload relationships type mismatch with Partial<Relationship>
-        const zipBlob = await exportToCsvZip(data);
-        const url = URL.createObjectURL(zipBlob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `giapha-export-${new Date().toISOString().split("T")[0]}.zip`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        return;
-      }
-
-      let content = "";
-      let type = "";
-      let extension = "";
-
-      if (format === "json") {
-        content = JSON.stringify(data, null, 2);
-        type = "application/json";
-        extension = "json";
-      } else {
-        const { exportToGedcom } = await import("@/utils/gedcom");
-        content = exportToGedcom(data);
-        type = "text/plain";
-        extension = "ged";
-      }
-
-      const blob = new Blob([content], { type });
+      setExportError(null);
+      const { blob, extension, missing } = await createBackup(format, exportRootId, showProgress);
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `giapha-export-${new Date().toISOString().split("T")[0]}.${extension}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `giapha-${format === "full" ? "backup" : "export"}-${new Date().toISOString().split("T")[0]}.${extension}`;
+      link.click();
       URL.revokeObjectURL(url);
+      if (missing) setExportError(t("photosMissing", { count: missing }));
     } catch (error: unknown) {
-      setExportError(
-        error instanceof Error ? error.message : t("downloadFailed"),
-      );
-      setTimeout(() => setExportError(null), 5000);
+      console.error("Backup failed:", error);
+      setExportError(t("downloadFailed"));
     } finally {
       setIsExporting(false);
+      setProgress(null);
     }
   };
 
@@ -136,69 +99,30 @@ export default function DataImportExport() {
 
   const handleConfirmImport = async () => {
     if (!selectedFile) return;
-
     try {
       setIsImporting(true);
       setImportStatus(null);
-
-      const fileText = await selectedFile.text();
-      let payload;
-
-      if (selectedFile.name.toLowerCase().endsWith(".ged")) {
-        const { parseGedcom } = await import("@/utils/gedcom");
-        payload = parseGedcom(fileText);
-      } else if (selectedFile.name.toLowerCase().endsWith(".zip")) {
-        const { parseCsvZip } = await import("@/utils/csv");
-        payload = await parseCsvZip(selectedFile);
-      } else {
-        payload = JSON.parse(fileText);
-      }
-
-      if (!payload.persons || !payload.relationships) {
-        throw new Error(
-          t("invalidRestorePayload"),
-        );
-      }
-
-      const result = await importData({
-        persons: payload.persons,
-        relationships: payload.relationships,
-      });
-
-      if ("error" in result) {
-        setImportStatus({
-          type: "error",
-          message: result.error,
-        });
-        setShowConfirm(false);
-        setSelectedFile(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
+      const result = await restoreFromFile(selectedFile, showProgress);
+      if (!result) {
+        setImportStatus({ type: "error", message: t("invalidRestorePayload") });
         return;
       }
-
-      setImportStatus({
-        type: "success",
-        message: t("restoreSuccess", {
-          persons: result.imported?.persons ?? 0,
-          relationships: result.imported?.relationships ?? 0,
-        }),
+      const { restored, missing } = result;
+      const done = t("restoreSuccess", {
+        persons: restored.persons ?? 0,
+        relationships: restored.relationships ?? 0,
+        graves: restored.graves ?? 0,
+        events: (restored.family_events ?? 0) + (restored.custom_events ?? 0),
       });
-      setShowConfirm(false);
-      setSelectedFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setImportStatus({ type: "success", message: missing ? `${done} ${t("photosMissing", { count: missing })}` : done });
     } catch (error: unknown) {
-      setImportStatus({
-        type: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : t("restoreFailed"),
-      });
-      setShowConfirm(false);
-      setSelectedFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setImportStatus({ type: "error", message: error instanceof Error ? error.message : t("restoreFailed") });
     } finally {
       setIsImporting(false);
+      setProgress(null);
+      setShowConfirm(false);
+      setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -209,7 +133,7 @@ export default function DataImportExport() {
         <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative group">
           {/* Background Decor */}
           <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-200/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:bg-amber-300/30 transition-colors" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-200/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:bg-teal-300/30 transition-colors" />
           </div>
 
           <div className="flex items-start gap-4 mb-4 relative z-10">
@@ -240,25 +164,32 @@ export default function DataImportExport() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <button
+              onClick={() => handleExport("full")}
+              disabled={isExporting}
+              className="btn-primary w-full sm:col-span-2 lg:col-span-3"
+            >
+              {isExporting ? (progress ? t("photoProgress", progress) : t("processing")) : t("exportFull")}
+            </button>
+            <button
               onClick={() => handleExport("json")}
               disabled={isExporting}
-              className="btn-primary w-full"
+              className="btn w-full"
             >
-              {isExporting ? t("processing") : t("exportJson")}
+              {t("exportJson")}
             </button>
             <button
               onClick={() => handleExport("gedcom")}
               disabled={isExporting}
-              className="btn w-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium"
+              className="btn w-full"
             >
-              {isExporting ? t("processing") : t("exportGedcom")}
+              {t("exportGedcom")}
             </button>
             <button
               onClick={() => handleExport("csv")}
               disabled={isExporting}
-              className="btn w-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium sm:col-span-2 lg:col-span-1"
+              className="btn w-full sm:col-span-2 lg:col-span-1"
             >
-              {isExporting ? t("processing") : t("exportCsvZip")}
+              {t("exportCsvZip")}
             </button>
           </div>
 
@@ -270,8 +201,8 @@ export default function DataImportExport() {
                 exit={{ opacity: 0, height: 0 }}
                 className="mt-4"
               >
-                <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 flex items-center gap-2 text-left">
-                  <Warning weight="duotone" className="w-5 h-5 shrink-0 text-red-500" />
+                <div className="text-sm text-rose-600 bg-rose-50 p-3 rounded-lg border border-rose-100 flex items-center gap-2 text-left dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
+                  <Warning weight="duotone" className="w-5 h-5 shrink-0 text-rose-500" />
                   <span>{exportError}</span>
                 </div>
               </motion.div>
@@ -287,7 +218,7 @@ export default function DataImportExport() {
           </div>
 
           <div className="flex items-start gap-4 mb-4 relative z-10">
-            <div className="p-3 bg-rose-50 rounded-xl text-rose-600">
+            <div className="p-3 bg-rose-50 rounded-xl text-rose-600 dark:bg-rose-900/30 dark:text-rose-400">
               <Upload className="size-6" />
             </div>
             <div>
@@ -296,7 +227,7 @@ export default function DataImportExport() {
               </h3>
               <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
                 {t("restoreDescription")}
-                <span className="font-semibold text-rose-600 ml-1">
+                <span className="font-semibold text-rose-600 ml-1 dark:text-rose-400">
                   {t("restoreWarning")}
                 </span>
               </p>
@@ -342,19 +273,19 @@ export default function DataImportExport() {
               className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 p-6 w-full max-w-md relative z-10"
             >
               <div className="flex items-start gap-4 mb-5">
-                <div className="p-3 bg-rose-100/50 rounded-full text-rose-600 shrink-0 mt-1">
+                <div className="p-3 bg-rose-100/50 rounded-full text-rose-600 shrink-0 mt-1 dark:bg-rose-900/40 dark:text-rose-400">
                   <Warning weight="duotone" className="size-6" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
                     {t("confirmRestoreTitle")}
                   </h3>
-                  <p className="text-sm text-stone-600 mt-2 leading-relaxed">
+                  <p className="text-sm text-stone-600 mt-2 leading-relaxed dark:text-stone-300">
                     {t("confirmRestoreDescription", {
                       fileName: selectedFile?.name ?? "",
                     })}
                   </p>
-                  <p className="text-sm text-rose-600 font-semibold mt-2">
+                  <p className="text-sm text-rose-600 font-semibold mt-2 dark:text-rose-400">
                     {t("irreversibleWarning")}
                   </p>
                 </div>
@@ -364,7 +295,7 @@ export default function DataImportExport() {
                 <button
                   onClick={() => setShowConfirm(false)}
                   disabled={isImporting}
-                  className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors dark:text-stone-300 dark:hover:text-stone-100 dark:bg-stone-700 dark:hover:bg-stone-600"
                 >
                   {t("cancel")}
                 </button>
@@ -373,7 +304,7 @@ export default function DataImportExport() {
                   disabled={isImporting}
                   className="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-sm disabled:opacity-50"
                 >
-                  {isImporting ? t("restoring") : t("continueRestore")}
+                  {isImporting ? (progress ? t("photoProgress", progress) : t("restoring")) : t("continueRestore")}
                 </button>
               </div>
             </motion.div>
@@ -390,8 +321,8 @@ export default function DataImportExport() {
             exit={{ opacity: 0, y: -10 }}
             className={`p-4 rounded-xl flex items-center gap-3 border ${
               importStatus.type === "success"
-                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                : "bg-rose-50 border-rose-200 text-rose-800"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-900/30 dark:border-emerald-800 dark:text-emerald-300"
+                : "bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300"
             }`}
           >
             {importStatus.type === "success" ? (

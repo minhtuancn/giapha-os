@@ -1,5 +1,6 @@
 "use client";
 
+import { useLoad } from "@/hooks/useLoad";
 import { customFetch } from "@/utils/api/fetch";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, CheckCircle } from "@phosphor-icons/react";
@@ -45,8 +46,8 @@ export default function NotificationBell() {
     }
   }, []);
 
+  useLoad(load);
   useEffect(() => {
-    void load();
     const id = window.setInterval(() => void load(), 60_000);
     return () => window.clearInterval(id);
   }, [load]);
@@ -100,6 +101,7 @@ export default function NotificationBell() {
   };
 
   const timeAgo = (iso: string) => {
+    // eslint-disable-next-line react-hooks/purity -- "5 minutes ago" is relative to now
     const diff = Date.now() - new Date(iso).getTime();
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return t("justNow");
@@ -146,7 +148,7 @@ export default function NotificationBell() {
                 <button
                   type="button"
                   onClick={() => void markAllRead()}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-600 dark:text-teal-300"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-600 dark:text-teal-300 dark:hover:text-teal-400"
                 >
                   <CheckCircle weight="duotone" className="size-3.5" /> {t("markAllRead")}
                 </button>

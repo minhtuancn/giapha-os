@@ -4,6 +4,7 @@ import { selectFamily } from "@/utils/family/selection";
 import UpgradeProButton from "@/components/UpgradeProButton";
 
 import { logAudit } from "@/utils/auditLog";
+import PersonSearchField, { type FoundPerson } from "@/components/PersonSearchField";
 import RichNoteEditor from "@/components/RichNoteEditor";
 import { Gender, Person, PrivacyLevel, Religion } from "@/types";
 import { getClientStorage } from "@/lib/storage/client";
@@ -25,13 +26,16 @@ import {
   StarFour,
   Trash,
   User,
+  UsersThree,
 } from "@phosphor-icons/react";
 import AvatarCropDialog from "@/components/AvatarCropDialog";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { solarToLunar, lunarToSolar } from "@/utils/dateConversion";
+import { completeDualDate, EMPTY_DUAL_DATE, withLunar, withSolar } from "@/utils/dualDate";
+
+const numberOrEmpty = (value: string): number | "" => (value ? Number(value) : "");
 
 function CollapsibleSection({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -61,8 +65,8 @@ interface MemberFormProps {
   onCancel?: () => void;
   /** Pre-select a family (UUID) for the new member. Sets localStorage for API scope. */
   familyId?: string;
-  /** When set, the new member is created as a child of this person (parent-child relationship is auto-created). */
-  parentId?: string;
+  /** A new member starts as a child of this person. */
+  parent?: FoundPerson;
 }
 
 export default function MemberForm({
@@ -73,7 +77,7 @@ export default function MemberForm({
   onSuccess,
   onCancel,
   familyId: propFamilyId,
-  parentId,
+  parent,
 }: MemberFormProps) {
   const router = useRouter();
   const t = useTranslations("dashboardWorkflow");
@@ -87,16 +91,18 @@ export default function MemberForm({
 
   // ── Family scoping ─────────────────────────────────────────────────────────
   /** Locally tracked family ID for the API `x-family-id` header scope */
+  // ── Relatives of a new member ─────────────────────────────────────────────
+  const [parents, setParents] = useState<[FoundPerson | null, FoundPerson | null]>([parent ?? null, null]);
+  const [spouse, setSpouse] = useState<FoundPerson | null>(null);
+  const relativeIds = [...parents, spouse].flatMap((person) => (person ? [person.id] : []));
+
   const [currentFamilyId, setCurrentFamilyId] = useState<string>(propFamilyId ?? "");
   /** User's families list (fetched for the family selector) */
   const [userFamilies, setUserFamilies] = useState<Array<{ id: string; name: string; slug: string }>>([]);
 
-  // Sync localStorage + state when the prop changes (parent navigation etc.)
+  // The API scopes requests by the selected family
   useEffect(() => {
-    if (propFamilyId) {
-      selectFamily(propFamilyId);
-      setCurrentFamilyId(propFamilyId);
-    }
+    if (propFamilyId) selectFamily(propFamilyId);
   }, [propFamilyId]);
 
   // Fetch user's families on mount for the family selector
@@ -118,6 +124,9 @@ export default function MemberForm({
   const handleFamilyChange = (newFamilyId: string) => {
     selectFamily(newFamilyId);
     setCurrentFamilyId(newFamilyId);
+    // Relatives come from the family chosen before.
+    setParents([null, null]);
+    setSpouse(null);
   };
   // ── End family scoping ─────────────────────────────────────────────────────
 
@@ -125,51 +134,24 @@ export default function MemberForm({
   const [fullName, setFullName] = useState(initialData?.full_name || "");
   const [otherNames, setOtherNames] = useState(initialData?.other_names || "");
   const [gender, setGender] = useState<Gender>(initialData?.gender || "male");
-  const [birthYear, setBirthYear] = useState<number | "">(
-    initialData?.birth_year || "",
-  );
-  const [birthMonth, setBirthMonth] = useState<number | "">(
-    initialData?.birth_month || "",
-  );
-  const [birthDay, setBirthDay] = useState<number | "">(
-    initialData?.birth_day || "",
-  );
-
-  const [deathYear, setDeathYear] = useState<number | "">(
-    initialData?.death_year || "",
-  );
-  const [deathMonth, setDeathMonth] = useState<number | "">(
-    initialData?.death_month || "",
-  );
-  const [deathDay, setDeathDay] = useState<number | "">(
-    initialData?.death_day || "",
-  );
-
-  // Lunar date fields (âm lịch)
-  const [lunarBirthMonth, setLunarBirthMonth] = useState<number | "">(
-    initialData?.lunar_birth_month || "",
-  );
-  const [lunarBirthDay, setLunarBirthDay] = useState<number | "">(
-    initialData?.lunar_birth_day || "",
-  );
-  const [lunarDeathMonth, setLunarDeathMonth] = useState<number | "">(
-    initialData?.lunar_death_month || "",
-  );
-  const [lunarDeathDay, setLunarDeathDay] = useState<number | "">(
-    initialData?.lunar_death_day || "",
-  );
-  const [lunarBirthYear, setLunarBirthYear] = useState<number | "">(
-    initialData?.lunar_birth_year || "",
-  );
-  const [lunarBirthIsLeap, setLunarBirthIsLeap] = useState<boolean>(
-    initialData?.lunar_birth_is_leap_month || false,
-  );
-  const [lunarDeathYear, setLunarDeathYear] = useState<number | "">(
-    initialData?.lunar_death_year || "",
-  );
-  const [lunarDeathIsLeap, setLunarDeathIsLeap] = useState<boolean>(
-    initialData?.lunar_death_is_leap_month || false,
-  );
+  const [birth, setBirth] = useState(() => completeDualDate({
+    day: initialData?.birth_day,
+    month: initialData?.birth_month,
+    year: initialData?.birth_year,
+    lunarDay: initialData?.lunar_birth_day,
+    lunarMonth: initialData?.lunar_birth_month,
+    lunarYear: initialData?.lunar_birth_year,
+    lunarIsLeap: initialData?.lunar_birth_is_leap_month,
+  }));
+  const [death, setDeath] = useState(() => completeDualDate({
+    day: initialData?.death_day,
+    month: initialData?.death_month,
+    year: initialData?.death_year,
+    lunarDay: initialData?.lunar_death_day,
+    lunarMonth: initialData?.lunar_death_month,
+    lunarYear: initialData?.lunar_death_year,
+    lunarIsLeap: initialData?.lunar_death_is_leap_month,
+  }));
 
   const [isDeceased, setIsDeceased] = useState<boolean>(
     initialData?.is_deceased || false,
@@ -249,62 +231,6 @@ export default function MemberForm({
   const [checkingDuplicates, setCheckingDuplicates] = useState(false);
   const duplicateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Auto-convert Dương ↔ Âm lịch ────────────────────────────────────────────
-  // Khi người dùng nhập đủ ngày dương → tự điền âm lịch; nhập âm lịch → tự
-  // điền dương. Bỏ qua nếu thiếu dữ liệu (ngày sinh/mất chưa có). autoDateRef
-  // chặn vòng lặp giữa hai chiều.
-  const autoDateRef = useRef(false);
-
-  useEffect(() => {
-    if (autoDateRef.current) return;
-    if (birthDay === "" || birthMonth === "" || birthYear === "") return;
-    const conv = solarToLunar(birthYear, birthMonth, birthDay);
-    if (!conv) return;
-    autoDateRef.current = true;
-    setLunarBirthDay(conv.day);
-    setLunarBirthMonth(conv.month);
-    setLunarBirthYear(conv.year);
-    setLunarBirthIsLeap(conv.isLeapMonth);
-    autoDateRef.current = false;
-  }, [birthDay, birthMonth, birthYear]);
-
-  useEffect(() => {
-    if (autoDateRef.current) return;
-    if (lunarBirthDay === "" || lunarBirthMonth === "" || lunarBirthYear === "") return;
-    const conv = lunarToSolar(lunarBirthYear, lunarBirthMonth, lunarBirthDay, lunarBirthIsLeap);
-    if (!conv) return;
-    autoDateRef.current = true;
-    setBirthDay(conv.day);
-    setBirthMonth(conv.month);
-    setBirthYear(conv.year);
-    autoDateRef.current = false;
-  }, [lunarBirthDay, lunarBirthMonth, lunarBirthYear, lunarBirthIsLeap]);
-
-  useEffect(() => {
-    if (autoDateRef.current || !isDeceased) return;
-    if (deathDay === "" || deathMonth === "" || deathYear === "") return;
-    const conv = solarToLunar(deathYear, deathMonth, deathDay);
-    if (!conv) return;
-    autoDateRef.current = true;
-    setLunarDeathDay(conv.day);
-    setLunarDeathMonth(conv.month);
-    setLunarDeathYear(conv.year);
-    setLunarDeathIsLeap(conv.isLeapMonth);
-    autoDateRef.current = false;
-  }, [deathDay, deathMonth, deathYear, isDeceased]);
-
-  useEffect(() => {
-    if (autoDateRef.current || !isDeceased) return;
-    if (lunarDeathDay === "" || lunarDeathMonth === "" || lunarDeathYear === "") return;
-    const conv = lunarToSolar(lunarDeathYear, lunarDeathMonth, lunarDeathDay, lunarDeathIsLeap);
-    if (!conv) return;
-    autoDateRef.current = true;
-    setDeathDay(conv.day);
-    setDeathMonth(conv.month);
-    setDeathYear(conv.year);
-    autoDateRef.current = false;
-  }, [lunarDeathDay, lunarDeathMonth, lunarDeathYear, lunarDeathIsLeap, isDeceased]);
-
   const checkDuplicates = useCallback(async (name: string, year: number | "") => {
     if (name.trim().length < 2) {
       setDuplicates([]);
@@ -380,13 +306,13 @@ export default function MemberForm({
       return;
     }
 
-    if (!isValidDate(birthDay, birthMonth, birthYear)) {
+    if (!isValidDate(birth.day, birth.month, birth.year)) {
       setError(t("invalidBirthDate"));
       setLoading(false);
       return;
     }
 
-    if (isDeceased && !isValidDate(deathDay, deathMonth, deathYear)) {
+    if (isDeceased && !isValidDate(death.day, death.month, death.year)) {
       setError(t("invalidDeathDate"));
       setLoading(false);
       return;
@@ -394,9 +320,9 @@ export default function MemberForm({
 
     if (
       isDeceased &&
-      birthYear !== "" &&
-      deathYear !== "" &&
-      deathYear < birthYear
+      birth.year !== "" &&
+      death.year !== "" &&
+      death.year < birth.year
     ) {
       setError(t("invalidDeathYear"));
       setLoading(false);
@@ -409,12 +335,12 @@ export default function MemberForm({
       if (month !== "" && (month < 1 || month > 12)) return false;
       return true;
     };
-    if (!isValidLunarDate(lunarBirthDay, lunarBirthMonth)) {
+    if (!isValidLunarDate(birth.lunarDay, birth.lunarMonth)) {
       setError(t("invalidLunarDate"));
       setLoading(false);
       return;
     }
-    if (isDeceased && !isValidLunarDate(lunarDeathDay, lunarDeathMonth)) {
+    if (isDeceased && !isValidLunarDate(death.lunarDay, death.lunarMonth)) {
       setError(t("invalidLunarDate"));
       setLoading(false);
       return;
@@ -442,21 +368,21 @@ export default function MemberForm({
       const personData = {
         full_name: fullName.trim(),
         gender,
-        birth_year: birthYear === "" ? null : Number(birthYear),
-        birth_month: birthMonth === "" ? null : Number(birthMonth),
-        birth_day: birthDay === "" ? null : Number(birthDay),
-        death_year: isDeceased && deathYear !== "" ? Number(deathYear) : null,
+        birth_year: birth.year === "" ? null : Number(birth.year),
+        birth_month: birth.month === "" ? null : Number(birth.month),
+        birth_day: birth.day === "" ? null : Number(birth.day),
+        death_year: isDeceased && death.year !== "" ? Number(death.year) : null,
         death_month:
-          isDeceased && deathMonth !== "" ? Number(deathMonth) : null,
-        death_day: isDeceased && deathDay !== "" ? Number(deathDay) : null,
-        lunar_birth_year: lunarBirthYear === "" ? null : Number(lunarBirthYear),
-        lunar_birth_month: lunarBirthMonth === "" ? null : Number(lunarBirthMonth),
-        lunar_birth_day: lunarBirthDay === "" ? null : Number(lunarBirthDay),
-        lunar_birth_is_leap_month: lunarBirthIsLeap,
-        lunar_death_year: isDeceased && lunarDeathYear !== "" ? Number(lunarDeathYear) : null,
-        lunar_death_month: isDeceased && lunarDeathMonth !== "" ? Number(lunarDeathMonth) : null,
-        lunar_death_day: isDeceased && lunarDeathDay !== "" ? Number(lunarDeathDay) : null,
-        lunar_death_is_leap_month: isDeceased ? lunarDeathIsLeap : false,
+          isDeceased && death.month !== "" ? Number(death.month) : null,
+        death_day: isDeceased && death.day !== "" ? Number(death.day) : null,
+        lunar_birth_year: birth.lunarYear === "" ? null : Number(birth.lunarYear),
+        lunar_birth_month: birth.lunarMonth === "" ? null : Number(birth.lunarMonth),
+        lunar_birth_day: birth.lunarDay === "" ? null : Number(birth.lunarDay),
+        lunar_birth_is_leap_month: birth.lunarIsLeap,
+        lunar_death_year: isDeceased && death.lunarYear !== "" ? Number(death.lunarYear) : null,
+        lunar_death_month: isDeceased && death.lunarMonth !== "" ? Number(death.lunarMonth) : null,
+        lunar_death_day: isDeceased && death.lunarDay !== "" ? Number(death.lunarDay) : null,
+        lunar_death_is_leap_month: isDeceased ? death.lunarIsLeap : false,
         is_deceased: isDeceased,
         is_in_law: isInLaw,
         birth_order: birthOrder === "" ? null : Number(birthOrder),
@@ -530,7 +456,11 @@ export default function MemberForm({
         }
       } else {
         // Use API client for CREATE
-        const response = await apiClient.post("/api/v1/persons", personData);
+        const response = await apiClient.post("/api/v1/persons", {
+          ...personData,
+          parent_ids: parents.flatMap((person) => (person ? [person.id] : [])),
+          spouse_id: spouse?.id ?? null,
+        });
         if (response.error) throw response.error;
         
         const newPerson = (response.data as any)?.person;
@@ -542,20 +472,6 @@ export default function MemberForm({
           personName: fullName,
           action: "create",
         });
-
-        // 1b. Auto-link as child of the selected parent (Thêm con flow)
-        if (parentId && personId) {
-          const relRes = await apiClient.post("/api/v1/relationships", {
-            person_a: parentId,
-            person_b: personId,
-            type: "biological_child",
-          });
-          if (relRes.error) {
-            // Person was created; surface the linkage failure without losing the save.
-            console.warn("Failed to link child to parent:", relRes.error);
-            setError(t("childLinkFailed", { reason: relRes.error.message }));
-          }
-        }
       }
 
       // 2. Upsert private data (only if admin and personId exists)
@@ -607,7 +523,7 @@ export default function MemberForm({
   };
 
   const inputClasses =
-    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none! dark:border-stone-600";
 
   return (
     <form id="member-form" onSubmit={handleSubmit} className="space-y-6 sm:space-y-8 pb-24 md:pb-0">
@@ -621,7 +537,7 @@ export default function MemberForm({
         >
           <label className="flex items-center gap-2 text-sm font-semibold text-teal-800 dark:text-teal-200 mb-2">
             <BookOpenText weight="duotone" className="size-4" />
-            Gia phả
+            {t("memberForm.family")}
           </label>
           <select
             value={currentFamilyId}
@@ -635,7 +551,7 @@ export default function MemberForm({
             ))}
           </select>
           <p className="text-[11px] text-teal-600/70 dark:text-teal-400/70 mt-1.5">
-            Thành viên mới sẽ được thêm vào gia phả đang chọn.
+            {t("memberForm.familyHint")}
           </p>
         </motion.div>
       )}
@@ -648,12 +564,12 @@ export default function MemberForm({
           animate="show"
           className="flex items-center gap-2 px-4 py-2.5 bg-stone-50/80 dark:bg-stone-800/40 rounded-xl border border-stone-200/60 dark:border-stone-700/40 text-sm text-stone-500 dark:text-stone-400"
         >
-          <BookOpenText weight="duotone" className="size-4 text-teal-600 shrink-0" />
+          <BookOpenText weight="duotone" className="size-4 text-teal-600 shrink-0 dark:text-teal-400" />
           <span>
-            Đang thêm vào gia phả:{" "}
-            <span className="font-semibold text-stone-700 dark:text-stone-200">
-              {userFamilies.find((f) => f.id === currentFamilyId)?.name ?? ""}
-            </span>
+            {t.rich("memberForm.addingTo", {
+              name: userFamilies.find((f) => f.id === currentFamilyId)?.name ?? "",
+              b: (chunks) => <span className="font-semibold text-stone-700 dark:text-stone-200">{chunks}</span>,
+            })}
           </span>
         </motion.div>
       )}
@@ -664,14 +580,14 @@ export default function MemberForm({
         animate="show"
         className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
       >
-        <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
-          <User weight="duotone" className="size-5 text-teal-600" />
+        <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2 dark:text-stone-100 dark:border-stone-700">
+          <User weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
           {t("generalInformation")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="md:col-span-1">
-            <label htmlFor="field-fullname" className="block text-sm font-semibold text-stone-700 mb-1.5">
-              {memberT("fullName")} <span className="text-red-500">*</span>
+            <label htmlFor="field-fullname" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
+              {memberT("fullName")} <span className="text-rose-500">*</span>
             </label>
             <input
               id="field-fullname"
@@ -679,7 +595,7 @@ export default function MemberForm({
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              onBlur={(e) => checkDuplicates(e.target.value, birthYear)}
+              onBlur={(e) => checkDuplicates(e.target.value, birth.year)}
               className={inputClasses}
               placeholder={t("enterFullName")}
             />
@@ -690,15 +606,15 @@ export default function MemberForm({
               </p>
             )}
             {!checkingDuplicates && duplicates.length > 0 && (
-              <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
-                <p className="flex items-center gap-1.5 font-semibold text-amber-800 mb-2">
+              <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-900/30">
+                <p className="flex items-center gap-1.5 font-semibold text-amber-800 mb-2 dark:text-amber-300">
                   <Warning weight="duotone" className="size-4 shrink-0" />
                   {t("possibleDuplicates", { count: duplicates.length })}
                 </p>
                 <ul className="space-y-1.5">
                   {duplicates.map((d) => (
-                    <li key={d.id} className="flex items-center gap-2 text-amber-900">
-                      <User weight="duotone" className="size-3.5 shrink-0 text-amber-600" />
+                    <li key={d.id} className="flex items-center gap-2 text-amber-900 dark:text-amber-300">
+                      <User weight="duotone" className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                       <span className="flex-1 truncate">
                         {d.full_name}
                         {d.birth_year ? ` (${d.birth_year})` : ""}
@@ -707,7 +623,7 @@ export default function MemberForm({
                         href={`/dashboard/members/${d.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="shrink-0 text-amber-600 hover:text-amber-800"
+                        className="shrink-0 text-amber-600 hover:text-teal-800 dark:text-amber-400 dark:hover:text-teal-300"
                         title={t("viewDetails")}
                       >
                         <ArrowSquareOut weight="duotone" className="size-3.5" />
@@ -720,7 +636,7 @@ export default function MemberForm({
           </div>
 
           <div className="md:col-span-1">
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("otherNames")}
             </label>
             <input
@@ -733,8 +649,8 @@ export default function MemberForm({
           </div>
 
           <div>
-            <label htmlFor="field-gender" className="block text-sm font-semibold text-stone-700 mb-1.5">
-              {memberT("gender")} <span className="text-red-500">*</span>
+            <label htmlFor="field-gender" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
+              {memberT("gender")} <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <select
@@ -747,7 +663,7 @@ export default function MemberForm({
                 <option value="female">{memberT("female")}</option>
                 <option value="other">{memberT("other")}</option>
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-stone-500">
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-stone-500 dark:text-stone-400">
                 <GearSix weight="duotone" className="size-4" />
               </div>
             </div>
@@ -762,7 +678,7 @@ export default function MemberForm({
                   onChange={(e) => setIsInLaw(e.target.checked)}
                   className="peer sr-only"
                 />
-                <div className="size-5 border-2 border-stone-300 rounded peer-checked:bg-teal-500 peer-checked:border-teal-500 transition-colors flex items-center justify-center">
+                <div className="size-5 border-2 border-stone-300 rounded peer-checked:bg-teal-500 peer-checked:border-teal-500 transition-colors flex items-center justify-center dark:border-stone-600">
                   <motion.svg
                     initial={false}
                     animate={{
@@ -783,14 +699,14 @@ export default function MemberForm({
                   </motion.svg>
                 </div>
               </div>
-              <span className="text-sm font-semibold text-stone-700 group-hover:text-teal-700 transition-colors">
+              <span className="text-sm font-semibold text-stone-700 group-hover:text-teal-700 transition-colors dark:text-stone-200 dark:group-hover:text-teal-300">
                 {t("inLaw")}
               </span>
             </label>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("birthOrder")}
             </label>
             <input
@@ -809,7 +725,7 @@ export default function MemberForm({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("generationNumber")}
             </label>
             <input
@@ -831,7 +747,7 @@ export default function MemberForm({
                   type="checkbox"
                   checked={propagateDescendantGen}
                   onChange={(e) => setPropagateDescendantGen(e.target.checked)}
-                  className="mt-0.5 rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-3.5"
+                  className="mt-0.5 rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-3.5 dark:text-teal-400"
                 />
                 <span>{t("propagateDescendantGeneration")}</span>
               </label>
@@ -839,10 +755,10 @@ export default function MemberForm({
           </div>
 
           <div className="md:col-span-2 mt-2">
-            <label className="block text-sm font-semibold text-stone-700 mb-2.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-2.5 dark:text-stone-200">
               {t("avatar")}
             </label>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 bg-stone-50/50 p-4 rounded-xl border border-stone-100">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 bg-stone-50/50 p-4 rounded-xl border border-stone-100 dark:bg-stone-800/60 dark:border-stone-700">
               <div
                 className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center text-xl font-bold text-white overflow-hidden shrink-0 shadow-md border-4 border-white
                   ${!avatarPreview ? (gender === "male" ? "bg-linear-to-br from-sky-400 to-sky-700" : gender === "female" ? "bg-linear-to-br from-rose-400 to-rose-700" : "bg-linear-to-br from-stone-400 to-stone-600") : ""}`}
@@ -877,7 +793,7 @@ export default function MemberForm({
                     />
                     <button
                       type="button"
-                      className="flex items-center gap-2 text-sm font-medium px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200/50 hover:bg-amber-100 hover:border-amber-300 transition-colors rounded-lg"
+                      className="flex items-center gap-2 text-sm font-medium px-4 py-2 bg-amber-50 text-amber-700 border border-amber-200/50 hover:bg-teal-100 hover:border-teal-300 transition-colors rounded-lg dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50 dark:hover:bg-teal-900/40 dark:hover:border-teal-800"
                     >
                       <Images weight="duotone" className="size-4" />
                       {t("chooseNewAvatar")}
@@ -909,14 +825,14 @@ export default function MemberForm({
                         setAvatarFile(null);
                         setAvatarPreview(null);
                       }}
-                      className="flex items-center gap-2 text-sm text-rose-600 hover:text-rose-700 font-medium px-4 py-2 border border-rose-200 rounded-lg bg-rose-50 hover:bg-rose-100 transition-colors"
+                      className="flex items-center gap-2 text-sm text-rose-600 hover:text-rose-700 font-medium px-4 py-2 border border-rose-200 rounded-lg bg-rose-50 hover:bg-rose-100 transition-colors dark:text-rose-400 dark:hover:text-rose-300 dark:border-rose-800 dark:bg-rose-900/30 dark:hover:bg-rose-900/40"
                     >
                       <Trash weight="duotone" className="size-4" />
                       {t("removeAvatar")}
                     </button>
                   )}
                 </div>
-                <p className="mt-2.5 text-xs text-stone-500 flex items-center gap-1.5">
+                <p className="mt-2.5 text-xs text-stone-500 flex items-center gap-1.5 dark:text-stone-400">
                   <Warning weight="duotone" className="w-3.5 h-3.5 text-stone-400" />
                   {t("avatarHint")}
                 </p>
@@ -925,7 +841,7 @@ export default function MemberForm({
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("solarBirthDate")}
             </label>
             <div className="grid grid-cols-3 gap-3">
@@ -934,10 +850,8 @@ export default function MemberForm({
                 placeholder={t("day")}
                 min="1"
                 max="31"
-                value={birthDay}
-                onChange={(e) =>
-                  setBirthDay(e.target.value ? Number(e.target.value) : "")
-                }
+                value={birth.day}
+                onChange={(e) => setBirth(withSolar(birth, { day: numberOrEmpty(e.target.value) }))}
                 className={inputClasses}
               />
               <input
@@ -945,19 +859,15 @@ export default function MemberForm({
                 placeholder={t("month")}
                 min="1"
                 max="12"
-                value={birthMonth}
-                onChange={(e) =>
-                  setBirthMonth(e.target.value ? Number(e.target.value) : "")
-                }
+                value={birth.month}
+                onChange={(e) => setBirth(withSolar(birth, { month: numberOrEmpty(e.target.value) }))}
                 className={inputClasses}
               />
               <input
                 type="number"
                 placeholder={t("year")}
-                value={birthYear}
-                onChange={(e) =>
-                  setBirthYear(e.target.value ? Number(e.target.value) : "")
-                }
+                value={birth.year}
+                onChange={(e) => setBirth(withSolar(birth, { year: numberOrEmpty(e.target.value) }))}
                 onBlur={(e) => checkDuplicates(fullName, e.target.value ? Number(e.target.value) : "")}
                 className={inputClasses}
               />
@@ -965,7 +875,7 @@ export default function MemberForm({
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("lunarBirthDate")}
               <span className="text-xs font-normal text-stone-400 ml-1">({t("optional")})</span>
             </label>
@@ -975,10 +885,8 @@ export default function MemberForm({
                 placeholder={t("lunarDay")}
                 min="1"
                 max="30"
-                value={lunarBirthDay}
-                onChange={(e) =>
-                  setLunarBirthDay(e.target.value ? Number(e.target.value) : "")
-                }
+                value={birth.lunarDay}
+                onChange={(e) => setBirth(withLunar(birth, { lunarDay: numberOrEmpty(e.target.value) }))}
                 className={inputClasses}
               />
               <input
@@ -986,34 +894,30 @@ export default function MemberForm({
                 placeholder={t("lunarMonth")}
                 min="1"
                 max="12"
-                value={lunarBirthMonth}
-                onChange={(e) =>
-                  setLunarBirthMonth(e.target.value ? Number(e.target.value) : "")
-                }
+                value={birth.lunarMonth}
+                onChange={(e) => setBirth(withLunar(birth, { lunarMonth: numberOrEmpty(e.target.value) }))}
                 className={inputClasses}
               />
               <input
                 type="number"
                 placeholder={t("lunarYear")}
-                value={lunarBirthYear}
-                onChange={(e) =>
-                  setLunarBirthYear(e.target.value ? Number(e.target.value) : "")
-                }
+                value={birth.lunarYear}
+                onChange={(e) => setBirth(withLunar(birth, { lunarYear: numberOrEmpty(e.target.value) }))}
                 className={inputClasses}
               />
             </div>
-            <label className="flex items-center gap-2 mt-2 text-xs font-medium text-stone-600 cursor-pointer select-none">
+            <label className="flex items-center gap-2 mt-2 text-xs font-medium text-stone-600 cursor-pointer select-none dark:text-stone-300">
               <input
                 type="checkbox"
-                checked={lunarBirthIsLeap}
-                onChange={(e) => setLunarBirthIsLeap(e.target.checked)}
-                className="size-4 accent-amber-600 rounded"
+                checked={birth.lunarIsLeap}
+                onChange={(e) => setBirth(withLunar(birth, { lunarIsLeap: e.target.checked }))}
+                className="size-4 accent-teal-600 rounded"
               />
               {t("lunarLeapMonth")}
             </label>
           </div>
 
-          <div className="md:col-span-2 bg-stone-50/50 p-5 rounded-2xl border border-stone-200/60 shadow-xs">
+          <div className="md:col-span-2 bg-stone-50/50 p-5 rounded-2xl border border-stone-200/60 shadow-xs dark:bg-stone-800/60 dark:border-stone-700/60">
             <div className="flex flex-col gap-4">
               <label className="flex items-center gap-3 group">
                 <div className="relative flex items-center">
@@ -1023,18 +927,12 @@ export default function MemberForm({
                     onChange={(e) => {
                       setIsDeceased(e.target.checked);
                       if (!e.target.checked) {
-                        setDeathYear("");
-                        setDeathMonth("");
-                        setDeathDay("");
-                        setLunarDeathMonth("");
-                        setLunarDeathDay("");
-                        setLunarDeathYear("");
-                        setLunarDeathIsLeap(false);
+                        setDeath(EMPTY_DUAL_DATE);
                       }
                     }}
                     className="peer sr-only"
                   />
-                  <div className="size-5 border-2 border-stone-300 rounded peer-checked:bg-stone-600 peer-checked:border-stone-600 transition-colors flex items-center justify-center">
+                  <div className="size-5 border-2 border-stone-300 rounded peer-checked:bg-stone-600 peer-checked:border-stone-600 transition-colors flex items-center justify-center dark:border-stone-600">
                     <motion.svg
                       initial={false}
                       animate={{
@@ -1055,7 +953,7 @@ export default function MemberForm({
                     </motion.svg>
                   </div>
                 </div>
-                <span className="text-sm font-semibold text-stone-700 group-hover:text-stone-900 transition-colors">
+                <span className="text-sm font-semibold text-stone-700 group-hover:text-stone-900 transition-colors dark:text-stone-200 dark:group-hover:text-stone-100">
                   {t("deceased")}
                 </span>
               </label>
@@ -1069,7 +967,7 @@ export default function MemberForm({
                   exit={{ opacity: 0, height: 0, marginTop: 0 }}
                   className="overflow-hidden"
                 >
-                  <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+                  <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                     {t("deathDate")}
                   </label>
                   <div className="grid grid-cols-3 gap-3 pt-1">
@@ -1078,12 +976,8 @@ export default function MemberForm({
                       placeholder={t("day")}
                       min="1"
                       max="31"
-                      value={deathDay}
-                      onChange={(e) =>
-                        setDeathDay(
-                          e.target.value ? Number(e.target.value) : "",
-                        )
-                      }
+                      value={death.day}
+                      onChange={(e) => setDeath(withSolar(death, { day: numberOrEmpty(e.target.value) }))}
                       className={inputClasses}
                     />
                     <input
@@ -1091,28 +985,20 @@ export default function MemberForm({
                       placeholder={t("month")}
                       min="1"
                       max="12"
-                      value={deathMonth}
-                      onChange={(e) =>
-                        setDeathMonth(
-                          e.target.value ? Number(e.target.value) : "",
-                        )
-                      }
+                      value={death.month}
+                      onChange={(e) => setDeath(withSolar(death, { month: numberOrEmpty(e.target.value) }))}
                       className={inputClasses}
                     />
                     <input
                       type="number"
                       placeholder={t("year")}
-                      value={deathYear}
-                      onChange={(e) =>
-                        setDeathYear(
-                          e.target.value ? Number(e.target.value) : "",
-                        )
-                      }
+                      value={death.year}
+                      onChange={(e) => setDeath(withSolar(death, { year: numberOrEmpty(e.target.value) }))}
                       className={inputClasses}
                     />
                   </div>
 
-                  <label className="block text-sm font-semibold text-stone-700 mt-4 mb-1.5">
+                  <label className="block text-sm font-semibold text-stone-700 mt-4 mb-1.5 dark:text-stone-200">
                     {t("lunarDeathDate")}
                   </label>
                   <div className="grid grid-cols-3 gap-3">
@@ -1121,10 +1007,8 @@ export default function MemberForm({
                       placeholder={t("lunarDay")}
                       min="1"
                       max="30"
-                      value={lunarDeathDay}
-                      onChange={(e) =>
-                        setLunarDeathDay(e.target.value ? Number(e.target.value) : "")
-                      }
+                      value={death.lunarDay}
+                      onChange={(e) => setDeath(withLunar(death, { lunarDay: numberOrEmpty(e.target.value) }))}
                       className={inputClasses}
                     />
                     <input
@@ -1132,28 +1016,24 @@ export default function MemberForm({
                       placeholder={t("lunarMonth")}
                       min="1"
                       max="12"
-                      value={lunarDeathMonth}
-                      onChange={(e) =>
-                        setLunarDeathMonth(e.target.value ? Number(e.target.value) : "")
-                      }
+                      value={death.lunarMonth}
+                      onChange={(e) => setDeath(withLunar(death, { lunarMonth: numberOrEmpty(e.target.value) }))}
                       className={inputClasses}
                     />
                     <input
                       type="number"
                       placeholder={t("lunarYear")}
-                      value={lunarDeathYear}
-                      onChange={(e) =>
-                        setLunarDeathYear(e.target.value ? Number(e.target.value) : "")
-                      }
+                      value={death.lunarYear}
+                      onChange={(e) => setDeath(withLunar(death, { lunarYear: numberOrEmpty(e.target.value) }))}
                       className={inputClasses}
                     />
                   </div>
-                  <label className="flex items-center gap-2 mt-2 text-xs font-medium text-stone-600 cursor-pointer select-none">
+                  <label className="flex items-center gap-2 mt-2 text-xs font-medium text-stone-600 cursor-pointer select-none dark:text-stone-300">
                     <input
                       type="checkbox"
-                      checked={lunarDeathIsLeap}
-                      onChange={(e) => setLunarDeathIsLeap(e.target.checked)}
-                      className="size-4 accent-amber-600 rounded"
+                      checked={death.lunarIsLeap}
+                      onChange={(e) => setDeath(withLunar(death, { lunarIsLeap: e.target.checked }))}
+                      className="size-4 accent-teal-600 rounded"
                     />
                     {t("lunarLeapMonth")}
                   </label>
@@ -1165,7 +1045,7 @@ export default function MemberForm({
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {memberT("notes")}
             </label>
             <RichNoteEditor
@@ -1177,6 +1057,50 @@ export default function MemberForm({
         </div>
       </motion.div>
 
+      {!isEditing && (
+        <motion.div
+          variants={formSectionVariants}
+          initial="hidden"
+          animate="show"
+          className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
+        >
+          <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-2 flex items-center gap-2 dark:text-stone-100">
+            <UsersThree weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
+            {t("memberForm.relatives")}
+          </h3>
+          <p className="mb-6 border-b border-stone-100 pb-4 text-sm text-stone-500 dark:border-stone-700 dark:text-stone-400">{t("memberForm.relativesHint")}</p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <PersonSearchField
+              label={t("memberForm.parent")}
+              value={parents[0]}
+              onChange={(person) => {
+                setParents([person, parents[1]]);
+                if (person?.generation != null && generation === "") setGeneration(person.generation + 1);
+              }}
+              excludeIds={relativeIds}
+            />
+            <PersonSearchField
+              label={t("memberForm.otherParent")}
+              value={parents[1]}
+              onChange={(person) => {
+                setParents([parents[0], person]);
+                if (person?.generation != null && generation === "") setGeneration(person.generation + 1);
+              }}
+              excludeIds={relativeIds}
+            />
+            <PersonSearchField
+              label={t("memberForm.spouse")}
+              value={spouse}
+              onChange={(person) => {
+                setSpouse(person);
+                if (person?.generation != null && generation === "") setGeneration(person.generation);
+              }}
+              excludeIds={relativeIds}
+            />
+          </div>
+        </motion.div>
+      )}
+
       {/* Extended Profile Section */}
       <motion.div
         variants={formSectionVariants}
@@ -1185,13 +1109,13 @@ export default function MemberForm({
         transition={{ delay: 0.05 }}
         className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
       >
-        <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2">
-          <BookOpenText weight="duotone" className="size-5 text-teal-600" />
+        <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2 dark:text-stone-100 dark:border-stone-700">
+          <BookOpenText weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
           {t("extendedProfile")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {memberT("birthName")}
             </label>
             <input
@@ -1203,7 +1127,7 @@ export default function MemberForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {memberT("commonName")}
             </label>
             <input
@@ -1216,7 +1140,7 @@ export default function MemberForm({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               <span className="flex items-center gap-1.5"><Cross weight="duotone" className="size-3.5" />{memberT("religion")}</span>
             </label>
             <div className="relative">
@@ -1239,7 +1163,7 @@ export default function MemberForm({
 
           {religion === "catholic" && (
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("saintName")}
               </label>
               <input
@@ -1253,7 +1177,7 @@ export default function MemberForm({
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               <span className="flex items-center gap-1.5"><StarFour weight="duotone" className="size-3.5" />{memberT("religiousTitle")}</span>
             </label>
             <input
@@ -1266,7 +1190,7 @@ export default function MemberForm({
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               <span className="flex items-center gap-1.5"><Briefcase weight="duotone" className="size-3.5" />{memberT("civilTitle")}</span>
             </label>
             <input
@@ -1279,7 +1203,7 @@ export default function MemberForm({
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {memberT("biography")}
             </label>
             <RichNoteEditor
@@ -1302,7 +1226,7 @@ export default function MemberForm({
         <CollapsibleSection title={memberT("sectionOccupation")}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("occupationDetail")}
               </label>
               <input
@@ -1314,7 +1238,7 @@ export default function MemberForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("company")}
               </label>
               <input
@@ -1326,7 +1250,7 @@ export default function MemberForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("positionTitle")}
               </label>
               <input
@@ -1338,7 +1262,7 @@ export default function MemberForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("educationLevel")}
               </label>
               <div className="relative">
@@ -1360,7 +1284,7 @@ export default function MemberForm({
               </div>
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("schoolName")}
               </label>
               <input
@@ -1377,7 +1301,7 @@ export default function MemberForm({
         <CollapsibleSection title={memberT("sectionPersonal")}>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("hobbies")}
               </label>
               <textarea
@@ -1389,7 +1313,7 @@ export default function MemberForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("lastWords")}
               </label>
               <textarea
@@ -1406,7 +1330,7 @@ export default function MemberForm({
         <CollapsibleSection title={memberT("sectionContact")}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("personalEmail")}
               </label>
               <input
@@ -1418,7 +1342,7 @@ export default function MemberForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("address")}
               </label>
               <input
@@ -1430,7 +1354,7 @@ export default function MemberForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 Facebook
               </label>
               <input
@@ -1442,7 +1366,7 @@ export default function MemberForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 Zalo
               </label>
               <input
@@ -1454,7 +1378,7 @@ export default function MemberForm({
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 TikTok
               </label>
               <input
@@ -1476,23 +1400,23 @@ export default function MemberForm({
           initial="hidden"
           animate="show"
           transition={{ delay: 0.1 }}
-          className="bg-linear-to-br from-amber-50/80 to-stone-50/80 p-5 sm:p-8 rounded-2xl border border-amber-200/50 shadow-sm relative overflow-hidden"
+          className="bg-linear-to-br from-amber-50/80 to-stone-50/80 p-5 sm:p-8 rounded-2xl border border-amber-200/50 shadow-sm relative overflow-hidden dark:border-amber-800/50 dark:from-amber-950/40 dark:to-stone-800"
         >
           {/* Decorative Background Icon */}
           <Lock weight="duotone" className="absolute -right-6 -bottom-6 w-32 h-32 text-amber-500/5 rotate-12" />
 
-          <h3 className="text-lg sm:text-xl font-serif font-bold text-amber-900 mb-6 border-b border-amber-200/50 pb-4 flex items-center gap-2 relative z-10">
-            <span className="p-1.5 bg-amber-100/80 text-amber-700 rounded-lg shadow-xs">
+          <h3 className="text-lg sm:text-xl font-serif font-bold text-amber-900 mb-6 border-b border-amber-200/50 pb-4 flex items-center gap-2 relative z-10 dark:text-amber-300 dark:border-amber-800/50">
+            <span className="p-1.5 bg-amber-100/80 text-amber-700 rounded-lg shadow-xs dark:bg-amber-900/40 dark:text-amber-300">
               <Lock weight="duotone" className="size-4" />
             </span>
             <span>{t("privateInformation")}</span>
-            <span className="text-[10px] ml-auto sm:ml-2 font-bold bg-amber-200/80 text-amber-800 uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs border border-amber-300/60">
+            <span className="text-[10px] ml-auto sm:ml-2 font-bold bg-amber-200/80 text-amber-800 uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs border border-amber-300/60 dark:bg-amber-900/50 dark:text-amber-300 dark:border-amber-800/60">
               {t("adminOnly")}
             </span>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
             <div>
-              <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
+              <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5 dark:text-amber-300">
                 <Phone weight="duotone" className="size-4" /> {memberT("phone")}
               </label>
               <input
@@ -1501,7 +1425,7 @@ export default function MemberForm({
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 disabled={isDeceased}
                 placeholder={t("memberForm.phonePlaceholder")}
-                className={`${inputClasses} disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed`}
+                className={`${inputClasses} disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed dark:disabled:bg-stone-700`}
               />
               {isDeceased && (
                 <p className="text-[11px] font-medium text-rose-500 mt-1.5 flex items-center gap-1">
@@ -1512,7 +1436,7 @@ export default function MemberForm({
             </div>
 
             <div>
-              <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
+              <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5 dark:text-amber-300">
                 <Briefcase weight="duotone" className="size-4" /> {memberT("occupation")}
               </label>
               <input
@@ -1525,7 +1449,7 @@ export default function MemberForm({
             </div>
 
             <div className="md:col-span-2">
-              <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
+              <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5 dark:text-amber-300">
                 <MapPin weight="duotone" className="size-4" /> {memberT("residence")}
               </label>
               <input
@@ -1539,7 +1463,7 @@ export default function MemberForm({
 
             {branches.length > 0 && (
               <div className="md:col-span-2">
-                <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
+                <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5 dark:text-amber-300">
                   {memberT("branch")}
                 </label>
                 <div className="relative">
@@ -1558,7 +1482,7 @@ export default function MemberForm({
             )}
 
             <div className="md:col-span-2">
-              <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
+              <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5 dark:text-amber-300">
                 <Eye weight="duotone" className="size-4" /> {t("publicVisibility")}
               </label>
               <div className="relative">
@@ -1566,7 +1490,7 @@ export default function MemberForm({
                   value={isDeceased ? "public" : privacyLevel}
                   onChange={(e) => setPrivacyLevel(e.target.value as PrivacyLevel)}
                   disabled={isDeceased}
-                  className={`${inputClasses} appearance-none disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed`}
+                  className={`${inputClasses} appearance-none disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed dark:disabled:bg-stone-700`}
                 >
                   <option value="public">{t("visibilityPublic")}</option>
                   <option value="masked">{t("visibilityMasked")}</option>
@@ -1574,7 +1498,7 @@ export default function MemberForm({
                 </select>
               </div>
               {isDeceased && (
-                <p className="text-[11px] font-medium text-amber-700 mt-1.5 flex items-center gap-1">
+                <p className="text-[11px] font-medium text-amber-700 mt-1.5 flex items-center gap-1 dark:text-amber-300">
                   <Warning weight="duotone" className="size-3" />
                   {t("deceasedAlwaysPublic")}
                 </p>
@@ -1583,8 +1507,8 @@ export default function MemberForm({
 
             {!isDeceased && (
               <div className="md:col-span-2">
-                <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5">
-                  <Lock weight="duotone" className="size-4 text-amber-700" aria-hidden="true" /> {memberT("nationalId")}
+                <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5 dark:text-amber-300">
+                  <Lock weight="duotone" className="size-4 text-amber-700 dark:text-amber-300" aria-hidden="true" /> {memberT("nationalId")}
                 </label>
                 <input
                   type="text"
@@ -1609,7 +1533,7 @@ export default function MemberForm({
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="text-rose-700 text-sm font-medium bg-rose-50 border border-rose-200 p-4 rounded-xl flex items-start gap-3 shadow-sm"
+            className="text-rose-700 text-sm font-medium bg-rose-50 border border-rose-200 p-4 rounded-xl flex items-start gap-3 shadow-sm dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-800"
           >
             <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
             <p>{error}</p>
@@ -1625,13 +1549,13 @@ export default function MemberForm({
           >
             <div>
               <p className="font-semibold text-sm text-stone-800 dark:text-stone-100">
-                Đã đạt giới hạn thành viên của gói miễn phí (50 thành viên)
+                {t("memberForm.planLimitTitle")}
               </p>
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                Nâng cấp Pro để thêm thành viên không giới hạn + xuất PDF, thư viện ảnh, AI chat.
+                {t("memberForm.planLimitHint")}
               </p>
             </div>
-            <UpgradeProButton compact className="bg-amber-500 hover:bg-amber-600 text-white shrink-0" />
+            <UpgradeProButton compact className="bg-teal-600 hover:bg-teal-700 text-white shrink-0" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -1657,7 +1581,7 @@ export default function MemberForm({
               type="submit"
               form="member-form"
               disabled={loading}
-              className="flex-1 min-h-11 px-4 py-2.5 bg-amber-600 text-white rounded-xl font-semibold hover:bg-amber-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+              className="flex-1 min-h-11 px-4 py-2.5 bg-teal-600 text-white rounded-xl font-semibold hover:bg-teal-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
             >
               {loading && <CircleNotch className="size-4 animate-spin" />}
               {loading

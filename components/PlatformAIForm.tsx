@@ -105,7 +105,7 @@ export default function PlatformAIForm({
 
   return (
     <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-5 shadow-sm">
-      <h2 className="font-semibold text-stone-800 text-sm">{t("platformAi.title")}</h2>
+      <h2 className="font-semibold text-stone-800 text-sm dark:text-stone-100">{t("platformAi.title")}</h2>
 
       {/* Provider */}
       <div>
@@ -113,7 +113,7 @@ export default function PlatformAIForm({
         <select
           value={provider}
           onChange={(e) => handleProviderChange(e.target.value as PlatformProvider)}
-          className="w-full rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+          className="w-full rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
         >
           {PROVIDER_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -132,12 +132,12 @@ export default function PlatformAIForm({
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             placeholder="sk-…"
-            className="w-full rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 pr-10 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+            className="w-full rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 pr-10 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
           />
           <button
             type="button"
             onClick={() => setShowKey((v) => !v)}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
             aria-label={t(showKey ? "platformAi.hideKey" : "platformAi.showKey")}
           >
             {showKey ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
@@ -150,7 +150,7 @@ export default function PlatformAIForm({
               href={keyLink.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-amber-600 hover:underline inline-flex items-center gap-0.5"
+              className="text-amber-600 hover:underline inline-flex items-center gap-0.5 dark:text-amber-400"
             >
               {keyLink.label} <ArrowSquareOut weight="duotone" className="size-3" />
             </a>
@@ -166,7 +166,7 @@ export default function PlatformAIForm({
           value={model}
           onChange={(e) => setModel(e.target.value)}
           placeholder={MODEL_EXAMPLES[provider]}
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-stone-600"
         />
       </div>
 
@@ -179,20 +179,20 @@ export default function PlatformAIForm({
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
             placeholder="http://localhost:4000/v1"
-            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+            className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-mono focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200 dark:border-stone-600"
           />
         </div>
       )}
 
       {/* Feedback */}
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+        <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-800 dark:bg-rose-900/30 dark:text-rose-300">
           <XCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {error}
         </div>
       )}
       {success && (
-        <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-sm text-green-700">
+        <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
           <CheckCircle weight="duotone" className="size-4 mt-0.5 shrink-0" />
           {success}
         </div>
@@ -201,7 +201,7 @@ export default function PlatformAIForm({
       <button
         onClick={handleSave}
         disabled={saving || !apiKey}
-        className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         {saving ? <CircleNotch className="size-4 animate-spin" /> : <FloppyDisk weight="duotone" className="size-4" />}
         {t("platformAi.saveSettings")}

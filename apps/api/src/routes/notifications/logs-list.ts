@@ -1,5 +1,5 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
-import { prisma } from "../../lib/prisma";
+import { prisma } from "../../lib/prisma.js";
 import { ApiError } from '../../errors.js';
 import { z } from 'zod';
 
@@ -8,7 +8,7 @@ const listNotificationLogsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   type: z.enum(['birthday', 'death_anniversary', 'custom_event']).optional(),
-  person_id: z.string().uuid().optional(),
+  person_id: z.string().guid().optional(),
 });
 
 export async function listNotificationLogs(request: FastifyRequest, reply: FastifyReply) {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/hooks/useLoad";
+import { useCallback, useState } from "react";
 import {CreditCard, ArrowClockwise, CheckCircle, CircleNotch, Warning, Lightning} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
@@ -16,10 +17,10 @@ interface Subscription {
 }
 
 const PLAN_COLORS: Record<string, string> = {
-  free: "bg-stone-100 text-stone-700",
-  basic: "bg-teal-100 text-teal-700",
-  pro: "bg-amber-100 text-amber-700",
-  enterprise: "bg-purple-100 text-purple-700",
+  free: "bg-stone-100 text-stone-700 dark:bg-stone-700 dark:text-stone-200",
+  basic: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
+  pro: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  enterprise: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
 };
 
 const PLANS = [
@@ -83,9 +84,7 @@ export default function SubscriptionManager() {
     }
   }
 
-  useEffect(() => {
-    loadSub();
-  }, [loadSub]);
+  useLoad(loadSub);
 
   const usedPercent =
     sub && sub.ai_requests_limit > 0
@@ -98,8 +97,8 @@ export default function SubscriptionManager() {
       <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CreditCard weight="duotone" className="size-5 text-teal-600" />
-            <h2 className="font-semibold text-stone-800">{t("subscription.currentPlan")}</h2>
+            <CreditCard weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
+            <h2 className="font-semibold text-stone-800 dark:text-stone-100">{t("subscription.currentPlan")}</h2>
           </div>
           {sub && (
             <span
@@ -118,19 +117,19 @@ export default function SubscriptionManager() {
         ) : sub ? (
           <div className="space-y-3">
             {sub.ai_requests_limit === -1 ? (
-              <div className="flex items-center gap-2 text-sm text-purple-700">
+              <div className="flex items-center gap-2 text-sm text-purple-700 dark:text-purple-300">
                 <Lightning weight="duotone" className="size-4" />
                 <span>{t("subscription.unlimitedAiRequests")}</span>
               </div>
             ) : (
               <div className="space-y-1.5">
-                <div className="flex justify-between text-sm text-stone-600">
+                <div className="flex justify-between text-sm text-stone-600 dark:text-stone-300">
                   <span>{t("subscription.aiRequestsThisMonth")}</span>
                   <span className="font-medium">
                     {sub.ai_requests_used} / {sub.ai_requests_limit}
                   </span>
                 </div>
-                <div className="h-2 bg-stone-100 rounded-full overflow-hidden">
+                <div className="h-2 bg-stone-100 rounded-full overflow-hidden dark:bg-stone-700">
                   <div
                     className={`h-full rounded-full transition-all ${usedPercent >= 90 ? "bg-red-500" : usedPercent >= 70 ? "bg-amber-500" : "bg-teal-500"}`}
                     style={{ width: `${usedPercent}%` }}
@@ -150,7 +149,7 @@ export default function SubscriptionManager() {
             )}
 
             {sub.expires_at && (
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-stone-500 dark:text-stone-400">
                 {t("subscription.expiresAt")}{" "}
                 {new Date(sub.expires_at).toLocaleDateString(locale, {
                   day: "2-digit",
@@ -163,7 +162,7 @@ export default function SubscriptionManager() {
             <button
               onClick={handleResetQuota}
               disabled={resetting}
-              className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:border-teal-300 hover:text-teal-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:border-teal-300 hover:text-teal-700 transition-colors disabled:opacity-50 dark:hover:border-teal-800 dark:hover:text-teal-300"
             >
               {resetting ? (
                 <CircleNotch className="size-3.5 animate-spin" />
@@ -181,12 +180,12 @@ export default function SubscriptionManager() {
         )}
 
         {message && (
-          <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+          <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 dark:text-green-300 dark:bg-green-900/30 dark:border-green-800">
             {message}
           </p>
         )}
         {error && (
-          <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 dark:text-red-300 dark:bg-red-900/30 dark:border-red-800">
             {error}
           </p>
         )}
@@ -197,7 +196,7 @@ export default function SubscriptionManager() {
         <h2 className="font-semibold text-stone-700 dark:text-stone-200 mb-3 text-sm uppercase tracking-wide">
           {t("subscription.availablePlans")}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {PLANS.map((plan) => {
             const isCurrent = sub?.plan === plan.id;
             return (
@@ -205,20 +204,20 @@ export default function SubscriptionManager() {
                 key={plan.id}
                 className={`rounded-xl border p-4 space-y-3 transition-all ${
                   isCurrent
-                    ? "border-teal-400 bg-teal-50"
-                    : "border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:border-stone-300"
+                    ? "border-teal-400 bg-teal-50 dark:bg-teal-900/30"
+                    : "border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:border-stone-300 dark:hover:border-stone-600"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-stone-800">{t(`subscription.plans.${plan.id}`)}</span>
+                  <span className="font-semibold text-stone-800 dark:text-stone-100">{t(`subscription.plans.${plan.id}`)}</span>
                   <div className="flex items-center gap-1.5">
-                    {isCurrent && <CheckCircle weight="duotone" className="size-4 text-teal-600" />}
-                    <span className="text-sm text-stone-500">{t(`subscription.prices.${plan.id}`)}</span>
+                    {isCurrent && <CheckCircle weight="duotone" className="size-4 text-teal-600 dark:text-teal-400" />}
+                    <span className="text-sm text-stone-500 dark:text-stone-400">{t(`subscription.prices.${plan.id}`)}</span>
                   </div>
                 </div>
                 <ul className="space-y-1">
                   {plan.featureKeys.map((featureKey) => (
-                    <li key={featureKey} className="text-xs text-stone-600 flex items-start gap-1.5">
+                    <li key={featureKey} className="text-xs text-stone-600 flex items-start gap-1.5 dark:text-stone-300">
                       <span className="mt-0.5 text-stone-400">•</span>
                       {t(`subscription.features.${featureKey}`)}
                     </li>

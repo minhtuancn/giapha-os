@@ -70,7 +70,7 @@ export default function AnnouncementManager({
         </h3>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-sm font-medium transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-teal-100 border border-amber-200 text-amber-700 text-sm font-medium transition-colors dark:bg-amber-900/30 dark:hover:bg-teal-900/40 dark:border-amber-800 dark:text-amber-300"
         >
           {showForm ? <X className="size-4" /> : <Plus className="size-4" />}
           {showForm ? t("cancel") : t("add")}
@@ -80,7 +80,7 @@ export default function AnnouncementManager({
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="p-4 rounded-xl bg-stone-50 border border-stone-200 dark:border-stone-700 space-y-3"
+          className="p-4 rounded-xl bg-stone-50 border border-stone-200 dark:border-stone-700 space-y-3 dark:bg-stone-800/60"
         >
           <div>
             <label className="block text-sm font-medium text-stone-700 dark:text-stone-200 mb-1">
@@ -91,7 +91,7 @@ export default function AnnouncementManager({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t("titlePlaceholder")}
-              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
               required
             />
           </div>
@@ -104,7 +104,7 @@ export default function AnnouncementManager({
               onChange={(e) => setContent(e.target.value)}
               placeholder={t("contentPlaceholder")}
               rows={3}
-              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none"
+              className="w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 resize-none"
             />
           </div>
           <div className="flex items-center gap-4 flex-wrap">
@@ -113,22 +113,22 @@ export default function AnnouncementManager({
                 type="checkbox"
                 checked={isPinned}
                 onChange={(e) => setIsPinned(e.target.checked)}
-                className="rounded border-stone-300 accent-amber-500"
+                className="rounded border-stone-300 accent-teal-500 dark:border-stone-600"
               />
-              <span className="text-sm text-stone-600 flex items-center gap-1">
+              <span className="text-sm text-stone-600 flex items-center gap-1 dark:text-stone-300">
                 <PushPin weight="duotone" className="size-3.5" />
                 {t("pin")}
               </span>
             </label>
             <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-              <label className="text-sm text-stone-600 whitespace-nowrap">
+              <label className="text-sm text-stone-600 whitespace-nowrap dark:text-stone-300">
                 {t("expiresAt")}:
               </label>
               <input
                 type="date"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="flex-1 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+                className="flex-1 px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
               />
             </div>
           </div>
@@ -136,14 +136,14 @@ export default function AnnouncementManager({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
+              className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors dark:text-stone-300 dark:hover:bg-stone-700"
             >
               {t("cancel")}
             </button>
             <button
               type="submit"
               disabled={saving || !title.trim()}
-              className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors disabled:opacity-50"
+              className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-colors disabled:opacity-50"
             >
               {saving ? t("saving") : t("publish")}
             </button>
@@ -162,7 +162,7 @@ export default function AnnouncementManager({
               key={ann.id}
               className={`flex items-start gap-3 p-3 rounded-xl border ${
                 ann.is_pinned
-                  ? "bg-amber-50 border-amber-200"
+                  ? "bg-amber-50 border-amber-200 dark:bg-amber-900/30 dark:border-amber-800"
                   : "bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700"
               }`}
             >
@@ -170,7 +170,7 @@ export default function AnnouncementManager({
                 <PushPin weight="duotone" className="size-3.5 text-amber-500 mt-0.5 shrink-0" />
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-stone-800 truncate">
+                <p className="text-sm font-semibold text-stone-800 truncate dark:text-stone-100">
                   {ann.title}
                 </p>
                 {ann.content && (
@@ -187,7 +187,7 @@ export default function AnnouncementManager({
               <button
                 onClick={() => handleDelete(ann.id)}
                 disabled={deletingId === ann.id}
-                className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50"
+                className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
                 title={t("delete")}
               >
                 <Trash weight="duotone" className="size-3.5" />

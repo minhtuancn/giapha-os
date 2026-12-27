@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
@@ -17,6 +18,7 @@ export default async function FamilyDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getTranslations("familyDetail");
   const profile = await getProfile();
   if (!profile) {
     redirect("/dashboard");
@@ -62,7 +64,7 @@ export default async function FamilyDetailPage({
   }
 
   const breadcrumbItems = [
-    { label: "Gia phả của tôi", href: "/dashboard/families" },
+    { label: t("myFamilies"), href: "/dashboard/families" },
     { label: family.name }
   ];
 
@@ -71,15 +73,15 @@ export default async function FamilyDetailPage({
   const formattedUpdatedAt = formatDateSync(family.updated_at, settings);
 
   const statusLabels: Record<string, string> = {
-    active: "Đang hoạt động",
-    inactive: "Ngừng hoạt động",
-    archived: "Đã lưu trữ"
+    active: t("statusActive"),
+    inactive: t("statusInactive"),
+    archived: t("statusArchived")
   };
 
   const regionLabels: Record<string, string> = {
-    bac: "Bắc Bộ",
-    trung: "Trung Bộ",
-    nam: "Nam Bộ"
+    bac: t("regionNorth"),
+    trung: t("regionCentral"),
+    nam: t("regionSouth")
   };
 
   const canEdit = isAdmin;
@@ -99,26 +101,26 @@ export default async function FamilyDetailPage({
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                 family.is_public
-                  ? "bg-blue-50 text-blue-700 border-blue-200"
-                  : "bg-stone-50 text-stone-500 border-stone-200"
+                  ? "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800"
+                  : "bg-stone-50 text-stone-500 border-stone-200 dark:bg-stone-800/60 dark:text-stone-400 dark:border-stone-700"
               }`}
             >
-              {family.is_public ? "Công khai" : "Nội bộ"}
+              {family.is_public ? t("public") : t("private")}
             </span>
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                 family.status === "active"
-                  ? "bg-green-50 text-green-700 border-green-200"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
                   : family.status === "inactive"
-                  ? "bg-yellow-50 text-yellow-700 border-yellow-200"
-                  : "bg-red-50 text-red-700 border-red-200"
+                  ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800"
+                  : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800"
               }`}
             >
               {statusLabels[family.status] || family.status}
             </span>
             {family.is_template && (
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-purple-50 text-purple-700 border-purple-200">
-                Mẫu
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800">
+                {t("template")}
               </span>
             )}
           </div>
@@ -127,59 +129,59 @@ export default async function FamilyDetailPage({
 
       <div className="space-y-6">
         <DetailSection
-          title="Thông tin dòng họ"
+          title={t("familySection")}
           icon={<Info weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Tên dòng họ"
+              label={t("name")}
               value={family.name}
               icon={<UsersThree weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
               label="Slug URL"
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{family.slug}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{family.slug}</code>}
               icon={<Tag weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
-              label="Mô tả"
+              label={t("description")}
               value={family.description}
               colSpan={2}
             />
             <DetailField
-              label="Vùng miền (thân tộc)"
+              label={t("region")}
               value={regionLabels[family.kinship_region] || family.kinship_region}
             />
             <DetailField
-              label="Số thành viên"
-              value={`${memberCount} người`}
+              label={t("members")}
+              value={t("memberCount", { count: memberCount })}
               icon={<UsersThree weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
-              label="Trạng thái"
+              label={t("status")}
               value={statusLabels[family.status] || family.status}
               icon={<Shield weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
-              label="Phạm vi"
-              value={family.is_public ? "Công khai - ai cũng có thể xem" : "Nội bộ - chỉ thành viên mới xem được"}
+              label={t("visibility")}
+              value={family.is_public ? t("publicHint") : t("privateHint")}
               icon={<Globe weight="duotone" className="w-4 h-4" />}
             />
           </div>
         </DetailSection>
 
         <DetailSection
-          title="Thông tin hệ thống"
+          title={t("systemSection")}
           icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2">
             <DetailField
-              label="Người tạo"
+              label={t("createdBy")}
               value={
                 family.created_by ? (
                   <Link
                     href={`/dashboard/users/${family.created_by}`}
-                    className="text-indigo-600 hover:underline"
+                    className="text-teal-600 hover:underline dark:text-teal-400"
                   >
                     {creatorName || family.created_by}
                   </Link>
@@ -188,16 +190,16 @@ export default async function FamilyDetailPage({
               icon={<User weight="duotone" className="w-4 h-4" />}
             />
             <DetailField
-              label="Ngày tạo"
+              label={t("createdAt")}
               value={formattedCreatedAt}
             />
             <DetailField
-              label="Cập nhật lần cuối"
+              label={t("updatedAt")}
               value={formattedUpdatedAt}
             />
             <DetailField
-              label="ID Dòng họ"
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{family.id}</code>}
+              label={t("familyId")}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{family.id}</code>}
               colSpan={2}
             />
           </div>

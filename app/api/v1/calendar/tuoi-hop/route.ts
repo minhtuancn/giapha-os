@@ -3,8 +3,6 @@ import { tinhQuanHe, getChiName } from '@/lib/calendar/auspicious/tuoiHop'
 import { getCorsHeaders } from "@/utils/api/cors"
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit"
 
-export const runtime = 'edge'
-
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") })
 }

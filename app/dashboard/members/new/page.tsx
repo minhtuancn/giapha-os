@@ -30,17 +30,17 @@ export default async function NewMemberPage({
       <div className="flex min-h-[60vh] flex-1 items-center justify-center px-4 py-12">
         <div
           role="status"
-          className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 text-center shadow-sm"
+          className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 text-center shadow-sm dark:border-amber-800 dark:bg-stone-800"
         >
-          <h1 className="text-2xl font-bold text-stone-800">
+          <h1 className="text-2xl font-bold text-stone-800 dark:text-stone-100">
             {tWorkflow("familyContextRequiredTitle")}
           </h1>
-          <p className="mt-2 text-stone-600">
+          <p className="mt-2 text-stone-600 dark:text-stone-300">
             {tWorkflow("familyContextRequired")}
           </p>
           <Link
             href="/dashboard"
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-700"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
           >
             {tWorkflow("chooseFamily")}
           </Link>
@@ -60,12 +60,12 @@ export default async function NewMemberPage({
       <div className="flex min-h-[60vh] flex-1 items-center justify-center px-4 py-12">
         <div
           role="alert"
-          className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm"
+          className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm dark:border-rose-800 dark:bg-stone-800"
         >
-          <h1 className="text-2xl font-bold text-stone-800">
+          <h1 className="text-2xl font-bold text-stone-800 dark:text-stone-100">
             {tWorkflow("accessDeniedTitle")}
           </h1>
-          <p className="mt-2 text-stone-600">
+          <p className="mt-2 text-stone-600 dark:text-stone-300">
             {tWorkflow("addMemberPermissionDenied")}
           </p>
         </div>
@@ -78,7 +78,7 @@ export default async function NewMemberPage({
   const [{ data: branches }, parentResult] = await Promise.all([
     db.from("branches").select("id, name").order("name", { ascending: true }).execute(),
     parentId
-      ? db.from("persons").select("id, full_name, generation").eq("id", parentId).single()
+      ? db.from("persons").select("id, full_name, birth_year, generation").eq("id", parentId).single()
       : Promise.resolve({ data: null }),
   ]);
 
@@ -100,7 +100,7 @@ export default async function NewMemberPage({
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href={backHref}
-            className="p-2 -ml-2 shrink-0 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors"
+            className="p-2 -ml-2 shrink-0 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700"
             aria-label={tActions("back")}
             title={tActions("back")}
           >
@@ -109,11 +109,11 @@ export default async function NewMemberPage({
           <div className="min-w-0">
             <h1 className="title">{tMembers("addMemberPageTitle")}</h1>
             {parentPerson && (
-              <p className="mt-0.5 truncate text-sm text-stone-500">
+              <p className="mt-0.5 truncate text-sm text-stone-500 dark:text-stone-400">
                 {tMembers("childOf")}{" "}
-                <span className="font-semibold text-stone-700">{parentPerson.full_name}</span>
+                <span className="font-semibold text-stone-700 dark:text-stone-200">{parentPerson.full_name}</span>
                 {parentPerson.generation != null && (
-                  <span className="ml-1 text-emerald-600">
+                  <span className="ml-1 text-emerald-600 dark:text-emerald-400">
                     {tMembers("generationTransition", {
                       from: parentPerson.generation,
                       to: parentPerson.generation + 1,
@@ -126,7 +126,7 @@ export default async function NewMemberPage({
         </div>
         <Link
           href={backHref}
-          className="ml-3 shrink-0 px-4 py-2 bg-stone-100/80 text-stone-700 rounded-lg hover:bg-stone-200 hover:text-stone-900 font-medium text-sm transition-all shadow-sm"
+          className="ml-3 shrink-0 px-4 py-2 bg-stone-100/80 text-stone-700 rounded-lg hover:bg-stone-200 hover:text-stone-900 font-medium text-sm transition-all shadow-sm dark:bg-stone-700/80 dark:text-stone-200 dark:hover:bg-stone-600 dark:hover:text-stone-100"
         >
           {tWorkflow("cancel")}
         </Link>
@@ -134,11 +134,12 @@ export default async function NewMemberPage({
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 w-full flex-1">
         <MemberForm
+          key={familyId}
           isAdmin={isAdmin}
           branches={branches ?? []}
           initialData={initialData as Parameters<typeof MemberForm>[0]["initialData"]}
           familyId={familyId}
-          parentId={validatedParentId}
+          parent={parentPerson ?? undefined}
         />
       </main>
     </div>

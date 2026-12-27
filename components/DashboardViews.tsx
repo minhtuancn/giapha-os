@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 
 const FamilyTree = dynamic(() => import("@/components/FamilyTree"));
 const MindmapTree = dynamic(() => import("@/components/MindmapTree"));
+const FamilyTree3D = dynamic(() => import("@/components/tree3d/FamilyTree3D"));
 const BubbleMapTree = dynamic(() => import("@/components/BubbleMapTree"));
 
 interface DashboardViewsProps {
@@ -20,6 +21,8 @@ interface DashboardViewsProps {
   relationships: Relationship[];
   branches?: Branch[];
   canEdit?: boolean;
+  /** Exporting needs an account; false for visitors of a public tree. */
+  canExport?: boolean;
 }
 
 export default function DashboardViews({
@@ -28,6 +31,7 @@ export default function DashboardViews({
   relationships,
   branches = [],
   canEdit = false,
+  canExport = true,
 }: DashboardViewsProps) {
   const { view: currentView, rootId, branchId, setBranchId } = useDashboard();
   const t = useTranslations("branchFilter");
@@ -109,7 +113,7 @@ export default function DashboardViews({
             <div className="flex items-center gap-2 flex-wrap justify-center">
               {branches.length > 0 && (
                 <label className="flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-600 dark:text-stone-300">
-                  <GitBranch weight="duotone" className="size-3.5 text-amber-600" />
+                  <GitBranch weight="duotone" className="size-3.5 text-teal-600 dark:text-teal-400" />
                   <select
                     value={branchId ?? "all"}
                     onChange={(e) =>
@@ -150,6 +154,7 @@ export default function DashboardViews({
               roots={roots}
               branches={branches}
               canEdit={canEdit}
+              canExport={canExport}
             />
           )}
           {currentView === "mindmap" && (
@@ -159,6 +164,9 @@ export default function DashboardViews({
               roots={roots}
               canEdit={canEdit}
             />
+          )}
+          {currentView === "3d" && (
+            <FamilyTree3D personsMap={personsMap} relationships={scopedRelationships} roots={roots} />
           )}
           {currentView === "bubble" && (
             <BubbleMapTree

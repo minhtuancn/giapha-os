@@ -56,3 +56,4 @@ docs/*
 # Docker files (avoid recursive copy)
 Dockerfile
 docker-compose*.yml
+public/uploads

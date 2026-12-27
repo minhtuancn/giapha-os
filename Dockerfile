@@ -97,11 +97,12 @@ RUN npm install -g prisma@5.22.0 2>&1 | tail -3 && \
 # stages are Alpine (musl), so the standalone output bundles the musl sharp
 # binding, which cannot load here and breaks all image uploads. Install the
 # glibc variants in a scratch dir (npm cannot resolve the pnpm standalone
-# tree) and copy them into place, pinned to the lockfile versions.
+# tree) and copy them into place, at the versions the installed sharp asks for.
+COPY --from=builder /app/node_modules/sharp/package.json /tmp/sharp.json
 RUN mkdir -p /tmp/sharpfix && cd /tmp/sharpfix && npm init -y >/dev/null 2>&1 && \
-    npm install --ignore-scripts @img/sharp-linux-x64@0.34.5 @img/sharp-libvips-linux-x64@1.2.4 2>&1 | tail -2 && \
+    npm install --ignore-scripts $(node -p "const d = require('/tmp/sharp.json').optionalDependencies; ['@img/sharp-linux-x64', '@img/sharp-libvips-linux-x64'].map((n) => n + '@' + d[n]).join(' ')") && \
     mkdir -p /app/node_modules/@img && cp -r /tmp/sharpfix/node_modules/@img/. /app/node_modules/@img/ && \
-    rm -rf /tmp/sharpfix && chmod -R a+rX /app/node_modules/@img
+    rm -rf /tmp/sharpfix /tmp/sharp.json && chmod -R a+rX /app/node_modules/@img
 
 # Migrations applied on start, in name order
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.9.0_schema_alignment.sql /app/migrations/01_v2.9.0.sql

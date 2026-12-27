@@ -1,8 +1,8 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
-import { updateBranchSchema, branchResponseSchema } from '../../validation/branches';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { updateBranchSchema, branchResponseSchema } from '../../validation/branches.js';
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 
 const paramsSchema = z.object({

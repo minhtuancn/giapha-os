@@ -69,8 +69,8 @@ export default async function BotDetailPage({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
               bot.is_active
-                ? "bg-green-50 text-green-700 border-green-200"
-                : "bg-red-50 text-red-700 border-red-200"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
+                : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800"
             }`}
           >
             {bot.is_active ? t("botDetail.active") : t("botDetail.inactive")}
@@ -99,7 +99,7 @@ export default async function BotDetailPage({
                 bot.branch_id ? (
                   <Link
                     href={`/dashboard/branches/${bot.branch_id}`}
-                    className="text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-teal-600 hover:underline flex items-center gap-1 dark:text-teal-400"
                   >
                     <GitBranch weight="duotone" className="w-4 h-4" />
                     {branchName || t("botDetail.viewBranch")}
@@ -159,7 +159,7 @@ export default async function BotDetailPage({
               label={t("botDetail.fields.botToken")}
               value={
                 bot.bot_token ? (
-                  <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all">
+                  <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all dark:bg-stone-700">
                     {t("botDetail.maskedToken", { token: bot.bot_token.substring(0, 10) })}
                   </code>
                 ) : (
@@ -172,7 +172,7 @@ export default async function BotDetailPage({
               label={t("botDetail.fields.aiApiKey")}
               value={
                 bot.ai_api_key ? (
-                  <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all">
+                  <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all dark:bg-stone-700">
                     {t("botDetail.maskedToken", { token: bot.ai_api_key.substring(0, 10) })}
                   </code>
                 ) : (
@@ -199,7 +199,7 @@ export default async function BotDetailPage({
             />
             <DetailField
               label={t("botDetail.fields.recordId")}
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded">{bot.id}</code>}
+              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{bot.id}</code>}
               colSpan={2}
             />
           </div>

@@ -14,7 +14,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function translate(namespace: string, key: string, values?: Record<string, string | number>): string {
   let value: unknown = messagesByLocale[currentLocale];
-  for (const segment of [namespace, ...key.split(".")]) {
+  for (const segment of [...namespace.split(".").filter(Boolean), ...key.split(".")]) {
     if (!isRecord(value)) return `${namespace}.${key}`;
     value = value[segment];
   }
@@ -33,6 +33,6 @@ export function useLocale(): Locale {
   return currentLocale;
 }
 
-export function useTranslations(namespace: string): (key: string, values?: Record<string, string | number>) => string {
+export function useTranslations(namespace = ""): (key: string, values?: Record<string, string | number>) => string {
   return (key, values) => translate(namespace, key, values);
 }

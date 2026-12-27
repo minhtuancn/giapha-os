@@ -1,5 +1,6 @@
 "use server";
 
+import { actionError } from "@/utils/actionError";
 import { randomBytes } from "crypto";
 import { getActiveFamilyDb, getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
@@ -67,7 +68,7 @@ export async function redeemInvitationToken(
   userData: { full_name: string; phone_number: string },
 ) {
   const user = await getUser();
-  if (!user) throw new Error("Chưa đăng nhập");
+  if (!user) throw new Error(await actionError("notLoggedIn"));
 
   const joined = await acceptInvitation(token, user, userData);
   revalidatePath("/dashboard");

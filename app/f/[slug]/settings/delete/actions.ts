@@ -1,4 +1,5 @@
 "use server"
+import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 // apps/web/app/f/[slug]/settings/delete/actions.ts
 
@@ -9,14 +10,14 @@ import { revalidatePath } from 'next/cache'
 
 async function assertOwner(slug: string) {
   const user = await getUser()
-  if (!user) return { error: 'Chưa đăng nhập' as const, user: null, family: null }
+  if (!user) return { error: await actionError("notLoggedIn"), user: null, family: null }
 
   const family = await getFamilyBySlugForManagement(slug)
-  if (!family) return { error: 'Không tìm thấy gia phả' as const, user: null, family: null }
+  if (!family) return { error: await actionError("familyNotFound"), user: null, family: null }
 
   const membership = await getFamilyMembership(user.id, family.id)
   if (!membership || membership.role !== 'owner') {
-    return { error: 'Chỉ chủ sở hữu mới có quyền thực hiện thao tác này' as const, user: null, family: null }
+    return { error: await actionError("ownerOnly"), user: null, family: null }
   }
 
   return { error: null, user, family }
@@ -27,7 +28,7 @@ export async function archiveFamily(slug: string): Promise<{ error?: string }> {
   if (error) return { error }
 
   if (family!.status === 'archived') {
-    return { error: 'Gia phả đã được archive' }
+    return { error: await actionError("alreadyArchived") }
   }
 
   const db = getDb()
@@ -41,7 +42,7 @@ export async function archiveFamily(slug: string): Promise<{ error?: string }> {
     .execute();
 
   if ((count ?? 0) > 0) {
-    return { error: 'Vui lòng xóa tất cả thành viên khác trước khi archive gia phả' }
+    return { error: await actionError("removeAccountsFirst") }
   }
 
   const { error: dbError } = await db
@@ -65,10 +66,10 @@ export async function requestDeleteFamily(
   if (authError) return { error: authError as string }
 
   if (family!.status !== 'archived') {
-    return { error: 'Vui lòng archive gia phả trước khi yêu cầu xóa' }
+    return { error: await actionError("archiveFirst") }
   }
   if (confirmName.trim() !== family!.name.trim()) {
-    return { error: 'Tên gia phả không khớp, vui lòng nhập lại chính xác' }
+    return { error: await actionError("nameMismatch") }
   }
 
   const db = getDb()
@@ -89,7 +90,7 @@ export async function restoreFamily(slug: string): Promise<{ error?: string }> {
   if (error) return { error: error as string }
 
   if (family!.status !== 'archived') {
-    return { error: 'Chỉ có thể khôi phục gia phả đang ở trạng thái archive' }
+    return { error: await actionError("notArchived") }
   }
 
   const db = getDb()

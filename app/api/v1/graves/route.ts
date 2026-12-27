@@ -3,7 +3,7 @@ import { verifyAuth } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
-import { parsePagination, buildPaginationMeta } from "@/lib/api/pagination";
+import { parsePagination, toPage } from "@/lib/api/pagination";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -28,9 +28,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = new URL(request.url);
-    const { limit, cursorCreatedAt, cursorId } = parsePagination({
-      cursor: url.searchParams.get("cursor") || undefined,
-      limit: parseInt(url.searchParams.get("limit") || "50"),
+    const page = parsePagination({
+      cursor: url.searchParams.get("cursor"),
+      limit: url.searchParams.get("limit"),
     });
 
     const withGps = url.searchParams.get("with_gps") === "true";
@@ -53,13 +53,10 @@ export async function GET(request: NextRequest) {
       query = query.ilike("cemetery_name", `%${cemeteryName}%`);
     }
 
-    if (cursorCreatedAt && cursorId) {
-      query = query.or(`created_at.lt.${cursorCreatedAt},and(created_at.eq.${cursorCreatedAt},id.lt.${cursorId})`);
-    }
-
     const { data: graves, error } = await query
       .order("created_at", { ascending: false })
-      .limit(limit + 1)
+      .order("id", { ascending: true })
+      .range(page.offset, page.offset + page.limit)
       .execute();
 
     if (error) {
@@ -67,8 +64,7 @@ export async function GET(request: NextRequest) {
       return errorResponse(request, "Failed to fetch graves", "DB_ERROR", 500);
     }
 
-    const pagination = buildPaginationMeta(graves || [], limit);
-    const data = pagination.hasMore ? (graves || []).slice(0, limit) : (graves || []);
+    const { data, pagination } = toPage(graves || [], page);
 
     // Join with persons to get names for the map
     if (data && data.length > 0) {

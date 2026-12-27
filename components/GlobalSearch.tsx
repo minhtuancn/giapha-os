@@ -114,8 +114,6 @@ export default function GlobalSearch() {
       })()
     : persons.slice(0, 8);
 
-  useEffect(() => setActiveIndex(0), [query]);
-
   const handleSelect = (person: SearchPerson) => {
     closeSearch();
     router.push(`/dashboard/members/${person.id}`);
@@ -137,7 +135,7 @@ export default function GlobalSearch() {
     <>
       <button
         onClick={openSearch}
-        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        className="flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-xl border border-stone-200 bg-stone-100 px-3 py-1.5 text-sm text-stone-500 transition-colors hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-stone-700 dark:bg-stone-700 dark:text-stone-400 dark:hover:bg-stone-600"
         title={t("search.globalTrigger")}
         aria-label={t("search.globalLabel")}
       >
@@ -167,7 +165,7 @@ export default function GlobalSearch() {
               className="fixed top-[10%] left-1/2 -translate-x-1/2 w-full max-w-xl z-50 px-4"
             >
               <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 overflow-hidden">
-                <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100">
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100 dark:border-stone-700">
                   {loading ? (
                     <CircleNotch className="size-5 text-stone-400 shrink-0 animate-spin" />
                   ) : (
@@ -180,20 +178,26 @@ export default function GlobalSearch() {
                     placeholder={t("search.globalInputPlaceholder")}
                     className="flex-1 text-stone-900 dark:text-stone-100 placeholder-stone-400 bg-transparent outline-none text-base"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setActiveIndex(0);
+                    }}
                     onKeyDown={handleKeyDown}
                   />
                   {query && (
                     <button
-                      onClick={() => setQuery("")}
-                      className="text-stone-400 hover:text-stone-600 transition-colors"
+                      onClick={() => {
+                        setQuery("");
+                        setActiveIndex(0);
+                      }}
+                      className="text-stone-400 hover:text-stone-600 transition-colors dark:hover:text-stone-300"
                     >
                       <X className="size-4" />
                     </button>
                   )}
                   <button
                     onClick={closeSearch}
-                    className="text-stone-400 hover:text-stone-600 transition-colors ml-1"
+                    className="text-stone-400 hover:text-stone-600 transition-colors ml-1 dark:hover:text-stone-300"
                   >
                     <X className="size-4" />
                   </button>
@@ -223,13 +227,13 @@ export default function GlobalSearch() {
                           <button
                             className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
                               i === activeIndex
-                                ? "bg-amber-50 text-amber-900"
+                                ? "bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-300"
                                 : "hover:bg-stone-50 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200"
                             }`}
                             onClick={() => handleSelect(person)}
                             onMouseEnter={() => setActiveIndex(i)}
                           >
-                            <div className="shrink-0 size-9 rounded-full overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center">
+                            <div className="shrink-0 size-9 rounded-full overflow-hidden border border-stone-200 bg-stone-100 flex items-center justify-center dark:border-stone-700 dark:bg-stone-700">
                               {person.avatar_url ? (
                                 <Image
                                   src={person.avatar_url}
@@ -260,7 +264,7 @@ export default function GlobalSearch() {
                               </p>
                             </div>
                             {person.generation && (
-                              <span className="shrink-0 text-[10px] font-bold text-stone-400 bg-stone-100 border border-stone-200 rounded-md px-1.5 py-0.5">
+                              <span className="shrink-0 text-[10px] font-bold text-stone-400 bg-stone-100 border border-stone-200 rounded-md px-1.5 py-0.5 dark:bg-stone-700 dark:border-stone-700">
                                 {t("search.generation", { value: person.generation })}
                               </span>
                             )}
@@ -271,17 +275,17 @@ export default function GlobalSearch() {
                   )}
                 </div>
 
-                <div className="px-4 py-2 border-t border-stone-100 flex items-center gap-4 text-[11px] text-stone-400">
+                <div className="px-4 py-2 border-t border-stone-100 flex items-center gap-4 text-[11px] text-stone-400 dark:border-stone-700">
                   <span>
-                    <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1">↑↓</kbd>{" "}
+                    <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1 dark:bg-stone-700 dark:border-stone-700">↑↓</kbd>{" "}
                     {t("search.move")}
                   </span>
                   <span>
-                    <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1">↵</kbd>{" "}
+                    <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1 dark:bg-stone-700 dark:border-stone-700">↵</kbd>{" "}
                     {t("search.select")}
                   </span>
                   <span>
-                    <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1">Esc</kbd>{" "}
+                    <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1 dark:bg-stone-700 dark:border-stone-700">Esc</kbd>{" "}
                     {t("search.close")}
                   </span>
                   <span className="ml-auto">{t("search.results", { count: results.length })}</span>
@@ -319,7 +323,7 @@ function highlightMatch(text: string, query: string) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="bg-amber-200 text-amber-900 rounded-sm px-0.5">
+      <mark className="bg-amber-200 text-amber-900 rounded-sm px-0.5 dark:bg-amber-900/50 dark:text-amber-300">
         {text.slice(idx, idx + matchLen)}
       </mark>
       {text.slice(idx + matchLen)}

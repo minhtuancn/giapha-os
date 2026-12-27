@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Tree, Users, MapPin } from "@phosphor-icons/react";
 
@@ -10,6 +11,7 @@ interface SampleFamilyCardProps {
 }
 
 export default function SampleFamilyCard({ slug, name, desc }: SampleFamilyCardProps) {
+  const t = useTranslations("publicTree");
   return (
     <Link 
       href={`/gia-pha-cong-khai/${slug}`}
@@ -19,7 +21,7 @@ export default function SampleFamilyCard({ slug, name, desc }: SampleFamilyCardP
         <Tree weight="duotone" className="size-6" />
       </div>
       
-      <h3 className="mb-2 font-serif text-xl font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-600 transition-colors">
+      <h3 className="mb-2 font-serif text-xl font-bold text-stone-900 dark:text-stone-100 group-hover:text-teal-600 transition-colors dark:group-hover:text-teal-400">
         {name}
       </h3>
       
@@ -29,10 +31,10 @@ export default function SampleFamilyCard({ slug, name, desc }: SampleFamilyCardP
       
       <div className="flex items-center gap-4 text-xs font-medium text-stone-400 dark:text-stone-500">
         <div className="flex items-center gap-1.5">
-          <Users className="size-4" /> <span>Mẫu</span>
+          <Users className="size-4" /> <span>{t("viewTree")}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <MapPin className="size-4" /> <span>Public</span>
+          <MapPin className="size-4" /> <span>{t("public")}</span>
         </div>
       </div>
     </Link>

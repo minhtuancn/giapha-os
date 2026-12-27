@@ -4,8 +4,9 @@ export function formatDisplayDate(
   year: number | null,
   month: number | null,
   day: number | null,
+  unknown = "—",
 ): string {
-  if (!year && !month && !day) return "Chưa rõ";
+  if (!year && !month && !day) return unknown;
 
   const parts = [];
   if (day) parts.push(day.toString().padStart(2, "0"));
@@ -199,6 +200,6 @@ export function getTodayLunar() {
     lunarDay: lunar.getDay(),
     lunarMonth: Math.abs(lunar.getMonth()),
     lunarYear: ganZhiToVietnamese(lunar.getYearInGanZhi()),
-    lunarDayStr: `${lunar.getDay()} tháng ${Math.abs(lunar.getMonth())}`,
+    lunarDayStr: `${lunar.getDay()}/${Math.abs(lunar.getMonth())}`,
   };
 }

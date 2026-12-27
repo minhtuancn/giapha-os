@@ -44,6 +44,7 @@ export default async function PublicFamilyTreePage({
   params,
   searchParams,
 }: PageProps) {
+  const tAge = await getTranslations("age");
   const { token } = await params;
   const { page: pageParam, q } = await searchParams;
   const t = await getTranslations("public");
@@ -56,13 +57,13 @@ export default async function PublicFamilyTreePage({
     return (
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
-          <div className="w-14 h-14 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-14 h-14 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4 dark:bg-stone-700">
             <TreeEvergreen weight="duotone" className="size-7 text-stone-400" />
           </div>
-          <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">
+          <h1 className="text-xl font-serif font-bold text-stone-800 mb-2 dark:text-stone-100">
             {t("invalidLinkTitle")}
           </h1>
-          <p className="text-stone-500 text-sm">
+          <p className="text-stone-500 text-sm dark:text-stone-400">
             {t("invalidLinkContactDescription")}
           </p>
         </div>
@@ -96,22 +97,22 @@ export default async function PublicFamilyTreePage({
       <header className="sticky top-0 z-20 bg-white/90 dark:bg-stone-800/90 backdrop-blur border-b border-stone-200 dark:border-stone-700">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <TreeEvergreen weight="duotone" className="size-5 text-amber-600 shrink-0" />
-            <h1 className="font-serif font-bold text-stone-800 text-lg">
+            <TreeEvergreen weight="duotone" className="size-5 text-amber-600 shrink-0 dark:text-amber-400" />
+            <h1 className="font-serif font-bold text-stone-800 text-lg dark:text-stone-100">
               {config.siteName}
             </h1>
           </div>
           <div className="flex items-center gap-2.5 text-xs">
             <Link
               href={`/public/${token}/tree`}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-lg hover:bg-amber-100 font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200/60 rounded-lg hover:bg-teal-100 font-medium transition-colors dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/60 dark:hover:bg-teal-900/40"
             >
               <TreeEvergreen weight="duotone" className="size-3.5" />
               {t("tree")}
             </Link>
             <Link
               href={`/public/${token}/kinship`}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-50 text-violet-700 border border-violet-200/60 rounded-lg hover:bg-violet-100 font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 text-teal-700 border border-teal-200/60 rounded-lg hover:bg-teal-100 font-medium transition-colors dark:bg-teal-900/30 dark:text-teal-300 dark:border-teal-800/60 dark:hover:bg-teal-900/40"
             >
               <UsersThree weight="duotone" className="size-3.5" />
               {t("kinship")}
@@ -132,12 +133,12 @@ export default async function PublicFamilyTreePage({
             name="q"
             defaultValue={q}
             placeholder={tSearch("publicMemberPlaceholder")}
-            className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+            className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent"
           />
           {q && (
             <Link
               href="?"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
             >
               {t("clear")}
             </Link>
@@ -145,20 +146,20 @@ export default async function PublicFamilyTreePage({
         </form>
 
         {q && (
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-stone-500 dark:text-stone-400">
             {t("searchResults", { query: q, count: count ?? 0 })}
           </p>
         )}
 
         <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
           {persons && persons.length > 0 ? (
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-stone-100 dark:divide-stone-700">
               {(persons as PublicPerson[]).map((person) => (
                 <li
                   key={person.id}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 transition-colors"
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 transition-colors dark:hover:bg-stone-700"
                 >
-                  <div className="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center shrink-0 text-lg">
+                  <div className="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center shrink-0 text-lg dark:bg-stone-700">
                         <GenderIcon gender={person.gender} maleLabel={t("male")} femaleLabel={t("female")} />
                   </div>
 
@@ -170,7 +171,7 @@ export default async function PublicFamilyTreePage({
                         {shouldMask(person.is_deceased) ? maskName(person.full_name) : person.full_name}
                       </span>
                       {person.is_in_law && (
-                        <span className="text-xs bg-purple-50 text-purple-600 border border-purple-100 px-1.5 py-0.5 rounded-full">
+                        <span className="text-xs bg-purple-50 text-purple-600 border border-purple-100 px-1.5 py-0.5 rounded-full dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-800">
                           {t("inLaw")}
                         </span>
                       )}
@@ -179,7 +180,7 @@ export default async function PublicFamilyTreePage({
                       {(person.birth_year || person.death_year) && (
                         <span className="flex items-center gap-1">
                           <CalendarDots weight="duotone" className="size-3" />
-                          {formatAgeCard(person)}
+                          {formatAgeCard(person, tAge)}
                         </span>
                       )}
                       {person.generation && (
@@ -203,7 +204,7 @@ export default async function PublicFamilyTreePage({
             {page > 1 && (
               <Link
                 href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page - 1) })}`}
-                className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors"
+                className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors dark:hover:bg-stone-700"
               >
                 ← {t("previous")}
               </Link>
@@ -214,7 +215,7 @@ export default async function PublicFamilyTreePage({
             {page < totalPages && (
               <Link
                 href={`?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page + 1) })}`}
-                className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors"
+                className="px-4 py-2 text-sm rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-50 transition-colors dark:hover:bg-stone-700"
               >
                 {t("next")} →
               </Link>

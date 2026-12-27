@@ -180,7 +180,7 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
           onClick={() => void sharePost()}
           className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-700 transition-colors"
         >
-          {copied ? <Check weight="duotone" className="size-4 text-teal-600" /> : <ShareNetwork weight="duotone" className="size-4" />} {copied ? t("copied") : t("share")}
+          {copied ? <Check weight="duotone" className="size-4 text-teal-600 dark:text-teal-400" /> : <ShareNetwork weight="duotone" className="size-4" />} {copied ? t("copied") : t("share")}
         </button>
         <button
           type="button"
@@ -189,7 +189,7 @@ export default function PostCard({ post, familyName, onChanged }: PostCardProps)
             if (!reason || !reason.trim()) return;
             await postFetch(`/api/v1/posts/${encodeURIComponent(post.id)}/report`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: reason.trim() }) });
           }}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/30 transition-colors"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/30 transition-colors dark:hover:text-rose-400"
           aria-label={t("reportPost")}
         >
           <Flag weight="duotone" className="size-4" />

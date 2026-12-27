@@ -3,12 +3,12 @@
  * Verifies WebAuthn authentication and returns JWT tokens.
  */
 
+import { startSession } from "@/lib/auth/refresh-tokens";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { generateAccessToken } from "@/lib/auth/local-auth";
 import { verifyAuthenticationResponse } from "@/lib/auth/webauthn";
-import bcrypt from "bcryptjs";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
@@ -123,21 +123,10 @@ export async function POST(request: NextRequest) {
     );
 
     // Generate refresh token
-    const refreshTokenBytes = new Uint8Array(32);
-    crypto.getRandomValues(refreshTokenBytes);
-    const refreshToken = Array.from(refreshTokenBytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    const refreshHash = await bcrypt.hash(refreshToken, 10);
-
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 30);
-
-    await db.from("refresh_tokens").insert({
-      user_id: userId,
-      token_hash: refreshHash,
-      ip_address: request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown",
-      user_agent: request.headers.get("user-agent") || "webauthn",
-      expires_at: expiresAt.toISOString(),
-    }).execute();
+    const refreshToken = await startSession(userId, {
+      ip: request.headers.get("x-forwarded-for")?.split(",")[0],
+      userAgent: request.headers.get("user-agent") ?? "webauthn",
+    });
 
     // Clean up challenge
     try {

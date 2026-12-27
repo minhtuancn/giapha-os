@@ -3,6 +3,7 @@ import { verifyAuth } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
+import { storedPath } from "@/lib/storage/stored-file";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
 import sharp from "sharp";
@@ -65,7 +66,7 @@ export async function GET(
         status: 200,
         headers: {
           ...getCorsHeaders(request, "GET, POST, DELETE, OPTIONS"),
-          "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+          "Cache-Control": "private, no-cache",
         },
       },
     );
@@ -270,13 +271,8 @@ export async function DELETE(
 
     // Delete from storage
     const storage = getStorage();
-    const fileName = photo.storage_path.split("/").pop();
-    if (fileName) {
-      const { error: storageError } = await storage.delete("photos", [fileName]);
-      if (storageError) {
-        console.error("Storage delete error:", storageError);
-      }
-    }
+    const { error: storageError } = await storage.delete("photos", [storedPath(storage, photo.storage_path)]);
+    if (storageError) console.error("Storage delete error:", storageError);
 
     // Delete DB record
     const { error: dbError } = await db

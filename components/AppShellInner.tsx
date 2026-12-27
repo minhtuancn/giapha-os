@@ -4,17 +4,31 @@ import { usePathname } from "next/navigation";
 import TopNav from "./TopNav";
 import DesktopSidebar from "./DesktopSidebar";
 import BottomNav from "./BottomNav";
-import type { ReactNode } from "react";
+import SectionTabs from "./SectionTabs";
+import { useLayoutEffect, type ReactNode } from "react";
+import { selectFamily } from "@/utils/family/selection";
 
-export default function AppShellInner({ user, children }: { user: any; children: ReactNode }) {
+interface AppShellInnerProps {
+  user: any;
+  activeFamilyId?: string;
+  children: ReactNode;
+}
+
+export default function AppShellInner({ user, activeFamilyId, children }: AppShellInnerProps) {
   const pathname = usePathname();
-  // App-shell chrome (sidebar + bottom nav) only for the application dashboard.
-  const isDashboard = pathname?.startsWith("/dashboard") ?? false;
+  // API calls name the family this page shows. A layout effect runs before the
+  // effects of the page, so even its first request does.
+  useLayoutEffect(() => {
+    if (activeFamilyId) selectFamily(activeFamilyId);
+  }, [activeFamilyId]);
+
+  // Sidebar and bottom navigation for the application, including a family's own pages.
+  const isDashboard = /^\/(dashboard|f)(\/|$)/.test(pathname ?? "");
 
   if (!isDashboard) {
     return (
       <div className="min-h-screen flex flex-col font-sans bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100">
-        <TopNav user={user} />
+        <TopNav user={user} activeFamilyId={activeFamilyId} />
         <main className="flex-1 flex flex-col relative w-full [&>*]:w-full">{children}</main>
       </div>
     );
@@ -25,8 +39,9 @@ export default function AppShellInner({ user, children }: { user: any; children:
       <div className="flex-1 flex">
         <DesktopSidebar />
         <div className="flex-1 min-w-0 flex flex-col">
-          <TopNav user={user} hideLogoOnDesktop={true} />
-          <main className="relative flex w-full min-h-0 flex-1 flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+          <TopNav user={user} activeFamilyId={activeFamilyId} hideLogoOnDesktop={true} />
+          <main className="relative flex w-full min-h-0 flex-1 flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
+            <SectionTabs />
             {children}
           </main>
         </div>

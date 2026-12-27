@@ -4,6 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { getDb } from "@/lib/db";
 import { createHash, randomBytes } from "node:crypto";
 import { buildResetEmailHtml, getResetUrl } from "@/utils/password-reset";
+import { findRefreshToken, rotateRefreshToken, startSession } from "@/lib/auth/refresh-tokens";
 import { getJwtSecret } from "@/lib/auth/jwt-secret";
 import { getResendApiKey } from "@/lib/notifications/email";
 
@@ -41,7 +42,6 @@ async function sendResetEmail(email: string, token: string): Promise<void> {
 const PASSWORD_RESET_TABLE = "password_reset_tokens";
 
 const ACCESS_TOKEN_EXPIRY = "7d";
-const REFRESH_TOKEN_EXPIRY_DAYS = 30;
 const BCRYPT_ROUNDS = 12;
 
 export async function generateAccessToken(
@@ -55,12 +55,6 @@ export async function generateAccessToken(
     .setIssuedAt()
     .setExpirationTime(ACCESS_TOKEN_EXPIRY)
     .sign(getJwtSecret());
-}
-
-async function generateRefreshToken(): Promise<string> {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export class LocalAuthProvider implements AuthProvider {
@@ -99,42 +93,7 @@ export class LocalAuthProvider implements AuthProvider {
     }
 
     const accessToken = await generateAccessToken(authUser, profileClaims);
-    const refreshToken = await generateRefreshToken();
-    const refreshHash = await bcrypt.hash(refreshToken, 10);
-
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
-
-    const ip = this.getClientIp();
-    const ua = this.getUserAgent();
-
-    await db
-      .from("refresh_tokens")
-      .insert({
-        user_id: user.id,
-        token_hash: refreshHash,
-        ip_address: ip,
-        user_agent: ua,
-        expires_at: expiresAt.toISOString(),
-      })
-      .execute();
-
-    // Create auth session for session management
-    try {
-      await db
-        .from("auth_sessions")
-        .insert({
-          user_id: user.id,
-          refresh_token_hash: refreshHash,
-          device_name: ua,
-          ip_address: ip,
-          last_active_at: new Date().toISOString(),
-          expires_at: expiresAt.toISOString(),
-        })
-        .execute();
-    } catch {
-      // Session table may not exist yet — non-critical
-    }
+    const refreshToken = await startSession(user.id, this.device());
 
     return { user: authUser, accessToken, refreshToken };
   }
@@ -161,22 +120,7 @@ export class LocalAuthProvider implements AuthProvider {
 
     const authUser: AuthUser = { id: user.id, email: user.email };
     const accessToken = await generateAccessToken(authUser);
-    const refreshToken = await generateRefreshToken();
-    const refreshHash = await bcrypt.hash(refreshToken, 10);
-
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
-
-    await db
-      .from("refresh_tokens")
-      .insert({
-        user_id: user.id,
-        token_hash: refreshHash,
-        ip_address: this.getClientIp(),
-        user_agent: this.getUserAgent(),
-        expires_at: expiresAt.toISOString(),
-      })
-      .execute();
+    const refreshToken = await startSession(user.id, this.device());
 
     return { user: authUser, accessToken, refreshToken };
   }
@@ -204,6 +148,10 @@ export class LocalAuthProvider implements AuthProvider {
       || "unknown";
   }
 
+  private device() {
+    return { ip: this.getClientIp(), userAgent: this.getUserAgent() };
+  }
+
   private getUserAgent(): string {
     return process.env["User-Agent"] || "unknown";
   }
@@ -226,87 +174,44 @@ export class LocalAuthProvider implements AuthProvider {
   async refreshToken(refreshToken: string): Promise<AuthResult> {
     const db = getDb();
 
-    // Load all non-expired, non-revoked refresh tokens (limit to avoid O(n) bcrypt on large tables)
-    const { data: tokens } = await db
-      .from("refresh_tokens")
-      .select("id, user_id, token_hash, expires_at, revoked_at")
-      .is("revoked_at", null)
-      .gt("expires_at", new Date().toISOString())
-      .limit(100)
-      .execute();
+    const token = await findRefreshToken(refreshToken);
+    if (!token) return { error: "Invalid refresh token" };
 
-    if (!tokens?.length) return { error: "Invalid refresh token" };
+    const { data: user } = await db
+      .from("auth_users")
+      .select("id, email")
+      .eq("id", token.user_id)
+      .single();
+    if (!user) return { error: "User not found" };
 
-    for (const token of tokens) {
-      if (new Date(token.expires_at) < new Date()) continue;
-      const valid = await bcrypt.compare(refreshToken, token.token_hash);
-      if (!valid) continue;
-
-      // Found valid token — get user
-      const { data: user } = await db
-        .from("auth_users")
-        .select("id, email")
-        .eq("id", token.user_id)
+    // Fetch profile to embed role in JWT (middleware reads from JWT, not DB)
+    let profileClaims: Record<string, unknown> | undefined;
+    try {
+      const { data: profile } = await db
+        .from("profiles")
+        .select("role, is_active, account_status")
+        .eq("id", user.id)
         .single();
-
-      if (!user) return { error: "User not found" };
-
-      // Fetch profile to embed role in JWT (middleware reads from JWT, not DB)
-      let profileClaims: Record<string, unknown> | undefined;
-      try {
-        const { data: profile } = await db
-          .from("profiles")
-          .select("role, is_active, account_status")
-          .eq("id", user.id)
-          .single();
-        if (profile) {
-          profileClaims = {
-            role: profile.role || "member",
-            is_active: profile.is_active,
-            account_status: profile.account_status,
-          };
-        }
-      } catch {
-        // Profile fetch failed — token will lack claims
+      if (profile) {
+        profileClaims = {
+          role: profile.role || "member",
+          is_active: profile.is_active,
+          account_status: profile.account_status,
+        };
       }
-
-      const { error: revokeError } = await db
-        .from("refresh_tokens")
-        .update({ revoked_at: new Date().toISOString() })
-        .eq("id", token.id)
-        .execute();
-
-      if (revokeError) return { error: "Unable to refresh token" };
-
-      // Create new token with profile claims
-      const authUser: AuthUser = { id: user.id, email: user.email };
-      const newAccessToken = await generateAccessToken(authUser, profileClaims);
-      const newRefreshToken = await generateRefreshToken();
-      const newHash = await bcrypt.hash(newRefreshToken, 10);
-      const expiresAt = new Date();
-      expiresAt.setDate(expiresAt.getDate() + REFRESH_TOKEN_EXPIRY_DAYS);
-
-      const { error: insertError } = await db
-        .from("refresh_tokens")
-        .insert({
-          user_id: user.id,
-          token_hash: newHash,
-          ip_address: this.getClientIp(),
-          user_agent: this.getUserAgent(),
-          expires_at: expiresAt.toISOString(),
-        })
-        .execute();
-
-      if (insertError) return { error: "Unable to refresh token" };
-
-      return {
-        user: authUser,
-        accessToken: newAccessToken,
-        refreshToken: newRefreshToken,
-      };
+    } catch {
+      // Profile fetch failed — token will lack claims
     }
 
-    return { error: "Invalid refresh token" };
+    const newRefreshToken = await rotateRefreshToken(token, this.device());
+    if (!newRefreshToken) return { error: "Unable to refresh token" };
+
+    const authUser: AuthUser = { id: user.id, email: user.email };
+    return {
+      user: authUser,
+      accessToken: await generateAccessToken(authUser, profileClaims),
+      refreshToken: newRefreshToken,
+    };
   }
 
   async resetPassword(email: string): Promise<{ error?: string }> {

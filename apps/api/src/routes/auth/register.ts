@@ -1,10 +1,10 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { prisma } from "../../lib/prisma";
-import { ApiError, ErrorCodes } from "../../errors";
-import { registerSchema } from "../../utils/validation";
-import { hashPassword, issueTokens, userResponse } from "../../utils/local-auth";
-import { validatePasswordStrength } from "../../utils/password";
-import { rateLimiters } from "../../middleware/rateLimit";
+import { prisma } from "../../lib/prisma.js";
+import { ApiError, ErrorCodes } from "../../errors.js";
+import { registerSchema } from "../../utils/validation.js";
+import { hashPassword, issueTokens, userResponse } from "../../utils/local-auth.js";
+import { validatePasswordStrength } from "../../utils/password.js";
+import { rateLimiters } from "../../middleware/rateLimit.js";
 
 export async function register(request: FastifyRequest, reply: FastifyReply) {
   const limit = rateLimiters.register(request.ip);

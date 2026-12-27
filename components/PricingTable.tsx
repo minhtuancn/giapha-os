@@ -52,7 +52,7 @@ function PricingTable() {
           {freeFeatures.map((f) => (
             <li key={f.key} className="flex items-start gap-2 text-sm">
               {f.included ? (
-                <CheckCircle weight="duotone" className="size-4 text-green-500 mt-0.5 shrink-0" />
+                <CheckCircle weight="duotone" className="size-4 text-emerald-500 mt-0.5 shrink-0" />
               ) : (
                 <X className="size-4 text-stone-300 dark:text-stone-600 mt-0.5 shrink-0" />
               )}
@@ -71,7 +71,7 @@ function PricingTable() {
 
         <Link
           href="/login"
-          className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
+          className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-semibold text-sm transition-all shadow-sm hover:-translate-y-0.5"
         >
           <StartFreeLabel />
         </Link>
@@ -88,13 +88,13 @@ function PricingTable() {
         <ul className="space-y-3 flex-1">
           {proFeatures.map((f) => (
             <li key={f.key} className="flex items-start gap-2 text-sm">
-              <CheckCircle weight="duotone" className="size-4 text-green-500 mt-0.5 shrink-0" />
+              <CheckCircle weight="duotone" className="size-4 text-emerald-500 mt-0.5 shrink-0" />
               <span className="text-stone-700 dark:text-stone-300">{t(f.key)}</span>
             </li>
           ))}
         </ul>
 
-        <UpgradeProButton className="mt-6 bg-amber-500 hover:bg-amber-600 text-white" />
+        <UpgradeProButton className="mt-6 bg-amber-500 hover:bg-amber-600 text-stone-950" />
       </div>
     </div>
   );

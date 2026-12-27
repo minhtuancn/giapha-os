@@ -1,5 +1,6 @@
 "use server";
 
+import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 import { getScopedDb } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
@@ -23,7 +24,7 @@ export async function saveUserPreferences(prefs: {
   default_generation_from?: number | null;
 }) {
   const user = await getUser();
-  if (!user) throw new Error("Chưa đăng nhập");
+  if (!user) throw new Error(await actionError("notLoggedIn"));
 
   // The default person and branch must belong to one of the user's families.
   const scoped = await getScopedDb();
@@ -33,7 +34,7 @@ export async function saveUserPreferences(prefs: {
   ] as const) {
     if (!id) continue;
     const { data } = await scoped.from(table).select("id").eq("id", id).maybeSingle();
-    if (!data) throw new Error("Không tìm thấy dữ liệu đã chọn");
+    if (!data) throw new Error(await actionError("choiceNotFound"));
   }
 
   const db = getDb();

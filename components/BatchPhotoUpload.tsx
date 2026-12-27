@@ -173,7 +173,7 @@ export default function BatchPhotoUpload({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+        className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 transition-colors"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
@@ -210,7 +210,7 @@ export default function BatchPhotoUpload({
               onClick={() => setMode("all")}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
                 mode === "all"
-                  ? "bg-blue-600 text-white"
+                  ? "bg-teal-600 text-white"
                   : "bg-neutral-100 dark:bg-neutral-800"
               }`}
             >
@@ -220,7 +220,7 @@ export default function BatchPhotoUpload({
               onClick={() => setMode("each")}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
                 mode === "each"
-                  ? "bg-blue-600 text-white"
+                  ? "bg-teal-600 text-white"
                   : "bg-neutral-100 dark:bg-neutral-800"
               }`}
             >
@@ -260,7 +260,7 @@ export default function BatchPhotoUpload({
             onClick={() => inputRef.current?.click()}
             className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
               dragActive
-                ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
+                ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20"
                 : "border-neutral-300 hover:border-neutral-400 dark:border-neutral-700"
             }`}
           >
@@ -288,7 +288,7 @@ export default function BatchPhotoUpload({
                 </span>
                 <button
                   onClick={clearAll}
-                  className="text-sm text-red-500 hover:text-red-600"
+                  className="text-sm text-rose-500 hover:text-rose-600 dark:hover:text-rose-400"
                 >
                   {t("clearAll")}
                 </button>
@@ -341,8 +341,8 @@ export default function BatchPhotoUpload({
             <div
               className={`rounded-lg p-3 text-sm ${
                 result.success
-                  ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400"
-                  : "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400"
+                  : "bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400"
               }`}
             >
               {result.success
@@ -373,7 +373,7 @@ export default function BatchPhotoUpload({
           <button
             onClick={handleSubmit}
             disabled={photos.length === 0 || uploading}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {uploading ? t("uploading") : t("submit")}
           </button>

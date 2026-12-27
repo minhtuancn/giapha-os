@@ -4,7 +4,7 @@ import { parseEventInput } from "./input";
 import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
-import { parsePagination, buildPaginationMeta } from "@/lib/api/pagination";
+import { parsePagination, toPage } from "@/lib/api/pagination";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
@@ -26,21 +26,18 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = new URL(request.url);
-    const { limit, cursorCreatedAt, cursorId } = parsePagination({
-      cursor: url.searchParams.get("cursor") || undefined,
-      limit: parseInt(url.searchParams.get("limit") || "50"),
+    const page = parsePagination({
+      cursor: url.searchParams.get("cursor"),
+      limit: url.searchParams.get("limit"),
     });
 
     const db = getDb(tenantScope(auth));
-    let query = db.from("custom_events").select("*");
-
-    if (cursorCreatedAt && cursorId) {
-      query = query.or(`created_at.lt.${cursorCreatedAt},and(created_at.eq.${cursorCreatedAt},id.lt.${cursorId})`);
-    }
+    const query = db.from("custom_events").select("*");
 
     const { data: events, error } = await query
       .order("created_at", { ascending: false })
-      .limit(limit + 1)
+      .order("id", { ascending: true })
+      .range(page.offset, page.offset + page.limit)
       .execute();
 
     if (error) {
@@ -48,8 +45,7 @@ export async function GET(request: NextRequest) {
       return errorResponse(request, "Failed to fetch events", "DB_ERROR", 500);
     }
 
-    const pagination = buildPaginationMeta(events || [], limit);
-    const data = pagination.hasMore ? (events || []).slice(0, limit) : (events || []);
+    const { data, pagination } = toPage(events || [], page);
 
     return jsonResponse(request, { events: data, pagination });
   } catch (err) {

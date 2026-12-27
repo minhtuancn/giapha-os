@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every check a release needs, on this machine: lint, types, translations, unit
+# Every check a release needs, on this machine: lint, vulnerable libraries, types, translations, unit
 # tests, build, schema and seed on a fresh database, tests against that
 # database, and the browser tests. No CI service is involved.
 #
@@ -63,6 +63,8 @@ DB=giapha_verify_test
 export DATABASE_URL="$TEST_PG_URL/$DB" DIRECT_URL="$TEST_PG_URL/$DB" TEST_DATABASE_URL="$TEST_PG_URL/$DB"
 export REDIS_URL=$TEST_REDIS_URL AUTH_PROVIDER=local DB_PROVIDER=prisma STORAGE_PROVIDER=local
 export JWT_SECRET=verify-only-0123456789abcdef0123456789abcdef CRON_SECRET=verify-only
+# All browser tests share one address.
+export API_READS_PER_MINUTE=100000
 # Never send anything from a test run.
 export RESEND_API_KEY="" FIREBASE_SERVICE_ACCOUNT=""
 
@@ -94,11 +96,16 @@ do_lint() { check lint npx eslint . --ext .ts,.tsx,.js,.jsx --max-warnings 0; }
 do_messages() { check messages messages; }
 do_database() { check database fresh_database; }
 do_schema() { check schema-sql scripts/generate-schema-sql.sh --check; }
-do_unit() { check unit npx jest --silent; }
+# Known holes in the libraries, from the npm registry.
+do_audit() { check audit pnpm audit --audit-level=high; }
+# The unit tests check the default limit on API reads.
+do_unit() { check unit env -u API_READS_PER_MINUTE npx jest --silent; }
 
 check prisma prisma generate
-run_together lint messages schema database unit
+run_together lint audit messages schema database unit
 check database-tests npx jest -c jest.db.config.js --silent
+api_tests() { (cd apps/api && env -u API_READS_PER_MINUTE npx jest --silent); }
+check api-tests api_tests
 if [ -z "${SKIP_BUILD:-}" ]; then
   check build pnpm build # includes the type check
 fi

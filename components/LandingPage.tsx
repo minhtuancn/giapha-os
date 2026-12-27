@@ -5,13 +5,12 @@ import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   CalendarDots,
-  Globe,
-  Images,
-  MagnifyingGlass,
+  FlowerLotus,
   ShieldCheck,
   Tree,
   UsersThree,
 } from "@phosphor-icons/react";
+import DemoTree3D from "@/components/tree3d/DemoTree3D";
 import PricingTable, { StartFreeLabel } from "./PricingTable";
 
 export default function LandingPage() {
@@ -21,50 +20,59 @@ export default function LandingPage() {
     { icon: Tree, title: t("featureTreeTitle"), description: t("featureTreeDescription") },
     { icon: UsersThree, title: t("featureMembersTitle"), description: t("featureMembersDescription") },
     { icon: CalendarDots, title: t("featureCalendarTitle"), description: t("featureCalendarDescription") },
-    { icon: Images, title: t("featureGalleryTitle"), description: t("featureGalleryDescription") },
-    { icon: MagnifyingGlass, title: t("featureSearchTitle"), description: t("featureSearchDescription") },
     { icon: ShieldCheck, title: t("featureSharingTitle"), description: t("featureSharingDescription") },
   ];
 
   return (
     <div className="w-full space-y-20 pb-16">
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-teal-50/80 to-stone-50/80 dark:from-stone-900/30 dark:to-stone-950/20" />
-        <div className="relative z-10 mx-auto max-w-6xl px-4 py-20 text-center sm:py-28">
-<p className="mb-8 inline-flex items-center gap-2 rounded-full bg-teal-100 px-4 py-1.5 text-sm font-medium text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
-             <Globe weight="duotone" className="size-4" aria-hidden="true" />
-             {t("eyebrow")}
-           </p>
-<h1 className="mx-auto mb-6 max-w-5xl font-serif text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-slate-100 sm:text-5xl md:text-6xl lg:text-7xl">
-             {t("heroTitlePrefix")} <span className="text-amber-600 dark:text-amber-400">{t("heroTitleAccent")}</span>
-             <br />
-             {t("heroTitleSuffix")}
-           </h1>
-          <p className="mx-auto mb-10 max-w-3xl text-lg leading-relaxed text-slate-500 dark:text-slate-400 sm:text-xl">
-            {t("heroDescription")}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-<Link href="/login" className="group inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-amber-500 px-8 py-4 text-base font-bold text-white shadow-lg shadow-amber-500/20 transition-transform hover:-translate-y-0.5 hover:bg-amber-600">
-               <StartFreeLabel />
-               <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-             </Link>
-            <Link href="/about" className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-slate-200 bg-white px-8 py-4 text-base font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
-              {t("learnMore")}
-            </Link>
+      <section className="relative overflow-hidden bg-gradient-to-b from-teal-50 via-stone-50 to-stone-50 dark:from-teal-950/60 dark:via-stone-900 dark:to-stone-900">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-6 px-4 pb-8 pt-12 sm:px-6 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-8 lg:py-10">
+          <div className="text-center lg:text-left">
+            <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-teal-100 px-4 py-1.5 text-sm font-medium text-teal-800 dark:bg-teal-900/50 dark:text-teal-200">
+              <Tree weight="duotone" className="size-4" aria-hidden="true" />
+              {t("eyebrow")}
+            </p>
+            <h1 className="mb-5 text-balance font-serif text-4xl font-bold leading-[1.15] tracking-tight text-stone-900 sm:text-5xl xl:text-6xl dark:text-stone-100">
+              {t("heroTitle")} <span className="text-teal-700 dark:text-teal-300">{t("heroTitleAccent")}</span>
+            </h1>
+            <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-stone-600 lg:mx-0 dark:text-stone-300">
+              {t("heroDescription")}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              <Link href="/login" className="group inline-flex min-h-12 items-center gap-2 rounded-2xl bg-amber-500 px-7 py-3.5 text-base font-bold text-stone-950 shadow-lg shadow-amber-500/20 transition hover:-translate-y-0.5 hover:bg-amber-400">
+                <StartFreeLabel />
+                <ArrowRight weight="bold" className="size-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <Link href="/gia-pha-cong-khai" className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-stone-300 bg-white px-7 py-3.5 text-base font-bold text-stone-700 transition-colors hover:border-teal-500 hover:text-teal-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200">
+                {t("viewPublic")}
+              </Link>
+            </div>
           </div>
+          <figure>
+            <div className="h-80 sm:h-[28rem] lg:h-[34rem]">
+              <DemoTree3D />
+            </div>
+            <figcaption className="text-center text-sm text-stone-500 dark:text-stone-400">{t("demoCaption")}</figcaption>
+          </figure>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4">
-        <div className="mb-12 text-center">
-          <h2 className="mb-4 font-serif text-3xl font-bold text-slate-900 dark:text-slate-100 sm:text-4xl">{t("featuresHeading")}</h2>
-          <p className="mx-auto max-w-2xl text-slate-500 dark:text-slate-400">{t("featuresDescription")}</p>
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 text-center">
+          <h2 className="mb-3 font-serif text-3xl font-bold text-stone-900 sm:text-4xl dark:text-stone-100">{t("featuresHeading")}</h2>
+          <p className="mx-auto max-w-2xl text-stone-600 dark:text-stone-400">{t("featuresDescription")}</p>
         </div>
-        <div className="grid grid-cols-1 border-y border-stone-200 dark:border-stone-700 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <article className="relative flex flex-col justify-end overflow-hidden rounded-3xl bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-700 p-7 text-white sm:col-span-2 lg:row-span-2">
+            <FlowerLotus weight="duotone" className="pointer-events-none absolute -right-10 -top-10 size-64 text-white/10" aria-hidden="true" />
+            <FlowerLotus weight="duotone" className="mb-16 size-10 text-amber-300" aria-hidden="true" />
+            <h3 className="font-serif text-2xl font-bold">{t("featureGravesTitle")}</h3>
+            <p className="mt-2 max-w-md leading-relaxed text-teal-50">{t("featureGravesDescription")}</p>
+          </article>
           {features.map(({ icon: Icon, title, description }) => (
-            <article key={title} className="border-b border-stone-200 p-5 last:border-b-0 sm:border-r sm:odd:border-r-0 lg:border-b-0 lg:[&:nth-child(3n)]:border-r-0 dark:border-stone-700">
-              <Icon weight="duotone" className="mb-4 size-7 text-teal-600 dark:text-teal-300" aria-hidden="true" />
-              <h3 className="font-serif text-lg font-bold text-stone-800 dark:text-stone-100">{title}</h3>
+            <article key={title} className="rounded-3xl border border-stone-200 bg-white p-6 transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-md dark:border-stone-700 dark:bg-stone-800 dark:hover:border-teal-700">
+              <Icon weight="duotone" className="mb-4 size-8 text-teal-600 dark:text-teal-300" aria-hidden="true" />
+              <h3 className="font-serif text-lg font-bold text-stone-900 dark:text-stone-100">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">{description}</p>
             </article>
           ))}

@@ -134,12 +134,12 @@ export default function TelegramSettings({
   }
 
   const inputClass =
-    "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white dark:bg-stone-800";
+    "w-full px-3 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400 bg-white dark:bg-stone-800";
 
   return (
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-stone-100">
-        <div className="p-2 rounded-xl bg-blue-50 border border-blue-100 text-blue-600">
+      <div className="flex items-center gap-3 px-6 py-4 border-b border-stone-100 dark:border-stone-700">
+        <div className="p-2 rounded-xl bg-teal-50 border border-teal-100 text-teal-600 dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-400">
           <Bell weight="duotone" className="size-5" />
         </div>
         <div>
@@ -169,7 +169,7 @@ export default function TelegramSettings({
                 aria-label={t("telegram.botTitle")}
                 aria-pressed={tgEnabled}
                 className={`relative inline-flex h-5 w-9 rounded-full transition-colors ${
-                  tgEnabled ? "bg-blue-500" : "bg-stone-300"
+                  tgEnabled ? "bg-teal-500" : "bg-stone-300"
                 }`}
               >
                 <span
@@ -181,9 +181,9 @@ export default function TelegramSettings({
             </label>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">
+              <label className="block text-xs font-medium text-stone-600 mb-1 dark:text-stone-300">
                 {t("telegram.botToken")}
               </label>
               <input
@@ -195,7 +195,7 @@ export default function TelegramSettings({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">
+              <label className="block text-xs font-medium text-stone-600 mb-1 dark:text-stone-300">
                 {t("telegram.chatId")}
               </label>
               <input
@@ -207,7 +207,7 @@ export default function TelegramSettings({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-stone-600 mb-1">
+              <label className="block text-xs font-medium text-stone-600 mb-1 dark:text-stone-300">
                 {t("telegram.phone")}
               </label>
               <input
@@ -223,19 +223,19 @@ export default function TelegramSettings({
           <p className="text-xs text-stone-400">
             {t("telegram.setupHelpPrefix")} <strong>@BotFather</strong> {t("telegram.setupHelpMiddle")}
             {t("telegram.setupHelpSuffix")} {" "}
-            <code className="bg-stone-100 px-1 rounded">
+            <code className="bg-stone-100 px-1 rounded dark:bg-stone-700">
               getUpdates
             </code>
             .
           </p>
 
           {tgStatus === "ok" && (
-            <p className="flex items-center gap-1.5 text-sm text-emerald-600">
+            <p className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
               <CheckCircle weight="duotone" className="size-4" /> {t("common.success")}
             </p>
           )}
           {tgStatus === "error" && (
-            <p className="flex items-center gap-1.5 text-sm text-red-600">
+            <p className="flex items-center gap-1.5 text-sm text-rose-600 dark:text-rose-400">
               <XCircle weight="duotone" className="size-4" /> {tgError}
             </p>
           )}
@@ -245,7 +245,7 @@ export default function TelegramSettings({
               type="button"
               onClick={handleSaveTelegram}
               disabled={savingTg}
-              className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="px-4 py-1.5 text-sm bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 transition-colors"
             >
               {t(savingTg ? "common.saving" : "common.saveSettings")}
             </button>
@@ -253,7 +253,7 @@ export default function TelegramSettings({
               type="button"
               onClick={handleTestTelegram}
               disabled={testingTg || !tgToken || !tgChatId}
-              className="flex items-center gap-1.5 px-4 py-1.5 text-sm border border-blue-300 text-blue-600 rounded-lg hover:bg-blue-50 disabled:opacity-40 transition-colors"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-sm border border-teal-300 text-teal-600 rounded-lg hover:bg-teal-50 disabled:opacity-40 transition-colors dark:border-teal-800 dark:text-teal-400 dark:hover:bg-teal-900/30"
             >
               <PaperPlane weight="duotone" className="size-3.5" />
               {t(testingTg ? "telegram.sending" : "telegram.sendTest")}
@@ -261,7 +261,7 @@ export default function TelegramSettings({
           </div>
         </section>
 
-        <hr className="border-stone-100" />
+        <hr className="border-stone-100 dark:border-stone-700" />
 
         {/* ── Zalo ── */}
         <section className="space-y-4">
@@ -292,7 +292,7 @@ export default function TelegramSettings({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">
+            <label className="block text-xs font-medium text-stone-600 mb-1 dark:text-stone-300">
               {t("telegram.webhookUrl")}
             </label>
             <input
@@ -309,12 +309,12 @@ export default function TelegramSettings({
           </p>
 
           {zaloStatus === "ok" && (
-            <p className="flex items-center gap-1.5 text-sm text-emerald-600">
+            <p className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
               <CheckCircle weight="duotone" className="size-4" /> {t("common.success")}
             </p>
           )}
           {zaloStatus === "error" && (
-            <p className="flex items-center gap-1.5 text-sm text-red-600">
+            <p className="flex items-center gap-1.5 text-sm text-rose-600 dark:text-rose-400">
               <XCircle weight="duotone" className="size-4" /> {zaloError}
             </p>
           )}
@@ -332,7 +332,7 @@ export default function TelegramSettings({
               type="button"
               onClick={handleTestZalo}
               disabled={testingZalo || !zaloUrl}
-              className="flex items-center gap-1.5 px-4 py-1.5 text-sm border border-emerald-300 text-emerald-600 rounded-lg hover:bg-emerald-50 disabled:opacity-40 transition-colors"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-sm border border-emerald-300 text-emerald-600 rounded-lg hover:bg-emerald-50 disabled:opacity-40 transition-colors dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-900/30"
             >
               <PaperPlane weight="duotone" className="size-3.5" />
               {t(testingZalo ? "telegram.sending" : "telegram.sendTest")}
@@ -340,7 +340,7 @@ export default function TelegramSettings({
           </div>
         </section>
 
-        <hr className="border-stone-100" />
+        <hr className="border-stone-100 dark:border-stone-700" />
 
         {/* ── Triggers ── */}
         <section className="space-y-3">
@@ -366,7 +366,7 @@ export default function TelegramSettings({
           ).map((trigger) => (
             <label
               key={trigger.key}
-              className="flex items-start gap-3 p-3 rounded-xl border border-stone-100 hover:border-amber-200 cursor-pointer transition-colors"
+              className="flex items-start gap-3 p-3 rounded-xl border border-stone-100 hover:border-teal-200 cursor-pointer transition-colors dark:border-stone-700 dark:hover:border-teal-800"
             >
               <input
                 type="checkbox"
@@ -374,7 +374,7 @@ export default function TelegramSettings({
                 onChange={(e) =>
                   setTriggers((prev) => ({ ...prev, [trigger.key]: e.target.checked }))
                 }
-                className="mt-0.5 accent-amber-600"
+                className="mt-0.5 accent-teal-600"
               />
               <div>
                 <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t(trigger.labelKey)}</p>
@@ -388,12 +388,12 @@ export default function TelegramSettings({
               type="button"
               onClick={handleSaveTriggers}
               disabled={savingTriggers}
-              className="px-4 py-1.5 text-sm bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 transition-colors"
+              className="px-4 py-1.5 text-sm bg-teal-600 text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 transition-colors"
             >
               {t(savingTriggers ? "common.saving" : "telegram.saveConfiguration")}
             </button>
             {triggersStatus === "ok" && (
-              <p className="flex items-center gap-1 text-sm text-emerald-600">
+              <p className="flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400">
                 <CheckCircle weight="duotone" className="size-4" /> {t("common.saved")}
               </p>
             )}

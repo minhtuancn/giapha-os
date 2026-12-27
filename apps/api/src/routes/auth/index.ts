@@ -1,7 +1,7 @@
-export { register } from './register';
-export { login } from './login';
-export { refresh } from './refresh';
-export { logout } from './logout';
-export { forgotPassword } from './forgot-password';
-export { resetPassword } from './reset-password';
-export { getCurrentUser } from './me';
+export { register } from './register.js';
+export { login } from './login.js';
+export { refresh } from './refresh.js';
+export { logout } from './logout.js';
+export { forgotPassword } from './forgot-password.js';
+export { resetPassword } from './reset-password.js';
+export { getCurrentUser } from './me.js';

@@ -62,6 +62,7 @@ function EventCard({
   const isToday = event.daysUntil === 0;
   const isSoon = event.daysUntil <= 7;
 
+  const t = useTranslations("events");
   const { setMemberModalId } = useDashboard();
 
   const handleClick = () => {
@@ -89,24 +90,24 @@ function EventCard({
       }}
       className={`w-full text-left flex items-start gap-4 p-4 rounded-2xl border transition-all cursor-pointer hover:shadow-md group ${
         isToday
-          ? "bg-amber-50 border-amber-300 shadow-sm"
+          ? "bg-amber-50 border-amber-300 shadow-sm dark:bg-amber-900/30 dark:border-amber-800"
           : isBirthday
-            ? "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-blue-200"
+            ? "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-blue-200 dark:hover:border-blue-800"
             : isCustom
-              ? "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-purple-200"
-              : "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-rose-200"
+              ? "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-purple-200 dark:hover:border-purple-800"
+              : "bg-white/80 dark:bg-stone-800/80 border-stone-200/60 dark:border-stone-700 hover:border-rose-200 dark:hover:border-rose-800"
       }`}
     >
       {/* Icon */}
       <div
         className={`shrink-0 size-11 flex items-center justify-center rounded-xl mt-0.5 ${
           isToday
-            ? "bg-teal-100 text-teal-600"
+            ? "bg-teal-100 text-teal-600 dark:bg-teal-900/40 dark:text-teal-400"
             : isBirthday
-              ? "bg-blue-50 text-blue-500"
+              ? "bg-blue-50 text-blue-500 dark:bg-blue-900/30"
               : isCustom
-                ? "bg-purple-50 text-purple-500"
-                : "bg-rose-50 text-rose-500"
+                ? "bg-purple-50 text-purple-500 dark:bg-purple-900/30"
+                : "bg-rose-50 text-rose-500 dark:bg-rose-900/30"
         }`}
       >
         {isBirthday ? (
@@ -122,7 +123,7 @@ function EventCard({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p
-            className={`font-semibold text-stone-800 truncate transition-colors group-hover:text-amber-700`}
+            className={`font-semibold text-stone-800 truncate transition-colors group-hover:text-teal-700 dark:text-stone-100 dark:group-hover:text-teal-300`}
           >
             {event.personName}
           </p>
@@ -130,16 +131,16 @@ function EventCard({
             event.originDay &&
             event.originMonth &&
             getZodiacSign(event.originDay, event.originMonth) && (
-              <span className="shrink-0 text-[10px] font-sans font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider">
+              <span className="shrink-0 text-[10px] font-sans font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800/60">
                 {getZodiacSign(event.originDay, event.originMonth)}
               </span>
             )}
         </div>
         <div className="flex flex-col gap-1 mt-1">
-          <p className="text-sm text-stone-500 flex flex-wrap items-center gap-1.5 leading-tight">
+          <p className="text-sm text-stone-500 flex flex-wrap items-center gap-1.5 leading-tight dark:text-stone-400">
             <CalendarDots weight="duotone" className="size-3.5 shrink-0" />
             <span className="whitespace-nowrap">{eventTypeLabel(event.type)} —</span>
-            <span className="font-medium text-stone-600">
+            <span className="font-medium text-stone-600 dark:text-stone-300">
               {event.eventDateLabel}
             </span>
             {/* Giỗ: hiển thị đầy đủ năm sinh–năm mất + tuổi thọ */}
@@ -149,8 +150,8 @@ function EventCard({
                   <span className="text-stone-400">({event.lifespanLabel})</span>
                 )}
                 {event.ageAtDeath != null && (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap">
-                    <span className="opacity-60">†</span> {event.ageAtDeath} tuổi
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap dark:text-purple-300 dark:bg-purple-900/30 dark:border-purple-800/60">
+                    <span className="opacity-60">†</span> {t("ageYears", { age: event.ageAtDeath })}
                   </span>
                 )}
               </>
@@ -161,13 +162,13 @@ function EventCard({
             )}
           </p>
           {event.location && (
-            <p className="text-sm text-stone-500 flex items-center gap-1.5 leading-tight">
+            <p className="text-sm text-stone-500 flex items-center gap-1.5 leading-tight dark:text-stone-400">
               <MapPin weight="duotone" className="size-3.5 shrink-0" />
               <span className="truncate">{event.location}</span>
             </p>
           )}
           {event.content && (
-            <p className="text-sm text-stone-500 flex items-start gap-1.5 leading-tight mt-0.5">
+            <p className="text-sm text-stone-500 flex items-start gap-1.5 leading-tight mt-0.5 dark:text-stone-400">
               <AlignLeft weight="duotone" className="size-3.5 shrink-0 mt-0.5" />
               <span className="line-clamp-2">{event.content}</span>
             </p>
@@ -181,10 +182,10 @@ function EventCard({
           isToday
             ? "bg-teal-500 text-white"
             : event.daysUntil < 0
-              ? "bg-stone-100 text-stone-400"
+              ? "bg-stone-100 text-stone-400 dark:bg-stone-700"
               : isSoon
-                ? "bg-red-100 text-red-600"
-                : "bg-stone-100 text-stone-500"
+                ? "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400"
+                : "bg-stone-100 text-stone-500 dark:bg-stone-700 dark:text-stone-400"
         }`}
       >
         <Clock weight="duotone" className="size-3" />
@@ -319,35 +320,35 @@ export default function EventsList({
         className="relative overflow-hidden rounded-3xl bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700 shadow-sm hover:shadow-stone-100 hover:border-stone-400 transition-all duration-300 mb-8 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
       >
         {/* Subtle background flair */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none opacity-50"></div>
+        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none opacity-50 dark:bg-amber-900/30"></div>
 
         <div className="relative flex items-center gap-4 sm:gap-6">
-          <div className="size-16 rounded-2xl bg-stone-50 flex items-center justify-center shrink-0 border border-stone-100 shadow-sm text-stone-600">
+          <div className="size-16 rounded-2xl bg-stone-50 flex items-center justify-center shrink-0 border border-stone-100 shadow-sm text-stone-600 dark:bg-stone-800/60 dark:border-stone-700 dark:text-stone-300">
             <CalendarDots weight="duotone" className="size-8" />
           </div>
           <div>
-            <p className="text-xl sm:text-2xl font-bold text-stone-800 tracking-tight">
+            <p className="text-xl sm:text-2xl font-bold text-stone-800 tracking-tight dark:text-stone-100">
               {todayDate.solar}
             </p>
             {todayDate.lunar && (
-              <div className="mt-2.5 inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full bg-stone-50 border border-stone-100">
-                <span className="text-xs font-medium text-stone-500 uppercase tracking-wider">
+              <div className="mt-2.5 inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full bg-stone-50 border border-stone-100 dark:bg-stone-800/60 dark:border-stone-700">
+                <span className="text-xs font-medium text-stone-500 uppercase tracking-wider dark:text-stone-400">
                   {t("lunarCalendar")}
                 </span>
-                <span className="text-sm font-semibold text-stone-700">
+                <span className="text-sm font-semibold text-stone-700 dark:text-stone-200">
                   {todayDate.lunar}
                 </span>
               </div>
             )}
             {(todayCount > 0 || soonCount > 0) && (
-              <p className="text-sm text-stone-500 mt-3 flex items-start sm:items-center gap-2.5 font-medium">
+              <p className="text-sm text-stone-500 mt-3 flex items-start sm:items-center gap-2.5 font-medium dark:text-stone-400">
                 <span className="relative flex size-2.5 shrink-0 mt-1 sm:mt-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full size-2.5 bg-teal-600"></span>
                 </span>
                 <span className="flex flex-wrap items-center gap-1.5">
                   {todayCount > 0 && (
-                    <span className="font-semibold text-stone-700">
+                    <span className="font-semibold text-stone-700 dark:text-stone-200">
                       {t("todayEventCount", { count: todayCount })}
                     </span>
                   )}
@@ -390,7 +391,7 @@ export default function EventsList({
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                 filter === tab.key
                   ? "bg-teal-600 text-white shadow-sm"
-                  : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700 hover:border-amber-200 hover:text-amber-700"
+                  : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border border-stone-200/60 dark:border-stone-700 hover:border-teal-200 hover:text-teal-700 dark:hover:border-teal-800 dark:hover:text-teal-300"
               }`}
             >
               {tab.label}
@@ -403,12 +404,12 @@ export default function EventsList({
 
         {/* Toggle options */}
         <div className="flex px-1">
-          <label className="flex items-center gap-2.5 text-sm font-medium text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
+          <label className="flex items-center gap-2.5 text-sm font-medium text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
             <input
               type="checkbox"
               checked={showDeceasedBirthdays}
               onChange={(e) => setShowDeceasedBirthdays(e.target.checked)}
-              className="rounded-md border-stone-300 text-amber-500 focus:ring-amber-500 size-4 transition-all"
+              className="rounded-md border-stone-300 text-amber-500 focus:ring-teal-500 size-4 transition-all dark:border-stone-600"
             />
             {t("showDeceasedBirthdays")}
           </label>
@@ -444,7 +445,7 @@ export default function EventsList({
       {upcoming.length > showCount && (
         <button
           onClick={() => setShowCount((n) => n + 20)}
-          className="w-full py-3 text-sm font-semibold text-stone-500 hover:text-amber-600 transition-colors"
+          className="w-full py-3 text-sm font-semibold text-stone-500 hover:text-teal-600 transition-colors dark:text-stone-400 dark:hover:text-teal-400"
         >
           {t("loadMore", { count: upcoming.length - showCount })}
         </button>

@@ -1,7 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
-import { ApiError } from '../../errors';
-import { prisma } from "../../lib/prisma";
+import { ApiError } from '../../errors.js';
+import { prisma } from "../../lib/prisma.js";
 
 
 const updateSettingsSchema = z.record(z.string(), z.string().nullable());

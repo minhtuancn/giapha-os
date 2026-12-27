@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useLoad } from '@/hooks/useLoad'
+import { useCallback, useState } from 'react'
 import GalleryUpload, { AlbumOption } from '@/components/gallery/GalleryUpload'
 import GalleryGrid from '@/components/gallery/GalleryGrid'
 import { useTranslations } from 'next-intl'
@@ -32,6 +33,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
   headers['x-family-id'] = familyId
 
   const fetchAlbums = useCallback(async () => {
+    if (!familyId) return
     const tk = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
     const h: Record<string, string> = {}
     if (tk) h['Authorization'] = `Bearer ${tk}`
@@ -45,10 +47,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
     } catch { /* ignore */ }
   }, [familyId])
 
-  useEffect(() => {
-    fetchAlbums()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [familyId])
+  useLoad(fetchAlbums)
 
   const handleCreateAlbum = async () => {
     if (!newAlbumName.trim()) return
@@ -109,7 +108,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
       {/* Album manager */}
       <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <FolderPlus weight="duotone" className="size-5 text-amber-600" />
+          <FolderPlus weight="duotone" className="size-5 text-amber-600 dark:text-amber-400" />
           <input
             type="text"
             value={newAlbumName}
@@ -126,7 +125,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
             {creating ? t('creating') : t('createAlbum')}
           </button>
         </div>
-        {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
+        {error && <p className="text-sm text-rose-600 mt-2 dark:text-rose-400">{error}</p>}
         {albums.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-3">
             {albums.map(a => (
@@ -135,7 +134,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
                 {a.name}
                 <button
                   onClick={() => handleDeleteAlbum(a.id)}
-                  className="text-teal-400 hover:text-red-500 transition-colors"
+                  className="text-teal-400 hover:text-rose-500 transition-colors"
                   aria-label={t('deleteAlbum')}
                 >
                   <Trash weight="duotone" className="size-3.5" />

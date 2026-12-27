@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import { endSession, hashRefreshToken } from "@/lib/auth/refresh-tokens";
 import { getCorsHeaders } from "@/utils/api/cors";
-import bcrypt from "bcryptjs";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
@@ -21,23 +20,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (typeof refreshToken === "string" && refreshToken.length > 0 && refreshToken.length <= 512) {
-      const db = getDb();
-      const { data: tokens } = await db
-        .from("refresh_tokens")
-        .select("id, token_hash")
-        .is("revoked_at", null)
-        .execute();
-
-      for (const token of tokens ?? []) {
-        if (await bcrypt.compare(refreshToken, token.token_hash)) {
-          await db
-            .from("refresh_tokens")
-            .update({ revoked_at: new Date().toISOString() })
-            .eq("id", token.id)
-            .execute();
-          break;
-        }
-      }
+      await endSession(hashRefreshToken(refreshToken));
     }
 
     return NextResponse.json({ message: "Logged out" }, { status: 200, headers: getCorsHeaders(request, "POST, OPTIONS") });

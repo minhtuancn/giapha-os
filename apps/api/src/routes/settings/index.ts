@@ -1,2 +1,2 @@
-export { getSettings } from './get';
-export { updateSettings } from './update';
+export { getSettings } from './get.js';
+export { updateSettings } from './update.js';

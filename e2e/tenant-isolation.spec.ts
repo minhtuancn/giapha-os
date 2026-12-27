@@ -10,9 +10,14 @@ const FAMILY_EVENT = "b2000000-0000-0000-0000-000000000001";
 const GRAVE = "b3000000-0000-0000-0000-000000000001";
 const RELATIONSHIP = "b4000000-0000-0000-0000-000000000001";
 const CUSTOM_EVENT = "b5000000-0000-0000-0000-000000000001";
+const GROUP = "b6000000-0000-0000-0000-000000000001";
+const POST = "b7000000-0000-0000-0000-000000000001";
+const STORY = "b8000000-0000-0000-0000-000000000001";
+const WEBHOOK = "b9000000-0000-0000-0000-000000000001";
 const FAMILY_B = "00000000-0000-0000-0000-0000000000b2";
 const OWN_PERSON = "10000000-0000-0000-0000-000000000001";
 
+// __tests__/lib/db/tenant-routes.test.ts fails when a GET route is missing here.
 const API_READS = [
   "/persons?limit=1000",
   `/persons/${FATHER}`,
@@ -23,6 +28,8 @@ const API_READS = [
   "/branches",
   "/cemeteries",
   "/events?limit=1000",
+  "/backup",
+  "/backup/files?file=storage://photos/x/y.jpg",
   "/export",
   "/export?format=json",
   "/export?format=csv",
@@ -61,6 +68,19 @@ const API_READS = [
   "/admin/sessions",
   "/admin/social/accounts",
   "/persons/search?q=Father",
+  "/groups/nhom-bi-mat",
+  `/groups/${GROUP}/posts`,
+  `/groups/${GROUP}/members`,
+  `/groups/${GROUP}/media`,
+  `/posts/${POST}/comments`,
+  `/stories/${STORY}/comments`,
+  `/webhooks/${WEBHOOK}`,
+  `/webhooks/${WEBHOOK}/deliveries`,
+  "/admin/api-keys",
+  "/federation/invites",
+  "/favorites",
+  "/notifications",
+  "/auth/me",
 ];
 
 const PAGES = [
@@ -70,6 +90,7 @@ const PAGES = [
   "/dashboard/branches",
   `/dashboard/branches/${BRANCH}`,
   "/dashboard/graves",
+  "/dashboard/graves/3d",
   `/dashboard/graves/${GRAVE}`,
   "/dashboard/family-events",
   `/dashboard/family-events/${FAMILY_EVENT}`,

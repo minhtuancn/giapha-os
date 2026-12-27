@@ -4,6 +4,7 @@ import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { validateApiKey } from "@/utils/validateApiKey";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
+import { findStoredFile } from "@/lib/storage/stored-file";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
@@ -240,13 +241,9 @@ export async function DELETE(
         .eq("id", id)
         .single();
 
-      if (person?.avatar_url) {
-        const fileName = person.avatar_url.split("/").pop();
-        if (fileName) {
-          const storageProvider = getStorage();
-          await storageProvider.delete("avatars", [fileName]);
-        }
-      }
+      const storage = getStorage();
+      const avatar = findStoredFile(storage, person?.avatar_url);
+      if (avatar) await storage.delete(avatar.bucket, [avatar.path]);
     } catch (err) {
       console.error("Failed to cleanup avatar from storage:", err);
     }

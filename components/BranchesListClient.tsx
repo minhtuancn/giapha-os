@@ -58,7 +58,7 @@ export default function BranchesListClient() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-600">
+          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-600 dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-400">
             <GitBranch weight="duotone" className="size-5" />
           </div>
           <div>
@@ -67,7 +67,7 @@ export default function BranchesListClient() {
           </div>
         </div>
         <div className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 px-3 py-2 shadow-sm">
-          <GitBranch weight="duotone" className="size-4 text-teal-600" />
+          <GitBranch weight="duotone" className="size-4 text-teal-600 dark:text-teal-400" />
           <span className="text-lg font-bold text-stone-700 dark:text-stone-200">{branches.length}</span>
         </div>
       </div>
@@ -75,14 +75,14 @@ export default function BranchesListClient() {
       {loading && (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-          <p className="text-sm text-stone-500 mt-3">…</p>
+          <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">…</p>
         </div>
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-sm text-red-700">{error}</p>
-          <button onClick={() => window.location.reload()} className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
+          <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
+          <button onClick={() => window.location.reload()} className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700">
             {t("retry")}
           </button>
         </div>
@@ -125,7 +125,7 @@ export default function BranchesListClient() {
                       <p className="text-xs text-stone-500 dark:text-stone-400 mt-3 line-clamp-2">{b.description}</p>
                     )}
                     <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300">
-                      <UsersThree weight="duotone" className="size-3.5 text-teal-600" />
+                      <UsersThree weight="duotone" className="size-3.5 text-teal-600 dark:text-teal-400" />
                       {count}
                     </div>
                   </div>

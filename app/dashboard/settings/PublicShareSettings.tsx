@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {Check, Copy, ArrowSquareOut, Link, ArrowClockwise} from "@phosphor-icons/react"
 import { useCallback, useRef, useState } from "react";
 import { regenerateToken, togglePublicShare } from "./actions";
@@ -13,6 +14,7 @@ export default function PublicShareSettings({
   initialEnabled,
   initialToken,
 }: PublicShareSettingsProps) {
+  const t = useTranslations("settings.publicSharePanel");
   const [enabled, setEnabled] = useState(initialEnabled);
   const [token, setToken] = useState(initialToken);
   const [toggling, setToggling] = useState(false);
@@ -36,14 +38,14 @@ export default function PublicShareSettings({
       setToken(await togglePublicShare(next));
       setEnabled(next);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Đã xảy ra lỗi");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setToggling(false);
     }
-  }, [enabled]);
+  }, [enabled, t]);
 
   const handleRegenerate = useCallback(async () => {
-    if (!confirm("Tạo link mới sẽ vô hiệu hoá link cũ. Bạn có chắc không?"))
+    if (!confirm(t("confirmNew")))
       return;
     setRegenerating(true);
     setError(null);
@@ -51,11 +53,11 @@ export default function PublicShareSettings({
       const newToken = await regenerateToken();
       setToken(newToken);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Đã xảy ra lỗi");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setRegenerating(false);
     }
-  }, []);
+  }, [t]);
 
   const handleCopy = useCallback(() => {
     if (!publicUrl) return;
@@ -71,20 +73,20 @@ export default function PublicShareSettings({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-            Chia sẻ công khai
+            {t("title")}
           </h2>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            Tạo link để người khác xem gia phả mà không cần đăng nhập.
+            {t("description")}
           </p>
         </div>
 
         <button
           onClick={handleToggle}
           disabled={toggling}
-          aria-label="Chia sẻ công khai"
+          aria-label={t("title")}
           aria-pressed={enabled}
-          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50 ${
-            enabled ? "bg-amber-500" : "bg-stone-300"
+          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 ${
+            enabled ? "bg-teal-600" : "bg-stone-300"
           }`}
         >
           <span
@@ -96,7 +98,7 @@ export default function PublicShareSettings({
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">
+        <p className="text-sm text-rose-600 bg-rose-50 rounded-lg px-3 py-2 dark:text-rose-400 dark:bg-rose-900/30">
           {error}
         </p>
       )}
@@ -112,48 +114,47 @@ export default function PublicShareSettings({
               href={publicUrl ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors"
-              title="Mở trong tab mới"
+              className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors dark:hover:bg-stone-600"
+              title={t("openNewTab")}
             >
-              <ArrowSquareOut weight="duotone" className="size-4 text-stone-500" />
+              <ArrowSquareOut weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
             </a>
           </div>
 
           <div className="flex gap-2">
             <button
               onClick={handleCopy}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-teal-100 transition-colors dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800 dark:hover:bg-teal-900/40"
             >
               {copied ? (
                 <Check className="size-4" />
               ) : (
                 <Copy className="size-4" />
               )}
-              {copied ? "Đã sao chép!" : "Sao chép link"}
+              {copied ? t("copied") : t("copy")}
             </button>
 
             <button
               onClick={handleRegenerate}
               disabled={regenerating}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50 dark:text-stone-300 dark:hover:bg-stone-700"
             >
               <ArrowClockwise
                 className={`size-4 ${regenerating ? "animate-spin" : ""}`}
               />
-              Tạo link mới
+              {t("newLink")}
             </button>
           </div>
 
           <p className="text-xs text-stone-400">
-            Người có link này có thể xem danh sách thành viên gia đình. Thông
-            tin nhạy cảm (số điện thoại, địa chỉ, nghề nghiệp) sẽ được ẩn.
+            {t("notice")}
           </p>
         </div>
       )}
 
       {!enabled && (
         <p className="text-sm text-stone-400 italic">
-          Bật chia sẻ để tạo link công khai.
+          {t("enableHint")}
         </p>
       )}
     </div>

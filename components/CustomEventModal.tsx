@@ -22,12 +22,16 @@ interface CustomEventModalProps {
   eventToEdit?: CustomEventRecord | null;
 }
 
-export default function CustomEventModal({
-  isOpen,
+/** The dialog is mounted while open, so each opening starts from the event it edits. */
+export default function CustomEventModal({ isOpen, ...props }: CustomEventModalProps) {
+  return <AnimatePresence>{isOpen && <EventDialog {...props} />}</AnimatePresence>;
+}
+
+function EventDialog({
   onClose,
   onSuccess,
   eventToEdit,
-}: CustomEventModalProps) {
+}: Omit<CustomEventModalProps, "isOpen">) {
   const t = useTranslations("customEvents");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,41 +44,13 @@ export default function CustomEventModal({
   const [lunarMonth, setLunarMonth] = useState(eventToEdit?.lunar_month?.toString() || "");
   const [lunarDay, setLunarDay] = useState(eventToEdit?.lunar_day?.toString() || "");
 
-  useEffect(() => {
-    if (isOpen) {
-      if (eventToEdit) {
-        setName(eventToEdit.name);
-        setEventDate(eventToEdit.event_date || "");
-        setLocation(eventToEdit.location || "");
-        setContent(eventToEdit.content || "");
-        const hasLunar = !!(eventToEdit.lunar_month && eventToEdit.lunar_day);
-        setIsLunar(hasLunar);
-        setLunarMonth(eventToEdit.lunar_month?.toString() || "");
-        setLunarDay(eventToEdit.lunar_day?.toString() || "");
-      } else {
-        setName("");
-        setEventDate("");
-        setLocation("");
-        setContent("");
-        setIsLunar(false);
-        setLunarMonth("");
-        setLunarDay("");
-      }
-      setError(null);
-    }
-  }, [isOpen, eventToEdit]);
-
   // Prevent background scrolling when modal is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [isOpen]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,11 +131,9 @@ export default function CustomEventModal({
   };
 
   const inputClasses =
-    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none!";
+    "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 block w-full rounded-xl border border-stone-300 dark:border-stone-600 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none! dark:placeholder-stone-400";
 
   return (
-    <AnimatePresence>
-      {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -183,7 +157,7 @@ export default function CustomEventModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="size-10 flex items-center justify-center bg-stone-100/80 text-stone-600 rounded-full hover:bg-stone-200 hover:text-stone-900 shadow-sm border border-stone-200/50 transition-colors"
+                className="size-10 flex items-center justify-center bg-stone-100/80 text-stone-600 rounded-full hover:bg-stone-200 hover:text-stone-900 shadow-sm border border-stone-200/50 transition-colors dark:bg-stone-700/80 dark:text-stone-300 dark:hover:bg-stone-600 dark:hover:text-stone-100 dark:border-stone-700/50"
                 aria-label={t("close")}
               >
                 <X className="size-5" />
@@ -201,7 +175,7 @@ export default function CustomEventModal({
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm font-medium flex items-start gap-3 shadow-sm"
+                    className="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm font-medium flex items-start gap-3 shadow-sm dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300"
                   >
                     <Warning weight="duotone" className="size-5 shrink-0 mt-0.5" />
                     <p>{error}</p>
@@ -218,7 +192,7 @@ export default function CustomEventModal({
                 >
                   <div>
                     <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                      {t("name")} <span className="text-red-500">*</span>
+                      {t("name")} <span className="text-rose-500">*</span>
                     </label>
                     <input
                       required
@@ -232,14 +206,14 @@ export default function CustomEventModal({
 
                   {/* Lunar toggle */}
                   <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer select-none">
+                    <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer select-none dark:text-stone-300">
                       <input
                         type="checkbox"
                         checked={isLunar}
                         onChange={(e) => setIsLunar(e.target.checked)}
-                        className="rounded text-amber-600 focus:ring-amber-500 cursor-pointer size-4"
+                        className="rounded text-amber-600 focus:ring-teal-500 cursor-pointer size-4 dark:text-amber-400"
                       />
-                      <Moon weight="duotone" className="size-4 text-indigo-500" />
+                      <Moon weight="duotone" className="size-4 text-teal-500" />
                       {t("repeatLunar")}
                     </label>
                   </div>
@@ -247,11 +221,11 @@ export default function CustomEventModal({
                   {isLunar ? (
                     <div>
                       <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
-                        {t("lunarDate")} <span className="text-red-500">*</span>
+                        {t("lunarDate")} <span className="text-rose-500">*</span>
                       </label>
                       <div className="flex gap-3">
                         <div className="flex-1">
-                          <label className="block text-xs text-stone-500 mb-1">{t("lunarMonth")}</label>
+                          <label className="block text-xs text-stone-500 mb-1 dark:text-stone-400">{t("lunarMonth")}</label>
                           <input
                             required={isLunar}
                             type="number"
@@ -264,7 +238,7 @@ export default function CustomEventModal({
                           />
                         </div>
                         <div className="flex-1">
-                          <label className="block text-xs text-stone-500 mb-1">{t("lunarDay")}</label>
+                          <label className="block text-xs text-stone-500 mb-1 dark:text-stone-400">{t("lunarDay")}</label>
                           <input
                             required={isLunar}
                             type="number"
@@ -285,7 +259,7 @@ export default function CustomEventModal({
                     <div>
                       <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                         {t("solarDate")}{" "}
-                        <span className="text-red-500">*</span>
+                        <span className="text-rose-500">*</span>
                       </label>
                       <div className="relative">
                         <CalendarIcon weight="duotone" className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
@@ -345,7 +319,7 @@ export default function CustomEventModal({
                       type="button"
                       onClick={handleDelete}
                       disabled={loading}
-                      className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors disabled:opacity-50 border border-rose-200/50"
+                      className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors disabled:opacity-50 border border-rose-200/50 dark:text-rose-400 dark:bg-rose-900/30 dark:hover:bg-rose-900/40 dark:border-rose-800/50"
                     >
                       {t("delete")}
                     </button>
@@ -376,7 +350,5 @@ export default function CustomEventModal({
             </div>
           </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
   );
 }

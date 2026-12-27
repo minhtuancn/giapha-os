@@ -17,10 +17,10 @@ function FamilyCard({ family, roleLabel }: { family: FamilyWithRole; roleLabel: 
   return (
     <Link
       href={`/f/${family.slug}/dashboard`}
-      className="flex flex-col h-full bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-5 hover:border-amber-400 hover:shadow-md transition-all group"
+      className="flex flex-col h-full bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-5 hover:border-teal-400 hover:shadow-md transition-all group"
     >
       <div className="flex items-start justify-between gap-2 mb-2">
-        <h3 className="font-semibold text-stone-800 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors line-clamp-2">
+        <h3 className="font-semibold text-stone-800 dark:text-stone-100 group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors line-clamp-2">
           {family.name}
         </h3>
         <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${ROLE_COLORS[family.my_role]}`}>
@@ -75,7 +75,7 @@ export default async function MyFamiliesPage() {
           </div>
           <Link
             href="/families/new"
-            className="flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition-colors"
           >
             <PlusCircle weight="duotone" size={16} />
             {t('createNew')}

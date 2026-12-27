@@ -2,6 +2,7 @@
 
 import { Profile } from "@/types";
 import { useJWT } from "@/hooks/useJWT";
+import { apiClient } from "@/utils/api/client";
 import { createContext, useContext, ReactNode, useEffect, useState } from "react";
 
 export interface FamilyPermissions {
@@ -40,35 +41,20 @@ export function UserProvider({
   profile: Profile | null;
   family?: FamilyPermissions;
 }) {
-  const { logout: jwtLogout, hasValidToken, isLoading: jwtLoading } = useJWT();
-  const [validatedUser, setValidatedUser] = useState<UserState["user"]>(user ? {
-    id: user.id,
-    email: user.email,
-  } : null);
-  const [validatedProfile, setValidatedProfile] = useState<Profile | null>(profile);
-  const [isLoading, setIsLoading] = useState(true);
+  const { logout: jwtLogout, hasSession, isLoading: jwtLoading } = useJWT();
+  const [loggedOut, setLoggedOut] = useState(false);
 
-  // Validate JWT and user on mount
+  // The server checked the session; the browser must also hold its token.
+  const signedIn = !loggedOut && (jwtLoading || hasSession());
+  const validatedUser: UserState["user"] = signedIn && user ? { id: user.id, email: user.email } : null;
+  const validatedProfile = signedIn ? profile : null;
+
+  // Server pages read the token from a cookie, so keep it fresh while the app is open.
   useEffect(() => {
-    if (!jwtLoading) {
-      if (hasValidToken() && user && profile) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setValidatedUser({
-          id: user.id,
-          email: user.email,
-        });
-         
-        setValidatedProfile(profile);
-      } else if (!hasValidToken()) {
-         
-        setValidatedUser(null);
-         
-        setValidatedProfile(null);
-      }
-       
-      setIsLoading(false);
-    }
-  }, [jwtLoading, hasValidToken, user, profile]);
+    if (!signedIn) return;
+    const timer = setInterval(() => void apiClient.getValidToken(), 30_000);
+    return () => clearInterval(timer);
+  }, [signedIn]);
 
   const isSuperAdmin = validatedProfile?.role === "super_admin";
   const isAdmin = validatedProfile?.role === "admin" || isSuperAdmin;
@@ -76,8 +62,7 @@ export function UserProvider({
 
   const logout = async () => {
     await jwtLogout();
-    setValidatedUser(null);
-    setValidatedProfile(null);
+    setLoggedOut(true);
   };
 
   return (
@@ -90,7 +75,7 @@ export function UserProvider({
         isEditor,
         family: validatedUser ? family : NO_FAMILY,
         logout,
-        isLoading,
+        isLoading: jwtLoading,
       }}
     >
       {children}

@@ -92,7 +92,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
   };
 
   const inputCls =
-    "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 bg-white dark:bg-stone-800";
+    "w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white dark:bg-stone-800";
 
   return (
     <div className="space-y-6">
@@ -100,7 +100,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       <div className="flex justify-end">
         <button
           onClick={() => { setShowForm(!showForm); setError(null); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition-colors shadow-sm"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition-colors shadow-sm"
         >
           {showForm ? <X className="size-4" /> : <Plus className="size-4" />}
           {showForm ? t("cancel") : t("createLink")}
@@ -109,7 +109,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
 
       {/* Create form */}
       {notice && (
-        <p role="status" className="text-sm text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-100">
+        <p role="status" className="text-sm text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-100 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800">
           {notice}
         </p>
       )}
@@ -117,13 +117,13 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="bg-white dark:bg-stone-800 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4"
+          className="bg-white dark:bg-stone-800 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4 dark:border-amber-800"
         >
-          <h3 className="font-semibold text-stone-800 mb-2">{t("createTitle")}</h3>
+          <h3 className="font-semibold text-stone-800 mb-2 dark:text-stone-100">{t("createTitle")}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {branches.length > 0 && (
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">
+                <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                   {t("branch")}
                 </label>
                 <select
@@ -139,7 +139,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
               </div>
             )}
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("role")}
               </label>
               <select
@@ -152,7 +152,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("emailOptional")}
               </label>
               <input
@@ -164,7 +164,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("maxUses")}
               </label>
               <input
@@ -177,7 +177,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1">
+              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("expiresAfterDays")}
               </label>
               <input
@@ -191,7 +191,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
             </div>
           </div>
           {error && (
-            <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100">
+            <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100 dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
               {error}
             </p>
           )}
@@ -199,14 +199,14 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors"
+              className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 text-sm hover:bg-stone-50 transition-colors dark:text-stone-300 dark:hover:bg-stone-700"
             >
               {t("cancel")}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors disabled:opacity-60"
+              className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-colors disabled:opacity-60"
             >
               {saving ? t("creating") : t("createLink")}
             </button>
@@ -234,7 +234,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
               <div
                 key={inv.id}
                 className={`bg-white dark:bg-stone-800 rounded-2xl border shadow-sm p-4 ${
-                  isActive ? "border-stone-200 dark:border-stone-700" : "border-stone-100 opacity-60"
+                  isActive ? "border-stone-200 dark:border-stone-700" : "border-stone-100 opacity-60 dark:border-stone-700"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -243,13 +243,13 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${
                           isActive
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : "bg-stone-50 text-stone-500 border-stone-200"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
+                            : "bg-stone-50 text-stone-500 border-stone-200 dark:bg-stone-800/60 dark:text-stone-400 dark:border-stone-700"
                         }`}
                       >
                         {isExpired ? t("expired") : isFull ? t("full") : t("active")}
                       </span>
-                      <span className="text-xs text-stone-500 capitalize">{inv.role}</span>
+                      <span className="text-xs text-stone-500 capitalize dark:text-stone-400">{inv.role}</span>
                       {inv.email && (
                         <span className="text-xs text-stone-400 truncate max-w-[120px]">
                           {inv.email}
@@ -268,7 +268,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={() => copyLink(inv.token)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 hover:bg-amber-50 border border-stone-200 dark:border-stone-700 hover:border-amber-200 text-stone-500 dark:text-stone-400 hover:text-amber-700 text-xs font-medium transition-colors"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 hover:bg-teal-50 border border-stone-200 dark:border-stone-700 hover:border-teal-200 text-stone-500 dark:text-stone-400 hover:text-teal-700 text-xs font-medium transition-colors dark:hover:bg-teal-900/30 dark:hover:border-teal-800 dark:hover:text-teal-300"
                     >
                       {copiedToken === inv.token ? (
                         <Check className="size-3.5 text-emerald-500" />
@@ -280,7 +280,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                     <button
                       onClick={() => handleDelete(inv.id)}
                       disabled={deletingId === inv.id}
-                      className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50"
+                      className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
                     >
                       <Trash weight="duotone" className="size-3.5" />
                     </button>

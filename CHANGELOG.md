@@ -12,10 +12,14 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đọc [OPERATIONS.md](docs/OPERATIONS.md) trước khi nâng cấp.
 
 ### Bảo mật
+- Nâng Next.js 16.5, fastify, `@fastify/jwt`, sharp, axios và các thư viện khác để vá lỗ hổng đã công bố; `pnpm verify` chặn lỗ hổng mức cao trở lên.
 - Không còn tin header `x-user-*` từ trình duyệt; API key quản trị yêu cầu super_admin.
 - Mọi API và trang dashboard giới hạn theo dòng họ; mỗi dòng họ có link chia sẻ riêng (link chung cũ hết hiệu lực).
 - Bot Telegram đăng ký mới có mã bí mật cho webhook; bot cũ cần đăng ký lại.
 - Email nhắc giỗ, sinh nhật chỉ gồm sự kiện của dòng họ mình (trước đây gộp mọi dòng họ).
+- "Đăng xuất thiết bị" thu hồi hẳn phiên; trước đây thiết bị vẫn tự gia hạn được đến 30 ngày.
+- Địa chỉ máy chủ AI và webhook do người dùng nhập không còn gọi được vào mạng nội bộ. LiteLLM chạy nội bộ cần khai báo `TRUSTED_PRIVATE_HOSTS`.
+- CodeQL chạy trên mỗi pull request và báo lỗi khi có lỗ hổng mức cao.
 - Kho ảnh MinIO không phục vụ HTML/SVG như trang web.
 - Giới hạn đăng nhập chỉ đếm lần sai mật khẩu, nên nhiều người dùng chung mạng không bị khóa nhầm.
 
@@ -27,8 +31,16 @@ Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đ�
 - API thêm, sửa, xóa sự kiện tùy chỉnh.
 - Trình lập dòng họ tạo luôn thủy tổ và lời mời đã nhập.
 - Bản sao lưu JSON có số điện thoại, nghề nghiệp, nơi ở.
+- Sao lưu đầy đủ dạng ZIP gồm ảnh, chi/nhánh, sự kiện, mộ phần; phục hồi từ chính file đó.
+- Khu mộ 3D, hồ sơ mộ và trang chăm sóc mộ: Thanh Minh, giỗ sắp tới, mộ cần thăm, thắp hương, ghi nhận chăm sóc, chỉ đường.
+- Cây gia phả 3D, là cách xem thứ năm.
+- Cây gia phả công khai cho khách ở `/gia-pha-cong-khai`.
+- Chọn cha mẹ, vợ/chồng ngay khi thêm thành viên.
+- Giới hạn tần suất cho API đọc (`API_READS_PER_MINUTE`).
 
 ### Thay đổi
+- Menu gom thành nhóm, có tab cho các trang liên quan; giao diện riêng cho điện thoại, máy tính bảng và máy tính.
+- Trang tổng quan, trang dòng họ và trang giới thiệu mới; chế độ tối trên mọi trang.
 - Cấu hình nhắc nhở theo từng dòng họ, do quản trị dòng họ đặt.
 - Bỏ `/api/notifications/send` và `/api/v1/notifications/send`; dùng `/api/cron/reminders`.
 - Container tự chạy migration khi khởi động trên database cũ; Node.js 22.
@@ -38,6 +50,14 @@ Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đ�
 - Địa chỉ dòng họ mới không dấu; địa chỉ cũ có dấu vẫn dùng được.
 
 ### Sửa
+- Khi có hơn 100 phiên đăng nhập, người dùng bị đăng xuất ngẫu nhiên. Sau khi nâng cấp, mọi người cần đăng nhập lại một lần.
+- Bản biên dịch của `apps/api` không khởi động được.
+- Thanh Minh tính theo tiết khí (4 hoặc 5/4), không còn theo một ngày âm lịch cố định.
+- Lần đầu đăng nhập, trang tự tải lại và đưa người dùng về trang cũ.
+- Liên kết của một dòng họ mở nhầm dữ liệu dòng họ đang chọn.
+- Nút lấy vị trí GPS bị trình duyệt chặn.
+- Ô tìm người trong liên kết gia phả mất con trỏ sau mỗi phím gõ.
+- Dịch vụ API riêng (`apps/api`) không khởi động được.
 - Cài mới không được vì image MinIO đã bị gỡ khỏi Docker Hub.
 - Người cài đặt không vào được `/admin` trên máy chủ mới.
 - Build Docker lỗi khi thiếu `JWT_SECRET`; container luôn báo unhealthy.

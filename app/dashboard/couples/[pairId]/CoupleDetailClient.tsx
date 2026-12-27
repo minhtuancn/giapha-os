@@ -92,7 +92,7 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
     return (
       <div className="max-w-3xl mx-auto py-16 px-4 text-center">
         <p className="text-stone-400">{t('notFound')}</p>
-        <Link href="/dashboard/stats" className="text-teal-600 hover:underline text-sm mt-2 inline-block">← {t('backToStats')}</Link>
+        <Link href="/dashboard/stats" className="text-teal-600 hover:underline text-sm mt-2 inline-block dark:text-teal-400">← {t('backToStats')}</Link>
       </div>
     );
   }
@@ -114,7 +114,7 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
 
   return (
     <div className="w-full max-w-5xl mx-auto py-8 px-4 sm:px-6">
-      <Link href="/dashboard/stats" className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-teal-600 mb-4">
+      <Link href="/dashboard/stats" className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-teal-600 mb-4 dark:text-stone-400 dark:hover:text-teal-400">
         <ArrowLeft weight="duotone" className="size-4" /> {t('backToStats')}
       </Link>
 
@@ -130,7 +130,7 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
         <div className="flex flex-wrap justify-center gap-2 mt-4">
           <a
             href={`/api/v1/export/giapha-pdf?rootId=${aId}&familyName=${encodeURIComponent(spouseNames)}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 text-white text-sm font-medium hover:bg-amber-700 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors"
           >
             <Download weight="duotone" className="size-4" /> {t('exportPdf')}
           </a>
@@ -139,65 +139,65 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
-        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center">
-          <UsersThree weight="duotone" className="size-5 text-teal-600 mx-auto mb-1" />
+        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
+          <UsersThree weight="duotone" className="size-5 text-teal-600 mx-auto mb-1 dark:text-teal-400" />
           <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{descendants.length}</p>
-          <p className="text-[10px] text-stone-500">{t('totalDescendants')}</p>
+          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('totalDescendants')}</p>
         </div>
-        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center">
-          <UsersThree weight="duotone" className="size-5 text-emerald-600 mx-auto mb-1" />
+        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
+          <UsersThree weight="duotone" className="size-5 text-emerald-600 mx-auto mb-1 dark:text-emerald-400" />
           <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{directChildren.length}</p>
-          <p className="text-[10px] text-stone-500">{t('directChildren')}</p>
+          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('directChildren')}</p>
         </div>
-        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center">
+        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <Cake weight="duotone" className="size-5 text-rose-500 mx-auto mb-1" />
           <p className="text-lg font-bold text-stone-800 dark:text-stone-100 truncate" title={firstChild?.full_name}>
             {firstChild?.full_name ?? '—'}
           </p>
-          <p className="text-[10px] text-stone-500">{t('firstChild')}</p>
+          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('firstChild')}</p>
         </div>
-        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center">
-          <TreeEvergreen weight="duotone" className="size-5 text-stone-500 mx-auto mb-1" />
+        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
+          <TreeEvergreen weight="duotone" className="size-5 text-stone-500 mx-auto mb-1 dark:text-stone-400" />
           <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{descendants.length - deceasedCount}</p>
-          <p className="text-[10px] text-stone-500">{t('living')}</p>
+          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('living')}</p>
         </div>
-        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center">
+        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <CalendarDots weight="duotone" className="size-5 text-purple-500 mx-auto mb-1" />
           <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{deceasedCount}</p>
-          <p className="text-[10px] text-stone-500">{t('deceased')}</p>
+          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('deceased')}</p>
         </div>
-        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center">
+        <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <Cake weight="duotone" className="size-5 text-amber-500 mx-auto mb-1" />
-          <p className="text-lg font-bold text-stone-800 dark:text-stone-100">{oldestAge >= 60 ? `${oldestAge} tuổi` : '—'}</p>
-          <p className="text-[10px] text-stone-500">{t('longevity')}</p>
+          <p className="text-lg font-bold text-stone-800 dark:text-stone-100">{oldestAge >= 60 ? t('years', { count: oldestAge }) : '—'}</p>
+          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('longevity')}</p>
         </div>
       </div>
 
       {/* Couple info */}
-      <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-6 mb-8">
+      <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-6 mb-8 dark:border-stone-700/60">
         <h2 className="text-lg font-bold text-stone-800 dark:text-stone-100 mb-4 flex items-center gap-2">
-          <Heart weight="duotone" className="size-5 text-red-500" /> {t('coupleInfo')}
+          <Heart weight="duotone" className="size-5 text-rose-500" /> {t('coupleInfo')}
         </h2>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1">{t('husband')}</dt><dd className="font-semibold">{personA.full_name} {personA.birth_year ? `(${personA.birth_year})` : ''}</dd></div>
-          <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1">{t('wife')}</dt><dd className="font-semibold">{personB.full_name} {personB.birth_year ? `(${personB.birth_year})` : ''}</dd></div>
-          <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1">{t('weddingDate')}</dt><dd>{weddingYear ?? '—'}</dd></div>
-          <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1">{t('hometown')}</dt><dd className="flex items-center gap-1"><MapPin weight="duotone" className="size-3.5" />{personA.place_of_birth || personB.place_of_birth || '—'}</dd></div>
-          {(graveA || graveB) && (<div className="sm:col-span-2"><dt className="text-stone-500 text-xs font-semibold uppercase mb-1">{t('grave')}</dt><dd>{(graveA?.cemetery_name || graveB?.cemetery_name || '—')}</dd></div>)}
+          <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1 dark:text-stone-400">{t('husband')}</dt><dd className="font-semibold">{personA.full_name} {personA.birth_year ? `(${personA.birth_year})` : ''}</dd></div>
+          <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1 dark:text-stone-400">{t('wife')}</dt><dd className="font-semibold">{personB.full_name} {personB.birth_year ? `(${personB.birth_year})` : ''}</dd></div>
+          <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1 dark:text-stone-400">{t('weddingDate')}</dt><dd>{weddingYear ?? '—'}</dd></div>
+          <div><dt className="text-stone-500 text-xs font-semibold uppercase mb-1 dark:text-stone-400">{t('hometown')}</dt><dd className="flex items-center gap-1"><MapPin weight="duotone" className="size-3.5" />{personA.place_of_birth || personB.place_of_birth || '—'}</dd></div>
+          {(graveA || graveB) && (<div className="sm:col-span-2"><dt className="text-stone-500 text-xs font-semibold uppercase mb-1 dark:text-stone-400">{t('grave')}</dt><dd>{(graveA?.cemetery_name || graveB?.cemetery_name || '—')}</dd></div>)}
         </dl>
       </div>
 
       {/* Descendants list */}
-      <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-6">
+      <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-6 dark:border-stone-700/60">
         <h2 className="text-lg font-bold text-stone-800 dark:text-stone-100 mb-4 flex items-center gap-2">
-          <UsersThree weight="duotone" className="size-5 text-teal-600" /> {t('descendantsList')}
+          <UsersThree weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" /> {t('descendantsList')}
         </h2>
         <div className="flex flex-wrap gap-2">
           {descendants.filter((d) => d.id !== aId && d.id !== bId).slice(0, 60).map((d) => (
             <Link
               key={d.id}
               href={`/dashboard/members/${d.id}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100/80 dark:bg-stone-700/50 border border-stone-200/60 text-sm font-medium text-stone-700 dark:text-stone-200 hover:border-teal-300 hover:text-teal-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100/80 dark:bg-stone-700/50 border border-stone-200/60 text-sm font-medium text-stone-700 dark:text-stone-200 hover:border-teal-300 hover:text-teal-700 transition-colors dark:border-stone-700/60 dark:hover:border-teal-800 dark:hover:text-teal-300"
             >
               <span className={`size-2 rounded-full ${d.gender === 'male' ? 'bg-emerald-400' : d.gender === 'female' ? 'bg-rose-400' : 'bg-stone-400'}`} />
               <span className="truncate max-w-[140px]">{d.full_name}</span>

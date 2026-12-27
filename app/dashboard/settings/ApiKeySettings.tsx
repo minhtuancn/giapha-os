@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {Check, Copy, Eye, EyeSlash, ArrowSquareOut, Key, ArrowClockwise} from "@phosphor-icons/react"
 import { useCallback, useRef, useState } from "react";
 import { regenerateApiKey, toggleApiKey } from "./actions";
@@ -13,6 +14,7 @@ export default function ApiKeySettings({
   initialEnabled,
   initialApiKey,
 }: ApiKeySettingsProps) {
+  const t = useTranslations("settings.apiKeyPanel");
   const [enabled, setEnabled] = useState(initialEnabled);
   const [apiKey, setApiKey] = useState(initialApiKey);
   const [revealed, setRevealed] = useState(false);
@@ -35,16 +37,16 @@ export default function ApiKeySettings({
       setEnabled(next);
       if (newKey) setApiKey(newKey);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Đã xảy ra lỗi");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setToggling(false);
     }
-  }, [enabled]);
+  }, [enabled, t]);
 
   const handleRegenerate = useCallback(async () => {
     if (
       !confirm(
-        "Tạo API key mới sẽ vô hiệu hoá key cũ. Các ứng dụng đang dùng key cũ sẽ bị lỗi. Bạn có chắc không?",
+        t("confirmNew"),
       )
     )
       return;
@@ -55,11 +57,11 @@ export default function ApiKeySettings({
       setApiKey(newKey);
       setRevealed(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Đã xảy ra lỗi");
+      setError(e instanceof Error ? e.message : t("error"));
     } finally {
       setRegenerating(false);
     }
-  }, []);
+  }, [t]);
 
   const handleCopy = useCallback(() => {
     if (!apiKey) return;
@@ -75,13 +77,13 @@ export default function ApiKeySettings({
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Key weight="duotone" className="size-4 text-stone-500" />
+            <Key weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
             <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-              API Key (Tích hợp bên ngoài)
+              {t("title")}
             </h2>
           </div>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            Cho phép ứng dụng bên ngoài đọc dữ liệu gia phả qua REST API.
+            {t("description")}
           </p>
         </div>
 
@@ -90,8 +92,8 @@ export default function ApiKeySettings({
           disabled={toggling}
           aria-label="API Key"
           aria-pressed={enabled}
-          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50 ${
-            enabled ? "bg-amber-500" : "bg-stone-300"
+          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 ${
+            enabled ? "bg-teal-600" : "bg-stone-300"
           }`}
         >
           <span
@@ -103,7 +105,7 @@ export default function ApiKeySettings({
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">
+        <p className="text-sm text-rose-600 bg-rose-50 rounded-lg px-3 py-2 dark:text-rose-400 dark:bg-rose-900/30">
           {error}
         </p>
       )}
@@ -117,13 +119,13 @@ export default function ApiKeySettings({
             </span>
             <button
               onClick={() => setRevealed((v) => !v)}
-              className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors"
-              title={revealed ? "Ẩn key" : "Hiện key"}
+              className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors dark:hover:bg-stone-600"
+              title={revealed ? t("hide") : t("show")}
             >
               {revealed ? (
-                <EyeSlash weight="duotone" className="size-4 text-stone-500" />
+                <EyeSlash weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
               ) : (
-                <Eye weight="duotone" className="size-4 text-stone-500" />
+                <Eye weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
               )}
             </button>
           </div>
@@ -131,48 +133,48 @@ export default function ApiKeySettings({
           <div className="flex flex-wrap gap-2">
             <button
               onClick={handleCopy}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-amber-50 text-amber-700 border border-amber-200 hover:bg-teal-100 transition-colors dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800 dark:hover:bg-teal-900/40"
             >
               {copied ? (
                 <Check className="size-4" />
               ) : (
                 <Copy className="size-4" />
               )}
-              {copied ? "Đã sao chép!" : "Sao chép key"}
+              {copied ? t("copied") : t("copy")}
             </button>
 
             <button
               onClick={handleRegenerate}
               disabled={regenerating}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors disabled:opacity-50 dark:text-stone-300 dark:hover:bg-stone-700"
             >
               <ArrowClockwise
                 className={`size-4 ${regenerating ? "animate-spin" : ""}`}
               />
-              Tạo API key mới
+              {t("newKey")}
             </button>
 
             <a
               href="/api/v1/docs"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-stone-50 dark:bg-stone-900 text-stone-600 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 transition-colors dark:text-stone-300 dark:hover:bg-stone-700"
             >
               <ArrowSquareOut weight="duotone" className="size-4" />
-              Xem tài liệu API
+              {t("docs")}
             </a>
           </div>
 
           <div className="text-xs text-stone-400 space-y-1">
             <p>
-              Sử dụng header:{" "}
-              <code className="bg-stone-100 px-1 py-0.5 rounded font-mono">
+              {t("useHeader")}{" "}
+              <code className="bg-stone-100 px-1 py-0.5 rounded font-mono dark:bg-stone-700">
                 Authorization: Bearer {revealed ? apiKey : "<api-key>"}
               </code>
             </p>
             <p>
               Base URL:{" "}
-              <code className="bg-stone-100 px-1 py-0.5 rounded font-mono">
+              <code className="bg-stone-100 px-1 py-0.5 rounded font-mono dark:bg-stone-700">
                 /api/v1
               </code>
             </p>
@@ -182,13 +184,13 @@ export default function ApiKeySettings({
 
       {enabled && !apiKey && (
         <p className="text-sm text-stone-400 italic">
-          Đang tạo API key...
+          {t("creating")}
         </p>
       )}
 
       {!enabled && (
         <p className="text-sm text-stone-400 italic">
-          Bật API để tạo và quản lý API key.
+          {t("enableHint")}
         </p>
       )}
     </div>

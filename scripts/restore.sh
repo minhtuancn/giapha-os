@@ -14,7 +14,7 @@ set -euo pipefail
 
 COMPOSE_DIR=""
 COMPOSE=()
-BUCKETS=(avatars photos documents gallery)
+BUCKETS=(avatars photos documents gallery grave-photos)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DB_ONLY=false
@@ -120,8 +120,8 @@ restore_minio() {
   if [[ "$BACKUP_TYPE" == minio ]]; then snapshot="$BACKUP_PATH"; else snapshot="$(latest_snapshot "$BACKUP_PATH/minio")"; fi
   [[ -n "$snapshot" && -f "$snapshot/MANIFEST.txt" ]] || fail 'No valid MinIO snapshot found'
   for bucket in "${BUCKETS[@]}"; do
-    # Backups made before 2.10.0 have no gallery.
-    [[ -d "$snapshot/$bucket" || "$bucket" == gallery ]] || fail "Snapshot is missing required bucket: $bucket"
+    # Backups made before 2.10.0 have no gallery or grave photos.
+    [[ -d "$snapshot/$bucket" || "$bucket" == gallery || "$bucket" == grave-photos ]] || fail "Snapshot is missing required bucket: $bucket"
   done
   [[ -n "$COMPOSE_DIR" ]] || require_storage_config
   if [[ "$DRY_RUN" == true ]]; then printf 'DRY RUN: restore MinIO snapshot %s\n' "$snapshot"; return; fi

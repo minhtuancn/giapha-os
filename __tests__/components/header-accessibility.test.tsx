@@ -44,7 +44,7 @@ describe("header accessibility", () => {
     expect(overflow).toContain('data-testid="dashboard-header-overflow"');
     expect(overflow).toContain("lg:hidden");
     expect(topNav).toContain("hidden min-w-0");
-    expect(topNav).toContain("lg:flex");
+    expect(topNav).toContain("md:flex");
     expect(topNav).not.toContain("sm:flex");
     expect(topNav).toContain("GlobalSearch");
     expect(topNav).toContain("AdvancedSearch");
@@ -76,7 +76,7 @@ describe("header accessibility", () => {
     expect(page).toContain("getUserFamilies(profile.id)");
     expect(page).toContain("resolveFamilyForUser(families, requestedFamily)");
     expect(page).toContain("familyContextRequiredTitle");
-    expect(page).toContain("parentId={validatedParentId}");
+    expect(page).toContain("parent={parentPerson ?? undefined}");
 
     for (const locale of ["en", "vi", "zh"]) {
       const messages = JSON.parse(

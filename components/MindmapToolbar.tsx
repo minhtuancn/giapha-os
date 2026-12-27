@@ -17,7 +17,7 @@ export default function MindmapToolbar({
       <div className="flex items-center bg-white/80 dark:bg-stone-800/80 backdrop-blur-md shadow-sm border border-stone-200/60 dark:border-stone-700/60 rounded-full overflow-hidden transition-opacity h-10">
         <button
           onClick={() => setExpandSignal({ type: "collapse", ts: Date.now() })}
-          className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium"
+          className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium dark:hover:bg-stone-700/50 dark:text-stone-300"
           title={t("toolbar.collapseAll")}
         >
           <ArrowsDownUp weight="duotone" className="size-4" />
@@ -25,7 +25,7 @@ export default function MindmapToolbar({
         </button>
         <button
           onClick={() => setExpandSignal({ type: "expand", ts: Date.now() })}
-          className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium border-r border-stone-200/50 dark:border-stone-700/50"
+          className="px-3 md:px-4 h-full flex items-center gap-1.5 hover:bg-stone-100/50 text-stone-600 transition-colors font-medium border-r border-stone-200/50 dark:border-stone-700/50 dark:hover:bg-stone-700/50 dark:text-stone-300"
           title={t("toolbar.expandAll")}
         >
           <ArrowsDownUp weight="duotone" className="size-4" />

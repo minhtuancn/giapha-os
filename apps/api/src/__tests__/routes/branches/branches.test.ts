@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { setupTestServer, cleanupDatabase, seedTestData, generateJWT, closeConnections } from '../../setup';
+import { setupTestServer, cleanupDatabase, seedTestData, generateJWT, closeConnections } from '../../setup.js';
 
 describe('Branches API', () => {
   let app: FastifyInstance;

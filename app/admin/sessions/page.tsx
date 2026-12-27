@@ -5,8 +5,9 @@
  * Fetches from GET /api/v1/admin/sessions, revokes via DELETE.
  */
 
+import { useLoad } from "@/hooks/useLoad";
 import { apiClient } from "@/utils/api/client";
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import {
   Monitor,
@@ -32,7 +33,7 @@ interface Session {
 }
 
 export default function AdminSessionsPage() {
-  const _t = useTranslations("admin");
+  const t = useTranslations("settings.sessions");
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,9 +59,7 @@ export default function AdminSessionsPage() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchSessions();
-  }, [fetchSessions]);
+  useLoad(fetchSessions);
 
   const handleRevoke = useCallback(async () => {
     if (!revokeTarget) return;
@@ -71,18 +70,18 @@ export default function AdminSessionsPage() {
         body: JSON.stringify({ sessionId: revokeTarget.id }),
       });
       if (response.error) {
-        setToast({ type: "error", message: "Không thể thu hồi phiên làm việc" });
+        setToast({ type: "error", message: t("revokeFailed") });
       } else {
-        setToast({ type: "success", message: "Đã thu hồi phiên làm việc" });
+        setToast({ type: "success", message: t("revoked") });
         setSessions((prev) => prev.filter((s) => s.id !== revokeTarget.id));
       }
     } catch {
-      setToast({ type: "error", message: "Lỗi khi thu hồi phiên làm việc" });
+      setToast({ type: "error", message: t("revokeError") });
     } finally {
       setRevoking(false);
       setRevokeTarget(null);
     }
-  }, [revokeTarget]);
+  }, [revokeTarget, t]);
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return "—";
@@ -101,7 +100,7 @@ export default function AdminSessionsPage() {
     if (lower.includes("mobile") || lower.includes("iphone") || lower.includes("android")) {
       return <DeviceMobile weight="duotone" className="size-5 text-teal-500" />;
     }
-    return <Monitor weight="duotone" className="size-5 text-stone-500" />;
+    return <Monitor weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />;
   };
 
   return (
@@ -110,10 +109,10 @@ export default function AdminSessionsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
-            Quản lý phiên đăng nhập
+            {t("adminTitle")}
           </h1>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-            Xem và thu hồi các phiên làm việc đang hoạt động
+            {t("adminDescription")}
           </p>
         </div>
         <button
@@ -121,7 +120,7 @@ export default function AdminSessionsPage() {
           disabled={loading}
           className="px-4 py-2 text-sm font-semibold rounded-xl bg-white dark:bg-stone-700 border border-stone-200 dark:border-stone-600 text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-600 transition-colors disabled:opacity-50"
         >
-          {loading ? "Đang tải..." : "Làm mới"}
+          {loading ? t("loading") : t("refresh")}
         </button>
       </div>
 
@@ -149,7 +148,7 @@ export default function AdminSessionsPage() {
         <div className="text-center py-12">
           <WifiX weight="duotone" className="size-12 text-stone-300 dark:text-stone-600 mx-auto mb-3" />
           <p className="text-stone-500 dark:text-stone-400 font-medium">
-            Không có phiên làm việc nào đang hoạt động
+            {t("adminEmpty")}
           </p>
         </div>
       )}
@@ -188,7 +187,7 @@ export default function AdminSessionsPage() {
               <button
                 onClick={() => setRevokeTarget(session)}
                 className="shrink-0 p-2.5 rounded-xl text-rose-500 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all"
-                title="Thu hồi phiên này"
+                title={t("revokeThis")}
               >
                 <Prohibit weight="duotone" className="size-5" />
               </button>
@@ -201,10 +200,10 @@ export default function AdminSessionsPage() {
         open={!!revokeTarget}
         onClose={() => setRevokeTarget(null)}
         onConfirm={handleRevoke}
-        title="Thu hồi phiên làm việc"
-        description={`Người dùng ${revokeTarget?.auth_users?.email || "không xác định"} sẽ bị đăng xuất khỏi thiết bị này.`}
-        confirmText="Thu hồi"
-        cancelText="Hủy"
+        title={t("revokeTitle")}
+        description={t("adminRevokeDescription", { email: revokeTarget?.auth_users?.email || "?" })}
+        confirmText={t("revoke")}
+        cancelText={t("cancel")}
         variant="danger"
         loading={revoking}
       />

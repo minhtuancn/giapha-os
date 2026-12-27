@@ -32,10 +32,10 @@ export default function TuoiHopPanel() {
             {CHI_OPTIONS.map(chi => <option key={chi} value={chi}>{t(`zodiac.${chi}`)}</option>)}
           </select>
         </div>
-        <button onClick={traCuu} className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm">{t('lookup')}</button>
+        <button onClick={traCuu} className="px-3 py-1.5 bg-teal-600 text-white rounded-lg text-sm">{t('lookup')}</button>
       </div>
       {result && (
-        <div className="bg-gray-50 rounded-lg p-3 text-sm space-y-1 dark:bg-stone-800">
+        <div className="bg-stone-50 rounded-lg p-3 text-sm space-y-1 dark:bg-stone-800">
           {result.quanHe?.map((r: any, i: number) => (
             <p key={i}><strong>{r.loai}:</strong> {r.moTa}</p>
           ))}

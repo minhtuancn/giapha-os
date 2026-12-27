@@ -1,4 +1,5 @@
 "use server"
+import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 // apps/web/app/families/community/actions.ts
 
@@ -12,7 +13,7 @@ export async function cloneFamily(
   templateSlug: string
 ): Promise<{ error?: string; slug?: string }> {
   const user = await getUser()
-  if (!user) return { error: 'Chưa đăng nhập' }
+  if (!user) return { error: await actionError("notLoggedIn") }
 
   const db = getDb()
 
@@ -25,7 +26,7 @@ export async function cloneFamily(
     .eq('status', 'active')
     .maybeSingle()
 
-  if (!template) return { error: 'Không tìm thấy gia phả mẫu' }
+  if (!template) return { error: await actionError("templateNotFound") }
 
   // Check family creation limit
   const { data: subscription } = await db
@@ -37,7 +38,7 @@ export async function cloneFamily(
   const limit = await getFamilyLimit(plan)
   const existing = await getUserFamilies(user.id)
   if (!checkFamilyLimit(existing.length, limit)) {
-    return { error: `Bạn đã đạt giới hạn ${limit} gia phả cho gói ${plan}` }
+    return { error: await actionError("familyLimit", { limit: limit ?? 0, plan }) }
   }
 
   // Generate unique slug (retry up to 3 times on collision)
@@ -48,7 +49,7 @@ export async function cloneFamily(
     if (!taken) { slugFree = true; break }
     finalSlug = generateCloneSlug(template.slug)
   }
-  if (!slugFree) return { error: 'Không thể tạo slug duy nhất, vui lòng thử lại' }
+  if (!slugFree) return { error: await actionError("slugFailed") }
 
   // Create clone
   const { data: family, error: familyError } = await db
@@ -67,7 +68,7 @@ export async function cloneFamily(
     .single()
 
   if (familyError || !family) {
-    return { error: familyError ?? 'Lỗi tạo gia phả' }
+    return { error: familyError ?? (await actionError("createFamilyFailed")) }
   }
 
   // Add creator as owner (service role bypasses RLS)
@@ -79,7 +80,7 @@ export async function cloneFamily(
 
   if (memberError) {
     await db.from('families').delete().eq('id', family.id).execute()
-    return { error: 'Lỗi thiết lập quyền sở hữu' }
+    return { error: await actionError("ownershipFailed") }
   }
 
   revalidatePath('/families')

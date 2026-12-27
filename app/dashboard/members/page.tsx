@@ -136,7 +136,7 @@ export default function FamilyTreePage() {
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-          <p className="text-sm text-stone-500 mt-3">{t("familyTree.loading")}</p>
+          <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">{t("familyTree.loading")}</p>
         </div>
       </div>
     );
@@ -145,11 +145,11 @@ export default function FamilyTreePage() {
   if (error) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
+          <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+            className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
           >
             {t("tryAgain")}
           </button>
@@ -177,6 +177,7 @@ export default function FamilyTreePage() {
 
   return (
     <DashboardProvider initialRootId={finalRootId}>
+      <h1 className="px-4 pt-3 text-xl font-serif font-bold text-stone-800 no-export print:hidden dark:text-stone-100">{t("familyTree.pageTitle")}</h1>
       <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 px-4 py-2 no-export">
         <ViewToggle />
         <div className="flex items-center gap-2 flex-wrap justify-center">
@@ -184,7 +185,7 @@ export default function FamilyTreePage() {
             <button
               onClick={handleFindDuplicates}
               disabled={dupLoading}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-amber-200 text-amber-700 hover:bg-teal-50 disabled:opacity-50 transition-colors dark:border-amber-800 dark:text-amber-300 dark:hover:bg-teal-900/30"
             >
               <ShieldWarning weight="duotone" className="size-4" />
               {dupLoading ? t("familyTree.scanningDuplicates") : t("familyTree.findDuplicates")}

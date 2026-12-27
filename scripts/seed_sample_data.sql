@@ -199,8 +199,8 @@ BEGIN
   -- 7. GRAVE RECORD — mộ cụ kỵ
   -- ============================================================
   INSERT INTO grave_records (id, person_id, grave_type, cemetery_address, gps_lat, gps_lng, grave_status, epitaph) VALUES
-    (v_grave_id, p1_1, 'traditional', 'Nghĩa trang làng, xã ABC, huyện XXX, Bắc Ninh',
-     21.0612, 106.0421, 'good', 'Mộ cụ kỵ Nguyễn Cụ Kỵ - xây năm 1976, tường đá hoa cương')
+    (v_grave_id, p1_1, 'Đá hoa cương', 'Nghĩa trang làng, xã ABC, huyện XXX, Bắc Ninh',
+     21.0612, 106.0421, 'has_grave', 'Mộ cụ kỵ Nguyễn Cụ Kỵ - xây năm 1976, tường đá hoa cương')
   ON CONFLICT (id) DO NOTHING;
 
   -- ============================================================

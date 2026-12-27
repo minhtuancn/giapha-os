@@ -28,12 +28,12 @@ export default function CloneFamilyButton({ slug }: { slug: string }) {
         type="button"
         onClick={handleClone}
         disabled={loading}
-        className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 rounded-lg transition-colors disabled:opacity-50"
+        className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-teal-100 dark:hover:bg-teal-900/40 rounded-lg transition-colors disabled:opacity-50"
       >
         {loading ? <CircleNotch size={12} className="animate-spin" aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
         {loading ? t('cloning') : t('clone')}
       </button>
-      {error && <p className="text-xs text-red-500 mt-1 max-w-[140px]">{error}</p>}
+      {error && <p className="text-xs text-rose-500 mt-1 max-w-[140px]">{error}</p>}
     </div>
   )
 }

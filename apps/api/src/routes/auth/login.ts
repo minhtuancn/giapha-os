@@ -1,8 +1,8 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { ApiError, ErrorCodes } from "../../errors";
-import { loginSchema } from "../../utils/validation";
-import { issueTokens, userResponse, verifyPassword } from "../../utils/local-auth";
-import { rateLimiters } from "../../middleware/rateLimit";
+import { ApiError, ErrorCodes } from "../../errors.js";
+import { loginSchema } from "../../utils/validation.js";
+import { issueTokens, userResponse, verifyPassword } from "../../utils/local-auth.js";
+import { rateLimiters } from "../../middleware/rateLimit.js";
 
 export async function login(request: FastifyRequest, reply: FastifyReply) {
   const input = loginSchema.parse(request.body);

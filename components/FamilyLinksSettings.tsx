@@ -52,6 +52,104 @@ interface Person {
 
 const CONNECTION_TYPES = ["marriage", "parent_child", "blood_relative"] as const;
 
+function PersonSelector({ containerRef, ...props }: {
+  persons: Person[];
+  search: string;
+  setSearch: (v: string) => void;
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  selected: Person | null;
+  onSelect: (id: string) => void;
+  placeholder: string;
+}) {
+  const t = useTranslations("dashboardWorkflow.familyLinks");
+  return (
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => props.setOpen(!props.open)}
+        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-teal-400 transition-all outline-none"
+      >
+        <MagnifyingGlass weight="duotone" className="size-4 text-stone-400 shrink-0" />
+        <span className="min-w-0 flex-1 truncate">
+          {props.selected?.full_name ?? props.placeholder}
+        </span>
+        <span className="text-xs text-stone-400">
+          {props.open ? "▲" : "▼"}
+        </span>
+      </button>
+
+      {props.open && (
+        <div className="absolute z-20 mt-1 w-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl shadow-lg max-h-60 overflow-hidden flex flex-col">
+          <div className="p-2 border-b border-stone-100 dark:border-stone-700">
+            <div className="relative">
+              <MagnifyingGlass
+                weight="duotone"
+                className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400"
+              />
+              <input
+                autoFocus
+                value={props.search}
+                onChange={(e) => props.setSearch(e.target.value)}
+                placeholder={props.placeholder}
+                className="w-full pl-9 pr-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-700 border border-stone-200 dark:border-stone-600 text-sm outline-none focus:ring-2 focus:ring-teal-500/20"
+              />
+              {props.search && (
+                <button
+                  type="button"
+                  onClick={() => props.setSearch("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="overflow-y-auto flex-1">
+            {props.persons.length === 0 ? (
+              <p className="px-3 py-6 text-center text-sm text-stone-400">
+                {t("noLinks")}
+              </p>
+            ) : (
+              props.persons.map((p) => {
+                const isActive = props.selected?.id === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      props.onSelect(p.id);
+                      props.setOpen(false);
+                      props.setSearch("");
+                    }}
+                    className={`w-full text-left px-3 py-2.5 text-sm flex items-center gap-2 transition-colors ${
+                      isActive
+                        ? "bg-amber-50 text-amber-700 font-medium dark:bg-amber-900/30 dark:text-amber-300"
+                        : "text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700"
+                    }`}
+                  >
+                    <span className="min-w-0 truncate flex-1">{p.full_name}</span>
+                    {p.birth_year && (
+                      <span className="text-xs text-stone-400 shrink-0">
+                        ({p.birth_year})
+                      </span>
+                    )}
+                    {isActive && (
+                      <CheckCircle weight="fill" className="size-4 text-amber-500 shrink-0" />
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------- component ---------- */
 export default function FamilyLinksSettings() {
   const t = useTranslations("dashboardWorkflow.familyLinks");
@@ -204,11 +302,11 @@ export default function FamilyLinksSettings() {
   const statusColor = (status: string) => {
     switch (status) {
       case "active":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200";
+        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800";
       case "pending":
-        return "bg-amber-50 text-amber-700 border-amber-200";
+        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800";
       default:
-        return "bg-stone-100 text-stone-400 border-stone-200";
+        return "bg-stone-100 text-stone-400 border-stone-200 dark:bg-stone-700 dark:border-stone-700";
     }
   };
 
@@ -305,111 +403,13 @@ export default function FamilyLinksSettings() {
     }
   }
 
-  /* ---- person-selector builder ---- */
-  function PersonSelector(props: {
-    persons: Person[];
-    search: string;
-    setSearch: (v: string) => void;
-    open: boolean;
-    setOpen: (v: boolean) => void;
-    ref_: React.RefObject<HTMLDivElement | null>;
-    selected: Person | null;
-    onSelect: (id: string) => void;
-    placeholder: string;
-  }) {
-    return (
-      <div className="relative" ref={props.ref_}>
-        <button
-          type="button"
-          onClick={() => props.setOpen(!props.open)}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-amber-400 transition-all outline-none"
-        >
-          <MagnifyingGlass weight="duotone" className="size-4 text-stone-400 shrink-0" />
-          <span className="min-w-0 flex-1 truncate">
-            {props.selected?.full_name ?? props.placeholder}
-          </span>
-          <span className="text-xs text-stone-400">
-            {props.open ? "▲" : "▼"}
-          </span>
-        </button>
-
-        {props.open && (
-          <div className="absolute z-20 mt-1 w-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl shadow-lg max-h-60 overflow-hidden flex flex-col">
-            <div className="p-2 border-b border-stone-100 dark:border-stone-700">
-              <div className="relative">
-                <MagnifyingGlass
-                  weight="duotone"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400"
-                />
-                <input
-                  autoFocus
-                  value={props.search}
-                  onChange={(e) => props.setSearch(e.target.value)}
-                  placeholder={props.placeholder}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-700 border border-stone-200 dark:border-stone-600 text-sm outline-none focus:ring-2 focus:ring-amber-500/20"
-                />
-                {props.search && (
-                  <button
-                    type="button"
-                    onClick={() => props.setSearch("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400"
-                  >
-                    <X className="size-4" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="overflow-y-auto flex-1">
-              {props.persons.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-stone-400">
-                  {t("noLinks")}
-                </p>
-              ) : (
-                props.persons.map((p) => {
-                  const isActive = props.selected?.id === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        props.onSelect(p.id);
-                        props.setOpen(false);
-                        props.setSearch("");
-                      }}
-                      className={`w-full text-left px-3 py-2.5 text-sm flex items-center gap-2 transition-colors ${
-                        isActive
-                          ? "bg-amber-50 text-amber-700 font-medium"
-                          : "text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-700"
-                      }`}
-                    >
-                      <span className="min-w-0 truncate flex-1">{p.full_name}</span>
-                      {p.birth_year && (
-                        <span className="text-xs text-stone-400 shrink-0">
-                          ({p.birth_year})
-                        </span>
-                      )}
-                      {isActive && (
-                        <CheckCircle weight="fill" className="size-4 text-amber-500 shrink-0" />
-                      )}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
   /* ---- render ---- */
   return (
     <div className="space-y-6">
       {/* ---------- heading + action buttons ---------- */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-indigo-100 rounded-xl text-indigo-700">
+          <div className="p-2 bg-teal-100 rounded-xl text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
             <ArrowsIn weight="duotone" className="size-5" />
           </div>
           <div>
@@ -429,7 +429,7 @@ export default function FamilyLinksSettings() {
               setShowAccept(true);
               setShowCreate(false);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-700"
           >
             <Plus weight="duotone" className="size-4" />
             {t("acceptInvite")}
@@ -440,7 +440,7 @@ export default function FamilyLinksSettings() {
               setShowCreate(true);
               setShowAccept(false);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors"
           >
             <LinkIcon weight="duotone" className="size-4" />
             {t("createInvite")}
@@ -457,7 +457,7 @@ export default function FamilyLinksSettings() {
 
           {/* person selector */}
           <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">
+            <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
               {t("selectPerson")}
             </label>
             <PersonSelector
@@ -466,7 +466,7 @@ export default function FamilyLinksSettings() {
               setSearch={setPersonSearch}
               open={personOpen}
               setOpen={setPersonOpen}
-              ref_={personRef}
+              containerRef={personRef}
               selected={selectedPerson}
               onSelect={setCreateSourcePerson}
               placeholder={t("selectPerson")}
@@ -475,7 +475,7 @@ export default function FamilyLinksSettings() {
 
           {/* connection type */}
           <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">
+            <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
               {t("selectConnectionType")}
             </label>
             <select
@@ -485,7 +485,7 @@ export default function FamilyLinksSettings() {
                   e.target.value as "marriage" | "parent_child" | "blood_relative",
                 )
               }
-              className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-amber-500/20"
+              className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-stone-900 dark:text-stone-100 outline-none focus:ring-2 focus:ring-teal-500/20"
             >
               {CONNECTION_TYPES.map((ct) => (
                 <option key={ct} value={ct}>
@@ -501,7 +501,7 @@ export default function FamilyLinksSettings() {
               type="button"
               onClick={handleCreateInvite}
               disabled={creating || !createSourcePerson}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-medium hover:bg-amber-600 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 disabled:opacity-50 transition-colors"
             >
               {creating ? (
                 <CircleNotch className="size-4 animate-spin" />
@@ -517,7 +517,7 @@ export default function FamilyLinksSettings() {
                 setCreatedCode(null);
                 setCreateError(null);
               }}
-              className="px-3 py-2 text-sm text-stone-500 hover:text-stone-700"
+              className="px-3 py-2 text-sm text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
             >
               <X className="size-4" />
             </button>
@@ -525,13 +525,13 @@ export default function FamilyLinksSettings() {
 
           {/* created feedback */}
           {createdCode && (
-            <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-sm space-y-2">
-              <p className="text-teal-700 font-medium flex items-center gap-1.5">
+            <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-sm space-y-2 dark:bg-teal-900/30 dark:border-teal-800">
+              <p className="text-teal-700 font-medium flex items-center gap-1.5 dark:text-teal-300">
                 <CheckCircle weight="fill" className="size-4" />
                 {t("inviteCreated")}
               </p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 px-2 py-1 rounded bg-white border border-teal-200 text-teal-800 text-xs font-mono select-all">
+                <code className="flex-1 px-2 py-1 rounded bg-white border border-teal-200 text-teal-800 text-xs font-mono select-all dark:bg-stone-800 dark:border-teal-800 dark:text-teal-300">
                   {createdCode}
                 </code>
                 <button
@@ -556,7 +556,7 @@ export default function FamilyLinksSettings() {
           )}
 
           {createError && (
-            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg">
+            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
               {t("createError")}: {createError}
             </p>
           )}
@@ -571,19 +571,19 @@ export default function FamilyLinksSettings() {
           </h3>
 
           <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">
+            <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
               {t("enterCode")}
             </label>
             <input
               value={acceptCode}
               onChange={(e) => setAcceptCode(e.target.value.toUpperCase())}
               placeholder="LINK-XXXX-XXXX"
-              className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-stone-900 dark:text-stone-100 font-mono outline-none focus:ring-2 focus:ring-amber-500/20"
+              className="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-stone-900 dark:text-stone-100 font-mono outline-none focus:ring-2 focus:ring-teal-500/20"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-500 mb-1">
+            <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
               {t("selectPerson")}
             </label>
             <PersonSelector
@@ -592,7 +592,7 @@ export default function FamilyLinksSettings() {
               setSearch={setAcceptPersonSearch}
               open={acceptPersonOpen}
               setOpen={setAcceptPersonOpen}
-              ref_={acceptPersonRef}
+              containerRef={acceptPersonRef}
               selected={acceptSelected}
               onSelect={setAcceptPerson}
               placeholder={t("selectPerson")}
@@ -620,21 +620,21 @@ export default function FamilyLinksSettings() {
                 setAcceptError(null);
                 setAcceptSuccess(false);
               }}
-              className="px-3 py-2 text-sm text-stone-500 hover:text-stone-700"
+              className="px-3 py-2 text-sm text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
             >
               <X className="size-4" />
             </button>
           </div>
 
           {acceptSuccess && (
-            <p className="text-xs text-emerald-600 flex items-center gap-1">
+            <p className="text-xs text-emerald-600 flex items-center gap-1 dark:text-emerald-400">
               <CheckCircle weight="fill" className="size-3" />
               {t("copied")}
             </p>
           )}
 
           {acceptError && (
-            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg">
+            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-2 rounded-lg dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
               {t("acceptInvite")}: {acceptError}
             </p>
           )}
@@ -733,7 +733,7 @@ function LinkGroup({
 }) {
   return (
     <div>
-      <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">
+      <h4 className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2 dark:text-stone-400">
         {title} ({links.length})
       </h4>
       <div className="space-y-2">
@@ -777,7 +777,7 @@ function LinkGroup({
                   <button
                     type="button"
                     onClick={() => onCopy(link.invite_code)}
-                    className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors"
+                    className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30"
                     title={t("copyCode")}
                   >
                     {copied ? (
@@ -793,7 +793,7 @@ function LinkGroup({
                   type="button"
                   onClick={() => onDelete(link.id)}
                   disabled={deletingId === link.id}
-                  className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50"
+                  className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50 dark:hover:text-rose-400 dark:hover:bg-rose-900/30"
                   title={t("deleteLink")}
                 >
                   {deletingId === link.id ? (

@@ -30,7 +30,9 @@ export default function LaBanSVG() {
 
   const polarToCartesian = (angle: number, radius: number) => {
     const rad = ((angle - 90) * Math.PI) / 180
-    return { x: CX + radius * Math.cos(rad), y: CY + radius * Math.sin(rad) }
+    // Rounded: server and browser differ in the last digits.
+    const round = (value: number) => Math.round(value * 100) / 100
+    return { x: round(CX + radius * Math.cos(rad)), y: round(CY + radius * Math.sin(rad)) }
   }
 
   return (
@@ -51,7 +53,8 @@ export default function LaBanSVG() {
 
         {/* 24 Sơn labels (middle ring) */}
         {sonList.map((s, i) => {
-          const midAngle = (s.start + s.end) / 2
+          // Each spans 15 degrees; the first crosses north, so its ends cannot be averaged.
+          const midAngle = (s.start + 7.5) % 360
           const pos = polarToCartesian(midAngle, (OUTER_R + MID_R) / 2)
           const isActive = son.son === s.ten
           return (
@@ -72,10 +75,10 @@ export default function LaBanSVG() {
           )
         })}
 
-        {/* Main directions (outer ring) */}
+        {/* Main directions, in the ring inside the 24 mountains */}
         {DIRECTIONS.map(({ key, value }, i) => {
           const angle = i * 45
-          const pos = polarToCartesian(angle, OUTER_R - 15)
+          const pos = polarToCartesian(angle, (INNER_R + MID_R) / 2)
           return (
             <text
               key={key}
@@ -114,9 +117,9 @@ export default function LaBanSVG() {
         {/* Compass needle (rotating) */}
         <g transform={`rotate(${degree}, ${CX}, ${CY})`}>
           {/* North needle (red) */}
-          <polygon points={`${CX - 5},${CY - OUTER_R + 20} ${CX + 5},${CY - OUTER_R + 20} ${CX},${CY - 20}`} fill="#C62828" />
+          <polygon points={`${CX - 5},${CY - INNER_R + 5} ${CX + 5},${CY - INNER_R + 5} ${CX},${CY - 20}`} fill="#C62828" />
           {/* South needle (gray) */}
-          <polygon points={`${CX - 5},${CY + OUTER_R - 20} ${CX + 5},${CY + OUTER_R - 20} ${CX},${CY + 20}`} fill="#616161" />
+          <polygon points={`${CX - 5},${CY + INNER_R - 5} ${CX + 5},${CY + INNER_R - 5} ${CX},${CY + 20}`} fill="#616161" />
           {/* Center dot */}
           <circle cx={CX} cy={CY} r={5} fill="#8B4513" />
         </g>

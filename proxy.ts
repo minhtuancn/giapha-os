@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { resolveRequestUser, verifyLocalToken } from "@/lib/auth/request-user";
 import type { UserRole } from "@/types";
+import { checkRateLimit, getClientIp } from "@/utils/api/rateLimit";
 
 export { verifyLocalToken };
 
@@ -60,8 +61,30 @@ export function roleRedirect(
   return null;
 }
 
+/** API reads per minute and address. A dashboard page makes about ten. */
+const READS_PER_MINUTE = Number(process.env.API_READS_PER_MINUTE) || 600;
+
+/** Writes have their own, stricter limits in the routes that need one. */
+function readLimit(request: NextRequest): NextResponse | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const { allowed, resetAt } = checkRateLimit(`read:${getClientIp(request)}`, {
+    maxTokens: READS_PER_MINUTE,
+    refillRate: 0,
+    windowMs: 60_000,
+  });
+  if (allowed) return null;
+  return NextResponse.json(
+    { error: "Too many requests", code: "RATE_LIMITED" },
+    { status: 429, headers: { "Retry-After": String(Math.ceil((resetAt - Date.now()) / 1000)) } },
+  );
+}
+
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  if (matchesRoute(pathname, ["/api"]) && !matchesRoute(pathname, ["/api/health"])) {
+    return readLimit(request) ?? NextResponse.next();
+  }
 
   if (
     pathname === "/" ||
@@ -91,6 +114,12 @@ export const config = {
     "/dashboard/:path*",
     "/admin",
     "/admin/:path*",
+    {
+      // Next.js keeps a copy of the body for the proxy and cuts it at 10 MB, so
+      // uploads of 1 MB and more stay out. They are writes, which it ignores.
+      source: "/api/:path*",
+      missing: [{ type: "header", key: "content-length", value: "[1-9][0-9]{6,}" }],
+    },
     "/((?!api|_next|static|public|login|setup|offline|missing-db-config|join|memorial).*)",
   ],
 };

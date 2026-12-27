@@ -16,21 +16,18 @@ interface AIChatModalProps {
   contextName?: string;
 }
 
-export default function AIChatModal({ open, onClose, contextName }: AIChatModalProps) {
+/** Every opening starts a new conversation. */
+export default function AIChatModal({ open, ...props }: AIChatModalProps) {
+  return open ? <AIChat {...props} /> : null;
+}
+
+function AIChat({ onClose, contextName }: Omit<AIChatModalProps, "open">) {
   const t = useTranslations("dashboardWorkflow");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (open) {
-      setMessages([]);
-      setError(null);
-      setInput("");
-    }
-  }, [open]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -62,8 +59,6 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
     }
   }, [input, loading, messages, t]);
 
-  if (!open) return null;
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={onClose}>
       <div
@@ -73,7 +68,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100 dark:border-stone-700">
           <div className="flex items-center gap-2">
-            <Robot weight="duotone" className="size-5 text-violet-600" />
+            <Robot weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
             <span className="font-semibold text-stone-800 dark:text-stone-100">
               {t("assistantTitle")}
             </span>
@@ -83,7 +78,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
           </div>
           <button
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-600 transition-colors"
+            className="text-stone-400 hover:text-stone-600 transition-colors dark:hover:text-stone-300"
             aria-label={t("closeDialog")}
           >
             <X className="size-5" />
@@ -105,7 +100,7 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
               <div
                 className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm ${
                   m.role === "user"
-                    ? "bg-violet-600 text-white rounded-br-sm"
+                    ? "bg-teal-600 text-white rounded-br-sm"
                     : "bg-stone-100 dark:bg-stone-700 text-stone-800 dark:text-stone-100 rounded-bl-sm"
                 }`}
               >
@@ -116,12 +111,12 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
           {loading && (
             <div className="flex justify-start">
               <div className="bg-stone-100 dark:bg-stone-700 rounded-2xl rounded-bl-sm px-3 py-2">
-                <CircleNotch className="size-4 animate-spin text-stone-500" />
+                <CircleNotch className="size-4 animate-spin text-stone-500 dark:text-stone-400" />
               </div>
             </div>
           )}
           {error && (
-            <p className="text-xs text-red-500 text-center">{error}</p>
+            <p className="text-xs text-rose-500 text-center">{error}</p>
           )}
         </div>
 
@@ -133,12 +128,12 @@ export default function AIChatModal({ open, onClose, contextName }: AIChatModalP
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
               placeholder={t("askQuestion")}
-              className="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none"
+              className="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none"
             />
             <button
               onClick={handleSend}
               disabled={loading || !input.trim()}
-              className="p-2 rounded-xl bg-violet-600 text-white hover:bg-violet-700 transition-colors disabled:opacity-50"
+              className="p-2 rounded-xl bg-teal-600 text-white hover:bg-teal-700 transition-colors disabled:opacity-50"
               aria-label={t("sendMessage")}
             >
               <PaperPlane weight="duotone" className="size-4" />

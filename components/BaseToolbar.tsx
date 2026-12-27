@@ -22,6 +22,7 @@ export interface BaseToolbarProps {
   genTo?: number | null;
   setGenTo?: (val: number | null) => void;
   canEdit?: boolean;
+  canExport?: boolean;
   children?: React.ReactNode;
 }
 
@@ -38,6 +39,7 @@ export default function BaseToolbar({
   setGenFrom,
   genTo,
   setGenTo,
+  canExport = true,
   children,
 }: BaseToolbarProps) {
   const t = useTranslations("tree");
@@ -114,7 +116,7 @@ export default function BaseToolbar({
                 setGenTo(null);
               }}
               aria-label={t("toolbar.resetGen")}
-              className="flex items-center justify-center size-5 rounded-full text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors"
+              className="flex items-center justify-center size-5 rounded-full text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30"
             >
               <X className="size-3.5" />
             </button>
@@ -131,7 +133,7 @@ export default function BaseToolbar({
           onClick={() => setShowFilters(!showFilters)}
           className={`flex items-center gap-2 px-4 h-10 rounded-full font-semibold text-sm shadow-sm border transition-all duration-300 ${
             showFilters
-              ? "bg-teal-100/90 text-teal-800 border-teal-200"
+              ? "bg-teal-100/90 text-teal-800 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800"
               : "bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 border-stone-200/60 dark:border-stone-700 hover:bg-white dark:hover:bg-stone-700 hover:text-stone-900 dark:hover:text-stone-100 hover:shadow-md backdrop-blur-md"
           }`}
         >
@@ -151,57 +153,57 @@ export default function BaseToolbar({
               <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
                 {t("toolbar.displayOptions")}
               </div>
-              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
+              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
                 <input
                   type="checkbox"
                   checked={!showAvatar}
                   onChange={(e) => setShowAvatar(!e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4 dark:text-teal-400"
                 />
                 {t("toolbar.minimal")}
               </label>
-              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
+              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
                 <input
                   type="checkbox"
                   checked={verticalName}
                   onChange={(e) => setVerticalName(e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4 dark:text-teal-400"
                 />
                 {t("toolbar.verticalName")}
               </label>
 
-              <div className="h-px w-full bg-stone-100 my-1 font-bold text-stone-400 uppercase tracking-wider flex items-center gap-2"></div>
+              <div className="h-px w-full bg-stone-100 my-1 font-bold text-stone-400 uppercase tracking-wider flex items-center gap-2 dark:bg-stone-700"></div>
               <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
                 {t("toolbar.dataFilters")}
               </div>
-              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
+              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
                 <input
                   type="checkbox"
                   checked={hideRes}
                   onChange={(e) => setHideRes(e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4 dark:text-teal-400"
                 />
                 {t("toolbar.hideInLawMale")}
               </label>
-              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
+              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
                 <input
                   type="checkbox"
                   checked={hideDau}
                   onChange={(e) => setHideDau(e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4 dark:text-teal-400"
                 />
                 {t("toolbar.hideInLawFemale")}
               </label>
-              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
+              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
                 <input
                   type="checkbox"
                   checked={hideMales}
                   onChange={(e) => setHideMales(e.target.checked)}
-                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4 dark:text-teal-400"
                 />
                 {t("toolbar.hideMale")}
               </label>
-              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none">
+              <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
                 <input
                   type="checkbox"
                   checked={hideFemales}
@@ -216,7 +218,7 @@ export default function BaseToolbar({
                       setHideRes(false);
                     }
                   }}
-                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4"
+                  className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer size-4 dark:text-teal-400"
                 />
                 {t("toolbar.hideFemale")}
               </label>
@@ -230,8 +232,8 @@ export default function BaseToolbar({
         </AnimatePresence>
       </div>
 
-      {/* Export Button — available to all authenticated users (read-only action) */}
-      <ExportButton />
+      {/* Export Button — needs an account, but no edit rights */}
+      {canExport && <ExportButton />}
     </div>,
     portalNode,
   );

@@ -1,14 +1,15 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {Check, Layout, ArrowSquareOut} from "@phosphor-icons/react"
 import { updateThemeTemplate } from "./actions";
 
 const TEMPLATES = [
-  { id: "classic", name: "Cổ điển", description: "Giao diện gia phả truyền thống với màu nâu ấm." },
-  { id: "modern", name: "Hiện đại", description: "Thiết kế tối giản, tập trung vào dữ liệu." },
-  { id: "zen", name: "Thiền (Zen)", description: "Phong cách tĩnh lặng, nhẹ nhàng với tông xanh lá." },
-  { id: "lotus", name: "Hoa Sen", description: "Giao diện mang đậm bản sắc văn hoá Việt Nam." }
+  { id: "classic" },
+  { id: "modern" },
+  { id: "zen" },
+  { id: "lotus" }
 ];
 
 interface ThemeTemplateSettingsProps {
@@ -18,6 +19,7 @@ interface ThemeTemplateSettingsProps {
 }
 
 export default function ThemeTemplateSettings({ initialTheme, slug, isListedPublic: _isListedPublic }: ThemeTemplateSettingsProps) {
+  const t = useTranslations("settings.publicThemes");
   const [theme, setTheme] = useState(initialTheme || "classic");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export default function ThemeTemplateSettings({ initialTheme, slug, isListedPubl
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Đã xảy ra lỗi khi lưu giao diện.");
+      setError(e instanceof Error ? e.message : t("saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -52,10 +54,10 @@ export default function ThemeTemplateSettings({ initialTheme, slug, isListedPubl
           </div>
           <div>
             <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-              Marketplace Giao Diện (Theme)
+              {t("title")}
             </h2>
             <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-              Chọn giao diện cho trang Gia Phả Công Khai của dòng họ bạn.
+              {t("description")}
             </p>
           </div>
         </div>
@@ -66,44 +68,44 @@ export default function ThemeTemplateSettings({ initialTheme, slug, isListedPubl
             rel="noreferrer"
             className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-xl transition-colors dark:text-purple-300 dark:bg-purple-900/20 dark:hover:bg-purple-900/40"
           >
-            Xem Public <ArrowSquareOut weight="duotone" className="size-4" />
+            {t("view")} <ArrowSquareOut weight="duotone" className="size-4" />
           </a>
         )}
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg bg-rose-50 p-3 text-sm text-rose-600 dark:bg-rose-900/20 dark:text-rose-400">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="rounded-lg bg-green-50 p-3 text-sm text-green-600 dark:bg-green-900/20 dark:text-green-400">
-          Đã lưu giao diện thành công!
+        <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">
+          {t("saved")}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {TEMPLATES.map((t) => (
+        {TEMPLATES.map((template) => (
           <button
-            key={t.id}
+            key={template.id}
             type="button"
             disabled={saving}
-            onClick={() => handleSelect(t.id)}
+            onClick={() => handleSelect(template.id)}
             className={`relative flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all ${
-              theme === t.id
+              theme === template.id
                 ? "border-amber-500 bg-amber-50 ring-1 ring-amber-500 dark:bg-amber-900/20"
-                : "border-stone-200 hover:border-amber-300 dark:border-stone-700 dark:hover:border-stone-600"
+                : "border-stone-200 hover:border-teal-300 dark:border-stone-700 dark:hover:border-stone-600"
             }`}
           >
             <div className="flex w-full items-center justify-between">
-              <span className={`font-medium ${theme === t.id ? "text-amber-900 dark:text-amber-100" : "text-stone-900 dark:text-stone-100"}`}>
-                {t.name}
+              <span className={`font-medium ${theme === template.id ? "text-amber-900 dark:text-amber-100" : "text-stone-900 dark:text-stone-100"}`}>
+                {t(`${template.id}.name`)}
               </span>
-              {theme === t.id && <Check className="size-5 text-amber-600 dark:text-amber-500" />}
+              {theme === template.id && <Check className="size-5 text-amber-600 dark:text-amber-500" />}
             </div>
             <p className="text-sm text-stone-500 dark:text-stone-400">
-              {t.description}
+              {t(`${template.id}.description`)}
             </p>
           </button>
         ))}

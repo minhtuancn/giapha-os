@@ -18,4 +18,4 @@ Cập nhật 2026-12-26 — phiên bản 2.10.0 (chưa triển khai).
 
 ## Hạ tầng
 
-Tài liệu cũ mô tả hai cách chạy khác nhau: PM2 trên `10.20.10.103:3200` và Coolify trên `10.20.10.100`. `CLAUDE.md` coi Coolify là bản chính. Cần xác nhận lại trên máy chủ trước khi triển khai, rồi tắt bản còn lại.
+Production chạy bằng Coolify trên `10.20.10.100` (quyết định ngày 2026-12-27). Tài liệu cũ còn mô tả bản PM2 trên `10.20.10.103:3200`: kiểm tra trên máy chủ xem nó còn chạy không, và chỉ tắt sau khi bản Coolify đã ổn định.

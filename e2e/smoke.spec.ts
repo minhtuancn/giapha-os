@@ -13,6 +13,20 @@ test.describe("Smoke Tests", () => {
     await expect(page.locator("input[type='email'], input[name='email']")).toBeVisible();
   });
 
+  test("home and about pages have a heading, and unknown pages answer 404", async ({ page }) => {
+    for (const path of ["/", "/about"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    }
+    expect((await page.goto("/about/khong-co"))?.status()).toBe(404);
+  });
+
+  test("the app can be installed", async ({ request }) => {
+    const manifest = await (await request.get("/manifest.webmanifest")).json();
+    expect(manifest).toMatchObject({ name: "Gia Tộc Số", display: "standalone" });
+    for (const { src } of manifest.icons) expect((await request.get(src)).status(), src).toBe(200);
+  });
+
   test("setup page loads", async ({ page }) => {
     await page.goto("/setup");
     await expect(page).toHaveTitle(/Gia/i);

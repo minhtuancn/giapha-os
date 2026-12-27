@@ -55,7 +55,16 @@ Từ 2.10.0, container không tự xóa cột hoặc bảng. Nếu `schema.prism
 
 ## 5. Phục hồi
 
-**Cả máy chủ** (ghi đè toàn bộ dữ liệu hiện tại):
+**Production trên Coolify** (ghi đè toàn bộ dữ liệu hiện tại). Chép `scripts/restore-coolify.sh` lên máy chủ, rồi:
+
+```bash
+./restore-coolify.sh <mã dịch vụ>                    # liệt kê các bản sao lưu
+./restore-coolify.sh <mã dịch vụ> 20261227_191700    # phục hồi một bản
+```
+
+Script hỏi xác nhận, dừng ứng dụng, sao lưu dữ liệu hiện tại, phục hồi cả database lẫn ảnh, rồi khởi động lại. Bản sao lưu hỏng hoặc database phục hồi lỗi thì dữ liệu hiện tại giữ nguyên. Muốn quay lại, phục hồi bản vừa được tạo.
+
+**Máy chủ dùng Docker Compose** với bản sao lưu từ `scripts/backup.sh` (ghi đè toàn bộ dữ liệu hiện tại):
 
 ```bash
 scripts/restore.sh --compose <thư mục compose> backups

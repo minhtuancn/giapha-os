@@ -22,6 +22,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Dựng lại dịch vụ trên Coolify ngày 2026-12-27, dữ liệu từ bản sao lưu 18/08
 - [x] Cập nhật lên bản mới ngày 2026-12-27 (vá lỗ hổng thanh toán, gói Pro, cài lên điện thoại), dữ liệu nguyên vẹn
 - [x] Sao lưu tự động hằng ngày, đã phục hồi thử
+- [x] Script phục hồi cho bản sao lưu trên Coolify, đã diễn tập với chính file compose production
 - [ ] Chép bản sao lưu sang máy khác
 - [ ] Đăng ký lại webhook Telegram
 - [x] Chọn một nơi chạy production: Coolify trên `10.20.10.100`

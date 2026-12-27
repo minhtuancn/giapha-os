@@ -23,5 +23,5 @@ Production chạy bản 2.10.0 từ 2026-12-27 trên Coolify `10.20.10.100`: d�
 - Cấu hình: `docker-compose.coolify.yml`. Coolify giữ bản riêng và tự sinh mọi mật khẩu.
 - Tên miền: Nginx Proxy Manager → Traefik, theo file `/data/coolify/proxy/dynamic/giapha.yaml`. File này ghi tên container, nên tạo lại dịch vụ thì phải sửa mã trong đó.
 - Dữ liệu: phục hồi từ bản sao lưu 2026-08-18 (57 thành viên, 3 tài khoản). Dịch vụ cũ cùng volume không còn, và chưa tìm thấy bản sao lưu nào mới hơn. Máy `10.20.10.103` cũng không còn.
-- Sao lưu: container `backup` chạy 19:17 UTC (02:17 giờ Việt Nam) mỗi ngày, giữ 30 bản gần nhất ở `/data/backups/giapha-os/daily`. Các bản này nằm cùng máy chủ, cần chép thêm sang máy khác.
+- Sao lưu: container `backup` chạy 19:17 UTC (02:17 giờ Việt Nam) mỗi ngày, giữ 30 bản gần nhất ở `/data/backups/giapha-os/daily`. Các bản này nằm cùng máy chủ, cần chép thêm sang máy khác. Lần chạy tự động đầu tiên, ngày 2026-12-27, đã thành công. Phục hồi bằng `scripts/restore-coolify.sh` (OPERATIONS mục 5).
 - Chưa có khóa Resend, Telegram, Zalo, Firebase. Khi có, đặt trong phần Environment Variables của dịch vụ trên Coolify.

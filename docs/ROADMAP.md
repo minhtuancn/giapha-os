@@ -16,12 +16,13 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Kiểm thử chạy ngay trên máy bằng `pnpm verify`, không dùng Woodpecker
 - [x] Dựng thử cả cụm Docker: cài mới, nâng cấp từ database cũ (dữ liệu mẫu), sao lưu và phục hồi
 - [x] Thay image MinIO đã bị gỡ khỏi Docker Hub
-- [ ] Lưu image MinIO cũ trên máy chủ, thử image mới với bản sao volume
-- [ ] Thử nâng cấp trên bản sao database production
-- [ ] Triển khai theo [OPERATIONS.md](OPERATIONS.md)
+- [x] Lưu image MinIO cũ, thử với bản sao volume: không còn áp dụng, vì volume và image cũ không còn trên máy chủ
+- [x] Thử nâng cấp trên bản sao database production ngày 18/08: đủ 57 thành viên, đăng nhập và các trang chính hoạt động
+- [ ] Xác nhận còn bản sao lưu nào mới hơn ngày 18/08 hay không
+- [ ] Dựng lại dịch vụ trên Coolify (dịch vụ cũ không còn, trang web trả lỗi 502), theo [OPERATIONS.md](OPERATIONS.md)
 - [ ] Đăng ký lại webhook Telegram
 - [x] Chọn một nơi chạy production: Coolify trên `10.20.10.100`
-- [ ] Tắt bản PM2 trên `10.20.10.103` (nếu còn chạy) sau khi bản Coolify đã ổn định
+- [x] Tắt bản PM2 trên `10.20.10.103`: máy này không còn trả lời và không có trong danh sách máy ảo
 
 **Hoàn thành khi:** health check xanh 7 ngày, không có lỗi 5xx mới, đã phục hồi thử thành công.
 

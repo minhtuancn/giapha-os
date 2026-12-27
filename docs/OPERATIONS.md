@@ -102,7 +102,7 @@ Test trình duyệt cần Chromium: chạy `npx playwright install chromium` m�
 
 MinIO đã gỡ `minio/minio` và `minio/mc` khỏi Docker Hub. `docker-compose.yml` nay dùng bản dựng lại của Chainguard, ghim theo digest.
 
-Máy chủ đang chạy vẫn còn image cũ trong bộ nhớ đệm. Lưu nó lại trước khi nâng cấp, vì không tải lại được:
+Nếu máy chủ của bạn vẫn còn image cũ trong bộ nhớ đệm, hãy lưu nó lại trước khi nâng cấp, vì không tải lại được:
 
 ```bash
 docker save minio/minio:latest | gzip > minio-image.tar.gz

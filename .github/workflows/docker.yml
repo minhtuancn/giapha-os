@@ -65,7 +65,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          platforms: linux/amd64,linux/arm64
+          # The image carries the x64 build of sharp, and emulating ARM takes over 30 minutes.
+          platforms: linux/amd64
           build-args: |
             NEXT_PUBLIC_SITE_URL=https://giapha.go7s.net
 

@@ -20,7 +20,8 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [ ] Thử nâng cấp trên bản sao database production
 - [ ] Triển khai theo [OPERATIONS.md](OPERATIONS.md)
 - [ ] Đăng ký lại webhook Telegram
-- [ ] Chọn một nơi chạy production. Tài liệu đang mô tả hai: PM2 trên `10.20.10.103` và Coolify trên `10.20.10.100`
+- [x] Chọn một nơi chạy production: Coolify trên `10.20.10.100`
+- [ ] Tắt bản PM2 trên `10.20.10.103` (nếu còn chạy) sau khi bản Coolify đã ổn định
 
 **Hoàn thành khi:** health check xanh 7 ngày, không có lỗi 5xx mới, đã phục hồi thử thành công.
 

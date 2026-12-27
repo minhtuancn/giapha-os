@@ -7,6 +7,15 @@ Các mục phát hành cũ có thể nhắc Supabase để phản ánh lịch s�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [Chưa phát hành]
+
+### Thêm
+- Nút **Viết nháp bằng AI** cho tiểu sử khi sửa thành viên, dùng khóa AI của dòng họ. Bản nháp chỉ được lưu khi người sửa bấm lưu; điện thoại, CCCD, địa chỉ, email không gửi cho AI.
+- Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
+
+### Sửa
+- Gợi ý quan hệ bằng AI không gọi được dịch vụ vì truyền đảo tên mô hình và địa chỉ API.
+
 ## [2.10.0] - 2026-12-27
 
 Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đọc [OPERATIONS.md](docs/OPERATIONS.md) trước khi nâng cấp.

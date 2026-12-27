@@ -119,8 +119,8 @@ Hãy giải thích mối quan hệ này bằng ngôn ngữ tự nhiên.`;
 
     const aiRes = await callAI(
       cfg.apiKey,
-      cfg.model,
       cfg.baseUrl,
+      cfg.model,
       [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },

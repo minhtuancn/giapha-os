@@ -1542,6 +1542,11 @@
     "memberForm": {
       "addingTo": "Adding to family tree: <b>{name}</b>",
       "addressPlaceholder": "Contact address...",
+      "biographyDraft": "Draft with AI",
+      "biographyDraftError": "Could not write the draft. Please try again.",
+      "biographyDraftHint": "Written from what is saved about this person. Read and correct it before saving.",
+      "biographyDraftNoAi": "This family has no AI set up. An administrator can add it under Settings → AI assistant.",
+      "biographyDrafting": "Writing…",
       "biographyPlaceholder": "Work history, achievements, and contributions...",
       "birthNamePlaceholder": "Full name on the birth certificate...",
       "civilTitlePlaceholder": "For example: official, minister, teacher...",
@@ -3068,6 +3073,7 @@
   "nav": {
     "about": "About",
     "administration": "Administration",
+    "aiAssistant": "AI assistant",
     "aiRelationship": "Kinship finder",
     "announcements": "Announcements",
     "astrology": "Horoscope",

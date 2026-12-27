@@ -6,6 +6,7 @@ import UpgradeProButton from "@/components/UpgradeProButton";
 import { logAudit } from "@/utils/auditLog";
 import PersonSearchField, { type FoundPerson } from "@/components/PersonSearchField";
 import RichNoteEditor from "@/components/RichNoteEditor";
+import BiographyDraftButton from "@/components/BiographyDraftButton";
 import { Gender, Person, PrivacyLevel, Religion } from "@/types";
 import { getClientStorage } from "@/lib/storage/client";
 import { apiClient } from "@/utils/api/client";
@@ -1206,6 +1207,12 @@ export default function MemberForm({
             <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {memberT("biography")}
             </label>
+            {isEditing && initialData?.id && (
+              <BiographyDraftButton
+                personId={initialData.id}
+                onDraft={(draft) => setCareerDescription((text) => (text.trim() ? `${text.trimEnd()}\n\n${draft}` : draft))}
+              />
+            )}
             <RichNoteEditor
               value={careerDescription}
               onChange={setCareerDescription}

@@ -152,6 +152,7 @@ export const NAV_SECTIONS: NavSection[] = [
         tabs: [
           { labelKey: "nav.preferences", href: "/dashboard/preferences" },
           { labelKey: "nav.familySettings", href: "/dashboard/settings", adminOnly: "family" },
+          { labelKey: "nav.aiAssistant", href: "/dashboard/settings/ai-chat", adminOnly: "family" },
         ],
       },
     ],

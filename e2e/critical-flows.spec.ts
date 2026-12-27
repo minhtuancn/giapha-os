@@ -47,6 +47,11 @@ test("an editor adds a child and links the parents in the same form", async ({ p
   await expect(page.getByRole("heading", { name }).first()).toBeVisible();
   await expect(page.getByText("Nguyễn Văn Cha").first()).toBeVisible();
   await expect(page.getByText("Nguyễn Bà Tư").first()).toBeVisible();
+
+  // The family has no AI yet: the draft button says where to set it up.
+  await page.goto(`${new URL(page.url()).pathname}/edit`);
+  await page.getByRole("button", { name: "Viết nháp bằng AI" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "chưa cấu hình AI" })).toBeVisible();
 });
 
 test("a new owner creates a family with a founder and invites relatives", async ({ page }) => {

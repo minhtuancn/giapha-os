@@ -1542,6 +1542,11 @@
     "memberForm": {
       "addingTo": "Đang thêm vào gia phả: <b>{name}</b>",
       "addressPlaceholder": "Địa chỉ liên hệ...",
+      "biographyDraft": "Viết nháp bằng AI",
+      "biographyDraftError": "Chưa viết được bản nháp. Vui lòng thử lại.",
+      "biographyDraftHint": "Viết từ thông tin đã lưu của người này. Hãy đọc và sửa trước khi lưu.",
+      "biographyDraftNoAi": "Dòng họ chưa cấu hình AI. Quản trị viên có thể thêm ở Cài đặt → Trợ lý AI.",
+      "biographyDrafting": "Đang viết…",
       "biographyPlaceholder": "Quá trình công tác, thành tích, đóng góp...",
       "birthNamePlaceholder": "Tên đầy đủ theo giấy khai sinh...",
       "civilTitlePlaceholder": "Ví dụ: Cán bộ, Bộ trưởng, Giáo viên...",
@@ -3068,6 +3073,7 @@
   "nav": {
     "about": "Giới thiệu",
     "administration": "Quản trị",
+    "aiAssistant": "Trợ lý AI",
     "aiRelationship": "Tìm quan hệ họ hàng",
     "announcements": "Thông báo",
     "astrology": "Tử vi",

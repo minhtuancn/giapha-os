@@ -1542,6 +1542,11 @@
     "memberForm": {
       "addingTo": "正在添加到家谱：<b>{name}</b>",
       "addressPlaceholder": "联系地址...",
+      "biographyDraft": "用 AI 起草",
+      "biographyDraftError": "未能生成草稿，请重试。",
+      "biographyDraftHint": "根据已保存的此人资料撰写。保存前请阅读并修改。",
+      "biographyDraftNoAi": "本家族尚未配置 AI。管理员可在设置 → AI 助手中添加。",
+      "biographyDrafting": "正在撰写…",
       "biographyPlaceholder": "工作经历、成就和贡献...",
       "birthNamePlaceholder": "出生证明上的完整姓名...",
       "civilTitlePlaceholder": "例如：官员、部长、教师...",
@@ -3068,6 +3073,7 @@
   "nav": {
     "about": "简介",
     "administration": "管理",
+    "aiAssistant": "AI 助手",
     "aiRelationship": "亲属关系查找",
     "announcements": "公告",
     "astrology": "紫微斗数",

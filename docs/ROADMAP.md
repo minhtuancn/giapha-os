@@ -81,4 +81,8 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 ## Sau đó
 
-Ứng dụng di động, thanh toán gói Pro, AI viết tiểu sử. Chỉ bắt đầu khi xong giai đoạn 3.
+Chỉ bắt đầu khi xong giai đoạn 3.
+
+- [x] AI viết nháp tiểu sử (còn thử với khóa AI thật)
+- [ ] Ứng dụng di động
+- [ ] Thanh toán gói Pro

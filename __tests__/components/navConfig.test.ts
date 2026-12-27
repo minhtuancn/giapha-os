@@ -19,6 +19,11 @@ describe("navigation", () => {
     expect(pages.filter((page) => !tabs.some(({ href }) => href === page))).toEqual([]);
   });
 
+  it("reaches the AI settings, family administrators only", () => {
+    const ai = tabs.find(({ href }) => href === "/dashboard/settings/ai-chat");
+    expect(ai?.adminOnly).toBe("family");
+  });
+
   it.each([
     ["/dashboard", "/dashboard"],
     ["/dashboard/members/123", "/dashboard/members"],

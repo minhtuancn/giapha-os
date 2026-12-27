@@ -6,6 +6,7 @@ import { apiClient } from "@/utils/api/client";
 import {GearSix} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { getUserPreferences } from "./actions";
+import InstallApp from "@/components/InstallApp";
 import LinkAccountPerson from "@/components/LinkAccountPerson";
 import UserPreferencesForm from "@/components/UserPreferencesForm";
 export default function PreferencesPage() {
@@ -115,6 +116,8 @@ export default function PreferencesPage() {
           <p className="text-sm text-stone-500 mt-0.5 dark:text-stone-400">{t("description")}</p>
         </div>
       </div>
+
+      <InstallApp />
 
       <UserPreferencesForm
         persons={persons}

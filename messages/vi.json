@@ -2586,6 +2586,13 @@
     "previous": "← Trước",
     "title": "Lịch sử chỉnh sửa"
   },
+  "installApp": {
+    "action": "Cài ứng dụng",
+    "description": "Mở gia phả bằng một chạm từ màn hình chính, không cần vào trình duyệt.",
+    "dismiss": "Ẩn",
+    "iosSteps": "Trong Safari, bấm nút Chia sẻ ở thanh dưới, rồi chọn “Thêm vào MH chính”.",
+    "title": "Đưa gia phả ra màn hình chính"
+  },
   "invitations": {
     "active": "Đang hoạt động",
     "allBranches": "Tất cả các chi",

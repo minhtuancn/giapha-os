@@ -2586,6 +2586,13 @@
     "previous": "← 上一页",
     "title": "编辑历史"
   },
+  "installApp": {
+    "action": "安装应用",
+    "description": "从主屏幕一键打开族谱，无需打开浏览器。",
+    "dismiss": "隐藏",
+    "iosSteps": "在 Safari 中点按底部的“分享”按钮，然后选择“添加到主屏幕”。",
+    "title": "将族谱添加到主屏幕"
+  },
   "invitations": {
     "active": "有效",
     "allBranches": "所有支系",

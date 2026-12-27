@@ -15,11 +15,13 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Thêm
 - Nút **Viết nháp bằng AI** cho tiểu sử khi sửa thành viên, dùng khóa AI của dòng họ. Bản nháp chỉ được lưu khi người sửa bấm lưu; điện thoại, CCCD, địa chỉ, email không gửi cho AI.
+- **Cài ứng dụng** lên màn hình chính điện thoại từ trang tổng quan hoặc Tùy chọn cá nhân, có lối tắt tới mộ phần, sự kiện, thành viên.
 - Trang **Gói dịch vụ**: gói đang dùng, ngày hết hạn, gia hạn, lịch sử thanh toán.
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
 - Thanh toán gói Pro: chữ ký và giờ gửi sang VNPay theo đúng chuẩn; mỗi thanh toán chỉ tính một lần và phải đúng số tiền; gói hết hạn sau một năm; gia hạn sớm được cộng dồn.
+- Mất mạng thì hiện trang báo ngoại tuyến đầy đủ giao diện; trình duyệt không còn lưu trang riêng của dòng họ.
 - Gợi ý quan hệ bằng AI không gọi được dịch vụ vì truyền đảo tên mô hình và địa chỉ API.
 
 ## [2.10.0] - 2026-12-27

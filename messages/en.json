@@ -2586,6 +2586,13 @@
     "previous": "← Previous",
     "title": "Edit history"
   },
+  "installApp": {
+    "action": "Install the app",
+    "description": "Open your family tree with one tap from the home screen, without the browser.",
+    "dismiss": "Hide",
+    "iosSteps": "In Safari, tap the Share button in the bottom bar, then choose “Add to Home Screen”.",
+    "title": "Put the family tree on your home screen"
+  },
   "invitations": {
     "active": "Active",
     "allBranches": "All branches",

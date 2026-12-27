@@ -27,6 +27,31 @@ test.describe("Smoke Tests", () => {
     for (const { src } of manifest.icons) expect((await request.get(src)).status(), src).toBe(200);
   });
 
+  test("without a connection the app says so, and keeps no private page", async ({ page, context }) => {
+    await page.goto("/about");
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", resolve));
+      }
+    });
+    const stored = await page.evaluate(async () => {
+      const urls = await Promise.all(
+        (await caches.keys()).map(async (name) => (await (await caches.open(name)).keys()).map(({ url }) => new URL(url).pathname)),
+      );
+      return urls.flat();
+    });
+    expect(stored).toContain("/offline");
+    expect(stored.filter((path) => path.startsWith("/dashboard"))).toEqual([]);
+
+    await context.setOffline(true);
+    await page.goto("/dashboard/graves");
+    await expect(page.getByRole("heading", { name: "Bạn đang ngoại tuyến" })).toBeVisible();
+    // Styled, although nothing can be downloaded.
+    await expect(page.getByRole("button", { name: /thử lại/i })).toHaveCSS("cursor", "pointer");
+    expect(await page.evaluate(() => document.styleSheets.length)).toBeGreaterThan(0);
+  });
+
   test("setup page loads", async ({ page }) => {
     await page.goto("/setup");
     await expect(page).toHaveTitle(/Gia/i);

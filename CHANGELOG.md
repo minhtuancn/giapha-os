@@ -7,11 +7,12 @@ Các mục phát hành cũ có thể nhắc Supabase để phản ánh lịch s�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
-## [2.10.0] - Chưa phát hành
+## [2.10.0] - 2026-12-27
 
 Chi tiết: [báo cáo rà soát](docs/reports/2026-12-26-project-audit.md). Đọc [OPERATIONS.md](docs/OPERATIONS.md) trước khi nâng cấp.
 
 ### Bảo mật
+- Kho ảnh MinIO không còn cho người lạ liệt kê tên tệp; chỉ mở được khi có link.
 - Nâng Next.js 16.5, fastify, `@fastify/jwt`, sharp, axios và các thư viện khác để vá lỗ hổng đã công bố; `pnpm verify` chặn lỗ hổng mức cao trở lên.
 - Không còn tin header `x-user-*` từ trình duyệt; API key quản trị yêu cầu super_admin.
 - Mọi API và trang dashboard giới hạn theo dòng họ; mỗi dòng họ có link chia sẻ riêng (link chung cũ hết hiệu lực).

@@ -1,6 +1,6 @@
 # Bàn giao hiện trạng
 
-Cập nhật 2026-12-26 — phiên bản 2.10.0 (chưa triển khai).
+Cập nhật 2026-12-27 — phiên bản 2.10.0.
 
 - Hiện trạng và lỗi đã sửa: [reports/2026-12-26-project-audit.md](reports/2026-12-26-project-audit.md)
 - Việc tiếp theo: [ROADMAP.md](ROADMAP.md), bắt đầu từ giai đoạn 1
@@ -18,10 +18,10 @@ Cập nhật 2026-12-26 — phiên bản 2.10.0 (chưa triển khai).
 
 ## Hạ tầng
 
-Production sẽ chạy bằng Coolify trên `10.20.10.100`. Kiểm tra ngày 2026-12-27:
+Production chạy bản 2.10.0 từ 2026-12-27 trên Coolify `10.20.10.100`: dự án GiaPhaOS, dịch vụ `giapha-os`, mã `kyq3nw6wgj18iwhpws6jbard`.
 
-- `https://giapha.go7s.net` trả lỗi 502. Dịch vụ `giapha-os`, container và volume của nó không còn trên Coolify; lần khởi động cuối có trong nhật ký là 2026-10-09.
-- Máy `10.20.10.103` (bản PM2) không trả lời và không có trong danh sách máy ảo.
-- Bản sao lưu duy nhất tìm thấy: `/data/backups/giapha-os/giapha_os_20260818_174243.dump` trên `10.20.10.100`, có 57 thành viên và 3 tài khoản. Không có ảnh nào được tham chiếu trong bản này.
-- Bản 2.10.0 đã nâng cấp thành công trên bản sao của file đó. Cả cụm thử (không có MinIO) dùng khoảng 180 MB RAM.
-- Cấu hình proxy `giapha.yaml` vẫn trỏ tới tên container cũ; dịch vụ mới có mã khác nên phải sửa file này.
+- Cấu hình: `docker-compose.coolify.yml`. Coolify giữ bản riêng và tự sinh mọi mật khẩu.
+- Tên miền: Nginx Proxy Manager → Traefik, theo file `/data/coolify/proxy/dynamic/giapha.yaml`. File này ghi tên container, nên tạo lại dịch vụ thì phải sửa mã trong đó.
+- Dữ liệu: phục hồi từ bản sao lưu 2026-08-18 (57 thành viên, 3 tài khoản). Dịch vụ cũ cùng volume không còn, và chưa tìm thấy bản sao lưu nào mới hơn. Máy `10.20.10.103` cũng không còn.
+- Sao lưu: container `backup` chạy 19:17 UTC (02:17 giờ Việt Nam) mỗi ngày, giữ 30 bản gần nhất ở `/data/backups/giapha-os/daily`. Các bản này nằm cùng máy chủ, cần chép thêm sang máy khác.
+- Chưa có khóa Resend, Telegram, Zalo, Firebase. Khi có, đặt trong phần Environment Variables của dịch vụ trên Coolify.

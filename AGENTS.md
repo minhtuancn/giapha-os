@@ -64,13 +64,12 @@ Never commit secrets. Local setup uses `.env.local`; browser-exposed values must
 ## Deployment
 
 - **Production URL**: `https://giapha.go7s.net` (via Coolify Proxy / Traefik v3.6)
-- **Coolify server**: `10.20.10.100` (Proxmox LXC, 2GB RAM)
-- **Local build machine**: `10.20.10.103` (21GB RAM) — build Docker images locally to avoid OOM
-- **Registry**: `ghcr.io/minhtuancn/giapha-os:prod` (multi-stage Docker)
-- **Database**: PostgreSQL 16 (`postgres-hg2lcthfdr5aswogm6n99lzz`), Prisma ORM
-- **Cache**: Redis 7 (`redis-hg2lcthfdr5aswogm6n99lzz`), MaxMemory 256MB
-- **Object storage**: MinIO (`minio-hg2lcthfdr5aswogm6n99lzz`), port 9000 internal
-- **Cron**: Alpine container with crond (`cron-hg2lcthfdr5aswogm6n99lzz`)
+- **Coolify server**: `10.20.10.100` (Proxmox LXC, 5GB RAM)
+- **Registry**: `ghcr.io/minhtuancn/giapha-os:sha-<commit>` (multi-stage Docker, built by GitHub Actions)
+- **Database**: PostgreSQL 16 (`postgres-kyq3nw6wgj18iwhpws6jbard`), Prisma ORM
+- **Cache**: Redis 7 (`redis-kyq3nw6wgj18iwhpws6jbard`), MaxMemory 256MB
+- **Object storage**: MinIO (`minio-kyq3nw6wgj18iwhpws6jbard`), port 9000 internal
+- **Cron**: Alpine container with crond (`cron-kyq3nw6wgj18iwhpws6jbard`)
   - `reminders`: daily 07:00 UTC
   - `purge-families`: daily 02:00 UTC
   - `health-check`: every 5 minutes (probes `/api/health/live` + `/api/health/ready`)
@@ -81,14 +80,9 @@ Never commit secrets. Local setup uses `.env.local`; browser-exposed values must
 
 ### Deployment Workflow
 
-1. Build on `10.20.10.103`: `docker build -t ghcr.io/minhtuancn/giapha-os:prod .`
-2. Push: `docker push ghcr.io/minhtuancn/giapha-os:prod`
-3. On server `10.20.10.100`:
-   ```bash
-   docker pull ghcr.io/minhtuancn/giapha-os:prod
-   cd /data/coolify/services/hg2lcthfdr5aswogm6n99lzz
-   docker compose up -d app
-   ```
+1. Merge to `main`: GitHub Actions ("Docker Build") publishes `ghcr.io/minhtuancn/giapha-os:sha-<full commit>`.
+2. Take a backup first: `docker exec backup-kyq3nw6wgj18iwhpws6jbard sh /run.sh` on `10.20.10.100`.
+3. In Coolify (project GiaPhaOS, service giapha-os), set the image of `app` to that tag, in step with `docker-compose.coolify.yml`, and restart the service.
 4. Verify: `curl -s https://giapha.go7s.net/api/health/ready`
 
 ## Security Checklist

@@ -17,6 +17,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Nút **Viết nháp bằng AI** cho tiểu sử khi sửa thành viên, dùng khóa AI của dòng họ. Bản nháp chỉ được lưu khi người sửa bấm lưu; điện thoại, CCCD, địa chỉ, email không gửi cho AI.
 - **Cài ứng dụng** lên màn hình chính điện thoại từ trang tổng quan hoặc Tùy chọn cá nhân, có lối tắt tới mộ phần, sự kiện, thành viên.
 - Trang **Gói dịch vụ**: gói đang dùng, ngày hết hạn, gia hạn, lịch sử thanh toán.
+- Cảnh 3D tự giảm độ nét rồi tắt bóng đổ khi điện thoại vẽ không kịp, thay vì giật.
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa

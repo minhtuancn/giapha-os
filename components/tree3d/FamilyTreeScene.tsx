@@ -5,6 +5,7 @@ import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber"
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DoubleSide, type Group, QuadraticBezierCurve3, TubeGeometry, Vector3 } from "three";
 import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canvasText";
+import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import { LEVEL_HEIGHT, type TreeLayout3D, type TreeNode3D } from "@/lib/tree3d/layout";
 import type { Person } from "@/types";
 
@@ -273,8 +274,11 @@ function SceneContent({ layout, selectedId, onSelect, resetKey, spinning, night,
 }
 
 export default function FamilyTreeScene(props: FamilyTreeSceneProps) {
+  const quality = useSceneQuality(2);
+  const moving = props.spinning && !props.reducedMotion;
   return (
-    <Canvas dpr={[1, 2]} frameloop={props.spinning && !props.reducedMotion ? "always" : "demand"} camera={{ fov: 45, position: [0, 14, 40], far: 600 }} style={props.decorative ? { pointerEvents: "none", touchAction: "auto" } : undefined} aria-hidden="true">
+    <Canvas dpr={quality.dpr} frameloop={moving ? "always" : "demand"} camera={{ fov: 45, position: [0, 14, 40], far: 600 }} style={props.decorative ? { pointerEvents: "none", touchAction: "auto" } : undefined} aria-hidden="true">
+      <SceneSpeed active={moving} onSlow={quality.lower} />
       <SceneContent {...props} />
     </Canvas>
   );

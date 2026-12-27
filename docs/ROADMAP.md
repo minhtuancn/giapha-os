@@ -76,6 +76,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Cây gia phả 3D
 - [x] Menu theo nhóm trên máy tính, thanh biểu tượng trên máy tính bảng, thanh dưới và bảng menu trên điện thoại
 - [x] Trang tổng quan, trang dòng họ, trang giới thiệu mới; chế độ tối trên mọi trang
+- [x] Cảnh 3D tự giảm chất lượng khi máy vẽ dưới khoảng 40 khung hình/giây
 - [ ] Đo tốc độ khung hình 3D trên điện thoại thật đời cũ
 
 **Hoàn thành khi:** một người trong họ thử trên điện thoại của mình và tự tìm được đường đến một ngôi mộ.

@@ -18,4 +18,10 @@ Cập nhật 2026-12-26 — phiên bản 2.10.0 (chưa triển khai).
 
 ## Hạ tầng
 
-Production chạy bằng Coolify trên `10.20.10.100` (quyết định ngày 2026-12-27). Tài liệu cũ còn mô tả bản PM2 trên `10.20.10.103:3200`: kiểm tra trên máy chủ xem nó còn chạy không, và chỉ tắt sau khi bản Coolify đã ổn định.
+Production sẽ chạy bằng Coolify trên `10.20.10.100`. Kiểm tra ngày 2026-12-27:
+
+- `https://giapha.go7s.net` trả lỗi 502. Dịch vụ `giapha-os`, container và volume của nó không còn trên Coolify; lần khởi động cuối có trong nhật ký là 2026-10-09.
+- Máy `10.20.10.103` (bản PM2) không trả lời và không có trong danh sách máy ảo.
+- Bản sao lưu duy nhất tìm thấy: `/data/backups/giapha-os/giapha_os_20260818_174243.dump` trên `10.20.10.100`, có 57 thành viên và 3 tài khoản. Không có ảnh nào được tham chiếu trong bản này.
+- Bản 2.10.0 đã nâng cấp thành công trên bản sao của file đó. Cả cụm thử (không có MinIO) dùng khoảng 180 MB RAM.
+- Cấu hình proxy `giapha.yaml` vẫn trỏ tới tên container cũ; dịch vụ mới có mã khác nên phải sửa file này.

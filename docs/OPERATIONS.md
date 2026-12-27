@@ -17,7 +17,7 @@ Hướng dẫn cho người triển khai bản tự host (Docker/Coolify). Cập
    scripts/backup.sh --compose /data/coolify/services/<id>
    ```
    Bản cũ của script này bỏ sót kho ảnh `gallery` và `grave-photos`, nên đừng dựa vào bản sao lưu làm trước 2.10.0.
-4. Build, đẩy và chạy image như mục Deployment trong `CLAUDE.md`. Khi khởi động trên database đã có dữ liệu, container tự chạy hai file trong `docs/migrations/` (`v2.9.0_schema_alignment.sql`, `v2.10.0_family_notifications.sql`) rồi đồng bộ schema. Hai file này chạy lại nhiều lần được.
+4. Build, đẩy và chạy image như mục Deployment trong `CLAUDE.md`. Khi khởi động trên database đã có dữ liệu, container tự chạy ba file trong `docs/migrations/` (`v2.9.0_schema_alignment.sql`, `v2.10.0_family_notifications.sql`, `v2.11.0_payment_orders.sql`) rồi đồng bộ schema. Các file này chạy lại nhiều lần được.
    Nếu triển khai không qua Docker, hãy tự chạy hai file bằng `psql -v ON_ERROR_STOP=1 -f` theo đúng thứ tự trên.
 5. Kiểm tra sau triển khai:
    - `/api/health/live` và `/api/health/ready` trả 200.

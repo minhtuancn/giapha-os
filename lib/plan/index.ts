@@ -1,21 +1,31 @@
 import { getDb } from "@/lib/db";
 import { FREE_LIMITS, PRO_FEATURES, type PlanTier, type ProFeature } from "./limits";
 
+export interface Plan {
+  tier: PlanTier;
+  /** When Pro ends; null when free, or when an administrator set no end. */
+  expiresAt: string | null;
+}
+
 /**
- * Resolve the plan tier for a specific family. Plans are stored per-family
- * in the subscriptions table (family_id). Falls back to the legacy global
- * family_settings.plan_tier, then to "free".
+ * The plan of a family, from its subscription. A family without one falls back
+ * to the deployment-wide family_settings.plan_tier, then to "free".
  */
-export async function getPlanTier(familyId?: string): Promise<PlanTier> {
+export async function getPlan(familyId?: string): Promise<Plan> {
   const db = getDb(familyId);
   if (familyId) {
     const { data } = await db
       .from("subscriptions")
-      .select("plan")
+      .select("plan, is_active, expires_at")
       .eq("family_id", familyId)
       .maybeSingle();
-    if ((data as { plan?: string } | null)?.plan) {
-      return (data as { plan: PlanTier }).plan;
+    const subscription = data as { plan: string; is_active: boolean | null; expires_at: string | null } | null;
+    if (subscription) {
+      const { expires_at: expiresAt } = subscription;
+      const running = subscription.is_active !== false && (!expiresAt || new Date(expiresAt) > new Date());
+      return subscription.plan === "pro" && running
+        ? { tier: "pro", expiresAt: expiresAt ?? null }
+        : { tier: "free", expiresAt: null };
     }
   }
   const { data } = await db
@@ -23,7 +33,12 @@ export async function getPlanTier(familyId?: string): Promise<PlanTier> {
     .select("setting_value")
     .eq("setting_key", "plan_tier")
     .maybeSingle();
-  return ((data as { setting_value?: PlanTier } | null)?.setting_value as PlanTier) || "free";
+  const tier = (data as { setting_value?: string } | null)?.setting_value === "pro" ? "pro" : "free";
+  return { tier, expiresAt: null };
+}
+
+export async function getPlanTier(familyId?: string): Promise<PlanTier> {
+  return (await getPlan(familyId)).tier;
 }
 
 export async function checkMemberLimit(

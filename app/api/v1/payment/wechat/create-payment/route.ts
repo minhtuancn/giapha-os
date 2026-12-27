@@ -1,8 +1,7 @@
 import { NextRequest } from "next/server";
-import { verifyAuth } from "@/utils/api/auth";
-import { tenantScope } from "@/utils/api/permissions";
-import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { authorizeCheckout } from "@/lib/payment/checkout";
+import { createOrder } from "@/lib/payment/orders";
 import { getWechatConfig, isWechatConfigured, wechatAuthHeader } from "@/lib/payment/wechat";
 
 const PRO_PRICE_CNY_FEN = Number(process.env.PRO_PRICE_CNY_FEN || 4500); // fen (45.00 CNY)
@@ -13,26 +12,10 @@ const PRO_PRICE_CNY_FEN = Number(process.env.PRO_PRICE_CNY_FEN || 4500); // fen 
  */
 export async function POST(request: NextRequest) {
   const cors = getCorsHeaders(request, "POST, OPTIONS");
-  const auth = await verifyAuth(request);
-  if (!auth.valid) {
-    return Response.json({ error: "Unauthorized" }, { status: 401, headers: cors });
-  }
   try {
-    const body = await request.json();
-    const familyId = (body?.family_id as string) || undefined;
-    if (!familyId) {
-      return Response.json({ error: "family_id is required" }, { status: 400, headers: cors });
-    }
-    const db = getDb(tenantScope(auth));
-    const { data: membership } = await db
-      .from("family_members")
-      .select("family_id, role")
-      .eq("user_id", auth.userId)
-      .eq("family_id", familyId)
-      .maybeSingle();
-    if (!membership) {
-      return Response.json({ error: "Forbidden" }, { status: 403, headers: cors });
-    }
+    const payer = await authorizeCheckout(request);
+    if (payer instanceof Response) return payer;
+    const { familyId } = payer;
     const cfg = getWechatConfig();
     if (!isWechatConfigured(cfg)) {
       return Response.json(
@@ -40,7 +23,7 @@ export async function POST(request: NextRequest) {
         { status: 503, headers: cors },
       );
     }
-    const outTradeNo = familyId + ":pro:" + Date.now();
+    const outTradeNo = await createOrder({ ...payer, provider: "wechat", amount: PRO_PRICE_CNY_FEN, currency: "CNY" });
     const bodyPayload = JSON.stringify({
       appid: cfg.appId,
       mchid: cfg.mchId,

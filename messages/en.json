@@ -3110,6 +3110,7 @@
     "moderation": "Moderation",
     "myFamilies": "My families",
     "overview": "Overview",
+    "plan": "Plan",
     "preferences": "Preferences",
     "quick": "Quick access",
     "remembrance": "Remembrance and events",
@@ -3232,6 +3233,22 @@
     "freeTree": "Full family tree",
     "maxGenerations": "Reached limit of {max} generations",
     "maxMembers": "Reached limit of {max} members",
+    "plan": {
+      "failed": "The payment was not completed. If money was taken from your account, please contact the administrator.",
+      "freeUsage": "{count} of {max} members used",
+      "history": "Payment history",
+      "noEnd": "No end date",
+      "noOrders": "No payments yet.",
+      "note": "Covers the whole family for one year. Renewing early adds to the time left; when it ends, your data is kept.",
+      "paid": "Payment received. Thank you!",
+      "status": {
+        "failed": "Not completed",
+        "paid": "Paid",
+        "pending": "Awaiting payment"
+      },
+      "title": "Plan",
+      "until": "Valid until {date}"
+    },
     "popular": "Popular",
     "proAI": "AI Family Chat",
     "proBot": "Telegram/Zalo reminder bot",
@@ -3253,7 +3270,8 @@
       "familiesFailed": "Could not load your family trees. Please try again.",
       "noFamily": "You are not in any family tree yet. Create one under Families.",
       "notConfigured": "The payment gateway is not set up yet.",
-      "orderFailed": "Could not create the payment. Please try again."
+      "orderFailed": "Could not create the payment. Please try again.",
+      "renew": "Add 1 year — {price}đ"
     },
     "upgradeDesc": "Unlock all features for your family.",
     "upgradeTitle": "Upgrade to Pro"

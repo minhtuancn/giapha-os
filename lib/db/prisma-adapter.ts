@@ -83,6 +83,7 @@ export const TABLE_TO_MODEL: Record<string, string> = {
   stories: "story",
   story_comments: "storyComment",
   subscriptions: "subscription",
+  payment_orders: "paymentOrder",
   sync_logs: "syncLog",
   system_settings: "systemSettings",
   tuvi_charts: "tuViChart",

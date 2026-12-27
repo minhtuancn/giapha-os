@@ -9,11 +9,17 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
 
+### Bảo mật
+- Khi chưa cấu hình VNPay, người lạ có thể tự tạo xác nhận thanh toán để mở Pro; nay mọi xác nhận đều bị từ chối nếu thiếu khóa.
+- Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
+
 ### Thêm
 - Nút **Viết nháp bằng AI** cho tiểu sử khi sửa thành viên, dùng khóa AI của dòng họ. Bản nháp chỉ được lưu khi người sửa bấm lưu; điện thoại, CCCD, địa chỉ, email không gửi cho AI.
+- Trang **Gói dịch vụ**: gói đang dùng, ngày hết hạn, gia hạn, lịch sử thanh toán.
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Thanh toán gói Pro: chữ ký và giờ gửi sang VNPay theo đúng chuẩn; mỗi thanh toán chỉ tính một lần và phải đúng số tiền; gói hết hạn sau một năm; gia hạn sớm được cộng dồn.
 - Gợi ý quan hệ bằng AI không gọi được dịch vụ vì truyền đảo tên mô hình và địa chỉ API.
 
 ## [2.10.0] - 2026-12-27

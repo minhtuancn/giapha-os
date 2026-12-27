@@ -85,4 +85,4 @@ Chỉ bắt đầu khi xong giai đoạn 3.
 
 - [x] AI viết nháp tiểu sử (còn thử với khóa AI thật)
 - [ ] Ứng dụng di động
-- [ ] Thanh toán gói Pro
+- [x] Thanh toán gói Pro qua VNPay: mã đã xong; còn cần tài khoản merchant VNPay và thử trên sandbox

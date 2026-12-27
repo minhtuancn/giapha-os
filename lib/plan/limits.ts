@@ -1,3 +1,6 @@
+/** Shown on the pricing page and charged at checkout. */
+export const PRO_PRICE_VND = 199000;
+
 export const FREE_LIMITS = {
   maxGenerations: 5,
   maxMembers: 50,

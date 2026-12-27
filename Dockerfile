@@ -107,6 +107,7 @@ RUN mkdir -p /tmp/sharpfix && cd /tmp/sharpfix && npm init -y >/dev/null 2>&1 &&
 # Migrations applied on start, in name order
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.9.0_schema_alignment.sql /app/migrations/01_v2.9.0.sql
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.10.0_family_notifications.sql /app/migrations/02_v2.10.0.sql
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.11.0_payment_orders.sql /app/migrations/03_v2.11.0.sql
 
 COPY <<"STARTUP" /app/startup.sh
 #!/bin/sh

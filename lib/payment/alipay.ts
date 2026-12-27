@@ -113,6 +113,10 @@ export function verifyAlipayCallback(
   params: Record<string, string>,
   publicKey: string,
 ): boolean {
-  const signature = params.sign || "";
-  return alipayVerify(params, signature, publicKey);
+  if (!publicKey || !params.sign) return false;
+  try {
+    return alipayVerify(params, params.sign, publicKey);
+  } catch {
+    return false;
+  }
 }

@@ -66,6 +66,7 @@ export JWT_SECRET=verify-only-0123456789abcdef0123456789abcdef CRON_SECRET=verif
 # All browser tests share one address.
 export API_READS_PER_MINUTE=100000
 # Never send anything from a test run.
+export VNPAY_TMN_CODE=VERIFY01 VNPAY_HASH_SECRET=verify-only-vnpay
 export RESEND_API_KEY="" FIREBASE_SERVICE_ACCOUNT=""
 
 prisma() { (cd apps/api && npx prisma "$@"); }
@@ -79,6 +80,7 @@ fresh_database() {
   for _ in 1 2; do
     sql_file docs/migrations/v2.9.0_schema_alignment.sql
     sql_file docs/migrations/v2.10.0_family_notifications.sql
+    sql_file docs/migrations/v2.11.0_payment_orders.sql
   done
   prisma db push --skip-generate
   sql_file scripts/seed_sample_data.sql

@@ -46,6 +46,7 @@ const UNSCOPED: Record<string, string> = {
   "app/dashboard/feed/page.tsx": "filtered by the user's memberships",
   "app/dashboard/groups/page.tsx": "filtered by the user's memberships",
   "app/dashboard/announcements/": "platform announcements, written by platform admins for everyone",
+  "app/dashboard/plan/": "looks up a family by its address, then checks the membership",
   "app/dashboard/preferences/": "filtered by the signed-in user",
   "app/dashboard/settings/": "each action checks the family role and filters by it",
   "app/dashboard/users/": "account administration",

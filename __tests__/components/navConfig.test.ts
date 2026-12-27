@@ -42,6 +42,6 @@ describe("navigation", () => {
     const shown = visibleSections(member).flatMap((section) => section.items);
     expect(shown.map(({ labelKey }) => labelKey)).not.toContain("nav.data");
     const settings = shown.find(({ labelKey }) => labelKey === "nav.settings")!;
-    expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/preferences"]);
+    expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/preferences", "/dashboard/plan"]);
   });
 });

@@ -36,8 +36,9 @@ export async function checkRateLimit(isByok: boolean): Promise<RateLimitResult> 
   const { data: sub } = await db
     .from("subscriptions")
     .select("*")
+    .is("family_id", null)
     .eq("is_active", true)
-    .single();
+    .maybeSingle();
 
   if (!sub) {
     return {

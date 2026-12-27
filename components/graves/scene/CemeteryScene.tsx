@@ -192,6 +192,7 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
   const selected = spots.find(({ tomb }) => tomb.id === selectedId);
   // The details cover the right side of a wide view.
   const wide = useThree(({ size }) => size.width > 640);
+  const tall = useThree(({ size }) => size.height > size.width);
   const hovered = spots.find(({ tomb }) => tomb.id === hoveredId);
 
   // Walk up to the chosen grave, or step back to see them all.
@@ -209,10 +210,17 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
         smooth,
       );
     } else {
-      const distance = Math.max(depth, width);
-      void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
+      // A tall screen sees less to the sides.
+      const distance = Math.max(depth, width) * (tall ? 1.3 : 1);
+      if (depth <= ROW + 6) {
+        // A single row stands right behind the gate, whose roof would hide it
+        // from above: look in through the gate instead.
+        void controls.current?.setLookAt(width * 0.12, 4.4, depth / 2 + distance * 0.7, 0, 2.2, 0, smooth);
+      } else {
+        void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
+      }
     }
-  }, [selected, width, depth, wide, reducedMotion]);
+  }, [selected, width, depth, wide, tall, reducedMotion]);
 
   useEffect(() => {
     document.body.style.cursor = hoveredId ? "pointer" : "";

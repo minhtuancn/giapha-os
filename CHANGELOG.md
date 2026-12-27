@@ -22,6 +22,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Sửa
 - Thanh toán gói Pro: chữ ký và giờ gửi sang VNPay theo đúng chuẩn; mỗi thanh toán chỉ tính một lần và phải đúng số tiền; gói hết hạn sau một năm; gia hạn sớm được cộng dồn.
+- Khu mộ 3D ít mộ mở ra bằng góc nhìn qua cổng, mái cổng không còn che mộ và biển tên.
 - Mất mạng thì hiện trang báo ngoại tuyến đầy đủ giao diện; trình duyệt không còn lưu trang riêng của dòng họ.
 - Gợi ý quan hệ bằng AI không gọi được dịch vụ vì truyền đảo tên mô hình và địa chỉ API.
 

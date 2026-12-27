@@ -1,12 +1,12 @@
 # Lộ trình Gia Phả OS
 
-Cập nhật 2026-12-26, sau [đợt rà soát 2.10.0](reports/2026-12-26-project-audit.md). Tính năng đã phát hành xem [CHANGELOG](../CHANGELOG.md).
+Cập nhật 2026-12-27, sau [đợt rà soát 2.10.0](reports/2026-12-26-project-audit.md). Tính năng đã phát hành xem [CHANGELOG](../CHANGELOG.md).
 
 Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành rồi mới sang giai đoạn sau.
 
 ## Giai đoạn 0 — Ổn định và cô lập dữ liệu ✅
 
-Đã xong trong 2.10.0, chờ triển khai.
+Đã xong trong 2.10.0, đã triển khai ngày 2026-12-27.
 
 ## Giai đoạn 1 — Đưa 2.10.0 lên production
 
@@ -20,6 +20,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Thử nâng cấp trên bản sao database production ngày 18/08: đủ 57 thành viên, đăng nhập và các trang chính hoạt động
 - [ ] Xác nhận còn bản sao lưu nào mới hơn ngày 18/08 hay không
 - [x] Dựng lại dịch vụ trên Coolify ngày 2026-12-27, dữ liệu từ bản sao lưu 18/08
+- [x] Cập nhật lên bản mới ngày 2026-12-27 (vá lỗ hổng thanh toán, gói Pro, cài lên điện thoại), dữ liệu nguyên vẹn
 - [x] Sao lưu tự động hằng ngày, đã phục hồi thử
 - [ ] Chép bản sao lưu sang máy khác
 - [ ] Đăng ký lại webhook Telegram

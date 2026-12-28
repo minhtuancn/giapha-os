@@ -54,6 +54,7 @@ Phù hợp với người Việt Nam.
 - **Bot Telegram / Zalo** *(v1.5)*: Mỗi nhánh họ có bot riêng — nhắc giỗ tự động, chat AI, tìm kiếm thành viên. Telegram hỗ trợ CRUD đầy đủ *(v1.9)*.
 - **Thông báo đa kênh** *(v1.9)*: Email (Resend), Telegram bot, Firebase push notifications. Notification log API để theo dõi lịch sử.
 - **Email cron job** *(v1.9)*: Vercel cron job gửi nhắc nhở hàng ngày — giỗ, sinh nhật, sự kiện. Email mời thành viên mới.
+- **Trợ lý gia phả**: Kể về người thân bằng lời, trợ lý điền sẵn để bạn kiểm tra rồi mới lưu. Chạy được với mô hình AI trên máy của bạn (`LOCAL_AI_URL`, máy chủ tương thích OpenAI có gọi công cụ).
 - **Tích Hợp AI** *(v1.5)*: Bot chat AI dùng OpenAI, Anthropic, OpenRouter hoặc LiteLLM. Hỗ trợ BYOK (tự nhập key riêng)
 - **Mô hình SaaS** *(v1.9)*: Gói Free/Pro với trang marketing và bảng giá. Super Admin quản lý plan cho từng gia đình.
 

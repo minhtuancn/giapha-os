@@ -92,7 +92,9 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [ ] Bổ sung Ninh Bình trước: có đủ nghĩa trang liệt sĩ của các xã Hồng Phong, Quỹ Nhất, Rạng Đông, Nghĩa Sơn, kèm tọa độ và số mộ. Còn thiếu Rạng Đông và Nghĩa Sơn; các nơi đã có ở Hồng Phong và Quỹ Nhất chưa có tọa độ
 - [ ] Người dùng đề nghị bổ sung hoặc sửa một nghĩa trang trong danh mục, quản trị duyệt
 
-## Giai đoạn 7 — Trợ lý AI và MCP (đề xuất, chờ duyệt)
+## Giai đoạn 7 — Trợ lý AI và MCP
+
+Đã xong mục 1 đến 4 (`lib/assistant/`); còn máy chủ MCP.
 
 **Mục tiêu:** nói hoặc dán văn bản, trợ lý điền sẵn, người dùng xem lại rồi mới lưu.
 

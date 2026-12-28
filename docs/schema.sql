@@ -239,6 +239,8 @@ CREATE TABLE "grave_records" (
     "grave_size" TEXT,
     "grave_shape" TEXT,
     "headstone_text" TEXT,
+    "tomb_style" TEXT,
+    "partner_person_id" UUID,
     "family_id" UUID,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -1486,6 +1488,9 @@ ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_person_id_fkey" FOREIG
 
 -- AddForeignKey
 ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_caretaker_person_id_fkey" FOREIGN KEY ("caretaker_person_id") REFERENCES "persons"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_partner_person_id_fkey" FOREIGN KEY ("partner_person_id") REFERENCES "persons"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_branch_head_person_id_fkey" FOREIGN KEY ("branch_head_person_id") REFERENCES "persons"("id") ON DELETE SET NULL ON UPDATE CASCADE;

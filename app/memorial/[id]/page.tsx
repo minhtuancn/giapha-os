@@ -6,7 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import QRCodeSection from "@/components/QRCodeSection";
 import Headstone3D from "@/components/graves/Headstone3D";
 import TombPreview from "@/components/graves/TombPreview";
-import { tombKind } from "@/lib/graves/tomb";
+import { isForTwo, tombStyle } from "@/lib/graves/tomb";
 import GraveTributePanel from "@/components/graves/GraveTributePanel";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
@@ -79,11 +79,18 @@ export default async function MemorialPage({ params }: PageProps) {
 
   const { data: person } = await db
     .from("persons")
-    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, avatar_url, note, place_of_birth")
+    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, avatar_url, note, place_of_birth, is_deceased")
     .eq("id", grave.person_id)
     .maybeSingle();
 
   if (!person) notFound();
+
+  const style = tombStyle(grave.tomb_style, grave.grave_status);
+  // The public sees the name of a partner who has died; the place of a living one stays blank.
+  const { data: partner } = isForTwo(style) && grave.partner_person_id
+    ? await db.from("persons").select("full_name, birth_year, death_year")
+        .eq("id", grave.partner_person_id).eq("family_id", grave.family_id).eq("is_deceased", true).maybeSingle()
+    : { data: null };
 
   const [{ data: events }, { data: photos }, { data: cemetery }] = await Promise.all([
     db
@@ -171,7 +178,12 @@ export default async function MemorialPage({ params }: PageProps) {
             tomb={{
               id: grave.id,
               name: person.full_name,
-              kind: tombKind(grave.grave_status),
+              style,
+              partner: partner && {
+                name: partner.full_name,
+                lines: [partner.birth_year || partner.death_year ? `${partner.birth_year ?? "?"} – ${partner.death_year ?? ""}` : ""],
+              },
+              partnerOnLeft: person.gender !== "female",
               prepared: Boolean(grave.is_prepared) && !person.is_deceased,
               burning: true,
               lines: [person.birth_year || person.death_year ? `${person.birth_year ?? "?"} – ${person.death_year ?? ""}` : ""],

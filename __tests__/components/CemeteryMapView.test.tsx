@@ -47,6 +47,11 @@ const grave: LocatedGrave = {
   anniversary: null,
   tributes: 0,
   incenseBurning: false,
+  style: "slab" as const,
+  styleChosen: false,
+  partner: null,
+  order: 0,
+  line: -1,
 };
 
 const labels = {

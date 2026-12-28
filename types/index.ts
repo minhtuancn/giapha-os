@@ -487,6 +487,8 @@ export interface GraveRecord {
   panorama_url: string | null;
   public_memorial: boolean;
   is_prepared?: boolean;
+  tomb_style?: string | null;
+  partner_person_id?: string | null;
 
   created_at: string;
   updated_at: string;

@@ -1,4 +1,6 @@
+import { CHILD_TYPES, MARRIAGE_TYPES } from "@/lib/kinship/links";
 import { computeEventsAsync } from "@/utils/eventHelpers";
+import { isForTwo, tombStyle, type TombStyle } from "./tomb";
 
 /** A grave is visited at least once a year, usually around Thanh Minh or Tết. */
 export const CARE_INTERVAL_DAYS = 365;
@@ -30,6 +32,14 @@ export interface OverviewGrave {
   caretaker_person_id: string | null;
   is_prepared: boolean | null;
   public_memorial: boolean;
+  tomb_style?: string | null;
+  partner_person_id?: string | null;
+}
+
+interface OverviewLink {
+  type: string;
+  person_a: string;
+  person_b: string;
 }
 
 export interface GraveSummary {
@@ -49,6 +59,23 @@ export interface GraveSummary {
   inscription: string | null;
   /** Built in advance for someone who is still alive. */
   prepared: boolean;
+  style: TombStyle;
+  /** Somebody picked the style; otherwise it follows from the status. */
+  styleChosen: boolean;
+  /** Who rests beside, in a tomb for two. */
+  partner: {
+    personId: string;
+    name: string;
+    birthYear: number | null;
+    deathYear: number | null;
+    /** Still alive: the place is kept for them. */
+    prepared: boolean;
+    anniversary: string | null;
+  } | null;
+  /** Place in the family from the eldest line to the youngest; a couple stands together. */
+  order: number;
+  /** The line below the first ancestor with several children; -1 above it or unknown. */
+  line: number;
   publicMemorial: boolean;
   caretaker: { id: string; name: string } | null;
   /** ISO day of the last visit or work on the grave. */
@@ -78,6 +105,49 @@ export function daysBetween(from: Date, to: Date): number {
   return (day(to) - day(from)) / DAY;
 }
 
+/** Walks down the family, eldest child first, and says who comes when and in which line. */
+export function familyOrder(
+  persons: Array<{ id: string; birth_year: number | null; gender?: string | null }>,
+  links: OverviewLink[],
+): Map<string, { order: number; line: number }> {
+  const people = new Map(persons.map((person) => [person.id, person]));
+  const children = new Map<string, string[]>();
+  const spouses = new Map<string, string[]>();
+  const withParents = new Set<string>();
+  const add = (map: Map<string, string[]>, from: string, to: string) => map.set(from, [...(map.get(from) ?? []), to]);
+  for (const { type, person_a, person_b } of links) {
+    if (!people.has(person_a) || !people.has(person_b)) continue;
+    if (CHILD_TYPES.includes(type)) {
+      add(children, person_a, person_b);
+      withParents.add(person_b);
+    } else if (MARRIAGE_TYPES.includes(type)) {
+      add(spouses, person_a, person_b);
+      add(spouses, person_b, person_a);
+    }
+  }
+  const byAge = (a: string, b: string) => (people.get(a)?.birth_year ?? 9999) - (people.get(b)?.birth_year ?? 9999);
+  const reach = (id: string) => {
+    const seen = new Set([id]);
+    for (const current of seen) for (const child of children.get(current) ?? []) seen.add(child);
+    return seen.size;
+  };
+
+  const places = new Map<string, { order: number; line: number }>();
+  let lines = 0;
+  const visit = (id: string, line: number) => {
+    if (places.has(id)) return;
+    const couple = [id, ...(spouses.get(id) ?? [])].filter((member) => !places.has(member));
+    for (const member of couple) places.set(member, { order: places.size, line });
+    const below = [...new Set(couple.flatMap((member) => children.get(member) ?? []))].sort(byAge);
+    for (const child of below) visit(child, line < 0 && below.length > 1 ? lines++ : line);
+  };
+  const tops = persons.filter(({ id }) => !withParents.has(id)).map(({ id }) => ({ id, size: reach(id) }));
+  tops.sort((a, b) => b.size - a.size || byAge(a.id, b.id));
+  for (const { id } of tops) visit(id, -1);
+  for (const { id } of persons) visit(id, -1);
+  return places;
+}
+
 /** Joins graves with members, their care, tributes and coming death anniversaries. */
 export async function buildGravesOverview(
   input: {
@@ -85,6 +155,8 @@ export async function buildGravesOverview(
     graves: OverviewGrave[];
     events: Array<{ grave_id: string; event_type: string; event_date: string | Date | null }>;
     tributes: Array<{ grave_id: string; created_at: string | Date }>;
+    /** Who is whose child and spouse, to put families together. */
+    links?: OverviewLink[];
   },
   now = new Date(),
 ): Promise<GravesOverview> {
@@ -111,6 +183,7 @@ export async function buildGravesOverview(
     });
   }
 
+  const places = familyOrder(input.persons, input.links ?? []);
   const careLimit = isoDay(new Date(now.getTime() - CARE_INTERVAL_DAYS * DAY));
   const graves = input.graves.flatMap((grave): GraveSummary[] => {
     const person = people.get(grave.person_id);
@@ -119,6 +192,8 @@ export async function buildGravesOverview(
     const care = lastCare.get(grave.id) ?? null;
     const anniversary = anniversaries.get(person.id);
     const tribute = tributes.get(grave.id);
+    const style = tombStyle(grave.tomb_style, grave.grave_status);
+    const partner = isForTwo(style) && grave.partner_person_id ? people.get(grave.partner_person_id) : undefined;
     return [
       {
         id: grave.id,
@@ -136,6 +211,19 @@ export async function buildGravesOverview(
         lng: grave.gps_lng,
         inscription: grave.headstone_text || grave.epitaph || null,
         prepared: Boolean(grave.is_prepared) && !person.is_deceased,
+        style,
+        styleChosen: style === grave.tomb_style,
+        partner: partner
+          ? {
+              personId: partner.id,
+              name: partner.full_name,
+              birthYear: partner.birth_year,
+              deathYear: partner.death_year,
+              prepared: !partner.is_deceased,
+              anniversary: anniversaries.get(partner.id)?.eventDateLabel ?? null,
+            }
+          : null,
+        ...(places.get(person.id) ?? { order: 0, line: -1 }),
         publicMemorial: grave.public_memorial,
         caretaker: caretaker ? { id: caretaker.id, name: caretaker.full_name } : null,
         lastCare: care,

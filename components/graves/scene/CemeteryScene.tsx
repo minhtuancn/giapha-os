@@ -6,12 +6,10 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { RepeatWrapping } from "three";
 import { createCanvasTexture, pageFont } from "@/components/three/canvasText";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
-import Tomb, { type TombData, useStone } from "./Tomb";
-
-export interface PlacedTomb extends TombData {
-  /** Row from the back: the oldest generation rests at the top. */
-  row: number;
-}
+import { isForTwo } from "@/lib/graves/tomb";
+import { layoutCemetery, type PlacedTomb } from "@/lib/graves/cemetery";
+import Incense from "./Incense";
+import Tomb, { useStone } from "./Tomb";
 
 interface CemeterySceneProps {
   title: string;
@@ -20,37 +18,6 @@ interface CemeterySceneProps {
   onSelect: (id: string | null) => void;
   night: boolean;
   reducedMotion: boolean;
-}
-
-const COLUMN = 3.3;
-const ROW = 5;
-const PER_ROW = 9;
-
-interface Spot {
-  tomb: PlacedTomb;
-  x: number;
-  z: number;
-}
-
-/** Rows by generation, centred, wrapped when a generation is large. */
-function layout(tombs: PlacedTomb[]) {
-  const rows = new Map<number, PlacedTomb[]>();
-  for (const tomb of tombs) rows.set(tomb.row, [...(rows.get(tomb.row) ?? []), tomb]);
-  const lines = [...rows]
-    .sort(([a], [b]) => a - b)
-    .flatMap(([, list]) =>
-      Array.from({ length: Math.ceil(list.length / PER_ROW) }, (_, index) => list.slice(index * PER_ROW, (index + 1) * PER_ROW)),
-    );
-  const widest = Math.max(1, ...lines.map((line) => line.length));
-  const depth = lines.length * ROW;
-  const spots: Spot[] = lines.flatMap((line, row) =>
-    line.map((tomb, column) => ({
-      tomb,
-      x: (column - (line.length - 1) / 2) * COLUMN,
-      z: -depth / 2 + row * ROW + ROW / 2,
-    })),
-  );
-  return { spots, width: Math.max(widest * COLUMN + 5, 16), depth: depth + 6 };
 }
 
 /** The same trees at every visit. */
@@ -164,6 +131,38 @@ function Enclosure({ title, width, depth }: { title: string; width: number; dept
   );
 }
 
+/** The table where the whole family lights incense, inside the gate. */
+function Altar({ z, burning, night }: { z: number; burning: boolean; night: boolean }) {
+  const { granite, marble } = useStone();
+  return (
+    <group position={[0, 0, z]}>
+      <mesh position={[0, 0.08, 0]} receiveShadow castShadow>
+        <boxGeometry args={[3.2, 0.16, 1.9]} />
+        <meshStandardMaterial map={marble} roughness={0.8} />
+      </mesh>
+      {[-0.85, 0.85].map((x) => (
+        <mesh key={x} position={[x, 0.46, 0]} castShadow>
+          <boxGeometry args={[0.24, 0.6, 0.7]} />
+          <meshStandardMaterial map={granite} color="#cfc7ba" roughness={0.6} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.82, 0]} castShadow receiveShadow>
+        <boxGeometry args={[2.3, 0.14, 0.95]} />
+        <meshStandardMaterial map={granite} color="#e2dbcf" roughness={0.45} />
+      </mesh>
+      <group position={[0, 0.89, 0]} scale={1.3}>
+        <Incense burning={burning} night={night} />
+      </group>
+      {[-0.8, 0.8].map((x) => (
+        <mesh key={x} position={[x, 1.09, 0]} castShadow>
+          <cylinderGeometry args={[0.05, 0.09, 0.4, 16]} />
+          <meshStandardMaterial color="#a8322a" roughness={0.6} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function Ground({ depth }: { depth: number }) {
   const [grass, path] = useTexture(["/textures/grass.webp", "/textures/marble.webp"], (textures) => {
     const [lawn, stone] = textures as unknown as Array<import("three").Texture>;
@@ -188,7 +187,7 @@ function Ground({ depth }: { depth: number }) {
 function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
   const controls = useRef<CameraControls>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const { spots, width, depth } = useMemo(() => layout(tombs), [tombs]);
+  const { spots, width, depth, altarZ } = useMemo(() => layoutCemetery(tombs), [tombs]);
   const selected = spots.find(({ tomb }) => tomb.id === selectedId);
   // The details cover the right side of a wide view.
   const wide = useThree(({ size }) => size.width > 640);
@@ -199,11 +198,13 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
   useEffect(() => {
     const smooth = !reducedMotion;
     if (selected) {
+      const { style, roof } = selected.tomb;
+      const back = isForTwo(style) ? 2.4 : style === "stupa" || style === "pavilion" || roof ? 2 : 0;
       void controls.current?.setLookAt(
         selected.x + (wide ? 1.6 : 0.7),
         // Over the headstone of the row in front.
-        3.1,
-        selected.z + 4.6,
+        3.1 + back * 0.8,
+        selected.z + 4.6 + back,
         selected.x + (wide ? 1.1 : 0),
         wide ? 0.6 : 0.9,
         selected.z - 0.6,
@@ -212,7 +213,7 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
     } else {
       // A tall screen sees less to the sides.
       const distance = Math.max(depth, width) * (tall ? 1.3 : 1);
-      if (depth <= ROW + 6) {
+      if (spots.every(({ z }) => z === spots[0]?.z)) {
         // A single row stands right behind the gate, whose roof would hide it
         // from above: look in through the gate instead.
         void controls.current?.setLookAt(width * 0.12, 4.4, depth / 2 + distance * 0.7, 0, 2.2, 0, smooth);
@@ -220,7 +221,7 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
         void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
       }
     }
-  }, [selected, width, depth, wide, tall, reducedMotion]);
+  }, [selected, spots, width, depth, wide, tall, reducedMotion]);
 
   useEffect(() => {
     document.body.style.cursor = hoveredId ? "pointer" : "";
@@ -257,6 +258,7 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
       <Ground depth={depth} />
       <Enclosure title={title} width={width} depth={depth} />
       <Trees width={width} depth={depth} />
+      {altarZ !== null && <Altar z={altarZ} burning={tombs.some(({ burning }) => burning)} night={night} />}
 
       {spots.map(({ tomb, x, z }) => (
         <group
@@ -274,9 +276,9 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
       ))}
 
       {hovered && hovered !== selected && (
-        <Html position={[hovered.x, hovered.tomb.pavilion ? 4.1 : 2.2, hovered.z]} center style={{ pointerEvents: "none" }}>
+        <Html position={[hovered.x, hovered.tomb.roof || hovered.tomb.style === "pavilion" || hovered.tomb.style === "stupa" ? 4.3 : 2.2, hovered.z]} center style={{ pointerEvents: "none" }}>
           <span className="whitespace-nowrap rounded-full bg-stone-900/85 px-3 py-1 text-xs font-semibold text-white">
-            {hovered.tomb.name}
+            {[hovered.tomb.name, hovered.tomb.partner?.name].filter(Boolean).join(" · ")}
           </span>
         </Html>
       )}

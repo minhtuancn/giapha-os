@@ -180,6 +180,7 @@ model Person {
   activity_feed            ActivityFeed[]
   branch_root              Branch[]              @relation("branch_root")
   caretaker_graves         GraveRecord[]         @relation("caretaker")
+  shared_graves            GraveRecord[]         @relation("grave_partner")
   branch_head_graves       GraveRecord[]         @relation("branch_head")
   organized_events         FamilyEvent[]         @relation("event_organizer")
   event_attendances        FamilyEventAttendee[]
@@ -386,6 +387,8 @@ model GraveRecord {
   grave_size            String?
   grave_shape           String?
   headstone_text        String?
+  tomb_style            String? // how it looks in 3D, see lib/graves/tomb.ts; null: by grave_status
+  partner_person_id     String?  @db.Uuid // who rests beside, in a tomb for two
   family_id             String?  @db.Uuid
   created_at            DateTime @default(now()) @db.Timestamptz
   updated_at            DateTime @default(now()) @db.Timestamptz
@@ -393,6 +396,7 @@ model GraveRecord {
   // Relations
   person      Person       @relation(fields: [person_id], references: [id], onDelete: Cascade)
   caretaker   Person?      @relation("caretaker", fields: [caretaker_person_id], references: [id], onDelete: SetNull)
+  partner     Person?      @relation("grave_partner", fields: [partner_person_id], references: [id], onDelete: SetNull)
   branch_head Person?      @relation("branch_head", fields: [branch_head_person_id], references: [id], onDelete: SetNull)
   events      GraveEvent[]
   photos      GravePhoto[]

@@ -2350,7 +2350,7 @@
     "incenseLit": "Đã thắp một nén hương.",
     "inDays": "{days, plural, =0 {Hôm nay} other {# ngày}}",
     "lastCare": "Chăm sóc gần nhất {date}",
-    "layoutNote": "Các mộ được xếp theo đời, đời trên ở phía trong. Vị trí thật có ở trang Bản đồ.",
+    "layoutNote": "Các mộ được xếp theo đời, đời trên ở phía trong; trong mỗi đời, con cháu cùng nhánh đứng gần nhau. Vị trí thật có ở trang Bản đồ.",
     "lightIncense": "Thắp hương",
     "missingLocation": "{count} mộ chưa có vị trí",
     "neverCared": "Chưa ghi nhận lần chăm sóc nào",
@@ -4128,5 +4128,30 @@
     },
     "treeFrom": "Cây từ người này",
     "unknownParent": "Chưa rõ"
+  },
+  "tombStyles": {
+    "automatic": "Để tự động",
+    "cancel": "Hủy",
+    "change": "Chọn mẫu mộ",
+    "failed": "Chưa lưu được. Hãy thử lại.",
+    "forOne": "Mộ một người",
+    "forTwo": "Mộ đôi",
+    "nobody": "Để trống",
+    "partner": "Người nằm bên cạnh",
+    "preparedHint": "Người còn sống thì bia khắc chữ đỏ, là sinh phần.",
+    "save": "Lưu mẫu này",
+    "saved": "Đã lưu mẫu mộ.",
+    "saving": "Đang lưu...",
+    "spouse": "vợ, chồng",
+    "style": {
+      "double": "Mộ đôi, hai bia",
+      "double_shared": "Mộ đôi, một bia chung",
+      "mound": "Mộ đất",
+      "pavilion": "Mộ có mái che",
+      "round": "Mộ tròn",
+      "slab": "Mộ đá",
+      "stupa": "Tháp để tro cốt",
+      "urn": "Hũ tro cốt"
+    }
   }
 }

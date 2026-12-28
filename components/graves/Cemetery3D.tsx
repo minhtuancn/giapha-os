@@ -12,8 +12,8 @@ import { useTheme } from "@/components/ThemeProvider";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { groupByCemetery, type GraveSummary } from "@/lib/graves/overview";
-import { tombKind } from "@/lib/graves/tomb";
-import type { PlacedTomb } from "./scene/CemeteryScene";
+import type { PlacedTomb } from "@/lib/graves/cemetery";
+import { sharedTombs, tombOf } from "@/lib/graves/tomb";
 
 const CemeteryScene = dynamic(() => import("./scene/CemeteryScene"), { ssr: false, loading: SceneLoading });
 
@@ -40,24 +40,23 @@ export default function Cemetery3D({ graves, canEdit, initialGraveId }: Cemetery
   const group = groups[groupIndex] ?? groups[0];
   const title = group?.cemetery ?? t("unnamedCemetery");
 
+  /** A couple with a record each lies in one tomb: which one shows them. */
+  const hosts = useMemo(() => sharedTombs(group?.graves ?? []), [group]);
   const tombs = useMemo<PlacedTomb[]>(() => {
     const list = group?.graves ?? [];
     const founders = Math.min(...list.map(({ generation }) => generation ?? 99));
-    return list.map((grave) => ({
-      id: grave.id,
-      name: grave.name,
-      row: grave.generation ?? 99,
-      kind: tombKind(grave.status),
-      prepared: grave.prepared,
-      pavilion: founders < 99 && grave.generation === founders,
-      burning: grave.incenseBurning || litIds.includes(grave.id),
-      lines: [
-        grave.generation ? t("generation", { number: grave.generation }) : "",
-        grave.birthYear || grave.deathYear ? `${grave.birthYear ?? "?"} – ${grave.deathYear ?? (grave.prepared ? "" : "?")}` : "",
-        grave.anniversary ? t("anniversaryOn", { date: grave.anniversary.label }) : "",
-      ],
-    }));
-  }, [group, litIds, t]);
+    const burning = new Set(list.filter(({ id, incenseBurning }) => incenseBurning || litIds.includes(id)).map(({ id }) => hosts.get(id)));
+    return list
+      .filter(({ id }) => hosts.get(id) === id)
+      .map((grave) => ({
+        ...tombOf(grave, t),
+        row: grave.generation ?? 99,
+        order: grave.order,
+        line: grave.line,
+        roof: !grave.styleChosen && founders < 99 && grave.generation === founders,
+        burning: burning.has(grave.id),
+      }));
+  }, [group, hosts, litIds, t]);
 
   const selected = group?.graves.find(({ id }) => id === selectedId);
 
@@ -79,7 +78,7 @@ export default function Cemetery3D({ graves, canEdit, initialGraveId }: Cemetery
             key={title}
             title={title}
             tombs={tombs}
-            selectedId={selectedId}
+            selectedId={(selectedId && hosts.get(selectedId)) ?? null}
             onSelect={setSelectedId}
             night={theme === "dark"}
             reducedMotion={reducedMotion}

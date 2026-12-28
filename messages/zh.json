@@ -2350,7 +2350,7 @@
     "incenseLit": "已上香。",
     "inDays": "{days, plural, =0 {今天} other {# 天}}",
     "lastCare": "最近维护 {date}",
-    "layoutNote": "墓地按世代排列，长辈在内侧。实际位置请见“地图”页面。",
+    "layoutNote": "墓按世代排列，长辈在内侧；同一世代中，同一支的后人排在一起。真实位置见地图页。",
     "lightIncense": "上香",
     "missingLocation": "{count} 座墓没有位置",
     "neverCared": "尚无维护记录",
@@ -4128,5 +4128,30 @@
     },
     "treeFrom": "从此人开始的家谱树",
     "unknownParent": "不清楚"
+  },
+  "tombStyles": {
+    "automatic": "自动选择",
+    "cancel": "取消",
+    "change": "选择墓型",
+    "failed": "未能保存，请重试。",
+    "forOne": "单人墓",
+    "forTwo": "双人墓",
+    "nobody": "留空",
+    "partner": "合葬的人",
+    "preparedHint": "为在世者预建的寿坟用红字。",
+    "save": "保存此墓型",
+    "saved": "墓型已保存。",
+    "saving": "正在保存...",
+    "spouse": "配偶",
+    "style": {
+      "double": "双碑合葬墓",
+      "double_shared": "共碑合葬墓",
+      "mound": "土坟",
+      "pavilion": "带亭墓",
+      "round": "圆墓",
+      "slab": "石墓",
+      "stupa": "骨灰塔",
+      "urn": "骨灰坛"
+    }
   }
 }

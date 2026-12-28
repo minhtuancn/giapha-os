@@ -4,20 +4,8 @@ import { RoundedBox, useTexture } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import { ExtrudeGeometry, LatheGeometry, RepeatWrapping, Shape, Vector2 } from "three";
 import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canvasText";
+import { isForTwo, tombWidth, type Resident, type TombData } from "@/lib/graves/tomb";
 import Incense from "./Incense";
-
-export interface TombData {
-  id: string;
-  name: string;
-  /** Lines under the name: years, generation, anniversary. */
-  lines: string[];
-  kind: "stone" | "mound" | "urn";
-  /** Built for someone still alive: the letters are red by custom. */
-  prepared?: boolean;
-  /** The founders rest under a roof. */
-  pavilion?: boolean;
-  burning?: boolean;
-}
 
 const STONE = { width: 1.2, height: 1.55, depth: 0.16 };
 
@@ -56,13 +44,13 @@ const HEADSTONE = headstoneGeometry();
 const URN = urnGeometry();
 
 /** Text cut into the stone: a lotus, the name and what is known about the person. */
-function useInscription({ name, lines, prepared }: Pick<TombData, "name" | "lines" | "prepared">) {
+function useInscription({ name, lines, prepared }: Resident, dark: boolean) {
   const joined = lines.join("\n");
   const texture = useMemo(
     () =>
       createCanvasTexture(512, 600, (context) => {
         const serif = pageFont("--font-playfair", "Georgia, serif");
-        const ink = prepared ? "#b3261e" : "#ecd08a";
+        const ink = prepared ? (dark ? "#ff7a66" : "#b3261e") : "#ecd08a";
         context.strokeStyle = ink;
         context.fillStyle = ink;
         context.textAlign = "center";
@@ -96,7 +84,7 @@ function useInscription({ name, lines, prepared }: Pick<TombData, "name" | "line
           y += 52;
         }
       }),
-    [name, joined, prepared],
+    [name, joined, prepared, dark],
   );
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;
@@ -161,15 +149,161 @@ function Flowers({ x }: { x: number }) {
   );
 }
 
-/** One grave, facing +z, about 2.4 wide and 3.4 long. */
+const PLINTH = 0.34;
+const DARK_STONE = "#3d3a39";
+/** Lighter for the living, whose letters are red. */
+const PALE_STONE = "#e4dccd";
+
+/** The carved face of a stone, just in front of `z`. */
+function Inscription({ resident, dark, night, position, scale = 1 }: { resident: Resident; dark: boolean; night: boolean; position: [number, number, number]; scale?: number }) {
+  const inscription = useInscription(resident, dark);
+  return (
+    <mesh position={position} scale={scale}>
+      <planeGeometry args={[1.08, 1.266]} />
+      <meshStandardMaterial
+        map={inscription}
+        transparent
+        roughness={0.35}
+        metalness={0.25}
+        emissive="#ffffff"
+        emissiveMap={inscription}
+        emissiveIntensity={night ? 0.55 : 0.3}
+      />
+    </mesh>
+  );
+}
+
+/** One stone for one person, or a wide one for two: `residents` from left to right. */
+function Headstone({ residents, night }: { residents: Resident[]; night: boolean }) {
+  const { granite } = useStone();
+  const dark = residents.some(({ prepared, name }) => name && !prepared);
+  const wide = residents.length > 1 ? 2.05 : 1;
+  return (
+    <group position={[0, 0.16, -1.5]}>
+      {/* High enough to read over the grave. */}
+      <mesh position={[0, PLINTH / 2, 0.09]} castShadow receiveShadow>
+        <boxGeometry args={[STONE.width * wide + 0.14, PLINTH, 0.32]} />
+        <meshStandardMaterial map={granite} color="#cfc7ba" roughness={0.6} />
+      </mesh>
+      <group position={[0, PLINTH, 0]}>
+      <mesh geometry={HEADSTONE} scale={[wide, wide > 1 ? 1.12 : 1, 1]} castShadow receiveShadow>
+        <meshStandardMaterial color={dark ? DARK_STONE : PALE_STONE} roughnessMap={granite} roughness={0.45} />
+      </mesh>
+      {residents.map((resident, index) =>
+        resident.name ? (
+          <Inscription key={index} resident={resident} dark={dark} night={night} position={[(index - (residents.length - 1) / 2) * 1.16, 0.68, STONE.depth + 0.024]} />
+        ) : null,
+      )}
+      </group>
+    </group>
+  );
+}
+
+function StoneBody() {
+  const { granite, graniteNormal } = useStone();
+  return (
+    <>
+      <RoundedBox args={[1.55, 0.3, 2.15]} radius={0.04} position={[0, 0.31, -0.25]} castShadow receiveShadow>
+        <meshStandardMaterial map={granite} normalMap={graniteNormal} color="#ffffff" roughness={0.45} />
+      </RoundedBox>
+      <RoundedBox args={[1.25, 0.24, 1.85]} radius={0.08} position={[0, 0.56, -0.25]} castShadow>
+        <meshStandardMaterial map={granite} color="#c9c4bd" roughness={0.3} />
+      </RoundedBox>
+    </>
+  );
+}
+
+/** Earth and grass in a ring of stone. */
+function RoundBody() {
+  const { granite } = useStone();
+  return (
+    <group position={[0, 0.16, -0.15]}>
+      <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1, 1.06, 0.4, 48]} />
+        <meshStandardMaterial map={granite} color="#d6d0c6" roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.41, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <torusGeometry args={[0.98, 0.05, 12, 48]} />
+        <meshStandardMaterial color="#b9b1a4" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.38, 0]} scale={[0.93, 0.5, 0.93]} castShadow receiveShadow>
+        <sphereGeometry args={[1, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#6f8a45" roughness={1} />
+      </mesh>
+    </group>
+  );
+}
+
+function MoundBody() {
+  return (
+    <mesh position={[0, 0.12, -0.2]} scale={[0.75, 0.55, 1.15]} castShadow receiveShadow>
+      <sphereGeometry args={[1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <meshStandardMaterial color="#6f8a45" roughness={1} />
+    </mesh>
+  );
+}
+
+function UrnBody() {
+  const { granite } = useStone();
+  return (
+    <>
+      <RoundedBox args={[0.95, 0.55, 0.95]} radius={0.04} position={[0, 0.43, 0]} castShadow receiveShadow>
+        <meshStandardMaterial map={granite} roughness={0.45} />
+      </RoundedBox>
+      <mesh geometry={URN} position={[0, 0.7, 0]} castShadow>
+        <meshStandardMaterial color="#2f6f73" roughness={0.18} metalness={0.15} />
+      </mesh>
+    </>
+  );
+}
+
+/** Storeys of the tower for ashes, from the ground up: width, height, bottom. */
+const STOREYS = [[1.4, 1.5, 0.36], [0.98, 0.62, 2.08], [0.66, 0.46, 2.88]] as const;
+
+/** A small tower that keeps the ashes; the name is on its lowest storey. */
+function Stupa({ resident, night }: { resident: Resident; night: boolean }) {
+  const { granite, marble } = useStone();
+  const dark = !resident.prepared;
+  return (
+    <group position={[0, 0, -0.45]}>
+      <RoundedBox args={[1.8, 0.22, 1.8]} radius={0.04} position={[0, 0.27, 0]} castShadow receiveShadow>
+        <meshStandardMaterial map={marble} roughness={0.7} />
+      </RoundedBox>
+      {STOREYS.map(([width, height, bottom], index) => (
+        <group key={bottom} position={[0, bottom, 0]}>
+          <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
+            <boxGeometry args={[width, height, width]} />
+            <meshStandardMaterial map={granite} color={index === 0 ? (dark ? "#57524f" : PALE_STONE) : "#cfc7ba"} roughness={0.5} />
+          </mesh>
+          <mesh position={[0, height + 0.12, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <cylinderGeometry args={[width * 0.5, width * 0.95, 0.24, 4]} />
+            <meshStandardMaterial color="#9c4a31" roughness={0.85} flatShading />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, 3.72, 0]} castShadow>
+        <coneGeometry args={[0.13, 0.5, 16]} />
+        <meshStandardMaterial color="#d9a441" metalness={0.6} roughness={0.35} />
+      </mesh>
+      <Inscription resident={resident} dark={dark} night={night} position={[0, STOREYS[0][2] + 0.74, STOREYS[0][0] / 2 + 0.012]} />
+    </group>
+  );
+}
+
+const NOBODY: Resident = { name: "", lines: [] };
+
+/** One tomb, facing +z, 3.4 long and as wide as `tombWidth` says. */
 export default function Tomb({ tomb, night, highlighted = false }: { tomb: TombData; night: boolean; highlighted?: boolean }) {
-  const { granite, graniteNormal, marble } = useStone();
-  const inscription = useInscription(tomb);
-  const stoneColor = tomb.prepared ? "#e4dccd" : "#3d3a39";
+  const { marble } = useStone();
+  const { style } = tomb;
+  const forTwo = isForTwo(style);
+  const width = tombWidth(style);
+  const partner = tomb.partner ?? NOBODY;
+  const couple = tomb.partnerOnLeft ? [partner, tomb] : [tomb, partner];
 
   return (
     <group>
-      <RoundedBox args={[2.3, 0.16, 3.3]} radius={0.04} position={[0, 0.08, 0]} receiveShadow castShadow>
+      <RoundedBox args={[width, 0.16, 3.3]} radius={0.04} position={[0, 0.08, 0]} receiveShadow castShadow>
         <meshStandardMaterial
           map={marble}
           roughness={0.75}
@@ -178,57 +312,28 @@ export default function Tomb({ tomb, night, highlighted = false }: { tomb: TombD
         />
       </RoundedBox>
 
-      {tomb.kind === "stone" && (
-        <>
-          <RoundedBox args={[1.55, 0.3, 2.15]} radius={0.04} position={[0, 0.31, -0.25]} castShadow receiveShadow>
-            <meshStandardMaterial map={granite} normalMap={graniteNormal} color="#ffffff" roughness={0.45} />
-          </RoundedBox>
-          <RoundedBox args={[1.25, 0.24, 1.85]} radius={0.08} position={[0, 0.56, -0.25]} castShadow>
-            <meshStandardMaterial map={granite} color="#c9c4bd" roughness={0.3} />
-          </RoundedBox>
-        </>
-      )}
-      {tomb.kind === "mound" && (
-        <mesh position={[0, 0.12, -0.2]} scale={[0.75, 0.55, 1.15]} castShadow receiveShadow>
-          <sphereGeometry args={[1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#6f8a45" roughness={1} />
-        </mesh>
-      )}
-      {tomb.kind === "urn" && (
-        <>
-          <RoundedBox args={[0.95, 0.55, 0.95]} radius={0.04} position={[0, 0.43, 0]} castShadow receiveShadow>
-            <meshStandardMaterial map={granite} roughness={0.45} />
-          </RoundedBox>
-          <mesh geometry={URN} position={[0, 0.7, 0]} castShadow>
-            <meshStandardMaterial color="#2f6f73" roughness={0.18} metalness={0.15} />
-          </mesh>
-        </>
-      )}
+      {(style === "slab" || style === "pavilion") && <StoneBody />}
+      {style === "round" && <RoundBody />}
+      {style === "mound" && <MoundBody />}
+      {style === "urn" && <UrnBody />}
+      {style === "stupa" && <Stupa resident={tomb} night={night} />}
+      {!forTwo && style !== "stupa" && <Headstone residents={[tomb]} night={night} />}
 
-      <group position={[0, 0.16, -1.42]}>
-        <mesh geometry={HEADSTONE} castShadow receiveShadow>
-          <meshStandardMaterial color={stoneColor} roughnessMap={granite} roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0.68, STONE.depth + 0.024]}>
-          <planeGeometry args={[1.08, 1.266]} />
-          <meshStandardMaterial
-            map={inscription}
-            transparent
-            roughness={0.35}
-            metalness={0.25}
-            emissive="#ffffff"
-            emissiveMap={inscription}
-            emissiveIntensity={night ? 0.55 : 0.3}
-          />
-        </mesh>
-      </group>
+      {forTwo &&
+        couple.map((resident, index) => (
+          <group key={index} position={[index === 0 ? -1.05 : 1.05, 0, 0]}>
+            <StoneBody />
+            {style === "double" && <Headstone residents={[resident]} night={night} />}
+          </group>
+        ))}
+      {style === "double_shared" && <Headstone residents={couple} night={night} />}
 
       <group position={[0, 0.16, 1.15]}>
         <Incense burning={Boolean(tomb.burning)} night={night} />
       </group>
-      <Flowers x={-0.6} />
-      <Flowers x={0.6} />
-      {tomb.pavilion && <Pavilion />}
+      <Flowers x={-width / 2 + 0.55} />
+      <Flowers x={width / 2 - 0.55} />
+      {(style === "pavilion" || (tomb.roof && style === "slab")) && <Pavilion />}
     </group>
   );
 }

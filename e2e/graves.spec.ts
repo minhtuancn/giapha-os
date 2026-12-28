@@ -35,6 +35,34 @@ test("a visit and incense are recorded on the grave and shown in the 3D cemetery
   expect(errors).toEqual([]);
 });
 
+test("a ready-made tomb is chosen from pictures, for one or for a couple", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`/dashboard/graves/${GRAVE}`);
+  await page.getByRole("button", { name: "Chọn mẫu mộ" }).click();
+  const designer = page.getByRole("region", { name: "Chọn mẫu mộ" });
+  // His wife is offered first.
+  await designer.getByText("Mộ đôi, một bia chung").click();
+  const beside = designer.getByLabel("Người nằm bên cạnh");
+  await expect(beside.locator("option:checked")).toHaveText(/^Trần Thị Cụ .*vợ, chồng$/);
+  await designer.getByRole("button", { name: "Lưu mẫu này" }).click();
+  await expect(page.getByText("Đã lưu mẫu mộ.")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("main").getByText("Mộ đôi, một bia chung")).toBeVisible();
+  await page.goto("/dashboard/graves/3d");
+  await expect(page.locator("canvas")).toBeVisible();
+
+  // Back to the look that follows from the status.
+  await page.goto(`/dashboard/graves/${GRAVE}`);
+  await page.getByRole("button", { name: "Chọn mẫu mộ" }).click();
+  await expect(designer.getByRole("radio", { name: "Mộ đôi, một bia chung" })).toBeChecked();
+  await designer.getByRole("button", { name: "Để tự động" }).click();
+  await expect(page.getByText("Đã lưu mẫu mộ.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("main").getByText("Mộ đá", { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("the family tree stands in 3D", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/f/gia-pha-nguyen/tree?view=3d");

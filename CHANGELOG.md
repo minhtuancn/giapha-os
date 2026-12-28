@@ -14,6 +14,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Mẫu mộ 3D có sẵn**, chọn bằng hình ở trang từng ngôi mộ và xem thử trước khi lưu: mộ đá, mộ tròn, mộ có mái che, mộ đất, tháp để tro cốt, hũ tro cốt; mộ đôi hai bia hoặc một bia chung. Người còn sống thì bia khắc chữ đỏ (sinh phần), kể cả khi chỉ một bên của mộ đôi.
+- **Khu mộ con cháu**: cụ tổ ở trong cùng, con cháu xếp theo đời và theo nhánh, có bàn thờ chung gần cổng; vợ chồng chung một mộ chỉ vẽ một lần.
 - **Chạm vào một người trên cây** (sơ đồ cây, tư duy, bong bóng, 3D) hiện thẻ ngắn: năm, đời, cha mẹ, vợ chồng, con; thêm cha, mẹ, vợ, chồng, con ngay tại đó; hoặc xem cây riêng từ người này.
 - Sơ đồ cây, tư duy và bong bóng kéo, phóng to bằng tay như bản đồ, có nút **Toàn cây**; mở ra ở cỡ chữ đọc được. Mỗi nhánh lớn một màu.
 - Danh sách thành viên chia theo đời, ghi con của ai và vợ chồng là ai để phân biệt người trùng tên.

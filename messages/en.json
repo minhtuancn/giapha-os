@@ -2350,7 +2350,7 @@
     "incenseLit": "Incense lit.",
     "inDays": "{days, plural, =0 {Today} one {# day} other {# days}}",
     "lastCare": "Last visit {date}",
-    "layoutNote": "Graves are arranged by generation, the oldest at the back. Real positions are on the Map page.",
+    "layoutNote": "Graves stand by generation, the oldest at the back; within a generation, each branch of the family stands together. Real positions are on the Map page.",
     "lightIncense": "Light incense",
     "missingLocation": "{count, plural, one {# grave has} other {# graves have}} no location",
     "neverCared": "No visit recorded yet",
@@ -4128,5 +4128,30 @@
     },
     "treeFrom": "Tree from here",
     "unknownParent": "Not known"
+  },
+  "tombStyles": {
+    "automatic": "Choose for me",
+    "cancel": "Cancel",
+    "change": "Choose a tomb design",
+    "failed": "Could not save. Please try again.",
+    "forOne": "For one person",
+    "forTwo": "For two people",
+    "nobody": "Leave blank",
+    "partner": "Who rests beside",
+    "preparedHint": "A stone for someone still alive has red letters.",
+    "save": "Save this design",
+    "saved": "Tomb design saved.",
+    "saving": "Saving...",
+    "spouse": "spouse",
+    "style": {
+      "double": "Two stones",
+      "double_shared": "One shared stone",
+      "mound": "Earth mound",
+      "pavilion": "Under a roof",
+      "round": "Round tomb",
+      "slab": "Stone tomb",
+      "stupa": "Tower for ashes",
+      "urn": "Urn"
+    }
   }
 }

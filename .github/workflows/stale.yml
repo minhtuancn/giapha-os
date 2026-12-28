@@ -13,7 +13,7 @@ on:
 jobs:
   stale:
 
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64"]') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     permissions:
       issues: write
       pull-requests: write

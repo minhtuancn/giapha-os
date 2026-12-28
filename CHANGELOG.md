@@ -14,6 +14,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **In và xuất bản** (tab cạnh Cây gia phả): sách gia phả, sơ đồ cây hoặc danh sách; khổ điện thoại, màn hình máy tính, A5 đến A0, một tờ vừa cả cây hoặc nhiều tờ A4 để ghép. Xem trước từng trang trên web và xem chính tệp PDF trước khi tải; tải PDF, tải ảnh hoặc gửi thẳng từ điện thoại. Chọn được chi, một người và con cháu, khoảng đời, màu, có in năm sinh người còn sống hay không. Thay cho hai mẫu PDF cũ (`/api/v1/export/giapha-pdf` và `/api/v1/export/traditional` đã bỏ).
 - **Mẫu mộ 3D có sẵn**, chọn bằng hình ở trang từng ngôi mộ và xem thử trước khi lưu: mộ đá, mộ tròn, mộ có mái che, mộ đất, tháp để tro cốt, hũ tro cốt; mộ đôi hai bia hoặc một bia chung. Người còn sống thì bia khắc chữ đỏ (sinh phần), kể cả khi chỉ một bên của mộ đôi.
 - **Mẫu mộ theo vùng miền**: miền Bắc (mộ đá hai mái, lăng lan can và cuốn thư, mộ đôi), miền Trung (mộ tròn trong bửu thành có bình phong, lăng khảm sành sứ, mộ đôi), miền Nam (đá hoa cương mái bằng, mộ mai rùa, nhà mồ đôi mái ngói); thêm mộ có thánh giá và mộ Hồi giáo.
 - **Bia mộ theo tôn giáo và ảnh chân dung**: bia khắc hoa sen, bánh xe pháp, thánh giá (kèm tên thánh), Thiên Nhãn hoặc trăng sao theo hồ sơ, chọn lại được cho từng mộ; ảnh thành viên hiện trên bia bằng khung sứ bầu dục, có thể tắt. Mộ Hồi giáo không hiện ảnh.

@@ -34,8 +34,6 @@ const API_READS = [
   "/export?format=json",
   "/export?format=csv",
   "/export?format=gedcom",
-  "/export/giapha-pdf",
-  "/export/traditional",
   "/family-news",
   `/family-news?family_id=${FAMILY_B}`,
   `/gallery?family_id=${FAMILY_B}`,

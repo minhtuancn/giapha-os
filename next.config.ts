@@ -66,6 +66,8 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: http: https:",
               "font-src 'self' data:",
               "connect-src 'self' https:",
+              // The preview of a PDF made in the browser.
+              "frame-src 'self' blob:",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",

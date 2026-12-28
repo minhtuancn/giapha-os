@@ -103,7 +103,6 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
   const deceasedCount = descendants.filter((d) => d.is_deceased).length;
   const graveA = graves.find((g) => g.person_id === aId);
   const graveB = graves.find((g) => g.person_id === bId);
-  const spouseNames = `${personA.full_name} — ${personB.full_name}`;
   const weddingYear = marriageRel?.marriage_start_year ?? null;
   // Ước mừng thọ: tuổi của người lớn tuổi nhất trong cặp
   const nowY = new Date().getFullYear();
@@ -128,12 +127,12 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
           {weddingYear ? `${t('weddingDate')}: ${weddingYear}` : t('weddingUnknown')}
         </p>
         <div className="flex flex-wrap justify-center gap-2 mt-4">
-          <a
-            href={`/api/v1/export/giapha-pdf?rootId=${aId}&familyName=${encodeURIComponent(spouseNames)}`}
+          <Link
+            href={`/dashboard/publish?person=${aId}`}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors"
           >
             <Download weight="duotone" className="size-4" /> {t('exportPdf')}
-          </a>
+          </Link>
         </div>
       </div>
 

@@ -1,0 +1,152 @@
+import { compose, FORMATS, KINDS, type PublishedLink, type PublishedPerson, type PublishOptions, type Source } from "@/lib/publish/compose";
+import { clip, type Mark, type Measure, type Sheet, wrap } from "@/lib/publish/sheet";
+
+const measure: Measure = (text, size) => text.length * size * 0.55;
+const words = (key: string, values?: Record<string, string | number>) => (values ? `${key}(${Object.values(values).join("|")})` : key);
+
+const person = (id: string, values: Partial<PublishedPerson> = {}): PublishedPerson => ({
+  id,
+  full_name: `Nguyễn Văn ${id.toUpperCase()}`,
+  gender: "male",
+  birth_year: null,
+  death_year: null,
+  is_deceased: false,
+  is_in_law: false,
+  generation: null,
+  birth_order: null,
+  branch_id: null,
+  lunar_death_day: null,
+  lunar_death_month: null,
+  place_of_birth: null,
+  ...values,
+});
+
+/** One couple, three children, and three children of the first. */
+const persons = [
+  person("ong", { generation: 1, birth_year: 1900, death_year: 1970, is_deceased: true, lunar_death_day: 10, lunar_death_month: 3 }),
+  person("ba", { generation: 1, gender: "female", is_in_law: true }),
+  person("a", { generation: 2, birth_order: 1, birth_year: 1930 }),
+  person("b", { generation: 2, birth_order: 2 }),
+  person("c", { generation: 2, birth_order: 3, branch_id: "chi" }),
+  ...["d", "e", "f"].map((id) => person(id, { generation: 3, birth_year: 1960 })),
+];
+const link = (type: string, person_a: string, person_b: string) => ({ type, person_a, person_b, marriage_order: null }) as PublishedLink;
+const links = [
+  link("marriage", "ong", "ba"),
+  ...["a", "b", "c"].flatMap((id) => [link("biological_child", "ong", id), link("biological_child", "ba", id)]),
+  ...["d", "e", "f"].map((id) => link("biological_child", "a", id)),
+];
+const source: Source = { persons, links, date: "28/12/2026", code: null };
+const options: PublishOptions = {
+  kind: "book",
+  format: "a4",
+  landscape: false,
+  theme: "classic",
+  scope: { type: "all" },
+  title: "Gia phả họ Nguyễn",
+  subtitle: "",
+  genFrom: null,
+  genTo: null,
+  withSpouses: true,
+  hideLiving: false,
+  withAnniversaries: true,
+};
+const publish = (values: Partial<PublishOptions>, from: Source = source) => compose(from, { ...options, ...values }, measure, words);
+const texts = (sheets: Sheet[]) => sheets.flatMap(({ marks }) => marks.flatMap((mark) => (mark.kind === "text" ? [mark.text] : [])));
+
+function outside({ width, height, marks }: Sheet): Mark[] {
+  return marks.filter((mark) => {
+    if (mark.kind === "text") {
+      const wide = measure(mark.text, mark.size);
+      const left = mark.align === "center" ? mark.x - wide / 2 : mark.align === "right" ? mark.x - wide : mark.x;
+      return left < 0 || left + wide > width + 0.01 || mark.y > height || mark.y - mark.size < 0;
+    }
+    if (mark.kind === "rect") return mark.x < -0.01 || mark.y < -0.01 || mark.x + mark.width > width + 0.01 || mark.y + mark.height > height + 0.01;
+    return mark.points.some(([x, y]) => x < 0 || y < 0 || x > width || y > height);
+  });
+}
+
+describe("publications", () => {
+  it.each(KINDS.flatMap((kind) => FORMATS[kind].filter((format) => format !== "tiles").flatMap((format) => [true, false].map((landscape) => ({ kind, format, landscape })))))(
+    "keeps everything on the paper: $kind $format landscape=$landscape",
+    (values) => {
+      const { sheets, people } = publish(values);
+      expect(people).toBe(8);
+      expect(sheets.flatMap(outside)).toEqual([]);
+    },
+  );
+
+  it("names everybody once in the book, with family and anniversary", () => {
+    const written = texts(publish({}).sheets);
+    for (const { full_name } of persons) expect(written.filter((text) => text === full_name)).toHaveLength(1);
+    expect(written).toContain("1900\u00a0–\u00a01970");
+    expect(written).toContain("anniversary(10/3)");
+    expect(written.join(" ")).toContain("Nguyễn Văn ONG, Nguyễn Văn BA");
+  });
+
+  it("can leave out years of the living, spouses and anniversaries", () => {
+    const written = texts(publish({ hideLiving: true, withSpouses: false, withAnniversaries: false }).sheets);
+    expect(written).toContain("1900\u00a0–\u00a01970");
+    expect(written).not.toContain("1930");
+    expect(written).not.toContain("Nguyễn Văn BA");
+    expect(written.join(" ")).not.toContain("anniversary");
+  });
+
+  it("limits the people to a branch, a person's line or generations", () => {
+    expect(publish({ scope: { type: "branch", id: "chi" } }).people).toBe(1);
+    expect(publish({ scope: { type: "person", id: "a" } }).people).toBe(4);
+    expect(publish({ kind: "tree", format: "fit", scope: { type: "person", id: "a" } }).people).toBe(4);
+    expect(publish({ genFrom: 2, genTo: 2 }).people).toBe(3);
+    expect(publish({ kind: "tree", format: "fit", genFrom: 2 }).people).toBe(6);
+    expect(publish({ scope: { type: "person", id: "" } }).people).toBe(0);
+    expect(publish({ kind: "tree", format: "fit", scope: { type: "person", id: "" } }).people).toBe(0);
+  });
+
+  it("starts new pages for a large family and repeats the heading", () => {
+    const many = Array.from({ length: 400 }, (_, index) => person(`p${index}`, { generation: 1 }));
+    const { sheets } = publish({ kind: "list", format: "a5" }, { ...source, persons: many, links: [] });
+    expect(sheets.length).toBeGreaterThan(5);
+    expect(sheets.flatMap(outside)).toEqual([]);
+    expect(texts(sheets.slice(2, 3))).toContain("continued(generation(1))");
+  });
+
+  it("never leaves a heading alone at the bottom of a page", () => {
+    const generations = Array.from({ length: 60 }, (_, index) => person(`g${index}`, { generation: Math.floor(index / 2) + 1 }));
+    for (const format of FORMATS.book) {
+      const { sheets } = publish({ format }, { ...source, persons: generations, links: [] });
+      for (const { marks } of sheets.slice(1)) {
+        const body = marks.flatMap((mark) => (mark.kind === "text" ? [mark.text] : [])).slice(0, -2);
+        expect(body.at(-1)).toMatch(/^Nguyễn/);
+      }
+    }
+  });
+
+  it("cuts the tree into sheets that together show every name", () => {
+    // Ten children with a child each, so that they stand side by side.
+    const wide = ["ong", ...Array.from({ length: 10 }, (_, index) => [`x${index}`, `y${index}`]).flat()].map((id) => person(id));
+    const { sheets, people } = publish(
+      { kind: "tree", format: "tiles" },
+      { ...source, persons: wide, links: Array.from({ length: 10 }, (_, index) => [link("biological_child", "ong", `x${index}`), link("biological_child", `x${index}`, `y${index}`)]).flat() },
+    );
+    expect(people).toBe(21);
+    expect(sheets.length).toBeGreaterThan(2);
+    expect(sheets.every(({ width, height }) => width === 210 && height === 297)).toBe(true);
+    const written = new Set(texts(sheets));
+    for (const { full_name } of wide) expect(written).toContain(full_name);
+    const [rows, columns] = texts(sheets).find((text) => text.startsWith("tile("))!.slice(5, -1).split("|").slice(2).map(Number);
+    expect(rows * columns).toBe(sheets.length);
+  });
+
+  it("says how small the names of a tree become on small paper", () => {
+    const large = publish({ kind: "tree", format: "a0", landscape: true }).textSize!;
+    expect(publish({ kind: "tree", format: "a4", landscape: true }).textSize!).toBeLessThan(large);
+  });
+});
+
+describe("text", () => {
+  it("breaks at spaces and shortens with an ellipsis", () => {
+    expect(wrap("Nguyễn Văn A", 6, 1, measure)).toEqual(["Nguyễn Văn", "A"]);
+    expect(clip("Nguyễn Văn A", 5, 1, measure)).toBe("Nguyễn V…");
+    expect(clip("An", 5, 1, measure)).toBe("An");
+  });
+});

@@ -281,7 +281,7 @@ SaaS subscription model with Free/Pro tiers:
 - **Import:** GEDCOM 7.0
 - 40+ person fields, graves, events included
 - API: `app/api/v1/export/`, `app/api/v1/import/`
-- Components: `components/DataImportExport.tsx`, `components/FamilyBookExport.tsx`
+- Components: `components/DataImportExport.tsx`, `components/publish/` (printed genealogies: book, tree, list; `lib/publish/compose.ts` lays out the sheets, `draw.ts` turns them into the preview, the PDF and pictures)
 
 ### AI Bot Integration
 - **Telegram:** Full CRUD (create, read, update, delete members/events) from v1.9

@@ -13,7 +13,6 @@ const ALLOWED: Record<string, RegExp> = {
   "components/BubbleMapTree.tsx": /Nữ/,
   "components/DailyFortuneCard.tsx": /const (stems|branches|goodBranches)/,
   "components/DashboardViews.tsx": /Nữ/,
-  "components/ExportButton.tsx": /pageIdx/, // jsPDF fonts lack Chinese, the caption stays as is
   "components/FamilyFeed.tsx": /giỗ/,
   "components/FamilyStats.tsx": /./, // zodiac signs and animals are keys
   "components/Footer.tsx": /Gia Tộc Số|Minh Tuấn/,

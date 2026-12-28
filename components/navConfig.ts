@@ -63,7 +63,14 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     labelKey: "nav.genealogy",
     items: [
-      { labelKey: "nav.tree", icon: TreeStructure, tabs: [{ labelKey: "nav.tree", href: "/dashboard/tree" }] },
+      {
+        labelKey: "nav.tree",
+        icon: TreeStructure,
+        tabs: [
+          { labelKey: "nav.tree", href: "/dashboard/tree" },
+          { labelKey: "nav.publish", href: "/dashboard/publish", only: "editor" },
+        ],
+      },
       {
         labelKey: "nav.members",
         icon: Users,

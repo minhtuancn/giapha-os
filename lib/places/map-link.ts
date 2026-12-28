@@ -1,5 +1,5 @@
 import "server-only";
-import { type Coordinates, isMapLink, linkIn, readCoordinates } from "./coordinates";
+import { type Coordinates, linkIn, mapAddress, readCoordinates } from "./coordinates";
 
 const HOPS = 5;
 
@@ -12,13 +12,14 @@ export async function followMapLink(text: string): Promise<Coordinates | null> {
   for (let hop = 0; url && hop <= HOPS; hop++) {
     const found = readCoordinates(url.href);
     if (found) return found;
-    if (!isMapLink(url)) return null;
+    const address = mapAddress(url);
+    if (!address) return null;
     const wrapped: string | null = url.hostname.startsWith("consent.") ? url.searchParams.get("continue") : null;
     if (wrapped) {
       url = linkIn(wrapped);
       continue;
     }
-    const response: Response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(6000), headers: { "User-Agent": "Mozilla/5.0" } });
+    const response: Response = await fetch(address, { redirect: "manual", signal: AbortSignal.timeout(6000), headers: { "User-Agent": "Mozilla/5.0" } });
     const next: string | null = response.headers.get("location");
     await response.body?.cancel();
     if (!next) return null;

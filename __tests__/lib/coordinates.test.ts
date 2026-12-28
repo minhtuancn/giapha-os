@@ -9,6 +9,10 @@ describe("readCoordinates", () => {
   it.each([
     ["21.0285, 105.8542"],
     ["(21.0285,105.8542)"],
+    ["  21.0285 ,  105.8542\n"],
+    ["21.0285   105.8542"],
+    ["https://www.google.com/maps?q=21.0285,105.8542 (Mộ cụ tổ)"],
+    ["https://www.google.com/maps?q=21.0285,105.8542+(Mo+cu+to)"],
     ["geo:21.0285,105.8542?z=17"],
     ["https://www.google.com/maps?q=21.0285,105.8542"],
     ["https://www.google.com/maps/@21.0285,105.8542,17z"],
@@ -70,9 +74,17 @@ describe("followMapLink", () => {
   });
 });
 
+it("reads or refuses endless text at once", () => {
+  const started = performance.now();
+  for (const text of [`1°${" ".repeat(200_000)}`, `21${" ".repeat(3_900)}x`, "1°".repeat(1_900), "?".repeat(3_900), `https://maps.google.com/?q=${"1".repeat(3_900)}`]) {
+    expect(readCoordinates(text)).toBeNull();
+  }
+  expect(performance.now() - started).toBeLessThan(200);
+});
+
 it("asks only the map services", () => {
   expect(isMapLink(new URL("https://maps.apple/p/xyz"))).toBe(true);
-  for (const link of ["http://maps.app.goo.gl/a", "https://maps.app.goo.gl:8443/a", "https://user@www.google.com/maps", "https://evil-google.com/"]) {
+  for (const link of ["http://maps.app.goo.gl/a", "https://maps.app.goo.gl:8443/a", "https://user@www.google.com/maps", "https://www.google.com.evil.example/", "https://evil-google.com/"]) {
     expect(isMapLink(new URL(link))).toBe(false);
   }
 });

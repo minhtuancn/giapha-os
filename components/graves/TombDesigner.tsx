@@ -56,7 +56,9 @@ export default function TombDesigner({ graveId, tomb, chosen, status, partnerId,
   const [pending, startTransition] = useTransition();
 
   const shown = style ?? tomb.style;
-  const besideId = beside ?? partnerId ?? partners.find(({ spouse }) => spouse)?.id ?? "";
+  // An empty place that was saved stays empty; a tomb for two picked just now offers the spouse.
+  const leftEmpty = chosen && isForTwo(tomb.style) && !partnerId;
+  const besideId = beside ?? partnerId ?? (leftEmpty ? "" : null) ?? partners.find(({ spouse }) => spouse)?.id ?? "";
   const other = partners.find(({ id }) => id === besideId);
   const shownSign = sign ?? (faithChosen ? (tomb.faith ?? "own") : "own");
   const faith = shownSign === "own" ? ownFaith : shownSign;

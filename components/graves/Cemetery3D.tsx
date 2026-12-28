@@ -7,17 +7,24 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type RefObject, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { lightIncense, recordGraveCare } from "@/app/actions/graves";
+import type { Light } from "@/components/three/light";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
+import SceneTools from "@/components/three/SceneTools";
 import { useTheme } from "@/components/ThemeProvider";
+import { useFullView } from "@/hooks/useFullView";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { type CemeterySummary, groupByCemetery, type GraveSummary } from "@/lib/graves/overview";
 import type { PlacedTomb } from "@/lib/graves/cemetery";
 import { planTombs } from "@/lib/graves/plan";
 import { isForTwo, sharedTombs, tombOf } from "@/lib/graves/tomb";
+import type { CemeteryView } from "./scene/CemeteryScene";
 import type { Step } from "./scene/Walk";
 
 const CemeteryScene = dynamic(() => import("./scene/CemeteryScene"), { ssr: false, loading: SceneLoading });
+
+/** How long the tour stays at a grave. */
+const STAY_MS = 7000;
 
 interface Cemetery3DProps {
   graves: GraveSummary[];
@@ -77,7 +84,12 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
     Math.max(0, groups.findIndex((group) => group.graves.some(({ id, cemeteryId }) => (initialGraveId ? id === initialGraveId : cemeteryId !== null && cemeteryId === initialCemeteryId)))),
   );
   const [selectedId, setSelectedId] = useState<string | null>(initialGraveId ?? null);
-  const [walking, setWalking] = useState(false);
+  const [view, setView] = useState<CemeteryView>("overview");
+  const walking = view === "walk";
+  const touring = view === "tour";
+  const [chosenLight, setLight] = useState<Light | null>(null);
+  const light = chosenLight ?? (theme === "dark" ? "night" : "day");
+  const { full, toggle: toggleFull, fullClass } = useFullView();
   const steps = useRef(new Set<Step>());
   const [litIds, setLitIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +133,27 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
     setSelectedId(round[at < 0 ? (step > 0 ? 0 : round.length - 1) : (at + step + round.length) % round.length].id);
   };
 
+  // The next grave after a while, until the viewer takes over.
+  const visitNext = useRef(() => {});
+  useEffect(() => {
+    visitNext.current = () => visit(1);
+  });
+  useEffect(() => {
+    if (!touring) return;
+    const timer = setInterval(() => visitNext.current(), STAY_MS);
+    return () => clearInterval(timer);
+  }, [touring]);
+
+  const choose = (id: string | null) => {
+    if (touring) setView("overview");
+    setSelectedId(id);
+  };
+  const look = (next: CemeteryView) => {
+    setView(next);
+    if (next === "tour") visit(1);
+    else setSelectedId(null);
+  };
+
   const run = (action: () => ReturnType<typeof lightIncense>, done?: () => void) =>
     startTransition(async () => {
       setError(null);
@@ -132,8 +165,8 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
 
   return (
     <div className="flex flex-col gap-4 lg:flex-row">
-      <div className="relative flex flex-col gap-3 lg:flex-1">
-        <div className="relative h-[52dvh] min-h-80 overflow-hidden rounded-3xl border border-stone-200 bg-stone-200 shadow-sm sm:h-[calc(100dvh-15rem)] sm:min-h-[28rem] dark:border-stone-700 dark:bg-stone-900">
+      <div className={`relative flex min-w-0 flex-col lg:flex-1 ${full ? "bg-stone-200 dark:bg-stone-900" : "gap-3"} ${fullClass}`}>
+        <div className={`relative overflow-hidden bg-stone-200 dark:bg-stone-900 ${full ? "min-h-0 flex-1" : "h-[52dvh] min-h-80 rounded-3xl border border-stone-200 shadow-sm sm:h-[calc(100dvh-15rem)] sm:min-h-[28rem] dark:border-stone-700"}`}>
         <SceneFrame>
           <CemeteryScene
             key={title}
@@ -142,25 +175,37 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
             plan={plan}
             region={cemetery?.region ?? "north"}
             kind={cemetery?.kind ?? "village"}
-            walking={walking}
+            view={view}
             steps={steps}
             selectedId={(selectedId && hosts.get(selectedId)) ?? null}
-            onSelect={setSelectedId}
-            night={theme === "dark"}
+            onSelect={choose}
+            light={light}
             reducedMotion={reducedMotion}
           />
         </SceneFrame>
-          <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setWalking((before) => !before)} aria-pressed={walking} className={`${walking ? "btn" : "btn-primary"} min-h-11 gap-2 shadow-lg`}>
+          <div className="absolute left-3 right-17 top-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => setView(walking ? "overview" : "walk")} aria-pressed={walking} className={`${walking ? "btn" : "btn-primary"} min-h-11 gap-2 shadow-lg`}>
               <PersonSimpleWalk weight="duotone" className="size-5" aria-hidden="true" />
               {t(walking ? "stopWalking" : "walk")}
             </button>
             {([[-1, "previousGrave", CaretLeft], [1, "nextGrave", CaretRight]] as const).map(([step, label, Icon]) => (
-              <button key={label} type="button" onClick={() => visit(step)} aria-label={t(label)} title={t(label)} className="btn size-11 justify-center p-0 shadow-lg">
+              <button key={label} type="button" onClick={() => {
+                if (touring) setView("overview");
+                visit(step);
+              }} aria-label={t(label)} title={t(label)} className="btn size-11 justify-center p-0 shadow-lg">
                 <Icon weight="bold" className="size-5" aria-hidden="true" />
               </button>
             ))}
           </div>
+          <SceneTools
+            views={(["overview", "above", "gate", "tour"] as const).map((id) => ({ id, label: t(`view_${id}`) }))}
+            view={selected && !touring ? null : view}
+            onView={look}
+            light={light}
+            onLight={setLight}
+            full={full}
+            onFull={toggleFull}
+          />
           {walking && <Pad steps={steps} />}
           {!selected && (
           <p className={`pointer-events-none absolute bottom-3 flex w-fit items-center gap-2 rounded-2xl ${walking ? "left-44 right-3" : "inset-x-0 mx-auto max-w-[92%]"} bg-stone-900/70 px-4 py-2 text-xs text-white`}>
@@ -173,7 +218,7 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
         {selected && (
           <section
             aria-live="polite"
-            className="rounded-2xl border border-stone-200 bg-white p-4 sm:absolute sm:bottom-3 sm:right-3 sm:w-96 sm:border-0 sm:bg-white/95 sm:shadow-xl sm:backdrop-blur dark:border-stone-700 dark:bg-stone-900 sm:dark:bg-stone-900/95 dark:sm:bg-stone-800/95"
+            className="max-h-[45dvh] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-4 sm:absolute sm:bottom-3 sm:right-3 sm:w-96 sm:border-0 sm:bg-white/95 sm:shadow-xl sm:backdrop-blur dark:border-stone-700 dark:bg-stone-900 sm:dark:bg-stone-900/95 dark:sm:bg-stone-800/95"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -188,7 +233,7 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedId(null)}
+                onClick={() => choose(null)}
                 aria-label={t("showAll")}
                 className="-mr-1 -mt-1 inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 dark:text-stone-400"
               >
@@ -248,7 +293,7 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
               value={groupIndex}
               onChange={(event) => {
                 setGroupIndex(Number(event.target.value));
-                setSelectedId(null);
+                choose(null);
               }}
               className="input-base w-full"
             >
@@ -265,7 +310,7 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
             <li key={grave.id}>
               <button
                 type="button"
-                onClick={() => setSelectedId(grave.id)}
+                onClick={() => choose(grave.id)}
                 aria-pressed={grave.id === selectedId}
                 className={`flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left text-sm transition-colors ${
                   grave.id === selectedId

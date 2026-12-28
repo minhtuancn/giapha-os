@@ -5,6 +5,7 @@ import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
 import { type RefObject, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { RepeatWrapping } from "three";
 import { createCanvasTexture, pageFont } from "@/components/three/canvasText";
+import type { Light } from "@/components/three/light";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import { type CemeteryLayout, layoutCemetery, layoutPlan, MONUMENT_DEPTH, type PlacedTomb } from "@/lib/graves/cemetery";
 import type { CemeteryKind } from "@/lib/graves/overview";
@@ -17,6 +18,18 @@ import Tomb from "./Tomb";
 import { useStone } from "./TombParts";
 import Walk, { type Step } from "./Walk";
 
+/** From a corner, straight from above, in through the gate, on foot, or from grave to grave. */
+export type CemeteryView = "overview" | "above" | "gate" | "walk" | "tour";
+
+const SKY: Record<Light, { air: string; from: string; ground: string; glow: number; sun: string; strength: number; at: [number, number, number] }> = {
+  day: { air: "#cfe3ea", from: "#ffffff", ground: "#8a9a6a", glow: 1.3, sun: "#fff0d6", strength: 2.4, at: [18, 26, 16] },
+  dusk: { air: "#eebd97", from: "#ffd9bd", ground: "#6f6a58", glow: 0.9, sun: "#ff9d5c", strength: 2.6, at: [-26, 11, 18] },
+  night: { air: "#141c2e", from: "#7d8fc0", ground: "#1d2a22", glow: 0.9, sun: "#a9bdf0", strength: 0.7, at: [18, 26, 16] },
+};
+const FOV = 42;
+/** With more graves than this the names would cover each other. */
+const MAX_NAMES = 60;
+
 interface CemeterySceneProps {
   title: string;
   tombs: PlacedTomb[];
@@ -26,10 +39,9 @@ interface CemeterySceneProps {
   plan: Plan | null;
   region: Region;
   kind: CemeteryKind;
-  /** On foot, at the height of the eyes, instead of from above. */
-  walking: boolean;
+  view: CemeteryView;
   steps: RefObject<Set<Step>>;
-  night: boolean;
+  light: Light;
   reducedMotion: boolean;
 }
 
@@ -93,7 +105,7 @@ const GATES: Record<Region, { post: string; wall: string; roof: string; ridge: s
 };
 
 /** Low wall with the gate that carries the name of the cemetery. */
-function Enclosure({ title, region, width, depth }: { title: string; region: Region; width: number; depth: number }) {
+function Enclosure({ title, region, width, depth, gateless }: { title: string; region: Region; width: number; depth: number; gateless: boolean }) {
   const { wood } = useStone();
   const sign = useMemo(
     () =>
@@ -132,6 +144,7 @@ function Enclosure({ title, region, width, depth }: { title: string; region: Reg
           <meshStandardMaterial color={look.wall} roughness={0.95} />
         </mesh>
       ))}
+      <group visible={!gateless}>
       {[-gate / 2, gate / 2].map((x) => (
         <mesh key={x} position={[x, 1.75, depth / 2]} castShadow>
           <boxGeometry args={[0.6, 3.5, 0.6]} />
@@ -148,6 +161,7 @@ function Enclosure({ title, region, width, depth }: { title: string; region: Reg
       </mesh>
       <group position={[0, 0, depth / 2]}>
         <CurvedRoof width={gate + 2} depth={2} y={3.9} rise={0.75} lift={look.lift} color={look.roof} ridge={look.ridge} tiled={look.tiled} />
+      </group>
       </group>
     </group>
   );
@@ -253,7 +267,10 @@ function Ground({ width, depth, size, rows, altarZ }: { width: number; depth: nu
   );
 }
 
-function SceneContent({ title, tombs, plan, region, kind, walking, steps, selectedId, onSelect, night, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
+function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedId, onSelect, light, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
+  const walking = view === "walk";
+  const night = light === "night";
+  const sky = SKY[light];
   const controls = useRef<CameraControls>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const behind = kind === "martyrs" ? MONUMENT_DEPTH : 0;
@@ -265,17 +282,24 @@ function SceneContent({ title, tombs, plan, region, kind, walking, steps, select
   // The details cover the right side of a wide view.
   const wide = useThree(({ size }) => size.width > 640);
   const tall = useThree(({ size }) => size.height > size.width);
+  const aspect = useThree(({ size }) => size.width / size.height);
+  // High enough to see the walls all around.
+  const high = (Math.max(depth, width / aspect) / (2 * Math.tan((FOV * Math.PI) / 360))) * 1.12 + 4;
+  const above = view === "above" && !selectedId;
   const hovered = spots.find(({ tomb }) => tomb.id === hoveredId);
 
   // Only the graves of the family can be looked at closely.
   const nearest = selected ? 2.5 : 11;
+
+  const back = selected ? Math.max((heightOf(selected.tomb) - 2.1) * 1.25, isForTwo(selected.tomb.style) ? 2.4 : 0) : 0;
+  // Close to a grave in the front row the viewer stands under the roof of the gate.
+  const underGate = !walking && selected !== undefined && selected.z + 4.6 + back > depth / 2 - 2;
 
   // Walk up to the chosen grave, or step back to see them all.
   useEffect(() => {
     if (walking) return;
     const smooth = !reducedMotion;
     if (selected) {
-      const back = Math.max((heightOf(selected.tomb) - 2.1) * 1.25, isForTwo(selected.tomb.style) ? 2.4 : 0);
       void controls.current?.setLookAt(
         selected.x + (wide ? 1.6 : 0.7),
         // Over the headstone of the row in front.
@@ -286,6 +310,10 @@ function SceneContent({ title, tombs, plan, region, kind, walking, steps, select
         selected.z - 0.6,
         smooth,
       );
+    } else if (view === "above") {
+      void controls.current?.setLookAt(0, high, 0.01, 0, 0, 0, smooth);
+    } else if (view === "gate") {
+      void controls.current?.setLookAt(0, 2.1, depth / 2 + (tall ? 15 : 10), 0, 2, 0, smooth);
     } else {
       // A tall screen sees less to the sides.
       const distance = Math.max(depth, width) * (tall ? 1.3 : 1);
@@ -297,7 +325,7 @@ function SceneContent({ title, tombs, plan, region, kind, walking, steps, select
         void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
       }
     }
-  }, [selected, spots, width, depth, wide, tall, reducedMotion, walking]);
+  }, [selected, back, spots, width, depth, wide, tall, reducedMotion, walking, view, high]);
 
   useEffect(() => {
     document.body.style.cursor = hoveredId ? "pointer" : "";
@@ -314,13 +342,13 @@ function SceneContent({ title, tombs, plan, region, kind, walking, steps, select
 
   return (
     <>
-      <color attach="background" args={[night ? "#141c2e" : "#cfe3ea"]} />
-      <fog attach="fog" args={[night ? "#141c2e" : "#cfe3ea", Math.max(40, size), Math.max(105, size * 2.8)]} />
-      <hemisphereLight args={[night ? "#7d8fc0" : "#ffffff", night ? "#1d2a22" : "#8a9a6a", night ? 0.9 : 1.3]} />
+      <color attach="background" args={[sky.air]} />
+      <fog attach="fog" args={[sky.air, Math.max(40, size, above ? high : 0), Math.max(105, size * 2.8, above ? high * 2.5 : 0)]} />
+      <hemisphereLight args={[sky.from, sky.ground, sky.glow]} />
       <directionalLight
-        position={[18, 26, 16]}
-        intensity={night ? 0.7 : 2.4}
-        color={night ? "#a9bdf0" : "#fff0d6"}
+        position={sky.at}
+        intensity={sky.strength}
+        color={sky.sun}
         castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0006}
@@ -334,7 +362,7 @@ function SceneContent({ title, tombs, plan, region, kind, walking, steps, select
       <Ground width={width} depth={depth} size={size} rows={rows} altarZ={altarZ} />
       <Strangers places={strangers} kind={kind} />
       {kind === "martyrs" && <Monument z={-depth / 2 + 5.5} night={night} />}
-      <Enclosure title={title} region={region} width={width} depth={depth} />
+      <Enclosure title={title} region={region} width={width} depth={depth} gateless={underGate} />
       <Trees width={width} depth={depth} />
       {altarZ !== null && <Altar z={altarZ} burning={tombs.some(({ burning }) => burning)} night={night} />}
 
@@ -353,13 +381,19 @@ function SceneContent({ title, tombs, plan, region, kind, walking, steps, select
         </group>
       ))}
 
-      {hovered && hovered !== selected && (
+      {hovered && hovered !== selected && !above && (
         <Html position={[hovered.x, heightOf(hovered.tomb) + 0.4, hovered.z]} center style={{ pointerEvents: "none" }}>
           <span className="whitespace-nowrap rounded-full bg-stone-900/85 px-3 py-1 text-xs font-semibold text-white">
             {[hovered.tomb.name, hovered.tomb.partner?.name].filter(Boolean).join(" · ")}
           </span>
         </Html>
       )}
+
+      {above && spots.length <= MAX_NAMES && spots.map(({ tomb, x, z }) => (
+        <Html key={tomb.id} position={[x, 0.5, z + 1.9]} center zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
+          <span className="whitespace-nowrap rounded-full bg-stone-900/80 px-2 py-0.5 text-[11px] font-semibold text-white">{tomb.name}</span>
+        </Html>
+      ))}
 
       {walking ? (
         <Walk layout={layout} held={steps} selected={selected} />
@@ -368,7 +402,7 @@ function SceneContent({ title, tombs, plan, region, kind, walking, steps, select
           ref={controls}
           makeDefault
           minDistance={nearest}
-          maxDistance={Math.max(70, size * 1.6)}
+          maxDistance={Math.max(70, size * 1.6, high * 1.2)}
           maxPolarAngle={Math.PI / 2 - 0.05}
           smoothTime={0.45}
           // No sliding sideways from the chosen grave to a stranger's.
@@ -387,8 +421,8 @@ export default function CemeteryScene(props: CemeterySceneProps) {
       shadows
       dpr={quality.dpr}
       frameloop={props.reducedMotion ? "demand" : "always"}
-      camera={{ fov: 42, position: [8, 18, 40] }}
-      onPointerMissed={() => !props.walking && props.onSelect(null)}
+      camera={{ fov: FOV, position: [8, 18, 40] }}
+      onPointerMissed={() => props.view !== "walk" && props.onSelect(null)}
       // A finger on the scene turns it and does not scroll the page.
       style={{ touchAction: "none" }}
       aria-hidden="true"

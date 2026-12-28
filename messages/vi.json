@@ -2349,6 +2349,10 @@
     "tributeCount": "{count} lượt viếng",
     "unnamedCemetery": "Chưa rõ nghĩa trang",
     "upcoming": "Giỗ sắp tới",
+    "view_above": "Từ trên cao",
+    "view_gate": "Từ cổng",
+    "view_overview": "Toàn cảnh",
+    "view_tour": "Tự đi thăm",
     "visit3d": "Vào khu mộ 3D",
     "walk": "Đi bộ thăm mộ",
     "walkHint": "Kéo để nhìn quanh. Dùng nút mũi tên hoặc phím W A S D để đi.",
@@ -3427,8 +3431,19 @@
     "viewTree": "Xem cây gia phả"
   },
   "scene3d": {
+    "day": "Ban ngày",
+    "dusk": "Hoàng hôn",
+    "full": "Xem toàn màn hình",
+    "leaveFull": "Thoát toàn màn hình",
+    "light": "Ánh sáng",
     "loading": "Đang dựng khung cảnh 3D...",
-    "unsupported": "Trình duyệt này không hiển thị được 3D. Hãy dùng chế độ xem thường."
+    "night": "Ban đêm",
+    "tomb_above": "Từ trên",
+    "tomb_corner": "Góc chéo",
+    "tomb_front": "Chính diện",
+    "tomb_side": "Bên cạnh",
+    "unsupported": "Trình duyệt này không hiển thị được 3D. Hãy dùng chế độ xem thường.",
+    "view": "Kiểu xem"
   },
   "search": {
     "publicMemberPlaceholder": "Tìm kiếm theo tên…"
@@ -3792,6 +3807,7 @@
     "generation": "Đời {number}",
     "grow": "Xem cây lớn lên",
     "hint": "Chạm tên để xem người, chạm cành để mở cây của nhánh, kéo để xoay",
+    "leaves": "Hiện lá",
     "pause": "Tạm dừng",
     "personHint": "Cành của {name}. Bấm để xem người này",
     "reset": "Xem toàn cây",
@@ -3802,6 +3818,10 @@
     "switchTitle": "Chuyển sang cây của {name}?",
     "timeline": "Năm trên dòng thời gian của cây",
     "tooLarge": "Còn {count} người chưa hiện. Chọn người gốc ở đời sau để xem tiếp.",
+    "view_above": "Từ trên cao",
+    "view_below": "Từ gốc nhìn lên",
+    "view_founder": "Gần cụ tổ",
+    "view_whole": "Toàn cây",
     "yearCount": "{year} · {count} người"
   },
   "treeIndex": {

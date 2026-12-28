@@ -2349,6 +2349,10 @@
     "tributeCount": "{count} 次祭扫",
     "unnamedCemetery": "未记录墓园",
     "upcoming": "即将到来的忌日",
+    "view_above": "俯视",
+    "view_gate": "从大门看",
+    "view_overview": "全景",
+    "view_tour": "自动参观",
     "visit3d": "进入 3D 墓园",
     "walk": "步行参观",
     "walkHint": "拖动可环顾四周。用箭头或 W A S D 键行走。",
@@ -3427,8 +3431,19 @@
     "viewTree": "查看家谱树"
   },
   "scene3d": {
+    "day": "白天",
+    "dusk": "黄昏",
+    "full": "全屏观看",
+    "leaveFull": "退出全屏",
+    "light": "光线",
     "loading": "正在构建 3D 场景...",
-    "unsupported": "此浏览器无法显示 3D，请使用普通视图。"
+    "night": "夜晚",
+    "tomb_above": "俯视",
+    "tomb_corner": "斜角",
+    "tomb_front": "正面",
+    "tomb_side": "侧面",
+    "unsupported": "此浏览器无法显示 3D，请使用普通视图。",
+    "view": "观看方式"
   },
   "search": {
     "publicMemberPlaceholder": "按姓名搜索…"
@@ -3792,6 +3807,7 @@
     "generation": "第 {number} 代",
     "grow": "观看树的成长",
     "hint": "点姓名看此人，点树枝打开该支，拖动旋转",
+    "leaves": "显示树叶",
     "pause": "暂停",
     "personHint": "{name} 的枝条。点击查看此人",
     "reset": "查看整棵树",
@@ -3802,6 +3818,10 @@
     "switchTitle": "切换到 {name} 的树？",
     "timeline": "树的时间轴年份",
     "tooLarge": "还有 {count} 人未显示。请选择后代作为根节点继续查看。",
+    "view_above": "俯视",
+    "view_below": "从树根仰望",
+    "view_founder": "靠近始祖",
+    "view_whole": "整棵树",
     "yearCount": "{year} · {count} 人"
   },
   "treeIndex": {

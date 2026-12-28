@@ -2349,6 +2349,10 @@
     "tributeCount": "{count} tributes",
     "unnamedCemetery": "Cemetery not recorded",
     "upcoming": "Coming anniversaries",
+    "view_above": "From above",
+    "view_gate": "From the gate",
+    "view_overview": "Overview",
+    "view_tour": "Guided visit",
     "visit3d": "Enter the 3D cemetery",
     "walk": "Walk around",
     "walkHint": "Drag to look around. Use the arrows or W A S D to walk.",
@@ -3427,8 +3431,19 @@
     "viewTree": "View the family tree"
   },
   "scene3d": {
+    "day": "Day",
+    "dusk": "Sunset",
+    "full": "Full screen",
+    "leaveFull": "Leave full screen",
+    "light": "Light",
     "loading": "Building the 3D scene...",
-    "unsupported": "This browser cannot show 3D. Please use the regular view."
+    "night": "Night",
+    "tomb_above": "From above",
+    "tomb_corner": "Corner",
+    "tomb_front": "Front",
+    "tomb_side": "Side",
+    "unsupported": "This browser cannot show 3D. Please use the regular view.",
+    "view": "View"
   },
   "search": {
     "publicMemberPlaceholder": "Search by name…"
@@ -3792,6 +3807,7 @@
     "generation": "Gen. {number}",
     "grow": "Watch the tree grow",
     "hint": "Tap a name to see the person, a branch to open its tree, drag to turn",
+    "leaves": "Show leaves",
     "pause": "Pause",
     "personHint": "Twig of {name}. Click to see this person",
     "reset": "Show the whole tree",
@@ -3802,6 +3818,10 @@
     "switchTitle": "Switch to the tree of {name}?",
     "timeline": "Year in the life of the tree",
     "tooLarge": "{count} people are not shown. Choose a later root to see them.",
+    "view_above": "From above",
+    "view_below": "Up from the roots",
+    "view_founder": "Near the ancestor",
+    "view_whole": "Whole tree",
     "yearCount": "{year} · {count, plural, one {# person} other {# people}}"
   },
   "treeIndex": {

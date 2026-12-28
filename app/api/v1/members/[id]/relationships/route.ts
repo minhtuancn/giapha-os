@@ -24,6 +24,11 @@ export async function GET(
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
+  // The key is instance-wide, so it must always name the family it reads.
+  if (!familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
+  }
+
   const { id } = await params;
   const db = getDb(familyId);
 

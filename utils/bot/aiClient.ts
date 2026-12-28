@@ -1,5 +1,3 @@
-"use server";
-
 import { publicFetch } from "@/utils/publicFetch";
 import { getDb } from "@/lib/db";
 import { sendTelegramMessage } from "@/utils/bot/telegram";
@@ -11,7 +9,7 @@ interface AIMessage {
   content: string;
 }
 
-async function getPlatformAIKey(): Promise<{
+export async function getPlatformAIKey(): Promise<{
   apiKey: string;
   model: string;
   baseUrl: string;
@@ -42,12 +40,13 @@ async function buildBranchContext(
   branchId: string,
   botSystemPrompt: string | null,
 ): Promise<string> {
-  const db = getDb();
-  const { data: branch } = await db
+  const { data: branch } = await getDb()
     .from("branches")
-    .select("name, description")
+    .select("name, description, family_id")
     .eq("id", branchId)
     .single();
+  // Only the family the bot belongs to; an empty scope matches nobody.
+  const db = getDb(branch?.family_id ? [branch.family_id as string] : []);
 
   const { count: totalCount } = await db
     .from("persons")

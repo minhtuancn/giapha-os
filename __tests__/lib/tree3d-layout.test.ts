@@ -50,6 +50,20 @@ describe("3D family tree", () => {
     }
   });
 
+  it("takes the years of ancestors from whoever below has one", () => {
+    const persons = people([null, null, 1980, 2005]);
+    const tree = layoutTree3D(persons.get("p0")!, persons, [child(0, 1), child(1, 2), child(2, 3)]);
+    expect(tree.nodes.map(({ year }) => year)).toEqual([1930, 1955, 1980, 2005]);
+    expect(tree.firstYear).toBe(1930);
+  });
+
+  it("still knows the branch of someone whose children did not fit", () => {
+    const persons = people([1900, 1930, 1960, 1990]);
+    const tree = layoutTree3D(persons.get("p0")!, persons, [child(0, 1), child(1, 2), child(2, 3)], 2);
+    expect(tree.hidden).toBe(2);
+    expect(node(tree, "p1").weight).toBe(3);
+  });
+
   it("keeps name plates apart", () => {
     const persons = people([1900, ...Array.from({ length: 40 }, (_, index) => 1920 + (index % 25))]);
     const { nodes } = layoutTree3D(persons.get("p0")!, persons, Array.from({ length: 40 }, (_, index) => child(0, index + 1)));

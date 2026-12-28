@@ -482,7 +482,7 @@ function SceneContent({
 
   // Fit the tree, also on a narrow phone.
   useEffect(() => {
-    const half = Math.atan(Math.tan(((FOV / 2) * Math.PI) / 180) * Math.max(0.85, aspect));
+    const half = Math.atan(Math.tan(((FOV / 2) * Math.PI) / 180) * aspect);
     const distance = Math.max((widest + 3.5) / Math.sin(half), height * 1.2 + widest);
     void controls.current?.setLookAt(0, height * 0.5 + distance * 0.12, distance, 0, height * 0.42, 0, !reducedMotion);
   }, [nodes, height, widest, aspect, resetKey, reducedMotion]);
@@ -556,7 +556,7 @@ function SceneContent({
         <YearMark key={mark.year} year={mark.year} height={mark.height} x={scaleX} reached={mark.year <= year} night={night} />
       ))}
 
-      <CameraControls ref={controls} makeDefault minDistance={3} maxDistance={Math.max(60, widest * 4)} maxPolarAngle={Math.PI * 0.62} enabled={!decorative} smoothTime={0.4} />
+      <CameraControls ref={controls} makeDefault minDistance={3} maxDistance={Math.max(60, widest * 8 + 30)} maxPolarAngle={Math.PI * 0.62} enabled={!decorative} smoothTime={0.4} />
     </>
   );
 }

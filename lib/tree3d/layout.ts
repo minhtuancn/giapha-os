@@ -91,6 +91,8 @@ function generations(root: Person, childrenOf: Map<string, Person[]>, limit: num
       all.push(next);
     }
   }
+  // Counted before the cut: whoever has children left out still has a branch.
+  for (const entry of [...all].reverse()) entry.weight = 1 + entry.children.reduce((sum, child) => sum + child.weight, 0);
   if (all.length > limit) {
     hidden = all.length - limit;
     all.length = limit;
@@ -116,15 +118,21 @@ export function generationsAbove(id: string, relationships: Relationship[]): num
 
 /** Gives everyone a year: their own, or one that fits their spouse, children, or parent. */
 function setYears(all: Entry[], spousesOf: Map<string, { person: Person }[]>) {
+  // From the youngest up: a year known anywhere below reaches every ancestor.
+  const years = new Map<Entry, number>();
+  for (const entry of [...all].reverse()) {
+    const spouse = (spousesOf.get(entry.person.id) ?? []).map((s) => s.person.birth_year).find(known);
+    const born = entry.children.flatMap((child) => years.get(child) ?? []);
+    const year = known(entry.person.birth_year) ? entry.person.birth_year
+      : spouse ?? (born.length > 0 ? Math.min(...born) - GENERATION_YEARS : undefined);
+    if (year !== undefined) years.set(entry, year);
+  }
   for (const entry of all) {
-    const { person, parent, children } = entry;
-    const spouse = (spousesOf.get(person.id) ?? []).map((s) => s.person.birth_year).find(known);
-    const born = children.map((child) => child.person.birth_year).filter(known);
+    const { parent } = entry;
     const place = parent ? parent.children.indexOf(entry) : 0;
-    entry.year = known(person.birth_year) ? person.birth_year
-      : spouse ?? (born.length > 0 ? Math.min(...born) - GENERATION_YEARS
-      // Unknown brothers and sisters come one after the other.
-      : (parent?.year ?? 0) + GENERATION_YEARS + place * Math.min(2, 20 / (parent?.children.length ?? 1)));
+    // Unknown brothers and sisters come one after the other.
+    entry.year = years.get(entry)
+      ?? (parent?.year ?? 0) + GENERATION_YEARS + place * Math.min(2, 20 / (parent?.children.length ?? 1));
   }
   for (const { children } of all) children.sort((a, b) => a.year - b.year);
 }
@@ -182,7 +190,6 @@ export function layoutTree3D(root: Person, persons: Map<string, Person>, relatio
   setYears(all, spousesByPersonId);
 
   for (const entry of [...all].reverse()) {
-    entry.weight = 1 + entry.children.reduce((sum, child) => sum + child.weight, 0);
     entry.tips = Math.max(1, entry.children.reduce((sum, child) => sum + child.tips, 0));
   }
 

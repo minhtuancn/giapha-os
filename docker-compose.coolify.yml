@@ -176,8 +176,11 @@ services:
         [ -n "$$BACKUP_S3_ENDPOINT" ] || { echo "BACKUP_S3_ENDPOINT is not set: backups stay on this server only"; exit 0; }
         while true; do
           if mc alias set copy "$$BACKUP_S3_ENDPOINT" "$$BACKUP_S3_ACCESS_KEY" "$$BACKUP_S3_SECRET_KEY" >/dev/null &&
-            mc mirror --quiet --exclude '*.tmp' --exclude restoring.tgz /backup "copy/$$BACKUP_S3_BUCKET" >/dev/null
-          then echo "copy ok"
+            mc mirror --quiet --exclude '*.tmp' --exclude restoring.tgz /backup "copy/$$BACKUP_S3_BUCKET" >/dev/null &&
+            # mirror can report success when access is denied: look for the newest files.
+            DB=$$(ls /backup | grep '^db-.*dump$$' | tail -n 1) && FILES=$$(ls /backup | grep '^files-.*tgz$$' | tail -n 1) &&
+            mc stat "copy/$$BACKUP_S3_BUCKET/$$DB" >/dev/null && mc stat "copy/$$BACKUP_S3_BUCKET/$$FILES" >/dev/null
+          then echo "copy ok $$DB $$FILES"
           else echo "copy FAILED: trying again in an hour"
           fi
           sleep 3600

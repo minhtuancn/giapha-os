@@ -23,13 +23,13 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
-/** Show only to admins of the family, or to platform admins. */
-type AdminOnly = "family" | "platform";
+/** Show only to editors or admins of the family, or to platform admins. */
+type Only = "editor" | "family" | "platform";
 
 export interface NavTab {
   labelKey: string;
   href: string;
-  adminOnly?: AdminOnly;
+  only?: Only;
 }
 
 export interface NavItem {
@@ -69,6 +69,7 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Users,
         tabs: [
           { labelKey: "nav.members", href: "/dashboard/members" },
+          { labelKey: "nav.linkRelatives", href: "/dashboard/link-relatives", only: "editor" },
           { labelKey: "nav.couples", href: "/dashboard/couples" },
           { labelKey: "nav.branches", href: "/dashboard/branches" },
           { labelKey: "nav.lineage", href: "/dashboard/lineage" },
@@ -133,27 +134,27 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: UsersFour,
         tabs: [
           { labelKey: "nav.myFamilies", href: "/dashboard/families" },
-          { labelKey: "nav.invitations", href: "/dashboard/invitations", adminOnly: "family" },
+          { labelKey: "nav.invitations", href: "/dashboard/invitations", only: "family" },
         ],
       },
       {
         labelKey: "nav.moderation",
         icon: ShieldCheck,
         tabs: [
-          { labelKey: "nav.moderation", href: "/dashboard/moderation", adminOnly: "family" },
-          { labelKey: "nav.history", href: "/dashboard/history", adminOnly: "family" },
-          { labelKey: "nav.users", href: "/dashboard/users", adminOnly: "platform" },
+          { labelKey: "nav.moderation", href: "/dashboard/moderation", only: "family" },
+          { labelKey: "nav.history", href: "/dashboard/history", only: "family" },
+          { labelKey: "nav.users", href: "/dashboard/users", only: "platform" },
         ],
       },
-      { labelKey: "nav.data", icon: HardDrives, tabs: [{ labelKey: "nav.data", href: "/dashboard/data", adminOnly: "family" }] },
+      { labelKey: "nav.data", icon: HardDrives, tabs: [{ labelKey: "nav.data", href: "/dashboard/data", only: "family" }] },
       {
         labelKey: "nav.settings",
         icon: Gear,
         tabs: [
           { labelKey: "nav.preferences", href: "/dashboard/preferences" },
           { labelKey: "nav.plan", href: "/dashboard/plan" },
-          { labelKey: "nav.familySettings", href: "/dashboard/settings", adminOnly: "family" },
-          { labelKey: "nav.aiAssistant", href: "/dashboard/settings/ai-chat", adminOnly: "family" },
+          { labelKey: "nav.familySettings", href: "/dashboard/settings", only: "family" },
+          { labelKey: "nav.aiAssistant", href: "/dashboard/settings/ai-chat", only: "family" },
         ],
       },
     ],
@@ -162,12 +163,12 @@ export const NAV_SECTIONS: NavSection[] = [
 
 export interface NavViewer {
   isAdmin: boolean;
-  family: { isAdmin: boolean };
+  family: { canEdit: boolean; isAdmin: boolean };
 }
 
 export function visibleTabs(item: NavItem, { isAdmin, family }: NavViewer): NavTab[] {
-  return item.tabs.filter(({ adminOnly }) =>
-    adminOnly === "platform" ? isAdmin : adminOnly === "family" ? family.isAdmin : true,
+  return item.tabs.filter(({ only }) =>
+    only === "platform" ? isAdmin : only === "family" ? family.isAdmin : only === "editor" ? family.canEdit : true,
   );
 }
 

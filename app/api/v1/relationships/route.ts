@@ -3,6 +3,7 @@ import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { CHILD_TYPES, makesLoop } from "@/lib/kinship/links";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") });
@@ -118,18 +119,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check for circular parent-child
-    if (type === "biological_child" || type === "adopted_child") {
-      // Ensure person_b is not already an ancestor of person_a
-      const { data: reverseRel } = await db
+    // Nobody may become their own ancestor, however many generations apart
+    if (CHILD_TYPES.includes(type)) {
+      const { data: links, error: linksError } = await db
         .from("relationships")
-        .select("id")
-        .eq("person_a", person_b)
-        .eq("person_b", person_a)
-        .in("type", ["biological_child", "adopted_child"])
-        .maybeSingle();
-
-      if (reverseRel) {
+        .select("type, person_a, person_b")
+        .in("type", CHILD_TYPES)
+        .execute();
+      if (linksError) {
+        console.error("DB error:", linksError);
+        return errorResponse(request, "Failed to check relationships", "DB_ERROR", 500);
+      }
+      if (makesLoop(person_a, person_b, links ?? [])) {
         return errorResponse(request, "Circular relationship detected", "CIRCULAR_RELATIONSHIP", 400);
       }
     }

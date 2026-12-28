@@ -157,6 +157,25 @@ describe("Relationship API Endpoints", () => {
       expect(json.code).toBe('CONFLICT');
     });
 
+    it("refuses to make someone their own ancestor, two generations apart", async () => {
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
+      mockDb._chain.single.mockResolvedValue({ data: { id: 'some-id' }, error: undefined });
+      mockDb._chain.execute.mockResolvedValue({
+        data: [
+          { type: 'biological_child', person_a: 'grandparent', person_b: 'parent' },
+          { type: 'biological_child', person_a: 'parent', person_b: 'child' },
+        ],
+        error: undefined,
+      });
+
+      const response = await POST(makeRequest('POST', 'http://localhost:3000/api/v1/relationships', {
+        person_a: 'child', person_b: 'grandparent', type: 'biological_child',
+      }) as any);
+
+      expect(response.status).toBe(400);
+      expect((await response.json()).code).toBe('CIRCULAR_RELATIONSHIP');
+    });
+
     it("should return 201 with created relationship on success", async () => {
       mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'admin', familyId: 'family-1', familyIds: ['family-1'] });
 

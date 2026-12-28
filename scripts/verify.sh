@@ -33,7 +33,8 @@ check() {
     echo "ok    $name ($((SECONDS - start))s)"
   else
     echo "FAIL  $name"
-    grep -vE '^\s+at ' "$LOGS/$name.log" | tail -60
+    # Without the progress lines of Playwright, which would push the error out of view.
+    grep -vE '^\s+at |^\[[0-9]+/[0-9]+\]' "$LOGS/$name.log" | tail -80
     return 1
   fi
 }

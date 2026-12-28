@@ -6,6 +6,7 @@ import { type FormEvent, type ReactNode, useId, useState, useTransition } from "
 import { type CemeteryInput, saveCemetery } from "@/app/actions/cemeteries";
 import { CEMETERY_KINDS, type CemeterySummary } from "@/lib/graves/overview";
 import { REGIONS } from "@/lib/graves/tomb";
+import PlaceInput from "@/components/PlaceInput";
 import { inputOf, NEW_CEMETERY } from "./cemeteryInput";
 
 function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: (id: string) => ReactNode }) {
@@ -53,7 +54,7 @@ export default function CemeteryForm({ cemetery, onDone, onCancel }: { cemetery?
         {(id) => <input id={id} required maxLength={200} value={input.name} onChange={(event) => set({ name: event.target.value })} className={style} />}
       </Field>
       <Field label={t("address")} wide>
-        {(id) => <input id={id} maxLength={300} value={input.address} onChange={(event) => set({ address: event.target.value })} className={style} />}
+        {(id) => <PlaceInput id={id} value={input.address} onChange={(address) => set({ address })} className={style} />}
       </Field>
       <Field label={t("kind")}>
         {(id) => (

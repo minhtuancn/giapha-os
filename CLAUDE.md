@@ -66,7 +66,7 @@ packages/api-client/ ← API client SDK (@giapha-os/api-client)
 ### Key Directories
 - `app/` — Next.js App Router pages and API routes
   - `app/dashboard/` — Protected routes (members, lineage, events, graves, stats, timeline, calendar, fengshui, tuvi, gallery, map, cemetery-map, kinship, announcements, branches, families, family-events, history, settings, users, invitations, preferences, data)
-  - `app/api/v1/` — REST API (persons, family, auth, admin, export/import, stats, notifications, branches, communes, provinces, events, fengshui, graves, invitations, members, relationships, calendar, gallery, sync, upload, activity-feed, docs)
+  - `app/api/v1/` — REST API (persons, family, auth, admin, export/import, stats, notifications, branches, places, provinces, wards, events, fengshui, graves, invitations, members, relationships, calendar, gallery, sync, upload, activity-feed, docs)
   - `app/api/cron/` — Cron jobs (reminders, purge-families, triggered by Vercel Cron with `CRON_SECRET`)
   - `app/api/telegram/`, `app/api/zalo/` — Bot webhooks
   - `app/f/[slug]/` — Family branch public routes
@@ -241,7 +241,7 @@ Database adapter wrapping Prisma:
 - `branch_bots`, `bot_conversations` — Telegram bot data
 - `subscriptions`, `ai_usage_events` — SaaS billing and AI usage
 - `system_settings` — Key-value system config
-- `provinces`, `communes` — Vietnamese administrative units
+- `provinces`, `wards` — not read by the app; the list of provinces and communes is `data/places/vietnam.json` (`lib/places/`, renewed with `node scripts/update-places.mjs`), and address fields use `components/PlaceInput.tsx`
 - `kinship_terms` — Vietnamese kinship vocabulary
 - `user_preferences` — Per-user UI preferences (default branch, tree mode, etc.)
 - `family_settings` — Per-family configuration

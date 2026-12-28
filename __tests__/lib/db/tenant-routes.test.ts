@@ -20,8 +20,6 @@ const UNSCOPED: Record<string, string> = {
   "app/api/v1/auth/": "accounts, which belong to no family",
   "app/api/cron/": "works through every family in turn",
   "app/api/health/": "connection check",
-  "app/api/v1/provinces/": "public administrative units",
-  "app/api/v1/wards/": "public administrative units",
   "app/api/v1/notifications/": "filtered by the signed-in user",
   "app/api/v1/favorites/": "filtered by the signed-in user",
   "app/api/v1/families/route.ts": "lists the families of the signed-in user",
@@ -61,6 +59,7 @@ const NOT_PROBED: Record<string, string> = {
   "/payment/": "called back by the payment provider",
   "/provinces": "public data",
   "/wards": "public data",
+  "/places": "public data",
   "/notifications/tokens": "the user's own devices",
   "/settings/social": "platform sign-in settings",
 };

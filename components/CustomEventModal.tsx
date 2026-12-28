@@ -8,12 +8,12 @@ import {
   AlignLeft,
   CalendarDots as CalendarIcon,
   CircleNotch,
-  MapPin,
   Moon,
   X,
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import PlaceInput from "@/components/PlaceInput";
 
 interface CustomEventModalProps {
   isOpen: boolean;
@@ -278,16 +278,13 @@ function EventDialog({
                     <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                       {t("location")}
                     </label>
-                    <div className="relative">
-                      <MapPin weight="duotone" className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
-                      <input
-                        type="text"
-                        className={`${inputClasses} pl-11`}
-                        placeholder={t("locationPlaceholder")}
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                      />
-                    </div>
+                    <PlaceInput
+                      label={t("location")}
+                      value={location}
+                      onChange={setLocation}
+                      className={inputClasses}
+                      placeholder={t("locationPlaceholder")}
+                    />
                   </div>
 
                   <div>

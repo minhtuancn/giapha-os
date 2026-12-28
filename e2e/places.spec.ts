@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+
+const stamp = Date.now().toString(36);
+
+test("a member's origin is found by its old name and kept", async ({ page }) => {
+  await page.goto("/dashboard/members/new");
+  await page.fill("#field-fullname", `Nguyễn Quê ${stamp}`);
+
+  const origin = page.getByRole("combobox", { name: "Quê quán" });
+  await origin.pressSequentially("Xóm 3, Quất Lâm, Nam Định", { delay: 15 });
+  const option = page.getByRole("option", { name: /Thị trấn Quất Lâm, Huyện Giao Thủy, Nam Định/ });
+  await expect(option).toContainText("Xã Giao Ninh, Tỉnh Ninh Bình");
+  await origin.press("ArrowDown");
+  await origin.press("Enter");
+  await expect(origin).toHaveValue("Xóm 3, Xã Giao Ninh, Tỉnh Ninh Bình");
+  await expect(option).toBeHidden();
+
+  await page.locator('#member-form button[type="submit"]').first().click();
+  await page.waitForURL(/\/dashboard\/members\/[0-9a-f-]{36}/);
+  await expect(page.getByText("Xóm 3, Xã Giao Ninh, Tỉnh Ninh Bình").first()).toBeVisible();
+
+  await page.goto(`${new URL(page.url()).pathname}/edit`);
+  await expect(page.getByRole("combobox", { name: "Quê quán" })).toHaveValue("Xóm 3, Xã Giao Ninh, Tỉnh Ninh Bình");
+});
+
+test("a cemetery's address is chosen from the lists on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/dashboard/cemeteries");
+  await page.getByRole("button", { name: "Thêm nghĩa trang" }).first().click();
+  const address = page.getByRole("combobox", { name: "Địa chỉ" });
+  await address.fill("Thôn Đông");
+  await page.getByRole("button", { name: "Chọn từ danh sách tỉnh, xã" }).click();
+  await page.getByRole("combobox", { name: "Tỉnh, thành phố" }).selectOption({ label: "Thành phố Đồng Nai" });
+  await page.getByRole("combobox", { name: "Xã, phường, đặc khu" }).selectOption({ label: "Phường Long Thành" });
+  await expect(address).toHaveValue("Thôn Đông, Phường Long Thành, Thành phố Đồng Nai");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

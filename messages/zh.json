@@ -80,21 +80,12 @@
   },
   "admin": {
     "adminUnits": {
-      "addWard": "添加乡/坊",
-      "codePlaceholder": "行政代码",
-      "wardCount": "{count} 个乡/坊",
-      "confirmDelete": "确定要删除此行政单位吗？",
-      "importError": "导入失败：{error}",
-      "importFromApi": "从 API 导入",
-      "importSuccess": "已成功导入 {count} 个行政单位。",
-      "namePlaceholder": "名称",
-      "summary": "{provinces} 个省/直辖市，{wards} 个乡/坊",
-      "title": "行政单位管理",
-      "types": {
-        "phuong": "坊",
-        "thiTran": "镇",
-        "xa": "乡"
-      }
+      "asOf": "依据截至 {date} 生效的决议。来源：",
+      "count": "{count} 个乡、坊、特区",
+      "searchPlaceholder": "按新旧名称搜索",
+      "summary": "{provinces} 个省市，{wards} 个乡、坊、特区，供所有地址栏使用",
+      "title": "越南行政区划",
+      "update": "该列表随应用更新一同提供。"
     },
     "aiChat": {
       "actions": {
@@ -1542,7 +1533,6 @@
     "lunarYear": "农历年",
     "memberForm": {
       "addingTo": "正在添加到家谱：<b>{name}</b>",
-      "addressPlaceholder": "联系地址...",
       "biographyDraft": "用 AI 起草",
       "biographyDraftError": "未能生成草稿，请重试。",
       "biographyDraftHint": "根据已保存的此人资料撰写。保存前请阅读并修改。",
@@ -1580,7 +1570,6 @@
       "relatives": "家庭关系",
       "relativesHint": "选择家谱中已有的成员，保存时即建立关系。也可以跳过，稍后再添加。",
       "religiousTitlePlaceholder": "例如：神父、僧侣、牧师...",
-      "residencePlaceholder": "当前住所...",
       "saintNamePlaceholder": "例如：玛丽、约瑟夫、约翰...",
       "schoolPlaceholder": "就读学校...",
       "spouse": "配偶",
@@ -2391,7 +2380,6 @@
     "causeOfDeathLabel": "死因",
     "causeOfDeathPlaceholder": "疾病、高龄...",
     "cemeteryAddressLabel": "墓园地址",
-    "cemeteryAddressPlaceholder": "A区，15号地块，河内",
     "cemeteryLabel": "墓园：",
     "cemeteryMapDescription": "查看家族墓地的 GPS 位置。",
     "cemeteryMapTitle": "墓园地图",
@@ -2894,17 +2882,6 @@
   "loadingComponent": {
     "familyData": "正在加载家谱数据..."
   },
-  "locationPicker": {
-    "provinceAria": "省 / 城市",
-    "selectProvince": "选择省或城市",
-    "wardAria": "乡 / 坊",
-    "selectWard": "选择乡或坊",
-    "wardType": {
-      "phuong": "坊",
-      "thi_tran": "市镇",
-      "xa": "乡"
-    }
-  },
   "map": {
     "allMembersLocated": "所有成员均已有位置",
     "birthYear": "出生：{year}",
@@ -3223,6 +3200,18 @@
     "openFamily": "进入家谱",
     "setDefault": "设为默认",
     "title": "个人主页"
+  },
+  "placeInput": {
+    "before": "原名：{name}",
+    "beforePart": "原名：{name}（仅部分属于此地）",
+    "chooseProvince": "选择省或直辖市",
+    "chooseWard": "选择乡或坊",
+    "failed": "无法加载地址列表，您仍可手动输入。",
+    "openLists": "从省、乡列表中选择",
+    "placeholder": "输入乡、坊名称（新旧名称均可）",
+    "province": "省、直辖市",
+    "suggestions": "地址建议",
+    "ward": "乡、坊、特区"
   },
   "preferences": {
     "allBranches": "— 查看所有支系 —",

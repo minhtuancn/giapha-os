@@ -19,6 +19,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import PlaceInput from "@/components/PlaceInput";
 
 /** Imported data may carry event types this page does not know. */
 const knownType = (type: string): FamilyEventType =>
@@ -215,10 +216,10 @@ export default function FamilyEventsClient({
               <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("location")}
               </label>
-              <input
-                type="text"
+              <PlaceInput
+                label={t("location")}
                 value={form.location}
-                onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                onChange={(location) => setForm((f) => ({ ...f, location }))}
                 className={inputCls}
                 placeholder={t("locationPlaceholder")}
               />

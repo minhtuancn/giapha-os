@@ -34,7 +34,8 @@ test("an editor adds a child and links the parents in the same form", async ({ p
   const name = `Nguyễn Con ${stamp}`;
 
   const choose = async (label: string, person: string) => {
-    await page.getByLabel(label, { exact: true }).fill(person);
+    // By role: while the page streams in, a hidden copy of the form may still be there.
+    await page.getByRole("searchbox", { name: label, exact: true }).fill(person);
     await page.getByRole("list", { name: label, exact: true }).getByRole("button", { name: person }).click();
     await expect(page.getByRole("button", { name: `Bỏ chọn ${person}` })).toBeVisible();
   };

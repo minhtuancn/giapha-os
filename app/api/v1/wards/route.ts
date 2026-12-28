@@ -1,26 +1,7 @@
-import { getDb } from "@/lib/db";
+import { wardsOf } from "@/lib/places/vietnam";
 import { getCorsHeaders } from "@/utils/api/cors";
-import { unstable_cache } from "next/cache";
 import { NextRequest } from "next/server";
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
-
-function getCachedWards(provinceId: number) {
-  return unstable_cache(
-    async () => {
-      const db = getDb();
-      const { data, error } = await db
-        .from("wards")
-        .select("id, province_id, name, code, type")
-        .eq("province_id", provinceId)
-        .order("name", { ascending: true })
-        .execute();
-      if (error) throw new Error(error);
-      return data ?? [];
-    },
-    [`wards-province-${provinceId}`],
-    { revalidate: 86400 },
-  )();
-}
 
 export async function OPTIONS(request: NextRequest) {
   return new Response(null, { status: 204, headers: getCorsHeaders(request) });
@@ -54,17 +35,5 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  try {
-    const wards = await getCachedWards(provinceId);
-    return Response.json(wards, {
-      status: 200,
-      headers: getCorsHeaders(request),
-    });
-  } catch (err: any) {
-    console.error("Wards error:", err);
-    return Response.json(
-      { error: "Failed to fetch wards", code: "INTERNAL_ERROR" },
-      { status: 500, headers: getCorsHeaders(request) },
-    );
-  }
+  return Response.json(wardsOf(provinceId), { headers: getCorsHeaders(request) });
 }

@@ -80,21 +80,12 @@
   },
   "admin": {
     "adminUnits": {
-      "addWard": "Add ward",
-      "codePlaceholder": "Code",
-      "wardCount": "{count} wards",
-      "confirmDelete": "Delete this ward?",
-      "importError": "Import failed: {error}",
-      "importFromApi": "Import from API",
-      "importSuccess": "Imported {count} wards successfully.",
-      "namePlaceholder": "Ward name",
-      "summary": "{provinces} provinces · {wards} wards",
-      "title": "Administrative units",
-      "types": {
-        "phuong": "Ward",
-        "thiTran": "Town",
-        "xa": "Commune"
-      }
+      "asOf": "Following the resolutions in force up to {date}. Source:",
+      "count": "{count} communes, wards and special zones",
+      "searchPlaceholder": "Search by old or new name",
+      "summary": "{provinces} provinces and cities with {wards} communes, wards and special zones, used by every address field",
+      "title": "Administrative units of Vietnam",
+      "update": "The list comes with each update of the app."
     },
     "aiChat": {
       "actions": {
@@ -1542,7 +1533,6 @@
     "lunarYear": "Lunar year",
     "memberForm": {
       "addingTo": "Adding to family tree: <b>{name}</b>",
-      "addressPlaceholder": "Contact address...",
       "biographyDraft": "Draft with AI",
       "biographyDraftError": "Could not write the draft. Please try again.",
       "biographyDraftHint": "Written from what is saved about this person. Read and correct it before saving.",
@@ -1580,7 +1570,6 @@
       "relatives": "Family links",
       "relativesHint": "Pick people already in the family tree to link them when you save. You can skip this and add them later.",
       "religiousTitlePlaceholder": "For example: priest, monk, pastor...",
-      "residencePlaceholder": "Current residence...",
       "saintNamePlaceholder": "For example: Mary, Joseph, John...",
       "schoolPlaceholder": "School attended...",
       "spouse": "Spouse",
@@ -2391,7 +2380,6 @@
     "causeOfDeathLabel": "Cause of death",
     "causeOfDeathPlaceholder": "Illness, old age...",
     "cemeteryAddressLabel": "Cemetery address",
-    "cemeteryAddressPlaceholder": "Zone A, plot 15, Hanoi",
     "cemeteryLabel": "Cemetery:",
     "cemeteryMapDescription": "View the GPS locations of family graves.",
     "cemeteryMapTitle": "Cemetery map",
@@ -2894,17 +2882,6 @@
   "loadingComponent": {
     "familyData": "Loading family data..."
   },
-  "locationPicker": {
-    "provinceAria": "Province / city",
-    "selectProvince": "Select a province or city",
-    "wardAria": "Commune / ward",
-    "selectWard": "Select a commune or ward",
-    "wardType": {
-      "phuong": "Ward",
-      "thi_tran": "Township",
-      "xa": "Commune"
-    }
-  },
   "map": {
     "allMembersLocated": "All members have a location",
     "birthYear": "Born: {year}",
@@ -3223,6 +3200,18 @@
     "openFamily": "Open family",
     "setDefault": "Set as default",
     "title": "Personal page"
+  },
+  "placeInput": {
+    "before": "Formerly: {name}",
+    "beforePart": "Formerly: {name} (only a part of it is here)",
+    "chooseProvince": "Choose a province or city",
+    "chooseWard": "Choose a commune or ward",
+    "failed": "The list of places could not be loaded. You can still type the address.",
+    "openLists": "Choose from the lists of provinces and communes",
+    "placeholder": "Type a commune or ward, by its old or new name",
+    "province": "Province or city",
+    "suggestions": "Suggested places",
+    "ward": "Commune, ward or special zone"
   },
   "preferences": {
     "allBranches": "— View all branches —",

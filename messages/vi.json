@@ -80,21 +80,12 @@
   },
   "admin": {
     "adminUnits": {
-      "addWard": "Thêm đơn vị",
-      "codePlaceholder": "Mã đơn vị",
-      "wardCount": "{count} đơn vị",
-      "confirmDelete": "Bạn có chắc muốn xóa đơn vị này?",
-      "importError": "Không thể nhập dữ liệu đơn vị hành chính.",
-      "importFromApi": "Nhập từ API",
-      "importSuccess": "Đã nhập {count} đơn vị hành chính.",
-      "namePlaceholder": "Tên đơn vị",
-      "summary": "Quản lý xã và phường",
-      "title": "Đơn vị hành chính",
-      "types": {
-        "phuong": "Phường",
-        "thiTran": "Thị trấn",
-        "xa": "Xã"
-      }
+      "asOf": "Theo các nghị quyết có hiệu lực đến {date}. Nguồn:",
+      "count": "{count} xã, phường, đặc khu",
+      "searchPlaceholder": "Tìm theo tên cũ hoặc tên mới",
+      "summary": "{provinces} tỉnh, thành phố và {wards} xã, phường, đặc khu đang dùng cho mọi ô địa chỉ",
+      "title": "Đơn vị hành chính Việt Nam",
+      "update": "Danh sách đi kèm mỗi bản cập nhật của ứng dụng."
     },
     "aiChat": {
       "actions": {
@@ -1542,7 +1533,6 @@
     "lunarYear": "Năm âm",
     "memberForm": {
       "addingTo": "Đang thêm vào gia phả: <b>{name}</b>",
-      "addressPlaceholder": "Địa chỉ liên hệ...",
       "biographyDraft": "Viết nháp bằng AI",
       "biographyDraftError": "Chưa viết được bản nháp. Vui lòng thử lại.",
       "biographyDraftHint": "Viết từ thông tin đã lưu của người này. Hãy đọc và sửa trước khi lưu.",
@@ -1580,7 +1570,6 @@
       "relatives": "Quan hệ trong gia đình",
       "relativesHint": "Chọn người đã có trong gia phả để nối ngay khi lưu. Có thể bỏ qua và bổ sung sau.",
       "religiousTitlePlaceholder": "Ví dụ: Linh mục, Hòa thượng, Mục sư...",
-      "residencePlaceholder": "Địa chỉ cư trú...",
       "saintNamePlaceholder": "Ví dụ: Maria, Giuse, Gioan...",
       "schoolPlaceholder": "Tên trường đã học...",
       "spouse": "Vợ hoặc chồng",
@@ -2391,7 +2380,6 @@
     "causeOfDeathLabel": "Nguyên nhân mất",
     "causeOfDeathPlaceholder": "Bệnh, tuổi già...",
     "cemeteryAddressLabel": "Địa chỉ nghĩa trang",
-    "cemeteryAddressPlaceholder": "Khu A, lô 15, Hà Nội",
     "cemeteryLabel": "Nghĩa trang:",
     "cemeteryMapDescription": "Xem vị trí GPS của các phần mộ trong dòng họ.",
     "cemeteryMapTitle": "Bản đồ mộ phần",
@@ -2894,17 +2882,6 @@
   "loadingComponent": {
     "familyData": "Đang tải dữ liệu gia phả..."
   },
-  "locationPicker": {
-    "provinceAria": "Tỉnh/Thành phố",
-    "selectProvince": "Chọn tỉnh/thành phố",
-    "wardAria": "Xã/Phường",
-    "selectWard": "Chọn xã/phường",
-    "wardType": {
-      "phuong": "Phường",
-      "thi_tran": "Thị trấn",
-      "xa": "Xã"
-    }
-  },
   "map": {
     "allMembersLocated": "Tất cả thành viên đã có vị trí",
     "birthYear": "Sinh: {year}",
@@ -3223,6 +3200,18 @@
     "openFamily": "Vào gia phả",
     "setDefault": "Đặt mặc định",
     "title": "Trang cá nhân"
+  },
+  "placeInput": {
+    "before": "Tên cũ: {name}",
+    "beforePart": "Tên cũ: {name} (chỉ một phần thuộc nơi này)",
+    "chooseProvince": "Chọn tỉnh, thành phố",
+    "chooseWard": "Chọn xã, phường",
+    "failed": "Chưa tải được danh sách địa chỉ. Bạn vẫn có thể gõ tay.",
+    "openLists": "Chọn từ danh sách tỉnh, xã",
+    "placeholder": "Gõ tên xã, phường (tên cũ hay mới đều được)",
+    "province": "Tỉnh, thành phố",
+    "suggestions": "Gợi ý địa chỉ",
+    "ward": "Xã, phường, đặc khu"
   },
   "preferences": {
     "allBranches": "— Xem tất cả chi —",

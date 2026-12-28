@@ -5,6 +5,7 @@ import L from "leaflet";
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import type { Person } from "@/types";
+import { communeOf } from "@/lib/places/address";
 import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
 
@@ -21,7 +22,9 @@ interface NominatimResult {
   lon: string;
 }
 
-async function geocodePlace(place: string): Promise<[number, number] | null> {
+/** Asks by the commune: a house number is unknown to the map service, and nobody else's business. */
+async function geocodePlace(address: string): Promise<[number, number] | null> {
+  const place = communeOf(address);
   try {
     const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(place)}&format=json&limit=1`;
     const res = await customFetch(url, {

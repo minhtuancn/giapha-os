@@ -217,6 +217,11 @@ export default function MemberDetailContent({
                 </span>
               </p>
             )}
+            {fullPerson.place_of_birth && (
+              <p className="mt-1.5 text-sm sm:text-base text-stone-600 dark:text-stone-300">
+                {t("members.hometown")}: <span className="font-semibold text-stone-700 dark:text-stone-200">{fullPerson.place_of_birth as string}</span>
+              </p>
+            )}
             {person.civil_title || person.religious_title ? (
               <p className="mt-1 text-sm text-stone-500 flex items-center gap-1.5 flex-wrap dark:text-stone-400">
                 {person.civil_title && (

@@ -170,7 +170,7 @@ export interface Ward {
   province_id: number;
   name:        string;
   code:        string;
-  type:        'xa' | 'phuong' | 'thi_tran';
+  type:        'xa' | 'phuong' | 'dac_khu';
 }
 
 export type FamilyWithRole = Family & { my_role: FamilyMemberRole }

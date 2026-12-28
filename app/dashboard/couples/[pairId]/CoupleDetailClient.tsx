@@ -114,14 +114,14 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
   return (
     <div className="w-full max-w-5xl mx-auto py-8 px-4 sm:px-6">
       <Link href="/dashboard/stats" className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-teal-600 mb-4 dark:text-stone-400 dark:hover:text-teal-400">
-        <ArrowLeft weight="duotone" className="size-4" /> {t('backToStats')}
+        <ArrowLeft weight="bold" className="size-4" /> {t('backToStats')}
       </Link>
 
       {/* Header */}
       <div className="bg-gradient-to-br from-rose-50 to-amber-50 dark:from-rose-900/20 dark:to-amber-900/20 rounded-3xl border border-rose-200/60 dark:border-rose-800/40 p-8 text-center mb-8">
-        <div className="text-4xl mb-3">💑</div>
+        <Heart weight="duotone" className="mx-auto mb-3 size-12 text-rose-500" />
         <h1 className="text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">
-          {personA.full_name} <span className="text-rose-500">❤</span> {personB.full_name}
+          {personA.full_name} <span className="text-rose-500">&amp;</span> {personB.full_name}
         </h1>
         <p className="text-sm text-stone-500 dark:text-stone-400 mt-2">
           {weddingYear ? `${t('weddingDate')}: ${weddingYear}` : t('weddingUnknown')}

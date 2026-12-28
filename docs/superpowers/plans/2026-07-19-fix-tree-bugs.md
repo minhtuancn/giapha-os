@@ -280,7 +280,7 @@ pnpm lint && npx tsc --noEmit
 ```bash
 # Check /dashboard/members loads with correct root (gen=1)
 open http://localhost:3000/dashboard/members
-# Verify tree shows Đoàn Văn Dung (gen=1) as root, expand to see gen=2/3
+# Verify tree shows Phạm Văn Gốc (gen=1) as root, expand to see gen=2/3
 # Verify RootSelector can change root and it persists
 ```
 
@@ -563,7 +563,7 @@ open http://localhost:3000/f/ho-doan-minh-tuan/tree
 # Shows correct family members, root is gen=1 ancestor
 
 # 3. Verify back link works
-# Click "← Hồ Đoàn Minh Tuấn" → back to dashboard
+# Click "← Hồ Phạm Minh Tuấn" → back to dashboard
 ```
 
 - [ ] **Step 4.7: Commit**

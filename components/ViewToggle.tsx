@@ -15,7 +15,7 @@ export default function ViewToggle() {
     {
       id: "list",
       label: t("list"),
-      icon: <List weight="duotone" className="size-5 md:size-4" />,
+      icon: <List weight="bold" className="size-5 md:size-4" />,
     },
     {
       id: "tree",

@@ -91,7 +91,7 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
             <span className="text-sm">?</span>
           )}
         </div>
-        <CaretDown weight="duotone"
+        <CaretDown weight="bold"
           className={`size-4 text-stone-500 transition-transform duration-300 ${
             isOpen ? "rotate-180" : ""
           }`}

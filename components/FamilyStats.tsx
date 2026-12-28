@@ -2,23 +2,7 @@
 
 import { Person, Relationship } from "@/types";
 import { motion } from "framer-motion";
-import {
-  Crown,
-  FlowerTulip,
-  Heart,
-  HeartBreak,
-  GenderMale,
-  Skull,
-  UsersThree,
-  GenderFemale,
-  HandHeart,
-  ChartBar,
-  GitBranch,
-  Clock,
-  Baby,
-  Timer,
-  Warning,
-} from "@phosphor-icons/react";
+import { Crown, FlowerTulip, Heart, User, GenderMale, FlowerLotus, UsersThree, GenderFemale, HandHeart, ChartBar, GitBranch, Clock, Baby, Timer, Warning, HandsPraying, StarFour, YinYang } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { getZodiacSign, getZodiacAnimal } from "@/utils/dateHelpers";
@@ -75,7 +59,10 @@ function StatCard({
       />
 
       <div className="flex items-start justify-between mb-3 relative z-10">
-        <div className={`p-2.5 rounded-xl ${color} bg-opacity-10`}>{icon}</div>
+        <div className="relative overflow-hidden rounded-xl p-2.5">
+          <span className={`absolute inset-0 opacity-15 ${color}`} />
+          <span className="relative block">{icon}</span>
+        </div>
         <span className="text-xs font-semibold text-stone-400 bg-stone-100 dark:bg-stone-700 px-2 py-1 rounded-full">
           {pct}%
         </span>
@@ -602,19 +589,19 @@ export default function FamilyStats({
     other: ts("religionOther"),
   };
 
-  const zodiacEmoji: Record<string, string> = {
-    "Bạch Dương": "♈",
-    "Kim Ngưu": "♉",
-    "Song Tử": "♊",
-    "Cự Giải": "♋",
-    "Sư Tử": "♌",
-    "Xử Nữ": "♍",
-    "Thiên Bình": "♎",
-    "Thiên Yết": "♏",
-    "Nhân Mã": "♐",
-    "Ma Kết": "♑",
-    "Bảo Bình": "♒",
-    "Song Ngư": "♓",
+  const zodiacSigns: Record<string, string> = {
+    "Bạch Dương": "♈\uFE0E",
+    "Kim Ngưu": "♉\uFE0E",
+    "Song Tử": "♊\uFE0E",
+    "Cự Giải": "♋\uFE0E",
+    "Sư Tử": "♌\uFE0E",
+    "Xử Nữ": "♍\uFE0E",
+    "Thiên Bình": "♎\uFE0E",
+    "Thiên Yết": "♏\uFE0E",
+    "Nhân Mã": "♐\uFE0E",
+    "Ma Kết": "♑\uFE0E",
+    "Bảo Bình": "♒\uFE0E",
+    "Song Ngư": "♓\uFE0E",
   };
 
   const zodiacColors: Record<string, string> = {
@@ -632,19 +619,20 @@ export default function FamilyStats({
     "Song Ngư": "bg-indigo-300",
   };
 
-  const animalEmoji: Record<string, string> = {
-    Tý: "🐀",
-    Sửu: "🐂",
-    Dần: "🐅",
-    Mão: "🐇",
-    Thìn: "🐉",
-    Tỵ: "🐍",
-    Ngọ: "🐎",
-    Mùi: "🐐",
-    Thân: "🐒",
-    Dậu: "🐓",
-    Tuất: "🐕",
-    Hợi: "🐖",
+  /** The earthly branches the animals stand for. */
+  const animalSigns: Record<string, string> = {
+    Tý: "子",
+    Sửu: "丑",
+    Dần: "寅",
+    Mão: "卯",
+    Thìn: "辰",
+    Tỵ: "巳",
+    Ngọ: "午",
+    Mùi: "未",
+    Thân: "申",
+    Dậu: "酉",
+    Tuất: "戌",
+    Hợi: "亥",
   };
 
   const animalColors: Record<string, string> = {
@@ -702,7 +690,7 @@ export default function FamilyStats({
     {
       label: ts("unmarried"),
       value: stats.unmarried,
-      icon: <HeartBreak weight="duotone" className="size-5 text-stone-400" />,
+      icon: <User weight="duotone" className="size-5 text-stone-400" />,
       color: "bg-stone-300",
     },
     {
@@ -714,7 +702,7 @@ export default function FamilyStats({
     {
       label: ts("deceased"),
       value: stats.deceased,
-      icon: <Skull weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />,
+      icon: <FlowerLotus weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />,
       color: "bg-stone-400",
     },
     {
@@ -747,7 +735,7 @@ export default function FamilyStats({
           <select
             value={selectedRoot}
             onChange={(e) => setSelectedRoot(e.target.value)}
-            className="rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm font-medium text-stone-700 dark:text-stone-200 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+            className="max-w-full rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm font-medium text-stone-700 dark:text-stone-200 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
           >
             <option value="all">{ts("allRoots")}</option>
             {rootOptions.map((p) => (
@@ -945,7 +933,7 @@ export default function FamilyStats({
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
           <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-            <span className="text-base">🙏</span>
+            <HandsPraying weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
             {ts("religionDistribution")}
           </h2>
           <div className="space-y-3">
@@ -1010,14 +998,14 @@ export default function FamilyStats({
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
           <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-            <span className="text-base">♈</span>
+            <StarFour weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
             {ts("zodiacDistribution")}
           </h2>
           <div className="space-y-3">
             {stats.zodiacBreakdown.map(({ key, count }, i) => (
               <div key={key} className="flex items-center gap-3">
                 <span className="text-xs text-stone-500 w-36 shrink-0 truncate dark:text-stone-400">
-                  {zodiacEmoji[key] ?? "♈"} {key}
+                  <span className="mr-1 inline-flex size-5 items-center justify-center rounded-full bg-teal-50 font-bold text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">{zodiacSigns[key] ?? ""}</span> {key}
                 </span>
                 <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
                   <motion.div
@@ -1043,14 +1031,14 @@ export default function FamilyStats({
           className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-6 shadow-sm"
         >
           <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 mb-5 flex items-center gap-2">
-            <span className="text-base">🐉</span>
+            <YinYang weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
             {ts("chineseZodiacDistribution")}
           </h2>
           <div className="space-y-3">
             {stats.zodiacAnimalBreakdown.map(({ key, count }, i) => (
               <div key={key} className="flex items-center gap-3">
                 <span className="text-xs text-stone-500 w-36 shrink-0 truncate dark:text-stone-400">
-                  {animalEmoji[key] ?? "🐉"} {key}
+                  <span className="mr-1 inline-flex size-5 items-center justify-center rounded-full bg-teal-50 font-bold text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">{animalSigns[key] ?? ""}</span> {key}
                 </span>
                 <div className="flex-1 bg-stone-100 dark:bg-stone-700 rounded-full h-4 overflow-hidden">
                   <motion.div
@@ -1374,10 +1362,10 @@ export default function FamilyStats({
                 className="bg-stone-50 dark:bg-stone-700/40 rounded-xl p-4 border border-stone-100 dark:border-stone-700 hover:border-red-300 hover:shadow-md transition-all group dark:hover:border-red-800"
               >
                 <div className="flex items-center gap-2">
-                  <span className="text-lg">💑</span>
+                  <Heart weight="duotone" className="size-5 shrink-0 text-rose-500" />
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-stone-800 dark:text-stone-100 truncate">
-                      {c.personAName} ✕ {c.personBName}
+                      {c.personAName} &amp; {c.personBName}
                     </p>
                     <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
                       {c.marriageYear ? `${ts("weddingYear")}: ${c.marriageYear}` : ts("weddingUnknown")}

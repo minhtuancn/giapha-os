@@ -32,7 +32,7 @@ export const DetailError: React.FC<DetailErrorProps> = ({
             href={backHref}
             className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded-md hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors"
           >
-            <CaretLeft weight="duotone" className="w-4 h-4" />
+            <CaretLeft weight="bold" className="w-4 h-4" />
             {t("back")}
           </Link>
         )}

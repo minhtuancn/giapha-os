@@ -52,7 +52,7 @@ export async function checkMigrationStatus(): Promise<MigrationStatus[]> {
     migrations.map(async (migration) => {
       const { error } = await db
         .from(migration.table)
-        .select("id")
+        .select("*")
         .limit(1)
         .execute();
 

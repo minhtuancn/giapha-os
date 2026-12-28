@@ -89,7 +89,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
                   </option>
                 ))}
               </select>
-              <CaretDown weight="duotone" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <CaretDown weight="bold" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
             </div>
           </div>
 
@@ -116,7 +116,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
                   </option>
                 ))}
               </select>
-              <CaretDown weight="duotone" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <CaretDown weight="bold" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
             </div>
           </div>
         </div>

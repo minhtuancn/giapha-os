@@ -79,6 +79,8 @@ export default function Publisher({ persons, links, branches, familyName, shareP
     loadMeasure().then(
       (loaded) => {
         setMeasure(() => loaded);
+        // On a phone the book starts in the size of a phone.
+        if (window.innerWidth < 640) setOptions((before) => (before.kind === "tree" ? before : { ...before, format: "phone" }));
         setCanShare(Boolean(navigator.canShare?.({ files: [new File([""], "a.pdf", { type: "application/pdf" })] })));
         // Phones have no PDF viewer inside a page.
         setShowsPdf(navigator.pdfViewerEnabled === true && !/Android|iPhone|iPad/i.test(navigator.userAgent));

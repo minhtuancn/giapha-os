@@ -37,7 +37,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
           className="p-2 -ml-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-full transition-colors"
           aria-label={t("back")}
         >
-          <CaretLeft weight="duotone" className="w-5 h-5 text-stone-500 dark:text-stone-400" />
+          <CaretLeft weight="bold" className="w-5 h-5 text-stone-500 dark:text-stone-400" />
         </Link>
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-3 flex-wrap">

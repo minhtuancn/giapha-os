@@ -1,5 +1,6 @@
 "use client";
 
+import { StoredIcon } from "@/components/icons";
 import { useLoad } from "@/hooks/useLoad";
 import { getCanChiDay, getHoangDaoDay } from "@/utils/canChi";
 import { customFetch } from "@/utils/api/fetch";
@@ -137,7 +138,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
             onClick={() => setShowAdd((v) => !v)}
             className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors"
           >
-            <Plus weight="duotone" className="size-3.5" /> {showAdd ? t("close") : t("addLink")}
+            <Plus weight="bold" className="size-3.5" /> {showAdd ? t("close") : t("addLink")}
           </button>
         </div>
 
@@ -177,7 +178,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
                   href={f.href}
                   className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-sm font-medium text-stone-700 dark:text-stone-200 hover:border-teal-300 hover:text-teal-700 transition-colors pr-7 dark:hover:border-teal-800 dark:hover:text-teal-300"
                 >
-                  <span className="text-lg">{f.icon ?? "🔗"}</span>
+                  <span className="shrink-0 text-teal-700 dark:text-teal-300"><StoredIcon icon={f.icon ?? "🔗"} className="size-5" /></span>
                   <span className="truncate">{f.label}</span>
                 </a>
                 {f.id && (

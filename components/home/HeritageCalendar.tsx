@@ -1,5 +1,6 @@
 "use client";
 
+import { Warning } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { getActivities } from "@/lib/calendar/dayRules";
 import { useTranslations } from "next-intl";
@@ -38,7 +39,7 @@ export default function HeritageCalendar() {
           </ul>
         </div>
         <div className="bg-white/60 dark:bg-stone-800/60 p-4 rounded-xl">
-          <h3 className="font-bold text-rose-700 dark:text-rose-500 mb-2 flex items-center gap-2">⚠️ {t("avoid")}</h3>
+          <h3 className="font-bold text-rose-700 dark:text-rose-500 mb-2 flex items-center gap-2"><Warning weight="duotone" className="size-5" /> {t("avoid")}</h3>
           <ul className="list-disc list-inside text-sm text-stone-700 dark:text-stone-300 ml-2 space-y-1">
             {today.badActivities.length > 0 ? (
               today.badActivities.map(a => <li key={a}>{a}</li>)

@@ -70,7 +70,7 @@ export default async function EditMemberPage({ params }: PageProps) {
             className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700"
             title={t("backToList")}
           >
-            <ArrowLeft weight="duotone" className="size-5" />
+            <ArrowLeft weight="bold" className="size-5" />
           </Link>
           <h1 className="title">{t("editTitle")}</h1>
         </div>

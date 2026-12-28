@@ -374,7 +374,7 @@ export default function JsonImport() {
               ) : (
                 <>
                   <span>{t("confirmImport")}</span>
-                  <ArrowRight weight="duotone" className="size-4" />
+                  <ArrowRight weight="bold" className="size-4" />
                 </>
               )}
             </button>

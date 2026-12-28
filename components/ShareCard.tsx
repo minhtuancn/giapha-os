@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
-import { Download, Copy, Check, LinkSimple, LockSimple } from "@phosphor-icons/react";
+import { Download, Copy, Check, LinkSimple, LockSimple, X } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 
 interface ShareCardProps {
@@ -83,7 +83,7 @@ export default function ShareCard({ url, name, privateLink = false, collapsible 
         </p>
         {collapsible && (
           <button type="button" onClick={() => setRevealed(false)} className="text-[11px] font-medium text-stone-400 hover:text-stone-600 dark:hover:text-stone-300">
-            ✕
+            <X weight="bold" className="size-3.5" />
           </button>
         )}
       </div>
@@ -98,7 +98,7 @@ export default function ShareCard({ url, name, privateLink = false, collapsible 
               onClick={() => void handleCopy()}
               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/30 transition-colors border border-teal-200/60 dark:border-teal-800/60"
             >
-              {copied ? <Check weight="duotone" className="size-3.5" /> : <Copy weight="duotone" className="size-3.5" />}
+              {copied ? <Check weight="bold" className="size-3.5" /> : <Copy weight="duotone" className="size-3.5" />}
               {copied ? t("copied") : t("copyLink")}
             </button>
             <button

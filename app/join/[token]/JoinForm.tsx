@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { redeemInvitationToken } from "@/app/dashboard/settings/invitations/actions";
-import {CircleNotch, SignIn} from "@phosphor-icons/react"
+import { CircleNotch, SignIn, Confetti } from "@phosphor-icons/react"
 import { selectFamily } from "@/utils/family/selection";
 import { useTranslations } from "next-intl";
 
@@ -40,7 +40,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
   if (step === "success") {
     return (
       <div className="bg-white dark:bg-stone-800 rounded-2xl border border-emerald-200 shadow-sm p-8 text-center dark:border-emerald-800">
-        <div className="text-4xl mb-4">🎉</div>
+        <Confetti weight="duotone" className="mx-auto mb-4 size-12 text-emerald-600 dark:text-emerald-400" />
         <h2 className="text-xl font-bold text-stone-800 mb-2 dark:text-stone-100">{t("welcomeTitle")}</h2>
         <p className="text-stone-500 dark:text-stone-400 text-sm">
           {t("activatedDescription")}

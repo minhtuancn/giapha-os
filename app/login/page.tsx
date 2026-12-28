@@ -68,7 +68,7 @@ export default function LoginPage() {
         href="/"
         className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 font-semibold text-sm transition-all duration-300 group bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 dark:hover:border-stone-600 hover:shadow-md"
       >
-        <ArrowLeft weight="duotone" className="size-4 group-hover:-translate-x-1 transition-transform" />
+        <ArrowLeft weight="bold" className="size-4 group-hover:-translate-x-1 transition-transform" />
         {t("home")}
       </Link>
 

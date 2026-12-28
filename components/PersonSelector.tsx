@@ -149,7 +149,7 @@ export default function PersonSelector({
           animate={{ rotate: isOpen ? 180 : 0 }}
           transition={{ duration: 0.3, ease: "easeInOut" }}
         >
-          <CaretDown weight="duotone"
+          <CaretDown weight="bold"
             className={`size-4 shrink-0 transition-colors ${isOpen ? "text-amber-600 dark:text-amber-400" : "text-stone-400 group-hover:text-stone-600 dark:group-hover:text-stone-300"}`}
           />
         </motion.div>

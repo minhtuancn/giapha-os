@@ -327,7 +327,7 @@ function Wizard({ userName }: { userName: string }) {
               onClick={step === 1 ? () => router.push('/families') : goBack}
               className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors dark:text-stone-400"
             >
-              <ArrowLeft weight="duotone" size={16} />
+              <ArrowLeft weight="bold" size={16} />
               {step === 1 ? t('cancel') : t('back')}
             </button>
 
@@ -337,7 +337,7 @@ function Wizard({ userName }: { userName: string }) {
                 onClick={goNext}
                 className="flex items-center gap-2 px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition-colors"
               >
-                {t('next')} <ArrowRight weight="duotone" size={16} />
+                {t('next')} <ArrowRight weight="bold" size={16} />
               </button>
             ) : (
               <button

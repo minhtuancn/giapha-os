@@ -25,7 +25,7 @@ import type {
   GraveStatus,
   RemainsStatus,
 } from "@/types";
-import { Crosshair, CubeTransparent, MapPin, Pencil, Trash, Plus, Scan } from "@phosphor-icons/react"
+import { Crosshair, CubeTransparent, MapPin, Pencil, Trash, Plus, Scan, GlobeHemisphereEast } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useState } from "react";
@@ -402,8 +402,8 @@ export default function GraveSection({
             </span>
           )}
           {record!.public_memorial && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800">
-              🌐 {t("public")}
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800">
+              <GlobeHemisphereEast weight="duotone" className="size-3.5" /> {t("public")}
             </span>
           )}
         </div>

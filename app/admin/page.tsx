@@ -233,7 +233,7 @@ export default async function AdminDashboardPage() {
             <span className="text-sm font-medium text-stone-800 group-hover:text-teal-700 transition-colors flex-1 dark:text-stone-100 dark:group-hover:text-teal-300">
               {t(`dashboard.navigation.${key}`)}
             </span>
-            <CaretRight weight="duotone" className="size-3.5 text-stone-400 group-hover:text-teal-500 shrink-0" />
+            <CaretRight weight="bold" className="size-3.5 text-stone-400 group-hover:text-teal-500 shrink-0" />
           </Link>
         ))}
       </div>

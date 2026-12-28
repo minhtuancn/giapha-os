@@ -101,7 +101,7 @@ export default function TimelinePage() {
             year: rel.marriage_start_year,
             type: "marriage",
             personId: rel.person_a,
-            title: `${aName} ✕ ${bName}`,
+            title: `${aName} & ${bName}`,
             detail: t("marriageYear"),
             generation: persons.find((p: any) => p.id === rel.person_a)?.generation ?? undefined,
           });

@@ -43,7 +43,7 @@ export function maskFieldValue(
 
 /**
  * Masks the last name segment of a Vietnamese full name.
- * e.g. "Đoàn Minh Tuấn" → "Đoàn Minh T**n"
+ * e.g. "Phạm Minh Tuấn" → "Phạm Minh T**n"
  * If the name has only one word, returns first char + "***".
  */
 export function maskName(fullName: string): string {

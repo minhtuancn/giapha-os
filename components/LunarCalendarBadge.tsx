@@ -1,3 +1,4 @@
+import { MoonStars, Sun, YinYang } from "@phosphor-icons/react/ssr";
 import { getLunarDate, getCanChiDay, getHoangDaoDay } from "@/utils/canChi";
 import { useTranslations } from "next-intl";
 
@@ -17,17 +18,17 @@ export default function LunarCalendarBadge() {
   return (
     <div className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 shadow-sm rounded-xl px-5 py-3 flex items-center justify-center gap-3 text-sm font-medium text-stone-700 dark:text-stone-300 mx-auto max-w-2xl">
       <span className="flex items-center gap-1.5 shrink-0">
-        <span className="text-lg">☀️</span>
+        <Sun weight="duotone" className="size-5 text-amber-500" />
         {t("calendarSolar")}: {weekday}, {dd}/{mm}/{yyyy}
       </span>
       <span className="text-stone-300 dark:text-stone-500 hidden sm:inline">|</span>
       <span className="flex items-center gap-1.5 shrink-0">
-        <span className="text-lg">🌙</span>
+        <MoonStars weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
         {t("calendarLunar")}: {lunar.day}/{lunar.month}{lunar.isLeap ? ` ${t("calendarLeap")}` : ""} &middot; {lunar.canChiYear}
       </span>
       <span className="text-stone-300 dark:text-stone-500 hidden sm:inline">|</span>
       <span className="flex items-center gap-1.5 shrink-0 text-teal-600 dark:text-teal-400">
-        <span className="inline-flex items-center justify-center size-5 rounded bg-teal-100 text-xs font-bold dark:bg-teal-900/40">🔮</span>
+        <YinYang weight="duotone" className="size-5" />
         {t("calendarDay", { day: dayCanChi })} {isHoangDao ? `— ${t("calendarAuspicious")}` : ""}
       </span>
     </div>

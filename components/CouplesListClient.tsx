@@ -152,10 +152,10 @@ export default function CouplesListClient() {
                   className="bg-white/80 dark:bg-stone-800/80 rounded-xl p-4 border border-stone-200/60 dark:border-stone-700/60 hover:border-rose-300 hover:shadow-md transition-all group dark:hover:border-rose-800"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">💑</span>
+                    <Heart weight="duotone" className="size-5 shrink-0 text-rose-500" />
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-stone-800 dark:text-stone-100 truncate">
-                        {c.personAName} ✕ {c.personBName}
+                        {c.personAName} &amp; {c.personBName}
                       </p>
                       <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
                         {c.marriageYear ? `${ts("weddingYear")}: ${c.marriageYear}` : ts("weddingUnknown")}

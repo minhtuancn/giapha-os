@@ -22,9 +22,9 @@ export default function CollapsibleSection({
       >
         <span className="font-semibold text-stone-700 text-sm dark:text-stone-200">{title}</span>
         {open ? (
-          <CaretUp weight="duotone" className="size-4 text-stone-400 shrink-0" />
+          <CaretUp weight="bold" className="size-4 text-stone-400 shrink-0" />
         ) : (
-          <CaretDown weight="duotone" className="size-4 text-stone-400 shrink-0" />
+          <CaretDown weight="bold" className="size-4 text-stone-400 shrink-0" />
         )}
       </button>
       {open && <div>{children}</div>}

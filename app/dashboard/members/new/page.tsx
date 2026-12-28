@@ -104,7 +104,7 @@ export default async function NewMemberPage({
             aria-label={tActions("back")}
             title={tActions("back")}
           >
-            <ArrowLeft weight="duotone" className="size-5" />
+            <ArrowLeft weight="bold" className="size-5" />
           </Link>
           <div className="min-w-0">
             <h1 className="title">{tMembers("addMemberPageTitle")}</h1>

@@ -28,7 +28,7 @@ import { maskName, maskPhone, shouldMask } from "@/utils/privacy";
 
 describe("maskName", () => {
   it("masks a standard full name", () => {
-    expect(maskName("Đoàn Minh Tuấn")).toBe("Đoàn Minh T**n");
+    expect(maskName("Phạm Minh Tuấn")).toBe("Phạm Minh T**n");
   });
   
   it("masks a single word name", () => {

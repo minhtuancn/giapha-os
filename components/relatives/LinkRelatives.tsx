@@ -87,14 +87,12 @@ export default function LinkRelatives({
       return save([{ type: "marriage", person_a: person.id, person_b: chosen[0], marriage_order: taken + 1 }]);
     }
     if (role === "child") {
-      const coChildren = coParentId ? relativesOf(coParentId, persons, links).children.map((c) => c.person.id) : [];
-      const coGender = persons.find(({ id }) => id === coParentId)?.gender;
       return save(
         chosen.flatMap((child) => {
           const wanted = [{ type: "biological_child", person_a: person.id, person_b: child }];
-          const hasOther = coChildren.includes(child)
-            || relativesOf(child, persons, links).parents.some((p) => p.person.gender === coGender);
-          if (coParentId && !hasOther) wanted.push({ type: "biological_child", person_a: coParentId, person_b: child });
+          // One parent already there and this person make two.
+          const complete = relativesOf(child, persons, links).parents.length > 0;
+          if (coParentId && !complete) wanted.push({ type: "biological_child", person_a: coParentId, person_b: child });
           return wanted;
         }),
       );

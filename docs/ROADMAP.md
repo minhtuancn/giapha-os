@@ -23,7 +23,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Cập nhật lên bản mới ngày 2026-12-27 (vá lỗ hổng thanh toán, gói Pro, cài lên điện thoại), dữ liệu nguyên vẹn
 - [x] Sao lưu tự động hằng ngày, đã phục hồi thử
 - [x] Script phục hồi cho bản sao lưu trên Coolify, đã diễn tập với chính file compose production
-- [ ] Chép bản sao lưu sang máy khác
+- [ ] Chép bản sao lưu sang máy khác: mã đã xong (`backup-copy`), đã thử với RustFS; còn tạo bucket và khóa trên RustFS LXC142
 - [ ] Đăng ký lại webhook Telegram
 - [x] Chọn một nơi chạy production: Coolify trên `10.20.10.100`
 - [x] Tắt bản PM2 trên `10.20.10.103`: máy này không còn trả lời và không có trong danh sách máy ảo

@@ -19,6 +19,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang **Gói dịch vụ**: gói đang dùng, ngày hết hạn, gia hạn, lịch sử thanh toán.
 - Cảnh 3D tự giảm độ nét rồi tắt bóng đổ khi điện thoại vẽ không kịp, thay vì giật.
 - `scripts/restore-coolify.sh` phục hồi production trên Coolify từ bản sao lưu hằng ngày, tự sao lưu dữ liệu hiện tại trước.
+- Bản sao lưu trên Coolify tự chép sang kho S3 ở máy khác khi đặt `BACKUP_S3_*`.
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa

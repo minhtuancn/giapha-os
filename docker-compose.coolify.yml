@@ -156,6 +156,33 @@ services:
         END
         echo '17 19 * * * sh /run.sh >/proc/1/fd/1 2>&1' > /etc/crontabs/root && exec crond -f -l 8
     restart: unless-stopped
+  # Copies the backups to an S3 bucket on another machine, once BACKUP_S3_ENDPOINT is set.
+  # It only adds files, so its key needs no right to delete.
+  backup-copy:
+    image: cgr.dev/chainguard/minio-client@sha256:2124981e4aac77dab9d95032ebeb1d505a0d03e3dbbacb977f445a5a13162de3
+    user: "0:0"
+    exclude_from_hc: true
+    environment:
+      - BACKUP_S3_ENDPOINT=${BACKUP_S3_ENDPOINT:-}
+      - BACKUP_S3_BUCKET=${BACKUP_S3_BUCKET:-giapha-backups}
+      - BACKUP_S3_ACCESS_KEY=${BACKUP_S3_ACCESS_KEY:-}
+      - BACKUP_S3_SECRET_KEY=${BACKUP_S3_SECRET_KEY:-}
+    volumes:
+      - /data/backups/giapha-os/daily:/backup:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        [ -n "$$BACKUP_S3_ENDPOINT" ] || { echo "BACKUP_S3_ENDPOINT is not set: backups stay on this server only"; exit 0; }
+        while true; do
+          if mc alias set copy "$$BACKUP_S3_ENDPOINT" "$$BACKUP_S3_ACCESS_KEY" "$$BACKUP_S3_SECRET_KEY" >/dev/null &&
+            mc mirror --quiet --exclude '*.tmp' --exclude restoring.tgz /backup "copy/$$BACKUP_S3_BUCKET" >/dev/null
+          then echo "copy ok"
+          else echo "copy FAILED: trying again in an hour"
+          fi
+          sleep 3600
+        done
+    restart: on-failure
 volumes:
   pgdata:
   redis-data:

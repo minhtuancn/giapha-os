@@ -43,3 +43,15 @@ Container không khởi động vì "data loss": xem [OPERATIONS.md](OPERATIONS.
 ## 5. Sao lưu và phục hồi
 
 Container `backup` chạy lúc 19:17 UTC mỗi ngày, giữ 30 bản ở `/data/backups/giapha-os/daily`. Cách phục hồi: [OPERATIONS.md](OPERATIONS.md) mục 5.
+
+### Chép sang máy khác
+
+Container `backup-copy` chép các bản này sang một kho S3 (RustFS, MinIO, R2...) mỗi giờ. Nó chỉ thêm tệp, không xóa; muốn dọn bản cũ thì đặt thời hạn lưu trên bucket.
+
+1. Trên kho S3, tạo bucket **riêng tư** `giapha-backups` và một khóa chỉ được dùng bucket đó: `s3:ListBucket`, `s3:GetBucketLocation`, `s3:GetObject`, `s3:PutObject`. Không dùng khóa root.
+2. Trong **Environment Variables** của dịch vụ, đặt `BACKUP_S3_ENDPOINT` (ví dụ `http://10.20.10.142:9000`), `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY`; thêm `BACKUP_S3_BUCKET` nếu dùng tên khác.
+3. Khởi động lại dịch vụ. Log của `backup-copy` phải có `copy ok`.
+
+Bản sao không được mã hóa và chứa thông tin cá nhân. Chỉ dùng kho trong mạng nội bộ hoặc qua HTTPS.
+
+Khi cần phục hồi từ kho S3, tải cặp `db-<mã>.dump` và `files-<mã>.tgz` về `/data/backups/giapha-os/daily` rồi làm như thường.

@@ -52,6 +52,8 @@ test("the tree can be dragged and enlarged, without opening the person under the
 });
 
 test("a tap on a person offers new relatives, who join the tree", async ({ page }) => {
+  // Another name each time: a second try finds the first child still there.
+  const name = `Nguyễn Con Mới ${Date.now().toString(36)}`;
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`${TREE}?view=mindmap`);
   await person(page, "Nguyễn Cụ Kỵ").click();
@@ -59,23 +61,27 @@ test("a tap on a person offers new relatives, who join the tree", async ({ page 
   await expect(card.getByText("Đời 1")).toBeVisible();
 
   await card.getByRole("button", { name: "+ Con" }).click();
-  await card.getByLabel("Họ và tên").fill("Nguyễn Con Mới");
+  await card.getByLabel("Họ và tên").fill(name);
   await card.getByLabel("Năm sinh").fill("1935");
   await card.getByText("Nam", { exact: true }).click();
   await card.getByRole("button", { name: "Thêm", exact: true }).click();
-  await expect(card.getByRole("status")).toHaveText("Đã thêm Nguyễn Con Mới.");
-  await expect(person(page, "Nguyễn Con Mới, 1935")).toBeAttached();
+  await expect(card.getByRole("status")).toHaveText(`Đã thêm ${name}.`);
+  await expect(person(page, `${name}, 1935`)).toBeAttached();
 
   // From the new child: a tree of their own, and back up.
-  await card.getByRole("button", { name: "Nguyễn Con Mới" }).click();
-  const child = page.getByRole("dialog", { name: "Nguyễn Con Mới" });
+  await card.getByRole("button", { name }).click();
+  const child = page.getByRole("dialog", { name });
   await expect(child.getByRole("button", { name: "Nguyễn Cụ Kỵ" })).toBeVisible();
   await child.getByRole("button", { name: "Xem chi tiết" }).click();
   await expect(page.getByRole("dialog").getByRole("link", { name: /chi tiết/i })).toBeAttached();
 });
 
 test("a branch can be shown alone, with a way back up", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 720 });
   await page.goto(`${TREE}?view=tree`);
+  // He may stand outside the first picture, depending on who else is in the tree.
+  await page.getByRole("button", { name: "Toàn cây" }).click();
+  await expect.poll(() => onScreen(page, "Nguyễn Văn Cha")).toBe(true);
   await person(page, "Nguyễn Văn Cha").click();
   await page.getByRole("dialog").getByRole("button", { name: "Cây từ người này" }).click();
   await expect(person(page, "Nguyễn Cụ Kỵ")).toHaveCount(0);

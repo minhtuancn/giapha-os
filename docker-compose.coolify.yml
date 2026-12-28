@@ -3,7 +3,7 @@
 # Coolify generates every SERVICE_PASSWORD_* value; no secret belongs in this file.
 services:
   app:
-    image: ghcr.io/minhtuancn/giapha-os:sha-eeb698875c77a2a23c5e9cc245d40060b67cdf95
+    image: ghcr.io/minhtuancn/giapha-os:sha-d95a3a73252243cb79b2598d12ce0d849a6e4ddb
     depends_on:
       postgres:
         condition: service_healthy

@@ -1,0 +1,124 @@
+/** What the assistant may read and suggest, without a model. */
+jest.mock("server-only", () => ({}));
+import { newPerson, resolve, waitingFor } from "@/components/assistant/saveProposal";
+import type { Proposal } from "@/lib/assistant/proposals";
+import { runTool, toolList, type ToolContext } from "@/lib/assistant/tools";
+
+const person = (id: string, full_name: string, extra: object = {}) => ({
+  id, full_name, gender: "male", birth_year: null, birth_month: null, birth_day: null, birth_order: null, generation: null, is_in_law: false,
+  is_deceased: true, death_year: null, death_month: null, death_day: null, lunar_death_year: null, lunar_death_month: null, lunar_death_day: null,
+  lunar_death_is_leap_month: false, other_names: null, place_of_birth: null, branch_id: null, ...extra,
+});
+const ROWS: Record<string, unknown[]> = {
+  persons: [
+    person("to", "Nguyễn Văn Tổ", { generation: 1, birth_year: 1900, branch_id: "chi" }),
+    person("an", "Nguyễn Văn An", { generation: 2, birth_year: 1930 }),
+    person("binh", "Nguyễn Văn Bình", { generation: 2, birth_year: 1935 }),
+    person("lan1", "Trần Thị Lan", { gender: "female", birth_year: 1940 }),
+    person("lan2", "Trần Thị Lan", { gender: "female", birth_year: 1960, is_deceased: false }),
+    person("cuong", "Nguyễn Văn Cường", { generation: 3, birth_year: 1960, is_deceased: false }),
+  ],
+  relationships: [["to", "an"], ["to", "binh"], ["an", "cuong"]].map(([person_a, person_b], id) => ({ id: `r${id}`, type: "biological_child", person_a, person_b, marriage_order: null })),
+};
+const db = {
+  from: (table: string) => {
+    const result = { data: ROWS[table] ?? [], error: null, count: 0 };
+    const chain: Record<string, unknown> = { execute: async () => result, maybeSingle: async () => ({ data: null, error: null }) };
+    for (const step of ["select", "eq", "is"]) chain[step] = () => chain;
+    return chain;
+  },
+};
+const context = (extra: Partial<ToolContext> = {}): ToolContext => ({ db: db as never, familyId: "f", canEdit: true, hideLiving: false, terms: {}, proposals: [], ...extra });
+const run = async (ctx: ToolContext, name: string, args: object) => JSON.parse(await runTool(ctx, name, JSON.stringify(args)));
+
+describe("reading", () => {
+  it("finds people without accents and by how they are called", async () => {
+    expect((await run(context(), "find_person", { name: "nguyen van an" })).people).toMatchObject([{ name: "Nguyễn Văn An", parents: ["Nguyễn Văn Tổ"], children: ["Nguyễn Văn Cường"] }]);
+    expect((await run(context(), "find_person", { name: "cụ An" })).count).toBe(1);
+  });
+
+  it("takes the words for relatives from the app", async () => {
+    const answer = await run(context(), "how_related", { from: "Nguyễn Văn Cường", to: "Nguyễn Văn Bình" });
+    expect(JSON.stringify(answer)).toContain("Chú");
+  });
+
+  it("asks who is meant when several carry the name", async () => {
+    expect(await run(context(), "how_related", { from: "Trần Thị Lan", to: "Nguyễn Văn An" })).toMatchObject({ error: expect.stringContaining("2"), people: [{}, {}] });
+  });
+
+  it("names no living person to an outside service", async () => {
+    const outside = context({ hideLiving: true });
+    const told = JSON.stringify([
+      await run(outside, "find_person", { name: "Nguyễn" }),
+      await run(outside, "missing_information", {}),
+      await run(outside, "how_related", { from: "Nguyễn Văn Cường", to: "Nguyễn Văn Bình" }),
+      await run(outside, "propose_person", { full_name: "Nguyễn Văn Dũng", gender: "male", parents: ["Nguyễn"] }),
+    ]);
+    expect(told).not.toContain("Cường");
+    expect(told).toContain("Nguyễn Văn An");
+  });
+});
+
+describe("suggesting", () => {
+  it("offers changes only to those who may make them", async () => {
+    const reader = context({ canEdit: false });
+    expect(toolList(false).map((tool) => tool.function.name).filter((name) => name.startsWith("propose"))).toEqual([]);
+    expect((await run(reader, "propose_person", { full_name: "A", gender: "male" })).error).toBeTruthy();
+    expect(reader.proposals).toEqual([]);
+  });
+
+  it("stores both calendars for a lunar death date", async () => {
+    const ctx = context();
+    await run(ctx, "propose_person", { full_name: "Nguyễn Văn Dũng", gender: "male", death_year: "2020", death_month: "1", death_day: "1", death_date_is_lunar: "true" });
+    expect(ctx.proposals[0]).toMatchObject({ kind: "add", person: { is_deceased: true, death_year: 2020, death_month: 1, death_day: 25, lunar_death_year: 2020, lunar_death_month: 1, lunar_death_day: 1 } });
+  });
+
+  it("refuses dates that cannot be", async () => {
+    const ctx = context();
+    expect((await run(ctx, "propose_person", { full_name: "A", gender: "male", birth_year: 1990, death_year: 1950 })).error).toBeTruthy();
+    expect((await run(ctx, "propose_person", { full_name: "A", gender: "male", birth_month: 13 })).error).toBeTruthy();
+    expect(ctx.proposals).toEqual([]);
+  });
+
+  it("does not offer the same person twice, and says who has the name already", async () => {
+    const ctx = context();
+    expect((await run(ctx, "propose_person", { full_name: "Nguyễn Văn An", gender: "male" })).warning).toBeTruthy();
+    await run(ctx, "propose_person", { full_name: "Nguyễn Văn An", gender: "male" });
+    expect(ctx.proposals).toHaveLength(1);
+    expect(ctx.proposals[0]).toMatchObject({ same: [{ id: "an" }] });
+  });
+
+  it("refuses links that exist or turn the tree upside down", async () => {
+    const ctx = context();
+    expect((await run(ctx, "propose_link", { name: "Nguyễn Văn An", other: "Nguyễn Văn Tổ", role: "parent" })).error).toBeTruthy();
+    expect((await run(ctx, "propose_link", { name: "Nguyễn Văn Tổ", other: "Nguyễn Văn Cường", role: "parent" })).error).toBeTruthy();
+    expect(ctx.proposals).toEqual([]);
+  });
+
+  it("survives arguments that are not JSON", async () => {
+    expect(JSON.parse(await runTool(context(), "find_person", "{oops")).error).toBeTruthy();
+  });
+});
+
+describe("saving", () => {
+  it("waits for the parent proposed in the same talk, then places the child below", async () => {
+    const ctx = context();
+    await run(ctx, "propose_person", { full_name: "Nguyễn Văn Dũng", gender: "male", parents: ["Nguyễn Văn Cường"] });
+    await run(ctx, "propose_person", { full_name: "Nguyễn Thị Hoa", gender: "female", parents: ["Dũng"] });
+    const [father, child] = ctx.proposals as Array<Extract<Proposal, { kind: "add" }>>;
+    expect(waitingFor(father, {}, ctx.proposals)).toBeNull();
+    expect(waitingFor(child, {}, ctx.proposals)).toBe("Dũng");
+    const saved = ctx.proposals.map((proposal) => (proposal === father ? { ...father, done: { person: { id: "dung", generation: 4, branch_id: "chi" } } } : proposal));
+    expect(waitingFor(child, {}, saved)).toBeNull();
+    const parent = resolve(child.links[0], undefined, saved)!;
+    expect(newPerson(child.person, [{ role: "parent", person: parent }])).toMatchObject({ generation: 5, branch_id: "chi", parent_ids: ["dung"], is_in_law: false });
+  });
+
+  it("asks which of two people of the same name is meant", async () => {
+    const ctx = context();
+    await run(ctx, "propose_person", { full_name: "Nguyễn Văn Dũng", gender: "male", spouse: "Trần Thị Lan" });
+    const [proposal] = ctx.proposals;
+    expect(waitingFor(proposal, {}, ctx.proposals)).toBe("Trần Thị Lan");
+    expect(waitingFor(proposal, { [`${proposal.id}:0`]: "lan2" }, ctx.proposals)).toBeNull();
+  });
+});

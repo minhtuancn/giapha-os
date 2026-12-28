@@ -41,6 +41,10 @@ INSERT INTO webhooks (id, family_id, url, secret_hash, events, description, upda
   VALUES ('b9000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b2', 'https://secretb.example', 'SECRETB', '{person.created}', 'SECRETB', now()) ON CONFLICT DO NOTHING;
 INSERT INTO webhook_deliveries (webhook_id, event_type, payload)
   VALUES ('b9000000-0000-0000-0000-000000000001', 'person.created', '"SECRETB"');
+INSERT INTO assistant_conversations (id, family_id, user_id, title)
+  VALUES ('ba000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000b0', 'SECRETB talk') ON CONFLICT DO NOTHING;
+INSERT INTO assistant_messages (conversation_id, role, content, source)
+  VALUES ('ba000000-0000-0000-0000-000000000001', 'user', 'SECRETB question', 'local');
 
 -- A family that chose to be public: visitors see its tree with the names of
 -- living people masked, and nothing else.

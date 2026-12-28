@@ -66,6 +66,8 @@ export REDIS_URL=$TEST_REDIS_URL AUTH_PROVIDER=local DB_PROVIDER=prisma STORAGE_
 export JWT_SECRET=verify-only-0123456789abcdef0123456789abcdef CRON_SECRET=verify-only
 # All browser tests share one address.
 export API_READS_PER_MINUTE=100000
+# The assistant is answered by e2e/assistant.spec.ts itself.
+export LOCAL_AI_URL=http://127.0.0.1:8799/v1 LOCAL_AI_KEY=verify-only LOCAL_AI_MODEL=verify
 # Never send anything from a test run.
 export VNPAY_TMN_CODE=VERIFY01 VNPAY_HASH_SECRET=verify-only-vnpay
 export RESEND_API_KEY="" FIREBASE_SERVICE_ACCOUNT=""

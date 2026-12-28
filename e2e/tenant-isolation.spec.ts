@@ -13,6 +13,7 @@ const CUSTOM_EVENT = "b5000000-0000-0000-0000-000000000001";
 const GROUP = "b6000000-0000-0000-0000-000000000001";
 const POST = "b7000000-0000-0000-0000-000000000001";
 const STORY = "b8000000-0000-0000-0000-000000000001";
+const TALK = "ba000000-0000-0000-0000-000000000001";
 const WEBHOOK = "b9000000-0000-0000-0000-000000000001";
 const FAMILY_B = "00000000-0000-0000-0000-0000000000b2";
 const OWN_PERSON = "10000000-0000-0000-0000-000000000001";
@@ -60,6 +61,8 @@ const API_READS = [
   "/activity-feed",
   "/ai/config",
   `/ai/config?family_id=${FAMILY_B}`,
+  "/ai/conversations",
+  `/ai/conversations/${TALK}`,
   "/ocr/config",
   "/families",
   "/federation/links",

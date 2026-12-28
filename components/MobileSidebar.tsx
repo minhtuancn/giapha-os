@@ -25,7 +25,6 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const t = useTranslations();
-  const dashboardT = useTranslations("dashboardWorkflow");
   const viewer = useUser();
   const { theme, toggle } = useTheme();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -184,7 +183,7 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
                   className="flex w-full items-center gap-2.5 rounded-xl px-2.5 min-h-11 text-sm font-medium text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-stone-800"
                 >
                   <Robot weight="duotone" className="size-4" />
-                  {dashboardT("aiAssistant")}
+                  {t("assistant.title")}
                 </button>
                 <div className="px-2.5 py-1.5">
                   <LanguageSwitcher />

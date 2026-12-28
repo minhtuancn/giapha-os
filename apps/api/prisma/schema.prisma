@@ -1131,6 +1131,7 @@ model Family {
   gallery_albums GalleryAlbum[] @relation("family_gallery_albums")
   family_news    FamilyNews[]   @relation("family_news")
   cemeteries     Cemetery[]     @relation("family_cemeteries")
+  assistant_conversations AssistantConversation[]
   subscription  Subscription?
   payment_orders PaymentOrder[]
   notification_settings NotificationSettings?
@@ -1412,6 +1413,37 @@ model AiConfig {
   @@unique([familyId])
   @@index([familyId])
   @@map("ai_configs")
+}
+
+/// A talk with the assistant, seen only by the person who had it.
+model AssistantConversation {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  title      String
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @db.Timestamptz
+
+  family   Family             @relation(fields: [family_id], references: [id], onDelete: Cascade)
+  messages AssistantMessage[]
+
+  @@index([user_id, family_id, updated_at])
+  @@map("assistant_conversations")
+}
+
+model AssistantMessage {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id String   @db.Uuid
+  role            String // user, assistant
+  content         String
+  source          String // own, local, platform: which kind of model saw it
+  proposals       Json     @default("[]") @db.JsonB
+  created_at      DateTime @default(now()) @db.Timestamptz
+
+  conversation AssistantConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+
+  @@index([conversation_id, created_at])
+  @@map("assistant_messages")
 }
 
 // ============================================================================

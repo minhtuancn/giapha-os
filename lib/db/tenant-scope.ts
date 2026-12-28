@@ -24,6 +24,7 @@ const DIRECT_TABLES: Record<string, string> = {
   notification_settings: "notificationSettings",
   notification_log: "notificationLog",
   payment_orders: "paymentOrder",
+  assistant_conversations: "assistantConversation",
 };
 
 /** Tables owned through a parent: any listed relation in the family grants access. */
@@ -36,6 +37,7 @@ const RELATED_TABLES: Record<string, string[]> = {
   person_verifications: ["person"],
   audit_log: ["person"],
   activity_feed: ["subject_person"],
+  assistant_messages: ["conversation"],
   grave_photos: ["grave"],
   grave_events: ["grave"],
   grave_tributes: ["grave"],
@@ -58,6 +60,7 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   activity_feed: { subject_person_id: "persons" },
   audit_log: { person_id: "persons" },
   grave_records: { person_id: "persons" },
+  assistant_messages: { conversation_id: "assistant_conversations" },
   grave_photos: { grave_id: "grave_records" },
   grave_events: { grave_id: "grave_records" },
   grave_tributes: { grave_id: "grave_records" },

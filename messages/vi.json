@@ -2866,6 +2866,67 @@
     "updateError": "Lỗi khi cập nhật dữ liệu.",
     "updated": "Cập nhật"
   },
+  "linkRelatives": {
+    "add": {
+      "child": "Chọn các con",
+      "father": "Chọn cha",
+      "mother": "Chọn mẹ",
+      "spouse": "Chọn vợ hoặc chồng"
+    },
+    "addPerson": "Người cần chọn chưa có trong danh sách? Thêm thành viên mới",
+    "allLinked": "Không còn ai ở mục này.",
+    "back": "Danh sách",
+    "banner": "{count} người chưa được nối vào cây gia phả",
+    "bannerAction": "Nối người thân",
+    "cancel": "Thôi",
+    "choosePerson": "Chọn một người trong danh sách để nối cha mẹ, vợ chồng và các con.",
+    "close": {
+      "child": "con của vợ hoặc chồng",
+      "father": "chồng của mẹ",
+      "mother": "vợ của cha",
+      "spouse": "cùng có con chung"
+    },
+    "coParent": "Cha hoặc mẹ còn lại của các con",
+    "coParentNone": "Để trống, tôi chọn sau",
+    "description": "Chọn từng người rồi chọn cha, mẹ, vợ chồng và các con. Mỗi lần chọn được lưu ngay.",
+    "editorsOnly": "Chỉ người có quyền chỉnh sửa gia phả mới dùng được trang này.",
+    "errorExists": "Hai người này đã được nối với nhau rồi.",
+    "errorLoop": "Không nối được: cách nối này làm một người thành tổ tiên của chính mình.",
+    "errorSave": "Chưa lưu được. Hãy kiểm tra mạng rồi thử lại.",
+    "filter": {
+      "all": "Tất cả ({count})",
+      "alone": "Chưa nối ({count})",
+      "withoutParents": "Chưa có cha mẹ ({count})"
+    },
+    "filterLabel": "Lọc danh sách",
+    "linkChildren": "Nối {count} người con",
+    "listLabel": "Danh sách thành viên",
+    "next": "Người tiếp theo: {name}",
+    "noYear": "Chưa rõ năm sinh",
+    "nobodyFound": "Không tìm thấy ai.",
+    "older": "lớn hơn {count} tuổi",
+    "progress": "Đã nối {done}/{total} người",
+    "remove": "Bỏ nối",
+    "removeDescription": "Bỏ nối giữa {a} và {b}? Thông tin của hai người vẫn được giữ nguyên.",
+    "removeName": "Bỏ nối {name}",
+    "removeTitle": "Bỏ nối hai người?",
+    "removed": "Đã bỏ nối.",
+    "role": {
+      "child": "Các con",
+      "father": "Cha",
+      "mother": "Mẹ",
+      "spouse": "Vợ, chồng"
+    },
+    "sameAge": "cùng năm sinh",
+    "saved": "Đã lưu.",
+    "saving": "Đang lưu…",
+    "search": "Gõ tên để tìm",
+    "showMore": "Hiện thêm {count} người",
+    "title": "Nối người thân",
+    "typeToFind": "Còn {count} người nữa, gõ tên để tìm.",
+    "viewTree": "Xem cây gia phả",
+    "younger": "nhỏ hơn {count} tuổi"
+  },
   "loadingComponent": {
     "familyData": "Đang tải dữ liệu gia phả..."
   },
@@ -3111,6 +3172,7 @@
     "invitations": "Lời mời",
     "kinship": "Xưng hô, quan hệ",
     "lineage": "Dòng dõi",
+    "linkRelatives": "Nối người thân",
     "logout": "Đăng xuất",
     "map": "Bản đồ",
     "members": "Thành viên",

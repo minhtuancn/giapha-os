@@ -10,12 +10,15 @@ import ViewToggle from "@/components/ViewToggle";
 import BatchPhotoUpload from "@/components/BatchPhotoUpload";
 import DuplicateResultsModal from "@/components/DuplicateResultsModal";
 import { useSearchParams } from "next/navigation";
-import {ShieldWarning} from "@phosphor-icons/react"
+import Link from "next/link";
+import { LinkSimple, ShieldWarning } from "@phosphor-icons/react";
+import { missingLinks } from "@/lib/kinship/links";
 import { useTranslations } from "next-intl";
 import type { DuplicateCandidate } from "@/components/DuplicateResultsModal";
 
 export default function FamilyTreePage() {
   const t = useTranslations("dashboardWorkflow");
+  const tLink = useTranslations("linkRelatives");
   const searchParams = useSearchParams();
   const rootId = searchParams.get("rootId");
   const familySlug = searchParams.get("family");
@@ -175,9 +178,24 @@ export default function FamilyTreePage() {
     }
   };
 
+  const alone = canEdit ? missingLinks(persons, relationships).alone.length : 0;
+
   return (
     <DashboardProvider initialRootId={finalRootId}>
       <h1 className="px-4 pt-3 text-xl font-serif font-bold text-stone-800 no-export print:hidden dark:text-stone-100">{t("familyTree.pageTitle")}</h1>
+      {alone > 0 && (
+        <div className="no-export px-4 pt-3 print:hidden">
+          <Link
+            href="/dashboard/link-relatives"
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-base text-amber-950 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+          >
+            <span>{tLink("banner", { count: alone })}</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold underline">
+              <LinkSimple className="size-5" aria-hidden="true" /> {tLink("bannerAction")}
+            </span>
+          </Link>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 px-4 py-2 no-export">
         <ViewToggle />
         <div className="flex items-center gap-2 flex-wrap justify-center">

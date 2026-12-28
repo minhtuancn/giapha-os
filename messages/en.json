@@ -2866,6 +2866,67 @@
     "updateError": "Could not update data.",
     "updated": "Updated"
   },
+  "linkRelatives": {
+    "add": {
+      "child": "Choose the children",
+      "father": "Choose the father",
+      "mother": "Choose the mother",
+      "spouse": "Choose a wife or husband"
+    },
+    "addPerson": "Not in the list yet? Add a new member",
+    "allLinked": "Nobody is left here.",
+    "back": "List",
+    "banner": "{count, plural, one {# person is} other {# people are}} not linked to the family tree",
+    "bannerAction": "Link relatives",
+    "cancel": "Cancel",
+    "choosePerson": "Choose someone from the list to link their parents, spouse and children.",
+    "close": {
+      "child": "child of the spouse",
+      "father": "husband of the mother",
+      "mother": "wife of the father",
+      "spouse": "has children together"
+    },
+    "coParent": "The children's other parent",
+    "coParentNone": "Leave empty, I will choose later",
+    "description": "Choose a person, then their father, mother, spouse and children. Every choice is saved at once.",
+    "editorsOnly": "Only people who may edit the genealogy can use this page.",
+    "errorExists": "These two people are already linked.",
+    "errorLoop": "Not linked: this would make someone their own ancestor.",
+    "errorSave": "Not saved. Check your connection and try again.",
+    "filter": {
+      "all": "Everyone ({count})",
+      "alone": "Not linked ({count})",
+      "withoutParents": "Without parents ({count})"
+    },
+    "filterLabel": "Filter the list",
+    "linkChildren": "{count, plural, one {Link # child} other {Link # children}}",
+    "listLabel": "Members",
+    "next": "Next person: {name}",
+    "noYear": "Birth year unknown",
+    "nobodyFound": "Nobody found.",
+    "older": "{count, plural, one {# year} other {# years}} older",
+    "progress": "{done} of {total} people linked",
+    "remove": "Unlink",
+    "removeDescription": "Remove the link between {a} and {b}? Both people keep their information.",
+    "removeName": "Unlink {name}",
+    "removeTitle": "Unlink these two people?",
+    "removed": "Link removed.",
+    "role": {
+      "child": "Children",
+      "father": "Father",
+      "mother": "Mother",
+      "spouse": "Wife, husband"
+    },
+    "sameAge": "same birth year",
+    "saved": "Saved.",
+    "saving": "Saving…",
+    "search": "Type a name to search",
+    "showMore": "Show {count} more",
+    "title": "Link relatives",
+    "typeToFind": "{count} more, type a name to find them.",
+    "viewTree": "View the family tree",
+    "younger": "{count, plural, one {# year} other {# years}} younger"
+  },
   "loadingComponent": {
     "familyData": "Loading family data..."
   },
@@ -3111,6 +3172,7 @@
     "invitations": "Invitations",
     "kinship": "Kinship terms",
     "lineage": "Lineage",
+    "linkRelatives": "Link relatives",
     "logout": "Logout",
     "map": "Map",
     "members": "Members",

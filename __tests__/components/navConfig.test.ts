@@ -21,7 +21,7 @@ describe("navigation", () => {
 
   it("reaches the AI settings, family administrators only", () => {
     const ai = tabs.find(({ href }) => href === "/dashboard/settings/ai-chat");
-    expect(ai?.adminOnly).toBe("family");
+    expect(ai?.only).toBe("family");
   });
 
   it.each([
@@ -38,10 +38,18 @@ describe("navigation", () => {
   });
 
   it("shows members only what they can open", () => {
-    const member = { isAdmin: false, family: { isAdmin: false } };
+    const member = { isAdmin: false, family: { canEdit: false, isAdmin: false } };
     const shown = visibleSections(member).flatMap((section) => section.items);
     expect(shown.map(({ labelKey }) => labelKey)).not.toContain("nav.data");
     const settings = shown.find(({ labelKey }) => labelKey === "nav.settings")!;
     expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/preferences", "/dashboard/plan"]);
+  });
+
+  it("offers editors the page that links relatives", () => {
+    const members = items.find(({ labelKey }) => labelKey === "nav.members")!;
+    const hrefs = (canEdit: boolean) =>
+      visibleTabs(members, { isAdmin: false, family: { canEdit, isAdmin: false } }).map(({ href }) => href);
+    expect(hrefs(true)).toContain("/dashboard/link-relatives");
+    expect(hrefs(false)).not.toContain("/dashboard/link-relatives");
   });
 });

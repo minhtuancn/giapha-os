@@ -2866,6 +2866,67 @@
     "updateError": "无法更新数据。",
     "updated": "已更新"
   },
+  "linkRelatives": {
+    "add": {
+      "child": "选择子女",
+      "father": "选择父亲",
+      "mother": "选择母亲",
+      "spouse": "选择配偶"
+    },
+    "addPerson": "名单中没有此人？添加新成员",
+    "allLinked": "此处已没有待处理的人。",
+    "back": "名单",
+    "banner": "{count} 人尚未连接到家谱树",
+    "bannerAction": "连接亲属",
+    "cancel": "取消",
+    "choosePerson": "从名单中选择一人，连接其父母、配偶和子女。",
+    "close": {
+      "child": "配偶的子女",
+      "father": "母亲的丈夫",
+      "mother": "父亲的妻子",
+      "spouse": "有共同子女"
+    },
+    "coParent": "子女的另一位父母",
+    "coParentNone": "留空，稍后选择",
+    "description": "选择一个人，再选择其父亲、母亲、配偶和子女。每次选择都会立即保存。",
+    "editorsOnly": "只有可编辑家谱的人才能使用此页面。",
+    "errorExists": "这两人已经连接。",
+    "errorLoop": "无法连接：这样会使某人成为自己的祖先。",
+    "errorSave": "未能保存。请检查网络后重试。",
+    "filter": {
+      "all": "全部（{count}）",
+      "alone": "未连接（{count}）",
+      "withoutParents": "无父母（{count}）"
+    },
+    "filterLabel": "筛选名单",
+    "linkChildren": "连接 {count} 名子女",
+    "listLabel": "成员名单",
+    "next": "下一位：{name}",
+    "noYear": "出生年份不详",
+    "nobodyFound": "未找到。",
+    "older": "大 {count} 岁",
+    "progress": "已连接 {done}/{total} 人",
+    "remove": "取消连接",
+    "removeDescription": "取消 {a} 与 {b} 的连接？两人的资料均会保留。",
+    "removeName": "取消连接 {name}",
+    "removeTitle": "取消两人的连接？",
+    "removed": "已取消连接。",
+    "role": {
+      "child": "子女",
+      "father": "父亲",
+      "mother": "母亲",
+      "spouse": "配偶"
+    },
+    "sameAge": "同年出生",
+    "saved": "已保存。",
+    "saving": "正在保存…",
+    "search": "输入姓名搜索",
+    "showMore": "再显示 {count} 人",
+    "title": "连接亲属",
+    "typeToFind": "还有 {count} 人，请输入姓名查找。",
+    "viewTree": "查看家谱树",
+    "younger": "小 {count} 岁"
+  },
   "loadingComponent": {
     "familyData": "正在加载家谱数据..."
   },
@@ -3111,6 +3172,7 @@
     "invitations": "邀请",
     "kinship": "亲属称谓",
     "lineage": "世系",
+    "linkRelatives": "连接亲属",
     "logout": "退出",
     "map": "地图",
     "members": "族员",

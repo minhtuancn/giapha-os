@@ -21,6 +21,7 @@ const PAGES: Record<string, string> = {
   "/dashboard/groups": "Nhóm gia đình",
   "/dashboard/kinship": "Tên gọi họ hàng",
   "/dashboard/lineage": "Thứ tự gia phả",
+  "/dashboard/link-relatives": "Nối người thân",
   "/dashboard/map": "Bản đồ gia phả",
   "/dashboard/members": "Thành viên",
   "/dashboard/members/new": "Thêm thành viên mới",

@@ -12,7 +12,8 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 **Mục tiêu:** người dùng thật dùng bản đã sửa, không mất dữ liệu.
 
-- [ ] Đổi mật khẩu quản trị và token `origin` đã lộ (mật khẩu PostgreSQL đã thay mới)
+- [x] Mật khẩu PostgreSQL đã thay mới. Mật khẩu quản trị: chủ dự án quyết định giữ nguyên (2026-12-28)
+- [ ] Thu hồi token GitHub trong `origin` đã lộ
 - [x] Kiểm thử chạy ngay trên máy bằng `pnpm verify`, không dùng Woodpecker
 - [x] Dựng thử cả cụm Docker: cài mới, nâng cấp từ database cũ (dữ liệu mẫu), sao lưu và phục hồi
 - [x] Thay image MinIO đã bị gỡ khỏi Docker Hub
@@ -24,8 +25,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Sao lưu tự động hằng ngày, đã phục hồi thử
 - [x] Script phục hồi cho bản sao lưu trên Coolify, đã diễn tập với chính file compose production
 - [x] Chép bản sao lưu sang RustFS LXC142 mỗi giờ từ ngày 2026-12-28, đã đối chiếu từng tệp với bản gốc
-- [ ] Đổi khóa `giapha-backup` trên RustFS: khóa đầu tiên đã lộ trong một phiên làm việc
-- [ ] Chép thêm một bản ra ngoài máy vật lý node100: Coolify và RustFS LXC142 cùng nằm trên máy này
+- [x] Khóa `giapha-backup` và nơi lưu (RAID của node100): chủ dự án quyết định giữ nguyên (2026-12-28)
 - [ ] Đăng ký lại webhook Telegram
 - [x] Chọn một nơi chạy production: Coolify trên `10.20.10.100`
 - [x] Tắt bản PM2 trên `10.20.10.103`: máy này không còn trả lời và không có trong danh sách máy ảo

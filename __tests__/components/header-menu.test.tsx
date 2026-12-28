@@ -10,7 +10,7 @@ jest.mock("next-intl", () => ({
       "common.account": "Account",
       "common.darkMode": "Dark mode",
       "common.lightMode": "Light mode",
-      aiAssistant: "AI Assistant",
+      "assistant.title": "AI Assistant",
     };
     return translations[key] ?? key;
   },

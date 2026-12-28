@@ -212,7 +212,7 @@ export const TOOLS = [
         gender: { type: "string", enum: ["male", "female"] },
         ...DETAILS,
         parents: { type: "array", items: { type: "string" }, description: "Tên cha và mẹ, nếu người dùng nói" },
-        spouse: S("Tên vợ hoặc chồng"),
+        spouse: S("Tên vợ hoặc chồng. Luôn điền khi hai người là vợ chồng, kể cả khi người kia vừa được đề nghị"),
         child: S("Tên một người con đã có trong gia phả"),
       },
       ["full_name", "gender"],

@@ -56,7 +56,6 @@ describe("dashboard workflow messages", () => {
       "app/dashboard/settings/page.tsx",
       "components/GlobalSearch.tsx",
       "components/AdvancedSearch.tsx",
-      "components/HeaderMenu.tsx",
     ];
 
     for (const file of files) {

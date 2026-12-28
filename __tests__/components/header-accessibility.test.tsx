@@ -51,7 +51,7 @@ describe("header accessibility", () => {
     expect(topNav).toContain("<HeaderMenu onOpenAiChat");
     expect(topNav).toContain("<LanguageSwitcher />");
     expect(topNav).not.toContain("useTheme");
-    expect(topNav).not.toContain("<Robot");
+    expect(topNav).toContain("aria-label={tAssistant(\"title\")}");
     expect(headerMenu).toContain("LanguageSwitcher");
     expect(headerMenu).toContain("useTheme");
     expect(headerMenu).toContain("onOpenAiChat");

@@ -3798,12 +3798,19 @@
     }
   },
   "tree3d": {
+    "back": "Back to the tree of {name}",
+    "branchHint": "Branch of {name}, {count, plural, one {# descendant} other {# descendants}}. Click to open this tree",
     "generation": "Gen. {number}",
     "grow": "Watch the tree grow",
-    "hint": "Drag to turn, pinch or scroll to zoom, tap a name for details",
+    "hint": "Tap a name to see the person, a branch to open its tree, drag to turn",
     "pause": "Pause",
+    "personHint": "Twig of {name}. Click to see this person",
     "reset": "Show the whole tree",
     "spin": "Turn slowly",
+    "switchCancel": "Stay here",
+    "switchConfirm": "Switch tree",
+    "switchText": "The new tree starts from this person and has {count, plural, one {# descendant} other {# descendants}}. You can go back to the current tree at any time.",
+    "switchTitle": "Switch to the tree of {name}?",
     "timeline": "Year in the life of the tree",
     "tooLarge": "{count} people are not shown. Choose a later root to see them.",
     "yearCount": "{year} · {count, plural, one {# person} other {# people}}"

@@ -54,6 +54,55 @@ test("the family tree stands in 3D", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a branch of the 3D tree opens its own tree after a question, a name shows the person", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/f/gia-pha-nguyen/tree?view=3d");
+  const canvas = page.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await canvas.scrollIntoViewIfNeeded();
+  const box = (await canvas.boundingBox())!;
+  /** Points at the picture, from the trunk up, until something answers. */
+  const find = async (xs: number[], ys: number[], found: () => Promise<boolean>) => {
+    for (const y of ys) for (const x of xs) {
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      await page.waitForTimeout(25);
+      if (await found()) return { x: box.x + box.width * x, y: box.y + box.height * y };
+    }
+    return null;
+  };
+  const range = (from: number, to: number, step: number) => Array.from({ length: Math.floor(Math.abs(to - from) / step) + 1 }, (_, i) => from + Math.sign(to - from) * i * step);
+  const branchHint = page.getByText(/^Nhánh của .+ con cháu/);
+  const onBranch = async () => (await branchHint.count()) > 0;
+  // The scene draws its first picture a moment after the canvas is there.
+  let branch: { x: number; y: number } | null = null;
+  await expect(async () => {
+    branch = await find(range(0.51, 0.6, 0.015), range(0.62, 0.44, 0.02), onBranch);
+    expect(branch).not.toBeNull();
+  }).toPass({ timeout: 15_000 });
+
+  const dialog = page.getByRole("dialog", { name: /^Chuyển sang cây của/ });
+  await page.mouse.click(branch!.x, branch!.y);
+  await dialog.getByRole("button", { name: "Ở lại" }).click();
+  await expect(dialog).toBeHidden();
+  expect(page.url()).not.toContain("rootId");
+
+  await page.mouse.click(branch!.x, branch!.y);
+  await dialog.getByRole("button", { name: "Chuyển cây" }).click();
+  await expect(page).toHaveURL(/rootId=/);
+  await page.getByRole("button", { name: `Về cây của ${ANCESTOR}` }).click();
+  await expect(page.getByRole("button", { name: /^Về cây của/ })).toBeHidden();
+  await expect(dialog).toBeHidden();
+
+  const onName = async () => (await page.evaluate(() => document.body.style.cursor)) === "pointer" && !(await onBranch());
+  let plate: { x: number; y: number } | null = null;
+  await expect(async () => {
+    plate = await find([0.5], range(0.85, 0.55, 0.01), onName);
+    expect(plate).not.toBeNull();
+  }).toPass({ timeout: 10_000 });
+  await page.mouse.click(plate!.x, plate!.y);
+  await expect(page).toHaveURL(/memberModalId=/);
+});
+
 test("a phone reaches every area from the bottom bar and the menu", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 760 });
   await page.goto("/dashboard");

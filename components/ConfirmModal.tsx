@@ -21,6 +21,7 @@ import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { WarningCircle, X } from "@phosphor-icons/react";
 import { useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 
 interface ConfirmModalProps {
   open: boolean;
@@ -63,7 +64,10 @@ export default function ConfirmModal({
       ? "bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600 focus:ring-rose-500 text-white"
       : "bg-teal-600 hover:bg-teal-700 dark:hover:bg-teal-500 focus:ring-teal-500 text-white";
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  // On the page itself, or a sticky bar beside the caller would lie on top of it.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4">
@@ -174,6 +178,7 @@ export default function ConfirmModal({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

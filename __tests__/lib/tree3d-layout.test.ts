@@ -1,4 +1,4 @@
-import { layoutTree3D, LEVEL_HEIGHT, type TreeLayout3D } from "@/lib/tree3d/layout";
+import { generationsAbove, layoutTree3D, LEVEL_HEIGHT, type TreeLayout3D } from "@/lib/tree3d/layout";
 import type { Person, Relationship } from "@/types";
 
 const people = (years: (number | null)[]) =>
@@ -64,6 +64,21 @@ describe("3D family tree", () => {
     expect(layoutTree3D(dated.get("p0")!, dated, [child(0, 1)]).marks.map(({ year }) => year)).toEqual([1900, 1920, 1940, 1960, 1980, 2000, 2020]);
     const undated = people([null, null]);
     expect(layoutTree3D(undated.get("p0")!, undated, [child(0, 1)]).marks).toEqual([]);
+  });
+
+  it("knows whose branch each piece of wood is", () => {
+    const persons = people([1890, 1917, 1942, 1947]);
+    const { limbs } = layoutTree3D(persons.get("p0")!, persons, [child(0, 1), child(1, 2), child(1, 3)]);
+    expect(limb({ limbs } as TreeLayout3D, "trunk-p1").personId).toBe("p1");
+    expect(limb({ limbs } as TreeLayout3D, "p2").personId).toBe("p2");
+    expect(limbs.filter(({ id }) => id.startsWith("fork-")).every(({ personId }) => personId === null)).toBe(true);
+  });
+
+  it("counts the generations above a member, also with a loop", () => {
+    const links = [child(0, 1), child(1, 2), child(4, 2)];
+    expect(generationsAbove("p2", links)).toBe(2);
+    expect(generationsAbove("p0", links)).toBe(0);
+    expect(generationsAbove("p1", [child(0, 1), child(1, 0)])).toBe(1);
   });
 
   it("draws a single person, survives a loop, and says how many it left out", () => {

@@ -3798,12 +3798,19 @@
     }
   },
   "tree3d": {
+    "back": "返回 {name} 的树",
+    "branchHint": "{name} 这一支，{count} 位后代。点击打开这棵树",
     "generation": "第 {number} 代",
     "grow": "观看树的成长",
-    "hint": "拖动旋转，捏合或滚动缩放，点击姓名查看详情",
+    "hint": "点姓名看此人，点树枝打开该支，拖动旋转",
     "pause": "暂停",
+    "personHint": "{name} 的枝条。点击查看此人",
     "reset": "查看整棵树",
     "spin": "自动旋转",
+    "switchCancel": "留在此处",
+    "switchConfirm": "切换",
+    "switchText": "新树从此人开始，有 {count} 位后代。您可以随时返回当前的树。",
+    "switchTitle": "切换到 {name} 的树？",
     "timeline": "树的时间轴年份",
     "tooLarge": "还有 {count} 人未显示。请选择后代作为根节点继续查看。",
     "yearCount": "{year} · {count} 人"

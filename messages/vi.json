@@ -3798,12 +3798,19 @@
     }
   },
   "tree3d": {
+    "back": "Về cây của {name}",
+    "branchHint": "Nhánh của {name}, {count} con cháu. Bấm để mở cây này",
     "generation": "Đời {number}",
     "grow": "Xem cây lớn lên",
-    "hint": "Kéo để xoay, chụm hoặc cuộn để phóng to, chạm vào tên để xem chi tiết",
+    "hint": "Chạm tên để xem người, chạm cành để mở cây của nhánh, kéo để xoay",
     "pause": "Tạm dừng",
+    "personHint": "Cành của {name}. Bấm để xem người này",
     "reset": "Xem toàn cây",
     "spin": "Tự xoay",
+    "switchCancel": "Ở lại",
+    "switchConfirm": "Chuyển cây",
+    "switchText": "Cây mới bắt đầu từ người này, có {count} con cháu. Bạn có thể quay về cây đang xem bất cứ lúc nào.",
+    "switchTitle": "Chuyển sang cây của {name}?",
     "timeline": "Năm trên dòng thời gian của cây",
     "tooLarge": "Còn {count} người chưa hiện. Chọn người gốc ở đời sau để xem tiếp.",
     "yearCount": "{year} · {count} người"

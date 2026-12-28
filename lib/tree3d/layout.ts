@@ -1,4 +1,5 @@
 import type { Person, Relationship } from "@/types";
+import { CHILD_TYPES } from "@/lib/kinship/links";
 import { buildAdjacencyLists } from "@/utils/treeHelpers";
 
 export type Point = [number, number, number];
@@ -21,6 +22,8 @@ export interface TreeNode3D {
 /** A piece of wood; it grows from `start` to `end` between two years. */
 export interface Limb {
   id: string;
+  /** Whose branch begins here; none for the part of the trunk that several share. */
+  personId: string | null;
   start: Point;
   bend: Point;
   end: Point;
@@ -95,6 +98,20 @@ function generations(root: Person, childrenOf: Map<string, Person[]>, limit: num
     for (const parent of all) parent.children = parent.children.filter((child) => kept.has(child));
   }
   return { all, hidden };
+}
+
+/** How many generations are recorded above a member. */
+export function generationsAbove(id: string, relationships: Relationship[]): number {
+  const parents = new Map<string, string[]>();
+  for (const { type, person_a, person_b } of relationships) {
+    if (CHILD_TYPES.includes(type)) parents.set(person_b, [...(parents.get(person_b) ?? []), person_a]);
+  }
+  const seen = new Set([id]);
+  let above = 0;
+  for (let level = [id]; ; above++) {
+    level = level.flatMap((person) => parents.get(person) ?? []).filter((person) => !seen.has(person) && seen.add(person));
+    if (level.length === 0) return above;
+  }
 }
 
 /** Gives everyone a year: their own, or one that fits their spouse, children, or parent. */
@@ -209,15 +226,15 @@ export function layoutTree3D(root: Person, persons: Map<string, Person>, relatio
   const wood = (weight: number) => Math.max(0.045, thickness * Math.sqrt(weight));
   const at = (entry: Entry): Point => [entry.x, entry.height, entry.z];
   const limbs: Limb[] = [];
-  const straight = (id: string, from: number, to: number, startWeight: number, endWeight: number, fromYear: number, toYear: number) =>
+  const straight = (id: string, personId: string | null, from: number, to: number, startWeight: number, endWeight: number, fromYear: number, toYear: number) =>
     limbs.push({
-      id, start: [0, from, 0], bend: [0, (from + to) / 2, 0], end: [0, to, 0],
+      id, personId, start: [0, from, 0], bend: [0, (from + to) / 2, 0], end: [0, to, 0],
       startRadius: wood(startWeight), endRadius: wood(endWeight), fromYear, toYear,
     });
 
   trunk.slice(1).forEach((entry, index) => {
     const below = trunk[index];
-    straight(`trunk-${entry.person.id}`, below.height, entry.height, below.weight, entry.weight, below.year, entry.year);
+    straight(`trunk-${entry.person.id}`, entry.person.id, below.height, entry.height, below.weight, entry.weight, below.year, entry.year);
   });
 
   // Children of the fork leave the trunk one above the other, the eldest first.
@@ -229,13 +246,13 @@ export function layoutTree3D(root: Person, persons: Map<string, Person>, relatio
     const leaves = Math.max(top, child.height - reach * 0.55, fork.height);
     if (leaves > top) {
       const after = carried - 1;
-      straight(`fork-${child.person.id}`, top, leaves, carried, after, topYear, child.year);
+      straight(`fork-${child.person.id}`, null, top, leaves, carried, after, topYear, child.year);
       top = leaves;
       topYear = child.year;
     }
     carried -= child.weight;
     limbs.push({
-      id: child.person.id, start: [0, leaves, 0],
+      id: child.person.id, personId: child.person.id, start: [0, leaves, 0],
       bend: [child.x * 0.55, leaves + (child.height - leaves) * 0.3, child.z * 0.55], end: at(child),
       startRadius: wood(child.weight), endRadius: wood(child.weight - 1), fromYear: fork.year, toYear: child.year,
     });
@@ -245,7 +262,7 @@ export function layoutTree3D(root: Person, persons: Map<string, Person>, relatio
     if (!entry.parent || onTrunk.has(entry) || onTrunk.has(entry.parent)) continue;
     const parent = entry.parent;
     limbs.push({
-      id: entry.person.id, start: at(parent),
+      id: entry.person.id, personId: entry.person.id, start: at(parent),
       bend: [parent.x * 0.45 + entry.x * 0.55, parent.height + (entry.height - parent.height) * 0.3, parent.z * 0.45 + entry.z * 0.55],
       end: at(entry),
       startRadius: wood(entry.weight), endRadius: wood(entry.weight - 1), fromYear: parent.year, toYear: entry.year,

@@ -27,7 +27,7 @@ interface FamilyTree3DProps {
 export default function FamilyTree3D({ personsMap, relationships, roots }: FamilyTree3DProps) {
   const t = useTranslations("tree3d");
   const { theme } = useTheme();
-  const { memberModalId, setMemberModalId, setRootId } = useDashboard();
+  const { memberModalId, cardId, openPerson, setRootId } = useDashboard();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [spinning, setSpinning] = useState(true);
   const [resetKey, setResetKey] = useState(0);
@@ -69,9 +69,9 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
   const showPerson = useCallback(
     (id: string) => {
       setFocusId(id);
-      setMemberModalId(id);
+      openPerson(id);
     },
-    [setMemberModalId],
+    [openPerson],
   );
 
   if (!layout || !root) return null;
@@ -112,11 +112,11 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
   };
 
   return (
-    <div className="relative h-[calc(100dvh-20rem)] min-h-[26rem] w-full overflow-hidden rounded-3xl border border-stone-200 bg-gradient-to-b from-sky-200 via-sky-50 to-lime-50 md:h-[calc(100dvh-17rem)] dark:border-stone-700 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
+    <div className="relative h-full w-full overflow-hidden rounded-3xl border border-stone-200 bg-gradient-to-b from-sky-200 via-sky-50 to-lime-50 dark:border-stone-700 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
       <SceneFrame>
         <FamilyTreeScene
           layout={layout}
-          selectedId={memberModalId ?? focusId}
+          selectedId={cardId ?? memberModalId ?? focusId}
           onSelect={showPerson}
           branchId={asked ?? hovered}
           onBranchHover={setHovered}

@@ -12,6 +12,7 @@ import DuplicateResultsModal from "@/components/DuplicateResultsModal";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LinkSimple, ShieldWarning } from "@phosphor-icons/react";
+import { defaultRoot } from "@/lib/tree/layout";
 import { missingLinks } from "@/lib/kinship/links";
 import { useTranslations } from "next-intl";
 import type { DuplicateCandidate } from "@/components/DuplicateResultsModal";
@@ -101,23 +102,10 @@ export default function FamilyTreePage() {
         const personsMap = new Map();
         personsList.forEach((p: any) => personsMap.set(p.id, p));
 
-        const childIds = new Set(
-          relsList
-            .filter(
-              (r: any) => r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
-            )
-            .map((r: any) => r.person_b),
-        );
-
         let finalId = rootId ?? preferences?.default_root_person_id ?? user?.linked_person_id ?? undefined;
 
         if (!finalId || !personsMap.has(finalId)) {
-          const rootsFallback = personsList.filter((p: any) => !childIds.has(p.id));
-          if (rootsFallback.length > 0) {
-            finalId = rootsFallback[0].id;
-          } else if (personsList.length > 0) {
-            finalId = personsList[0].id;
-          }
+          finalId = defaultRoot(personsList, relsList) ?? undefined;
         }
 
         setFinalRootId(finalId);
@@ -181,7 +169,7 @@ export default function FamilyTreePage() {
   const alone = canEdit ? missingLinks(persons, relationships).alone.length : 0;
 
   return (
-    <DashboardProvider initialRootId={finalRootId}>
+    <DashboardProvider initialRootId={finalRootId} personCard>
       <h1 className="px-4 pt-3 text-xl font-serif font-bold text-stone-800 no-export print:hidden dark:text-stone-100">{t("familyTree.pageTitle")}</h1>
       {alone > 0 && (
         <div className="no-export px-4 pt-3 print:hidden">

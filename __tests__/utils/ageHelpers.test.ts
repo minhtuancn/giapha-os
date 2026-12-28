@@ -46,6 +46,11 @@ describe("ageHelpers", () => {
       expect(r).toContain("tuổi");
       expect(r).not.toContain("HT");
     });
+    it("does not call anyone 130 years old: the death was not recorded", () => {
+      const p = { birth_year: new Date().getFullYear() - 130, death_year: null, is_deceased: false };
+      expect(formatAgeCard(p, t)).toContain("chưa ghi năm mất");
+      expect(formatAgeDetail(p, t).tuoiHienTai).toBeUndefined();
+    });
     it("returns Chưa rõ when no birth year", () => {
       expect(formatAgeCard({ birth_year: null, death_year: null, is_deceased: false }, t)).toBe("Chưa rõ");
     });

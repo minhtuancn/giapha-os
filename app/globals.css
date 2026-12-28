@@ -282,3 +282,9 @@ button, a, select { cursor: pointer; }
 /* Sideways scrolling without a visible bar: tabs and chips on a phone. */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* A tree on paper: the whole of it on one page, whatever part is on screen. */
+@media print {
+  .tree-canvas { height: var(--print-height) !important; background: white !important; }
+  .tree-canvas > #export-container { transform: scale(var(--print-scale)) !important; }
+}

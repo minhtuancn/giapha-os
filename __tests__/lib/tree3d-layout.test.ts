@@ -1,4 +1,4 @@
-import { generationsAbove, layoutTree3D, LEVEL_HEIGHT, type TreeLayout3D } from "@/lib/tree3d/layout";
+import { CAMERA_RISE, frameTree, generationsAbove, layoutTree3D, LEVEL_HEIGHT, type TreeLayout3D } from "@/lib/tree3d/layout";
 import type { Person, Relationship } from "@/types";
 
 const people = (years: (number | null)[]) =>
@@ -101,5 +101,22 @@ describe("3D family tree", () => {
     const loop = [child(0, 1), child(1, 0), child(1, 2), child(2, 3)];
     expect(layoutTree3D(persons.get("p0")!, persons, loop).nodes).toHaveLength(4);
     expect(layoutTree3D(persons.get("p0")!, persons, loop, 2)).toMatchObject({ hidden: 2 });
+  });
+});
+
+describe("frameTree", () => {
+  const slope = Math.tan(Math.PI / 8);
+  /** Where a point at the front of the tree lands in the picture, -1 to 1. */
+  const seen = (y: number, z: number, { distance, middle }: { distance: number; middle: number }) => {
+    const angle = Math.atan(CAMERA_RISE);
+    const above = y - middle - CAMERA_RISE * distance;
+    return ((distance - z) * Math.sin(angle) + above * Math.cos(angle)) / (((distance - z) * Math.cos(angle) - above * Math.sin(angle)) * slope);
+  };
+
+  it.each([[2.1, 5, 14], [0.9, 5, 14], [0.9, 30, 10], [2.1, 2, 60]])("shows the top and the foot (aspect %p, reach %p, height %p)", (aspect, reach, y) => {
+    const view = frameTree([{ reach, y }], slope, aspect, -0.4);
+    expect(seen(y, reach, view)).toBeLessThanOrEqual(1);
+    expect(seen(0, 0, view)).toBeCloseTo(-0.4, 1);
+    expect(reach / (view.distance * slope * aspect)).toBeLessThan(1.05);
   });
 });

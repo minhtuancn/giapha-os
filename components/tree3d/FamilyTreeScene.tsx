@@ -8,7 +8,7 @@ import {
 } from "three";
 import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canvasText";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
-import type { Limb, TreeLayout3D, TreeNode3D } from "@/lib/tree3d/layout";
+import { CAMERA_RISE, frameTree, type Limb, type TreeLayout3D, type TreeNode3D } from "@/lib/tree3d/layout";
 import type { Person } from "@/types";
 
 interface FamilyTreeSceneProps {
@@ -33,6 +33,8 @@ interface FamilyTreeSceneProps {
 }
 
 const FOV = 45;
+/** How far the leaves reach above the highest name. */
+const LEAVES = 2;
 /** Height of the grass; the ancestor hangs on the trunk above it. */
 const GROUND = -2.5;
 const CARD = { width: 2.8, height: 1.05 };
@@ -480,12 +482,13 @@ function SceneContent({
     if (spin && turning.current) turning.current.rotation.y += Math.min(delta, 0.1) * 0.08;
   });
 
-  // Fit the tree, also on a narrow phone.
+  // Fit the tree, also on a narrow phone, above the timeline at the bottom of the picture.
   useEffect(() => {
-    const half = Math.atan(Math.tan(((FOV / 2) * Math.PI) / 180) * aspect);
-    const distance = Math.max((widest + 3.5) / Math.sin(half), height * 1.2 + widest);
-    void controls.current?.setLookAt(0, height * 0.5 + distance * 0.12, distance, 0, height * 0.42, 0, !reducedMotion);
-  }, [nodes, height, widest, aspect, resetKey, reducedMotion]);
+    const points = nodes.map(({ position: [x, y, z] }) => ({ reach: Math.hypot(x, z) + LEAVES * 0.6, y: y + LEAVES }));
+    points.push({ reach: -scaleX + 1, y: height });
+    const { distance, middle } = frameTree(points, Math.tan(((FOV / 2) * Math.PI) / 180), aspect, decorative ? -0.85 : -0.4);
+    void controls.current?.setLookAt(0, middle + distance * CAMERA_RISE, distance, 0, middle, 0, !reducedMotion);
+  }, [nodes, height, scaleX, aspect, resetKey, reducedMotion, decorative]);
 
   useEffect(() => {
     const node = nodes.find(({ person, spouses }) => person.id === selectedId || spouses.some(({ id }) => id === selectedId));

@@ -898,6 +898,7 @@
     "age": "{age} years old",
     "deceased": "Deceased",
     "livedTo": "lived to {age}",
+    "noDeathYear": "death not recorded",
     "unknown": "Unknown",
     "years": "{count} years ago"
   },
@@ -1804,7 +1805,21 @@
     "visibilityMasked": "Masked — hide the end of the name (default)",
     "visibilityPrivate": "Private — hide completely from guests",
     "visibilityPublic": "Public — show full name",
-    "year": "Year"
+    "year": "Year",
+    "childOf": "Child of {names}",
+    "husbandIs": "Husband: {names}",
+    "wifeIs": "Wife: {names}",
+    "noGeneration": "Generation not recorded",
+    "sort": {
+      "birthAsc": "Oldest first",
+      "birthDesc": "Youngest first",
+      "generationAsc": "Generation, founders first",
+      "generationDesc": "Generation, youngest first",
+      "nameAsc": "Name A to Z",
+      "nameDesc": "Name Z to A",
+      "updatedAsc": "Least recently changed",
+      "updatedDesc": "Recently changed"
+    }
   },
   "dataManagement": {
     "allData": "All data",
@@ -3752,8 +3767,10 @@
   },
   "tree": {
     "collapse": "Collapse",
+    "collapseOf": "Fold the branch of {name}",
     "empty": "Family tree is empty",
     "expand": "Expand",
+    "expandOf": "Open the branch of {name}, {count} people",
     "generation": "Generation {generation}",
     "generationShort": "G{generation}",
     "inLaw": {
@@ -3789,13 +3806,15 @@
       "maleOnlyHint": "Only male family members are shown",
       "minimal": "Minimal",
       "print": "Print family tree",
-      "printShort": "Print",
       "resetGen": "Reset gen",
-      "resetZoom": "Reset",
+      "showAll": "Whole tree",
       "verticalName": "Vertical names",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out"
-    }
+    },
+    "up": "One up",
+    "upTo": "One generation up: {name}",
+    "viewOf": "Tree of {name}, drag to move"
   },
   "tree3d": {
     "back": "Back to the tree of {name}",
@@ -3816,7 +3835,8 @@
     "yearCount": "{year} · {count, plural, one {# person} other {# people}}"
   },
   "treeIndex": {
-    "description": "Choose a family to open its tree.",
+    "chooseFamily": "Create or join a family tree",
+    "noFamily": "You are not in a family tree yet.",
     "title": "Family tree"
   },
   "tuVi": {
@@ -4066,5 +4086,47 @@
     "share": "Share",
     "unknownAuthor": "Member",
     "uploading": "Uploading..."
+  },
+  "personQuick": {
+    "add": {
+      "child": "Child",
+      "father": "Father",
+      "husband": "Husband",
+      "mother": "Mother",
+      "spouse": "Spouse",
+      "wife": "Wife"
+    },
+    "added": "{name} was added.",
+    "alreadyMember": "Already in the family tree? Link them here",
+    "birthYear": "Birth year",
+    "cancel": "Cancel",
+    "children": "Children",
+    "close": "Close card",
+    "deathYear": "Death year",
+    "deceased": "Deceased",
+    "details": "View details",
+    "errorLimit": "The family tree has reached the number of people or generations of its plan.",
+    "errorSave": "Could not add this person. Please try again.",
+    "errorYears": "The death year must come after the birth year.",
+    "female": "Female",
+    "gender": "Gender",
+    "generation": "Generation {number}",
+    "isDeceased": "Deceased",
+    "male": "Male",
+    "name": "Full name",
+    "noYear": "Birth year not recorded",
+    "otherParent": "Child together with",
+    "parents": "Parents",
+    "save": "Add",
+    "saving": "Saving…",
+    "spouses": "Spouses",
+    "title": {
+      "child": "Add a child of {name}",
+      "father": "Add the father of {name}",
+      "mother": "Add the mother of {name}",
+      "spouse": "Add the spouse of {name}"
+    },
+    "treeFrom": "Tree from here",
+    "unknownParent": "Not known"
   }
 }

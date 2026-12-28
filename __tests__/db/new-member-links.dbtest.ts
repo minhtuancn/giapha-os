@@ -52,3 +52,16 @@ it("adds nobody when a relative is unknown, belongs to another family or is chos
   expect((await add({ full_name: "Refused", parent_ids: "x" })).status).toBe(400);
   expect(await rows("persons", "full_name", "Refused")).toEqual([]);
 });
+
+it("adds a parent above a member, and no third one", async () => {
+  const child = (await (await add({ full_name: "Child" })).json()).person;
+  const father = (await (await add({ full_name: "Father", child_id: child.id })).json()).person;
+  expect((await add({ full_name: "Mother", gender: "female", child_id: child.id, spouse_id: father.id })).status).toBe(201);
+  const above = await rows("relationships", "person_b", child.id);
+  expect(above.map((l: { type: string }) => l.type)).toEqual(["biological_child", "biological_child"]);
+  const married = await rows("relationships", "person_a", father.id);
+  expect(married.map((l: { type: string }) => l.type).sort()).toEqual(["biological_child", "marriage"]);
+
+  expect((await add({ full_name: "Third", child_id: child.id })).status).toBe(409);
+  expect(await rows("persons", "full_name", "Third")).toEqual([]);
+});

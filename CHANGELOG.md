@@ -14,6 +14,9 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Chạm vào một người trên cây** (sơ đồ cây, tư duy, bong bóng, 3D) hiện thẻ ngắn: năm, đời, cha mẹ, vợ chồng, con; thêm cha, mẹ, vợ, chồng, con ngay tại đó; hoặc xem cây riêng từ người này.
+- Sơ đồ cây, tư duy và bong bóng kéo, phóng to bằng tay như bản đồ, có nút **Toàn cây**; mở ra ở cỡ chữ đọc được. Mỗi nhánh lớn một màu.
+- Danh sách thành viên chia theo đời, ghi con của ai và vợ chồng là ai để phân biệt người trùng tên.
 - **Cây 3D lớn lên theo năm sinh**: người sinh trước ở thấp, sinh sau ở cao; cây cao theo số đời; nhánh đông con cháu thì to, nhánh ít người thì nhỏ. Có thước năm bên cây, thanh kéo theo năm và nút xem cây lớn lên từ cụ tổ đến nay. Chạm vào cành để mở cây của nhánh đó (có hỏi lại, và nút quay về cây trước), chạm vào tên để xem người đó. Cây có vỏ, rễ, lá, bãi cỏ và bóng nắng.
 - Trang **Nối người thân**: chọn cha, mẹ, vợ chồng và nhiều con cùng lúc cho từng người, danh sách xếp theo tuổi phù hợp; trang Thành viên báo còn bao nhiêu người chưa nối. Máy chủ từ chối cách nối làm một người thành tổ tiên của chính mình.
 - Nút **Viết nháp bằng AI** cho tiểu sử khi sửa thành viên, dùng khóa AI của dòng họ. Bản nháp chỉ được lưu khi người sửa bấm lưu; điện thoại, CCCD, địa chỉ, email không gửi cho AI.
@@ -25,6 +28,11 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Mục **Cây gia phả** mở thẳng cây của gia phả đang chọn; cây bắt đầu từ cụ có nhiều con cháu nhất.
+- Tên các kiểu xem cây hiện cả trên điện thoại.
+- Người sinh quá lâu mà chưa ghi năm mất không còn bị tính là đang sống hơn trăm tuổi.
+- Cây 3D luôn hiện trọn trong khung, thanh thời gian không bị khuất trên điện thoại.
+- Cây chia sẻ qua liên kết không còn vẽ vợ hoặc chồng hai lần.
 - Thanh toán gói Pro: chữ ký và giờ gửi sang VNPay theo đúng chuẩn; mỗi thanh toán chỉ tính một lần và phải đúng số tiền; gói hết hạn sau một năm; gia hạn sớm được cộng dồn.
 - Khu mộ 3D ít mộ mở ra bằng góc nhìn qua cổng, mái cổng không còn che mộ và biển tên.
 - Mất mạng thì hiện trang báo ngoại tuyến đầy đủ giao diện; trình duyệt không còn lưu trang riêng của dòng họ.

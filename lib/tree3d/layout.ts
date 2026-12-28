@@ -296,3 +296,30 @@ export function layoutTree3D(root: Person, persons: Map<string, Person>, relatio
     hidden,
   };
 }
+
+/** The camera looks down a little: this much height for each step away. */
+export const CAMERA_RISE = 0.12;
+
+/**
+ * Where the camera stands to see everyone from every side while the tree turns.
+ * `points` are distances from the trunk and heights; `floor` is where the foot of
+ * the tree stands in the picture, from -1 (bottom edge) to 1.
+ */
+export function frameTree(points: { reach: number; y: number }[], slope: number, aspect: number, floor: number): { distance: number; middle: number } {
+  const angle = Math.atan(CAMERA_RISE);
+  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  for (let distance = 8; ; distance *= 1.03) {
+    const middle = -floor * slope * distance;
+    const fits = points.every(({ reach, y }) => {
+      const above = y - middle - CAMERA_RISE * distance;
+      const near = (distance - reach) * cos - above * sin;
+      const beside = distance * cos - above * sin;
+      return (
+        near > 1 &&
+        ((distance - reach) * sin + above * cos) / (near * slope) <= 0.96 &&
+        reach / (beside * slope * aspect) <= 0.96
+      );
+    });
+    if (fits || distance > 5000) return { distance, middle };
+  }
+}

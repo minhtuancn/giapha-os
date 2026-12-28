@@ -46,8 +46,8 @@ INSERT INTO webhook_deliveries (webhook_id, event_type, payload)
 -- living people masked, and nothing else.
 INSERT INTO families (id, name, slug, created_by, is_public, status)
   VALUES ('00000000-0000-0000-0000-0000000000c2', 'Họ Công Khai', 'cong-khai', '00000000-0000-0000-0000-0000000000b0', true, 'active') ON CONFLICT DO NOTHING;
-INSERT INTO family_public_profiles (family_id, display_name, is_listed_public)
-  VALUES ('00000000-0000-0000-0000-0000000000c2', 'Họ Công Khai', true) ON CONFLICT DO NOTHING;
+INSERT INTO family_public_profiles (family_id, display_name, is_listed_public, share_enabled, share_token)
+  VALUES ('00000000-0000-0000-0000-0000000000c2', 'Họ Công Khai', true, true, 'e2e-share-link') ON CONFLICT DO NOTHING;
 INSERT INTO persons (id, full_name, gender, generation, birth_year, death_year, is_deceased, note, family_id) VALUES
   ('c0000000-0000-0000-0000-000000000001', 'Trần Thủy Tổ', 'male', 1, 1900, 1970, true, 'SECRETC note', '00000000-0000-0000-0000-0000000000c2'),
   ('c0000000-0000-0000-0000-000000000002', 'Trần Văn Khánh', 'male', 2, 1960, NULL, false, 'SECRETC note', '00000000-0000-0000-0000-0000000000c2') ON CONFLICT DO NOTHING;

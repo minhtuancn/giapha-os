@@ -62,33 +62,31 @@ export default function DashboardTreeClient({
         urlRootId={urlRootId}
         urlAvatar={urlAvatar}
         urlMemberModalId={urlMemberModalId}
+        personCard
       >
       <main className="min-h-screen bg-stone-50 dark:bg-stone-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          {/* Family header with back link */}
-          <div className="mb-6">
-            <Link
-              href={`/f/${slug}/dashboard`}
-              className="text-sm text-stone-500 hover:text-teal-600 transition-colors flex items-center gap-1 dark:text-stone-400 dark:hover:text-teal-400"
-            >
-              ← {familyName}
-            </Link>
-            <h1 className="text-2xl font-serif font-bold text-stone-800 dark:text-stone-100 mt-2">
-              {t("title")}
-            </h1>
-          </div>
-          {/* View switcher + kinship lookup — previously missing on this page */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
-            <ViewToggle />
+        <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 lg:px-8">
+          <div className="no-export mb-2 flex items-center justify-between gap-3 px-2 sm:px-0 print:hidden">
+            <div className="min-w-0">
+              <h1 className="font-serif text-2xl font-bold text-stone-800 dark:text-stone-100">{t("title")}</h1>
+              <Link
+                href={`/f/${slug}/dashboard`}
+                className="block truncate text-base text-stone-600 hover:text-teal-700 hover:underline dark:text-stone-300 dark:hover:text-teal-300"
+              >
+                {familyName}
+              </Link>
+            </div>
             <button
+              type="button"
               onClick={() => setKinshipOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm font-medium text-stone-600 dark:text-stone-300 bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 hover:text-teal-700 hover:border-teal-300 shadow-sm backdrop-blur-md transition-all dark:hover:text-teal-300 dark:hover:border-teal-800"
               title={tWorkflow("kinshipLookupHint")}
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-700 hover:border-teal-400 hover:text-teal-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200"
             >
-              <GitMerge weight="duotone" className="size-4" />
-              <span className="hidden md:inline">{tWorkflow("kinshipLookup")}</span>
+              <GitMerge weight="duotone" className="size-5" aria-hidden="true" />
+              {tWorkflow("kinshipLookup")}
             </button>
           </div>
+          <ViewToggle />
           {/* Tree visualization — default view is supplied via the `view` prop */}
           <DashboardViews
             persons={persons}

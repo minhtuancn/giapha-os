@@ -1,5 +1,7 @@
 "use client";
 
+import { CHILD_TYPES, MARRIAGE_TYPES } from "@/lib/kinship/links";
+import { defaultRoot } from "@/lib/tree/layout";
 import { DashboardProvider } from "@/components/DashboardContext";
 import { Branch, Person, Relationship } from "@/types";
 import dynamic from "next/dynamic";
@@ -32,23 +34,34 @@ function TreeInner({ persons, relationships, branches }: PublicTreeViewProps) {
     return m;
   }, [persons]);
 
+  // Everyone without parents starts a tree, but not next to a spouse who already stands in one.
   const roots = useMemo(() => {
-    const childIds = new Set(
-      relationships
-        .filter((r) => r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child")
-        .map((r) => r.person_b),
-    );
-    return persons.filter((p) => !childIds.has(p.id));
+    const childIds = new Set(relationships.filter((r) => CHILD_TYPES.includes(r.type)).map((r) => r.person_b));
+    const spouses = new Map<string, string[]>();
+    for (const { type, person_a, person_b } of relationships) {
+      if (!MARRIAGE_TYPES.includes(type)) continue;
+      spouses.set(person_a, [...(spouses.get(person_a) ?? []), person_b]);
+      spouses.set(person_b, [...(spouses.get(person_b) ?? []), person_a]);
+    }
+    const first = defaultRoot(persons, relationships);
+    const tops = persons.filter((p) => !childIds.has(p.id)).sort((a, b) => Number(b.id === first) - Number(a.id === first));
+    const shown = new Set(childIds);
+    return tops.filter(({ id }) => {
+      if ((spouses.get(id) ?? []).some((spouse) => shown.has(spouse))) return false;
+      shown.add(id);
+      return true;
+    });
   }, [persons, relationships]);
 
   return (
+    <div className="absolute inset-0">
     <FamilyTree
       personsMap={personsMap}
       relationships={relationships}
       roots={roots}
       branches={branches}
-      canEdit={false}
     />
+    </div>
   );
 }
 

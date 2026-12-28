@@ -13,9 +13,11 @@ interface PersonCardProps {
   person: Person;
   branch?: Branch | null;
   showVerticalName?: boolean;
+  /** Parents and spouses in words, to tell people of the same name apart. */
+  relatives?: string[];
 }
 
-export default function PersonCard({ person, branch = null, showVerticalName = false }: PersonCardProps) {
+export default function PersonCard({ person, branch = null, showVerticalName = false, relatives = [] }: PersonCardProps) {
   const tAge = useTranslations("age");
   const { setMemberModalId } = useDashboard();
   const t = useTranslations("personCard");
@@ -82,7 +84,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
                 height={150}
               />
               <div className="flex-1 min-w-0">
-                <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
+                <span className="block text-sm text-stone-600 dark:text-stone-300 font-medium">
                   {formatAgeCard(person, tAge)}
                 </span>
               </div>
@@ -96,24 +98,27 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
               >
                 {person.full_name}
               </span>
-              <span className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
+              <span className="block text-sm text-stone-600 dark:text-stone-300 font-medium">
                 {formatAgeCard(person, tAge)}
               </span>
             </>
           )}
+          {relatives.map((line) => (
+            <span key={line} className="block truncate text-sm text-stone-700 dark:text-stone-300">{line}</span>
+          ))}
           {(isDeceased ||
             person.is_in_law ||
             person.birth_order != null ||
             person.generation != null) && (
             <div className="flex flex-wrap items-center gap-2 shrink-0 mt-2.5">
               {isDeceased && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-stone-100/80 text-stone-500 uppercase tracking-widest border border-stone-200/50 dark:bg-stone-700/80 dark:text-stone-400 dark:border-stone-700/50">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-stone-100/80 text-stone-700 border border-stone-200/50 dark:bg-stone-700/80 dark:text-stone-400 dark:border-stone-700/50">
                   {t("deceased")}
                 </span>
               )}
               {person.is_in_law && (
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold uppercase tracking-widest border ${
+                  className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold border ${
                     person.gender === "male"
                       ? "bg-sky-50/80 text-sky-700 border-sky-200/50 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800/50"
                       : person.gender === "female"
@@ -129,20 +134,20 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
                 </span>
               )}
               {person.birth_order != null && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-amber-50/80 text-amber-700 border border-amber-200/50 uppercase tracking-widest dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-amber-50/80 text-amber-700 border border-amber-200/50 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50">
                   {person.birth_order === 1
                     ? t("eldestSon")
                     : t("childNumber", { number: person.birth_order })}
                 </span>
               )}
               {person.generation != null && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold bg-emerald-50/80 text-emerald-700 border border-emerald-200/50 uppercase tracking-widest dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/50">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-50/80 text-emerald-700 border border-emerald-200/50 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/50">
                   {t("generation", { number: person.generation })}
                 </span>
               )}
               {branch && (branch.color || branch.icon) && (
                 <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-bold uppercase tracking-widest border"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold border"
                   style={{
                     backgroundColor: branch.color ? `${branch.color}15` : undefined,
                     borderColor: branch.color ?? undefined,

@@ -64,9 +64,12 @@ test("a branch of the 3D tree opens its own tree after a question, a name shows 
   /** Points at the picture, from the trunk up, until something answers. */
   const find = async (xs: number[], ys: number[], found: () => Promise<boolean>) => {
     for (const y of ys) for (const x of xs) {
-      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
-      await page.waitForTimeout(25);
-      if (await found()) return { x: box.x + box.width * x, y: box.y + box.height * y };
+      // Whole pixels: a click is rounded to them, a move is not.
+      const point = { x: Math.round(box.x + box.width * x), y: Math.round(box.y + box.height * y) };
+      await page.mouse.move(point.x, point.y);
+      // The browser hands over a move with the next picture, however long that takes to draw.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))));
+      if (await found()) return point;
     }
     return null;
   };
@@ -100,7 +103,7 @@ test("a branch of the 3D tree opens its own tree after a question, a name shows 
     expect(plate).not.toBeNull();
   }).toPass({ timeout: 10_000 });
   await page.mouse.click(plate!.x, plate!.y);
-  await expect(page).toHaveURL(/memberModalId=/);
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Xem chi tiết" })).toBeVisible();
 });
 
 test("a phone reaches every area from the bottom bar and the menu", async ({ page }) => {

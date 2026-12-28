@@ -67,6 +67,7 @@
  *       403:
  *         description: Forbidden (member role) or plan limit reached
  */
+import { CHILD_TYPES } from "@/lib/kinship/links";
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
@@ -251,14 +252,15 @@ export async function POST(request: NextRequest) {
     // Relatives chosen together with the new member, checked before anything is written.
     const parentIds = body.parent_ids ?? [];
     const spouseId = body.spouse_id ?? null;
+    const childId = body.child_id ?? null;
     if (
       !Array.isArray(parentIds) ||
       parentIds.length > 2 ||
-      ![...parentIds, ...(spouseId ? [spouseId] : [])].every((id) => typeof id === "string")
+      ![...parentIds, ...(spouseId ? [spouseId] : []), ...(childId ? [childId] : [])].every((id) => typeof id === "string")
     ) {
-      return errorResponse(request, "parent_ids must hold at most two ids and spouse_id one", "VALIDATION_ERROR", 400);
+      return errorResponse(request, "parent_ids must hold at most two ids, spouse_id and child_id one", "VALIDATION_ERROR", 400);
     }
-    const relativeIds: string[] = spouseId ? [...parentIds, spouseId] : parentIds;
+    const relativeIds: string[] = [...parentIds, ...(spouseId ? [spouseId] : []), ...(childId ? [childId] : [])];
     if (new Set(relativeIds).size !== relativeIds.length) {
       return errorResponse(request, "The same person was chosen twice", "VALIDATION_ERROR", 400);
     }
@@ -266,6 +268,12 @@ export async function POST(request: NextRequest) {
       const { data: found } = await db.from("persons").select("id").in("id", relativeIds).execute();
       if ((found ?? []).length !== relativeIds.length) {
         return errorResponse(request, "Relative not found in this family", "NOT_FOUND", 404);
+      }
+    }
+    if (childId) {
+      const { data: known } = await db.from("relationships").select("id").eq("person_b", childId).in("type", CHILD_TYPES).execute();
+      if ((known ?? []).length >= 2) {
+        return errorResponse(request, "This member already has two parents", "CONFLICT", 409);
       }
     }
 
@@ -286,12 +294,14 @@ export async function POST(request: NextRequest) {
         .insert([
           ...parentIds.map((id: string) => ({ person_a: id, person_b: newPerson.id, type: "biological_child" })),
           ...(spouseId ? [{ person_a: spouseId, person_b: newPerson.id, type: "marriage" }] : []),
+          ...(childId ? [{ person_a: newPerson.id, person_b: childId, type: "biological_child" }] : []),
         ])
         .execute();
       if (linkError) {
         // Without its links the member would be added again on the next try.
         console.error("DB error linking the new person:", linkError);
         await db.from("relationships").delete().eq("person_b", newPerson.id).execute();
+        await db.from("relationships").delete().eq("person_a", newPerson.id).execute();
         await db.from("persons").delete().eq("id", newPerson.id).execute();
         return errorResponse(request, "Failed to link the new person", "DB_ERROR", 500);
       }

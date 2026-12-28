@@ -6,6 +6,11 @@ import { ViewMode } from "./ViewToggle";
 interface DashboardState {
   memberModalId: string | null;
   setMemberModalId: (id: string | null) => void;
+  /** The person whose short card is open in a tree. */
+  cardId: string | null;
+  setCardId: (id: string | null) => void;
+  /** What a tap on a person in a tree does: the short card where there is one, else the details. */
+  openPerson: (id: string) => void;
   showCreateMember: boolean;
   setShowCreateMember: (show: boolean) => void;
   showAvatar: boolean;
@@ -31,6 +36,7 @@ export function DashboardProvider({
   urlRootId,
   urlAvatar,
   urlMemberModalId,
+  personCard = false,
 }: {
   children: React.ReactNode;
   initialRootId?: string | null;
@@ -38,7 +44,10 @@ export function DashboardProvider({
   urlRootId?: string | null;
   urlAvatar?: string | null;
   urlMemberModalId?: string | null;
+  /** Trees open the short card of a person first. */
+  personCard?: boolean;
 }) {
+  const [cardId, setCardId] = useState<string | null>(null);
   const [memberModalId, setMemberModalId] = useState<string | null>(urlMemberModalId ?? null);
   const [showCreateMember, setShowCreateMember] = useState(false);
   const [showAvatar, setShowAvatar] = useState<boolean>(urlAvatar !== "hide");
@@ -83,6 +92,7 @@ export function DashboardProvider({
 
   const setView = (v: ViewMode) => {
     setViewState(v);
+    setCardId(null);
     if (typeof window !== "undefined") {
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set("view", v);
@@ -108,6 +118,9 @@ export function DashboardProvider({
       value={{
         memberModalId,
         setMemberModalId: updateModalId,
+        cardId,
+        setCardId,
+        openPerson: personCard ? setCardId : updateModalId,
         showCreateMember,
         setShowCreateMember,
         showAvatar,
@@ -135,6 +148,9 @@ export function useDashboard(): DashboardState {
     return {
       memberModalId: null,
       setMemberModalId: () => {},
+      cardId: null,
+      setCardId: () => {},
+      openPerson: () => {},
       showCreateMember: false,
       setShowCreateMember: () => {},
       showAvatar: true,

@@ -3799,10 +3799,14 @@
   },
   "tree3d": {
     "generation": "第 {number} 代",
+    "grow": "观看树的成长",
     "hint": "拖动旋转，捏合或滚动缩放，点击姓名查看详情",
+    "pause": "暂停",
     "reset": "查看整棵树",
     "spin": "自动旋转",
-    "tooLarge": "还有 {count} 人未显示。请选择后代作为根节点继续查看。"
+    "timeline": "树的时间轴年份",
+    "tooLarge": "还有 {count} 人未显示。请选择后代作为根节点继续查看。",
+    "yearCount": "{year} · {count} 人"
   },
   "treeIndex": {
     "description": "选择家族以查看家谱树。",

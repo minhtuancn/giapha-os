@@ -3799,10 +3799,14 @@
   },
   "tree3d": {
     "generation": "Đời {number}",
+    "grow": "Xem cây lớn lên",
     "hint": "Kéo để xoay, chụm hoặc cuộn để phóng to, chạm vào tên để xem chi tiết",
+    "pause": "Tạm dừng",
     "reset": "Xem toàn cây",
     "spin": "Tự xoay",
-    "tooLarge": "Còn {count} người chưa hiện. Chọn người gốc ở đời sau để xem tiếp."
+    "timeline": "Năm trên dòng thời gian của cây",
+    "tooLarge": "Còn {count} người chưa hiện. Chọn người gốc ở đời sau để xem tiếp.",
+    "yearCount": "{year} · {count} người"
   },
   "treeIndex": {
     "description": "Chọn gia đình để xem cây phả hệ.",

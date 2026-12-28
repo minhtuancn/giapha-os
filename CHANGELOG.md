@@ -14,6 +14,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Cây 3D lớn lên theo năm sinh**: người sinh trước ở thấp, sinh sau ở cao; cây cao theo số đời; nhánh đông con cháu thì to, nhánh ít người thì nhỏ. Có thước năm bên cây, thanh kéo theo năm và nút xem cây lớn lên từ cụ tổ đến nay.
 - Trang **Nối người thân**: chọn cha, mẹ, vợ chồng và nhiều con cùng lúc cho từng người, danh sách xếp theo tuổi phù hợp; trang Thành viên báo còn bao nhiêu người chưa nối. Máy chủ từ chối cách nối làm một người thành tổ tiên của chính mình.
 - Nút **Viết nháp bằng AI** cho tiểu sử khi sửa thành viên, dùng khóa AI của dòng họ. Bản nháp chỉ được lưu khi người sửa bấm lưu; điện thoại, CCCD, địa chỉ, email không gửi cho AI.
 - **Cài ứng dụng** lên màn hình chính điện thoại từ trang tổng quan hoặc Tùy chọn cá nhân, có lối tắt tới mộ phần, sự kiện, thành viên.

@@ -3799,10 +3799,14 @@
   },
   "tree3d": {
     "generation": "Gen. {number}",
+    "grow": "Watch the tree grow",
     "hint": "Drag to turn, pinch or scroll to zoom, tap a name for details",
+    "pause": "Pause",
     "reset": "Show the whole tree",
     "spin": "Turn slowly",
-    "tooLarge": "{count} people are not shown. Choose a later root to see them."
+    "timeline": "Year in the life of the tree",
+    "tooLarge": "{count} people are not shown. Choose a later root to see them.",
+    "yearCount": "{year} · {count, plural, one {# person} other {# people}}"
   },
   "treeIndex": {
     "description": "Choose a family to open its tree.",

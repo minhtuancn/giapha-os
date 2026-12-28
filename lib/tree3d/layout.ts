@@ -1,93 +1,274 @@
 import type { Person, Relationship } from "@/types";
 import { buildAdjacencyLists } from "@/utils/treeHelpers";
 
+export type Point = [number, number, number];
+
 export interface TreeNode3D {
   person: Person;
   spouses: Person[];
   /** Generations below the root. */
   depth: number;
-  position: [number, number, number];
+  position: Point;
   parentId: string | null;
+  /** Year of birth, or the likely one when it is unknown. */
+  year: number;
+  /** From when the spouses are shown: the first child, or twenty years of age. */
+  spouseYear: number;
+  /** The member and all descendants drawn: how heavy this branch is. */
+  weight: number;
+}
+
+/** A piece of wood; it grows from `start` to `end` between two years. */
+export interface Limb {
+  id: string;
+  start: Point;
+  bend: Point;
+  end: Point;
+  startRadius: number;
+  endRadius: number;
+  fromYear: number;
+  toYear: number;
 }
 
 export interface TreeLayout3D {
   nodes: TreeNode3D[];
-  /** Radius of each generation's ring. */
-  rings: number[];
+  limbs: Limb[];
+  /** Years to write beside the tree; none when hardly any birth year is known. */
+  marks: { year: number; height: number }[];
+  height: number;
+  /** How far the crown reaches from the trunk. */
+  radius: number;
+  firstYear: number;
+  lastYear: number;
   /** Descendants left out because the tree is too large to draw. */
   hidden: number;
 }
 
-export const LEVEL_HEIGHT = 3;
-/** Room a member takes on their ring. */
-const SPACE = 3.8;
-const MIN_RADIUS = 4;
+/** Height the tree gains with each generation. */
+export const LEVEL_HEIGHT = 4;
 export const MAX_NODES = 500;
+/** Years between a parent and a child when nothing better is known. */
+const GENERATION_YEARS = 25;
+/** The least a child stands above the parent, also when the years are wrong. */
+const MIN_RISE = 1.6;
+/** Room for a name plate with a spouse below it. */
+const PLATE = { width: 3.1, height: 2.1 };
 
 interface Entry {
   person: Person;
   parent: Entry | null;
-  angle: number;
+  children: Entry[];
+  depth: number;
+  year: number;
+  weight: number;
+  /** Members without children in this branch: how much room it needs around the trunk. */
+  tips: number;
+  height: number;
+  x: number;
+  z: number;
 }
+
+const known = (year: number | null | undefined): year is number => typeof year === "number" && year > 0;
 
 /** Generations from the root down; the youngest are left out of a tree that is too large. */
 function generations(root: Person, childrenOf: Map<string, Person[]>, limit: number) {
+  const entry = (person: Person, parent: Entry | null): Entry => ({
+    person, parent, children: [], depth: parent ? parent.depth + 1 : 0, year: 0, weight: 1, tips: 0, height: 0, x: 0, z: 0,
+  });
   const seen = new Set([root.id]);
-  const levels: Entry[][] = [[{ person: root, parent: null, angle: 0 }]];
-  let drawn = 1;
+  const all = [entry(root, null)];
   let hidden = 0;
-  for (let level = levels[0]; level.length > 0; ) {
-    const next: Entry[] = [];
-    for (const parent of level) {
-      for (const child of childrenOf.get(parent.person.id) ?? []) {
-        if (seen.has(child.id)) continue;
-        seen.add(child.id);
-        next.push({ person: child, parent, angle: 0 });
+  // `all` grows while it is read: parents always come before their children.
+  for (const parent of all) {
+    for (const child of childrenOf.get(parent.person.id) ?? []) {
+      if (seen.has(child.id)) continue;
+      seen.add(child.id);
+      const next = entry(child, parent);
+      parent.children.push(next);
+      all.push(next);
+    }
+  }
+  if (all.length > limit) {
+    hidden = all.length - limit;
+    all.length = limit;
+    const kept = new Set(all);
+    for (const parent of all) parent.children = parent.children.filter((child) => kept.has(child));
+  }
+  return { all, hidden };
+}
+
+/** Gives everyone a year: their own, or one that fits their spouse, children, or parent. */
+function setYears(all: Entry[], spousesOf: Map<string, { person: Person }[]>) {
+  for (const entry of all) {
+    const { person, parent, children } = entry;
+    const spouse = (spousesOf.get(person.id) ?? []).map((s) => s.person.birth_year).find(known);
+    const born = children.map((child) => child.person.birth_year).filter(known);
+    const place = parent ? parent.children.indexOf(entry) : 0;
+    entry.year = known(person.birth_year) ? person.birth_year
+      : spouse ?? (born.length > 0 ? Math.min(...born) - GENERATION_YEARS
+      // Unknown brothers and sisters come one after the other.
+      : (parent?.year ?? 0) + GENERATION_YEARS + place * Math.min(2, 20 / (parent?.children.length ?? 1)));
+  }
+  for (const { children } of all) children.sort((a, b) => a.year - b.year);
+}
+
+/** Moves plates apart that would cover each other, sideways only: their height is their year. */
+function spread(entries: Entry[]) {
+  for (let round = 0; round < 80; round++) {
+    let moved = false;
+    for (let i = 0; i < entries.length; i++) {
+      for (let j = i + 1; j < entries.length; j++) {
+        const a = entries[i];
+        const b = entries[j];
+        if (Math.abs(a.height - b.height) >= PLATE.height) continue;
+        let dx = b.x - a.x;
+        let dz = b.z - a.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance >= PLATE.width) continue;
+        if (distance < 0.01) {
+          dx = Math.cos(j);
+          dz = Math.sin(j);
+        } else {
+          dx /= distance;
+          dz /= distance;
+        }
+        const push = (PLATE.width - distance) * 0.52;
+        a.x -= dx * push;
+        a.z -= dz * push;
+        b.x += dx * push;
+        b.z += dz * push;
+        moved = true;
       }
     }
-    if (next.length > 0) {
-      const shown = next.slice(0, Math.max(0, limit - drawn));
-      drawn += shown.length;
-      hidden += next.length - shown.length;
-      if (shown.length > 0) levels.push(shown);
-    }
-    level = next;
+    if (!moved) return;
   }
-  return { levels, hidden };
+}
+
+/** Steps of 5, 10, 20, 50... years, about eight in all. */
+function yearMarks(first: number, last: number, heightOf: (year: number) => number) {
+  const step = [5, 10, 20, 50, 100, 200].find((size) => (last - first) / size <= 8) ?? 500;
+  const marks = [];
+  for (let year = Math.ceil(first / step) * step; year <= last; year += step) marks.push({ year, height: heightOf(year) });
+  return marks;
 }
 
 /**
- * Places a family like a real tree: the ancestor at the foot, each generation
- * on a ring above. Members spread evenly over their ring, in the order of their
- * parents, and the ring is turned to bring them as near to their parents as it can.
+ * Grows a family like a real tree. The ancestor is the foot of the trunk and
+ * the height of everyone else is their year of birth, so older brothers and
+ * sisters branch off lower; the whole height follows from the number of
+ * generations. Each branch keeps its own side of the tree, as wide as it has
+ * members, and wood is as thick as the number of people it carries.
  */
 export function layoutTree3D(root: Person, persons: Map<string, Person>, relationships: Relationship[], limit = MAX_NODES): TreeLayout3D {
   const { childrenByPersonId, spousesByPersonId } = buildAdjacencyLists(relationships, persons);
-  const { levels, hidden } = generations(root, childrenByPersonId, limit);
+  const { all, hidden } = generations(root, childrenByPersonId, limit);
+  setYears(all, spousesByPersonId);
 
-  const rings = levels.map(({ length }) => (length === 1 ? 0 : Math.max(MIN_RADIUS, (length * SPACE) / (2 * Math.PI))));
-  const nodes = levels.flatMap((level, depth) => {
-    const step = (2 * Math.PI) / level.length;
-    let x = 0;
-    let y = 0;
-    level.forEach((entry, index) => {
-      const offset = (entry.parent?.angle ?? 0) - index * step;
-      x += Math.cos(offset);
-      y += Math.sin(offset);
-    });
-    const turn = Math.atan2(y, x);
+  for (const entry of [...all].reverse()) {
+    entry.weight = 1 + entry.children.reduce((sum, child) => sum + child.weight, 0);
+    entry.tips = Math.max(1, entry.children.reduce((sum, child) => sum + child.tips, 0));
+  }
 
-    return level.map((entry, index): TreeNode3D => {
-      entry.angle = index * step + turn;
-      return {
-        person: entry.person,
-        spouses: (spousesByPersonId.get(entry.person.id) ?? []).map(({ person }) => person),
-        depth,
-        position: [Math.sin(entry.angle) * rings[depth], depth * LEVEL_HEIGHT, Math.cos(entry.angle) * rings[depth]],
-        parentId: entry.parent?.person.id ?? null,
-      };
+  const firstYear = all[0].year;
+  const lastYear = Math.max(...all.map(({ year }) => year), firstYear + 1);
+  const depth = Math.max(...all.map((entry) => entry.depth));
+  const scale = (Math.max(1, depth) * LEVEL_HEIGHT) / (lastYear - firstYear);
+  const heightOf = (year: number) => (year - firstYear) * scale;
+  for (const entry of all) {
+    entry.height = entry.parent ? Math.max(heightOf(entry.year), entry.parent.height + MIN_RISE) : 0;
+  }
+
+  // The trunk: from the ancestor up to the first with several children.
+  const trunk = [all[0]];
+  while (trunk[trunk.length - 1].children.length === 1) trunk.push(trunk[trunk.length - 1].children[0]);
+  const fork = trunk[trunk.length - 1];
+
+  const place = (entry: Entry, from: number, width: number, reach: number) => {
+    const angle = from + width / 2;
+    entry.x = Math.sin(angle) * reach;
+    entry.z = Math.cos(angle) * reach;
+    let start = from;
+    for (const child of entry.children) {
+      const share = width * (child.tips / entry.tips);
+      place(child, start, share, reach + 3.4);
+      start += share;
+    }
+  };
+  let start = 0;
+  for (const child of fork.children) {
+    const share = 2 * Math.PI * (child.tips / fork.tips);
+    // Heavy branches reach further out.
+    place(child, start, share, 3.6 + Math.sqrt(child.weight) * 0.7);
+    start += share;
+  }
+  const onTrunk = new Set(trunk);
+  spread(all.filter((entry) => !onTrunk.has(entry)));
+
+  // Wood keeps its cross-section where it divides, as in a real tree.
+  const thickness = 0.095;
+  const wood = (weight: number) => Math.max(0.045, thickness * Math.sqrt(weight));
+  const at = (entry: Entry): Point => [entry.x, entry.height, entry.z];
+  const limbs: Limb[] = [];
+  const straight = (id: string, from: number, to: number, startWeight: number, endWeight: number, fromYear: number, toYear: number) =>
+    limbs.push({
+      id, start: [0, from, 0], bend: [0, (from + to) / 2, 0], end: [0, to, 0],
+      startRadius: wood(startWeight), endRadius: wood(endWeight), fromYear, toYear,
     });
+
+  trunk.slice(1).forEach((entry, index) => {
+    const below = trunk[index];
+    straight(`trunk-${entry.person.id}`, below.height, entry.height, below.weight, entry.weight, below.year, entry.year);
   });
 
-  return { nodes, rings, hidden };
+  // Children of the fork leave the trunk one above the other, the eldest first.
+  let carried = fork.weight;
+  let top = fork.height;
+  let topYear = fork.year;
+  for (const child of fork.children) {
+    const reach = Math.hypot(child.x, child.z);
+    const leaves = Math.max(top, child.height - reach * 0.55, fork.height);
+    if (leaves > top) {
+      const after = carried - 1;
+      straight(`fork-${child.person.id}`, top, leaves, carried, after, topYear, child.year);
+      top = leaves;
+      topYear = child.year;
+    }
+    carried -= child.weight;
+    limbs.push({
+      id: child.person.id, start: [0, leaves, 0],
+      bend: [child.x * 0.55, leaves + (child.height - leaves) * 0.3, child.z * 0.55], end: at(child),
+      startRadius: wood(child.weight), endRadius: wood(child.weight - 1), fromYear: fork.year, toYear: child.year,
+    });
+  }
+
+  for (const entry of all) {
+    if (!entry.parent || onTrunk.has(entry) || onTrunk.has(entry.parent)) continue;
+    const parent = entry.parent;
+    limbs.push({
+      id: entry.person.id, start: at(parent),
+      bend: [parent.x * 0.45 + entry.x * 0.55, parent.height + (entry.height - parent.height) * 0.3, parent.z * 0.45 + entry.z * 0.55],
+      end: at(entry),
+      startRadius: wood(entry.weight), endRadius: wood(entry.weight - 1), fromYear: parent.year, toYear: entry.year,
+    });
+  }
+
+  return {
+    nodes: all.map((entry): TreeNode3D => ({
+      person: entry.person,
+      spouses: (spousesByPersonId.get(entry.person.id) ?? []).map(({ person }) => person),
+      depth: entry.depth,
+      position: at(entry),
+      parentId: entry.parent?.person.id ?? null,
+      year: entry.year,
+      spouseYear: Math.min(entry.children[0]?.year ?? Infinity, entry.year + 20, lastYear),
+      weight: entry.weight,
+    })),
+    limbs,
+    marks: all.filter(({ person }) => known(person.birth_year)).length > 1 ? yearMarks(firstYear, lastYear, heightOf) : [],
+    height: Math.max(...all.map((entry) => entry.height)),
+    radius: Math.max(...all.map(({ x, z }) => Math.hypot(x, z))),
+    firstYear,
+    lastYear,
+    hidden,
+  };
 }

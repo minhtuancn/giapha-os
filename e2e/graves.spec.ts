@@ -40,6 +40,17 @@ test("the family tree stands in 3D", async ({ page }) => {
   await page.goto("/f/gia-pha-nguyen/tree?view=3d");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(page.getByRole("button", { name: "Xem toàn cây" })).toBeVisible();
+  // Going back in time makes the tree smaller; letting it grow brings everyone back.
+  const timeline = page.getByRole("slider", { name: "Năm trên dòng thời gian của cây" });
+  const people = async () => Number(/· (\d+) người/.exec((await timeline.getAttribute("aria-valuetext")) ?? "")?.[1]);
+  const all = await people();
+  await timeline.fill("1950");
+  await expect(timeline).toHaveAttribute("aria-valuetext", /^1950 /);
+  const then = await people();
+  expect(then).toBeLessThan(all);
+  await page.getByRole("button", { name: "Xem cây lớn lên" }).click();
+  await expect(page.getByRole("button", { name: "Tạm dừng", exact: true })).toBeVisible();
+  await expect.poll(people).toBeGreaterThan(then);
   expect(errors).toEqual([]);
 });
 

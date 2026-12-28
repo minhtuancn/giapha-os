@@ -69,6 +69,12 @@ const DRAWINGS: Record<TombStyle, ReactNode> = {
       <path className={pale} d="M36 47h50v5H36z" />
     </>
   ),
+  martyr: (
+    <>
+      <Slab />
+      <path className="fill-yellow-300" d="m60 15 1.8 5.5h5.8l-4.7 3.4 1.8 5.5-4.7-3.4-4.7 3.4 1.8-5.5-4.7-3.4h5.8z" />
+    </>
+  ),
   double: (
     <>
       <Slab x={-23} />

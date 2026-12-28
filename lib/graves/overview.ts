@@ -62,7 +62,7 @@ export interface OverviewCemetery {
   taken_plots: unknown;
 }
 
-export const CEMETERY_KINDS = ["family", "village", "public", "martyrs", "temple"] as const;
+export const CEMETERY_KINDS = ["family", "village", "public", "martyrs", "temple", "mausoleum", "unclaimed"] as const;
 export type CemeteryKind = (typeof CEMETERY_KINDS)[number];
 
 export interface CemeterySummary {

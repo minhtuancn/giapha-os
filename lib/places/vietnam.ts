@@ -48,10 +48,20 @@ export function wardsOf(provinceId: number): Ward[] {
   return wards.filter((ward) => ward.province_id === provinceId);
 }
 
+let labels: Map<number, string> | null = null;
+/** "Xã Giao Thủy, Tỉnh Ninh Bình" for the code of a commune. */
+export function communeName(code: number): string | null {
+  if (!labels) {
+    const provinceName = new Map(file.provinces);
+    labels = new Map(file.wards.map(([id, province, name]) => [id, `${name}, ${provinceName.get(province)}`]));
+  }
+  return labels.get(code) ?? null;
+}
+
 const lower = (text: string) => text.normalize("NFC").toLowerCase();
 const plain = (text: string) => lower(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0111/g, "d");
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const words = (text: string) => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+export const plainWords = (text: string) => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 interface Entry extends PlaceMatch {
   words: string[];
@@ -68,7 +78,7 @@ function index(): Entry[] {
   const list: Entry[] = [];
   const add = (label: string, name: string, before: string | null, partial: boolean, rank: number, also = "") => {
     const text = before ?? label;
-    list.push({ label, before, partial, rank, name: plain(shortName(name)), accented: lower(text), words: words(`${text} ${also}${/Hồ Chí Minh/.test(text) ? " tphcm hcm tp" : ""}`) });
+    list.push({ label, before, partial, rank, name: plain(shortName(name)), accented: lower(text), words: plainWords(`${text} ${also}${/Hồ Chí Minh/.test(text) ? " tphcm hcm tp" : ""}`) });
   };
   const provinceName = new Map(file.provinces);
   const ward = new Map(file.wards.map(([id, province, name]) => [id, { name, province, label: `${name}, ${provinceName.get(province)}` }]));
@@ -98,7 +108,7 @@ function index(): Entry[] {
 }
 
 function find(text: string, limit: number): PlaceMatch[] {
-  const wanted = words(text);
+  const wanted = plainWords(text);
   if (wanted.join("").length < 2) return [];
   const last = wanted.length - 1;
   const fits = (entry: Entry) =>

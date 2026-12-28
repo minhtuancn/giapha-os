@@ -20,6 +20,7 @@ const STYLES = {
   urn: { region: "any", width: 2.3, height: 2.1 },
   cross: { region: "any", width: 2.3, height: 3 },
   nisan: { region: "any", width: 2.3, height: 1.8 },
+  martyr: { region: "any", width: 2.3, height: 2.1 },
   double: { region: "any", forTwo: true, width: 4.5, height: 2.1 },
   double_shared: { region: "any", forTwo: true, width: 4.5, height: 2.2 },
   north_roofed: { region: "north", width: 2.4, height: 3.6 },
@@ -84,6 +85,10 @@ export function carve(person: Carved, chosenFaith?: string | null, withPortrait:
   };
 }
 
+/** On stones and monuments these words are Vietnamese, whatever the language of the app. */
+export const MARTYR = "LIỆT SĨ";
+export const MONUMENT = "TỔ QUỐC GHI CÔNG";
+
 export interface Resident {
   name: string;
   /** Lines under the name: years, generation, anniversary. */
@@ -93,6 +98,8 @@ export interface Resident {
   faith?: Faith | null;
   /** Address of the photo on the stone. */
   portrait?: string | null;
+  /** The stone of a martyr: a gold star and the title, the same on every grave. */
+  martyr?: boolean;
 }
 
 export interface TombData extends Resident {

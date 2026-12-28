@@ -35,13 +35,16 @@ export interface CemeteryLayout {
   altarZ: number | null;
 }
 
+/** Room behind the first row for the monument of a martyrs' cemetery. */
+export const MONUMENT_DEPTH = 11;
+
 /** Metres from one plot of the plan to the next in a row. */
 const COLUMN = 3.4;
 
 /** Everything where the plan says; graves without a plot are not shown. */
-export function layoutPlan(plan: Plan, tombs: PlacedTomb[]): CemeteryLayout {
-  const depth = plan.rows * ROW + ALTAR + 6;
-  const back = -depth / 2 + 3;
+export function layoutPlan(plan: Plan, tombs: PlacedTomb[], behind = 0): CemeteryLayout {
+  const depth = plan.rows * ROW + ALTAR + 6 + behind;
+  const back = -depth / 2 + 3 + behind;
   const at = (row: number, column: number) => ({ x: (column - (plan.columns + 1) / 2) * COLUMN, z: back + (row - 0.5) * ROW });
   return {
     spots: tombs.flatMap((tomb) => (tomb.plot ? [{ tomb, ...at(tomb.plot[0], tomb.plot[1] + (plotSpan(tomb.style) - 1) / 2) }] : [])),
@@ -53,7 +56,7 @@ export function layoutPlan(plan: Plan, tombs: PlacedTomb[]): CemeteryLayout {
 }
 
 /** Rows by generation, centred, wrapped when a generation is large. */
-export function layoutCemetery(tombs: PlacedTomb[]): CemeteryLayout {
+export function layoutCemetery(tombs: PlacedTomb[], behind = 0): CemeteryLayout {
   const generations = new Map<number, PlacedTomb[]>();
   for (const tomb of tombs) generations.set(tomb.row, [...(generations.get(tomb.row) ?? []), tomb]);
 
@@ -76,8 +79,8 @@ export function layoutCemetery(tombs: PlacedTomb[]): CemeteryLayout {
   }
 
   const altar = tombs.length > 1 ? ALTAR : 0;
-  const depth = rows.length * ROW + altar + 6;
-  const back = -depth / 2 + 3;
+  const depth = rows.length * ROW + altar + 6 + behind;
+  const back = -depth / 2 + 3 + behind;
   return {
     spots: rows.flatMap(({ places, width }, index) =>
       places.map(({ tomb, x }) => ({ tomb, x: x - width / 2, z: back + index * ROW + ROW / 2 })),

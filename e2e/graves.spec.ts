@@ -13,6 +13,22 @@ function watchErrors(page: Page) {
   return errors;
 }
 
+/** The grave starts without a cemetery, whatever an earlier run left on it. */
+async function clearCemetery(page: Page) {
+  const main = page.getByRole("main");
+  await page.goto(`/dashboard/graves/${GRAVE}`);
+  await main.getByRole("button", { name: "Sửa", exact: true }).click();
+  await main.locator('input[list="cemetery-names"]').fill("");
+  await main.getByRole("button", { name: "Lưu thông tin" }).click();
+  await expect(main.getByRole("button", { name: "Sửa", exact: true })).toBeVisible();
+}
+
+async function deleteCemetery(page: Page) {
+  await page.getByRole("main").getByRole("button", { name: "Xóa nghĩa trang" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Xóa nghĩa trang" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/cemeteries$/);
+}
+
 test("a visit and incense are recorded on the grave and shown in the 3D cemetery", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/dashboard/graves");
@@ -68,16 +84,11 @@ test("a cemetery gets a plan, the grave a plot on it, and the visitor walks ther
   // Another name on every try: a failed one may leave its cemetery behind.
   const name = `Nghĩa trang thử ${Date.now()}`;
   const main = page.getByRole("main");
-  // The grave starts without a cemetery, whatever an earlier run left on it.
-  await page.goto(`/dashboard/graves/${GRAVE}`);
-  await main.getByRole("button", { name: "Sửa", exact: true }).click();
-  await main.locator('input[list="cemetery-names"]').fill("");
-  await main.getByRole("button", { name: "Lưu thông tin" }).click();
-  await expect(main.getByRole("button", { name: "Sửa", exact: true })).toBeVisible();
+  await clearCemetery(page);
 
   await page.goto("/dashboard/cemeteries");
   await main.getByRole("button", { name: "Thêm nghĩa trang" }).click();
-  await main.getByLabel("Tên nghĩa trang").fill(name);
+  await main.getByRole("textbox", { name: "Tên nghĩa trang", exact: true }).fill(name);
   await main.getByLabel("Kiểu cổng và tường").selectOption({ label: "Miền Trung" });
   await main.getByRole("button", { name: "Tạo nghĩa trang" }).click();
   await expect(main.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -105,9 +116,7 @@ test("a cemetery gets a plan, the grave a plot on it, and the visitor walks ther
   await expect(main.getByRole("heading", { name: ANCESTOR })).toBeVisible();
 
   await main.getByRole("link", { name: "Xem sơ đồ" }).click();
-  await main.getByRole("button", { name: "Xóa nghĩa trang" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Xóa nghĩa trang" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/cemeteries$/);
+  await deleteCemetery(page);
   await expect(main.getByRole("link", { name })).toBeHidden();
   expect(errors).toEqual([]);
 });
@@ -208,4 +217,45 @@ test("a family's address opens the section of that family", async ({ page }) => 
   expect(picked?.value).toBeTruthy();
   await page.goto("/f/gia-pha-nguyen/khong-co");
   await expect(page.getByText("404")).toBeVisible();
+});
+
+test("a martyrs' cemetery is found from the hometown, pinned with a map link and visited in 3D", async ({ page }) => {
+  const errors = watchErrors(page);
+  const main = page.getByRole("main");
+  const name = "Nghĩa trang liệt sĩ Nghĩa Hồng";
+  await clearCemetery(page);
+
+  await page.goto("/dashboard/cemeteries");
+  await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
+  // A failed try may have left it here, and a family has each name once.
+  const left = main.getByRole("link", { name });
+  if (await left.count()) {
+    await left.first().click();
+    await deleteCemetery(page);
+  }
+  await main.getByLabel("Tên nghĩa trang hoặc quê quán").fill("xã Nghĩa Hồng, Nghĩa Hưng, Nam Định");
+  await main.getByRole("button", { name: "Tìm", exact: true }).click();
+  await expect(main.getByText("Gần Xã Hồng Phong, Tỉnh Ninh Bình nhất")).toBeVisible();
+  const found = main.getByRole("listitem").filter({ hasText: name });
+  await expect(found.getByText("Mới biết xã, chưa có tọa độ.")).toBeVisible();
+  await found.getByRole("button", { name: "Thêm vào gia phả" }).click();
+  await expect(main.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Chỉ đường" })).toBeHidden();
+
+  const link = main.getByLabel("Link bản đồ hoặc tọa độ");
+  await link.fill("https://www.google.com/maps/place/X/@20.09,106.18,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d20.0851!4d106.1762");
+  await link.press("Enter");
+  await expect(main.getByRole("link", { name: "Chỉ đường" })).toHaveAttribute("href", /20\.0851.*106\.1762/);
+  await link.fill("không phải tọa độ");
+  await link.press("Enter");
+  await expect(main.getByText("Không đọc được tọa độ.")).toBeVisible();
+
+  await main.getByLabel("Mộ chưa ghi nghĩa trang").selectOption({ label: ANCESTOR });
+  await main.getByRole("button", { name: "Thêm vào nghĩa trang này" }).click();
+  await main.getByRole("link", { name: "Ghé thăm 3D" }).click();
+  await expect(main.locator("canvas")).toBeVisible();
+
+  await main.getByRole("link", { name: "Xem sơ đồ" }).click();
+  await deleteCemetery(page);
+  expect(errors).toEqual([]);
 });

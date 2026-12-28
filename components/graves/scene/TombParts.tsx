@@ -5,7 +5,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import { ExtrudeGeometry, LatheGeometry, RepeatWrapping, Shape, Vector2 } from "three";
 import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canvasText";
-import { type Faith, isChristian, type Resident } from "@/lib/graves/tomb";
+import { type Faith, isChristian, MARTYR, type Resident } from "@/lib/graves/tomb";
 
 const STONE = { width: 1.2, height: 1.55, depth: 0.16 };
 
@@ -127,6 +127,14 @@ function drawLotus(context: CanvasRenderingContext2D) {
   }
 }
 
+export function starPoints(radius: number): Array<[number, number]> {
+  return Array.from({ length: 10 }, (_, point) => {
+    const reach = point % 2 ? radius * 0.382 : radius;
+    const angle = (point * Math.PI) / 5 - Math.PI / 2;
+    return [Math.cos(angle) * reach, Math.sin(angle) * reach];
+  });
+}
+
 /** The photo as a drawable picture; null while loading, and when it cannot be read. */
 function usePortrait(address: string | null | undefined): HTMLImageElement | null {
   const [loaded, setLoaded] = useState<HTMLImageElement | null>(null);
@@ -175,7 +183,8 @@ function drawPortrait(context: CanvasRenderingContext2D, image: HTMLImageElement
 }
 
 /** Text cut into the stone: a sign, the photo, the name and what is known about the person. */
-function useInscription({ name, lines, prepared, faith, portrait }: Resident, dark: boolean) {
+function useInscription({ name, lines, prepared, faith, portrait: photo, martyr }: Resident, dark: boolean) {
+  const portrait = martyr ? null : photo;
   const joined = lines.join("\n");
   const image = usePortrait(portrait);
   const texture = useMemo(
@@ -188,7 +197,18 @@ function useInscription({ name, lines, prepared, faith, portrait }: Resident, da
         context.textAlign = "center";
         context.lineWidth = 4;
         context.globalAlpha = 0.85;
-        if (image) {
+        if (martyr) {
+          context.save();
+          context.translate(256, 80);
+          context.globalAlpha = 1;
+          context.fillStyle = "#ffcd2e";
+          context.beginPath();
+          for (const [x, y] of starPoints(66)) context.lineTo(x, y);
+          context.fill();
+          context.restore();
+          context.font = `700 54px ${serif}`;
+          context.fillText(MARTYR, 256, 205, 430);
+        } else if (image) {
           context.strokeRect(12, 12, 488, 576);
           context.save();
           context.translate(256, 74);
@@ -205,7 +225,7 @@ function useInscription({ name, lines, prepared, faith, portrait }: Resident, da
 
         context.font = `700 ${image ? 58 : 72}px ${serif}`;
         const step = image ? 60 : 78;
-        let y = image ? 428 : 245;
+        let y = image ? 428 : martyr ? 290 : 245;
         for (const line of wrapText(context, name, image ? 460 : 420, image ? 2 : 3)) {
           context.fillText(line, 256, y, image ? 460 : 430);
           y += step;
@@ -219,7 +239,7 @@ function useInscription({ name, lines, prepared, faith, portrait }: Resident, da
           y += image ? 40 : 52;
         }
       }),
-    [name, joined, prepared, dark, faith, image],
+    [name, joined, prepared, dark, faith, image, martyr],
   );
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;

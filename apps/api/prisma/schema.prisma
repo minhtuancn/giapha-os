@@ -426,7 +426,7 @@ model Cemetery {
   managerName   String   @default("") @map("manager_name")
   managerPhone  String   @default("") @map("manager_phone")
   description   String   @default("")
-  kind          String   @default("village") // family, village, public, martyrs, temple
+  kind          String   @default("village") // family, village, public, martyrs, temple, mausoleum, unclaimed
   region        String   @default("north") // look of gate and walls in 3D: north, central, south
   areaM2        Float?   @map("area_m2")
   boundary      Json     @default("[]") // corners on the map, [lat, lng]

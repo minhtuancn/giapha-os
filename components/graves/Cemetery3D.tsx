@@ -14,7 +14,7 @@ import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { type CemeterySummary, groupByCemetery, type GraveSummary } from "@/lib/graves/overview";
 import type { PlacedTomb } from "@/lib/graves/cemetery";
 import { planTombs } from "@/lib/graves/plan";
-import { sharedTombs, tombOf } from "@/lib/graves/tomb";
+import { isForTwo, sharedTombs, tombOf } from "@/lib/graves/tomb";
 import type { Step } from "./scene/Walk";
 
 const CemeteryScene = dynamic(() => import("./scene/CemeteryScene"), { ssr: false, loading: SceneLoading });
@@ -100,14 +100,15 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
       .filter(({ id }) => hosts.get(id) === id)
       .map((grave) => ({
         ...tombOf(grave, t),
+        ...(cemetery?.kind === "martyrs" && !isForTwo(grave.style) && { style: "martyr" as const }),
         row: grave.generation ?? 99,
         order: grave.order,
         line: grave.line,
         plot: plots.get(grave.id) ?? null,
-        roof: !grave.styleChosen && founders < 99 && grave.generation === founders,
+        roof: cemetery?.kind !== "martyrs" && !grave.styleChosen && founders < 99 && grave.generation === founders,
         burning: burning.has(grave.id),
       }));
-  }, [group, hosts, litIds, plots, t]);
+  }, [group, hosts, litIds, plots, cemetery?.kind, t]);
 
   const selected = group?.graves.find(({ id }) => id === selectedId);
 
@@ -140,6 +141,7 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
             tombs={tombs}
             plan={plan}
             region={cemetery?.region ?? "north"}
+            kind={cemetery?.kind ?? "village"}
             walking={walking}
             steps={steps}
             selectedId={(selectedId && hosts.get(selectedId)) ?? null}

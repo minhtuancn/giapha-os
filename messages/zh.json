@@ -1176,6 +1176,26 @@
     "zodiacCompatibilityDesc": "生肖配对（三合、六合、相冲）。查询婚嫁、合作、家庭关系配对。",
     "zodiacCompatibilitySection": "生肖相合 / 相冲"
   },
+  "cemeteryFinder": {
+    "adopt": "加入家谱",
+    "anyKind": "全部",
+    "away": "距离 {km} 公里",
+    "count": "找到 {count} 处",
+    "description": "输入墓地名称或籍贯（新旧乡镇名均可），查看最近的墓地。",
+    "failed": "搜索失败，请重试。",
+    "martyrSearch": "查询烈士姓名和墓位，请访问国家门户网站：",
+    "nearMe": "我附近",
+    "nearPlace": "距 {place} 最近（直线距离）",
+    "noLocation": "无法获取设备位置。",
+    "nothing": "没有匹配的墓地。您可以用上方按钮自行添加。",
+    "placeholder": "例如：liệt sĩ Trường Sơn 或 xã Giao Thủy",
+    "query": "墓地名称或籍贯",
+    "search": "搜索",
+    "searching": "正在搜索...",
+    "source": "名单并不完整，来自开放地图",
+    "title": "查找墓地、陵墓",
+    "approximate": "目前只知道所在乡镇。加入后可粘贴地图链接以标记准确位置。"
+  },
   "childReorder": {
     "born": "生于 {year}",
     "deceased": "已故",
@@ -1235,6 +1255,15 @@
     "searchPlaceholder": "搜索家谱...",
     "title": "社区家谱",
     "view": "查看"
+  },
+  "coordinateInput": {
+    "asking": "正在打开链接...",
+    "failed": "未能读取坐标。请在地图上准确标记位置后重新分享链接，或输入如 21.0285, 105.8542。",
+    "found": "已获取坐标 {coordinates}",
+    "hint": "可粘贴 Google 地图、Apple 地图链接（含短链接）或坐标，如 21.0285, 105.8542。",
+    "label": "地图链接或坐标",
+    "placeholder": "在此粘贴链接或坐标",
+    "use": "获取位置"
   },
   "customEvents": {
     "cancel": "取消",
@@ -4088,6 +4117,7 @@
       "cross": "十字架墓",
       "double": "双碑合葬墓",
       "double_shared": "共碑合葬墓",
+      "martyr": "烈士墓",
       "mound": "土坟",
       "nisan": "穆斯林墓",
       "north_balustrade": "石栏卷书陵",
@@ -4145,8 +4175,10 @@
     "kinds": {
       "family": "家族墓园",
       "martyrs": "烈士陵园",
+      "mausoleum": "陵墓",
       "public": "公共墓园",
-      "temple": "寺院或教堂墓地",
+      "temple": "寺庙、教堂墓地",
+      "unclaimed": "义冢、无主墓、儿童墓",
       "village": "村社墓地"
     },
     "latitude": "纬度",

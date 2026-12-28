@@ -6,11 +6,13 @@ import { type RefObject, Suspense, useEffect, useMemo, useRef, useState } from "
 import { RepeatWrapping } from "three";
 import { createCanvasTexture, pageFont } from "@/components/three/canvasText";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
-import { type CemeteryLayout, layoutCemetery, layoutPlan, type PlacedTomb } from "@/lib/graves/cemetery";
+import { type CemeteryLayout, layoutCemetery, layoutPlan, MONUMENT_DEPTH, type PlacedTomb } from "@/lib/graves/cemetery";
+import type { CemeteryKind } from "@/lib/graves/overview";
 import type { Plan } from "@/lib/graves/plan";
 import { isForTwo, type Region, tombHeight } from "@/lib/graves/tomb";
 import { CurvedRoof, paleStone } from "./Architecture";
 import Incense from "./Incense";
+import { Monument, StarStones } from "./Monument";
 import Tomb from "./Tomb";
 import { useStone } from "./TombParts";
 import Walk, { type Step } from "./Walk";
@@ -23,6 +25,7 @@ interface CemeterySceneProps {
   /** Where everything stands; by generation when nobody drew a plan. */
   plan: Plan | null;
   region: Region;
+  kind: CemeteryKind;
   /** On foot, at the height of the eyes, instead of from above. */
   walking: boolean;
   steps: RefObject<Set<Step>>;
@@ -183,8 +186,19 @@ function Altar({ z, burning, night }: { z: number; burning: boolean; night: bool
 }
 
 /** Graves nobody here knows: a plain stone each, without a name and nothing to open. */
-function Strangers({ places }: { places: CemeteryLayout["strangers"] }) {
+function Strangers({ places, kind }: { places: CemeteryLayout["strangers"]; kind: CemeteryKind }) {
   if (!places.length) return null;
+  if (kind === "martyrs") return <StarStones places={places} />;
+  if (kind === "unclaimed")
+    return (
+      <Instances limit={places.length} castShadow receiveShadow>
+        <sphereGeometry args={[1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#6f8a45" roughness={1} />
+        {places.map(({ x, z }) => (
+          <Instance key={`${x} ${z}`} position={[x, 0, z]} scale={[0.7, 0.45, 1]} />
+        ))}
+      </Instances>
+    );
   return (
     <>
       <Instances limit={places.length} castShadow receiveShadow>
@@ -239,10 +253,11 @@ function Ground({ width, depth, size, rows, altarZ }: { width: number; depth: nu
   );
 }
 
-function SceneContent({ title, tombs, plan, region, walking, steps, selectedId, onSelect, night, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
+function SceneContent({ title, tombs, plan, region, kind, walking, steps, selectedId, onSelect, night, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
   const controls = useRef<CameraControls>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const layout = useMemo(() => (plan ? layoutPlan(plan, tombs) : layoutCemetery(tombs)), [plan, tombs]);
+  const behind = kind === "martyrs" ? MONUMENT_DEPTH : 0;
+  const layout = useMemo(() => (plan ? layoutPlan(plan, tombs, behind) : layoutCemetery(tombs, behind)), [plan, tombs, behind]);
   const { spots, strangers, width, depth, altarZ } = layout;
   const size = Math.max(width, depth);
   const rows = useMemo(() => [...new Set([...spots, ...strangers].map(({ z }) => z))], [spots, strangers]);
@@ -317,7 +332,8 @@ function SceneContent({ title, tombs, plan, region, walking, steps, selectedId, 
       />
 
       <Ground width={width} depth={depth} size={size} rows={rows} altarZ={altarZ} />
-      <Strangers places={strangers} />
+      <Strangers places={strangers} kind={kind} />
+      {kind === "martyrs" && <Monument z={-depth / 2 + 5.5} night={night} />}
       <Enclosure title={title} region={region} width={width} depth={depth} />
       <Trees width={width} depth={depth} />
       {altarZ !== null && <Altar z={altarZ} burning={tombs.some(({ burning }) => burning)} night={night} />}

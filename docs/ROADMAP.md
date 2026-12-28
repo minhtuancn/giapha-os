@@ -84,6 +84,32 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 **Hoàn thành khi:** một người trong họ thử trên điện thoại của mình và tự tìm được đường đến một ngôi mộ.
 
+## Giai đoạn 6 — Danh mục nghĩa trang
+
+**Mục tiêu:** tìm được nghĩa trang gần quê mình mà không phải tự nhập.
+
+- [x] Tìm theo tên hoặc quê quán, dán link Google Maps, Apple Maps, cảnh 3D nghĩa trang liệt sĩ
+- [ ] Bổ sung Ninh Bình trước: có đủ nghĩa trang liệt sĩ của các xã Hồng Phong, Quỹ Nhất, Rạng Đông, Nghĩa Sơn, kèm tọa độ và số mộ. Còn thiếu Rạng Đông và Nghĩa Sơn; các nơi đã có ở Hồng Phong và Quỹ Nhất chưa có tọa độ
+- [ ] Người dùng đề nghị bổ sung hoặc sửa một nghĩa trang trong danh mục, quản trị duyệt
+
+## Giai đoạn 7 — Trợ lý AI và MCP (đề xuất, chờ duyệt)
+
+**Mục tiêu:** nói hoặc dán văn bản, trợ lý điền sẵn, người dùng xem lại rồi mới lưu.
+
+1. **Bộ công cụ chung**: tìm người, tìm nghĩa trang và địa chỉ, đề nghị thêm người, quan hệ, mộ. Công cụ chạy bằng quyền của người đang dùng, mọi thay đổi đều phải bấm xác nhận.
+2. **Trợ lý trong ứng dụng**: lưu các cuộc trò chuyện để mở lại và xóa được, gợi ý câu hỏi và việc còn thiếu (chưa có năm sinh, chưa nối cha mẹ, mộ chưa có tọa độ).
+3. **Chọn mô hình theo thứ tự**: máy chủ AI riêng, mô hình miễn phí, rồi khóa riêng của dòng họ (OpenAI, Anthropic, OpenRouter, proxy tương thích OpenAI). Dữ liệu người còn sống không gửi sang mô hình miễn phí bên ngoài, vì nhiều nơi dùng nội dung để huấn luyện.
+4. **Hạn mức theo gói**: đếm lượt theo tháng cho từng dòng họ, quản trị đặt mức cho từng gói; dùng khóa riêng thì không tính.
+5. **Máy chủ MCP** (`/api/mcp`): cùng bộ công cụ cho ứng dụng AI bên ngoài, đăng nhập bằng mã riêng từng người, thu hồi được, mặc định chỉ đọc.
+
+Dữ liệu Google Maps không được chép hàng loạt vào danh mục theo điều khoản của Google; tọa độ lấy từ từng link người dùng dán, diện tích đo bằng cách vẽ ranh giới trên ảnh vệ tinh.
+
+## Giai đoạn 8 — Cùng viếng mộ trực tuyến (đề xuất, chờ duyệt)
+
+1. Người trong họ đang ở khu mộ 3D hiện thành nhân vật đi lại, có tên, thấy nhau thắp hương. Chỉ trong cùng dòng họ, mỗi người tự bật hoặc tắt.
+2. Bản đồ các lượt viếng: gần đây ai thăm mộ nào, bao nhiêu người đang thăm.
+3. Bản đồ chung cả nước chỉ hiện số lượt theo tỉnh, không hiện tên người hay vị trí thật của họ.
+
 ## Sau đó
 
 Chỉ bắt đầu khi xong giai đoạn 3.

@@ -27,6 +27,7 @@ import type {
 } from "@/types";
 import { Crosshair, CubeTransparent, MapPin, Pencil, Trash, Plus, Scan, GlobeHemisphereEast } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
+import CoordinateInput from "@/components/CoordinateInput";
 import PlaceInput from "@/components/PlaceInput";
 import Link from "next/link";
 import { useCallback, useState } from "react";
@@ -310,6 +311,9 @@ export default function GraveSection({
           <div>
             <label className={labelCls}>{t("cemeteryAddressLabel")}</label>
             <PlaceInput label={t("cemeteryAddressLabel")} value={form.cemetery_address} onChange={(address) => set("cemetery_address", address)} className={inputCls} />
+          </div>
+          <div className="sm:col-span-2">
+            <CoordinateInput onFound={({ lat, lng }) => setForm((prev) => ({ ...prev, gps_lat: String(lat), gps_lng: String(lng) }))} />
           </div>
           <div>
             <label className={labelCls}>{t("latitudeLabel")}</label>

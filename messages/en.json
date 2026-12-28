@@ -1176,6 +1176,26 @@
     "zodiacCompatibilityDesc": "Zodiac compatibility (triads, six-harmony, clashes). Check compatibility for weddings, business partnerships, family ties.",
     "zodiacCompatibilitySection": "Zodiac compatibility / conflict"
   },
+  "cemeteryFinder": {
+    "adopt": "Add to our cemeteries",
+    "anyKind": "All",
+    "away": "{km} km away",
+    "count": "{count, plural, one {# place} other {# places}} found",
+    "description": "Type the name of a cemetery, or a hometown (old and new commune names both work) to see the nearest ones.",
+    "failed": "The search failed. Please try again.",
+    "martyrSearch": "To look up the name and grave of a fallen soldier, use the state portal:",
+    "nearMe": "Near me",
+    "nearPlace": "Nearest to {place}, as the crow flies",
+    "noLocation": "The location of this device is not available.",
+    "nothing": "No cemetery matches. You can add one yourself with the button above.",
+    "placeholder": "E.g. liệt sĩ Trường Sơn, or xã Giao Thủy",
+    "query": "Cemetery name or hometown",
+    "search": "Search",
+    "searching": "Searching...",
+    "source": "The list is not complete; it comes from the open map",
+    "title": "Find a cemetery or tomb",
+    "approximate": "Only the commune is known. Add it, then paste a map link to pin the exact spot."
+  },
   "childReorder": {
     "born": "Born {year}",
     "deceased": "Deceased",
@@ -1235,6 +1255,15 @@
     "searchPlaceholder": "Search family trees...",
     "title": "Community family trees",
     "view": "View"
+  },
+  "coordinateInput": {
+    "asking": "Opening the link...",
+    "failed": "No coordinates found. Drop a pin on the exact spot and share the link again, or type them like 21.0285, 105.8542.",
+    "found": "Coordinates {coordinates} received",
+    "hint": "Takes links from Google Maps and Apple Maps (short ones too) or coordinates like 21.0285, 105.8542.",
+    "label": "Map link or coordinates",
+    "placeholder": "Paste a link or coordinates here",
+    "use": "Use place"
   },
   "customEvents": {
     "cancel": "Cancel",
@@ -4088,6 +4117,7 @@
       "cross": "Tomb with a cross",
       "double": "Two stones",
       "double_shared": "One shared stone",
+      "martyr": "Martyr's grave",
       "mound": "Earth mound",
       "nisan": "Muslim grave",
       "north_balustrade": "Stone balustrade and screen",
@@ -4145,8 +4175,10 @@
     "kinds": {
       "family": "Family burial ground",
       "martyrs": "Martyrs' cemetery",
+      "mausoleum": "Mausoleum, tomb complex",
       "public": "Public cemetery or park",
       "temple": "Temple or church ground",
+      "unclaimed": "Unclaimed and children's graves",
       "village": "Village cemetery"
     },
     "latitude": "Latitude",

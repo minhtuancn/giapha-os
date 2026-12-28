@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
+import CoordinateInput from "@/components/CoordinateInput";
 import { type CemeteryInput, saveCemetery } from "@/app/actions/cemeteries";
 import { directionsUrl } from "@/lib/graves/format";
 import type { CemeterySummary, GraveSummary } from "@/lib/graves/overview";
@@ -71,6 +72,7 @@ export default function CemeteryPlace({ cemetery, graves, canEdit }: { cemetery:
           {error}
         </p>
       )}
+      {canEdit && !mode && <CoordinateInput disabled={pending} onFound={(at) => save(at)} />}
       <div className="flex flex-wrap gap-2">
         {mode === "boundary" && (
           <>

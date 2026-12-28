@@ -242,6 +242,7 @@ Database adapter wrapping Prisma:
 - `subscriptions`, `ai_usage_events` — SaaS billing and AI usage
 - `system_settings` — Key-value system config
 - `provinces`, `wards` — not read by the app; the list of provinces and communes is `data/places/vietnam.json` (`lib/places/`, renewed with `node scripts/update-places.mjs`), and address fields use `components/PlaceInput.tsx`
+- Cemetery directory: `data/places/cemeteries.json` (OpenStreetMap, ODbL; `lib/places/cemeteries.ts`, renewed with `node scripts/update-cemeteries.mjs`); add places known only by commune to `cemeteries-known.json`. Coordinates and map links are read by `lib/places/coordinates.ts` through `components/CoordinateInput.tsx`
 - `kinship_terms` — Vietnamese kinship vocabulary
 - `user_preferences` — Per-user UI preferences (default branch, tree mode, etc.)
 - `family_settings` — Per-family configuration

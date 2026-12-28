@@ -249,6 +249,17 @@ function NisanTomb({ residents: [resident], night }: PartProps) {
   );
 }
 
+/** Low and plain, the same for everyone, as the graves of martyrs have to be. */
+function MartyrTomb({ residents: [resident], night }: PartProps) {
+  return (
+    <>
+      <Block size={[1.4, 0.26, 2.2]} at={[0, 0.29, -0.2]} color="#d9d6cf" />
+      <Block size={[1.16, 0.08, 1.95]} at={[0, 0.46, -0.2]} color="#8f2b23" map={null} roughness={0.4} />
+      <Headstone residents={[{ ...resident, martyr: true }]} night={night} topped={false} />
+    </>
+  );
+}
+
 const plain =
   (Body: () => ReactNode) =>
   function PlainTomb(props: PartProps) {
@@ -289,6 +300,7 @@ const DESIGNS: Record<TombStyle, (props: PartProps) => ReactNode> = {
   urn: plain(UrnBody),
   cross: CrossTomb,
   nisan: NisanTomb,
+  martyr: MartyrTomb,
   double: Couple,
   double_shared: (props) => <Couple {...props} shared />,
   north_roofed: NorthRoofed,

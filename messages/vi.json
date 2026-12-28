@@ -1176,6 +1176,26 @@
     "zodiacCompatibilityDesc": "Tuổi hợp (tam hợp, lục hợp, xung khắc). Xem hợp tuổi cưới hỏi, hợp tác kinh doanh, quan hệ gia đình.",
     "zodiacCompatibilitySection": "Tuổi hợp / xung"
   },
+  "cemeteryFinder": {
+    "adopt": "Thêm vào gia phả",
+    "anyKind": "Tất cả",
+    "away": "cách {km} km",
+    "count": "Tìm thấy {count} nơi",
+    "description": "Gõ tên nghĩa trang, hoặc quê quán (tên xã cũ hay mới đều được) để xem các nghĩa trang gần nhất.",
+    "failed": "Chưa tìm được. Hãy thử lại.",
+    "martyrSearch": "Tra cứu tên và vị trí mộ của từng liệt sĩ tại cổng thông tin của Nhà nước:",
+    "nearMe": "Gần tôi",
+    "nearPlace": "Gần {place} nhất, tính theo đường chim bay",
+    "noLocation": "Không lấy được vị trí của thiết bị.",
+    "nothing": "Chưa có nghĩa trang nào khớp. Bạn có thể tự thêm bằng nút Thêm nghĩa trang ở trên.",
+    "placeholder": "VD: liệt sĩ Trường Sơn, hoặc xã Giao Thủy",
+    "query": "Tên nghĩa trang hoặc quê quán",
+    "search": "Tìm",
+    "searching": "Đang tìm...",
+    "source": "Danh sách chưa đầy đủ, lấy từ bản đồ mở",
+    "title": "Tìm nghĩa trang, lăng mộ",
+    "approximate": "Mới biết xã, chưa có tọa độ. Thêm vào rồi dán link bản đồ để ghim đúng chỗ."
+  },
   "childReorder": {
     "born": "Sinh {year}",
     "deceased": "Đã mất",
@@ -1235,6 +1255,15 @@
     "searchPlaceholder": "Tìm kiếm dòng họ...",
     "title": "Gia phả cộng đồng",
     "view": "Xem"
+  },
+  "coordinateInput": {
+    "asking": "Đang mở link...",
+    "failed": "Không đọc được tọa độ. Hãy ghim đúng vị trí trên bản đồ rồi chia sẻ lại link, hoặc nhập như 21.0285, 105.8542.",
+    "found": "Đã nhận tọa độ {coordinates}",
+    "hint": "Nhận link Google Maps, Apple Maps (kể cả link rút gọn) hoặc tọa độ như 21.0285, 105.8542.",
+    "label": "Link bản đồ hoặc tọa độ",
+    "placeholder": "Dán link hoặc tọa độ vào đây",
+    "use": "Lấy vị trí"
   },
   "customEvents": {
     "cancel": "Huỷ bỏ",
@@ -4088,6 +4117,7 @@
       "cross": "Mộ có thánh giá",
       "double": "Mộ đôi, hai bia",
       "double_shared": "Mộ đôi, một bia chung",
+      "martyr": "Mộ liệt sĩ",
       "mound": "Mộ đất",
       "nisan": "Mộ Hồi giáo",
       "north_balustrade": "Lăng đá lan can, cuốn thư",
@@ -4145,8 +4175,10 @@
     "kinds": {
       "family": "Khu mộ gia đình, dòng họ",
       "martyrs": "Nghĩa trang liệt sĩ",
+      "mausoleum": "Lăng, khu lăng mộ",
       "public": "Công viên, nghĩa trang công cộng",
-      "temple": "Đất chùa, nhà thờ",
+      "temple": "Đất chùa, đất thánh nhà thờ",
+      "unclaimed": "Nghĩa trủng, mộ vô chủ, đồng nhi",
       "village": "Nghĩa trang làng xã"
     },
     "latitude": "Vĩ độ",

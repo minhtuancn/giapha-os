@@ -1,0 +1,101 @@
+import "server-only";
+import data from "@/data/places/cemeteries.json";
+import type { CemeteryKind } from "@/lib/graves/overview";
+import { type Coordinates, distance } from "./coordinates";
+import { communeName, plainWords, searchPlaces } from "./vietnam";
+
+/** Cemeteries and tombs marked on the open map, and where every commune lies. */
+
+const file = data as unknown as {
+  source: string;
+  sourceUrl: string;
+  asOf: string;
+  /** Code of the commune, latitude and longitude of its middle. */
+  communes: [number, number, number][];
+  /** Name, kind, latitude, longitude, code of the commune, 1 when only the commune is known. */
+  cemeteries: [string, CemeteryKind, number, number, number, 0 | 1][];
+};
+
+export const DIRECTORY_SOURCE = { name: file.source, url: file.sourceUrl, asOf: file.asOf };
+
+export interface ListedCemetery extends Coordinates {
+  name: string;
+  kind: CemeteryKind;
+  address: string;
+  /** Only the commune is known: the coordinates are its middle. */
+  approximate: boolean;
+  /** Kilometres from the place asked about. */
+  km: number | null;
+}
+
+interface Entry extends Omit<ListedCemetery, "km"> {
+  words: string[];
+}
+
+let entries: Entry[] | null = null;
+const index = () =>
+  (entries ??= file.cemeteries.map(([name, kind, lat, lng, commune, approximate]) => {
+    const address = communeName(commune) ?? "";
+    return { name, kind, lat, lng, approximate: approximate === 1, address, words: plainWords(`${name} ${address}`) };
+  }));
+
+let middles: Map<string, Coordinates> | null = null;
+/** The middle of a commune, or of all communes of a province. */
+function middleOf(label: string): Coordinates | null {
+  if (!middles) {
+    middles = new Map();
+    const provinces = new Map<string, Coordinates[]>();
+    for (const [code, lat, lng] of file.communes) {
+      const name = communeName(code);
+      if (!name) continue;
+      middles.set(name, { lat, lng });
+      const province = name.split(", ").at(-1)!;
+      provinces.set(province, [...(provinces.get(province) ?? []), { lat, lng }]);
+    }
+    for (const [province, list] of provinces) {
+      const mean = (pick: (at: Coordinates) => number) => list.reduce((sum, at) => sum + pick(at), 0) / list.length;
+      middles.set(province, { lat: mean(({ lat }) => lat), lng: mean(({ lng }) => lng) });
+    }
+  }
+  return middles.get(label) ?? null;
+}
+
+export interface CemeterySearch {
+  /** The place that distances are counted from, when it was found by its name. */
+  near: string | null;
+  at: Coordinates | null;
+  cemeteries: ListedCemetery[];
+}
+
+/** Words that say nothing about which cemetery is meant. */
+const COMMON = new Set(["nghia", "trang", "dia", "liet", "si", "sy", "lang", "mo", "khu"]);
+
+/**
+ * Cemeteries by name, or those nearest to a hometown (its present or earlier
+ * name) or to coordinates. Names that hold every word come first.
+ */
+export function searchCemeteries({ q = "", at = null, kind = null, limit = 20 }: { q?: string; at?: Coordinates | null; kind?: CemeteryKind | null; limit?: number }): CemeterySearch {
+  const wanted = plainWords(q.slice(0, 200));
+  const list = index().filter((entry) => !kind || entry.kind === kind);
+  const named = wanted.length ? list.filter(({ words }) => wanted.every((word) => words.includes(word))) : [];
+
+  let near: string | null = null;
+  let from = at;
+  if (!from && wanted.some((word) => !COMMON.has(word))) {
+    // "nghĩa trang liệt sĩ Giao Thủy" is about Giao Thủy.
+    const place = q.replace(/^\s*(?:nghĩa trang|nghĩa địa|khu mộ|lăng mộ)?\s*(?:liệt s[ĩỹ]|nhân dân)?\s*/iu, "");
+    const match = searchPlaces(place, 8).places.find(({ label }) => middleOf(label));
+    if (match) {
+      near = match.label;
+      from = middleOf(match.label);
+    }
+  }
+  const km = (entry: Entry) => (from ? Math.round(distance(from, entry) * 10) / 10 : null);
+  const show = ({ words: _words, ...entry }: Entry): ListedCemetery => ({ ...entry, km: km({ ...entry, words: [] }) });
+  const byDistance = (a: ListedCemetery, b: ListedCemetery) => (a.km ?? 0) - (b.km ?? 0);
+
+  const first = named.map(show).sort(byDistance);
+  const taken = new Set(named);
+  const around = from ? list.filter((entry) => !taken.has(entry)).map(show).sort(byDistance) : [];
+  return { near, at: from, cemeteries: (at ? [...first, ...around].sort(byDistance) : [...first, ...around]).slice(0, limit) };
+}

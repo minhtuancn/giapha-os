@@ -50,7 +50,8 @@ Container `backup-copy` chép các bản này sang một kho S3 (RustFS, MinIO, 
 
 1. Trên kho S3, tạo bucket **riêng tư** `giapha-backups` và một khóa chỉ được dùng bucket đó: `s3:ListBucket`, `s3:GetBucketLocation`, `s3:GetObject`, `s3:PutObject`. Không dùng khóa root.
 2. Trong **Environment Variables** của dịch vụ, đặt `BACKUP_S3_ENDPOINT` (ví dụ `http://10.20.10.142:9000`), `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY`; thêm `BACKUP_S3_BUCKET` nếu dùng tên khác.
-3. Khởi động lại dịch vụ. Log của `backup-copy` phải có `copy ok`.
+   Coolify tạo sẵn các biến này với giá trị trống khi lưu compose: hãy sửa dòng có sẵn. Nếu lưu khóa ở Shared Variables, đặt giá trị của biến trong dịch vụ là `{{environment.BACKUP_S3_SECRET_KEY}}`; biến dùng chung không tự vào dịch vụ.
+3. Khởi động lại dịch vụ. Log của `backup-copy` phải có `copy ok` kèm tên hai tệp mới nhất.
 
 Bản sao không được mã hóa và chứa thông tin cá nhân. Chỉ dùng kho trong mạng nội bộ hoặc qua HTTPS.
 

@@ -1,6 +1,6 @@
 # Lộ trình Gia Phả OS
 
-Cập nhật 2026-12-27, sau [đợt rà soát 2.10.0](reports/2026-12-26-project-audit.md). Tính năng đã phát hành xem [CHANGELOG](../CHANGELOG.md).
+Cập nhật 2026-12-28, sau [đợt rà soát 2.10.0](reports/2026-12-26-project-audit.md). Tính năng đã phát hành xem [CHANGELOG](../CHANGELOG.md).
 
 Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành rồi mới sang giai đoạn sau.
 
@@ -23,7 +23,9 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Cập nhật lên bản mới ngày 2026-12-27 (vá lỗ hổng thanh toán, gói Pro, cài lên điện thoại), dữ liệu nguyên vẹn
 - [x] Sao lưu tự động hằng ngày, đã phục hồi thử
 - [x] Script phục hồi cho bản sao lưu trên Coolify, đã diễn tập với chính file compose production
-- [ ] Chép bản sao lưu sang máy khác: mã đã xong (`backup-copy`), đã thử với RustFS; còn tạo bucket và khóa trên RustFS LXC142
+- [x] Chép bản sao lưu sang RustFS LXC142 mỗi giờ từ ngày 2026-12-28, đã đối chiếu từng tệp với bản gốc
+- [ ] Đổi khóa `giapha-backup` trên RustFS: khóa đầu tiên đã lộ trong một phiên làm việc
+- [ ] Chép thêm một bản ra ngoài máy vật lý node100: Coolify và RustFS LXC142 cùng nằm trên máy này
 - [ ] Đăng ký lại webhook Telegram
 - [x] Chọn một nơi chạy production: Coolify trên `10.20.10.100`
 - [x] Tắt bản PM2 trên `10.20.10.103`: máy này không còn trả lời và không có trong danh sách máy ảo

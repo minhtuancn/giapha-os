@@ -13,6 +13,9 @@ export function calcSoNamMat(deathYear: number | null | undefined): number | nul
   return new Date().getFullYear() - deathYear;
 }
 
+/** Nobody is said to be older: more likely the death was never recorded. */
+const OLDEST = 105;
+
 interface AgeInput {
   birth_year?: number | null;
   death_year?: number | null;
@@ -30,7 +33,8 @@ export function formatAgeCard(person: AgeInput, t: AgeText): string {
     return `${birth_year}-${death_year} · ${age} · ${t("years", { count: calcSoNamMat(death_year) ?? 0 })}`;
   }
   if (is_deceased) return `${birth_year} · ${t("deceased")}`;
-  return `${birth_year} · ${t("age", { age: calcTuoiHienTai(birth_year) ?? 0 })}`;
+  const age = calcTuoiHienTai(birth_year) ?? 0;
+  return `${birth_year} · ${age > OLDEST ? t("noDeathYear") : t("age", { age })}`;
 }
 
 export function formatAgeDetail(person: AgeInput, t: AgeText) {
@@ -39,7 +43,7 @@ export function formatAgeDetail(person: AgeInput, t: AgeText) {
   return {
     huongTho: dead ? t("age", { age: calcTuoiMu(birth_year, death_year) ?? 0 }) : undefined,
     soNamMat: dead ? t("years", { count: calcSoNamMat(death_year) ?? 0 }) : undefined,
-    tuoiHienTai: !dead && birth_year ? t("age", { age: calcTuoiHienTai(birth_year) ?? 0 }) : undefined,
+    tuoiHienTai: !is_deceased && birth_year && (calcTuoiHienTai(birth_year) ?? 0) <= OLDEST ? t("age", { age: calcTuoiHienTai(birth_year) ?? 0 }) : undefined,
     birthYear: birth_year,
     deathYear: death_year,
   };

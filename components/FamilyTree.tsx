@@ -3,11 +3,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { usePanZoom } from "@/hooks/usePanZoom";
 import { Branch, Person, Relationship } from "@/types";
 import { useDashboard } from "./DashboardContext";
 import FamilyNodeCard from "./FamilyNodeCard";
-import TreeToolbar from "./TreeToolbar";
+import BaseToolbar from "./BaseToolbar";
+import TreeCanvas from "./tree/TreeCanvas";
+import { useTreeFilters } from "./tree/useTreeFilters";
 
 import { buildAdjacencyLists, computeHighlightPath, getFilteredTreeData } from "@/utils/treeHelpers";
 
@@ -16,25 +17,18 @@ export default function FamilyTree({
   relationships,
   roots,
   branches,
-  canEdit,
   canExport,
 }: {
   personsMap: Map<string, Person>;
   relationships: Relationship[];
   roots: Person[];
   branches?: Branch[];
-  canEdit?: boolean;
   canExport?: boolean;
 }) {
   const t = useTranslations("tree");
   const containerRef = useRef<HTMLDivElement>(null);
-  const [hideRes, setHideRes] = useState(false);
-  const [hideDau, setHideDau] = useState(false);
-  const [hideMales, setHideMales] = useState(false);
-  const [hideFemales, setHideFemales] = useState(false);
-  // Generation range filter — generation 1 = root. null = no limit.
-  const [genFrom, setGenFrom] = useState<number | null>(null);
-  const [genTo, setGenTo] = useState<number | null>(null);
+  const filters = useTreeFilters();
+  const { hideRes, hideDau, hideMales, hideFemales, genFrom, genTo } = filters;
   // Per-node collapse/expand — lets users hide one subtree to declutter the tree.
   const [collapsedNodes, setCollapsedNodes] = useState<Set<string>>(new Set());
 
@@ -47,12 +41,12 @@ export default function FamilyTree({
     });
   }, []);
 
-  const { showAvatar, setMemberModalId } = useDashboard();
+  const { showAvatar, openPerson } = useDashboard();
 
   // The hover highlight belongs to the tree it was made on. A filter can remove
   // the hovered node without a mouseleave, which would leave the rest faded.
   const [highlight, setHighlight] = useState<{ tree: string; path: Set<string> } | null>(null);
-  const treeKey = [roots.map((r) => r.id), hideRes, hideDau, hideMales, hideFemales, genFrom, genTo, personsMap.size].join("|");
+  const treeKey = [roots.map((r) => r.id), filters.key, personsMap.size].join("|");
   const highlightedPath = highlight?.tree === treeKey ? highlight.path : null;
   const setHighlightedPath = (path: Set<string> | null) =>
     setHighlight(path && { tree: treeKey, path });
@@ -63,29 +57,6 @@ export default function FamilyTree({
     if (branches) for (const b of branches) m.set(b.id, b);
     return m;
   }, [branches]);
-
-  const {
-    scale,
-    isPressed,
-    isDragging,
-    handlers: {
-      handleMouseDown,
-      handleMouseMove,
-      handleMouseUpOrLeave,
-      handleClickCapture,
-      handleZoomIn,
-      handleZoomOut,
-      handleResetZoom,
-    },
-  } = usePanZoom(containerRef);
-
-  useEffect(() => {
-    // Center the scroll area horizontally on initial render
-    if (containerRef.current) {
-      const el = containerRef.current;
-      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-    }
-  }, [roots]);
 
   // Position generation labels to align with tree levels
   useEffect(() => {
@@ -98,10 +69,11 @@ export default function FamilyTree({
       // Find the top offset of each level (single containerRect call)
       const levelTops = new Map<number, number>();
       const containerRect = containerRef.current!.getBoundingClientRect();
-      const scrollTop = containerRef.current!.scrollTop;
+      // The canvas shows the tree smaller or larger than it is laid out.
+      const scale = containerRect.width / containerRef.current!.offsetWidth || 1;
       nodes.forEach((node) => {
         const level = parseInt(node.getAttribute("data-level") ?? "0");
-        const top = node.getBoundingClientRect().top - containerRect.top + scrollTop;
+        const top = (node.getBoundingClientRect().top - containerRect.top) / scale;
         if (!levelTops.has(level) || top < levelTops.get(level)!) {
           levelTops.set(level, top);
         }
@@ -118,7 +90,7 @@ export default function FamilyTree({
     };
     const rafId = requestAnimationFrame(positionLabels);
     return () => cancelAnimationFrame(rafId);
-  }, [roots, personsMap, relationships, showAvatar, scale, hideRes, hideDau, hideMales, hideFemales]);
+  }, [roots, personsMap, relationships, showAvatar, filters, collapsedNodes]);
 
   // Equalize heights across sibling nodes at the same tree level using ResizeObserver
   const observerRef = useRef<ResizeObserver | null>(null);
@@ -195,11 +167,8 @@ export default function FamilyTree({
     personsMap,
     relationships,
     showAvatar,
-    scale,
-    hideRes,
-    hideDau,
-    hideMales,
-    hideFemales,
+    filters,
+    collapsedNodes,
     equalizeHeights,
   ]);
 
@@ -269,6 +238,10 @@ export default function FamilyTree({
       );
     }
     if (genTo != null && gen > genTo) return null;
+
+    // Many children without children of their own stand in rows of a frame, not
+    // side by side: a wide family stays readable.
+    const grid = data.children.length > 3 && (gen === genTo || data.children.every((child) => getTreeData(child.id).children.length === 0));
 
     const isHighlightActive = highlightedPath !== null;
     const isOnPath = isHighlightActive && highlightedPath.has(personId);
@@ -347,7 +320,7 @@ export default function FamilyTree({
                                 key={parent.id}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setMemberModalId(parent.id);
+                                  openPerson(parent.id);
                                 }}
                                 className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 text-[9px] font-medium text-stone-600 dark:text-stone-300 hover:border-teal-300 hover:text-teal-700 transition-colors dark:hover:border-teal-800 dark:hover:text-teal-300"
                                 title={parent.full_name}
@@ -370,7 +343,10 @@ export default function FamilyTree({
 
         {/* Render Children (if any, and not collapsed by the per-node toggle) */}
         {data.children.length > 0 && !collapsedNodes.has(personId) && (
-          <ul>
+          <ul
+            className={grid ? "leaf-grid" : undefined}
+            style={grid ? { gridTemplateColumns: `repeat(${Math.ceil(data.children.length / 3)}, max-content)` } : undefined}
+          >
             {data.children.map((child) => (
               <React.Fragment key={child.id}>
                 {renderTreeNode(child.id, nextVisited, level + 1)}
@@ -410,38 +386,9 @@ export default function FamilyTree({
     );
 
   return (
-    <div className="w-full h-full relative">
-      <TreeToolbar
-        scale={scale}
-        handleZoomIn={handleZoomIn}
-        handleZoomOut={handleZoomOut}
-        handleResetZoom={handleResetZoom}
-        hideRes={hideRes}
-        setHideRes={setHideRes}
-        hideDau={hideDau}
-        setHideDau={setHideDau}
-        hideMales={hideMales}
-        setHideMales={setHideMales}
-        hideFemales={hideFemales}
-        setHideFemales={setHideFemales}
-        genFrom={genFrom}
-        setGenFrom={setGenFrom}
-        genTo={genTo}
-        setGenTo={setGenTo}
-        canEdit={canEdit}
-        canExport={canExport}
-      />
-
-      <div
-        ref={containerRef}
-        className={`w-full h-full overflow-auto touch-none bg-stone-50 dark:bg-stone-900 ${isPressed ? "cursor-grabbing" : "cursor-grab"}`}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUpOrLeave}
-        onMouseLeave={handleMouseUpOrLeave}
-        onClickCapture={handleClickCapture}
-        onDragStart={(e) => e.preventDefault()} // Prevent browser default dragging of links/images
-      >
+    <>
+      <BaseToolbar filters={filters} canExport={canExport} verticalNames />
+      <TreeCanvas viewKey={[roots[0].id, filters.key, showAvatar].join("|")} label={t("viewOf", { name: roots[0].full_name })}>
         {/* We use a style block to inject the CSS logic for the family tree lines */}
         <style
           dangerouslySetInnerHTML={{
@@ -466,12 +413,12 @@ export default function FamilyTree({
         .css-tree li::before, .css-tree li::after {
           content: '';
           position: absolute; top: 0; right: 50%;
-          border-top: 2px solid rgba(180, 83, 9, 0.3);
+          border-top: 2px solid rgba(180, 83, 9, 0.45);
           width: 50%; height: 30px;
         }
         .css-tree li::after {
           right: auto; left: 50%;
-          border-left: 2px solid rgba(180, 83, 9, 0.3);
+          border-left: 2px solid rgba(180, 83, 9, 0.45);
         }
 
         /* Remove left-right connectors from elements without siblings */
@@ -483,18 +430,15 @@ export default function FamilyTree({
           position: absolute;
           top: 0;
           left: 50%;
-          border-left: 2px solid rgba(180, 83, 9, 0.3);
+          border-left: 2px solid rgba(180, 83, 9, 0.45);
           width: 0;
           height: 30px;
         }
 
         /* Remove top connector from first child */
-        .css-tree ul:first-child > li {
-          padding-top: 0px;
-        }
-        .css-tree ul:first-child > li::before {
-          display: none;
-        }
+        .css-tree > ul { padding-top: 0; }
+        .css-tree > ul > li { padding-top: 0; }
+        .css-tree > ul > li::before, .css-tree > ul > li::after { display: none; }
 
         /* Remove left connector from first child and right connector from last child */
         .css-tree li:first-child::before, .css-tree li:last-child::after {
@@ -503,37 +447,38 @@ export default function FamilyTree({
 
         /* Add back the vertical connector to the last nodes */
         .css-tree li:last-child::before {
-          border-right: 2px solid rgba(180, 83, 9, 0.3);
+          border-right: 2px solid rgba(180, 83, 9, 0.45);
           border-radius: 0 12px 0 0;
         }
         .css-tree li:first-child::after {
           border-radius: 12px 0 0 0;
         }
 
+        /* Brothers and sisters without children: one frame, no line to each. */
+        .css-tree ul.leaf-grid {
+          display: grid;
+          width: max-content;
+          margin: 30px auto 0;
+          padding: 8px;
+          border: 2px solid rgba(180, 83, 9, 0.45);
+          border-radius: 20px;
+        }
+        .css-tree ul.leaf-grid > li { padding: 4px; }
+        .css-tree ul.leaf-grid > li::before, .css-tree ul.leaf-grid > li::after { display: none; }
+        .css-tree ul ul.leaf-grid::before { top: -32px; }
+
         /* Downward connectors from parents */
         .css-tree ul ul::before {
           content: '';
           position: absolute; top: 0; left: 50%;
-          border-left: 2px solid rgba(180, 83, 9, 0.3);
+          border-left: 2px solid rgba(180, 83, 9, 0.45);
           width: 0; height: 30px;
         }
       `,
           }}
         />
 
-        {/* 
-        Use w-max to prevent wrapping and allow scrolling. 
-        mx-auto centers it if smaller than screen. 
-        p-8 adds padding inside scroll area.
-      */}
-        <div
-          id="export-container"
-          className={`w-max min-w-full mx-auto p-4 css-tree transition-all duration-200 relative ${isDragging ? "opacity-90" : ""}`}
-          style={{
-            transform: `scale(${scale})`,
-            transformOrigin: "top center",
-          }}
-        >
+        <div ref={containerRef} className="css-tree relative w-max px-16 py-6">
           {/* Generation labels on the left side */}
           {generationLabels.size > 0 && (
             <div className="generation-labels absolute left-0 top-0 z-10 pointer-events-none" aria-hidden="true">
@@ -542,7 +487,7 @@ export default function FamilyTree({
                 .map(([, gen]) => (
                   <div
                     key={gen}
-                    className="generation-label text-xs font-bold text-amber-600/70 bg-amber-50/80 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap dark:text-amber-400 dark:bg-amber-900/30 dark:border-amber-800/40"
+                    className="generation-label text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200/40 rounded-full px-2 py-0.5 whitespace-nowrap dark:text-amber-400 dark:bg-amber-900/30 dark:border-amber-800/40"
                     data-generation={gen}
                   >
                     {t("generation", { generation: gen })}
@@ -558,7 +503,7 @@ export default function FamilyTree({
             ))}
           </ul>
         </div>
-      </div>
-    </div>
+      </TreeCanvas>
+    </>
   );
 }

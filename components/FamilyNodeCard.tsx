@@ -4,6 +4,7 @@ import { Branch, Person } from "@/types";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { years } from "@/lib/tree/layout";
 import { useDashboard } from "./DashboardContext";
 import DefaultAvatar from "./DefaultAvatar";
 import { memo } from "react";
@@ -35,7 +36,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
   level,
 }: FamilyNodeCardProps) {
   const t = useTranslations("tree");
-  const { showAvatar, setMemberModalId, verticalName } = useDashboard();
+  const { showAvatar, openPerson, verticalName } = useDashboard();
 
   const isDeceased = person.is_deceased;
   const branch = person.branch_id && branchesMap ? branchesMap.get(person.branch_id) : undefined;
@@ -51,7 +52,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
       className={`
         group py-3 px-2 flex flex-col items-center justify-start rounded-2xl relative h-full glass-panel hover-lift transition-all duration-200
         ${isDeceased ? "grayscale-[0.4] opacity-80" : ""}
-        ${showAvatar ? "w-28 sm:w-32 md:w-36" : useVertical ? "px-1.5" : "px-4 min-w-[90px]"}
+        ${showAvatar ? "w-36" : useVertical ? "px-1.5" : "px-4 min-w-[90px]"}
         ${isHighlighted ? "ring-2 ring-teal-500 shadow-lg shadow-teal-500/30 scale-[1.03]" : ""}
       `}
     >
@@ -101,7 +102,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
 
       {/* Generation Badge — numbered by tree level (generation 1 = root) */}
       {(person.generation != null || level >= 0) && (
-        <div className="absolute top-1 left-1 z-20 text-[9px] font-bold text-teal-700 bg-teal-50/80 border border-teal-200/60 rounded px-1 leading-tight dark:text-teal-300 dark:bg-teal-900/30 dark:border-teal-800/60">
+        <div className="absolute top-1 left-1 z-20 text-[11px] font-bold text-teal-700 bg-teal-50/80 border border-teal-200/60 rounded px-1 leading-tight dark:text-teal-300 dark:bg-teal-900/30 dark:border-teal-800/60">
           {t("generationShort", { generation: level + 1 })}
         </div>
       )}
@@ -110,7 +111,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
       {showAvatar && (
         <div className="relative z-10 mb-1.5 sm:mb-2">
           <div
-            className={`h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 rounded-full flex items-center justify-center text-[10px] sm:text-xs md:text-sm text-white overflow-hidden shrink-0 shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105 bg-linear-to-br ${
+            className={`size-14 rounded-full flex items-center justify-center text-[10px] sm:text-xs md:text-sm text-white overflow-hidden shrink-0 shadow-lg ring-2 ring-white transition-transform duration-300 group-hover:scale-105 bg-linear-to-br ${
               person.gender === "male"
                 ? "from-sky-400 to-sky-700"
                 : person.gender === "female"
@@ -146,17 +147,20 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
           </div>
         )}
         <div
-          className="text-[11px] sm:text-[13px] md:text-sm font-extrabold text-transparent bg-clip-text bg-linear-to-r from-teal-700 to-teal-500 dark:from-teal-400 dark:to-teal-200 text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full drop-shadow-sm"
+          className="text-[15px] font-extrabold text-teal-800 dark:text-teal-200 text-center leading-tight transition-colors cursor-pointer line-clamp-3 w-full"
           style={nameStyle}
           title={`${person.saint_name ? person.saint_name + " " : ""}${person.full_name}`}
         >
           {person.full_name}
         </div>
+        {years(person) && (
+          <div className="mt-0.5 whitespace-nowrap text-xs font-medium text-stone-600 dark:text-stone-300">{years(person)}</div>
+        )}
       </div>
 
       {/* Role Badge */}
       {role && (
-        <div className="mt-1.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-teal-900 dark:text-teal-100 bg-teal-100/50 dark:bg-teal-900/40 border border-teal-200/60 dark:border-teal-700/50 rounded-full backdrop-blur-xs whitespace-nowrap">
+        <div className="mt-1.5 px-2 py-0.5 text-xs font-medium text-teal-900 dark:text-teal-100 bg-teal-100/50 dark:bg-teal-900/40 border border-teal-200/60 dark:border-teal-700/50 rounded-full backdrop-blur-xs whitespace-nowrap">
           {role}
         </div>
       )}
@@ -165,7 +169,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
 
   return (
     <div className="relative flex w-fit">
-      <button type="button" onClick={() => setMemberModalId(person.id)} className="block w-fit">
+      <button type="button" onClick={() => openPerson(person.id)} className="block w-fit">
         {content}
       </button>
 
@@ -175,7 +179,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
           type="button"
           onClick={onToggleExpand}
           aria-label={isExpanded ? t("collapse") : t("expand")}
-          className="export-hide absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-6 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:border-teal-300 transition-colors cursor-pointer dark:hover:text-teal-400 dark:hover:border-teal-800"
+          className="export-hide absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white dark:bg-stone-800 border border-stone-200/80 dark:border-stone-700 rounded-full size-8 flex items-center justify-center shadow-md z-100 text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:border-teal-300 transition-colors cursor-pointer dark:hover:text-teal-400 dark:hover:border-teal-800"
         >
           {isExpanded ? (
             <Minus className="w-3.5 h-3.5" />

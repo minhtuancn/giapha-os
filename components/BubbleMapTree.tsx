@@ -1,151 +1,133 @@
-'use client'
+"use client";
 
-import { useEffect, useRef } from 'react'
-import * as d3 from 'd3'
-import { useDashboard } from './DashboardContext'
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { bubbleLayout, buildTree, nameLines, years, type Bubble } from "@/lib/tree/layout";
+import type { Person, Relationship } from "@/types";
+import { buildAdjacencyLists } from "@/utils/treeHelpers";
+import BaseToolbar from "./BaseToolbar";
+import { useDashboard } from "./DashboardContext";
+import { lineColor } from "./tree/palette";
+import TreeCanvas from "./tree/TreeCanvas";
+import { useTreeFilters } from "./tree/useTreeFilters";
 
-interface Member {
-  id: string
-  hoten: string
-  nam_sinh?: number
-  nam_mat?: number
-  gioi_tinh?: string
-  avatar_url?: string
-  father_id?: string
-  mother_id?: string
-  spouse_id?: string
+interface BubbleMapTreeProps {
+  personsMap: Map<string, Person>;
+  relationships: Relationship[];
+  roots: Person[];
+  canExport?: boolean;
 }
 
-interface Link {
-  source: string
-  target: string
-}
+/** The founder in the middle, one ring for each generation, one colour for each line. */
+export default function BubbleMapTree({ personsMap, relationships, roots, canExport }: BubbleMapTreeProps) {
+  const t = useTranslations("tree");
+  const { openPerson } = useDashboard();
+  const filters = useTreeFilters();
+  const root = roots[0];
+  const layout = useMemo(() => {
+    if (!root) return null;
+    const tops = buildTree(root.id, personsMap, buildAdjacencyLists(relationships, personsMap), filters);
+    return tops.length > 0 ? bubbleLayout(tops) : null;
+  }, [root, personsMap, relationships, filters]);
 
-export default function BubbleMapTree({ members, links }: { members: Member[]; links?: Link[] }) {
-  const svgRef = useRef<SVGSVGElement>(null)
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const { setMemberModalId } = useDashboard()
-
-  useEffect(() => {
-    const svgEl = svgRef.current
-    if (!svgEl || !members.length) return
-
-    const svg = d3.select(svgEl)
-    svg.selectAll('*').remove()
-    svg.attr('viewBox', '0 0 1 1') // placeholder, recomputed on resize
-
-    const g = svg.append('g')
-
-    // Base layout size; scale the viewBox on resize below.
-    const width = wrapRef.current?.clientWidth ?? 800
-    const height = wrapRef.current?.clientHeight ?? 600
-
-    const simulation = d3.forceSimulation(members as any)
-      .force('center', d3.forceCenter(width / 2, height / 2))
-      .force('collide', d3.forceCollide(70))
-      .force('link', d3.forceLink(links).id((d: any) => d.id).distance(120))
-      .force('charge', d3.forceManyBody().strength(-150))
-
-    const linkElements = g.append('g')
-      .selectAll('line')
-      .data(links || [])
-      .join('line')
-      .attr('stroke', '#ccc')
-      .attr('stroke-width', 1.5)
-      .attr('stroke-opacity', 0.6)
-
-    const node = g.append('g')
-      .selectAll('g')
-      .data(members)
-      .join('g')
-      .style('cursor', 'grab')
-      .call(d3.drag<any, any>()
-        .on('start', (event, d) => {
-          if (!event.active) simulation.alphaTarget(0.3).restart()
-          d.fx = d.x; d.fy = d.y
-        })
-        .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y })
-        .on('end', (event, d) => {
-          if (!event.active) simulation.alphaTarget(0)
-          d.fx = null; d.fy = null
-        }) as any)
-
-    const isDeceased = (m: Member) => m.nam_mat && m.nam_mat > 0
-
-    node.append('rect')
-      .attr('x', -60).attr('y', -25)
-      .attr('width', 120).attr('height', 50)
-      .attr('rx', 12).attr('ry', 12)
-      .attr('fill', d => {
-        if (isDeceased(d)) return '#e0e0e0'
-        return d.gioi_tinh === 'Nữ' ? '#fce4ec' : '#e3f2fd'
-      })
-      .attr('stroke', d => {
-        if (isDeceased(d)) return '#bdbdbd'
-        return d.gioi_tinh === 'Nữ' ? '#f06292' : '#42a5f5'
-      })
-      .attr('stroke-width', 2)
-
-    node.append('text')
-      .attr('text-anchor', 'middle')
-      .attr('y', -5)
-      .attr('font-size', '11px')
-      .attr('font-weight', 'bold')
-      .text(d => d.hoten?.length > 18 ? d.hoten.slice(0, 16) + '...' : d.hoten || '')
-
-    node.append('text')
-      .attr('text-anchor', 'middle')
-      .attr('y', 10)
-      .attr('font-size', '9px')
-      .attr('fill', '#666')
-      .text(d => {
-        if (d.nam_sinh && d.nam_mat) return `${d.nam_sinh} - ${d.nam_mat}`
-        if (d.nam_sinh) return `S. ${d.nam_sinh}`
-        return ''
-      })
-
-    // Tap/click a node → open the member detail modal
-    node
-      .style('cursor', 'pointer')
-      .on('click', (_event, d: any) => {
-        if (d?.id) setMemberModalId(d.id)
-      })
-
-    // Zoom: default filter allows wheel, mouse-drag pan AND touch pinch.
-    svg.call(d3.zoom<any, any>()
-      .scaleExtent([0.3, 3])
-      .on('zoom', (event) => { g.attr('transform', event.transform) }) as any)
-
-    simulation.on('tick', () => {
-      linkElements
-        .attr('x1', (d: any) => d.source.x)
-        .attr('y1', (d: any) => d.source.y)
-        .attr('x2', (d: any) => d.target.x)
-        .attr('y2', (d: any) => d.target.y)
-      node.attr('transform', (d: any) => `translate(${d.x},${d.y})`)
-    })
-
-    // Keep the viewBox in sync with the actual container size (rotation, split view…)
-    const observer = new ResizeObserver(() => {
-      const w = wrapRef.current?.clientWidth ?? width
-      const h = wrapRef.current?.clientHeight ?? height
-      svg.attr('viewBox', `0 0 ${w} ${h}`)
-      simulation.force('center', d3.forceCenter(w / 2, h / 2))
-      simulation.alpha(0.3).restart()
-    })
-    observer.observe(wrapRef.current!)
-    svg.attr('viewBox', `0 0 ${width} ${height}`)
-
-    return () => {
-      observer.disconnect()
-      simulation.stop()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [members, links])
+  if (!root || !layout) return <p className="p-10 text-center text-stone-600 dark:text-stone-300">{t("noData")}</p>;
+  const { box, bubbles, links, rings } = layout;
 
   return (
-    <div ref={wrapRef} className="w-full h-full min-h-[360px] bg-stone-50 dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 overflow-hidden">
-      <svg ref={svgRef} width="100%" height="100%" className="block" />
-    </div>
-  )
+    <>
+      <BaseToolbar filters={filters} canExport={canExport} />
+      <TreeCanvas
+        viewKey={[root.id, filters.key].join("|")}
+        anchor={{ x: -box.minX, y: -box.minY, middle: true }}
+        label={t("viewOf", { name: root.full_name })}
+      >
+        <svg width={box.width} height={box.height} viewBox={`${box.minX} ${box.minY} ${box.width} ${box.height}`} className="block">
+          {rings.map(({ generation, radius }) => (
+            <circle key={generation} r={radius} className="fill-none stroke-stone-200 dark:stroke-stone-700" strokeWidth={2} strokeDasharray="4 8" />
+          ))}
+          {links.map(({ from, to }) => (
+            <path
+              key={to.person.id}
+              d={curve(from, to)}
+              className={`fill-none ${lineColor(to.node.branch).stroke}`}
+              strokeWidth={Math.min(9, 2 + Math.sqrt(to.node.descendants))}
+              strokeOpacity={0.45}
+              strokeLinecap="round"
+            />
+          ))}
+          {bubbles.map((bubble) => (
+            <BubbleShape key={`${bubble.node.person.id}-${bubble.person.id}`} bubble={bubble} onOpen={openPerson} />
+          ))}
+          {rings.map(({ generation, radius }) => (
+            <text
+              key={generation}
+              y={-radius}
+              dy="0.35em"
+              textAnchor="middle"
+              className="pointer-events-none fill-amber-800 stroke-stone-50 text-[15px] font-bold dark:fill-amber-300 dark:stroke-stone-900"
+              strokeWidth={5}
+              paintOrder="stroke"
+            >
+              {t("generation", { generation })}
+            </text>
+          ))}
+        </svg>
+      </TreeCanvas>
+    </>
+  );
+}
+
+/** Leaves the parent towards the outside and bends to the child. */
+function curve(from: Bubble, to: Bubble): string {
+  const inner = Math.hypot(from.x, from.y);
+  const outer = Math.hypot(to.x, to.y) || 1;
+  const middle = (inner + outer) / 2;
+  const start = inner < 1 || from.node.generation === 1 ? { x: to.x / outer, y: to.y / outer } : { x: from.x / inner, y: from.y / inner };
+  return `M${from.x},${from.y} C${start.x * middle},${start.y * middle} ${(to.x / outer) * middle},${(to.y / outer) * middle} ${to.x},${to.y}`;
+}
+
+function BubbleShape({ bubble, onOpen }: { bubble: Bubble; onOpen: (id: string) => void }) {
+  const { person, node, spouse, x, y, r } = bubble;
+  const color = lineColor(node.branch);
+  const lines = nameLines(person.full_name, r > 40 ? 11 : 9).slice(0, 3);
+  const life = years(person);
+  const font = spouse ? 10.5 : r > 50 ? 14 : 12;
+  const rows = lines.length + (life ? 1 : 0);
+  const first = -((rows - 1) * font * 1.15) / 2;
+  return (
+    <g
+      role="button"
+      tabIndex={0}
+      data-person-id={person.id}
+      aria-label={[person.full_name, life].filter(Boolean).join(", ")}
+      transform={`translate(${x},${y})`}
+      className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-[6] [&:hover>circle]:stroke-[5]"
+      onClick={() => onOpen(person.id)}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onOpen(person.id);
+      }}
+    >
+      <title>{person.full_name}</title>
+      <circle r={r - 1.5} className={`${spouse ? "fill-white dark:fill-stone-900" : color.fill} ${color.stroke}`} strokeWidth={spouse ? 1.5 : 3} strokeDasharray={spouse ? "4 3" : undefined} />
+      {lines.map((line, index) => (
+        <text
+          key={index}
+          y={first + index * font * 1.15}
+          dy="0.35em"
+          textAnchor="middle"
+          fontSize={font}
+          className="fill-stone-900 font-bold dark:fill-stone-50"
+        >
+          {line}
+        </text>
+      ))}
+      {life && (
+        <text y={first + lines.length * font * 1.15} dy="0.35em" textAnchor="middle" fontSize={font - 2} className="fill-stone-600 dark:fill-stone-300">
+          {life}
+        </text>
+      )}
+    </g>
+  );
 }

@@ -122,7 +122,8 @@ test("a payment confirmed by VNPay gives the family a year of Pro", async ({ pag
   await page.goto(`/api/v1/payment/vnpay/return?${answer}&vnp_SecureHash=${signature}`);
 
   await expect(page.getByRole("status").filter({ hasText: "Đã nhận thanh toán" })).toBeVisible();
-  await expect(page.getByText(/Dùng đến ngày/)).toBeVisible();
+  // While the page streams in, React keeps a hidden copy outside main.
+  await expect(page.getByRole("main").getByText(/Dùng đến ngày/)).toBeVisible();
   await expect(page.getByText("Đã thanh toán", { exact: true }).first()).toBeVisible();
 });
 

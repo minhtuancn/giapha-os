@@ -1,4 +1,5 @@
 import type { ViewMode } from "@/components/ViewToggle";
+import { defaultRoot } from "@/lib/tree/layout";
 import { getDb } from "@/lib/db";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
 import { getUser } from "@/utils/auth/queries";
@@ -64,15 +65,7 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
 
   if (relsErr) throw relsErr;
 
-  // Calculate default root: person with no parent (not person_b in any
-  // parent_child relationship). Fallback to the first person.
-  const childIds = new Set(
-    (relationships ?? [])
-      .filter((r) => r.type === "parent_child")
-      .map((r) => r.person_b),
-  );
-  const roots = persons?.filter((p) => !childIds.has(p.id)) ?? [];
-  const defaultRootId = roots[0]?.id ?? persons?.[0]?.id ?? null;
+  const defaultRootId = defaultRoot(persons ?? [], relationships ?? []);
 
   return (
     <DashboardTreeClient
@@ -84,7 +77,7 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
       branches={branches ?? []}
       defaultRootId={defaultRootId}
       canEdit={canEdit}
-      view={typeof view === "string" ? (view as ViewMode) : "mindmap"}
+      view={typeof view === "string" ? (view as ViewMode) : "tree"}
       urlRootId={typeof urlRootId === "string" ? urlRootId : null}
       urlAvatar={typeof urlAvatar === "string" ? urlAvatar : null}
       urlMemberModalId={typeof urlMemberModalId === "string" ? urlMemberModalId : null}

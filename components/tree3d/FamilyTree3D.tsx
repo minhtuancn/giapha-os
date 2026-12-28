@@ -1,17 +1,22 @@
 "use client";
 
-import { ArrowsClockwise, ArrowsOut, Pause } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowsClockwise, ArrowsOut, Pause, Play } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDashboard } from "@/components/DashboardContext";
+import ConfirmModal from "@/components/ConfirmModal";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
 import { useTheme } from "@/components/ThemeProvider";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { layoutTree3D } from "@/lib/tree3d/layout";
+import { generationsAbove, layoutTree3D } from "@/lib/tree3d/layout";
 import type { Person, Relationship } from "@/types";
 
 const FamilyTreeScene = dynamic(() => import("./FamilyTreeScene"), { ssr: false, loading: SceneLoading });
+
+/** How long the whole life of the tree plays, and how often it is redrawn. */
+const PLAY_MS = 14_000;
+const STEP_MS = 90;
 
 interface FamilyTree3DProps {
   personsMap: Map<string, Person>;
@@ -22,30 +27,127 @@ interface FamilyTree3DProps {
 export default function FamilyTree3D({ personsMap, relationships, roots }: FamilyTree3DProps) {
   const t = useTranslations("tree3d");
   const { theme } = useTheme();
-  const { memberModalId, setMemberModalId } = useDashboard();
+  const { memberModalId, cardId, openPerson, setRootId } = useDashboard();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [spinning, setSpinning] = useState(true);
   const [resetKey, setResetKey] = useState(0);
+  /** Stays marked in the tree after their details are closed. */
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [asked, setAsked] = useState<string | null>(null);
+  /** The trees left for one of their branches, to go back. */
+  const [left, setLeft] = useState<Person[]>([]);
   const root = roots[0];
   const layout = useMemo(() => (root ? layoutTree3D(root, personsMap, relationships) : null), [root, personsMap, relationships]);
-  const generationLabel = useCallback((depth: number) => t("generation", { number: (root?.generation ?? 1) + depth }), [t, root]);
+  const generation = useMemo(() => (root ? (root.generation ?? generationsAbove(root.id, relationships) + 1) : 1), [root, relationships]);
+  const generationLabel = useCallback((depth: number) => t("generation", { number: generation + depth }), [t, generation]);
 
-  if (!layout) return null;
+  // The year shown belongs to one tree; another ancestor starts with the whole tree again.
+  const [shown, setShown] = useState<{ layout: typeof layout; year: number } | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const year = shown && shown.layout === layout ? shown.year : (layout?.lastYear ?? 0);
+
+  // By the clock, not by the number of drawings: a slow phone skips years instead of taking minutes.
+  const lastStep = useRef<number | null>(null);
+  useEffect(() => {
+    if (!playing || !layout) {
+      lastStep.current = null;
+      return;
+    }
+    lastStep.current ??= performance.now();
+    const timer = setTimeout(() => {
+      const now = performance.now();
+      const passed = now - (lastStep.current ?? now);
+      lastStep.current = now;
+      const next = Math.min(layout.lastYear, year + ((layout.lastYear - layout.firstYear) * passed) / PLAY_MS);
+      setShown({ layout, year: next });
+      if (next >= layout.lastYear) setPlaying(false);
+    }, STEP_MS);
+    return () => clearTimeout(timer);
+  }, [playing, layout, year]);
+
+  const showPerson = useCallback(
+    (id: string) => {
+      setFocusId(id);
+      openPerson(id);
+    },
+    [openPerson],
+  );
+
+  if (!layout || !root) return null;
+
+  const branchOf = (id: string | null) => layout.nodes.find(({ person }) => person.id === id);
+  const pointed = branchOf(hovered);
+  const question = branchOf(asked);
+
+  const showTree = (id: string) => {
+    setFocusId(null);
+    setHovered(null);
+    setAsked(null);
+    setPlaying(false);
+    setRootId(id);
+  };
+  // A twig that ends in one person has no tree of its own: show that person.
+  const pickBranch = (id: string) => {
+    if ((branchOf(id)?.weight ?? 1) > 1) setAsked(id);
+    else showPerson(id);
+  };
+  const goBack = () => {
+    showTree(left[left.length - 1].id);
+    setLeft(left.slice(0, -1));
+  };
+  const hint = pointed
+    ? pointed.weight > 1
+      ? t("branchHint", { name: pointed.person.full_name, count: pointed.weight - 1 })
+      : t("personHint", { name: pointed.person.full_name })
+    : layout.hidden > 0
+      ? t("tooLarge", { count: layout.hidden })
+      : t("hint");
+
+  const dated = layout.marks.length > 0;
+  const born = layout.nodes.reduce((sum, node) => sum + (node.year <= year ? 1 : 0) + (node.spouseYear <= year ? node.spouses.length : 0), 0);
+  const togglePlay = () => {
+    if (!playing && year >= layout.lastYear) setShown({ layout, year: layout.firstYear });
+    setPlaying(!playing);
+  };
 
   return (
-    <div className="relative h-[calc(100dvh-20rem)] min-h-[26rem] w-full overflow-hidden rounded-3xl border border-stone-200 md:h-[calc(100dvh-17rem)] dark:border-stone-700">
+    <div className="relative h-full w-full overflow-hidden rounded-3xl border border-stone-200 bg-gradient-to-b from-sky-200 via-sky-50 to-lime-50 dark:border-stone-700 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
       <SceneFrame>
         <FamilyTreeScene
           layout={layout}
-          selectedId={memberModalId}
-          onSelect={setMemberModalId}
+          selectedId={cardId ?? memberModalId ?? focusId}
+          onSelect={showPerson}
+          branchId={asked ?? hovered}
+          onBranchHover={setHovered}
+          onBranchPick={pickBranch}
           resetKey={resetKey}
-          spinning={spinning}
+          spinning={spinning && !focusId}
+          year={year}
           night={theme === "dark"}
           reducedMotion={reducedMotion}
           generationLabel={generationLabel}
         />
       </SceneFrame>
+      {left.length > 0 && (
+        <button type="button" onClick={goBack} className="btn absolute left-3 top-3 h-11 max-w-[calc(100%-5.5rem)]">
+          <ArrowLeft weight="bold" className="size-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{t("back", { name: left[left.length - 1].full_name })}</span>
+        </button>
+      )}
+      <ConfirmModal
+        open={question !== undefined}
+        onClose={() => setAsked(null)}
+        onConfirm={() => {
+          if (!question) return;
+          setLeft([...left, root]);
+          showTree(question.person.id);
+        }}
+        title={t("switchTitle", { name: question?.person.full_name ?? "" })}
+        description={t("switchText", { count: (question?.weight ?? 1) - 1 })}
+        confirmText={t("switchConfirm")}
+        cancelText={t("switchCancel")}
+      />
       <div className="absolute right-3 top-3 flex flex-col gap-2">
         {!reducedMotion && (
           <button
@@ -59,13 +161,41 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
             {spinning ? <Pause weight="duotone" className="size-5" aria-hidden="true" /> : <ArrowsClockwise weight="duotone" className="size-5" aria-hidden="true" />}
           </button>
         )}
-        <button type="button" onClick={() => setResetKey((key) => key + 1)} aria-label={t("reset")} title={t("reset")} className="btn size-11 px-0">
+        <button type="button" onClick={() => {
+            setFocusId(null);
+            setResetKey((key) => key + 1);
+          }} aria-label={t("reset")} title={t("reset")} className="btn size-11 px-0">
           <ArrowsOut weight="duotone" className="size-5" aria-hidden="true" />
         </button>
       </div>
-      <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit max-w-[92%] rounded-full bg-stone-900/70 px-4 py-2 text-center text-xs text-white">
-        {layout.hidden > 0 ? t("tooLarge", { count: layout.hidden }) : t("hint")}
-      </p>
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
+        <p className="rounded-full bg-stone-900/70 px-4 py-2 text-center text-xs text-white">
+          {hint}
+        </p>
+        {dated && (
+          <div className="pointer-events-auto flex w-full max-w-2xl items-center gap-3 rounded-2xl border border-stone-200 bg-white/95 px-3 py-2 dark:border-stone-700 dark:bg-stone-900/95">
+            <button type="button" onClick={togglePlay} aria-label={playing ? t("pause") : t("grow")} title={playing ? t("pause") : t("grow")} className="btn size-11 shrink-0 px-0">
+              {playing ? <Pause weight="fill" className="size-5" aria-hidden="true" /> : <Play weight="fill" className="size-5" aria-hidden="true" />}
+            </button>
+            <input
+              type="range"
+              min={Math.floor(layout.firstYear)}
+              max={Math.ceil(layout.lastYear)}
+              value={Math.round(year)}
+              onChange={(event) => {
+                setPlaying(false);
+                setShown({ layout, year: Number(event.target.value) });
+              }}
+              aria-label={t("timeline")}
+              aria-valuetext={t("yearCount", { year: String(Math.round(year)), count: born })}
+              className="h-11 min-w-0 flex-1 accent-teal-700"
+            />
+            <span className="w-32 shrink-0 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-stone-800 dark:text-stone-100">
+              {t("yearCount", { year: String(Math.round(year)), count: born })}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

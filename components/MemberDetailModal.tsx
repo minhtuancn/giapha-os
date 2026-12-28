@@ -239,6 +239,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   onClick={() => {
                     setIsEditing(false);
                   }}
+                  aria-label={tActions("back")}
                   className="flex items-center gap-1.5 px-4 py-2 bg-stone-100/80 text-stone-700 rounded-full hover:bg-stone-200 font-semibold text-sm shadow-sm border border-stone-200/50 transition-colors dark:bg-stone-700/80 dark:text-stone-200 dark:hover:bg-stone-600 dark:border-stone-700/50"
                 >
                   <ArrowLeft weight="duotone" className="size-4" />
@@ -250,6 +251,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   <>
                     <Link
                       href={`/dashboard/members/${person.id}`}
+                      aria-label={t("viewDetails")}
                       className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-teal-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors dark:bg-amber-900/40 dark:text-amber-300 dark:hover:bg-teal-900/50 dark:border-amber-800/50"
                     >
                       <ArrowSquareOut weight="duotone" className="size-4" />
@@ -257,6 +259,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                     </Link>
                     <button
                       onClick={() => setIsEditing(true)}
+                      aria-label={tActions("edit")}
                       className="flex items-center gap-1.5 px-4 py-2 bg-amber-100/80 text-amber-800 rounded-full hover:bg-teal-200 font-semibold text-sm shadow-sm border border-amber-200/50 transition-colors dark:bg-amber-900/40 dark:text-amber-300 dark:hover:bg-teal-900/50 dark:border-amber-800/50"
                     >
                       <PencilSimple weight="duotone" className="size-4" />
@@ -265,6 +268,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                     {isAdmin && (
                       <button
                         onClick={handleDelete}
+                        aria-label={tActions("delete")}
                         disabled={deleting}
                         className="flex items-center gap-1.5 px-4 py-2 bg-rose-50/80 text-rose-700 rounded-full hover:bg-rose-100 font-semibold text-sm shadow-sm border border-rose-200/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed dark:bg-rose-900/30 dark:text-rose-300 dark:hover:bg-rose-900/40 dark:border-rose-800/50"
                       >

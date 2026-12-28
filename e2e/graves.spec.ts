@@ -40,7 +40,70 @@ test("the family tree stands in 3D", async ({ page }) => {
   await page.goto("/f/gia-pha-nguyen/tree?view=3d");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(page.getByRole("button", { name: "Xem toàn cây" })).toBeVisible();
+  // Going back in time makes the tree smaller; letting it grow brings everyone back.
+  const timeline = page.getByRole("slider", { name: "Năm trên dòng thời gian của cây" });
+  const people = async () => Number(/· (\d+) người/.exec((await timeline.getAttribute("aria-valuetext")) ?? "")?.[1]);
+  const all = await people();
+  await timeline.fill("1950");
+  await expect(timeline).toHaveAttribute("aria-valuetext", /^1950 /);
+  const then = await people();
+  expect(then).toBeLessThan(all);
+  await page.getByRole("button", { name: "Xem cây lớn lên" }).click();
+  await expect(page.getByRole("button", { name: "Tạm dừng", exact: true })).toBeVisible();
+  await expect.poll(people).toBeGreaterThan(then);
   expect(errors).toEqual([]);
+});
+
+test("a branch of the 3D tree opens its own tree after a question, a name shows the person", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/f/gia-pha-nguyen/tree?view=3d");
+  const canvas = page.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await canvas.scrollIntoViewIfNeeded();
+  const box = (await canvas.boundingBox())!;
+  /** Points at the picture, from the trunk up, until something answers. */
+  const find = async (xs: number[], ys: number[], found: () => Promise<boolean>) => {
+    for (const y of ys) for (const x of xs) {
+      // Whole pixels: a click is rounded to them, a move is not.
+      const point = { x: Math.round(box.x + box.width * x), y: Math.round(box.y + box.height * y) };
+      await page.mouse.move(point.x, point.y);
+      // The browser hands over a move with the next picture, however long that takes to draw.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))));
+      if (await found()) return point;
+    }
+    return null;
+  };
+  const range = (from: number, to: number, step: number) => Array.from({ length: Math.floor(Math.abs(to - from) / step) + 1 }, (_, i) => from + Math.sign(to - from) * i * step);
+  const branchHint = page.getByText(/^Nhánh của .+ con cháu/);
+  const onBranch = async () => (await branchHint.count()) > 0;
+  // The scene draws its first picture a moment after the canvas is there.
+  let branch: { x: number; y: number } | null = null;
+  await expect(async () => {
+    branch = await find(range(0.51, 0.6, 0.015), range(0.62, 0.44, 0.02), onBranch);
+    expect(branch).not.toBeNull();
+  }).toPass({ timeout: 15_000 });
+
+  const dialog = page.getByRole("dialog", { name: /^Chuyển sang cây của/ });
+  await page.mouse.click(branch!.x, branch!.y);
+  await dialog.getByRole("button", { name: "Ở lại" }).click();
+  await expect(dialog).toBeHidden();
+  expect(page.url()).not.toContain("rootId");
+
+  await page.mouse.click(branch!.x, branch!.y);
+  await dialog.getByRole("button", { name: "Chuyển cây" }).click();
+  await expect(page).toHaveURL(/rootId=/);
+  await page.getByRole("button", { name: `Về cây của ${ANCESTOR}` }).click();
+  await expect(page.getByRole("button", { name: /^Về cây của/ })).toBeHidden();
+  await expect(dialog).toBeHidden();
+
+  const onName = async () => (await page.evaluate(() => document.body.style.cursor)) === "pointer" && !(await onBranch());
+  let plate: { x: number; y: number } | null = null;
+  await expect(async () => {
+    plate = await find([0.5], range(0.85, 0.55, 0.01), onName);
+    expect(plate).not.toBeNull();
+  }).toPass({ timeout: 10_000 });
+  await page.mouse.click(plate!.x, plate!.y);
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Xem chi tiết" })).toBeVisible();
 });
 
 test("a phone reaches every area from the bottom bar and the menu", async ({ page }) => {

@@ -898,6 +898,7 @@
     "age": "{age} 岁",
     "deceased": "已故",
     "livedTo": "享年 {age} 岁",
+    "noDeathYear": "未记录去世年份",
     "unknown": "不详",
     "years": "{count} 年前"
   },
@@ -1804,7 +1805,21 @@
     "visibilityMasked": "部分隐藏 — 隐藏姓名末尾（默认）",
     "visibilityPrivate": "私密 — 对访客完全隐藏",
     "visibilityPublic": "公开 — 显示完整姓名",
-    "year": "年"
+    "year": "年",
+    "childOf": "父母：{names}",
+    "husbandIs": "丈夫：{names}",
+    "wifeIs": "妻子：{names}",
+    "noGeneration": "未记录世代",
+    "sort": {
+      "birthAsc": "年长者在前",
+      "birthDesc": "年幼者在前",
+      "generationAsc": "按世代，始祖在前",
+      "generationDesc": "按世代，晚辈在前",
+      "nameAsc": "姓名 A 到 Z",
+      "nameDesc": "姓名 Z 到 A",
+      "updatedAsc": "最早修改在前",
+      "updatedDesc": "最近修改在前"
+    }
   },
   "dataManagement": {
     "allData": "全部数据",
@@ -3752,8 +3767,10 @@
   },
   "tree": {
     "collapse": "收起",
+    "collapseOf": "收起{name}的分支",
     "empty": "家谱为空",
     "expand": "展开",
+    "expandOf": "展开{name}的分支，{count}人",
     "generation": "第 {generation} 代",
     "generationShort": "第{generation}代",
     "inLaw": {
@@ -3789,23 +3806,37 @@
       "maleOnlyHint": "仅显示家族中的男性成员",
       "minimal": "精简",
       "print": "打印家谱",
-      "printShort": "打印",
       "resetGen": "重置世代",
-      "resetZoom": "重置",
+      "showAll": "整棵树",
       "verticalName": "竖排姓名",
       "zoomIn": "放大",
       "zoomOut": "缩小"
-    }
+    },
+    "up": "上一代",
+    "upTo": "上一代：{name}",
+    "viewOf": "{name}的家谱树，拖动可移动"
   },
   "tree3d": {
+    "back": "返回 {name} 的树",
+    "branchHint": "{name} 这一支，{count} 位后代。点击打开这棵树",
     "generation": "第 {number} 代",
-    "hint": "拖动旋转，捏合或滚动缩放，点击姓名查看详情",
+    "grow": "观看树的成长",
+    "hint": "点姓名看此人，点树枝打开该支，拖动旋转",
+    "pause": "暂停",
+    "personHint": "{name} 的枝条。点击查看此人",
     "reset": "查看整棵树",
     "spin": "自动旋转",
-    "tooLarge": "还有 {count} 人未显示。请选择后代作为根节点继续查看。"
+    "switchCancel": "留在此处",
+    "switchConfirm": "切换",
+    "switchText": "新树从此人开始，有 {count} 位后代。您可以随时返回当前的树。",
+    "switchTitle": "切换到 {name} 的树？",
+    "timeline": "树的时间轴年份",
+    "tooLarge": "还有 {count} 人未显示。请选择后代作为根节点继续查看。",
+    "yearCount": "{year} · {count} 人"
   },
   "treeIndex": {
-    "description": "选择家族以查看家谱树。",
+    "chooseFamily": "创建或加入家谱",
+    "noFamily": "您还没有加入任何家谱。",
     "title": "家谱树"
   },
   "tuVi": {
@@ -4055,5 +4086,47 @@
     "share": "分享",
     "unknownAuthor": "成员",
     "uploading": "正在上传…"
+  },
+  "personQuick": {
+    "add": {
+      "child": "子女",
+      "father": "父亲",
+      "husband": "丈夫",
+      "mother": "母亲",
+      "spouse": "配偶",
+      "wife": "妻子"
+    },
+    "added": "已添加{name}。",
+    "alreadyMember": "此人已在家谱中？在这里关联",
+    "birthYear": "出生年份",
+    "cancel": "取消",
+    "children": "子女",
+    "close": "关闭卡片",
+    "deathYear": "去世年份",
+    "deceased": "已故",
+    "details": "查看详情",
+    "errorLimit": "家谱的人数或世代数已达到当前套餐的上限。",
+    "errorSave": "未能添加，请重试。",
+    "errorYears": "去世年份必须晚于出生年份。",
+    "female": "女",
+    "gender": "性别",
+    "generation": "第{number}代",
+    "isDeceased": "已故",
+    "male": "男",
+    "name": "姓名",
+    "noYear": "未记录出生年份",
+    "otherParent": "共同的父母",
+    "parents": "父母",
+    "save": "添加",
+    "saving": "正在保存…",
+    "spouses": "配偶",
+    "title": {
+      "child": "添加{name}的子女",
+      "father": "添加{name}的父亲",
+      "mother": "添加{name}的母亲",
+      "spouse": "添加{name}的配偶"
+    },
+    "treeFrom": "从此人开始的家谱树",
+    "unknownParent": "不清楚"
   }
 }

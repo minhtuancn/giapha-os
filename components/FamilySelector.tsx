@@ -4,6 +4,7 @@ import { selectFamily } from "@/utils/family/selection";
 import { useEffect, useState, useRef } from "react";
 import { customFetch } from "@/utils/api/fetch";
 import {CaretDown, UsersThree, Check} from "@phosphor-icons/react"
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 interface Family {
@@ -13,7 +14,7 @@ interface Family {
   user_role: string;
 }
 
-export default function FamilySelector({ activeFamilyId }: { activeFamilyId?: string }) {
+export default function FamilySelector({ activeFamilyId: selectedId }: { activeFamilyId?: string }) {
   const [families, setFamilies] = useState<Family[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,10 +50,20 @@ export default function FamilySelector({ activeFamilyId }: { activeFamilyId?: st
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // A page of one family (/f/<slug>/...) shows that family, whichever was picked before.
+  const pathname = usePathname();
+  const [, pageSlug, page] = pathname?.match(/^\/f\/([^/]+)\/(.+)/) ?? [];
+  const activeFamilyId = (pageSlug && families.find((f) => f.slug === pageSlug)?.id) || selectedId;
+
   const handleSelect = (id: string) => {
     if (id !== activeFamilyId) {
       selectFamily(id);
       setIsOpen(false);
+      const slug = families.find((f) => f.id === id)?.slug;
+      if (pageSlug && slug) {
+        window.location.assign(`/f/${slug}/${page.split("/")[0]}`);
+        return;
+      }
       // Force a full reload so all queries use the new family
       window.location.reload();
     }

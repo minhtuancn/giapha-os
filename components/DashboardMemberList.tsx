@@ -20,9 +20,10 @@ import {
   UsersThree,
   X,
 } from "@phosphor-icons/react";
+import { CHILD_TYPES, MARRIAGE_TYPES } from "@/lib/kinship/links";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useDashboard } from "./DashboardContext";
 import PrintMemberList from "./PrintMemberList";
 import { useUser } from "./UserProvider";
@@ -44,7 +45,6 @@ export default function DashboardMemberList({
   const tMembers = useTranslations("members");
   const tCommon = useTranslations("common");
   const tStats = useTranslations("stats");
-  const tActions = useTranslations("actions");
   const { setShowCreateMember, verticalName, setVerticalName } = useDashboard();
   const { isAdmin } = useUser().family;
   const router = useRouter();
@@ -174,6 +174,36 @@ export default function DashboardMemberList({
       return matchesSearch && matchesFilter && matchesGeneration && matchesBranch && matchesBirthYear;
     });
   }, [initialPersons, searchTerm, filterOption, generationFilter, branchFilter, birthYearMin, birthYearMax]);
+
+  // Whose child and whose spouse everyone is, in words.
+  const relatives = useMemo(() => {
+    const byId = new Map(initialPersons.map((p) => [p.id, p]));
+    const parents = new Map<string, Person[]>();
+    const spouses = new Map<string, Person[]>();
+    const push = (map: Map<string, Person[]>, id: string, other: Person | undefined) => {
+      if (other) map.set(id, [...(map.get(id) ?? []), other]);
+    };
+    for (const { type, person_a, person_b } of relationships) {
+      if (CHILD_TYPES.includes(type)) push(parents, person_b, byId.get(person_a));
+      else if (MARRIAGE_TYPES.includes(type)) {
+        push(spouses, person_a, byId.get(person_b));
+        push(spouses, person_b, byId.get(person_a));
+      }
+    }
+    const names = (list: Person[] = []) => list.map((p) => p.full_name).join(", ");
+    return new Map(
+      initialPersons.map((p) => {
+        const father = [...(parents.get(p.id) ?? [])].sort((a, b) => Number(b.gender === "male") - Number(a.gender === "male"));
+        return [
+          p.id,
+          [
+            father.length > 0 ? t("childOf", { names: names(father) }) : "",
+            spouses.has(p.id) ? t(p.gender === "female" ? "husbandIs" : "wifeIs", { names: names(spouses.get(p.id)) }) : "",
+          ].filter(Boolean),
+        ] as const;
+      }),
+    );
+  }, [initialPersons, relationships, t]);
 
   const sortedPersons = useMemo(() => {
     return [...filteredPersons].sort((a, b) => {
@@ -316,6 +346,8 @@ export default function DashboardMemberList({
     </div>
   );
 
+  const byGeneration = sortOption.startsWith("generation");
+
   const isFiltered =
     searchTerm !== "" || filterOption !== "all" || generationFilter !== "all" ||
     branchFilter !== "all" || birthYearMin !== "" || birthYearMax !== "";
@@ -388,8 +420,8 @@ export default function DashboardMemberList({
       <div className="mb-6 relative">
         <div className="flex flex-col gap-4 glass-panel p-4 sm:p-5 rounded-2xl shadow-sm transition-all duration-300 relative z-10 w-full">
           {/* Row 1: search + add button */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div className="relative flex-1 max-w-sm group glass-panel rounded-xl flex items-center shadow-xs focus-within:ring-2 focus-within:ring-teal-500/30 transition-all overflow-hidden border border-white/20 dark:border-stone-700/50">
+          <div className="flex flex-col gap-3">
+            <div className="relative w-full group glass-panel rounded-xl flex items-center shadow-xs focus-within:ring-2 focus-within:ring-teal-500/30 transition-all overflow-hidden border border-white/20 dark:border-stone-700/50">
               <div className="pl-3.5 pr-2 flex items-center justify-center pointer-events-none">
                 <MagnifyingGlass weight="duotone" className="size-4.5 text-stone-400 group-focus-within:text-teal-500 transition-colors" />
               </div>
@@ -397,7 +429,7 @@ export default function DashboardMemberList({
                 type="text"
                 aria-label={t("memberSearch")}
                 placeholder={t("memberSearchPlaceholder")}
-                className="bg-transparent text-stone-900 dark:text-stone-100 w-full py-2.5 pr-4 placeholder-stone-400/80 focus:outline-none text-sm transition-all"
+                className="bg-transparent text-stone-900 dark:text-stone-100 w-full min-h-12 py-2.5 pr-4 placeholder-stone-500 focus:outline-none text-base transition-all"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -630,18 +662,18 @@ export default function DashboardMemberList({
             <div className="relative">
               <ArrowsDownUp weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
               <select
-                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-52 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
+                className="appearance-none bg-white/90 text-stone-700 w-full sm:w-60 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
               >
-                <option value="birth_asc">{tMembers("birthYear")} A–Z</option>
-                <option value="birth_desc">{tMembers("birthYear")} Z–A</option>
-                <option value="name_asc">{tMembers("fullName")} A–Z</option>
-                <option value="name_desc">{tMembers("fullName")} Z–A</option>
-                <option value="updated_desc">{tActions("update")} Z–A</option>
-                <option value="updated_asc">{tActions("update")} A–Z</option>
-                <option value="generation_asc">{tMembers("generation")} A–Z</option>
-                <option value="generation_desc">{tMembers("generation")} Z–A</option>
+                <option value="birth_asc">{t("sort.birthAsc")}</option>
+                <option value="birth_desc">{t("sort.birthDesc")}</option>
+                <option value="name_asc">{t("sort.nameAsc")}</option>
+                <option value="name_desc">{t("sort.nameDesc")}</option>
+                <option value="updated_desc">{t("sort.updatedDesc")}</option>
+                <option value="updated_asc">{t("sort.updatedAsc")}</option>
+                <option value="generation_asc">{t("sort.generationAsc")}</option>
+                <option value="generation_desc">{t("sort.generationDesc")}</option>
               </select>
               {chevronDown}
             </div>
@@ -711,13 +743,13 @@ export default function DashboardMemberList({
                   {!isCollapsed && (
                     <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {/* Parent + Spouse cards */}
-                      <PersonCard person={head} branch={getBranch(head)} showVerticalName={verticalName} />
+                      <PersonCard person={head} branch={getBranch(head)} showVerticalName={verticalName} relatives={relatives.get(head.id)} />
                       {spouses.map((spouse) => (
-                        <PersonCard key={spouse.id} person={spouse} branch={getBranch(spouse)} showVerticalName={verticalName} />
+                        <PersonCard key={spouse.id} person={spouse} branch={getBranch(spouse)} showVerticalName={verticalName} relatives={relatives.get(spouse.id)} />
                       ))}
                       {/* Children */}
                       {children.map((child) => (
-                        <PersonCard key={child.id} person={child} branch={getBranch(child)} showVerticalName={verticalName} />
+                        <PersonCard key={child.id} person={child} branch={getBranch(child)} showVerticalName={verticalName} relatives={relatives.get(child.id)} />
                       ))}
                     </div>
                   )}
@@ -728,7 +760,7 @@ export default function DashboardMemberList({
             {familyGroups.standalone.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {familyGroups.standalone.map((person) => (
-                  <PersonCard key={person.id} person={person} branch={getBranch(person)} showVerticalName={verticalName} />
+                  <PersonCard key={person.id} person={person} branch={getBranch(person)} showVerticalName={verticalName} relatives={relatives.get(person.id)} />
                 ))}
               </div>
             )}
@@ -737,8 +769,16 @@ export default function DashboardMemberList({
           /* ── Flat Grid View ──────────────────────────────────── */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {sortedPersons.map((person, index) => (
+              <Fragment key={person.id}>
+              {byGeneration && (index === 0 || sortedPersons[index - 1].generation !== person.generation) && (
+                <h2 className="col-span-full -mb-2 flex items-baseline gap-2 border-b border-stone-200 pb-1 font-serif text-xl font-bold text-stone-800 dark:border-stone-700 dark:text-stone-100">
+                  {person.generation != null ? t("generation", { value: person.generation }) : t("noGeneration")}
+                  <span className="font-sans text-sm font-medium text-stone-600 dark:text-stone-300">
+                    {sortedPersons.filter((other) => other.generation === person.generation).length} {tStats("person")}
+                  </span>
+                </h2>
+              )}
               <div
-                key={person.id}
                 className={`relative rounded-2xl transition-all duration-150 ${
                   bulkMode
                     ? `cursor-pointer ring-2 ${
@@ -763,8 +803,9 @@ export default function DashboardMemberList({
                     )}
                   </div>
                 )}
-                <PersonCard person={person} branch={getBranch(person)} showVerticalName={verticalName} />
+                <PersonCard person={person} branch={getBranch(person)} showVerticalName={verticalName} relatives={relatives.get(person.id)} />
               </div>
+              </Fragment>
             ))}
           </div>
         )

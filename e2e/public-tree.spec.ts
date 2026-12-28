@@ -24,6 +24,13 @@ test("a visitor opens the tree of a public family without an account", async ({ 
   expect(failed).toEqual([]);
 });
 
+test("a shared link shows the tree, with living people masked", async ({ page }) => {
+  await page.goto("/public/e2e-share-link/tree");
+  const founder = page.getByRole("region", { name: "Cây của Trần Thủy Tổ" }).getByText("Trần Thủy Tổ");
+  await expect(founder).toBeInViewport();
+  await expect(page.getByText(/SECRETC|Khánh/)).toHaveCount(0);
+});
+
 test("a family that is not public has no page", async ({ page }) => {
   await page.goto("/gia-pha-cong-khai/bi-mat");
   await expect(page.getByText("404")).toBeVisible();

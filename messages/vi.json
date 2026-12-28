@@ -898,6 +898,7 @@
     "age": "{age} tuổi",
     "deceased": "Đã mất",
     "livedTo": "HT {age} tuổi",
+    "noDeathYear": "chưa ghi năm mất",
     "unknown": "Chưa rõ",
     "years": "{count} năm"
   },
@@ -1804,7 +1805,21 @@
     "visibilityMasked": "Ẩn một phần — Che phần cuối tên (mặc định)",
     "visibilityPrivate": "Riêng tư — Ẩn hoàn toàn với khách",
     "visibilityPublic": "Công khai — Hiển thị đầy đủ tên",
-    "year": "Năm"
+    "year": "Năm",
+    "childOf": "Con của {names}",
+    "husbandIs": "Chồng: {names}",
+    "wifeIs": "Vợ: {names}",
+    "noGeneration": "Chưa ghi đời",
+    "sort": {
+      "birthAsc": "Lớn tuổi trước",
+      "birthDesc": "Nhỏ tuổi trước",
+      "generationAsc": "Theo đời, từ cụ tổ",
+      "generationDesc": "Theo đời, từ con cháu",
+      "nameAsc": "Tên A đến Z",
+      "nameDesc": "Tên Z đến A",
+      "updatedAsc": "Sửa lâu nhất trước",
+      "updatedDesc": "Mới sửa trước"
+    }
   },
   "dataManagement": {
     "allData": "Toàn bộ dữ liệu",
@@ -3752,8 +3767,10 @@
   },
   "tree": {
     "collapse": "Thu gọn",
+    "collapseOf": "Thu gọn nhánh của {name}",
     "empty": "Gia phả trống",
     "expand": "Mở rộng",
+    "expandOf": "Mở nhánh của {name}, {count} người",
     "generation": "Đời {generation}",
     "generationShort": "Đ{generation}",
     "inLaw": {
@@ -3789,23 +3806,37 @@
       "maleOnlyHint": "Chỉ hiện nam (đinh) trong họ",
       "minimal": "Tối giản",
       "print": "In cây gia phả",
-      "printShort": "In",
       "resetGen": "Bỏ lọc đời",
-      "resetZoom": "Đặt lại",
+      "showAll": "Toàn cây",
       "verticalName": "Tên dọc",
       "zoomIn": "Phóng to",
       "zoomOut": "Thu nhỏ"
-    }
+    },
+    "up": "Đời trên",
+    "upTo": "Lên đời trên: {name}",
+    "viewOf": "Cây của {name}, kéo để di chuyển"
   },
   "tree3d": {
+    "back": "Về cây của {name}",
+    "branchHint": "Nhánh của {name}, {count} con cháu. Bấm để mở cây này",
     "generation": "Đời {number}",
-    "hint": "Kéo để xoay, chụm hoặc cuộn để phóng to, chạm vào tên để xem chi tiết",
+    "grow": "Xem cây lớn lên",
+    "hint": "Chạm tên để xem người, chạm cành để mở cây của nhánh, kéo để xoay",
+    "pause": "Tạm dừng",
+    "personHint": "Cành của {name}. Bấm để xem người này",
     "reset": "Xem toàn cây",
     "spin": "Tự xoay",
-    "tooLarge": "Còn {count} người chưa hiện. Chọn người gốc ở đời sau để xem tiếp."
+    "switchCancel": "Ở lại",
+    "switchConfirm": "Chuyển cây",
+    "switchText": "Cây mới bắt đầu từ người này, có {count} con cháu. Bạn có thể quay về cây đang xem bất cứ lúc nào.",
+    "switchTitle": "Chuyển sang cây của {name}?",
+    "timeline": "Năm trên dòng thời gian của cây",
+    "tooLarge": "Còn {count} người chưa hiện. Chọn người gốc ở đời sau để xem tiếp.",
+    "yearCount": "{year} · {count} người"
   },
   "treeIndex": {
-    "description": "Chọn gia đình để xem cây phả hệ.",
+    "chooseFamily": "Tạo hoặc tham gia gia phả",
+    "noFamily": "Bạn chưa tham gia gia phả nào.",
     "title": "Cây gia phả"
   },
   "tuVi": {
@@ -4055,5 +4086,47 @@
     "share": "Chia sẻ",
     "unknownAuthor": "Thành viên",
     "uploading": "Đang tải..."
+  },
+  "personQuick": {
+    "add": {
+      "child": "Con",
+      "father": "Cha",
+      "husband": "Chồng",
+      "mother": "Mẹ",
+      "spouse": "Vợ hoặc chồng",
+      "wife": "Vợ"
+    },
+    "added": "Đã thêm {name}.",
+    "alreadyMember": "Người này đã có trong gia phả? Nối vào đây",
+    "birthYear": "Năm sinh",
+    "cancel": "Hủy",
+    "children": "Con",
+    "close": "Đóng thẻ",
+    "deathYear": "Năm mất",
+    "deceased": "Đã mất",
+    "details": "Xem chi tiết",
+    "errorLimit": "Gia phả đã đủ số người hoặc số đời của gói đang dùng.",
+    "errorSave": "Chưa thêm được. Vui lòng thử lại.",
+    "errorYears": "Năm mất phải sau năm sinh.",
+    "female": "Nữ",
+    "gender": "Giới tính",
+    "generation": "Đời {number}",
+    "isDeceased": "Đã mất",
+    "male": "Nam",
+    "name": "Họ và tên",
+    "noYear": "Chưa ghi năm sinh",
+    "otherParent": "Con chung với",
+    "parents": "Cha mẹ",
+    "save": "Thêm",
+    "saving": "Đang lưu…",
+    "spouses": "Vợ, chồng",
+    "title": {
+      "child": "Thêm con của {name}",
+      "father": "Thêm cha của {name}",
+      "mother": "Thêm mẹ của {name}",
+      "spouse": "Thêm vợ hoặc chồng của {name}"
+    },
+    "treeFrom": "Cây từ người này",
+    "unknownParent": "Chưa rõ"
   }
 }

@@ -1,12 +1,12 @@
 # Lộ trình Gia Phả OS
 
-Cập nhật 2026-12-26, sau [đợt rà soát 2.10.0](reports/2026-12-26-project-audit.md). Tính năng đã phát hành xem [CHANGELOG](../CHANGELOG.md).
+Cập nhật 2026-12-27, sau [đợt rà soát 2.10.0](reports/2026-12-26-project-audit.md). Tính năng đã phát hành xem [CHANGELOG](../CHANGELOG.md).
 
 Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành rồi mới sang giai đoạn sau.
 
 ## Giai đoạn 0 — Ổn định và cô lập dữ liệu ✅
 
-Đã xong trong 2.10.0, chờ triển khai.
+Đã xong trong 2.10.0, đã triển khai ngày 2026-12-27.
 
 ## Giai đoạn 1 — Đưa 2.10.0 lên production
 
@@ -20,8 +20,10 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Thử nâng cấp trên bản sao database production ngày 18/08: đủ 57 thành viên, đăng nhập và các trang chính hoạt động
 - [ ] Xác nhận còn bản sao lưu nào mới hơn ngày 18/08 hay không
 - [x] Dựng lại dịch vụ trên Coolify ngày 2026-12-27, dữ liệu từ bản sao lưu 18/08
+- [x] Cập nhật lên bản mới ngày 2026-12-27 (vá lỗ hổng thanh toán, gói Pro, cài lên điện thoại), dữ liệu nguyên vẹn
 - [x] Sao lưu tự động hằng ngày, đã phục hồi thử
-- [ ] Chép bản sao lưu sang máy khác
+- [x] Script phục hồi cho bản sao lưu trên Coolify, đã diễn tập với chính file compose production
+- [ ] Chép bản sao lưu sang máy khác: mã đã xong (`backup-copy`), đã thử với RustFS; còn tạo bucket và khóa trên RustFS LXC142
 - [ ] Đăng ký lại webhook Telegram
 - [x] Chọn một nơi chạy production: Coolify trên `10.20.10.100`
 - [x] Tắt bản PM2 trên `10.20.10.103`: máy này không còn trả lời và không có trong danh sách máy ảo
@@ -75,6 +77,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Cây gia phả 3D
 - [x] Menu theo nhóm trên máy tính, thanh biểu tượng trên máy tính bảng, thanh dưới và bảng menu trên điện thoại
 - [x] Trang tổng quan, trang dòng họ, trang giới thiệu mới; chế độ tối trên mọi trang
+- [x] Cảnh 3D tự giảm chất lượng khi máy vẽ dưới khoảng 40 khung hình/giây
 - [ ] Đo tốc độ khung hình 3D trên điện thoại thật đời cũ
 
 **Hoàn thành khi:** một người trong họ thử trên điện thoại của mình và tự tìm được đường đến một ngôi mộ.

@@ -5,6 +5,7 @@ import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { RepeatWrapping } from "three";
 import { createCanvasTexture, pageFont } from "@/components/three/canvasText";
+import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import Tomb, { type TombData, useStone } from "./Tomb";
 
 export interface PlacedTomb extends TombData {
@@ -184,13 +185,14 @@ function Ground({ depth }: { depth: number }) {
   );
 }
 
-function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion }: CemeterySceneProps) {
+function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
   const controls = useRef<CameraControls>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const { spots, width, depth } = useMemo(() => layout(tombs), [tombs]);
   const selected = spots.find(({ tomb }) => tomb.id === selectedId);
   // The details cover the right side of a wide view.
   const wide = useThree(({ size }) => size.width > 640);
+  const tall = useThree(({ size }) => size.height > size.width);
   const hovered = spots.find(({ tomb }) => tomb.id === hoveredId);
 
   // Walk up to the chosen grave, or step back to see them all.
@@ -208,10 +210,17 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
         smooth,
       );
     } else {
-      const distance = Math.max(depth, width);
-      void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
+      // A tall screen sees less to the sides.
+      const distance = Math.max(depth, width) * (tall ? 1.3 : 1);
+      if (depth <= ROW + 6) {
+        // A single row stands right behind the gate, whose roof would hide it
+        // from above: look in through the gate instead.
+        void controls.current?.setLookAt(width * 0.12, 4.4, depth / 2 + distance * 0.7, 0, 2.2, 0, smooth);
+      } else {
+        void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
+      }
     }
-  }, [selected, width, depth, wide, reducedMotion]);
+  }, [selected, width, depth, wide, tall, reducedMotion]);
 
   useEffect(() => {
     document.body.style.cursor = hoveredId ? "pointer" : "";
@@ -235,7 +244,7 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
         position={[18, 26, 16]}
         intensity={night ? 0.7 : 2.4}
         color={night ? "#a9bdf0" : "#fff0d6"}
-        castShadow
+        castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0006}
         shadow-camera-left={-32}
@@ -285,17 +294,19 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
 }
 
 export default function CemeteryScene(props: CemeterySceneProps) {
+  const quality = useSceneQuality(1.75);
   return (
     <Canvas
       shadows
-      dpr={[1, 1.75]}
+      dpr={quality.dpr}
       frameloop={props.reducedMotion ? "demand" : "always"}
       camera={{ fov: 42, position: [8, 18, 40] }}
       onPointerMissed={() => props.onSelect(null)}
       aria-hidden="true"
     >
+      <SceneSpeed active={!props.reducedMotion} onSlow={quality.lower} />
       <Suspense fallback={null}>
-        <SceneContent {...props} />
+        <SceneContent {...props} shadows={quality.shadows} />
       </Suspense>
     </Canvas>
   );

@@ -4,6 +4,7 @@ import { OrbitControls, useTexture } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
 import { RepeatWrapping } from "three";
+import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import Tomb, { type TombData } from "./Tomb";
 
 interface TombSceneProps {
@@ -27,8 +28,10 @@ function Lawn() {
 
 /** One grave that can be turned around. */
 export default function TombScene({ tomb, night, reducedMotion }: TombSceneProps) {
+  const quality = useSceneQuality(2);
   return (
-    <Canvas shadows dpr={[1, 2]} frameloop={reducedMotion ? "demand" : "always"} camera={{ fov: 38, position: [2.6, 2.5, 6.2] }} aria-hidden="true">
+    <Canvas shadows dpr={quality.dpr} frameloop={reducedMotion ? "demand" : "always"} camera={{ fov: 38, position: [2.6, 2.5, 6.2] }} aria-hidden="true">
+      <SceneSpeed active={!reducedMotion} onSlow={quality.lower} />
       <color attach="background" args={[night ? "#141c2e" : "#dfeae6"]} />
       <fog attach="fog" args={[night ? "#141c2e" : "#dfeae6", 9, 17]} />
       <hemisphereLight args={[night ? "#7d8fc0" : "#ffffff", "#7b8a60", night ? 0.8 : 1.5]} />
@@ -36,7 +39,7 @@ export default function TombScene({ tomb, night, reducedMotion }: TombSceneProps
         position={[4, 7, 5]}
         intensity={night ? 0.7 : 2.4}
         color={night ? "#a9bdf0" : "#fff0d6"}
-        castShadow
+        castShadow={quality.shadows}
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0006}
       />

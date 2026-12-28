@@ -17,10 +17,14 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Nút **Viết nháp bằng AI** cho tiểu sử khi sửa thành viên, dùng khóa AI của dòng họ. Bản nháp chỉ được lưu khi người sửa bấm lưu; điện thoại, CCCD, địa chỉ, email không gửi cho AI.
 - **Cài ứng dụng** lên màn hình chính điện thoại từ trang tổng quan hoặc Tùy chọn cá nhân, có lối tắt tới mộ phần, sự kiện, thành viên.
 - Trang **Gói dịch vụ**: gói đang dùng, ngày hết hạn, gia hạn, lịch sử thanh toán.
+- Cảnh 3D tự giảm độ nét rồi tắt bóng đổ khi điện thoại vẽ không kịp, thay vì giật.
+- `scripts/restore-coolify.sh` phục hồi production trên Coolify từ bản sao lưu hằng ngày, tự sao lưu dữ liệu hiện tại trước.
+- Bản sao lưu trên Coolify tự chép sang kho S3 ở máy khác khi đặt `BACKUP_S3_*`.
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
 - Thanh toán gói Pro: chữ ký và giờ gửi sang VNPay theo đúng chuẩn; mỗi thanh toán chỉ tính một lần và phải đúng số tiền; gói hết hạn sau một năm; gia hạn sớm được cộng dồn.
+- Khu mộ 3D ít mộ mở ra bằng góc nhìn qua cổng, mái cổng không còn che mộ và biển tên.
 - Mất mạng thì hiện trang báo ngoại tuyến đầy đủ giao diện; trình duyệt không còn lưu trang riêng của dòng họ.
 - Gợi ý quan hệ bằng AI không gọi được dịch vụ vì truyền đảo tên mô hình và địa chỉ API.
 

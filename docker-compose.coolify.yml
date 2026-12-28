@@ -3,7 +3,7 @@
 # Coolify generates every SERVICE_PASSWORD_* value; no secret belongs in this file.
 services:
   app:
-    image: ghcr.io/minhtuancn/giapha-os:sha-351c05a4ce4cb9295112f51442c26fbbd35d8648
+    image: ghcr.io/minhtuancn/giapha-os:sha-eeb698875c77a2a23c5e9cc245d40060b67cdf95
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,6 +38,9 @@ services:
       - FIREBASE_SERVICE_ACCOUNT=${FIREBASE_SERVICE_ACCOUNT:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - TRUSTED_PRIVATE_HOSTS=${TRUSTED_PRIVATE_HOSTS:-}
+      - VNPAY_TMN_CODE=${VNPAY_TMN_CODE:-}
+      - VNPAY_HASH_SECRET=${VNPAY_HASH_SECRET:-}
+      - VNPAY_API_URL=${VNPAY_API_URL:-}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health/live"]
       interval: 30s
@@ -153,6 +156,33 @@ services:
         END
         echo '17 19 * * * sh /run.sh >/proc/1/fd/1 2>&1' > /etc/crontabs/root && exec crond -f -l 8
     restart: unless-stopped
+  # Copies the backups to an S3 bucket on another machine, once BACKUP_S3_ENDPOINT is set.
+  # It only adds files, so its key needs no right to delete.
+  backup-copy:
+    image: cgr.dev/chainguard/minio-client@sha256:2124981e4aac77dab9d95032ebeb1d505a0d03e3dbbacb977f445a5a13162de3
+    user: "0:0"
+    exclude_from_hc: true
+    environment:
+      - BACKUP_S3_ENDPOINT=${BACKUP_S3_ENDPOINT:-}
+      - BACKUP_S3_BUCKET=${BACKUP_S3_BUCKET:-giapha-backups}
+      - BACKUP_S3_ACCESS_KEY=${BACKUP_S3_ACCESS_KEY:-}
+      - BACKUP_S3_SECRET_KEY=${BACKUP_S3_SECRET_KEY:-}
+    volumes:
+      - /data/backups/giapha-os/daily:/backup:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        [ -n "$$BACKUP_S3_ENDPOINT" ] || { echo "BACKUP_S3_ENDPOINT is not set: backups stay on this server only"; exit 0; }
+        while true; do
+          if mc alias set copy "$$BACKUP_S3_ENDPOINT" "$$BACKUP_S3_ACCESS_KEY" "$$BACKUP_S3_SECRET_KEY" >/dev/null &&
+            mc mirror --quiet --exclude '*.tmp' --exclude restoring.tgz /backup "copy/$$BACKUP_S3_BUCKET" >/dev/null
+          then echo "copy ok"
+          else echo "copy FAILED: trying again in an hour"
+          fi
+          sleep 3600
+        done
+    restart: on-failure
 volumes:
   pgdata:
   redis-data:

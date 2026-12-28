@@ -1,3 +1,4 @@
+import { type Plan, type Plot, plotSpan } from "./plan";
 import { tombWidth, type TombData } from "./tomb";
 
 export interface PlacedTomb extends TombData {
@@ -7,6 +8,8 @@ export interface PlacedTomb extends TombData {
   order: number;
   /** Which line of the family; tombs of another line stand a little apart. */
   line: number;
+  /** Its left end in the plan of the cemetery, when there is one. */
+  plot?: Plot | null;
 }
 
 /** Metres from one row to the next. */
@@ -23,8 +26,34 @@ interface Spot {
   z: number;
 }
 
+export interface CemeteryLayout {
+  spots: Spot[];
+  /** Graves of other families: something stands there, nothing is known. */
+  strangers: Array<{ x: number; z: number }>;
+  width: number;
+  depth: number;
+  altarZ: number | null;
+}
+
+/** Metres from one plot of the plan to the next in a row. */
+const COLUMN = 3.4;
+
+/** Everything where the plan says; graves without a plot are not shown. */
+export function layoutPlan(plan: Plan, tombs: PlacedTomb[]): CemeteryLayout {
+  const depth = plan.rows * ROW + ALTAR + 6;
+  const back = -depth / 2 + 3;
+  const at = (row: number, column: number) => ({ x: (column - (plan.columns + 1) / 2) * COLUMN, z: back + (row - 0.5) * ROW });
+  return {
+    spots: tombs.flatMap((tomb) => (tomb.plot ? [{ tomb, ...at(tomb.plot[0], tomb.plot[1] + (plotSpan(tomb.style) - 1) / 2) }] : [])),
+    strangers: plan.taken.map(([row, column]) => at(row, column)),
+    width: Math.max(plan.columns * COLUMN + 5, 16),
+    depth,
+    altarZ: back + plan.rows * ROW + ALTAR / 2,
+  };
+}
+
 /** Rows by generation, centred, wrapped when a generation is large. */
-export function layoutCemetery(tombs: PlacedTomb[]): { spots: Spot[]; width: number; depth: number; altarZ: number | null } {
+export function layoutCemetery(tombs: PlacedTomb[]): CemeteryLayout {
   const generations = new Map<number, PlacedTomb[]>();
   for (const tomb of tombs) generations.set(tomb.row, [...(generations.get(tomb.row) ?? []), tomb]);
 
@@ -53,6 +82,7 @@ export function layoutCemetery(tombs: PlacedTomb[]): { spots: Spot[]; width: num
     spots: rows.flatMap(({ places, width }, index) =>
       places.map(({ tomb, x }) => ({ tomb, x: x - width / 2, z: back + index * ROW + ROW / 2 })),
     ),
+    strangers: [],
     width: Math.max(Math.max(0, ...rows.map((row) => row.width)) + 6, 16),
     depth,
     altarZ: altar ? back + rows.length * ROW + ALTAR / 2 : null,

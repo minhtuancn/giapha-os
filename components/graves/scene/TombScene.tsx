@@ -5,7 +5,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect } from "react";
 import { RepeatWrapping } from "three";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
-import { isForTwo, type TombData, type TombStyle } from "@/lib/graves/tomb";
+import { tombHeight, tombWidth, type TombData, type TombStyle } from "@/lib/graves/tomb";
 import Tomb from "./Tomb";
 
 interface TombSceneProps {
@@ -29,9 +29,9 @@ function Lawn() {
 
 /** Where to stand and what to look at, so that all of the tomb is in the picture. */
 function viewOf(style: TombStyle, roof: boolean) {
-  if (style === "stupa" || style === "pavilion" || roof) return { from: [3, 2.9, 8], look: 1.65 } as const;
-  if (isForTwo(style)) return { from: [2.4, 2.9, 6.7], look: 0.8 } as const;
-  return { from: [1.9, 2.3, 5.2], look: 0.85 } as const;
+  const height = roof ? 3.7 : tombHeight(style);
+  const away = Math.max(5.2, height * 1.85, tombWidth(style) * 1.45);
+  return { from: [away * 0.36, Math.max(2.3, height * 0.75), away], look: Math.max(0.85, height * 0.46) } as const;
 }
 
 /** Steps back for a bigger tomb, and further on a narrow screen. */
@@ -55,7 +55,7 @@ export default function TombScene({ tomb, night, reducedMotion }: TombSceneProps
       <Viewpoint from={view.from} />
       <SceneSpeed active={!reducedMotion} onSlow={quality.lower} />
       <color attach="background" args={[night ? "#141c2e" : "#dfeae6"]} />
-      <fog attach="fog" args={[night ? "#141c2e" : "#dfeae6", 20, 38]} />
+      <fog attach="fog" args={[night ? "#141c2e" : "#dfeae6", 22, 39]} />
       <hemisphereLight args={[night ? "#7d8fc0" : "#ffffff", "#7b8a60", night ? 0.8 : 1.5]} />
       <directionalLight
         position={[4, 7, 5]}

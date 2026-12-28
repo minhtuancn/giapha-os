@@ -103,6 +103,7 @@ export const NAV_SECTIONS: NavSection[] = [
         tabs: [
           { labelKey: "nav.gravesOverview", href: "/dashboard/graves" },
           { labelKey: "nav.graves3d", href: "/dashboard/graves/3d" },
+          { labelKey: "nav.cemeteries", href: "/dashboard/cemeteries" },
           { labelKey: "nav.cemeteryMap", href: "/dashboard/cemetery-map" },
         ],
       },

@@ -5,10 +5,13 @@ import L from "leaflet";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";
-import { LayersControl, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { CircleMarker, MapContainer, Marker, Polygon, Popup, useMap } from "react-leaflet";
 import { directionsUrl } from "@/lib/graves/format";
+import type { CemeterySummary } from "@/lib/graves/overview";
 import type { LocatedGrave } from "./CemeteryMap";
+import MapLayers from "./MapLayers";
 
+const NO_CEMETERIES: CemeterySummary[] = [];
 const HANOI: [number, number] = [21.0285, 105.8542];
 
 /** A small headstone: amber when the grave waits for care, teal otherwise. */
@@ -24,23 +27,28 @@ function markerIcon(careDue: boolean, selected: boolean): L.DivIcon {
   });
 }
 
-function MoveTo({ graves, selectedId }: { graves: LocatedGrave[]; selectedId: string | null }) {
+function MoveTo({ graves, cemeteries, selectedId }: { graves: LocatedGrave[]; cemeteries: CemeterySummary[]; selectedId: string | null }) {
   const map = useMap();
   useEffect(() => {
     const selected = graves.find(({ id }) => id === selectedId);
     if (selected) map.flyTo([selected.lat, selected.lng], Math.max(map.getZoom(), 17), { duration: 0.8 });
-    else if (graves.length > 0) map.fitBounds(L.latLngBounds(graves.map(({ lat, lng }) => [lat, lng])), { padding: [48, 48], maxZoom: 16 });
-  }, [map, graves, selectedId]);
+    const places = [
+      ...graves.map(({ lat, lng }): [number, number] => [lat, lng]),
+      ...cemeteries.flatMap(({ lat, lng, boundary }) => (boundary.length ? boundary : lat != null && lng != null ? [[lat, lng] as [number, number]] : [])),
+    ];
+    if (!selected && places.length > 0) map.fitBounds(L.latLngBounds(places), { padding: [48, 48], maxZoom: 16 });
+  }, [map, graves, cemeteries, selectedId]);
   return null;
 }
 
 interface CemeteryMapViewProps {
   graves: LocatedGrave[];
+  cemeteries?: CemeterySummary[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
 
-export default function CemeteryMapView({ graves, selectedId, onSelect }: CemeteryMapViewProps) {
+export default function CemeteryMapView({ graves, cemeteries = NO_CEMETERIES, selectedId, onSelect }: CemeteryMapViewProps) {
   const t = useTranslations("graves");
   const tCare = useTranslations("graveCare");
   const markers = useRef(new Map<string, L.Marker>());
@@ -52,23 +60,29 @@ export default function CemeteryMapView({ graves, selectedId, onSelect }: Cemete
 
   return (
     <MapContainer center={center} zoom={13} className="z-0 h-full w-full">
-      <LayersControl position="topright">
-        <LayersControl.BaseLayer checked name={tCare("streetMap")}>
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            maxZoom={19}
-          />
-        </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name={tCare("satelliteMap")}>
-          <TileLayer
-            attribution="Tiles &copy; Esri, Maxar, Earthstar Geographics"
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            maxZoom={19}
-          />
-        </LayersControl.BaseLayer>
-      </LayersControl>
-      <MoveTo graves={graves} selectedId={selectedId} />
+      <MapLayers />
+      {cemeteries.map(({ id, name, boundary, lat, lng }) => {
+        const label = (
+          <Popup>
+            <p className="font-serif text-base font-bold">{name}</p>
+            <Link href={`/dashboard/cemeteries/${id}`}>{tCare("openPlan")}</Link>
+          </Popup>
+        );
+        if (boundary.length >= 3)
+          return (
+            <Polygon key={id} positions={boundary} pathOptions={{ color: "#f59e0b", weight: 3, fillOpacity: 0.12 }}>
+              {label}
+            </Polygon>
+          );
+        return (
+          lat != null && lng != null && (
+            <CircleMarker key={id} center={[lat, lng]} radius={14} pathOptions={{ color: "#f59e0b", weight: 3, fillOpacity: 0.25 }}>
+              {label}
+            </CircleMarker>
+          )
+        );
+      })}
+      <MoveTo graves={graves} cemeteries={cemeteries} selectedId={selectedId} />
       {graves.map((grave) => (
         <Marker
           key={grave.id}

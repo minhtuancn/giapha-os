@@ -6,7 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import QRCodeSection from "@/components/QRCodeSection";
 import Headstone3D from "@/components/graves/Headstone3D";
 import TombPreview from "@/components/graves/TombPreview";
-import { isForTwo, tombStyle } from "@/lib/graves/tomb";
+import { carve, isForTwo, tombStyle, withoutIncense } from "@/lib/graves/tomb";
 import GraveTributePanel from "@/components/graves/GraveTributePanel";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
@@ -79,16 +79,17 @@ export default async function MemorialPage({ params }: PageProps) {
 
   const { data: person } = await db
     .from("persons")
-    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, avatar_url, note, place_of_birth, is_deceased")
+    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, avatar_url, note, place_of_birth, is_deceased, saint_name, religion")
     .eq("id", grave.person_id)
     .maybeSingle();
 
   if (!person) notFound();
 
+  const stone = carve(person, grave.tomb_faith, grave.tomb_portrait);
   const style = tombStyle(grave.tomb_style, grave.grave_status);
   // The public sees the name of a partner who has died; the place of a living one stays blank.
   const { data: partner } = isForTwo(style) && grave.partner_person_id
-    ? await db.from("persons").select("full_name, birth_year, death_year")
+    ? await db.from("persons").select("full_name, birth_year, death_year, saint_name, religion, avatar_url")
         .eq("id", grave.partner_person_id).eq("family_id", grave.family_id).eq("is_deceased", true).maybeSingle()
     : { data: null };
 
@@ -177,15 +178,15 @@ export default async function MemorialPage({ params }: PageProps) {
             className="mx-auto mt-10 h-80 max-w-3xl border-stone-700! sm:h-[26rem]"
             tomb={{
               id: grave.id,
-              name: person.full_name,
+              ...stone,
               style,
               partner: partner && {
-                name: partner.full_name,
+                ...carve(partner, null, grave.tomb_portrait),
                 lines: [partner.birth_year || partner.death_year ? `${partner.birth_year ?? "?"} – ${partner.death_year ?? ""}` : ""],
               },
               partnerOnLeft: person.gender !== "female",
               prepared: Boolean(grave.is_prepared) && !person.is_deceased,
-              burning: true,
+              burning: !withoutIncense(stone.faith),
               lines: [person.birth_year || person.death_year ? `${person.birth_year ?? "?"} – ${person.death_year ?? ""}` : ""],
             }}
             fallback={

@@ -2,6 +2,7 @@
 
 import { getActiveFamilyDb, getFamilyPermissions, getPersonPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser as getAuthUser } from "@/utils/auth/queries";
+import { cemeteryKey } from "@/lib/graves/overview";
 import { getStorage } from "@/lib/storage";
 import { storedPath } from "@/lib/storage/stored-file";
 import { revalidatePath } from "next/cache";
@@ -44,6 +45,17 @@ async function findGraveId(table: "grave_events" | "grave_photos", id: string) {
 // GRAVE RECORDS ACTIONS
 // ==========================================
 
+/** Follows the name typed on the grave to a managed cemetery; in another one it has no plot yet. */
+async function linkToCemetery(db: Awaited<ReturnType<typeof getScopedDb>>, personId: string, familyId: string | undefined, name: string | null | undefined) {
+  if (name === undefined || !familyId) return {};
+  const [{ data: cemeteries }, { data: before }] = await Promise.all([
+    db.from("cemeteries").select("id, name").eq("family_id", familyId).execute(),
+    db.from("grave_records").select("cemetery_id").eq("person_id", personId).maybeSingle(),
+  ]);
+  const cemetery_id: string | null = (name && cemeteries?.find((cemetery) => cemeteryKey(cemetery.name) === cemeteryKey(name))?.id) || null;
+  return before && before.cemetery_id === cemetery_id ? { cemetery_id } : { cemetery_id, plot_row: null, plot_column: null };
+}
+
 export async function upsertGraveRecord(personId: string, data: {
   burial_type?: BurialType | null;
   grave_status?: GraveStatus;
@@ -73,10 +85,11 @@ export async function upsertGraveRecord(personId: string, data: {
   }
 
   const { data: owner } = await db.from("persons").select("family_id").eq("id", personId).single();
+  const link = await linkToCemetery(db, personId, owner?.family_id, data.cemetery_name);
   const { error } = await db
     .from("grave_records")
     .upsert(
-      { ...data, person_id: personId, family_id: owner?.family_id },
+      { ...data, ...link, person_id: personId, family_id: owner?.family_id },
       { onConflict: "person_id" },
     )
     .execute();
@@ -249,13 +262,10 @@ export async function getGravePhotos(graveId: string) {
 
 export async function getDistinctCemeteryNames(): Promise<string[]> {
   const db = await getActiveFamilyDb();
-  const { data } = await db
-    .from("grave_records")
-    .select("cemetery_name")
-    .not("cemetery_name", "is", null)
-    .order("cemetery_name")
-    .execute();
-
-  const names = [...new Set(data?.map((d) => d.cemetery_name).filter(Boolean))] as string[];
-  return names;
+  const [graves, cemeteries] = await Promise.all([
+    db.from("grave_records").select("cemetery_name").not("cemetery_name", "is", null).execute(),
+    db.from("cemeteries").select("name").execute(),
+  ]);
+  const names = [...(cemeteries.data ?? []).map(({ name }) => name), ...(graves.data ?? []).map((grave) => grave.cemetery_name)] as string[];
+  return [...new Map(names.filter(Boolean).reverse().map((name) => [cemeteryKey(name), name])).values()].sort((a, b) => a.localeCompare(b, "vi"));
 }

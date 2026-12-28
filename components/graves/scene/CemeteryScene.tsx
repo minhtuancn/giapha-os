@@ -1,24 +1,38 @@
 "use client";
 
-import { CameraControls, Html, Instance, Instances, useTexture } from "@react-three/drei";
+import { CameraControls, CameraControlsImpl, Html, Instance, Instances, useTexture } from "@react-three/drei";
 import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { RepeatWrapping } from "three";
 import { createCanvasTexture, pageFont } from "@/components/three/canvasText";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
-import { isForTwo } from "@/lib/graves/tomb";
-import { layoutCemetery, type PlacedTomb } from "@/lib/graves/cemetery";
+import { type CemeteryLayout, layoutCemetery, layoutPlan, type PlacedTomb } from "@/lib/graves/cemetery";
+import type { Plan } from "@/lib/graves/plan";
+import { isForTwo, type Region, tombHeight } from "@/lib/graves/tomb";
+import { CurvedRoof, paleStone } from "./Architecture";
 import Incense from "./Incense";
-import Tomb, { useStone } from "./Tomb";
+import Tomb from "./Tomb";
+import { useStone } from "./TombParts";
+import Walk, { type Step } from "./Walk";
 
 interface CemeterySceneProps {
   title: string;
   tombs: PlacedTomb[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  /** Where everything stands; by generation when nobody drew a plan. */
+  plan: Plan | null;
+  region: Region;
+  /** On foot, at the height of the eyes, instead of from above. */
+  walking: boolean;
+  steps: RefObject<Set<Step>>;
   night: boolean;
   reducedMotion: boolean;
 }
+
+const { ACTION } = CameraControlsImpl;
+
+const heightOf = ({ style, roof }: PlacedTomb) => (roof ? 3.7 : tombHeight(style));
 
 /** The same trees at every visit. */
 function treePositions(width: number, depth: number) {
@@ -68,9 +82,16 @@ function Trees({ width, depth }: { width: number; depth: number }) {
   );
 }
 
+/** Stone gates in the north, glazed ones around Huế, plain red tiles in the south. */
+const GATES: Record<Region, { post: string; wall: string; roof: string; ridge: string; lift: number; tiled: boolean }> = {
+  north: { post: "#aeb8ba", wall: "#b9c0bf", roof: "#98a3a6", ridge: "#828d90", lift: 0.42, tiled: false },
+  central: { post: "#efe4cd", wall: "#e3d6bb", roof: "#d59a2f", ridge: "#2f7f86", lift: 0.5, tiled: true },
+  south: { post: "#f3efe6", wall: "#e8e1d4", roof: "#b4472f", ridge: "#8f3524", lift: 0.08, tiled: true },
+};
+
 /** Low wall with the gate that carries the name of the cemetery. */
-function Enclosure({ title, width, depth }: { title: string; width: number; depth: number }) {
-  const { granite, wood } = useStone();
+function Enclosure({ title, region, width, depth }: { title: string; region: Region; width: number; depth: number }) {
+  const { wood } = useStone();
   const sign = useMemo(
     () =>
       createCanvasTexture(1024, 160, (context) => {
@@ -89,6 +110,7 @@ function Enclosure({ title, width, depth }: { title: string; width: number; dept
   );
   useEffect(() => () => sign.dispose(), [sign]);
 
+  const look = GATES[region];
   const gate = 5;
   const side = (width - gate) / 2;
   const walls: Array<[number, number, number, number]> = [
@@ -104,13 +126,13 @@ function Enclosure({ title, width, depth }: { title: string; width: number; dept
       {walls.map(([x, z, w, d], index) => (
         <mesh key={index} position={[x, 0.35, z]} castShadow receiveShadow>
           <boxGeometry args={[w, 0.7, d]} />
-          <meshStandardMaterial color="#cfc4b2" roughness={0.95} />
+          <meshStandardMaterial color={look.wall} roughness={0.95} />
         </mesh>
       ))}
       {[-gate / 2, gate / 2].map((x) => (
         <mesh key={x} position={[x, 1.75, depth / 2]} castShadow>
           <boxGeometry args={[0.6, 3.5, 0.6]} />
-          <meshStandardMaterial map={granite} color="#d8d0c4" roughness={0.8} />
+          <meshStandardMaterial map={paleStone()} color={look.post} roughness={0.8} />
         </mesh>
       ))}
       <mesh position={[0, 3.35, depth / 2]} castShadow>
@@ -121,11 +143,8 @@ function Enclosure({ title, width, depth }: { title: string; width: number; dept
         <planeGeometry args={[4.6, 0.72]} />
         <meshStandardMaterial map={sign} roughness={0.5} />
       </mesh>
-      <group position={[0, 4.15, depth / 2]} scale={[1, 1, 0.24]}>
-        <mesh rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[4.6, 0.7, 4]} />
-          <meshStandardMaterial color="#9c4a31" roughness={0.85} flatShading />
-        </mesh>
+      <group position={[0, 0, depth / 2]}>
+        <CurvedRoof width={gate + 2} depth={2} y={3.9} rise={0.75} lift={look.lift} color={look.roof} ridge={look.ridge} tiled={look.tiled} />
       </group>
     </group>
   );
@@ -133,7 +152,7 @@ function Enclosure({ title, width, depth }: { title: string; width: number; dept
 
 /** The table where the whole family lights incense, inside the gate. */
 function Altar({ z, burning, night }: { z: number; burning: boolean; night: boolean }) {
-  const { granite, marble } = useStone();
+  const { marble } = useStone();
   return (
     <group position={[0, 0, z]}>
       <mesh position={[0, 0.08, 0]} receiveShadow castShadow>
@@ -143,12 +162,12 @@ function Altar({ z, burning, night }: { z: number; burning: boolean; night: bool
       {[-0.85, 0.85].map((x) => (
         <mesh key={x} position={[x, 0.46, 0]} castShadow>
           <boxGeometry args={[0.24, 0.6, 0.7]} />
-          <meshStandardMaterial map={granite} color="#cfc7ba" roughness={0.6} />
+          <meshStandardMaterial map={paleStone()} color="#cfc7ba" roughness={0.6} />
         </mesh>
       ))}
       <mesh position={[0, 0.82, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.3, 0.14, 0.95]} />
-        <meshStandardMaterial map={granite} color="#e2dbcf" roughness={0.45} />
+        <meshStandardMaterial map={paleStone()} color="#e2dbcf" roughness={0.45} />
       </mesh>
       <group position={[0, 0.89, 0]} scale={1.3}>
         <Incense burning={burning} night={night} />
@@ -163,7 +182,30 @@ function Altar({ z, burning, night }: { z: number; burning: boolean; night: bool
   );
 }
 
-function Ground({ depth }: { depth: number }) {
+/** Graves nobody here knows: a plain stone each, without a name and nothing to open. */
+function Strangers({ places }: { places: CemeteryLayout["strangers"] }) {
+  if (!places.length) return null;
+  return (
+    <>
+      <Instances limit={places.length} castShadow receiveShadow>
+        <boxGeometry args={[1.5, 0.34, 2.5]} />
+        <meshStandardMaterial color="#b7b1a6" roughness={0.95} />
+        {places.map(({ x, z }) => (
+          <Instance key={`${x} ${z}`} position={[x, 0.17, z]} />
+        ))}
+      </Instances>
+      <Instances limit={places.length} castShadow>
+        <boxGeometry args={[0.9, 1.1, 0.16]} />
+        <meshStandardMaterial color="#a39d92" roughness={0.95} />
+        {places.map(({ x, z }) => (
+          <Instance key={`${x} ${z}`} position={[x, 0.85, z - 1.1]} />
+        ))}
+      </Instances>
+    </>
+  );
+}
+
+function Ground({ width, depth, size, rows, altarZ }: { width: number; depth: number; size: number; rows: number[]; altarZ: number | null }) {
   const [grass, path] = useTexture(["/textures/grass.webp", "/textures/marble.webp"], (textures) => {
     const [lawn, stone] = textures as unknown as Array<import("three").Texture>;
     lawn.wrapS = lawn.wrapT = RepeatWrapping;
@@ -173,33 +215,52 @@ function Ground({ depth }: { depth: number }) {
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[140, 48]} />
+        <circleGeometry args={[Math.max(140, size * 1.7), 48]} />
         <meshStandardMaterial map={grass} color="#dcf5b0" roughness={1} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, depth / 2 + 4]} receiveShadow>
         <planeGeometry args={[3, 13]} />
         <meshStandardMaterial map={path} roughness={0.9} />
       </mesh>
+      {/* A paved path in front of every row. */}
+      {rows.map((z) => (
+        <mesh key={z} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, z + 2.35]} receiveShadow>
+          <planeGeometry args={[width - 3, 0.9]} />
+          <meshStandardMaterial map={path} color="#d9d2c4" roughness={0.95} />
+        </mesh>
+      ))}
+      {altarZ !== null && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, (altarZ + depth / 2) / 2 - 1]} receiveShadow>
+          <planeGeometry args={[6, depth / 2 - altarZ + 2]} />
+          <meshStandardMaterial map={path} color="#d9d2c4" roughness={0.95} />
+        </mesh>
+      )}
     </>
   );
 }
 
-function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
+function SceneContent({ title, tombs, plan, region, walking, steps, selectedId, onSelect, night, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
   const controls = useRef<CameraControls>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const { spots, width, depth, altarZ } = useMemo(() => layoutCemetery(tombs), [tombs]);
+  const layout = useMemo(() => (plan ? layoutPlan(plan, tombs) : layoutCemetery(tombs)), [plan, tombs]);
+  const { spots, strangers, width, depth, altarZ } = layout;
+  const size = Math.max(width, depth);
+  const rows = useMemo(() => [...new Set([...spots, ...strangers].map(({ z }) => z))], [spots, strangers]);
   const selected = spots.find(({ tomb }) => tomb.id === selectedId);
   // The details cover the right side of a wide view.
   const wide = useThree(({ size }) => size.width > 640);
   const tall = useThree(({ size }) => size.height > size.width);
   const hovered = spots.find(({ tomb }) => tomb.id === hoveredId);
 
+  // Only the graves of the family can be looked at closely.
+  const nearest = selected ? 2.5 : 11;
+
   // Walk up to the chosen grave, or step back to see them all.
   useEffect(() => {
+    if (walking) return;
     const smooth = !reducedMotion;
     if (selected) {
-      const { style, roof } = selected.tomb;
-      const back = isForTwo(style) ? 2.4 : style === "stupa" || style === "pavilion" || roof ? 2 : 0;
+      const back = Math.max((heightOf(selected.tomb) - 2.1) * 1.25, isForTwo(selected.tomb.style) ? 2.4 : 0);
       void controls.current?.setLookAt(
         selected.x + (wide ? 1.6 : 0.7),
         // Over the headstone of the row in front.
@@ -221,7 +282,7 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
         void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
       }
     }
-  }, [selected, spots, width, depth, wide, tall, reducedMotion]);
+  }, [selected, spots, width, depth, wide, tall, reducedMotion, walking]);
 
   useEffect(() => {
     document.body.style.cursor = hoveredId ? "pointer" : "";
@@ -239,7 +300,7 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
   return (
     <>
       <color attach="background" args={[night ? "#141c2e" : "#cfe3ea"]} />
-      <fog attach="fog" args={[night ? "#141c2e" : "#cfe3ea", 40, 105]} />
+      <fog attach="fog" args={[night ? "#141c2e" : "#cfe3ea", Math.max(40, size), Math.max(105, size * 2.8)]} />
       <hemisphereLight args={[night ? "#7d8fc0" : "#ffffff", night ? "#1d2a22" : "#8a9a6a", night ? 0.9 : 1.3]} />
       <directionalLight
         position={[18, 26, 16]}
@@ -255,8 +316,9 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
         shadow-camera-far={90}
       />
 
-      <Ground depth={depth} />
-      <Enclosure title={title} width={width} depth={depth} />
+      <Ground width={width} depth={depth} size={size} rows={rows} altarZ={altarZ} />
+      <Strangers places={strangers} />
+      <Enclosure title={title} region={region} width={width} depth={depth} />
       <Trees width={width} depth={depth} />
       {altarZ !== null && <Altar z={altarZ} burning={tombs.some(({ burning }) => burning)} night={night} />}
 
@@ -276,21 +338,28 @@ function SceneContent({ title, tombs, selectedId, onSelect, night, reducedMotion
       ))}
 
       {hovered && hovered !== selected && (
-        <Html position={[hovered.x, hovered.tomb.roof || hovered.tomb.style === "pavilion" || hovered.tomb.style === "stupa" ? 4.3 : 2.2, hovered.z]} center style={{ pointerEvents: "none" }}>
+        <Html position={[hovered.x, heightOf(hovered.tomb) + 0.4, hovered.z]} center style={{ pointerEvents: "none" }}>
           <span className="whitespace-nowrap rounded-full bg-stone-900/85 px-3 py-1 text-xs font-semibold text-white">
             {[hovered.tomb.name, hovered.tomb.partner?.name].filter(Boolean).join(" · ")}
           </span>
         </Html>
       )}
 
-      <CameraControls
-        ref={controls}
-        makeDefault
-        minDistance={2.5}
-        maxDistance={70}
-        maxPolarAngle={Math.PI / 2 - 0.05}
-        smoothTime={0.45}
-      />
+      {walking ? (
+        <Walk layout={layout} held={steps} selected={selected} />
+      ) : (
+        <CameraControls
+          ref={controls}
+          makeDefault
+          minDistance={nearest}
+          maxDistance={Math.max(70, size * 1.6)}
+          maxPolarAngle={Math.PI / 2 - 0.05}
+          smoothTime={0.45}
+          // No sliding sideways from the chosen grave to a stranger's.
+          mouseButtons-right={selected ? ACTION.NONE : ACTION.TRUCK}
+          touches-two={selected ? ACTION.TOUCH_DOLLY : ACTION.TOUCH_DOLLY_TRUCK}
+        />
+      )}
     </>
   );
 }
@@ -303,7 +372,9 @@ export default function CemeteryScene(props: CemeterySceneProps) {
       dpr={quality.dpr}
       frameloop={props.reducedMotion ? "demand" : "always"}
       camera={{ fov: 42, position: [8, 18, 40] }}
-      onPointerMissed={() => props.onSelect(null)}
+      onPointerMissed={() => !props.walking && props.onSelect(null)}
+      // A finger on the scene turns it and does not scroll the page.
+      style={{ touchAction: "none" }}
       aria-hidden="true"
     >
       <SceneSpeed active={!props.reducedMotion} onSlow={quality.lower} />

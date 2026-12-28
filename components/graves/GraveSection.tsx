@@ -32,6 +32,10 @@ import { useCallback, useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
 
 const BURIAL_OPTIONS: BurialType[] = ["burial", "cremation", "cremation_urn", "sea_burial", "other"];
+/** The messages of the status have their keys in camel case. */
+type Camel<T extends string> = T extends `${infer Head}_${infer Tail}` ? `${Head}${Capitalize<Camel<Tail>>}` : T;
+const camel = <T extends string>(value: T) => value.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()) as Camel<T>;
+
 const STATUS_OPTIONS: GraveStatus[] = ["unknown", "no_grave", "has_grave", "grave_moved", "cremated_urn"];
 const REMAINS_OPTIONS: RemainsStatus[] = ["unknown", "in_ground", "exhumed", "cremated_ashes", "urn_home"];
 
@@ -282,7 +286,7 @@ export default function GraveSection({
           <div>
             <label className={labelCls}>{t("graveStatus")}</label>
             <select value={form.grave_status} onChange={(e) => set("grave_status", e.target.value as GraveStatus)} className={inputCls}>
-              {STATUS_OPTIONS.map((option) => <option key={option} value={option}>{t(`status.${option}`)}</option>)}
+              {STATUS_OPTIONS.map((option) => <option key={option} value={option}>{t(`status.${camel(option)}`)}</option>)}
             </select>
           </div>
           <div>

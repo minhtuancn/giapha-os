@@ -1,43 +1,93 @@
 "use client";
 
-import { ArrowsOutSimple, Broom, Flame, MapPin, NavigationArrow, Scroll, X } from "@phosphor-icons/react";
+import { ArrowsOutSimple, Broom, CaretDown, CaretLeft, CaretRight, CaretUp, Flame, MapPin, NavigationArrow, PersonSimpleWalk, Scroll, X } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useMemo, useState, useTransition } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { lightIncense, recordGraveCare } from "@/app/actions/graves";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
 import { useTheme } from "@/components/ThemeProvider";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
-import { groupByCemetery, type GraveSummary } from "@/lib/graves/overview";
+import { type CemeterySummary, groupByCemetery, type GraveSummary } from "@/lib/graves/overview";
 import type { PlacedTomb } from "@/lib/graves/cemetery";
+import { planTombs } from "@/lib/graves/plan";
 import { sharedTombs, tombOf } from "@/lib/graves/tomb";
+import type { Step } from "./scene/Walk";
 
 const CemeteryScene = dynamic(() => import("./scene/CemeteryScene"), { ssr: false, loading: SceneLoading });
 
 interface Cemetery3DProps {
   graves: GraveSummary[];
+  cemeteries: CemeterySummary[];
   canEdit: boolean;
   initialGraveId?: string;
+  initialCemeteryId?: string;
 }
 
-export default function Cemetery3D({ graves, canEdit, initialGraveId }: Cemetery3DProps) {
+/** Arrows to walk with a finger. They act as long as they are held. */
+function Pad({ steps }: { steps: RefObject<Set<Step>> }) {
+  const t = useTranslations("graveCare");
+  const arrows = [
+    ["forward", CaretUp, "col-start-2"],
+    ["left", CaretLeft, "col-start-1 row-start-2"],
+    ["backward", CaretDown, "col-start-2 row-start-2"],
+    ["right", CaretRight, "col-start-3 row-start-2"],
+  ] as const;
+  useEffect(() => {
+    const held = steps.current;
+    return () => held.clear();
+  }, [steps]);
+  return (
+    <div className="absolute bottom-3 left-3 z-10 grid touch-none grid-cols-3 gap-1 select-none">
+      {arrows.map(([step, Icon, place]) => {
+        const stop = () => steps.current.delete(step);
+        return (
+          <button
+            key={step}
+            type="button"
+            aria-label={t(step)}
+            className={`${place} flex size-12 items-center justify-center rounded-xl bg-white/90 text-stone-800 shadow-lg active:bg-teal-700 active:text-white dark:bg-stone-800/90 dark:text-stone-100`}
+            onPointerDown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              steps.current.add(step);
+            }}
+            onPointerUp={stop}
+            onPointerCancel={stop}
+            onLostPointerCapture={stop}
+            onContextMenu={(event) => event.preventDefault()}
+          >
+            <Icon weight="bold" className="size-6" aria-hidden="true" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId, initialCemeteryId }: Cemetery3DProps) {
   const t = useTranslations("graveCare");
   const router = useRouter();
   const { theme } = useTheme();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const groups = useMemo(() => groupByCemetery(graves), [graves]);
   const [groupIndex, setGroupIndex] = useState(() =>
-    Math.max(0, groups.findIndex((group) => group.graves.some(({ id }) => id === initialGraveId))),
+    Math.max(0, groups.findIndex((group) => group.graves.some(({ id, cemeteryId }) => (initialGraveId ? id === initialGraveId : cemeteryId !== null && cemeteryId === initialCemeteryId)))),
   );
   const [selectedId, setSelectedId] = useState<string | null>(initialGraveId ?? null);
+  const [walking, setWalking] = useState(false);
+  const steps = useRef(new Set<Step>());
   const [litIds, setLitIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const group = groups[groupIndex] ?? groups[0];
+  const cemetery = cemeteries.find(({ id }) => id === group?.graves[0]?.cemeteryId);
+  const plots = useMemo(() => new Map(planTombs(group?.graves ?? []).map(({ id, plot }) => [id, plot])), [group]);
+  /** The plan counts once somebody has a place on it. */
+  const plan = (cemetery?.plan && [...plots.values()].some(Boolean) && cemetery.plan) || null;
   const title = group?.cemetery ?? t("unnamedCemetery");
 
   /** A couple with a record each lies in one tomb: which one shows them. */
@@ -53,12 +103,22 @@ export default function Cemetery3D({ graves, canEdit, initialGraveId }: Cemetery
         row: grave.generation ?? 99,
         order: grave.order,
         line: grave.line,
+        plot: plots.get(grave.id) ?? null,
         roof: !grave.styleChosen && founders < 99 && grave.generation === founders,
         burning: burning.has(grave.id),
       }));
-  }, [group, hosts, litIds, t]);
+  }, [group, hosts, litIds, plots, t]);
 
   const selected = group?.graves.find(({ id }) => id === selectedId);
+
+  const isPlaced = (id: string) => !plan || Boolean(plots.get(hosts.get(id) ?? id));
+  /** Around the graves in the order of the list, each tomb once. */
+  const visit = (step: 1 | -1) => {
+    const round = (group?.graves ?? []).filter(({ id }) => hosts.get(id) === id && isPlaced(id));
+    if (!round.length) return;
+    const at = round.findIndex(({ id }) => id === (selectedId && hosts.get(selectedId)));
+    setSelectedId(round[at < 0 ? (step > 0 ? 0 : round.length - 1) : (at + step + round.length) % round.length].id);
+  };
 
   const run = (action: () => ReturnType<typeof lightIncense>, done?: () => void) =>
     startTransition(async () => {
@@ -78,16 +138,32 @@ export default function Cemetery3D({ graves, canEdit, initialGraveId }: Cemetery
             key={title}
             title={title}
             tombs={tombs}
+            plan={plan}
+            region={cemetery?.region ?? "north"}
+            walking={walking}
+            steps={steps}
             selectedId={(selectedId && hosts.get(selectedId)) ?? null}
             onSelect={setSelectedId}
             night={theme === "dark"}
             reducedMotion={reducedMotion}
           />
         </SceneFrame>
+          <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => setWalking((before) => !before)} aria-pressed={walking} className={`${walking ? "btn" : "btn-primary"} min-h-11 gap-2 shadow-lg`}>
+              <PersonSimpleWalk weight="duotone" className="size-5" aria-hidden="true" />
+              {t(walking ? "stopWalking" : "walk")}
+            </button>
+            {([[-1, "previousGrave", CaretLeft], [1, "nextGrave", CaretRight]] as const).map(([step, label, Icon]) => (
+              <button key={label} type="button" onClick={() => visit(step)} aria-label={t(label)} title={t(label)} className="btn size-11 justify-center p-0 shadow-lg">
+                <Icon weight="bold" className="size-5" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          {walking && <Pad steps={steps} />}
           {!selected && (
-          <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto flex w-fit max-w-[92%] items-center gap-2 rounded-full bg-stone-900/70 px-4 py-2 text-center text-xs text-white">
+          <p className={`pointer-events-none absolute bottom-3 flex w-fit items-center gap-2 rounded-2xl ${walking ? "left-44 right-3" : "inset-x-0 mx-auto max-w-[92%]"} bg-stone-900/70 px-4 py-2 text-xs text-white`}>
             <ArrowsOutSimple className="size-4 shrink-0" aria-hidden="true" />
-            {t("sceneHint")}
+            {t(walking ? "walkHint" : "sceneHint")}
           </p>
           )}
         </div>
@@ -201,6 +277,7 @@ export default function Cemetery3D({ graves, canEdit, initialGraveId }: Cemetery
                     <span className="block text-xs text-stone-500 dark:text-stone-400">{t("generation", { number: grave.generation })}</span>
                   )}
                 </span>
+                {!isPlaced(grave.id) && <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-300">{t("notOnPlan")}</span>}
                 {(grave.incenseBurning || litIds.includes(grave.id)) && (
                   <Flame weight="fill" className="size-4 shrink-0 text-amber-500" aria-label={t("incenseBurning")} />
                 )}
@@ -210,8 +287,13 @@ export default function Cemetery3D({ graves, canEdit, initialGraveId }: Cemetery
         </ul>
         <p className="flex gap-2 text-xs text-stone-500 dark:text-stone-400">
           <MapPin weight="duotone" className="size-4 shrink-0" aria-hidden="true" />
-          {t("layoutNote")}
+          {t(plan ? "planNote" : "layoutNote")}
         </p>
+        {cemetery && (
+          <Link href={`/dashboard/cemeteries/${cemetery.id}`} className="btn min-h-11">
+            {t("openPlan")}
+          </Link>
+        )}
       </aside>
     </div>
   );

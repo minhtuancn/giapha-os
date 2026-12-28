@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { loadGravesOverview } from "@/lib/graves/load";
 import { isoDay } from "@/lib/graves/overview";
-import { isForTwo, isTombStyle } from "@/lib/graves/tomb";
+import { fits, occupiedPlots, planTombs } from "@/lib/graves/plan";
+import { isFaith, isForTwo, isTombStyle } from "@/lib/graves/tomb";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
 
@@ -60,11 +62,20 @@ export async function lightIncense(graveId: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Chooses how the grave looks in 3D; null goes back to the look that follows from its status. */
-export async function setTombStyle(graveId: string, style: string | null, partnerId: string | null): Promise<ActionResult> {
+export interface TombDesign {
+  /** null: whatever fits the status of the grave. */
+  style: string | null;
+  partnerId: string | null;
+  /** null: the religion of the person. */
+  faith: string | null;
+  portrait: boolean;
+}
+
+/** How the grave looks in 3D: design, who rests beside, the sign and the photo on the stone. */
+export async function setTombDesign(graveId: string, { style, partnerId, faith, portrait }: TombDesign): Promise<ActionResult> {
   const found = await openGrave(graveId);
   if (!found?.permissions.canEdit) return { ok: false, error: "forbidden" };
-  if (style !== null && !isTombStyle(style)) return { ok: false, error: "failed" };
+  if ((style !== null && !isTombStyle(style)) || (faith !== null && !isFaith(faith))) return { ok: false, error: "failed" };
   const partner = style && isForTwo(style) ? partnerId : null;
   if (partner) {
     if (partner === found.grave.person_id) return { ok: false, error: "failed" };
@@ -74,10 +85,23 @@ export async function setTombStyle(graveId: string, style: string | null, partne
   }
   const { error } = await found.db
     .from("grave_records")
-    .update({ tomb_style: style, partner_person_id: partner })
+    .update({ tomb_style: style, partner_person_id: partner, tomb_faith: faith, tomb_portrait: portrait !== false })
     .eq("id", graveId)
     .execute();
   if (error) return { ok: false, error: "failed" };
+  await leavePlotIfTooSmall(found.db, graveId, found.grave.family_id);
   refresh(found.grave.person_id);
   return { ok: true };
+}
+
+/** A tomb that became wider may no longer fit between its neighbours; it then waits for a new place. */
+async function leavePlotIfTooSmall(db: Awaited<ReturnType<typeof getScopedDb>>, graveId: string, familyId: string) {
+  const { graves, cemeteries } = await loadGravesOverview([familyId]);
+  const cemeteryId = graves.find(({ id }) => id === graveId)?.cemeteryId;
+  const plan = cemeteries.find(({ id }) => id === cemeteryId)?.plan;
+  if (!plan) return;
+  const tombs = planTombs(graves.filter((grave) => grave.cemeteryId === cemeteryId));
+  const tomb = tombs.find(({ id }) => id === graveId);
+  if (!tomb?.plot || fits(plan, occupiedPlots(plan, tombs.filter(({ id }) => id !== graveId)), tomb, tomb.plot)) return;
+  await db.from("grave_records").update({ plot_row: null, plot_column: null }).eq("id", graveId).execute();
 }

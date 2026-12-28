@@ -1,16 +1,51 @@
+export const REGIONS = ["north", "central", "south"] as const;
+export type Region = (typeof REGIONS)[number];
+
+interface StyleInfo {
+  /** Where people build such tombs; "any" for the plain ones. */
+  region: Region | "any";
+  forTwo?: boolean;
+  /** Metres from side to side, and up to the highest point. */
+  width: number;
+  height: number;
+}
+
 /** The ready-made tombs, in the order they are offered. */
-export const TOMB_STYLES = ["slab", "round", "pavilion", "mound", "stupa", "urn", "double", "double_shared"] as const;
-export type TombStyle = (typeof TOMB_STYLES)[number];
+const STYLES = {
+  slab: { region: "any", width: 2.3, height: 2.1 },
+  round: { region: "any", width: 2.3, height: 2.1 },
+  pavilion: { region: "any", width: 2.3, height: 3.7 },
+  mound: { region: "any", width: 2.3, height: 2.1 },
+  stupa: { region: "any", width: 2.3, height: 4 },
+  urn: { region: "any", width: 2.3, height: 2.1 },
+  cross: { region: "any", width: 2.3, height: 3 },
+  nisan: { region: "any", width: 2.3, height: 1.8 },
+  double: { region: "any", forTwo: true, width: 4.5, height: 2.1 },
+  double_shared: { region: "any", forTwo: true, width: 4.5, height: 2.2 },
+  north_roofed: { region: "north", width: 2.4, height: 3.6 },
+  north_balustrade: { region: "north", width: 2.9, height: 2.7 },
+  north_double: { region: "north", forTwo: true, width: 4.7, height: 3.7 },
+  central_ring: { region: "central", width: 3, height: 2.3 },
+  central_mosaic: { region: "central", width: 2.8, height: 3.9 },
+  central_double: { region: "central", forTwo: true, width: 5, height: 2.4 },
+  south_canopy: { region: "south", width: 2.6, height: 3.3 },
+  south_turtle: { region: "south", width: 2.7, height: 2.2 },
+  south_double: { region: "south", forTwo: true, width: 4.8, height: 3.6 },
+} as const satisfies Record<string, StyleInfo>;
+
+export type TombStyle = keyof typeof STYLES;
+export const TOMB_STYLES = Object.keys(STYLES) as TombStyle[];
+
+const info = (style: TombStyle): StyleInfo => STYLES[style];
 
 /** Tombs for a couple: side by side, with a stone each or one for both. */
-const FOR_TWO: readonly TombStyle[] = ["double", "double_shared"];
+export const isForTwo = (style: TombStyle) => Boolean(info(style).forTwo);
+export const styleRegion = (style: TombStyle) => info(style).region;
+export const tombWidth = (style: TombStyle) => info(style).width;
+export const tombHeight = (style: TombStyle) => info(style).height;
 
-export const isForTwo = (style: TombStyle) => FOR_TWO.includes(style);
-
-export const isTombStyle = (value: unknown): value is TombStyle => TOMB_STYLES.includes(value as TombStyle);
-
-/** Metres a tomb takes from side to side. */
-export const tombWidth = (style: TombStyle) => (isForTwo(style) ? 4.5 : 2.3);
+export const isTombStyle = (value: unknown): value is TombStyle => typeof value === "string" && Object.hasOwn(STYLES, value);
+export const isRegion = (value: unknown): value is Region => REGIONS.includes(value as Region);
 
 /** The chosen style, or the one that fits what is known about the grave. */
 export function tombStyle(chosen: string | null | undefined, status: string): TombStyle {
@@ -19,12 +54,45 @@ export function tombStyle(chosen: string | null | undefined, status: string): To
   return status === "no_grave" || status === "unknown" ? "mound" : "slab";
 }
 
+/** Whose sign the stone carries. Other and unknown beliefs get the lotus. */
+export const FAITHS = ["buddhist", "catholic", "protestant", "cao_dai", "hoa_hao", "islam", "none"] as const;
+export type Faith = (typeof FAITHS)[number];
+
+export const isFaith = (value: unknown): value is Faith => FAITHS.includes(value as Faith);
+export const isChristian = (faith?: Faith | null) => faith === "catholic" || faith === "protestant";
+/** No bowl of incense stands on these graves until somebody lights some. */
+export const withoutIncense = (faith?: Faith | null) => faith === "protestant" || faith === "islam";
+
+interface Carved {
+  full_name: string;
+  saint_name?: string | null;
+  religion?: string | null;
+  avatar_url?: string | null;
+}
+
+/**
+ * What a stone says of a person: Christians with the name of their saint, and
+ * the photo unless the family does not want one. Islam allows no pictures.
+ */
+export function carve(person: Carved, chosenFaith?: string | null, withPortrait: boolean | null = true) {
+  const faith = isFaith(chosenFaith) ? chosenFaith : isFaith(person.religion) ? person.religion : null;
+  const saint = isChristian(faith) ? person.saint_name?.trim() : "";
+  return {
+    name: saint ? `${saint} ${person.full_name}` : person.full_name,
+    faith,
+    portrait: withPortrait === false || faith === "islam" ? null : person.avatar_url || null,
+  };
+}
+
 export interface Resident {
   name: string;
   /** Lines under the name: years, generation, anniversary. */
   lines: string[];
   /** Built for someone still alive: the letters are red by custom. */
   prepared?: boolean;
+  faith?: Faith | null;
+  /** Address of the photo on the stone. */
+  portrait?: string | null;
 }
 
 export interface TombData extends Resident {
@@ -42,7 +110,7 @@ export interface TombData extends Resident {
 /** What a tomb shows of a grave; `GraveSummary` has all of it. */
 interface TombSource {
   id: string;
-  name: string;
+  stoneName: string;
   gender: string | null;
   generation: number | null;
   birthYear: number | null;
@@ -50,8 +118,10 @@ interface TombSource {
   prepared: boolean;
   style: TombStyle;
   incenseBurning: boolean;
+  faith: Faith | null;
+  portrait: string | null;
   anniversary: { label: string } | null;
-  partner: { name: string; birthYear: number | null; deathYear: number | null; prepared: boolean; anniversary: string | null } | null;
+  partner: { stoneName: string; birthYear: number | null; deathYear: number | null; prepared: boolean; faith: Faith | null; portrait: string | null; anniversary: string | null } | null;
 }
 
 type Translate = (key: "generation" | "anniversaryOn", values: Record<string, string | number>) => string;
@@ -64,8 +134,10 @@ export function tombOf(grave: TombSource, t: Translate): TombData {
   return {
     id: grave.id,
     style: grave.style,
-    name: grave.name,
+    name: grave.stoneName,
     prepared: grave.prepared,
+    faith: grave.faith,
+    portrait: grave.portrait,
     burning: grave.incenseBurning,
     lines: [
       grave.generation ? t("generation", { number: grave.generation }) : "",
@@ -73,8 +145,10 @@ export function tombOf(grave: TombSource, t: Translate): TombData {
       grave.anniversary ? t("anniversaryOn", { date: grave.anniversary.label }) : "",
     ],
     partner: partner && {
-      name: partner.name,
+      name: partner.stoneName,
       prepared: partner.prepared,
+      faith: partner.faith,
+      portrait: partner.portrait,
       lines: [
         "",
         years(partner.birthYear, partner.deathYear, partner.prepared),

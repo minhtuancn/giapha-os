@@ -15,6 +15,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Thêm
 - **Mẫu mộ 3D có sẵn**, chọn bằng hình ở trang từng ngôi mộ và xem thử trước khi lưu: mộ đá, mộ tròn, mộ có mái che, mộ đất, tháp để tro cốt, hũ tro cốt; mộ đôi hai bia hoặc một bia chung. Người còn sống thì bia khắc chữ đỏ (sinh phần), kể cả khi chỉ một bên của mộ đôi.
+- **Mẫu mộ theo vùng miền**: miền Bắc (mộ đá hai mái, lăng lan can và cuốn thư, mộ đôi), miền Trung (mộ tròn trong bửu thành có bình phong, lăng khảm sành sứ, mộ đôi), miền Nam (đá hoa cương mái bằng, mộ mai rùa, nhà mồ đôi mái ngói); thêm mộ có thánh giá và mộ Hồi giáo.
+- **Bia mộ theo tôn giáo và ảnh chân dung**: bia khắc hoa sen, bánh xe pháp, thánh giá (kèm tên thánh), Thiên Nhãn hoặc trăng sao theo hồ sơ, chọn lại được cho từng mộ; ảnh thành viên hiện trên bia bằng khung sứ bầu dục, có thể tắt. Mộ Hồi giáo không hiện ảnh.
+- Trang **Nghĩa trang**: thông tin, người trông coi, vị trí, ranh giới vẽ trên bản đồ đường phố hoặc vệ tinh (tự tính diện tích), sơ đồ từng ô mộ; đánh dấu mộ của gia đình khác, tự xếp theo đời và nhánh.
+- **Đi bộ thăm mộ** trong khu mộ 3D bằng phím, nút mũi tên hoặc kéo tay; mộ đứng đúng ô trên sơ đồ, cổng và tường theo vùng miền. Mộ của gia đình khác là bia trơn, không tới gần được.
 - **Khu mộ con cháu**: cụ tổ ở trong cùng, con cháu xếp theo đời và theo nhánh, có bàn thờ chung gần cổng; vợ chồng chung một mộ chỉ vẽ một lần.
 - **Chạm vào một người trên cây** (sơ đồ cây, tư duy, bong bóng, 3D) hiện thẻ ngắn: năm, đời, cha mẹ, vợ chồng, con; thêm cha, mẹ, vợ, chồng, con ngay tại đó; hoặc xem cây riêng từ người này.
 - Sơ đồ cây, tư duy và bong bóng kéo, phóng to bằng tay như bản đồ, có nút **Toàn cây**; mở ra ở cỡ chữ đọc được. Mỗi nhánh lớn một màu.
@@ -30,6 +34,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Biểu mẫu mộ phần hiện đúng tên các trạng thái mộ thay vì mã.
 - Mục **Cây gia phả** mở thẳng cây của gia phả đang chọn; cây bắt đầu từ cụ có nhiều con cháu nhất.
 - Tên các kiểu xem cây hiện cả trên điện thoại.
 - Người sinh quá lâu mà chưa ghi năm mất không còn bị tính là đang sống hơn trăm tuổi.

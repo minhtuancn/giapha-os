@@ -1,6 +1,7 @@
 import { CHILD_TYPES, MARRIAGE_TYPES } from "@/lib/kinship/links";
 import { computeEventsAsync } from "@/utils/eventHelpers";
-import { isForTwo, tombStyle, type TombStyle } from "./tomb";
+import { boundaryCenter, type Corner, type Plan, type Plot, readBoundary, readPlan } from "./plan";
+import { carve, type Faith, isFaith, isForTwo, isRegion, type Region, tombStyle, type TombStyle } from "./tomb";
 
 /** A grave is visited at least once a year, usually around Thanh Minh or Tết. */
 export const CARE_INTERVAL_DAYS = 365;
@@ -16,6 +17,8 @@ export interface OverviewPerson extends ComputablePerson {
   gender: string | null;
   generation: number | null;
   avatar_url: string | null;
+  saint_name?: string | null;
+  religion?: string | null;
 }
 
 export interface OverviewGrave {
@@ -33,7 +36,49 @@ export interface OverviewGrave {
   is_prepared: boolean | null;
   public_memorial: boolean;
   tomb_style?: string | null;
+  tomb_faith?: string | null;
+  tomb_portrait?: boolean | null;
   partner_person_id?: string | null;
+  cemetery_id?: string | null;
+  plot_row?: number | null;
+  plot_column?: number | null;
+}
+
+export interface OverviewCemetery {
+  id: string;
+  name: string;
+  address: string;
+  gps_lat: number | null;
+  gps_lng: number | null;
+  manager_name: string;
+  manager_phone: string;
+  description: string;
+  kind: string;
+  region: string;
+  area_m2: number | null;
+  boundary: unknown;
+  plot_rows: number | null;
+  plot_columns: number | null;
+  taken_plots: unknown;
+}
+
+export const CEMETERY_KINDS = ["family", "village", "public", "martyrs", "temple"] as const;
+export type CemeteryKind = (typeof CEMETERY_KINDS)[number];
+
+export interface CemeterySummary {
+  id: string;
+  name: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+  managerName: string;
+  managerPhone: string;
+  description: string;
+  kind: CemeteryKind;
+  region: Region;
+  area: number | null;
+  boundary: Corner[];
+  plan: Plan | null;
 }
 
 interface OverviewLink {
@@ -46,6 +91,8 @@ export interface GraveSummary {
   id: string;
   personId: string;
   name: string;
+  /** As carved, with the name of the saint. */
+  stoneName: string;
   gender: string | null;
   generation: number | null;
   avatarUrl: string | null;
@@ -53,6 +100,10 @@ export interface GraveSummary {
   deathYear: number | null;
   status: string;
   cemetery: string | null;
+  /** The managed cemetery it lies in, by link or by the same name. */
+  cemeteryId: string | null;
+  /** Left end of its place in the plan. */
+  plot: Plot | null;
   address: string | null;
   lat: number | null;
   lng: number | null;
@@ -62,14 +113,22 @@ export interface GraveSummary {
   style: TombStyle;
   /** Somebody picked the style; otherwise it follows from the status. */
   styleChosen: boolean;
+  /** Whose sign the stone carries: the chosen one, or by the religion of the person. */
+  faith: Faith | null;
+  faithChosen: boolean;
+  /** The photo on the stone, unless the family does not want one. */
+  portrait: string | null;
   /** Who rests beside, in a tomb for two. */
   partner: {
     personId: string;
     name: string;
+    stoneName: string;
     birthYear: number | null;
     deathYear: number | null;
     /** Still alive: the place is kept for them. */
     prepared: boolean;
+    faith: Faith | null;
+    portrait: string | null;
     anniversary: string | null;
   } | null;
   /** Place in the family from the eldest line to the youngest; a couple stands together. */
@@ -92,6 +151,7 @@ export interface GravesOverview {
   withoutGrave: Array<{ id: string; name: string; deathYear: number | null }>;
   /** Living members without a grave built in advance. */
   living: Array<{ id: string; name: string }>;
+  cemeteries: CemeterySummary[];
 }
 
 export function isoDay(date: Date): string {
@@ -157,6 +217,7 @@ export async function buildGravesOverview(
     tributes: Array<{ grave_id: string; created_at: string | Date }>;
     /** Who is whose child and spouse, to put families together. */
     links?: OverviewLink[];
+  cemeteries?: OverviewCemetery[];
   },
   now = new Date(),
 ): Promise<GravesOverview> {
@@ -185,6 +246,9 @@ export async function buildGravesOverview(
 
   const places = familyOrder(input.persons, input.links ?? []);
   const careLimit = isoDay(new Date(now.getTime() - CARE_INTERVAL_DAYS * DAY));
+  const cemeteries = (input.cemeteries ?? []).map(summarizeCemetery).sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  const cemeteryById = new Map(cemeteries.map((cemetery) => [cemetery.id, cemetery]));
+  const cemeteryByName = new Map(cemeteries.map((cemetery) => [cemeteryKey(cemetery.name), cemetery]));
   const graves = input.graves.flatMap((grave): GraveSummary[] => {
     const person = people.get(grave.person_id);
     if (!person) return [];
@@ -193,33 +257,46 @@ export async function buildGravesOverview(
     const anniversary = anniversaries.get(person.id);
     const tribute = tributes.get(grave.id);
     const style = tombStyle(grave.tomb_style, grave.grave_status);
+    const stone = carve(person, grave.tomb_faith, grave.tomb_portrait);
     const partner = isForTwo(style) && grave.partner_person_id ? people.get(grave.partner_person_id) : undefined;
+    const partnerStone = partner && carve(partner, null, grave.tomb_portrait);
+    const cemetery =
+      (grave.cemetery_id && cemeteryById.get(grave.cemetery_id)) || (grave.cemetery_name && cemeteryByName.get(cemeteryKey(grave.cemetery_name))) || null;
     return [
       {
         id: grave.id,
         personId: person.id,
         name: person.full_name,
+        stoneName: stone.name,
         gender: person.gender,
         generation: person.generation,
         avatarUrl: person.avatar_url,
         birthYear: person.birth_year,
         deathYear: person.death_year,
         status: grave.grave_status,
-        cemetery: grave.cemetery_name?.trim() || null,
-        address: grave.cemetery_address?.trim() || null,
+        cemetery: cemetery?.name ?? (grave.cemetery_name?.trim() || null),
+        cemeteryId: cemetery?.id ?? null,
+        plot: cemetery?.id === grave.cemetery_id && grave.plot_row && grave.plot_column ? [grave.plot_row, grave.plot_column] : null,
+        address: grave.cemetery_address?.trim() || cemetery?.address || null,
         lat: grave.gps_lat,
         lng: grave.gps_lng,
         inscription: grave.headstone_text || grave.epitaph || null,
         prepared: Boolean(grave.is_prepared) && !person.is_deceased,
         style,
         styleChosen: style === grave.tomb_style,
-        partner: partner
+        faith: stone.faith,
+        faithChosen: isFaith(grave.tomb_faith),
+        portrait: stone.portrait,
+        partner: partner && partnerStone
           ? {
               personId: partner.id,
               name: partner.full_name,
+              stoneName: partnerStone.name,
               birthYear: partner.birth_year,
               deathYear: partner.death_year,
               prepared: !partner.is_deceased,
+              faith: partnerStone.faith,
+              portrait: partnerStone.portrait,
               anniversary: anniversaries.get(partner.id)?.eventDateLabel ?? null,
             }
           : null,
@@ -258,7 +335,30 @@ export async function buildGravesOverview(
     .map((person) => ({ id: person.id, name: person.full_name }))
     .sort((a, b) => a.name.localeCompare(b.name, "vi"));
 
-  return { graves, withoutGrave, living };
+  return { graves, withoutGrave, living, cemeteries };
+}
+
+/** The same cemetery is often typed with other capitals or spaces. */
+export const cemeteryKey = (name: string) => name.trim().replace(/\s+/g, " ").normalize("NFC").toLocaleLowerCase("vi");
+
+export function summarizeCemetery(row: OverviewCemetery): CemeterySummary {
+  const boundary = readBoundary(row.boundary);
+  const center = boundaryCenter(boundary);
+  return {
+    id: row.id,
+    name: row.name,
+    address: row.address,
+    lat: row.gps_lat ?? center?.[0] ?? null,
+    lng: row.gps_lng ?? center?.[1] ?? null,
+    managerName: row.manager_name,
+    managerPhone: row.manager_phone,
+    description: row.description,
+    kind: CEMETERY_KINDS.find((kind) => kind === row.kind) ?? "village",
+    region: isRegion(row.region) ? row.region : "north",
+    area: row.area_m2,
+    boundary,
+    plan: readPlan(row.plot_rows, row.plot_columns, row.taken_plots),
+  };
 }
 
 /** The graves of one cemetery stand together; those without a cemetery come last. */

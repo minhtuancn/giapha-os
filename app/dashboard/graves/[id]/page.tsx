@@ -22,7 +22,7 @@ import TombDesigner from "@/components/graves/TombDesigner";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { buildGravesOverview } from "@/lib/graves/overview";
 import { PERSON_COLUMNS } from "@/lib/graves/load";
-import { tombOf } from "@/lib/graves/tomb";
+import { carve, tombOf } from "@/lib/graves/tomb";
 import { MARRIAGE_TYPES } from "@/lib/kinship/links";
 import type { GraveRecord } from "@/types";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
@@ -48,7 +48,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
   const { data: record } = await db.from("grave_records").select("*").eq("id", id).maybeSingle();
   if (!record) notFound();
 
-  const [t, tNav, { canEdit }, people, events, tributes, cemeteryNames, links] = await Promise.all([
+  const [t, tNav, { canEdit }, people, events, tributes, cemeteryNames, links, cemeteries] = await Promise.all([
     getTranslations("graveCare"),
     getTranslations("nav"),
     getFamilyPermissions(record.family_id),
@@ -57,6 +57,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
     db.from("grave_tributes").select("*").eq("grave_id", id).execute(),
     getDistinctCemeteryNames(),
     db.from("relationships").select("type, person_a, person_b").eq("family_id", record.family_id).in("type", MARRIAGE_TYPES).execute(),
+    db.from("cemeteries").select("*").eq("family_id", record.family_id).execute(),
   ]);
   const persons = people.data ?? [];
   const { graves: [grave] } = await buildGravesOverview({
@@ -64,9 +65,11 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
     graves: [record],
     events: events.data ?? [],
     tributes: tributes.data ?? [],
+    cemeteries: cemeteries.data ?? [],
   });
   if (!grave) notFound();
 
+  const own = persons.find(({ id: personId }) => personId === grave.personId);
   const spouseIds = (links.data ?? []).flatMap(({ person_a, person_b }) =>
     person_a === grave.personId ? [person_b] : person_b === grave.personId ? [person_a] : [],
   );
@@ -77,6 +80,9 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
     .map((person) => ({
       id: person.id,
       name: person.full_name,
+      stoneName: carve(person).name,
+      faith: carve(person).faith,
+      photo: person.avatar_url || null,
       birthYear: person.birth_year,
       deathYear: person.death_year,
       prepared: !person.is_deceased,
@@ -96,6 +102,10 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
           tomb={tombOf(grave, t)}
           chosen={grave.styleChosen}
           status={grave.status}
+          ownFaith={own ? carve(own).faith : null}
+          faithChosen={grave.faithChosen}
+          photo={own?.avatar_url || null}
+          portraitShown={record.tomb_portrait !== false}
           partnerId={grave.partner?.personId ?? null}
           partners={canEdit ? partners : []}
           canEdit={canEdit}

@@ -63,6 +63,55 @@ test("a ready-made tomb is chosen from pictures, for one or for a couple", async
   expect(errors).toEqual([]);
 });
 
+test("a cemetery gets a plan, the grave a plot on it, and the visitor walks there", async ({ page }) => {
+  const errors = watchErrors(page);
+  // Another name on every try: a failed one may leave its cemetery behind.
+  const name = `Nghĩa trang thử ${Date.now()}`;
+  const main = page.getByRole("main");
+  // The grave starts without a cemetery, whatever an earlier run left on it.
+  await page.goto(`/dashboard/graves/${GRAVE}`);
+  await main.getByRole("button", { name: "Sửa", exact: true }).click();
+  await main.locator('input[list="cemetery-names"]').fill("");
+  await main.getByRole("button", { name: "Lưu thông tin" }).click();
+  await expect(main.getByRole("button", { name: "Sửa", exact: true })).toBeVisible();
+
+  await page.goto("/dashboard/cemeteries");
+  await main.getByRole("button", { name: "Thêm nghĩa trang" }).click();
+  await main.getByLabel("Tên nghĩa trang").fill(name);
+  await main.getByLabel("Kiểu cổng và tường").selectOption({ label: "Miền Trung" });
+  await main.getByRole("button", { name: "Tạo nghĩa trang" }).click();
+  await expect(main.getByRole("heading", { level: 1, name })).toBeVisible();
+
+  await main.getByLabel("Mộ chưa ghi nghĩa trang").selectOption({ label: ANCESTOR });
+  await main.getByRole("button", { name: "Thêm vào nghĩa trang này" }).click();
+  await expect(main.getByText("1 mộ của gia đình")).toBeVisible();
+  await main.getByLabel("Số hàng").fill("3");
+  await main.getByLabel("Số ô mỗi hàng").fill("4");
+  await main.getByRole("button", { name: "Lưu", exact: true }).click();
+
+  await main.getByRole("button", { name: "Hàng 1, ô 1: Ô trống" }).click();
+  await main.getByRole("button", { name: "Đánh dấu mộ của gia đình khác" }).click();
+  await expect(main.getByRole("button", { name: "Hàng 1, ô 1: Mộ của gia đình khác" })).toBeVisible();
+  await main.getByRole("button", { name: "Hàng 2, ô 3: Ô trống" }).click();
+  await main.getByRole("button", { name: "Đặt mộ vào ô này" }).click();
+  await expect(main.getByRole("button", { name: `Hàng 2, ô 3: ${ANCESTOR}` })).toBeVisible();
+
+  await main.getByRole("link", { name: "Ghé thăm 3D" }).click();
+  await expect(main.locator("canvas")).toBeVisible();
+  await expect(main.getByText("Các mộ đứng đúng theo sơ đồ nghĩa trang")).toBeVisible();
+  await main.getByRole("button", { name: "Đi bộ thăm mộ" }).click();
+  await expect(main.getByRole("button", { name: "Đi tới" })).toBeVisible();
+  await main.getByRole("button", { name: "Mộ tiếp theo" }).click();
+  await expect(main.getByRole("heading", { name: ANCESTOR })).toBeVisible();
+
+  await main.getByRole("link", { name: "Xem sơ đồ" }).click();
+  await main.getByRole("button", { name: "Xóa nghĩa trang" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Xóa nghĩa trang" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/cemeteries$/);
+  await expect(main.getByRole("link", { name })).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("the family tree stands in 3D", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/f/gia-pha-nguyen/tree?view=3d");
@@ -83,6 +132,8 @@ test("the family tree stands in 3D", async ({ page }) => {
 });
 
 test("a branch of the 3D tree opens its own tree after a question, a name shows the person", async ({ page }) => {
+  // Every point costs a picture, drawn without a graphics card here.
+  test.slow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/f/gia-pha-nguyen/tree?view=3d");
   const canvas = page.locator("canvas");
@@ -109,7 +160,7 @@ test("a branch of the 3D tree opens its own tree after a question, a name shows 
   await expect(async () => {
     branch = await find(range(0.51, 0.6, 0.015), range(0.62, 0.44, 0.02), onBranch);
     expect(branch).not.toBeNull();
-  }).toPass({ timeout: 15_000 });
+  }).toPass({ timeout: 45_000 });
 
   const dialog = page.getByRole("dialog", { name: /^Chuyển sang cây của/ });
   await page.mouse.click(branch!.x, branch!.y);

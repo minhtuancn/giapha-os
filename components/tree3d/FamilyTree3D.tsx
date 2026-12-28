@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowsClockwise, ArrowsOut, Pause, Play } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDashboard } from "@/components/DashboardContext";
 import ConfirmModal from "@/components/ConfirmModal";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
@@ -47,11 +47,19 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
   const [playing, setPlaying] = useState(false);
   const year = shown && shown.layout === layout ? shown.year : (layout?.lastYear ?? 0);
 
+  // By the clock, not by the number of drawings: a slow phone skips years instead of taking minutes.
+  const lastStep = useRef<number | null>(null);
   useEffect(() => {
-    if (!playing || !layout) return;
-    const step = ((layout.lastYear - layout.firstYear) * STEP_MS) / PLAY_MS;
+    if (!playing || !layout) {
+      lastStep.current = null;
+      return;
+    }
+    lastStep.current ??= performance.now();
     const timer = setTimeout(() => {
-      const next = Math.min(layout.lastYear, year + step);
+      const now = performance.now();
+      const passed = now - (lastStep.current ?? now);
+      lastStep.current = now;
+      const next = Math.min(layout.lastYear, year + ((layout.lastYear - layout.firstYear) * passed) / PLAY_MS);
       setShown({ layout, year: next });
       if (next >= layout.lastYear) setPlaying(false);
     }, STEP_MS);

@@ -222,7 +222,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
               onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i !== null ? i - 1 : i)); }}
               className="absolute left-4 top-1/2 -translate-y-1/2 size-10 flex items-center justify-center bg-white/10 hover:bg-white/25 text-white rounded-full transition-colors z-10"
             >
-              <CaretLeft weight="duotone" className="size-6" />
+              <CaretLeft weight="bold" className="size-6" />
             </button>
           )}
 
@@ -252,7 +252,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
               onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i !== null ? i + 1 : i)); }}
               className="absolute right-4 top-1/2 -translate-y-1/2 size-10 flex items-center justify-center bg-white/10 hover:bg-white/25 text-white rounded-full transition-colors z-10"
             >
-              <CaretRight weight="duotone" className="size-6" />
+              <CaretRight weight="bold" className="size-6" />
             </button>
           )}
 

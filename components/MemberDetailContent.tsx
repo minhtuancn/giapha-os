@@ -17,19 +17,7 @@ import {
 import { getCanChiYear } from "@/utils/canChi";
 import { useTranslations } from "next-intl";
 import { motion, Variants } from "framer-motion";
-import {
-  Briefcase,
-  Camera,
-  CaretDown,
-  Cross,
-  Info,
-  MapPin,
-  Moon,
-  Phone,
-  StarFour,
-  UsersThree,
-  Leaf,
-} from "@phosphor-icons/react";
+import { Briefcase, Camera, CaretDown, Cross, Info, MapPin, Moon, Phone, StarFour, UsersThree, Leaf, IdentificationCard, LockKey } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useState } from "react";
 import { FemaleIcon, MaleIcon } from "./GenderIcons";
@@ -227,6 +215,11 @@ export default function MemberDetailContent({
                 <span className="font-semibold not-italic text-stone-700 dark:text-stone-200">
                   {person.other_names}
                 </span>
+              </p>
+            )}
+            {fullPerson.place_of_birth && (
+              <p className="mt-1.5 text-sm sm:text-base text-stone-600 dark:text-stone-300">
+                {t("members.hometown")}: <span className="font-semibold text-stone-700 dark:text-stone-200">{fullPerson.place_of_birth as string}</span>
               </p>
             )}
             {person.civil_title || person.religious_title ? (
@@ -469,7 +462,7 @@ export default function MemberDetailContent({
                           animate={{ rotate: isNoteExpanded ? 180 : 0 }}
                           transition={{ duration: 0.3 }}
                         >
-                          <CaretDown weight="duotone" className="size-3.5" />
+                          <CaretDown weight="bold" className="size-3.5" />
                         </motion.div>
                       </button>
                     )}
@@ -562,7 +555,7 @@ export default function MemberDetailContent({
                               {isCareerExpanded ? t("memberDetail.collapse") : t("memberDetail.readMore")}
                             </span>
                             <motion.div animate={{ rotate: isCareerExpanded ? 180 : 0 }} transition={{ duration: 0.3 }}>
-                              <CaretDown weight="duotone" className="size-3.5" />
+                              <CaretDown weight="bold" className="size-3.5" />
                             </motion.div>
                           </button>
                         )}
@@ -639,7 +632,7 @@ export default function MemberDetailContent({
                 <div className="bg-stone-50 p-5 sm:p-6 rounded-2xl border border-stone-200/80 shadow-sm dark:bg-stone-800/60 dark:border-stone-700/80">
                   <h3 className="font-bold text-stone-900 dark:text-stone-100 mb-4 flex items-center gap-2 text-sm sm:text-base border-b border-stone-200/60 dark:border-stone-700/60 pb-3">
                     <span className="bg-teal-100/80 text-teal-700 p-1.5 rounded-lg border border-teal-200/50 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800/50">
-                      🔒
+                      <LockKey weight="duotone" className="size-4" />
                     </span>
                     {t("memberDetail.contactInfo")}
                   </h3>
@@ -683,7 +676,7 @@ export default function MemberDetailContent({
                     {!person.is_deceased && (person as { national_id?: string | null }).national_id && (
                       <div>
                         <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
-                          🪪 {t("members.nationalId")}
+                          <IdentificationCard weight="duotone" className="size-3.5" /> {t("members.nationalId")}
                         </dt>
                         <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs font-mono tracking-wider">
                           {(person as { national_id?: string | null }).national_id}
@@ -694,7 +687,7 @@ export default function MemberDetailContent({
                 </div>
               ) : (fullPerson.phone_number || fullPerson.occupation || fullPerson.current_residence) ? (
                 <div className="bg-stone-50/50 p-5 rounded-2xl border border-stone-200 border-dashed flex flex-col items-center justify-center text-center gap-2 dark:bg-stone-800/60 dark:border-stone-700">
-                  <span className="text-2xl opacity-50">🔒</span>
+                  <LockKey weight="duotone" className="size-7 text-stone-400" />
                   <p className="text-sm font-medium text-stone-500 dark:text-stone-400">
                     {t("memberDetail.contactAdminOnly")}
                   </p>

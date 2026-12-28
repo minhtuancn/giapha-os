@@ -1,3 +1,4 @@
+import { StoredIcon } from "@/components/icons";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getProfile } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
@@ -82,7 +83,7 @@ export default async function BranchDetailPage({
               borderColor: `${branch.color}30`
             }}
           >
-            {branch.icon || t("noIcon")}
+            {branch.icon ? <StoredIcon icon={branch.icon} /> : t("noIcon")}
           </span>
         }
         actions={
@@ -139,7 +140,7 @@ export default async function BranchDetailPage({
             />
             <DetailField
               label={t("icon")}
-              value={branch.icon}
+              value={branch.icon && <StoredIcon icon={branch.icon} className="size-5" />}
             />
           </div>
         </DetailSection>

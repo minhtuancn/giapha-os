@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import {Baby, CalendarDots, Heart, MagnifyingGlass, Skull, X} from "@phosphor-icons/react"
+import {Baby, CalendarDots, Heart, MagnifyingGlass, FlowerLotus, X} from "@phosphor-icons/react"
 import { getCanChiYear } from "@/utils/canChi";
 
 export interface TimelineEvent {
@@ -64,7 +64,7 @@ function EventIcon({ type }: { type: TimelineEvent["type"] }) {
     case "birth":
       return <Baby weight="duotone" className={cls} />;
     case "death":
-      return <Skull weight="duotone" className={cls} />;
+      return <FlowerLotus weight="duotone" className={cls} />;
     case "marriage":
       return <Heart weight="duotone" className={cls} />;
     default:

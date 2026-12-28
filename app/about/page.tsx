@@ -12,7 +12,7 @@ export default function AboutPage() {
     <div className="relative flex min-h-screen flex-col bg-[#fafaf9] selection:bg-amber-200 selection:text-amber-900">
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-size-[24px_24px]" />
       <Link href="/" className="btn absolute left-6 top-6 z-20">
-        <ArrowLeft weight="duotone" className="size-4" aria-hidden="true" />
+        <ArrowLeft weight="bold" className="size-4" aria-hidden="true" />
         {t("aboutBack")}
       </Link>
 

@@ -457,11 +457,11 @@ export default function LineageManager({
             >
               {showAll ? (
                 <>
-                  <CaretUp weight="duotone" className="size-4" /> {t("collapse")}
+                  <CaretUp weight="bold" className="size-4" /> {t("collapse")}
                 </>
               ) : (
                 <>
-                  <CaretDown weight="duotone" className="size-4" /> {t("showAll", { count: updates.length })}
+                  <CaretDown weight="bold" className="size-4" /> {t("showAll", { count: updates.length })}
                 </>
               )}
             </button>

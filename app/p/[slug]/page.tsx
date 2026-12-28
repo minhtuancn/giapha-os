@@ -1,3 +1,4 @@
+import { GenderSign } from "@/components/icons";
 import config from "@/app/config";
 import { maskName, shouldMask } from "@/utils/privacy";
 import { formatAgeCard } from "@/utils/ageHelpers";
@@ -34,9 +35,9 @@ interface PublicPerson {
 
 function GenderIcon({ gender, maleLabel, femaleLabel }: { gender: "male" | "female" | "other"; maleLabel: string; femaleLabel: string }) {
   if (gender === "male")
-    return <span className="text-sky-500" title={maleLabel}>♂</span>;
+    return <GenderSign gender="male" title={maleLabel} className="inline size-4 text-sky-500" />;
   if (gender === "female")
-    return <span className="text-rose-400" title={femaleLabel}>♀</span>;
+    return <GenderSign gender="female" title={femaleLabel} className="inline size-4 text-rose-400" />;
   return <User weight="duotone" className="size-3.5 text-stone-400" />;
 }
 

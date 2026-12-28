@@ -90,7 +90,7 @@ DIRECT_URL=postgresql://user:password@localhost:5432/giapha_os`}
         href="/"
         className="absolute top-6 left-6 z-20 flex items-center gap-2 text-stone-500 hover:text-stone-900 font-semibold text-sm transition-all duration-300 bg-white/60 dark:bg-stone-800/60 px-5 py-2.5 rounded-full shadow-sm border border-stone-200 dark:border-stone-700 hover:border-stone-300 hover:shadow-md dark:text-stone-400 dark:hover:text-stone-100 dark:hover:border-stone-600"
       >
-        <ArrowLeft weight="duotone" className="size-4" />
+        <ArrowLeft weight="bold" className="size-4" />
         {t("home")}
       </Link>
 

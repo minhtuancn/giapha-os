@@ -85,7 +85,7 @@ export default function DashboardOverflowMenu({ children }: DashboardOverflowMen
         aria-expanded={isOpen}
         data-testid="dashboard-header-overflow"
       >
-        {isOpen ? <X className="size-5" aria-hidden="true" /> : <List weight="duotone" className="size-5" aria-hidden="true" />}
+        {isOpen ? <X className="size-5" aria-hidden="true" /> : <List weight="bold" className="size-5" aria-hidden="true" />}
       </button>
 
       {isOpen ? (

@@ -462,7 +462,7 @@ export default function DashboardMemberList({
                     : "border-stone-200/80 bg-white/90 text-stone-600 hover:border-teal-400 hover:text-teal-600 dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-400 dark:hover:text-teal-400"
                 }`}
               >
-                {groupByFamily ? <List weight="duotone" className="size-4" /> : <UsersThree weight="duotone" className="size-4" />}
+                {groupByFamily ? <List weight="bold" className="size-4" /> : <UsersThree weight="duotone" className="size-4" />}
                 <span className="hidden sm:inline">{groupByFamily ? t("list") : t("byFamily")}</span>
               </button>
               {/* Vertical names toggle */}
@@ -660,7 +660,7 @@ export default function DashboardMemberList({
 
             {/* Sort */}
             <div className="relative">
-              <ArrowsDownUp weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <ArrowsDownUp weight="bold" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
               <select
                 className="appearance-none bg-white/90 text-stone-700 w-full sm:w-60 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                 value={sortOption}
@@ -730,7 +730,7 @@ export default function DashboardMemberList({
                       });
                     }}
                   >
-                    {isCollapsed ? <CaretRight weight="duotone" className="size-4 text-stone-400 shrink-0" /> : <CaretDown weight="duotone" className="size-4 text-teal-500 shrink-0" />}
+                    {isCollapsed ? <CaretRight weight="bold" className="size-4 text-stone-400 shrink-0" /> : <CaretDown weight="bold" className="size-4 text-teal-500 shrink-0" />}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
                       <span className="font-semibold text-stone-800 text-sm dark:text-stone-100">{head.full_name}</span>
                       {spouseNames && (

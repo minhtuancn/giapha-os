@@ -25,13 +25,19 @@ import type {
   GraveStatus,
   RemainsStatus,
 } from "@/types";
-import { Crosshair, CubeTransparent, MapPin, Pencil, Trash, Plus, Scan } from "@phosphor-icons/react"
+import { Crosshair, CubeTransparent, MapPin, Pencil, Trash, Plus, Scan, GlobeHemisphereEast } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
+import CoordinateInput from "@/components/CoordinateInput";
+import PlaceInput from "@/components/PlaceInput";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
 
 const BURIAL_OPTIONS: BurialType[] = ["burial", "cremation", "cremation_urn", "sea_burial", "other"];
+/** The messages of the status have their keys in camel case. */
+type Camel<T extends string> = T extends `${infer Head}_${infer Tail}` ? `${Head}${Capitalize<Camel<Tail>>}` : T;
+const camel = <T extends string>(value: T) => value.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()) as Camel<T>;
+
 const STATUS_OPTIONS: GraveStatus[] = ["unknown", "no_grave", "has_grave", "grave_moved", "cremated_urn"];
 const REMAINS_OPTIONS: RemainsStatus[] = ["unknown", "in_ground", "exhumed", "cremated_ashes", "urn_home"];
 
@@ -282,7 +288,7 @@ export default function GraveSection({
           <div>
             <label className={labelCls}>{t("graveStatus")}</label>
             <select value={form.grave_status} onChange={(e) => set("grave_status", e.target.value as GraveStatus)} className={inputCls}>
-              {STATUS_OPTIONS.map((option) => <option key={option} value={option}>{t(`status.${option}`)}</option>)}
+              {STATUS_OPTIONS.map((option) => <option key={option} value={option}>{t(`status.${camel(option)}`)}</option>)}
             </select>
           </div>
           <div>
@@ -304,7 +310,10 @@ export default function GraveSection({
           </div>
           <div>
             <label className={labelCls}>{t("cemeteryAddressLabel")}</label>
-            <input type="text" value={form.cemetery_address} onChange={(e) => set("cemetery_address", e.target.value)} placeholder={t("cemeteryAddressPlaceholder")} className={inputCls} />
+            <PlaceInput label={t("cemeteryAddressLabel")} value={form.cemetery_address} onChange={(address) => set("cemetery_address", address)} className={inputCls} />
+          </div>
+          <div className="sm:col-span-2">
+            <CoordinateInput onFound={({ lat, lng }) => setForm((prev) => ({ ...prev, gps_lat: String(lat), gps_lng: String(lng) }))} />
           </div>
           <div>
             <label className={labelCls}>{t("latitudeLabel")}</label>
@@ -398,8 +407,8 @@ export default function GraveSection({
             </span>
           )}
           {record!.public_memorial && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800">
-              🌐 {t("public")}
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800">
+              <GlobeHemisphereEast weight="duotone" className="size-3.5" /> {t("public")}
             </span>
           )}
         </div>

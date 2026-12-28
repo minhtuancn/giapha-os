@@ -1,234 +1,359 @@
 "use client";
 
-import { RoundedBox, useTexture } from "@react-three/drei";
-import { useEffect, useMemo } from "react";
-import { ExtrudeGeometry, LatheGeometry, RepeatWrapping, Shape, Vector2 } from "three";
-import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canvasText";
+import { RoundedBox } from "@react-three/drei";
+import { type ReactNode, useMemo } from "react";
+import { isForTwo, type Resident, type TombData, type TombStyle, tombWidth, withoutIncense } from "@/lib/graves/tomb";
+import { Balustrade, Block, Columns, CurvedRoof, markerGeometry, mosaic, RingWall, Screen, turtleShell } from "./Architecture";
 import Incense from "./Incense";
+import { Cross, Flowers, Headstone, Inscription, MoundBody, PALE_STONE, Pavilion, RoundBody, StoneBody, Stupa, UrnBody, useStone } from "./TombParts";
 
-export interface TombData {
-  id: string;
-  name: string;
-  /** Lines under the name: years, generation, anniversary. */
-  lines: string[];
-  kind: "stone" | "mound" | "urn";
-  /** Built for someone still alive: the letters are red by custom. */
-  prepared?: boolean;
-  /** The founders rest under a roof. */
-  pavilion?: boolean;
-  burning?: boolean;
+interface PartProps {
+  /** From left to right as a visitor sees them. */
+  residents: Resident[];
+  night: boolean;
 }
 
-const STONE = { width: 1.2, height: 1.55, depth: 0.16 };
+/** The blue-grey limestone of the north. */
+const LIMESTONE = "#a3b0b3";
+const LIMESTONE_DARK = "#4c5659";
+const LIME = "#e9e0cc";
+const GRANITE_RED = "#7d3a33";
+const GRANITE_BLACK = "#35322f";
 
-/** A slab with a gently pointed, curled top. */
-function headstoneGeometry() {
-  const half = STONE.width / 2;
-  const shoulder = STONE.height * 0.78;
-  const shape = new Shape();
-  shape.moveTo(-half, 0);
-  shape.lineTo(-half, shoulder);
-  shape.quadraticCurveTo(-half * 0.92, shoulder + 0.14, -half * 0.55, shoulder + 0.13);
-  shape.quadraticCurveTo(-half * 0.3, shoulder + 0.15, 0, STONE.height);
-  shape.quadraticCurveTo(half * 0.3, shoulder + 0.15, half * 0.55, shoulder + 0.13);
-  shape.quadraticCurveTo(half * 0.92, shoulder + 0.14, half, shoulder);
-  shape.lineTo(half, 0);
-  shape.closePath();
-  return new ExtrudeGeometry(shape, {
-    depth: STONE.depth,
-    bevelEnabled: true,
-    bevelSize: 0.02,
-    bevelThickness: 0.02,
-    bevelSegments: 2,
-    curveSegments: 16,
-  });
-}
-
-function urnGeometry() {
-  const profile: Array<[number, number]> = [
-    [0, 0], [0.2, 0], [0.22, 0.04], [0.16, 0.1], [0.34, 0.4], [0.36, 0.55], [0.24, 0.74], [0.17, 0.78], [0.2, 0.84], [0.2, 0.88], [0.05, 0.96], [0, 1.02],
-  ];
-  return new LatheGeometry(profile.map(([x, y]) => new Vector2(x, y)), 32);
-}
-
-// Shared by every tomb.
-const HEADSTONE = headstoneGeometry();
-const URN = urnGeometry();
-
-/** Text cut into the stone: a lotus, the name and what is known about the person. */
-function useInscription({ name, lines, prepared }: Pick<TombData, "name" | "lines" | "prepared">) {
-  const joined = lines.join("\n");
-  const texture = useMemo(
-    () =>
-      createCanvasTexture(512, 600, (context) => {
-        const serif = pageFont("--font-playfair", "Georgia, serif");
-        const ink = prepared ? "#b3261e" : "#ecd08a";
-        context.strokeStyle = ink;
-        context.fillStyle = ink;
-        context.textAlign = "center";
-        context.lineWidth = 4;
-        context.globalAlpha = 0.75;
-        for (const angle of [-0.9, -0.45, 0, 0.45, 0.9]) {
-          context.save();
-          context.translate(256, 118);
-          context.rotate(angle);
-          context.beginPath();
-          context.moveTo(0, 0);
-          context.quadraticCurveTo(-22, -34, 0, -66);
-          context.quadraticCurveTo(22, -34, 0, 0);
-          context.stroke();
-          context.restore();
-        }
-        context.strokeRect(26, 150, 460, 424);
-        context.globalAlpha = 1;
-
-        context.font = `700 72px ${serif}`;
-        const nameLines = wrapText(context, name, 420, 3);
-        let y = 245;
-        for (const line of nameLines) {
-          context.fillText(line, 256, y, 430);
-          y += 78;
-        }
-        context.font = `600 42px ${serif}`;
-        y = Math.max(y + 8, 410);
-        for (const line of joined.split("\n").filter(Boolean)) {
-          context.fillText(line, 256, y, 430);
-          y += 52;
-        }
-      }),
-    [name, joined, prepared],
-  );
-  useEffect(() => () => texture.dispose(), [texture]);
-  return texture;
-}
-
-export function useStone() {
-  const [granite, graniteNormal, marble, wood] = useTexture(
-    ["/textures/granite.webp", "/textures/granite-normal.webp", "/textures/marble.webp", "/textures/wood.webp"],
-    (textures) => {
-      for (const texture of Array.isArray(textures) ? textures : [textures]) {
-        texture.wrapS = texture.wrapT = RepeatWrapping;
-      }
-    },
-  );
-  return { granite, graniteNormal, marble, wood };
-}
-
-function Pavilion() {
-  const { wood } = useStone();
+/** A carved chest on a lotus foot. */
+function Chest({ x = 0, color, length = 1.95 }: { x?: number; color: string; length?: number }) {
   return (
-    <group position={[0, 0, -0.1]}>
-      {[-1.15, 1.15].flatMap((x) =>
-        [-1.55, 1.55].map((z) => (
-          <mesh key={`${x}${z}`} position={[x, 1.4, z]} castShadow>
-            <cylinderGeometry args={[0.09, 0.11, 2.6, 16]} />
-            <meshStandardMaterial color="#8f2f22" roughness={0.55} />
+    <group position={[x, 0.16, -0.2]} scale={[1, 0.7, 1]}>
+      <Block size={[1.4, 0.14, length + 0.2]} at={[0, 0.07, 0]} color={color} />
+      <Block size={[1.22, 0.1, length + 0.02]} at={[0, 0.19, 0]} color={color} />
+      {/* Lotus petals around the foot. */}
+      {[-1, 1].flatMap((side) =>
+        Array.from({ length: 8 }, (_, index) => (
+          <mesh key={`${side}${index}`} position={[side * 0.61, 0.27, ((index + 0.5) / 8 - 0.5) * length]} scale={[0.5, 0.8, 1]}>
+            <sphereGeometry args={[0.11, 10, 8]} />
+            <meshStandardMaterial color={color} roughness={0.65} />
           </mesh>
         )),
       )}
-      <mesh position={[0, 2.72, 0]} castShadow>
-        <boxGeometry args={[2.7, 0.12, 3.5]} />
-        <meshStandardMaterial map={wood} roughness={0.7} />
-      </mesh>
-      <group position={[0, 3.12, 0]} scale={[1, 1, 1.28]}>
-        <mesh rotation={[0, Math.PI / 4, 0]} castShadow>
-          <coneGeometry args={[2.2, 0.75, 4]} />
-          <meshStandardMaterial color="#9c4a31" roughness={0.85} flatShading />
+      {Array.from({ length: 5 }, (_, index) => (
+        <mesh key={index} position={[((index + 0.5) / 5 - 0.5) * 1.15, 0.27, length / 2]} scale={[1, 0.8, 0.5]}>
+          <sphereGeometry args={[0.11, 10, 8]} />
+          <meshStandardMaterial color={color} roughness={0.65} />
         </mesh>
-      </group>
-      <mesh position={[0, 3.56, 0]} castShadow>
-        <sphereGeometry args={[0.12, 16, 16]} />
-        <meshStandardMaterial color="#d9a441" metalness={0.6} roughness={0.35} />
-      </mesh>
+      ))}
+      <Block size={[1.08, 0.34, length - 0.08]} at={[0, 0.47, 0]} color={color} />
+      <Block size={[1.24, 0.09, length + 0.06]} at={[0, 0.68, 0]} color={color} />
+      <Block size={[0.94, 0.08, length - 0.25]} at={[0, 0.76, 0]} color={color} />
     </group>
   );
 }
 
-function Flowers({ x }: { x: number }) {
+function NorthRoofed({ residents, night }: PartProps) {
+  const forTwo = residents.length > 1;
+  const span = forTwo ? 4.1 : 1.85;
   return (
-    <group position={[x, 0.16, 1.12]}>
-      <mesh position={[0, 0.13, 0]} castShadow>
-        <cylinderGeometry args={[0.07, 0.05, 0.26, 16]} />
-        <meshStandardMaterial color="#f4f1ea" roughness={0.3} />
-      </mesh>
-      {[0, 1, 2, 3, 4].map((index) => (
-        <mesh key={index} position={[Math.cos(index * 1.26) * 0.08, 0.36 + (index % 2) * 0.07, Math.sin(index * 1.26) * 0.08]}>
-          <sphereGeometry args={[0.055, 10, 10]} />
-          <meshStandardMaterial color={index % 2 ? "#f2c14e" : "#f7f3e8"} roughness={0.8} />
-        </mesh>
+    <>
+      {forTwo ? [-1.05, 1.05].map((x) => <Chest key={x} x={x} color={LIMESTONE} />) : <Chest color={LIMESTONE} />}
+      <Headstone residents={residents} night={night} dark={LIMESTONE_DARK} topped={false} />
+      <group position={[0, 0, -0.35]}>
+        <Columns width={span} depth={2.35} from={0.16} to={2.5} color={LIMESTONE} />
+        <CurvedRoof width={span + 0.75} depth={3} y={2.52} rise={0.42} lift={0.24} color={LIMESTONE} />
+        <Block size={[span * 0.62, 0.34, 1.3]} at={[0, 2.95, 0]} color={LIMESTONE} />
+        <CurvedRoof width={span * 0.62 + 0.6} depth={1.9} y={3.12} rise={0.42} lift={0.2} color={LIMESTONE} />
+      </group>
+    </>
+  );
+}
+
+function NorthBalustrade({ residents, night }: PartProps) {
+  return (
+    <>
+      <Balustrade width={2.7} depth={3.1} color={LIMESTONE} />
+      <Chest color={LIMESTONE} length={1.7} />
+      <Screen width={2.25} height={2.45} z={-1.42} color={LIMESTONE} />
+      <Headstone residents={residents} night={night} dark={LIMESTONE_DARK} z={-1.22} />
+    </>
+  );
+}
+
+/** A round grave inside its wall, the screen behind it. */
+function CentralRing({ residents, night }: PartProps) {
+  const trim = mosaic();
+  const forTwo = residents.length > 1;
+  const stretch = forTwo ? 1.68 : 1;
+  return (
+    <>
+      <RingWall radius={1.42} height={0.62} stretch={stretch} opening={forTwo ? 1.3 : 1.1} color={LIME} trim={trim} />
+      {(forTwo ? [-1.02, 1.02] : [0]).map((x) => (
+        <group key={x} position={[x, 0.16, 0.02]}>
+          <mesh position={[0, 0.13, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.8, 0.86, 0.26, 40]} />
+            <meshStandardMaterial map={trim} roughness={0.45} />
+          </mesh>
+          <mesh position={[0, 0.25, 0]} scale={[0.74, 0.34, 0.74]} castShadow receiveShadow>
+            <sphereGeometry args={[1, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color={LIME} roughness={0.9} />
+          </mesh>
+        </group>
+      ))}
+      <Screen width={forTwo ? 3.2 : 2.1} height={2.05} z={-1.5} color={LIME} map={trim} />
+      <Headstone residents={residents} night={night} z={-1.16} />
+    </>
+  );
+}
+
+/** A small shrine set with porcelain, as families build them near Huế. */
+function CentralMosaic({ residents, night }: PartProps) {
+  const pattern = mosaic();
+  return (
+    <>
+      <Block size={[2.5, 0.16, 2.9]} at={[0, 0.24, -0.1]} color={LIME} map={null} />
+      <group position={[0, 0.12, 0]}>
+        <StoneBody />
+        <Headstone residents={residents} night={night} topped={false} />
+      </group>
+      <group position={[0, 0, -0.25]}>
+        <Columns width={2.05} depth={2.4} from={0.32} to={2.62} thickness={0.2} color="#ffffff" map={pattern} />
+        <Block size={[2.4, 0.2, 2.75]} at={[0, 2.68, 0]} color="#ffffff" map={pattern} />
+        <CurvedRoof width={2.8} depth={3.1} y={2.8} rise={0.4} lift={0.34} color="#d59a2f" ridge="#2f7f86" tiled />
+        <Block size={[1.3, 0.34, 1.35]} at={[0, 3.2, 0]} color="#ffffff" map={pattern} />
+        <CurvedRoof width={1.75} depth={1.9} y={3.38} rise={0.42} lift={0.28} color="#d59a2f" ridge="#2f7f86" tiled />
+      </group>
+    </>
+  );
+}
+
+/** Polished granite in steps; `x` is where it lies. */
+function GraniteBody({ x = 0 }: { x?: number }) {
+  return (
+    <group position={[x, 0.16, -0.2]}>
+      {[
+        [1.7, 0.16, 2.35, GRANITE_BLACK],
+        [1.45, 0.16, 2.1, GRANITE_RED],
+        [1.2, 0.3, 1.85, GRANITE_BLACK],
+        [1.3, 0.07, 1.95, GRANITE_RED],
+      ].map(([width, height, depth, color], index, steps) => (
+        <Block
+          key={index}
+          size={[width as number, height as number, depth as number]}
+          at={[0, steps.slice(0, index).reduce((sum, step) => sum + (step[1] as number), 0) + (height as number) / 2, 0]}
+          color={color as string}
+          roughness={0.22}
+        />
       ))}
     </group>
   );
 }
 
-/** One grave, facing +z, about 2.4 wide and 3.4 long. */
+function SouthCanopy({ residents, night }: PartProps) {
+  const forTwo = residents.length > 1;
+  const span = forTwo ? 4.3 : 2.1;
+  return (
+    <>
+      {forTwo ? [-1.05, 1.05].map((x) => <GraniteBody key={x} x={x} />) : <GraniteBody />}
+      <Headstone residents={residents} night={night} topped={false} />
+      <group position={[0, 0, -0.2]}>
+        {[-span / 2, span / 2].flatMap((x) =>
+          [-1.25, 1.25].map((z) => (
+            <mesh key={`${x}${z}`} position={[x, 1.35, z]} castShadow>
+              <cylinderGeometry args={[0.1, 0.12, 2.4, 20]} />
+              <meshStandardMaterial color="#f3efe6" roughness={0.35} />
+            </mesh>
+          )),
+        )}
+        <Block size={[span + 0.45, 0.16, 3]} at={[0, 2.6, 0]} color="#f3efe6" map={null} />
+        {forTwo ? (
+          <CurvedRoof width={span + 0.6} depth={3.2} y={2.7} rise={0.72} lift={0.06} color="#b4472f" ridge="#8f3524" tiled />
+        ) : (
+          <>
+            <Block size={[span + 0.2, 0.12, 2.7]} at={[0, 2.74, 0]} color={GRANITE_RED} roughness={0.25} />
+            <CurvedRoof width={1.7} depth={1.9} y={2.82} rise={0.38} lift={0.05} color="#2f6c8c" ridge="#f3efe6" tiled />
+          </>
+        )}
+      </group>
+    </>
+  );
+}
+
+/** The old lime tombs of the south: a turtle's back behind a low wall. */
+function SouthTurtle({ residents, night }: PartProps) {
+  const shell = turtleShell();
+  const lime = "#cdbb9c";
+  return (
+    <>
+      {[-1.2, 1.2].map((x) => (
+        <Block key={x} size={[0.18, 0.5, 2.9]} at={[x, 0.41, -0.1]} color={lime} map={null} roughness={0.95} />
+      ))}
+      <Block size={[2.4, 1.05, 0.2]} at={[0, 0.68, -1.5]} color={lime} map={null} roughness={0.95} />
+      {[-1.2, 1.2].flatMap((x) =>
+        [-1.5, 1.35].map((z) => (
+          <group key={`${x}${z}`} position={[x, 0.16, z]}>
+            <Block size={[0.28, z < 0 ? 1.3 : 0.8, 0.28]} at={[0, z < 0 ? 0.65 : 0.4, 0]} color={lime} map={null} roughness={0.95} />
+            <mesh position={[0, (z < 0 ? 1.3 : 0.8) + 0.13, 0]} scale={[1, 1.4, 1]} castShadow>
+              <sphereGeometry args={[0.12, 14, 10]} />
+              <meshStandardMaterial color={lime} roughness={0.9} />
+            </mesh>
+          </group>
+        )),
+      )}
+      <mesh position={[0, 0.16, -0.15]} scale={[0.88, 0.72, 1.15]} castShadow receiveShadow>
+        <sphereGeometry args={[1, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial map={shell} roughness={0.9} />
+      </mesh>
+      <Headstone residents={residents} night={night} z={-1.4} />
+    </>
+  );
+}
+
+/** White marble at the foot of a tall cross. */
+function CrossTomb({ residents, night }: PartProps) {
+  const { marble } = useStone();
+  return (
+    <>
+      <RoundedBox args={[1.5, 0.36, 2.1]} radius={0.04} position={[0, 0.34, -0.2]} castShadow receiveShadow>
+        <meshStandardMaterial map={marble} roughness={0.35} />
+      </RoundedBox>
+      <RoundedBox args={[1.2, 0.16, 1.8]} radius={0.05} position={[0, 0.58, -0.2]} castShadow>
+        <meshStandardMaterial color="#f3f0ea" roughness={0.25} />
+      </RoundedBox>
+      <group position={[0, 0.67, 0.05]} rotation={[-Math.PI / 2, 0, 0]}>
+        <Cross height={1} color="#c9a34a" />
+      </group>
+      <Headstone residents={residents} night={night} dark="#5b5553" z={-1.36} topped={false} />
+      <group position={[0, 0.16, -1.5]}>
+        <Cross height={2.85} color="#f1ede4" />
+      </group>
+    </>
+  );
+}
+
+/** A low mound between two upright markers, as Muslims are buried. */
+function NisanTomb({ residents: [resident], night }: PartProps) {
+  const [head, foot] = useMemo(() => [markerGeometry(1.05, 1.5), markerGeometry(0.5, 0.75)], []);
+  const color = resident.prepared ? PALE_STONE : "#46605a";
+  return (
+    <>
+      <Block size={[1.3, 0.2, 2.5]} at={[0, 0.26, -0.15]} color="#d9d3c6" />
+      <mesh position={[0, 0.34, -0.15]} scale={[0.52, 0.26, 1.1]} castShadow receiveShadow>
+        <sphereGeometry args={[1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#6f8a45" roughness={1} />
+      </mesh>
+      <mesh geometry={head} position={[0, 0.16, -1.45]} castShadow receiveShadow>
+        <meshStandardMaterial color={color} roughness={0.5} />
+      </mesh>
+      <Inscription resident={resident} dark={!resident.prepared} night={night} position={[0, 0.85, -1.31]} scale={0.8} />
+      <mesh geometry={foot} position={[0, 0.16, 0.98]} castShadow>
+        <meshStandardMaterial color={color} roughness={0.5} />
+      </mesh>
+    </>
+  );
+}
+
+/** Low and plain, the same for everyone, as the graves of martyrs have to be. */
+function MartyrTomb({ residents: [resident], night }: PartProps) {
+  return (
+    <>
+      <Block size={[1.4, 0.26, 2.2]} at={[0, 0.29, -0.2]} color="#d9d6cf" />
+      <Block size={[1.16, 0.08, 1.95]} at={[0, 0.46, -0.2]} color="#8f2b23" map={null} roughness={0.4} />
+      <Headstone residents={[{ ...resident, martyr: true }]} night={night} topped={false} />
+    </>
+  );
+}
+
+const plain =
+  (Body: () => ReactNode) =>
+  function PlainTomb(props: PartProps) {
+    return (
+      <>
+        <Body />
+        <Headstone {...props} />
+      </>
+    );
+  };
+
+function Couple({ residents, night, shared = false }: PartProps & { shared?: boolean }) {
+  return (
+    <>
+      {residents.map((resident, index) => (
+        <group key={index} position={[index === 0 ? -1.05 : 1.05, 0, 0]}>
+          <StoneBody />
+          {!shared && <Headstone residents={[resident]} night={night} />}
+        </group>
+      ))}
+      {shared && <Headstone residents={residents} night={night} />}
+    </>
+  );
+}
+
+const DESIGNS: Record<TombStyle, (props: PartProps) => ReactNode> = {
+  slab: plain(StoneBody),
+  round: plain(RoundBody),
+  pavilion: (props) => (
+    <>
+      <StoneBody />
+      <Headstone {...props} topped={false} />
+      <Pavilion />
+    </>
+  ),
+  mound: plain(MoundBody),
+  stupa: ({ residents: [resident], night }) => <Stupa resident={resident} night={night} />,
+  urn: plain(UrnBody),
+  cross: CrossTomb,
+  nisan: NisanTomb,
+  martyr: MartyrTomb,
+  double: Couple,
+  double_shared: (props) => <Couple {...props} shared />,
+  north_roofed: NorthRoofed,
+  north_balustrade: NorthBalustrade,
+  north_double: NorthRoofed,
+  central_ring: CentralRing,
+  central_mosaic: CentralMosaic,
+  central_double: CentralRing,
+  south_canopy: SouthCanopy,
+  south_turtle: SouthTurtle,
+  south_double: SouthCanopy,
+};
+
+/** Shiny floors in the south, pale ones elsewhere. */
+const FLOOR: Partial<Record<TombStyle, string>> = {
+  north_roofed: "#b9c1c2",
+  north_balustrade: "#b9c1c2",
+  north_double: "#b9c1c2",
+  south_canopy: "#d8c6bd",
+  south_double: "#d8c6bd",
+};
+
+const NOBODY: Resident = { name: "", lines: [] };
+
+/** One tomb, facing +z, 3.4 long and as wide as `tombWidth` says. */
 export default function Tomb({ tomb, night, highlighted = false }: { tomb: TombData; night: boolean; highlighted?: boolean }) {
-  const { granite, graniteNormal, marble } = useStone();
-  const inscription = useInscription(tomb);
-  const stoneColor = tomb.prepared ? "#e4dccd" : "#3d3a39";
+  const { marble } = useStone();
+  const { style } = tomb;
+  const width = tombWidth(style);
+  const partner = tomb.partner ?? NOBODY;
+  const residents = !isForTwo(style) ? [tomb] : tomb.partnerOnLeft ? [partner, tomb] : [tomb, partner];
+  const Design = DESIGNS[style];
 
   return (
     <group>
-      <RoundedBox args={[2.3, 0.16, 3.3]} radius={0.04} position={[0, 0.08, 0]} receiveShadow castShadow>
+      <RoundedBox args={[width, 0.16, 3.4]} radius={0.04} position={[0, 0.08, 0]} receiveShadow castShadow>
         <meshStandardMaterial
           map={marble}
+          color={FLOOR[style] ?? "#ffffff"}
           roughness={0.75}
           emissive={highlighted ? "#0d9488" : "#000000"}
           emissiveIntensity={highlighted ? 0.45 : 0}
         />
       </RoundedBox>
-
-      {tomb.kind === "stone" && (
-        <>
-          <RoundedBox args={[1.55, 0.3, 2.15]} radius={0.04} position={[0, 0.31, -0.25]} castShadow receiveShadow>
-            <meshStandardMaterial map={granite} normalMap={graniteNormal} color="#ffffff" roughness={0.45} />
-          </RoundedBox>
-          <RoundedBox args={[1.25, 0.24, 1.85]} radius={0.08} position={[0, 0.56, -0.25]} castShadow>
-            <meshStandardMaterial map={granite} color="#c9c4bd" roughness={0.3} />
-          </RoundedBox>
-        </>
+      <Design residents={residents} night={night} />
+      {(tomb.burning || !withoutIncense(tomb.faith)) && (
+        <group position={[0, 0.16, 1.22]}>
+          <Incense burning={Boolean(tomb.burning)} night={night} />
+        </group>
       )}
-      {tomb.kind === "mound" && (
-        <mesh position={[0, 0.12, -0.2]} scale={[0.75, 0.55, 1.15]} castShadow receiveShadow>
-          <sphereGeometry args={[1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#6f8a45" roughness={1} />
-        </mesh>
-      )}
-      {tomb.kind === "urn" && (
-        <>
-          <RoundedBox args={[0.95, 0.55, 0.95]} radius={0.04} position={[0, 0.43, 0]} castShadow receiveShadow>
-            <meshStandardMaterial map={granite} roughness={0.45} />
-          </RoundedBox>
-          <mesh geometry={URN} position={[0, 0.7, 0]} castShadow>
-            <meshStandardMaterial color="#2f6f73" roughness={0.18} metalness={0.15} />
-          </mesh>
-        </>
-      )}
-
-      <group position={[0, 0.16, -1.42]}>
-        <mesh geometry={HEADSTONE} castShadow receiveShadow>
-          <meshStandardMaterial color={stoneColor} roughnessMap={granite} roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0.68, STONE.depth + 0.024]}>
-          <planeGeometry args={[1.08, 1.266]} />
-          <meshStandardMaterial
-            map={inscription}
-            transparent
-            roughness={0.35}
-            metalness={0.25}
-            emissive="#ffffff"
-            emissiveMap={inscription}
-            emissiveIntensity={night ? 0.55 : 0.3}
-          />
-        </mesh>
-      </group>
-
-      <group position={[0, 0.16, 1.15]}>
-        <Incense burning={Boolean(tomb.burning)} night={night} />
-      </group>
-      <Flowers x={-0.6} />
-      <Flowers x={0.6} />
-      {tomb.pavilion && <Pavilion />}
+      <Flowers x={-width / 2 + 0.55} />
+      <Flowers x={width / 2 - 0.55} />
+      {tomb.roof && style === "slab" && <Pavilion />}
     </group>
   );
 }

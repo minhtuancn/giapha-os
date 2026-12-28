@@ -24,7 +24,7 @@ export const BACKUP_TABLES: BackupTable[] = [
   { key: "persons", table: "persons", id: ["id"], refs: { branch_id: "branches" }, file: "avatar_url" },
   {
     key: "graves", table: "grave_records", id: ["id"],
-    refs: { person_id: "persons", caretaker_person_id: "persons", branch_head_person_id: "persons", cemetery_id: "cemeteries" },
+    refs: { person_id: "persons", caretaker_person_id: "persons", branch_head_person_id: "persons", partner_person_id: "persons", cemetery_id: "cemeteries" },
     required: ["person_id"], file: "panorama_url",
   },
   { key: "grave_events", table: "grave_events", id: ["id"], refs: { grave_id: "graves" }, required: ["grave_id"] },

@@ -1,5 +1,6 @@
 "use client";
 
+import { Baby, Tree } from "@phosphor-icons/react/ssr";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -101,7 +102,7 @@ export default function LineagePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
           <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl p-5 border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
             <div className="flex items-start gap-3">
-              <span className="text-2xl">🌳</span>
+              <Tree weight="duotone" className="size-7 shrink-0 text-teal-600 dark:text-teal-400" />
               <div>
                 <h3 className="font-bold text-stone-800 text-sm mb-1 dark:text-stone-100">
                   {t("generation.title")}
@@ -114,7 +115,7 @@ export default function LineagePage() {
           </div>
           <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl p-5 border border-stone-200/60 dark:border-stone-700/60 shadow-sm">
             <div className="flex items-start gap-3">
-              <span className="text-2xl">👶</span>
+              <Baby weight="duotone" className="size-7 shrink-0 text-amber-600 dark:text-amber-400" />
               <div>
                 <h3 className="font-bold text-stone-800 text-sm mb-1 dark:text-stone-100">
                   {t("birthOrder.title")}

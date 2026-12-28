@@ -73,7 +73,7 @@ export default async function PublicTreePage({ params, searchParams }: PageProps
               href={`/public/${token}`}
               className="flex items-center gap-1.5 text-stone-500 hover:text-stone-700 transition-colors dark:text-stone-400 dark:hover:text-stone-200"
             >
-              <ArrowLeft weight="duotone" className="size-4" />
+              <ArrowLeft weight="bold" className="size-4" />
               {t("list")}
             </Link>
           </div>

@@ -1,3 +1,4 @@
+import { XCircle } from "@phosphor-icons/react/ssr";
 import { getDb } from "@/lib/db";
 import LoginForm from "@/components/LoginForm";
 import { getUser } from "@/utils/auth/queries";
@@ -27,7 +28,7 @@ export default async function JoinPage({ params }: Props) {
     return (
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex items-center justify-center p-4">
         <div className="max-w-sm w-full text-center bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-8">
-          <div className="text-4xl mb-4">❌</div>
+          <XCircle weight="duotone" className="mx-auto mb-4 size-12 text-rose-600 dark:text-rose-400" />
           <h1 className="text-xl font-bold text-stone-800 mb-2 dark:text-stone-100">{t("invalidTitle")}</h1>
           <p className="text-stone-500 dark:text-stone-400 text-sm mb-6">
             {t("invalidDescription")}

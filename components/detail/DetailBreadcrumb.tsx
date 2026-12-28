@@ -29,7 +29,7 @@ export const DetailBreadcrumb: React.FC<DetailBreadcrumbProps> = ({ items }) => 
         {items.map((item, index) => (
           <li key={index}>
             <div className="flex items-center">
-              <CaretRight weight="duotone" className="w-4 h-4 text-stone-400 mx-1" />
+              <CaretRight weight="bold" className="w-4 h-4 text-stone-400 mx-1" />
               {item.href ? (
                 <Link
                   href={item.href}

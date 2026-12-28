@@ -5,7 +5,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
-import { UsersThree, Plus, Trash, ChatCircleDots, QrCode } from "@phosphor-icons/react";
+import { UsersThree, Plus, Trash, ChatCircleDots, QrCode, Crown, ShieldCheck, User, X } from "@phosphor-icons/react";
 import PostCard from "@/components/social/PostCard";
 
 interface FamilyOption { id: string; name: string; slug: string }
@@ -205,7 +205,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
           onClick={() => setShowCreate((v) => !v)}
           className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
         >
-          <Plus weight="duotone" className="size-4" /> {t("createGroup")}
+          <Plus weight="bold" className="size-4" /> {t("createGroup")}
         </button>
       </div>
 
@@ -312,12 +312,12 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {members.map((m) => (
                       <span key={m.id} className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 dark:bg-stone-700/50 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-stone-300">
-                        {m.role === "owner" ? "👑" : m.role === "admin" ? "🛡️" : "👤"} {m.display_name ?? m.user?.id ?? m.id.slice(0, 8)}
+                        {m.role === "owner" ? <Crown weight="duotone" className="size-3.5 text-amber-600" /> : m.role === "admin" ? <ShieldCheck weight="duotone" className="size-3.5 text-teal-600" /> : <User weight="duotone" className="size-3.5" />} {m.display_name ?? m.user?.id ?? m.id.slice(0, 8)}
                         {(myMembership === "owner" || myMembership === "admin") && m.role !== "owner" ? (
                           <select value={m.role} onChange={async (e) => { const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members`, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: m.user_id, role: e.target.value }) }); if (res.ok) void loadMembers(selectedGroup.id); }} className="bg-transparent text-[10px] text-teal-700 dark:text-teal-300 focus:outline-none" aria-label={t("changeRole")}><option value="member">{t("roleMember")}</option><option value="admin">{t("roleAdmin")}</option></select>
                         ) : null}
                         {myMembership === "owner" && m.role !== "owner" ? (
-                          <button type="button" onClick={async () => { await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members?user_id=${encodeURIComponent(m.user_id ?? "")}`, { method: "DELETE", credentials: "include" }); void loadMembers(selectedGroup.id); }} className="text-stone-400 hover:text-rose-600 dark:hover:text-rose-400" aria-label={t("removeMember")}>✕</button>
+                          <button type="button" onClick={async () => { await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members?user_id=${encodeURIComponent(m.user_id ?? "")}`, { method: "DELETE", credentials: "include" }); void loadMembers(selectedGroup.id); }} className="text-stone-400 hover:text-rose-600 dark:hover:text-rose-400" aria-label={t("removeMember")}><X weight="bold" className="size-3" /></button>
                         ) : null}
                       </span>
                     ))}

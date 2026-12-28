@@ -1,5 +1,6 @@
 "use client";
 
+import { FAMILY_EVENT_ICONS } from "@/components/icons";
 import type { Branch, FamilyEvent, FamilyEventType } from "@/types";
 import {
   createFamilyEvent,
@@ -18,19 +19,11 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import PlaceInput from "@/components/PlaceInput";
 
 /** Imported data may carry event types this page does not know. */
 const knownType = (type: string): FamilyEventType =>
-  type in EVENT_TYPE_ICONS ? (type as FamilyEventType) : "other";
-
-const EVENT_TYPE_ICONS: Record<FamilyEventType, string> = {
-  gio_ho: "🕯️",
-  wedding: "💍",
-  funeral: "🪷",
-  reunion: "🤝",
-  ceremony: "🎋",
-  other: "📅",
-};
+  type in FAMILY_EVENT_ICONS ? (type as FamilyEventType) : "other";
 
 const EVENT_TYPE_COLORS: Record<FamilyEventType, string> = {
   gio_ho: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800",
@@ -202,8 +195,8 @@ export default function FamilyEventsClient({
                 onChange={(e) => setForm((f) => ({ ...f, event_type: e.target.value as FamilyEventType }))}
                 className={inputCls}
               >
-                {(Object.keys(EVENT_TYPE_ICONS) as FamilyEventType[]).map((type) => (
-                  <option key={type} value={type}>{EVENT_TYPE_ICONS[type]} {t(`types.${type}`)}</option>
+                {(Object.keys(FAMILY_EVENT_ICONS) as FamilyEventType[]).map((type) => (
+                  <option key={type} value={type}>{t(`types.${type}`)}</option>
                 ))}
               </select>
             </div>
@@ -223,10 +216,10 @@ export default function FamilyEventsClient({
               <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("location")}
               </label>
-              <input
-                type="text"
+              <PlaceInput
+                label={t("location")}
                 value={form.location}
-                onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                onChange={(location) => setForm((f) => ({ ...f, location }))}
                 className={inputCls}
                 placeholder={t("locationPlaceholder")}
               />
@@ -310,6 +303,7 @@ export default function FamilyEventsClient({
         <div className="space-y-3">
           {events.map((evt) => {
             const colorCls = EVENT_TYPE_COLORS[evt.event_type] ?? EVENT_TYPE_COLORS.other;
+            const TypeIcon = FAMILY_EVENT_ICONS[knownType(evt.event_type)];
             const isExpanded = expandedId === evt.id;
             return (
               <div
@@ -320,8 +314,8 @@ export default function FamilyEventsClient({
                   className="flex items-start gap-4 p-4 cursor-pointer hover:bg-stone-50/40 dark:hover:bg-stone-700/40 transition-colors"
                   onClick={() => setExpandedId(isExpanded ? null : evt.id)}
                 >
-                  <div className={`shrink-0 px-2.5 py-1 rounded-lg border text-xs font-semibold ${colorCls}`}>
-                    {EVENT_TYPE_ICONS[knownType(evt.event_type)]} {t(`types.${knownType(evt.event_type)}`)}
+                  <div className={`inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${colorCls}`}>
+                    <TypeIcon weight="duotone" className="size-4" /> {t(`types.${knownType(evt.event_type)}`)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-stone-800 truncate dark:text-stone-100">{evt.title}</p>
@@ -359,9 +353,9 @@ export default function FamilyEventsClient({
                       </>
                     )}
                     {isExpanded ? (
-                      <CaretUp weight="duotone" className="size-4 text-stone-400" />
+                      <CaretUp weight="bold" className="size-4 text-stone-400" />
                     ) : (
-                      <CaretDown weight="duotone" className="size-4 text-stone-400" />
+                      <CaretDown weight="bold" className="size-4 text-stone-400" />
                     )}
                   </div>
                 </div>

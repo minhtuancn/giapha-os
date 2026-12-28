@@ -1,7 +1,8 @@
 "use client";
 
+import { StoredIcon } from "@/components/icons";
 import { Branch, Person } from "@/types";
-import { Minus, Plus } from "@phosphor-icons/react";
+import { Minus, Plus, Heart } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { years } from "@/lib/tree/layout";
@@ -63,7 +64,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
             ${showAvatar ? "shadow-sm bg-white dark:bg-stone-800" : ""}
           `}
         >
-          <span className="leading-none">💍</span>
+          <Heart weight="duotone" className="size-3.5 text-rose-500 sm:size-4" />
         </div>
       )}
 
@@ -80,7 +81,7 @@ const FamilyNodeCardInner = memo(function FamilyNodeCardInner({
           title={branch.name}
         >
           {branch.icon ? (
-            <span className="leading-none">{branch.icon}</span>
+            <span style={{ color: branch.color ?? undefined }}><StoredIcon icon={branch.icon} className="size-3.5" /></span>
           ) : (
             <span
               className="leading-none size-2.5 rounded-full"

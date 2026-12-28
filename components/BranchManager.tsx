@@ -1,8 +1,9 @@
 "use client";
 
+import { StoredIcon } from "@/components/icons";
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
-import {GitBranch, CircleNotch, Plus, Trash, UsersThree, ShareNetwork} from "@phosphor-icons/react"
+import { GitBranch, CircleNotch, Plus, Trash, UsersThree, ShareNetwork, X } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import QRCodeSection from "./QRCodeSection";
@@ -165,7 +166,7 @@ export default function BranchManager({
               }}
             >
               {branch.icon ? (
-                <span className="text-lg leading-none">{branch.icon}</span>
+                <span style={{ color: branch.color ?? undefined }}><StoredIcon icon={branch.icon} className="size-5" /></span>
               ) : (
                 <GitBranch weight="duotone" className="size-5" style={{ color: branch.color ?? undefined }} />
               )}
@@ -291,7 +292,7 @@ export default function BranchManager({
                   }`}
                   title={t("branches.noColor")}
                 >
-                  ✕
+                  <X weight="bold" className="size-3" />
                 </button>
               </div>
             </div>
@@ -311,7 +312,7 @@ export default function BranchManager({
                         : "border-transparent hover:border-stone-300 dark:hover:border-stone-600"
                     }`}
                   >
-                    {ic}
+                    <StoredIcon icon={ic} className="size-5 text-teal-700 dark:text-teal-300" />
                   </button>
                 ))}
               </div>
@@ -367,7 +368,7 @@ export default function BranchManager({
                   {t("branches.shareBranch")}
                 </h3>
                 <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
-                  {shareBranch.icon} {shareBranch.name}
+                  {shareBranch.name}
                   {shareBranch.description ? ` — ${shareBranch.description}` : ""}
                 </p>
               </div>

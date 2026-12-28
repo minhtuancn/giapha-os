@@ -18,6 +18,8 @@ jest.mock("react-leaflet", () => {
     MapContainer: Pass,
     Marker: Pass,
     Popup: Pass,
+    Polygon: Pass,
+    CircleMarker: Pass,
     TileLayer: () => null,
     LayersControl: Object.assign(Pass, { BaseLayer: Pass }),
     useMap: () => ({ flyTo: jest.fn(), fitBounds: jest.fn(), getZoom: () => 13 }),
@@ -47,6 +49,17 @@ const grave: LocatedGrave = {
   anniversary: null,
   tributes: 0,
   incenseBurning: false,
+  style: "slab" as const,
+  styleChosen: false,
+  stoneName: "",
+  faith: null,
+  faithChosen: false,
+  portrait: null,
+  cemeteryId: null,
+  plot: null,
+  partner: null,
+  order: 0,
+  line: -1,
 };
 
 const labels = {

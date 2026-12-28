@@ -63,7 +63,14 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     labelKey: "nav.genealogy",
     items: [
-      { labelKey: "nav.tree", icon: TreeStructure, tabs: [{ labelKey: "nav.tree", href: "/dashboard/tree" }] },
+      {
+        labelKey: "nav.tree",
+        icon: TreeStructure,
+        tabs: [
+          { labelKey: "nav.tree", href: "/dashboard/tree" },
+          { labelKey: "nav.publish", href: "/dashboard/publish", only: "editor" },
+        ],
+      },
       {
         labelKey: "nav.members",
         icon: Users,
@@ -103,6 +110,7 @@ export const NAV_SECTIONS: NavSection[] = [
         tabs: [
           { labelKey: "nav.gravesOverview", href: "/dashboard/graves" },
           { labelKey: "nav.graves3d", href: "/dashboard/graves/3d" },
+          { labelKey: "nav.cemeteries", href: "/dashboard/cemeteries" },
           { labelKey: "nav.cemeteryMap", href: "/dashboard/cemetery-map" },
         ],
       },

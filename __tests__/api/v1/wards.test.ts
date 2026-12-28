@@ -1,35 +1,24 @@
-import { makeRequest } from "../../utils";
+jest.mock("server-only", () => ({}));
+
+import { GET as places } from "@/app/api/v1/places/route";
 import { GET } from "@/app/api/v1/wards/route";
+import { makeRequest } from "../../utils";
 
-jest.mock("next/cache", () => ({
-  unstable_cache: (fn: any) => fn,
-}));
+const get = (route: typeof GET, path: string) => route(makeRequest("GET", `http://localhost:3000/api/v1${path}`) as any);
 
-jest.mock("@/lib/db", () => ({
-  getDb: jest.fn(() => ({
-    from: jest.fn(() => ({
-      select: jest.fn().mockReturnThis(),
-      eq: jest.fn().mockReturnThis(),
-      order: jest.fn().mockReturnThis(),
-      execute: jest.fn().mockResolvedValue({
-        data: [{ id: 10001, name: "Phường Dịch Vọng", province_id: 1, type: "phuong" }],
-      }),
-    })),
-  })),
-}));
+it("asks for a province", async () => {
+  expect((await get(GET, "/wards")).status).toBe(400);
+});
 
-describe("GET /api/v1/wards", () => {
-  it("returns 400 when province_id is missing", async () => {
-    const req = makeRequest("GET", "http://localhost:3000/api/v1/wards");
-    const res = await GET(req as any);
-    expect(res.status).toBe(400);
-  });
+it("lists the communes of a province", async () => {
+  const response = await get(GET, "/wards?province_id=1");
+  expect(response.status).toBe(200);
+  const wards = await response.json();
+  expect(wards).toHaveLength(126);
+  expect(wards).toContainEqual({ id: 4, name: "Phường Ba Đình", code: "00004", province_id: 1, type: "phuong" });
+});
 
-  it("returns 200 with wards when province_id is provided", async () => {
-    const req = makeRequest("GET", "http://localhost:3000/api/v1/wards?province_id=1");
-    const res = await GET(req as any);
-    expect(res.status).toBe(200);
-    const json = await res.json();
-    expect(json).toEqual([{ id: 10001, name: "Phường Dịch Vọng", province_id: 1, type: "phuong" }]);
-  });
+it("suggests places for an address", async () => {
+  const response = await get(places, `/places?q=${encodeURIComponent("số 5, ba đình, hà nội")}`);
+  expect(await response.json()).toMatchObject({ keep: "số 5", places: expect.arrayContaining([expect.objectContaining({ label: "Phường Ba Đình, Thành phố Hà Nội" })]) });
 });

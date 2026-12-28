@@ -1,3 +1,5 @@
+import { GRAVE_EVENT_ICONS } from "@/components/icons";
+import { MapPin, Ruler, Shapes, User } from "@phosphor-icons/react/ssr";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,7 +8,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import QRCodeSection from "@/components/QRCodeSection";
 import Headstone3D from "@/components/graves/Headstone3D";
 import TombPreview from "@/components/graves/TombPreview";
-import { tombKind } from "@/lib/graves/tomb";
+import { carve, isForTwo, tombStyle, withoutIncense } from "@/lib/graves/tomb";
 import GraveTributePanel from "@/components/graves/GraveTributePanel";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${t("metadataTitle", { name })}${years ? ` (${years})` : ""}`,
     description: t("metadataDescription", { name }),
     openGraph: {
-      title: `🕯️ ${t("metadataTitle", { name })}`,
+      title: t("metadataTitle", { name }),
       description: years ? `${years}` : t("pageTitle"),
       images: person?.avatar_url ? [{ url: person.avatar_url }] : [],
     },
@@ -79,11 +81,19 @@ export default async function MemorialPage({ params }: PageProps) {
 
   const { data: person } = await db
     .from("persons")
-    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, avatar_url, note, place_of_birth")
+    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, avatar_url, note, place_of_birth, is_deceased, saint_name, religion")
     .eq("id", grave.person_id)
     .maybeSingle();
 
   if (!person) notFound();
+
+  const stone = carve(person, grave.tomb_faith, grave.tomb_portrait);
+  const style = tombStyle(grave.tomb_style, grave.grave_status);
+  // The public sees the name of a partner who has died; the place of a living one stays blank.
+  const { data: partner } = isForTwo(style) && grave.partner_person_id
+    ? await db.from("persons").select("full_name, birth_year, death_year, saint_name, religion, avatar_url")
+        .eq("id", grave.partner_person_id).eq("family_id", grave.family_id).eq("is_deceased", true).maybeSingle()
+    : { data: null };
 
   const [{ data: events }, { data: photos }, { data: cemetery }] = await Promise.all([
     db
@@ -139,7 +149,7 @@ export default async function MemorialPage({ params }: PageProps) {
                 />
               ) : (
                 <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-stone-800 border-4 border-stone-900 flex items-center justify-center text-5xl shadow-2xl">
-                  {person.gender === "female" ? "👩" : "👨"}
+                  <User weight="duotone" className="size-16 text-stone-400" />
                 </div>
               )}
             </div>
@@ -170,10 +180,15 @@ export default async function MemorialPage({ params }: PageProps) {
             className="mx-auto mt-10 h-80 max-w-3xl border-stone-700! sm:h-[26rem]"
             tomb={{
               id: grave.id,
-              name: person.full_name,
-              kind: tombKind(grave.grave_status),
+              ...stone,
+              style,
+              partner: partner && {
+                ...carve(partner, null, grave.tomb_portrait),
+                lines: [partner.birth_year || partner.death_year ? `${partner.birth_year ?? "?"} – ${partner.death_year ?? ""}` : ""],
+              },
+              partnerOnLeft: person.gender !== "female",
               prepared: Boolean(grave.is_prepared) && !person.is_deceased,
-              burning: true,
+              burning: !withoutIncense(stone.faith),
               lines: [person.birth_year || person.death_year ? `${person.birth_year ?? "?"} – ${person.death_year ?? ""}` : ""],
             }}
             fallback={
@@ -272,7 +287,7 @@ export default async function MemorialPage({ params }: PageProps) {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-teal-100 dark:hover:bg-teal-500/20 transition-colors font-medium text-sm border border-amber-200/50 dark:border-amber-500/20"
                         >
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                          <MapPin weight="duotone" className="size-4" />
                           {t("viewOnMap")}
                         </a>
                       </dd>
@@ -304,11 +319,13 @@ export default async function MemorialPage({ params }: PageProps) {
                 {/* Vertical Line */}
                 <div className="absolute left-[35px] sm:left-[51px] top-6 bottom-6 w-px bg-gradient-to-b from-amber-300/50 via-stone-300/50 to-transparent dark:from-amber-600/50 dark:via-stone-700/50"></div>
                 
-                {events.map((ev, idx) => (
+                {events.map((ev, idx) => {
+                  const EventIcon = GRAVE_EVENT_ICONS[ev.event_type as keyof typeof GRAVE_EVENT_ICONS] ?? GRAVE_EVENT_ICONS.other;
+                  return (
                   <div key={ev.id} className="relative flex gap-6 pb-10 last:pb-0 group/item fade-in" style={{ animationDelay: `${idx * 150}ms` }}>
                     <div className="relative z-10 flex flex-col items-center pt-1">
                       <div className="w-10 h-10 rounded-full bg-white dark:bg-stone-800 border-2 border-amber-400 dark:border-amber-600 flex items-center justify-center text-lg flex-shrink-0 shadow-sm group-hover/item:scale-110 group-hover/item:border-amber-500 group-hover/item:shadow-amber-500/20 transition-all duration-300">
-                        {(eventLabels[ev.event_type] ?? "📌").split(" ")[0]}
+                        <EventIcon weight="duotone" className="size-5 text-amber-700 dark:text-amber-400" />
                       </div>
                     </div>
                     <div className="bg-stone-50/70 dark:bg-stone-900/50 p-5 rounded-2xl border border-stone-200/50 dark:border-stone-700/50 flex-1 hover:shadow-md transition-shadow duration-300 hover:bg-white dark:hover:bg-stone-800/80">
@@ -327,7 +344,8 @@ export default async function MemorialPage({ params }: PageProps) {
                       )}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           )}
@@ -373,6 +391,7 @@ export default async function MemorialPage({ params }: PageProps) {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 text-xs font-medium border border-emerald-200/50"
                         >
+                          <MapPin weight="duotone" className="size-4" />
                           {t("viewOnMap")}
                         </a>
                       </dd>
@@ -410,12 +429,12 @@ export default async function MemorialPage({ params }: PageProps) {
               <div className="flex flex-wrap gap-3">
                 {grave.grave_size && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 dark:bg-teal-900/30 border border-teal-200/60 dark:border-teal-700/50 text-sm text-teal-800 dark:text-teal-200">
-                    📏 {t("graveSize")}: {grave.grave_size}
+                    <Ruler weight="duotone" className="size-4" /> {t("graveSize")}: {grave.grave_size}
                   </span>
                 )}
                 {grave.grave_shape && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 dark:bg-teal-900/30 border border-teal-200/60 dark:border-teal-700/50 text-sm text-teal-800 dark:text-teal-200">
-                    🗿 {t("graveShape")}: {grave.grave_shape}
+                    <Shapes weight="duotone" className="size-4" /> {t("graveShape")}: {grave.grave_shape}
                   </span>
                 )}
               </div>

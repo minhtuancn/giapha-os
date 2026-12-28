@@ -312,7 +312,7 @@ CREATE OR REPLACE FUNCTION public.check_and_increment_ai_quota()
   - Schema: `birth_name`, `common_name`, `saint_name`, `religion`, `religious_title`, `civil_title`, `career_description` trên `persons`
 
 - **🔒 Bảo Mật Thông Tin Cá Nhân** ([#70](https://github.com/minhtuancn/giapha-os/pull/70) — closes [#58](https://github.com/minhtuancn/giapha-os/issues/58))
-  - `utils/privacy.ts`: `maskName()` che phần cuối tên (e.g. "Đoàn Minh T\*\*n"), `maskPhone()` ẩn 4 số đuôi, `shouldMask()` logic quyết định
+  - `utils/privacy.ts`: `maskName()` che phần cuối tên (e.g. "Phạm Minh T\*\*n"), `maskPhone()` ẩn 4 số đuôi, `shouldMask()` logic quyết định
   - Trang `/public/[token]`: áp dụng maskName cho người còn sống
   - Người đã mất luôn hiển thị đầy đủ (privacy_level tự động = public)
   - `MemberForm`: selector chế độ hiển thị `privacy_level` (công khai / ẩn một phần / riêng tư) trong admin section

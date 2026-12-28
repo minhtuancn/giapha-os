@@ -227,6 +227,8 @@ CREATE TABLE "grave_records" (
     "cemetery_name" TEXT,
     "cemetery_address" TEXT,
     "cemetery_id" UUID,
+    "plot_row" INTEGER,
+    "plot_column" INTEGER,
     "gps_lat" DOUBLE PRECISION,
     "gps_lng" DOUBLE PRECISION,
     "cause_of_death" TEXT,
@@ -239,6 +241,10 @@ CREATE TABLE "grave_records" (
     "grave_size" TEXT,
     "grave_shape" TEXT,
     "headstone_text" TEXT,
+    "tomb_style" TEXT,
+    "tomb_faith" TEXT,
+    "tomb_portrait" BOOLEAN NOT NULL DEFAULT true,
+    "partner_person_id" UUID,
     "family_id" UUID,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -258,6 +264,13 @@ CREATE TABLE "cemeteries" (
     "manager_name" TEXT NOT NULL DEFAULT '',
     "manager_phone" TEXT NOT NULL DEFAULT '',
     "description" TEXT NOT NULL DEFAULT '',
+    "kind" TEXT NOT NULL DEFAULT 'village',
+    "region" TEXT NOT NULL DEFAULT 'north',
+    "area_m2" DOUBLE PRECISION,
+    "boundary" JSONB NOT NULL DEFAULT '[]',
+    "plot_rows" INTEGER,
+    "plot_columns" INTEGER,
+    "taken_plots" JSONB NOT NULL DEFAULT '[]',
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL,
 
@@ -1486,6 +1499,9 @@ ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_person_id_fkey" FOREIG
 
 -- AddForeignKey
 ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_caretaker_person_id_fkey" FOREIGN KEY ("caretaker_person_id") REFERENCES "persons"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_partner_person_id_fkey" FOREIGN KEY ("partner_person_id") REFERENCES "persons"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_branch_head_person_id_fkey" FOREIGN KEY ("branch_head_person_id") REFERENCES "persons"("id") ON DELETE SET NULL ON UPDATE CASCADE;

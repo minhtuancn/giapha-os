@@ -1,19 +1,9 @@
 "use client";
 
-import type { GraveEvent, GraveEventType } from "@/types";
+import { GRAVE_EVENT_ICONS } from "@/components/icons";
+import type { GraveEvent } from "@/types";
 import {Trash, Plus} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
-
-const EVENT_CONFIG: Record<GraveEventType, { emoji: string }> = {
-  burial:             { emoji: "⚰️" },
-  exhumation:         { emoji: "🏚️" },
-  grave_construction: { emoji: "🏗️" },
-  grave_renovation:   { emoji: "🔨" },
-  cremation:          { emoji: "🔥" },
-  urn_placement:      { emoji: "🏺" },
-  cleaning:           { emoji: "🧹" },
-  other:              { emoji: "📌" },
-};
 
 function formatEventDate(ev: GraveEvent, t: ReturnType<typeof useTranslations>): string {
   if (ev.event_date) {
@@ -54,13 +44,13 @@ export default function GraveTimeline({
   return (
     <div className="space-y-0">
       {events.map((ev, idx) => {
-        const cfg = EVENT_CONFIG[ev.event_type] ?? EVENT_CONFIG.other;
+        const EventIcon = GRAVE_EVENT_ICONS[ev.event_type] ?? GRAVE_EVENT_ICONS.other;
         return (
           <div key={ev.id} className="flex gap-3 group">
             {/* Timeline line */}
             <div className="flex flex-col items-center">
               <div className="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 flex items-center justify-center text-base flex-shrink-0 shadow-sm">
-                {cfg.emoji}
+                <EventIcon weight="duotone" className="size-4 text-amber-700 dark:text-amber-400" />
               </div>
               {idx < events.length - 1 && (
                 <div className="w-px flex-1 bg-stone-200 dark:bg-stone-700 my-1" />
@@ -82,7 +72,7 @@ export default function GraveTimeline({
                 {canEdit && onDeleteEvent && (
                   <button
                     onClick={() => onDeleteEvent(ev.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all flex-shrink-0"
+                    className="p-1.5 rounded-md text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all flex-shrink-0"
                     title={t("deleteEvent")}
                   >
                     <Trash weight="duotone" className="size-3.5" />

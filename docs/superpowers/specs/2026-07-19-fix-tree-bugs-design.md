@@ -11,7 +11,7 @@
 Sau khi deploy bản mới (relationship types `spouse`/`parent_child`), user báo cáo 4 lỗi trên production `https://giapha.go7s.net`:
 
 1. **MemberDetailModal 401** — Bấm vào thành viên hiện lỗi "Đã xảy ra lỗi. Vui lòng thử lại."
-2. **Gen expansion** — Từ cây gia phả, bấm vào đời 1 (Đoàn Văn Dung, Đoàn Minh Tuấn) không hiển thị các đời sau.
+2. **Gen expansion** — Từ cây gia phả, bấm vào đời 1 (Phạm Văn Gốc, Phạm Minh Tuấn) không hiển thị các đời sau.
 3. **Nav "Cây gia phả" sai** — Từ `/f/[slug]/dashboard`, bấm "Cây gia phả" hiển thị công cụ "Tính toán gia phả" (LineageManager) thay vì cây phả hệ.
 4. **i18n thiếu key** — Console báo `MISSING_MESSAGE: tree.toolbar.collapse (vi)` và `tree.toolbar.expand (vi)`.
 
@@ -62,7 +62,7 @@ Flow hiện tại:
 2. Provider mount: `useState(null)` + `useEffect([])` set `rootId = null`
 3. Fetch xong → `setFinalRootId(id)` → re-render Provider với `initialRootId` mới
 4. **Nhưng `useEffect([])` không chạy lại** → `rootId` vẫn `null`
-5. `DashboardViews` nhận `rootId = null` → fallback dùng `persons[0]` (Đoàn Trí Tuệ, gen=2) thay vì tổ tiên gen=1
+5. `DashboardViews` nhận `rootId = null` → fallback dùng `persons[0]` (Phạm Văn Hai, gen=2) thay vì tổ tiên gen=1
 6. → Cây hiển thị từ sai root, "bấm vào đời 1" không ra đời sau vì root bị sai
 
 Data relationships hoàn toàn đúng hướng (`person_a=parent → person_b=child`), đã verify qua API.
@@ -90,8 +90,8 @@ useEffect(() => {
 Logic: chỉ set khi `initialRootId` có giá trị VÀ `rootId` chưa có (không ghi đè lựa chọn của user qua RootSelector).
 
 ### Verify
-- `/dashboard/members` tự chọn tổ tiên gen=1 (Đoàn Văn Dung) thay vì người gen=2
-- Bấm node cha → hiển thị node con đầy đủ (Đoàn Tiến Dũng, Đoàn Minh Tuấn...)
+- `/dashboard/members` tự chọn tổ tiên gen=1 (Phạm Văn Gốc) thay vì người gen=2
+- Bấm node cha → hiển thị node con đầy đủ (Phạm Văn Ba, Phạm Minh Tuấn...)
 - Đổi root qua RootSelector → vẫn hoạt động
 
 ---

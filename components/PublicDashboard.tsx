@@ -1,21 +1,10 @@
 "use client";
 
+import { GenderSign } from "@/components/icons";
 import { maskName } from "@/utils/privacy";
 import { Announcement, Person, PublicFamilyStats } from "@/types";
 import { useTranslations } from "next-intl";
-import {
-  ArrowRight,
-  Bell,
-  Cake,
-  FlowerTulip,
-  SignIn,
-  UsersThree,
-  GitBranch,
-  Stack,
-  Heart,
-  PushPin,
-  TrendUp,
-} from "@phosphor-icons/react";
+import { ArrowRight, Bell, Cake, FlowerTulip, SignIn, UsersThree, GitBranch, Stack, Heart, PushPin, TrendUp, FlowerLotus } from "@phosphor-icons/react";
 import Link from "next/link";
 
 interface UpcomingEvent {
@@ -158,7 +147,7 @@ export default function PublicDashboard({
                     </p>
                     <p className="text-xs text-stone-400 dark:text-stone-500">
                       {evt.dateLabel}
-                      {evt.daysUntil === 0 ? ` · ${tt("today")} 🎉` : evt.daysUntil === 1 ? ` · ${tt("tomorrow")}` : ` · ${tt("daysRemaining", { count: evt.daysUntil })}`}
+                      {evt.daysUntil === 0 ? ` · ${tt("today")}` : evt.daysUntil === 1 ? ` · ${tt("tomorrow")}` : ` · ${tt("daysRemaining", { count: evt.daysUntil })}`}
                     </p>
                   </div>
                 </li>
@@ -181,14 +170,14 @@ export default function PublicDashboard({
                 {tp("recentlyAdded")}
               </h2>
               <Link href="/login" className="text-xs text-amber-600 hover:underline flex items-center gap-1">
-                {td("viewAll")} <ArrowRight weight="duotone" className="size-3" />
+                {td("viewAll")} <ArrowRight weight="bold" className="size-3" />
               </Link>
             </div>
             <ul className="divide-y divide-stone-50 dark:divide-stone-700">
               {recentMembers.map((member) => (
                 <li key={member.id} className="flex items-center gap-3 px-5 py-3 hover:bg-stone-50/60 dark:hover:bg-stone-700/60 transition-colors">
                   <div className="size-8 rounded-full bg-gradient-to-br from-amber-100 to-stone-100 dark:from-amber-900/40 dark:to-stone-700 flex items-center justify-center shrink-0 text-stone-500 dark:text-stone-300 text-xs font-bold border border-stone-200 dark:border-stone-600">
-                    {member.is_deceased ? "✝" : member.gender === "female" ? "♀" : "♂"}
+                    {member.is_deceased ? <FlowerLotus weight="duotone" className="size-4" /> : <GenderSign gender={member.gender} />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-stone-700 dark:text-stone-300 truncate">

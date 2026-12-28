@@ -242,7 +242,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   aria-label={tActions("back")}
                   className="flex items-center gap-1.5 px-4 py-2 bg-stone-100/80 text-stone-700 rounded-full hover:bg-stone-200 font-semibold text-sm shadow-sm border border-stone-200/50 transition-colors dark:bg-stone-700/80 dark:text-stone-200 dark:hover:bg-stone-600 dark:border-stone-700/50"
                 >
-                  <ArrowLeft weight="duotone" className="size-4" />
+                  <ArrowLeft weight="bold" className="size-4" />
                   <span className="hidden sm:inline">{tActions("back")}</span>
                 </button>
               ) : (

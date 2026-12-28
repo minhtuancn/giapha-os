@@ -274,7 +274,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                         <option value="all">{t("search.all")}</option>
                         {branches.map((b) => (
                           <option key={b.id} value={b.id}>
-                            {b.icon ?? ""} {b.name}
+                            {b.name}
                           </option>
                         ))}
                       </select>

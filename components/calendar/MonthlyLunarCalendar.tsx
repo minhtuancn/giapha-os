@@ -144,7 +144,7 @@ export default function MonthlyLunarCalendar() {
           title={t('prevMonth')}
           className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition-colors hover:border-teal-400 hover:bg-teal-50 hover:text-teal-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-teal-500 dark:hover:bg-teal-900/20 dark:hover:text-teal-400"
         >
-          <CaretLeft weight="duotone" className="size-4" />
+          <CaretLeft weight="bold" className="size-4" />
         </button>
         <h3 className="truncate text-center font-serif text-base font-bold capitalize text-stone-800 dark:text-stone-100">
           {monthTitle}
@@ -156,7 +156,7 @@ export default function MonthlyLunarCalendar() {
           title={t('nextMonth')}
           className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition-colors hover:border-teal-400 hover:bg-teal-50 hover:text-teal-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-teal-500 dark:hover:bg-teal-900/20 dark:hover:text-teal-400"
         >
-          <CaretRight weight="duotone" className="size-4" />
+          <CaretRight weight="bold" className="size-4" />
         </button>
       </div>
 

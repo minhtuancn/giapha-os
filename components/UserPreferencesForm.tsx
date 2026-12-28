@@ -1,7 +1,7 @@
 "use client";
 
 import { saveUserPreferences } from "@/app/dashboard/preferences/actions";
-import {CircleNotch, FloppyDisk} from "@phosphor-icons/react"
+import { CircleNotch, FloppyDisk, CheckCircle } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -131,7 +131,7 @@ export default function UserPreferencesForm({
 
       <div className="flex items-center justify-between pt-2">
         {saved && (
-          <p className="text-emerald-600 text-sm font-medium dark:text-emerald-400">✓ {t("saveSuccess")}</p>
+          <p className="flex items-center gap-1.5 text-emerald-600 text-sm font-medium dark:text-emerald-400"><CheckCircle weight="duotone" className="size-5" /> {t("saveSuccess")}</p>
         )}
         <button type="submit" disabled={loading} className="btn-primary ml-auto">
           {loading ? <CircleNotch className="size-4 animate-spin" /> : <FloppyDisk weight="duotone" className="size-4" />}

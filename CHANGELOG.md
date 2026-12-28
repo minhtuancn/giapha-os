@@ -14,6 +14,18 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Tìm nghĩa trang, lăng mộ**: danh mục gần 1.000 nơi trên cả nước (hơn 300 nghĩa trang liệt sĩ, lăng mộ, nghĩa trủng, đất thánh nhà thờ, đất chùa). Gõ tên hoặc quê quán, cả tên xã cũ, để xem nơi gần nhất rồi thêm vào gia phả. Nơi mới biết xã mà chưa có tọa độ thì ghi rõ. Dữ liệu OpenStreetMap (ODbL), chưa đầy đủ; làm mới bằng `node scripts/update-cemeteries.mjs`.
+- **Nhận link bản đồ**: dán link Google Maps, Apple Maps (cả link rút gọn), OpenStreetMap hoặc tọa độ để ghim mộ và nghĩa trang.
+- **Nghĩa trang liệt sĩ 3D**: đài Tổ quốc ghi công, mộ đồng đều, bia có sao vàng và chữ "LIỆT SĨ". Thêm loại lăng mộ và nghĩa trủng, mộ vô chủ, đồng nhi.
+- **Địa chỉ theo đơn vị hành chính hiện hành**: ô quê quán (mới trong hồ sơ), địa chỉ, nơi ở, nghĩa trang, mộ và sự kiện gợi ý theo 34 tỉnh, thành phố và 3.321 xã, phường, đặc khu, gồm các thay đổi có hiệu lực đến 20/9/2026. Gõ tên cũ trước tháng 7/2025 cũng ra tên mới, hoặc chọn từ hai danh sách. Danh sách nằm trong `data/places/`, làm mới bằng `node scripts/update-places.mjs`; trang quản trị đơn vị hành chính chuyển thành trang tra cứu.
+- **Biểu tượng đồng bộ**: bỏ các hình cảm xúc (emoji) mỗi máy hiện một kiểu, thay bằng một bộ biểu tượng cùng nét, cùng màu ở cây, chi nhánh, mộ phần, thống kê, sự kiện, trang tưởng nhớ. Người đã mất dùng hoa sen thay cho đầu lâu. Biểu tượng chi đã chọn trước đây vẫn giữ nguyên lựa chọn.
+- **In và xuất bản** (tab cạnh Cây gia phả): sách gia phả, sơ đồ cây hoặc danh sách; khổ điện thoại, màn hình máy tính, A5 đến A0, một tờ vừa cả cây hoặc nhiều tờ A4 để ghép. Xem trước từng trang trên web và xem chính tệp PDF trước khi tải; tải PDF, tải ảnh hoặc gửi thẳng từ điện thoại. Chọn được chi, một người và con cháu, khoảng đời, màu, có in năm sinh người còn sống hay không. Thay cho hai mẫu PDF cũ (`/api/v1/export/giapha-pdf` và `/api/v1/export/traditional` đã bỏ).
+- **Mẫu mộ 3D có sẵn**, chọn bằng hình ở trang từng ngôi mộ và xem thử trước khi lưu: mộ đá, mộ tròn, mộ có mái che, mộ đất, tháp để tro cốt, hũ tro cốt; mộ đôi hai bia hoặc một bia chung. Người còn sống thì bia khắc chữ đỏ (sinh phần), kể cả khi chỉ một bên của mộ đôi.
+- **Mẫu mộ theo vùng miền**: miền Bắc (mộ đá hai mái, lăng lan can và cuốn thư, mộ đôi), miền Trung (mộ tròn trong bửu thành có bình phong, lăng khảm sành sứ, mộ đôi), miền Nam (đá hoa cương mái bằng, mộ mai rùa, nhà mồ đôi mái ngói); thêm mộ có thánh giá và mộ Hồi giáo.
+- **Bia mộ theo tôn giáo và ảnh chân dung**: bia khắc hoa sen, bánh xe pháp, thánh giá (kèm tên thánh), Thiên Nhãn hoặc trăng sao theo hồ sơ, chọn lại được cho từng mộ; ảnh thành viên hiện trên bia bằng khung sứ bầu dục, có thể tắt. Mộ Hồi giáo không hiện ảnh.
+- Trang **Nghĩa trang**: thông tin, người trông coi, vị trí, ranh giới vẽ trên bản đồ đường phố hoặc vệ tinh (tự tính diện tích), sơ đồ từng ô mộ; đánh dấu mộ của gia đình khác, tự xếp theo đời và nhánh.
+- **Đi bộ thăm mộ** trong khu mộ 3D bằng phím, nút mũi tên hoặc kéo tay; mộ đứng đúng ô trên sơ đồ, cổng và tường theo vùng miền. Mộ của gia đình khác là bia trơn, không tới gần được.
+- **Khu mộ con cháu**: cụ tổ ở trong cùng, con cháu xếp theo đời và theo nhánh, có bàn thờ chung gần cổng; vợ chồng chung một mộ chỉ vẽ một lần.
 - **Chạm vào một người trên cây** (sơ đồ cây, tư duy, bong bóng, 3D) hiện thẻ ngắn: năm, đời, cha mẹ, vợ chồng, con; thêm cha, mẹ, vợ, chồng, con ngay tại đó; hoặc xem cây riêng từ người này.
 - Sơ đồ cây, tư duy và bong bóng kéo, phóng to bằng tay như bản đồ, có nút **Toàn cây**; mở ra ở cỡ chữ đọc được. Mỗi nhánh lớn một màu.
 - Danh sách thành viên chia theo đời, ghi con của ai và vợ chồng là ai để phân biệt người trùng tên.
@@ -28,6 +40,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Biểu mẫu mộ phần hiện đúng tên các trạng thái mộ thay vì mã.
 - Mục **Cây gia phả** mở thẳng cây của gia phả đang chọn; cây bắt đầu từ cụ có nhiều con cháu nhất.
 - Tên các kiểu xem cây hiện cả trên điện thoại.
 - Người sinh quá lâu mà chưa ghi năm mất không còn bị tính là đang sống hơn trăm tuổi.

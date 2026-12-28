@@ -1,5 +1,6 @@
 "use client";
 
+import { StoredIcon } from "@/components/icons";
 import { Branch, Person } from "@/types";
 import { formatAgeCard } from "@/utils/ageHelpers";
 import Image from "next/image";
@@ -155,7 +156,7 @@ export default function PersonCard({ person, branch = null, showVerticalName = f
                   }}
                   title={branch.name}
                 >
-                  {branch.icon && <span className="leading-none">{branch.icon}</span>}
+                  {branch.icon && <StoredIcon icon={branch.icon} className="size-3.5" />}
                   {branch.name}
                 </span>
               )}

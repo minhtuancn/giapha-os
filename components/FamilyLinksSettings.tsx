@@ -431,7 +431,7 @@ export default function FamilyLinksSettings() {
             }}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-700"
           >
-            <Plus weight="duotone" className="size-4" />
+            <Plus weight="bold" className="size-4" />
             {t("acceptInvite")}
           </button>
           <button
@@ -506,7 +506,7 @@ export default function FamilyLinksSettings() {
               {creating ? (
                 <CircleNotch className="size-4 animate-spin" />
               ) : (
-                <Plus weight="duotone" className="size-4" />
+                <Plus weight="bold" className="size-4" />
               )}
               {t("createInvite")}
             </button>

@@ -170,7 +170,7 @@ export interface Ward {
   province_id: number;
   name:        string;
   code:        string;
-  type:        'xa' | 'phuong' | 'thi_tran';
+  type:        'xa' | 'phuong' | 'dac_khu';
 }
 
 export type FamilyWithRole = Family & { my_role: FamilyMemberRole }
@@ -487,6 +487,13 @@ export interface GraveRecord {
   panorama_url: string | null;
   public_memorial: boolean;
   is_prepared?: boolean;
+  tomb_style?: string | null;
+  tomb_faith?: string | null;
+  tomb_portrait?: boolean;
+  partner_person_id?: string | null;
+  cemetery_id?: string | null;
+  plot_row?: number | null;
+  plot_column?: number | null;
 
   created_at: string;
   updated_at: string;

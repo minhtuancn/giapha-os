@@ -4,14 +4,14 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { groupByCemetery, type GraveSummary } from "@/lib/graves/overview";
+import { groupByCemetery, type CemeterySummary, type GraveSummary } from "@/lib/graves/overview";
 
 export type LocatedGrave = GraveSummary & { lat: number; lng: number };
 
 const CemeteryMapView = dynamic(() => import("./CemeteryMapView"), { ssr: false });
 
 /** Graves with coordinates on a map; choosing one in the list moves the map to it. */
-export default function CemeteryMap({ graves, initialGraveId }: { graves: GraveSummary[]; initialGraveId?: string }) {
+export default function CemeteryMap({ graves, cemeteries, initialGraveId }: { graves: GraveSummary[]; cemeteries: CemeterySummary[]; initialGraveId?: string }) {
   const t = useTranslations("graves");
   const tCare = useTranslations("graveCare");
   const located = useMemo(() => graves.filter((grave): grave is LocatedGrave => grave.lat != null && grave.lng != null), [graves]);
@@ -21,7 +21,7 @@ export default function CemeteryMap({ graves, initialGraveId }: { graves: GraveS
   return (
     <div className="flex flex-col gap-4 md:h-[calc(100dvh-15rem)] md:min-h-96 md:flex-row">
       <div className="h-[55dvh] overflow-hidden rounded-3xl border border-stone-200 md:h-auto md:flex-1 dark:border-stone-700">
-        <CemeteryMapView graves={located} selectedId={selectedId} onSelect={setSelectedId} />
+        <CemeteryMapView graves={located} cemeteries={cemeteries} selectedId={selectedId} onSelect={setSelectedId} />
       </div>
       <aside className="flex max-h-96 flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white md:max-h-none md:w-72 md:shrink-0 dark:border-stone-700 dark:bg-stone-900">
         <div className="border-b border-stone-100 px-4 py-3 text-sm dark:border-stone-800">

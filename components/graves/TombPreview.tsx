@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
 import { useTheme } from "@/components/ThemeProvider";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import type { TombData } from "./scene/Tomb";
+import type { TombData } from "@/lib/graves/tomb";
 
 const TombScene = dynamic(() => import("./scene/TombScene"), { ssr: false, loading: SceneLoading });
 

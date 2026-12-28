@@ -4,19 +4,21 @@ import { buildGravesOverview, type GravesOverview } from "./overview";
 
 /** What the overview needs to know about a member. */
 export const PERSON_COLUMNS =
-  "id, full_name, gender, generation, avatar_url, is_deceased, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month";
+  "id, full_name, saint_name, religion, gender, generation, avatar_url, is_deceased, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month";
 
 /** The graves of the family being viewed, or of the given ones, ready to show in lists, on the map and in 3D. */
 export async function loadGravesOverview(familyIds?: string[]): Promise<GravesOverview> {
   const db = familyIds ? getDb(familyIds) : await getActiveFamilyDb();
-  const [persons, graves] = await Promise.all([
+  const [persons, graves, links, cemeteries] = await Promise.all([
     db
       .from("persons")
       .select(PERSON_COLUMNS)
       .execute(),
     db.from("grave_records").select("*").execute(),
+    db.from("relationships").select("type, person_a, person_b").execute(),
+    db.from("cemeteries").select("*").execute(),
   ]);
-  if (persons.error || graves.error) throw new Error("Failed to load graves");
+  if (persons.error || graves.error || links.error || cemeteries.error) throw new Error("Failed to load graves");
 
   const ids = (graves.data ?? []).map((grave) => grave.id);
   const [events, tributes] = ids.length
@@ -31,5 +33,7 @@ export async function loadGravesOverview(familyIds?: string[]): Promise<GravesOv
     graves: graves.data ?? [],
     events: events.data ?? [],
     tributes: tributes.data ?? [],
+    links: links.data ?? [],
+    cemeteries: cemeteries.data ?? [],
   });
 }

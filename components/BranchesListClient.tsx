@@ -1,5 +1,6 @@
 "use client";
 
+import { StoredIcon } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import { GitBranch, UsersThree, Crown } from "@phosphor-icons/react";
@@ -107,9 +108,9 @@ export default function BranchesListClient() {
                     <div className="flex items-center gap-3">
                       <div
                         className="size-10 rounded-xl flex items-center justify-center text-xl shrink-0"
-                        style={{ backgroundColor: (b.color || "#0d9488") + "1a" }}
+                        style={{ backgroundColor: (b.color || "#0d9488") + "1a", color: b.color || "#0d9488" }}
                       >
-                        {b.icon || "🌿"}
+                        <StoredIcon icon={b.icon || "🌿"} className="size-6" />
                       </div>
                       <div className="min-w-0">
                         <h2 className="font-bold text-stone-800 dark:text-stone-100 truncate">{b.name}</h2>

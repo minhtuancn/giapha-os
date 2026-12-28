@@ -137,9 +137,6 @@ importers:
       undici:
         specifier: ^6.29.2
         version: 6.29.2
-      vietnam-address-data:
-        specifier: ^1.0.0
-        version: 1.0.0
     devDependencies:
       '@playwright/test':
         specifier: ^1.66.1
@@ -5807,9 +5804,6 @@ packages:
 
   victory-vendor@38.2.1:
     resolution: {integrity: sha512-AMD64YCnyRqgt5h8eGSgUgUcixKyS2mwb2cTbcrUvyuyn3I+tBloZIOtTN+yc2T4jLfy+GwydNGcRkGMOTeBpQ==}
-
-  vietnam-address-data@1.0.0:
-    resolution: {integrity: sha512-5zU0TbqQ9KjowcPwBifj5YMlM5XMdsCdVgZn0G5azWmJwnmI5AkrojTQulA0MFxE4UVDY6AyJMjiY0V/qOTtdg==}
 
   w3c-xmlserializer@4.0.0:
     resolution: {integrity: sha512-d+BFHzbiCx6zGfz0HyQ6Rg69w9k19nviJspaj4yNscGjrHu94sVP+aRm75yEbCh+r2/yR+7q6hux9LVtbuTGBw==}
@@ -12691,8 +12685,6 @@ snapshots:
       d3-shape: 3.2.1
       d3-time: 3.1.1
       d3-timer: 3.0.2
-
-  vietnam-address-data@1.0.0: {}
 
   w3c-xmlserializer@4.0.0:
     dependencies:

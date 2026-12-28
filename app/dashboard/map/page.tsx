@@ -1,3 +1,4 @@
+import { MapTrifold } from "@phosphor-icons/react/ssr";
 import { getActiveFamilyDb } from "@/utils/auth/family-access";
 import type { Person } from "@/types";
 import MapViewWrapper from "@/components/MapViewWrapper";
@@ -89,8 +90,9 @@ export default async function MapPage() {
       {/* Map */}
       <main className="flex-1 min-w-0 flex flex-col">
         <div className="mb-3">
-          <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100">
-            🗺️ {t("title")}
+          <h1 className="flex items-center gap-2 text-xl font-bold text-stone-800 dark:text-stone-100">
+            <MapTrifold weight="duotone" className="size-6 text-teal-600 dark:text-teal-400" />
+            {t("title")}
           </h1>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
             {t("description")}

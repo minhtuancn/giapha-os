@@ -31,6 +31,7 @@ import {
 } from "@phosphor-icons/react";
 import AvatarCropDialog from "@/components/AvatarCropDialog";
 import { useTranslations } from "next-intl";
+import PlaceInput from "@/components/PlaceInput";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -220,6 +221,7 @@ export default function MemberForm({
   const [schoolName, setSchoolName] = useState(initialData?.school_name || "");
   const [hobbies, setHobbies] = useState(initialData?.hobbies || "");
   const [lastWords, setLastWords] = useState(initialData?.last_words || "");
+  const [placeOfBirth, setPlaceOfBirth] = useState(initialData?.place_of_birth || "");
   const [address, setAddress] = useState(initialData?.address || "");
   const [personalEmail, setPersonalEmail] = useState(initialData?.email || "");
   const [socialFacebook, setSocialFacebook] = useState(initialData?.social_links?.facebook || "");
@@ -408,6 +410,7 @@ export default function MemberForm({
         school_name: schoolName || null,
         hobbies: hobbies || null,
         last_words: lastWords || null,
+        place_of_birth: placeOfBirth.trim() || null,
         address: address || null,
         email: personalEmail || null,
         social_links: (socialFacebook || socialZalo || socialTiktok)
@@ -1115,6 +1118,12 @@ export default function MemberForm({
           {t("extendedProfile")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="md:col-span-2">
+            <label htmlFor="field-hometown" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
+              {memberT("hometown")}
+            </label>
+            <PlaceInput id="field-hometown" value={placeOfBirth} onChange={setPlaceOfBirth} className={inputClasses} />
+          </div>
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {memberT("birthName")}
@@ -1352,12 +1361,11 @@ export default function MemberForm({
               <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
                 {memberT("address")}
               </label>
-              <input
-                type="text"
+              <PlaceInput
+                label={memberT("address")}
                 value={address}
-                onChange={(e) => setAddress(e.target.value)}
+                onChange={setAddress}
                 className={inputClasses}
-                placeholder={t("memberForm.addressPlaceholder")}
               />
             </div>
             <div>
@@ -1459,11 +1467,10 @@ export default function MemberForm({
               <label className="flex items-center gap-1.5 text-sm font-semibold text-amber-900/80 mb-1.5 dark:text-amber-300">
                 <MapPin weight="duotone" className="size-4" /> {memberT("residence")}
               </label>
-              <input
-                type="text"
+              <PlaceInput
+                label={memberT("residence")}
                 value={currentResidence}
-                onChange={(e) => setCurrentResidence(e.target.value)}
-                placeholder={t("memberForm.residencePlaceholder")}
+                onChange={setCurrentResidence}
                 className={inputClasses}
               />
             </div>

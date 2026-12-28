@@ -24,7 +24,6 @@ const REVIEWED_ALLOWLIST: Record<string, readonly string[]> = {
   "components/KinshipFinder.tsx": ['includes("họ hàng")'],
   "components/tuvi/TuViAnalysis.tsx": ["Phân tích lá số tử vi cho member"],
   "components/tuvi/TuViPalaceCard.tsx": ["Kim:", "Mộc:", "Thủy:", "Hỏa:", "Thổ:", "Đ:"],
-  "components/FamilyBookExport.tsx": ["Traditional Gia Phả PDF"],
   "components/FamilyNodeCard.tsx": ['"Chồng", "Vợ"'],
   "app/memorial/[id]/page.tsx": ["Gia Tộc Số"],
 };

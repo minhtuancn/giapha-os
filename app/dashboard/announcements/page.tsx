@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
 import { getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
-import { Megaphone } from "@phosphor-icons/react/ssr";
+import { Megaphone, PushPin } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -60,8 +60,8 @@ export default async function AnnouncementsIndexPage() {
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="font-bold text-stone-800 dark:text-stone-100 flex items-center gap-2">
                       {a.is_pinned && (
-                        <span className="text-xs font-semibold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2 py-0.5 dark:text-amber-300">
-                          📌 {t("pin")}
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2 py-0.5 dark:text-amber-300">
+                          <PushPin weight="duotone" className="size-3.5" /> {t("pin")}
                         </span>
                       )}
                       {a.title}

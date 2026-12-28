@@ -1,5 +1,7 @@
 "use client";
 
+import { GenderSign } from "@/components/icons";
+import { X } from "@phosphor-icons/react";
 import { useLoad } from "@/hooks/useLoad";
 import { DashboardContext, useDashboard } from "@/components/DashboardContext";
 import { Person, RelationshipType } from "@/types";
@@ -930,11 +932,7 @@ export default function RelationshipManager({
                                      : "bg-stone-400"
                                }`}
                         >
-                          {p.gender === "male"
-                            ? "♂"
-                            : p.gender === "female"
-                              ? "♀"
-                              : "?"}
+                          <GenderSign gender={p.gender} className="size-3.5" />
                         </span>
                         <span className="font-medium text-stone-800 dark:text-stone-100">
                           {p.full_name}
@@ -1077,7 +1075,7 @@ export default function RelationshipManager({
                     }}
                     className="text-stone-400 hover:text-rose-500 p-2"
                   >
-                    ✕
+                    <X weight="bold" className="size-4" />
                   </button>
                 </div>
               ))}
@@ -1206,7 +1204,7 @@ export default function RelationshipManager({
                                   : "bg-stone-400"
                             }`}
                           >
-                            {p.gender === "male" ? "♂" : p.gender === "female" ? "♀" : "?"}
+                            <GenderSign gender={p.gender} className="size-3.5" />
                           </span>
                           <span className="font-medium text-stone-800 dark:text-stone-100">{p.full_name}</span>
                         </div>

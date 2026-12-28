@@ -1,3 +1,5 @@
+# Runs on the self-hosted runner. To use GitHub's machines instead, set the
+# repository variable CI_RUNS_ON to "ubuntu-latest" (with the quotes).
 name: CI
 
 on:
@@ -7,6 +9,11 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+# A newer push replaces the run of the older one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   PNPM_VERSION: "10.31.0"
   NODE_VERSION: "22"
@@ -14,7 +21,7 @@ env:
 jobs:
   lint:
     name: Lint
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64"]') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +40,7 @@ jobs:
 
   typecheck:
     name: TypeScript
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64"]') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +64,7 @@ jobs:
 
   test:
     name: Test (Jest)
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64"]') }}
     timeout-minutes: 15
     services:
       postgres:
@@ -68,7 +75,8 @@ jobs:
           POSTGRES_PASSWORD: ci-secret-pw
         options: >-
           --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
-        ports: ["5432:5432"]
+        # Any free port: a self-hosted machine may already use 5432.
+        ports: ["5432"]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -80,15 +88,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: cd apps/api && npx prisma generate
-        env: { DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os }
+        env:
+          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:${{ job.services.postgres.ports[5432] }}/giapha_os
       - run: cd apps/api && npx prisma db push --accept-data-loss --skip-generate
         env:
-          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
-          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:${{ job.services.postgres.ports[5432] }}/giapha_os
+          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:${{ job.services.postgres.ports[5432] }}/giapha_os
       - run: pnpm test --coverage
         env:
-          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
-          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:5432/giapha_os
+          DATABASE_URL: postgresql://giapha:ci-secret-pw@localhost:${{ job.services.postgres.ports[5432] }}/giapha_os
+          DIRECT_URL: postgresql://giapha:ci-secret-pw@localhost:${{ job.services.postgres.ports[5432] }}/giapha_os
           AUTH_PROVIDER: local
           DB_PROVIDER: prisma
           JWT_SECRET: ci-test-secret-key-not-for-prod
@@ -98,7 +107,7 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64"]') }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -119,7 +128,7 @@ jobs:
 
   audit:
     name: Security Audit
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64"]') }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -135,7 +144,7 @@ jobs:
 
   e2e:
     name: E2E (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64"]') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, useEffect, useRef } from "react";
 import type { CemeteryLayout } from "@/lib/graves/cemetery";
-import { tombWidth } from "@/lib/graves/tomb";
+import { tombSize } from "@/lib/graves/tomb";
 
 export type Step = "forward" | "backward" | "left" | "right";
 
@@ -118,7 +118,7 @@ export default function Walk({ layout, held, selected }: WalkProps) {
     const toX = free(layout, nextX, z) ? nextX : x;
     const toZ = free(layout, toX, nextZ) ? nextZ : z;
     // Straight into the altar behind the gate: walk around it.
-    const around = layout.altarZ !== null && toZ === z && nextZ !== z && Math.abs(z - layout.altarZ) < 2 && Math.abs(toX) < 2 ? (toX < 0 ? -length : length) : 0;
+    const around = layout.altarZ !== null && toZ === z && nextZ !== z && Math.abs(z - layout.altarZ) < 2 && Math.abs(toX) < layout.altarHalf + 0.4 ? (toX < 0 ? -length : length) : 0;
     walker.position.set(toX + around, EYES, toZ);
     invalidate();
   });
@@ -127,13 +127,17 @@ export default function Walk({ layout, held, selected }: WalkProps) {
 
 const GATE = 2;
 
-function free({ width, depth, spots, strangers, altarZ }: CemeteryLayout, x: number, z: number): boolean {
+function free({ width, depth, spots, strangers, built, altarZ, altarHalf }: CemeteryLayout, x: number, z: number): boolean {
   const [halfWidth, halfDepth] = [width / 2 - 0.6, depth / 2];
   if (z > halfDepth - 0.6) {
     // Through the gate and along the path outside.
     if (z > halfDepth + 8 || Math.abs(x) > (z > halfDepth + 0.6 ? 6 : GATE)) return false;
   } else if (Math.abs(x) > halfWidth || z < -halfDepth + 0.6) return false;
-  if (altarZ !== null && Math.abs(x) < 1.9 && Math.abs(z - altarZ) < 1.2) return false;
-  if (spots.some((spot) => Math.abs(x - spot.x) < tombWidth(spot.tomb.style) / 2 + 0.25 && Math.abs(z - spot.z) < 1.95)) return false;
-  return !strangers.some((other) => Math.abs(x - other.x) < 1.35 && Math.abs(z - other.z) < 2);
+  if (altarZ !== null && Math.abs(x) < altarHalf + 0.3 && Math.abs(z - altarZ) < 1.2) return false;
+  const blocked = ({ tomb, ...spot }: CemeteryLayout["spots"][number]) => {
+    const { width: wide, length } = tombSize(tomb);
+    return Math.abs(x - spot.x) < wide / 2 + 0.25 && Math.abs(z - spot.z) < length / 2 + 0.25;
+  };
+  if (spots.some(blocked)) return false;
+  return ![...strangers, ...built].some((other) => Math.abs(x - other.x) < 1.35 && Math.abs(z - other.z) < 2);
 }

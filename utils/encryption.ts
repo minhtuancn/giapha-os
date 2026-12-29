@@ -47,6 +47,22 @@ export function decrypt(cipherB64: string): string {
   return decrypted.toString("utf8");
 }
 
+const SEALED = "enc:";
+
+/** For a column that may still hold secrets from before they were encrypted. */
+export const seal = (plain: string): string => SEALED + encrypt(plain);
+
+/** Empty when the server's own secret has changed since. */
+export function unseal(stored: string | null | undefined): string {
+  if (!stored?.startsWith(SEALED)) return stored ?? "";
+  try {
+    return decrypt(stored.slice(SEALED.length));
+  } catch {
+    console.error("[secrets] A saved secret cannot be read: the server's own secret has changed. Enter it again.");
+    return "";
+  }
+}
+
 /** Extract last 4 chars of a key for display hint. */
 export function keyHint(apiKey: string): string {
   const trimmed = apiKey.trim();

@@ -107,6 +107,19 @@ function index(): Entry[] {
   return (entries = list);
 }
 
+/** The province of today that an address ends in, also when it names an earlier one. */
+export function provinceOf(address: string): string | null {
+  for (const part of address.split(",").reverse()) {
+    const text = part.trim();
+    // "Xã Hòa Bình" is not the province of that name.
+    if (!text || /^(xã|phường|thị trấn|đặc khu|thị xã|huyện|quận|thôn|ấp|xóm|làng|đường) /iu.test(text)) continue;
+    const name = plain(text).replace(/^(tinh|thanh pho|tp)[ .]+/, "").replace(/\s+/g, " ");
+    const found = index().find((entry) => entry.rank === 0 && entry.name === name);
+    if (found) return found.label;
+  }
+  return null;
+}
+
 function find(text: string, limit: number): PlaceMatch[] {
   const wanted = plainWords(text);
   if (wanted.join("").length < 2) return [];

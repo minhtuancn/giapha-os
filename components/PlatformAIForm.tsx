@@ -48,6 +48,7 @@ function ModelCard({ place, initial, children }: { place: ModelPlace; initial: M
   const [busy, setBusy] = useState<"save" | "test" | "remove" | null>(null);
   const [told, setTold] = useState<Told | null>(null);
   const [service, setService] = useState<string>(() => SERVICES.find(({ url }) => url === baseUrl)?.id ?? "custom");
+  const [models, setModels] = useState<string[]>([]);
   const chosen = SERVICES.find(({ id }) => id === service)!;
 
   const act = async (kind: NonNullable<typeof busy>, work: () => Promise<Told>) => {
@@ -68,8 +69,9 @@ function ModelCard({ place, initial, children }: { place: ModelPlace; initial: M
   const test = async (): Promise<Told> => {
     const { ok, data } = await post("/api/admin/platform-ai/test", { place });
     if (!ok) return { good: false, text: t("saveFailed") };
+    setModels((data.models as string[] | undefined) ?? []);
     if (data.result === "ok") return { good: true, text: t("test_ok", { seconds: Number(data.seconds) }) };
-    return { good: false, text: t(`test_${data.result as "not_set" | "unreachable" | "wrong_key" | "refused"}`, { status: Number(data.status ?? 0) }) };
+    return { good: false, text: t(`test_${data.result as "not_set" | "unreachable" | "too_slow" | "bad_answer" | "wrong_key" | "refused"}`, { status: Number(data.status ?? 0) }) };
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -109,6 +111,15 @@ function ModelCard({ place, initial, children }: { place: ModelPlace; initial: M
         {t("model")}
         <input value={model} onChange={(event) => setModel(event.target.value)} placeholder={place === "platform" ? chosen.example : "qwen3.5-9b"} className="input-base mt-1.5 w-full" />
       </label>
+      {models.length > 0 && (
+        <label className={LABEL}>
+          {t("chooseModel", { count: models.length })}
+          <select value={models.includes(model) ? model : ""} onChange={(event) => setModel(event.target.value)} className="input-base mt-1.5 w-full">
+            <option value="" disabled>{t("chooseModelHint")}</option>
+            {models.map((name) => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+      )}
       <div>
         <label className={LABEL}>
           {t("apiKey")}

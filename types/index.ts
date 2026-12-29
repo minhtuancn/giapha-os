@@ -253,6 +253,8 @@ export interface Person {
   birth_year: number | null;
   birth_month: number | null;
   birth_day: number | null;
+  /** Hour of the clock, 0 to 23. */
+  birth_hour?: number | null;
   death_year: number | null;
   death_month: number | null;
   death_day: number | null;

@@ -40,24 +40,35 @@ const index = () =>
   }));
 
 let middles: Map<string, Coordinates> | null = null;
-/** The middle of a commune, or of all communes of a province. */
-function middleOf(label: string): Coordinates | null {
-  if (!middles) {
-    middles = new Map();
-    const provinces = new Map<string, Coordinates[]>();
-    for (const [code, lat, lng] of file.communes) {
-      const name = communeName(code);
-      if (!name) continue;
-      middles.set(name, { lat, lng });
-      const province = name.split(", ").at(-1)!;
-      provinces.set(province, [...(provinces.get(province) ?? []), { lat, lng }]);
-    }
-    for (const [province, list] of provinces) {
-      const mean = (pick: (at: Coordinates) => number) => list.reduce((sum, at) => sum + pick(at), 0) / list.length;
-      middles.set(province, { lat: mean(({ lat }) => lat), lng: mean(({ lng }) => lng) });
-    }
+function allMiddles(): Map<string, Coordinates> {
+  if (middles) return middles;
+  middles = new Map();
+  const provinces = new Map<string, Coordinates[]>();
+  for (const [code, lat, lng] of file.communes) {
+    const name = communeName(code);
+    if (!name) continue;
+    middles.set(name, { lat, lng });
+    const province = name.split(", ").at(-1)!;
+    provinces.set(province, [...(provinces.get(province) ?? []), { lat, lng }]);
   }
-  return middles.get(label) ?? null;
+  for (const [province, list] of provinces) {
+    const mean = (pick: (at: Coordinates) => number) => list.reduce((sum, at) => sum + pick(at), 0) / list.length;
+    middles.set(province, { lat: mean(({ lat }) => lat), lng: mean(({ lng }) => lng) });
+  }
+  return middles;
+}
+/** The middle of a commune, or of all communes of a province. */
+export const middleOf = (label: string): Coordinates | null => allMiddles().get(label) ?? null;
+
+/** The province of the commune whose middle is nearest; null far from all of them. */
+export function provinceAt(at: Coordinates): string | null {
+  let best: string | null = null;
+  let least = 40;
+  for (const [name, middle] of allMiddles()) {
+    const km = name.includes(", ") ? distance(at, middle) : Infinity;
+    if (km < least) [best, least] = [name, km];
+  }
+  return best && best.split(", ").at(-1)!;
 }
 
 export interface CemeterySearch {

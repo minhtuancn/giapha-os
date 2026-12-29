@@ -16,7 +16,15 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Thiết kế khu lăng** ở trang từng nghĩa trang, xem 3D ngay khi chọn: kích thước, hướng cổng (kèm sơn hướng và liên kết xem theo tuổi), khoảng cách hàng và ô; năm mẫu bàn tòa với vị trí, chiều cao, chiều rộng, màu đá, chữ chính giữa và câu đối; hàng rào tường, lan can đá hoặc cây xanh (có sẵn cỡ 45 cm); nền cỏ, gạch, đá; cổng; kiểu và màu mộ chung. Sơ đồ đánh dấu được mộ xây sẵn chưa có người.
+- **Tùy chọn từng ngôi mộ**: rộng, dài, cao, màu đá, ghế băng đá, có mái hoặc không mái.
+- Người chưa thuộc dòng họ nào được chỉ cách tạo hoặc tham gia gia phả, thay cho câu báo lỗi ở các trang thành viên, thống kê, mộ phần...
+- **Tử vi và phong thủy làm lại**: lá số 12 cung đầy đủ sao, đại hạn, tiểu hạn và lời giải cho từng cung; nhập giờ sinh trong hồ sơ thành viên; thêm trang Xem tuổi hợp và bảng năm xây sửa (Kim lâu, Hoang ốc, Tam tai); la bàn Bát trạch xoay theo hướng thật của điện thoại. Các bảng an sao và cung phi bị sai trước đây đã được sửa và đối chiếu với một thư viện độc lập.
 - **Cùng viếng mộ**: người trong một dòng họ ở cùng khu mộ 3D thấy nhau thành nhân vật có tên, thấy ai vừa thắp hương. Mặc định không hiện mình, mỗi người tự bật ở từng thiết bị; vị trí chỉ là chỗ đứng trong cảnh 3D, giữ vài giây và không lưu lại. Có danh sách các lượt viếng gần đây.
+- **Thông báo riêng từng dòng họ**: quản trị dòng họ tự nối nhóm Telegram và Zalo của họ mình trong Cài đặt; sự kiện mới và lời nhắc chỉ gửi vào nhóm đó. Trước đây một cài đặt chung nhận sự kiện của mọi dòng họ; khi máy chủ có đúng một dòng họ, cài đặt cũ được chuyển sang. Khóa được lưu mã hóa.
+- Sự kiện mới hiện trong "Hoạt động" của dòng họ.
+- **Lượt viếng cả nước**: số lượt viếng theo tỉnh của mọi dòng họ, không hiện tên hay vị trí của ai.
+- Mục "Dịch vụ bên ngoài" trong Cài đặt AI nhận cả địa chỉ trong mạng nội bộ (ví dụ một máy chủ trung chuyển); bấm **Thử kết nối** thì hiện danh sách mô hình để chọn, và báo rõ khi không tới được, trả lời quá lâu hay sai định dạng.
 - **Lượt viếng trên Bản đồ**: ai vừa thắp hương cho mộ nào, bấm vào để đến nơi; mộ đang có hương có ngọn lửa; nghĩa trang cho biết số lượt viếng và số người trong họ đang ở đó.
 - Danh sách nghĩa trang có thêm Nghĩa Phong, Quần Lạc, Thành An, Giáp Nghĩa và Thánh địa Mồ Côi ở xã Hồng Phong, Ninh Bình, kèm tọa độ. Tên gõ đúng được xếp trước tên chỉ có cùng các chữ.
 - **Kết nối ứng dụng AI (MCP)**: quản trị dòng họ tạo khóa ở Cài đặt gia phả để Claude Code, Cursor... đọc gia phả qua `/api/mcp`. Chỉ đọc, chỉ một dòng họ, giữ kín người còn sống trừ khi cho phép, thu hồi được ngay.

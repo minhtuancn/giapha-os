@@ -96,6 +96,7 @@ model Person {
   death_year  Int?
   death_month Int?
   death_day   Int?
+  birth_hour  Int? @db.SmallInt // hour of the clock, 0 to 23, for the Tử Vi chart
 
   // Lunar dates (âm lịch)
   lunar_birth_month         Int?    @db.SmallInt
@@ -392,6 +393,7 @@ model GraveRecord {
   tomb_style            String? // how it looks in 3D, see lib/graves/tomb.ts; null: by grave_status
   tomb_faith            String? // sign on the stone; null: the religion of the person
   tomb_portrait         Boolean  @default(true) // the photo of the person is on the stone
+  tomb_options          Json     @default("{}") // size, colour, bench, roof: see lib/graves/design.ts
   partner_person_id     String?  @db.Uuid // who rests beside, in a tomb for two
   family_id             String?  @db.Uuid
   created_at            DateTime @default(now()) @db.Timestamptz
@@ -433,6 +435,7 @@ model Cemetery {
   plotRows      Int?     @map("plot_rows") // the plan: row 1 is furthest from the gate
   plotColumns   Int?     @map("plot_columns")
   takenPlots    Json     @default("[]") @map("taken_plots") // [row, column] of other families' graves
+  design        Json     @default("{}") // size, direction, altar, fence, floor: see lib/graves/design.ts
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -545,6 +548,12 @@ model NotificationSettings {
   grave_maintenance_custom_lunar_days Int[] @default([1, 15]) @map("grave_maintenance_custom_lunar_days")
   updated_at                   DateTime @default(now()) @db.Timestamptz
   family_id                    String?  @unique @db.Uuid
+  // The family's own groups, see lib/notifications/channels.ts. Secrets are encrypted.
+  telegram_enabled             Boolean  @default(false)
+  telegram_bot_token           String?
+  telegram_chat_id             String?
+  zalo_enabled                 Boolean  @default(false)
+  zalo_webhook_url             String?
 
   family Family? @relation(fields: [family_id], references: [id], onDelete: Cascade)
 
@@ -652,11 +661,14 @@ model ActivityFeed {
   meta              Json?    @db.JsonB
   is_public         Boolean  @default(false)
   created_at        DateTime @default(now()) @db.Timestamptz
+  family_id         String?  @db.Uuid
 
   // Relations
   subject_person Person? @relation(fields: [subject_person_id], references: [id], onDelete: Cascade)
+  family         Family? @relation(fields: [family_id], references: [id], onDelete: Cascade)
 
   @@index([created_at(sort: Desc)])
+  @@index([family_id, created_at(sort: Desc)])
   @@map("activity_feed")
 }
 
@@ -1140,6 +1152,7 @@ model Family {
   payment_orders PaymentOrder[]
   notification_settings NotificationSettings?
   notification_log      NotificationLog[]
+  activity_feed         ActivityFeed[]
 
   @@index([slug])
   @@index([status])

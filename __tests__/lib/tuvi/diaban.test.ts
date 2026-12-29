@@ -27,7 +27,7 @@ describe('DiaBan', () => {
   it('computes Dai Han ranges', () => {
     const db = new DiaBan(5, 4)
     db.nhapDaiHan(2, 1) // Thủy nhị cục, dương
-    expect(db.thanhNhiCung[db.cungMenh].daiHan).toBe('1-2')
+    expect(db.thanhNhiCung[db.cungMenh].daiHan).toBe('2-11')
   })
 
   it('toJson returns 12 palaces', () => {

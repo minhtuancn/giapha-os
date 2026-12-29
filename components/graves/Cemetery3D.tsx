@@ -16,15 +16,18 @@ import { type Pose, useVisitors } from "@/hooks/useVisitors";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { type CemeterySummary, groupByCemetery, type GraveSummary, type RecentVisit } from "@/lib/graves/overview";
-import type { PlacedTomb } from "@/lib/graves/cemetery";
+import { placeTombs, planInUse } from "@/lib/graves/cemetery";
+import { readDesign } from "@/lib/graves/design";
 import { planTombs } from "@/lib/graves/plan";
-import { isForTwo, sharedTombs, tombOf } from "@/lib/graves/tomb";
+import { sharedTombs } from "@/lib/graves/tomb";
 import VisitTogether from "./VisitTogether";
 import type { CemeteryView } from "./scene/CemeteryScene";
 import type { Step } from "./scene/Walk";
 
 const CemeteryScene = dynamic(() => import("./scene/CemeteryScene"), { ssr: false, loading: SceneLoading });
 
+/** Of a cemetery nobody manages here. */
+const USUAL = readDesign(null);
 /** How long the tour stays at a grave. */
 const STAY_MS = 7000;
 
@@ -102,8 +105,8 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
   const group = groups[groupIndex] ?? groups[0];
   const cemetery = cemeteries.find(({ id }) => id === group?.graves[0]?.cemeteryId);
   const plots = useMemo(() => new Map(planTombs(group?.graves ?? []).map(({ id, plot }) => [id, plot])), [group]);
-  /** The plan counts once somebody has a place on it. */
-  const plan = (cemetery?.plan && [...plots.values()].some(Boolean) && cemetery.plan) || null;
+  const design = cemetery?.design ?? USUAL;
+  const plan = planInUse(cemetery?.plan, design, group?.graves ?? []);
   const title = group?.cemetery ?? t("unnamedCemetery");
 
   const pose = useRef<(() => Pose) | null>(null);
@@ -116,23 +119,7 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
 
   /** A couple with a record each lies in one tomb: which one shows them. */
   const hosts = useMemo(() => sharedTombs(group?.graves ?? []), [group]);
-  const tombs = useMemo<PlacedTomb[]>(() => {
-    const list = group?.graves ?? [];
-    const founders = Math.min(...list.map(({ generation }) => generation ?? 99));
-    const burning = new Set(list.filter(({ id, incenseBurning }) => incenseBurning || lit.has(id)).map(({ id }) => hosts.get(id)));
-    return list
-      .filter(({ id }) => hosts.get(id) === id)
-      .map((grave) => ({
-        ...tombOf(grave, t),
-        ...(cemetery?.kind === "martyrs" && !isForTwo(grave.style) && { style: "martyr" as const }),
-        row: grave.generation ?? 99,
-        order: grave.order,
-        line: grave.line,
-        plot: plots.get(grave.id) ?? null,
-        roof: cemetery?.kind !== "martyrs" && !grave.styleChosen && founders < 99 && grave.generation === founders,
-        burning: burning.has(grave.id),
-      }));
-  }, [group, hosts, lit, plots, cemetery?.kind, t]);
+  const tombs = useMemo(() => placeTombs(group?.graves ?? [], cemetery?.kind === "martyrs", t, lit), [group, lit, cemetery?.kind, t]);
 
   const selected = group?.graves.find(({ id }) => id === selectedId);
 
@@ -185,6 +172,8 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
             title={title}
             tombs={tombs}
             plan={plan}
+            design={design}
+            north={t("north")}
             region={cemetery?.region ?? "north"}
             kind={cemetery?.kind ?? "village"}
             view={view}
@@ -212,7 +201,7 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
             ))}
           </div>
           <SceneTools
-            views={(["overview", "above", "gate", "tour"] as const).map((id) => ({ id, label: t(`view_${id}`) }))}
+            views={(["overview", "above", "gate", "altar", "tour"] as const).map((id) => ({ id, label: t(`view_${id}`) }))}
             view={selected && !touring ? null : view}
             onView={look}
             light={light}

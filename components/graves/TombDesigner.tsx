@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { setTombDesign } from "@/app/actions/graves";
-import { type Faith, FAITHS, isForTwo, REGIONS, styleRegion, TOMB_STYLES, type TombData, type TombStyle, tombStyle } from "@/lib/graves/tomb";
+import { canRoof, type Faith, FAITHS, isForTwo, REGIONS, STRETCH, styleRegion, TOMB_LENGTH, TOMB_STYLES, type TombData, tombHeight, type TombOptions, type TombStyle, tombWidth } from "@/lib/graves/tomb";
+import ColorChoice from "./ColorChoice";
+import MetreInput from "./MetreInput";
 import TombPicture from "./TombPicture";
 import TombPreview from "./TombPreview";
 
@@ -27,7 +29,11 @@ interface TombDesignerProps {
   tomb: TombData;
   /** Somebody picked the style; otherwise it follows from the status of the grave. */
   chosen: boolean;
-  status: string;
+  /** The style without a choice. */
+  automatic: TombStyle;
+  /** What was chosen for this grave alone, without the colour of its area. */
+  options: TombOptions;
+  areaColor: string | null;
   partnerId: string | null;
   /** The religion in the profile, which the stone follows until another sign is chosen. */
   ownFaith: Faith | null;
@@ -42,8 +48,9 @@ interface TombDesignerProps {
 const PLACES = ["any", ...REGIONS] as const;
 
 /** The grave in 3D, and for editors the ready-made tombs to choose from; a choice is seen before it is saved. */
-export default function TombDesigner({ graveId, tomb, chosen, status, partnerId, ownFaith, faithChosen, photo, portraitShown, partners, canEdit, fallback }: TombDesignerProps) {
+export default function TombDesigner({ graveId, tomb, chosen, automatic, options, areaColor, partnerId, ownFaith, faithChosen, photo, portraitShown, partners, canEdit, fallback }: TombDesignerProps) {
   const t = useTranslations("tombStyles");
+  const tArea = useTranslations("areaDesign");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState(styleRegion(tomb.style));
@@ -52,6 +59,7 @@ export default function TombDesigner({ graveId, tomb, chosen, status, partnerId,
   const [sign, setSign] = useState<Faith | "own" | null>(null);
   const [withPhoto, setWithPhoto] = useState<boolean | null>(null);
   const [beside, setBeside] = useState<string | null>(null);
+  const [changed, setChanged] = useState<Partial<TombOptions>>({});
   const [message, setMessage] = useState<"saved" | "failed" | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -64,12 +72,18 @@ export default function TombDesigner({ graveId, tomb, chosen, status, partnerId,
   const faith = shownSign === "own" ? ownFaith : shownSign;
   const photos = withPhoto ?? portraitShown;
   const portrait = (address: string | null, belief: Faith | null) => (photos && belief !== "islam" ? address : null);
-  const untouched = style === null && beside === null && sign === null && withPhoto === null;
+  const untouched = style === null && beside === null && sign === null && withPhoto === null && !Object.keys(changed).length;
+  const wanted = { ...options, ...changed };
+  const change = (values: Partial<TombOptions>) => setChanged((before) => ({ ...before, ...values }));
+  const measure = (key: "width" | "length" | "height", usual: number) => (
+    <MetreInput key={`${key}${usual}`} label={tArea(key)} value={wanted[key]} usual={usual} min={usual * STRETCH[0]} max={usual * STRETCH[1]} onChange={(value) => change({ [key]: value })} />
+  );
   const preview: TombData = untouched
       ? tomb
       : {
           ...tomb,
           style: shown,
+          options: { ...wanted, color: wanted.color ?? areaColor },
           faith,
           portrait: portrait(photo, faith),
           partner:
@@ -89,6 +103,7 @@ export default function TombDesigner({ graveId, tomb, chosen, status, partnerId,
     setBeside(null);
     setSign(null);
     setWithPhoto(null);
+    setChanged({});
     setPlace(styleRegion(tomb.style));
   };
   const save = (next: TombStyle | null) =>
@@ -99,11 +114,12 @@ export default function TombDesigner({ graveId, tomb, chosen, status, partnerId,
         partnerId: next && isForTwo(next) ? besideId || null : null,
         faith: shownSign === "own" ? null : shownSign,
         portrait: photos,
+        options: wanted,
       }).catch(() => ({ ok: false }) as const);
       setMessage(result.ok ? "saved" : "failed");
       if (!result.ok) return;
       setOpen(false);
-      if (next === null) setStyle(tombStyle(null, status));
+      if (next === null) setStyle(automatic);
       else setStyle(next);
       router.refresh();
     });
@@ -199,6 +215,34 @@ export default function TombDesigner({ graveId, tomb, chosen, status, partnerId,
               </select>
               <span className="mt-1 block text-sm text-stone-600 dark:text-stone-300">{t("preparedHint")}</span>
             </label>
+          )}
+
+          {shown !== "martyr" && (
+            <fieldset className="space-y-4">
+              <legend className="mb-2 text-base font-bold text-stone-900 dark:text-stone-100">{t("ownSize")}</legend>
+              <div className="grid grid-cols-3 gap-3">
+                {measure("width", tombWidth(shown))}
+                {measure("length", TOMB_LENGTH)}
+                {measure("height", tombHeight(shown))}
+              </div>
+              <ColorChoice label={tArea("stoneColor")} value={wanted.color} onChange={(color) => change({ color })} />
+              <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-stone-700 dark:text-stone-200">
+                  <input type="checkbox" checked={wanted.bench} onChange={(event) => change({ bench: event.target.checked })} className="size-5 accent-teal-700" />
+                  {t("bench")}
+                </label>
+                {canRoof(shown) && (
+                  <label className="block">
+                    <span className="mb-1 block text-sm font-semibold text-stone-700 dark:text-stone-200">{t("roof")}</span>
+                    <select value={String(wanted.roof)} onChange={(event) => change({ roof: event.target.value === "null" ? null : event.target.value === "true" })} className="input-base min-h-11 text-base">
+                      <option value="null">{t("roofUsual")}</option>
+                      <option value="true">{t("roofYes")}</option>
+                      <option value="false">{t("roofNo")}</option>
+                    </select>
+                  </label>
+                )}
+              </div>
+            </fieldset>
           )}
 
           <div className="flex flex-wrap gap-2">

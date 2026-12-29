@@ -22,7 +22,8 @@ import TombDesigner from "@/components/graves/TombDesigner";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { buildGravesOverview } from "@/lib/graves/overview";
 import { PERSON_COLUMNS } from "@/lib/graves/load";
-import { carve, tombOf } from "@/lib/graves/tomb";
+import { automaticStyle, carve, tombOf } from "@/lib/graves/tomb";
+import { readTombOptions } from "@/lib/graves/design";
 import { MARRIAGE_TYPES } from "@/lib/kinship/links";
 import type { GraveRecord } from "@/types";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
@@ -60,7 +61,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
     db.from("cemeteries").select("*").eq("family_id", record.family_id).execute(),
   ]);
   const persons = people.data ?? [];
-  const { graves: [grave] } = await buildGravesOverview({
+  const { graves: [grave], cemeteries: areas } = await buildGravesOverview({
     persons,
     graves: [record],
     events: events.data ?? [],
@@ -69,6 +70,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
   });
   if (!grave) notFound();
 
+  const area = areas.find(({ id: areaId }) => areaId === grave.cemeteryId)?.design;
   const own = persons.find(({ id: personId }) => personId === grave.personId);
   const spouseIds = (links.data ?? []).flatMap(({ person_a, person_b }) =>
     person_a === grave.personId ? [person_b] : person_b === grave.personId ? [person_a] : [],
@@ -101,7 +103,9 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
           graveId={grave.id}
           tomb={tombOf(grave, t)}
           chosen={grave.styleChosen}
-          status={grave.status}
+          automatic={automaticStyle(grave.status, area?.tomb.style)}
+          options={readTombOptions(record.tomb_options)}
+          areaColor={area?.tomb.color ?? null}
           ownFaith={own ? carve(own).faith : null}
           faithChosen={grave.faithChosen}
           photo={own?.avatar_url || null}

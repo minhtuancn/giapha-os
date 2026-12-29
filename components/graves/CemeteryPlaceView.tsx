@@ -39,7 +39,7 @@ function Fit({ pin, boundary, still }: { pin: Corner | null; boundary: Corner[];
   const map = useMap();
   useEffect(() => {
     if (still) return;
-    if (boundary.length >= 3) map.fitBounds(L.latLngBounds(boundary), { padding: [32, 32], maxZoom: 19 });
+    if (boundary.length >= 3) map.fitBounds(L.latLngBounds(boundary), { padding: [32, 32], maxZoom: 19, animate: false });
     else if (pin) map.setView(pin, Math.max(map.getZoom(), 17));
   }, [map, pin, boundary, still]);
   return null;

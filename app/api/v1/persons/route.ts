@@ -164,7 +164,7 @@ export async function GET(request: NextRequest) {
 
 // Allowed fields for persons table
 const ALLOWED_FIELDS = [
-  "full_name", "gender", "birth_year", "birth_month", "birth_day",
+  "full_name", "gender", "birth_year", "birth_month", "birth_day", "birth_hour",
   "death_year", "death_month", "death_day",
   "lunar_birth_year", "lunar_birth_month", "lunar_birth_day", "lunar_birth_is_leap_month",
   "lunar_death_year", "lunar_death_month", "lunar_death_day", "lunar_death_is_leap_month",

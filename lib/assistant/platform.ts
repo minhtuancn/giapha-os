@@ -1,7 +1,7 @@
 import "server-only";
 import { getDb } from "@/lib/db";
 import { prisma } from "@/lib/db/prisma-client";
-import { decrypt, encrypt, keyHint } from "@/utils/encryption";
+import { keyHint, seal, unseal } from "@/utils/encryption";
 
 /**
  * The models everybody may use, as the super admin set them: the one on the
@@ -18,18 +18,6 @@ const NAMES: Record<ModelPlace, { url: string; model: string; key: string }> = {
   local: { url: "local_ai_base_url", model: "local_ai_model", key: "local_ai_api_key" },
   platform: { url: "platform_ai_base_url", model: "platform_ai_model", key: "platform_ai_api_key" },
 };
-const SEALED = "enc:";
-
-/** Keys saved before they were encrypted are still read. */
-function open(stored: string): string {
-  if (!stored.startsWith(SEALED)) return stored;
-  try {
-    return decrypt(stored.slice(SEALED.length));
-  } catch {
-    console.error("[ai] A saved key cannot be read: the server's secret has changed. Enter the key again.");
-    return "";
-  }
-}
 
 async function saved(place: ModelPlace) {
   const names = NAMES[place];
@@ -37,7 +25,7 @@ async function saved(place: ModelPlace) {
   if (error) throw new Error("The AI settings cannot be read");
   const rows = (data ?? []) as Array<{ setting_key: string; setting_value: string | null }>;
   const value = (name: string) => rows.find((row) => row.setting_key === name)?.setting_value ?? "";
-  return { url: value(names.url), model: value(names.model), key: open(value(names.key)) };
+  return { url: value(names.url), model: value(names.model), key: unseal(value(names.key)) };
 }
 
 const clean = (url: string) => url.trim().replace(/\/+$/, "");
@@ -86,7 +74,7 @@ export async function saveModel(place: ModelPlace, wanted: { baseUrl: string; mo
 
   const names = NAMES[place];
   const rows: Array<[string, string]> = [[names.url, baseUrl], [names.model, wanted.model.trim()]];
-  if (wanted.apiKey !== undefined) rows.push([names.key, wanted.apiKey ? SEALED + encrypt(wanted.apiKey.trim()) : ""]);
+  if (wanted.apiKey !== undefined) rows.push([names.key, wanted.apiKey ? seal(wanted.apiKey.trim()) : ""]);
   // Together or not at all: a question asked in between must not take the old key to the new address.
   const updated_at = new Date();
   await prisma.$transaction(

@@ -106,7 +106,7 @@ describe('amduong', () => {
   describe('timThienKhoi', () => {
     it('Giáp (1) → 2', () => expect(timThienKhoi(1)).toBe(2))
     it('Ất (2) → 1', () => expect(timThienKhoi(2)).toBe(1))
-    it('Canh (7) → 8', () => expect(timThienKhoi(7)).toBe(8))
+    it('Canh (7) → 7', () => expect(timThienKhoi(7)).toBe(7))
     it('throws for invalid input', () => expect(() => timThienKhoi(0)).toThrow())
   })
 
@@ -162,14 +162,14 @@ describe('amduong', () => {
   })
 
   describe('timPhaToai', () => {
-    it('chi%3=0 (3,6,9,12) → 6', () => {
-      expect(timPhaToai(3)).toBe(6)
-      expect(timPhaToai(6)).toBe(6)
-      expect(timPhaToai(9)).toBe(6)
+    it('chi%3=0 (3,6,9,12) → 10', () => {
+      expect(timPhaToai(3)).toBe(10)
+      expect(timPhaToai(6)).toBe(10)
+      expect(timPhaToai(9)).toBe(10)
     })
-    it('chi%3=1 (1,4,7,10) → 10', () => {
-      expect(timPhaToai(1)).toBe(10)
-      expect(timPhaToai(4)).toBe(10)
+    it('chi%3=1 (1,4,7,10) → 6', () => {
+      expect(timPhaToai(1)).toBe(6)
+      expect(timPhaToai(4)).toBe(6)
     })
     it('chi%3=2 (2,5,8,11) → 2', () => {
       expect(timPhaToai(2)).toBe(2)
@@ -201,6 +201,13 @@ describe('amduong', () => {
   })
 
   describe('timHoaLinh', () => {
+    it.each([[1, 3, 11], [2, 4, 11], [3, 2, 4], [4, 10, 11], [7, 2, 4], [12, 10, 11]])('chi %i at the hour of Tý: Hỏa %i, Linh %i', (chi, hoa, linh) => {
+      expect(timHoaLinh(chi, 1, 1, 1)).toEqual([hoa, linh])
+    })
+    it('go opposite ways with the hour', () => {
+      expect(timHoaLinh(1, 3, 1, 1)).toEqual([5, 9])
+      expect(timHoaLinh(1, 3, 1, -1)).toEqual([1, 1])
+    })
     it('returns two positions in 1-12', () => {
       const [hoa, linh] = timHoaLinh(4, 4, 1, 1)
       expect(hoa).toBeGreaterThanOrEqual(1)

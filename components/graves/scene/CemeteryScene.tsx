@@ -10,9 +10,12 @@ import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import { type CemeteryLayout, layoutCemetery, layoutPlan, MONUMENT_DEPTH, type PlacedTomb } from "@/lib/graves/cemetery";
 import type { CemeteryKind } from "@/lib/graves/overview";
 import type { Plan } from "@/lib/graves/plan";
-import { isForTwo, type Region, tombHeight } from "@/lib/graves/tomb";
+import type { AreaDesign } from "@/lib/graves/design";
+import { isForTwo, type Region, tombSize } from "@/lib/graves/tomb";
+import Altar from "./Altar";
 import { CurvedRoof, paleStone } from "./Architecture";
-import Incense from "./Incense";
+import Fence from "./Fence";
+import Floor, { NorthStone } from "./Floor";
 import { Monument, StarStones } from "./Monument";
 import Tomb from "./Tomb";
 import { useStone } from "./TombParts";
@@ -22,7 +25,7 @@ import Visitors from "./Visitors";
 import Walk, { type Step } from "./Walk";
 
 /** From a corner, straight from above, in through the gate, on foot, or from grave to grave. */
-export type CemeteryView = "overview" | "above" | "gate" | "walk" | "tour";
+export type CemeteryView = "overview" | "above" | "gate" | "altar" | "walk" | "tour";
 
 const SKY: Record<Light, { air: string; from: string; ground: string; glow: number; sun: string; strength: number; at: [number, number, number] }> = {
   day: { air: "#cfe3ea", from: "#ffffff", ground: "#8a9a6a", glow: 1.3, sun: "#fff0d6", strength: 2.4, at: [18, 26, 16] },
@@ -30,6 +33,9 @@ const SKY: Record<Light, { air: string; from: string; ground: string; glow: numb
   night: { air: "#141c2e", from: "#7d8fc0", ground: "#1d2a22", glow: 0.9, sun: "#a9bdf0", strength: 0.7, at: [18, 26, 16] },
 };
 const FOV = 42;
+/** Metres in front of the altar from which its words can be read. */
+const ALTAR_VIEW = 5.6;
+const PLAIN = { width: null, length: null, height: null, color: null, bench: false, roof: null };
 /** With more graves than this the names would cover each other. */
 const MAX_NAMES = 60;
 
@@ -40,6 +46,9 @@ interface CemeterySceneProps {
   onSelect: (id: string | null) => void;
   /** Where everything stands; by generation when nobody drew a plan. */
   plan: Plan | null;
+  design: AreaDesign;
+  /** The letter for north on the stone at the gate. */
+  north: string;
   region: Region;
   kind: CemeteryKind;
   view: CemeteryView;
@@ -53,7 +62,9 @@ interface CemeterySceneProps {
 
 const { ACTION } = CameraControlsImpl;
 
-const heightOf = ({ style, roof }: PlacedTomb) => (roof ? 3.7 : tombHeight(style));
+const heightOf = (tomb: PlacedTomb) => tombSize(tomb).height;
+/** Empty tombs drawn in full; more of them are drawn like the graves of others. */
+const MAX_BUILT = 40;
 
 /** The same trees at every visit. */
 function treePositions(width: number, depth: number) {
@@ -111,7 +122,7 @@ const GATES: Record<Region, { post: string; wall: string; roof: string; ridge: s
 };
 
 /** Low wall with the gate that carries the name of the cemetery. */
-function Enclosure({ title, region, width, depth, gateless }: { title: string; region: Region; width: number; depth: number; gateless: boolean }) {
+function Enclosure({ title, region, fence, width, depth, gateless }: { title: string; region: Region; fence: AreaDesign["fence"]; width: number; depth: number; gateless: boolean }) {
   const { wood } = useStone();
   const sign = useMemo(
     () =>
@@ -133,23 +144,10 @@ function Enclosure({ title, region, width, depth, gateless }: { title: string; r
 
   const look = GATES[region];
   const gate = 5;
-  const side = (width - gate) / 2;
-  const walls: Array<[number, number, number, number]> = [
-    [0, -depth / 2, width, 0.3],
-    [-width / 2, 0, 0.3, depth],
-    [width / 2, 0, 0.3, depth],
-    [-(gate + side) / 2, depth / 2, side, 0.3],
-    [(gate + side) / 2, depth / 2, side, 0.3],
-  ];
 
   return (
     <group>
-      {walls.map(([x, z, w, d], index) => (
-        <mesh key={index} position={[x, 0.35, z]} castShadow receiveShadow>
-          <boxGeometry args={[w, 0.7, d]} />
-          <meshStandardMaterial color={look.wall} roughness={0.95} />
-        </mesh>
-      ))}
+      <Fence design={fence} width={width} depth={depth} opening={gate} wall={look.wall} />
       <group visible={!gateless}>
       {[-gate / 2, gate / 2].map((x) => (
         <mesh key={x} position={[x, 1.75, depth / 2]} castShadow>
@@ -169,38 +167,6 @@ function Enclosure({ title, region, width, depth, gateless }: { title: string; r
         <CurvedRoof width={gate + 2} depth={2} y={3.9} rise={0.75} lift={look.lift} color={look.roof} ridge={look.ridge} tiled={look.tiled} />
       </group>
       </group>
-    </group>
-  );
-}
-
-/** The table where the whole family lights incense, inside the gate. */
-function Altar({ z, burning, night }: { z: number; burning: boolean; night: boolean }) {
-  const { marble } = useStone();
-  return (
-    <group position={[0, 0, z]}>
-      <mesh position={[0, 0.08, 0]} receiveShadow castShadow>
-        <boxGeometry args={[3.2, 0.16, 1.9]} />
-        <meshStandardMaterial map={marble} roughness={0.8} />
-      </mesh>
-      {[-0.85, 0.85].map((x) => (
-        <mesh key={x} position={[x, 0.46, 0]} castShadow>
-          <boxGeometry args={[0.24, 0.6, 0.7]} />
-          <meshStandardMaterial map={paleStone()} color="#cfc7ba" roughness={0.6} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.82, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.3, 0.14, 0.95]} />
-        <meshStandardMaterial map={paleStone()} color="#e2dbcf" roughness={0.45} />
-      </mesh>
-      <group position={[0, 0.89, 0]} scale={1.3}>
-        <Incense burning={burning} night={night} />
-      </group>
-      {[-0.8, 0.8].map((x) => (
-        <mesh key={x} position={[x, 1.09, 0]} castShadow>
-          <cylinderGeometry args={[0.05, 0.09, 0.4, 16]} />
-          <meshStandardMaterial color="#a8322a" roughness={0.6} />
-        </mesh>
-      ))}
     </group>
   );
 }
@@ -239,7 +205,7 @@ function Strangers({ places, kind }: { places: CemeteryLayout["strangers"]; kind
   );
 }
 
-function Ground({ width, depth, size, rows, altarZ }: { width: number; depth: number; size: number; rows: number[]; altarZ: number | null }) {
+function Ground({ width, depth, size, rows, altarZ, floor }: { floor: AreaDesign["floor"]; width: number; depth: number; size: number; rows: number[]; altarZ: number | null }) {
   const [grass, path] = useTexture(["/textures/grass.webp", "/textures/marble.webp"], (textures) => {
     const [lawn, stone] = textures as unknown as Array<import("three").Texture>;
     lawn.wrapS = lawn.wrapT = RepeatWrapping;
@@ -256,14 +222,15 @@ function Ground({ width, depth, size, rows, altarZ }: { width: number; depth: nu
         <planeGeometry args={[3, 13]} />
         <meshStandardMaterial map={path} roughness={0.9} />
       </mesh>
-      {/* A paved path in front of every row. */}
-      {rows.map((z) => (
+      <Floor design={floor} width={width} depth={depth} />
+      {/* On grass, a paved path in front of every row. */}
+      {floor.style === "grass" && rows.map((z) => (
         <mesh key={z} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, z + 2.35]} receiveShadow>
           <planeGeometry args={[width - 3, 0.9]} />
           <meshStandardMaterial map={path} color="#d9d2c4" roughness={0.95} />
         </mesh>
       ))}
-      {altarZ !== null && (
+      {floor.style === "grass" && altarZ !== null && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, (altarZ + depth / 2) / 2 - 1]} receiveShadow>
           <planeGeometry args={[6, depth / 2 - altarZ + 2]} />
           <meshStandardMaterial map={path} color="#d9d2c4" roughness={0.95} />
@@ -273,17 +240,22 @@ function Ground({ width, depth, size, rows, altarZ }: { width: number; depth: nu
   );
 }
 
-function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedId, onSelect, light, reducedMotion, visitors, pose, shadows }: CemeterySceneProps & { shadows: boolean }) {
+function SceneContent({ title, tombs, plan, design, north, region, kind, view, steps, selectedId, onSelect, light, reducedMotion, visitors, pose, shadows }: CemeterySceneProps & { shadows: boolean }) {
   const walking = view === "walk";
   const night = light === "night";
   const sky = SKY[light];
   const controls = useRef<CameraControls>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const behind = kind === "martyrs" ? MONUMENT_DEPTH : 0;
-  const layout = useMemo(() => (plan ? layoutPlan(plan, tombs, behind) : layoutCemetery(tombs, behind)), [plan, tombs, behind]);
-  const { spots, strangers, width, depth, altarZ } = layout;
+  const layout = useMemo(() => (plan ? layoutPlan(plan, tombs, behind, design) : layoutCemetery(tombs, behind, design)), [plan, tombs, behind, design]);
+  const { spots, strangers, built, width, depth, altarZ } = layout;
+  /** What stands on a plot that is kept for somebody. */
+  const empty = useMemo<PlacedTomb>(
+    () => ({ id: "", name: "", lines: [], row: 0, order: 0, line: 0, prepared: true, style: design.tomb.style ?? "slab", options: { ...PLAIN, color: design.tomb.color } }),
+    [design.tomb],
+  );
   const size = Math.max(width, depth);
-  const rows = useMemo(() => [...new Set([...spots, ...strangers].map(({ z }) => z))], [spots, strangers]);
+  const rows = useMemo(() => [...new Set([...spots, ...strangers, ...built].map(({ z }) => z))], [spots, strangers, built]);
   const selected = spots.find(({ tomb }) => tomb.id === selectedId);
   // The details cover the right side of a wide view.
   const wide = useThree(({ size }) => size.width > 640);
@@ -295,11 +267,12 @@ function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedI
   const hovered = spots.find(({ tomb }) => tomb.id === hoveredId);
 
   // Only the graves of the family can be looked at closely.
-  const nearest = selected ? 2.5 : 11;
+  const nearest = selected || view === "altar" ? 2.5 : 11;
 
   const back = selected ? Math.max((heightOf(selected.tomb) - 2.1) * 1.25, isForTwo(selected.tomb.style) ? 2.4 : 0) : 0;
   // Close to a grave in the front row the viewer stands under the roof of the gate.
-  const underGate = !walking && selected !== undefined && selected.z + 4.6 + back > depth / 2 - 2;
+  const viewer = selected ? selected.z + 4.6 + back : view === "altar" && altarZ !== null ? altarZ + ALTAR_VIEW : null;
+  const underGate = !walking && viewer !== null && viewer > depth / 2 - 2;
 
   // Walk up to the chosen grave, or step back to see them all.
   useEffect(() => {
@@ -318,6 +291,8 @@ function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedI
       );
     } else if (view === "above") {
       void controls.current?.setLookAt(0, high, 0.01, 0, 0, 0, smooth);
+    } else if (view === "altar" && altarZ !== null) {
+      void controls.current?.setLookAt(1.2, 2.4, altarZ + ALTAR_VIEW, 0, 1.4, altarZ, smooth);
     } else if (view === "gate") {
       void controls.current?.setLookAt(0, 2.1, depth / 2 + (tall ? 15 : 10), 0, 2, 0, smooth);
     } else {
@@ -331,7 +306,7 @@ function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedI
         void controls.current?.setLookAt(width * 0.3, 2 + distance * 0.5, depth * 0.3 + distance * 0.75, 0, 0.5, 0, smooth);
       }
     }
-  }, [selected, back, spots, width, depth, wide, tall, reducedMotion, walking, view, high]);
+  }, [selected, back, spots, width, depth, wide, tall, reducedMotion, walking, view, high, altarZ]);
 
   useEffect(() => {
     document.body.style.cursor = hoveredId ? "pointer" : "";
@@ -365,12 +340,18 @@ function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedI
         shadow-camera-far={90}
       />
 
-      <Ground width={width} depth={depth} size={size} rows={rows} altarZ={altarZ} />
-      <Strangers places={strangers} kind={kind} />
+      <Ground width={width} depth={depth} size={size} rows={rows} altarZ={altarZ} floor={design.floor} />
+      <Strangers places={built.length > MAX_BUILT ? [...strangers, ...built.slice(MAX_BUILT)] : strangers} kind={kind} />
+      {built.slice(0, MAX_BUILT).map(({ x, z }) => (
+        <group key={`${x} ${z}`} position={[x, 0, z]}>
+          <Tomb tomb={empty} night={night} />
+        </group>
+      ))}
+      {design.facing !== null && <NorthStone facing={design.facing} label={north} position={[5, 0.02, depth / 2 + 3]} />}
       {kind === "martyrs" && <Monument z={-depth / 2 + 5.5} night={night} />}
-      <Enclosure title={title} region={region} width={width} depth={depth} gateless={underGate} />
+      <Enclosure title={title} region={region} fence={design.fence} width={width} depth={depth} gateless={underGate || !design.gate} />
       <Trees width={width} depth={depth} />
-      {altarZ !== null && <Altar z={altarZ} burning={tombs.some(({ burning }) => burning)} night={night} />}
+      {altarZ !== null && <Altar z={altarZ} design={design.altar} burning={tombs.some(({ burning }) => burning)} night={night} />}
 
       {spots.map(({ tomb, x, z }) => (
         <group

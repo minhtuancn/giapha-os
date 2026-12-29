@@ -55,6 +55,7 @@ CREATE TABLE "persons" (
     "death_year" INTEGER,
     "death_month" INTEGER,
     "death_day" INTEGER,
+    "birth_hour" SMALLINT,
     "lunar_birth_month" SMALLINT,
     "lunar_birth_day" SMALLINT,
     "lunar_birth_year" SMALLINT,
@@ -244,6 +245,7 @@ CREATE TABLE "grave_records" (
     "tomb_style" TEXT,
     "tomb_faith" TEXT,
     "tomb_portrait" BOOLEAN NOT NULL DEFAULT true,
+    "tomb_options" JSONB NOT NULL DEFAULT '{}',
     "partner_person_id" UUID,
     "family_id" UUID,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -271,6 +273,7 @@ CREATE TABLE "cemeteries" (
     "plot_rows" INTEGER,
     "plot_columns" INTEGER,
     "taken_plots" JSONB NOT NULL DEFAULT '[]',
+    "design" JSONB NOT NULL DEFAULT '{}',
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL,
 
@@ -355,6 +358,11 @@ CREATE TABLE "notification_settings" (
     "grave_maintenance_custom_lunar_days" INTEGER[] DEFAULT ARRAY[1, 15]::INTEGER[],
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "family_id" UUID,
+    "telegram_enabled" BOOLEAN NOT NULL DEFAULT false,
+    "telegram_bot_token" TEXT,
+    "telegram_chat_id" TEXT,
+    "zalo_enabled" BOOLEAN NOT NULL DEFAULT false,
+    "zalo_webhook_url" TEXT,
 
     CONSTRAINT "notification_settings_pkey" PRIMARY KEY ("id")
 );
@@ -433,6 +441,7 @@ CREATE TABLE "activity_feed" (
     "meta" JSONB,
     "is_public" BOOLEAN NOT NULL DEFAULT false,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "family_id" UUID,
 
     CONSTRAINT "activity_feed_pkey" PRIMARY KEY ("id")
 );
@@ -1209,6 +1218,9 @@ CREATE UNIQUE INDEX "invitations_token_key" ON "invitations"("token");
 CREATE INDEX "activity_feed_created_at_idx" ON "activity_feed"("created_at" DESC);
 
 -- CreateIndex
+CREATE INDEX "activity_feed_family_id_created_at_idx" ON "activity_feed"("family_id", "created_at" DESC);
+
+-- CreateIndex
 CREATE INDEX "stories_person_id_idx" ON "stories"("person_id");
 
 -- CreateIndex
@@ -1591,6 +1603,9 @@ ALTER TABLE "invitations" ADD CONSTRAINT "invitations_invited_by_fkey" FOREIGN K
 
 -- AddForeignKey
 ALTER TABLE "activity_feed" ADD CONSTRAINT "activity_feed_subject_person_id_fkey" FOREIGN KEY ("subject_person_id") REFERENCES "persons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "activity_feed" ADD CONSTRAINT "activity_feed_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "stories" ADD CONSTRAINT "stories_person_id_fkey" FOREIGN KEY ("person_id") REFERENCES "persons"("id") ON DELETE CASCADE ON UPDATE CASCADE;

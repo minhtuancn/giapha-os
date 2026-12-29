@@ -12,7 +12,7 @@ function Show({ places, origin }: { places: ListedCemetery[]; origin: Coordinate
   const map = useMap();
   useEffect(() => {
     const all = [...places, ...(origin ? [origin] : [])].map(({ lat, lng }): [number, number] => [lat, lng]);
-    if (all.length) map.fitBounds(L.latLngBounds(all), { padding: [32, 32], maxZoom: 15 });
+    if (all.length) map.fitBounds(L.latLngBounds(all), { padding: [32, 32], maxZoom: 15, animate: false });
   }, [map, places, origin]);
   return null;
 }

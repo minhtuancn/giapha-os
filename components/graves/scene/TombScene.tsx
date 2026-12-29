@@ -6,7 +6,7 @@ import { Suspense, useEffect } from "react";
 import { RepeatWrapping } from "three";
 import type { Light } from "@/components/three/light";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
-import { tombHeight, tombWidth, type TombData, type TombStyle } from "@/lib/graves/tomb";
+import { type TombData, tombSize } from "@/lib/graves/tomb";
 import Tomb from "./Tomb";
 
 /** From a corner, straight on, along the grave, or from above. */
@@ -42,9 +42,9 @@ function Lawn() {
 }
 
 /** Where to stand and what to look at, so that all of the tomb is in the picture. */
-function viewOf(style: TombStyle, roof: boolean, view: TombView) {
-  const height = roof ? 3.7 : tombHeight(style);
-  const away = Math.max(5.2, height * 1.85, tombWidth(style) * 1.45);
+function viewOf(tomb: TombData, view: TombView) {
+  const { width, height, length } = tombSize(tomb);
+  const away = Math.max(5.2, height * 1.85, width * 1.45, length * 1.5);
   const eyes = Math.max(2.3, height * 0.75);
   const from = {
     corner: [away * 0.36, eyes, away],
@@ -70,7 +70,7 @@ function Viewpoint({ from: [x, y, z], view }: { from: readonly [number, number, 
 /** One grave that can be turned around. */
 export default function TombScene({ tomb, view, light, zoom, reducedMotion }: TombSceneProps) {
   const quality = useSceneQuality(2);
-  const { from, look } = viewOf(tomb.style, Boolean(tomb.roof), view.id);
+  const { from, look } = viewOf(tomb, view.id);
   const night = light === "night";
   const sky = SKY[light];
   return (

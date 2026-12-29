@@ -113,7 +113,7 @@ Dữ liệu Google Maps không được chép hàng loạt vào danh mục theo 
 - [x] Người trong họ đang ở khu mộ 3D hiện thành nhân vật đi lại, có tên, thấy nhau thắp hương. Chỉ trong cùng dòng họ, mỗi người tự bật hoặc tắt.
 - [x] Lượt viếng gần đây và người đang thăm, ngay cạnh khu mộ 3D.
 - [x] Lượt viếng trên trang Bản đồ: lượt gần đây, mộ đang có hương, số người đang viếng ở từng nghĩa trang.
-- [ ] Bản đồ chung cả nước chỉ hiện số lượt theo tỉnh, không hiện tên người hay vị trí thật của họ.
+- [x] Bản đồ chung cả nước chỉ hiện số lượt theo tỉnh, không hiện tên người hay vị trí thật của họ.
 
 ## Sau đó
 

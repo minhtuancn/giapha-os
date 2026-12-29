@@ -1,5 +1,5 @@
 import { DiaBan } from './diaban'
-import { solar2lunar } from './calendar'
+import { lunar2solar, solar2lunar } from './calendar'
 import {
   dichCung, nguHanh, nguHanhNapAm, ngayThangNamCanChi, timTuVi, timCuc,
   timTrangSinh, timHoaLinh, timThienKhoi, timThienQuanThienPhuc,
@@ -8,8 +8,7 @@ import {
 import { THIEN_CAN, DIA_CHI } from './constants'
 import type { LaSoData, ThongTinCaNhan, GioiTinh } from './types'
 
-const LIMIT_DAY = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-
+/** The chart of a birth. `gio` is the hour of the clock, 0 to 23, for lunar dates too. */
 export function lapLaSo(params: {
   hoTen: string
   ngay: number
@@ -17,30 +16,16 @@ export function lapLaSo(params: {
   nam: number
   gio: number
   gioiTinh: GioiTinh
+  /** The date is a solar one; otherwise lunar. */
   duongLich?: boolean
-  timeZone?: number
+  thangNhuan?: boolean
 }): LaSoData {
-  const { hoTen, gioiTinh, timeZone = 7 } = params
-  let { ngay, thang, nam } = params
-  const duongLich = params.duongLich ?? true
-
-  // Handle late hour (23h → next day, Tý hour)
-  if (duongLich) {
-    const hourForChi = params.gio
-    if (hourForChi === 23) {
-      const maxDay = (nam % 4 === 0 && thang === 2) ? LIMIT_DAY[1] + 1 : LIMIT_DAY[thang - 1]
-      if (ngay < maxDay) ngay++
-      else if (thang < 12) { ngay = 1; thang++ }
-      else { ngay = 1; thang = 1; nam++ }
-    }
-  }
-
-  // Convert solar → lunar if needed
-  let ngayAm = ngay, thangAm = thang, namAm = nam
-  if (duongLich) {
-    const lunar = solar2lunar(ngay, thang, nam, timeZone)
-    ngayAm = lunar.day; thangAm = lunar.month; namAm = lunar.year
-  }
+  const { hoTen, gioiTinh, gio, duongLich = true, thangNhuan = false } = params
+  const { ngay, thang, nam } = params
+  const duong = duongLich ? { day: ngay, month: thang, year: nam } : lunar2solar(ngay, thang, nam, thangNhuan)
+  // The hour of Tý begins the next day at 23.
+  const tinh = new Date(Date.UTC(duong.year, duong.month - 1, duong.day + (gio === 23 ? 1 : 0)))
+  const { day: ngayAm, month: thangAm, year: namAm } = solar2lunar(tinh.getUTCDate(), tinh.getUTCMonth() + 1, tinh.getUTCFullYear())
 
   // Compute Can Chi
   const { canNam, chiNam } = ngayThangNamCanChi(ngayAm, thangAm, namAm)
@@ -51,13 +36,7 @@ export function lapLaSo(params: {
   // Giờ sinh → Chi giờ (1-12)
   // Giờ Tây: Tý(23-1)=1, Sửu(1-3)=2, Dần(3-5)=3, Mão(5-7)=4, Thìn(7-9)=5, Tỵ(9-11)=6,
   // Ngọ(11-13)=7, Mùi(13-15)=8, Thân(15-17)=9, Dậu(17-19)=10, Tuất(19-21)=11, Hợi(21-23)=12
-  let chiGio: number
-  if (duongLich) {
-    chiGio = Math.ceil(params.gio / 2) + 1
-    if (chiGio > 12) chiGio -= 12
-  } else {
-    chiGio = params.gio
-  }
+  const chiGio = Math.floor((gio + 1) / 2) % 12 + 1
 
   // Initialize Địa Bàn
   const diaBan = new DiaBan(thangAm, chiGio)
@@ -114,7 +93,7 @@ export function lapLaSo(params: {
     { id: 59, ten: 'Bệnh Phù', offset: 8 },
     { id: 60, ten: 'Đại Hao', offset: 9 },
     { id: 61, ten: 'Phục Binh', offset: 10 },
-    { id: 62, ten: 'Quan Phù', offset: 11 },
+    { id: 62, ten: 'Quan Phủ', offset: 11 },
   ]
   for (const pt of locTonPhu) {
     const viTri = dichCung(viTriLocTon, pt.offset * amDuongNamNu)
@@ -127,7 +106,7 @@ export function lapLaSo(params: {
     { id: 101, ten: 'Thiếu Dương', offset: 1 },
     { id: 102, ten: 'Tang Môn', offset: 2 },
     { id: 103, ten: 'Thiếu Âm', offset: 3 },
-    { id: 104, ten: 'Quan Phủ', offset: 4 },
+    { id: 104, ten: 'Quan Phù', offset: 4 },
     { id: 105, ten: 'Tử Phù', offset: 5 },
     { id: 106, ten: 'Tuế Phá', offset: 6 },
     { id: 107, ten: 'Long Đức', offset: 7 },
@@ -153,8 +132,8 @@ export function lapLaSo(params: {
     { id: 157, ten: 'Tử', offset: 7 },
     { id: 158, ten: 'Mộ', offset: 8 },
     { id: 159, ten: 'Tuyệt', offset: 9 },
-    { id: 160, ten: 'Thai', offset: -1 },
-    { id: 161, ten: 'Dưỡng', offset: -2 },
+    { id: 160, ten: 'Thai', offset: 10 },
+    { id: 161, ten: 'Dưỡng', offset: 11 },
   ]
   for (const s of tsStars) {
     diaBan.nhapSao(dichCung(viTriTrangSinh, s.offset * amDuongNamNu), s.id, s.ten, 'Thổ')
@@ -197,7 +176,7 @@ export function lapLaSo(params: {
   diaBan.nhapSao(dichCung(2, 2 - viTriTamThai), 213, 'Bát Tọa', 'Kim')
 
   // 13. Ân Quang - Thiên Quý
-  const viTriAnQuang = dichCung(viTriVanKhuc, ngayAm - 2)
+  const viTriAnQuang = dichCung(viTriVanXuong, ngayAm - 2)
   diaBan.nhapSao(viTriAnQuang, 214, 'Ân Quang', 'Mộc')
   diaBan.nhapSao(dichCung(2, 2 - viTriAnQuang), 215, 'Thiên Quý', 'Thủy')
 
@@ -258,7 +237,7 @@ export function lapLaSo(params: {
   diaBan.nhapSao(viTriThienMa, 239, 'Thiên Mã', 'Hỏa')
   diaBan.nhapSao(dichCung(viTriThienMa, 2), 240, 'Hoa Cái', 'Mộc')
   diaBan.nhapSao(dichCung(viTriThienMa, 3), 241, 'Kiếp Sát', 'Hỏa')
-  diaBan.nhapSao(dichCung(viTriThienMa, 4), 242, 'Đào Hoa', 'Mộc')
+  diaBan.nhapSao(dichCung(viTriThienMa, 7), 242, 'Đào Hoa', 'Mộc')
 
   // 30. Phá Toái
   diaBan.nhapSao(timPhaToai(chiNam), 243, 'Phá Toái', 'Kim')
@@ -267,6 +246,15 @@ export function lapLaSo(params: {
   const [viTriLuuHa, viTriThienTru] = timLuuTru(canNam)
   diaBan.nhapSao(viTriLuuHa, 244, 'Lưu Hà', 'Thủy')
   diaBan.nhapSao(viTriThienTru, 245, 'Thiên Trù', 'Hỏa')
+
+  // Further stars that follow the ones above
+  diaBan.nhapSao(dichCung(viTriThienHinh, 4), 246, 'Thiên Riêu', 'Thủy')
+  diaBan.nhapSao(dichCung(chiNam, 1), 247, 'Thiên Không', 'Hỏa')
+  diaBan.nhapSao(dichCung(10, chiNam - 1), 248, 'Thiên Đức', 'Hỏa')
+  diaBan.nhapSao(dichCung(6, chiNam - 1), 249, 'Nguyệt Đức', 'Hỏa')
+  diaBan.nhapSao(dichCung(2, 2 - viTriLongTri), 250, 'Giải Thần', 'Mộc')
+  diaBan.nhapSao(dichCung(viTriLocTon, 8), 251, 'Quốc Ấn', 'Thổ')
+  diaBan.nhapSao(dichCung(viTriLocTon, -7), 252, 'Đường Phù', 'Mộc')
 
   // 32. TỨ HÓA
   // Tứ Hóa mapping: each canNam has (loc, quyen, khoa, ky) cung positions
@@ -312,7 +300,7 @@ export function lapLaSo(params: {
 
   const info: ThongTinCaNhan = {
     hoTen,
-    ngaySinhDuong: `${ngay}/${thang}/${nam}`,
+    ngaySinhDuong: `${duong.day}/${duong.month}/${duong.year}`,
     ngaySinhAm: `${ngayAm}/${thangAm}/${namAm}`,
     gioSinh: chiGio,
     gioiTinh,
@@ -323,11 +311,9 @@ export function lapLaSo(params: {
     menhChu: chiNamEntry.menhChu,
     thanChu: chiNamEntry.thanChu,
     amDuong: (chiNam % 2 === 1) ? 'Dương' : 'Âm',
-    amDuongMenh: (gioiTinh * amDuongNamSinh >= 0) ? 'Âm dương thuận lý' : 'Âm dương nghịch lý',
-    banMenh: nguHanhNapAm(chiNam, canNam),
-    sinhKhac: typeof sikhac === 'number'
-      ? (sikhac === 1 ? 'Bản Mệnh sinh Cục' : sikhac === -1 ? 'Cục khắc Bản Mệnh' : 'Cục hòa Bản Mệnh')
-      : (sikhac === '1j' ? 'Cục sinh Bản mệnh' : 'Bản Mệnh khắc Cục'),
+    amDuongMenh: diaBan.cungMenh % 2 === chiNam % 2 ? 'Âm dương thuận lý' : 'Âm dương nghịch lý',
+    banMenh,
+    sinhKhac: { '1': 'Bản mệnh sinh cục', '-1': 'Bản mệnh khắc cục', '1j': 'Cục sinh bản mệnh', '-1j': 'Cục khắc bản mệnh', '0': 'Bản mệnh và cục cùng hành' }[String(sikhac)] ?? '',
   }
 
   return { info, palaces: diaBan.toJson() }

@@ -122,6 +122,42 @@ test("a cemetery gets a plan, the grave a plot on it, and the visitor walks ther
   expect(errors).toEqual([]);
 });
 
+test("the family designs its tomb area, and the choices stay", async ({ page }) => {
+  // Every choice redraws the scene, slowly where there is no graphics card.
+  test.slow();
+  const errors = watchErrors(page);
+  const main = page.getByRole("main");
+  await page.goto("/dashboard/cemeteries");
+  await main.getByRole("button", { name: "Thêm nghĩa trang" }).click();
+  await main.getByRole("textbox", { name: "Tên nghĩa trang", exact: true }).fill(`Lăng thử ${Date.now()}`);
+  await main.getByRole("button", { name: "Tạo nghĩa trang" }).click();
+  await main.getByLabel("Số hàng").fill("3");
+  await main.getByLabel("Số ô mỗi hàng").fill("4");
+  await main.getByRole("button", { name: "Lưu", exact: true }).click();
+
+  await main.getByRole("button", { name: "Hàng 3, ô 1: Ô trống" }).click();
+  await main.getByRole("button", { name: "Mộ xây sẵn, chưa có người" }).click();
+  await expect(main.getByRole("button", { name: "Hàng 3, ô 1: Mộ xây sẵn, chưa có người" })).toBeVisible();
+
+  await main.getByRole("button", { name: "Thiết kế", exact: true }).click();
+  await main.getByRole("button", { name: "Bia đá" }).click();
+  await main.getByLabel("Chữ chính giữa").fill("Lăng họ thử");
+  await main.getByRole("button", { name: "45 cm" }).click();
+  await main.getByRole("button", { name: "Gạch vuông" }).click();
+  await main.getByLabel("Hướng cổng (°)").fill("165");
+  await main.getByRole("button", { name: "Lưu thiết kế" }).click();
+  await expect(main.getByText("Đã lưu thiết kế khu lăng.")).toBeVisible();
+  await page.reload();
+  await main.getByRole("button", { name: "Thiết kế", exact: true }).click();
+  await expect(main.getByLabel("Chữ chính giữa")).toHaveValue("Lăng họ thử");
+  await expect(main.getByLabel("Hướng cổng (°)")).toHaveValue("165");
+  await expect(main.getByRole("button", { name: "45 cm" })).toHaveAttribute("aria-pressed", "true");
+  await main.getByRole("button", { name: "Hủy" }).click();
+
+  await deleteCemetery(page);
+  expect(errors).toEqual([]);
+});
+
 test("the family tree stands in 3D", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/f/gia-pha-nguyen/tree?view=3d");
@@ -354,5 +390,18 @@ test("the map tells who visited lately and where incense burns", async ({ page }
   const popup = page.locator(".leaflet-popup");
   await expect(popup).toContainText("Nguyễn Cụ Kỵ");
   await expect(popup).toContainText(/\d+ lượt viếng · gần nhất/);
+  expect(errors).toEqual([]);
+});
+
+test("the map of the country tells only numbers", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/dashboard/cemetery-map");
+  await page.getByRole("link", { name: "Cả nước" }).click();
+  await expect(page.getByRole("heading", { name: "Lượt viếng cả nước" })).toBeVisible();
+  const content = page.locator("main").last();
+  const list = content.getByRole("complementary");
+  await expect(list).toContainText(/\d+ lượt viếng|Chưa có lượt viếng nào/);
+  await expect(content).not.toContainText("Nguyễn");
+  await expect(content).not.toContainText("Nghĩa trang");
   expect(errors).toEqual([]);
 });

@@ -1,3 +1,5 @@
+import type { DuNien } from './batTrach'
+
 export interface CungPhiResult {
   id: number
   ten: string
@@ -7,9 +9,10 @@ export interface CungPhiResult {
 export interface HuongDanhGia {
   huong: string
   degree: number
-  sao: string
+  sao: DuNien
   diem: number
   loai: 'tốt' | 'xấu'
+  yNghia: string
 }
 
 export interface BatTrachResult {

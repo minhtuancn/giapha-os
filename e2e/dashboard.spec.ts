@@ -31,7 +31,7 @@ const PAGES: Record<string, string> = {
   "/dashboard/timeline": "Dòng thời gian",
   "/dashboard/tree": "Cây gia phả",
   "/dashboard/tuvi": "Lá số Tử vi",
-  "/dashboard/tuvi/compare": "So sánh lá số",
+  "/dashboard/tuvi/compare": "Xem tuổi hợp",
 };
 
 const ADMIN_ONLY = [

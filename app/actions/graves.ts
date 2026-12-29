@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { loadGravesOverview } from "@/lib/graves/load";
 import { isoDay } from "@/lib/graves/overview";
 import { fits, occupiedPlots, planTombs } from "@/lib/graves/plan";
-import { isFaith, isForTwo, isTombStyle } from "@/lib/graves/tomb";
+import { isFaith, isForTwo, isTombStyle, type TombOptions } from "@/lib/graves/tomb";
+import { readTombOptions } from "@/lib/graves/design";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
 
@@ -69,10 +70,12 @@ export interface TombDesign {
   /** null: the religion of the person. */
   faith: string | null;
   portrait: boolean;
+  /** Left as they are when missing. */
+  options?: TombOptions;
 }
 
 /** How the grave looks in 3D: design, who rests beside, the sign and the photo on the stone. */
-export async function setTombDesign(graveId: string, { style, partnerId, faith, portrait }: TombDesign): Promise<ActionResult> {
+export async function setTombDesign(graveId: string, { style, partnerId, faith, portrait, options }: TombDesign): Promise<ActionResult> {
   const found = await openGrave(graveId);
   if (!found?.permissions.canEdit) return { ok: false, error: "forbidden" };
   if ((style !== null && !isTombStyle(style)) || (faith !== null && !isFaith(faith))) return { ok: false, error: "failed" };
@@ -85,7 +88,7 @@ export async function setTombDesign(graveId: string, { style, partnerId, faith, 
   }
   const { error } = await found.db
     .from("grave_records")
-    .update({ tomb_style: style, partner_person_id: partner, tomb_faith: faith, tomb_portrait: portrait !== false })
+    .update({ tomb_style: style, partner_person_id: partner, tomb_faith: faith, tomb_portrait: portrait !== false, ...(options && { tomb_options: { ...readTombOptions(options) } }) })
     .eq("id", graveId)
     .execute();
   if (error) return { ok: false, error: "failed" };

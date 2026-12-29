@@ -1,4 +1,5 @@
 "use client";
+import HourSelect from "@/components/tuvi/HourSelect";
 import { customFetch } from "@/utils/api/fetch";
 import { selectFamily } from "@/utils/family/selection";
 import UpgradeProButton from "@/components/UpgradeProButton";
@@ -149,6 +150,7 @@ export default function MemberForm({
     lunarYear: initialData?.lunar_birth_year,
     lunarIsLeap: initialData?.lunar_birth_is_leap_month,
   }));
+  const [birthHour, setBirthHour] = useState(initialData?.birth_hour ?? null);
   const [death, setDeath] = useState(() => completeDualDate({
     day: initialData?.death_day,
     month: initialData?.death_month,
@@ -378,6 +380,7 @@ export default function MemberForm({
         birth_year: birth.year === "" ? null : Number(birth.year),
         birth_month: birth.month === "" ? null : Number(birth.month),
         birth_day: birth.day === "" ? null : Number(birth.day),
+        birth_hour: birthHour,
         death_year: isDeceased && death.year !== "" ? Number(death.year) : null,
         death_month:
           isDeceased && death.month !== "" ? Number(death.month) : null,
@@ -918,6 +921,14 @@ export default function MemberForm({
               {t("lunarLeapMonth")}
             </label>
           </div>
+
+          <label className={`md:col-span-2 ${rest}`}>
+            <span className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
+              {t("birthHour")}
+              <span className="text-xs font-normal text-stone-500 dark:text-stone-400 ml-1">({t("optional")})</span>
+            </span>
+            <HourSelect value={birthHour} onChange={setBirthHour} className="input-base min-h-11 w-full" />
+          </label>
 
           <div className="md:col-span-2 bg-stone-50/50 p-5 rounded-2xl border border-stone-200/60 shadow-xs dark:bg-stone-800/60 dark:border-stone-700/60">
             <div className="flex flex-col gap-4">

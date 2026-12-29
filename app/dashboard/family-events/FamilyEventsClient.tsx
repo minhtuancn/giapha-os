@@ -174,10 +174,11 @@ export default function FamilyEventsClient({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
+              <label htmlFor="event-title" className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("title")} *
               </label>
               <input
+                id="event-title"
                 type="text"
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
@@ -187,10 +188,11 @@ export default function FamilyEventsClient({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
+              <label htmlFor="event-eventType" className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("eventType")}
               </label>
               <select
+                id="event-eventType"
                 value={form.event_type}
                 onChange={(e) => setForm((f) => ({ ...f, event_type: e.target.value as FamilyEventType }))}
                 className={inputCls}
@@ -201,10 +203,11 @@ export default function FamilyEventsClient({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
+              <label htmlFor="event-eventDate" className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("eventDate")} *
               </label>
               <input
+                id="event-eventDate"
                 type="date"
                 value={form.event_date}
                 onChange={(e) => setForm((f) => ({ ...f, event_date: e.target.value }))}
@@ -213,10 +216,10 @@ export default function FamilyEventsClient({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
+              <label htmlFor="event-location" className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("location")}
               </label>
-              <PlaceInput
+              <PlaceInput id="event-location"
                 label={t("location")}
                 value={form.location}
                 onChange={(location) => setForm((f) => ({ ...f, location }))}
@@ -226,10 +229,11 @@ export default function FamilyEventsClient({
             </div>
             {branches.length > 0 && (
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
+                <label htmlFor="event-branchOptional" className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                   {t("branchOptional")}
                 </label>
                 <select
+                  id="event-branchOptional"
                   value={form.branch_id ?? ""}
                   onChange={(e) => setForm((f) => ({ ...f, branch_id: e.target.value || null }))}
                   className={inputCls}
@@ -242,10 +246,11 @@ export default function FamilyEventsClient({
               </div>
             )}
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
+              <label htmlFor="event-description" className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                 {t("description")}
               </label>
               <textarea
+                id="event-description"
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 className={`${inputCls} resize-none`}

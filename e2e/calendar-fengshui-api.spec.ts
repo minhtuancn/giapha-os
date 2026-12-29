@@ -47,7 +47,7 @@ test.describe('Calendar and feng shui APIs', () => {
     test('GET /api/v1/fengshui/cung-phi returns result', async ({ request }) => {
       const res = await request.get(`/api/v1/fengshui/cung-phi?namSinh=2000&gioiTinh=nữ`)
       const data = await res.json()
-      expect(data.cungPhi.ten).toBe('Khôn')
+      expect(data.cungPhi.ten).toBe('Càn')
     })
   })
 })

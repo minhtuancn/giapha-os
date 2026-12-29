@@ -40,7 +40,8 @@ function MoveTo({ graves, cemeteries, selectedId }: { graves: LocatedGrave[]; ce
       ...graves.map(({ lat, lng }): [number, number] => [lat, lng]),
       ...cemeteries.flatMap(({ lat, lng, boundary }) => (boundary.length ? boundary : lat != null && lng != null ? [[lat, lng] as [number, number]] : [])),
     ];
-    if (!selected && !cemetery && places.length > 0) map.fitBounds(L.latLngBounds(places), { padding: [48, 48], maxZoom: 16 });
+    // At once: Leaflet's zoom animation fails when the page is left before it ends.
+    if (!selected && !cemetery && places.length > 0) map.fitBounds(L.latLngBounds(places), { padding: [48, 48], maxZoom: 16, animate: false });
   }, [map, graves, cemeteries, selectedId]);
   return null;
 }

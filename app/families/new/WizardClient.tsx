@@ -325,7 +325,7 @@ function Wizard({ userName }: { userName: string }) {
             <button
               type="button"
               onClick={step === 1 ? () => router.push('/families') : goBack}
-              className="flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors dark:text-stone-400"
+              className="flex min-h-11 items-center gap-2 text-sm text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors dark:text-stone-400"
             >
               <ArrowLeft weight="bold" size={16} />
               {step === 1 ? t('cancel') : t('back')}

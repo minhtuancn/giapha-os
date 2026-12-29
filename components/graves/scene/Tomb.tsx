@@ -2,9 +2,10 @@
 
 import { RoundedBox } from "@react-three/drei";
 import { type ReactNode, useMemo } from "react";
-import { isForTwo, type Resident, type TombData, type TombStyle, tombWidth, withoutIncense } from "@/lib/graves/tomb";
+import { isForTwo, isRoofed, type Resident, type TombData, tombSize, type TombStyle, tombWidth, withoutIncense } from "@/lib/graves/tomb";
 import { Balustrade, Block, Columns, CurvedRoof, markerGeometry, mosaic, RingWall, Screen, turtleShell } from "./Architecture";
 import Incense from "./Incense";
+import { Tint } from "./tint";
 import { Cross, Flowers, Headstone, Inscription, MoundBody, PALE_STONE, Pavilion, RoundBody, StoneBody, Stupa, UrnBody, useStone } from "./TombParts";
 
 interface PartProps {
@@ -325,7 +326,19 @@ const FLOOR: Partial<Record<TombStyle, string>> = {
 
 const NOBODY: Resident = { name: "", lines: [] };
 
-/** One tomb, facing +z, 3.4 long and as wide as `tombWidth` says. */
+/** A stone seat for those who stay a while, beside the way to the grave. */
+function Bench({ x }: { x: number }) {
+  return (
+    <group position={[x, 0, 1.98]}>
+      <Block size={[1.1, 0.09, 0.34]} at={[0, 0.42, 0]} color="#c4c2ba" />
+      {[-0.38, 0.38].map((side) => (
+        <Block key={side} size={[0.12, 0.38, 0.28]} at={[side, 0.19, 0]} color="#aba9a1" />
+      ))}
+    </group>
+  );
+}
+
+/** One tomb, facing +z, 3.4 long and as wide as `tombWidth` says unless the family chose its size. */
 export default function Tomb({ tomb, night, highlighted = false }: { tomb: TombData; night: boolean; highlighted?: boolean }) {
   const { marble } = useStone();
   const { style } = tomb;
@@ -335,7 +348,8 @@ export default function Tomb({ tomb, night, highlighted = false }: { tomb: TombD
   const Design = DESIGNS[style];
 
   return (
-    <group>
+    <Tint.Provider value={tomb.options?.color ?? null}>
+    <group scale={tombSize(tomb).scale}>
       <RoundedBox args={[width, 0.16, 3.4]} radius={0.04} position={[0, 0.08, 0]} receiveShadow castShadow>
         <meshStandardMaterial
           map={marble}
@@ -353,7 +367,13 @@ export default function Tomb({ tomb, night, highlighted = false }: { tomb: TombD
       )}
       <Flowers x={-width / 2 + 0.55} />
       <Flowers x={width / 2 - 0.55} />
-      {tomb.roof && style === "slab" && <Pavilion />}
+      {isRoofed(tomb) && (
+        <group scale={[width / 2.3, 1, 1]}>
+          <Pavilion />
+        </group>
+      )}
+      {tomb.options?.bench && <Bench x={width / 2 - 0.3} />}
     </group>
+    </Tint.Provider>
   );
 }

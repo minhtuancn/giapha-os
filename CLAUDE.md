@@ -76,7 +76,7 @@ packages/api-client/ ← API client SDK (@giapha-os/api-client)
   - `app/actions/` — Server Actions (member, user, data)
 - `components/` — React components (60+)
   - `components/navConfig.ts` — the one menu definition (sections, areas, tabs) behind `DesktopSidebar`, `BottomNav`, `MobileSidebar` and `SectionTabs`
-  - `components/graves/`, `components/tree3d/` — grave management and 3D scenes; `components/three/SceneFrame.tsx` holds every 3D scene (WebGL check, fallback, loading). The CSP only allows own files: put textures in `public/textures/`, do not use drei's CDN presets. `lib/graves/visitors.ts` keeps who is in a cemetery now (Redis, seconds only, shown by own choice)
+  - `components/graves/`, `components/tree3d/` — grave management and 3D scenes; `components/three/SceneFrame.tsx` holds every 3D scene (WebGL check, fallback, loading). The CSP only allows own files: put textures in `public/textures/`, do not use drei's CDN presets. `lib/graves/design.ts` reads how a family laid out its tomb area (`cemeteries.design`) and one tomb (`grave_records.tomb_options`); missing values keep the usual look. `lib/graves/visitors.ts` keeps who is in a cemetery now (Redis, seconds only, shown by own choice)
 - `lib/` — Shared logic (auth, api, calendar, db, fengshui, graves, kinship, tree3d, plan, redis, settings, storage, analytics, tuvi)
 - `utils/` — Utility functions (kinship helpers, date helpers, CSV, GEDCOM, tree helpers, canChi, format, privacy, activityLogger, auditLog, familyAuth, email, bot integrations)
 - `hooks/` — Custom React hooks (useJWT, usePanZoom)
@@ -261,14 +261,11 @@ Database adapter wrapping Prisma:
 
 ### Fengshui Module (`lib/fengshui/`)
 Vietnamese fengshui calculations for grave/direction:
-- `batTrach.ts` — Bát Trạch (Eight Mansions) compass direction analysis
-- `laBan.ts` — La Bàn (compass) degree calculations
-- `amduong.ts` — Âm Dương (Yin-Yang) compatibility
-- `ansao.ts` — Sao (star) calculations
-- `diaban.ts`, `thienban.ts` — Địa Bàn / Thiên Bàn compass plates
+- `batTrach.ts` — Bát Trạch: cung phi and the eight stars (du niên) between a person and a direction
+- `laBan.ts` — the 24 mountains of a compass degree
 
 ### Tu Vi Module (`lib/tuvi/`)
-Vietnamese horoscope (Tử Vi) calculations with lunar calendar integration.
+Vietnamese horoscope: `ansao.ts` draws a chart, `yNghia.ts` explains it, `tuoi.ts` compares ages and judges building years.
 
 ### Plan / Billing (`lib/plan/`)
 SaaS subscription model with Free/Pro tiers:
@@ -291,7 +288,7 @@ SaaS subscription model with Free/Pro tiers:
 - **MCP** (`app/api/mcp/`): the reading tools of `lib/assistant/tools.ts` for outside AI apps. Keys: `utils/api/keyManager.ts` (`takeApiKey`), made at `/dashboard/settings/connections`
 - **Shared models** (`lib/assistant/platform.ts`): address, model and encrypted key set at `/admin/ai-settings`, before `LOCAL_AI_*`
 - **AI Chat:** Supports OpenAI, Anthropic, OpenRouter, LiteLLM — BYOK (Bring Your Own Key)
-- **Multi-channel notifications:** Email (Resend), Telegram bot, Firebase push
+- **Multi-channel notifications:** Email (Resend), Firebase push, branch bots, and the Telegram group and Zalo webhook of each family (`lib/notifications/channels.ts`, set by its admin at `/dashboard/settings`, stored encrypted)
 - **Cron reminders:** Daily at 7 AM UTC via cron container (`/api/cron/reminders`)
 
 ### Public Screenshots

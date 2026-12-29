@@ -374,7 +374,7 @@ export default function AdminUserList({
                       onClick={() =>
                         handleStatusChange(user.id, !user.is_active)
                       }
-                      className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium transition-colors ${
+                      className={`inline-flex min-h-11 items-center px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                         user.is_active
                           ? "bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800"
                           : "bg-stone-100 text-stone-800 border border-stone-200 dark:bg-stone-700 dark:text-stone-100 dark:border-stone-700"
@@ -452,7 +452,7 @@ export default function AdminUserList({
                           title={t("users.delete")}
                           disabled={loadingId === user.id}
                           onClick={() => handleDelete(user.id)}
-                          className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
+                          className="inline-flex size-11 items-center justify-center text-stone-500 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
                         >
                           <Trash weight="duotone" className="size-4" />
                         </button>

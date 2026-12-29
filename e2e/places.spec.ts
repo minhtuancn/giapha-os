@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pick } from "./sign-in";
 
 const stamp = Date.now().toString(36);
 
@@ -46,8 +47,25 @@ test("a cemetery's address is chosen from the lists on a phone", async ({ page }
   const address = page.getByRole("combobox", { name: "Địa chỉ" });
   await address.fill("Thôn Đông");
   await page.getByRole("button", { name: "Chọn từ danh sách tỉnh, xã" }).click();
-  await page.getByRole("combobox", { name: "Tỉnh, thành phố" }).selectOption({ label: "Thành phố Đồng Nai" });
-  await page.getByRole("combobox", { name: "Xã, phường, đặc khu" }).selectOption({ label: "Phường Long Thành" });
+  await pick(page.getByRole("combobox", { name: "Tỉnh, thành phố" }), "dong nai", "Thành phố Đồng Nai");
+  await pick(page.getByRole("combobox", { name: "Xã, phường, đặc khu" }), "long thanh", "Phường Long Thành");
   await expect(address).toHaveValue("Thôn Đông, Phường Long Thành, Thành phố Đồng Nai");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("a long list of people is searched without accents, also above a phone's keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/dashboard/preferences");
+  const field = page.getByRole("combobox", { name: "Người gốc mặc định" });
+  await field.click();
+  const list = page.getByRole("dialog");
+  const search = list.getByRole("combobox");
+  await expect(search).toBeFocused();
+  const box = (await search.boundingBox())!;
+  expect(box.y + box.height).toBeLessThan(200);
+  await search.fill("nguyen");
+  await expect(list.getByRole("option").first()).toContainText("Nguyễn");
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(field).toBeFocused();
 });

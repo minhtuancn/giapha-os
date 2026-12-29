@@ -2,9 +2,12 @@
 
 import L from "leaflet";
 import { useEffect } from "react";
-import { CircleMarker, MapContainer, Marker, Polygon, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { CircleMarker, MapContainer, Marker, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import type { Drawing, Placed } from "@/lib/graves/drawing";
 import { boundaryCenter, type Corner } from "@/lib/graves/plan";
+import DrawnShapes, { DrawnBox } from "./DrawnShapes";
 import MapLayers from "./MapLayers";
+import { useShapeName } from "./useShapeName";
 
 const HANOI: Corner = [21.0285, 105.8542];
 
@@ -19,10 +22,10 @@ interface PlaceViewProps {
   pin: Corner | null;
   /** Where to look while there is no pin yet. */
   center?: Corner | null;
-  boundary: Corner[];
-  graves: Array<{ id: string; name: string; at: Corner }>;
-  /** While drawing, the boundary stays open and every tap adds a corner. */
-  drawing: boolean;
+  drawing: Drawing;
+  /** What others drew around it. */
+  backdrop?: Drawing | null;
+  graves: Array<{ id: string; name: string; at: Corner; tomb?: Omit<Placed, "at"> | null }>;
   onTap: ((at: Corner) => void) | null;
 }
 
@@ -35,7 +38,7 @@ function Taps({ onTap }: { onTap: PlaceViewProps["onTap"] }) {
   return null;
 }
 
-/** Shows the whole cemetery whenever it was changed, but never moves while someone draws. */
+/** Shows the whole cemetery whenever it was changed, but never moves while someone taps. */
 function Fit({ pin, boundary, still }: { pin: Corner | null; boundary: Corner[]; still: boolean }) {
   const map = useMap();
   useEffect(() => {
@@ -46,23 +49,18 @@ function Fit({ pin, boundary, still }: { pin: Corner | null; boundary: Corner[];
   return null;
 }
 
-export default function CemeteryPlaceView({ pin, center, boundary, graves, drawing, onTap }: PlaceViewProps) {
+export default function CemeteryPlaceView({ pin, center, drawing, backdrop, graves, onTap }: PlaceViewProps) {
+  const nameOf = useShapeName();
+  const { boundary } = drawing;
   const known = pin ?? center ?? boundaryCenter(boundary) ?? graves[0]?.at;
   return (
     <MapContainer center={known ?? HANOI} zoom={known ? 17 : 11} maxZoom={21} className="z-0 h-full w-full">
       <MapLayers satellite />
       <Taps onTap={onTap} />
       <Fit pin={pin} boundary={boundary} still={onTap !== null} />
-      {drawing ? (
-        <>
-          <Polyline positions={boundary} pathOptions={{ color: "#f59e0b", weight: 3 }} interactive={false} />
-          {boundary.map((corner, index) => (
-            <CircleMarker key={index} center={corner} radius={7} pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#d97706", fillOpacity: 1 }} interactive={false} />
-          ))}
-        </>
-      ) : (
-        boundary.length >= 3 && <Polygon positions={boundary} pathOptions={{ color: "#f59e0b", weight: 3, fillOpacity: 0.15 }} interactive={false} />
-      )}
+      {backdrop && <DrawnShapes drawing={backdrop} nameOf={nameOf} silent boundaryColor="#a8a29e" />}
+      <DrawnShapes drawing={drawing} nameOf={nameOf} silent={onTap !== null} />
+      {graves.map(({ id, at, tomb }) => tomb && <DrawnBox key={id} box={{ ...tomb, at }} color="#0d9488" fill={0.6} />)}
       {graves.map(({ id, name, at }) => (
         <CircleMarker key={id} center={at} radius={6} pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#0d9488", fillOpacity: 1 }}>
           <Tooltip>{name}</Tooltip>

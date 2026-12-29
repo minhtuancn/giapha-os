@@ -1,6 +1,7 @@
 "use client";
 
 import { Person, Relationship } from "@/types";
+import SearchSelect from "@/components/SearchSelect";
 import { motion } from "framer-motion";
 import { Crown, FlowerTulip, Heart, User, GenderMale, FlowerLotus, UsersThree, GenderFemale, HandHeart, ChartBar, GitBranch, Clock, Baby, Timer, Warning, HandsPraying, StarFour, YinYang } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
@@ -379,19 +380,16 @@ export default function FamilyStats({
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 dark:border-stone-700 pt-3">
           <span className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">{ts("rootScope")}</span>
-          <select
+          <SearchSelect
+            label={ts("rootScope")}
             value={selectedRoot}
-            onChange={(e) => setSelectedRoot(e.target.value)}
-            className="max-w-full rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-sm font-medium text-stone-700 dark:text-stone-200 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
-          >
-            <option value="all">{ts("allRoots")}</option>
-            {rootOptions.map((p) => (
-              <option key={p.id} value={p.id}>
-                {ts("generation", { gen: p.depth || 1 })} · {p.full_name}
-                {p.birth_year ? ` (${p.birth_year})` : ""}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedRoot}
+            options={[
+              { value: "all", label: ts("allRoots") },
+              ...rootOptions.map((p) => ({ value: p.id, label: p.birth_year ? `${p.full_name} (${p.birth_year})` : p.full_name, hint: ts("generation", { gen: p.depth || 1 }) })),
+            ]}
+            className="input-base min-h-11 max-w-full text-base"
+          />
         </div>
         <div className="mt-3 flex gap-1 border-t border-stone-100 dark:border-stone-700 pt-3">
           <button type="button" onClick={() => setActiveTab("overview")} className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${activeTab === "overview" ? "bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "text-stone-500 dark:text-stone-400 hover:text-teal-700 dark:hover:text-teal-300"}`}>{ts("tabOverview")}</button>

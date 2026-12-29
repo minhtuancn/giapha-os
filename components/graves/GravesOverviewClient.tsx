@@ -13,6 +13,7 @@ import {
   Plus,
   UserCircle,
 } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -173,17 +174,14 @@ export default function GravesOverviewClient({ graves, withoutGrave, living, can
           />
         </label>
         {canEdit && living.length > 0 && (
-          <select
+          <SearchSelect
+            label={t("addPrepared")}
             value=""
-            onChange={(event) => router.push(`/dashboard/members/${event.target.value}?prepareGrave=1#grave`)}
-            aria-label={t("addPrepared")}
-            className="input-base min-h-12 sm:w-64"
-          >
-            <option value="">{t("addPrepared")}</option>
-            {living.map(({ id, name }) => (
-              <option key={id} value={id}>{name}</option>
-            ))}
-          </select>
+            placeholder={t("addPrepared")}
+            onChange={(id) => router.push(`/dashboard/members/${id}?prepareGrave=1#grave`)}
+            options={living.map(({ id, name, birthYear }) => ({ value: id, label: birthYear ? `${name} (${birthYear})` : name }))}
+            className="input-base min-h-12 text-base sm:w-64"
+          />
         )}
         </div>
         {error && <p role="alert" className="text-sm text-rose-600">{t("actionFailed")}</p>}

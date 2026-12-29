@@ -1,6 +1,7 @@
 "use client";
 
 import { Invitation, Branch } from "@/types";
+import SearchSelect from "@/components/SearchSelect";
 import { createInvitation, deleteInvitation } from "./actions";
 import {
   Check,
@@ -127,16 +128,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                 <label className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                   {t("branch")}
                 </label>
-                <select
-                  value={form.branch_id ?? ""}
-                  onChange={(e) => setForm((f) => ({ ...f, branch_id: e.target.value || null }))}
-                  className={inputCls}
-                >
-                  <option value="">{t("noBranch")}</option>
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
-                </select>
+                <SearchSelect label={t("branch")} value={form.branch_id ?? ""} onChange={(id) => setForm((f) => ({ ...f, branch_id: id || null }))} options={branches.map(({ id, name }) => ({ value: id, label: name }))} empty={t("noBranch")} className={inputCls} />
               </div>
             )}
             <div>

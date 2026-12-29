@@ -1,6 +1,7 @@
 "use client";
 
 import { ListMagnifyingGlass, MapPin } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { detailOf } from "@/lib/places/address";
@@ -58,30 +59,28 @@ function PlaceLists({ value, onChange, className }: { value: string; onChange: (
   if (failed) return <p role="alert" className="mt-2 text-sm text-rose-700 dark:text-rose-300">{t("failed")}</p>;
   return (
     <div className="mt-2 grid gap-2 sm:grid-cols-2">
-      <select
-        aria-label={t("province")}
-        value={province ?? ""}
+      <SearchSelect
+        label={t("province")}
+        value={province === null ? "" : String(province)}
         disabled={!provinces}
-        onChange={(event) => {
-          const id = Number(event.target.value) || null;
+        options={(provinces ?? []).map(({ id, name }) => ({ value: String(id), label: name }))}
+        empty={t("chooseProvince")}
+        onChange={(next) => {
+          const id = Number(next) || null;
           setPicked(id);
           write(provinceName(id));
         }}
-        className={className}
-      >
-        <option value="">{t("chooseProvince")}</option>
-        {provinces?.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-      </select>
-      <select
-        aria-label={t("ward")}
-        value={ward}
+        className={`${className} min-h-11`}
+      />
+      <SearchSelect
+        label={t("ward")}
+        value={String(ward)}
         disabled={!wards}
-        onChange={(event) => write(wards?.find(({ id }) => id === Number(event.target.value))?.name, provinceName(province))}
-        className={className}
-      >
-        <option value="">{t("chooseWard")}</option>
-        {wards?.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-      </select>
+        options={(wards ?? []).map(({ id, name }) => ({ value: String(id), label: name }))}
+        empty={t("chooseWard")}
+        onChange={(next) => write(wards?.find(({ id }) => id === Number(next))?.name, provinceName(province))}
+        className={`${className} min-h-11`}
+      />
     </div>
   );
 }

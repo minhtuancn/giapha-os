@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SearchSelect from "@/components/SearchSelect";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import ToolCard from "@/components/tools/ToolCard";
@@ -83,12 +84,7 @@ export default function TuViStudio({ people, initialId }: { people: BirthPerson[
         <div className="grid grid-cols-6 gap-3">
           <label className="col-span-6 block sm:col-span-4">
             <span className={FIELD_LABEL}>{t("member")}</span>
-            <select value={form.personId} onChange={(event) => setForm(formOf(people.find(({ id }) => id === event.target.value)))} className={FIELD}>
-              <option value="">{t("byHand")}</option>
-              {people.map(({ id, name, birthYear: born }) => (
-                <option key={id} value={id}>{born ? `${name} (${born})` : name}</option>
-              ))}
-            </select>
+            <SearchSelect value={form.personId} onChange={(next) => setForm(formOf(people.find(({ id }) => id === next)))} options={people.map(({ id, name, birthYear }) => ({ value: id, label: birthYear ? `${name} (${birthYear})` : name }))} empty={t("byHand")} className={FIELD} />
           </label>
           <label className="col-span-3 block sm:col-span-1">
             <span className={FIELD_LABEL}>{t("gender")}</span>

@@ -7,6 +7,8 @@ import { type FormEvent, type ReactNode, useId, useMemo, useState, useTransition
 import { proposeDetails, proposeGrave, proposeSite } from "@/app/actions/sites";
 import CoordinateInput from "@/components/CoordinateInput";
 import PlaceInput from "@/components/PlaceInput";
+import MetreInput from "@/components/graves/MetreInput";
+import { BOXES, type Drawing, type Placed } from "@/lib/graves/drawing";
 import { CEMETERY_KINDS, type CemeteryKind } from "@/lib/graves/overview";
 import type { Corner } from "@/lib/graves/plan";
 import type { Site, SiteGraveValues, SiteValues } from "@/lib/sites/values";
@@ -14,8 +16,10 @@ import type { Site, SiteGraveValues, SiteValues } from "@/lib/sites/values";
 const CemeteryPlaceView = dynamic(() => import("@/components/graves/CemeteryPlaceView"), { ssr: false });
 
 const NO_GRAVES: never[] = [];
-const NEW_SITE: SiteValues = { name: "", address: "", kind: "village", description: "", lat: null, lng: null, boundary: [] };
-const NEW_GRAVE: SiteGraveValues = { name: "", birthYear: null, deathYear: null, lat: null, lng: null, note: "" };
+const NEW_SITE: SiteValues = { name: "", address: "", kind: "village", description: "", lat: null, lng: null, boundary: [], drawing: [] };
+const NEW_GRAVE: SiteGraveValues = { name: "", birthYear: null, deathYear: null, lat: null, lng: null, note: "", tomb: { double: false, width: BOXES.single.width[2], length: BOXES.single.length[2], facing: null } };
+/** Eighths of a turn from north. */
+const EIGHT = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 const style = "input-base min-h-11 w-full text-base";
 
 function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: (id: string) => ReactNode }) {
@@ -31,15 +35,16 @@ function Field({ label, wide = false, children }: { label: string; wide?: boolea
 }
 
 /** A place on the map: tapped, typed, or from a link of a map app. */
-function Spot({ at, near, onChange }: { at: Corner | null; near?: Site; onChange: (at: Corner) => void }) {
+function Spot({ at, near, tomb = null, onChange }: { at: Corner | null; near?: Site; tomb?: Omit<Placed, "at"> | null; onChange: (at: Corner) => void }) {
   const t = useTranslations("sites");
   const round = (value: number) => Number(value.toFixed(7));
   const around = useMemo<Corner | null>(() => (near?.lat != null && near.lng != null ? [near.lat, near.lng] : null), [near]);
+  const drawing = useMemo<Drawing>(() => ({ boundary: near?.boundary ?? [], shapes: near?.drawing ?? [] }), [near]);
   return (
     <div className="space-y-3 sm:col-span-2">
       <p className="text-sm font-semibold text-stone-700 dark:text-stone-200">{t("tapMap")}</p>
       <div className="h-72 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-700">
-        <CemeteryPlaceView pin={at} center={around} boundary={near?.boundary ?? NO_GRAVES} graves={NO_GRAVES} drawing={false} onTap={([lat, lng]) => onChange([round(lat), round(lng)])} />
+        <CemeteryPlaceView pin={at} center={around} drawing={drawing} graves={at && tomb ? [{ id: "new", name: "", at, tomb }] : NO_GRAVES} onTap={([lat, lng]) => onChange([round(lat), round(lng)])} />
       </div>
       <CoordinateInput onFound={({ lat, lng }) => onChange([round(lat), round(lng)])} />
     </div>
@@ -131,7 +136,9 @@ function Year({ id, value, onChange }: { id: string; value: number | null; onCha
 /** The grave of someone who is in no family tree here. */
 export function SiteGraveForm({ site, onClose }: { site: Site; onClose: () => void }) {
   const t = useTranslations("sites");
+  const tDrawing = useTranslations("mapDrawing");
   const [values, setValues] = useState(NEW_GRAVE);
+  const { tomb } = values;
   const set = (change: Partial<SiteGraveValues>) => setValues((before) => ({ ...before, ...change }));
   const pin = useMemo<Corner | null>(() => (values.lat !== null && values.lng !== null ? [values.lat, values.lng] : null), [values.lat, values.lng]);
   return (
@@ -145,7 +152,39 @@ export function SiteGraveForm({ site, onClose }: { site: Site; onClose: () => vo
       <Field label={t("graveNote")} wide>
         {(id) => <textarea id={id} rows={2} maxLength={500} value={values.note} onChange={(event) => set({ note: event.target.value })} className={style} />}
       </Field>
-      <Spot at={pin} near={site} onChange={([lat, lng]) => set({ lat, lng })} />
+      <Field label={tDrawing("tombKind")}>
+        {(id) => (
+          <select
+            id={id}
+            value={tomb.double ? "double" : "single"}
+            onChange={(event) => {
+              const kind = event.target.value === "double" ? "double" : "single";
+              set({ tomb: { ...tomb, double: kind === "double", width: BOXES[kind].width[2], length: BOXES[kind].length[2] } });
+            }}
+            className={style}
+          >
+            <option value="single">{tDrawing("kinds.single")}</option>
+            <option value="double">{tDrawing("kinds.double")}</option>
+          </select>
+        )}
+      </Field>
+      <Field label={tDrawing("tombFacing")}>
+        {(id) => (
+          <select id={id} value={tomb.facing ?? ""} onChange={(event) => set({ tomb: { ...tomb, facing: event.target.value ? Number(event.target.value) : null } })} className={style}>
+            <option value="">{tDrawing("facingUnknown")}</option>
+            {EIGHT.map((part) => (
+              <option key={part} value={part * 45}>
+                {tDrawing(`directions.${part}`)}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      {(["width", "length"] as const).map((side) => {
+        const [least, most, usual] = BOXES[tomb.double ? "double" : "single"][side];
+        return <MetreInput key={`${side}-${tomb.double}`} label={tDrawing(side)} value={tomb[side]} usual={usual} min={least} max={most} step={0.1} onChange={(value) => set({ tomb: { ...tomb, [side]: value ?? usual } })} />;
+      })}
+      <Spot at={pin} near={site} tomb={tomb.facing === null ? null : { width: tomb.width, length: tomb.length, facing: tomb.facing }} onChange={([lat, lng]) => set({ lat, lng })} />
     </Shell>
   );
 }

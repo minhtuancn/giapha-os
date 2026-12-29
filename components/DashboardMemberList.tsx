@@ -1,6 +1,8 @@
 "use client";
 
 import { familyOrder } from "@/lib/tree/generations";
+import { toPlain } from "@/utils/plain";
+import SearchSelect from "@/components/SearchSelect";
 import { bulkDeleteMembers } from "@/app/actions/member";
 import PersonCard from "@/components/PersonCard";
 import { Branch, Person, Relationship } from "@/types";
@@ -118,15 +120,12 @@ export default function DashboardMemberList({
   }, [initialPersons]);
 
   const filteredPersons = useMemo(() => {
-    const normSearch = searchTerm
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const normSearch = toPlain(searchTerm).trim();
     const yMin = birthYearMin ? parseInt(birthYearMin) : null;
     const yMax = birthYearMax ? parseInt(birthYearMax) : null;
     return initialPersons.filter((person) => {
-      const normName = person.full_name
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      const normOther = (person.other_names ?? "")
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const normName = toPlain(person.full_name);
+      const normOther = toPlain(person.other_names ?? "");
       const matchesSearch =
         !normSearch ||
         normName.includes(normSearch) ||
@@ -620,18 +619,13 @@ export default function DashboardMemberList({
               {branches.length > 0 && (
                 <div className="relative">
                   <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-teal-500 pointer-events-none" />
-                  <select
-                    className="appearance-none bg-white/90 text-stone-700 w-full sm:w-44 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
+                  <SearchSelect
+                    label={t("allBranches")}
                     value={branchFilter}
-                    onChange={(e) => setBranchFilter(e.target.value)}
-                  >
-                    <option value="all">{t("allBranches")}</option>
-                    <option value="none">{t("unassignedBranch")}</option>
-                    {branches.map((b) => (
-                      <option key={b.id} value={b.id}>{b.name}</option>
-                    ))}
-                  </select>
-                  {chevronDown}
+                    onChange={setBranchFilter}
+                    options={[{ value: "all", label: t("allBranches") }, { value: "none", label: t("unassignedBranch") }, ...branches.map(({ id, name }) => ({ value: id, label: name }))]}
+                    className="min-h-11 w-full rounded-xl border border-stone-200/80 bg-white/90 pr-3 pl-9 text-sm font-medium text-stone-700 shadow-sm hover:border-teal-300 sm:w-44 dark:border-stone-700/80 dark:bg-stone-800/90 dark:text-stone-300"
+                  />
                 </div>
               )}
 

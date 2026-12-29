@@ -1,6 +1,7 @@
 "use client";
 
 import { apiClient } from "@/utils/api/client";
+import { toPlain } from "@/utils/plain";
 import {
   CheckCircle,
   CircleNotch,
@@ -100,7 +101,7 @@ export default function LinkAccountPerson() {
     () =>
       search
         ? persons.filter((p) =>
-            p.full_name.toLowerCase().includes(search.toLowerCase()),
+            toPlain(p.full_name).includes(toPlain(search).trim()),
           )
         : persons,
     [search, persons],

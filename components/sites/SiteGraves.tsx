@@ -1,25 +1,26 @@
 "use client";
 
 import { MapPin, Trash } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { removeSiteGrave } from "@/app/actions/sites";
+import { COLORS } from "@/components/graves/colors";
 import type { Corner } from "@/lib/graves/plan";
 import type { PublicGrave, Site } from "@/lib/sites/values";
-import { toPlain } from "./plain";
+import type { PublicArea } from "@/lib/sites/server";
+import { toPlain } from "@/utils/plain";
 
 const SiteMapView = dynamic(() => import("./SiteMapView"), { ssr: false });
 
-// Far enough apart to tell on a satellite picture; more families than colours share them.
-const COLORS = ["#14b8a6", "#f59e0b", "#e11d48", "#6366f1", "#84cc16", "#0ea5e9", "#d946ef", "#f97316"];
 const OUTSIDE = "#a8a29e";
 const PAGE = 60;
 
 /** Who rests in a cemetery: on the map and by name, a colour for each family. */
-export default function SiteGraves({ site, graves, canRemove }: { site: Site; graves: PublicGrave[]; canRemove: boolean }) {
+export default function SiteGraves({ site, areas, graves, canRemove }: { site: Site; areas: PublicArea[]; graves: PublicGrave[]; canRemove: boolean }) {
   const t = useTranslations("sites");
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -34,7 +35,14 @@ export default function SiteGraves({ site, graves, canRemove }: { site: Site; gr
   const nameOf = (grave: PublicGrave) => grave.name ?? t("prepared");
   const wanted = toPlain(query).split(/\s+/).filter(Boolean);
   const shown = graves.filter((grave) => (!family || (grave.family?.id ?? "outside") === family) && wanted.every((word) => toPlain(nameOf(grave)).includes(word)));
-  const dots = shown.flatMap((grave) => (grave.lat !== null && grave.lng !== null ? [{ id: grave.id, label: nameOf(grave), color: colorOf(grave), at: [grave.lat, grave.lng] as Corner }] : []));
+  const dots = shown.flatMap((grave) => (grave.lat !== null && grave.lng !== null ? [{ id: grave.id, label: nameOf(grave), color: colorOf(grave), at: [grave.lat, grave.lng] as Corner, tomb: grave.tomb }] : []));
+
+  const parts = areas
+    .filter(({ familyId }) => !family || familyId === family)
+    .map(({ id, familyId, family: label, boundary }) => {
+      const index = families.findIndex((one) => one.id === familyId);
+      return { id, label, boundary, color: index < 0 ? OUTSIDE : COLORS[index % COLORS.length] };
+    });
 
   const remove = (id: string) => {
     if (!confirm(t("confirmRemoveGrave"))) return;
@@ -50,21 +58,20 @@ export default function SiteGraves({ site, graves, canRemove }: { site: Site; gr
         {t("whoRests", { count: graves.length })}
       </h2>
       <div ref={map} className="h-96 scroll-mt-4 overflow-hidden rounded-3xl border border-stone-200 sm:h-[32rem] dark:border-stone-700">
-        <SiteMapView site={site} dots={dots} selectedId={selectedId} onSelect={setSelectedId} />
+        <SiteMapView site={site} areas={parts} dots={dots} selectedId={selectedId} onSelect={setSelectedId} />
       </div>
       {graves.length > 0 && (
         <div className="flex flex-wrap gap-3">
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label={t("searchName")} placeholder={t("searchName")} className="input-base min-h-11 w-full text-base sm:max-w-sm" />
           {families.length > 0 && (
-            <select value={family} onChange={(event) => setFamily(event.target.value)} aria-label={t("family")} className="input-base min-h-11 w-full text-base sm:w-auto sm:max-w-sm">
-              <option value="">{t("allFamilies")}</option>
-              {families.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-              {graves.some((grave) => !grave.family) && <option value="outside">{t("noFamily")}</option>}
-            </select>
+            <SearchSelect
+              label={t("family")}
+              value={family}
+              onChange={setFamily}
+              options={[...families.map(({ id, name }) => ({ value: id, label: name })), ...(graves.some((grave) => !grave.family) ? [{ value: "outside", label: t("noFamily") }] : [])]}
+              empty={t("allFamilies")}
+              className="input-base min-h-11 w-full text-base sm:w-auto sm:max-w-sm"
+            />
           )}
         </div>
       )}

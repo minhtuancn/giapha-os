@@ -1,6 +1,7 @@
 "use client";
 
 import { useClientValue } from "@/hooks/useClientValue";
+import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import {
   adminCreateUser,
   changeUserRole,
@@ -13,7 +14,7 @@ import { AdminUserData, UserRole } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import {Trash} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { readableError } from "@/utils/readableError";
 
 interface PersonOption {
@@ -41,6 +42,7 @@ export default function AdminUserList({
   currentUserId,
   persons = [],
 }: AdminUserListProps) {
+  const people = useMemo(() => peopleChoices(persons), [persons]);
   const t = useTranslations("admin");
   const locale = useLocale();
   const [users, setUsers] = useState<AdminUserData[]>(initialUsers);
@@ -429,19 +431,15 @@ export default function AdminUserList({
                    </td>
                    <td data-label={t("users.linkedMember")} className="px-6 py-4">
                      {persons.length > 0 ? (
-                      <select
+                      <SearchSelect
+                        label={t("users.linkedMember")}
                         value={user.linked_person_id ?? ""}
-                        onChange={(e) => handleLinkPerson(user.id, e.target.value || null)}
+                        onChange={(id) => handleLinkPerson(user.id, id || null)}
                         disabled={loadingId === user.id}
-                        className="bg-stone-50 text-stone-700 border border-stone-200 text-xs rounded-md focus:ring-teal-500 focus:border-teal-500 px-2 py-1 hover:border-stone-300 transition-colors disabled:opacity-50 outline-none max-w-[180px] dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600 dark:hover:border-stone-600"
-                      >
-                        <option value="">{t("users.notLinked")}</option>
-                        {persons.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.full_name}{p.birth_year ? ` (${p.birth_year})` : ""}{p.generation != null ? ` ${t("users.generation", { generation: p.generation })}` : ""}
-                          </option>
-                        ))}
-                      </select>
+                        options={people}
+                        empty={t("users.notLinked")}
+                        className="min-h-11 w-full max-w-[220px] rounded-md border border-stone-200 bg-stone-50 px-2 text-sm text-stone-700 dark:border-stone-600 dark:bg-stone-700 dark:text-stone-200"
+                      />
                     ) : (
                       <span className="text-stone-400 text-xs">—</span>
                     )}

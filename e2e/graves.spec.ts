@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { pageOf } from "./sign-in";
+import { pageOf, pick } from "./sign-in";
 
 // From scripts/seed_sample_data.sql.
 const ANCESTOR = "Nguyễn Cụ Kỵ";
@@ -60,7 +60,7 @@ test("a ready-made tomb is chosen from pictures, for one or for a couple", async
   // His wife is offered first.
   await designer.getByText("Mộ đôi, một bia chung").click();
   const beside = designer.getByLabel("Người nằm bên cạnh");
-  await expect(beside.locator("option:checked")).toHaveText(/^Trần Thị Cụ .*vợ, chồng$/);
+  await expect(beside).toHaveText(/^Trần Thị Cụ .*vợ, chồng$/);
   await designer.getByRole("button", { name: "Lưu mẫu này" }).click();
   await expect(page.getByText("Đã lưu mẫu mộ.")).toBeVisible();
 
@@ -94,7 +94,7 @@ test("a cemetery gets a plan, the grave a plot on it, and the visitor walks ther
   await main.getByRole("button", { name: "Tạo nghĩa trang" }).click();
   await expect(main.getByRole("heading", { level: 1, name })).toBeVisible();
 
-  await main.getByLabel("Mộ chưa ghi nghĩa trang").selectOption({ label: ANCESTOR });
+  await pick(main.getByLabel("Mộ chưa ghi nghĩa trang"), ANCESTOR);
   await main.getByRole("button", { name: "Thêm vào nghĩa trang này" }).click();
   await expect(main.getByText("1 mộ của gia đình")).toBeVisible();
   await main.getByLabel("Số hàng").fill("3");
@@ -291,7 +291,7 @@ test("a martyrs' cemetery is found from the hometown, pinned with a map link and
   await link.press("Enter");
   await expect(main.getByText("Không đọc được tọa độ.")).toBeVisible();
 
-  await main.getByLabel("Mộ chưa ghi nghĩa trang").selectOption({ label: ANCESTOR });
+  await pick(main.getByLabel("Mộ chưa ghi nghĩa trang"), ANCESTOR);
   await main.getByRole("button", { name: "Thêm vào nghĩa trang này" }).click();
   await main.getByRole("link", { name: "Ghé thăm 3D" }).click();
   await expect(main.locator("canvas")).toBeVisible();

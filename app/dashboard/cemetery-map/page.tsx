@@ -1,11 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import CemeteryMap from "@/components/graves/CemeteryMap";
 import MapScope from "@/components/graves/MapScope";
+import PlaceSuggestions from "@/components/graves/PlaceSuggestions";
+import { findPlaces } from "@/lib/graves/found";
 import { loadGravesOverview, loadRecentVisits, loadVisitorCounts } from "@/lib/graves/load";
-import { getActiveFamilyId } from "@/utils/auth/family-access";
+import { getSites } from "@/lib/sites/server";
+import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 
 export default async function CemeteryMapPage({ searchParams }: { searchParams: Promise<{ grave?: string }> }) {
-  const [t, { grave }, { graves, cemeteries }, familyId] = await Promise.all([getTranslations("graves"), searchParams, loadGravesOverview(), getActiveFamilyId()]);
+  const [t, { grave }, { graves, cemeteries }, familyId, { canEdit }, sites] = await Promise.all([getTranslations("graves"), searchParams, loadGravesOverview(), getActiveFamilyId(), getFamilyPermissions(), getSites()]);
   const [recent, visiting] = familyId
     ? await Promise.all([loadRecentVisits(familyId, graves.map(({ id }) => id)), loadVisitorCounts(familyId, cemeteries.map(({ id }) => id))])
     : [[], {}];
@@ -19,6 +22,7 @@ export default async function CemeteryMapPage({ searchParams }: { searchParams: 
         </div>
         <MapScope current="family" />
       </header>
+      {canEdit && <PlaceSuggestions places={findPlaces(graves, cemeteries, sites)} />}
       <CemeteryMap graves={graves} cemeteries={cemeteries} recent={recent} visiting={visiting} initialGraveId={grave} />
     </main>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { mapUrl } from "@/lib/graves/format";
+import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import { useLoad } from "@/hooks/useLoad";
 import {
   upsertGraveRecord,
@@ -334,17 +335,11 @@ export default function GraveSection({
           </div>
           <div>
             <label className={labelCls}>{t("caretakerLabel")}</label>
-            <select value={form.caretaker_person_id} onChange={(e) => set("caretaker_person_id", e.target.value)} className={inputCls}>
-              <option value="">{t("selectPlaceholder")}</option>
-              {persons.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
-            </select>
+            <SearchSelect label={t("caretakerLabel")} value={form.caretaker_person_id} onChange={(id) => set("caretaker_person_id", id)} options={peopleChoices(persons)} empty={t("selectPlaceholder")} className={`${inputCls} min-h-11`} />
           </div>
           <div>
             <label className={labelCls}>{t("branchHeadLabel")}</label>
-            <select value={form.branch_head_person_id} onChange={(e) => set("branch_head_person_id", e.target.value)} className={inputCls}>
-              <option value="">{t("selectPlaceholder")}</option>
-              {persons.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
-            </select>
+            <SearchSelect label={t("branchHeadLabel")} value={form.branch_head_person_id} onChange={(id) => set("branch_head_person_id", id)} options={peopleChoices(persons)} empty={t("selectPlaceholder")} className={`${inputCls} min-h-11`} />
           </div>
         </div>
 

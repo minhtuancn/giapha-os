@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import SearchSelect from "@/components/SearchSelect";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useMemo, useState, useTransition } from "react";
 import { addGrave, arrangeGraves, markPlot, placeGrave, type PlotState, saveCemetery } from "@/app/actions/cemeteries";
@@ -139,14 +140,12 @@ export default function CemeteryPlan({ cemetery, graves, loose, canEdit }: { cem
                     <>
                       <label className="min-w-56 flex-1 sm:max-w-sm">
                         <span className="sr-only">{t("choose")}</span>
-                        <select value={chosen} onChange={(event) => setChoice(event.target.value)} className="input-base min-h-11 w-full text-base">
-                          {candidates.map(({ id, plot }) => (
-                            <option key={id} value={id}>
-                              {nameOf(id)}
-                              {plot ? ` (${t("plot", { row: plot[0], column: plot[1] })})` : ""}
-                            </option>
-                          ))}
-                        </select>
+                        <SearchSelect
+                          label={t("choose")}
+                          value={chosen}
+                          onChange={setChoice}
+                          options={candidates.map(({ id, plot }) => ({ value: id, label: nameOf(id), hint: plot ? t("plot", { row: plot[0], column: plot[1] }) : undefined }))}
+                        />
                       </label>
                       <button type="button" disabled={pending} onClick={() => run(() => placeGrave(cemetery.id, chosen, selected))} className="btn-primary min-h-11 disabled:opacity-60">
                         {t("putHere")}
@@ -203,13 +202,7 @@ export default function CemeteryPlan({ cemetery, graves, loose, canEdit }: { cem
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-56 flex-1 sm:max-w-sm">
             <span className="mb-1 block text-sm font-semibold text-stone-700 dark:text-stone-200">{t("looseGraves")}</span>
-            <select value={joining} onChange={(event) => setLooseId(event.target.value)} className="input-base min-h-11 w-full text-base">
-              {loose.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <SearchSelect value={joining} onChange={setLooseId} options={loose.map(({ id, name }) => ({ value: id, label: name }))} />
           </label>
           <button type="button" disabled={pending} onClick={() => run(() => addGrave(cemetery.id, joining))} className="btn min-h-11 disabled:opacity-60">
             {t("addGrave")}

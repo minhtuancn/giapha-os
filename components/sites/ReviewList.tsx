@@ -1,17 +1,26 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { decideProposal } from "@/app/actions/sites";
+import { useShapeName } from "@/components/graves/useShapeName";
+import { type Drawing, withChange } from "@/lib/graves/drawing";
 import { mapUrl } from "@/lib/graves/format";
-import type { Proposal, SiteGraveValues, SiteValues } from "@/lib/sites/values";
+import type { Proposal, SiteDrawingValues, SiteGraveValues, SiteValues } from "@/lib/sites/values";
+
+const DrawingPreview = dynamic(() => import("./DrawingPreview"), { ssr: false });
+const NOTHING: Drawing = { boundary: [], shapes: [] };
+/** So many changes are told in words. */
+const SHOWN = 12;
 
 const card = "rounded-3xl border border-stone-200 bg-white p-5 dark:border-stone-700 dark:bg-stone-900";
 
 /** What was written, field by field; for a change to a cemetery also what it said before. */
-function Facts({ proposal: { kind, values, before } }: { proposal: Proposal }) {
+function Facts({ proposal: { kind, before, ...proposal } }: { proposal: Proposal }) {
+  const values = proposal.values as SiteValues | SiteGraveValues;
   const t = useTranslations("sites");
   const tCemetery = useTranslations("cemeteries");
   const rows = (from: SiteValues | SiteGraveValues): Array<[string, string]> => {
@@ -47,6 +56,33 @@ function Facts({ proposal: { kind, values, before } }: { proposal: Proposal }) {
   );
 }
 
+/** What someone changed on the map, over what is drawn there. */
+function DrawnChange({ proposal: { values, drawn } }: { proposal: Proposal }) {
+  const t = useTranslations("mapDrawing");
+  const nameOf = useShapeName();
+  const change = values as SiteDrawingValues;
+  const before = drawn ?? NOTHING;
+  const known = new Map(before.shapes.map((shape) => [shape.id, shape]));
+  const facts = [
+    change.boundary && t(change.boundary.length ? "change.boundary" : "change.noBoundary"),
+    ...change.shapes.map((shape) => t(known.has(shape.id) ? "change.edited" : "change.added", { name: nameOf(shape) })),
+    ...change.removed.flatMap((id) => (known.has(id) ? [t("change.removed", { name: nameOf(known.get(id)!) })] : [])),
+  ].filter(Boolean);
+  return (
+    <>
+      <div className="mt-3 h-72 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-700">
+        <DrawingPreview before={before} after={withChange(before, change)} changed={change.shapes.map(({ id }) => id)} />
+      </div>
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-base break-words text-stone-800 dark:text-stone-100">
+        {facts.slice(0, SHOWN).map((fact, index) => (
+          <li key={index}>{fact}</li>
+        ))}
+        {facts.length > SHOWN && <li>{t("change.more", { count: facts.length - SHOWN })}</li>}
+      </ul>
+    </>
+  );
+}
+
 function Entry({ proposal, children }: { proposal: Proposal; children?: ReactNode }) {
   const t = useTranslations("sites");
   const format = useFormatter();
@@ -66,7 +102,7 @@ function Entry({ proposal, children }: { proposal: Proposal; children?: ReactNod
       <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
         {[proposal.by || t("someone"), format.dateTime(new Date(proposal.at), { dateStyle: "medium" }), t(`status.${proposal.status}`)].join(" · ")}
       </p>
-      <Facts proposal={proposal} />
+      {proposal.kind === "drawing" ? <DrawnChange proposal={proposal} /> : <Facts proposal={proposal} />}
       {proposal.reason && <p className="mt-3 text-base break-words text-stone-700 dark:text-stone-200">{t("reasonGiven", { reason: proposal.reason })}</p>}
       {children}
     </li>

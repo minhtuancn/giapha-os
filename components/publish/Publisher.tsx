@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowSquareOut, BookOpenText, CircleNotch, FileImage, FilePdf, ListBullets, ShareNetwork, TreeStructure } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import type { Icon } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
@@ -235,20 +236,13 @@ export default function Publisher({ persons, links, branches, familyName, shareP
 
         <fieldset className="space-y-3">
           <legend className={legend}>{t("scopeLabel")}</legend>
-          <select
-            aria-label={t("scopeLabel")}
+          <SearchSelect
+            label={t("scopeLabel")}
             value={options.scope.type === "branch" ? options.scope.id : options.scope.type}
-            onChange={({ target: { value } }) => set({ scope: value === "all" ? { type: "all" } : value === "person" ? { type: "person", id: "" } : { type: "branch", id: value } })}
+            onChange={(value) => set({ scope: value === "all" ? { type: "all" } : value === "person" ? { type: "person", id: "" } : { type: "branch", id: value } })}
+            options={[{ value: "all", label: t("scope.all") }, { value: "person", label: t("scope.person") }, ...branches.map(({ id, name: branch }) => ({ value: id, label: t("scope.branch", { name: branch }) }))]}
             className={input}
-          >
-            <option value="all">{t("scope.all")}</option>
-            <option value="person">{t("scope.person")}</option>
-            {branches.map(({ id, name: branch }) => (
-              <option key={id} value={id}>
-                {t("scope.branch", { name: branch })}
-              </option>
-            ))}
-          </select>
+          />
           {options.scope.type === "person" && (
             <PersonSelector persons={persons as Person[]} selectedId={options.scope.id || null} onSelect={(id) => set({ scope: { type: "person", id: id ?? "" } })} placeholder={t("choosePerson")} className="w-full" />
           )}

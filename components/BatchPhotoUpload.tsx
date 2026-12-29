@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
+import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import { useTranslations } from "next-intl";
 import { getAccessToken } from "@/utils/auth/jwt";
 import { customFetch } from "@/utils/api/fetch";
@@ -31,6 +32,7 @@ export default function BatchPhotoUpload({
   persons,
   onUploaded,
 }: BatchPhotoUploadProps) {
+  const people = useMemo(() => peopleChoices(persons), [persons]);
   const t = useTranslations("batchUpload");
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -236,18 +238,7 @@ export default function BatchPhotoUpload({
               <label className="block text-sm font-medium text-neutral-600 mb-1 dark:text-neutral-300">
                 {t("assignTo")}
               </label>
-              <select
-                value={bulkPersonId}
-                onChange={(e) => assignAll(e.target.value)}
-                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-800"
-              >
-                <option value="">— Chọn —</option>
-                {persons.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.full_name}
-                  </option>
-                ))}
-              </select>
+              <SearchSelect label={t("assignTo")} value={bulkPersonId} onChange={assignAll} options={people} />
             </div>
           )}
 
@@ -316,18 +307,7 @@ export default function BatchPhotoUpload({
                       </svg>
                     </button>
                     {mode === "each" && (
-                      <select
-                        value={photo.personId}
-                        onChange={(e) => assignPhoto(i, e.target.value)}
-                        className="w-full border-t border-neutral-200 px-1 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-800"
-                      >
-                        <option value="">— {t("assignTo")} —</option>
-                        {persons.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.full_name}
-                          </option>
-                        ))}
-                      </select>
+                      <SearchSelect label={t("assignTo")} value={photo.personId} onChange={(id) => assignPhoto(i, id)} options={people} empty={t("assignTo")} className="min-h-11 w-full border-t border-neutral-200 px-2 text-sm dark:border-neutral-700 dark:bg-neutral-800" />
                     )}
                     <p className="truncate px-1 py-0.5 text-xs text-neutral-500">
                       {photo.file.name}

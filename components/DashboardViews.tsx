@@ -1,6 +1,7 @@
 "use client";
 
 import { useDashboard } from "@/components/DashboardContext";
+import SearchSelect from "@/components/SearchSelect";
 import DashboardMemberList from "@/components/DashboardMemberList";
 import PersonQuickCard from "@/components/tree/PersonQuickCard";
 import RootSelector from "@/components/RootSelector";
@@ -128,21 +129,7 @@ export default function DashboardViews({
               {branches.length > 0 && (
                 <label className="flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 px-2.5 py-1.5 text-xs font-medium text-stone-600 dark:text-stone-300">
                   <GitBranch weight="duotone" className="size-3.5 text-teal-600 dark:text-teal-400" />
-                  <select
-                    value={branchId ?? "all"}
-                    onChange={(e) =>
-                      setBranchId(e.target.value === "all" ? null : e.target.value)
-                    }
-                    title={t("title")}
-                    className="bg-transparent text-xs font-medium outline-none cursor-pointer"
-                  >
-                    <option value="all">{t("all")}</option>
-                    {branches.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                  <SearchSelect label={t("title")} value={branchId ?? "all"} onChange={(id) => setBranchId(id === "all" ? null : id)} options={[{ value: "all", label: t("all") }, ...branches.map(({ id, name }) => ({ value: id, label: name }))]} className="min-h-8 bg-transparent text-xs font-medium" />
                 </label>
               )}
               {/* The 3D tree has its own, among the tools on the scene. */}

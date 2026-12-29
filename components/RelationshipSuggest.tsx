@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import { apiClient } from "@/utils/api/client";
 import { useTranslations } from "next-intl";
-import {Brain, CaretDown, ArrowClockwise} from "@phosphor-icons/react"
+import {Brain, ArrowClockwise} from "@phosphor-icons/react"
 import { readableError } from "@/utils/readableError";
 
 interface PersonOption {
@@ -18,6 +19,7 @@ interface RelationshipSuggestProps {
 }
 
 export default function RelationshipSuggest({ persons }: RelationshipSuggestProps) {
+  const people = useMemo(() => peopleChoices(persons), [persons]);
   const t = useTranslations("aiRelationship");
   const [personAId, setPersonAId] = useState("");
   const [personBId, setPersonBId] = useState("");
@@ -75,22 +77,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               {t("personA")}
             </label>
             <div className="relative">
-              <select
-                id="personA"
-                value={personAId}
-                onChange={(e) => setPersonAId(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 pr-8 text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-              >
-                <option value="">{t("selectPersonA")}</option>
-                {persons.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.full_name}
-                    {p.birth_year ? ` (${p.birth_year})` : ""}
-                    {p.gender ? ` · ${p.gender === "male" ? t("male") : p.gender === "female" ? t("female") : t("other")}` : ""}
-                  </option>
-                ))}
-              </select>
-              <CaretDown weight="bold" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
+              <SearchSelect id="personA" value={personAId} onChange={setPersonAId} options={people} empty={t("selectPersonA")} />
             </div>
           </div>
 
@@ -102,22 +89,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               {t("personB")}
             </label>
             <div className="relative">
-              <select
-                id="personB"
-                value={personBId}
-                onChange={(e) => setPersonBId(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 pr-8 text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
-              >
-                <option value="">{t("selectPersonB")}</option>
-                {persons.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.full_name}
-                    {p.birth_year ? ` (${p.birth_year})` : ""}
-                    {p.gender ? ` · ${p.gender === "male" ? t("male") : p.gender === "female" ? t("female") : t("other")}` : ""}
-                  </option>
-                ))}
-              </select>
-              <CaretDown weight="bold" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
+              <SearchSelect id="personB" value={personBId} onChange={setPersonBId} options={people} empty={t("selectPersonB")} />
             </div>
           </div>
         </div>

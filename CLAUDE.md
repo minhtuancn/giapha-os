@@ -136,6 +136,9 @@ Database adapter wrapping Prisma:
 - `model-metadata.ts` — column/field names, JSON and date conversion from Prisma metadata
 - Migration-only vendor import scripts are isolated under `scripts/legacy/supabase-import/`.
 
+### Choosing from long lists
+- People, places, cemeteries and branches are chosen with `components/SearchSelect.tsx` (search without accents, `peopleChoices`), not with a plain `<select>`; compare typed text with `toPlain` (`utils/plain.ts`)
+
 ### Path Aliases (tsconfig.json)
 - `@/*` → project root
 - `@giapha-os/types` → `packages/types/src`
@@ -249,6 +252,9 @@ Database adapter wrapping Prisma:
 - `user_preferences` — Per-user UI preferences (default branch, tree mode, etc.)
 - `family_settings` — Per-family configuration
 - `auth_users`, `auth_sessions` — Local auth (self-hosted mode)
+
+### Drawing cemeteries on the map
+- `lib/graves/drawing.ts`: shapes in metres (`drawing` of `cemeteries` and `cemetery_sites`), saved as changes put on the current drawing, so nobody overwrites others. `components/graves/MapEditor.tsx` edits, `DrawnShapes.tsx` shows; `lib/graves/found.ts` matches graves with a position to a cemetery. `grave_records.facing` turns a tomb on the map
 
 ### Shared cemeteries (`lib/sites/`)
 - `cemetery_sites` belong to no family; an area of a family (`cemeteries.site_id`) lies in one, and its graves are then public at `/nghia-trang/[id]`. `lib/sites/server.ts` reads across families and picks what may leave (never names of the living, notes or contacts); `rights.ts` says who decides

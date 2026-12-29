@@ -1,6 +1,7 @@
 "use client";
 
 import { StoredIcon } from "@/components/icons";
+import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import { apiClient } from "@/utils/api/client";
 import { AnimatePresence, motion } from "framer-motion";
 import { GitBranch, CircleNotch, Plus, Trash, UsersThree, ShareNetwork, X } from "@phosphor-icons/react"
@@ -256,18 +257,7 @@ export default function BranchManager({
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">
                 {t("branches.rootPersonOptional")}
               </label>
-              <select
-                value={newRootPersonId}
-                onChange={(e) => setNewRootPersonId(e.target.value)}
-                className={`${inputClasses} appearance-none`}
-              >
-                <option value="">{t("branches.selectRootPerson")}</option>
-                {persons.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.full_name}{p.birth_year ? ` (${p.birth_year})` : ""}
-                  </option>
-                ))}
-              </select>
+              <SearchSelect label={t("branches.rootPersonOptional")} value={newRootPersonId} onChange={setNewRootPersonId} options={peopleChoices(persons)} empty={t("branches.selectRootPerson")} className={inputClasses} />
             </div>
             <div>
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1">

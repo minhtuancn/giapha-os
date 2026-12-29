@@ -7,7 +7,7 @@ import SiteBoard from "@/components/sites/SiteBoard";
 import SiteGraves from "@/components/sites/SiteGraves";
 import SiteTools from "@/components/sites/SiteTools";
 import { directionsUrl } from "@/lib/graves/format";
-import { decidersOf, getPosts, getPublicGraves, getSite, mayManage, valuesOf } from "@/lib/sites/server";
+import { decidersOf, getPosts, getPublicAreas, getPublicGraves, getSite, mayManage, valuesOf } from "@/lib/sites/server";
 import { getProfile, getUser } from "@/utils/auth/queries";
 
 interface PageProps {
@@ -23,10 +23,11 @@ export default async function SharedCemeteryPage({ params }: PageProps) {
   const row = await getSite((await params).id);
   if (!row) notFound();
   const user = await getUser();
-  const [t, tCemetery, graves, posts, who, manager] = await Promise.all([
+  const [t, tCemetery, graves, areas, posts, who, manager] = await Promise.all([
     getTranslations("sites"),
     getTranslations("cemeteries"),
     getPublicGraves(row.id),
+    getPublicAreas(row.id),
     getPosts(row.id, user?.id),
     decidersOf(user?.id),
     row.managerId ? getProfile(row.managerId) : null,
@@ -71,7 +72,7 @@ export default async function SharedCemeteryPage({ params }: PageProps) {
           })}
         </p>
       )}
-      <SiteGraves site={site} graves={graves} canRemove={manages} />
+      <SiteGraves site={site} areas={areas} graves={graves} canRemove={manages} />
       <SiteBoard siteId={site.id} posts={posts} canWrite={who !== null} canClean={manages} />
     </>
   );

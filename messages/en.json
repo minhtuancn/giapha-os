@@ -3085,6 +3085,96 @@
     "withLocation": "With location ({count})",
     "withoutLocation": "Without location ({count})"
   },
+  "mapDrawing": {
+    "beside": "Add a tomb beside it",
+    "between": "Add a corner here",
+    "cancel": "Cancel",
+    "change": {
+      "added": "Added: {name}",
+      "boundary": "Boundary drawn anew",
+      "edited": "Changed: {name}",
+      "more": "and {count} more changes",
+      "noBoundary": "Boundary removed",
+      "removed": "Removed: {name}"
+    },
+    "chooseTomb": "Choose a grave",
+    "close": "Close",
+    "colors": {
+      "care": "Care",
+      "cared": "Cared for",
+      "cemetery": "Cemetery",
+      "generation": "Generation",
+      "label": "Colour by",
+      "line": "Branch",
+      "lineNumber": "Branch {number}",
+      "unknown": "Unknown"
+    },
+    "directions": {
+      "0": "North",
+      "1": "Northeast",
+      "2": "East",
+      "3": "Southeast",
+      "4": "South",
+      "5": "Southwest",
+      "6": "West",
+      "7": "Northwest"
+    },
+    "drawn": "What is drawn",
+    "facing": "The front faces {direction} ({degrees}°)",
+    "facingUnknown": "Unknown",
+    "failed": "That did not work, please try again.",
+    "familyTombs": "Graves of the family",
+    "finish": "Finish this shape",
+    "followPlan": "Place the tombs as in the area's plan",
+    "found": {
+      "area": "The area {area} lies in {name}.",
+      "graves": "Inside {name}: {graves}.",
+      "link": "Link to this cemetery",
+      "public": "Once linked, names, years of birth and death, and the places of the graves are public on the page of the shared cemetery.",
+      "takeIn": "Add to this cemetery",
+      "title": "By their position, these graves lie in a cemetery"
+    },
+    "here": "Where I am standing",
+    "hints": {
+      "boundary": "Tap each corner of the cemetery in turn.",
+      "box": "{name}: tap the middle of where it stands.",
+      "chosen": "Drag the green dot to move, the yellow one to turn, the black one to resize; for the boundary and paths, drag the corners.",
+      "path": "Tap along the path, point by point.",
+      "start": "Choose what to draw, or tap a shape to change it.",
+      "tomb": "Tap where the grave of {name} is."
+    },
+    "kinds": {
+      "area": "Tomb area",
+      "boundary": "Boundary",
+      "building": "Building",
+      "double": "Tomb for two",
+      "gate": "Gate",
+      "path": "Path",
+      "single": "Single tomb"
+    },
+    "label": "Name",
+    "leave": "Discard what you have drawn but not saved?",
+    "length": "Depth, front to back",
+    "metres": "{value} m",
+    "move": "Drag to move",
+    "noPosition": "Your position could not be found.",
+    "open": "Draw on the map",
+    "point": "Drag to move the corner",
+    "remove": "Remove",
+    "save": "Save the drawing",
+    "saving": "Saving…",
+    "size": "Drag to resize",
+    "squareMetres": "{value} m²",
+    "title": "Draw the cemetery on the map",
+    "tombFacing": "Way the tomb faces",
+    "tombKind": "Kind of tomb",
+    "tools": "What to draw",
+    "turn": "Drag to turn",
+    "undo": "Undo",
+    "undoPoint": "Remove the last point",
+    "width": "Width",
+    "withoutPlace": "{name} (not placed yet)"
+  },
   "memberDetail": {
     "birth": "Birth",
     "collapse": "Collapse",
@@ -3646,6 +3736,13 @@
   "search": {
     "publicMemberPlaceholder": "Search by name…"
   },
+  "searchSelect": {
+    "choose": "Choose",
+    "close": "Close",
+    "more": "{count} more; type to narrow the list.",
+    "noResults": "Nothing found.",
+    "search": "Type to search"
+  },
   "settings": {
     "apiKey": "API Key",
     "apiKeyPanel": {
@@ -3844,8 +3941,10 @@
       "duplicate": "This cemetery is already in the shared list.",
       "failed": "That did not work, please try again.",
       "forbidden": "You may not do this.",
+      "full": "The drawing already has 400 shapes. Remove some and save again.",
       "gone": "This is gone or was already decided.",
       "name": "Enter a name; the year of death cannot be before the year of birth.",
+      "nothing": "Nothing in the drawing was changed.",
       "tooMany": "You have sent too much, please wait."
     },
     "family": "Family",
@@ -3853,6 +3952,7 @@
     "graveNote": "Note (row, path, features)",
     "kinds": {
       "details": "Change to a cemetery",
+      "drawing": "Drawing on the map",
       "grave": "New grave",
       "site": "New cemetery"
     },
@@ -4499,7 +4599,6 @@
     "builtPlot": "Built in advance, empty",
     "cancel": "Cancel",
     "choose": "Choose a grave",
-    "clearBoundary": "Remove boundary",
     "clearPlot": "Leave this plot empty",
     "columns": "Plots in a row",
     "confirmDelete": "Delete this cemetery and its plan? The grave records stay.",
@@ -4508,18 +4607,16 @@
     "description": "Manage the cemeteries of the family: where they are, how large, and who lies in which plot.",
     "details": "Details",
     "directions": "Directions",
-    "drawBoundary": "Draw boundary",
-    "drawHint": "Tap each corner of the cemetery on the map in turn. Zoom in and use the satellite picture to see it clearly.",
     "edit": "Edit details",
     "empty": "No cemeteries yet. Create one to draw its boundary, plan its plots and visit it in 3D.",
     "errors": {
       "duplicate": "There is already a cemetery with this name.",
       "failed": "Could not save. Please try again.",
       "forbidden": "You may not change this cemetery.",
+      "full": "The drawing already has 400 shapes. Remove some and save again.",
       "name": "Enter the name of the cemetery.",
       "occupied": "The tomb does not fit here. Choose another plot."
     },
-    "finishDrawing": "Done",
     "freePlot": "Free plot",
     "gate": "Gate",
     "graveCount": "{count, plural, one {# grave of the family} other {# graves of the family}}",
@@ -4563,7 +4660,6 @@
     "saving": "Saving...",
     "takeCell": "Mark as another family's",
     "title": "Cemeteries",
-    "undo": "Undo last corner",
     "unmanaged": "Names of cemeteries found on grave records",
     "useMine": "Use my location",
     "visit": "Visit in 3D"

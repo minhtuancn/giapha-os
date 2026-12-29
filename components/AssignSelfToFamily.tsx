@@ -11,6 +11,7 @@
  */
 
 import { selectFamily } from "@/utils/family/selection";
+import { toPlain } from "@/utils/plain";
 import { apiClient } from "@/utils/api/client";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -114,7 +115,7 @@ export default function AssignSelfToFamily({
     () =>
       search
         ? persons.filter((p) =>
-            p.full_name.toLowerCase().includes(search.toLowerCase()),
+            toPlain(p.full_name).includes(toPlain(search).trim()),
           )
         : persons,
     [search, persons],

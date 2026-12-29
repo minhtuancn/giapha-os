@@ -1,6 +1,7 @@
 "use client";
 
 import { apiClient } from "@/utils/api/client";
+import { toPlain } from "@/utils/plain";
 import {
   ArrowsIn,
   CheckCircle,
@@ -250,7 +251,7 @@ export default function FamilyLinksSettings() {
     () =>
       personSearch
         ? persons.filter((p) =>
-            p.full_name.toLowerCase().includes(personSearch.toLowerCase()),
+            toPlain(p.full_name).includes(toPlain(personSearch).trim()),
           )
         : persons,
     [personSearch, persons],
@@ -260,7 +261,7 @@ export default function FamilyLinksSettings() {
     () =>
       acceptPersonSearch
         ? persons.filter((p) =>
-            p.full_name.toLowerCase().includes(acceptPersonSearch.toLowerCase()),
+            toPlain(p.full_name).includes(toPlain(acceptPersonSearch).trim()),
           )
         : persons,
     [acceptPersonSearch, persons],

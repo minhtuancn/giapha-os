@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { type AreaDesign, readDesign } from "@/lib/graves/design";
+import { type DrawingChange, readChange, TooManyShapes, turn, withChange, withinLimit } from "@/lib/graves/drawing";
 import { loadGravesOverview } from "@/lib/graves/load";
-import { CEMETERY_KINDS, cemeteryKey } from "@/lib/graves/overview";
+import { CEMETERY_KINDS, cemeteryKey, summarizeCemetery } from "@/lib/graves/overview";
 import {
   arrange,
   boundaryArea,
+  boundaryCenter,
   type Corner,
   fits,
   isLatitude,
@@ -24,7 +26,7 @@ import { isRegion, sharedTombs } from "@/lib/graves/tomb";
 import { getActiveFamilyId, getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
 
-type Failure = "forbidden" | "name" | "duplicate" | "occupied" | "failed";
+type Failure = "forbidden" | "name" | "duplicate" | "occupied" | "full" | "failed";
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: Failure };
 
 export interface CemeteryInput {
@@ -146,6 +148,72 @@ export async function deleteCemetery(id: string): Promise<Result> {
     .then(() => false, () => true);
   if (failed) return { ok: false, error: "failed" };
   refresh();
+  return { ok: true };
+}
+
+export interface GravePlace {
+  graveId: string;
+  at: Corner;
+  facing: number;
+}
+
+/** Saves what was drawn on the map, and where the graves of the family were put. A couple moves together. */
+export async function saveDrawing(cemeteryId: string, change: DrawingChange, places: GravePlace[]): Promise<Result> {
+  const found = await openCemetery(cemeteryId);
+  if (!found) return { ok: false, error: "forbidden" };
+  const hosts = sharedTombs(found.graves);
+  const drawn = readChange(change);
+  const failed = await found.db
+    .transaction(async (tx) => {
+      const must = async (query: PromiseLike<{ error?: unknown }>) => {
+        if ((await query).error) throw new Error("not saved");
+      };
+      // Taken before it is read: someone else may be saving too.
+      await must(tx.from("cemeteries").update({ updated_at: new Date().toISOString() }).eq("id", cemeteryId).execute());
+      const { data: row } = await tx.from("cemeteries").select("*").eq("id", cemeteryId).single();
+      const now = summarizeCemetery(row);
+      const { boundary, shapes } = withinLimit(withChange({ boundary: now.boundary, shapes: now.drawing }, drawn));
+      const center = boundaryCenter(boundary);
+      await must(
+        tx
+          .from("cemeteries")
+          .update({
+            drawing: shapes,
+            ...(drawn.boundary && { boundary, area_m2: boundary.length ? Math.round(boundaryArea(boundary)) : null }),
+            ...(row.gps_lat === null && center && { gps_lat: center[0], gps_lng: center[1] }),
+          })
+          .eq("id", cemeteryId)
+          .execute(),
+      );
+      for (const { graveId, at, facing } of Array.isArray(places) ? places.slice(0, 1000) : []) {
+        const [corner] = readBoundary([at]);
+        const host = hosts.get(graveId);
+        if (!corner || !host || !Number.isFinite(facing)) continue;
+        const together = found.graves.filter(({ id }) => hosts.get(id) === host).map(({ id }) => id);
+        await must(tx.from("grave_records").update({ gps_lat: corner[0], gps_lng: corner[1], facing: turn(facing) }).in("id", together).execute());
+      }
+    })
+    .then(() => null, (error): Failure => (error instanceof TooManyShapes ? "full" : "failed"));
+  if (failed) return { ok: false, error: failed };
+  refresh();
+  revalidatePath("/nghia-trang", "layout");
+  return { ok: true };
+}
+
+/** Takes in graves of the family that stand inside this cemetery and belong to none yet. */
+export async function takeInGraves(cemeteryId: string, graveIds: string[]): Promise<Result> {
+  const found = await openCemetery(cemeteryId);
+  if (!found) return { ok: false, error: "forbidden" };
+  const { data: free } = await found.db.from("grave_records").select("id").in("id", graveIds.slice(0, 1000)).eq("family_id", found.row.family_id).is("cemetery_id", null).execute();
+  if (!free?.length) return { ok: false, error: "failed" };
+  const { error } = await found.db
+    .from("grave_records")
+    .update({ cemetery_id: cemeteryId, cemetery_name: found.cemetery.name, plot_row: null, plot_column: null })
+    .in("id", free.map(({ id }) => id))
+    .execute();
+  if (error) return { ok: false, error: "failed" };
+  refresh();
+  revalidatePath("/nghia-trang", "layout");
   return { ok: true };
 }
 

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { takeSite } from "@/app/actions/sites";
 import type { Site } from "@/lib/sites/values";
-import { toPlain } from "./plain";
+import { toPlain } from "@/utils/plain";
 import SiteForm from "./SiteForm";
 
 interface SharedSitesProps {

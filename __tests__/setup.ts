@@ -27,3 +27,10 @@ jest.setTimeout(10000);
 
 // Marks files that must not reach the browser; tests load them in Node.
 jest.mock("server-only", () => ({}), { virtual: true });
+
+// jsdom does not know how to open a dialog.
+if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+}

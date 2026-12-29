@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toPlain } from "@/utils/plain";
 import { apiClient } from "@/utils/api/client";
 import { Heart, UsersThree, MagnifyingGlass } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
@@ -90,8 +91,8 @@ export default function CouplesListClient() {
 
   const filtered = couples.filter((c) => {
     if (!query.trim()) return true;
-    const q = query.trim().toLowerCase();
-    return c.personAName.toLowerCase().includes(q) || c.personBName.toLowerCase().includes(q);
+    const q = toPlain(query).trim();
+    return toPlain(c.personAName).includes(q) || toPlain(c.personBName).includes(q);
   });
 
   return (

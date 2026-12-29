@@ -154,6 +154,10 @@ it("shows a photo once it is approved, and throws the file of a refused one away
   const grave = graves.find(({ name: called }) => called === "Người Đã Mất")!;
   expect(await contribute(await who(admin), { kind: "photo", siteId, values: photo("three", { graveId: grave.id, panorama: true }) })).toMatchObject({ ok: true, applied: true });
   expect((await getSitePhotos(siteId, graves))[0]).toMatchObject({ graveId: grave.id, panorama: true });
+  // The second person of a double tomb, not the first.
+  const second = { ...grave, id: `${grave.id}-2` };
+  await contribute(await who(admin), { kind: "photo", siteId, values: photo("four", { graveId: second.id }) });
+  expect((await getSitePhotos(siteId, [...graves, second]))[0].graveId).toBe(second.id);
 });
 
 it("gives an account that is switched off no say", async () => {

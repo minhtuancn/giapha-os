@@ -528,7 +528,7 @@ model SitePhoto {
   gps_lat      Float?
   gps_lng      Float?
   taken_on     DateTime? @db.Date
-  grave_id     String?   @db.Uuid // of site_graves, or of grave_records while that family has an area here
+  grave_id     String? // of site_graves, or of grave_records while that family has an area here
   created_by   String?   @db.Uuid
   created_at   DateTime  @default(now()) @db.Timestamptz
 

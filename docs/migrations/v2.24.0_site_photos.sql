@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS site_photos (
   gps_lat DOUBLE PRECISION,
   gps_lng DOUBLE PRECISION,
   taken_on DATE,
-  grave_id UUID,
+  grave_id text,
   created_by UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT site_photos_pkey PRIMARY KEY (id),

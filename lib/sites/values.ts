@@ -139,14 +139,15 @@ export function readSitePhoto(value: unknown): SitePhotoValues | null {
   const from = record(value);
   const url = text(from.url, 500);
   if (!url) return null;
-  const graveId = text(from.graveId, 36);
+  // The second person of a double tomb is named by the record and "-2".
+  const graveId = text(from.graveId, 40);
   return {
     url,
     panorama: from.panorama === true,
     caption: text(from.caption, 300).replace(/\s+/g, " "),
     ...point(from),
     takenOn: isDay(from.takenOn) ? from.takenOn : null,
-    graveId: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(graveId) ? graveId : null,
+    graveId: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-2)?$/.test(graveId) ? graveId : null,
   };
 }
 

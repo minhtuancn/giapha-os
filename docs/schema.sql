@@ -347,7 +347,7 @@ CREATE TABLE "site_photos" (
     "gps_lat" DOUBLE PRECISION,
     "gps_lng" DOUBLE PRECISION,
     "taken_on" DATE,
-    "grave_id" UUID,
+    "grave_id" TEXT,
     "created_by" UUID,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

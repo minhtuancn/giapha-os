@@ -3,7 +3,7 @@
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import { proposeGrave } from "@/app/actions/sites";
 import SearchSelect from "@/components/SearchSelect";
 import { BOXES } from "@/lib/graves/drawing";
@@ -11,7 +11,7 @@ import { formatDay } from "@/lib/graves/format";
 import type { Corner } from "@/lib/graves/plan";
 import type { StoneReading } from "@/lib/ocr/readStone";
 import { FACTS_IN, isWholeView, type PhotoFacts, readPhotoFacts } from "@/lib/photos/facts";
-import { shrinkPhoto } from "@/lib/photos/shrink";
+import { drawPhoto, shrinkPhoto } from "@/lib/photos/shrink";
 import { gravesNamed, yearOf } from "@/lib/sites/match";
 import type { PublicGrave, Site } from "@/lib/sites/values";
 import { customFetch } from "@/utils/api/fetch";
@@ -25,7 +25,8 @@ type Problem = (typeof MESSAGES)[number] | "failed" | "badGrave";
 
 interface Chosen {
   file: File;
-  preview: string;
+  /** A small drawing of it, or null when the browser cannot open it. */
+  preview: HTMLCanvasElement | null;
   facts: PhotoFacts;
 }
 interface Stone {
@@ -50,9 +51,6 @@ export default function SitePhotoForm({ site, graves, onClose }: { site: Site; g
   const [addGrave, setAddGrave] = useState(false);
   const [state, setState] = useState<"open" | "sending" | "saved" | "sent" | { problem: Problem }>("open");
 
-  const preview = chosen?.preview;
-  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
-
   const named = useMemo(() => graves.filter((grave) => grave.name !== null), [graves]);
   const choices = useMemo(() => named.map((grave) => ({ value: grave.id, label: [grave.name, (grave.birthYear || grave.deathYear) && `(${grave.birthYear ?? "?"} – ${grave.deathYear ?? "?"})`].filter(Boolean).join(" "), hint: grave.family?.name })), [named]);
   const likely = stone ? gravesNamed(graves, years(stone)) : [];
@@ -60,16 +58,10 @@ export default function SitePhotoForm({ site, graves, onClose }: { site: Site; g
   const choose = async (file: File | undefined) => {
     if (!file) return;
     const facts = readPhotoFacts(await file.slice(0, FACTS_IN).arrayBuffer());
-    const url = URL.createObjectURL(file);
-    const size = await new Promise<{ width: number; height: number } | null>((resolve) => {
-      const picture = new Image();
-      picture.onload = () => resolve({ width: picture.naturalWidth, height: picture.naturalHeight });
-      picture.onerror = () => resolve(null);
-      picture.src = url;
-    });
-    setChosen({ file, preview: url, facts });
+    const picture = await drawPhoto(file, 960);
+    setChosen({ file, preview: picture?.canvas ?? null, facts });
     setAt(facts.at ? [facts.at.lat, facts.at.lng] : null);
-    setPanorama(Boolean(facts.panorama) || (size !== null && isWholeView(size.width, size.height)));
+    setPanorama(Boolean(facts.panorama) || (picture !== null && isWholeView(picture.width, picture.height)));
     setStone(null);
     setAddGrave(false);
     setGraveId("");
@@ -148,8 +140,16 @@ export default function SitePhotoForm({ site, graves, onClose }: { site: Site; g
           {chosen && (
             <>
               <div className="space-y-3">
-                {/* eslint-disable-next-line @next/next/no-img-element -- a file that is not uploaded yet */}
-                <img src={chosen.preview} alt={t("preview")} className="max-h-80 w-full rounded-2xl bg-stone-100 object-contain dark:bg-stone-800" />
+                {chosen.preview && (
+                  <div
+                    role="img"
+                    aria-label={t("preview")}
+                    ref={(box) => {
+                      if (chosen.preview) box?.replaceChildren(chosen.preview);
+                    }}
+                    className="flex justify-center overflow-hidden rounded-2xl bg-stone-100 dark:bg-stone-800 [&>canvas]:max-h-80 [&>canvas]:max-w-full"
+                  />
+                )}
                 {chosen.facts.takenOn && <p className="text-base text-stone-700 dark:text-stone-200">{t("takenOn", { day: formatDay(chosen.facts.takenOn) })}</p>}
               </div>
               <div className="space-y-4">

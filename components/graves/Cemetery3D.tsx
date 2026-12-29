@@ -14,6 +14,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { useFullView } from "@/hooks/useFullView";
 import { type Pose, useVisitors } from "@/hooks/useVisitors";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import PersonPhoto from "@/components/PersonPhoto";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { type CemeterySummary, groupByCemetery, type GraveSummary, type RecentVisit } from "@/lib/graves/overview";
 import { placeTombs, planInUse } from "@/lib/graves/cemetery";
@@ -224,7 +225,8 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
             className="max-h-[45dvh] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-4 sm:absolute sm:bottom-3 sm:right-3 sm:w-96 sm:border-0 sm:bg-white/95 sm:shadow-xl sm:backdrop-blur dark:border-stone-700 dark:bg-stone-900 sm:dark:bg-stone-900/95 dark:sm:bg-stone-800/95"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
+              <PersonPhoto src={selected.avatarUrl} gender={selected.gender} className="size-12" />
+              <div className="min-w-0 flex-1">
                 <h2 className="truncate font-serif text-lg font-bold text-stone-900 dark:text-stone-100">{selected.name}</h2>
                 <p className="text-sm text-stone-500 dark:text-stone-400">
                   {selected.prepared

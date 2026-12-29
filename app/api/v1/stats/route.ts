@@ -1,3 +1,4 @@
+import { withGenerations } from "@/lib/tree/generations";
 import { NextRequest } from "next/server";
 import { validateApiKey } from "@/utils/validateApiKey";
 import { verifyAuth } from "@/utils/api/auth";
@@ -32,16 +33,16 @@ export async function GET(request: NextRequest) {
 
   const db = getDb(scope);
 
-  const { data: persons, error } = await db
-    .from("persons")
-    .select("id, gender, generation, is_deceased")
-    .execute();
+  const [{ data: persons, error }, links] = await Promise.all([
+    db.from("persons").select("id, gender, generation, birth_year, is_deceased").execute(),
+    db.from("relationships").select("type, person_a, person_b").execute(),
+  ]);
 
-  if (error) {
+  if (error || links.error) {
     return errorResponse(request, "Failed to fetch statistics", "DB_ERROR", 500);
   }
 
-  const all = persons ?? [];
+  const all = withGenerations(persons ?? [], links.data ?? []);
   const total = all.length;
 
   const byGender = all.reduce(

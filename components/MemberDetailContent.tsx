@@ -31,6 +31,8 @@ import PersonVerificationButton from "@/components/PersonVerificationButton";
 
 interface MemberDetailContentProps {
   person: Person;
+  /** The generation to show, counted from the relatives when it was not entered. */
+  generation?: number | null;
   privateData: Record<string, unknown> | null;
   isAdmin: boolean;
   role: "admin" | "editor" | "member";
@@ -44,6 +46,7 @@ interface MemberDetailContentProps {
 
 export default function MemberDetailContent({
   person,
+  generation = person.generation,
   privateData,
   isAdmin,
   role,
@@ -196,9 +199,9 @@ export default function MemberDetailContent({
               personId={person.id}
               verifications={(person as any).verifications || []}
               currentUserId={currentUserId}
-            />  {person.generation != null && (
+            />  {generation != null && (
                 <span className="text-xs sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-emerald-700 bg-emerald-50/60 border-emerald-200/60 uppercase tracking-wider dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800/60">
-                  {t("personCard.generation", { number: person.generation })}
+                  {t("personCard.generation", { number: generation })}
                 </span>
               )}
             </h1>

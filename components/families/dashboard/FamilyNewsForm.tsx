@@ -21,9 +21,7 @@ export default function FamilyNewsForm({ familyId }: { familyId: string }) {
     setPosting(true);
     setError(null);
     try {
-      const token = localStorage.getItem('access_token');
-      const headers: Record<string, string> = { 'Content-Type': 'application/json', 'x-family-id': familyId };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const headers = { 'Content-Type': 'application/json', 'x-family-id': familyId };
       const res = await customFetch(`/api/v1/family-news?family_id=${familyId}`, {
         method: 'POST',
         headers,

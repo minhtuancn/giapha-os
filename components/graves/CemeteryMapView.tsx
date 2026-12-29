@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import { CircleMarker, MapContainer, Marker, Polygon, Popup, useMap } from "react-leaflet";
+import PersonPhoto from "@/components/PersonPhoto";
 import { directionsUrl } from "@/lib/graves/format";
 import type { CemeterySummary } from "@/lib/graves/overview";
 import type { LocatedGrave } from "./CemeteryMap";
@@ -124,7 +125,7 @@ export default function CemeteryMapView({ graves, cemeteries = NO_CEMETERIES, vi
         >
           <Popup>
             <div className="min-w-44 space-y-1 text-sm">
-              <p className="font-serif text-base font-bold text-stone-900 dark:text-stone-100">{grave.name}</p>
+              <p className="flex items-center gap-2 font-serif text-base font-bold text-stone-900 dark:text-stone-100"><PersonPhoto src={grave.avatarUrl} gender={grave.gender} /> {grave.name}</p>
               {grave.cemetery && <p className="text-xs text-stone-600 dark:text-stone-300">{grave.cemetery}</p>}
               {grave.anniversary && <p className="text-xs text-stone-600 dark:text-stone-300">{tCare("anniversaryOn", { date: grave.anniversary.label })}</p>}
               {grave.lastTribute && (

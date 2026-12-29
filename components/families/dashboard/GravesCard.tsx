@@ -1,3 +1,4 @@
+import PersonPhoto from "@/components/PersonPhoto";
 import { ArrowRight, Broom, CubeTransparent, FlowerLotus, MapPin } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -37,6 +38,7 @@ export async function GravesCard({ slug, familyId }: { slug: string; familyId: s
           {[...due, ...graves.filter(({ careDue }) => !careDue)].slice(0, 4).map((grave) => (
             <li key={grave.id}>
               <Link href={`/dashboard/graves/${grave.id}`} className="flex min-h-12 items-center gap-3 py-2 text-sm hover:text-teal-700 dark:hover:text-teal-300">
+                <PersonPhoto src={grave.avatarUrl} gender={grave.gender} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{grave.name}</span>
                   <span className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">

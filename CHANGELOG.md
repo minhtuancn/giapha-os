@@ -21,6 +21,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Mọi kiểu xem cây** (sơ đồ, sơ đồ tư duy, bong bóng, danh sách, 3D) và phần xem trước bản in có nút **Xem toàn màn hình**; bấm lại hoặc phím Esc để thoát.
+- Số đời được **tự tính theo quan hệ** cha mẹ, vợ chồng khi chưa nhập, ở danh sách, hồ sơ, thẻ người, thống kê, dòng thời gian, mộ phần và bản in. Số đã nhập giữ nguyên và là mốc để tính người khác.
+- Sách gia phả in thêm tên khác, ngày sinh và ngày mất đầy đủ, nơi an táng của người đã mất; sơ đồ cây báo rõ có bao nhiêu người chưa nối nên không in được.
+- Thống kê có danh sách người đã mất **chưa ghi ngày mất**; bấm vào tên trong các danh sách còn thiếu để mở hồ sơ và bổ sung.
 - **Sửa thông tin gia phả** (tên, giới thiệu, vùng miền, ngày giỗ tổ) và **Thêm gia phả** có trong menu Quản lý gia phả và trong ô chọn dòng họ. Trước đây tên gia phả không sửa được ở đâu.
 - Hồ sơ thành viên hiện **nơi an nghỉ** ngay trên đầu: hình mộ, nghĩa trang, chữ trên bia, mở hồ sơ mộ, bản đồ, trang tưởng nhớ; người nằm chung mộ được dẫn tới ngôi mộ đó. Hồ sơ mộ hiện ngày sinh, ngày mất và dẫn về hồ sơ người.
 - **Nghĩa trang chung** (`/nghia-trang`, ai cũng xem được): mỗi nghĩa trang một trang với bản đồ, mộ của mọi dòng họ (mỗi họ một màu), tìm theo tên và bảng tin. Người còn sống có sinh phần không hiện tên. Dòng họ chọn nghĩa trang của mình từ danh sách, trong hồ sơ mộ hay ở mục Nghĩa trang.
@@ -72,6 +76,11 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Mọi liên kết xem vị trí mộ, nghĩa trang mở bằng Google Maps (trước đây hồ sơ mộ và trang tưởng niệm mở OpenStreetMap).
+- Trang Mộ phần hiện ảnh của từng người, ở danh sách, giỗ sắp tới, người chưa có mộ, bản đồ và cảnh 3D.
+- **Thư viện ảnh** không tải được ảnh nào: trang tìm khóa đăng nhập sai tên nên dừng trước khi gửi. Nay tải được nhiều ảnh một lần, báo tên ảnh nào hỏng và chỉ gửi lại ảnh đó; ảnh được xoay đúng chiều, thu gọn và bỏ vị trí chụp. Xóa ảnh có hỏi lại, xóa cả tệp, dùng được trên điện thoại; bấm ảnh nào mở đúng ảnh đó; album hiện tên thật.
+- Sách và danh sách in dồn mọi người vào "Chưa rõ đời" khi chưa nhập số đời, và xếp lẫn các nhà; nay chia theo đời, con nhà anh trước nhà em, vợ chồng đứng cạnh nhau. Ngày giỗ được đổi từ ngày dương khi chỉ biết ngày dương.
+- Thống kê theo chi hoặc theo một người báo 0 đời, đếm cặp vợ chồng của cả họ, bỏ sót dâu rể; mỗi dâu rể bị tính là một nhóm huyết thống; người nhỏ tuổi nhất có thể là người đã mất.
 - Ứng dụng tự nối lại Redis sau khi Redis khởi động lại; trước đây phải khởi động lại ứng dụng thì đăng xuất mới thu hồi được phiên.
 - Nén hương vừa thắp trong nghĩa trang 3D được báo ngay cho người đang cùng viếng.
 - **Ngày giỗ chỉ nhập âm lịch** không được tính ở trang mộ, lịch giỗ, lời nhắc và bot; nay được tính. Người mất vào tháng nhuận hoặc ngày 30 cũng có giỗ hằng năm.

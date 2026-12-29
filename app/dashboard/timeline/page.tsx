@@ -1,5 +1,6 @@
 "use client";
 
+import { withGenerations } from "@/lib/tree/generations";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiClient } from "@/utils/api/client";
@@ -37,9 +38,9 @@ export default function TimelinePage() {
           throw new Error(personsRes.error.message || "Failed to fetch persons");
         }
 
-        const persons = (personsRes.data as any)?.persons || [];
         const customEvents = (eventsRes.data as any)?.events || [];
         const relationships = (relsRes.data as any)?.relationships || [];
+        const persons: any[] = withGenerations((personsRes.data as any)?.persons || [], relationships);
         const activityData = (activityRes.data as any)?.activities || [];
 
         // Build timeline events

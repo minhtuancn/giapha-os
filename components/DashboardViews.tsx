@@ -5,11 +5,13 @@ import DashboardMemberList from "@/components/DashboardMemberList";
 import PersonQuickCard from "@/components/tree/PersonQuickCard";
 import RootSelector from "@/components/RootSelector";
 import { CHILD_TYPES } from "@/lib/kinship/links";
+import { withGenerations } from "@/lib/tree/generations";
+import { useFullView } from "@/hooks/useFullView";
 import { defaultRoot } from "@/lib/tree/layout";
 import { Branch, Person, Relationship } from "@/types";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowUp, GitBranch } from "@phosphor-icons/react";
+import { ArrowUp, CornersIn, CornersOut, GitBranch } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 
 const FamilyTree = dynamic(() => import("@/components/FamilyTree"));
@@ -30,7 +32,7 @@ interface DashboardViewsProps {
 
 export default function DashboardViews({
   onChanged,
-  persons,
+  persons: members,
   relationships,
   branches = [],
   canEdit = false,
@@ -39,6 +41,9 @@ export default function DashboardViews({
   const { view: currentView, rootId, setRootId, branchId, setBranchId, cardId } = useDashboard();
   const t = useTranslations("branchFilter");
   const tTree = useTranslations("tree");
+  const tFull = useTranslations("scene3d");
+  const { full, toggle, fullClass } = useFullView();
+  const persons = useMemo(() => withGenerations(members, relationships), [members, relationships]);
 
   // Branch scope: null shows every member; picking a branch filters the
   // tree/mindmap/bubble/list to that chi — the same scope is captured by
@@ -88,9 +93,21 @@ export default function DashboardViews({
     .filter((p) => p !== undefined)
     .sort((a, b) => Number(b.gender === "male") - Number(a.gender === "male"))[0];
 
+  const fullButton = (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={full}
+      className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-700 hover:border-teal-500 hover:text-teal-800 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
+    >
+      {full ? <CornersIn weight="bold" className="size-5" aria-hidden="true" /> : <CornersOut weight="bold" className="size-5" aria-hidden="true" />}
+      <span className="max-sm:sr-only">{tFull(full ? "leaveFull" : "full")}</span>
+    </button>
+  );
+
   return (
     <>
-      <main className="flex-1 overflow-auto bg-stone-50/50 dark:bg-stone-900/50 flex flex-col">
+      <main className={`flex flex-1 flex-col overflow-auto ${full ? "bg-stone-50 dark:bg-stone-900" : "bg-stone-50/50 dark:bg-stone-900/50"} ${fullClass}`}>
         {currentView !== "list" && scopedPersons.length > 0 && activeRootId && (
           <div className="sticky top-0 z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 w-full flex flex-wrap items-center sm:justify-between gap-2 bg-stone-50/85 dark:bg-stone-900/85 backdrop-blur border-b border-stone-200/60 dark:border-stone-800/60">
             <div className="flex w-full items-center gap-2 sm:w-auto">
@@ -128,6 +145,8 @@ export default function DashboardViews({
                   </select>
                 </label>
               )}
+              {/* The 3D tree has its own, among the tools on the scene. */}
+              {currentView !== "3d" && fullButton}
               <div
                 id="tree-toolbar-portal"
                 className="flex items-center gap-2 flex-wrap justify-center"
@@ -138,12 +157,13 @@ export default function DashboardViews({
 
         {currentView === "list" && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full relative z-10">
+            <div className="mb-4 flex justify-end">{fullButton}</div>
           <DashboardMemberList onChanged={onChanged} initialPersons={scopedPersons} branches={branches} canEdit={canEdit} relationships={scopedRelationships} />
           </div>
         )}
 
         {currentView !== "list" && (
-        <div className="relative z-10 h-[calc(100dvh-25.5rem)] min-h-80 w-full shrink-0 md:h-[calc(100dvh-16.5rem)]">
+        <div className={`relative z-10 w-full ${full ? "min-h-80 flex-1" : "h-[calc(100dvh-25.5rem)] min-h-80 shrink-0 md:h-[calc(100dvh-16.5rem)]"}`}>
           {currentView === "tree" && (
             <FamilyTree
               personsMap={personsMap}

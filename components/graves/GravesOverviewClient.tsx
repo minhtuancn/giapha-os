@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { recordGraveCare } from "@/app/actions/graves";
+import PersonPhoto from "@/components/PersonPhoto";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import type { GravesOverview, GraveSummary } from "@/lib/graves/overview";
 import { normalizeName } from "@/utils/fuzzyMatch";
@@ -116,8 +117,9 @@ export default function GravesOverviewClient({ graves, withoutGrave, living, can
             <ul className="mt-2 divide-y divide-stone-100 dark:divide-stone-800">
               {upcoming.map((grave) => (
                 <li key={grave.id}>
-                  <Link href={`/dashboard/graves/${grave.id}`} className="flex min-h-12 items-center justify-between gap-3 py-1.5 text-sm hover:text-teal-700">
-                    <span className="min-w-0">
+                  <Link href={`/dashboard/graves/${grave.id}`} className="flex min-h-12 items-center gap-3 py-1.5 text-sm hover:text-teal-700">
+                    <PersonPhoto src={grave.avatarUrl} gender={grave.gender} />
+                    <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{grave.name}</span>
                       <span className="block text-xs text-stone-500 dark:text-stone-400">{grave.anniversary!.label}</span>
                     </span>
@@ -198,11 +200,12 @@ export default function GravesOverviewClient({ graves, withoutGrave, living, can
                 className="group relative flex flex-col rounded-2xl border border-stone-200 bg-white p-4 transition-shadow hover:shadow-md dark:border-stone-700 dark:bg-stone-900"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded-b-md rounded-t-[1.4rem] bg-stone-700 text-amber-200 shadow-inner dark:bg-stone-600">
-                    {grave.incenseBurning ? (
-                      <Plant weight="fill" className="size-5" aria-label={t("incenseBurning")} />
-                    ) : (
-                      <FlowerLotus weight="duotone" className="size-5" aria-hidden="true" />
+                  <span className="relative shrink-0">
+                    <PersonPhoto src={grave.avatarUrl} gender={grave.gender} className="size-16" />
+                    {grave.incenseBurning && (
+                      <span className="absolute -bottom-1.5 -right-1.5 flex size-7 items-center justify-center rounded-full bg-stone-700 text-amber-200 ring-2 ring-white dark:ring-stone-900">
+                        <Plant weight="fill" className="size-4" aria-label={t("incenseBurning")} />
+                      </span>
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -274,7 +277,8 @@ export default function GravesOverviewClient({ graves, withoutGrave, living, can
           <ul className="mt-3 flex flex-wrap gap-2">
             {withoutGrave.slice(0, 30).map((person) => (
               <li key={person.id}>
-                <Link href={`/dashboard/members/${person.id}#grave`} className="btn min-h-11">
+                <Link href={`/dashboard/members/${person.id}#grave`} className="btn min-h-11 gap-2">
+                  <PersonPhoto src={person.avatarUrl} gender={person.gender} className="size-8" />
                   {canEdit && <Plus className="size-4" aria-hidden="true" />}
                   {person.name}
                   {person.deathYear ? ` (${person.deathYear})` : ""}

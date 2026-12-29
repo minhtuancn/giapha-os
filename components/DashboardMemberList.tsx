@@ -1,5 +1,6 @@
 "use client";
 
+import { familyOrder } from "@/lib/tree/generations";
 import { bulkDeleteMembers } from "@/app/actions/member";
 import PersonCard from "@/components/PersonCard";
 import { Branch, Person, Relationship } from "@/types";
@@ -105,6 +106,8 @@ export default function DashboardMemberList({
   }, []);
 
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
+
+  const places = useMemo(() => familyOrder(initialPersons, relationships), [initialPersons, relationships]);
 
   const generations = useMemo(() => {
     const gens = new Set<number>();
@@ -230,17 +233,17 @@ export default function DashboardMemberList({
           if (a.generation !== b.generation) {
             return (a.generation || 999) - (b.generation || 999);
           }
-          return (a.birth_order || 999) - (b.birth_order || 999);
+          return places.get(a.id)!.order - places.get(b.id)!.order;
         case "generation_desc":
           if (b.generation !== a.generation) {
             return (b.generation || 0) - (a.generation || 0);
           }
-          return (b.birth_order || 0) - (a.birth_order || 0);
+          return places.get(a.id)!.order - places.get(b.id)!.order;
         default:
           return 0;
       }
     });
-  }, [filteredPersons, sortOption]);
+  }, [filteredPersons, sortOption, places]);
 
   const handleExitBulkMode = useCallback(() => {
     setBulkMode(false);

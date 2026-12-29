@@ -149,4 +149,32 @@ describe("text", () => {
     expect(clip("Nguyễn Văn A", 5, 1, measure)).toBe("Nguyễn V…");
     expect(clip("An", 5, 1, measure)).toBe("An");
   });
+
+  it("counts generations from the links and keeps the order of the family", () => {
+    const bare = persons.map((one) => ({ ...one, generation: null })).reverse();
+    const found = texts(publish({ kind: "book" }, { ...source, persons: bare }).sheets);
+    expect(found.some((text) => text.includes("noGeneration"))).toBe(false);
+    const at = ["ong", "ba", "a", "b", "c", "f"].map((id) => found.findIndex((text) => text === `Nguyễn Văn ${id.toUpperCase()}`));
+    expect(at.every((place, index) => place >= 0 && (index === 0 || place > at[index - 1]))).toBe(true);
+  });
+
+  it("prints exact dates and the resting place of the dead only", () => {
+    const more = { birth_day: 5, birth_month: 6, death_day: 7, death_month: 8, resting_place: "Nghĩa trang làng", other_names: "Cụ Tổ" };
+    const found = texts(publish({ kind: "book" }, { ...source, persons: persons.map((one) => ({ ...one, ...more })) }).sheets).join(" ");
+    expect(found).toContain("born(5/6/1900) · died(7/8/1970)");
+    expect(found.match(/restsAt/g)).toHaveLength(1);
+    expect(found.match(/born\(/g)).toHaveLength(1);
+  });
+
+  it("says how many have no place in the tree", () => {
+    expect(publish({ kind: "tree", format: "fit" }).leftOut).toBe(0);
+    expect(publish({ kind: "tree", format: "fit", genTo: 1 }).leftOut).toBe(0);
+    expect(publish({ kind: "tree", format: "fit" }, { ...source, persons: [...persons, person("x")] }).leftOut).toBe(1);
+  });
+
+  it("starts the tree of a branch from its head, not from a wife without parents", () => {
+    const branch = [person("a", { branch_id: "one" }), person("vo", { gender: "female", is_in_law: true, branch_id: "one" }), person("d", { branch_id: "one" }), person("ong")];
+    const tree = publish({ kind: "tree", format: "fit", withSpouses: false, scope: { type: "branch", id: "one" } }, { ...source, persons: branch, links: [link("biological_child", "ong", "a"), link("marriage", "a", "vo"), link("biological_child", "a", "d"), link("biological_child", "vo", "d")] });
+    expect(texts(tree.sheets).join(" ")).toContain("Nguyễn Văn A");
+  });
 });

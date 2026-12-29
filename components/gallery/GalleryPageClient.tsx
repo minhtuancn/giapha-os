@@ -28,19 +28,13 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
   const [error, setError] = useState<string | null>(null)
   const [galleryVersion, setGalleryVersion] = useState(0)
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-  const headers: Record<string, string> = {}
-  if (token) headers['Authorization'] = `Bearer ${token}`
-  headers['x-family-id'] = familyId
+  // customFetch signs the request itself.
+  const headers = { 'x-family-id': familyId }
 
   const fetchAlbums = useCallback(async () => {
     if (!familyId) return
-    const tk = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-    const h: Record<string, string> = {}
-    if (tk) h['Authorization'] = `Bearer ${tk}`
-    h['x-family-id'] = familyId
     try {
-      const res = await customFetch(`/api/v1/gallery/albums?family_id=${familyId}`, { headers: h })
+      const res = await customFetch(`/api/v1/gallery/albums?family_id=${familyId}`, { headers: { 'x-family-id': familyId } })
       if (res.ok) {
         const json = await res.json()
         setAlbums(json.albums || [])
@@ -146,7 +140,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
         )}
       </div>
 
-      <GalleryGrid familyId={familyId} refreshKey={galleryVersion} />
+      <GalleryGrid familyId={familyId} albums={albumOptions} refreshKey={galleryVersion} />
     </main>
   )
 }

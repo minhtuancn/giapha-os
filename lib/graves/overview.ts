@@ -1,4 +1,4 @@
-import { CHILD_TYPES, MARRIAGE_TYPES } from "@/lib/kinship/links";
+import { familyOrder } from "@/lib/tree/generations";
 import { computeEventsAsync } from "@/utils/eventHelpers";
 import { type AreaDesign, readDesign, readTombOptions } from "./design";
 import { boundaryCenter, type Corner, type Plan, type Plot, readBoundary, readPlan } from "./plan";
@@ -159,7 +159,7 @@ export interface GraveSummary {
 export interface GravesOverview {
   graves: GraveSummary[];
   /** Members who have died and whose grave is not recorded yet. */
-  withoutGrave: Array<{ id: string; name: string; deathYear: number | null }>;
+  withoutGrave: Array<{ id: string; name: string; gender: string | null; avatarUrl: string | null; deathYear: number | null }>;
   /** Living members without a grave built in advance. */
   living: Array<{ id: string; name: string }>;
   cemeteries: CemeterySummary[];
@@ -174,49 +174,6 @@ export function isoDay(date: Date): string {
 export function daysBetween(from: Date, to: Date): number {
   const day = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   return (day(to) - day(from)) / DAY;
-}
-
-/** Walks down the family, eldest child first, and says who comes when and in which line. */
-export function familyOrder(
-  persons: Array<{ id: string; birth_year: number | null; gender?: string | null }>,
-  links: OverviewLink[],
-): Map<string, { order: number; line: number }> {
-  const people = new Map(persons.map((person) => [person.id, person]));
-  const children = new Map<string, string[]>();
-  const spouses = new Map<string, string[]>();
-  const withParents = new Set<string>();
-  const add = (map: Map<string, string[]>, from: string, to: string) => map.set(from, [...(map.get(from) ?? []), to]);
-  for (const { type, person_a, person_b } of links) {
-    if (!people.has(person_a) || !people.has(person_b)) continue;
-    if (CHILD_TYPES.includes(type)) {
-      add(children, person_a, person_b);
-      withParents.add(person_b);
-    } else if (MARRIAGE_TYPES.includes(type)) {
-      add(spouses, person_a, person_b);
-      add(spouses, person_b, person_a);
-    }
-  }
-  const byAge = (a: string, b: string) => (people.get(a)?.birth_year ?? 9999) - (people.get(b)?.birth_year ?? 9999);
-  const reach = (id: string) => {
-    const seen = new Set([id]);
-    for (const current of seen) for (const child of children.get(current) ?? []) seen.add(child);
-    return seen.size;
-  };
-
-  const places = new Map<string, { order: number; line: number }>();
-  let lines = 0;
-  const visit = (id: string, line: number) => {
-    if (places.has(id)) return;
-    const couple = [id, ...(spouses.get(id) ?? [])].filter((member) => !places.has(member));
-    for (const member of couple) places.set(member, { order: places.size, line });
-    const below = [...new Set(couple.flatMap((member) => children.get(member) ?? []))].sort(byAge);
-    for (const child of below) visit(child, line < 0 && below.length > 1 ? lines++ : line);
-  };
-  const tops = persons.filter(({ id }) => !withParents.has(id)).map(({ id }) => ({ id, size: reach(id) }));
-  tops.sort((a, b) => b.size - a.size || byAge(a.id, b.id));
-  for (const { id } of tops) visit(id, -1);
-  for (const { id } of persons) visit(id, -1);
-  return places;
 }
 
 /** Joins graves with members, their care, tributes and coming death anniversaries. */
@@ -342,7 +299,7 @@ export async function buildGravesOverview(
   const recorded = new Set([...input.graves.map((grave) => grave.person_id), ...graves.map(({ partner }) => partner?.personId)]);
   const withoutGrave = input.persons
     .filter((person) => person.is_deceased && !recorded.has(person.id))
-    .map((person) => ({ id: person.id, name: person.full_name, deathYear: person.death_year }));
+    .map((person) => ({ id: person.id, name: person.full_name, gender: person.gender, avatarUrl: person.avatar_url, deathYear: person.death_year }));
 
   const living = input.persons
     .filter((person) => !person.is_deceased && !recorded.has(person.id))

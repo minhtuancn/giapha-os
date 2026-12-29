@@ -329,6 +329,11 @@ export default function Publisher({ persons, links, branches, familyName, shareP
             {t("tooSmall")}
           </p>
         )}
+        {publication !== null && publication.leftOut > 0 && !empty && (
+          <p role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-base text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+            {t("leftOut", { count: publication.leftOut })}
+          </p>
+        )}
         {error && (
           <p role="alert" className="rounded-2xl border border-rose-300 bg-rose-50 p-4 text-base text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
             {t(`errors.${error}`)}

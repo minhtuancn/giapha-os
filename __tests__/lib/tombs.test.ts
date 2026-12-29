@@ -1,5 +1,6 @@
 import { layoutCemetery, type PlacedTomb } from "@/lib/graves/cemetery";
-import { buildGravesOverview, familyOrder, type OverviewGrave, type OverviewPerson } from "@/lib/graves/overview";
+import { familyOrder } from "@/lib/tree/generations";
+import { buildGravesOverview, type OverviewGrave, type OverviewPerson } from "@/lib/graves/overview";
 import { sharedTombs, tombOf, tombStyle, tombWidth, type TombStyle } from "@/lib/graves/tomb";
 
 const t = (key: string, values: Record<string, string | number>) => `${key} ${Object.values(values)[0]}`;

@@ -1,6 +1,7 @@
 /** Lays out a genealogy as a book, a list or a tree. Pure arithmetic: no DOM, no React. */
 import type { Person, Relationship } from "@/types";
 import { buildTree, defaultRoot, type TreeNode, years } from "@/lib/tree/layout";
+import { familyOrder, withGenerations } from "@/lib/tree/generations";
 import { type AdjacencyLists, buildAdjacencyLists } from "@/utils/treeHelpers";
 import { clip, type Mark, type Measure, place, type Sheet, wrap } from "./sheet";
 
@@ -58,7 +59,15 @@ export type PublishedPerson = Pick<
   Person,
   | "id" | "full_name" | "gender" | "birth_year" | "death_year" | "is_deceased" | "is_in_law" | "generation" | "birth_order" | "branch_id"
   | "lunar_death_day" | "lunar_death_month" | "place_of_birth"
->;
+> & {
+  birth_month?: number | null;
+  birth_day?: number | null;
+  death_month?: number | null;
+  death_day?: number | null;
+  other_names?: string | null;
+  /** The cemetery or place where they lie. */
+  resting_place?: string | null;
+};
 export type PublishedLink = Pick<Relationship, "type" | "person_a" | "person_b" | "marriage_order">;
 
 type Words = (key: string, values?: Record<string, string | number>) => string;
@@ -78,6 +87,8 @@ export interface Publication {
   people: number;
   /** Size of the names in the tree in millimetres; null for a book or a list. */
   textSize: number | null;
+  /** How many of those asked for have no place in the tree, because no link leads to them. */
+  leftOut: number;
 }
 
 interface Entry {
@@ -89,11 +100,13 @@ interface Family {
   persons: Map<string, PublishedPerson>;
   adj: AdjacencyLists;
   parents: Map<string, PublishedPerson[]>;
+  places: Map<string, { order: number }>;
 }
 
 const CHILD = new Set(["biological_child", "adopted_child", "parent_child"]);
 
-function readFamily({ persons, links }: Source): Family {
+function readFamily({ persons: given, links }: Source): Family {
+  const persons = withGenerations(given, links);
   const map = new Map(persons.map((person) => [person.id, person]));
   // The helpers are written for complete persons, but look only at what is here.
   const adj = buildAdjacencyLists(links as Relationship[], map as unknown as Map<string, Person>);
@@ -102,13 +115,15 @@ function readFamily({ persons, links }: Source): Family {
     const parent = map.get(person_a);
     if (CHILD.has(type) && parent) parents.set(person_b, [...(parents.get(person_b) ?? []), parent].sort((a, b) => Number(a.gender === "female") - Number(b.gender === "female")));
   }
-  return { persons: map, adj, parents };
+  return { persons: map, adj, parents, places: familyOrder(persons, links) };
 }
 
 function treeOf({ persons, adj }: Family, links: PublishedLink[], options: PublishOptions): TreeNode[] {
   const { scope } = options;
   const within = scope.type === "branch" ? [...persons.values()].filter(({ branch_id }) => branch_id === scope.id) : [...persons.values()];
-  const root = scope.type === "person" ? scope.id : defaultRoot(within, links as Relationship[]);
+  // The parents of the head of a branch are not in it, and do not count here.
+  const inside = new Set(within.map(({ id }) => id));
+  const root = scope.type === "person" ? scope.id : defaultRoot(within, links.filter(({ person_a, person_b }) => inside.has(person_a) && inside.has(person_b)) as Relationship[]);
   if (!root) return [];
   return buildTree(root, persons as unknown as Map<string, Person>, adj, {
     hideRes: !options.withSpouses,
@@ -145,10 +160,8 @@ function entriesOf(family: Family, links: PublishedLink[], options: PublishOptio
     .filter(({ generation }) => (genFrom === null || (generation ?? 0) >= genFrom) && (genTo === null || (generation ?? Infinity) <= genTo))
     .sort(
       (a, b) =>
-        (a.generation ?? Infinity) - (b.generation ?? Infinity) ||
-        Number(a.is_in_law) - Number(b.is_in_law) ||
-        (a.birth_year ?? Infinity) - (b.birth_year ?? Infinity) ||
-        a.full_name.localeCompare(b.full_name, "vi"),
+        // The children of the eldest first, eldest first, and couples together.
+        (a.generation ?? 999) - (b.generation ?? 999) || family.places.get(a.id)!.order - family.places.get(b.id)!.order,
     )
     .map((person) => ({ person, generation: person.generation }));
 }
@@ -165,7 +178,7 @@ export function compose(source: Source, options: PublishOptions, measure: Measur
   if (options.kind === "book") writeBook(pages, family, entries, words);
   else writeList(pages, family, entries, words);
   if (source.code) codePage(pages, source.code, words);
-  return { sheets: pages.finish(words), people: entries.length, textSize: null };
+  return { sheets: pages.finish(words), people: entries.length, textSize: null, leftOut: 0 };
 }
 
 /** Writes from top to bottom and starts a new page when the present one is full. */
@@ -334,6 +347,17 @@ function anniversary({ lunar_death_day: day, lunar_death_month: month }: Publish
   return day && month ? `${day}/${month}` : null;
 }
 
+const day = (year: number | null | undefined, month: number | null | undefined, date: number | null | undefined) =>
+  month && date ? [date, month, ...(year ? [year] : [])].join("/") : null;
+
+/** Exact dates, of the dead only: the birthday of the living is nobody's business. */
+function dates(person: PublishedPerson, words: Words) {
+  if (!person.is_deceased) return null;
+  const born = day(person.birth_year, person.birth_month, person.birth_day);
+  const died = day(person.death_year, person.death_month, person.death_day);
+  return [born && words("born", { date: born }), died && words("died", { date: died })].filter(Boolean).join(" · ") || null;
+}
+
 function writeBook(pages: Pages, { adj, parents }: Family, entries: Entry[], words: Words) {
   const { text, colors, measure, options } = pages;
   const indent = text * 1.6;
@@ -342,11 +366,14 @@ function writeBook(pages: Pages, { adj, parents }: Family, entries: Entry[], wor
     const children = adj.childrenByPersonId.get(person.id) ?? [];
     const day = anniversary(person);
     const facts = [
+      person.other_names && words("otherNames", { names: person.other_names }),
+      dates(person, words),
       parents.get(person.id)?.length && words("childOf", { names: names(parents.get(person.id)!) }),
       spouses.length && words(person.gender === "female" ? "husband" : "wife", { names: names(spouses) }),
       children.length && words("children", { count: children.length, names: names(children) }),
       options.withAnniversaries && person.is_deceased && day && words("anniversary", { day }),
       person.is_deceased && person.place_of_birth && words("origin", { place: person.place_of_birth }),
+      person.is_deceased && person.resting_place && words("restsAt", { place: person.resting_place }),
     ].filter((fact): fact is string => Boolean(fact));
 
     const size = text * 1.12;
@@ -479,6 +506,14 @@ function composeTree(family: Family, { links, date }: Source, options: PublishOp
   const tops = treeOf(family, links, options);
   const colors = THEMES[options.theme];
   let people = 0;
+  const { scope } = options;
+  const reached = new Set<string>();
+  const walk = ({ person, spouses, children }: TreeNode) => {
+    for (const { id } of [person, ...spouses]) reached.add(id);
+    children.forEach(walk);
+  };
+  if (scope.type !== "person") treeOf(family, links, { ...options, genFrom: null, genTo: null, withSpouses: true }).forEach(walk);
+  const leftOut = scope.type === "person" ? 0 : [...family.persons.values()].filter(({ id, branch_id }) => (scope.type === "all" || branch_id === scope.id) && !reached.has(id)).length;
 
   const look = (node: TreeNode) => {
     const name = wrap(node.person.full_name, BOX - 5, NAME, measure, true).slice(0, 3);
@@ -613,14 +648,14 @@ function composeTree(family: Family, { links, date }: Source, options: PublishOp
   if (options.format === "fit" || options.format === "tiles") {
     const margin = 14;
     const full = draw(Math.max(width + margin * 3.8, 120), height + title.gap + margin * 3.8, margin, title.gap);
-    if (options.format === "fit") return { sheets: [full.sheet], people, textSize: NAME * full.scale };
+    if (options.format === "fit") return { sheets: [full.sheet], people, textSize: NAME * full.scale, leftOut };
     const scale = tileScale(full.sheet, options.landscape);
     const shrunk = { width: full.sheet.width * scale, height: full.sheet.height * scale, marks: full.sheet.marks.map((mark) => place(mark, 0, 0, scale)) };
-    return { sheets: tiles(shrunk, options.landscape, words), people, textSize: NAME * full.scale * scale };
+    return { sheets: tiles(shrunk, options.landscape, words), people, textSize: NAME * full.scale * scale, leftOut };
   }
   const paper = PAPERS[options.format];
   const { sheet, scale } = options.landscape ? draw(paper.height, paper.width, paper.margin) : draw(paper.width, paper.height, paper.margin);
-  return { sheets: [sheet], people, textSize: NAME * scale };
+  return { sheets: [sheet], people, textSize: NAME * scale, leftOut };
 }
 
 /** Strip that two neighbouring sheets share, and the rim no home printer reaches. */

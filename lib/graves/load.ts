@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { getRedis } from "@/lib/redis/client";
 import { getActiveFamilyDb } from "@/utils/auth/family-access";
 import { buildGravesOverview, type GravesOverview, type RecentVisit } from "./overview";
+import { withGenerations } from "@/lib/tree/generations";
 import { countVisitors } from "./visitors";
 
 /** What the overview needs to know about a member. */
@@ -31,7 +32,7 @@ export async function loadGravesOverview(familyIds?: string[]): Promise<GravesOv
     : [{ data: [] }, { data: [] }];
 
   return buildGravesOverview({
-    persons: persons.data ?? [],
+    persons: withGenerations(persons.data ?? [], links.data ?? []),
     graves: graves.data ?? [],
     events: events.data ?? [],
     tributes: tributes.data ?? [],

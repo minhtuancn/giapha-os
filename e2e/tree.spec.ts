@@ -89,3 +89,17 @@ test("a branch can be shown alone, with a way back up", async ({ page }) => {
   await expect(person(page, "Nguyễn Văn Cha")).toBeVisible();
   await expect(page.getByRole("region", { name: "Cây của Nguyễn Văn Cha" })).toHaveCount(0);
 });
+
+test("every view of the tree fills the screen and comes back", async ({ page }) => {
+  for (const view of ["tree", "mindmap", "bubble", "list"]) {
+    await page.goto(`${TREE}?view=${view}`);
+    await page.getByRole("button", { name: "Xem toàn màn hình" }).click();
+    const leave = page.getByRole("button", { name: "Thoát toàn màn hình" });
+    await expect(leave).toBeVisible();
+    const size = page.viewportSize()!;
+    const box = await page.locator("main.full-view").boundingBox();
+    expect(box).toEqual({ x: 0, y: 0, width: size.width, height: size.height });
+    await leave.click();
+    await expect(page.locator(".full-view")).toHaveCount(0);
+  }
+});

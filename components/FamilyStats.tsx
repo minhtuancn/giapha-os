@@ -5,7 +5,9 @@ import { motion } from "framer-motion";
 import { Crown, FlowerTulip, Heart, User, GenderMale, FlowerLotus, UsersThree, GenderFemale, HandHeart, ChartBar, GitBranch, Clock, Baby, Timer, Warning, HandsPraying, StarFour, YinYang } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { getZodiacSign, getZodiacAnimal } from "@/utils/dateHelpers";
+import Link from "next/link";
+import { familyStats } from "@/lib/stats/family";
+import { withGenerations } from "@/lib/tree/generations";
 import {
   Bar,
   BarChart,
@@ -30,7 +32,8 @@ interface FamilyStatsProps {
 interface StatCardProps {
   label: string;
   value: number;
-  total: number;
+  /** For the share of it; left out where that says nothing. */
+  total?: number;
   icon: React.ReactNode;
   color: string;
   delay?: number;
@@ -44,7 +47,7 @@ function StatCard({
   color,
   delay = 0,
 }: StatCardProps) {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+  const pct = total ? Math.round((value / total) * 100) : 0;
 
   return (
     <motion.div
@@ -63,9 +66,11 @@ function StatCard({
           <span className={`absolute inset-0 opacity-15 ${color}`} />
           <span className="relative block">{icon}</span>
         </div>
-        <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-700 px-2 py-1 rounded-full">
-          {pct}%
-        </span>
+        {total !== undefined && (
+          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-700 px-2 py-1 rounded-full">
+            {pct}%
+          </span>
+        )}
       </div>
 
       <p className="text-3xl font-bold text-stone-800 dark:text-stone-100 relative z-10">{value}</p>
@@ -74,15 +79,43 @@ function StatCard({
       </p>
 
       {/* Progress bar */}
-      <div className="mt-3 h-1.5 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden relative z-10">
+      {total !== undefined && (<div className="mt-3 h-1.5 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden relative z-10">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.7, delay: delay + 0.2, ease: "easeOut" }}
           className={`h-full rounded-full ${color}`}
         />
-      </div>
+      </div>)}
     </motion.div>
+  );
+}
+
+/** Members of whom something is not known yet; each name leads to the profile where it can be added. */
+function Missing({ title, note, more, people }: { title: string; note: string; more: string; people: Person[] }) {
+  const [all, setAll] = useState(false);
+  return (
+    <section aria-label={title} className="rounded-2xl border border-amber-300 bg-white p-6 shadow-sm dark:border-amber-800 dark:bg-stone-800">
+      <h2 className="flex items-center gap-2 text-base font-bold text-stone-700 dark:text-stone-200">
+        <Warning weight="duotone" className="size-5 text-amber-600" aria-hidden="true" />
+        {title}
+        <span className="ml-auto rounded-full bg-amber-50 px-2.5 py-1 text-sm text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">{people.length}</span>
+      </h2>
+      <p className="mt-2 mb-4 text-sm text-stone-600 dark:text-stone-300">{note}</p>
+      <ul className="flex flex-wrap gap-2">
+        {(all ? people : people.slice(0, 30)).map((person) => (
+          <li key={person.id}>
+            <Link href={`/dashboard/members/${person.id}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 text-sm font-medium text-stone-700 hover:border-teal-500 hover:bg-teal-50 dark:border-stone-600 dark:bg-stone-700 dark:text-stone-100 dark:hover:bg-teal-900/40">
+              {person.full_name}
+              {person.birth_year && <span className="text-stone-500 dark:text-stone-300">{person.birth_year}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {!all && people.length > 30 && (
+        <button type="button" onClick={() => setAll(true)} className="btn mt-4 min-h-11">{more}</button>
+      )}
+    </section>
   );
 }
 
@@ -120,11 +153,12 @@ function GenerationRow({
 }
 
 export default function FamilyStats({
-  persons,
+  persons: members,
   relationships,
   branches = [],
 }: FamilyStatsProps) {
   const ts = useTranslations("stats");
+  const persons = useMemo(() => withGenerations(members, relationships), [members, relationships]);
   const [yearMode, setYearMode] = useState<"year" | "decade">("year");
   const [selectedBranch, setSelectedBranch] = useState<string>("all");
   const [selectedRoot, setSelectedRoot] = useState<string>("all");
@@ -148,32 +182,7 @@ export default function FamilyStats({
     return map;
   }, [relationships]);
 
-  // Generation depth per person (BFS from the roots) — used to sort the
-  // root-person picker by đời and to present members in generation order.
-  const personGenDepth = useMemo(() => {
-    const depth = new Map<string, number>();
-    const personIds = new Set(persons.map((p) => p.id));
-    const hasParent = new Set(
-      relationships
-        .filter(
-          (r) =>
-            r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
-        )
-        .map((r) => r.person_b),
-    );
-    const roots = persons.filter((p) => !hasParent.has(p.id)).map((p) => p.id);
-    const stack: Array<[string, number]> = roots.map((id) => [id, 1]);
-    while (stack.length > 0) {
-      const [id, d] = stack.pop()!;
-      if (!personIds.has(id)) continue;
-      if ((depth.get(id) ?? 0) >= d) continue;
-      depth.set(id, d);
-      for (const child of parentChildren.get(id) ?? []) {
-        if (personIds.has(child)) stack.push([child, d + 1]);
-      }
-    }
-    return depth;
-  }, [persons, relationships, parentChildren]);
+  const personGenDepth = useMemo(() => new Map(persons.map((p) => [p.id, p.generation ?? 0])), [persons]);
 
   // Persons sorted by generation (đời) then birth year for the picker.
   const rootOptions = useMemo(() => {
@@ -198,8 +207,15 @@ export default function FamilyStats({
       ids.add(id);
       for (const child of parentChildren.get(id) ?? []) stack.push(child);
     }
+    const blood = new Set(ids);
+    // With those they married, but not their other relatives.
+    for (const { type, person_a, person_b } of relationships) {
+      if (type !== "marriage" && type !== "spouse") continue;
+      if (blood.has(person_a)) ids.add(person_b);
+      if (blood.has(person_b)) ids.add(person_a);
+    }
     return ids;
-  }, [selectedRoot, parentChildren]);
+  }, [selectedRoot, parentChildren, relationships]);
 
   const scopePersons = useMemo(() => {
     let list = selectedBranch === "all" ? persons : persons.filter((p) => p.branch_id === selectedBranch);
@@ -207,378 +223,7 @@ export default function FamilyStats({
     return list;
   }, [persons, selectedBranch, rootSubtreeIds]);
 
-  const stats = useMemo(() => {
-    const total = scopePersons.length;
-    const now = new Date().getFullYear();
-
-    // Gender
-    const male = scopePersons.filter((p) => p.gender === "male").length;
-    const female = scopePersons.filter((p) => p.gender === "female").length;
-
-    // In-laws
-    const daughtersInLaw = scopePersons.filter(
-      (p) => p.is_in_law && p.gender === "female",
-    ).length;
-    const sonsInLaw = scopePersons.filter(
-      (p) => p.is_in_law && p.gender === "male",
-    ).length;
-
-    // Deceased
-    const deceased = scopePersons.filter((p) => p.is_deceased).length;
-
-    // First-born (con trưởng)
-    const firstBorn = scopePersons.filter((p) => p.birth_order === 1).length;
-
-    // Married / unmarried (based on marriage relationships)
-    const marriedIds = new Set<string>();
-    const spouseCountMap = new Map<string, number>();
-    relationships
-      .filter((r) => r.type === "marriage" || r.type === "spouse")
-      .forEach((r) => {
-        marriedIds.add(r.person_a);
-        marriedIds.add(r.person_b);
-        spouseCountMap.set(r.person_a, (spouseCountMap.get(r.person_a) ?? 0) + 1);
-        spouseCountMap.set(r.person_b, (spouseCountMap.get(r.person_b) ?? 0) + 1);
-      });
-    const married = scopePersons.filter((p) => marriedIds.has(p.id)).length;
-    const unmarried = total - married;
-
-    // Couples: distinct marriage pairs with full info (names, wedding year,
-    // marriage order). Each pair counted once; tái giá counts separately.
-    const coupleSet = new Set<string>();
-    const coupleList: Array<{
-      id: string;
-      personAId: string;
-      personBId: string;
-      personAName: string;
-      personBName: string;
-      marriageYear: number | null;
-      marriageOrder: number | null;
-    }> = [];
-    const personNameMap = new Map(scopePersons.map((p) => [p.id, p.full_name]));
-    relationships
-      .filter((r) => r.type === "marriage" || r.type === "spouse")
-      .forEach((r) => {
-        const key = [r.person_a, r.person_b].sort().join("|");
-        if (coupleSet.has(key)) return;
-        coupleSet.add(key);
-        coupleList.push({
-          id: r.id || key,
-          personAId: r.person_a,
-          personBId: r.person_b,
-          personAName: personNameMap.get(r.person_a) ?? "?",
-          personBName: personNameMap.get(r.person_b) ?? "?",
-          marriageYear: r.marriage_start_year ?? null,
-          marriageOrder: r.marriage_order ?? null,
-        });
-      });
-    const coupleCount = coupleSet.size;
-
-    // Unmarried adults — living people in family-building age (18–49) who
-    // never had a spouse relationship (chưa xây dựng gia đình).
-    const nowYear = new Date().getFullYear();
-    const ageOf = (p: { birth_year?: number | null }) =>
-      p.birth_year ? nowYear - p.birth_year : null;
-    const unmarriedAdults = scopePersons.filter((p) => {
-      const a = ageOf(p);
-      return (
-        !marriedIds.has(p.id) &&
-        !p.is_deceased &&
-        a !== null &&
-        a >= 18 &&
-        a <= 49
-      );
-    });
-
-    // Lonely people (cô đơn): living, over 40, never married and childless.
-    const parentPersonIds = new Set(
-      relationships
-        .filter(
-          (r) =>
-            r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
-        )
-        .map((r) => r.person_a),
-    );
-    const lonelyOver40 = scopePersons.filter((p) => {
-      const a = ageOf(p);
-      return (
-        !p.is_deceased &&
-        a !== null &&
-        a > 40 &&
-        !marriedIds.has(p.id) &&
-        !parentPersonIds.has(p.id)
-      );
-    });
-
-    // Chi tiết độ tuổi (chỉ tính người còn sống): trẻ em, thiếu niên, thanh
-    // niên, người trong độ tuổi xây dựng gia đình chưa lập gia đình, người cao tuổi.
-    const children0_10 = scopePersons.filter((p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 0 && a <= 10; }).length;
-    const teens11_17 = scopePersons.filter((p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 11 && a <= 17; }).length;
-    const youth18_30 = scopePersons.filter((p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 18 && a <= 30; }).length;
-    // 18–49 chưa lập gia đình (độ tuổi xây dựng gia đình nhưng chưa cưới)
-    const unmarried18_30 = scopePersons.filter(
-      (p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 18 && a <= 30 && !marriedIds.has(p.id); },
-    ).length;
-    const unmarried31_40 = scopePersons.filter(
-      (p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a >= 31 && a <= 40 && !marriedIds.has(p.id); },
-    ).length;
-    const elderlyOver70 = scopePersons.filter((p) => { const a = ageOf(p); return !p.is_deceased && a !== null && a > 70; }).length;
-
-    // Polygamy: people with 2+ spouses
-    const polygamyCount = Array.from(spouseCountMap.values()).filter((c) => c >= 2).length;
-
-    // Generation breakdown (from the explicit generation field when present)
-    const genMap = new Map<number, number>();
-    scopePersons.forEach((p) => {
-      if (p.generation != null) {
-        genMap.set(p.generation, (genMap.get(p.generation) ?? 0) + 1);
-      }
-    });
-    const generationBreakdown = Array.from(genMap.entries())
-      .sort(([a], [b]) => a - b)
-      .map(([gen, count]) => ({ gen, count }));
-
-    // Accurate generation count derived from the actual tree (BFS from the
-    // roots down the parent-child edges), so "bao nhiêu đời" is correct even
-    // when members lack an explicit generation field.
-    const personIds = new Set(scopePersons.map((p) => p.id));
-    const childrenOf = new Map<string, string[]>();
-    for (const rel of relationships) {
-      if (
-        (rel.type === "biological_child" || rel.type === "adopted_child" || rel.type === "parent_child") &&
-        rel.person_a &&
-        rel.person_b
-      ) {
-        const arr = childrenOf.get(rel.person_a) ?? [];
-        arr.push(rel.person_b);
-        childrenOf.set(rel.person_a, arr);
-      }
-    }
-    const hasParentId = new Set(
-      relationships
-        .filter(
-          (r) =>
-            r.type === "biological_child" || r.type === "adopted_child" || r.type === "parent_child",
-        )
-        .map((r) => r.person_b),
-    );
-    const rootIds = scopePersons.filter((p) => !hasParentId.has(p.id)).map((p) => p.id);
-    let generationCount = 0;
-    if (rootIds.length > 0) {
-      const depth = new Map<string, number>();
-      const stack: Array<[string, number]> = rootIds.map((id) => [id, 1]);
-      while (stack.length > 0) {
-        const [id, d] = stack.pop()!;
-        if (!personIds.has(id)) continue;
-        if ((depth.get(id) ?? 0) >= d) continue;
-        depth.set(id, d);
-        generationCount = Math.max(generationCount, d);
-        for (const child of childrenOf.get(id) ?? []) {
-          if (personIds.has(child)) stack.push([child, d + 1]);
-        }
-      }
-    }
-    // Fallback: if no relationships exist, use distinct explicit generations.
-    if (generationCount === 0 && generationBreakdown.length > 0) {
-      generationCount = generationBreakdown.length;
-    }
-
-    // Blood-line groups: assign every person to their root ancestor (the
-    // ancestor chain's topmost person), so we can report how many members
-    // share the same lineage (cùng huyết thống).
-    const ancestorsOf = new Map<string, string>();
-    for (const rId of rootIds) ancestorsOf.set(rId, rId);
-    const lineageQueue: Array<[string, string]> = rootIds.map((id) => [id, id]);
-    while (lineageQueue.length > 0) {
-      const [current, rootAncestor] = lineageQueue.shift()!;
-      for (const child of childrenOf.get(current) ?? []) {
-        if (!personIds.has(child)) continue;
-        if (!ancestorsOf.has(child)) {
-          ancestorsOf.set(child, rootAncestor);
-          lineageQueue.push([child, rootAncestor]);
-        }
-      }
-    }
-    const lineageMap = new Map<string, number>();
-    scopePersons.forEach((p) => {
-      const root = ancestorsOf.get(p.id);
-      if (root) lineageMap.set(root, (lineageMap.get(root) ?? 0) + 1);
-    });
-    const bloodLineGroups = Array.from(lineageMap.entries())
-      .sort(([, a], [, b]) => b - a)
-      .map(([rootId, count]) => {
-        const rootPerson = scopePersons.find((p) => p.id === rootId);
-        return {
-          rootId,
-          rootName: rootPerson?.full_name ?? "Không rõ",
-          count,
-        };
-      });
-
-    // Age bracket distribution (living scopePersons with birth_year)
-    const ageBrackets = [
-      { label: "< 18", min: 0, max: 17, count: 0, color: "bg-emerald-400" },
-      { label: "18–30", min: 18, max: 30, count: 0, color: "bg-sky-400" },
-      { label: "31–50", min: 31, max: 50, count: 0, color: "bg-violet-400" },
-      { label: "51–70", min: 51, max: 70, count: 0, color: "bg-amber-400" },
-      { label: "71–90", min: 71, max: 90, count: 0, color: "bg-rose-400" },
-      { label: "> 90", min: 91, max: 999, count: 0, color: "bg-red-500" },
-    ];
-    scopePersons
-      .filter((p) => !p.is_deceased && p.birth_year)
-      .forEach((p) => {
-        const age = now - p.birth_year!;
-        const bracket = ageBrackets.find((b) => age >= b.min && age <= b.max);
-        if (bracket) bracket.count++;
-      });
-    const maxAgeBracket = Math.max(...ageBrackets.map((b) => b.count), 1);
-
-    // Religion breakdown
-    const religionMap = new Map<string, number>();
-    scopePersons.forEach((p) => {
-      if (p.religion) {
-        religionMap.set(p.religion, (religionMap.get(p.religion) ?? 0) + 1);
-      }
-    });
-    const religionBreakdown = Array.from(religionMap.entries())
-      .sort(([, a], [, b]) => b - a)
-      .map(([key, count]) => ({ key, count }));
-
-    // Branch breakdown
-    const branchCountMap = new Map<string, number>();
-    scopePersons.forEach((p) => {
-      if (p.branch_id) {
-        branchCountMap.set(p.branch_id, (branchCountMap.get(p.branch_id) ?? 0) + 1);
-      }
-    });
-    const branchNameMap = new Map(branches.map((b) => [b.id, b.name]));
-    const branchBreakdown = Array.from(branchCountMap.entries())
-      .map(([id, count]) => ({ id, name: branchNameMap.get(id) ?? id, count }))
-      .sort((a, b) => b.count - a.count);
-
-    // Zodiac signs
-    const zodiacCountMap = new Map<string, number>();
-    scopePersons.forEach((p) => {
-      const sign = getZodiacSign(p.birth_day, p.birth_month);
-      if (sign) {
-        zodiacCountMap.set(sign, (zodiacCountMap.get(sign) ?? 0) + 1);
-      }
-    });
-    const zodiacBreakdown = Array.from(zodiacCountMap.entries())
-      .sort(([, a], [, b]) => b - a)
-      .map(([key, count]) => ({ key, count }));
-
-    // Chinese zodiac animals
-    const animalCountMap = new Map<string, number>();
-    scopePersons.forEach((p) => {
-      const animal = getZodiacAnimal(p.birth_year, p.birth_month, p.birth_day);
-      if (animal) {
-        animalCountMap.set(animal, (animalCountMap.get(animal) ?? 0) + 1);
-      }
-    });
-    const zodiacAnimalBreakdown = Array.from(animalCountMap.entries())
-      .sort(([, a], [, b]) => b - a)
-      .map(([key, count]) => ({ key, count }));
-
-    // Isolated scopePersons: no relationships at all (parent, child, spouse,
-    // sibling...) — likely data-entry gaps the admin should fix. This answers
-    // "ai đang nằm ngoài cây gia phả".
-    const relatedIds = new Set<string>();
-    relationships.forEach((r) => {
-      relatedIds.add(r.person_a);
-      relatedIds.add(r.person_b);
-    });
-    const isolatedPersons = scopePersons.filter((p) => !relatedIds.has(p.id));
-    // Data-quality: members missing birth year (không có năm sinh)
-    const missingBirthYear = scopePersons.filter(
-      (p) => p.birth_year == null || p.birth_year === 0,
-    );
-
-    // Age stats: oldest living, youngest, average lifespan
-    const livingWithBirth = scopePersons.filter((p) => !p.is_deceased && p.birth_year);
-    const oldestLiving = livingWithBirth.length > 0
-      ? livingWithBirth.reduce((prev, curr) => (curr.birth_year! < prev.birth_year! ? curr : prev))
-      : null;
-
-    const allWithBirth = scopePersons.filter((p) => p.birth_year);
-    const youngestPerson = allWithBirth.length > 0
-      ? allWithBirth.reduce((prev, curr) => (curr.birth_year! > prev.birth_year! ? curr : prev))
-      : null;
-
-    const deceasedWithBothYears = scopePersons.filter(
-      (p) => p.is_deceased && p.birth_year && p.death_year,
-    );
-    let averageLifespan: number | null = null;
-    if (deceasedWithBothYears.length > 0) {
-      const totalLifespan = deceasedWithBothYears.reduce(
-        (sum, p) => sum + (p.death_year! - p.birth_year!),
-        0,
-      );
-      averageLifespan = Math.round((totalLifespan / deceasedWithBothYears.length) * 10) / 10;
-    }
-
-    // Member count by exact birth year (thống kê số thành viên qua từng năm)
-    const yearMap = new Map<number, number>();
-    scopePersons.forEach((p) => {
-      if (p.birth_year != null && p.birth_year >= 1000) {
-        yearMap.set(p.birth_year, (yearMap.get(p.birth_year) ?? 0) + 1);
-      }
-    });
-    const membersByYear = Array.from(yearMap.entries())
-      .sort(([a], [b]) => a - b)
-      .map(([year, count]) => ({ year, count }));
-
-    // Member count by birth decade (tổng hợp theo thập kỷ)
-    const decadeMap = new Map<number, number>();
-    scopePersons.forEach((p) => {
-      if (p.birth_year != null && p.birth_year >= 1000) {
-        const decade = Math.floor(p.birth_year / 10) * 10;
-        decadeMap.set(decade, (decadeMap.get(decade) ?? 0) + 1);
-      }
-    });
-    const membersByDecade = Array.from(decadeMap.entries())
-      .sort(([a], [b]) => a - b)
-      .map(([decade, count]) => ({ decade, count }));
-
-    return {
-      total,
-      male,
-      female,
-      daughtersInLaw,
-      sonsInLaw,
-      deceased,
-      firstBorn,
-      married,
-      unmarried,
-      coupleCount,
-      coupleList,
-      unmarriedAdults,
-      lonelyOver40,
-      children0_10,
-      teens11_17,
-      youth18_30,
-      unmarried18_30,
-      unmarried31_40,
-      elderlyOver70,
-      polygamyCount,
-      generationBreakdown,
-      generationCount,
-      ageBrackets,
-      maxAgeBracket,
-      religionBreakdown,
-      branchBreakdown,
-      zodiacBreakdown,
-      zodiacAnimalBreakdown,
-      oldestLiving,
-      youngestPerson,
-      averageLifespan,
-      isolatedPersons,
-      missingBirthYear,
-      membersByYear,
-      membersByDecade,
-      bloodLineGroups,
-    };
-  }, [scopePersons, relationships, branches]);
+  const stats = useMemo(() => familyStats(persons, scopePersons, relationships, branches), [persons, scopePersons, relationships, branches]);
 
   const religionLabelMap: Record<string, string> = {
     buddhist: ts("religionBuddhist"),
@@ -610,7 +255,7 @@ export default function FamilyStats({
     "Song Tử": "bg-yellow-400",
     "Cự Giải": "bg-stone-400",
     "Sư Tử": "bg-amber-400",
-    "Xử Nữ": "bg-brown-400",
+    "Xử Nữ": "bg-lime-600",
     "Thiên Bình": "bg-pink-400",
     "Thiên Yết": "bg-rose-700",
     "Nhân Mã": "bg-violet-400",
@@ -650,10 +295,11 @@ export default function FamilyStats({
     Hợi: "bg-pink-300",
   };
 
-  const cards = [
+  const cards: Array<{ label: string; value: number; icon: React.ReactNode; color: string; whole?: true }> = [
     {
       label: ts("totalMembers"),
       value: stats.total,
+      whole: true,
       icon: <UsersThree weight="duotone" className="size-5 text-stone-600 dark:text-stone-300" />,
       color: "bg-stone-400",
     },
@@ -696,6 +342,7 @@ export default function FamilyStats({
     {
       label: ts("totalGenerations"),
       value: stats.generationCount,
+      whole: true,
       icon: <GitBranch weight="duotone" className="size-5 text-violet-500" />,
       color: "bg-violet-400",
     },
@@ -762,7 +409,7 @@ export default function FamilyStats({
             key={card.label}
             label={card.label}
             value={card.value}
-            total={stats.total}
+            total={card.whole ? undefined : stats.total}
             icon={card.icon}
             color={card.color}
             delay={i * 0.06}
@@ -1120,91 +767,11 @@ export default function FamilyStats({
         </motion.div>
       )}
 
-      {/* Isolated members — chưa có bất kỳ quan hệ nào (người ngoài cây) */}
-      {stats.isolatedPersons.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 1.0 }}
-          className="bg-white/80 dark:bg-stone-800/80 border border-amber-200/60 dark:border-amber-800/40 rounded-2xl p-6 shadow-sm"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 flex items-center gap-2">
-              <Warning weight="duotone" className="size-4 text-amber-500" />
-              {ts("isolatedMembers")}
-            </h2>
-            <span className="text-xs font-bold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2.5 py-1 dark:text-amber-300">
-              {stats.isolatedPersons.length}
-            </span>
-          </div>
-          <p className="text-sm text-stone-500 dark:text-stone-400 mb-4">
-            {ts("isolatedMembersNote")}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {stats.isolatedPersons.map((p) => (
-              <span
-                key={p.id}
-                title={p.full_name}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100/80 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-sm font-medium text-stone-700 dark:text-stone-200"
-              >
-                <span
-                  className={`size-2 rounded-full ${
-                    p.gender === "male" ? "bg-emerald-400" : p.gender === "female" ? "bg-rose-400" : "bg-stone-400"
-                  }`}
-                />
-                <span className="max-w-[140px] truncate">{p.full_name}</span>
-                {p.birth_year && (
-                  <span className="text-xs text-stone-500 dark:text-stone-400">{p.birth_year}</span>
-                )}
-              </span>
-            ))}
-          </div>
-        </motion.div>
-      )}
-
-      {/* Data quality — members missing birth year (năm sinh chưa có) */}
-      {stats.missingBirthYear.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 1.02 }}
-          className="bg-white/80 dark:bg-stone-800/80 border border-amber-200/60 dark:border-amber-800/40 rounded-2xl p-6 shadow-sm"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-stone-700 dark:text-stone-200 flex items-center gap-2">
-              <Warning weight="duotone" className="size-4 text-amber-500" />
-              {ts("missingBirthYear")}
-            </h2>
-            <span className="text-xs font-bold text-amber-700 bg-amber-50 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-700/50 rounded-full px-2.5 py-1 dark:text-amber-300">
-              {stats.missingBirthYear.length}
-            </span>
-          </div>
-          <p className="text-sm text-stone-500 dark:text-stone-400 mb-4">
-            {ts("missingBirthYearNote")}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {stats.missingBirthYear.slice(0, 30).map((p) => (
-              <span
-                key={p.id}
-                title={p.full_name}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100/80 dark:bg-stone-700/50 border border-stone-200/60 dark:border-stone-600/50 text-sm font-medium text-stone-700 dark:text-stone-200"
-              >
-                <span
-                  className={`size-2 rounded-full ${
-                    p.gender === "male" ? "bg-emerald-400" : p.gender === "female" ? "bg-rose-400" : "bg-stone-400"
-                  }`}
-                />
-                <span className="max-w-[140px] truncate">{p.full_name}</span>
-              </span>
-            ))}
-            {stats.missingBirthYear.length > 30 && (
-              <span className="text-xs text-stone-500 dark:text-stone-400 self-center">
-                +{stats.missingBirthYear.length - 30}...
-              </span>
-            )}
-          </div>
-        </motion.div>
-      )}
+      {([
+        ["isolatedMembers", stats.isolatedPersons],
+        ["missingBirthYear", stats.missingBirthYear],
+        ["missingDeathDay", stats.missingDeathDay],
+      ] as const).map(([key, people]) => people.length > 0 && <Missing key={key} title={ts(key)} note={ts(`${key}Note`)} more={ts("showAllPeople", { count: people.length })} people={people} />)}
 
       {/* Couples + unmarried adults */}
       <motion.div
@@ -1333,8 +900,8 @@ export default function FamilyStats({
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 leading-tight">{item.label}</p>
             </div>
           ))}
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-3 italic">* {ts("ageDetailNote")}</p>
         </div>
+        <p className="text-xs text-stone-500 dark:text-stone-400 mt-3 italic">* {ts("ageDetailNote")}</p>
       </motion.div>
 
       {/* Couples list — click mở trang thống kê nhánh của cặp đôi */}

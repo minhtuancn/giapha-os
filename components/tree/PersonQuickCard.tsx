@@ -3,7 +3,8 @@
 import { CheckCircle, TreeStructure, UserCircle, X } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { generationsOf } from "@/lib/tree/generations";
 import { useDashboard } from "@/components/DashboardContext";
 import { relativesOf, type Relative, type Role } from "@/lib/kinship/links";
 import { years } from "@/lib/tree/layout";
@@ -27,6 +28,7 @@ export default function PersonQuickCard({ personId, persons, relationships, canE
   const [added, setAdded] = useState<string | null>(null);
   const cardRef = useRef<HTMLElement>(null);
   const person = persons.find(({ id }) => id === personId);
+  const generation = useMemo(() => generationsOf(persons, relationships).get(personId), [persons, relationships, personId]);
 
   useEffect(() => {
     // Back to the person in the tree when the card closes.
@@ -56,7 +58,7 @@ export default function PersonQuickCard({ personId, persons, relationships, canE
     "spouse",
     "child",
   ];
-  const facts = [years(person), person.generation != null ? t("generation", { number: person.generation }) : ""].filter(Boolean);
+  const facts = [years(person), generation ? t("generation", { number: generation }) : ""].filter(Boolean);
   const groups: [string, Relative[]][] = [
     [t("parents"), parents],
     [t("spouses"), spouses],

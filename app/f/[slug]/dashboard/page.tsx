@@ -1,3 +1,4 @@
+import { generationsOf } from "@/lib/tree/generations";
 import { getDb } from "@/lib/db";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
 import { getUser } from "@/utils/auth/queries";
@@ -88,45 +89,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
   const maleCount = persons.filter((p) => p.gender === "male").length;
   const femaleCount = persons.filter((p) => p.gender === "female").length;
   const deceasedCount = persons.filter((p) => Boolean(p.is_deceased)).length;
-  const declaredGenerations = new Set(
-    persons.map((p) => p.generation).filter(Boolean)
-  ).size;
-  // Fallback: derive generation depth from parent-child relationships when
-  // members have no explicit generation field assigned.
-  const generationsCount = (() => {
-    if (declaredGenerations > 0) return declaredGenerations;
-    const isParentLink = (rel: { type: string }) =>
-      ["biological_child", "adopted_child", "parent_child"].includes(rel.type);
-    const childrenOf = new Map<string, string[]>();
-    for (const rel of relationships) {
-      if (isParentLink(rel)) {
-        const parent = rel.person_a;
-        const child = rel.person_b;
-        if (!childrenOf.has(parent)) childrenOf.set(parent, []);
-        childrenOf.get(parent)!.push(child);
-      }
-    }
-    const personIds = new Set(persons.map((p) => p.id));
-    const depth = new Map<string, number>();
-    const roots = persons.filter((p) => {
-      // a root has no parent edge pointing to it
-      const hasParent = relationships.some(
-        (r) => isParentLink(r) && r.person_b === p.id,
-      );
-      return !hasParent;
-    });
-    const stack = roots.map((p) => [p.id, 1] as [string, number]);
-    while (stack.length) {
-      const [id, d] = stack.pop()!;
-      if (!personIds.has(id)) continue;
-      if ((depth.get(id) ?? 0) >= d) continue;
-      depth.set(id, d);
-      for (const child of childrenOf.get(id) ?? []) {
-        if (personIds.has(child)) stack.push([child, d + 1]);
-      }
-    }
-    return Math.max(0, ...depth.values());
-  })();
+  const generationsCount = new Set(generationsOf(persons, relationships).values()).size;
 
   // Calculate Data Health
   const withBirthYear = persons.filter((p) => Boolean(p.birth_year)).length;

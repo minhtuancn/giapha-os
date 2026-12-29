@@ -1,3 +1,4 @@
+import { generationsOf } from "@/lib/tree/generations";
 import { getTranslations } from "next-intl/server";
 import DeleteMemberButton from "@/components/DeleteMemberButton";
 import MemberDetailContent from "@/components/MemberDetailContent";
@@ -32,6 +33,16 @@ export default async function MemberDetailPage({ params, searchParams }: PagePro
 
   if (error || !person) {
     notFound();
+  }
+
+  let generation: number | null = person.generation;
+  if (generation == null) {
+    // Not entered: counted from the relatives, as in the tree and the statistics.
+    const [everybody, everyLink] = await Promise.all([
+      db.from("persons").select("id, generation, birth_year, gender").eq("family_id", person.family_id).execute(),
+      db.from("relationships").select("type, person_a, person_b").eq("family_id", person.family_id).execute(),
+    ]);
+    generation = generationsOf(everybody.data ?? [], everyLink.data ?? []).get(person.id) ?? null;
   }
 
   const { canEdit, isAdmin } = await getFamilyPermissions(person.family_id);
@@ -98,9 +109,9 @@ export default async function MemberDetailPage({ params, searchParams }: PagePro
                 {person.birth_order === 1 ? t("firstborn") : t("birthOrder", { order: person.birth_order })}
               </span>
             )}
-            {person.generation != null && (
+            {generation != null && (
               <span className="px-2.5 py-0.5 rounded-full text-xs font-medium border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800">
-                {t("generation", { generation: person.generation })}
+                {t("generation", { generation })}
               </span>
             )}
           </div>
@@ -124,6 +135,7 @@ export default async function MemberDetailPage({ params, searchParams }: PagePro
 
       <MemberDetailContent
         person={person}
+        generation={generation}
         privateData={privateData}
         isAdmin={isAdmin}
         role={isAdmin ? "admin" : canEdit ? "editor" : "member"}

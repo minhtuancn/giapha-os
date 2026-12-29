@@ -7,7 +7,8 @@ import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-acc
 import { getIsAdmin, getUser } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
 import { type ChannelInput, type ChannelName, type ChannelProblem, type ChannelsView, saveChannel, testChannel, viewChannels } from "@/lib/notifications/channels";
-import { sendAppEmail } from "@/lib/notifications/email";
+import { RESEND_KEY, resendKeyHint, sendAppEmail } from "@/lib/notifications/email";
+import { seal } from "@/utils/encryption";
 
 function generateApiKey(): string {
   const bytes = new Uint8Array(16);
@@ -213,30 +214,6 @@ export async function testFamilyChannel(channel: ChannelName): Promise<{ ok: boo
   return testChannel(await requireFamilyAdmin(), channel);
 }
 
-// ── Public Dashboard ────────────────────────────────────────────────────────
-
-export async function togglePublicDashboard(enabled: boolean) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
-  const user = await getUser();
-  const db = getDb();
-
-  const { error } = await db.from("family_settings").upsert(
-    {
-      setting_key: "public_dashboard_enabled",
-      setting_value: enabled ? "true" : "false",
-      updated_by: user?.id,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "setting_key" },
-  ).execute();
-
-  if (error) throw new Error(error);
-  revalidatePath("/dashboard/settings");
-  revalidatePath("/");
-}
-
 // ── Announcements ───────────────────────────────────────────────────────────
 
 export async function createAnnouncement(data: {
@@ -244,24 +221,25 @@ export async function createAnnouncement(data: {
   content: string;
   is_pinned: boolean;
   expires_at: string | null;
-}) {
+}): Promise<string> {
   const isAdmin = await getIsAdmin();
   if (!isAdmin) throw new Error("Unauthorized");
 
   const user = await getUser();
   const db = getDb();
 
-  const { error } = await db.from("announcements").insert({
+  const { data: created, error } = await db.from("announcements").insert({
     title: data.title,
     content: data.content || null,
     is_pinned: data.is_pinned,
     expires_at: data.expires_at,
     created_by: user?.id,
-  }).execute();
+  }).select("id").single();
 
-  if (error) throw new Error(error);
+  if (error || !created) throw new Error("The announcement cannot be saved");
   revalidatePath("/dashboard/settings");
   revalidatePath("/");
+  return created.id as string;
 }
 
 export async function deleteAnnouncement(id: string) {
@@ -280,19 +258,17 @@ export async function deleteAnnouncement(id: string) {
   revalidatePath("/");
 }
 
-export async function saveResendEmailSettings(
-  resendApiKey: string,
-): Promise<void> {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) throw new Error("Unauthorized");
-
+/** Keeps the Resend key; an empty one goes back to the server's own. Returns the end of the key in use. */
+export async function saveResendKey(typed: string): Promise<string | null> {
+  if (!(await getIsAdmin())) throw new Error("Unauthorized");
+  const key = typed.trim();
   const { error } = await getDb()
     .from("family_settings")
-    .upsert({ setting_key: "resend_api_key", setting_value: resendApiKey }, { onConflict: "setting_key" })
+    .upsert({ setting_key: RESEND_KEY, setting_value: key ? seal(key) : "" }, { onConflict: "setting_key" })
     .execute();
   if (error) throw new Error(error);
-
   revalidatePath("/dashboard/settings");
+  return resendKeyHint();
 }
 
 export async function updateThemeTemplate(theme: string) {

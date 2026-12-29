@@ -37,6 +37,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { completeDualDate, EMPTY_DUAL_DATE, withLunar, withSolar } from "@/utils/dualDate";
+import { readableError } from "@/utils/readableError";
 
 const numberOrEmpty = (value: string): number | "" => (value ? Number(value) : "");
 
@@ -86,6 +87,7 @@ export default function MemberForm({
 }: MemberFormProps) {
   const router = useRouter();
   const t = useTranslations("dashboardWorkflow");
+  const tCommon = useTranslations("common");
   const memberT = useTranslations("members");
   // Storage provider for avatar uploads (client stub — use server API instead)
   const _storage = getClientStorage();
@@ -485,7 +487,7 @@ export default function MemberForm({
         );
 
         if (response.error) {
-          throw new Error("Failed to save private details: " + response.error.message);
+          throw new Error(response.error.message);
         }
       }
 
@@ -504,7 +506,7 @@ export default function MemberForm({
       setPlanLimit(
         e?.code === "PLAN_LIMIT" || (e?.message || "").includes("Member limit reached"),
       );
-      setError(e?.message || "Failed to save member");
+      setError(readableError(e, tCommon("actionFailed")));
     } finally {
       setLoading(false);
     }

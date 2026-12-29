@@ -5,6 +5,7 @@ import type { GraveEventType } from "@/types";
 import {X} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { readableError } from "@/utils/readableError";
 
 const EVENT_TYPES: GraveEventType[] = ["burial", "exhumation", "grave_construction", "grave_renovation", "cremation", "urn_placement", "cleaning", "other"];
 
@@ -43,7 +44,7 @@ export default function GraveEventForm({
       });
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("unknownError"));
+      setError(readableError(err, t("unknownError")));
     } finally {
       setIsSubmitting(false);
     }

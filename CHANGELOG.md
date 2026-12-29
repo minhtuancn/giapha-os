@@ -11,6 +11,9 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Bảo mật
 - **Bot của chi** (Telegram, Zalo) đọc thành viên và sự kiện của mọi dòng họ và trả lời bất kỳ ai nhắn tới; nay chỉ đọc dòng họ của mình và chỉ trả lời nhóm đã khai báo. Khóa bot lưu mã hóa, không gửi lại trình duyệt; chỉ quản trị của dòng họ đó thiết lập được.
+- Công tắc **"Cho phép đăng ký tài khoản mới"** trước đây không có tác dụng; nay tắt là người lạ không tạo được tài khoản, chỉ link mời của dòng họ còn dùng được.
+- Đăng nhập Google, Facebook: tài khoản mới phải chờ duyệt như mọi tài khoản, người đã bị khóa không vào được, và chỉ nối vào tài khoản có sẵn khi email đã được xác minh.
+- Khóa Resend lưu mã hóa và không gửi lại trình duyệt.
 - Bỏ hai địa chỉ thử nghiệm đọc ảnh và nhận khuôn mặt: chúng trả dữ liệu bịa và không kiểm tra đăng nhập.
 - Khóa của dịch vụ AI chung được lưu mã hóa và không còn gửi lại trình duyệt; chỉ hiện 4 ký tự cuối. Đổi địa chỉ thì phải nhập lại khóa.
 - Bot Telegram khi hỏi AI đọc danh sách tổ tiên của mọi dòng họ; nay chỉ đọc dòng họ của bot. Giới hạn gói, sửa thành viên và cấu hình AI luôn tính theo dòng họ đã xác minh của người gọi.
@@ -65,6 +68,9 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Khi có lỗi, trang hiện câu tiếng của người dùng thay cho câu tiếng Anh của máy chủ.
+- Xóa được ngay thông báo chung vừa đăng.
+- Bỏ các công tắc không điều khiển gì: trang chủ công khai, thời tiết, liên kết nhanh, trung tâm thông báo, lịch, giao diện và tên trang trong Cài đặt hệ thống.
 - Mẫu thành viên không còn làm mất chữ gõ khi trang chưa tải xong.
 - **Lịch sử chỉnh sửa** ghi đủ mọi thay đổi: từng mục đã sửa với giá trị cũ và mới, nối và gỡ người thân, thay đổi qua trợ lý; xóa thành viên trước đây không để lại dấu vết. Việc ghi do máy chủ làm nên không sửa giả được.
 - Biểu mẫu mộ phần hiện đúng tên các trạng thái mộ thay vì mã.

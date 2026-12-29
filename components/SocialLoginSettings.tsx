@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { GoogleLogo, FacebookLogo, Check, X, Eye, EyeSlash, CircleNotch, FloppyDisk, TestTube, CheckCircle } from "@phosphor-icons/react";
 import { apiClient } from "@/utils/api/client";
+import { readableError } from "@/utils/readableError";
 
 interface ProviderConfig {
   enabled: boolean;
@@ -21,6 +22,7 @@ interface ProviderForm {
 
 export default function SocialLoginSettings() {
   const t = useTranslations("settings.socialLogin");
+  const tCommon = useTranslations("common");
   const [providers, setProviders] = useState<Record<string, ProviderConfig>>({});
   const [forms, setForms] = useState<Record<string, ProviderForm>>({});
   const [editMode, setEditMode] = useState<Record<string, boolean>>({});
@@ -36,7 +38,7 @@ export default function SocialLoginSettings() {
     apiClient.get<{ providers: Record<string, ProviderConfig> }>("/api/v1/settings/social")
       .then((res) => {
         if (res.error) {
-          setError(res.error.message);
+          setError(readableError(res.error, tCommon("loadFailed")));
         } else if (res.data) {
           setProviders(res.data.providers ?? {});
           // Initialize forms state
@@ -53,10 +55,10 @@ export default function SocialLoginSettings() {
         setLoading(false);
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to load settings");
+        setError(readableError(err, tCommon("loadFailed")));
         setLoading(false);
       });
-  }, []);
+  }, [tCommon]);
 
   const handleToggle = async (providerId: string, currentEnabled: boolean) => {
     const nextEnabled = !currentEnabled;
@@ -94,7 +96,7 @@ export default function SocialLoginSettings() {
       });
 
       if (res.error) {
-        throw new Error(res.error.message || t("saveError"));
+        throw new Error(readableError(res.error, t("saveError")));
       }
     } catch (err) {
       // Revert local state on error
@@ -118,7 +120,7 @@ export default function SocialLoginSettings() {
           },
         };
       });
-      setError(err instanceof Error ? err.message : t("saveError"));
+      setError(readableError(err, t("saveError")));
       setTimeout(() => setError(null), 4000);
     }
   };
@@ -168,7 +170,7 @@ export default function SocialLoginSettings() {
       });
 
       if (res.error) {
-        throw new Error(res.error.message || t("saveError"));
+        throw new Error(readableError(res.error, t("saveError")));
       }
 
       // Refresh settings
@@ -191,7 +193,7 @@ export default function SocialLoginSettings() {
       setSuccess(t("saveSuccess"));
       setTimeout(() => setSuccess(null), 4000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("saveError"));
+      setError(readableError(err, t("saveError")));
       setTimeout(() => setError(null), 4000);
     } finally {
       setSaving((prev) => ({ ...prev, [providerId]: false }));

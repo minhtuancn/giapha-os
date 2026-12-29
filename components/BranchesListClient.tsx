@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import { GitBranch, UsersThree, Crown } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 interface BranchRow {
   id: string;
@@ -23,6 +24,7 @@ interface PersonRow {
 
 export default function BranchesListClient() {
   const t = useTranslations("branches");
+  const tCommon = useTranslations("common");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [branches, setBranches] = useState<BranchRow[]>([]);
@@ -47,13 +49,13 @@ export default function BranchesListClient() {
           setPersonMap(new Map(persons.map((p) => [p.id, p])));
         }
       } catch (err) {
-        if (!cancelled) setError((err as Error).message || "Failed to load branches");
+        if (!cancelled) setError(readableError(err, tCommon("loadFailed")));
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [tCommon]);
 
   return (
     <div className="space-y-6">

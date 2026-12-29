@@ -5,7 +5,7 @@ import { join } from "path";
 const ALLOWED: Record<string, RegExp> = {
   "app/about/page.tsx": /Minh Tuấn/,
   "app/f/[slug]/dashboard/page.tsx": /ÂL/,
-  "app/login/page.tsx": /Gia Tộc Số/,
+  "components/LoginPage.tsx": /Gia Tộc Số/,
   "app/memorial/[id]/page.tsx": /Gia Tộc Số/,
   "components/BatchPhotoUpload.tsx": /Chọn/,
   "components/BrandLogo.tsx": /Gia Tộc Số|Biểu trưng/,

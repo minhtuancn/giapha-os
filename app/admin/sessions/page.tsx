@@ -20,6 +20,7 @@ import {
 import ConfirmModal from "@/components/ConfirmModal";
 import Toast from "@/components/Toast";
 import type { ToastData } from "@/components/Toast";
+import { readableError } from "@/utils/readableError";
 
 interface Session {
   id: string;
@@ -34,6 +35,7 @@ interface Session {
 
 export default function AdminSessionsPage() {
   const t = useTranslations("settings.sessions");
+  const tCommon = useTranslations("common");
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,17 +49,17 @@ export default function AdminSessionsPage() {
     try {
       const response = await apiClient.get("/api/v1/admin/sessions");
       if (response.error) {
-        setError(response.error.message || "Failed to load sessions");
+        setError(readableError(response.error, tCommon("loadFailed")));
       } else {
         setSessions((response.data as { sessions: Session[] }).sessions || []);
       }
     } catch (err) {
-      setError("Failed to load sessions");
+      setError(tCommon("loadFailed"));
       console.error(err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tCommon]);
 
   useLoad(fetchSessions);
 

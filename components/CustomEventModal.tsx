@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import PlaceInput from "@/components/PlaceInput";
+import { readableError } from "@/utils/readableError";
 
 interface CustomEventModalProps {
   isOpen: boolean;
@@ -77,7 +78,7 @@ function EventDialog({
       }
 
       if (response.error) {
-        throw new Error(response.error.message || t("saveError"));
+        throw new Error(readableError(response.error, t("saveError")));
       }
 
       onSuccess();
@@ -85,7 +86,7 @@ function EventDialog({
     } catch (err) {
       console.error(err);
       if (err instanceof Error) {
-        setError(err.message || t("saveError"));
+        setError(readableError(err, t("saveError")));
       } else {
         setError(t("saveError"));
       }
@@ -104,7 +105,7 @@ function EventDialog({
       const response = await apiClient.delete(`/api/v1/events/${eventToEdit.id}`);
 
       if (response.error) {
-        throw new Error(response.error.message || t("deleteError"));
+        throw new Error(readableError(response.error, t("deleteError")));
       }
 
       onSuccess();
@@ -112,7 +113,7 @@ function EventDialog({
     } catch (err) {
       console.error(err);
       if (err instanceof Error) {
-        setError(err.message || t("deleteError"));
+        setError(readableError(err, t("deleteError")));
       } else {
         setError(t("deleteError"));
       }

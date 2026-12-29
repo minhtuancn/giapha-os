@@ -36,7 +36,7 @@ describe("public i18n messages", () => {
     const files = [
       "components/LandingPage.tsx",
       "components/Footer.tsx",
-      "app/login/page.tsx",
+      "components/LoginPage.tsx",
       "app/join/[token]/page.tsx",
       "app/join/[token]/JoinForm.tsx",
       "app/public/[token]/page.tsx",
@@ -59,7 +59,7 @@ describe("public i18n messages", () => {
   });
 
   it("uses the nav namespace for the login about link", () => {
-    const login = readFileSync(resolve(process.cwd(), "app/login/page.tsx"), "utf8");
+    const login = readFileSync(resolve(process.cwd(), "components/LoginPage.tsx"), "utf8");
 
     expect(login).toContain('const tNav = useTranslations("nav");');
     expect(login).toContain('{tNav("about")}');

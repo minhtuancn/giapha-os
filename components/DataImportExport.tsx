@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import PersonSelector from "./PersonSelector";
 import JsonImport from "./JsonImport";
+import { readableError } from "@/utils/readableError";
 
 export default function DataImportExport() {
   const t = useTranslations("dataManagement");
@@ -116,7 +117,7 @@ export default function DataImportExport() {
       });
       setImportStatus({ type: "success", message: missing ? `${done} ${t("photosMissing", { count: missing })}` : done });
     } catch (error: unknown) {
-      setImportStatus({ type: "error", message: error instanceof Error ? error.message : t("restoreFailed") });
+      setImportStatus({ type: "error", message: readableError(error, t("restoreFailed")) });
     } finally {
       setIsImporting(false);
       setProgress(null);

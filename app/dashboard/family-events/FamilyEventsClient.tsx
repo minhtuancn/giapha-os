@@ -20,6 +20,7 @@ import {
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import PlaceInput from "@/components/PlaceInput";
+import { readableError } from "@/utils/readableError";
 
 /** Imported data may carry event types this page does not know. */
 const knownType = (type: string): FamilyEventType =>
@@ -120,7 +121,7 @@ export default function FamilyEventsClient({
       setShowForm(false);
       setEditingId(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("unknownError"));
+      setError(readableError(err, t("unknownError")));
     } finally {
       setSaving(false);
     }

@@ -4,6 +4,7 @@ import { saveUserPreferences } from "@/app/dashboard/preferences/actions";
 import { CircleNotch, FloppyDisk, CheckCircle } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { readableError } from "@/utils/readableError";
 
 interface Person {
   id: string;
@@ -35,6 +36,7 @@ export default function UserPreferencesForm({
   initialPrefs,
 }: UserPreferencesFormProps) {
   const t = useTranslations("preferences");
+  const tCommon = useTranslations("common");
   const [rootPersonId, setRootPersonId] = useState(initialPrefs?.default_root_person_id ?? "");
   const [branchId, setBranchId] = useState(initialPrefs?.default_branch_id ?? "");
   const [generationFrom, setGenerationFrom] = useState<number | "">(
@@ -62,7 +64,7 @@ export default function UserPreferencesForm({
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setError((err as Error).message);
+      setError(readableError(err, tCommon("actionFailed")));
     } finally {
       setLoading(false);
     }

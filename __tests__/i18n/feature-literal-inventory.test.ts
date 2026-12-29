@@ -25,7 +25,6 @@ const REVIEWED_ALLOWLIST: Record<string, readonly string[]> = {
 
 const MIGRATED_VISIBLE_FILES = [
   "components/graves/PanoramaViewer.tsx",
-  "components/FamilyDistributionMap.tsx",
   "components/RootSelector.tsx",
   "components/DuplicateResultsModal.tsx",
   "components/RichNoteEditor.tsx",

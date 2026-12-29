@@ -8,9 +8,11 @@ import ActivityFeed from "@/components/ActivityFeed";
 import {GitCommit} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import type { ActivityFeedItem } from "@/types";
+import { readableError } from "@/utils/readableError";
 
 export default function TimelinePage() {
   const t = useTranslations("timeline");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -123,14 +125,14 @@ export default function TimelinePage() {
         setActivityFeed(activityData);
       } catch (err) {
         console.error("Error fetching timeline data:", err);
-        setError((err as Error).message || "Failed to load timeline");
+        setError(readableError(err, tCommon("loadFailed")));
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [router, t]);
+  }, [router, t, tCommon]);
 
   if (loading) {
     return (

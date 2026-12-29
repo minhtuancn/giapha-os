@@ -7,6 +7,7 @@ import { GitBranch, CircleNotch, Plus, Trash, UsersThree, ShareNetwork, X } from
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import QRCodeSection from "./QRCodeSection";
+import { readableError } from "@/utils/readableError";
 
 const BRANCH_COLORS = [
   "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4",
@@ -48,6 +49,7 @@ export default function BranchManager({
   publicShareToken = null,
 }: BranchManagerProps) {
   const t = useTranslations("admin");
+  const tCommon = useTranslations("common");
   const [branches, setBranches] = useState<Branch[]>(initialBranches);
   const [isAdding, setIsAdding] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -94,7 +96,7 @@ export default function BranchManager({
       });
 
       if (response.error) {
-        throw new Error(response.error.message || t("branches.addError"));
+        throw new Error(readableError(response.error, t("branches.addError")));
       }
 
       const newBranch = response.data as Branch;
@@ -106,7 +108,7 @@ export default function BranchManager({
       setNewIcon(BRANCH_ICONS[0]);
       setIsAdding(false);
     } catch (err) {
-      setError((err as Error).message);
+      setError(readableError(err, tCommon("actionFailed")));
     } finally {
       setLoading(false);
     }
@@ -119,11 +121,11 @@ export default function BranchManager({
     try {
       const response = await apiClient.delete(`/api/v1/branches/${id}`);
       if (response.error) {
-        throw new Error(response.error.message || t("branches.deleteError"));
+        throw new Error(readableError(response.error, t("branches.deleteError")));
       }
       setBranches((prev) => prev.filter((b) => b.id !== id));
     } catch (err) {
-      setError((err as Error).message);
+      setError(readableError(err, tCommon("actionFailed")));
     } finally {
       setLoading(false);
     }

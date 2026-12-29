@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { customFetch } from '@/utils/api/fetch';
 import { Flame, Fire, FlowerLotus, ChatCircleText, CircleNotch } from '@phosphor-icons/react';
+import { readableError } from "@/utils/readableError";
 
 interface Tribute {
   id: string;
@@ -57,7 +58,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
       setMessage('');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('failed'));
+      setError(readableError(err, t('failed')));
     } finally {
       setSending(false);
     }

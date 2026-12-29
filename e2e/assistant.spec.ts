@@ -174,7 +174,8 @@ test("the super admin sets the model and its key in the app", async ({ browser, 
   }
 });
 
-test("a family uses its own model, on a private address only when the operator entered it too", async ({ page }) => {
+test("a family uses its own model, on a private address only when the operator entered it too", async ({ browser }) => {
+  const page = await pageOf(browser, "admin@example.com");
   await page.goto("/dashboard/settings/ai-chat");
   const form = page.getByRole("form", { name: "Mô hình riêng của dòng họ" });
   await form.getByLabel("Nhà cung cấp").selectOption("custom");
@@ -195,7 +196,6 @@ test("a family uses its own model, on a private address only when the operator e
     await page.reload();
     await expect(form.getByText("kết thúc bằng ....9876")).toBeVisible();
   } finally {
-    page.once("dialog", (dialog) => dialog.accept());
     await form.getByRole("button", { name: "Xóa khóa" }).click();
     await expect(form.getByText("Đã xóa khóa đã lưu.")).toBeVisible();
   }

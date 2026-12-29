@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
 import ChildReorderList from "@/components/ChildReorderList";
+import { readableError } from "@/utils/readableError";
 
 interface RelationshipManagerProps {
   personId: string;
@@ -49,6 +50,7 @@ export default function RelationshipManager({
   personGeneration,
 }: RelationshipManagerProps) {
   const t = useTranslations("dashboardWorkflow");
+  const tCommon = useTranslations("common");
   const dashboardContext = useContext(DashboardContext);
   const { setMemberModalId } = useDashboard();
   const router = useRouter();
@@ -270,7 +272,7 @@ export default function RelationshipManager({
       });
 
       if (response.error) {
-        setError(t("relationships.addFailed", { reason: response.error.message }));
+        setError(t("relationships.addFailed", { reason: readableError(response.error, tCommon("tryAgain")) }));
         setTimeout(() => setError(null), 5000);
         return;
       }
@@ -284,7 +286,7 @@ export default function RelationshipManager({
       router.refresh();
     } catch (err: unknown) {
       const e = err as Error;
-      setError(t("relationships.addFailed", { reason: e.message }));
+      setError(t("relationships.addFailed", { reason: readableError(e, tCommon("tryAgain")) }));
       setTimeout(() => setError(null), 5000);
     } finally {
       setProcessing(false);
@@ -363,7 +365,7 @@ export default function RelationshipManager({
       }
     } catch (err: unknown) {
       const e = err as Error;
-      setError(t("relationships.bulkAddFailed", { reason: e.message }));
+      setError(t("relationships.bulkAddFailed", { reason: readableError(e, tCommon("tryAgain")) }));
       setTimeout(() => setError(null), 5000);
     } finally {
       setProcessing(false);
@@ -391,7 +393,7 @@ export default function RelationshipManager({
           marriage_end_year: newSpouseMarriageEndYear ? parseInt(newSpouseMarriageEndYear) : null,
         });
         if (relResponse.error) {
-          setError(t("relationships.spouseAddFailed", { reason: relResponse.error.message }));
+          setError(t("relationships.spouseAddFailed", { reason: readableError(relResponse.error, tCommon("tryAgain")) }));
           setTimeout(() => setError(null), 5000);
           return;
         }
@@ -400,7 +402,7 @@ export default function RelationshipManager({
         router.refresh();
       } catch (err: unknown) {
         const e = err as Error;
-        setError(t("relationships.spouseAddFailed", { reason: e.message }));
+        setError(t("relationships.spouseAddFailed", { reason: readableError(e, tCommon("tryAgain")) }));
         setTimeout(() => setError(null), 5000);
       } finally {
         setProcessing(false);
@@ -433,7 +435,7 @@ export default function RelationshipManager({
       });
 
       if (personResponse.error) {
-        setError(t("relationships.spouseAddFailed", { reason: personResponse.error.message }));
+        setError(t("relationships.spouseAddFailed", { reason: readableError(personResponse.error, tCommon("tryAgain")) }));
         setTimeout(() => setError(null), 5000);
         return;
       }
@@ -456,7 +458,7 @@ export default function RelationshipManager({
       });
 
       if (relResponse.error) {
-        setError(t("relationships.spouseAddFailed", { reason: relResponse.error.message }));
+        setError(t("relationships.spouseAddFailed", { reason: readableError(relResponse.error, tCommon("tryAgain")) }));
         setTimeout(() => setError(null), 5000);
         return;
       }
@@ -466,7 +468,7 @@ export default function RelationshipManager({
       router.refresh();
     } catch (err: unknown) {
       const e = err as Error;
-      setError(t("relationships.spouseAddFailed", { reason: e.message }));
+      setError(t("relationships.spouseAddFailed", { reason: readableError(e, tCommon("tryAgain")) }));
       setTimeout(() => setError(null), 5000);
     } finally {
       setProcessing(false);
@@ -495,7 +497,7 @@ export default function RelationshipManager({
       );
 
       if (response.error) {
-        setError(t("relationships.deleteFailed", { reason: response.error.message }));
+        setError(t("relationships.deleteFailed", { reason: readableError(response.error, tCommon("tryAgain")) }));
         setTimeout(() => setError(null), 5000);
         return;
       }
@@ -504,7 +506,7 @@ export default function RelationshipManager({
       router.refresh();
     } catch (err: unknown) {
       const e = err as Error;
-      setError(t("relationships.deleteFailed", { reason: e.message }));
+      setError(t("relationships.deleteFailed", { reason: readableError(e, tCommon("tryAgain")) }));
       setTimeout(() => setError(null), 5000);
     }
   };
@@ -523,7 +525,7 @@ export default function RelationshipManager({
       await fetchRelationships();
     } catch (err: unknown) {
       const e = err as Error;
-      setError(t("relationships.orderUpdateFailed", { reason: e.message }));
+      setError(t("relationships.orderUpdateFailed", { reason: readableError(e, tCommon("tryAgain")) }));
       setTimeout(() => setError(null), 5000);
     }
   };

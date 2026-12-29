@@ -13,6 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 type WizardStep = "upload" | "preview" | "importing" | "done";
 type ConflictMode = "skip" | "overwrite" | "duplicate";
@@ -97,7 +98,7 @@ export default function JsonImport() {
       setPreview(previewData);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : t("fileReadFailed"),
+        readableError(err, t("fileReadFailed")),
       );
       setStep("upload");
     }
@@ -127,7 +128,7 @@ export default function JsonImport() {
       setResult(importResult);
       setStep("done");
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("importFailed"));
+      setError(readableError(err, t("importFailed")));
       setStep("preview");
     }
   };

@@ -4,6 +4,7 @@ import { useState, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { getAccessToken } from "@/utils/auth/jwt";
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 interface Person {
   id: string;
@@ -31,6 +32,7 @@ export default function BatchPhotoUpload({
   onUploaded,
 }: BatchPhotoUploadProps) {
   const t = useTranslations("batchUpload");
+  const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [mode, setMode] = useState<"all" | "each">("all");
@@ -162,7 +164,7 @@ export default function BatchPhotoUpload({
         errors: [
           {
             index: 0,
-            error: err instanceof Error ? err.message : "Upload failed",
+            error: readableError(err, tCommon("actionFailed")),
           },
         ],
       });

@@ -120,6 +120,8 @@ Each family gets its own isolated branch with slug-based routing (`/f/[slug]`). 
 - **Middleware** (`proxy.ts`, the Next.js 16 name) validates JWT and enforces route guards (PUBLIC_ROUTES, ADMIN_ROUTES, SUPER_ADMIN_ROUTES)
 - **Two role levels:** family role (`auth.userRole`: owner > admin > editor > member) and platform role (`auth.profileRole`: super_admin, admin, editor, member). Check them with `utils/api/permissions.ts` (API) and `utils/auth/family-access.ts` (server pages/actions)
 - **Redis** used for token revocation on logout (self-hosted mode)
+- Closed registration (`lib/settings/registration.ts`) holds for the register route and for new Google/Facebook accounts (`lib/auth/social-account.ts`); a valid invitation still gets in
+- Show failures with `utils/readableError.ts`: API routes answer in English
 - API routes verify the token with `verifyAuth`; never trust `x-user-*` headers in an API route, the proxy does not run there
 
 ### Database Adapter Pattern (`lib/db/`)

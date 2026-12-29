@@ -8,6 +8,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import PanoramaViewer from "@/components/graves/PanoramaViewer";
 import { useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 const PHOTO_TAGS = ["current", "construction", "front", "side", "aerial", "exhumation", "detail", "other"] as const;
 
@@ -47,7 +48,7 @@ export default function GravePhotoGallery({
       const response = await apiClient.get(`/api/v1/graves/${graveId}/photos?limit=1000`);
 
       if (response.error) {
-        throw new Error(response.error.message || t("errors.loadPhoto"));
+        throw new Error(readableError(response.error, t("errors.loadPhoto")));
       }
 
       const data = (response.data as any)?.photos || [];
@@ -58,7 +59,7 @@ export default function GravePhotoGallery({
       }));
       setPhotos(withUrls);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errors.loadPhoto"));
+      setError(readableError(e, t("errors.loadPhoto")));
     } finally {
       setLoading(false);
     }
@@ -121,7 +122,7 @@ export default function GravePhotoGallery({
       }
       await loadPhotos();
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errors.uploadPhoto"));
+      setError(readableError(e, t("errors.uploadPhoto")));
     } finally {
       setUploading(false);
     }
@@ -141,7 +142,7 @@ export default function GravePhotoGallery({
       await loadPhotos();
       onPanoramaChange?.(uploaded.publicUrl);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errors.uploadPanorama"));
+      setError(readableError(e, t("errors.uploadPanorama")));
     } finally {
       setUploadingPano(false);
     }
@@ -162,7 +163,7 @@ export default function GravePhotoGallery({
         setLightboxIndex(photos.length > 1 ? photos.length - 2 : null);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errors.deletePhoto"));
+      setError(readableError(e, t("errors.deletePhoto")));
     }
   };
 

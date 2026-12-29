@@ -5,17 +5,16 @@
  * 1. Verify state param matches cookie (CSRF protection)
  * 2. Exchange authorization code for access token
  * 3. Fetch user info from provider
- * 4. Find or create local account linked to this provider account
+ * 4. Find or create the local account (lib/auth/social-account.ts)
  * 5. Generate JWT + refresh token and redirect to dashboard
  */
 
 import { startSession } from "@/lib/auth/refresh-tokens";
 import { NextRequest, NextResponse } from "next/server";
 import { getSocialConfig } from "@/lib/auth/social";
-import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { generateAccessToken } from "@/lib/auth/local-auth";
-import bcrypt from "bcryptjs";
+import { accountOf } from "@/lib/auth/social-account";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -30,7 +29,6 @@ export async function GET(
   const code = searchParams.get("code");
   const state = searchParams.get("state");
   const error = searchParams.get("error");
-  const db = getDb();
 
   // Handle provider error (user denied)
   if (error) {
@@ -82,7 +80,6 @@ export async function GET(
 
     const providerAccountId = provider.id === "facebook" ? userInfo.id : userInfo.sub || userInfo.id;
     const email = userInfo.email;
-    const _name = userInfo.name || email?.split("@")[0] || "User";
     const avatarUrl = provider.id === "facebook"
       ? userInfo.picture?.data?.url
       : userInfo.picture;
@@ -91,87 +88,25 @@ export async function GET(
       return NextResponse.redirect(new URL("/login?error=no_provider_id", request.url));
     }
 
-    // 3. Find existing account link
-    const { data: existingAccount } = await db
-      .from("accounts")
-      .select("user_id")
-      .eq("provider", providerId)
-      .eq("provider_account_id", providerAccountId)
-      .single();
-
-    let userId: string;
-
-    if (existingAccount) {
-      // Existing link — use that user
-      userId = existingAccount.user_id;
-    } else if (email) {
-      // Try to find user by email
-      const { data: existingUser } = await db
-        .from("auth_users")
-        .select("id")
-        .eq("email", email.toLowerCase().trim())
-        .single();
-
-      if (existingUser) {
-        // Link account to existing user
-        userId = existingUser.id;
-        await db.from("accounts").insert({
-          user_id: userId,
-          provider: providerId,
-          provider_account_id: providerAccountId,
-          email,
-          avatar_url: avatarUrl,
-        }).execute();
-      } else {
-        // Create new user + profile
-        const randomPassword = crypto.randomUUID() + crypto.randomUUID();
-        const passwordHash = await bcrypt.hash(randomPassword, 10);
-
-        const { data: newUser } = await db
-          .from("auth_users")
-          .insert({
-            email: (email || `${providerAccountId}@${providerId}.local`).toLowerCase().trim(),
-            password_hash: passwordHash,
-          })
-          .select("id")
-          .single();
-
-        if (!newUser) {
-          return NextResponse.redirect(new URL("/login?error=user_creation_failed", request.url));
-        }
-
-        userId = newUser.id;
-
-        // Create profile
-        await db.from("profiles").insert({
-          id: userId,
-          role: "member",
-          is_active: true,
-          account_status: "active",
-        }).execute();
-
-        // Link account
-        await db.from("accounts").insert({
-          user_id: userId,
-          provider: providerId,
-          provider_account_id: providerAccountId,
-          email,
-          avatar_url: avatarUrl,
-        }).execute();
-      }
-    } else {
-      // No email from provider — can't create account
-      return NextResponse.redirect(new URL("/login?error=no_email", request.url));
+    // 3. The account, which must be allowed in
+    const account = await accountOf({
+      provider: provider.id,
+      accountId: String(providerAccountId),
+      email: typeof email === "string" ? email : null,
+      // Facebook does not say whether it has checked the address.
+      emailVerified: provider.id === "google" && [true, "true"].includes(userInfo.email_verified ?? userInfo.verified_email),
+      name: typeof userInfo.name === "string" ? userInfo.name : null,
+      avatarUrl: avatarUrl ?? null,
+    });
+    if ("refused" in account) {
+      return NextResponse.redirect(new URL(`/login?error=${account.refused}`, request.url));
     }
 
     // 4. Generate JWT
-    const jwt = await generateAccessToken(
-      { id: userId, email: email || "" },
-      { role: "member", is_active: true, account_status: "active" },
-    );
+    const jwt = await generateAccessToken(account.user, account.claims);
 
     // 5. Generate refresh token (simple random)
-    const refreshToken = await startSession(userId, {
+    const refreshToken = await startSession(account.user.id, {
       ip: request.headers.get("x-forwarded-for")?.split(",")[0],
       userAgent: request.headers.get("user-agent") ?? "social-login",
     });

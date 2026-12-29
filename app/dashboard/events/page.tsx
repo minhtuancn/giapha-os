@@ -7,9 +7,11 @@ import { DashboardProvider } from "@/components/DashboardContext";
 import EventsList from "@/components/EventsList";
 import MemberDetailModal from "@/components/MemberDetailModal";
 import { useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 export default function EventsPage() {
   const t = useTranslations("eventsPage");
+  const tCommon = useTranslations("common");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [persons, setPersons] = useState<any[]>([]);
@@ -33,11 +35,11 @@ export default function EventsPage() {
       setCustomEvents((eventsRes.data as any)?.events || []);
     } catch (err) {
       console.error("Error fetching events data:", err);
-      setError((err as Error).message || "Failed to load events");
+      setError(readableError(err, tCommon("loadFailed")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tCommon]);
 
   useLoad(loadEvents);
 

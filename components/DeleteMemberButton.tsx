@@ -5,6 +5,7 @@ import { deleteMemberProfile } from "@/app/actions/member";
 import {Warning, X} from "@phosphor-icons/react"
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { useState } from "react";
+import { readableError } from "@/utils/readableError";
 
 interface DeleteMemberButtonProps {
   memberId: string;
@@ -42,7 +43,7 @@ export default function DeleteMemberButton({
       }
       console.error("Delete failed:", err);
       setError(
-        err instanceof Error ? err.message : t("failed"),
+        readableError(err, t("failed")),
       );
       setIsDeleting(false);
     }

@@ -7,6 +7,7 @@ import {
 import {Bell, CircleNotch, Envelope, Plus, PaperPlane, Trash} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+import { readableError } from "@/utils/readableError";
 
 interface NotificationSettingsProps {
   initialEnabled: boolean;
@@ -69,7 +70,7 @@ export default function NotificationSettings({
       setSuccess(t("saveSuccess"));
       setTimeout(() => setSuccess(null), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("genericError"));
+      setError(readableError(e, t("genericError")));
     } finally {
       setSaving(false);
     }
@@ -88,7 +89,7 @@ export default function NotificationSettings({
       setSuccess(t("testSent", { recipients: recipients.join(", ") }));
       setTimeout(() => setSuccess(null), 5000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("sendError"));
+      setError(readableError(e, t("sendError")));
     } finally {
       setTesting(false);
     }
@@ -201,7 +202,7 @@ export default function NotificationSettings({
                 onChange={(e) => setNewEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addEmail()}
                 placeholder="example@email.com"
-                className="flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent placeholder:text-stone-400 dark:bg-stone-800/60"
+                className="min-w-0 flex-1 text-sm px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-transparent placeholder:text-stone-400 dark:bg-stone-800/60"
               />
               <button
                 onClick={addEmail}

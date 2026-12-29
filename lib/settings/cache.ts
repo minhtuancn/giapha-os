@@ -1,10 +1,13 @@
 import { getDb } from "@/lib/db";
 import { SystemSettingsConfig, DEFAULT_SYSTEM_SETTINGS } from "@/types";
 
+/** Each part of the server keeps its own copy, so a change is seen within half a minute. */
+const KEEP_MS = 30_000;
 let cachedSettings: SystemSettingsConfig | null = null;
+let readAt = 0;
 
 export async function getSystemSettings(): Promise<SystemSettingsConfig> {
-  if (cachedSettings) return cachedSettings;
+  if (cachedSettings && Date.now() - readAt < KEEP_MS) return cachedSettings;
 
   const db = getDb();
   const { data, error } = await db
@@ -29,10 +32,10 @@ export async function getSystemSettings(): Promise<SystemSettingsConfig> {
     general: { ...DEFAULT_SYSTEM_SETTINGS.general, ...map.general },
     localization: { ...DEFAULT_SYSTEM_SETTINGS.localization, ...map.localization },
     currency: { ...DEFAULT_SYSTEM_SETTINGS.currency, ...map.currency },
-    calendar: { ...DEFAULT_SYSTEM_SETTINGS.calendar, ...map.calendar },
     platform: { ...DEFAULT_SYSTEM_SETTINGS.platform, ...map.platform },
   };
 
+  readAt = Date.now();
   return cachedSettings;
 }
 

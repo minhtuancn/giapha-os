@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { apiClient } from "@/utils/api/client";
 import LineageManager from "@/components/LineageManager";
+import { readableError } from "@/utils/readableError";
 
 export default function LineagePage() {
   const t = useTranslations("lineage");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,14 +43,14 @@ export default function LineagePage() {
         setRelationships((relsRes.data as any)?.relationships || []);
       } catch (err) {
         console.error("Error fetching lineage data:", err);
-        setError((err as Error).message || "Failed to load lineage data");
+        setError(readableError(err, tCommon("loadFailed")));
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [router, t]);
+  }, [router, t, tCommon]);
 
   if (loading) {
     return (

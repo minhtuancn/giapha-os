@@ -12,12 +12,14 @@ import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
 import SceneTools from "@/components/three/SceneTools";
 import { useTheme } from "@/components/ThemeProvider";
 import { useFullView } from "@/hooks/useFullView";
+import { type Pose, useVisitors } from "@/hooks/useVisitors";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
-import { type CemeterySummary, groupByCemetery, type GraveSummary } from "@/lib/graves/overview";
+import { type CemeterySummary, groupByCemetery, type GraveSummary, type RecentVisit } from "@/lib/graves/overview";
 import type { PlacedTomb } from "@/lib/graves/cemetery";
 import { planTombs } from "@/lib/graves/plan";
 import { isForTwo, sharedTombs, tombOf } from "@/lib/graves/tomb";
+import VisitTogether from "./VisitTogether";
 import type { CemeteryView } from "./scene/CemeteryScene";
 import type { Step } from "./scene/Walk";
 
@@ -27,6 +29,8 @@ const CemeteryScene = dynamic(() => import("./scene/CemeteryScene"), { ssr: fals
 const STAY_MS = 7000;
 
 interface Cemetery3DProps {
+  familyId: string;
+  recent: RecentVisit[];
   graves: GraveSummary[];
   cemeteries: CemeterySummary[];
   canEdit: boolean;
@@ -74,7 +78,7 @@ function Pad({ steps }: { steps: RefObject<Set<Step>> }) {
   );
 }
 
-export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId, initialCemeteryId }: Cemetery3DProps) {
+export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEdit, initialGraveId, initialCemeteryId }: Cemetery3DProps) {
   const t = useTranslations("graveCare");
   const router = useRouter();
   const { theme } = useTheme();
@@ -102,12 +106,20 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
   const plan = (cemetery?.plan && [...plots.values()].some(Boolean) && cemetery.plan) || null;
   const title = group?.cemetery ?? t("unnamedCemetery");
 
+  const pose = useRef<(() => Pose) | null>(null);
+  const { visitors, shown, show, available } = useVisitors(familyId, cemetery?.id ?? group?.cemetery ?? "", pose, litIds.at(-1) ?? null);
+  const people = visitors.map((visitor) => ({ ...visitor, label: visitor.me ? t("visitorMe") : visitor.name || t("visitorUnnamed") }));
+
+  /** Incense lit just now, by me or by somebody beside me. */
+  const others = visitors.map(({ lit }) => lit).filter(Boolean).join();
+  const lit = useMemo(() => new Set([...litIds, ...others.split(",")]), [litIds, others]);
+
   /** A couple with a record each lies in one tomb: which one shows them. */
   const hosts = useMemo(() => sharedTombs(group?.graves ?? []), [group]);
   const tombs = useMemo<PlacedTomb[]>(() => {
     const list = group?.graves ?? [];
     const founders = Math.min(...list.map(({ generation }) => generation ?? 99));
-    const burning = new Set(list.filter(({ id, incenseBurning }) => incenseBurning || litIds.includes(id)).map(({ id }) => hosts.get(id)));
+    const burning = new Set(list.filter(({ id, incenseBurning }) => incenseBurning || lit.has(id)).map(({ id }) => hosts.get(id)));
     return list
       .filter(({ id }) => hosts.get(id) === id)
       .map((grave) => ({
@@ -120,7 +132,7 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
         roof: cemetery?.kind !== "martyrs" && !grave.styleChosen && founders < 99 && grave.generation === founders,
         burning: burning.has(grave.id),
       }));
-  }, [group, hosts, litIds, plots, cemetery?.kind, t]);
+  }, [group, hosts, lit, plots, cemetery?.kind, t]);
 
   const selected = group?.graves.find(({ id }) => id === selectedId);
 
@@ -181,6 +193,8 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
             onSelect={choose}
             light={light}
             reducedMotion={reducedMotion}
+            visitors={people}
+            pose={pose}
           />
         </SceneFrame>
           <div className="absolute left-3 right-17 top-3 flex flex-wrap gap-2">
@@ -286,6 +300,18 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
       </div>
 
       <aside className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
+        <VisitTogether
+          people={people}
+          graveName={(id) => graves.find((grave) => grave.id === id)?.name}
+          shown={shown}
+          onShow={show}
+          available={available}
+          recent={recent}
+          onGrave={(id) => {
+            setGroupIndex(groups.findIndex((other) => other.graves.some((grave) => grave.id === id)));
+            choose(id);
+          }}
+        />
         {groups.length > 1 && (
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-stone-500 dark:text-stone-400">{t("cemetery")}</span>
@@ -325,7 +351,7 @@ export default function Cemetery3D({ graves, cemeteries, canEdit, initialGraveId
                   )}
                 </span>
                 {!isPlaced(grave.id) && <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-300">{t("notOnPlan")}</span>}
-                {(grave.incenseBurning || litIds.includes(grave.id)) && (
+                {(grave.incenseBurning || lit.has(grave.id)) && (
                   <Flame weight="fill" className="size-4 shrink-0 text-amber-500" aria-label={t("incenseBurning")} />
                 )}
               </button>

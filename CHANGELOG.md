@@ -16,6 +16,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Cùng viếng mộ**: người trong một dòng họ ở cùng khu mộ 3D thấy nhau thành nhân vật có tên, thấy ai vừa thắp hương. Mặc định không hiện mình, mỗi người tự bật ở từng thiết bị; vị trí chỉ là chỗ đứng trong cảnh 3D, giữ vài giây và không lưu lại. Có danh sách các lượt viếng gần đây.
 - **Kết nối ứng dụng AI (MCP)**: quản trị dòng họ tạo khóa ở Cài đặt gia phả để Claude Code, Cursor... đọc gia phả qua `/api/mcp`. Chỉ đọc, chỉ một dòng họ, giữ kín người còn sống trừ khi cho phép, thu hồi được ngay.
 - **Nhập khóa mô hình AI ngay trong ứng dụng**: super admin đặt địa chỉ, tên mô hình và khóa của máy riêng hoặc dịch vụ bên ngoài ở `/admin/ai-settings`, có nút Thử kết nối; không cần sửa biến môi trường.
 - **Menu gọn còn năm mục**: Trang chủ, Cây gia phả, Thành viên, Ngày giỗ và sự kiện, Khác. Các trang gần nhau thành thẻ của một mục; địa chỉ cũ vẫn dùng được.

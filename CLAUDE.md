@@ -76,7 +76,7 @@ packages/api-client/ ← API client SDK (@giapha-os/api-client)
   - `app/actions/` — Server Actions (member, user, data)
 - `components/` — React components (60+)
   - `components/navConfig.ts` — the one menu definition (sections, areas, tabs) behind `DesktopSidebar`, `BottomNav`, `MobileSidebar` and `SectionTabs`
-  - `components/graves/`, `components/tree3d/` — grave management and 3D scenes; `components/three/SceneFrame.tsx` holds every 3D scene (WebGL check, fallback, loading). The CSP only allows own files: put textures in `public/textures/`, do not use drei's CDN presets
+  - `components/graves/`, `components/tree3d/` — grave management and 3D scenes; `components/three/SceneFrame.tsx` holds every 3D scene (WebGL check, fallback, loading). The CSP only allows own files: put textures in `public/textures/`, do not use drei's CDN presets. `lib/graves/visitors.ts` keeps who is in a cemetery now (Redis, seconds only, shown by own choice)
 - `lib/` — Shared logic (auth, api, calendar, db, fengshui, graves, kinship, tree3d, plan, redis, settings, storage, analytics, tuvi)
 - `utils/` — Utility functions (kinship helpers, date helpers, CSV, GEDCOM, tree helpers, canChi, format, privacy, activityLogger, auditLog, familyAuth, email, bot integrations)
 - `hooks/` — Custom React hooks (useJWT, usePanZoom)

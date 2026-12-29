@@ -108,11 +108,12 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 Dữ liệu Google Maps không được chép hàng loạt vào danh mục theo điều khoản của Google; tọa độ lấy từ từng link người dùng dán, diện tích đo bằng cách vẽ ranh giới trên ảnh vệ tinh.
 
-## Giai đoạn 8 — Cùng viếng mộ trực tuyến (đề xuất, chờ duyệt)
+## Giai đoạn 8 — Cùng viếng mộ trực tuyến
 
-1. Người trong họ đang ở khu mộ 3D hiện thành nhân vật đi lại, có tên, thấy nhau thắp hương. Chỉ trong cùng dòng họ, mỗi người tự bật hoặc tắt.
-2. Bản đồ các lượt viếng: gần đây ai thăm mộ nào, bao nhiêu người đang thăm.
-3. Bản đồ chung cả nước chỉ hiện số lượt theo tỉnh, không hiện tên người hay vị trí thật của họ.
+- [x] Người trong họ đang ở khu mộ 3D hiện thành nhân vật đi lại, có tên, thấy nhau thắp hương. Chỉ trong cùng dòng họ, mỗi người tự bật hoặc tắt.
+- [x] Lượt viếng gần đây và người đang thăm, ngay cạnh khu mộ 3D.
+- [ ] Lượt viếng trên trang Bản đồ.
+- [ ] Bản đồ chung cả nước chỉ hiện số lượt theo tỉnh, không hiện tên người hay vị trí thật của họ.
 
 ## Sau đó
 

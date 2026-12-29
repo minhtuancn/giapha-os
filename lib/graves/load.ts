@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getActiveFamilyDb } from "@/utils/auth/family-access";
-import { buildGravesOverview, type GravesOverview } from "./overview";
+import { buildGravesOverview, type GravesOverview, type RecentVisit } from "./overview";
 
 /** What the overview needs to know about a member. */
 export const PERSON_COLUMNS =
@@ -36,4 +36,12 @@ export async function loadGravesOverview(familyIds?: string[]): Promise<GravesOv
     links: links.data ?? [],
     cemeteries: cemeteries.data ?? [],
   });
+}
+
+/** The latest tributes at these graves, the newest first. */
+export async function loadRecentVisits(familyId: string, graveIds: string[]): Promise<RecentVisit[]> {
+  if (!graveIds.length) return [];
+  const { data } = await getDb(familyId)
+    .from("grave_tributes").select("id, grave_id, kind, name, created_at").in("grave_id", graveIds).order("created_at", { ascending: false }).limit(6).execute();
+  return (data ?? []).map((row) => ({ id: row.id, graveId: row.grave_id, visitor: row.name ?? "", kind: row.kind, at: new Date(row.created_at).toISOString() }));
 }

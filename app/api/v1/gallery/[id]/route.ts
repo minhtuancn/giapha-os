@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { hasFamilyAccess, verifyAuth } from "@/utils/api/auth"
 import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db"
+import { getStorage } from "@/lib/storage"
+import { findStoredFile } from "@/lib/storage/stored-file"
 import { getCorsHeaders } from "@/utils/api/cors"
 
 export async function OPTIONS(request: NextRequest) {
@@ -26,7 +28,7 @@ export async function DELETE(
   // Verify item exists and belongs to user's family
   const { data: item } = await db
     .from('gallery_items')
-    .select('id, family_id, uploaded_by')
+    .select('id, family_id, uploaded_by, storage_path')
     .eq('id', id)
     .single()
 
@@ -58,6 +60,12 @@ export async function DELETE(
     .execute()
 
   if (error) return NextResponse.json({ error }, { status: 500, headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") })
+  const storage = getStorage()
+  const file = findStoredFile(storage, item.storage_path)
+  if (file) {
+    const { error: fileError } = await storage.delete(file.bucket, [file.path])
+    if (fileError) console.error('Gallery file not deleted:', fileError)
+  }
   return NextResponse.json({ success: true }, { headers: getCorsHeaders(request, "DELETE, PATCH, OPTIONS") })
 }
 

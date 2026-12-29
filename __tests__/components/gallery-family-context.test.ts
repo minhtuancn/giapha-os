@@ -10,6 +10,12 @@ const clientSource = fs.readFileSync(
   "utf8",
 );
 
+it("no page looks for a token under a name nobody writes", () => {
+  const files = fs.readdirSync(path.join(process.cwd(), "components"), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".tsx"));
+  const wrong = files.filter((file) => /getItem\(['"]access_token['"]\)/.test(fs.readFileSync(path.join(process.cwd(), "components", file), "utf8")));
+  expect(wrong).toEqual([]);
+});
+
 describe("GalleryPage family context", () => {
   it("uses the active family instead of an arbitrary family record", () => {
     expect(source).toContain('getActiveFamilyId()');

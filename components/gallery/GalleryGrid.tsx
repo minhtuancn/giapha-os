@@ -21,36 +21,32 @@ interface GalleryItem {
 
 const API = '/api/v1/gallery'
 
-export default function GalleryGrid({ familyId, refreshKey = 0 }: { familyId: string; refreshKey?: number }) {
+export default function GalleryGrid({ familyId, albums = [], refreshKey = 0 }: { familyId: string; albums?: { id: string; name: string }[]; refreshKey?: number }) {
   const t = useTranslations('gallery')
   const tCommon = useTranslations('common')
   const [items, setItems] = useState<GalleryItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
 
   useEffect(() => {
     async function fetchItems() {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-      const headers: Record<string, string> = {}
-      if (token) headers['Authorization'] = `Bearer ${token}`
-
-      const res = await customFetch(`${API}?family_id=${familyId}`, { headers })
-      if (res.ok) {
+      const res = await customFetch(`${API}?family_id=${familyId}`, { headers: { 'x-family-id': familyId } }).catch(() => null)
+      if (res?.ok) {
         const json = await res.json()
         setItems(json.data || [])
       }
+      setError(res?.ok ? null : tCommon('loadFailed'))
       setLoading(false)
     }
     fetchItems()
-  }, [familyId, refreshKey])
+  }, [familyId, refreshKey, tCommon])
 
   const handleDelete = async (id: string) => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-    const headers: Record<string, string> = {}
-    if (token) headers['Authorization'] = `Bearer ${token}`
-
-    await customFetch(`${API}/${id}`, { method: 'DELETE', headers })
-    setItems(prev => prev.filter(i => i.id !== id))
+    if (!window.confirm(t('deleteConfirm'))) return
+    const res = await customFetch(`${API}/${id}`, { method: 'DELETE', headers: { 'x-family-id': familyId } }).catch(() => null)
+    setError(res?.ok ? null : t('deleteFailed'))
+    if (res?.ok) setItems(prev => prev.filter(i => i.id !== id))
   }
 
   if (loading) {
@@ -94,8 +90,9 @@ export default function GalleryGrid({ familyId, refreshKey = 0 }: { familyId: st
             )}
           </div>
           <button
+            type="button"
             onClick={e => { e.stopPropagation(); handleDelete(item.id) }}
-            className="absolute top-2 right-2 bg-rose-500 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+            className="absolute top-2 right-2 min-h-11 rounded-lg bg-rose-700 px-3 text-sm font-semibold text-white transition-opacity focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
           >
             {t('delete')}
           </button>
@@ -104,16 +101,18 @@ export default function GalleryGrid({ familyId, refreshKey = 0 }: { familyId: st
     </div>
   )
 
-  const allItems = [...items]
-  let offset = 0
+  // As they stand on the page, so that a tap opens the photo under the finger.
+  const allItems = [...ungrouped, ...[...grouped.values()].flat()]
+  let offset = ungrouped.length
 
   return (
     <>
-      {items.length === 0 && (
+      {error && <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-base text-rose-800 dark:border-rose-800 dark:bg-rose-900/20 dark:text-rose-200">{error}</p>}
+      {items.length === 0 && !error && (
         <div className="py-16 text-center" role="status">
           <ImageSquare weight="duotone" className="mx-auto size-10 text-stone-300 dark:text-stone-600" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-stone-700 dark:text-stone-200">{t("empty")}</p>
-          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{t("dragOrClick")}</p>
+          <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{t("emptyHint")}</p>
         </div>
       )}
 
@@ -123,12 +122,11 @@ export default function GalleryGrid({ familyId, refreshKey = 0 }: { familyId: st
           {renderGrid(ungrouped, 0)}
         </section>
       )}
-      {ungrouped.length > 0 && (offset = ungrouped.length)}
 
-      {Array.from(grouped.entries()).map(([, list]) => {
+      {Array.from(grouped.entries()).map(([album, list]) => {
         const section = (
           <section key={list[0].id} className="mb-8">
-            <h2 className="text-lg font-semibold mb-3">{t('albumSection')}</h2>
+            <h2 className="text-lg font-semibold mb-3">{albums.find(({ id }) => id === album)?.name ?? t('albumSection')}</h2>
             {renderGrid(list, offset)}
           </section>
         )

@@ -76,6 +76,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- **Thư viện ảnh** không tải được ảnh nào: trang tìm khóa đăng nhập sai tên nên dừng trước khi gửi. Nay tải được nhiều ảnh một lần, báo tên ảnh nào hỏng và chỉ gửi lại ảnh đó; ảnh được xoay đúng chiều, thu gọn và bỏ vị trí chụp. Xóa ảnh có hỏi lại, xóa cả tệp, dùng được trên điện thoại; bấm ảnh nào mở đúng ảnh đó; album hiện tên thật.
 - Sách và danh sách in dồn mọi người vào "Chưa rõ đời" khi chưa nhập số đời, và xếp lẫn các nhà; nay chia theo đời, con nhà anh trước nhà em, vợ chồng đứng cạnh nhau. Ngày giỗ được đổi từ ngày dương khi chỉ biết ngày dương.
 - Thống kê theo chi hoặc theo một người báo 0 đời, đếm cặp vợ chồng của cả họ, bỏ sót dâu rể; mỗi dâu rể bị tính là một nhóm huyết thống; người nhỏ tuổi nhất có thể là người đã mất.
 - Ứng dụng tự nối lại Redis sau khi Redis khởi động lại; trước đây phải khởi động lại ứng dụng thì đăng xuất mới thu hồi được phiên.

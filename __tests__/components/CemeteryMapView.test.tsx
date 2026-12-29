@@ -4,6 +4,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import CemeteryMapView from "@/components/graves/CemeteryMapView";
+import type { CemeterySummary } from "@/lib/graves/overview";
 import type { LocatedGrave } from "@/components/graves/CemeteryMap";
 import { __setLocaleForTest } from "@/__tests__/mocks/next-intl";
 
@@ -48,6 +49,7 @@ const grave: LocatedGrave = {
   careDue: true,
   anniversary: null,
   tributes: 0,
+  lastTribute: null,
   incenseBurning: false,
   style: "slab" as const,
   styleChosen: false,
@@ -80,5 +82,15 @@ describe("CemeteryMapView", () => {
       "https://www.google.com/maps/dir/?api=1&destination=21.0285,105.8542",
     );
     expect(document.querySelector('a[href="/dashboard/graves/grave-1"]')).toBeInTheDocument();
+  });
+
+  it("tells how often a cemetery was visited, who is there now, and the way in", () => {
+    __setLocaleForTest("vi");
+    const cemetery = { id: "c1", name: "Nghĩa trang Nghĩa Phong", boundary: [], lat: 20.07, lng: 106.19 } as unknown as CemeterySummary;
+    render(<CemeteryMapView graves={[]} cemeteries={[cemetery]} visits={{ c1: 4 }} visiting={{ c1: 2 }} selectedId="c1" onSelect={jest.fn()} />);
+
+    expect(screen.getByText("4 lượt viếng")).toBeInTheDocument();
+    expect(screen.getByText("2 người trong họ đang viếng ở đây")).toBeInTheDocument();
+    expect(document.querySelector('a[href="/dashboard/graves/3d?cemetery=c1"]')).toBeInTheDocument();
   });
 });

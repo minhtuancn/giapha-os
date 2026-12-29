@@ -94,7 +94,10 @@ export function searchCemeteries({ q = "", at = null, kind = null, limit = 20 }:
   const show = ({ words: _words, ...entry }: Entry): ListedCemetery => ({ ...entry, km: km({ ...entry, words: [] }) });
   const byDistance = (a: ListedCemetery, b: ListedCemetery) => (a.km ?? 0) - (b.km ?? 0);
 
-  const first = named.map(show).sort(byDistance);
+  // The name as it was typed goes before one that only holds the same words.
+  const typed = ` ${wanted.join(" ")} `;
+  const asTyped = ({ words }: Entry) => ` ${words.join(" ")} `.includes(typed);
+  const first = [named.filter(asTyped), named.filter((entry) => !asTyped(entry))].flatMap((some) => some.map(show).sort(byDistance));
   const taken = new Set(named);
   const around = from ? list.filter((entry) => !taken.has(entry)).map(show).sort(byDistance) : [];
   return { near, at: from, cemeteries: (at ? [...first, ...around].sort(byDistance) : [...first, ...around]).slice(0, limit) };

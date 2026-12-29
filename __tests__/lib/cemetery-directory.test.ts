@@ -42,6 +42,12 @@ describe("the list of cemeteries", () => {
     expect(cemeteries[0].km!).toBeLessThan(15);
   });
 
+  it.each(["Nghĩa trang Nghĩa Phong", "nghia trang quan lac", "Nghĩa trang Thành An", "thánh địa mồ côi hồng phong", "Nghĩa trang Giáp Nghĩa"])("knows where %s lies", (q) => {
+    const [first] = searchCemeteries({ q }).cemeteries;
+    expect(first).toMatchObject({ address: "Xã Hồng Phong, Tỉnh Ninh Bình", approximate: false });
+    expect(first.kind).toBe(/mồ côi/.test(q) ? "unclaimed" : "public");
+  });
+
   it("finds nothing for nonsense", () => {
     expect(searchCemeteries({ q: "qwxzyk" })).toEqual({ near: null, at: null, cemeteries: [] });
   });

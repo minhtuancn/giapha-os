@@ -31,11 +31,12 @@ export type Visit = z.infer<typeof visitInput>;
 
 type Stored = Omit<Visitor, "id" | "me"> & { at: number };
 
+const keyOf = (family: string, place: string) => `visitors:${family}:${place}`;
 const round = (value: number) => Math.round(value * 100) / 100;
 
 /** Notes where I am, or that I do not want to be seen, and tells who else is there. */
 export async function meet(redis: Redis, family: string, user: { id: string; tag: (id: string) => string; name: () => Promise<string> }, { place, me }: Visit, now = Date.now()): Promise<Visitor[]> {
-  const key = `visitors:${family}:${place}`;
+  const key = keyOf(family, place);
   if (me) {
     const mine: Stored = { name: await user.name(), x: round(me.x), z: round(me.z), yaw: round(me.yaw), lit: me.lit, at: now };
     await redis.hset(key, user.id, JSON.stringify(mine));
@@ -54,4 +55,15 @@ export async function meet(redis: Redis, family: string, user: { id: string; tag
   if (gone.length) await redis.hdel(key, ...gone);
   // Always the same ones, and oneself among them.
   return visitors.sort((a, b) => Number(Boolean(b.me)) - Number(Boolean(a.me)) || a.id.localeCompare(b.id)).slice(0, MAX_SHOWN);
+}
+
+/** How many are to be seen in each of these cemeteries now. */
+export async function countVisitors(redis: Redis, family: string, places: string[], now = Date.now()): Promise<Record<string, number>> {
+  const counts = await Promise.all(
+    places.map(async (place) => {
+      const here = await redis.hvals(keyOf(family, place));
+      return [place, here.filter((text) => now - (JSON.parse(text) as Stored).at <= GONE_MS).length] as const;
+    }),
+  );
+  return Object.fromEntries(counts.filter(([, count]) => count > 0));
 }

@@ -36,3 +36,11 @@ export function useLocale(): Locale {
 export function useTranslations(namespace = ""): (key: string, values?: Record<string, string | number>) => string {
   return (key, values) => translate(namespace, key, values);
 }
+
+export function useFormatter() {
+  return { relativeTime: (at: Date) => at.toISOString().slice(0, 10), number: String };
+}
+
+export function useNow() {
+  return new Date();
+}

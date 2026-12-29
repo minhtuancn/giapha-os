@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { GONE_MS, meet, visitInput } from "@/lib/graves/visitors";
+import { countVisitors, GONE_MS, meet, visitInput } from "@/lib/graves/visitors";
 
 function store() {
   const hashes = new Map<string, Map<string, string>>();
@@ -8,6 +8,7 @@ function store() {
     hset: async (key: string, id: string, text: string) => void of(key).set(id, text),
     hdel: async (key: string, ...ids: string[]) => void ids.forEach((id) => of(key).delete(id)),
     hgetall: async (key: string) => Object.fromEntries(of(key)),
+    hvals: async (key: string) => [...of(key).values()],
     expire: async () => 1,
   } as never;
 }
@@ -34,4 +35,14 @@ it("forgets who hides again or has gone", async () => {
 
 it.each([{ place: "A", me: { ...at(1e9) } }, { place: "A", me: { ...at(1), lit: "<b>" } }, { me: null }])("refuses %j", (input) => {
   expect(visitInput.safeParse(input).success).toBe(false);
+});
+
+it("counts those to be seen in each cemetery, and nobody who left", async () => {
+  const redis = store();
+  await meet(redis, "f", user("an"), { place: "A", me: at(1) }, 0);
+  await meet(redis, "f", user("binh"), { place: "A", me: at(1) }, GONE_MS);
+  await meet(redis, "f", user("chi"), { place: "B", me: null }, GONE_MS);
+  await meet(redis, "g", user("dung"), { place: "B", me: at(1) }, GONE_MS);
+  expect(await countVisitors(redis, "f", ["A", "B"], GONE_MS)).toEqual({ A: 2 });
+  expect(await countVisitors(redis, "f", ["A", "B"], GONE_MS + 1)).toEqual({ A: 1 });
 });

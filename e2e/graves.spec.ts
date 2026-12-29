@@ -341,3 +341,18 @@ test("two members of the family meet in the 3D cemetery, only when they want to 
   await other.context().close();
   expect(errors).toEqual([]);
 });
+
+test("the map tells who visited lately and where incense burns", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`/dashboard/graves/${GRAVE}`);
+  await page.getByRole("button", { name: "Thắp hương" }).click();
+  await expect(page.getByText("Đã thắp một nén hương.")).toBeVisible();
+
+  await page.goto("/dashboard/cemetery-map");
+  const visit = page.getByRole("complementary").getByRole("button", { name: /thắp hương cho Nguyễn Cụ Kỵ/ }).first();
+  await visit.click();
+  const popup = page.locator(".leaflet-popup");
+  await expect(popup).toContainText("Nguyễn Cụ Kỵ");
+  await expect(popup).toContainText(/\d+ lượt viếng · gần nhất/);
+  expect(errors).toEqual([]);
+});

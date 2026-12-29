@@ -84,7 +84,7 @@ export default function CemeteryDetail({ cemetery, graves, loose, canEdit }: { c
       )}
 
       <CemeteryPlan key={`${cemetery.plan?.rows}-${cemetery.plan?.columns}`} cemetery={cemetery} graves={graves} loose={loose} canEdit={canEdit} />
-      <AreaDesigner key={`design-${cemetery.id}`} cemetery={cemetery} graves={graves} canEdit={canEdit} />
+      {canEdit && <AreaDesigner key={`design-${cemetery.id}`} cemetery={cemetery} graves={graves} />}
       <CemeteryPlace cemetery={cemetery} graves={graves} canEdit={canEdit} />
 
       <ConfirmModal open={asking} onClose={() => setAsking(false)} onConfirm={remove} title={t("delete")} description={t("confirmDelete")} confirmText={t("delete")} variant="danger" loading={pending} />

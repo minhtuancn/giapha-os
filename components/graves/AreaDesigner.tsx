@@ -62,8 +62,11 @@ function Choice<T extends string>({ label, options, value, onChange }: { label: 
   );
 }
 
-/** The whole area in 3D, and for editors its size, direction, altar, fence, floor and stone. Seen before it is saved. */
-export default function AreaDesigner({ cemetery, graves, canEdit }: { cemetery: CemeterySummary; graves: GraveSummary[]; canEdit: boolean }) {
+/**
+ * Size, direction, altar, fence, floor and stone of the area, for its editors,
+ * seen in 3D before it is saved. The scene is heavy: it is there only meanwhile.
+ */
+export default function AreaDesigner({ cemetery, graves }: { cemetery: CemeterySummary; graves: GraveSummary[] }) {
   const t = useTranslations("areaDesign");
   const tStyle = useTranslations("tombStyles");
   const tScene = useTranslations("graveCare");
@@ -135,7 +138,7 @@ export default function AreaDesigner({ cemetery, graves, canEdit }: { cemetery: 
     <section aria-labelledby="area-design" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="area-design" className="text-lg font-bold text-stone-900 dark:text-stone-100">{t("title")}</h2>
-        {canEdit && !draft && (
+        {!draft && (
           <button type="button" onClick={() => { setMessage(null); setDraft(cemetery.design); }} className="btn-primary min-h-11 gap-2">
             <PencilRuler weight="duotone" className="size-5" aria-hidden="true" />
             {t("open")}
@@ -145,10 +148,12 @@ export default function AreaDesigner({ cemetery, graves, canEdit }: { cemetery: 
       {message && (
         <p role={message === "saved" ? "status" : "alert"} className={`text-base ${message === "saved" ? "text-teal-800 dark:text-teal-300" : "text-rose-700 dark:text-rose-300"}`}>{t(message)}</p>
       )}
-      <div className={draft ? "grid items-start gap-6 lg:grid-cols-2" : ""}>
+      <p className="max-w-2xl text-base text-stone-700 dark:text-stone-200">{t("description")}</p>
+      {draft && (
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         {/* Stays in sight while the choices scroll by. */}
-        <div className={draft ? "sticky top-16 z-10 lg:top-28" : ""}>
-          <div className={`relative overflow-hidden rounded-3xl border border-stone-200 bg-stone-200 dark:border-stone-700 dark:bg-stone-900 ${draft ? "h-64 sm:h-80 lg:h-[30rem]" : "h-80 sm:h-[28rem]"} ${fullClass}`}>
+        <div className="sticky top-16 z-10 lg:top-28">
+          <div className={`relative overflow-hidden rounded-3xl border border-stone-200 bg-stone-200 dark:border-stone-700 dark:bg-stone-900 h-64 sm:h-80 lg:h-[30rem] ${fullClass}`}>
             <SceneFrame>
               <CemeteryScene
                 title={cemetery.name}
@@ -180,7 +185,6 @@ export default function AreaDesigner({ cemetery, graves, canEdit }: { cemetery: 
           </div>
         </div>
 
-        {draft && (
           <div className="space-y-6 rounded-3xl border border-stone-200 bg-white p-4 sm:p-6 dark:border-stone-700 dark:bg-stone-900">
             <Part title={t("size")} hint={t("sizeHint", { width: Math.ceil(least.width), depth: Math.ceil(least.depth) })}>
               <MetreInput label={t("width")} value={design.width} usual={least.width} min={LIMITS.width[0]} max={LIMITS.width[1]} step={0.5} onChange={(width) => set({ width })} />
@@ -266,8 +270,8 @@ export default function AreaDesigner({ cemetery, graves, canEdit }: { cemetery: 
               <button type="button" disabled={pending} onClick={() => setDraft(null)} className="btn min-h-11">{t("cancel")}</button>
             </div>
           </div>
-        )}
       </div>
+      )}
     </section>
   );
 }

@@ -151,19 +151,27 @@ test("a relative without an account joins through the invitation link", async ({
   const email = `invited-${stamp}@example.com`;
   await page.locator('form input[type="email"]').fill(email);
   await page.locator('form button[type="submit"]').click();
-  const link = await page.getByText(/\/join\/[0-9a-f]{64}/).first().innerText();
+  // Older invitations are on the page too, and a link only admits its own address.
+  const link = await page.locator("div", { has: page.getByText(email, { exact: true }) }).filter({ hasText: "/join/" }).last().getByText(/\/join\/[0-9a-f]{64}/).innerText();
   const path = link.match(/\/join\/[0-9a-f]{64}/)![0];
 
   const guest = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const guestPage = await guest.newPage();
   await guestPage.goto(`http://localhost:8765${path}`);
-  await guestPage.fill('input[name="email"]', email);
-  await guestPage.fill('input[name="password"]', "Test12345!");
-  await guestPage.locator('input[type="password"]').nth(1).fill("Test12345!");
-  await guestPage.locator('button[type="submit"]').click();
-  await guestPage.locator('input[autocomplete="name"], input[name="full_name"], input[name="fullName"]').first().fill("Người Được Mời");
-  await guestPage.locator('button[type="submit"]').click();
-  await guestPage.locator('button[type="submit"]').click();
+  // By role: while the page streams in, React keeps a hidden copy of the form.
+  const next = guestPage.getByRole("button", { name: "Tiếp tục" });
+  const fullName = guestPage.locator('input[autocomplete="name"], input[name="full_name"], input[name="fullName"]');
+  // On a slow machine the form may be filled before React listens to it.
+  await expect(async () => {
+    await guestPage.fill('input[name="email"]', email);
+    await guestPage.fill('input[name="password"]', "Test12345!");
+    await guestPage.locator('input[type="password"]').nth(1).fill("Test12345!");
+    await next.click();
+    await expect(fullName).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await fullName.fill("Người Được Mời");
+  await next.click();
+  await guestPage.getByRole("button", { name: "Hoàn tất" }).click();
   await guestPage.waitForURL(/\/dashboard/);
   await guestPage.goto("http://localhost:8765/dashboard/members");
   await expect(guestPage.getByText(/Nguyễn/).first()).toBeVisible();

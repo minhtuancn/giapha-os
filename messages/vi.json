@@ -974,6 +974,7 @@
     },
     "columnGap": "Khoảng cách ô",
     "depth": "Chiều sâu",
+    "description": "Chọn kích thước, hướng, bàn tòa, hàng rào, nền và kiểu mộ. Hình 3D đổi theo ngay, trước khi lưu.",
     "faces": "Hướng {direction}, sơn {mountain}.",
     "facing": "Hướng cổng",
     "facingUnknown": "Chưa ghi hướng (180° là hướng Nam).",

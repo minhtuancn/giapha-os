@@ -108,6 +108,33 @@ test("a cemetery gets a plan, the grave a plot on it, and the visitor walks ther
   await main.getByRole("button", { name: "Đặt mộ vào ô này" }).click();
   await expect(main.getByRole("button", { name: `Hàng 2, ô 3: ${ANCESTOR}` })).toBeVisible();
 
+  await main.getByRole("link", { name: "Ghé thăm 3D" }).click();
+  await expect(main.locator("canvas")).toBeVisible();
+  await expect(main.getByText("Các mộ đứng đúng theo sơ đồ nghĩa trang")).toBeVisible();
+  await main.getByRole("button", { name: "Đi bộ thăm mộ" }).click();
+  await expect(main.getByRole("button", { name: "Đi tới" })).toBeVisible();
+  await main.getByRole("button", { name: "Mộ tiếp theo" }).click();
+  await expect(main.getByRole("heading", { name: ANCESTOR })).toBeVisible();
+
+  await main.getByRole("link", { name: "Xem sơ đồ" }).click();
+  await deleteCemetery(page);
+  await expect(main.getByRole("link", { name })).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("the family designs its tomb area, and the choices stay", async ({ page }) => {
+  // Every choice redraws the scene, slowly where there is no graphics card.
+  test.slow();
+  const errors = watchErrors(page);
+  const main = page.getByRole("main");
+  await page.goto("/dashboard/cemeteries");
+  await main.getByRole("button", { name: "Thêm nghĩa trang" }).click();
+  await main.getByRole("textbox", { name: "Tên nghĩa trang", exact: true }).fill(`Lăng thử ${Date.now()}`);
+  await main.getByRole("button", { name: "Tạo nghĩa trang" }).click();
+  await main.getByLabel("Số hàng").fill("3");
+  await main.getByLabel("Số ô mỗi hàng").fill("4");
+  await main.getByRole("button", { name: "Lưu", exact: true }).click();
+
   await main.getByRole("button", { name: "Hàng 3, ô 1: Ô trống" }).click();
   await main.getByRole("button", { name: "Mộ xây sẵn, chưa có người" }).click();
   await expect(main.getByRole("button", { name: "Hàng 3, ô 1: Mộ xây sẵn, chưa có người" })).toBeVisible();
@@ -127,17 +154,7 @@ test("a cemetery gets a plan, the grave a plot on it, and the visitor walks ther
   await expect(main.getByRole("button", { name: "45 cm" })).toHaveAttribute("aria-pressed", "true");
   await main.getByRole("button", { name: "Hủy" }).click();
 
-  await main.getByRole("link", { name: "Ghé thăm 3D" }).click();
-  await expect(main.locator("canvas")).toBeVisible();
-  await expect(main.getByText("Các mộ đứng đúng theo sơ đồ nghĩa trang")).toBeVisible();
-  await main.getByRole("button", { name: "Đi bộ thăm mộ" }).click();
-  await expect(main.getByRole("button", { name: "Đi tới" })).toBeVisible();
-  await main.getByRole("button", { name: "Mộ tiếp theo" }).click();
-  await expect(main.getByRole("heading", { name: ANCESTOR })).toBeVisible();
-
-  await main.getByRole("link", { name: "Xem sơ đồ" }).click();
   await deleteCemetery(page);
-  await expect(main.getByRole("link", { name })).toBeHidden();
   expect(errors).toEqual([]);
 });
 

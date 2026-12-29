@@ -974,6 +974,7 @@
     },
     "columnGap": "墓位间距",
     "depth": "进深",
+    "description": "选择尺寸、朝向、祭台、围栏、地面和墓式。保存前三维画面会立即随之变化。",
     "faces": "朝 {direction}，{mountain} 山。",
     "facing": "大门朝向",
     "facingUnknown": "尚未记录朝向（180° 为正南）。",

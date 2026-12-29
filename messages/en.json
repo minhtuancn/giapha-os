@@ -974,6 +974,7 @@
     },
     "columnGap": "Between plots",
     "depth": "Depth",
+    "description": "Choose the size, direction, altar, fence, floor and tomb design. The 3D view follows at once, before you save.",
     "faces": "Facing {direction}, mountain {mountain}.",
     "facing": "Gate faces",
     "facingUnknown": "Direction not recorded (180° is south).",

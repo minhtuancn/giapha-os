@@ -47,18 +47,41 @@ export class ModelError extends Error {
   }
 }
 
-/** One answer of the model: words, or tools it wants to use. */
-export async function complete(provider: Provider, messages: ChatTurn[], tools: unknown[]): Promise<{ turn: ChatTurn; tokens: number }> {
-  // Only the super admin sets the address of the local model, which is on the private network.
-  const send = provider.source === "local" ? fetch : publicFetch;
-  const response = await send(`${provider.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
-    method: "POST",
+/**
+ * A family types the address of its own service, so that one must be public.
+ * The other two are set by the super admin, who may name a machine or a proxy
+ * on the private network.
+ */
+function send({ source, baseUrl, apiKey }: Omit<Provider, "model">, path: string, init: RequestInit): Promise<Response> {
+  const ask = source === "own" ? publicFetch : fetch;
+  return ask(`${baseUrl.replace(/\/+$/, "")}/${path}`, {
+    ...init,
+    redirect: "error",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${provider.apiKey}`,
-      ...(provider.baseUrl.includes("anthropic") && { "anthropic-version": "2023-06-01" }),
+      Authorization: `Bearer ${apiKey}`,
+      ...(baseUrl.includes("anthropic") && { "anthropic-version": "2023-06-01" }),
     },
-    body: JSON.stringify({ model: provider.model, messages, max_tokens: MAX_TOKENS, temperature: 0.2, ...(tools.length > 0 && { tools }) }),
+  });
+}
+
+/** The names of the models a service offers; empty when it does not tell. */
+export async function listModels(provider: Omit<Provider, "model">): Promise<string[]> {
+  try {
+    const response = await send(provider, "models", { signal: AbortSignal.timeout(8000) });
+    const { data } = (await response.json()) as { data?: Array<{ id?: unknown }> };
+    return (data ?? []).flatMap(({ id }) => (typeof id === "string" ? [id.slice(0, 200)] : [])).slice(0, 500);
+  } catch {
+    return [];
+  }
+}
+
+/** One answer of the model: words, or tools it wants to use. */
+export async function complete(provider: Provider, messages: ChatTurn[], tools: unknown[]): Promise<{ turn: ChatTurn; tokens: number }> {
+  const response = await send(provider, "chat/completions", {
+    method: "POST",
+    // Some proxies answer in pieces unless told not to.
+    body: JSON.stringify({ model: provider.model, messages, max_tokens: MAX_TOKENS, temperature: 0.2, stream: false, ...(tools.length > 0 && { tools }) }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new ModelError(response.status);

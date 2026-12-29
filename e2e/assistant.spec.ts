@@ -137,7 +137,7 @@ test("the super admin sets the model and its key in the app", async ({ browser, 
   const other = createServer((request, response) => {
     request.resume();
     response.statusCode = request.headers.authorization === "Bearer right-key-9876" ? 200 : 401;
-    response.end(JSON.stringify({ choices: [{ message: { role: "assistant", content: "được" } }] }));
+    response.end(JSON.stringify(request.url === "/v1/models" ? { data: [{ id: "cx/small" }, { id: "cx/big" }] } : { choices: [{ message: { role: "assistant", content: "được" } }] }));
   });
   await new Promise<void>((done) => other.listen(8798, "127.0.0.1", done));
   const page = await pageOf(browser, "super@test.com");
@@ -156,6 +156,9 @@ test("the super admin sets the model and its key in the app", async ({ browser, 
     await expect(card.getByRole("status")).toContainText("Đã lưu");
     await card.getByRole("button", { name: "Thử kết nối" }).click();
     await expect(card.getByRole("status")).toContainText("Kết nối tốt");
+
+    await card.getByLabel("Mô hình có ở địa chỉ này (2)").selectOption("cx/big");
+    await expect(card.getByLabel("Tên mô hình")).toHaveValue("cx/big");
 
     await page.reload();
     expect(await page.content()).not.toContain("right-key");

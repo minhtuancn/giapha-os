@@ -99,6 +99,7 @@ const PAGES = [
   `/dashboard/events/${CUSTOM_EVENT}`,
   "/dashboard/map",
   "/dashboard/cemetery-map",
+  "/dashboard/cemetery-map/country",
   "/dashboard/couples",
   "/dashboard/tree",
   "/dashboard/kinship",

@@ -356,3 +356,16 @@ test("the map tells who visited lately and where incense burns", async ({ page }
   await expect(popup).toContainText(/\d+ lượt viếng · gần nhất/);
   expect(errors).toEqual([]);
 });
+
+test("the map of the country tells only numbers", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/dashboard/cemetery-map");
+  await page.getByRole("link", { name: "Cả nước" }).click();
+  await expect(page.getByRole("heading", { name: "Lượt viếng cả nước" })).toBeVisible();
+  const content = page.locator("main").last();
+  const list = content.getByRole("complementary");
+  await expect(list).toContainText(/\d+ lượt viếng|Chưa có lượt viếng nào/);
+  await expect(content).not.toContainText("Nguyễn");
+  await expect(content).not.toContainText("Nghĩa trang");
+  expect(errors).toEqual([]);
+});

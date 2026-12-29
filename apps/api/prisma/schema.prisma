@@ -545,6 +545,12 @@ model NotificationSettings {
   grave_maintenance_custom_lunar_days Int[] @default([1, 15]) @map("grave_maintenance_custom_lunar_days")
   updated_at                   DateTime @default(now()) @db.Timestamptz
   family_id                    String?  @unique @db.Uuid
+  // The family's own groups, see lib/notifications/channels.ts. Secrets are encrypted.
+  telegram_enabled             Boolean  @default(false)
+  telegram_bot_token           String?
+  telegram_chat_id             String?
+  zalo_enabled                 Boolean  @default(false)
+  zalo_webhook_url             String?
 
   family Family? @relation(fields: [family_id], references: [id], onDelete: Cascade)
 
@@ -652,11 +658,14 @@ model ActivityFeed {
   meta              Json?    @db.JsonB
   is_public         Boolean  @default(false)
   created_at        DateTime @default(now()) @db.Timestamptz
+  family_id         String?  @db.Uuid
 
   // Relations
   subject_person Person? @relation(fields: [subject_person_id], references: [id], onDelete: Cascade)
+  family         Family? @relation(fields: [family_id], references: [id], onDelete: Cascade)
 
   @@index([created_at(sort: Desc)])
+  @@index([family_id, created_at(sort: Desc)])
   @@map("activity_feed")
 }
 
@@ -1140,6 +1149,7 @@ model Family {
   payment_orders PaymentOrder[]
   notification_settings NotificationSettings?
   notification_log      NotificationLog[]
+  activity_feed         ActivityFeed[]
 
   @@index([slug])
   @@index([status])

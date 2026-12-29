@@ -6,6 +6,7 @@ import { getPublicShare, savePublicProfile } from "@/lib/family/public-share";
 import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { getIsAdmin, getUser } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
+import { type ChannelInput, type ChannelName, type ChannelProblem, type ChannelsView, saveChannel, testChannel, viewChannels } from "@/lib/notifications/channels";
 import { sendAppEmail } from "@/lib/notifications/email";
 
 function generateApiKey(): string {
@@ -191,6 +192,25 @@ export async function sendTestNotificationEmail(): Promise<string[]> {
   });
   if (!result.ok) throw new Error(result.error);
   return recipients;
+}
+
+// ── The family's own Telegram and Zalo groups ──────────────────────────────
+
+export async function getFamilyChannels(): Promise<ChannelsView> {
+  return viewChannels(await requireFamilyAdmin());
+}
+
+export async function saveFamilyChannel(channel: ChannelName, input: ChannelInput): Promise<{ problem: ChannelProblem } | { view: ChannelsView }> {
+  const familyId = await requireFamilyAdmin();
+  const problem = await saveChannel(familyId, channel, input);
+  if (problem) return { problem };
+  revalidatePath("/dashboard/settings");
+  return { view: await viewChannels(familyId) };
+}
+
+/** Sends a test message to the saved group. */
+export async function testFamilyChannel(channel: ChannelName): Promise<{ ok: boolean; error?: string }> {
+  return testChannel(await requireFamilyAdmin(), channel);
 }
 
 // ── Public Dashboard ────────────────────────────────────────────────────────

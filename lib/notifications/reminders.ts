@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { computeEventsAsync, type FamilyEvent } from "@/utils/eventHelpers";
 import { telegramRequest } from "@/utils/bot/telegram";
 import { escapeHtml } from "@/utils/email/resend";
+import { sendToFamily } from "./channels";
 import { sendAppEmail } from "./email";
 import { sendPushToUsers } from "./push";
 
@@ -25,7 +26,7 @@ export interface ReminderStats {
 }
 
 interface Delivery {
-  platform: "email" | "telegram" | "push";
+  platform: "email" | "telegram" | "zalo" | "push";
   ok: boolean;
   error?: string;
   botId?: string;
@@ -122,6 +123,16 @@ async function deliver(
     }).catch((error) => ({ ok: false, description: String(error) }));
     deliveries.push({ platform: "telegram", ok: result.ok, error: result.description, botId: bot.id });
   }
+
+  // The family's own groups, unless a bot of a branch has written there already.
+  const written = new Set((bots ?? []).filter((bot) => bot.bot_token).map((bot) => String(bot.chat_id)));
+  deliveries.push(
+    ...(await sendToFamily(
+      family.id,
+      [family.name, ...events.map((event) => `${TYPE_LABELS[event.type]}: ${event.personName} (${event.eventDateLabel}, ${whenLabel(event.daysUntil)})`)],
+      written,
+    )),
+  );
 
   const { data: members } = await db.from("family_members").select("user_id").eq("family_id", family.id).execute();
   const push = await sendPushToUsers(

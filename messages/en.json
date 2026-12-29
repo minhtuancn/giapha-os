@@ -743,44 +743,6 @@
       "title": "System settings",
       "unlimitedPlaceholder": "Leave blank for unlimited"
     },
-    "telegram": {
-      "botTitle": "Telegram bot",
-      "botToken": "Bot token",
-      "chatId": "Chat ID",
-      "connectionError": "Could not connect to Telegram.",
-      "description": "Configure notification channels for platform events.",
-      "disabled": "Disabled",
-      "enabled": "Enabled",
-      "phone": "Phone number",
-      "saveConfiguration": "Save configuration",
-      "saveError": "Could not save Telegram settings.",
-      "sendTest": "Send test",
-      "sending": "Sending...",
-      "setupHelpMiddle": "then use the Telegram",
-      "setupHelpPrefix": "Create a bot with",
-      "setupHelpSuffix": "endpoint to obtain your chat ID:",
-      "title": "Telegram and Zalo notifications",
-      "triggers": {
-        "birthday": {
-          "description": "Notify on members' birthdays",
-          "label": "Birthday reminder"
-        },
-        "familyEvent": {
-          "description": "Notify about upcoming family events and anniversaries",
-          "label": "Family event"
-        },
-        "memberAdded": {
-          "description": "Notify when a new member joins the family",
-          "label": "New member added"
-        }
-      },
-      "triggersTitle": "Notification triggers",
-      "webhookUrl": "Webhook URL",
-      "zaloConnectionError": "Could not connect to Zalo.",
-      "zaloHelpPrefix": "You can connect this webhook through",
-      "zaloHelpSuffix": "to automate Zalo notifications.",
-      "zaloTitle": "Zalo notifications"
-    },
     "users": {
       "actions": "Actions",
       "active": "Active",
@@ -3359,6 +3321,34 @@
   },
   "notifications": {
     "add": "Add",
+    "channels": {
+      "bad_address": "The address must start with https://.",
+      "bad_chat": "The group ID must be a number, or a group name starting with @.",
+      "bad_token": "The bot token is not right. It looks like 123456789:AAF...",
+      "chatId": "Group ID (Chat ID)",
+      "description": "New events and reminders of this family alone are sent to the group. Other families do not see them.",
+      "done": "Saved.",
+      "enabled": "Send to this group",
+      "failed": "Could not be saved. Please try again.",
+      "incomplete": "Fill in everything before switching this on.",
+      "keep": "Leave empty to keep it",
+      "notSent": "Could not be sent: {reason}",
+      "notSet": "Fill this in and save before sending a test.",
+      "remove": "Remove",
+      "removeConfirm": "Remove this connection? The group will no longer be notified.",
+      "removed": "Removed.",
+      "save": "Save",
+      "saved": "Saved, ends in {end}.",
+      "sent": "Sent. Have a look in the group.",
+      "telegram": "Telegram",
+      "telegramHelp": "Create a bot with @BotFather, add it to the group, then enter the bot's token and the group's ID. The ID of a group starts with a minus sign.",
+      "telegramSecret": "Bot token",
+      "test": "Send a test",
+      "title": "The family's Telegram and Zalo groups",
+      "zalo": "Zalo",
+      "zaloHelp": "Paste the webhook address from n8n, Make or another service that passes messages on to the Zalo group.",
+      "zaloSecret": "Webhook address"
+    },
     "days": "{count} days",
     "daysAgo": "{count} days ago",
     "deleteRecipient": "Remove email",

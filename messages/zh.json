@@ -743,44 +743,6 @@
       "title": "系统设置",
       "unlimitedPlaceholder": "无限制"
     },
-    "telegram": {
-      "botTitle": "Telegram 机器人",
-      "botToken": "机器人令牌",
-      "chatId": "聊天 ID",
-      "connectionError": "无法连接 Telegram。",
-      "description": "配置 Telegram 和 Zalo 通知。",
-      "disabled": "已禁用",
-      "enabled": "已启用",
-      "phone": "电话号码",
-      "saveConfiguration": "保存配置",
-      "saveError": "无法保存设置。",
-      "sendTest": "发送测试消息",
-      "sending": "发送中…",
-      "setupHelpMiddle": "并输入 /newbot。",
-      "setupHelpPrefix": "打开",
-      "setupHelpSuffix": "将机器人令牌粘贴到上方。",
-      "title": "消息通知",
-      "triggers": {
-        "birthday": {
-          "description": "在成员生日时发送祝贺通知",
-          "label": "生日提醒"
-        },
-        "familyEvent": {
-          "description": "提醒即将到来的祭祖、生日和家族活动",
-          "label": "家族事件"
-        },
-        "memberAdded": {
-          "description": "当有新成员加入家谱时发送通知",
-          "label": "新成员加入"
-        }
-      },
-      "triggersTitle": "提醒触发条件",
-      "webhookUrl": "Webhook URL",
-      "zaloConnectionError": "无法连接 Zalo。",
-      "zaloHelpPrefix": "使用",
-      "zaloHelpSuffix": "配置 Zalo 自动化流程。",
-      "zaloTitle": "Zalo 通知"
-    },
     "users": {
       "actions": "操作",
       "active": "已启用",
@@ -3359,6 +3321,34 @@
   },
   "notifications": {
     "add": "添加",
+    "channels": {
+      "bad_address": "地址必须以 https:// 开头。",
+      "bad_chat": "群 ID 必须是数字，或以 @ 开头的群名。",
+      "bad_token": "机器人令牌不正确，格式如 123456789:AAF...",
+      "chatId": "群 ID（Chat ID）",
+      "description": "仅将本家族的新活动和提醒发送到群里，其他家族看不到。",
+      "done": "已保存。",
+      "enabled": "发送到此群",
+      "failed": "保存失败，请重试。",
+      "incomplete": "启用前请填写完整。",
+      "keep": "留空则保持不变",
+      "notSent": "无法发送：{reason}",
+      "notSet": "请先填写并保存，再发送测试。",
+      "remove": "删除",
+      "removeConfirm": "删除此连接？该群将不再收到通知。",
+      "removed": "已删除。",
+      "save": "保存",
+      "saved": "已保存，结尾为 {end}。",
+      "sent": "已发送，请到群里查看。",
+      "telegram": "Telegram",
+      "telegramHelp": "用 @BotFather 创建机器人，把它加入群，然后填写机器人令牌和群 ID。群 ID 以减号开头。",
+      "telegramSecret": "机器人令牌",
+      "test": "发送测试",
+      "title": "家族的 Telegram 和 Zalo 群",
+      "zalo": "Zalo",
+      "zaloHelp": "粘贴来自 n8n、Make 或其他可将消息转发到 Zalo 群的服务的 webhook 地址。",
+      "zaloSecret": "Webhook 地址"
+    },
     "days": "{count} 天",
     "daysAgo": "{count} 天前",
     "deleteRecipient": "删除邮箱",

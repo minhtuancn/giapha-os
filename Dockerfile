@@ -109,6 +109,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.9.0_schema_ali
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.10.0_family_notifications.sql /app/migrations/02_v2.10.0.sql
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.11.0_payment_orders.sql /app/migrations/03_v2.11.0.sql
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.17.0_family_history.sql /app/migrations/04_v2.17.0.sql
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.20.0_family_channels.sql /app/migrations/05_v2.20.0.sql
 
 COPY <<"STARTUP" /app/startup.sh
 #!/bin/sh

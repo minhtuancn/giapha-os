@@ -1,8 +1,8 @@
+import FamilyChannels from "@/components/FamilyChannels";
 import NotificationSettings from "@/components/NotificationSettings";
 import OcrSettings from "@/components/OcrSettings";
 import PublicDashboardSettings from "@/components/PublicDashboardSettings";
 import ResendEmailSettings from "@/components/ResendEmailSettings";
-import TelegramSettings from "@/components/TelegramSettings";
 import UserSessionSettings from "@/components/UserSessionSettings";
 import PasskeySettings from "@/components/PasskeySettings";
 import { getDb } from "@/lib/db";
@@ -14,8 +14,7 @@ import {GitBranch, Link as LinkIcon, Gear, Plugs} from "@phosphor-icons/react/ss
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { getNotificationSettings } from "./actions";
-import { getTelegramZaloSettings } from "./telegram/actions";
+import { getFamilyChannels, getNotificationSettings } from "./actions";
 import ThemeTemplateSettings from "./ThemeTemplateSettings";
 import ApiKeySettings from "./ApiKeySettings";
 import PublicShareSettings from "./PublicShareSettings";
@@ -68,11 +67,7 @@ export default async function SettingsPage() {
     thanh_minh_enabled: false,
   }));
 
-  const telegramZaloSettings = await getTelegramZaloSettings().catch(() => ({
-    telegram: { enabled: false, botToken: "", chatId: "", phone: "" },
-    zalo: { enabled: false, webhookUrl: "" },
-    triggers: { onMemberAdded: true, onFamilyEvent: true, onBirthday: true },
-  }));
+  const channels = isFamilyAdmin ? await getFamilyChannels() : null;
 
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -104,6 +99,8 @@ export default async function SettingsPage() {
         initialThanhMinhEnabled={notificationSettings.thanh_minh_enabled ?? false}
       />
 
+      {channels && <FamilyChannels initial={channels} />}
+
       </>)}
 
       {isPlatformAdmin && (<>
@@ -118,12 +115,6 @@ export default async function SettingsPage() {
       />
 
       <SocialLoginSettings />
-
-      <TelegramSettings
-        initialTelegram={telegramZaloSettings.telegram}
-        initialZalo={telegramZaloSettings.zalo}
-        initialTriggers={telegramZaloSettings.triggers}
-      />
 
       <ResendEmailSettings
         initialApiKey={settingsMap.resend_api_key ?? null}

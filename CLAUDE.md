@@ -291,7 +291,7 @@ SaaS subscription model with Free/Pro tiers:
 - **MCP** (`app/api/mcp/`): the reading tools of `lib/assistant/tools.ts` for outside AI apps. Keys: `utils/api/keyManager.ts` (`takeApiKey`), made at `/dashboard/settings/connections`
 - **Shared models** (`lib/assistant/platform.ts`): address, model and encrypted key set at `/admin/ai-settings`, before `LOCAL_AI_*`
 - **AI Chat:** Supports OpenAI, Anthropic, OpenRouter, LiteLLM — BYOK (Bring Your Own Key)
-- **Multi-channel notifications:** Email (Resend), Telegram bot, Firebase push
+- **Multi-channel notifications:** Email (Resend), Firebase push, branch bots, and the Telegram group and Zalo webhook of each family (`lib/notifications/channels.ts`, set by its admin at `/dashboard/settings`, stored encrypted)
 - **Cron reminders:** Daily at 7 AM UTC via cron container (`/api/cron/reminders`)
 
 ### Public Screenshots

@@ -17,6 +17,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Thêm
 - **Cùng viếng mộ**: người trong một dòng họ ở cùng khu mộ 3D thấy nhau thành nhân vật có tên, thấy ai vừa thắp hương. Mặc định không hiện mình, mỗi người tự bật ở từng thiết bị; vị trí chỉ là chỗ đứng trong cảnh 3D, giữ vài giây và không lưu lại. Có danh sách các lượt viếng gần đây.
+- **Thông báo riêng từng dòng họ**: quản trị dòng họ tự nối nhóm Telegram và Zalo của họ mình trong Cài đặt; sự kiện mới và lời nhắc chỉ gửi vào nhóm đó. Trước đây một cài đặt chung nhận sự kiện của mọi dòng họ; khi máy chủ có đúng một dòng họ, cài đặt cũ được chuyển sang. Khóa được lưu mã hóa.
+- Sự kiện mới hiện trong "Hoạt động" của dòng họ.
 - **Lượt viếng cả nước**: số lượt viếng theo tỉnh của mọi dòng họ, không hiện tên hay vị trí của ai.
 - Mục "Dịch vụ bên ngoài" trong Cài đặt AI nhận cả địa chỉ trong mạng nội bộ (ví dụ một máy chủ trung chuyển); bấm **Thử kết nối** thì hiện danh sách mô hình để chọn, và báo rõ khi không tới được, trả lời quá lâu hay sai định dạng.
 - **Lượt viếng trên Bản đồ**: ai vừa thắp hương cho mộ nào, bấm vào để đến nơi; mộ đang có hương có ngọn lửa; nghĩa trang cho biết số lượt viếng và số người trong họ đang ở đó.

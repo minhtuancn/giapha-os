@@ -743,44 +743,6 @@
       "title": "Cài đặt hệ thống",
       "unlimitedPlaceholder": "Để trống = không giới hạn"
     },
-    "telegram": {
-      "botTitle": "Bot Telegram",
-      "botToken": "Bot token",
-      "chatId": "Chat ID",
-      "connectionError": "Không thể kết nối Telegram.",
-      "description": "Cấu hình bot Telegram để nhận nhắc nhở.",
-      "disabled": "Đã tắt",
-      "enabled": "Đã bật",
-      "phone": "Số điện thoại",
-      "saveConfiguration": "Lưu cấu hình",
-      "saveError": "Không thể lưu cài đặt Telegram.",
-      "sendTest": "Gửi thử",
-      "sending": "Đang gửi...",
-      "setupHelpMiddle": "sau đó gửi tin nhắn cho bot để lấy",
-      "setupHelpPrefix": "Tạo bot qua",
-      "setupHelpSuffix": "Chat ID.",
-      "title": "Cài đặt Telegram",
-      "triggers": {
-        "birthday": {
-          "description": "Gửi thông báo chúc mừng sinh nhật thành viên",
-          "label": "Sinh nhật"
-        },
-        "familyEvent": {
-          "description": "Nhắc nhở về giỗ họ, sinh nhật và các sự kiện gia đình sắp tới",
-          "label": "Sự kiện gia tộc"
-        },
-        "memberAdded": {
-          "description": "Gửi thông báo khi có thành viên mới được thêm vào gia phả",
-          "label": "Thành viên mới"
-        }
-      },
-      "triggersTitle": "Các sự kiện kích hoạt",
-      "webhookUrl": "URL webhook",
-      "zaloConnectionError": "Không thể kết nối Zalo.",
-      "zaloHelpPrefix": "Kết nối tài khoản Zalo OA tại",
-      "zaloHelpSuffix": "để nhận thông báo.",
-      "zaloTitle": "Cài đặt Zalo"
-    },
     "users": {
       "actions": "Thao tác",
       "active": "Đang hoạt động",
@@ -3359,6 +3321,34 @@
   },
   "notifications": {
     "add": "Thêm",
+    "channels": {
+      "bad_address": "Địa chỉ phải bắt đầu bằng https://.",
+      "bad_chat": "Mã nhóm phải là một dãy số, hoặc tên nhóm bắt đầu bằng @.",
+      "bad_token": "Khóa của bot chưa đúng. Khóa có dạng 123456789:AAF...",
+      "chatId": "Mã nhóm (Chat ID)",
+      "description": "Sự kiện mới và lời nhắc của riêng dòng họ này được gửi vào nhóm. Dòng họ khác không thấy.",
+      "done": "Đã lưu.",
+      "enabled": "Gửi vào nhóm này",
+      "failed": "Chưa lưu được. Hãy thử lại.",
+      "incomplete": "Hãy điền đủ thông tin trước khi bật.",
+      "keep": "Để trống nếu không đổi",
+      "notSent": "Không gửi được: {reason}",
+      "notSet": "Hãy điền và lưu trước khi gửi thử.",
+      "remove": "Xóa",
+      "removeConfirm": "Xóa kết nối này? Nhóm sẽ không nhận thông báo nữa.",
+      "removed": "Đã xóa.",
+      "save": "Lưu",
+      "saved": "Đã lưu, kết thúc bằng {end}.",
+      "sent": "Đã gửi, hãy xem trong nhóm.",
+      "telegram": "Telegram",
+      "telegramHelp": "Tạo bot bằng @BotFather, thêm bot vào nhóm, rồi nhập khóa của bot và mã nhóm. Mã nhóm bắt đầu bằng dấu trừ.",
+      "telegramSecret": "Khóa của bot",
+      "test": "Gửi thử",
+      "title": "Nhóm Telegram và Zalo của dòng họ",
+      "zalo": "Zalo",
+      "zaloHelp": "Dán địa chỉ webhook từ n8n, Make hoặc dịch vụ khác chuyển tin vào nhóm Zalo.",
+      "zaloSecret": "Địa chỉ webhook"
+    },
     "days": "{count} ngày",
     "daysAgo": "{count} ngày trước",
     "deleteRecipient": "Xoá email",

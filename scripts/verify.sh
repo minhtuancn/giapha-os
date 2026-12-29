@@ -85,6 +85,7 @@ fresh_database() {
     sql_file docs/migrations/v2.10.0_family_notifications.sql
     sql_file docs/migrations/v2.11.0_payment_orders.sql
     sql_file docs/migrations/v2.17.0_family_history.sql
+    sql_file docs/migrations/v2.20.0_family_channels.sql
   done
   prisma db push --skip-generate
   sql_file scripts/seed_sample_data.sql

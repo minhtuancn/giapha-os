@@ -14,7 +14,8 @@ export type ActivityType =
 export async function logActivity(
   activity_type: ActivityType,
   message: string,
-  options?: {
+  options: {
+    family_id: string | null;
     subject_person_id?: string;
     related_id?: string;
     related_type?: string;
@@ -29,12 +30,13 @@ export async function logActivity(
     await db.from("activity_feed").insert({
       activity_type,
       actor_user_id: user?.id ?? null,
-      subject_person_id: options?.subject_person_id ?? null,
-      related_id: options?.related_id ?? null,
-      related_type: options?.related_type ?? null,
+      subject_person_id: options.subject_person_id ?? null,
+      related_id: options.related_id ?? null,
+      related_type: options.related_type ?? null,
       message,
-      meta: options?.meta ?? null,
-      is_public: options?.is_public ?? false,
+      family_id: options.family_id,
+      meta: options.meta ?? null,
+      is_public: options.is_public ?? false,
     }).execute();
   } catch {
     // Activity logging is non-critical — never throw

@@ -30,13 +30,13 @@ const DIRECT_TABLES: Record<string, string> = {
 
 /** Tables owned through a parent: any listed relation in the family grants access. */
 const RELATED_TABLES: Record<string, string[]> = {
-  // `family` is missing on events and invitations older than their family_id column.
+  // `family` is missing on rows older than their family_id column.
   custom_events: ["family", "person", "branch"],
   person_details_private: ["person"],
   branch_bots: ["branch"],
   person_photos: ["person"],
   person_verifications: ["person"],
-  activity_feed: ["subject_person"],
+  activity_feed: ["family", "subject_person"],
   assistant_messages: ["conversation"],
   grave_photos: ["grave"],
   grave_events: ["grave"],

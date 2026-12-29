@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import Elsewhere from "@/components/relatives/Elsewhere";
+import type { KinPerson } from "@/lib/family/kin";
 import { plainText, type Candidate, type LinkPerson, type Role } from "@/lib/kinship/links";
 
 export const FIELD =
@@ -27,6 +29,7 @@ export default function RelativePicker({
   busy,
   onChoose,
   onCancel,
+  onElsewhere,
 }: {
   role: Role;
   options: Candidate[];
@@ -35,6 +38,8 @@ export default function RelativePicker({
   busy: boolean;
   onChoose: (ids: string[], coParentId?: string) => void;
   onCancel: () => void;
+  /** Someone from another family of the user, now also in this one. */
+  onElsewhere: (person: KinPerson, coParentId?: string) => void;
 }) {
   const t = useTranslations("linkRelatives");
   const [term, setTerm] = useState("");
@@ -104,6 +109,8 @@ export default function RelativePicker({
         })}
       </ul>
       {found.length > VISIBLE && <p className="pt-2 text-sm text-stone-600 dark:text-stone-300">{t("typeToFind", { count: found.length - VISIBLE })}</p>}
+
+      <Elsewhere query={term} excludeIds={[]} onFound={(person) => onElsewhere(person, coParentId || undefined)} />
 
       {many && spouses.length > 0 && (
         <label className="mt-3 block text-base font-semibold text-stone-700 dark:text-stone-200">

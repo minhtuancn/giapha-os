@@ -1,5 +1,6 @@
 "use client";
 
+import Elsewhere from "@/components/relatives/Elsewhere";
 import { apiClient } from "@/utils/api/client";
 import { CircleNotch, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
@@ -12,7 +13,7 @@ export interface FoundPerson {
   generation: number | null;
 }
 
-/** Finds a member of the current family by name; the search runs on the server. */
+/** Finds a member of the current family by name, or of another one the user looks after; the search runs on the server. */
 export default function PersonSearchField({
   label,
   value,
@@ -127,6 +128,15 @@ export default function PersonSearchField({
           <p role="status" className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">{t("noResults")}</p>
         )
       )}
+      <Elsewhere
+        query={query}
+        excludeIds={excludeIds}
+        onFound={(person) => {
+          onChange(person);
+          setTerm("");
+          setFound(null);
+        }}
+      />
     </div>
   );
 }

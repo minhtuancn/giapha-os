@@ -25,6 +25,7 @@ const API_READS = [
   `/persons/${FATHER}/details`,
   `/persons/${FATHER}/photos`,
   `/persons/${FATHER}/relationships`,
+  "/persons/elsewhere?q=Father",
   "/persons/check-duplicate?name=Father&full_name=Father",
   "/branches",
   "/cemeteries",

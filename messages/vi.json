@@ -1564,7 +1564,8 @@
       "title": "Liên kết gia phả",
       "typeBloodRelative": "Huyết thống",
       "typeMarriage": "Hôn nhân",
-      "typeParentChild": "Cha - Con"
+      "typeParentChild": "Cha - Con",
+      "typeSamePerson": "Cùng một người"
     },
     "familyTree": {
       "duplicateSearchError": "Không thể tìm bản ghi trùng lặp: {reason}",
@@ -1727,11 +1728,12 @@
         "stepParent": "Cha dượng / Mẹ kế"
       },
       "ifApplicable": "Nếu có",
+      "knownChild": "Con đã có hồ sơ (họ này hoặc họ khác bạn quản lý)",
       "marriageEndYear": "Năm kết thúc",
       "marriageOrder": "Thứ {order}",
+      "marriageOrderHelp": "Chọn thứ tự khác nếu đã có vợ/chồng trước đó (ví dụ: Vợ thứ 2)",
       "marriageOrderLabel": "Thứ tự vợ/chồng",
       "marriageOrderOption": "Thứ {order}",
-      "marriageOrderHelp": "Chọn thứ tự khác nếu đã có vợ/chồng trước đó (ví dụ: Vợ thứ 2)",
       "marriageStartYear": "Năm kết hôn",
       "marriageStartYearExample": "Ví dụ: 1990",
       "note": "Ghi chú mối quan hệ (tùy chọn)",
@@ -1967,6 +1969,26 @@
     "home": "Trang chủ",
     "notSet": "Chưa cập nhật",
     "retry": "Thử lại"
+  },
+  "elsewhere": {
+    "add": "Thêm và nối",
+    "adding": "Đang thêm…",
+    "alsoIn": "Cũng có trong gia phả {family}",
+    "askSame": "Dòng họ này đã có người tên {name}. Có phải là cùng một người với {name} bên {family} không?",
+    "cancel": "Thôi",
+    "different": "Không phải, thêm hồ sơ mới",
+    "explain": "{name} sẽ có hồ sơ trong dòng họ này, nối với hồ sơ bên {family}. Sau này sửa tên, ngày tháng, ảnh hay nghề nghiệp ở một bên thì bên kia đổi theo. Cha mẹ, vợ chồng, con cái của hai bên vẫn riêng.",
+    "here": "đã có trong họ này",
+    "noYear": "chưa rõ năm",
+    "problems": {
+      "failed": "Chưa thêm được, hãy thử lại.",
+      "full": "Dòng họ đã đủ số thành viên của gói đang dùng.",
+      "taken": "Người này đã nối với một người khác bên dòng họ đó."
+    },
+    "same": "Đúng, là {name} ({years})",
+    "searchHint": "Ví dụ con gái, con rể, cháu ngoại. Tìm theo tên để khỏi nhập lại.",
+    "searchLabel": "Người này đã có ở dòng họ khác bạn quản lý?",
+    "title": "Ở dòng họ khác bạn quản lý"
   },
   "errors": {
     "dashboardNotFound": {

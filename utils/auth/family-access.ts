@@ -39,9 +39,14 @@ export async function getActiveFamilyId(): Promise<string | undefined> {
     ?? memberships[0]?.family_id;
 }
 
+/** Every family the user belongs to. */
+export async function getFamilyIds(): Promise<string[]> {
+  return (await getMemberships()).map((m) => m.family_id);
+}
+
 /** Database confined to every family the user belongs to. For records opened by id. */
 export async function getScopedDb() {
-  return getDb((await getMemberships()).map((m) => m.family_id));
+  return getDb(await getFamilyIds());
 }
 
 /** Database confined to the active family. For pages that list family data. */

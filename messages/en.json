@@ -1564,7 +1564,8 @@
       "title": "Family Connections",
       "typeBloodRelative": "Blood relative",
       "typeMarriage": "Marriage",
-      "typeParentChild": "Parent - Child"
+      "typeParentChild": "Parent - Child",
+      "typeSamePerson": "Same person"
     },
     "familyTree": {
       "duplicateSearchError": "Could not find duplicates: {reason}",
@@ -1727,11 +1728,12 @@
         "stepParent": "Step-parents"
       },
       "ifApplicable": "If applicable",
+      "knownChild": "Child with a record (here or in another family you look after)",
       "marriageEndYear": "End year",
       "marriageOrder": "Marriage {order}",
+      "marriageOrderHelp": "Pick a different order if a spouse already exists (e.g., 2nd spouse)",
       "marriageOrderLabel": "Spouse order",
       "marriageOrderOption": "Marriage {order}",
-      "marriageOrderHelp": "Pick a different order if a spouse already exists (e.g., 2nd spouse)",
       "marriageStartYear": "Marriage year",
       "marriageStartYearExample": "For example: 1990",
       "note": "Relationship note (optional)",
@@ -1967,6 +1969,26 @@
     "home": "Home",
     "notSet": "Not set",
     "retry": "Try again"
+  },
+  "elsewhere": {
+    "add": "Add and link",
+    "adding": "Adding…",
+    "alsoIn": "Also in the genealogy {family}",
+    "askSame": "This family already has {name}. Is it the same person as {name} of {family}?",
+    "cancel": "Cancel",
+    "different": "No, add a new record",
+    "explain": "{name} gets a record in this family, linked with the one in {family}. Later corrections of names, dates, photo and career on one side reach the other. Parents, spouses and children stay separate on each side.",
+    "here": "already in this family",
+    "noYear": "year unknown",
+    "problems": {
+      "failed": "Could not be added. Please try again.",
+      "full": "The family has reached the member limit of its plan.",
+      "taken": "This record is already linked with someone else of that family."
+    },
+    "same": "Yes, it is {name} ({years})",
+    "searchHint": "A daughter, a son-in-law or a grandchild, for example. Search by name instead of typing everything again.",
+    "searchLabel": "Is this person in another family you look after?",
+    "title": "In other families you look after"
   },
   "errors": {
     "dashboardNotFound": {

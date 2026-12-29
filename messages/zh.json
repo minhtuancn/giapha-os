@@ -1564,7 +1564,8 @@
       "title": "家谱连接",
       "typeBloodRelative": "血缘关系",
       "typeMarriage": "婚姻",
-      "typeParentChild": "亲子关系"
+      "typeParentChild": "亲子关系",
+      "typeSamePerson": "同一人"
     },
     "familyTree": {
       "duplicateSearchError": "无法查找重复记录：{reason}",
@@ -1727,11 +1728,12 @@
         "stepParent": "继父母"
       },
       "ifApplicable": "如适用",
+      "knownChild": "已有资料的子女（本家族或您管理的其他家族）",
       "marriageEndYear": "结束年份",
       "marriageOrder": "第 {order} 段婚姻",
+      "marriageOrderHelp": "若已有配偶，请选择不同顺序（例如：第二任配偶）",
       "marriageOrderLabel": "配偶顺序",
       "marriageOrderOption": "第 {order} 段婚姻",
-      "marriageOrderHelp": "若已有配偶，请选择不同顺序（例如：第二任配偶）",
       "marriageStartYear": "结婚年份",
       "marriageStartYearExample": "例如：1990",
       "note": "关系备注（可选）",
@@ -1967,6 +1969,26 @@
     "home": "首页",
     "notSet": "未更新",
     "retry": "重试"
+  },
+  "elsewhere": {
+    "add": "添加并关联",
+    "adding": "正在添加…",
+    "alsoIn": "也在家谱 {family} 中",
+    "askSame": "本家族已有 {name}。与 {family} 的 {name} 是同一人吗？",
+    "cancel": "取消",
+    "different": "不是，添加新资料",
+    "explain": "{name} 将在本家族建立资料，并与 {family} 的资料关联。以后任一方修改姓名、日期、照片或职业经历，另一方同步更新。双方的父母、配偶和子女仍各自独立。",
+    "here": "已在本家族",
+    "noYear": "年份不详",
+    "problems": {
+      "failed": "添加失败，请重试。",
+      "full": "家族成员数已达当前套餐上限。",
+      "taken": "该资料已与那个家族的另一人关联。"
+    },
+    "same": "是，就是 {name}（{years}）",
+    "searchHint": "例如女儿、女婿、外孙。按姓名搜索，无需重复录入。",
+    "searchLabel": "此人已在您管理的其他家族中吗？",
+    "title": "在您管理的其他家族中"
   },
   "errors": {
     "dashboardNotFound": {

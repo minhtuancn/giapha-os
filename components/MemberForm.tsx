@@ -6,6 +6,7 @@ import { selectedFamily, selectFamily } from "@/utils/family/selection";
 import UpgradeProButton from "@/components/UpgradeProButton";
 
 import PersonSearchField, { type FoundPerson } from "@/components/PersonSearchField";
+import Elsewhere from "@/components/relatives/Elsewhere";
 import RichNoteEditor from "@/components/RichNoteEditor";
 import BiographyDraftButton from "@/components/BiographyDraftButton";
 import { Gender, Person, PrivacyLevel, Religion } from "@/types";
@@ -96,6 +97,8 @@ export default function MemberForm({
   const [everything, setEverything] = useState(isEditing);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const tElsewhere = useTranslations("elsewhere");
+  const [elsewhere, setElsewhere] = useState("");
   const [planLimit, setPlanLimit] = useState(false);
   const isMobile = useMediaQuery("(max-width: 767px)");
 
@@ -518,6 +521,26 @@ export default function MemberForm({
     }
   };
 
+  /** Instead of typing someone in again: their record comes over from another family, with the relatives chosen here. */
+  const takeOver = async (personId: string) => {
+    setLoading(true);
+    setError(null);
+    const links = [
+      ...parents.flatMap((one) => (one ? [{ person_a: one.id, person_b: personId, type: "biological_child" }] : [])),
+      ...(spouse ? [{ person_a: spouse.id, person_b: personId, type: "marriage", marriage_order: 1 }] : []),
+    ];
+    for (const link of links) {
+      const response = await apiClient.post("/api/v1/relationships", link);
+      if (response.error) {
+        setError(readableError(response.error, tCommon("actionFailed")));
+        return setLoading(false);
+      }
+    }
+    if (onSuccess) return onSuccess(personId);
+    router.push("/dashboard/members/" + personId);
+    router.refresh();
+  };
+
   /** A new member starts with what one usually knows; the fields stay mounted, so that prefilled values are kept. */
   const rest = everything ? "" : "hidden";
 
@@ -557,6 +580,29 @@ export default function MemberForm({
             {t("memberForm.familyHint")}
           </p>
         </motion.div>
+      )}
+
+      {!isEditing && userFamilies.length > 1 && (
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 dark:border-stone-700 dark:bg-stone-800">
+          <label htmlFor="elsewhere" className="mb-1 block text-base font-semibold text-stone-800 dark:text-stone-100">
+            {tElsewhere("searchLabel")}
+          </label>
+          <p id="elsewhere-hint" className="mb-2 text-sm text-stone-600 dark:text-stone-300">{tElsewhere("searchHint")}</p>
+          <input
+            id="elsewhere"
+            type="search"
+            autoComplete="off"
+            aria-describedby="elsewhere-hint"
+            value={elsewhere}
+            onChange={(event) => setElsewhere(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.preventDefault();
+            }}
+            className="block min-h-11 w-full rounded-xl border border-stone-300 bg-white px-4 text-base text-stone-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
+          />
+          {/* Another family chosen above means other people to look for. */}
+          <Elsewhere key={currentFamilyId} query={elsewhere} onFound={(person) => takeOver(person.id)} />
+        </div>
       )}
 
       {/* Single-family context: just show a subtle label */}

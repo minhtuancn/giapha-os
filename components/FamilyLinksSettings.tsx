@@ -37,6 +37,8 @@ interface FederationLink {
   target_person_id: string;
   connection_type: string;
   invite_code: string;
+  /** Made by the open family. */
+  outgoing?: boolean;
   status: string;
   created_at: string;
   source_family: FamilyInfo;
@@ -286,6 +288,8 @@ export default function FamilyLinksSettings() {
         return t("typeParentChild");
       case "blood_relative":
         return t("typeBloodRelative");
+      case "same_person":
+        return t("typeSamePerson");
       default:
         return type;
     }
@@ -742,7 +746,7 @@ function LinkGroup({
       <div className="space-y-2">
         {links.map((link) => {
           // Determine display: "our" side vs "their" side
-          const isOutgoing = link.status === "pending"; // pending invites are always outgoing
+          const isOutgoing = link.outgoing ?? link.status === "pending"; // an invitation just made is ours
           const theirFamily = isOutgoing ? link.target_family : link.source_family;
           const theirPerson = isOutgoing ? link.target_person : link.source_person;
           const ourPerson = isOutgoing ? link.source_person : link.target_person;

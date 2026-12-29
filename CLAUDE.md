@@ -136,6 +136,9 @@ Database adapter wrapping Prisma:
 - `model-metadata.ts` — column/field names, JSON and date conversion from Prisma metadata
 - Migration-only vendor import scripts are isolated under `scripts/legacy/supabase-import/`.
 
+### One person in two families
+- `lib/family/kin.ts`: each family keeps its own record; a `family_links` row of type `same_person` says they are the same one. `bringIn` adds, `passOn` carries corrected facts (`FACTS`) over; only between families the caller may edit. `components/relatives/Elsewhere.tsx` is the search shown wherever a relative is chosen
+
 ### Choosing from long lists
 - People, places, cemeteries and branches are chosen with `components/SearchSelect.tsx` (search without accents, `peopleChoices`), not with a plain `<select>`; compare typed text with `toPlain` (`utils/plain.ts`)
 

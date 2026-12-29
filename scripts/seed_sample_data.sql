@@ -1,7 +1,7 @@
 -- ============================================================
 -- Gia Phả OS — seed_sample_data.sql
 -- Tạo dữ liệu mẫu 5 đời (cụ kỵ → chắt → chít)
--- + super admin: admin@example.com / Test12345! (local/dev only — never run on production)
+-- + platform admin: admin@example.com / Test12345! (local/dev only — never run on production)
 -- ============================================================
 
 DO $$

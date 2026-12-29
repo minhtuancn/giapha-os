@@ -1,0 +1,94 @@
+import "server-only";
+import { getDb } from "@/lib/db";
+import { decrypt, encrypt, keyHint } from "@/utils/encryption";
+
+/**
+ * The models everybody may use, as the super admin set them: the one on the
+ * operator's own machine and an outside service. Keys are stored encrypted.
+ */
+export type ModelPlace = "local" | "platform";
+export interface Model {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+}
+
+const NAMES: Record<ModelPlace, { url: string; model: string; key: string }> = {
+  local: { url: "local_ai_base_url", model: "local_ai_model", key: "local_ai_api_key" },
+  platform: { url: "platform_ai_base_url", model: "platform_ai_model", key: "platform_ai_api_key" },
+};
+const SEALED = "enc:";
+
+/** Keys saved before they were encrypted are still read. */
+function open(stored: string): string {
+  if (!stored.startsWith(SEALED)) return stored;
+  try {
+    return decrypt(stored.slice(SEALED.length));
+  } catch {
+    console.error("[ai] A saved key cannot be read: the server's secret has changed. Enter the key again.");
+    return "";
+  }
+}
+
+async function saved(place: ModelPlace) {
+  const names = NAMES[place];
+  const { data, error } = await getDb().from("family_settings").select("setting_key, setting_value").in("setting_key", Object.values(names)).execute();
+  if (error) throw new Error("The AI settings cannot be read");
+  const rows = (data ?? []) as Array<{ setting_key: string; setting_value: string | null }>;
+  const value = (name: string) => rows.find((row) => row.setting_key === name)?.setting_value ?? "";
+  return { url: value(names.url), model: value(names.model), key: open(value(names.key)) };
+}
+
+const clean = (url: string) => url.trim().replace(/\/+$/, "");
+
+/** What was entered in the app goes before the server's own settings. */
+export async function getModel(place: ModelPlace): Promise<Model | null> {
+  const { url, model, key } = await saved(place);
+  if (place === "platform") return key ? { baseUrl: url || "https://api.openai.com/v1", apiKey: key, model: model || "gpt-4o-mini" } : null;
+  const { LOCAL_AI_URL = "", LOCAL_AI_KEY = "", LOCAL_AI_MODEL = "" } = process.env;
+  const baseUrl = url || LOCAL_AI_URL;
+  if (!baseUrl) return null;
+  // The server's key belongs to the server's address and goes nowhere else.
+  const known = clean(baseUrl) === clean(LOCAL_AI_URL) ? LOCAL_AI_KEY : "";
+  return { baseUrl, apiKey: key || known, model: model || LOCAL_AI_MODEL || "default" };
+}
+
+export interface ModelView {
+  baseUrl: string;
+  model: string;
+  /** The end of the key, never all of it; null without one. */
+  keyHint: string | null;
+  /** Entered in the app, so it can be removed there. */
+  removable: boolean;
+}
+/** For the settings page. */
+export async function viewModel(place: ModelPlace): Promise<ModelView> {
+  const [model, stored] = await Promise.all([getModel(place), saved(place)]);
+  return {
+    baseUrl: model?.baseUrl ?? stored.url,
+    model: model?.model ?? stored.model,
+    keyHint: model?.apiKey ? keyHint(model.apiKey) : null,
+    removable: Boolean(stored.key),
+  };
+}
+
+export type SaveProblem = "bad_address" | "key_needed";
+
+/** `apiKey`: a new key, null to remove it, undefined to keep it. */
+export async function saveModel(place: ModelPlace, wanted: { baseUrl: string; model: string; apiKey?: string | null }): Promise<SaveProblem | null> {
+  const baseUrl = clean(wanted.baseUrl);
+  if (!/^https?:$/.test(URL.canParse(baseUrl) ? new URL(baseUrl).protocol : "")) return "bad_address";
+  const [before, stored] = await Promise.all([getModel(place), saved(place)]);
+  // A key must not follow to an address it was not given for.
+  const keeps = wanted.apiKey === undefined && stored.key;
+  if (keeps && clean(before?.baseUrl ?? stored.url) !== baseUrl) return "key_needed";
+
+  const names = NAMES[place];
+  const rows: Array<[string, string]> = [[names.url, baseUrl], [names.model, wanted.model.trim()]];
+  if (wanted.apiKey !== undefined) rows.push([names.key, wanted.apiKey ? SEALED + encrypt(wanted.apiKey.trim()) : ""]);
+  for (const [setting_key, setting_value] of rows) {
+    const { error } = await getDb().from("family_settings").upsert({ setting_key, setting_value, updated_at: new Date().toISOString() }, { onConflict: "setting_key" }).execute();
+    if (error) throw new Error("The AI settings cannot be saved");
+  }
+  return null;
+}

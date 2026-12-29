@@ -10,11 +10,14 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Bảo mật
+- Khóa của dịch vụ AI chung được lưu mã hóa và không còn gửi lại trình duyệt; chỉ hiện 4 ký tự cuối. Đổi địa chỉ thì phải nhập lại khóa.
 - Bot Telegram khi hỏi AI đọc danh sách tổ tiên của mọi dòng họ; nay chỉ đọc dòng họ của bot. Giới hạn gói, sửa thành viên và cấu hình AI luôn tính theo dòng họ đã xác minh của người gọi.
 - Khi chưa cấu hình VNPay, người lạ có thể tự tạo xác nhận thanh toán để mở Pro; nay mọi xác nhận đều bị từ chối nếu thiếu khóa.
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Kết nối ứng dụng AI (MCP)**: quản trị dòng họ tạo khóa ở Cài đặt gia phả để Claude Code, Cursor... đọc gia phả qua `/api/mcp`. Chỉ đọc, chỉ một dòng họ, giữ kín người còn sống trừ khi cho phép, thu hồi được ngay.
+- **Nhập khóa mô hình AI ngay trong ứng dụng**: super admin đặt địa chỉ, tên mô hình và khóa của máy riêng hoặc dịch vụ bên ngoài ở `/admin/ai-settings`, có nút Thử kết nối; không cần sửa biến môi trường.
 - **Menu gọn còn năm mục**: Trang chủ, Cây gia phả, Thành viên, Ngày giỗ và sự kiện, Khác. Các trang gần nhau thành thẻ của một mục; địa chỉ cũ vẫn dùng được.
 - **Dễ đọc hơn**: phóng chữ nhỏ và làm đậm chữ mờ, thêm chế độ **Chữ to** trong menu tài khoản. Mẫu thêm thành viên chỉ hỏi điều cần thiết, phần còn lại mở khi cần.
 - **Trình duyệt**: các trang chính được kiểm tra trên nhân của Chrome, Firefox và Safari; trình duyệt quá cũ có lời nhắc cập nhật.

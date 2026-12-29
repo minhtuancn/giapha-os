@@ -1,5 +1,6 @@
 import { randomBytes, createHash } from 'crypto'
-import { getDb} from "@/lib/db"
+import { getDb } from "@/lib/db"
+import { prisma } from "@/lib/db/prisma-client"
 
 const KEY_LENGTH = 32 // 32 bytes → 64 hex chars
 const PREFIX_LENGTH = 8
@@ -16,69 +17,35 @@ export function hashKey(key: string): string {
   return createHash('sha256').update(key).digest('hex')
 }
 
-export async function validateApiKeyV2(request: Request): Promise<{
-  valid: boolean
-  error?: string
-  familyId?: string
-  keyId?: string
-}> {
-  const authHeader = request.headers.get('Authorization')
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return { valid: false, error: 'Missing or invalid Authorization header' }
-  }
+export interface UsedKey {
+  id: string
+  familyId: string
+  permissions: string[]
+}
+export type KeyProblem = 'invalid' | 'quota'
 
-  const key = authHeader.slice(7).trim()
-  if (!key) return { valid: false, error: 'Missing API key' }
-
-  try {
-    const hash = hashKey(key)
-    const db = getDb()
-    const { data: keys } = await db
-      .from('api_keys')
-      .select('id, family_id, quota_limit, quota_used, quota_period, quota_reset_at, is_active, expires_at')
-      .eq('key_hash', hash)
-      .execute()
-
-    if (!keys || keys.length === 0) {
-      return { valid: false, error: 'Invalid API key' }
-    }
-
-    const apiKey = keys[0]
-    if (!apiKey.is_active) {
-      return { valid: false, error: 'API key is disabled' }
-    }
-
-    if (apiKey.expires_at && new Date(apiKey.expires_at) < new Date()) {
-      return { valid: false, error: 'API key has expired' }
-    }
-
-    // Check/reset quota
-    const now = new Date()
-    const resetAt = new Date(apiKey.quota_reset_at)
-    let quotaUsed = apiKey.quota_used || 0
-
-    if (now >= resetAt) {
-      quotaUsed = 0
-      const nextReset = apiKey.quota_period === 'month'
-        ? new Date(now.getFullYear(), now.getMonth() + 1, 1)
-        : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-      await db.from('api_keys').update({
-        quota_used: 0,
-        quota_reset_at: nextReset.toISOString(),
-        last_used_at: now.toISOString(),
-      }).eq('id', apiKey.id).execute()
-    } else {
-      if (quotaUsed >= (apiKey.quota_limit || 1000)) {
-        return { valid: false, error: `Quota exceeded (${quotaUsed}/${apiKey.quota_limit})` }
-      }
-      await db.from('api_keys').update({
-        quota_used: quotaUsed + 1,
-        last_used_at: now.toISOString(),
-      }).eq('id', apiKey.id).execute()
-    }
-
-    return { valid: true, familyId: apiKey.family_id, keyId: apiKey.id }
-  } catch {
-    return { valid: false, error: 'Internal error during key validation' }
-  }
+/**
+ * Finds the family a key belongs to and counts one use of it. Counting and
+ * checking are one statement, so requests at the same time cannot pass the limit.
+ */
+export async function takeApiKey(request: Request): Promise<UsedKey | KeyProblem> {
+  const key = /^Bearer\s+([0-9a-f]{64})$/i.exec(request.headers.get('Authorization') ?? '')?.[1]
+  if (!key) return 'invalid'
+  const hash = hashKey(key.toLowerCase())
+  const rows = (await prisma.$queryRaw`
+    UPDATE api_keys k SET
+      quota_used = CASE WHEN k.quota_reset_at <= now() THEN 1 ELSE k.quota_used + 1 END,
+      quota_reset_at = CASE
+        WHEN k.quota_reset_at > now() THEN k.quota_reset_at
+        WHEN k.quota_period = 'month' THEN date_trunc('month', now()) + interval '1 month'
+        ELSE date_trunc('day', now()) + interval '1 day' END,
+      last_used_at = now()
+    FROM families f
+    WHERE k.key_hash = ${hash} AND k.is_active AND (k.expires_at IS NULL OR k.expires_at > now())
+      AND f.id = k.family_id AND f.deleted_at IS NULL AND f.status = 'active'
+      AND (k.quota_reset_at <= now() OR k.quota_used < k.quota_limit)
+    RETURNING k.id::text AS id, k.family_id::text AS "familyId", k.permissions`) as UsedKey[]
+  if (rows[0]) return rows[0]
+  const { data } = await getDb().from('api_keys').select('quota_used, quota_limit').eq('key_hash', hash).eq('is_active', true).maybeSingle()
+  return data && data.quota_used >= data.quota_limit ? 'quota' : 'invalid'
 }

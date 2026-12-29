@@ -1,3 +1,4 @@
+import { getModel } from "@/lib/assistant/platform";
 import { publicFetch } from "@/utils/publicFetch";
 import { getDb } from "@/lib/db";
 import { sendTelegramMessage } from "@/utils/bot/telegram";
@@ -7,33 +8,6 @@ import { checkRateLimit } from "@/utils/bot/rateLimiter";
 interface AIMessage {
   role: "system" | "user" | "assistant";
   content: string;
-}
-
-export async function getPlatformAIKey(): Promise<{
-  apiKey: string;
-  model: string;
-  baseUrl: string;
-} | null> {
-  const db = getDb();
-  const { data } = await db
-    .from("family_settings")
-    .select("setting_key, setting_value")
-    .in("setting_key", ["platform_ai_api_key", "platform_ai_model", "platform_ai_base_url"])
-    .execute();
-
-  const map = Object.fromEntries(
-    (data ?? []).map((r: { setting_key: string; setting_value: string | null }) => [
-      r.setting_key,
-      r.setting_value,
-    ]),
-  );
-
-  if (!map["platform_ai_api_key"]) return null;
-  return {
-    apiKey: map["platform_ai_api_key"],
-    model: map["platform_ai_model"] ?? "gpt-4o-mini",
-    baseUrl: map["platform_ai_base_url"] ?? "https://api.openai.com/v1",
-  };
 }
 
 async function buildBranchContext(
@@ -226,7 +200,7 @@ export async function handleAIChat(
       model = bot.ai_model ?? "gpt-4o-mini";
       baseUrl = bot.ai_base_url ?? getDefaultBaseUrl(bot.ai_provider ?? "openai");
     } else {
-      const platformConfig = await getPlatformAIKey();
+      const platformConfig = await getModel("platform");
       if (!platformConfig) {
         await sendTelegramMessage(
           bot.bot_token,

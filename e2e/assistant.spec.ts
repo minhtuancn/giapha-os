@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { expect, test } from "@playwright/test";
+import { pageOf } from "./sign-in";
 
 // The app asks its model at LOCAL_AI_URL; this file plays the model.
 const PORT = 8799;
@@ -124,4 +125,47 @@ test("a talk belongs to the person who had it", async ({ request }) => {
   const other = await login("admin@example.com");
   expect((await request.get(`/api/v1/ai/conversations/${conversation_id}`, { headers: other })).status()).toBeGreaterThanOrEqual(403);
   expect((await request.delete(`/api/v1/ai/conversations/${conversation_id}`, { headers: mine })).status()).toBe(200);
+});
+
+// Here, not in a file of its own: it changes the model the tests above ask.
+test("the super admin sets the model and its key in the app", async ({ browser, page: member }) => {
+  await member.goto("/admin/ai-settings");
+  await expect(member).toHaveURL(/\/dashboard$/);
+  const refused = await member.request.post("/api/admin/platform-ai", { data: { local: { baseUrl: "http://localhost:1", model: "" } } });
+  expect(refused.status()).toBe(403);
+
+  const other = createServer((request, response) => {
+    request.resume();
+    response.statusCode = request.headers.authorization === "Bearer right-key-9876" ? 200 : 401;
+    response.end(JSON.stringify({ choices: [{ message: { role: "assistant", content: "được" } }] }));
+  });
+  await new Promise<void>((done) => other.listen(8798, "127.0.0.1", done));
+  const page = await pageOf(browser, "super@test.com");
+  try {
+    await page.goto("/admin/ai-settings");
+    const card = page.getByRole("form", { name: "Mô hình trên máy riêng" });
+    const key = card.getByLabel("Khóa truy cập (API key)");
+    await card.getByLabel("Địa chỉ").fill("http://127.0.0.1:8798/v1");
+    await key.fill("wrong");
+    await card.getByRole("button", { name: "Lưu cài đặt" }).click();
+    await expect(card.getByRole("status")).toContainText("Đã lưu");
+    await card.getByRole("button", { name: "Thử kết nối" }).click();
+    await expect(card.getByRole("status")).toContainText("Khóa chưa đúng");
+    await key.fill("right-key-9876");
+    await card.getByRole("button", { name: "Lưu cài đặt" }).click();
+    await expect(card.getByRole("status")).toContainText("Đã lưu");
+    await card.getByRole("button", { name: "Thử kết nối" }).click();
+    await expect(card.getByRole("status")).toContainText("Kết nối tốt");
+
+    await page.reload();
+    expect(await page.content()).not.toContain("right-key");
+    await expect(card.getByText("9876")).toBeVisible();
+  } finally {
+    // The other tests' model, with the key of the server's settings.
+    const token = (await page.context().cookies()).find(({ name }) => name === "access_token")!.value;
+    const reset = await page.request.post("/api/admin/platform-ai", { headers: { Authorization: `Bearer ${token}` }, data: { local: { baseUrl: "http://127.0.0.1:8799/v1", model: "", apiKey: null } } });
+    expect(reset.ok()).toBe(true);
+    await page.context().close();
+    other.close();
+  }
 });

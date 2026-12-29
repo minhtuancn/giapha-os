@@ -30,3 +30,8 @@ export async function getIsAdmin() {
   const profile = await getProfile();
   return profile?.role === "admin" || profile?.role === "super_admin";
 }
+
+/** The operator of the deployment, who may set what the server itself connects to. */
+export async function getIsSuperAdmin() {
+  return (await getProfile())?.role === "super_admin";
+}

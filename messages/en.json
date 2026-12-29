@@ -938,6 +938,87 @@
     "title": "Title",
     "titlePlaceholder": "Announcement title..."
   },
+  "areaDesign": {
+    "altar": {
+      "heading": "Words in the middle",
+      "left": "Sentence on the left",
+      "place": "Place",
+      "places": {
+        "back": "At the back",
+        "front": "In front, near the gate",
+        "middle": "In the middle"
+      },
+      "right": "Sentence on the right",
+      "style": "Altar design",
+      "styles": {
+        "none": "None",
+        "roofed": "Roofed shrine",
+        "scroll": "Stone scroll",
+        "stele": "Stele",
+        "table": "Stone table",
+        "urn": "Stone censer"
+      },
+      "title": "Altar"
+    },
+    "cancel": "Cancel",
+    "checkFacing": "Check it by age",
+    "color": "Colour",
+    "colors": {
+      "black": "Black",
+      "bluestone": "Blue-grey",
+      "brick": "Brick red",
+      "green": "Moss green",
+      "red": "Red",
+      "white": "White",
+      "yellow": "Yellow"
+    },
+    "columnGap": "Between plots",
+    "depth": "Depth",
+    "faces": "Facing {direction}, mountain {mountain}.",
+    "facing": "Gate faces",
+    "facingUnknown": "Direction not recorded (180° is south).",
+    "failed": "Not saved. Please try again.",
+    "fence": {
+      "centimetres": "{height} cm",
+      "common": "Common heights",
+      "style": "Kind of fence",
+      "styles": {
+        "balustrade": "Stone railing",
+        "hedge": "Hedge",
+        "none": "None",
+        "wall": "Wall"
+      },
+      "title": "Fence and gate"
+    },
+    "floor": {
+      "style": "Kind of floor",
+      "styles": {
+        "brick": "Running bricks",
+        "granite": "Granite",
+        "grass": "Grass",
+        "marble": "Pale stone",
+        "tile": "Square tiles"
+      },
+      "title": "Floor"
+    },
+    "gate": "A gate with the name of the area",
+    "height": "Height",
+    "length": "Length",
+    "open": "Design",
+    "otherColor": "Other colour",
+    "rowGap": "Between rows",
+    "save": "Save design",
+    "saved": "The design is saved.",
+    "size": "Size and direction",
+    "sizeHint": "The present rows and plots need at least {width} × {depth} m. Left empty, the area fits them. Rows, plots and who lies where are set in the plan above.",
+    "stoneColor": "Stone colour",
+    "title": "Design of the area",
+    "tombs": "Tombs in the area",
+    "tombsHint": "For tombs without a design of their own and those built in advance. To change one tomb, open its record.",
+    "tombStyle": "Common tomb design",
+    "usual": "As designed",
+    "width": "Width"
+  },
   "assignSelf": {
     "addMemberHint": "Can't find yourself? Add a member first",
     "description": "Select the member that is you in the “{family}” genealogy to link your account. Useful when you belong to several genealogies (paternal, maternal side…).",
@@ -2412,6 +2493,7 @@
     "noCaretaker": "No caretaker yet",
     "noGraves": "No graves yet. Add one from the page of a member who has died.",
     "noMatch": "No grave matches.",
+    "north": "N",
     "notOnPlan": "Not on the plan yet",
     "noUpcoming": "No anniversary in the next 30 days.",
     "openAll": "View all",
@@ -2450,6 +2532,7 @@
     "unnamedCemetery": "Cemetery not recorded",
     "upcoming": "Coming anniversaries",
     "view_above": "From above",
+    "view_altar": "Altar",
     "view_gate": "From the gate",
     "view_overview": "Overview",
     "view_tour": "Guided visit",
@@ -4315,6 +4398,7 @@
   },
   "tombStyles": {
     "automatic": "Choose for me",
+    "bench": "With a stone bench",
     "cancel": "Cancel",
     "change": "Choose a tomb design",
     "failed": "Could not save. Please try again.",
@@ -4332,6 +4416,7 @@
     },
     "nobody": "Leave blank",
     "noPhoto": "This member has no photo. Add one on the member page to show it on the stone.",
+    "ownSize": "Size, stone colour, bench and roof",
     "partner": "Who rests beside",
     "portrait": "Show the photo on the stone",
     "preparedHint": "A stone for someone still alive has red letters.",
@@ -4347,6 +4432,10 @@
       "north": "North",
       "south": "South"
     },
+    "roof": "Roof",
+    "roofNo": "No roof",
+    "roofUsual": "As designed",
+    "roofYes": "With a roof",
     "save": "Save this design",
     "saved": "Tomb design saved.",
     "saving": "Saving...",
@@ -4386,6 +4475,8 @@
     "arranged": "{placed} graves placed.{left, plural, =0 {} other { No room for {left} more.}}",
     "back": "All cemeteries",
     "boundary": "Boundary",
+    "buildCell": "Built, nobody in it yet",
+    "builtPlot": "Built in advance, empty",
     "cancel": "Cancel",
     "choose": "Choose a grave",
     "clearBoundary": "Remove boundary",
@@ -4423,6 +4514,7 @@
       "village": "Village cemetery"
     },
     "latitude": "Latitude",
+    "legendBuilt": "Built in advance, empty",
     "legendFamily": "Grave of the family",
     "legendFree": "Free or unknown",
     "legendTaken": "Another family's grave",

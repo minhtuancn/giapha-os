@@ -9,6 +9,7 @@ import { deleteCemetery } from "@/app/actions/cemeteries";
 import ConfirmModal from "@/components/ConfirmModal";
 import type { CemeterySummary, GraveSummary } from "@/lib/graves/overview";
 import CemeteryForm from "./CemeteryForm";
+import AreaDesigner from "./AreaDesigner";
 import CemeteryPlace from "./CemeteryPlace";
 import CemeteryPlan from "./CemeteryPlan";
 
@@ -83,6 +84,7 @@ export default function CemeteryDetail({ cemetery, graves, loose, canEdit }: { c
       )}
 
       <CemeteryPlan key={`${cemetery.plan?.rows}-${cemetery.plan?.columns}`} cemetery={cemetery} graves={graves} loose={loose} canEdit={canEdit} />
+      <AreaDesigner key={`design-${cemetery.id}`} cemetery={cemetery} graves={graves} canEdit={canEdit} />
       <CemeteryPlace cemetery={cemetery} graves={graves} canEdit={canEdit} />
 
       <ConfirmModal open={asking} onClose={() => setAsking(false)} onConfirm={remove} title={t("delete")} description={t("confirmDelete")} confirmText={t("delete")} variant="danger" loading={pending} />

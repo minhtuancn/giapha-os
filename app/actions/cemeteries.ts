@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { type AreaDesign, readDesign } from "@/lib/graves/design";
 import { loadGravesOverview } from "@/lib/graves/load";
 import { CEMETERY_KINDS, cemeteryKey } from "@/lib/graves/overview";
 import {
@@ -188,17 +189,38 @@ export async function placeGrave(cemeteryId: string, graveId: string, plot: Plot
   return { ok: true };
 }
 
-/** Marks a plot as the grave of another family, or as free again. */
-export async function markPlot(cemeteryId: string, plot: Plot, taken: boolean): Promise<Result> {
+/** Saves how the area looks. What stands on its plots is not touched. */
+export async function saveDesign(cemeteryId: string, design: AreaDesign): Promise<Result> {
+  const found = await openCemetery(cemeteryId);
+  if (!found) return { ok: false, error: "forbidden" };
+  const { error } = await found.db
+    .from("cemeteries")
+    .update({ design: { ...readDesign(design), built: found.cemetery.design.built } })
+    .eq("id", cemeteryId)
+    .execute();
+  if (error) return { ok: false, error: "failed" };
+  refresh();
+  return { ok: true };
+}
+
+export type PlotState = "free" | "taken" | "built";
+
+/** Marks a plot as the grave of another family, as a tomb built in advance, or as free again. */
+export async function markPlot(cemeteryId: string, plot: Plot, state: PlotState): Promise<Result> {
   const found = await openCemetery(cemeteryId);
   if (!found) return { ok: false, error: "forbidden" };
   const { plan } = found.cemetery;
   if (!plan || !fits(plan, new Map(), { id: "", style: "slab" }, plot)) return { ok: false, error: "failed" };
-  if (taken && occupiedPlots(plan, planTombs(found.graves)).get(plotKey(...plot))) return { ok: false, error: "occupied" };
-  const others = plan.taken.filter((other) => plotKey(...other) !== plotKey(...plot));
+  if (state !== "free" && occupiedPlots(plan, planTombs(found.graves)).get(plotKey(...plot))) return { ok: false, error: "occupied" };
+  const { design } = found.cemetery;
+  const without = (plots: Plot[]) => plots.filter((other) => plotKey(...other) !== plotKey(...plot));
+  const place: Plot = [plot[0], plot[1]];
   const { error } = await found.db
     .from("cemeteries")
-    .update({ taken_plots: taken ? [...others, [plot[0], plot[1]]] : others })
+    .update({
+      taken_plots: state === "taken" ? [...without(plan.taken), place] : without(plan.taken),
+      design: { ...design, built: state === "built" ? [...without(design.built), place] : without(design.built) },
+    })
     .eq("id", cemeteryId)
     .execute();
   if (error) return { ok: false, error: "failed" };

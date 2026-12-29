@@ -48,6 +48,47 @@ export const tombHeight = (style: TombStyle) => info(style).height;
 export const isTombStyle = (value: unknown): value is TombStyle => typeof value === "string" && Object.hasOwn(STYLES, value);
 export const isRegion = (value: unknown): value is Region => REGIONS.includes(value as Region);
 
+/** What a family changes in a ready-made tomb; null keeps it as designed. Metres. */
+export interface TombOptions {
+  width: number | null;
+  length: number | null;
+  height: number | null;
+  color: string | null;
+  /** A stone bench for visitors in front. */
+  bench: boolean;
+  roof: boolean | null;
+}
+
+/** Room a tomb takes from head to foot. */
+export const TOMB_LENGTH = 3.4;
+/** How far a tomb may be stretched before its parts look wrong. */
+export const STRETCH = [0.55, 1.4] as const;
+
+/** Open tombs over which a roof on posts can stand. */
+const ROOFABLE = new Set<TombStyle>(["slab", "round", "mound", "urn", "nisan", "double", "double_shared", "south_turtle", "central_ring", "central_double"]);
+export const canRoof = (style: TombStyle) => ROOFABLE.has(style);
+
+type Shaped = Pick<TombData, "style" | "roof" | "options">;
+/** Whether the roof on posts stands over it: as chosen, or over the plain tombs of the founders. */
+export const isRoofed = ({ style, roof, options }: Shaped) => canRoof(style) && (options?.roof ?? Boolean(roof && style === "slab"));
+
+const stretch = (wanted: number | null | undefined, base: number) => (wanted ? Math.min(STRETCH[1], Math.max(STRETCH[0], wanted / base)) : 1);
+
+/** Metres a tomb really takes, and how its design is stretched for that. */
+export function tombSize(tomb: Shaped) {
+  const base = { width: tombWidth(tomb.style), height: isRoofed(tomb) ? 3.7 : tombHeight(tomb.style) };
+  const scale: [number, number, number] = [
+    stretch(tomb.options?.width, base.width),
+    stretch(tomb.options?.height, base.height),
+    stretch(tomb.options?.length, TOMB_LENGTH),
+  ];
+  return { width: base.width * scale[0], height: base.height * scale[1], length: TOMB_LENGTH * scale[2], scale };
+}
+
+/** The style a grave has while nobody chose one: that of the area, except where nothing is built. */
+export const automaticStyle = (status: string, area?: TombStyle | null) =>
+  tombStyle(["no_grave", "unknown", "cremated_urn"].includes(status) ? null : area, status);
+
 /** The chosen style, or the one that fits what is known about the grave. */
 export function tombStyle(chosen: string | null | undefined, status: string): TombStyle {
   if (isTombStyle(chosen)) return chosen;
@@ -111,6 +152,7 @@ export interface TombData extends Resident {
   partnerOnLeft?: boolean;
   /** The founders rest under a roof. */
   roof?: boolean;
+  options?: TombOptions;
   burning?: boolean;
 }
 
@@ -126,6 +168,7 @@ interface TombSource {
   style: TombStyle;
   incenseBurning: boolean;
   faith: Faith | null;
+  options: TombOptions;
   portrait: string | null;
   anniversary: { label: string } | null;
   partner: { stoneName: string; birthYear: number | null; deathYear: number | null; prepared: boolean; faith: Faith | null; portrait: string | null; anniversary: string | null } | null;
@@ -141,6 +184,7 @@ export function tombOf(grave: TombSource, t: Translate): TombData {
   return {
     id: grave.id,
     style: grave.style,
+    options: grave.options,
     name: grave.stoneName,
     prepared: grave.prepared,
     faith: grave.faith,

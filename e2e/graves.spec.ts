@@ -108,6 +108,25 @@ test("a cemetery gets a plan, the grave a plot on it, and the visitor walks ther
   await main.getByRole("button", { name: "Đặt mộ vào ô này" }).click();
   await expect(main.getByRole("button", { name: `Hàng 2, ô 3: ${ANCESTOR}` })).toBeVisible();
 
+  await main.getByRole("button", { name: "Hàng 3, ô 1: Ô trống" }).click();
+  await main.getByRole("button", { name: "Mộ xây sẵn, chưa có người" }).click();
+  await expect(main.getByRole("button", { name: "Hàng 3, ô 1: Mộ xây sẵn, chưa có người" })).toBeVisible();
+
+  await main.getByRole("button", { name: "Thiết kế", exact: true }).click();
+  await main.getByRole("button", { name: "Bia đá" }).click();
+  await main.getByLabel("Chữ chính giữa").fill("Lăng họ thử");
+  await main.getByRole("button", { name: "45 cm" }).click();
+  await main.getByRole("button", { name: "Gạch vuông" }).click();
+  await main.getByLabel("Hướng cổng (°)").fill("165");
+  await main.getByRole("button", { name: "Lưu thiết kế" }).click();
+  await expect(main.getByText("Đã lưu thiết kế khu lăng.")).toBeVisible();
+  await page.reload();
+  await main.getByRole("button", { name: "Thiết kế", exact: true }).click();
+  await expect(main.getByLabel("Chữ chính giữa")).toHaveValue("Lăng họ thử");
+  await expect(main.getByLabel("Hướng cổng (°)")).toHaveValue("165");
+  await expect(main.getByRole("button", { name: "45 cm" })).toHaveAttribute("aria-pressed", "true");
+  await main.getByRole("button", { name: "Hủy" }).click();
+
   await main.getByRole("link", { name: "Ghé thăm 3D" }).click();
   await expect(main.locator("canvas")).toBeVisible();
   await expect(main.getByText("Các mộ đứng đúng theo sơ đồ nghĩa trang")).toBeVisible();

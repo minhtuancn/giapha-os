@@ -2,9 +2,11 @@
 
 import { RoundedBox, useTexture } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { ExtrudeGeometry, LatheGeometry, RepeatWrapping, Shape, Vector2 } from "three";
 import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canvasText";
+import { paleStone } from "./Architecture";
+import { Tint, useTint } from "./tint";
 import { type Faith, isChristian, MARTYR, type Resident } from "@/lib/graves/tomb";
 
 const STONE = { width: 1.2, height: 1.55, depth: 0.16 };
@@ -254,7 +256,8 @@ export function useStone() {
       }
     },
   );
-  return { granite, graniteNormal, marble, wood };
+  // Granite is dark by itself: a chosen colour needs a pale grain to be seen.
+  return { granite: useContext(Tint) ? paleStone() : granite, graniteNormal, marble, wood };
 }
 
 export function Pavilion() {
@@ -331,6 +334,7 @@ export function Inscription({ resident, dark, night, position, scale = 1 }: { re
 /** One stone for one person, or a wide one for two: `residents` from left to right. */
 export function Headstone({ residents, night, dark: darkColor = DARK_STONE, z = -1.5, topped = true }: { residents: Resident[]; night: boolean; dark?: string; z?: number; topped?: boolean }) {
   const { granite } = useStone();
+  const foot = useTint("#cfc7ba");
   const dark = residents.some(({ prepared, name }) => name && !prepared);
   const wide = residents.length > 1 ? 2.05 : 1;
   return (
@@ -338,7 +342,7 @@ export function Headstone({ residents, night, dark: darkColor = DARK_STONE, z = 
       {/* High enough to read over the grave. */}
       <mesh position={[0, PLINTH / 2, 0.09]} castShadow receiveShadow>
         <boxGeometry args={[STONE.width * wide + 0.14, PLINTH, 0.32]} />
-        <meshStandardMaterial map={granite} color="#cfc7ba" roughness={0.6} />
+        <meshStandardMaterial map={granite} color={foot} roughness={0.6} />
       </mesh>
       <group position={[0, PLINTH, 0]}>
       <mesh geometry={HEADSTONE} scale={[wide, wide > 1 ? 1.12 : 1, 1]} castShadow receiveShadow>
@@ -361,13 +365,14 @@ export function Headstone({ residents, night, dark: darkColor = DARK_STONE, z = 
 
 export function StoneBody() {
   const { granite, graniteNormal } = useStone();
+  const [lower, upper] = [useTint("#ffffff"), useTint("#c9c4bd")];
   return (
     <>
       <RoundedBox args={[1.55, 0.3, 2.15]} radius={0.04} position={[0, 0.31, -0.25]} castShadow receiveShadow>
-        <meshStandardMaterial map={granite} normalMap={graniteNormal} color="#ffffff" roughness={0.45} />
+        <meshStandardMaterial map={granite} normalMap={graniteNormal} color={lower} roughness={0.45} />
       </RoundedBox>
       <RoundedBox args={[1.25, 0.24, 1.85]} radius={0.08} position={[0, 0.56, -0.25]} castShadow>
-        <meshStandardMaterial map={granite} color="#c9c4bd" roughness={0.3} />
+        <meshStandardMaterial map={granite} color={upper} roughness={0.3} />
       </RoundedBox>
     </>
   );
@@ -376,15 +381,16 @@ export function StoneBody() {
 /** Earth and grass in a ring of stone. */
 export function RoundBody() {
   const { granite } = useStone();
+  const [ring, rim] = [useTint("#d6d0c6"), useTint("#b9b1a4")];
   return (
     <group position={[0, 0.16, -0.15]}>
       <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[1, 1.06, 0.4, 48]} />
-        <meshStandardMaterial map={granite} color="#d6d0c6" roughness={0.55} />
+        <meshStandardMaterial map={granite} color={ring} roughness={0.55} />
       </mesh>
       <mesh position={[0, 0.41, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
         <torusGeometry args={[0.98, 0.05, 12, 48]} />
-        <meshStandardMaterial color="#b9b1a4" roughness={0.6} />
+        <meshStandardMaterial color={rim} roughness={0.6} />
       </mesh>
       <mesh position={[0, 0.38, 0]} scale={[0.93, 0.5, 0.93]} castShadow receiveShadow>
         <sphereGeometry args={[1, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
@@ -405,10 +411,11 @@ export function MoundBody() {
 
 export function UrnBody() {
   const { granite } = useStone();
+  const stone = useTint("#ffffff");
   return (
     <>
       <RoundedBox args={[0.95, 0.55, 0.95]} radius={0.04} position={[0, 0.43, 0]} castShadow receiveShadow>
-        <meshStandardMaterial map={granite} roughness={0.45} />
+        <meshStandardMaterial map={granite} color={stone} roughness={0.45} />
       </RoundedBox>
       <mesh geometry={URN} position={[0, 0.7, 0]} castShadow>
         <meshStandardMaterial color="#2f6f73" roughness={0.18} metalness={0.15} />
@@ -440,6 +447,7 @@ const STOREYS = [[1.4, 1.5, 0.36], [0.98, 0.62, 2.08], [0.66, 0.46, 2.88]] as co
 /** A small tower that keeps the ashes; the name is on its lowest storey. */
 export function Stupa({ resident, night }: { resident: Resident; night: boolean }) {
   const { granite, marble } = useStone();
+  const upper = useTint("#cfc7ba");
   const dark = !resident.prepared;
   return (
     <group position={[0, 0, -0.45]}>
@@ -450,7 +458,7 @@ export function Stupa({ resident, night }: { resident: Resident; night: boolean 
         <group key={bottom} position={[0, bottom, 0]}>
           <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
             <boxGeometry args={[width, height, width]} />
-            <meshStandardMaterial map={granite} color={index === 0 ? (dark ? "#57524f" : PALE_STONE) : "#cfc7ba"} roughness={0.5} />
+            <meshStandardMaterial map={granite} color={index === 0 ? (dark ? "#57524f" : PALE_STONE) : upper} roughness={0.5} />
           </mesh>
           <mesh position={[0, height + 0.12, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
             <cylinderGeometry args={[width * 0.5, width * 0.95, 0.24, 4]} />

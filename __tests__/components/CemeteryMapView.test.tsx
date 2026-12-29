@@ -53,6 +53,7 @@ const grave: LocatedGrave = {
   incenseBurning: false,
   style: "slab" as const,
   styleChosen: false,
+  options: { width: null, length: null, height: null, color: null, bench: false, roof: null },
   stoneName: "",
   faith: null,
   faithChosen: false,

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useMemo, useState, useTransition } from "react";
-import { addGrave, arrangeGraves, markPlot, placeGrave, saveCemetery } from "@/app/actions/cemeteries";
+import { addGrave, arrangeGraves, markPlot, placeGrave, type PlotState, saveCemetery } from "@/app/actions/cemeteries";
 import type { CemeterySummary, GraveSummary } from "@/lib/graves/overview";
 import { fits, MAX_COLUMNS, MAX_ROWS, occupiedPlots, type Plot, plotKey, plotSpan, planTombs } from "@/lib/graves/plan";
 import { inputOf } from "./cemeteryInput";
@@ -59,9 +59,12 @@ export default function CemeteryPlan({ cemetery, graves, loose, canEdit }: { cem
     </label>
   );
 
+  const built = new Set(cemetery.design.built.map((plot) => plotKey(...plot)));
+  /** What a plot without a grave of the family is. */
+  const stateOf = (key: string): PlotState => (covered.get(key) === null ? "taken" : built.has(key) ? "built" : "free");
+  const STATES = { free: t("freePlot"), taken: t("otherFamily"), built: t("builtPlot") };
   const joining = loose.some(({ id }) => id === looseId) ? looseId : (loose[0]?.id ?? "");
   const occupant = selected && covered.get(plotKey(...selected));
-  const isTaken = selected !== null && occupant === null;
   // Who fits here; moving someone who already has a place is fine too.
   const candidates = plan && selected && occupant === undefined ? tombs.filter((tomb) => fits(plan, covered, tomb, selected)) : [];
   const chosen = candidates.some(({ id }) => id === choice) ? choice : (candidates.find(({ plot }) => !plot)?.id ?? candidates[0]?.id ?? "");
@@ -89,10 +92,12 @@ export default function CemeteryPlan({ cemetery, graves, loose, canEdit }: { cem
                     const active = selected?.[0] === row && selected[1] === column;
                     const look = tomb
                       ? "border-teal-700 bg-teal-700 text-white"
-                      : id === null
+                      : stateOf(plotKey(row, column)) === "built"
+                        ? "border-teal-700 bg-teal-50 text-teal-900 dark:border-teal-500 dark:bg-teal-900/40"
+                        : id === null
                         ? "border-stone-400 bg-stone-300 text-stone-700 dark:border-stone-500 dark:bg-stone-600 dark:text-stone-100"
                         : "border-dashed border-stone-300 bg-white/70 dark:border-stone-600 dark:bg-stone-800";
-                    const what = tomb ? nameOf(tomb.id) : id === null ? t("otherFamily") : t("freePlot");
+                    const what = tomb ? nameOf(tomb.id) : STATES[stateOf(plotKey(row, column))];
                     return (
                       <button
                         key={`${row}-${column}`}
@@ -118,6 +123,7 @@ export default function CemeteryPlan({ cemetery, graves, loose, canEdit }: { cem
           </div>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-700 dark:text-stone-200">
             <li className="flex items-center gap-2"><span className="size-4 rounded bg-teal-700" />{t("legendFamily")}</li>
+            <li className="flex items-center gap-2"><span className="size-4 rounded border border-teal-700 bg-teal-50 dark:border-teal-500 dark:bg-teal-900/40" />{t("legendBuilt")}</li>
             <li className="flex items-center gap-2"><span className="size-4 rounded bg-stone-300 dark:bg-stone-600" />{t("legendTaken")}</li>
             <li className="flex items-center gap-2"><span className="size-4 rounded border border-dashed border-stone-400" />{t("legendFree")}</li>
           </ul>
@@ -125,7 +131,7 @@ export default function CemeteryPlan({ cemetery, graves, loose, canEdit }: { cem
           {selected && (
             <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-900">
               <p className="text-base font-semibold text-stone-900 dark:text-stone-100">
-                {t("plot", { row: selected[0], column: selected[1] })}: {occupant ? nameOf(occupant) : isTaken ? t("otherFamily") : t("freePlot")}
+                {t("plot", { row: selected[0], column: selected[1] })}: {occupant ? nameOf(occupant) : STATES[stateOf(plotKey(...selected))]}
               </p>
               {canEdit && (
                 <div className="flex flex-wrap items-end gap-2">
@@ -152,11 +158,12 @@ export default function CemeteryPlan({ cemetery, graves, loose, canEdit }: { cem
                       {t("removeFromPlan")}
                     </button>
                   )}
-                  {!occupant && (
-                    <button type="button" disabled={pending} onClick={() => run(() => markPlot(cemetery.id, selected, !isTaken))} className="btn min-h-11 disabled:opacity-60">
-                      {isTaken ? t("clearPlot") : t("takeCell")}
-                    </button>
-                  )}
+                  {!occupant &&
+                    (["built", "taken", "free"] as const).filter((state) => state !== stateOf(plotKey(...selected))).map((state) => (
+                      <button key={state} type="button" disabled={pending} onClick={() => run(() => markPlot(cemetery.id, selected, state))} className="btn min-h-11 disabled:opacity-60">
+                        {t(({ built: "buildCell", taken: "takeCell", free: "clearPlot" } as const)[state])}
+                      </button>
+                    ))}
                 </div>
               )}
             </div>

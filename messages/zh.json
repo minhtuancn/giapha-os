@@ -938,6 +938,87 @@
     "title": "标题",
     "titlePlaceholder": "公告标题..."
   },
+  "areaDesign": {
+    "altar": {
+      "heading": "中间文字",
+      "left": "左联",
+      "place": "位置",
+      "places": {
+        "back": "最后方",
+        "front": "前方近大门",
+        "middle": "墓园中央"
+      },
+      "right": "右联",
+      "style": "祭台样式",
+      "styles": {
+        "none": "无",
+        "roofed": "带顶小庙",
+        "scroll": "书卷石屏",
+        "stele": "石碑",
+        "table": "石供桌",
+        "urn": "石香炉"
+      },
+      "title": "祭台"
+    },
+    "cancel": "取消",
+    "checkFacing": "按年龄查看方位",
+    "color": "颜色",
+    "colors": {
+      "black": "黑",
+      "bluestone": "青灰",
+      "brick": "砖红",
+      "green": "苔绿",
+      "red": "红",
+      "white": "白",
+      "yellow": "黄"
+    },
+    "columnGap": "墓位间距",
+    "depth": "进深",
+    "faces": "朝 {direction}，{mountain} 山。",
+    "facing": "大门朝向",
+    "facingUnknown": "尚未记录朝向（180° 为正南）。",
+    "failed": "未能保存，请重试。",
+    "fence": {
+      "centimetres": "{height} 厘米",
+      "common": "常用高度",
+      "style": "围栏类型",
+      "styles": {
+        "balustrade": "石栏杆",
+        "hedge": "绿篱",
+        "none": "无",
+        "wall": "砖墙"
+      },
+      "title": "围栏与大门"
+    },
+    "floor": {
+      "style": "地面类型",
+      "styles": {
+        "brick": "错缝砖",
+        "granite": "花岗岩",
+        "grass": "草地",
+        "marble": "浅色石材",
+        "tile": "方砖"
+      },
+      "title": "地面"
+    },
+    "gate": "带墓园名称的大门",
+    "height": "高度",
+    "length": "长度",
+    "open": "设计",
+    "otherColor": "其他颜色",
+    "rowGap": "行距",
+    "save": "保存设计",
+    "saved": "墓园设计已保存。",
+    "size": "尺寸与朝向",
+    "sizeHint": "现有的行和墓位至少需要 {width} × {depth} 米。留空则自动适应。行数、墓位和安葬位置在上方平面图中设置。",
+    "stoneColor": "石材颜色",
+    "title": "墓园设计",
+    "tombs": "园内坟墓",
+    "tombsHint": "适用于未单独选择样式的坟墓和预建的空墓。要修改某一座墓，请打开其记录。",
+    "tombStyle": "统一墓式",
+    "usual": "按样式",
+    "width": "宽度"
+  },
   "assignSelf": {
     "addMemberHint": "找不到自己？请先添加成员",
     "description": "选择在此“{family}”家谱中代表您的成员，以将账户关联到该家谱。当您属于多个家谱（父系、母系等）时非常有用。",
@@ -2412,6 +2493,7 @@
     "noCaretaker": "尚无照管人",
     "noGraves": "尚无墓地。可从已故成员页面添加。",
     "noMatch": "没有匹配的墓地。",
+    "north": "北",
     "notOnPlan": "尚未排入平面图",
     "noUpcoming": "未来 30 天内没有忌日。",
     "openAll": "查看全部",
@@ -2450,6 +2532,7 @@
     "unnamedCemetery": "未记录墓园",
     "upcoming": "即将到来的忌日",
     "view_above": "俯视",
+    "view_altar": "祭台",
     "view_gate": "从大门看",
     "view_overview": "全景",
     "view_tour": "自动参观",
@@ -4315,6 +4398,7 @@
   },
   "tombStyles": {
     "automatic": "自动选择",
+    "bench": "设石长凳",
     "cancel": "取消",
     "change": "选择墓型",
     "failed": "未能保存，请重试。",
@@ -4332,6 +4416,7 @@
     },
     "nobody": "留空",
     "noPhoto": "该成员没有照片。在成员页添加后即可显示在碑上。",
+    "ownSize": "尺寸、石色、长凳与顶棚",
     "partner": "合葬的人",
     "portrait": "在碑上显示遗像",
     "preparedHint": "为在世者预建的寿坟用红字。",
@@ -4347,6 +4432,10 @@
       "north": "北部",
       "south": "南部"
     },
+    "roof": "顶棚",
+    "roofNo": "无顶",
+    "roofUsual": "按样式",
+    "roofYes": "有顶",
     "save": "保存此墓型",
     "saved": "墓型已保存。",
     "saving": "正在保存...",
@@ -4386,6 +4475,8 @@
     "arranged": "已安排 {placed} 座墓。{left, plural, =0 {} other {还有 {left} 座放不下。}}",
     "back": "所有墓地",
     "boundary": "边界",
+    "buildCell": "已建空墓",
+    "builtPlot": "已建空墓",
     "cancel": "取消",
     "choose": "选择墓",
     "clearBoundary": "删除边界",
@@ -4423,6 +4514,7 @@
       "village": "村社墓地"
     },
     "latitude": "纬度",
+    "legendBuilt": "已建空墓",
     "legendFamily": "本家族的墓",
     "legendFree": "空位或未知",
     "legendTaken": "其他家族的墓",

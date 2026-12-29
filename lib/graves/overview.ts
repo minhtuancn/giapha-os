@@ -1,7 +1,8 @@
 import { CHILD_TYPES, MARRIAGE_TYPES } from "@/lib/kinship/links";
 import { computeEventsAsync } from "@/utils/eventHelpers";
+import { type AreaDesign, readDesign, readTombOptions } from "./design";
 import { boundaryCenter, type Corner, type Plan, type Plot, readBoundary, readPlan } from "./plan";
-import { carve, type Faith, isFaith, isForTwo, isRegion, type Region, tombStyle, type TombStyle } from "./tomb";
+import { carve, type Faith, isFaith, isForTwo, isRegion, isTombStyle, type Region, automaticStyle, type TombOptions, type TombStyle } from "./tomb";
 
 /** A grave is visited at least once a year, usually around Thanh Minh or Tết. */
 export const CARE_INTERVAL_DAYS = 365;
@@ -38,6 +39,7 @@ export interface OverviewGrave {
   tomb_style?: string | null;
   tomb_faith?: string | null;
   tomb_portrait?: boolean | null;
+  tomb_options?: unknown;
   partner_person_id?: string | null;
   cemetery_id?: string | null;
   plot_row?: number | null;
@@ -60,6 +62,7 @@ export interface OverviewCemetery {
   plot_rows: number | null;
   plot_columns: number | null;
   taken_plots: unknown;
+  design?: unknown;
 }
 
 export const CEMETERY_KINDS = ["family", "village", "public", "martyrs", "temple", "mausoleum", "unclaimed"] as const;
@@ -79,6 +82,7 @@ export interface CemeterySummary {
   area: number | null;
   boundary: Corner[];
   plan: Plan | null;
+  design: AreaDesign;
 }
 
 interface OverviewLink {
@@ -113,6 +117,8 @@ export interface GraveSummary {
   style: TombStyle;
   /** Somebody picked the style; otherwise it follows from the status. */
   styleChosen: boolean;
+  /** Size, colour, bench and roof; the colour of the area when the grave has none. */
+  options: TombOptions;
   /** Whose sign the stone carries: the chosen one, or by the religion of the person. */
   faith: Faith | null;
   faithChosen: boolean;
@@ -258,12 +264,13 @@ export async function buildGravesOverview(
     const care = lastCare.get(grave.id) ?? null;
     const anniversary = anniversaries.get(person.id);
     const tribute = tributes.get(grave.id);
-    const style = tombStyle(grave.tomb_style, grave.grave_status);
+    const cemetery =
+      (grave.cemetery_id && cemeteryById.get(grave.cemetery_id)) || (grave.cemetery_name && cemeteryByName.get(cemeteryKey(grave.cemetery_name))) || null;
+    const style = isTombStyle(grave.tomb_style) ? grave.tomb_style : automaticStyle(grave.grave_status, cemetery?.design.tomb.style);
+    const options = readTombOptions(grave.tomb_options);
     const stone = carve(person, grave.tomb_faith, grave.tomb_portrait);
     const partner = isForTwo(style) && grave.partner_person_id ? people.get(grave.partner_person_id) : undefined;
     const partnerStone = partner && carve(partner, null, grave.tomb_portrait);
-    const cemetery =
-      (grave.cemetery_id && cemeteryById.get(grave.cemetery_id)) || (grave.cemetery_name && cemeteryByName.get(cemeteryKey(grave.cemetery_name))) || null;
     return [
       {
         id: grave.id,
@@ -286,6 +293,7 @@ export async function buildGravesOverview(
         prepared: Boolean(grave.is_prepared) && !person.is_deceased,
         style,
         styleChosen: style === grave.tomb_style,
+        options: { ...options, color: options.color ?? cemetery?.design.tomb.color ?? null },
         faith: stone.faith,
         faithChosen: isFaith(grave.tomb_faith),
         portrait: stone.portrait,
@@ -361,6 +369,7 @@ export function summarizeCemetery(row: OverviewCemetery): CemeterySummary {
     area: row.area_m2,
     boundary,
     plan: readPlan(row.plot_rows, row.plot_columns, row.taken_plots),
+    design: readDesign(row.design),
   };
 }
 

@@ -1,6 +1,7 @@
 /** @jest-environment node */
+import { readDesign } from "@/lib/graves/design";
 import { randomUUID } from "crypto";
-import { addGrave, arrangeGraves, type CemeteryInput, deleteCemetery, markPlot, placeGrave, saveCemetery } from "@/app/actions/cemeteries";
+import { addGrave, arrangeGraves, type CemeteryInput, deleteCemetery, markPlot, placeGrave, saveCemetery, saveDesign } from "@/app/actions/cemeteries";
 import { setTombDesign } from "@/app/actions/graves";
 import { getDb } from "@/lib/db";
 
@@ -78,14 +79,14 @@ it("takes in a grave without a cemetery, but none that has one", async () => {
 });
 
 it("moves a couple together and refuses what is taken", async () => {
-  expect(await markPlot(id, [1, 1], true)).toEqual({ ok: true });
+  expect(await markPlot(id, [1, 1], "taken")).toEqual({ ok: true });
   expect(await placeGrave(id, graves.father, [1, 1])).toEqual({ ok: false, error: "occupied" });
   expect(await placeGrave(id, graves.father, [1, 4])).toEqual({ ok: false, error: "occupied" });
   expect(await placeGrave(id, graves.mother, [1, 2])).toEqual({ ok: true });
   expect(at((await plots()).father)).toEqual([1, 2]);
   expect(await placeGrave(id, graves.son, [1, 3])).toEqual({ ok: false, error: "occupied" });
-  expect(await markPlot(id, [1, 3], true)).toEqual({ ok: false, error: "occupied" });
-  expect(await markPlot(id, [9, 9], true)).toEqual({ ok: false, error: "failed" });
+  expect(await markPlot(id, [1, 3], "taken")).toEqual({ ok: false, error: "occupied" });
+  expect(await markPlot(id, [9, 9], "taken")).toEqual({ ok: false, error: "failed" });
 });
 
 it("arranges the rest, and frees places a smaller plan or a wider tomb does not have", async () => {
@@ -95,6 +96,20 @@ it("arranges the rest, and frees places a smaller plan or a wider tomb does not 
   expect(at((await plots()).son)).toEqual([null, null]);
   expect(await saveCemetery(id, input({ name: "Đồng Sen Mới", rows: 1, columns: 2 }))).toMatchObject({ ok: true });
   expect(at((await plots()).father)).toEqual([null, null]);
+});
+
+it("keeps the design of the area and its empty tombs, each on its own", async () => {
+  const design = readDesign({ facing: 165, altar: { style: "stele", heading: "Lăng họ Nguyễn" }, fence: { style: "balustrade", height: 0.45 } });
+  const saved = async () => (await getDb().from("cemeteries").select("design, taken_plots").eq("id", id).maybeSingle()).data;
+  expect(await markPlot(id, [1, 1], "built")).toEqual({ ok: true });
+  expect((await saved()).taken_plots).not.toContainEqual([1, 1]);
+  expect(await saveDesign(id, { ...design, built: [] })).toEqual({ ok: true });
+  expect((await saved()).design).toMatchObject({ facing: 165, altar: { heading: "Lăng họ Nguyễn" }, fence: { height: 0.45 }, built: [[1, 1]] });
+  expect(await markPlot(id, [1, 1], "taken")).toEqual({ ok: true });
+  expect(await saved()).toMatchObject({ design: { facing: 165, built: [] }, taken_plots: [[1, 1]] });
+  permissions.canEdit = false;
+  expect(await saveDesign(id, design)).toEqual({ ok: false, error: "forbidden" });
+  permissions.canEdit = true;
 });
 
 it("lets nobody else change it, and keeps the graves when it is deleted", async () => {

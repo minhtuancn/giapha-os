@@ -19,7 +19,7 @@ function open(style: TombStyle, chosen = true) {
       graveId="grave"
       tomb={{ id: "grave", name: "Nguyễn Cụ Kỵ", style, lines: [], faith: null, portrait: null, prepared: false, partner: null } as never}
       chosen={chosen}
-      status="has_grave"
+      automatic="slab" options={{ width: null, length: null, height: null, color: null, bench: false, roof: null }} areaColor={null}
       partnerId={null}
       ownFaith={null}
       faithChosen={false}

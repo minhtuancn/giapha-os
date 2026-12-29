@@ -17,6 +17,7 @@ import {
   Vector3,
 } from "three";
 import { createCanvasTexture } from "@/components/three/canvasText";
+import { useTint } from "./tint";
 
 type Position = [number, number, number];
 
@@ -113,6 +114,26 @@ export const turtleShell = () =>
     }),
   );
 
+/** Square tiles or running bricks with pale joints, two metres of floor, in greys that take a colour. */
+export const paving = (bricks: boolean) =>
+  shared(bricks ? "bricks" : "paving", () =>
+    createCanvasTexture(512, 512, (context) => {
+      context.fillStyle = "#8f8f8f";
+      context.fillRect(0, 0, 512, 512);
+      let seed = 3;
+      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const [wide, high] = bricks ? [64, 32] : [128, 128];
+      for (let row = 0; row < 512 / high; row++) {
+        const shift = bricks && row % 2 ? wide / 2 : 0;
+        for (let column = -1; column < 512 / wide; column++) {
+          const shade = Math.round(205 + random() * 45);
+          context.fillStyle = `rgb(${shade},${shade},${shade})`;
+          context.fillRect(column * wide + shift + 2, row * high + 2, wide - 4, high - 4);
+        }
+      }
+    }),
+  );
+
 const RIDGE = 0.34;
 
 /** Height of a hipped roof whose slopes sag and whose corners turn up; u and v run from -1 to 1. */
@@ -173,26 +194,29 @@ interface CurvedRoofProps {
 }
 
 export function CurvedRoof({ width, depth, y, rise = 0.55, lift = 0.22, color, ridge = color, tiled = false }: CurvedRoofProps) {
+  const stone = useTint(color);
+  const face = tiled ? color : stone;
+  const line = tiled || ridge !== color ? ridge : stone;
   const roof = useMemo(() => roofGeometry(width, depth, rise, lift), [width, depth, rise, lift]);
   const ridges = useMemo(() => ridgeGeometries(width, depth, rise, lift), [width, depth, rise, lift]);
   return (
     <group position={[0, y, 0]}>
       <mesh geometry={roof} castShadow receiveShadow>
-        <meshStandardMaterial color={color} map={tiled ? tiles() : paleStone()} roughness={tiled ? 0.55 : 0.7} side={DoubleSide} />
+        <meshStandardMaterial color={face} map={tiled ? tiles() : paleStone()} roughness={tiled ? 0.55 : 0.7} side={DoubleSide} />
       </mesh>
       {ridges.map((geometry, index) => (
         <mesh key={index} geometry={geometry} castShadow>
-          <meshStandardMaterial color={ridge} roughness={0.6} />
+          <meshStandardMaterial color={line} roughness={0.6} />
         </mesh>
       ))}
       <mesh position={[0, -0.02, 0]} castShadow>
         <boxGeometry args={[width * 0.84, 0.1, depth * 0.84]} />
-        <meshStandardMaterial color={tiled ? "#7a4a33" : color} map={tiled ? null : paleStone()} roughness={0.7} />
+        <meshStandardMaterial color={tiled ? "#7a4a33" : face} map={tiled ? null : paleStone()} roughness={0.7} />
       </mesh>
       {/* The jewel in the middle of the ridge. */}
       <mesh position={[0, rise + 0.1, 0]} castShadow>
         <sphereGeometry args={[0.045 + width * 0.012, 16, 12]} />
-        <meshStandardMaterial color={ridge} roughness={0.4} />
+        <meshStandardMaterial color={line} roughness={0.4} />
       </mesh>
     </group>
   );
@@ -200,10 +224,11 @@ export function CurvedRoof({ width, depth, y, rise = 0.55, lift = 0.22, color, r
 
 /** Stone the colour of the quarries of Ninh Bình, or any other. */
 export function Block({ size, at, color, map, roughness = 0.6 }: { size: Position; at: Position; color: string; map?: Texture | null; roughness?: number }) {
+  const stone = useTint(color);
   return (
     <mesh position={at} castShadow receiveShadow>
       <boxGeometry args={size} />
-      <meshStandardMaterial map={map === undefined ? paleStone() : map} color={color} roughness={roughness} />
+      <meshStandardMaterial map={map === undefined ? paleStone() : map} color={map ? color : stone} roughness={roughness} />
     </mesh>
   );
 }
@@ -225,7 +250,8 @@ export function Columns({ width, depth, from, to, thickness = 0.16, color, map }
   );
 }
 
-function Post({ at, height, color }: { at: Position; height: number; color: string }) {
+function Post({ at, height, color: own }: { at: Position; height: number; color: string }) {
+  const color = useTint(own);
   return (
     <group position={at}>
       <Block size={[0.15, height, 0.15]} at={[0, height / 2, 0]} color={color} />
@@ -239,7 +265,8 @@ function Post({ at, height, color }: { at: Position; height: number; color: stri
 }
 
 /** A carved railing around a tomb, open towards the visitor. */
-export function Balustrade({ width, depth, height = 0.55, opening = 1.1, y = 0.16, color }: { width: number; depth: number; height?: number; opening?: number; y?: number; color: string }) {
+export function Balustrade({ width, depth, height = 0.55, opening = 1.1, y = 0.16, color: own }: { width: number; depth: number; height?: number; opening?: number; y?: number; color: string }) {
+  const color = useTint(own);
   const [x, z] = [width / 2, depth / 2];
   const wing = (width - opening) / 2;
   const runs: Array<{ from: [number, number]; length: number; turned: boolean }> = [
@@ -289,7 +316,8 @@ function screenGeometry(width: number, height: number) {
 }
 
 /** The spirit screen: a wall like an unrolled scroll, the rolls at both ends. */
-export function Screen({ width, height, z, y = 0.16, color, map }: { width: number; height: number; z: number; y?: number; color: string; map?: Texture | null }) {
+export function Screen({ width, height, z, y = 0.16, color: own, map }: { width: number; height: number; z: number; y?: number; color: string; map?: Texture | null }) {
+  const color = useTint(own);
   const wall = useMemo(() => screenGeometry(width, height), [width, height]);
   return (
     <group position={[0, y, z]}>
@@ -325,7 +353,8 @@ function ringGeometry(radius: number, thickness: number, height: number, opening
 }
 
 /** The wall that embraces a grave, open in front. `stretch` makes it an oval. */
-export function RingWall({ radius, height, opening = 1, stretch = 1, y = 0.16, color, trim }: { radius: number; height: number; opening?: number; stretch?: number; y?: number; color: string; trim: Texture }) {
+export function RingWall({ radius, height, opening = 1, stretch = 1, y = 0.16, color: own, trim }: { radius: number; height: number; opening?: number; stretch?: number; y?: number; color: string; trim: Texture }) {
+  const color = useTint(own);
   const wall = useMemo(() => ringGeometry(radius, 0.16, height, opening), [radius, height, opening]);
   const coping = useMemo(() => ringGeometry(radius + 0.04, 0.24, 0.07, opening), [radius, opening]);
   const end = [Math.sin(opening / 2) * radius * stretch, Math.cos(opening / 2) * (radius - 0.08)];

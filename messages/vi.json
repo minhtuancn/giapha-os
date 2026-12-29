@@ -938,6 +938,87 @@
     "title": "Tiêu đề",
     "titlePlaceholder": "Tiêu đề thông báo..."
   },
+  "areaDesign": {
+    "altar": {
+      "heading": "Chữ chính giữa",
+      "left": "Câu đối bên trái",
+      "place": "Vị trí",
+      "places": {
+        "back": "Phía sau, trong cùng",
+        "front": "Phía trước, gần cổng",
+        "middle": "Giữa khu lăng"
+      },
+      "right": "Câu đối bên phải",
+      "style": "Mẫu bàn tòa",
+      "styles": {
+        "none": "Không có",
+        "roofed": "Miếu có mái",
+        "scroll": "Cuốn thư",
+        "stele": "Bia đá",
+        "table": "Bàn lễ đá",
+        "urn": "Lư hương đá"
+      },
+      "title": "Bàn tòa"
+    },
+    "cancel": "Hủy",
+    "checkFacing": "Xem hướng theo tuổi",
+    "color": "Màu",
+    "colors": {
+      "black": "Đen",
+      "bluestone": "Xanh đá",
+      "brick": "Đỏ gạch",
+      "green": "Xanh rêu",
+      "red": "Đỏ",
+      "white": "Trắng",
+      "yellow": "Vàng"
+    },
+    "columnGap": "Khoảng cách ô",
+    "depth": "Chiều sâu",
+    "faces": "Hướng {direction}, sơn {mountain}.",
+    "facing": "Hướng cổng",
+    "facingUnknown": "Chưa ghi hướng (180° là hướng Nam).",
+    "failed": "Chưa lưu được. Hãy thử lại.",
+    "fence": {
+      "centimetres": "{height} cm",
+      "common": "Chiều cao thường dùng",
+      "style": "Kiểu hàng rào",
+      "styles": {
+        "balustrade": "Lan can đá",
+        "hedge": "Hàng cây xanh",
+        "none": "Không có",
+        "wall": "Tường xây"
+      },
+      "title": "Hàng rào và cổng"
+    },
+    "floor": {
+      "style": "Loại nền",
+      "styles": {
+        "brick": "Gạch xếp so le",
+        "granite": "Đá granite",
+        "grass": "Cỏ",
+        "marble": "Đá sáng màu",
+        "tile": "Gạch vuông"
+      },
+      "title": "Nền"
+    },
+    "gate": "Có cổng mang tên khu lăng",
+    "height": "Chiều cao",
+    "length": "Chiều dài",
+    "open": "Thiết kế",
+    "otherColor": "Màu khác",
+    "rowGap": "Khoảng cách hàng",
+    "save": "Lưu thiết kế",
+    "saved": "Đã lưu thiết kế khu lăng.",
+    "size": "Kích thước và hướng",
+    "sizeHint": "Các hàng và ô hiện có cần ít nhất {width} × {depth} m. Để trống thì tự vừa. Số hàng, số ô và ô đã có mộ đặt ở phần Sơ đồ phía trên.",
+    "stoneColor": "Màu đá",
+    "title": "Thiết kế khu lăng",
+    "tombs": "Mộ trong khu",
+    "tombsHint": "Áp dụng cho mộ chưa chọn mẫu riêng và mộ xây sẵn. Muốn sửa một ngôi mộ, hãy mở hồ sơ mộ đó.",
+    "tombStyle": "Kiểu mộ chung",
+    "usual": "Theo mẫu",
+    "width": "Chiều rộng"
+  },
   "assignSelf": {
     "addMemberHint": "Chưa thấy tên bạn? Thêm thành viên trước",
     "description": "Chọn thành viên là bạn trong gia phả “{family}” để liên kết tài khoản với phả hệ. Hữu ích khi bạn thuộc nhiều gia phả (bên nội, bên ngoại…).",
@@ -2412,6 +2493,7 @@
     "noCaretaker": "Chưa có người chăm mộ",
     "noGraves": "Gia phả chưa có mộ phần nào. Thêm mộ từ trang của thành viên đã mất.",
     "noMatch": "Không có mộ nào phù hợp.",
+    "north": "B",
     "notOnPlan": "Chưa có chỗ trên sơ đồ",
     "noUpcoming": "Không có ngày giỗ nào trong 30 ngày tới.",
     "openAll": "Xem tất cả",
@@ -2450,6 +2532,7 @@
     "unnamedCemetery": "Chưa rõ nghĩa trang",
     "upcoming": "Giỗ sắp tới",
     "view_above": "Từ trên cao",
+    "view_altar": "Bàn tòa",
     "view_gate": "Từ cổng",
     "view_overview": "Toàn cảnh",
     "view_tour": "Tự đi thăm",
@@ -4315,6 +4398,7 @@
   },
   "tombStyles": {
     "automatic": "Để tự động",
+    "bench": "Có ghế băng đá",
     "cancel": "Hủy",
     "change": "Chọn mẫu mộ",
     "failed": "Chưa lưu được. Hãy thử lại.",
@@ -4332,6 +4416,7 @@
     },
     "nobody": "Để trống",
     "noPhoto": "Thành viên chưa có ảnh. Thêm ảnh ở trang thành viên để hiện trên bia.",
+    "ownSize": "Kích thước, màu đá, ghế và mái",
     "partner": "Người nằm bên cạnh",
     "portrait": "Hiện ảnh chân dung trên bia",
     "preparedHint": "Người còn sống thì bia khắc chữ đỏ, là sinh phần.",
@@ -4347,6 +4432,10 @@
       "north": "Miền Bắc",
       "south": "Miền Nam"
     },
+    "roof": "Mái che",
+    "roofNo": "Không mái",
+    "roofUsual": "Theo mẫu",
+    "roofYes": "Có mái",
     "save": "Lưu mẫu này",
     "saved": "Đã lưu mẫu mộ.",
     "saving": "Đang lưu...",
@@ -4386,6 +4475,8 @@
     "arranged": "Đã xếp {placed} ngôi mộ.{left, plural, =0 {} other { Còn {left} mộ chưa đủ chỗ.}}",
     "back": "Tất cả nghĩa trang",
     "boundary": "Ranh giới",
+    "buildCell": "Mộ xây sẵn, chưa có người",
+    "builtPlot": "Mộ xây sẵn, chưa có người",
     "cancel": "Hủy",
     "choose": "Chọn ngôi mộ",
     "clearBoundary": "Xóa ranh giới",
@@ -4423,6 +4514,7 @@
       "village": "Nghĩa trang làng xã"
     },
     "latitude": "Vĩ độ",
+    "legendBuilt": "Xây sẵn, chưa có người",
     "legendFamily": "Mộ của gia đình",
     "legendFree": "Trống hoặc chưa rõ",
     "legendTaken": "Mộ của gia đình khác",

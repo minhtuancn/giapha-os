@@ -79,7 +79,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
               }`}
             >
               {t(`users.tabs.${key}`)}
-              <span className="ml-1.5 text-xs text-stone-400">({counts[key]})</span>
+              <span className="ml-1.5 text-xs text-stone-500 dark:text-stone-400">({counts[key]})</span>
             </button>
           ))}
         </div>
@@ -108,7 +108,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
           <tbody className="divide-y divide-stone-100 dark:divide-stone-700">
             {users.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-stone-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-stone-500 dark:text-stone-400">
                   {t("users.empty")}
                 </td>
               </tr>

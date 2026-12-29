@@ -159,7 +159,7 @@ export default function NotificationSettings({
                 </button>
               ))}
             </div>
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-stone-500 dark:text-stone-400">
               {t("leadTimeHelp")}
             </p>
           </div>
@@ -177,13 +177,13 @@ export default function NotificationSettings({
                     key={email}
                     className="flex items-center gap-2 px-3 py-2 bg-stone-50 rounded-xl border border-stone-200 dark:border-stone-700 dark:bg-stone-800/60"
                   >
-                    <Envelope weight="duotone" className="size-4 text-stone-400 shrink-0" />
+                    <Envelope weight="duotone" className="size-4 text-stone-500 dark:text-stone-400 shrink-0" />
                     <span className="min-w-0 flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
                       {email}
                     </span>
                     <button
                       onClick={() => removeEmail(email)}
-                      className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors text-stone-400 hover:text-rose-500 dark:hover:bg-stone-600"
+                      className="shrink-0 p-1 rounded hover:bg-stone-200 transition-colors text-stone-500 dark:text-stone-400 hover:text-rose-500 dark:hover:bg-stone-600"
                       title={t("deleteRecipient")}
                     >
                       <Trash weight="duotone" className="size-3.5" />
@@ -218,7 +218,7 @@ export default function NotificationSettings({
           <div className="flex items-center justify-between p-4 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/60">
             <div>
               <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("qingmingTitle")}</p>
-              <p className="text-xs text-stone-400 mt-0.5">{t("qingmingDescription")}</p>
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{t("qingmingDescription")}</p>
             </div>
             <button
               type="button"
@@ -234,7 +234,7 @@ export default function NotificationSettings({
       )}
 
       {!enabled && (
-        <p className="text-sm text-stone-400 italic">
+        <p className="text-sm text-stone-500 dark:text-stone-400 italic">
           {t("disabledHelp")}
         </p>
       )}

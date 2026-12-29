@@ -152,7 +152,7 @@ export default function AnnouncementManager({
       )}
 
       {announcements.length === 0 ? (
-        <p className="text-sm text-stone-400 text-center py-4">
+        <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-4">
           {t("empty")}
         </p>
       ) : (
@@ -178,7 +178,7 @@ export default function AnnouncementManager({
                     {ann.content}
                   </p>
                 )}
-                <p className="text-xs text-stone-400 mt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
                   {new Date(ann.created_at).toLocaleDateString(locale)}
                   {ann.expires_at &&
                     ` · ${t("expiredPrefix")}: ${new Date(ann.expires_at).toLocaleDateString(locale)}`}
@@ -187,7 +187,7 @@ export default function AnnouncementManager({
               <button
                 onClick={() => handleDelete(ann.id)}
                 disabled={deletingId === ann.id}
-                className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
+                className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-500 dark:text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
                 title={t("delete")}
               >
                 <Trash weight="duotone" className="size-3.5" />

@@ -167,7 +167,7 @@ export default function FamilyEventsClient({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="p-1 rounded-lg hover:bg-stone-100 text-stone-400 dark:hover:bg-stone-700"
+              className="p-1 rounded-lg hover:bg-stone-100 text-stone-500 dark:text-stone-400 dark:hover:bg-stone-700"
             >
               <X className="size-4" />
             </button>
@@ -292,7 +292,7 @@ export default function FamilyEventsClient({
 
       {/* Events list */}
       {events.length === 0 ? (
-        <div className="text-center py-16 text-stone-400">
+        <div className="text-center py-16 text-stone-500 dark:text-stone-400">
           <CalendarDots weight="duotone" className="size-12 mx-auto mb-3 opacity-30" />
           <p className="font-medium">{t("empty")}</p>
           {isAdmin && (
@@ -338,7 +338,7 @@ export default function FamilyEventsClient({
                         <button
                           onClick={(e) => { e.stopPropagation(); openEdit(evt); }}
                           aria-label={tActions("edit")}
-                          className="p-1.5 rounded-lg hover:bg-teal-50 text-stone-400 hover:text-teal-600 transition-colors dark:hover:bg-teal-900/30 dark:hover:text-teal-400"
+                          className="p-1.5 rounded-lg hover:bg-teal-50 text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors dark:hover:bg-teal-900/30 dark:hover:text-teal-400"
                         >
                           <PencilSimple weight="duotone" className="size-3.5" />
                         </button>
@@ -346,16 +346,16 @@ export default function FamilyEventsClient({
                           onClick={(e) => { e.stopPropagation(); handleDelete(evt.id); }}
                           aria-label={tActions("delete")}
                           disabled={deletingId === evt.id}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-500 dark:text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
                         >
                           <Trash weight="duotone" className="size-3.5" />
                         </button>
                       </>
                     )}
                     {isExpanded ? (
-                      <CaretUp weight="bold" className="size-4 text-stone-400" />
+                      <CaretUp weight="bold" className="size-4 text-stone-500 dark:text-stone-400" />
                     ) : (
-                      <CaretDown weight="bold" className="size-4 text-stone-400" />
+                      <CaretDown weight="bold" className="size-4 text-stone-500 dark:text-stone-400" />
                     )}
                   </div>
                 </div>

@@ -259,7 +259,7 @@ export default function BotAISettings({ branchId, branchName, initialBot }: BotA
               <button
                 type="button"
                 onClick={() => setShowKey((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
                 aria-label={showKey ? t("botAi.apiKey.hide") : t("botAi.apiKey.show")}
               >
                 {showKey ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}

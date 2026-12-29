@@ -89,7 +89,7 @@ export default function GalleryGrid({ familyId, refreshKey = 0 }: { familyId: st
             {item.title && <p className="font-medium text-sm truncate">{item.title}</p>}
             {item.tags?.length > 0 && (
               <div className="flex gap-1 mt-1 flex-wrap">
-                {item.tags.map(tag => <span key={tag} className="text-[10px] bg-stone-100 dark:bg-stone-700 px-1.5 py-0.5 rounded">{tag}</span>)}
+                {item.tags.map(tag => <span key={tag} className="text-xs bg-stone-100 dark:bg-stone-700 px-1.5 py-0.5 rounded">{tag}</span>)}
               </div>
             )}
           </div>

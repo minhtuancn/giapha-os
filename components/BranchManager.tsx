@@ -287,7 +287,7 @@ export default function BranchManager({
                 <button
                   type="button"
                   onClick={() => setNewColor("")}
-                  className={`size-7 rounded-full border-2 border-dashed flex items-center justify-center text-[10px] text-stone-400 transition-all ${
+                  className={`size-7 rounded-full border-2 border-dashed flex items-center justify-center text-xs text-stone-400 transition-all ${
                     !newColor ? "border-stone-800 scale-110" : "border-stone-300 dark:border-stone-600"
                   }`}
                   title={t("branches.noColor")}

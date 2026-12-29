@@ -161,7 +161,7 @@ export default function GravesOverviewClient({ graves, withoutGrave, living, can
         <div className="flex flex-col gap-3 sm:flex-row">
         <label className="relative block flex-1">
           <span className="sr-only">{t("search")}</span>
-          <MagnifyingGlass className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-stone-400" aria-hidden="true" />
+          <MagnifyingGlass className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-stone-500 dark:text-stone-400" aria-hidden="true" />
           <input
             type="search"
             value={query}
@@ -225,15 +225,15 @@ export default function GravesOverviewClient({ graves, withoutGrave, living, can
 
                 <dl className="mt-3 flex-1 space-y-1.5 text-sm text-stone-600 dark:text-stone-300">
                   <div className="flex gap-2">
-                    <dt><MapPin weight="duotone" className="mt-0.5 size-4 text-stone-400" aria-label={t("cemetery")} /></dt>
+                    <dt><MapPin weight="duotone" className="mt-0.5 size-4 text-stone-500 dark:text-stone-400" aria-label={t("cemetery")} /></dt>
                     <dd className="min-w-0 truncate">{grave.cemetery ?? grave.address ?? t("unnamedCemetery")}</dd>
                   </div>
                   <div className="flex gap-2">
-                    <dt><UserCircle weight="duotone" className="mt-0.5 size-4 text-stone-400" aria-label={t("caretaker")} /></dt>
+                    <dt><UserCircle weight="duotone" className="mt-0.5 size-4 text-stone-500 dark:text-stone-400" aria-label={t("caretaker")} /></dt>
                     <dd className="min-w-0 truncate">{grave.caretaker?.name ?? t("noCaretaker")}</dd>
                   </div>
                   <div className="flex gap-2">
-                    <dt><Broom weight="duotone" className="mt-0.5 size-4 text-stone-400" aria-label={t("care")} /></dt>
+                    <dt><Broom weight="duotone" className="mt-0.5 size-4 text-stone-500 dark:text-stone-400" aria-label={t("care")} /></dt>
                     <dd className={grave.careDue ? "font-medium text-amber-700 dark:text-amber-400" : ""}>
                       {grave.lastCare ? t("lastCare", { date: formatDay(grave.lastCare) }) : t("neverCared")}
                     </dd>

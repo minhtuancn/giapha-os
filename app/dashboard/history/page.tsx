@@ -156,7 +156,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
         {/* Table */}
         <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm overflow-hidden">
           {entries.length === 0 ? (
-            <div className="py-20 text-center text-stone-400">
+            <div className="py-20 text-center text-stone-500 dark:text-stone-400">
               <ClockCounterClockwise weight="duotone" className="size-12 mx-auto mb-3 opacity-30" />
               <p className="text-base font-medium">{t("empty")}</p>
             </div>
@@ -189,7 +189,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                             <span>{entry.person_name}</span>
                           )
                         ) : (
-                          <span className="text-stone-400 italic">—</span>
+                          <span className="text-stone-500 dark:text-stone-400 italic">—</span>
                         )}
                       </td>
                       <td data-label={t("columns.action")} className="px-4 py-3">
@@ -217,7 +217,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                               </span>
                             )}
                             {entry.old_value && entry.new_value && (
-                              <span className="text-stone-400">→</span>
+                              <span className="text-stone-500 dark:text-stone-400">→</span>
                             )}
                             {entry.new_value && (
                               <span className="bg-green-50 text-green-700 px-1.5 py-0.5 rounded text-xs break-words dark:bg-green-900/30 dark:text-green-300">

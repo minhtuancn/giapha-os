@@ -146,7 +146,7 @@ export default async function SetupPage() {
                 </pre>
               </div>
               <div className="bg-[#2d2d2d] px-4 py-3 border-t border-stone-700 flex items-center justify-between gap-3">
-                <span className="text-stone-400 text-xs font-mono">
+                <span className="text-stone-500 dark:text-stone-400 text-xs font-mono">
                   {t("lineCount", { count: schemaContent.split("\n").length })}
                 </span>
                 <div className="flex items-center gap-2">

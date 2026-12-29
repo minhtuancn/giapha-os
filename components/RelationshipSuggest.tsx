@@ -89,7 +89,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
                   </option>
                 ))}
               </select>
-              <CaretDown weight="bold" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <CaretDown weight="bold" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
             </div>
           </div>
 
@@ -116,7 +116,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
                   </option>
                 ))}
               </select>
-              <CaretDown weight="bold" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <CaretDown weight="bold" className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
             </div>
           </div>
         </div>
@@ -160,7 +160,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               <span className="px-3 py-1 rounded-full bg-teal-600 text-white text-sm font-bold">
                 {result.aCallsB}
               </span>
-              <span className="text-stone-400 text-sm">↔</span>
+              <span className="text-stone-500 dark:text-stone-400 text-sm">↔</span>
               <span className="px-3 py-1 rounded-full bg-teal-600 text-white text-sm font-bold">
                 {result.bCallsA}
               </span>
@@ -176,7 +176,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               <div className="size-6 rounded-full bg-teal-100 dark:bg-teal-900/50 flex items-center justify-center">
                 <Brain weight="duotone" className="size-3.5 text-teal-600 dark:text-teal-400" />
               </div>
-              <span className="text-xs font-medium text-stone-400 uppercase tracking-wide">
+              <span className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wide">
                 {t("aiExplanation")}
               </span>
             </div>

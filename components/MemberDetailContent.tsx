@@ -170,13 +170,13 @@ export default function MemberDetailContent({
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2 sm:gap-3 flex-wrap">
               {fullPerson.full_name}
               {isDeceased && (
-                <span className="text-[10px] sm:text-xs font-sans font-bold text-stone-500 border border-stone-200/80 bg-stone-100/50 rounded-md px-2 py-0.5 whitespace-nowrap uppercase tracking-wider shadow-xs dark:text-stone-400 dark:border-stone-700/80 dark:bg-stone-700/50">
+                <span className="text-xs sm:text-xs font-sans font-bold text-stone-500 border border-stone-200/80 bg-stone-100/50 rounded-md px-2 py-0.5 whitespace-nowrap uppercase tracking-wider shadow-xs dark:text-stone-400 dark:border-stone-700/80 dark:bg-stone-700/50">
                   {t("memberDetail.deceased")}
                 </span>
               )}
               {person.is_in_law && (
                 <span
-                  className={`text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border uppercase tracking-wider ${
+                  className={`text-xs sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border uppercase tracking-wider ${
                     person.gender === "female"
                       ? "text-rose-700 bg-rose-50/50 border-rose-200/60 dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-800/60"
                       : person.gender === "male"
@@ -192,7 +192,7 @@ export default function MemberDetailContent({
                 </span>
               )}
               {person.birth_order != null && (
-                <span className="text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-teal-700 bg-teal-50/60 border-teal-200/60 uppercase tracking-wider dark:text-teal-300 dark:bg-teal-900/30 dark:border-teal-800/60">
+                <span className="text-xs sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-teal-700 bg-teal-50/60 border-teal-200/60 uppercase tracking-wider dark:text-teal-300 dark:bg-teal-900/30 dark:border-teal-800/60">
                   {person.birth_order === 1
                     ? t("memberDetail.eldest")
                     : t("personCard.childNumber", { number: person.birth_order })}
@@ -204,7 +204,7 @@ export default function MemberDetailContent({
               verifications={(person as any).verifications || []}
               currentUserId={currentUserId}
             />  {person.generation != null && (
-                <span className="text-[10px] sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-emerald-700 bg-emerald-50/60 border-emerald-200/60 uppercase tracking-wider dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800/60">
+                <span className="text-xs sm:text-xs font-sans font-bold rounded-md px-2 py-0.5 whitespace-nowrap shadow-xs border text-emerald-700 bg-emerald-50/60 border-emerald-200/60 uppercase tracking-wider dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800/60">
                   {t("personCard.generation", { number: person.generation })}
                 </span>
               )}
@@ -225,12 +225,12 @@ export default function MemberDetailContent({
             {person.civil_title || person.religious_title ? (
               <p className="mt-1 text-sm text-stone-500 flex items-center gap-1.5 flex-wrap dark:text-stone-400">
                 {person.civil_title && (
-                  <span className="inline-flex items-center gap-1 bg-teal-50 border border-teal-200/60 text-teal-700 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider dark:bg-teal-900/30 dark:border-teal-800/60 dark:text-teal-300">
+                  <span className="inline-flex items-center gap-1 bg-teal-50 border border-teal-200/60 text-teal-700 rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider dark:bg-teal-900/30 dark:border-teal-800/60 dark:text-teal-300">
                     <StarFour weight="duotone" className="size-3" />{person.civil_title}
                   </span>
                 )}
                 {person.religious_title && (
-                  <span className="inline-flex items-center gap-1 bg-purple-50 border border-purple-200/60 text-purple-700 rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider dark:bg-purple-900/30 dark:border-purple-800/60 dark:text-purple-300">
+                  <span className="inline-flex items-center gap-1 bg-purple-50 border border-purple-200/60 text-purple-700 rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider dark:bg-purple-900/30 dark:border-purple-800/60 dark:text-purple-300">
                     <Cross className="size-3" />{person.religious_title}
                   </span>
                 )}
@@ -246,23 +246,23 @@ export default function MemberDetailContent({
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]"></span>
-                    <h3 className="text-[11px] font-bold text-stone-400 uppercase tracking-widest">
+                    <h3 className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">
                       {t("memberDetail.birth")}
                     </h3>
                   </div>
                   <div className="flex items-center gap-1">
                     {person.birth_year && getCanChiYear(person.birth_year) && (
-                      <span className="text-[10px] font-sans font-bold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800/60">
+                      <span className="text-xs font-sans font-bold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800/60">
                         {getCanChiYear(person.birth_year)}
                       </span>
                     )}
                     {person.birth_year && getZodiacAnimal(person.birth_year, person.birth_month, person.birth_day) && (
-                      <span className="text-[10px] font-sans font-bold text-rose-700 bg-rose-50 border border-rose-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-800/60">
+                      <span className="text-xs font-sans font-bold text-rose-700 bg-rose-50 border border-rose-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-rose-300 dark:bg-rose-900/30 dark:border-rose-800/60">
                         {t("members.tuoi")} {getZodiacAnimal(person.birth_year, person.birth_month, person.birth_day)}
                       </span>
                     )}
                     {person.birth_day && person.birth_month && getZodiacSign(person.birth_day, person.birth_month) && (
-                      <span className="text-[10px] font-sans font-bold text-teal-700 bg-teal-50 border border-teal-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-teal-300 dark:bg-teal-900/30 dark:border-teal-800/60">
+                      <span className="text-xs font-sans font-bold text-teal-700 bg-teal-50 border border-teal-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-teal-300 dark:bg-teal-900/30 dark:border-teal-800/60">
                         {getZodiacSign(person.birth_day, person.birth_month)}
                       </span>
                     )}
@@ -282,7 +282,7 @@ export default function MemberDetailContent({
                     person.lunar_birth_day ||
                     person.lunar_birth_month) && (
                     <p className="text-sm font-medium text-stone-500 flex items-center gap-1.5 dark:text-stone-400">
-                      <span className="text-[10px] border border-stone-200/60 bg-stone-50/80 rounded px-1.5 py-0.5 dark:border-stone-700/60 dark:bg-stone-800/60">
+                      <span className="text-xs border border-stone-200/60 bg-stone-50/80 rounded px-1.5 py-0.5 dark:border-stone-700/60 dark:bg-stone-800/60">
                         {t("memberDetail.lunar")}
                       </span>
                       {getLunarDateString(
@@ -298,7 +298,7 @@ export default function MemberDetailContent({
                         ) ||
                         t("memberDetail.unknown")}
                       {person.birth_year && getCanChiYear(person.birth_year) && (
-                        <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200/60 rounded px-1.5 py-0.5 whitespace-nowrap dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800/60">
+                        <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200/60 rounded px-1.5 py-0.5 whitespace-nowrap dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800/60">
                           {getCanChiYear(person.birth_year)}
                         </span>
                       )}
@@ -315,7 +315,7 @@ export default function MemberDetailContent({
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="size-2 rounded-full bg-stone-400 shadow-[0_0_8px_rgba(156,163,175,0.5)]"></span>
-                    <h3 className="text-[11px] font-bold text-stone-400 uppercase tracking-widest">
+                    <h3 className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">
                       {t("memberDetail.death")}
                     </h3>
                   </div>
@@ -333,7 +333,7 @@ export default function MemberDetailContent({
                       person.lunar_death_day ||
                       person.lunar_death_month) && (
                       <p className="text-xs font-medium text-stone-500 flex items-center gap-1.5 dark:text-stone-400">
-                        <span className="text-[10px] border border-stone-200/60 bg-stone-50/80 rounded px-1.5 py-0.5 dark:border-stone-700/60 dark:bg-stone-800/60">
+                        <span className="text-xs border border-stone-200/60 bg-stone-50/80 rounded px-1.5 py-0.5 dark:border-stone-700/60 dark:bg-stone-800/60">
                           {t("memberDetail.lunar")}
                         </span>
                         {getLunarDateString(
@@ -371,7 +371,7 @@ export default function MemberDetailContent({
                       <span
                         className={`size-2 rounded-full ${ageData.isDeceased ? "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]" : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"}`}
                       ></span>
-                      <p className="text-[11px] font-bold text-teal-800/60 uppercase tracking-widest dark:text-teal-300">
+                      <p className="text-xs font-bold text-teal-800/60 uppercase tracking-widest dark:text-teal-300">
                         {ageData.isDeceased
                           ? ageData.age >= 60
                             ? t("members.huongTho")
@@ -483,13 +483,13 @@ export default function MemberDetailContent({
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                       {person.birth_name && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.birthName")}</dt>
+                          <dt className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-0.5">{t("members.birthName")}</dt>
                           <dd className="font-semibold text-stone-800 dark:text-stone-100">{person.birth_name}</dd>
                         </div>
                       )}
                       {person.common_name && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.commonName")}</dt>
+                          <dt className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-0.5">{t("members.commonName")}</dt>
                           <dd className="font-semibold text-stone-800 dark:text-stone-100">{person.common_name}</dd>
                         </div>
                       )}
@@ -500,28 +500,28 @@ export default function MemberDetailContent({
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm border-t border-stone-100 pt-4 dark:border-stone-700">
                       {person.religion && person.religion !== "none" && (
                         <div className="flex items-start gap-2">
-                          <Cross className="size-3.5 mt-0.5 text-stone-400 shrink-0" />
+                          <Cross className="size-3.5 mt-0.5 text-stone-500 dark:text-stone-400 shrink-0" />
                           <div>
-                            <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.religion")}</dt>
+                            <dt className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-0.5">{t("members.religion")}</dt>
                             <dd className="font-semibold text-stone-800 dark:text-stone-100">{RELIGION_LABELS[person.religion as Religion] ?? person.religion}</dd>
                           </div>
                         </div>
                       )}
                       {person.saint_name && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.saintName")}</dt>
+                          <dt className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-0.5">{t("members.saintName")}</dt>
                           <dd className="font-semibold text-stone-800 dark:text-stone-100">{person.saint_name}</dd>
                         </div>
                       )}
                       {person.religious_title && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.religiousTitle")}</dt>
+                          <dt className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-0.5">{t("members.religiousTitle")}</dt>
                           <dd className="font-semibold text-stone-800 dark:text-stone-100">{person.religious_title}</dd>
                         </div>
                       )}
                       {person.civil_title && (
                         <div>
-                          <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-0.5">{t("members.civilTitle")}</dt>
+                          <dt className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-0.5">{t("members.civilTitle")}</dt>
                           <dd className="font-semibold text-stone-800 dark:text-stone-100">{person.civil_title}</dd>
                         </div>
                       )}
@@ -530,7 +530,7 @@ export default function MemberDetailContent({
 
                   {careerDescription && (
                     <div className="border-t border-stone-100 pt-4 dark:border-stone-700">
-                      <dt className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                      <dt className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                         <Briefcase className="size-3.5" />
                         {t("members.biography")}
                       </dt>
@@ -638,36 +638,36 @@ export default function MemberDetailContent({
                   </h3>
                   <dl className="space-y-4 text-sm sm:text-base">
                     <div>
-                      <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
+                      <dt className="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
                         <Phone className="w-3.5 h-3.5" /> {t("members.phone")}
                       </dt>
                       <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.phone_number as string) || (
-                          <span className="text-stone-400 font-normal">
+                          <span className="text-stone-500 dark:text-stone-400 font-normal">
                             {t("memberDetail.notUpdated")}
                           </span>
                         )}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
+                      <dt className="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
                         <Briefcase className="w-3.5 h-3.5" /> {t("members.occupation")}
                       </dt>
                       <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.occupation as string) || (
-                          <span className="text-stone-400 font-normal">
+                          <span className="text-stone-500 dark:text-stone-400 font-normal">
                             {t("memberDetail.notUpdated")}
                           </span>
                         )}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
+                      <dt className="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
                         <MapPin weight="duotone" className="w-3.5 h-3.5" /> {t("members.residence")}
                       </dt>
                       <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs">
                         {(fullPerson.current_residence as string) || (
-                          <span className="text-stone-400 font-normal">
+                          <span className="text-stone-500 dark:text-stone-400 font-normal">
                             {t("memberDetail.notUpdated")}
                           </span>
                         )}
@@ -675,7 +675,7 @@ export default function MemberDetailContent({
                     </div>
                     {!person.is_deceased && (person as { national_id?: string | null }).national_id && (
                       <div>
-                        <dt className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
+                        <dt className="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 dark:text-stone-400">
                           <IdentificationCard weight="duotone" className="size-3.5" /> {t("members.nationalId")}
                         </dt>
                         <dd className="text-stone-900 dark:text-stone-100 font-medium bg-white dark:bg-stone-800 px-3 py-2 rounded-lg border border-stone-200/60 dark:border-stone-700/60 shadow-xs font-mono tracking-wider">
@@ -687,7 +687,7 @@ export default function MemberDetailContent({
                 </div>
               ) : (fullPerson.phone_number || fullPerson.occupation || fullPerson.current_residence) ? (
                 <div className="bg-stone-50/50 p-5 rounded-2xl border border-stone-200 border-dashed flex flex-col items-center justify-center text-center gap-2 dark:bg-stone-800/60 dark:border-stone-700">
-                  <LockKey weight="duotone" className="size-7 text-stone-400" />
+                  <LockKey weight="duotone" className="size-7 text-stone-500 dark:text-stone-400" />
                   <p className="text-sm font-medium text-stone-500 dark:text-stone-400">
                     {t("memberDetail.contactAdminOnly")}
                   </p>

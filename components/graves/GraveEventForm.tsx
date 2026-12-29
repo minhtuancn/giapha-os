@@ -57,7 +57,7 @@ export default function GraveEventForm({
       <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl w-full max-w-md">
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-700">
           <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t("addEventTitle")}</h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700">
             <X className="size-4" />
           </button>
         </div>

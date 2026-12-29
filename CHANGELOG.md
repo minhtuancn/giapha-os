@@ -15,6 +15,9 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Menu gọn còn năm mục**: Trang chủ, Cây gia phả, Thành viên, Ngày giỗ và sự kiện, Khác. Các trang gần nhau thành thẻ của một mục; địa chỉ cũ vẫn dùng được.
+- **Dễ đọc hơn**: phóng chữ nhỏ và làm đậm chữ mờ, thêm chế độ **Chữ to** trong menu tài khoản. Mẫu thêm thành viên chỉ hỏi điều cần thiết, phần còn lại mở khi cần.
+- **Trình duyệt**: các trang chính được kiểm tra trên nhân của Chrome, Firefox và Safari; trình duyệt quá cũ có lời nhắc cập nhật.
 - **Trợ lý gia phả** (biểu tượng ở thanh trên cùng): kể về người thân bằng lời, trợ lý điền sẵn từng thẻ để kiểm tra rồi mới lưu; nhận ngày giỗ âm lịch, báo người trùng tên, nối cha mẹ, vợ chồng, con. Hỏi được cách xưng hô, ngày giỗ sắp tới, thông tin còn thiếu, nghĩa trang. Các cuộc trò chuyện được lưu riêng cho từng người, mở lại và xóa được. Ưu tiên mô hình trên máy riêng (`LOCAL_AI_URL`), rồi dịch vụ quản trị viên chọn (không gửi tên người còn sống); dòng họ có khóa riêng thì dùng khóa đó. Số câu hỏi mỗi tháng theo gói, quản trị viên đặt được. Thử mô hình khác bằng `scripts/try-assistant.ts`.
 - **Xem 3D toàn màn hình và nhiều kiểu xem**: khu mộ có toàn cảnh, từ trên cao, từ cổng, đi bộ, tự bay quanh; cây gia phả có toàn cây, từ trên, từ gốc, gần cụ tổ, ẩn hiện lá; từng ngôi mộ xem bốn phía. Ánh sáng ngày, chiều, đêm. Chạy được trên iPhone.
 - **Tìm nghĩa trang, lăng mộ**: danh mục gần 1.000 nơi trên cả nước (hơn 300 nghĩa trang liệt sĩ, lăng mộ, nghĩa trủng, đất thánh nhà thờ, đất chùa). Gõ tên hoặc quê quán, cả tên xã cũ, để xem nơi gần nhất rồi thêm vào gia phả. Nơi mới biết xã mà chưa có tọa độ thì ghi rõ. Dữ liệu OpenStreetMap (ODbL), chưa đầy đủ; làm mới bằng `node scripts/update-cemeteries.mjs`.
@@ -43,6 +46,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Mẫu thành viên không còn làm mất chữ gõ khi trang chưa tải xong.
 - **Lịch sử chỉnh sửa** ghi đủ mọi thay đổi: từng mục đã sửa với giá trị cũ và mới, nối và gỡ người thân, thay đổi qua trợ lý; xóa thành viên trước đây không để lại dấu vết. Việc ghi do máy chủ làm nên không sửa giả được.
 - Biểu mẫu mộ phần hiện đúng tên các trạng thái mộ thay vì mã.
 - Mục **Cây gia phả** mở thẳng cây của gia phả đang chọn; cây bắt đầu từ cụ có nhiều con cháu nhất.

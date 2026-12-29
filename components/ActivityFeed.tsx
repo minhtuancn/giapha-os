@@ -43,7 +43,7 @@ export default function ActivityFeed({ items }: ActivityFeedProps) {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{item.message}</p>
-              <p className="text-xs text-stone-400 mt-0.5">
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
                 {date.toLocaleDateString("vi-VN", {
                   day: "2-digit",
                   month: "2-digit",

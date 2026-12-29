@@ -78,11 +78,11 @@ export default function ShareCard({ url, name, privateLink = false, collapsible 
   return (
     <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4 shadow-sm">
       <div className="flex items-center justify-between mb-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-stone-400 flex items-center gap-2">
+        <p className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400 flex items-center gap-2">
           <LinkSimple weight="duotone" className="size-4 text-teal-500" /> {t("title")}
         </p>
         {collapsible && (
-          <button type="button" onClick={() => setRevealed(false)} className="text-[11px] font-medium text-stone-400 hover:text-stone-600 dark:hover:text-stone-300">
+          <button type="button" onClick={() => setRevealed(false)} className="text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300">
             <X weight="bold" className="size-3.5" />
           </button>
         )}
@@ -91,7 +91,7 @@ export default function ShareCard({ url, name, privateLink = false, collapsible 
         <canvas ref={canvasRef} className="rounded-xl shadow-sm border border-stone-100 dark:border-stone-700 shrink-0" />
         <div className="w-full min-w-0 flex-1 space-y-2">
           <p className="text-sm font-semibold text-stone-800 dark:text-stone-100 truncate">{name}</p>
-          <p className="text-xs text-stone-400 break-all line-clamp-2">{absoluteUrl}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400 break-all line-clamp-2">{absoluteUrl}</p>
           <div className="flex flex-wrap gap-2 pt-1">
             <button
               type="button"
@@ -113,7 +113,7 @@ export default function ShareCard({ url, name, privateLink = false, collapsible 
         </div>
       </div>
       {privateLink && (
-        <p className="mt-3 text-[11px] text-stone-400 flex items-start gap-1.5">
+        <p className="mt-3 text-xs text-stone-500 dark:text-stone-400 flex items-start gap-1.5">
           <LockSimple weight="duotone" className="size-3.5 shrink-0 mt-0.5" /> {t("privateHint")}
         </p>
       )}

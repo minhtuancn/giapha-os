@@ -79,7 +79,7 @@ export default function PrivacySettingsClient({ defaultSettings, currentSettings
                 <tr key={field} className="hover:bg-stone-50 dark:hover:bg-stone-700">
                   <td data-label={t('privacy.columns.field')} className="px-4 py-3">
                     <span className="text-stone-800 dark:text-stone-100">{t(`privacy.fields.${field}`)}</span>
-                    <span className="text-xs text-stone-400 ml-2 font-mono">({field})</span>
+                    <span className="text-xs text-stone-500 dark:text-stone-400 ml-2 font-mono">({field})</span>
                   </td>
                   <td data-label={t('privacy.columns.visibility')} className="px-4 py-3">
                     <div className="flex gap-2">

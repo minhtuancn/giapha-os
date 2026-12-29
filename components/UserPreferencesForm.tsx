@@ -74,7 +74,7 @@ export default function UserPreferencesForm({
         <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
           {t("defaultRootPerson")}
         </label>
-        <p className="text-xs text-stone-400 mb-2">{t("rootPersonHelp")}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">{t("rootPersonHelp")}</p>
         <select
           value={rootPersonId}
           onChange={(e) => setRootPersonId(e.target.value)}
@@ -96,7 +96,7 @@ export default function UserPreferencesForm({
           <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
             {t("defaultBranch")}
           </label>
-          <p className="text-xs text-stone-400 mb-2">{t("branchHelp")}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">{t("branchHelp")}</p>
           <select
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
@@ -114,7 +114,7 @@ export default function UserPreferencesForm({
         <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
           {t("startGeneration")}
         </label>
-        <p className="text-xs text-stone-400 mb-2">{t("startGenerationHelp")}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">{t("startGenerationHelp")}</p>
         <input
           type="number"
           min="1"

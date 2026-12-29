@@ -49,7 +49,7 @@ export default function QRCodeSection({ url, name }: QRCodeSectionProps) {
         <Download className="size-4" />
         {t("downloadQrPng")}
       </button>
-      <p className="text-xs text-stone-400 break-all max-w-xs text-center">{url}</p>
+      <p className="text-xs text-stone-500 dark:text-stone-400 break-all max-w-xs text-center">{url}</p>
     </div>
   );
 }

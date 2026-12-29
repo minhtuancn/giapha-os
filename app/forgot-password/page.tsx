@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
               <div>
                 <label htmlFor="reset-email" className="block text-sm font-semibold text-stone-700 dark:text-stone-300 mb-2">Email</label>
                 <div className="relative">
-                  <Envelope weight="duotone" className="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 text-stone-400" />
+                  <Envelope weight="duotone" className="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 text-stone-500 dark:text-stone-400" />
                   <input
                     id="reset-email"
                     name="email"

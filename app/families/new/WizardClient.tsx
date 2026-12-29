@@ -149,11 +149,11 @@ function Wizard({ userName }: { userName: string }) {
               <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                 step > i + 1 ? 'bg-emerald-500 text-white' :
                 step === i + 1 ? 'bg-teal-600 text-white' :
-                'bg-stone-200 dark:bg-stone-700 text-stone-400'
+                'bg-stone-200 dark:bg-stone-700 text-stone-500 dark:text-stone-400'
               }`}>
                 {step > i + 1 ? <Check size={12} /> : i + 1}
               </div>
-              <span className={`text-xs hidden sm:block ${step === i + 1 ? 'text-stone-700 dark:text-stone-200 font-medium' : 'text-stone-400'}`}>
+              <span className={`text-xs hidden sm:block ${step === i + 1 ? 'text-stone-700 dark:text-stone-200 font-medium' : 'text-stone-500'}`}>
                 {label}
               </span>
               {i < 3 && <div className="h-px flex-1 bg-stone-200 dark:bg-stone-700" />}
@@ -206,12 +206,12 @@ function Wizard({ userName }: { userName: string }) {
                 <div>
                   <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1">
                     {t('url')}
-                    {slugStatus === 'checking' && <span className="ml-2 text-xs text-stone-400">{t('urlChecking')}</span>}
+                    {slugStatus === 'checking' && <span className="ml-2 text-xs text-stone-500 dark:text-stone-400">{t('urlChecking')}</span>}
                     {slugStatus === 'free' && <span className="ml-2 text-xs text-emerald-600">{t('urlAvailable')}</span>}
                     {slugStatus === 'taken' && <span className="ml-2 text-xs text-rose-500">{t('urlUsed')}</span>}
                   </label>
                   <div className="flex items-center gap-1">
-                    <span className="text-sm text-stone-400 shrink-0">/f/</span>
+                    <span className="text-sm text-stone-500 dark:text-stone-400 shrink-0">/f/</span>
                     <input
                       type="text"
                       value={data.slug}
@@ -307,7 +307,7 @@ function Wizard({ userName }: { userName: string }) {
                   className="w-full px-3 py-2 border border-stone-300 dark:border-stone-600 rounded-lg bg-white dark:bg-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none font-mono text-sm"
                 />
               </div>
-              <p className="text-xs text-stone-400 mt-2">
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-2">
                 {t('inviteHelp')}
               </p>
             </div>
@@ -358,7 +358,7 @@ function Wizard({ userName }: { userName: string }) {
               <button
                 type="button"
                 onClick={step === 4 ? () => handleSubmit(false) : goNext}
-                className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 underline"
+                className="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 underline"
               >
                 {step === 4 ? t('skipAndCreate') : t('skip')}
               </button>

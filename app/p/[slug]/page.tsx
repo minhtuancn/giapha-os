@@ -38,7 +38,7 @@ function GenderIcon({ gender, maleLabel, femaleLabel }: { gender: "male" | "fema
     return <GenderSign gender="male" title={maleLabel} className="inline size-4 text-sky-500" />;
   if (gender === "female")
     return <GenderSign gender="female" title={femaleLabel} className="inline size-4 text-rose-400" />;
-  return <User weight="duotone" className="size-3.5 text-stone-400" />;
+  return <User weight="duotone" className="size-3.5 text-stone-500 dark:text-stone-400" />;
 }
 
 // Marketplace Themes Mapping
@@ -117,7 +117,7 @@ export default async function PublicMarketplacePage({
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
           <div className="w-14 h-14 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <TreeEvergreen weight="duotone" className="size-7 text-stone-400" />
+            <TreeEvergreen weight="duotone" className="size-7 text-stone-500 dark:text-stone-400" />
           </div>
           <h1 className="text-xl font-serif font-bold text-stone-800 mb-2">
             {t("private")}
@@ -184,7 +184,7 @@ export default async function PublicMarketplacePage({
 
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
         <form method="get" className="relative">
-          <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+          <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
           <input
             type="search"
             name="q"
@@ -195,7 +195,7 @@ export default async function PublicMarketplacePage({
           {q && (
             <Link
               href="?"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600"
             >
               {t("clear")}
             </Link>

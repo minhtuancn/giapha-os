@@ -129,7 +129,7 @@ export default function BotSettings({ branchId, branchName, initialBot }: BotSet
               <button
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300"
                 aria-label={showToken ? t("bot.token.hide") : t("bot.token.show")}
               >
                 {showToken ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}

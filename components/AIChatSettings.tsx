@@ -169,7 +169,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
 
         <div>
           <label className="block text-sm font-medium text-stone-600 dark:text-stone-300 mb-1.5">
-            {t("aiChat.apiKey.label")} {initial?.configured && <span className="text-stone-400">{t("aiChat.apiKey.keepExisting")}</span>}
+            {t("aiChat.apiKey.label")} {initial?.configured && <span className="text-stone-500 dark:text-stone-400">{t("aiChat.apiKey.keepExisting")}</span>}
           </label>
           <div className="relative">
             <input
@@ -182,7 +182,7 @@ export default function AIChatSettings({ initial }: AIChatSettingsProps) {
             <button
               type="button"
               onClick={() => setShowKey(!showKey)}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
               aria-label={showKey ? t("aiChat.apiKey.hide") : t("aiChat.apiKey.show")}
             >
               {showKey ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}

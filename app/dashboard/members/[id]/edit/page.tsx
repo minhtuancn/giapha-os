@@ -67,7 +67,7 @@ export default async function EditMemberPage({ params }: PageProps) {
         <div className="flex items-center gap-3">
           <Link
             href={`/dashboard/members/${id}`}
-            className="p-2 -ml-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700"
+            className="p-2 -ml-2 text-stone-500 dark:text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700"
             title={t("backToList")}
           >
             <ArrowLeft weight="bold" className="size-5" />

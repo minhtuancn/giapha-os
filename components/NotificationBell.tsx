@@ -124,7 +124,7 @@ export default function NotificationBell() {
       >
         <Bell weight="duotone" className="size-5" />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white px-1">
+          <span className="absolute top-1 right-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white px-1">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -155,9 +155,9 @@ export default function NotificationBell() {
               )}
             </div>
             {loading ? (
-              <p className="px-4 py-6 text-sm text-stone-400 text-center">{t("loading")}</p>
+              <p className="px-4 py-6 text-sm text-stone-500 dark:text-stone-400 text-center">{t("loading")}</p>
             ) : items.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-stone-400 text-center">{t("empty")}</p>
+              <p className="px-4 py-6 text-sm text-stone-500 dark:text-stone-400 text-center">{t("empty")}</p>
             ) : (
               <div className="py-1">
                 {items.map((n) => (
@@ -166,13 +166,13 @@ export default function NotificationBell() {
                       <Link href={n.link} onClick={() => void markOneRead(n.id)} className="block">
                         <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{n.title}</p>
                         {n.body ? <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">{n.body}</p> : null}
-                        <p className="text-[10px] text-stone-400 mt-1">{timeAgo(n.created_at)}</p>
+                        <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">{timeAgo(n.created_at)}</p>
                       </Link>
                     ) : (
                       <div>
                         <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{n.title}</p>
                         {n.body ? <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">{n.body}</p> : null}
-                        <p className="text-[10px] text-stone-400 mt-1">{timeAgo(n.created_at)}</p>
+                        <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">{timeAgo(n.created_at)}</p>
                       </div>
                     )}
                   </div>

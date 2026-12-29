@@ -31,7 +31,7 @@ export default function TuViMemberPicker({ members, initialMemberId }: Props) {
               <option key={m.id} value={m.id}>{m.full_name}</option>
             ))}
           </select>
-          <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+          <CaretDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
         </div>
       </div>
       <TuViChart memberId={memberId || undefined} />

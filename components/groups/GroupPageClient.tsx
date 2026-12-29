@@ -51,13 +51,13 @@ export default function GroupPageClient({ groupId, groupSlug, isMember, initialP
         privateLink={!initialPublic}
       />
       {!isMember ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-600 p-10 text-center text-sm text-stone-400">
+        <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-600 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
           {t("groupJoinHint")}
         </div>
       ) : loading ? (
-        <p className="text-sm text-stone-400 text-center py-6">{t("loading")}</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6">{t("loading")}</p>
       ) : visiblePosts.length === 0 ? (
-        <p className="text-sm text-stone-400 text-center py-6">{t("noPosts")}</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6">{t("noPosts")}</p>
       ) : visiblePosts.map((post) => (
         <PostCard key={post.id} post={post} familyName={groupName} />
       ))}

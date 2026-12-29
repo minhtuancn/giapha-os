@@ -157,7 +157,7 @@ function RegionTermsTab({ region, regionTerms, defaultTerms, t }: RegionTabProps
                 <td data-label={t('kinshipTerms.columns.key')} className="px-4 py-2.5">
                   <span className="font-mono text-xs text-stone-500 dark:text-stone-400">{row.term_key}</span>
                   {row.description && (
-                    <p className="text-xs text-stone-400 mt-0.5">{row.description}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{row.description}</p>
                   )}
                 </td>
                 <td data-label={t('kinshipTerms.columns.male')} className="px-4 py-2.5">

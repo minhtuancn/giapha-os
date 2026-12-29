@@ -407,7 +407,7 @@ export default function LineageManager({
                         {u.full_name}
                       </td>
                       <td data-label={t("table.generation")} className="px-4 py-3 text-center">
-                        <span className="text-stone-400">
+                        <span className="text-stone-500 dark:text-stone-400">
                           {u.old_generation ?? "—"}
                         </span>
                         {u.old_generation !== u.new_generation && (
@@ -420,7 +420,7 @@ export default function LineageManager({
                         )}
                       </td>
                       <td data-label={t("table.birthOrder")} className="px-4 py-3 text-center">
-                        <span className="text-stone-400">
+                        <span className="text-stone-500 dark:text-stone-400">
                           {u.old_birth_order ?? "—"}
                         </span>
                         {u.old_birth_order !== u.new_birth_order && (
@@ -434,11 +434,11 @@ export default function LineageManager({
                       </td>
                       <td data-label={t("table.status")} className="px-4 py-3 text-center">
                         {u.changed ? (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-700 border border-teal-200/60 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800/60">
+                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-700 border border-teal-200/60 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800/60">
                             {t("updated")}
                           </span>
                         ) : (
-                          <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-400 border border-stone-200/60 dark:border-stone-700/60 dark:bg-stone-700">
+                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-500 dark:text-stone-400 border border-stone-200/60 dark:border-stone-700/60 dark:bg-stone-700">
                             {t("unchanged")}
                           </span>
                         )}

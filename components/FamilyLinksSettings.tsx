@@ -71,11 +71,11 @@ function PersonSelector({ containerRef, ...props }: {
         onClick={() => props.setOpen(!props.open)}
         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-teal-400 transition-all outline-none"
       >
-        <MagnifyingGlass weight="duotone" className="size-4 text-stone-400 shrink-0" />
+        <MagnifyingGlass weight="duotone" className="size-4 text-stone-500 dark:text-stone-400 shrink-0" />
         <span className="min-w-0 flex-1 truncate">
           {props.selected?.full_name ?? props.placeholder}
         </span>
-        <span className="text-xs text-stone-400">
+        <span className="text-xs text-stone-500 dark:text-stone-400">
           {props.open ? "▲" : "▼"}
         </span>
       </button>
@@ -86,7 +86,7 @@ function PersonSelector({ containerRef, ...props }: {
             <div className="relative">
               <MagnifyingGlass
                 weight="duotone"
-                className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400"
+                className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400"
               />
               <input
                 autoFocus
@@ -99,7 +99,7 @@ function PersonSelector({ containerRef, ...props }: {
                 <button
                   type="button"
                   onClick={() => props.setSearch("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400"
                 >
                   <X className="size-4" />
                 </button>
@@ -109,7 +109,7 @@ function PersonSelector({ containerRef, ...props }: {
 
           <div className="overflow-y-auto flex-1">
             {props.persons.length === 0 ? (
-              <p className="px-3 py-6 text-center text-sm text-stone-400">
+              <p className="px-3 py-6 text-center text-sm text-stone-500 dark:text-stone-400">
                 {t("noLinks")}
               </p>
             ) : (
@@ -132,7 +132,7 @@ function PersonSelector({ containerRef, ...props }: {
                   >
                     <span className="min-w-0 truncate flex-1">{p.full_name}</span>
                     {p.birth_year && (
-                      <span className="text-xs text-stone-400 shrink-0">
+                      <span className="text-xs text-stone-500 dark:text-stone-400 shrink-0">
                         ({p.birth_year})
                       </span>
                     )}
@@ -306,7 +306,7 @@ export default function FamilyLinksSettings() {
       case "pending":
         return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800";
       default:
-        return "bg-stone-100 text-stone-400 border-stone-200 dark:bg-stone-700 dark:border-stone-700";
+        return "bg-stone-100 text-stone-500 dark:text-stone-400 border-stone-200 dark:bg-stone-700 dark:border-stone-700";
     }
   };
 
@@ -643,7 +643,7 @@ export default function FamilyLinksSettings() {
 
       {/* ---------- links table ---------- */}
       {loadingLinks ? (
-        <div className="flex items-center gap-2 text-stone-400 py-8 justify-center">
+        <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 py-8 justify-center">
           <CircleNotch className="size-5 animate-spin" />
           <span className="text-sm">Loading…</span>
         </div>
@@ -653,7 +653,7 @@ export default function FamilyLinksSettings() {
             weight="duotone"
             className="size-10 mx-auto text-stone-300"
           />
-          <p className="mt-2 text-sm text-stone-400">{t("noLinks")}</p>
+          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{t("noLinks")}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -754,18 +754,18 @@ function LinkGroup({
                   <span className="min-w-0 font-medium text-sm text-stone-800 dark:text-stone-100 truncate">
                     {ourPerson.full_name}
                   </span>
-                  <span className="text-xs text-stone-400">→</span>
+                  <span className="text-xs text-stone-500 dark:text-stone-400">→</span>
                   <span className="min-w-0 text-sm text-stone-600 dark:text-stone-300 truncate">
                     {theirPerson?.full_name ?? "—"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-xs text-stone-400">{typeLabel(link.connection_type)}</span>
+                  <span className="text-xs text-stone-500 dark:text-stone-400">{typeLabel(link.connection_type)}</span>
                   <span className="text-stone-300">·</span>
-                  <span className="text-xs text-stone-400">
+                  <span className="text-xs text-stone-500 dark:text-stone-400">
                     {theirFamily?.name ?? t("title")}
                   </span>
-                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium border ${statusColor(link.status)}`}>
+                  <span className={`px-1.5 py-0.5 rounded-full text-xs font-medium border ${statusColor(link.status)}`}>
                     {statusLabel(link.status)}
                   </span>
                 </div>
@@ -777,7 +777,7 @@ function LinkGroup({
                   <button
                     type="button"
                     onClick={() => onCopy(link.invite_code)}
-                    className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30"
+                    className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30"
                     title={t("copyCode")}
                   >
                     {copied ? (
@@ -793,7 +793,7 @@ function LinkGroup({
                   type="button"
                   onClick={() => onDelete(link.id)}
                   disabled={deletingId === link.id}
-                  className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50 dark:hover:text-rose-400 dark:hover:bg-rose-900/30"
+                  className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50 dark:hover:text-rose-400 dark:hover:bg-rose-900/30"
                   title={t("deleteLink")}
                 >
                   {deletingId === link.id ? (

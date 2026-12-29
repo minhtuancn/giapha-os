@@ -48,7 +48,7 @@ export default function CreateUserForm({ open, onClose }: Props) {
       <div className="relative w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl dark:border-stone-700 dark:bg-stone-800">
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+          className="absolute right-4 top-4 text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
           aria-label={t("users.create.close")}
         >
           <X className="size-4" />

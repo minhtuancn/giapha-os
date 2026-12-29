@@ -29,7 +29,7 @@ export default function SampleFamilyCard({ slug, name, desc }: SampleFamilyCardP
         {desc}
       </p>
       
-      <div className="flex items-center gap-4 text-xs font-medium text-stone-400 dark:text-stone-500">
+      <div className="flex items-center gap-4 text-xs font-medium text-stone-500 dark:text-stone-500">
         <div className="flex items-center gap-1.5">
           <Users className="size-4" /> <span>{t("viewTree")}</span>
         </div>

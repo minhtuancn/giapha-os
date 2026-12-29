@@ -38,7 +38,7 @@ function GenderIcon({ gender, maleLabel, femaleLabel }: { gender: "male" | "fema
     return <GenderSign gender="male" title={maleLabel} className="inline size-4 text-sky-500" />;
   if (gender === "female")
     return <GenderSign gender="female" title={femaleLabel} className="inline size-4 text-rose-400" />;
-  return <User weight="duotone" className="size-3.5 text-stone-400" />;
+  return <User weight="duotone" className="size-3.5 text-stone-500 dark:text-stone-400" />;
 }
 
 export default async function PublicFamilyTreePage({
@@ -59,7 +59,7 @@ export default async function PublicFamilyTreePage({
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center p-4">
         <div className="max-w-md w-full text-center bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200 dark:border-stone-700 p-8">
           <div className="w-14 h-14 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4 dark:bg-stone-700">
-            <TreeEvergreen weight="duotone" className="size-7 text-stone-400" />
+            <TreeEvergreen weight="duotone" className="size-7 text-stone-500 dark:text-stone-400" />
           </div>
           <h1 className="text-xl font-serif font-bold text-stone-800 mb-2 dark:text-stone-100">
             {t("invalidLinkTitle")}
@@ -118,7 +118,7 @@ export default async function PublicFamilyTreePage({
               <UsersThree weight="duotone" className="size-3.5" />
               {t("kinship")}
             </Link>
-            <div className="flex items-center gap-1 text-stone-400">
+            <div className="flex items-center gap-1 text-stone-500 dark:text-stone-400">
               <UsersThree weight="duotone" className="size-3.5" />
               <span>{t("memberCount", { count: count ?? 0 })}</span>
             </div>
@@ -128,7 +128,7 @@ export default async function PublicFamilyTreePage({
 
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 space-y-4">
         <form method="get" className="relative">
-          <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+          <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
           <input
             type="search"
             name="q"
@@ -139,7 +139,7 @@ export default async function PublicFamilyTreePage({
           {q && (
             <Link
               href="?"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
             >
               {t("clear")}
             </Link>
@@ -167,7 +167,7 @@ export default async function PublicFamilyTreePage({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`font-medium text-stone-900 dark:text-stone-100 truncate ${person.is_deceased ? "line-through text-stone-400" : ""}`}
+                        className={`font-medium text-stone-900 dark:text-stone-100 truncate ${person.is_deceased ? "line-through text-stone-500" : ""}`}
                       >
                         {shouldMask(person.is_deceased) ? maskName(person.full_name) : person.full_name}
                       </span>
@@ -177,7 +177,7 @@ export default async function PublicFamilyTreePage({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-stone-400 mt-0.5">
+                    <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400 mt-0.5">
                       {(person.birth_year || person.death_year) && (
                         <span className="flex items-center gap-1">
                           <CalendarDots weight="duotone" className="size-3" />
@@ -193,7 +193,7 @@ export default async function PublicFamilyTreePage({
               ))}
             </ul>
           ) : (
-            <div className="text-center py-12 text-stone-400">
+            <div className="text-center py-12 text-stone-500 dark:text-stone-400">
               <UsersThree weight="duotone" className="size-10 mx-auto mb-3 opacity-40" />
               <p className="text-sm">{t("noMembers")}</p>
             </div>
@@ -225,7 +225,7 @@ export default async function PublicFamilyTreePage({
         )}
       </main>
 
-      <footer className="border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 py-4 text-center text-xs text-stone-400">
+      <footer className="border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 py-4 text-center text-xs text-stone-500 dark:text-stone-400">
         {config.siteName} · {t("publicView")}
       </footer>
     </div>

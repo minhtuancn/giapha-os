@@ -105,7 +105,7 @@ pnpm verify
 
 Lệnh này kiểm tra lint, bản dịch, `docs/schema.sql`, unit test, build (gồm kiểm tra kiểu), dựng database mới và chạy migration hai lần, test trên PostgreSQL thật, rồi test trình duyệt. Cần Docker (để dựng PostgreSQL và Redis tạm) hoặc `TEST_PG_URL` và `TEST_REDIS_URL` trỏ tới máy chủ thử. Lệnh tạo rồi xóa database `giapha_verify_test`, không đụng database khác.
 
-Test trình duyệt cần Chromium: chạy `npx playwright install chromium` một lần, hoặc đặt `PLAYWRIGHT_CHROMIUM_PATH`.
+Test trình duyệt cần Chromium: chạy `npx playwright install chromium` một lần, hoặc đặt `PLAYWRIGHT_CHROMIUM_PATH`. Muốn mở thêm từng trang bằng nhân của Firefox và Safari: `npx playwright install firefox webkit` rồi đặt `ALL_BROWSERS=1`, như GitHub Actions đang làm.
 
 ## 8. Image MinIO
 

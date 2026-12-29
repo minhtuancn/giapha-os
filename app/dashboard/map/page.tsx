@@ -49,11 +49,11 @@ export default async function MapPage() {
                 <p className="text-sm font-medium text-stone-800 dark:text-stone-200 truncate">
                   {person.full_name}
                 </p>
-                <p className="text-xs text-stone-400 truncate">{person.place_of_birth}</p>
+                <p className="text-xs text-stone-500 dark:text-stone-400 truncate">{person.place_of_birth}</p>
               </li>
             ))}
             {withLocation.length === 0 && (
-              <li className="px-4 py-4 text-xs text-stone-400 italic text-center">
+              <li className="px-4 py-4 text-xs text-stone-500 dark:text-stone-400 italic text-center">
                 {t("noMembersWithLocation")}
               </li>
             )}
@@ -72,14 +72,14 @@ export default async function MapPage() {
                   {person.full_name}
                 </p>
                 {person.birth_year && (
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
                     {t("birthYear", { year: person.birth_year })}
                   </p>
                 )}
               </li>
             ))}
             {withoutLocation.length === 0 && (
-              <li className="px-4 py-4 text-xs text-stone-400 italic text-center">
+              <li className="px-4 py-4 text-xs text-stone-500 dark:text-stone-400 italic text-center">
                 {t("allMembersLocated")}
               </li>
             )}

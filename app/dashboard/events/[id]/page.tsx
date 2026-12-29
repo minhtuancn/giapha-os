@@ -132,7 +132,7 @@ export default async function CustomEventDetailPage({
                     {personName || t("viewMember")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">{t("unassignedPerson")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("unassignedPerson")}</span>
                 )
               }
             />
@@ -148,7 +148,7 @@ export default async function CustomEventDetailPage({
                     {branchName || t("viewBranch")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">{t("unassignedBranch")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("unassignedBranch")}</span>
                 )
               }
             />

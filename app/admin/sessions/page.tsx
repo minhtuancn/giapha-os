@@ -95,7 +95,7 @@ export default function AdminSessionsPage() {
   };
 
   const getDeviceIcon = (deviceName: string | null) => {
-    if (!deviceName) return <Globe weight="duotone" className="size-5 text-stone-400" />;
+    if (!deviceName) return <Globe weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />;
     const lower = deviceName.toLowerCase();
     if (lower.includes("mobile") || lower.includes("iphone") || lower.includes("android")) {
       return <DeviceMobile weight="duotone" className="size-5 text-teal-500" />;
@@ -171,12 +171,12 @@ export default function AdminSessionsPage() {
                   </p>
                   <div className="flex items-center gap-3 mt-1 flex-wrap">
                     {session.ip_address && (
-                      <span className="text-[11px] text-stone-400 dark:text-stone-500 flex items-center gap-1">
+                      <span className="text-xs text-stone-500 dark:text-stone-500 flex items-center gap-1">
                         <Globe weight="duotone" className="size-3" />
                         {session.ip_address}
                       </span>
                     )}
-                    <span className="text-[11px] text-stone-400 dark:text-stone-500 flex items-center gap-1">
+                    <span className="text-xs text-stone-500 dark:text-stone-500 flex items-center gap-1">
                       <Clock weight="duotone" className="size-3" />
                       {formatDate(session.last_active_at || session.created_at)}
                     </span>

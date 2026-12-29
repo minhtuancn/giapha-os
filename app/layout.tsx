@@ -46,13 +46,14 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const messages = await getMessages();
+  const t = await getTranslations("common");
   return (
     <html lang={locale} suppressHydrationWarning>
         <head>
           <meta name="theme-color" content="#0d9488" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}if(localStorage.getItem('largeText')==='1'){document.documentElement.classList.add('large-text')}}catch(e){}`,
           }}
         />
         <script
@@ -64,6 +65,21 @@ export default async function RootLayout({
       <body
         className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} font-sans antialiased relative dark:bg-stone-900 dark:text-stone-100`}
       >
+        {/* Shown by plain old JavaScript, which runs where the rest of the page cannot. */}
+        <p
+          id="old-browser"
+          role="alert"
+          hidden
+          suppressHydrationWarning
+          style={{ margin: 0, padding: "12px 16px", background: "#fef3c7", color: "#451a03", textAlign: "center" }}
+        >
+          {t("oldBrowser")}
+        </p>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(!(window.CSSPropertyRule&&window.CSS&&CSS.supports&&CSS.supports('color','color-mix(in oklab, red, blue)')))document.getElementById('old-browser').hidden=false`,
+          }}
+        />
         <ThemeProvider>
             <NextIntlClientProvider locale={locale} messages={messages}>
               <AppShell>{children}</AppShell>

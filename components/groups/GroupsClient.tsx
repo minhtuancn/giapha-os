@@ -261,9 +261,9 @@ export default function GroupsClient({ families }: GroupsClientProps) {
         {/* Group list */}
         <div className="space-y-2">
           {loading ? (
-            <p className="text-sm text-stone-400">{t("loading")}</p>
+            <p className="text-sm text-stone-500 dark:text-stone-400">{t("loading")}</p>
           ) : groups.length === 0 ? (
-            <p className="text-sm text-stone-400">{t("noGroups")}</p>
+            <p className="text-sm text-stone-500 dark:text-stone-400">{t("noGroups")}</p>
           ) : groups.map((g) => (
             <div key={g.id} className={`rounded-2xl border p-4 transition-colors cursor-pointer ${selectedGroup?.id === g.id ? "border-teal-300 bg-teal-50/50 dark:bg-teal-900/20 dark:border-teal-800" : "border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 hover:border-teal-200 dark:hover:border-teal-800"}`} onClick={() => void selectGroup(g)}>
               <div className="flex items-start justify-between gap-2">
@@ -272,12 +272,12 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                     <UsersThree weight="duotone" className="size-4 text-teal-600 shrink-0 dark:text-teal-400" /> {g.name}
                   </p>
                   {g.description && <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">{g.description}</p>}
-                  <p className="text-[11px] text-stone-400 mt-1">{g.member_count ?? 0} {t("members")}</p>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">{g.member_count ?? 0} {t("members")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); void deleteGroup(g.id); }}
-                  className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors dark:hover:text-rose-400"
+                  className="p-1.5 text-stone-500 dark:text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors dark:hover:text-rose-400"
                   aria-label={t("deleteGroup")}
                 >
                   <Trash className="size-3.5" />
@@ -290,7 +290,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
         {/* Group detail + posts */}
         <div className="lg:col-span-2">
           {!selectedGroup ? (
-            <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-600 p-10 text-center text-sm text-stone-400">
+            <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-600 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
               {t("selectGroupHint")}
             </div>
           ) : (
@@ -300,7 +300,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                   <div className="min-w-0">
                     <h3 className="font-serif font-bold text-lg text-stone-800 dark:text-stone-100">{selectedGroup.name}</h3>
                     {selectedGroup.description && <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">{selectedGroup.description}</p>}
-                    <p className="text-xs text-stone-400 mt-2">{t("memberCount", { count: members.length || selectedGroup.member_count || 0 })}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-2">{t("memberCount", { count: members.length || selectedGroup.member_count || 0 })}</p>
                   </div>
                   {myMembership ? (
                     <button type="button" onClick={() => void leaveGroup(selectedGroup.id)} className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30 transition-colors border border-rose-200/60 dark:border-rose-800/60">{t("leaveGroup")}</button>
@@ -311,13 +311,13 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                 {members.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {members.map((m) => (
-                      <span key={m.id} className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 dark:bg-stone-700/50 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-stone-300">
+                      <span key={m.id} className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 dark:bg-stone-700/50 px-2.5 py-1 text-xs font-medium text-stone-600 dark:text-stone-300">
                         {m.role === "owner" ? <Crown weight="duotone" className="size-3.5 text-amber-600" /> : m.role === "admin" ? <ShieldCheck weight="duotone" className="size-3.5 text-teal-600" /> : <User weight="duotone" className="size-3.5" />} {m.display_name ?? m.user?.id ?? m.id.slice(0, 8)}
                         {(myMembership === "owner" || myMembership === "admin") && m.role !== "owner" ? (
-                          <select value={m.role} onChange={async (e) => { const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members`, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: m.user_id, role: e.target.value }) }); if (res.ok) void loadMembers(selectedGroup.id); }} className="bg-transparent text-[10px] text-teal-700 dark:text-teal-300 focus:outline-none" aria-label={t("changeRole")}><option value="member">{t("roleMember")}</option><option value="admin">{t("roleAdmin")}</option></select>
+                          <select value={m.role} onChange={async (e) => { const res = await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members`, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: m.user_id, role: e.target.value }) }); if (res.ok) void loadMembers(selectedGroup.id); }} className="bg-transparent text-xs text-teal-700 dark:text-teal-300 focus:outline-none" aria-label={t("changeRole")}><option value="member">{t("roleMember")}</option><option value="admin">{t("roleAdmin")}</option></select>
                         ) : null}
                         {myMembership === "owner" && m.role !== "owner" ? (
-                          <button type="button" onClick={async () => { await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members?user_id=${encodeURIComponent(m.user_id ?? "")}`, { method: "DELETE", credentials: "include" }); void loadMembers(selectedGroup.id); }} className="text-stone-400 hover:text-rose-600 dark:hover:text-rose-400" aria-label={t("removeMember")}><X weight="bold" className="size-3" /></button>
+                          <button type="button" onClick={async () => { await familyFetch(`/api/v1/groups/${encodeURIComponent(selectedGroup.id)}/members?user_id=${encodeURIComponent(m.user_id ?? "")}`, { method: "DELETE", credentials: "include" }); void loadMembers(selectedGroup.id); }} className="text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400" aria-label={t("removeMember")}><X weight="bold" className="size-3" /></button>
                         ) : null}
                       </span>
                     ))}
@@ -361,9 +361,9 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                 <button type="button" onClick={() => setGroupTab("media")} className={groupTab === "media" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400"}>{t("groupMediaTab")}</button>
               </div>
               {groupTab === "media" ? (
-                media.length === 0 ? <p className="text-sm text-stone-400 text-center py-6">{t("noMedia")}</p> : <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{media.map((item) => <img key={item.id} src={item.image_url} alt={item.content || ""} loading="lazy" className="aspect-square w-full rounded-xl object-cover bg-stone-100 dark:bg-stone-700" />)}</div>
+                media.length === 0 ? <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6">{t("noMedia")}</p> : <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{media.map((item) => <img key={item.id} src={item.image_url} alt={item.content || ""} loading="lazy" className="aspect-square w-full rounded-xl object-cover bg-stone-100 dark:bg-stone-700" />)}</div>
               ) : posts.length === 0 ? (
-                <p className="text-sm text-stone-400 text-center py-6">{t("noPosts")}</p>
+                <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6">{t("noPosts")}</p>
               ) : posts.map((post) => (
                 <PostCard key={post.id} post={post} familyName={selectedFamilyName} onChanged={() => void selectGroup(selectedGroup)} />
               ))}

@@ -340,7 +340,7 @@ export default function DashboardMemberList({
   }, [selectedIds, sortedPersons]);
 
   const chevronDown = (    <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-      <svg className="size-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="size-4 text-stone-500 dark:text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
       </svg>
     </div>
@@ -423,7 +423,7 @@ export default function DashboardMemberList({
           <div className="flex flex-col gap-3">
             <div className="relative w-full group glass-panel rounded-xl flex items-center shadow-xs focus-within:ring-2 focus-within:ring-teal-500/30 transition-all overflow-hidden border border-white/20 dark:border-stone-700/50">
               <div className="pl-3.5 pr-2 flex items-center justify-center pointer-events-none">
-                <MagnifyingGlass weight="duotone" className="size-4.5 text-stone-400 group-focus-within:text-teal-500 transition-colors" />
+                <MagnifyingGlass weight="duotone" className="size-4.5 text-stone-500 dark:text-stone-400 group-focus-within:text-teal-500 transition-colors" />
               </div>
               <input
                 type="text"
@@ -559,7 +559,7 @@ export default function DashboardMemberList({
               <Funnel weight="duotone" className="size-4" />
               {filtersOpen ? t("hideFilters") : t("showFilters")}
               {advancedFilterCount > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full bg-teal-600 text-white text-[10px] font-bold">
+                <span className="ml-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full bg-teal-600 text-white text-xs font-bold">
                   {advancedFilterCount}
                 </span>
               )}
@@ -575,7 +575,7 @@ export default function DashboardMemberList({
             >
               {/* Filter by category */}
               <div className="relative">
-                <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+                <Funnel weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
                 <select
                   className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                   value={filterOption}
@@ -596,7 +596,7 @@ export default function DashboardMemberList({
               {/* Filter by generation */}
               {generations.length > 0 && (
                 <div className="relative">
-                  <UsersThree weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+                  <UsersThree weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
                   <select
                     className="appearance-none bg-white/90 text-stone-700 w-full sm:w-40 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                     value={generationFilter}
@@ -644,7 +644,7 @@ export default function DashboardMemberList({
                   value={birthYearMin}
                   onChange={(e) => setBirthYearMin(e.target.value)}
                 />
-                <span className="text-stone-400 text-xs dark:text-stone-500">—</span>
+                <span className="text-stone-500 text-xs dark:text-stone-500">—</span>
                 <input
                   type="number"
                   aria-label={t("birthYearTo")}
@@ -660,7 +660,7 @@ export default function DashboardMemberList({
 
             {/* Sort */}
             <div className="relative">
-              <ArrowsDownUp weight="bold" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400 pointer-events-none" />
+              <ArrowsDownUp weight="bold" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400 pointer-events-none" />
               <select
                 className="appearance-none bg-white/90 text-stone-700 w-full sm:w-60 pl-9 pr-8 py-2.5 rounded-xl border border-stone-200/80 shadow-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 hover:border-teal-300 font-medium text-sm transition-all focus:bg-white dark:bg-stone-800/90 dark:text-stone-300 dark:border-stone-700/80 dark:focus:bg-stone-800 dark:hover:border-teal-800"
                 value={sortOption}
@@ -685,7 +685,7 @@ export default function DashboardMemberList({
                   {sortedPersons.length}
                 </span>
                 {isFiltered && (
-                  <span className="text-stone-400"> / {initialPersons.length}</span>
+                  <span className="text-stone-500 dark:text-stone-400"> / {initialPersons.length}</span>
                 )}{" "}
                 {tStats("person")}
               </span>
@@ -730,15 +730,15 @@ export default function DashboardMemberList({
                       });
                     }}
                   >
-                    {isCollapsed ? <CaretRight weight="bold" className="size-4 text-stone-400 shrink-0" /> : <CaretDown weight="bold" className="size-4 text-teal-500 shrink-0" />}
+                    {isCollapsed ? <CaretRight weight="bold" className="size-4 text-stone-500 dark:text-stone-400 shrink-0" /> : <CaretDown weight="bold" className="size-4 text-teal-500 shrink-0" />}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2">
                       <span className="font-semibold text-stone-800 text-sm dark:text-stone-100">{head.full_name}</span>
                       {spouseNames && (
-                        <span className="text-xs text-stone-400">& {spouseNames}</span>
+                        <span className="text-xs text-stone-500 dark:text-stone-400">& {spouseNames}</span>
                       )}
                     </div>
-                    {head.generation && <span className="text-xs text-stone-400 shrink-0">{t("generation", { value: head.generation })}</span>}
-                    <span className="ml-auto text-xs text-stone-400 shrink-0">{t("membersCount", { count: children.length })}</span>
+                    {head.generation && <span className="text-xs text-stone-500 dark:text-stone-400 shrink-0">{t("generation", { value: head.generation })}</span>}
+                    <span className="ml-auto text-xs text-stone-500 dark:text-stone-400 shrink-0">{t("membersCount", { count: children.length })}</span>
                   </button>
                   {!isCollapsed && (
                     <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -799,7 +799,7 @@ export default function DashboardMemberList({
                     {selectedIds.has(person.id) ? (
                       <CheckSquare weight="duotone" className="size-5 text-teal-500 drop-shadow" />
                     ) : (
-                      <Square weight="duotone" className="size-5 text-stone-400 drop-shadow" />
+                      <Square weight="duotone" className="size-5 text-stone-500 dark:text-stone-400 drop-shadow" />
                     )}
                   </div>
                 )}
@@ -810,7 +810,7 @@ export default function DashboardMemberList({
           </div>
         )
       ) : (
-        <div className="text-center py-12 text-stone-400 italic">
+        <div className="text-center py-12 text-stone-500 dark:text-stone-400 italic">
           {initialPersons.length > 0
             ? t("noMatchingMembers")
             : t("noMembersYet")}

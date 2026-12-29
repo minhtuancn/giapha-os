@@ -148,7 +148,7 @@ export default async function UserDetailPage({
                     {linkedPersonName || t("memberDetails")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">{t("notLinked")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("notLinked")}</span>
                 )
               }
             />

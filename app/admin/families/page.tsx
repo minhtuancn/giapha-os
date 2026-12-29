@@ -118,7 +118,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
           <tbody className="divide-y divide-stone-100 dark:divide-stone-700">
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-stone-400">
+                <td colSpan={8} className="px-4 py-8 text-center text-stone-500 dark:text-stone-400">
                   {t("families.empty")}
                 </td>
               </tr>

@@ -27,16 +27,19 @@ import {
   Trash,
   User,
   UsersThree,
+  CaretDown,
 } from "@phosphor-icons/react";
 import AvatarCropDialog from "@/components/AvatarCropDialog";
 import { useTranslations } from "next-intl";
 import PlaceInput from "@/components/PlaceInput";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { completeDualDate, EMPTY_DUAL_DATE, withLunar, withSolar } from "@/utils/dualDate";
 
 const numberOrEmpty = (value: string): number | "" => (value ? Number(value) : "");
+
+const never = () => () => {};
 
 function CollapsibleSection({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -85,6 +88,8 @@ export default function MemberForm({
   const memberT = useTranslations("members");
   // Storage provider for avatar uploads (client stub — use server API instead)
   const _storage = getClientStorage();
+  const ready = useSyncExternalStore(never, () => true, () => false);
+  const [everything, setEverything] = useState(isEditing);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [planLimit, setPlanLimit] = useState(false);
@@ -502,6 +507,9 @@ export default function MemberForm({
     }
   };
 
+  /** A new member starts with what one usually knows; the fields stay mounted, so that prefilled values are kept. */
+  const rest = everything ? "" : "hidden";
+
   const formSectionVariants: Variants = {
     hidden: { opacity: 0, y: 10 },
     show: {
@@ -514,8 +522,13 @@ export default function MemberForm({
   const inputClasses =
     "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-500 dark:placeholder-stone-400 block w-full rounded-xl border border-stone-300 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:bg-white dark:focus:bg-stone-800 text-sm px-4 py-3 transition-all outline-none! dark:border-stone-600";
 
+  /** Three beside each other on a phone. */
+  const dateClasses = `${inputClasses} max-sm:px-2 max-sm:text-center`;
+
   return (
-    <form id="member-form" onSubmit={handleSubmit} className="space-y-6 sm:space-y-8 pb-24 md:pb-0">
+    <form id="member-form" onSubmit={handleSubmit}>
+      {/* What is typed before the page is ready would be lost: the fields open when it is. */}
+      <fieldset disabled={!ready} className="min-w-0 space-y-6 sm:space-y-8 pb-24 md:pb-0">
       {/* Family Scope Selector — shown when user has access to multiple families */}
       {userFamilies.length > 1 && (
         <motion.div
@@ -539,7 +552,7 @@ export default function MemberForm({
               </option>
             ))}
           </select>
-          <p className="text-[11px] text-teal-600/70 dark:text-teal-400/70 mt-1.5">
+          <p className="text-xs text-teal-600/70 dark:text-teal-400/70 mt-1.5">
             {t("memberForm.familyHint")}
           </p>
         </motion.div>
@@ -589,7 +602,7 @@ export default function MemberForm({
               placeholder={t("enterFullName")}
             />
             {checkingDuplicates && (
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-400">
+              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
                 <CircleNotch className="size-3 animate-spin" />
                 {t("checkingDuplicates")}
               </p>
@@ -624,7 +637,7 @@ export default function MemberForm({
             )}
           </div>
 
-          <div className="md:col-span-1">
+          <div className={`md:col-span-1 ${rest}`}>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("otherNames")}
             </label>
@@ -694,7 +707,7 @@ export default function MemberForm({
             </label>
           </div>
 
-          <div>
+          <div className={`${rest}`}>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("birthOrder")}
             </label>
@@ -708,12 +721,12 @@ export default function MemberForm({
               }
               className={inputClasses}
             />
-            <p className="mt-1.5 text-xs text-stone-400 flex items-center gap-1">
+            <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1">
               <Warning weight="duotone" className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
             </p>
           </div>
 
-          <div>
+          <div className={`${rest}`}>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("generationNumber")}
             </label>
@@ -727,7 +740,7 @@ export default function MemberForm({
               }
               className={inputClasses}
             />
-            <p className="mt-1.5 text-xs text-stone-400 flex items-center gap-1">
+            <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1">
               <Warning weight="duotone" className="size-3.5" aria-hidden="true" /> {t("leaveBlankIfUnknown")}
             </p>
             {isEditing && (
@@ -743,7 +756,7 @@ export default function MemberForm({
             )}
           </div>
 
-          <div className="md:col-span-2 mt-2">
+          <div className={`md:col-span-2 mt-2 ${rest}`}>
             <label className="block text-sm font-semibold text-stone-700 mb-2.5 dark:text-stone-200">
               {t("avatar")}
             </label>
@@ -822,7 +835,7 @@ export default function MemberForm({
                   )}
                 </div>
                 <p className="mt-2.5 text-xs text-stone-500 flex items-center gap-1.5 dark:text-stone-400">
-                  <Warning weight="duotone" className="w-3.5 h-3.5 text-stone-400" />
+                  <Warning weight="duotone" className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" />
                   {t("avatarHint")}
                 </p>
               </div>
@@ -841,7 +854,7 @@ export default function MemberForm({
                 max="31"
                 value={birth.day}
                 onChange={(e) => setBirth(withSolar(birth, { day: numberOrEmpty(e.target.value) }))}
-                className={inputClasses}
+                className={dateClasses}
               />
               <input
                 type="number"
@@ -850,7 +863,7 @@ export default function MemberForm({
                 max="12"
                 value={birth.month}
                 onChange={(e) => setBirth(withSolar(birth, { month: numberOrEmpty(e.target.value) }))}
-                className={inputClasses}
+                className={dateClasses}
               />
               <input
                 type="number"
@@ -858,15 +871,15 @@ export default function MemberForm({
                 value={birth.year}
                 onChange={(e) => setBirth(withSolar(birth, { year: numberOrEmpty(e.target.value) }))}
                 onBlur={(e) => checkDuplicates(fullName, e.target.value ? Number(e.target.value) : "")}
-                className={inputClasses}
+                className={dateClasses}
               />
             </div>
           </div>
 
-          <div className="md:col-span-2">
+          <div className={`md:col-span-2 ${rest}`}>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {t("lunarBirthDate")}
-              <span className="text-xs font-normal text-stone-400 ml-1">({t("optional")})</span>
+              <span className="text-xs font-normal text-stone-500 dark:text-stone-400 ml-1">({t("optional")})</span>
             </label>
             <div className="grid grid-cols-3 gap-3">
               <input
@@ -876,7 +889,7 @@ export default function MemberForm({
                 max="30"
                 value={birth.lunarDay}
                 onChange={(e) => setBirth(withLunar(birth, { lunarDay: numberOrEmpty(e.target.value) }))}
-                className={inputClasses}
+                className={dateClasses}
               />
               <input
                 type="number"
@@ -885,14 +898,14 @@ export default function MemberForm({
                 max="12"
                 value={birth.lunarMonth}
                 onChange={(e) => setBirth(withLunar(birth, { lunarMonth: numberOrEmpty(e.target.value) }))}
-                className={inputClasses}
+                className={dateClasses}
               />
               <input
                 type="number"
                 placeholder={t("lunarYear")}
                 value={birth.lunarYear}
                 onChange={(e) => setBirth(withLunar(birth, { lunarYear: numberOrEmpty(e.target.value) }))}
-                className={inputClasses}
+                className={dateClasses}
               />
             </div>
             <label className="flex items-center gap-2 mt-2 text-xs font-medium text-stone-600 cursor-pointer select-none dark:text-stone-300">
@@ -967,7 +980,7 @@ export default function MemberForm({
                       max="31"
                       value={death.day}
                       onChange={(e) => setDeath(withSolar(death, { day: numberOrEmpty(e.target.value) }))}
-                      className={inputClasses}
+                      className={dateClasses}
                     />
                     <input
                       type="number"
@@ -976,14 +989,14 @@ export default function MemberForm({
                       max="12"
                       value={death.month}
                       onChange={(e) => setDeath(withSolar(death, { month: numberOrEmpty(e.target.value) }))}
-                      className={inputClasses}
+                      className={dateClasses}
                     />
                     <input
                       type="number"
                       placeholder={t("year")}
                       value={death.year}
                       onChange={(e) => setDeath(withSolar(death, { year: numberOrEmpty(e.target.value) }))}
-                      className={inputClasses}
+                      className={dateClasses}
                     />
                   </div>
 
@@ -998,7 +1011,7 @@ export default function MemberForm({
                       max="30"
                       value={death.lunarDay}
                       onChange={(e) => setDeath(withLunar(death, { lunarDay: numberOrEmpty(e.target.value) }))}
-                      className={inputClasses}
+                      className={dateClasses}
                     />
                     <input
                       type="number"
@@ -1007,14 +1020,14 @@ export default function MemberForm({
                       max="12"
                       value={death.lunarMonth}
                       onChange={(e) => setDeath(withLunar(death, { lunarMonth: numberOrEmpty(e.target.value) }))}
-                      className={inputClasses}
+                      className={dateClasses}
                     />
                     <input
                       type="number"
                       placeholder={t("lunarYear")}
                       value={death.lunarYear}
                       onChange={(e) => setDeath(withLunar(death, { lunarYear: numberOrEmpty(e.target.value) }))}
-                      className={inputClasses}
+                      className={dateClasses}
                     />
                   </div>
                   <label className="flex items-center gap-2 mt-2 text-xs font-medium text-stone-600 cursor-pointer select-none dark:text-stone-300">
@@ -1033,7 +1046,7 @@ export default function MemberForm({
             </AnimatePresence>
           </div>
 
-          <div className="md:col-span-2">
+          <div className={`md:col-span-2 ${rest}`}>
             <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-200">
               {memberT("notes")}
             </label>
@@ -1090,13 +1103,24 @@ export default function MemberForm({
         </motion.div>
       )}
 
+      {!everything && (
+        <button
+          type="button"
+          onClick={() => setEverything(true)}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-teal-400 px-4 py-3 text-base font-semibold text-teal-700 transition-colors hover:bg-teal-50 dark:border-teal-700 dark:text-teal-300 dark:hover:bg-stone-800"
+        >
+          <CaretDown weight="bold" className="size-4" aria-hidden="true" />
+          {t("memberForm.showEverything")}
+        </button>
+      )}
+
       {/* Extended Profile Section */}
       <motion.div
         variants={formSectionVariants}
         initial="hidden"
         animate="show"
         transition={{ delay: 0.05 }}
-        className="bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80"
+        className={`${rest} bg-white/80 dark:bg-stone-800/80 p-5 sm:p-8 rounded-2xl shadow-sm border border-stone-200/80 dark:border-stone-700/80`}
       >
         <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-800 mb-6 border-b border-stone-100 pb-4 flex items-center gap-2 dark:text-stone-100 dark:border-stone-700">
           <BookOpenText weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />
@@ -1222,7 +1246,7 @@ export default function MemberForm({
         initial="hidden"
         animate="show"
         transition={{ delay: 0.06 }}
-        className="space-y-4"
+        className={`${rest} space-y-4`}
       >
         <CollapsibleSection title={memberT("sectionOccupation")}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1394,7 +1418,7 @@ export default function MemberForm({
       </motion.div>
 
       {/* Private Information Section (Admin Only) */}
-      {isAdmin && (
+      {isAdmin && everything && (
         <motion.div
           variants={formSectionVariants}
           initial="hidden"
@@ -1410,7 +1434,7 @@ export default function MemberForm({
               <Lock weight="duotone" className="size-4" />
             </span>
             <span>{t("privateInformation")}</span>
-            <span className="text-[10px] ml-auto sm:ml-2 font-bold bg-amber-200/80 text-amber-800 uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs border border-amber-300/60 dark:bg-amber-900/50 dark:text-amber-300 dark:border-amber-800/60">
+            <span className="text-xs ml-auto sm:ml-2 font-bold bg-amber-200/80 text-amber-800 uppercase tracking-wider px-2.5 py-1 rounded-md shadow-xs border border-amber-300/60 dark:bg-amber-900/50 dark:text-amber-300 dark:border-amber-800/60">
               {t("adminOnly")}
             </span>
           </h3>
@@ -1428,7 +1452,7 @@ export default function MemberForm({
                 className={`${inputClasses} disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed dark:disabled:bg-stone-700`}
               />
               {isDeceased && (
-                <p className="text-[11px] font-medium text-rose-500 mt-1.5 flex items-center gap-1">
+                <p className="text-xs font-medium text-rose-500 mt-1.5 flex items-center gap-1">
                   <Warning weight="duotone" className="size-3" />
                   {t("memberForm.deceasedPhoneDisabled")}
                 </p>
@@ -1497,7 +1521,7 @@ export default function MemberForm({
                 </select>
               </div>
               {isDeceased && (
-                <p className="text-[11px] font-medium text-amber-700 mt-1.5 flex items-center gap-1 dark:text-amber-300">
+                <p className="text-xs font-medium text-amber-700 mt-1.5 flex items-center gap-1 dark:text-amber-300">
                   <Warning weight="duotone" className="size-3" />
                   {t("deceasedAlwaysPublic")}
                 </p>
@@ -1517,7 +1541,7 @@ export default function MemberForm({
                   maxLength={12}
                   className={inputClasses}
                 />
-                <p className="text-[11px] text-stone-400 mt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
                   {t("nationalIdHint")}
                 </p>
               </div>
@@ -1631,6 +1655,7 @@ export default function MemberForm({
           setCropFile(null);
         }}
       />
+      </fieldset>
     </form>
   );
 }

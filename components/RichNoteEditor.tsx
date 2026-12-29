@@ -111,7 +111,7 @@ export default function RichNoteEditor({
         >
           • {t("richNoteList")}
         </button>
-        <span className="ml-auto text-[11px] text-stone-400 leading-none">
+        <span className="ml-auto text-xs text-stone-500 dark:text-stone-400 leading-none">
           {t("richNoteMarkdownHelp")}
         </span>
       </div>
@@ -129,7 +129,7 @@ export default function RichNoteEditor({
 
       {/* Footer: character count */}
       <div className="flex justify-end px-3 py-1.5 border-t border-stone-100 bg-stone-50/50 dark:border-stone-700 dark:bg-stone-800/60">
-        <span className="text-[11px] text-stone-400">{t("characterCount", { count: value.length })}</span>
+        <span className="text-xs text-stone-500 dark:text-stone-400">{t("characterCount", { count: value.length })}</span>
       </div>
     </div>
   );

@@ -61,7 +61,7 @@ export default function FamilyRelationsSuggest({ personId, persons, relationship
     <div className="space-y-4">
       {visible.map((section) => (
         <div key={section.key}>
-          <p className="text-[11px] font-bold text-stone-400 uppercase tracking-widest mb-2">{section.label}</p>
+          <p className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest mb-2">{section.label}</p>
           <div className="flex flex-wrap gap-2">
             {section.items.slice(0, 8).map((p) => (
               <button
@@ -71,10 +71,10 @@ export default function FamilyRelationsSuggest({ personId, persons, relationship
               >
                 <span className={`size-2 rounded-full ${p.gender === 'male' ? 'bg-emerald-400' : p.gender === 'female' ? 'bg-rose-400' : 'bg-stone-400'}`} />
                 <span className="truncate max-w-[140px]">{p.full_name}</span>
-                {p.birth_year && <span className="text-xs text-stone-400">({p.birth_year})</span>}
+                {p.birth_year && <span className="text-xs text-stone-500 dark:text-stone-400">({p.birth_year})</span>}
               </button>
             ))}
-            {section.items.length > 8 && <span className="text-xs text-stone-400 self-center">+{section.items.length - 8}</span>}
+            {section.items.length > 8 && <span className="text-xs text-stone-500 dark:text-stone-400 self-center">+{section.items.length - 8}</span>}
           </div>
         </div>
       ))}

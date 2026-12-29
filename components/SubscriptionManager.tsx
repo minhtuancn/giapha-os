@@ -136,7 +136,7 @@ export default function SubscriptionManager() {
                   />
                 </div>
                 {sub.reset_at && (
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
                     {t("subscription.resetAt")}{" "}
                     {new Date(sub.reset_at).toLocaleDateString(locale, {
                       day: "2-digit",
@@ -218,13 +218,13 @@ export default function SubscriptionManager() {
                 <ul className="space-y-1">
                   {plan.featureKeys.map((featureKey) => (
                     <li key={featureKey} className="text-xs text-stone-600 flex items-start gap-1.5 dark:text-stone-300">
-                      <span className="mt-0.5 text-stone-400">•</span>
+                      <span className="mt-0.5 text-stone-500 dark:text-stone-400">•</span>
                       {t(`subscription.features.${featureKey}`)}
                     </li>
                   ))}
                 </ul>
                 {!isCurrent && (
-                  <p className="text-xs text-stone-400 italic">
+                  <p className="text-xs text-stone-500 dark:text-stone-400 italic">
                     {t("subscription.contactToUpgrade", { plan: t(`subscription.plans.${plan.id}`) })}
                   </p>
                 )}

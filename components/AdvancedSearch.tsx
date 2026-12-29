@@ -157,7 +157,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
               <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 overflow-hidden flex flex-col max-h-[90vh]">
                 <form onSubmit={handleSubmit}>
                   <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100 dark:border-stone-700">
-                    <MagnifyingGlass weight="duotone" className="size-5 text-stone-400 shrink-0" />
+                    <MagnifyingGlass weight="duotone" className="size-5 text-stone-500 dark:text-stone-400 shrink-0" />
                     <input
                       ref={inputRef}
                       type="text"
@@ -171,7 +171,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
-                      className="text-stone-400 hover:text-stone-600 transition-colors ml-1 dark:hover:text-stone-300"
+                      className="text-stone-500 dark:text-stone-400 hover:text-stone-600 transition-colors ml-1 dark:hover:text-stone-300"
                       aria-label={t("search.close")}
                     >
                       <X className="size-4" />
@@ -318,12 +318,12 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="text-xs text-stone-400 hover:text-stone-600 ml-2 dark:hover:text-stone-300"
+                        className="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 ml-2 dark:hover:text-stone-300"
                       >
                         {t("search.clearFilters")}
                       </button>
                     )}
-                    <span className="ml-auto text-xs text-stone-400">
+                    <span className="ml-auto text-xs text-stone-500 dark:text-stone-400">
                       {searched ? t("search.results", { count: results.length }) : ""}
                     </span>
                   </div>
@@ -332,11 +332,11 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                 <div className="overflow-y-auto flex-1">
                   {loading ? (
                     <div className="py-12 flex items-center justify-center">
-                      <CircleNotch className="size-6 text-stone-400 animate-spin" />
+                      <CircleNotch className="size-6 text-stone-500 dark:text-stone-400 animate-spin" />
                     </div>
                   ) : searched && results.length === 0 ? (
                     <div className="py-10 text-center space-y-1">
-                      <p className="text-stone-400 text-sm">{t("search.noResults")}</p>
+                      <p className="text-stone-500 dark:text-stone-400 text-sm">{t("search.noResults")}</p>
                       <p className="text-stone-300 text-xs">{t("search.adjustFilters")}</p>
                     </div>
                   ) : (
@@ -362,23 +362,23 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                                   className="object-cover size-full"
                                 />
                               ) : (
-                                <User weight="duotone" className="size-4 text-stone-400" />
+                                <User weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="font-semibold text-sm truncate">{person.full_name}</p>
-                              <p className="text-xs text-stone-400 truncate flex items-center gap-2">
+                              <p className="text-xs text-stone-500 dark:text-stone-400 truncate flex items-center gap-2">
                                 {person.birth_year && <span>S. {person.birth_year}</span>}
                                 {person.generation && <span>· {t("search.generation", { value: person.generation })}</span>}
                                 {person.is_deceased && <span>· {t("search.deceasedPlain")}</span>}
                               </p>
                             </div>
-                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                            <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
                               person.gender === "male"
                                 ? "text-blue-600 bg-blue-50 dark:text-blue-400 dark:bg-blue-900/30"
                                 : person.gender === "female"
                                 ? "text-pink-600 bg-pink-50 dark:text-pink-400 dark:bg-pink-900/30"
-                                : "text-stone-400 bg-stone-100 dark:bg-stone-700"
+                                : "text-stone-500 bg-stone-100 dark:bg-stone-700"
                             }`}>
                               {person.gender === "male" ? t("search.male") : person.gender === "female" ? t("search.female") : t("search.other")}
                             </span>

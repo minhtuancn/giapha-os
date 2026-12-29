@@ -106,7 +106,7 @@ export default function PublicShareSettings({
       {enabled && token && (
         <div className="space-y-3">
           <div className="flex min-w-0 items-center gap-2 p-3 bg-stone-50 dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-700">
-            <Link className="size-4 text-stone-400 shrink-0" />
+            <Link className="size-4 text-stone-500 dark:text-stone-400 shrink-0" />
             <span className="min-w-0 flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono break-all">
               {publicUrl}
             </span>
@@ -146,14 +146,14 @@ export default function PublicShareSettings({
             </button>
           </div>
 
-          <p className="text-xs text-stone-400">
+          <p className="text-xs text-stone-500 dark:text-stone-400">
             {t("notice")}
           </p>
         </div>
       )}
 
       {!enabled && (
-        <p className="text-sm text-stone-400 italic">
+        <p className="text-sm text-stone-500 dark:text-stone-400 italic">
           {t("enableHint")}
         </p>
       )}

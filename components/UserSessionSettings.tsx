@@ -89,7 +89,7 @@ export default function UserSessionSettings() {
   };
 
   const getDeviceIcon = (deviceName: string | null) => {
-    if (!deviceName) return <Globe weight="duotone" className="size-5 text-stone-400" />;
+    if (!deviceName) return <Globe weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />;
     const lower = deviceName.toLowerCase();
     if (lower.includes("mobile") || lower.includes("iphone") || lower.includes("android")) {
       return <DeviceMobile weight="duotone" className="size-5 text-teal-500" />;
@@ -126,7 +126,7 @@ export default function UserSessionSettings() {
       )}
 
       {!loading && sessions.length === 0 && (
-        <div className="flex items-center gap-3 py-6 text-stone-400 dark:text-stone-500">
+        <div className="flex items-center gap-3 py-6 text-stone-500 dark:text-stone-500">
           <WifiX weight="duotone" className="size-6 shrink-0" />
           <p className="text-sm font-medium">{ts("empty")}</p>
         </div>
@@ -145,7 +145,7 @@ export default function UserSessionSettings() {
                   <p className="text-sm font-medium text-stone-800 dark:text-stone-200 truncate">
                     {session.device_name || "Unknown device"}
                   </p>
-                  <div className="flex items-center gap-2 text-[11px] text-stone-400 dark:text-stone-500">
+                  <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-500">
                     {session.ip_address && (
                       <span className="flex items-center gap-1">
                         <Globe weight="duotone" className="size-3" />

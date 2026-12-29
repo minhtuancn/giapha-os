@@ -122,3 +122,24 @@ test("the language switcher translates the page", async ({ browser }) => {
   await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
   await context.close();
 });
+
+test("large text enlarges the page and is kept", async ({ page }) => {
+  await page.goto("/dashboard");
+  const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const before = await size();
+  await page.getByRole("button", { name: "Tài khoản" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Chữ to" }).click();
+  await expect.poll(size).toBeGreaterThan(before);
+  await page.reload();
+  expect(await size()).toBeGreaterThan(before);
+});
+
+test("a browser that is too old says so", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.locator("#old-browser")).toBeHidden();
+  await page.addInitScript(() => Reflect.deleteProperty(window, "CSSPropertyRule"));
+  await page.reload();
+  await expect(page.locator("#old-browser")).toContainText("Trình duyệt này đã cũ");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("#old-browser")).toBeVisible();
+});

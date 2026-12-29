@@ -86,7 +86,7 @@ export default function PersonSearchField({
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-stone-700 dark:text-stone-200">{label}</label>
       <div className="relative">
-        <MagnifyingGlass weight="duotone" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+        <MagnifyingGlass weight="duotone" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
         <input
           id={id}
           ref={inputRef}
@@ -101,7 +101,7 @@ export default function PersonSearchField({
           placeholder={t("searchPlaceholder")}
           className="block w-full rounded-xl border border-stone-300 bg-white py-3 pl-10 pr-4 text-sm text-stone-900 placeholder-stone-500 shadow-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:bg-stone-800 dark:text-stone-100 dark:placeholder-stone-400 dark:border-stone-600"
         />
-        {searching && <CircleNotch className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-stone-400" />}
+        {searching && <CircleNotch className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-stone-500 dark:text-stone-400" />}
       </div>
       {query !== "" && !searching && (
         results.length > 0 ? (

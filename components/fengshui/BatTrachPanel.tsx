@@ -51,7 +51,7 @@ export default function BatTrachPanel() {
                     </div>
                     <div className="text-right">
                       <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{h.sao}</div>
-                      <div className="text-[10px] text-emerald-500">{h.diem}/8</div>
+                      <div className="text-xs text-emerald-500">{h.diem}/8</div>
                     </div>
                   </div>
                 ))}

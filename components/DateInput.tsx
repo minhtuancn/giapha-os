@@ -103,7 +103,7 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
   }
 
   const inputClass = "w-20 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500";
-  const readOnlyClass = "w-20 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-400 dark:text-stone-500 cursor-not-allowed";
+  const readOnlyClass = "w-20 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-500 dark:text-stone-500 cursor-not-allowed";
   const activeBtnClass = "px-3 py-1 text-xs font-medium rounded bg-teal-600 text-white";
   const inactiveBtnClass = "px-3 py-1 text-xs font-medium rounded bg-stone-200 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-300 dark:hover:bg-stone-600 transition-colors";
 
@@ -140,13 +140,13 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
                 className="w-24 rounded border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 px-2 py-1 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
           </div>
-          {ganZhiYearLabel && <p className="text-xs text-stone-400 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
+          {ganZhiYearLabel && <p className="text-xs text-stone-500 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-xs text-stone-400 dark:text-stone-500 w-16">{t("lunarLabel")}</span>
+            <span className="text-xs text-stone-500 dark:text-stone-500 w-16">{t("lunarLabel")}</span>
             <input readOnly tabIndex={-1} value={value.lunar.day ?? ""} className={readOnlyClass} aria-label={t("readOnlyLunarDay")} />
             <input readOnly tabIndex={-1} value={value.lunar.month ?? ""} className={readOnlyClass} aria-label={t("readOnlyLunarMonth")} />
             <input readOnly tabIndex={-1} value={value.lunar.year ?? ""}
-              className="w-24 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-400 dark:text-stone-500 cursor-not-allowed"
+              className="w-24 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-500 dark:text-stone-500 cursor-not-allowed"
               aria-label={t("readOnlyLunarYear")} />
           </div>
         </div>
@@ -176,13 +176,13 @@ export default function DateInput({ label, value, onChange }: DateInputProps) {
               className="h-3.5 w-3.5 rounded border-stone-300 dark:border-stone-600 text-amber-600 focus:ring-teal-500 dark:text-amber-400" />
             {t("leapMonth")}
           </label>
-          {ganZhiYearLabel && <p className="text-xs text-stone-400 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
+          {ganZhiYearLabel && <p className="text-xs text-stone-500 dark:text-stone-500">{t("ganZhiYear", { year: ganZhiYearLabel })}</p>}
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-xs text-stone-400 dark:text-stone-500 w-16">{t("solarLabel")}</span>
+            <span className="text-xs text-stone-500 dark:text-stone-500 w-16">{t("solarLabel")}</span>
             <input readOnly tabIndex={-1} value={value.solar.day ?? ""} className={readOnlyClass} aria-label={t("readOnlySolarDay")} />
             <input readOnly tabIndex={-1} value={value.solar.month ?? ""} className={readOnlyClass} aria-label={t("readOnlySolarMonth")} />
             <input readOnly tabIndex={-1} value={value.solar.year ?? ""}
-              className="w-24 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-400 dark:text-stone-500 cursor-not-allowed"
+              className="w-24 rounded border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-700 px-2 py-1 text-sm text-stone-500 dark:text-stone-500 cursor-not-allowed"
               aria-label={t("readOnlySolarYear")} />
           </div>
         </div>

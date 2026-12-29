@@ -120,7 +120,7 @@ export default async function InvitationDetailPage({
                     {branchName || t("viewBranch")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">{t("allBranches")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("allBranches")}</span>
                 )
               }
             />
@@ -137,7 +137,7 @@ export default async function InvitationDetailPage({
                     {formattedExpiresAt}
                   </span>
                 ) : (
-                  <span className="text-stone-400 italic">{t("unlimited")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("unlimited")}</span>
                 )
               }
               icon={<Clock weight="duotone" className="w-4 h-4" />}
@@ -153,7 +153,7 @@ export default async function InvitationDetailPage({
                     {inviterName || invitation.invited_by}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">{t("system")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("system")}</span>
                 )
               }
             />

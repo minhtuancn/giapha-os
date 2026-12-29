@@ -77,7 +77,9 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 - [x] Trang Mộ phần: đếm ngược Thanh Minh, giỗ sắp tới, mộ hơn một năm chưa được chăm sóc, người đã mất chưa có hồ sơ mộ
 - [x] Hồ sơ mộ, khu mộ 3D và bản đồ liên kết với thành viên, sự kiện và trang tưởng nhớ; thắp hương và ghi nhận chăm sóc
 - [x] Cây gia phả 3D
-- [x] Menu theo nhóm trên máy tính, thanh biểu tượng trên máy tính bảng, thanh dưới và bảng menu trên điện thoại
+- [x] Menu năm mục: Trang chủ, Cây gia phả, Thành viên, Ngày giỗ và sự kiện, Khác; các trang liên quan thành thẻ của nhau
+- [x] Dễ đọc: chữ nhỏ nhất 12px (trừ các ô hẹp), chế độ Chữ to, mẫu thêm thành viên rút gọn
+- [x] Kiểm tra trên nhân Chromium, Firefox, Safari; báo khi trình duyệt quá cũ
 - [x] Trang tổng quan, trang dòng họ, trang giới thiệu mới; chế độ tối trên mọi trang
 - [x] Cảnh 3D tự giảm chất lượng khi máy vẽ dưới khoảng 40 khung hình/giây
 - [ ] Đo tốc độ khung hình 3D trên điện thoại thật đời cũ

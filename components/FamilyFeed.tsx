@@ -84,7 +84,7 @@ export default async function FamilyFeed({
       icon: <FlowerTulip weight="duotone" className="size-5 text-purple-600 dark:text-purple-400" />,
       content:
         sortedEvents.length === 0 ? (
-          <p className="text-sm text-stone-400 italic">{t("noEvents")}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400 italic">{t("noEvents")}</p>
         ) : (
           <ul className="space-y-2">
             {sortedEvents.slice(0, 6).map((ev) => (
@@ -109,8 +109,8 @@ export default async function FamilyFeed({
                 <span className="flex-1 truncate font-medium text-stone-700 dark:text-stone-200">
                   {ev.personName}
                 </span>
-                <span className="text-xs text-stone-400">{ev.dateLabel}</span>
-                <span className="rounded-full bg-stone-100 dark:bg-stone-700 px-2 py-0.5 text-[11px] font-semibold text-stone-500 dark:text-stone-300">
+                <span className="text-xs text-stone-500 dark:text-stone-400">{ev.dateLabel}</span>
+                <span className="rounded-full bg-stone-100 dark:bg-stone-700 px-2 py-0.5 text-xs font-semibold text-stone-500 dark:text-stone-300">
                   {ev.daysUntil === 0
                     ? t("today")
                     : t("inDays", { days: ev.daysUntil })}
@@ -126,7 +126,7 @@ export default async function FamilyFeed({
       icon: <UserPlus weight="duotone" className="size-5 text-teal-600 dark:text-teal-400" />,
       content:
         newestMembers.length === 0 ? (
-          <p className="text-sm text-stone-400 italic">{t("noMembers")}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400 italic">{t("noMembers")}</p>
         ) : (
           <ul>
             {newestMembers.map((m) => (
@@ -149,7 +149,7 @@ export default async function FamilyFeed({
                 <span className="flex-1 truncate font-medium text-stone-700 dark:text-stone-200">
                   {m.full_name}
                 </span>
-                <span className="text-xs text-stone-400">
+                <span className="text-xs text-stone-500 dark:text-stone-400">
                   {m.created_at ? new Date(m.created_at).toLocaleDateString("vi-VN") : ""}
                 </span>
               </Link>
@@ -164,7 +164,7 @@ export default async function FamilyFeed({
       icon: <Images weight="duotone" className="size-5 text-rose-500" />,
       content:
         photos.length === 0 ? (
-          <p className="text-sm text-stone-400 italic">{t("noPhotos")}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400 italic">{t("noPhotos")}</p>
         ) : (
           <div className="grid grid-cols-3 gap-1.5">
             {photos.slice(0, 6).map((ph) => (
@@ -176,7 +176,7 @@ export default async function FamilyFeed({
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-1 pt-3 pb-0.5 text-[9px] font-medium text-white truncate">
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-1 pt-3 pb-0.5 text-xs font-medium text-white truncate">
                   {ph.person_name}
                 </span>
               </div>
@@ -190,7 +190,7 @@ export default async function FamilyFeed({
       icon: <MapPin weight="duotone" className="size-5 text-emerald-600 dark:text-emerald-400" />,
       content:
         graves.length === 0 ? (
-          <p className="text-sm text-stone-400 italic">{t("noGraves")}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400 italic">{t("noGraves")}</p>
         ) : (
           <ul>
             {graves.slice(0, 5).map((g) => (
@@ -200,7 +200,7 @@ export default async function FamilyFeed({
                 <span className="flex-1 truncate font-medium text-stone-700 dark:text-stone-200">
                   {g.person_name}
                 </span>
-                <span className="text-xs text-stone-400">
+                <span className="text-xs text-stone-500 dark:text-stone-400">
                   {g.cemetery_name ?? (g.gps_lat ? `${g.gps_lat.toFixed(4)}, ${g.gps_lng?.toFixed(4)}` : t("noCoords"))}
                 </span>
               </Link>

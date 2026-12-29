@@ -93,7 +93,7 @@ export default function Toast({ toast, onClose }: ToastProps) {
           </p>
           <button
             onClick={onClose}
-            className="shrink-0 p-1 rounded-lg text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-stone-700/50 transition-colors"
+            className="shrink-0 p-1 rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 hover:bg-stone-200/50 dark:hover:bg-stone-700/50 transition-colors"
             aria-label="Close notification"
           >
             <X weight="bold" className="size-4" />

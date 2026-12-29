@@ -156,6 +156,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       # Starts its own PostgreSQL and Redis, and seeds the data the tests need
       - run: pnpm verify
+        env:
+          ALL_BROWSERS: "1"
+      # What the page looked like, and what the server said. Test data only.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-failure
+          path: |
+            /tmp/tmp.*/playwright/
+            /tmp/tmp.*/server.log
+          retention-days: 7

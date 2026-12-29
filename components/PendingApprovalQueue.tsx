@@ -93,7 +93,7 @@ export default function PendingApprovalQueue({
         <div className="flex items-center gap-3">
           <div className="relative">
             <UserCheck weight="duotone" className="size-5 text-amber-700 dark:text-amber-300" />
-            <span className="absolute -top-1.5 -right-1.5 size-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+            <span className="absolute -top-1.5 -right-1.5 size-4 bg-rose-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
               {users.length}
             </span>
           </div>
@@ -169,7 +169,7 @@ export default function PendingApprovalQueue({
             />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-stone-800 truncate dark:text-stone-100">{user.email}</p>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-stone-500 dark:text-stone-400">
                 {t("approvals.registeredAt", {
                   date: new Date(user.created_at).toLocaleDateString(locale),
                 })}

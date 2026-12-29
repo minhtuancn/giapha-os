@@ -16,7 +16,7 @@ export default function CalendarSettings({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-stone-400 uppercase tracking-wider">{t("showLunarCalendar")}</label>
+        <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("showLunarCalendar")}</label>
         <button
           type="button"
           onClick={() => onChange('lunar_enabled', !lunarEnabled)}
@@ -33,7 +33,7 @@ export default function CalendarSettings({
       {lunarEnabled && (
         <>
           <div>
-            <label className="text-xs font-medium text-stone-400 uppercase tracking-wider">{t("dateDisplayMode")}</label>
+            <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("dateDisplayMode")}</label>
             <select
               value={defaultView}
               onChange={(e) => onChange('default_view', e.target.value)}
@@ -46,7 +46,7 @@ export default function CalendarSettings({
             </select>
           </div>
           <div>
-            <label className="text-xs font-medium text-stone-400 uppercase tracking-wider">{t("lunarRegion")}</label>
+            <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("lunarRegion")}</label>
             <select
               value={lunarRegion}
               onChange={(e) => onChange('lunar_region', e.target.value)}

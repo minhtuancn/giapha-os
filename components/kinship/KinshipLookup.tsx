@@ -280,7 +280,7 @@ export default function KinshipLookup() {
               {t("result")}
             </p>
             {matched && (
-              <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
+              <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
                 {t(REGION_LABEL_KEY[region])}
               </span>
             )}
@@ -307,7 +307,7 @@ export default function KinshipLookup() {
         <div className="relative mb-3">
           <MagnifyingGlass
             weight="duotone"
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-500 dark:text-stone-400"
           />
           <input
             type="search"

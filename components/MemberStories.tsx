@@ -167,7 +167,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                       <h4 className="font-semibold text-stone-800 dark:text-stone-100 mb-1">{story.title}</h4>
                     )}
                     <p className="text-stone-600 dark:text-stone-400 text-sm whitespace-pre-wrap">{story.content}</p>
-                    <div className="flex items-center gap-2 mt-3 text-xs text-stone-400 dark:text-stone-500">
+                    <div className="flex items-center gap-2 mt-3 text-xs text-stone-500 dark:text-stone-500">
                       <Clock weight="duotone" className="size-3" />
                       <span>{new Date(story.created_at).toLocaleDateString('vi-VN')}</span>
                       {story.comments?.length > 0 && (
@@ -183,13 +183,13 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleEdit(story)}
-                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-teal-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors dark:hover:text-teal-400"
+                        className="p-1.5 text-stone-500 dark:text-stone-500 hover:text-teal-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors dark:hover:text-teal-400"
                       >
                         <PencilSimple weight="duotone" className="size-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(story.id)}
-                        className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-rose-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors dark:hover:text-rose-400"
+                        className="p-1.5 text-stone-500 dark:text-stone-500 hover:text-rose-600 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors dark:hover:text-rose-400"
                       >
                         <Trash weight="duotone" className="size-4" />
                       </button>

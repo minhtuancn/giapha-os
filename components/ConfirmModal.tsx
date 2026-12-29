@@ -100,7 +100,7 @@ export default function ConfirmModal({
             <button
               onClick={onClose}
               disabled={loading}
-              className="absolute top-4 right-4 p-1 rounded-lg text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors disabled:opacity-50"
+              className="absolute top-4 right-4 p-1 rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors disabled:opacity-50"
               aria-label="Close"
             >
               <X weight="bold" className="size-4" />

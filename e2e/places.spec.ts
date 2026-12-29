@@ -7,6 +7,8 @@ test("a member's origin is found by its old name and kept", async ({ page }) => 
   await page.fill("#field-fullname", `Nguyễn Quê ${stamp}`);
 
   const origin = page.getByRole("combobox", { name: "Quê quán" });
+  await expect(origin).toBeHidden();
+  await page.getByRole("button", { name: /Thêm thông tin khác/ }).click();
   await origin.pressSequentially("Xóm 3, Quất Lâm, Nam Định", { delay: 15 });
   const option = page.getByRole("option", { name: /Thị trấn Quất Lâm, Huyện Giao Thủy, Nam Định/ });
   await expect(option).toContainText("Xã Giao Ninh, Tỉnh Ninh Bình");
@@ -21,6 +23,20 @@ test("a member's origin is found by its old name and kept", async ({ page }) => 
 
   await page.goto(`${new URL(page.url()).pathname}/edit`);
   await expect(page.getByRole("combobox", { name: "Quê quán" })).toHaveValue("Xóm 3, Xã Giao Ninh, Tỉnh Ninh Bình");
+});
+
+test("a name typed while the page still loads is not lost", async ({ page }) => {
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.goto("/dashboard/members/new", { waitUntil: "commit" });
+  await page.fill("#field-fullname", "Nguyễn Sớm");
+  await page.waitForLoadState("networkidle");
+  const more = page.getByRole("button", { name: /Thêm thông tin khác/ });
+  await more.click();
+  await expect(more).toBeHidden();
+  await expect(page.locator("#field-fullname")).toHaveValue("Nguyễn Sớm");
 });
 
 test("a cemetery's address is chosen from the lists on a phone", async ({ page }) => {

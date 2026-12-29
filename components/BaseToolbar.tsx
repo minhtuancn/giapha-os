@@ -129,7 +129,7 @@ export default function BaseToolbar({ filters, canExport = true, verticalNames =
               </fieldset>
 
               <div className="h-px w-full bg-stone-100 dark:bg-stone-700" />
-              <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
+              <div className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1">
                 {t("toolbar.displayOptions")}
               </div>
               <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
@@ -153,8 +153,8 @@ export default function BaseToolbar({ filters, canExport = true, verticalNames =
               </label>
               )}
 
-              <div className="h-px w-full bg-stone-100 my-1 font-bold text-stone-400 uppercase tracking-wider flex items-center gap-2 dark:bg-stone-700"></div>
-              <div className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
+              <div className="h-px w-full bg-stone-100 my-1 font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider flex items-center gap-2 dark:bg-stone-700"></div>
+              <div className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1">
                 {t("toolbar.dataFilters")}
               </div>
               <label className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-stone-900 transition-colors select-none dark:text-stone-300 dark:hover:text-stone-100">
@@ -204,7 +204,7 @@ export default function BaseToolbar({ filters, canExport = true, verticalNames =
                 {t("toolbar.hideFemale")}
               </label>
               {hideFemales && (
-                <p className="text-xs text-stone-400 ml-6 -mt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-400 ml-6 -mt-1">
                   {t("toolbar.maleOnlyHint")}
                 </p>
               )}

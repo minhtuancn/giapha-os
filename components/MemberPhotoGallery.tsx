@@ -162,11 +162,11 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
 
       {/* Gallery grid */}
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-stone-400">
+        <div className="flex items-center justify-center py-12 text-stone-500 dark:text-stone-400">
           <CircleNotch className="size-6 animate-spin" />
         </div>
       ) : photos.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-10 text-stone-400 gap-2">
+        <div className="flex flex-col items-center justify-center py-10 text-stone-500 dark:text-stone-400 gap-2">
           <Images weight="duotone" className="size-8 opacity-40" />
           <p className="text-sm italic">{t("empty")}</p>
         </div>

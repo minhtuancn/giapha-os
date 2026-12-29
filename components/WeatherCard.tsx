@@ -59,10 +59,10 @@ export default function WeatherCard({ lat, lon, locationLabel }: WeatherCardProp
   if (weather.error || !weather.now) {
     return (
       <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-4 shadow-sm">
-        <p className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-1 flex items-center gap-2">
+        <p className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-1 flex items-center gap-2">
           <CloudSun weight="duotone" className="size-4 text-teal-500" /> {t("weather")}
         </p>
-        <p className="text-sm text-stone-400">{t("weatherUnavailable")}</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400">{t("weatherUnavailable")}</p>
       </div>
     );
   }
@@ -72,7 +72,7 @@ export default function WeatherCard({ lat, lon, locationLabel }: WeatherCardProp
 
   return (
     <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-4 shadow-sm">
-      <p className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3 flex items-center gap-2">
+      <p className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-3 flex items-center gap-2">
         <CloudSun weight="duotone" className="size-4 text-teal-500" /> {t("weather")}
       </p>
       <div className="flex items-center justify-between">
@@ -83,13 +83,13 @@ export default function WeatherCard({ lat, lon, locationLabel }: WeatherCardProp
           <div>
             <p className="text-3xl font-bold text-stone-800 dark:text-stone-100">{weather.now.temperatureC}°C</p>
             {locationLabel && (
-              <p className="text-xs text-stone-400 flex items-center gap-1 mt-0.5">
+              <p className="text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1 mt-0.5">
                 <MapPin weight="duotone" className="size-3" /> {locationLabel}
               </p>
             )}
           </div>
         </div>
-        <div className="text-right text-xs text-stone-400 space-y-0.5">
+        <div className="text-right text-xs text-stone-500 dark:text-stone-400 space-y-0.5">
           {weather.now.humidity != null && <p>{t("humidity")}: {weather.now.humidity}%</p>}
           {weather.now.windSpeedKmh != null && <p>{t("wind")}: {weather.now.windSpeedKmh} km/h</p>}
         </div>
@@ -97,7 +97,7 @@ export default function WeatherCard({ lat, lon, locationLabel }: WeatherCardProp
       <div className="mt-3 grid grid-cols-3 gap-2">
         {weather.daily.map((d) => (
           <div key={d.date} className="rounded-xl bg-stone-50 dark:bg-stone-700/40 border border-stone-200/60 dark:border-stone-600/50 p-2 text-center">
-            <p className="text-[10px] font-semibold text-stone-400 uppercase">{weekday(d.date)}</p>
+            <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase">{weekday(d.date)}</p>
             <div className="flex justify-center my-1">
               <ConditionIcon code={d.conditionCode} className="size-4 text-teal-600 dark:text-teal-300" />
             </div>

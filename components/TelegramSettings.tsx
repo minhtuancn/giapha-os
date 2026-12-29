@@ -220,7 +220,7 @@ export default function TelegramSettings({
             </div>
           </div>
 
-          <p className="text-xs text-stone-400">
+          <p className="text-xs text-stone-500 dark:text-stone-400">
             {t("telegram.setupHelpPrefix")} <strong>@BotFather</strong> {t("telegram.setupHelpMiddle")}
             {t("telegram.setupHelpSuffix")} {" "}
             <code className="bg-stone-100 px-1 rounded dark:bg-stone-700">
@@ -304,7 +304,7 @@ export default function TelegramSettings({
             />
           </div>
 
-          <p className="text-xs text-stone-400">
+          <p className="text-xs text-stone-500 dark:text-stone-400">
             {t("telegram.zaloHelpPrefix")} <strong>n8n</strong> / <strong>Make</strong> {t("telegram.zaloHelpSuffix")}
           </p>
 
@@ -378,7 +378,7 @@ export default function TelegramSettings({
               />
               <div>
                 <p className="text-sm font-medium text-stone-700 dark:text-stone-200">{t(trigger.labelKey)}</p>
-                <p className="text-xs text-stone-400 mt-0.5">{t(trigger.descriptionKey)}</p>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{t(trigger.descriptionKey)}</p>
               </div>
             </label>
           ))}

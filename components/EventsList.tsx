@@ -131,7 +131,7 @@ function EventCard({
             event.originDay &&
             event.originMonth &&
             getZodiacSign(event.originDay, event.originMonth) && (
-              <span className="shrink-0 text-[10px] font-sans font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800/60">
+              <span className="shrink-0 text-xs font-sans font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap shadow-xs tracking-wider dark:text-indigo-300 dark:bg-indigo-900/30 dark:border-indigo-800/60">
                 {getZodiacSign(event.originDay, event.originMonth)}
               </span>
             )}
@@ -147,17 +147,17 @@ function EventCard({
             {event.type === "death_anniversary" ? (
               <>
                 {event.lifespanLabel && (
-                  <span className="text-stone-400">({event.lifespanLabel})</span>
+                  <span className="text-stone-500 dark:text-stone-400">({event.lifespanLabel})</span>
                 )}
                 {event.ageAtDeath != null && (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap dark:text-purple-300 dark:bg-purple-900/30 dark:border-purple-800/60">
+                  <span className="inline-flex items-center gap-0.5 text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap dark:text-purple-300 dark:bg-purple-900/30 dark:border-purple-800/60">
                     <span className="opacity-60">†</span> {t("ageYears", { age: event.ageAtDeath })}
                   </span>
                 )}
               </>
             ) : (
               event.originYear && (
-                <span className="text-stone-400">({event.originYear})</span>
+                <span className="text-stone-500 dark:text-stone-400">({event.originYear})</span>
               )
             )}
           </p>
@@ -182,7 +182,7 @@ function EventCard({
           isToday
             ? "bg-teal-500 text-white"
             : event.daysUntil < 0
-              ? "bg-stone-100 text-stone-400 dark:bg-stone-700"
+              ? "bg-stone-100 text-stone-500 dark:bg-stone-700"
               : isSoon
                 ? "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400"
                 : "bg-stone-100 text-stone-500 dark:bg-stone-700 dark:text-stone-400"
@@ -397,7 +397,7 @@ export default function EventsList({
               {tab.label}
             </button>
           ))}
-          <span className="ml-auto text-xs text-stone-400 self-center">
+          <span className="ml-auto text-xs text-stone-500 dark:text-stone-400 self-center">
             {t("eventCountForYear", { count: filtered.length })}
           </span>
         </div>
@@ -418,7 +418,7 @@ export default function EventsList({
 
       {/* Event list */}
       {visible.length === 0 ? (
-        <div className="text-center py-16 text-stone-400">
+        <div className="text-center py-16 text-stone-500 dark:text-stone-400">
           <CalendarDots weight="duotone" className="size-10 mx-auto mb-3 opacity-40" />
           <p className="font-medium">{t("emptyTitle")}</p>
           <p className="text-sm mt-1">
@@ -454,7 +454,7 @@ export default function EventsList({
       {/* Past custom events */}
       {pastCustom.length > 0 && (
         <div className="mt-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-stone-400 mb-3 px-1">
+          <p className="text-xs font-semibold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-3 px-1">
             {t("pastEvents")}
           </p>
           <div className="space-y-2.5 opacity-60">

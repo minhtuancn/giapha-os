@@ -18,14 +18,14 @@ export async function RecentActivitiesWidget({ activities }: RecentActivitiesWid
   return (
     <div className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 p-5">
       <div className="flex items-center gap-2 mb-4">
-        <Clock weight="duotone" size={18} className="text-stone-400" />
+        <Clock weight="duotone" size={18} className="text-stone-500 dark:text-stone-400" />
         <h3 className="text-sm font-semibold text-stone-700 dark:text-stone-300">
           {t('title')}
         </h3>
       </div>
 
       {activities.length === 0 ? (
-        <div className="text-center py-6 text-stone-400 dark:text-stone-500 text-xs">
+        <div className="text-center py-6 text-stone-500 dark:text-stone-500 text-xs">
           {t('empty')}
         </div>
       ) : (
@@ -43,7 +43,7 @@ export async function RecentActivitiesWidget({ activities }: RecentActivitiesWid
                 <div className="text-sm font-medium text-stone-800 dark:text-stone-200 truncate">
                   {act.fullName}
                 </div>
-                <div className="text-xs text-stone-400">
+                <div className="text-xs text-stone-500 dark:text-stone-400">
                   {new Date(act.updatedAt).toLocaleDateString('vi-VN')}
                 </div>
               </div>

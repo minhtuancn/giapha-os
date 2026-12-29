@@ -310,6 +310,8 @@ test("a 3D scene fills the screen and shows other views, on a computer and on a 
 });
 
 test("two members of the family meet in the 3D cemetery, only when they want to be seen", async ({ page, browser }) => {
+  // Two 3D scenes at once, drawn without a graphics card.
+  test.slow();
   const errors = watchErrors(page);
   const other = await pageOf(browser, "admin@example.com");
   await other.context().addCookies([{ name: "current_family_id", value: "00000000-0000-0000-0000-000000000002", url: "http://localhost:8765" }]);

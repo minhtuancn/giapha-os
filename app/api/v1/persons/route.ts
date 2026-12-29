@@ -67,6 +67,7 @@
  *       403:
  *         description: Forbidden (member role) or plan limit reached
  */
+import { completeDates } from "@/utils/completeDates";
 import { logAudit } from "@/utils/auditLog";
 import { CHILD_TYPES } from "@/lib/kinship/links";
 import { NextRequest } from "next/server";
@@ -226,7 +227,7 @@ export async function POST(request: NextRequest) {
       return errorResponse(request, "Invalid gender value", "VALIDATION_ERROR", 400);
     }
 
-    const personData = pickAllowed(body);
+    const personData = completeDates(pickAllowed(body));
 
     // Validate JSONB fields
     if (personData.social_links !== undefined && personData.social_links !== null) {

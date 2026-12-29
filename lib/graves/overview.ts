@@ -339,7 +339,7 @@ export async function buildGravesOverview(
       a.name.localeCompare(b.name, "vi"),
   );
 
-  const recorded = new Set(input.graves.map((grave) => grave.person_id));
+  const recorded = new Set([...input.graves.map((grave) => grave.person_id), ...graves.map(({ partner }) => partner?.personId)]);
   const withoutGrave = input.persons
     .filter((person) => person.is_deceased && !recorded.has(person.id))
     .map((person) => ({ id: person.id, name: person.full_name, deathYear: person.death_year }));

@@ -1,3 +1,4 @@
+import { completeDates } from "@/utils/completeDates";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
       }
       const { error } = await db
         .from("persons")
-        .insert({
+        .insert(completeDates({
           full_name: person.full_name,
           gender: person.gender,
           birth_year: person.birth_year ?? null,
@@ -78,9 +79,9 @@ export async function POST(request: NextRequest) {
           death_day: person.death_day ?? null,
           generation: person.generation ?? null,
           birth_order: person.birth_order ?? null,
-          is_deceased: person.is_deceased ?? false,
+          is_deceased: person.is_deceased,
           note: person.note ?? null,
-        })
+        }))
         .execute();
 
       if (error) {

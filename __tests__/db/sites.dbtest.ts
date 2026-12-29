@@ -99,3 +99,16 @@ it("gives an account that is switched off no say", async () => {
   await getDb().from("profiles").update({ is_active: false }).eq("id", member).execute();
   expect(await decidersOf(member)).toBeNull();
 });
+
+it("lets one of two people decide who press at the same moment", async () => {
+  const values = { name: "Người Chờ", birthYear: null, deathYear: 1970, lat: null, lng: null, note: "" };
+  const helper = randomUUID();
+  await must(getDb().from("profiles").insert({ id: helper, is_active: true, full_name: "helper", role: "member" }).execute());
+  await contribute(await who(helper), { kind: "grave", siteId, values });
+  const [entry] = (await getProposals(await who(admin))).waiting.filter(({ values: { name: called } }) => called === values.name);
+  const results = await Promise.all([decide(await who(admin), entry.id, true, ""), decide(await who(platform), entry.id, false, "")]);
+  expect(results.filter(({ ok }) => ok)).toHaveLength(1);
+  const { data } = await getDb().from("site_proposals").select("status").eq("id", entry.id).single();
+  expect((await getPublicGraves(siteId)).some(({ name: called }) => called === values.name)).toBe(data.status === "approved");
+  await getDb().from("profiles").delete().eq("id", helper).execute();
+});

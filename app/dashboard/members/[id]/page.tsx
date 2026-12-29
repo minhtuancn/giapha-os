@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import DeleteMemberButton from "@/components/DeleteMemberButton";
 import MemberDetailContent from "@/components/MemberDetailContent";
-import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
+import { loadMemberLinks } from "@/lib/family/member-details";
+import { getUser } from "@/utils/auth/queries";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import {UserPlus} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
@@ -59,44 +60,7 @@ export default async function MemberDetailPage({ params, searchParams }: PagePro
     privateData = data;
   }
 
-  // Always fetch grave record (supports sinh phần for living persons)
-  const { data: graveData } = await db
-    .from("grave_records")
-    .select("*")
-    .eq("person_id", id)
-    .maybeSingle();
-  const graveRecord = graveData;
-  const _isDeceased = person.is_deceased;
-
-  // Fetch persons list for caretaker/branch_head selects (editor+ only)
-  let persons: Array<{ id: string; full_name: string }> = [];
-  let cemeteryNames: string[] = [];
-  if (canEdit) {
-    const [personsResult, names] = await Promise.all([
-      db
-        .from("persons")
-        .select("id, full_name")
-        .eq("family_id", person.family_id)
-        .order("full_name")
-        .execute(),
-      getDistinctCemeteryNames(),
-    ]);
-    persons = personsResult.data ?? [];
-    cemeteryNames = names;
-  }
-
-  // Fetch relationships for the family suggestions (parents/siblings/children)
-  const { data: relationshipsData } = await db
-    .from("relationships")
-    .select("id, type, person_a, person_b")
-    .or(`person_a.eq.${id},person_b.eq.${id}`)
-    .execute();
-  const relationships = (relationshipsData ?? []) as Array<{
-    id?: string;
-    type?: string;
-    person_a: string;
-    person_b: string;
-  }>;
+  const links = await loadMemberLinks(id, person.family_id);
 
   const breadcrumbItems = [
     { label: t("members"), href: "/dashboard/members" },
@@ -164,11 +128,9 @@ export default async function MemberDetailPage({ params, searchParams }: PagePro
         isAdmin={isAdmin}
         role={isAdmin ? "admin" : canEdit ? "editor" : "member"}
         canEdit={canEdit}
-        graveRecord={graveRecord}
+        links={links}
+        currentUserId={(await getUser())?.id}
         prepareGrave={canEdit && (await searchParams).prepareGrave === "1"}
-        persons={persons}
-        relationships={relationships}
-        cemeteryNames={cemeteryNames}
       />
     </div>
   );

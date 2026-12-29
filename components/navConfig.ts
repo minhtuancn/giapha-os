@@ -125,6 +125,8 @@ const MORE: NavItem[] = [
     icon: UsersFour,
     tabs: [
       { labelKey: "nav.myFamilies", href: "/dashboard/families" },
+      { labelKey: "nav.editFamily", href: "/dashboard/families/edit", only: "family" },
+      { labelKey: "nav.addFamily", href: "/families/new" },
       { labelKey: "nav.invitations", href: "/dashboard/invitations", only: "family" },
       { labelKey: "nav.moderation", href: "/dashboard/moderation", only: "family" },
       { labelKey: "nav.history", href: "/dashboard/history", only: "family" },

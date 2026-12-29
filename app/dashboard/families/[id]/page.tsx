@@ -94,7 +94,7 @@ export default async function FamilyDetailPage({
         title={family.name}
         subtitle={family.slug ? `slug: ${family.slug}` : undefined}
         canEdit={canEdit}
-        editHref={`/f/${family.slug}/settings`}
+        editHref={`/dashboard/families/edit?id=${id}`}
         backHref="/dashboard/families"
         badge={
           <div className="flex gap-2">

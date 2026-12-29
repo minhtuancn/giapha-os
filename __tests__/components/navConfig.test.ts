@@ -41,7 +41,7 @@ describe("navigation", () => {
     const member = { isAdmin: false, family: { canEdit: false, isAdmin: false } };
     const shown = visibleSections(member).flatMap((section) => section.items);
     const family = shown.find(({ labelKey }) => labelKey === "nav.manageFamily")!;
-    expect(visibleTabs(family, member).map(({ href }) => href)).toEqual(["/dashboard/families"]);
+    expect(visibleTabs(family, member).map(({ href }) => href)).toEqual(["/dashboard/families", "/families/new"]);
     const settings = shown.find(({ labelKey }) => labelKey === "nav.settings")!;
     expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/preferences", "/dashboard/plan"]);
   });

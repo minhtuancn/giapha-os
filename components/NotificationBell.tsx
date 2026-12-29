@@ -24,6 +24,8 @@ interface AppNotification {
  */
 export default function NotificationBell() {
   const t = useTranslations("notifications");
+  const titleOf = ({ type, title }: AppNotification) =>
+    type === "cemetery_waiting" || type === "cemetery_approved" || type === "cemetery_rejected" ? t(`told.${type}`) : title;
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -164,13 +166,13 @@ export default function NotificationBell() {
                   <div key={n.id} className={`px-4 py-2.5 ${n.is_read ? "" : "bg-teal-50/50 dark:bg-teal-900/20"}`}>
                     {n.link ? (
                       <Link href={n.link} onClick={() => void markOneRead(n.id)} className="block">
-                        <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{n.title}</p>
+                        <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{titleOf(n)}</p>
                         {n.body ? <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">{n.body}</p> : null}
                         <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">{timeAgo(n.created_at)}</p>
                       </Link>
                     ) : (
                       <div>
-                        <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{n.title}</p>
+                        <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{titleOf(n)}</p>
                         {n.body ? <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2">{n.body}</p> : null}
                         <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">{timeAgo(n.created_at)}</p>
                       </div>

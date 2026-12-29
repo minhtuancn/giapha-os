@@ -140,15 +140,36 @@ async function namesOf(userIds: string[]): Promise<Map<string, string>> {
   return new Map((data ?? []).map((row: any) => [row.id, row.full_name ?? ""]));
 }
 
+/** The cemeteries and families whose contributions may be the user's to decide. */
+async function placesOf(who: Deciders) {
+  const db = getDb();
+  const familyIds = [...who.families];
+  const [{ data: managed }, { data: areas }] = await Promise.all([
+    db.from("cemetery_sites").select("id").eq("manager_user_id", who.userId).execute(),
+    familyIds.length ? db.from("cemeteries").select("site_id").in("family_id", familyIds).not("site_id", "is", null).execute() : { data: [] },
+  ]);
+  return { familyIds, siteIds: unique<string>([...(managed ?? []).map(({ id }: any) => id), ...(areas ?? []).map(({ site_id }: any) => site_id)]) };
+}
+
 /** What the user has sent in, what waits for their decision, and what was decided where they decide. */
 export async function getProposals(who: Deciders): Promise<{ waiting: Proposal[]; mine: Proposal[]; decided: Proposal[] }> {
   const db = getDb();
-  const [{ data: open }, { data: closed }, { data: own }] = await Promise.all([
-    db.from("site_proposals").select("*").eq("status", "pending").order("created_at").limit(500).execute(),
-    db.from("site_proposals").select("*").neq("status", "pending").order("decided_at", { ascending: false }).limit(200).execute(),
+  // Only what may be theirs is read, or a long queue elsewhere would hide it.
+  const mine = await placesOf(who);
+  const read = async (query: (part: ReturnType<typeof proposals>) => ReturnType<typeof proposals>) => {
+    const parts = who.platform
+      ? [proposals()]
+      : [...(mine.siteIds.length ? [proposals().in("site_id", mine.siteIds)] : []), ...(mine.familyIds.length ? [proposals().in("family_id", mine.familyIds)] : [])];
+    const found = await Promise.all(parts.map((part) => query(part).execute()));
+    return [...new Map(found.flatMap(({ data }) => (data ?? []) as any[]).map((row) => [row.id, row])).values()];
+  };
+  const proposals = () => db.from("site_proposals").select("*");
+  const [open, closed, { data: own }] = await Promise.all([
+    read((part) => part.eq("status", "pending").order("created_at").limit(500)),
+    read((part) => part.neq("status", "pending").order("decided_at", { ascending: false }).limit(200)),
     db.from("site_proposals").select("*").eq("user_id", who.userId).order("created_at", { ascending: false }).limit(50).execute(),
   ]);
-  const rows = [...(open ?? []), ...(closed ?? []), ...(own ?? [])] as any[];
+  const rows = [...open, ...closed, ...(own ?? [])] as any[];
   const siteIds = unique<string>(rows.map((row) => row.site_id));
   const { data: siteRows } = siteIds.length ? await db.from("cemetery_sites").select("*").in("id", siteIds).execute() : { data: [] };
   const sites = ((siteRows ?? []) as any[]).map(siteOf);
@@ -170,9 +191,9 @@ export async function getProposals(who: Deciders): Promise<{ waiting: Proposal[]
   };
   const allowed = (row: any) => mayDecide(who, { kind: row.kind, familyId: row.family_id, site: about.get(row.site_id) });
   return {
-    waiting: (open ?? []).filter(allowed).map(toProposal),
+    waiting: open.filter(allowed).map(toProposal),
     mine: (own ?? []).map(toProposal),
-    decided: (closed ?? []).filter((row: any) => row.user_id !== who.userId && allowed(row)).slice(0, 50).map(toProposal),
+    decided: closed.filter((row: any) => row.user_id !== who.userId && allowed(row)).slice(0, 50).map(toProposal),
   };
 }
 
@@ -183,10 +204,13 @@ const refuse = (error: SiteFailure) => ({ ok: false, error }) as const;
 /** Nobody may bury the people who decide in work. */
 const MOST_WAITING = 30;
 
+/** The bell shows these in the language of the reader, by the type; the text is for whoever reads the table. */
+const TOLD = { waiting: "Có đóng góp về nghĩa trang cần duyệt", approved: "Đóng góp về nghĩa trang đã được duyệt", rejected: "Đóng góp về nghĩa trang chưa được duyệt" };
+
 /** Tells people inside the app; the contribution counts even when this fails. */
-async function tell(userIds: string[], title: string, body: string) {
+async function tell(userIds: string[], about: keyof typeof TOLD, body: string) {
   if (!userIds.length) return;
-  await getDb().from("notifications").insert(userIds.map((user_id) => ({ user_id, title, body, type: "cemetery", link: "/dashboard/cemetery-review" }))).execute();
+  await getDb().from("notifications").insert(userIds.map((user_id) => ({ user_id, title: TOLD[about], body, type: `cemetery_${about}`, link: "/dashboard/cemetery-review" }))).execute();
 }
 
 async function whoDecides(kind: ProposalKind, site: SiteRow | null, familyId: string | null): Promise<string[]> {
@@ -209,29 +233,35 @@ export async function linkArea(db: ReturnType<typeof getDb>, area: { id: string;
   if (siteId && ids.length) await db.from("grave_records").update({ cemetery_id: area.id }).in("id", ids).execute();
 }
 
-/** Puts an approved contribution in place. Its id becomes that of the new row, so it cannot be done twice. */
-async function apply(row: { id: string; kind: ProposalKind; site_id: string | null; values: unknown; user_id: string; family_id: string | null; cemetery_id: string | null }, managerId: string | null): Promise<string> {
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+const must = async (query: PromiseLike<{ error?: unknown }>) => {
+  if ((await query).error) throw new Error("not saved");
+};
+
+/** Puts an approved contribution in place; its id becomes that of the new row. */
+async function apply(
+  tx: Tx,
+  row: { id: string; kind: ProposalKind; site_id: string | null; values: unknown; user_id: string; family_id: string | null; cemetery_id: string | null }, managerId: string | null): Promise<string> {
   let siteId = row.site_id;
-  await getDb().transaction(async (tx) => {
-    const must = async (query: PromiseLike<{ error?: unknown }>) => {
-      if ((await query).error) throw new Error("not applied");
-    };
-    if (row.kind === "grave") {
-      const grave = readSiteGrave(row.values)!;
-      await must(
-        tx.from("site_graves").insert({ id: row.id, site_id: siteId, name: grave.name, birth_year: grave.birthYear, death_year: grave.deathYear, gps_lat: grave.lat, gps_lng: grave.lng, note: grave.note, created_by: row.user_id }).execute(),
-      );
-    } else {
-      const values = siteColumns(readSite(row.values)!);
-      if (row.kind === "details") return must(tx.from("cemetery_sites").update({ ...values, updated_at: new Date().toISOString() }).eq("id", siteId).execute());
-      siteId = row.id;
-      await must(tx.from("cemetery_sites").insert({ id: row.id, ...values, manager_user_id: managerId, created_by: row.user_id }).execute());
-      if (row.cemetery_id && row.family_id) {
-        const { data: area } = await tx.from("cemeteries").select("id, name, family_id").eq("id", row.cemetery_id).eq("family_id", row.family_id).maybeSingle();
-        if (area) await linkArea(tx as ReturnType<typeof getDb>, area, siteId);
-      }
+  if (row.kind === "grave") {
+    const grave = readSiteGrave(row.values)!;
+    await must(
+      tx.from("site_graves").insert({ id: row.id, site_id: siteId, name: grave.name, birth_year: grave.birthYear, death_year: grave.deathYear, gps_lat: grave.lat, gps_lng: grave.lng, note: grave.note, created_by: row.user_id }).execute(),
+    );
+  } else {
+    const values = siteColumns(readSite(row.values)!);
+    if (row.kind === "details") {
+      await must(tx.from("cemetery_sites").update({ ...values, updated_at: new Date().toISOString() }).eq("id", siteId).execute());
+      return siteId!;
     }
-  });
+    siteId = row.id;
+    await must(tx.from("cemetery_sites").insert({ id: row.id, ...values, manager_user_id: managerId, created_by: row.user_id }).execute());
+    if (row.cemetery_id && row.family_id) {
+      const { data: area } = await tx.from("cemeteries").select("id, name, family_id").eq("id", row.cemetery_id).eq("family_id", row.family_id).maybeSingle();
+      if (area) await linkArea(tx as ReturnType<typeof getDb>, area, siteId);
+    }
+  }
   return siteId!;
 }
 
@@ -263,7 +293,7 @@ export async function contribute(
     const done = await decide(who, row.id, true, "");
     return done.ok ? { ok: true, applied: true, siteId: done.siteId } : done;
   }
-  await tell(await whoDecides(input.kind, site, familyId), "Có đóng góp về nghĩa trang cần duyệt", site ? `${values.name}, ${site.name}` : values.name);
+  await tell(await whoDecides(input.kind, site, familyId), "waiting", site ? `${values.name}, ${site.name}` : values.name);
   return { ok: true, applied: false, siteId: null };
 }
 
@@ -275,25 +305,33 @@ export async function decide(who: Deciders, id: string, approve: boolean, reason
   if (row.kind !== "site" && !site) return refuse("gone");
   if (!(site ? await mayManage(who, site, row.kind) : mayDecide(who, { kind: "site", familyId: row.family_id }))) return refuse("forbidden");
 
+  // Someone else may have added the same cemetery while this one waited.
+  if (approve && row.kind === "site" && (await getSites()).some((other) => sameSite(other, row.values))) return refuse("duplicate");
   let siteId: string | null = row.site_id;
-  if (approve) {
-    // Someone else may have added the same cemetery while this one waited.
-    if (row.kind === "site" && (await getSites()).some((other) => sameSite(other, row.values))) return refuse("duplicate");
-    try {
-      // The family that knows the place looks after it; the platform does not.
-      siteId = await apply(row, who.platform ? null : who.userId);
-    } catch {
-      return refuse("failed");
-    }
+  try {
+    // Both at once: of two people deciding together one is told that it is gone.
+    const taken = await db.transaction(async (tx) => {
+      const { count, error } = await tx
+        .from("site_proposals")
+        .update({ status: approve ? "approved" : "rejected", reason: reason.trim().slice(0, 500), decided_by: who.userId, decided_at: new Date().toISOString() })
+        .in("id", [id])
+        .eq("status", "pending")
+        .execute();
+      if (error) throw new Error("not decided");
+      if (!count) return false;
+      if (approve) {
+        // The family that knows the place looks after it; the platform does not.
+        siteId = await apply(tx, row, who.platform ? null : who.userId);
+        await must(tx.from("site_proposals").update({ site_id: siteId }).eq("id", id).execute());
+      }
+      return true;
+    });
+    if (!taken) return refuse("gone");
+  } catch {
+    return refuse("failed");
   }
-  const { error } = await db
-    .from("site_proposals")
-    .update({ status: approve ? "approved" : "rejected", reason: reason.trim().slice(0, 500), decided_by: who.userId, decided_at: new Date().toISOString(), site_id: siteId })
-    .eq("id", id)
-    .execute();
-  if (error) return refuse("failed");
   if (row.user_id !== who.userId) {
-    await tell([row.user_id], approve ? "Đóng góp về nghĩa trang đã được duyệt" : "Đóng góp về nghĩa trang chưa được duyệt", [row.values.name, reason.trim()].filter(Boolean).join(": "));
+    await tell([row.user_id], approve ? "approved" : "rejected", [row.values.name, reason.trim()].filter(Boolean).join(": "));
   }
   return { ok: true, siteId };
 }

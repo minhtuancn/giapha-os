@@ -1,3 +1,4 @@
+import { formatStoredLunarDate } from "@/utils/dateHelpers";
 import { GRAVE_EVENT_ICONS } from "@/components/icons";
 import { MapPin, Ruler, Shapes, User } from "@phosphor-icons/react/ssr";
 import { notFound } from "next/navigation";
@@ -81,7 +82,7 @@ export default async function MemorialPage({ params }: PageProps) {
 
   const { data: person } = await db
     .from("persons")
-    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, avatar_url, note, place_of_birth, is_deceased, saint_name, religion")
+    .select("id, full_name, gender, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, avatar_url, note, place_of_birth, is_deceased, saint_name, religion")
     .eq("id", grave.person_id)
     .maybeSingle();
 
@@ -116,8 +117,11 @@ export default async function MemorialPage({ params }: PageProps) {
 
   const birthStr = [person.birth_day, person.birth_month, person.birth_year]
     .filter(Boolean).join("/") || t("unknown");
-  const deathStr = [person.death_day, person.death_month, person.death_year]
-    .filter(Boolean).join("/") || t("unknown");
+  const lunarDay = formatStoredLunarDate(null, person.lunar_death_month, person.lunar_death_day, null);
+  const deathStr = [
+    [person.death_day, person.death_month, person.death_year].filter(Boolean).join("/"),
+    lunarDay && t("lunarDay", { date: lunarDay }),
+  ].filter(Boolean).join(" · ") || t("unknown");
 
   const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/memorial/${id}`;
 

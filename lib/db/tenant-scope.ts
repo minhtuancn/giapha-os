@@ -25,6 +25,7 @@ const DIRECT_TABLES: Record<string, string> = {
   notification_log: "notificationLog",
   payment_orders: "paymentOrder",
   assistant_conversations: "assistantConversation",
+  audit_log: "auditLog",
 };
 
 /** Tables owned through a parent: any listed relation in the family grants access. */
@@ -35,7 +36,6 @@ const RELATED_TABLES: Record<string, string[]> = {
   branch_bots: ["branch"],
   person_photos: ["person"],
   person_verifications: ["person"],
-  audit_log: ["person"],
   activity_feed: ["subject_person"],
   assistant_messages: ["conversation"],
   grave_photos: ["grave"],

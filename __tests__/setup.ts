@@ -24,3 +24,6 @@ global.console = {
 
 // Set test timeout
 jest.setTimeout(10000);
+
+// Marks files that must not reach the browser; tests load them in Node.
+jest.mock("server-only", () => ({}), { virtual: true });

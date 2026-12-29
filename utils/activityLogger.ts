@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { getDb } from "@/lib/db";
 import { getUser } from "@/utils/auth/queries";

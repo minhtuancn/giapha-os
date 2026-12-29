@@ -591,6 +591,7 @@ model NotificationToken {
 model AuditLog {
   id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   person_id        String?  @db.Uuid
+  family_id        String?  @db.Uuid
   person_name      String?
   action           String // create, update, delete
   field_changed    String?
@@ -601,10 +602,12 @@ model AuditLog {
   changed_at       DateTime @default(now()) @db.Timestamptz
 
   // Relations
+  family  Family?  @relation(fields: [family_id], references: [id], onDelete: Cascade)
   person  Person?  @relation(fields: [person_id], references: [id], onDelete: SetNull)
   profile Profile? @relation(fields: [changed_by], references: [id], onDelete: Cascade)
 
   @@index([changed_at(sort: Desc)])
+  @@index([family_id, changed_at(sort: Desc)])
   @@index([person_id])
   @@map("audit_log")
 }
@@ -1132,6 +1135,7 @@ model Family {
   family_news    FamilyNews[]   @relation("family_news")
   cemeteries     Cemetery[]     @relation("family_cemeteries")
   assistant_conversations AssistantConversation[]
+  audit_logs              AuditLog[]
   subscription  Subscription?
   payment_orders PaymentOrder[]
   notification_settings NotificationSettings?

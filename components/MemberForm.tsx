@@ -3,7 +3,6 @@ import { customFetch } from "@/utils/api/fetch";
 import { selectFamily } from "@/utils/family/selection";
 import UpgradeProButton from "@/components/UpgradeProButton";
 
-import { logAudit } from "@/utils/auditLog";
 import PersonSearchField, { type FoundPerson } from "@/components/PersonSearchField";
 import RichNoteEditor from "@/components/RichNoteEditor";
 import BiographyDraftButton from "@/components/BiographyDraftButton";
@@ -427,15 +426,6 @@ export default function MemberForm({
           personData
         );
         if (response.error) throw response.error;
-        
-        await logAudit({
-          personId,
-          personName: fullName,
-          action: "update",
-          fieldChanged: "profile",
-          oldValue: initialData?.full_name,
-          newValue: fullName,
-        });
 
         // Auto-shift descendant generations (con, cháu, chắt...) when the
         // member's "đời" changed and the user opted in — feature learned from
@@ -471,11 +461,6 @@ export default function MemberForm({
         if (!newPerson?.id) throw new Error("No person ID returned from API");
         
         personId = newPerson.id;
-        await logAudit({
-          personId,
-          personName: fullName,
-          action: "create",
-        });
       }
 
       // 2. Upsert private data (only if admin and personId exists)

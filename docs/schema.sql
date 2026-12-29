@@ -391,6 +391,7 @@ CREATE TABLE "notification_tokens" (
 CREATE TABLE "audit_log" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "person_id" UUID,
+    "family_id" UUID,
     "person_name" TEXT,
     "action" TEXT NOT NULL,
     "field_changed" TEXT,
@@ -1196,6 +1197,9 @@ CREATE INDEX "notification_tokens_user_id_idx" ON "notification_tokens"("user_id
 CREATE INDEX "audit_log_changed_at_idx" ON "audit_log"("changed_at" DESC);
 
 -- CreateIndex
+CREATE INDEX "audit_log_family_id_changed_at_idx" ON "audit_log"("family_id", "changed_at" DESC);
+
+-- CreateIndex
 CREATE INDEX "audit_log_person_id_idx" ON "audit_log"("person_id");
 
 -- CreateIndex
@@ -1566,6 +1570,9 @@ ALTER TABLE "notification_log" ADD CONSTRAINT "notification_log_person_id_fkey" 
 
 -- AddForeignKey
 ALTER TABLE "notification_log" ADD CONSTRAINT "notification_log_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "audit_log" ADD CONSTRAINT "audit_log_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "audit_log" ADD CONSTRAINT "audit_log_person_id_fkey" FOREIGN KEY ("person_id") REFERENCES "persons"("id") ON DELETE SET NULL ON UPDATE CASCADE;

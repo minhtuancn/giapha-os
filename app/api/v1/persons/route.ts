@@ -67,6 +67,7 @@
  *       403:
  *         description: Forbidden (member role) or plan limit reached
  */
+import { logAudit } from "@/utils/auditLog";
 import { CHILD_TYPES } from "@/lib/kinship/links";
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
@@ -309,6 +310,8 @@ export async function POST(request: NextRequest) {
         return errorResponse(request, "Failed to link the new person", "DB_ERROR", 500);
       }
     }
+
+    await logAudit({ userId: auth.userId, familyId }, { personId: newPerson.id, personName: newPerson.full_name, action: "create" });
 
     // Fire member.created webhook (best-effort; never block the response).
     if (familyId && newPerson) {

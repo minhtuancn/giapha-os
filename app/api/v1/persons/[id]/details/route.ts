@@ -4,6 +4,8 @@ import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { isMissingRowError } from "@/lib/db/types";
+import { detailChangesOf } from "@/lib/history/changes";
+import { logAudit } from "@/utils/auditLog";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, PATCH, OPTIONS") });
@@ -87,6 +89,8 @@ export async function PATCH(
 
     const db = getDb(tenantScope(auth));
 
+    const { data: before } = await db.from("person_details_private").select("*").eq("person_id", id).maybeSingle();
+
     // Upsert person_details_private (insert if not exists, update if exists)
     const { data: result, error } = await db
       .from("person_details_private")
@@ -106,6 +110,13 @@ export async function PATCH(
     if (error) {
       console.error("DB error:", error);
       return errorResponse(request, "Failed to update details", "DB_ERROR", 500);
+    }
+
+    const changes = detailChangesOf((before ?? {}) as Record<string, unknown>, (result ?? {}) as Record<string, unknown>);
+    if (changes.length) {
+      const { data: person } = await db.from("persons").select("full_name, family_id").eq("id", id).maybeSingle();
+      const { full_name, family_id } = (person ?? {}) as { full_name?: string; family_id?: string };
+      await logAudit({ userId: auth.userId, familyId: family_id }, { personId: id, personName: full_name, action: "update", changes });
     }
 
     return jsonResponse(request, result, 200);

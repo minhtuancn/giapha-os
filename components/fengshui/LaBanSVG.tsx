@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { DU_NIEN } from '@/lib/fengshui/batTrach'
+import type { HuongDanhGia } from '@/lib/fengshui/types'
 import { get24Sons, timSon24 } from '@/lib/fengshui/laBan'
 import { useTranslations } from 'next-intl'
 
@@ -15,9 +16,9 @@ const DIRECTIONS = [
   { key: 'northWest', value: 'Tây Bắc' },
 ] as const
 
-export default function LaBanSVG() {
+/** The compass with its 24 mountains; the eight sides are coloured by how they suit somebody. */
+export default function LaBanSVG({ degree, onDegree, ratings = [] }: { degree: number; onDegree: (degree: number) => void; ratings?: HuongDanhGia[] }) {
   const t = useTranslations('fengShui')
-  const [degree, setDegree] = useState(0)
   const son = timSon24(degree)
   const sonList = get24Sons()
 
@@ -37,7 +38,7 @@ export default function LaBanSVG() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <svg width={SVG_SIZE} height={SVG_SIZE} viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`} className="h-auto max-w-full drop-shadow-lg">
+      <svg role="img" aria-label={t('compassSection')} width={SVG_SIZE} height={SVG_SIZE} viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`} className="h-auto max-w-full drop-shadow-lg">
         <defs>
           <radialGradient id="compassGrad">
             <stop offset="0%" stopColor="#FFF8E7" />
@@ -47,6 +48,16 @@ export default function LaBanSVG() {
 
         {/* Outer circle */}
         <circle cx={CX} cy={CY} r={OUTER_R} fill="url(#compassGrad)" stroke="#8B4513" strokeWidth={3} />
+        {ratings.map(({ huong, degree: middle, sao }) => {
+          const [a, b, c, d] = [[middle - 22.5, MID_R], [middle + 22.5, MID_R], [middle + 22.5, INNER_R], [middle - 22.5, INNER_R]].map(([angle, radius]) => polarToCartesian(angle, radius))
+          return (
+            <path
+              key={huong}
+              d={`M${a.x} ${a.y}A${MID_R} ${MID_R} 0 0 1 ${b.x} ${b.y}L${c.x} ${c.y}A${INNER_R} ${INNER_R} 0 0 0 ${d.x} ${d.y}z`}
+              fill={DU_NIEN[sao].tot ? '#a7e3c0' : '#f7c5c5'}
+            />
+          )
+        })}
         <circle cx={CX} cy={CY} r={MID_R} fill="none" stroke="#8B4513" strokeWidth={1} />
         <circle cx={CX} cy={CY} r={INNER_R} fill="none" stroke="#8B4513" strokeWidth={1} />
         <circle cx={CX} cy={CY} r={30} fill="#FAEBD7" stroke="#8B4513" strokeWidth={1.5} />
@@ -68,7 +79,7 @@ export default function LaBanSVG() {
               fontWeight={isActive ? 'bold' : 'normal'}
               fill={isActive ? '#C62828' : '#5D4037'}
               style={{ cursor: 'pointer' }}
-              onClick={() => setDegree(midAngle)}
+              onClick={() => onDegree(midAngle)}
             >
               {s.ten}
             </text>
@@ -125,34 +136,6 @@ export default function LaBanSVG() {
         </g>
       </svg>
 
-      {/* Controls */}
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-medium">{t('bearingLabel')}</label>
-          <input
-            type="range"
-            min={0}
-            max={360}
-            value={degree}
-            onChange={e => setDegree(Number(e.target.value))}
-            className="w-32"
-          />
-          <input
-            type="number"
-            value={degree}
-            onChange={e => setDegree(Number(e.target.value) % 360)}
-            className="border rounded px-2 py-1 text-sm w-20 text-center"
-            min={0}
-            max={360}
-          />
-        </div>
-      </div>
-
-      {/* Result display */}
-      <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 rounded-xl border border-amber-200 dark:border-amber-800 p-4 w-full max-w-sm text-center">
-        <div className="text-lg font-bold text-amber-900 dark:text-amber-200">{son.huongChinh || '—'}</div>
-        <div className="text-sm text-amber-700 dark:text-amber-300">{t('sonBaguaSummary', { son: son.son || '—', bagua: son.batQuai || '—' })}</div>
-      </div>
     </div>
   )
 }

@@ -10,6 +10,7 @@ export const createPersonSchema = z.object({
   birth_year: z.number().int().optional().nullable(),
   birth_month: z.number().int().min(1).max(12).optional().nullable(),
   birth_day: z.number().int().min(1).max(31).optional().nullable(),
+  birth_hour: z.number().int().min(0).max(23).optional().nullable(),
   death_year: z.number().int().optional().nullable(),
   death_month: z.number().int().min(1).max(12).optional().nullable(),
   death_day: z.number().int().min(1).max(31).optional().nullable(),

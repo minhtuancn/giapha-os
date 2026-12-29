@@ -96,6 +96,7 @@ model Person {
   death_year  Int?
   death_month Int?
   death_day   Int?
+  birth_hour  Int? @db.SmallInt // hour of the clock, 0 to 23, for the Tử Vi chart
 
   // Lunar dates (âm lịch)
   lunar_birth_month         Int?    @db.SmallInt
@@ -392,6 +393,7 @@ model GraveRecord {
   tomb_style            String? // how it looks in 3D, see lib/graves/tomb.ts; null: by grave_status
   tomb_faith            String? // sign on the stone; null: the religion of the person
   tomb_portrait         Boolean  @default(true) // the photo of the person is on the stone
+  tomb_options          Json     @default("{}") // size, colour, bench, roof: see lib/graves/design.ts
   partner_person_id     String?  @db.Uuid // who rests beside, in a tomb for two
   family_id             String?  @db.Uuid
   created_at            DateTime @default(now()) @db.Timestamptz
@@ -433,6 +435,7 @@ model Cemetery {
   plotRows      Int?     @map("plot_rows") // the plan: row 1 is furthest from the gate
   plotColumns   Int?     @map("plot_columns")
   takenPlots    Json     @default("[]") @map("taken_plots") // [row, column] of other families' graves
+  design        Json     @default("{}") // size, direction, altar, fence, floor: see lib/graves/design.ts
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
 

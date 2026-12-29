@@ -55,6 +55,7 @@ CREATE TABLE "persons" (
     "death_year" INTEGER,
     "death_month" INTEGER,
     "death_day" INTEGER,
+    "birth_hour" SMALLINT,
     "lunar_birth_month" SMALLINT,
     "lunar_birth_day" SMALLINT,
     "lunar_birth_year" SMALLINT,
@@ -244,6 +245,7 @@ CREATE TABLE "grave_records" (
     "tomb_style" TEXT,
     "tomb_faith" TEXT,
     "tomb_portrait" BOOLEAN NOT NULL DEFAULT true,
+    "tomb_options" JSONB NOT NULL DEFAULT '{}',
     "partner_person_id" UUID,
     "family_id" UUID,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -271,6 +273,7 @@ CREATE TABLE "cemeteries" (
     "plot_rows" INTEGER,
     "plot_columns" INTEGER,
     "taken_plots" JSONB NOT NULL DEFAULT '[]',
+    "design" JSONB NOT NULL DEFAULT '{}',
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL,
 

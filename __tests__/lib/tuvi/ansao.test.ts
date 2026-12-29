@@ -19,7 +19,8 @@ describe('ansao', () => {
   it('handles different genders producing different charts', () => {
     const nam = lapLaSo({ hoTen: 'A', ngay: 1, thang: 1, nam: 2000, gio: 1, gioiTinh: 1 })
     const nu = lapLaSo({ hoTen: 'B', ngay: 1, thang: 1, nam: 2000, gio: 1, gioiTinh: -1 })
-    expect(nam.info.amDuongMenh).not.toBe(nu.info.amDuongMenh)
+    // The decades run the other way round.
+    expect(nam.palaces.map((p) => p.daiHan)).not.toEqual(nu.palaces.map((p) => p.daiHan))
   })
 
   it('all 12 palaces have a chi assigned', () => {

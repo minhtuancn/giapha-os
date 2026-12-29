@@ -38,6 +38,8 @@ export interface SaoTrongCung {
 
 export interface Cung {
   id: number
+  /** 1 = Tý ... 12 = Hợi: its fixed place on the sheet. */
+  viTri: number
   ten: string
   chi: ChiName
   nguHanh: NguHanh

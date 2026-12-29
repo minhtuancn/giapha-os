@@ -115,6 +115,7 @@ const MORE: NavItem[] = [
     icon: StarFour,
     tabs: [
       { labelKey: "nav.astrology", href: "/dashboard/tuvi" },
+      { labelKey: "nav.matchAges", href: "/dashboard/tuvi/compare" },
       { labelKey: "nav.fengShui", href: "/dashboard/fengshui" },
     ],
   },

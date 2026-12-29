@@ -8,7 +8,7 @@ const REVIEWED_ALLOWLIST: Record<string, readonly string[]> = {
     'content: "Xin chào! Trả lời ngắn gọn bằng tiếng Việt."',
   ],
   "components/calendar/NguHanhPanel.tsx": ["'Tương sinh'", "'Tương khắc'"],
-  "components/fengshui/BatTrachPanel.tsx": ["'nữ'", 'value="nữ"'],
+  "components/fengshui/FengShuiStudio.tsx": ['"nữ"'],
   "components/fengshui/LaBanSVG.tsx": [
     "value: 'Bắc'",
     "value: 'Đông Bắc'",
@@ -22,8 +22,6 @@ const REVIEWED_ALLOWLIST: Record<string, readonly string[]> = {
     "Bát Quái symbols",
   ],
   "components/KinshipFinder.tsx": ['includes("họ hàng")'],
-  "components/tuvi/TuViAnalysis.tsx": ["Phân tích lá số tử vi cho member"],
-  "components/tuvi/TuViPalaceCard.tsx": ["Kim:", "Mộc:", "Thủy:", "Hỏa:", "Thổ:", "Đ:"],
   "components/FamilyNodeCard.tsx": ['"Chồng", "Vợ"'],
   "app/memorial/[id]/page.tsx": ["Gia Tộc Số"],
 };

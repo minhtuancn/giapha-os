@@ -2,10 +2,12 @@ import { tinhCungPhi, getCungPhiInfo, tinhBatTrach } from '@/lib/fengshui/batTra
 
 describe('batTrach', () => {
   describe('tinhCungPhi', () => {
-    it('Nam 1990 = Càn (6)', () => expect(tinhCungPhi(1990, 'nam')).toBe(6))
-    it('Nữ 1990 = Khảm (1)', () => expect(tinhCungPhi(1990, 'nữ')).toBe(1))
-    it('Nam 2000 = Cấn (8)', () => expect(tinhCungPhi(2000, 'nam')).toBe(8))
-    it('Nữ 2000 = Khôn (2)', () => expect(tinhCungPhi(2000, 'nữ')).toBe(2))
+    // Read off the printed tables of cung phi.
+    it.each([
+      [1984, 'nam', 'Đoài'], [1984, 'nữ', 'Cấn'], [1986, 'nam', 'Khôn'], [1986, 'nữ', 'Khảm'],
+      [1990, 'nam', 'Khảm'], [1990, 'nữ', 'Cấn'], [1995, 'nam', 'Khôn'], [1995, 'nữ', 'Khảm'],
+      [2000, 'nam', 'Ly'], [2000, 'nữ', 'Càn'],
+    ] as const)('%i %s = %s', (year, gender, name) => expect(getCungPhiInfo(tinhCungPhi(year, gender)).ten).toBe(name))
     it('returns 1-9', () => {
       for (let y = 1950; y <= 2020; y++) {
         const cp = tinhCungPhi(y, 'nam')
@@ -25,6 +27,13 @@ describe('batTrach', () => {
       const bt = tinhBatTrach(1990, 'nam')
       expect(bt.huongTot).toHaveLength(4)
       expect(bt.huongXau).toHaveLength(4)
+    })
+    it('gives a man of 1990 (Khảm) his eight directions', () => {
+      const bt = tinhBatTrach(1990, 'nam')
+      expect(Object.fromEntries([...bt.huongTot, ...bt.huongXau].map(({ sao, huong }) => [sao, huong]))).toEqual({
+        'Sinh Khí': 'Đông Nam', 'Thiên Y': 'Đông', 'Diên Niên': 'Nam', 'Phục Vị': 'Bắc',
+        'Tuyệt Mệnh': 'Tây Nam', 'Ngũ Quỷ': 'Đông Bắc', 'Lục Sát': 'Tây Bắc', 'Họa Hại': 'Tây',
+      })
     })
     it('Sinh Khí is first good direction', () => {
       const bt = tinhBatTrach(1990, 'nam')

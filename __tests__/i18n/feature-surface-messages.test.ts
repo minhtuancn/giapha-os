@@ -83,14 +83,13 @@ describe("feature-surface messages", () => {
       "components/calendar/NgayTotCalendar.tsx",
       "components/calendar/TuoiHopPanel.tsx",
       "components/calendar/NguHanhPanel.tsx",
-      "components/fengshui/BatTrachPanel.tsx",
-      "components/fengshui/HuongMoInfo.tsx",
+      "components/fengshui/FengShuiStudio.tsx",
       "components/fengshui/LaBanSVG.tsx",
-      "components/tuvi/TuViAnalysis.tsx",
-      "components/tuvi/TuViChart.tsx",
-      "components/tuvi/TuViCompare.tsx",
-      "components/tuvi/TuViInfoPanel.tsx",
-      "components/tuvi/TuViPalaceCard.tsx",
+      "components/tuvi/AgeMatch.tsx",
+      "components/tuvi/ChartSheet.tsx",
+      "components/tuvi/TuViStudio.tsx",
+      "components/tuvi/YearFacts.tsx",
+      "components/tuvi/YearPicker.tsx",
     ];
 
     for (const file of files) {

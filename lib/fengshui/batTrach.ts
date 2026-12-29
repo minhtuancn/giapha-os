@@ -1,72 +1,61 @@
-import type { CungPhiResult, BatTrachResult } from './types'
+import type { BatTrachResult, CungPhiResult, HuongDanhGia } from './types'
 
-const CUNG_PHI: Record<number, string> = {
-  1: 'Khảm', 2: 'Khôn', 3: 'Chấn', 4: 'Tốn',
-  5: 'Trung cung', 6: 'Càn', 7: 'Đoài', 8: 'Cấn', 9: 'Ly',
+/** The eight trigrams by number, with their lines from the bottom up and their side of the compass. */
+const CUNG: Record<number, { ten: string; que: string; huong: string; degree: number }> = {
+  1: { ten: 'Khảm', que: '010', huong: 'Bắc', degree: 0 },
+  8: { ten: 'Cấn', que: '001', huong: 'Đông Bắc', degree: 45 },
+  3: { ten: 'Chấn', que: '100', huong: 'Đông', degree: 90 },
+  4: { ten: 'Tốn', que: '011', huong: 'Đông Nam', degree: 135 },
+  9: { ten: 'Ly', que: '101', huong: 'Nam', degree: 180 },
+  2: { ten: 'Khôn', que: '000', huong: 'Tây Nam', degree: 225 },
+  7: { ten: 'Đoài', que: '110', huong: 'Tây', degree: 270 },
+  6: { ten: 'Càn', que: '111', huong: 'Tây Bắc', degree: 315 },
 }
 
-const DONG_MENH = [1, 3, 4, 9]
-const _TAY_MENH = [2, 6, 7, 8]
+export type DuNien = 'Sinh Khí' | 'Thiên Y' | 'Diên Niên' | 'Phục Vị' | 'Tuyệt Mệnh' | 'Ngũ Quỷ' | 'Lục Sát' | 'Họa Hại'
 
-const HUONG_NAMES = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc']
-const HUONG_DEG = [0, 45, 90, 135, 180, 225, 270, 315]
-
-const HUONG_TOT: Record<number, number[]> = {
-  1: [3, 2, 4, 0],
-  2: [6, 7, 5, 1],
-  3: [0, 4, 2, 3],
-  4: [0, 4, 3, 2],
-  6: [6, 1, 5, 7],
-  7: [4, 1, 6, 7],
-  8: [1, 6, 7, 5],
-  9: [2, 3, 0, 4],
+/** The best first, then the worst first. */
+export const DU_NIEN: Record<DuNien, { tot: boolean; diem: number; yNghia: string }> = {
+  'Sinh Khí': { tot: true, diem: 8, yNghia: 'Tài lộc, sức sống; hợp đặt cửa chính' },
+  'Thiên Y': { tot: true, diem: 6, yNghia: 'Sức khỏe, quý nhân giúp đỡ' },
+  'Diên Niên': { tot: true, diem: 4, yNghia: 'Hòa thuận, bền lâu, tình cảm gia đình' },
+  'Phục Vị': { tot: true, diem: 2, yNghia: 'Yên ổn, vững vàng; hợp đặt bàn thờ' },
+  'Tuyệt Mệnh': { tot: false, diem: 0, yNghia: 'Xấu nhất, bệnh tật, hao tổn' },
+  'Ngũ Quỷ': { tot: false, diem: 0, yNghia: 'Thị phi, mất mát, bất hòa' },
+  'Lục Sát': { tot: false, diem: 0, yNghia: 'Trắc trở tình cảm, kiện tụng' },
+  'Họa Hại': { tot: false, diem: 0, yNghia: 'Rủi ro nhỏ, việc không thành' },
 }
 
-const SAO_TOT = ['Sinh Khí', 'Thiên Y', 'Diên Niên', 'Phục Vị']
-const SAO_XAU = ['Tuyệt Mệnh', 'Ngũ Quỷ', 'Lục Sát', 'Họa Hại']
+/** Which lines differ between two trigrams decides the star between them. */
+const BIEN: Record<string, DuNien> = {
+  '000': 'Phục Vị', '001': 'Sinh Khí', '110': 'Thiên Y', '111': 'Diên Niên',
+  '010': 'Tuyệt Mệnh', '011': 'Ngũ Quỷ', '101': 'Lục Sát', '100': 'Họa Hại',
+}
 
+export const duNienGiua = (cungA: number, cungB: number): DuNien =>
+  BIEN[[0, 1, 2].map((hao) => (CUNG[cungA].que[hao] === CUNG[cungB].que[hao] ? '0' : '1')).join('')]
+
+/** The trigram of a lunar year of birth. Five has none: men take Khôn, women Cấn. */
 export function tinhCungPhi(namSinh: number, gioiTinh: 'nam' | 'nữ'): number {
-  const sum = namSinh.toString().split('').reduce((a, b) => a + parseInt(b), 0)
-  const r = sum % 9
-  if (gioiTinh === 'nữ') {
-    return r === 0 ? 9 : r
-  }
-  const cp = (2 * r + 4) % 9
-  return cp === 0 ? 9 : cp
+  const so = gioiTinh === 'nam' ? (11 - (namSinh % 9)) % 9 : (namSinh + 4) % 9
+  if (so === 5) return gioiTinh === 'nam' ? 2 : 8
+  return so || 9
 }
 
-export function getCungPhiInfo(id: number): CungPhiResult {
-  const ten = CUNG_PHI[id] || ''
-  return {
-    id,
-    ten,
-    nhom: DONG_MENH.includes(id) ? 'Đông tứ mệnh' : 'Tây tứ mệnh',
-  }
-}
+export const getCungPhiInfo = (id: number): CungPhiResult => ({
+  id,
+  ten: CUNG[id]?.ten ?? '',
+  nhom: [1, 3, 4, 9].includes(id) ? 'Đông tứ mệnh' : 'Tây tứ mệnh',
+})
 
 export function tinhBatTrach(namSinh: number, gioiTinh: 'nam' | 'nữ'): BatTrachResult {
-  const cp = tinhCungPhi(namSinh, gioiTinh)
-  const tot = HUONG_TOT[cp] || []
-  const allIdx = [0, 1, 2, 3, 4, 5, 6, 7]
-  const xauIdx = allIdx.filter(i => !tot.includes(i))
-
-  return {
-    namSinh,
-    gioiTinh,
-    cungPhi: getCungPhiInfo(cp),
-    huongTot: tot.map((idx, i) => ({
-      huong: HUONG_NAMES[idx],
-      degree: HUONG_DEG[idx],
-      sao: SAO_TOT[i],
-      diem: 8 - i * 2,
-      loai: 'tốt',
-    })),
-    huongXau: xauIdx.map((idx, i) => ({
-      huong: HUONG_NAMES[idx],
-      degree: HUONG_DEG[idx],
-      sao: SAO_XAU[i] || '',
-      diem: 0,
-      loai: 'xấu',
-    })),
-  }
+  const cung = tinhCungPhi(namSinh, gioiTinh)
+  const thuTu = Object.keys(DU_NIEN)
+  const huong = Object.entries(CUNG)
+    .map(([id, { huong, degree }]): HuongDanhGia => {
+      const sao = duNienGiua(cung, Number(id))
+      return { huong, degree, sao, diem: DU_NIEN[sao].diem, loai: DU_NIEN[sao].tot ? 'tốt' : 'xấu', yNghia: DU_NIEN[sao].yNghia }
+    })
+    .sort((a, b) => thuTu.indexOf(a.sao) - thuTu.indexOf(b.sao))
+  return { namSinh, gioiTinh, cungPhi: getCungPhiInfo(cung), huongTot: huong.slice(0, 4), huongXau: huong.slice(4) }
 }

@@ -1,5 +1,6 @@
 import { DIA_CHI } from './constants'
 import { dichCung } from './amduong'
+import { doSang } from './doSang'
 import type { Cung, NguHanh, ChiName } from './types'
 
 const HANH_CUNG: (NguHanh | null)[] = [
@@ -73,17 +74,17 @@ export class DiaBan {
   nhapDaiHan(cucSo: number, amDuong: number): void {
     let start = this.cungMenh
     for (let i = 0; i < 12; i++) {
-      const tuoiDau = i * cucSo + 1
-      const tuoiCuoi = (i + 1) * cucSo
+      const tuoiDau = cucSo + i * 10
+      const tuoiCuoi = tuoiDau + 9
       this.thanhNhiCung[start].daiHan = `${tuoiDau}-${tuoiCuoi}`
       start = amDuong >= 0 ? dichCung(start, 1) : dichCung(start, -1)
     }
   }
 
-  nhapTieuHan(khoiHan: number, gioiTinh: number, _chiNam: number): void {
+  nhapTieuHan(khoiHan: number, gioiTinh: number, chiNam: number): void {
     let cungHT = khoiHan
     for (let i = 1; i <= 12; i++) {
-      this.thanhNhiCung[cungHT].tieuHan = DIA_CHI[i - 1]!.tenChi
+      this.thanhNhiCung[cungHT].tieuHan = DIA_CHI[(chiNam + i - 2) % 12]!.tenChi
       cungHT = gioiTinh >= 0 ? dichCung(cungHT, 1) : dichCung(cungHT, -1)
     }
   }
@@ -99,7 +100,7 @@ export class DiaBan {
   }
 
   toJson(): Cung[] {
-    const TEN_CUNG = ['', 'Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Thê Thiếp', 'Huynh Đệ']
+    const TEN_CUNG = ['', 'Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ']
     const namedOrder = [
       this.cungMenh, this.cungPhuMau, this.cungPhucDuc, this.cungDienTrach,
       this.cungQuanLoc, this.cungNoboc, this.cungThienDi, this.cungTatAch,
@@ -109,6 +110,7 @@ export class DiaBan {
       const c = this.thanhNhiCung[pos]
       return {
         id: idx + 1,
+        viTri: pos,
         ten: TEN_CUNG[idx + 1] || '',
         chi: c.ten,
         nguHanh: c.hanhCung,
@@ -116,7 +118,7 @@ export class DiaBan {
           id: s.id,
           ten: s.ten,
           nguHanh: s.nguHanh,
-          trangThai: (s.trangThai || '') as 'V' | 'M' | 'Đ' | 'B' | 'H' | '',
+          trangThai: (s.trangThai || doSang(s.id, pos)) as 'V' | 'M' | 'Đ' | 'B' | 'H' | '',
         })),
         daiHan: c.daiHan,
         tieuHan: c.tieuHan,

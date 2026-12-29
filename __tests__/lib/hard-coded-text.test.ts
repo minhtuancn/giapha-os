@@ -21,12 +21,11 @@ const ALLOWED: Record<string, RegExp> = {
   "components/MemberForm.tsx": /<option|value/,
   "components/calendar/NgayTotCalendar.tsx": /Trực/,
   "components/calendar/NguHanhPanel.tsx": /Tương/,
-  "components/fengshui/BatTrachPanel.tsx": /nữ/,
+  "components/fengshui/FengShuiStudio.tsx": /"nữ"/,
   "components/fengshui/LaBanSVG.tsx": /value:/,
   "components/kinship/KinshipLookup.tsx": /./, // the Vietnamese kinship vocabulary itself
+  "components/tuvi/ChartSheet.tsx": /: "text-/, // colours by element
   "components/tree3d/DemoTree3D.tsx": /^  \["/, // names of an invented family
-  "components/tuvi/TuViAnalysis.tsx": /prompt/,
-  "components/tuvi/TuViPalaceCard.tsx": /#/,
 };
 
 const VIETNAMESE = /[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/i;

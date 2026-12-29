@@ -77,7 +77,7 @@ export function canChiNgay(nn: number, tt: number, nnnn: number): { canNgay: num
 
 export function timCuc(viTriCungMenh: number, canNamSinh: number): NguHanh {
   const canThangGieng = (canNamSinh * 2 + 1) % 10
-  let canThangMenh = ((viTriCungMenh - 3) % 12 + canThangGieng) % 10
+  let canThangMenh = ((viTriCungMenh + 9) % 12 + canThangGieng) % 10
   if (canThangMenh === 0) canThangMenh = 10
   return nguHanhNapAm(viTriCungMenh, canThangMenh)
 }
@@ -113,14 +113,19 @@ export function timHoaLinh(
   gioiTinh: number,
   amDuongNamSinh: number,
 ): [number, number] {
+  // Where both start counting, by the group of three the birth year belongs to.
+  const [hoa, linh] = {
+    1: [3, 11], // Thân Tý Thìn
+    2: [4, 11], // Tỵ Dậu Sửu
+    3: [2, 4], // Dần Ngọ Tuất
+    0: [10, 11], // Hợi Mão Mùi
+  }[chiNamSinh % 4]!
   const dir = amDuongNamSinh === gioiTinh ? 1 : -1
-  const offset = (chiNamSinh - 1 + gioSinh - 1) * dir
-  const hoa = dichCung(3, offset)
-  const linh = dichCung(11, offset)
-  return [hoa, linh]
+  return [dichCung(hoa, dir * (gioSinh - 1)), dichCung(linh, -dir * (gioSinh - 1))]
 }
 
-const THIEN_KHOI: (number | null)[] = [null, 2, 1, 12, 10, 8, 1, 8, 7, 6, 4]
+// Giáp Mậu ở Sửu, Ất Kỷ ở Tý, Bính Đinh ở Hợi, Canh Tân ở Ngọ, Nhâm Quý ở Mão.
+const THIEN_KHOI: (number | null)[] = [null, 2, 1, 12, 12, 2, 1, 7, 7, 4, 4]
 
 export function timThienKhoi(canNam: number): number {
   const val = THIEN_KHOI[canNam]
@@ -157,8 +162,8 @@ export function timThienMa(chiNam: number): number {
 
 export function timPhaToai(chiNam: number): number {
   const r = chiNam % 3
-  if (r === 0) return 6
-  if (r === 1) return 10
+  if (r === 0) return 10
+  if (r === 1) return 6
   return 2
 }
 

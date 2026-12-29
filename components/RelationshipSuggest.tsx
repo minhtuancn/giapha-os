@@ -27,7 +27,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
     bCallsA: string;
     description: string;
     distance: number;
-    explanation: string;
+    explanation: string | null;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -181,7 +181,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               </span>
             </div>
             <p className="text-stone-700 dark:text-stone-200 text-sm leading-relaxed">
-              {result.explanation}
+              {result.explanation ?? t("noExplanation")}
             </p>
           </div>
         </div>

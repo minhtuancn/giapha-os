@@ -2,6 +2,7 @@ import { nextThanhMinh } from "@/lib/calendar/thanhMinh";
 import { getDb } from "@/lib/db";
 import { computeEventsAsync, type FamilyEvent } from "@/utils/eventHelpers";
 import { telegramRequest } from "@/utils/bot/telegram";
+import { unseal } from "@/utils/encryption";
 import { escapeHtml } from "@/utils/email/resend";
 import { sendToFamily } from "./channels";
 import { sendAppEmail } from "./email";
@@ -116,7 +117,7 @@ async function deliver(
     .execute();
   for (const bot of (bots ?? []) as { id: string; bot_token: string | null; chat_id: string }[]) {
     if (!bot.bot_token) continue;
-    const result = await telegramRequest(bot.bot_token, "sendMessage", {
+    const result = await telegramRequest(unseal(bot.bot_token), "sendMessage", {
       chat_id: bot.chat_id,
       text: `<b>${escapeHtml(family.name)}</b>\n\n${lines.join("\n")}`,
       parse_mode: "HTML",

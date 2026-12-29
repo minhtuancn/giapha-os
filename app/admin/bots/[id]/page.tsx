@@ -7,6 +7,7 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
+import { keyHint, unseal } from "@/utils/encryption";
 import { formatDate } from "@/utils/format";
 import {Robot, Chat, Shield, CalendarDots, GitBranch, Gear, Key} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
@@ -131,18 +132,6 @@ export default async function BotDetailPage({
               value={bot.ai_enabled ? t("botDetail.enabled") : t("botDetail.disabled")}
             />
             <DetailField
-              label={t("botDetail.fields.aiProvider")}
-              value={bot.ai_provider}
-            />
-            <DetailField
-              label={t("botDetail.fields.aiModel")}
-              value={bot.ai_model}
-            />
-            <DetailField
-              label={t("botDetail.fields.aiBaseUrl")}
-              value={bot.ai_base_url || t("botDetail.default")}
-            />
-            <DetailField
               label={t("botDetail.fields.systemPrompt")}
               value={bot.ai_system_prompt}
               colSpan={2}
@@ -160,23 +149,10 @@ export default async function BotDetailPage({
               value={
                 bot.bot_token ? (
                   <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all dark:bg-stone-700">
-                    {t("botDetail.maskedToken", { token: bot.bot_token.substring(0, 10) })}
+                    {t("botDetail.maskedToken", { token: keyHint(unseal(bot.bot_token)) })}
                   </code>
                 ) : (
                   <span className="text-stone-500 dark:text-stone-400 italic">{t("botDetail.notSet")}</span>
-                )
-              }
-              colSpan={2}
-            />
-            <DetailField
-              label={t("botDetail.fields.aiApiKey")}
-              value={
-                bot.ai_api_key ? (
-                  <code className="text-xs bg-stone-100 px-1.5 py-1 rounded break-all dark:bg-stone-700">
-                    {t("botDetail.maskedToken", { token: bot.ai_api_key.substring(0, 10) })}
-                  </code>
-                ) : (
-                  <span className="text-stone-500 dark:text-stone-400 italic">{t("botDetail.usingSystemKey")}</span>
                 )
               }
               colSpan={2}

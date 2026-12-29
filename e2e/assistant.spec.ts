@@ -37,6 +37,7 @@ test.beforeAll(async () => {
     let body = "";
     request.on("data", (part) => (body += part));
     request.on("end", () => {
+      if (request.url?.endsWith("/models")) return void response.end(JSON.stringify({ data: [{ id: "cx/one" }, { id: "cx/two" }] }));
       const { messages } = JSON.parse(body) as { messages: Turn[] };
       asked.push(messages);
       response.setHeader("Content-Type", "application/json");
@@ -170,5 +171,32 @@ test("the super admin sets the model and its key in the app", async ({ browser, 
     expect(reset.ok()).toBe(true);
     await page.context().close();
     other.close();
+  }
+});
+
+test("a family uses its own model, on a private address only when the operator entered it too", async ({ page }) => {
+  await page.goto("/dashboard/settings/ai-chat");
+  const form = page.getByRole("form", { name: "Mô hình riêng của dòng họ" });
+  await form.getByLabel("Nhà cung cấp").selectOption("custom");
+  await form.getByLabel("Tên mô hình").fill("cx/one");
+  const save = async (address: string) => {
+    await form.getByLabel("Địa chỉ").fill(address);
+    await form.getByLabel(/Khóa truy cập/).fill("sk-test-9876");
+    await form.getByRole("button", { name: "Lưu cài đặt" }).click();
+    await expect(form.getByText("Đã lưu cài đặt.")).toBeVisible();
+    await form.getByRole("button", { name: "Thử kết nối" }).click();
+  };
+  try {
+    await save("http://127.0.0.1:6379/v1");
+    await expect(form.getByText("Địa chỉ này nằm trong mạng nội bộ")).toBeVisible();
+    await save(`http://127.0.0.1:${PORT}/v1`);
+    await expect(form.getByText("Kết nối tốt")).toBeVisible();
+    await expect(form.getByLabel("Mô hình có ở địa chỉ này (2)")).toContainText("cx/two");
+    await page.reload();
+    await expect(form.getByText("kết thúc bằng ....9876")).toBeVisible();
+  } finally {
+    page.once("dialog", (dialog) => dialog.accept());
+    await form.getByRole("button", { name: "Xóa khóa" }).click();
+    await expect(form.getByText("Đã xóa khóa đã lưu.")).toBeVisible();
   }
 });

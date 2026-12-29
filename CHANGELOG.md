@@ -10,12 +10,17 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Bảo mật
+- **Bot của chi** (Telegram, Zalo) đọc thành viên và sự kiện của mọi dòng họ và trả lời bất kỳ ai nhắn tới; nay chỉ đọc dòng họ của mình và chỉ trả lời nhóm đã khai báo. Khóa bot lưu mã hóa, không gửi lại trình duyệt; chỉ quản trị của dòng họ đó thiết lập được.
+- Bỏ hai địa chỉ thử nghiệm đọc ảnh và nhận khuôn mặt: chúng trả dữ liệu bịa và không kiểm tra đăng nhập.
 - Khóa của dịch vụ AI chung được lưu mã hóa và không còn gửi lại trình duyệt; chỉ hiện 4 ký tự cuối. Đổi địa chỉ thì phải nhập lại khóa.
 - Bot Telegram khi hỏi AI đọc danh sách tổ tiên của mọi dòng họ; nay chỉ đọc dòng họ của bot. Giới hạn gói, sửa thành viên và cấu hình AI luôn tính theo dòng họ đã xác minh của người gọi.
 - Khi chưa cấu hình VNPay, người lạ có thể tự tạo xác nhận thanh toán để mở Pro; nay mọi xác nhận đều bị từ chối nếu thiếu khóa.
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Trợ lý AI của từng dòng họ** dùng được mô hình ở địa chỉ mạng nội bộ khi super admin đã khai báo cùng địa chỉ đó ở `/admin/ai-settings`; có Thử kết nối, danh sách mô hình để chọn và nút xóa khóa. Trước đây luôn báo "Private address refused".
+- Viết nháp tiểu sử và giải thích quan hệ dùng được mô hình trên máy riêng và dịch vụ chung, không bắt buộc khóa riêng; dịch vụ bên ngoài không nhận tên người còn sống.
+- **Bot của chi làm lại**: lưu được nhóm chat, `/lichgio` tính theo ngày âm, `/id` cho biết số nhóm để khai báo, `/hoi` hỏi trợ lý của dòng họ.
 - **Thiết kế khu lăng** ở trang từng nghĩa trang, xem 3D ngay khi chọn: kích thước, hướng cổng (kèm sơn hướng và liên kết xem theo tuổi), khoảng cách hàng và ô; năm mẫu bàn tòa với vị trí, chiều cao, chiều rộng, màu đá, chữ chính giữa và câu đối; hàng rào tường, lan can đá hoặc cây xanh (có sẵn cỡ 45 cm); nền cỏ, gạch, đá; cổng; kiểu và màu mộ chung. Sơ đồ đánh dấu được mộ xây sẵn chưa có người.
 - **Tùy chọn từng ngôi mộ**: rộng, dài, cao, màu đá, ghế băng đá, có mái hoặc không mái.
 - Người chưa thuộc dòng họ nào được chỉ cách tạo hoặc tham gia gia phả, thay cho câu báo lỗi ở các trang thành viên, thống kê, mộ phần...

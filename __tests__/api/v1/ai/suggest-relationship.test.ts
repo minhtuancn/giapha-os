@@ -3,25 +3,16 @@ import { makeRequest, makeMockDb } from "../../../utils";
 jest.mock("@/utils/api/auth", () => ({ verifyAuth: jest.fn() }));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
 jest.mock("@/utils/api/cors", () => ({ getCorsHeaders: jest.fn(() => ({})) }));
-jest.mock("@/utils/bot/rateLimiter", () => ({
-  checkRateLimit: jest.fn(),
-}));
-jest.mock("@/utils/bot/aiClient", () => ({
-  getFamilyAIConfig: jest.fn(),
-  callAI: jest.fn(),
-}));
+jest.mock("@/lib/assistant/write", () => ({ write: jest.fn() }));
 
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
-import { checkRateLimit } from "@/utils/bot/rateLimiter";
-import { getFamilyAIConfig, callAI } from "@/utils/bot/aiClient";
+import { write } from "@/lib/assistant/write";
 import { POST } from "@/app/api/v1/ai/suggest-relationship/route";
 
 const mockVerifyAuth = verifyAuth as jest.MockedFunction<typeof verifyAuth>;
 const mockGetDb = getDb as jest.MockedFunction<typeof getDb>;
-const mockCheckRateLimit = checkRateLimit as jest.MockedFunction<typeof checkRateLimit>;
-const mockGetFamilyAIConfig = getFamilyAIConfig as jest.MockedFunction<typeof getFamilyAIConfig>;
-const mockCallAI = callAI as jest.MockedFunction<typeof callAI>;
+const mockWrite = jest.mocked(write);
 
 describe("POST /api/v1/ai/suggest-relationship", () => {
   let mockDb: ReturnType<typeof makeMockDb>;
@@ -51,17 +42,7 @@ describe("POST /api/v1/ai/suggest-relationship", () => {
       familyId: "family-1",
     });
 
-    mockGetFamilyAIConfig.mockResolvedValue({
-      apiKey: "sk-test",
-      model: "gpt-4o-mini",
-      baseUrl: "https://api.openai.com/v1",
-    });
-
-    mockCheckRateLimit.mockResolvedValue({ allowed: true, reason: "" });
-    mockCallAI.mockResolvedValue({
-      content: "A và B là anh em ruột vì có cùng cha mẹ.",
-      tokensUsed: 10,
-    });
+    mockWrite.mockResolvedValue("A và B là anh em ruột vì có cùng cha mẹ.");
 
     // 3 execute calls: (1) selected persons, (2) all persons, (3) rels
     mockDb._chain.execute
@@ -118,24 +99,11 @@ describe("POST /api/v1/ai/suggest-relationship", () => {
     expect(res.status).toBe(404);
   });
 
-  it("returns 400 when AI not configured", async () => {
-    mockGetFamilyAIConfig.mockResolvedValue(null);
-    const req = makeRequest("POST", "http://localhost:3000/api/v1/ai/suggest-relationship", {
-      personAId: "pa", personBId: "pb",
-    });
-    const res = await POST(req as any);
-    expect(res.status).toBe(400);
-    const data = await res.json();
-    expect(data.error).toContain("not configured");
-  });
-
-  it("returns 429 when rate limited", async () => {
-    mockCheckRateLimit.mockResolvedValue({ allowed: false, reason: "Rate limit exceeded" });
-    const req = makeRequest("POST", "http://localhost:3000/api/v1/ai/suggest-relationship", {
-      personAId: "pa", personBId: "pb",
-    });
-    const res = await POST(req as any);
-    expect(res.status).toBe(429);
+  it("still says what the two call each other when no model answers", async () => {
+    mockWrite.mockRejectedValue(new Error("not_configured"));
+    const res = await POST(makeRequest("POST", "http://localhost:3000/api/v1/ai/suggest-relationship", { personAId: "pa", personBId: "pb" }) as any);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ aCallsB: expect.stringMatching(/Em|Anh/), explanation: null });
   });
 
   it("returns 404 when no relationship path found", async () => {
@@ -176,7 +144,7 @@ describe("POST /api/v1/ai/suggest-relationship", () => {
     expect(data.relationship).toBeDefined();
     expect(data.aCallsB).toMatch(/Em|Anh/);
     expect(data.explanation).toContain("anh em");
-    expect(mockCallAI).toHaveBeenCalled();
+    expect(mockWrite).toHaveBeenCalled();
   });
 
   it("builds prompt with kinship context for AI", async () => {
@@ -184,21 +152,14 @@ describe("POST /api/v1/ai/suggest-relationship", () => {
       personAId: "pa", personBId: "pb",
     });
     await POST(req as any);
-    expect(mockCallAI).toHaveBeenCalled();
-    const callArgs = mockCallAI.mock.calls[0];
-    const messages = callArgs[3];
+    expect(mockWrite).toHaveBeenCalled();
+    const turns = mockWrite.mock.calls[0][2];
+    // Both are living, so an outside service is not asked.
+    expect(turns(true)).toBeNull();
+    const messages = turns(false)!;
     const userMsg = messages.find((m: any) => m.role === "user");
     expect(userMsg!.content).toContain("Nguyễn A");
     expect(userMsg!.content).toContain("Nguyễn B");
     expect(userMsg!.content).toContain("Anh");
-  });
-
-  it("passes the model and the base URL to the AI client in that order", async () => {
-    await POST(makeRequest("POST", "http://localhost:3000/api/v1/ai/suggest-relationship", {
-      personAId: "pa", personBId: "pb",
-    }) as any);
-    expect(mockCallAI.mock.calls[0].slice(0, 3)).toEqual([
-      "sk-test", "https://api.openai.com/v1", "gpt-4o-mini",
-    ]);
   });
 });

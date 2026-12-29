@@ -1,178 +1,45 @@
-import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { after, NextRequest, NextResponse } from "next/server";
+import { type Bot, BOT_COLUMNS, botAnswer } from "@/lib/bot/answer";
 import { getDb } from "@/lib/db";
-import type { TelegramUpdate } from "@/utils/bot/telegram";
-import { sendTelegramMessage } from "@/utils/bot/telegram";
+import { telegramRequest, type TelegramUpdate } from "@/utils/bot/telegram";
+import { unseal } from "@/utils/encryption";
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ branchId: string }> },
-) {
+const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/** Messages Telegram brings for the bot of a branch. */
+export async function POST(request: NextRequest, { params }: { params: Promise<{ branchId: string }> }) {
   try {
     const { branchId } = await params;
-
-    const db = getDb();
-
-    // Load bot config for this branch (needed for secret_token verification)
-    const { data: bot } = await db
+    const { data } = await getDb()
       .from("branch_bots")
-      .select("*")
+      .select(BOT_COLUMNS)
       .eq("branch_id", branchId)
       .eq("platform", "telegram")
       .eq("is_active", true)
-      .single();
-
-    if (!bot?.bot_token) return NextResponse.json({ ok: true });
-
-    // Verify Telegram webhook secret_token header to prevent spoofed requests.
-    // The secret is set when registering the webhook via setWebhook().
-    const expectedSecret = bot.webhook_secret;
-    if (expectedSecret) {
-      const receivedSecret = req.headers.get("x-telegram-bot-api-secret-token");
-      if (receivedSecret !== expectedSecret) {
-        console.warn(`[Telegram webhook] Invalid secret_token for branch ${branchId}`);
-        return NextResponse.json({ ok: false }, { status: 403 });
-      }
+      .maybeSingle();
+    const bot = data as (Bot & { bot_token: string | null; webhook_secret: string | null }) | null;
+    const token = unseal(bot?.bot_token);
+    // Telegram repeats the secret it was given when the bot was connected; nobody else knows it.
+    if (!bot || !token || !bot.webhook_secret || !same(request.headers.get("x-telegram-bot-api-secret-token") ?? "", bot.webhook_secret)) {
+      return NextResponse.json({ ok: false }, { status: 403 });
     }
 
-    const update = (await req.json()) as TelegramUpdate;
-    const message = update.message;
+    const { message } = (await request.json()) as TelegramUpdate;
     if (!message?.text) return NextResponse.json({ ok: true });
-
-    const chatId = message.chat.id;
-    const text = message.text.trim();
-
-    // Handle commands
-    if (text.startsWith("/start") || text.startsWith("/help")) {
-      await sendTelegramMessage(
-        bot.bot_token,
-        chatId,
-        "🏡 <b>Gia Phả Bot</b>\n\nTôi là trợ lý gia phả của dòng họ bạn.\n\n" +
-          "📋 <b>Lệnh có sẵn:</b>\n" +
-          "/lichgio — Danh sách giỗ sắp tới\n" +
-          "/sukien — Sự kiện họ tộc sắp tới\n" +
-          "/giapha [tên] — Tìm thành viên\n" +
-          "/help — Xem trợ giúp\n\n" +
-          "💬 Hoặc đặt câu hỏi tự do về dòng họ!",
-      );
-      return NextResponse.json({ ok: true });
-    }
-
-    if (text.startsWith("/lichgio")) {
-      // Get upcoming anniversaries
-      const today = new Date();
-      const next30 = new Date(today);
-      next30.setDate(next30.getDate() + 30);
-
-      const { data: persons } = await db
-        .from("persons")
-        .select("full_name, death_month, death_day, death_year")
-        .not("death_year", "is", null)
-        .not("death_month", "is", null)
-        .not("death_day", "is", null)
-        .execute();
-
-      if (!persons || persons.length === 0) {
-        await sendTelegramMessage(bot.bot_token, chatId, "📅 Không có lịch giỗ trong 30 ngày tới.");
-        return NextResponse.json({ ok: true });
+    const { text, chat } = message;
+    // A model may take longer than Telegram waits before it brings the message again.
+    after(async () => {
+      try {
+        const reply = await botAnswer(bot, String(chat.id), text);
+        if (reply) await telegramRequest(token, "sendMessage", { chat_id: chat.id, text: reply.slice(0, 4000) });
+      } catch (error) {
+        console.error("[telegram] no answer:", error instanceof Error ? error.message : error);
       }
-
-      const year = today.getFullYear();
-      const upcoming = persons
-        .map((p) => {
-          const d = new Date(year, (p.death_month as number) - 1, p.death_day as number);
-          if (d < today) d.setFullYear(year + 1);
-          return { name: p.full_name, date: d, deathYear: p.death_year };
-        })
-        .filter((p) => p.date <= next30)
-        .sort((a, b) => a.date.getTime() - b.date.getTime())
-        .slice(0, 10);
-
-      if (upcoming.length === 0) {
-        await sendTelegramMessage(bot.bot_token, chatId, "📅 Không có lịch giỗ trong 30 ngày tới.");
-      } else {
-        const lines = upcoming.map((p) => {
-          const diff = Math.round((p.date.getTime() - today.getTime()) / 86400000);
-          const dateStr = `${p.date.getDate()}/${p.date.getMonth() + 1}`;
-          return `• <b>${p.name}</b> — ${dateStr} (còn ${diff} ngày, giỗ năm thứ ${year - (p.deathYear as number)})`;
-        });
-        await sendTelegramMessage(
-          bot.bot_token,
-          chatId,
-          `🕯️ <b>Lịch giỗ 30 ngày tới:</b>\n\n${lines.join("\n")}`,
-        );
-      }
-      return NextResponse.json({ ok: true });
-    }
-
-    if (text.startsWith("/sukien")) {
-      const { data: events } = await db
-        .from("family_events")
-        .select("title, event_date, event_type, location")
-        .gte("event_date", new Date().toISOString().split("T")[0])
-        .order("event_date")
-        .limit(5)
-        .execute();
-
-      if (!events || events.length === 0) {
-        await sendTelegramMessage(bot.bot_token, chatId, "📅 Không có sự kiện họ tộc sắp tới.");
-      } else {
-        const lines = events.map(
-          (e) => `• <b>${e.title}</b> — ${e.event_date}${e.location ? ` | ${e.location}` : ""}`,
-        );
-        await sendTelegramMessage(
-          bot.bot_token,
-          chatId,
-          `📋 <b>Sự kiện sắp tới:</b>\n\n${lines.join("\n")}`,
-        );
-      }
-      return NextResponse.json({ ok: true });
-    }
-
-    if (text.startsWith("/giapha ")) {
-      const query = text.replace("/giapha ", "").trim();
-      const { data: found } = await db
-        .from("persons")
-        .select("full_name, birth_year, death_year, generation")
-        .ilike("full_name", `%${query}%`)
-        .limit(5)
-        .execute();
-
-      if (!found || found.length === 0) {
-        await sendTelegramMessage(
-          bot.bot_token,
-          chatId,
-          `🔍 Không tìm thấy thành viên tên "<b>${query}</b>"`,
-        );
-      } else {
-        const lines = found.map((p) => {
-          const status = p.death_year ? `†${p.death_year}` : "còn sống";
-          return `• <b>${p.full_name}</b> — Sinh: ${p.birth_year ?? "?"} (${status}) — Thế hệ: ${p.generation ?? "?"}`;
-        });
-        await sendTelegramMessage(
-          bot.bot_token,
-          chatId,
-          `🔍 <b>Kết quả tìm kiếm "${query}":</b>\n\n${lines.join("\n")}`,
-        );
-      }
-      return NextResponse.json({ ok: true });
-    }
-
-    // Free-form AI chat (if AI is enabled)
-    if (bot.ai_enabled) {
-      // Dynamically import to avoid loading AI deps for non-AI requests
-      const { handleAIChat } = await import("@/utils/bot/aiClient");
-      await handleAIChat(bot, chatId, message);
-    } else {
-      await sendTelegramMessage(
-        bot.bot_token,
-        chatId,
-        "💬 Trả lời AI chưa được bật cho bot này. Admin vui lòng cấu hình AI trong phần cài đặt bot.",
-      );
-    }
-
+    });
     return NextResponse.json({ ok: true });
-  } catch (e) {
-    console.error("Telegram webhook error:", e);
-    return NextResponse.json({ ok: true }); // Always return 200 to Telegram
+  } catch (error) {
+    console.error("[telegram] webhook:", error);
+    return NextResponse.json({ ok: true }); // otherwise Telegram keeps bringing the same message
   }
 }

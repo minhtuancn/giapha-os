@@ -3,13 +3,14 @@ import { verifyAuth } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
-import { checkRateLimit } from "@/utils/bot/rateLimiter";
-import { getFamilyAIConfig, callAI } from "@/utils/bot/aiClient";
+import { write } from "@/lib/assistant/write";
 import {
   computeKinship,
   type PersonNode,
   type RelEdge,
 } from "@/utils/kinshipHelpers";
+
+type Life = { is_deceased?: boolean | null; death_year?: number | null };
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(
@@ -19,7 +20,6 @@ function json(data: unknown, status = 200) {
 }
 
 export async function OPTIONS() {
-  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, {
     status: 204,
     headers: getCorsHeaders(new Request("http://localhost"), "POST, OPTIONS"),
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     // Fetch both persons, family-scoped
     const { data: personsRows, error: pErr } = await db
       .from("persons")
-      .select("id, full_name, gender, birth_year, birth_order, generation, is_in_law")
+      .select("id, full_name, gender, birth_year, birth_order, generation, is_in_law, is_deceased, death_year")
       .eq("family_id", auth.familyId)
       .in("id", [personAId, personBId])
       .execute();
@@ -66,8 +66,8 @@ export async function POST(req: NextRequest) {
       return json({ error: "One or both persons not found in this family" }, 404);
     }
 
-    const personA = personsRows.find((p: any) => p.id === personAId) as PersonNode;
-    const personB = personsRows.find((p: any) => p.id === personBId) as PersonNode;
+    const personA = personsRows.find((p: any) => p.id === personAId) as PersonNode & Life;
+    const personB = personsRows.find((p: any) => p.id === personBId) as PersonNode & Life;
 
     // Fetch all persons + relationships for kinship computation
     const [{ data: allPersons, error: allErr }, { data: rels, error: relErr }] =
@@ -99,33 +99,27 @@ export async function POST(req: NextRequest) {
       return json({ error: "No relationship path found between these two persons" }, 404);
     }
 
-    // Check AI config + rate limit
-    const cfg = await getFamilyAIConfig(auth.familyId);
-    if (!cfg) return json({ error: "AI is not configured for this family" }, 400);
-
-    const rl = await checkRateLimit(true);
-    if (!rl.allowed) return json({ error: rl.reason }, 429);
-
-    // Build prompt
-    const systemPrompt = `Bạn là trợ lý gia phả. Dựa trên thông tin quan hệ đã tính toán, hãy viết một đoạn giải thích ngắn gọn (2-3 câu, tiếng Việt) về mối quan hệ giữa hai người. Chỉ dùng thông tin được cung cấp, không bịa thêm.`;
-
-    const userPrompt = `Người A: ${personA.full_name} (${personA.gender === "male" ? "nam" : personA.gender === "female" ? "nữ" : "khác"})
-Người B: ${personB.full_name} (${personB.gender === "male" ? "nam" : personB.gender === "female" ? "nữ" : "khác"})
+    const gender = (person: PersonNode) => (person.gender === "male" ? "nam" : person.gender === "female" ? "nữ" : "khác");
+    const living = [personA, personB].some((person) => !person.is_deceased && !person.death_year);
+    // What the two call each other is known without a model; its words are an extra.
+    const explanation = await write(auth.familyId, auth.userId!, (hideLiving) =>
+      hideLiving && living
+        ? null
+        : [
+            {
+              role: "system",
+              content: "Bạn là trợ lý gia phả. Dựa trên thông tin quan hệ đã tính toán, hãy viết một đoạn giải thích ngắn gọn (2-3 câu, tiếng Việt) về mối quan hệ giữa hai người. Chỉ dùng thông tin được cung cấp, không bịa thêm.",
+            },
+            {
+              role: "user",
+              content: `Người A: ${personA.full_name} (${gender(personA)})
+Người B: ${personB.full_name} (${gender(personB)})
 Quan hệ chuẩn: A gọi B là "${kinship.aCallsB}", B gọi A là "${kinship.bCallsA}".
-Mô tả: ${kinship.description}
-Khoảng cách: ${kinship.distance} bậc.
-Đường quan hệ: ${kinship.pathLabels.join(" → ")}
-Hãy giải thích mối quan hệ này bằng ngôn ngữ tự nhiên.`;
-
-    const aiRes = await callAI(
-      cfg.apiKey,
-      cfg.baseUrl,
-      cfg.model,
-      [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-    );
+Khoảng cách: ${kinship.distance} bậc.${hideLiving ? "" : `\nMô tả: ${kinship.description}\nĐường quan hệ: ${kinship.pathLabels.join(" → ")}`}
+Hãy giải thích mối quan hệ này bằng ngôn ngữ tự nhiên.`,
+            },
+          ],
+    ).catch(() => null);
 
     return json({
       relationship: kinship.aCallsB,
@@ -133,7 +127,7 @@ Hãy giải thích mối quan hệ này bằng ngôn ngữ tự nhiên.`;
       bCallsA: kinship.bCallsA,
       description: kinship.description,
       distance: kinship.distance,
-      explanation: aiRes.content,
+      explanation,
     });
   } catch (e) {
     console.error("suggest-relationship error:", e);

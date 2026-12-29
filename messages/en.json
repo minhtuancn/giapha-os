@@ -87,47 +87,6 @@
       "title": "Administrative units of Vietnam",
       "update": "The list comes with each update of the app."
     },
-    "aiChat": {
-      "actions": {
-        "save": "Save settings",
-        "testConnection": "Test connection"
-      },
-      "apiKey": {
-        "hide": "Hide",
-        "keepExisting": "Leave blank to keep the existing key",
-        "label": "API key",
-        "show": "Show"
-      },
-      "baseUrl": {
-        "label": "Base URL"
-      },
-      "enable": "Enable AI chat",
-      "errors": {
-        "connectionFailed": "Could not connect to the AI provider.",
-        "saveFailed": "Could not save settings.",
-        "testFailed": "Connection test failed."
-      },
-      "model": {
-        "label": "Model"
-      },
-      "provider": {
-        "label": "Provider",
-        "options": {
-          "anthropic": "Anthropic",
-          "custom": "Custom",
-          "openai": "OpenAI",
-          "openrouter": "OpenRouter"
-        }
-      },
-      "status": {
-        "configured": "Configured",
-        "notConfigured": "Not configured"
-      },
-      "success": {
-        "connection": "Connection successful."
-      },
-      "title": "AI chat settings"
-    },
     "aiSettings": {
       "description": "Configure platform-wide AI settings.",
       "title": "AI settings"
@@ -184,106 +143,45 @@
       "title": "Accounts pending approval"
     },
     "bot": {
-      "actions": {
-        "deregisterWebhook": "Deregister webhook",
-        "registerWebhook": "Register webhook",
-        "updateWebhook": "Update webhook"
-      },
-      "chatId": {
-        "description": "The chat that receives reminders.",
-        "label": "Chat ID"
-      },
+      "ai": "Let the assistant answer questions in the group",
+      "aiHelp": "The bot uses the model chosen under <settings>Family assistant</settings>, reads only this family's genealogy and changes nothing.",
+      "chatId": "Group ID",
+      "chatIdHelp": "The bot answers and sends reminders in this group only. Other groups see nothing.",
       "commands": {
-        "deathAnniversaries": "View upcoming death anniversaries",
-        "events": "View upcoming events",
-        "help": "Show help",
-        "search": "Search family members",
-        "searchSyntax": "/search <name>",
-        "title": "Available commands"
+        "ask": "Ask the assistant",
+        "deathAnniversaries": "Death anniversaries in the next 30 days",
+        "events": "Upcoming family events",
+        "id": "Show the ID of the group",
+        "search": "Find a person by name",
+        "title": "Commands in the group"
       },
-      "errors": {
-        "unknown": "An unknown error occurred."
+      "connect": "Connect the bot",
+      "connected": "Connected to @{username}",
+      "disconnect": "Disconnect the bot",
+      "disconnectConfirm": "Disconnect this bot? The saved token will be deleted.",
+      "disconnected": "The bot is disconnected.",
+      "notConnected": "No bot connected",
+      "problem": {
+        "bad_chat": "The group ID has to be a number, usually starting with a minus sign.",
+        "bad_token": "The token is not right. Copy it from BotFather again.",
+        "failed": "It could not be saved. Try again.",
+        "no_token": "Paste the token of the bot.",
+        "unreachable": "Telegram cannot be reached. The site needs a public https address."
       },
-      "instructions": {
-        "securityNote": "Keep your bot token private. Anyone with it can control your bot.",
-        "step1": {
-          "afterLink": "and create a new bot.",
-          "beforeLink": "Open"
-        },
-        "step2": "Copy the bot token and paste it above.",
-        "step3": {
-          "afterSecondLink": "to find your chat ID.",
-          "beforeFirstLink": "Open",
-          "betweenLinks": "or"
-        },
-        "step4": "Register the webhook to activate reminders.",
-        "title": "Setup instructions"
-      },
-      "status": {
-        "notRegistered": "Webhook not registered",
-        "registered": "Webhook registered"
-      },
-      "success": {
-        "webhookDeregistered": "Webhook deregistered successfully.",
-        "webhookRegistered": "Webhook registered successfully."
-      },
-      "title": "Telegram bot settings",
-      "token": {
-        "getFrom": "Get a token from",
-        "hide": "Hide",
-        "label": "Bot token",
-        "show": "Show"
-      },
-      "webhookUrl": "Webhook URL"
-    },
-    "botAi": {
-      "actions": {
-        "save": "Save settings",
-        "test": "Test connection"
-      },
-      "apiKey": {
-        "description": "Leave blank to use the platform API key.",
-        "getFrom": "Get an API key at",
-        "hide": "Hide",
-        "label": "API key",
-        "show": "Show"
-      },
-      "baseUrl": {
-        "description": "Optional for compatible API providers.",
-        "label": "Base URL"
-      },
-      "enable": "Enable AI for this bot",
-      "errors": {
-        "apiResponse": "Unexpected API response.",
-        "connection": "Could not connect to the AI provider.",
-        "noResponse": "No response received from the AI provider.",
-        "saveFailed": "Could not save settings."
-      },
-      "model": {
-        "example": "For example: gpt-4o-mini",
-        "label": "Model"
-      },
-      "provider": {
-        "label": "Provider",
-        "options": {
-          "anthropic": "Anthropic",
-          "custom": "Custom",
-          "litellm": "LiteLLM",
-          "openai": "OpenAI",
-          "openrouter": "OpenRouter"
-        }
-      },
-      "success": {
-        "saved": "Settings saved successfully.",
-        "tested": "Connection test successful.",
-        "usingPlatformKey": "Using the platform API key."
-      },
-      "systemPrompt": {
-        "description": "Instructions that guide the bot's AI responses.",
-        "label": "System prompt",
-        "placeholder": "You are a helpful genealogy assistant..."
-      },
-      "title": "Bot AI settings"
+      "prompt": "More instructions for the assistant",
+      "promptExample": "For example: Always answer in a formal tone.",
+      "save": "Save settings",
+      "saved": "Saved. The bot is ready in the group.",
+      "savedNoChat": "The bot is connected. Type /id in the group and paste the ID into the Group ID field so that the bot answers.",
+      "step1": "Open <bot>@BotFather</bot> on Telegram, type /newbot and name the bot.",
+      "step2": "Paste the token from BotFather into the field below and press Connect the bot.",
+      "step3": "Add the bot to the Telegram group of the branch and type /id there.",
+      "step4": "Paste the ID the bot answers with into the Group ID field and save.",
+      "stepsTitle": "How to connect a bot",
+      "token": "Token of the bot",
+      "tokenHelp": "The token is encrypted when saved. Do not share it.",
+      "tokenKept": "Leave empty to keep it",
+      "tokenSaved": "A token ending in {end} is saved."
     },
     "botDetail": {
       "active": "Active",
@@ -291,15 +189,10 @@
         "admin": "Administration",
         "bots": "Bots"
       },
-      "default": "Default",
       "disabled": "Disabled",
       "enabled": "Enabled",
       "fields": {
-        "aiApiKey": "AI API key",
-        "aiBaseUrl": "AI base URL",
         "aiEnabled": "AI enabled",
-        "aiModel": "AI model",
-        "aiProvider": "AI provider",
         "botToken": "Bot token",
         "branch": "Branch",
         "chatId": "Chat ID",
@@ -325,7 +218,6 @@
       },
       "systemWide": "System-wide",
       "title": "Bot details",
-      "usingSystemKey": "Using system key",
       "viewBranch": "View branch"
     },
     "bots": {
@@ -479,15 +371,16 @@
     },
     "platformAi": {
       "apiKey": "Access key (API key)",
-      "badAddress": "The address must start with http:// or https://.",
       "baseUrl": "Address",
       "chooseModel": "Models at this address ({count})",
       "chooseModelHint": "Choose a model, then save",
+      "enabled": "In use",
+      "familyHelp": "Optional. When set, the family's assistant asks this model first, and its questions do not count towards the monthly limit. Leave it empty to use the shared model of the system.",
+      "familyTitle": "The family's own model",
       "getKey": "Get a key",
       "keyEmpty": "Paste the key here",
       "keyKept": "Leave empty to keep it",
       "keyMissing": "No key yet.",
-      "keyNeeded": "You changed the address, please enter the key again.",
       "keySet": "A key is saved, ending in {end}.",
       "limit_free": "Free plan",
       "limit_pro": "Pro plan",
@@ -495,8 +388,14 @@
       "localHelp": "Asked first. The family's data does not leave your machine.",
       "localTitle": "Model on your own machine",
       "model": "Model name",
+      "openPlatform": "Open the system's AI settings",
       "platformHelp": "Used only when your own machine does not answer. Names of living people are not sent.",
       "platformTitle": "Outside service",
+      "privateHelp": "An address on a private network (such as 10.x or 192.168.x) only works when the system administrator has entered the same address on the system's AI settings page.",
+      "problem_bad_address": "The address must start with http:// or https://.",
+      "problem_key_needed": "You changed the address, please enter the key again.",
+      "problem_no_key": "Enter the access key.",
+      "problem_no_model": "Enter the name of the model.",
       "provider": "Provider",
       "providers": {
         "anthropic": "Anthropic",
@@ -507,17 +406,19 @@
       "removeConfirm": "Remove this key? The assistant may stop answering.",
       "removed": "The saved key was removed.",
       "removeKey": "Remove the key",
-      "saveFailed": "Could not save settings.",
+      "saveFailed": "The settings could not be saved.",
       "saveSettings": "Save settings",
-      "saveSuccess": "Settings saved successfully.",
+      "saveSuccess": "Settings saved.",
       "test": "Test the connection",
       "test_bad_answer": "The address answered, but not the way OpenAI does. Check the address (it usually ends in /v1) and the model name.",
       "test_not_set": "Not set up yet: fill in and save before testing.",
       "test_ok": "It works: the model answered in {seconds} seconds.",
+      "test_private": "This address is on a private network, and the system administrator has not entered it on the system's AI settings page.",
       "test_refused": "The model refused (code {status}). Check the model's name.",
       "test_too_slow": "The model took too long to answer.",
       "test_unreachable": "This address cannot be reached. Check the address and port.",
-      "test_wrong_key": "The key is wrong or missing."
+      "test_wrong_key": "The key is wrong or missing.",
+      "testFailed": "The connection could not be tried. Try again in a few minutes."
     },
     "privacy": {
       "columns": {
@@ -823,44 +724,6 @@
       "unblock": "Unblock",
       "unlinkSuccess": "User unlinked successfully.",
       "you": "You"
-    },
-    "zalo": {
-      "accessToken": {
-        "hide": "Hide",
-        "label": "Access token",
-        "placeholder": "Enter your access token",
-        "show": "Show"
-      },
-      "actions": {
-        "copied": "Copied",
-        "copy": "Copy",
-        "save": "Save settings"
-      },
-      "chatId": {
-        "label": "Recipient ID",
-        "placeholder": "Enter the recipient ID"
-      },
-      "developerPortal": "Open Zalo Developer Portal",
-      "errors": {
-        "unknown": "An unknown error occurred."
-      },
-      "notes": {
-        "appId": "Use your application ID in the Developer Portal.",
-        "followOnly": "The user must follow your Official Account before receiving messages.",
-        "registerAt": "Register your application at",
-        "title": "Important notes",
-        "tokenRefresh": "Refresh access tokens before they expire."
-      },
-      "oaId": {
-        "label": "Official Account ID",
-        "placeholder": "Enter your OA ID"
-      },
-      "success": {
-        "saved": "Settings saved successfully."
-      },
-      "title": "Zalo OA settings",
-      "webhookHelp": "Configure this URL in the Zalo Developer Portal.",
-      "webhookUrl": "Webhook URL"
     }
   },
   "age": {
@@ -872,17 +735,7 @@
     "years": "{count} years ago"
   },
   "aiChat": {
-    "configuration": "AI Chat configuration",
-    "configured": "Configured",
-    "connectionFailed": "Connection failed",
-    "enable": "Enable AI Chat",
-    "keepExisting": "leave blank to keep the current value",
-    "notConfigured": "Not configured",
-    "saveFailed": "Could not save.",
-    "saveSuccess": "AI settings saved.",
-    "settingsTitle": "AI Chat settings",
-    "telegramBotDescription": "Configure the Telegram bot for this branch",
-    "testConnection": "Test connection"
+    "settingsTitle": "Family assistant"
   },
   "aiRelationship": {
     "aiExplanation": "AI Explanation",
@@ -891,6 +744,7 @@
     "distance": "{count} degrees",
     "female": "Female",
     "male": "Male",
+    "noExplanation": "The assistant could not write an explanation. The terms above are still right.",
     "other": "Other",
     "personA": "Person A",
     "personB": "Person B",

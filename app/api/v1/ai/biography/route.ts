@@ -3,8 +3,8 @@ import { verifyAuth } from "@/utils/api/auth";
 import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { getDb } from "@/lib/db";
-import { checkRateLimit } from "@/utils/bot/rateLimiter";
-import { getFamilyAIConfig, callAI } from "@/utils/bot/aiClient";
+import { AssistantError } from "@/lib/assistant/chat";
+import { write } from "@/lib/assistant/write";
 
 const METHODS = "POST, OPTIONS";
 const LANGUAGES: Record<string, string> = { vi: "tiếng Việt", en: "English", zh: "中文" };
@@ -67,11 +67,6 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
     if (!person) return fail("Person not found", "NOT_FOUND", 404);
 
-    const config = await getFamilyAIConfig(auth.familyId);
-    if (!config) return fail("AI is not configured for this family", "AI_NOT_CONFIGURED", 400);
-    const limit = await checkRateLimit(true);
-    if (!limit.allowed) return fail(limit.reason ?? "Too many requests", "RATE_LIMITED", 429);
-
     const { data: relationships } = await db
       .from("relationships")
       .select("type, person_a, person_b")
@@ -80,24 +75,24 @@ export async function POST(request: NextRequest) {
     const rels = (relationships ?? []) as Array<{ type: string; person_a: string; person_b: string }>;
     const otherIds = rels.map((r) => (r.person_a === personId ? r.person_b : r.person_a));
 
-    const names = new Map<string, string>();
+    const relatives = new Map<string, { full_name: string; is_deceased: boolean | null; death_year: number | null }>();
     if (otherIds.length > 0) {
-      const { data: relatives } = await db
+      const { data } = await db
         .from("persons")
-        .select("id, full_name")
+        .select("id, full_name, is_deceased, death_year")
         .in("id", otherIds)
         .execute();
-      for (const r of (relatives ?? []) as Array<{ id: string; full_name: string }>) {
-        names.set(r.id, r.full_name);
-      }
+      for (const { id, ...rest } of (data ?? []) as Array<{ id: string; full_name: string; is_deceased: boolean | null; death_year: number | null }>) relatives.set(id, rest);
     }
 
     const isChildLink = (type: string) => type === "biological_child" || type === "adopted_child";
-    const relativeNames = (matches: (r: (typeof rels)[number]) => boolean) =>
+    const dead = (who: { is_deceased?: unknown; death_year?: unknown }) => Boolean(who.is_deceased || who.death_year);
+    const relativeNames = (hideLiving: boolean, matches: (r: (typeof rels)[number]) => boolean) =>
       rels
         .filter(matches)
-        .map((r) => names.get(r.person_a === personId ? r.person_b : r.person_a))
-        .filter(Boolean)
+        .flatMap((r) => relatives.get(r.person_a === personId ? r.person_b : r.person_a) ?? [])
+        .filter((relative) => !hideLiving || dead(relative))
+        .map(({ full_name }) => full_name)
         .join(", ");
 
     const record = person as Record<string, unknown>;
@@ -106,24 +101,31 @@ export async function POST(request: NextRequest) {
     );
     facts.push(`Giới tính: ${record.gender === "male" ? "nam" : record.gender === "female" ? "nữ" : "khác"}`);
     facts.push(`Tình trạng: ${record.is_deceased ? "đã mất" : "còn sống"}`);
-    for (const [label, value] of [
-      ["Cha mẹ", relativeNames((r) => isChildLink(r.type) && r.person_b === personId)],
-      ["Vợ/chồng", relativeNames((r) => r.type === "marriage")],
-      ["Con", relativeNames((r) => isChildLink(r.type) && r.person_a === personId)],
-    ]) {
-      if (value) facts.push(`${label}: ${value}`);
-    }
+    const about = (hideLiving: boolean) =>
+      (
+        [
+          ["Cha mẹ", (r) => isChildLink(r.type) && r.person_b === personId],
+          ["Vợ/chồng", (r) => r.type === "marriage"],
+          ["Con", (r) => isChildLink(r.type) && r.person_a === personId],
+        ] as Array<[string, (r: (typeof rels)[number]) => boolean]>
+      ).flatMap(([label, matches]) => relativeNames(hideLiving, matches).replace(/^(?=.)/, `${label}: `) || []);
 
-    const { content } = await callAI(config.apiKey, config.baseUrl, config.model, [
-      {
-        role: "system",
-        content: `Bạn viết tiểu sử cho gia phả. Viết bằng ${language}, trang trọng, tối đa 200 từ. Chỉ dùng các dữ kiện được cung cấp, không thêm sự kiện, ngày tháng hay tính cách không có trong đó.`,
-      },
-      { role: "user", content: facts.join("\n") },
-    ]);
+    const biography = await write(auth.familyId, auth.userId!, (hideLiving) =>
+      hideLiving && !dead(record)
+        ? null
+        : [
+            {
+              role: "system",
+              content: `Bạn viết tiểu sử cho gia phả. Viết bằng ${language}, trang trọng, tối đa 200 từ. Chỉ dùng các dữ kiện được cung cấp, không thêm sự kiện, ngày tháng hay tính cách không có trong đó.`,
+            },
+            { role: "user", content: [...facts, ...about(hideLiving)].join("\n") },
+          ],
+    );
 
-    return json(request, { biography: content.trim() });
+    return json(request, { biography });
   } catch (error) {
+    if (error instanceof AssistantError && error.code === "not_configured") return fail("AI is not configured for this family", "AI_NOT_CONFIGURED", 400);
+    if (error instanceof AssistantError && error.code === "quota") return fail("No questions left this month", "QUOTA", 429);
     console.error("biography draft error:", error);
     return fail("Could not write the draft", "AI_ERROR", 502);
   }

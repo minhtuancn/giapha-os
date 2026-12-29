@@ -42,7 +42,7 @@ const publicOnly = new Agent({
         const addresses = found as LookupAddress[] | undefined;
         if (error || !addresses?.length) return callback(error ?? new Error("Host not found"), "", 4);
         if (!addresses.every(({ address }) => isPublicAddress(address))) {
-          return callback(new Error("Private address refused"), "", 4);
+          return callback(new Error(REFUSED), "", 4);
         }
         if (options.all) return (callback as unknown as (e: null, a: LookupAddress[]) => void)(null, addresses);
         callback(null, addresses[0].address, addresses[0].family);
@@ -51,14 +51,25 @@ const publicOnly = new Agent({
   },
 });
 
-/** `fetch` for an address a user typed in: public hosts only, no redirects. */
-export async function publicFetch(address: string, init: RequestInit = {}): Promise<Response> {
+const REFUSED = "Private address refused";
+/** Whether a request failed because its address is on a private network. */
+export function wasRefused(error: unknown): boolean {
+  const { message, cause } = (error ?? {}) as { message?: unknown; cause?: unknown };
+  return message === REFUSED || (cause != null && wasRefused(cause));
+}
+
+/**
+ * `fetch` for an address a user typed in: public hosts only, no redirects.
+ * `known`: addresses the person who runs the server entered; the same service
+ * (protocol, host and port) may then be private.
+ */
+export async function publicFetch(address: string, init: RequestInit = {}, known: string[] = []): Promise<Response> {
   const url = new URL(address);
   if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Unsupported address");
   const hostname = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
   const request = { ...init, redirect: "error" as const };
-  if (isTrustedHost(hostname)) return fetch(url, request);
+  if (isTrustedHost(hostname) || known.some((entry) => URL.canParse(entry) && new URL(entry).origin === url.origin)) return fetch(url, request);
   // An address in digits needs no lookup, so it is checked here.
-  if (isIP(hostname) && !isPublicAddress(hostname)) throw new Error("Private address refused");
+  if (isIP(hostname) && !isPublicAddress(hostname)) throw new Error(REFUSED);
   return fetch(url, { ...request, dispatcher: publicOnly } as RequestInit);
 }

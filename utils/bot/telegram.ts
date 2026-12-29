@@ -45,23 +45,6 @@ export async function deleteWebhook(botToken: string): Promise<void> {
   await telegramRequest(botToken, "deleteWebhook", { drop_pending_updates: false });
 }
 
-export async function sendTelegramMessage(
-  botToken: string,
-  chatId: string | number,
-  text: string,
-  parseMode: "HTML" | "Markdown" = "HTML",
-): Promise<void> {
-  try {
-    await telegramRequest(botToken, "sendMessage", {
-      chat_id: chatId,
-      text,
-      parse_mode: parseMode,
-    });
-  } catch {
-    // Non-critical
-  }
-}
-
 export async function getBotInfo(
   botToken: string,
 ): Promise<{ ok: boolean; username?: string; description?: string }> {

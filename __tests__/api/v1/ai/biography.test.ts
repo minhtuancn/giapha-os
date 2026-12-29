@@ -2,23 +2,22 @@ import { makeRequest, makeMockDb } from "../../../utils";
 
 jest.mock("@/utils/api/auth", () => ({ verifyAuth: jest.fn() }));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
-jest.mock("@/utils/bot/rateLimiter", () => ({ checkRateLimit: jest.fn() }));
-jest.mock("@/utils/bot/aiClient", () => ({
-  getFamilyAIConfig: jest.fn(),
-  callAI: jest.fn(),
-}));
+jest.mock("@/lib/db/prisma-client", () => ({ prisma: {} }));
+jest.mock("@/lib/assistant/quota", () => ({ quotaOf: jest.fn() }));
+jest.mock("@/lib/assistant/providers", () => ({ providersFor: jest.fn(), complete: jest.fn(), recordUse: jest.fn() }));
 
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
-import { checkRateLimit } from "@/utils/bot/rateLimiter";
-import { getFamilyAIConfig, callAI } from "@/utils/bot/aiClient";
+import { complete, type Provider, providersFor } from "@/lib/assistant/providers";
+import { quotaOf } from "@/lib/assistant/quota";
 import { POST } from "@/app/api/v1/ai/biography/route";
 
 const mockVerifyAuth = verifyAuth as jest.MockedFunction<typeof verifyAuth>;
 const mockGetDb = getDb as jest.MockedFunction<typeof getDb>;
-const mockConfig = getFamilyAIConfig as jest.MockedFunction<typeof getFamilyAIConfig>;
-const mockLimit = checkRateLimit as jest.MockedFunction<typeof checkRateLimit>;
-const mockCallAI = callAI as jest.MockedFunction<typeof callAI>;
+const mockProviders = jest.mocked(providersFor);
+const mockComplete = jest.mocked(complete);
+const own: Provider = { source: "own", apiKey: "sk-test", model: "gpt-4o-mini", baseUrl: "https://api.openai.com/v1" };
+const promptOf = (call = 0) => mockComplete.mock.calls[call][1].map(({ content }) => content).join("\n");
 
 const person = {
   id: "p1",
@@ -52,13 +51,9 @@ describe("POST /api/v1/ai/biography", () => {
       userRole: "editor",
       familyId: "family-1",
     });
-    mockConfig.mockResolvedValue({
-      apiKey: "sk-test",
-      model: "gpt-4o-mini",
-      baseUrl: "https://api.openai.com/v1",
-    });
-    mockLimit.mockResolvedValue({ allowed: true });
-    mockCallAI.mockResolvedValue({ content: "  Cụ An sinh năm 1920.  ", tokensUsed: 5 });
+    mockProviders.mockResolvedValue([own]);
+    jest.mocked(quotaOf).mockResolvedValue({ limit: 5, left: 5 });
+    mockComplete.mockResolvedValue({ turn: { role: "assistant", content: "  Cụ An sinh năm 1920.  " }, tokens: 5 });
     db._chain.maybeSingle.mockResolvedValue({ data: person, error: undefined });
     db._chain.execute
       .mockResolvedValueOnce({
@@ -71,7 +66,7 @@ describe("POST /api/v1/ai/biography", () => {
       })
       .mockResolvedValueOnce({
         data: [
-          { id: "father", full_name: "Nguyễn Văn Cha" },
+          { id: "father", full_name: "Nguyễn Văn Cha", is_deceased: true },
           { id: "wife", full_name: "Trần Thị Vợ" },
           { id: "son", full_name: "Nguyễn Văn Con" },
         ],
@@ -97,11 +92,11 @@ describe("POST /api/v1/ai/biography", () => {
     db._chain.maybeSingle.mockResolvedValue({ data: null, error: undefined });
     expect((await post({ personId: "p1" })).status).toBe(404);
     expect(mockGetDb).toHaveBeenCalledWith(["family-1"]);
-    expect(mockCallAI).not.toHaveBeenCalled();
+    expect(mockComplete).not.toHaveBeenCalled();
   });
 
   it("says when the family has no AI configured", async () => {
-    mockConfig.mockResolvedValue(null);
+    mockProviders.mockResolvedValue([]);
     const res = await post({ personId: "p1" });
     expect(res.status).toBe(400);
     expect((await res.json()).code).toBe("AI_NOT_CONFIGURED");
@@ -112,14 +107,12 @@ describe("POST /api/v1/ai/biography", () => {
     expect(res.status).toBe(200);
     expect((await res.json()).biography).toBe("Cụ An sinh năm 1920.");
     expect(db._chain.update).not.toHaveBeenCalled();
-    expect(mockCallAI.mock.calls[0].slice(0, 3)).toEqual([
-      "sk-test", "https://api.openai.com/v1", "gpt-4o-mini",
-    ]);
+    expect(mockComplete.mock.calls[0][0]).toBe(own);
   });
 
   it("gives the AI the family facts but no contact or identity details", async () => {
     await post({ personId: "p1" });
-    const prompt = mockCallAI.mock.calls[0][3].map((m) => m.content).join("\n");
+    const prompt = promptOf();
     for (const fact of ["Nguyễn Văn An", "1920", "1998", "Nam Định", "Thầy giáo", "Nguyễn Văn Cha", "Trần Thị Vợ", "Nguyễn Văn Con"]) {
       expect(prompt).toContain(fact);
     }
@@ -130,6 +123,28 @@ describe("POST /api/v1/ai/biography", () => {
 
   it("asks for the language of the interface", async () => {
     await post({ personId: "p1", locale: "en" });
-    expect(mockCallAI.mock.calls[0][3][0].content).toContain("English");
+    expect(promptOf()).toContain("English");
+  });
+
+  it("goes on to the next model, and tells an outside one no name of the living", async () => {
+    mockProviders.mockResolvedValue([{ ...own, source: "local" }, { ...own, source: "platform" }]);
+    mockComplete.mockRejectedValueOnce(new Error("down"));
+    expect((await post({ personId: "p1" })).status).toBe(200);
+    expect(promptOf(0)).toContain("Trần Thị Vợ");
+    expect(promptOf(1)).toContain("Nguyễn Văn Cha");
+    expect(promptOf(1)).not.toMatch(/Trần Thị Vợ|Nguyễn Văn Con/);
+  });
+
+  it("does not send a living person to an outside service", async () => {
+    db._chain.maybeSingle.mockResolvedValue({ data: { ...person, is_deceased: false, death_year: null }, error: undefined });
+    mockProviders.mockResolvedValue([{ ...own, source: "platform" }]);
+    expect((await post({ personId: "p1" })).status).toBe(502);
+    expect(mockComplete).not.toHaveBeenCalled();
+  });
+
+  it("stops at the monthly limit", async () => {
+    jest.mocked(quotaOf).mockResolvedValue({ limit: 5, left: 0 });
+    mockProviders.mockResolvedValue([{ ...own, source: "local" }]);
+    expect((await post({ personId: "p1" })).status).toBe(429);
   });
 });

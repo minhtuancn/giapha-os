@@ -354,7 +354,8 @@ test("two members of the family meet in the 3D cemetery, only when they want to 
   const here = (who: Page) => who.getByRole("region", { name: "Cùng viếng mộ" });
   await page.goto(`/dashboard/graves/3d?grave=${GRAVE}`);
   await other.goto(`/dashboard/graves/3d?grave=${GRAVE}`);
-  await expect(here(page).getByText("Chưa có ai khác hiện mình ở đây.")).toBeVisible();
+  // Whoever closed the browser without a word, as in an earlier run, stays for twelve seconds.
+  await expect(here(page).getByText("Chưa có ai khác hiện mình ở đây.")).toBeVisible({ timeout: 25_000 });
 
   const switched = here(other).getByLabel("Hiện tôi với người trong họ");
   await expect(switched).not.toBeChecked();

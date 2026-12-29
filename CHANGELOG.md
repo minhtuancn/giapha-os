@@ -72,6 +72,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Ứng dụng tự nối lại Redis sau khi Redis khởi động lại; trước đây phải khởi động lại ứng dụng thì đăng xuất mới thu hồi được phiên.
+- Nén hương vừa thắp trong nghĩa trang 3D được báo ngay cho người đang cùng viếng.
 - **Ngày giỗ chỉ nhập âm lịch** không được tính ở trang mộ, lịch giỗ, lời nhắc và bot; nay được tính. Người mất vào tháng nhuận hoặc ngày 30 cũng có giỗ hằng năm.
 - Cửa sổ hồ sơ mở từ danh sách, cây và lịch giỗ không biết người đó đã có mộ, và có thể ghi đè hồ sơ mộ bằng ô trống.
 - Ngày mất lấy từ ảnh bia hoặc tệp nhập vào nay tự đánh dấu đã mất và có cả ngày âm.

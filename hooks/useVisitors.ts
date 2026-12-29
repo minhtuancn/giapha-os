@@ -32,6 +32,8 @@ export function useVisitors(familyId: string, place: string, pose: RefObject<(()
   const [shown, setShown] = useState(false);
   const [available, setAvailable] = useState(true);
   const latest = useRef({ lit });
+  // One request at a time: a late "here I am" must not follow a "hide me".
+  const last = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
     latest.current = { lit };
   }, [lit]);
@@ -57,7 +59,8 @@ export function useVisitors(familyId: string, place: string, pose: RefObject<(()
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let over = false;
-    const ask = async (me: (Pose & { lit: string | null }) | null, keepalive = false) => {
+    let asking = false;
+    const send = async (me: (Pose & { lit: string | null }) | null, keepalive = false) => {
       const response = await customFetch("/api/v1/graves/visitors", {
         method: "POST",
         keepalive,
@@ -67,11 +70,20 @@ export function useVisitors(familyId: string, place: string, pose: RefObject<(()
       if (!response.ok) throw new Error(String(response.status));
       return ((await response.json()) as { visitors: Visitor[] }).visitors;
     };
+    const ask = (...args: Parameters<typeof send>) => {
+      const answer = last.current.then(() => send(...args));
+      last.current = answer.catch(() => undefined);
+      return answer;
+    };
     const round = async () => {
+      if (asking || over) return;
+      asking = true;
       let wait = ALONE_MS;
       // Out of sight nobody walks: the others see me leave.
       if (document.visibilityState === "visible") {
         try {
+          await last.current;
+          if (over) return;
           const here = pose.current?.();
           const found = await ask(shown && here ? { ...here, lit: latest.current.lit } : null);
           if (over) return;
@@ -84,7 +96,9 @@ export function useVisitors(familyId: string, place: string, pose: RefObject<(()
           setAvailable(false);
         }
       }
-      if (!over) timer = setTimeout(round, wait);
+      asking = false;
+      clearTimeout(timer);
+      timer = setTimeout(round, wait);
     };
     const back = () => {
       if (document.visibilityState !== "visible") return;

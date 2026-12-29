@@ -21,6 +21,6 @@ export function mayDecide(
   if (about.kind === "site") return Boolean(about.familyId && who.families.has(about.familyId));
   if (!about.site) return false;
   if (about.site.managerId === who.userId) return true;
-  if (about.kind === "details" && about.site.managerId) return false;
+  if ((about.kind === "details" || about.kind === "drawing") && about.site.managerId) return false;
   return about.site.familyIds.some((family) => who.families.has(family));
 }

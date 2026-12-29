@@ -1,3 +1,4 @@
+import { readShapes, type Shape } from "./drawing";
 import { familyOrder } from "@/lib/tree/generations";
 import { computeEventsAsync } from "@/utils/eventHelpers";
 import { type AreaDesign, readDesign, readTombOptions } from "./design";
@@ -31,6 +32,7 @@ export interface OverviewGrave {
   cemetery_address: string | null;
   gps_lat: number | null;
   gps_lng: number | null;
+  facing?: number | null;
   epitaph: string | null;
   headstone_text: string | null;
   caretaker_person_id: string | null;
@@ -63,6 +65,7 @@ export interface OverviewCemetery {
   plot_columns: number | null;
   taken_plots: unknown;
   design?: unknown;
+  drawing?: unknown;
   site_id?: string | null;
 }
 
@@ -84,6 +87,8 @@ export interface CemeterySummary {
   boundary: Corner[];
   plan: Plan | null;
   design: AreaDesign;
+  /** Paths, gates, tomb areas and tombs drawn on the map. */
+  drawing: Shape[];
   /** The shared cemetery it lies in, where its graves are public. */
   siteId: string | null;
 }
@@ -114,6 +119,8 @@ export interface GraveSummary {
   address: string | null;
   lat: number | null;
   lng: number | null;
+  /** The way the tomb looks, in degrees from north. */
+  facing: number | null;
   inscription: string | null;
   /** Built in advance for someone who is still alive. */
   prepared: boolean;
@@ -249,6 +256,7 @@ export async function buildGravesOverview(
         address: grave.cemetery_address?.trim() || cemetery?.address || null,
         lat: grave.gps_lat,
         lng: grave.gps_lng,
+        facing: grave.facing ?? null,
         inscription: grave.headstone_text || grave.epitaph || null,
         prepared: Boolean(grave.is_prepared) && !person.is_deceased,
         style,
@@ -330,6 +338,7 @@ export function summarizeCemetery(row: OverviewCemetery): CemeterySummary {
     boundary,
     plan: readPlan(row.plot_rows, row.plot_columns, row.taken_plots),
     design: readDesign(row.design),
+    drawing: readShapes(row.drawing),
     siteId: row.site_id ?? null,
   };
 }

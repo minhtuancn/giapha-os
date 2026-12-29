@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
+import type { DrawingChange } from "@/lib/graves/drawing";
 import { summarizeCemetery } from "@/lib/graves/overview";
 import { contribute, decide, decidersOf, getSite, linkArea, mayManage, type SiteResult, valuesOf } from "@/lib/sites/server";
 import type { SiteGraveValues, SiteValues } from "@/lib/sites/values";
@@ -31,6 +32,12 @@ export async function proposeSite(values: SiteValues): Promise<SiteResult<{ appl
 export async function proposeDetails(siteId: string, values: SiteValues) {
   const who = await caller();
   return who ? done(await contribute(who, { kind: "details", siteId, values })) : FORBIDDEN;
+}
+
+/** Takes only what was changed, see lib/graves/drawing.ts. */
+export async function proposeDrawing(siteId: string, change: DrawingChange) {
+  const who = await caller();
+  return who ? done(await contribute(who, { kind: "drawing", siteId, values: change })) : FORBIDDEN;
 }
 
 export async function proposeGrave(siteId: string, values: SiteGraveValues) {
@@ -66,7 +73,10 @@ export async function linkToSite(cemeteryId: string, siteId: string | null): Pro
 export async function shareCemetery(cemeteryId: string): Promise<SiteResult<{ applied: boolean; siteId: string | null }>> {
   const [who, found] = await Promise.all([caller(), openArea(cemeteryId)]);
   if (!who || !found) return FORBIDDEN;
-  return done(await contribute(who, { kind: "site", siteId: null, values: valuesOf(summarizeCemetery(found.area)), familyId: found.area.family_id, cemeteryId }));
+  const area = summarizeCemetery(found.area);
+  // Its tombs stay with the family; paths, gates and buildings belong to the place.
+  const drawing = area.drawing.filter(({ kind }) => ["path", "gate", "building"].includes(kind));
+  return done(await contribute(who, { kind: "site", siteId: null, values: valuesOf({ ...area, drawing }), familyId: found.area.family_id, cemeteryId }));
 }
 
 /** Gives the family an area in a shared cemetery, or finds the one it has. */

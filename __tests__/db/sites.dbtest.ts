@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { randomUUID } from "crypto";
 import { getDb } from "@/lib/db";
-import { contribute, decide, decidersOf, getProposals, getPublicGraves, getSite, linkArea } from "@/lib/sites/server";
+import { contribute, decide, decidersOf, getProposals, getPublicAreas, getPublicGraves, getSite, linkArea } from "@/lib/sites/server";
 
 jest.mock("server-only", () => ({}), { virtual: true });
 
@@ -10,7 +10,7 @@ const [family, other] = [randomUUID(), randomUUID()];
 const [dead, alive] = [randomUUID(), randomUUID()];
 const area = randomUUID();
 const name = `Nghĩa trang thử ${family}`;
-const site = { name, address: "", kind: "village", description: "", lat: 20.1, lng: 106.4, boundary: [] };
+const site = { name, address: "", kind: "village", description: "", lat: 20.1, lng: 106.4, boundary: [], drawing: [] };
 const who = async (id: string) => (await decidersOf(id))!;
 const must = async (query: PromiseLike<{ error?: unknown }>) => {
   const { error } = await query;
@@ -93,6 +93,34 @@ it("lets a family that joins decide about graves, but not rename the place", asy
   expect(await decide(await who(platform), change.id, false, "Sai tên")).toMatchObject({ ok: true });
   expect((await getSite(siteId))!.name).toBe(name);
   expect(await contribute(await who(member), { kind: "grave", siteId, values: { ...grave, deathYear: 1900 } })).toEqual({ ok: false, error: "name" });
+});
+
+it("puts a drawing in place once it is approved, beside what others drew meanwhile", async () => {
+  const gate = { id: "gate1", kind: "gate" as const, label: "Cổng chính", at: [20.1, 106.4] as [number, number], facing: 180, width: 5, length: 1 };
+  const boundary: Array<[number, number]> = [[20.09, 106.39], [20.09, 106.41], [20.11, 106.41], [20.11, 106.39]];
+  const nothing = { boundary: null, shapes: [], removed: [] };
+  expect(await contribute(await who(member), { kind: "drawing", siteId, values: nothing })).toEqual({ ok: false, error: "nothing" });
+  expect(await contribute(await who(stranger), { kind: "drawing", siteId, values: { ...nothing, shapes: [gate] } })).toMatchObject({ ok: true, applied: false });
+  expect(await contribute(await who(admin), { kind: "drawing", siteId, values: { ...nothing, boundary, shapes: [{ ...gate, id: "gate2", label: "Cổng sau" }] } })).toMatchObject({ ok: true, applied: true });
+  const [entry] = (await getProposals(await who(admin))).waiting.filter(({ kind }) => kind === "drawing");
+  expect(entry.drawn).toMatchObject({ boundary, shapes: [{ id: "gate2" }] });
+  expect(await decide(await who(stranger), entry.id, true, "")).toEqual({ ok: false, error: "forbidden" });
+  expect(await decide(await who(admin), entry.id, true, "")).toMatchObject({ ok: true });
+  // Changing the words leaves the drawing alone.
+  await contribute(await who(admin), { kind: "details", siteId, values: { ...site, description: "Cạnh sông" } });
+  expect(await getSite(siteId)).toMatchObject({ description: "Cạnh sông", boundary, drawing: [{ id: "gate2" }, gate] });
+});
+
+it("shows the parts of the families and tombs true to size", async () => {
+  const boundary = [[20.1, 106.4], [20.1, 106.401], [20.101, 106.401]];
+  await must(getDb().from("cemeteries").update({ boundary }).eq("id", area).execute());
+  await must(getDb().from("grave_records").update({ facing: 90, tomb_style: "double" }).eq("person_id", dead).execute());
+  expect(await getPublicAreas(siteId)).toEqual([{ id: area, familyId: family, family: "Họ Thử", boundary }]);
+  const graves = await getPublicGraves(siteId);
+  expect(graves.find(({ name: called }) => called === "Người Đã Mất")!.tomb).toMatchObject({ facing: 90 });
+  expect(graves.find(({ name: called }) => called === null)!.tomb).toBeNull();
+  await contribute(await who(admin), { kind: "grave", siteId, values: { name: "Mộ Đôi", birthYear: null, deathYear: 1960, lat: 20.1, lng: 106.4, note: "", tomb: { double: true, width: 99, length: 3, facing: 45 } } });
+  expect((await getPublicGraves(siteId)).find(({ name: called }) => called === "Mộ Đôi")!.tomb).toEqual({ width: 12, length: 3, facing: 45 });
 });
 
 it("gives an account that is switched off no say", async () => {

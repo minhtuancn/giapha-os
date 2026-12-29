@@ -30,7 +30,7 @@ nào thì không có chỗ ghi mộ. Mộ một họ nằm rải rác nhiều n�
 ## Các đợt
 
 1. Nghĩa trang chung, đóng góp và duyệt, bảng tin, trang công khai `/nghia-trang`.
-2. Vẽ trên bản đồ: ranh giới, đường đi, cổng, khu lăng, mộ đơn, mộ đôi, kích thước theo mét; nhận ra mộ nằm trong nghĩa
+2. (xong) Vẽ trên bản đồ: ranh giới, đường đi, cổng, khu lăng, mộ đơn, mộ đôi, kích thước theo mét; nhận ra mộ nằm trong nghĩa
    trang nào.
 3. Ảnh: đọc tọa độ trong ảnh, chữ trên bia để gợi ý mộ; ảnh 360 tự chụp; nút mở đúng chỗ trên Google Maps.
 4. 3D dựng theo bản đồ thật, ánh sáng, chất đá, cây cối thật hơn.

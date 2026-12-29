@@ -380,6 +380,7 @@ model GraveRecord {
   plot_column           Int?
   gps_lat               Float?
   gps_lng               Float?
+  facing                Int? // the way the tomb looks, in degrees from north
   cause_of_death        String?
   epitaph               String?
   caretaker_person_id   String?  @db.Uuid
@@ -436,6 +437,7 @@ model Cemetery {
   plotColumns   Int?     @map("plot_columns")
   takenPlots    Json     @default("[]") @map("taken_plots") // [row, column] of other families' graves
   design        Json     @default("{}") // size, direction, altar, fence, floor: see lib/graves/design.ts
+  drawing       Json     @default("[]") // paths, gates, tomb areas and tombs on the map: see lib/graves/drawing.ts
   siteId        String?  @map("site_id") @db.Uuid // the shared cemetery this area of the family lies in
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
@@ -459,6 +461,7 @@ model CemeterySite {
   gps_lat         Float?
   gps_lng         Float?
   boundary        Json     @default("[]")
+  drawing         Json     @default("[]") // see lib/graves/drawing.ts
   manager_user_id String?  @db.Uuid
   created_by      String?  @db.Uuid
   created_at      DateTime @default(now()) @db.Timestamptz
@@ -482,6 +485,7 @@ model SiteGrave {
   gps_lat    Float?
   gps_lng    Float?
   note       String   @default("")
+  tomb       Json     @default("{}") // whether for two, its sides in metres and the way it faces
   created_by String?  @db.Uuid
   created_at DateTime @default(now()) @db.Timestamptz
 
@@ -495,7 +499,7 @@ model SiteGrave {
 model SiteProposal {
   id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   site_id     String?   @db.Uuid
-  kind        String // site, details, grave
+  kind        String // site, details, drawing, grave
   values      Json
   user_id     String    @db.Uuid
   family_id   String?   @db.Uuid // whose admins may approve a new cemetery

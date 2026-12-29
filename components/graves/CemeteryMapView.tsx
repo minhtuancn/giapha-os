@@ -8,18 +8,20 @@ import { CircleMarker, MapContainer, Marker, Polygon, Popup, useMap } from "reac
 import PersonPhoto from "@/components/PersonPhoto";
 import { directionsUrl } from "@/lib/graves/format";
 import type { CemeterySummary } from "@/lib/graves/overview";
+import { tombSize } from "@/lib/graves/tomb";
 import type { LocatedGrave } from "./CemeteryMap";
+import DrawnShapes, { DrawnBox } from "./DrawnShapes";
 import MapLayers from "./MapLayers";
+import { useShapeName } from "./useShapeName";
 
 const NO_CEMETERIES: CemeterySummary[] = [];
 const HANOI: [number, number] = [21.0285, 105.8542];
 
 const FLAME = '<g><circle cx="23.5" cy="6.5" r="6" fill="#fff"/><path d="M23.5 1.8c.6 2 3.2 2.9 3.2 5.5a3.2 3.2 0 0 1-6.4 0c0-1.5.9-2.1 1.4-3 .3.7.6 1 1 1.2.6-1 .8-2 .8-3.7Z" fill="#ea580c"/></g>';
 
-/** A small headstone: amber when the grave waits for care, teal otherwise; a flame while incense burns. */
-function markerIcon(careDue: boolean, selected: boolean, burning: boolean): L.DivIcon {
+/** A small headstone, with a flame while incense burns. */
+function markerIcon(color: string, selected: boolean, burning: boolean): L.DivIcon {
   const size = selected ? 40 : 30;
-  const color = careDue ? "#d97706" : "#0d9488";
   return L.divIcon({
     className: "",
     html: `<svg width="${size}" height="${size}" viewBox="0 0 30 30" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))"><path d="M7 26V11a8 8 0 0 1 16 0v15Z" fill="${color}" stroke="#fff" stroke-width="2"/><path d="M4 27h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="13" r="3" fill="#fff"/>${burning ? FLAME : ""}</svg>`,
@@ -63,18 +65,21 @@ interface CemeteryMapViewProps {
   /** A grave, or a cemetery. */
   selectedId: string | null;
   onSelect: (id: string) => void;
+  /** Of the headstone. */
+  colorOf: (grave: LocatedGrave) => string;
 }
 
-export default function CemeteryMapView({ graves, cemeteries = NO_CEMETERIES, visits, visiting, selectedId, onSelect }: CemeteryMapViewProps) {
+export default function CemeteryMapView({ graves, cemeteries = NO_CEMETERIES, visits, visiting, selectedId, onSelect, colorOf }: CemeteryMapViewProps) {
   const t = useTranslations("graves");
   const tCare = useTranslations("graveCare");
   const format = useFormatter();
+  const nameOf = useShapeName();
   const now = useNow();
   const markers = useRef(new Map<string, L.Layer>());
   const center = useMemo<[number, number]>(() => (graves[0] ? [graves[0].lat, graves[0].lng] : HANOI), [graves]);
 
   return (
-    <MapContainer center={center} zoom={13} className="z-0 h-full w-full">
+    <MapContainer center={center} zoom={13} maxZoom={21} className="z-0 h-full w-full">
       <MapLayers />
       {cemeteries.map(({ id, name, boundary, lat, lng }) => {
         const label = (
@@ -110,12 +115,14 @@ export default function CemeteryMapView({ graves, cemeteries = NO_CEMETERIES, vi
           )
         );
       })}
+      {cemeteries.map(({ id, drawing }) => drawing.length > 0 && <DrawnShapes key={`drawn-${id}`} drawing={{ boundary: [], shapes: drawing }} nameOf={nameOf} />)}
+      {graves.map((grave) => grave.facing !== null && <DrawnBox key={`tomb-${grave.id}`} box={{ ...tombSize({ ...grave, roof: false }), at: [grave.lat, grave.lng], facing: grave.facing }} color={colorOf(grave)} fill={0.6} />)}
       <MoveTo graves={graves} cemeteries={cemeteries} selectedId={selectedId} />
       {graves.map((grave) => (
         <Marker
           key={grave.id}
           position={[grave.lat, grave.lng]}
-          icon={markerIcon(grave.careDue, grave.id === selectedId, grave.incenseBurning)}
+          icon={markerIcon(colorOf(grave), grave.id === selectedId, grave.incenseBurning)}
           title={grave.name}
           eventHandlers={{ click: () => onSelect(grave.id) }}
           ref={(marker) => {

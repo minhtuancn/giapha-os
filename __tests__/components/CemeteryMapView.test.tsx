@@ -23,7 +23,10 @@ jest.mock("react-leaflet", () => {
     CircleMarker: Pass,
     TileLayer: () => null,
     LayersControl: Object.assign(Pass, { BaseLayer: Pass }),
-    useMap: () => ({ flyTo: jest.fn(), fitBounds: jest.fn(), getZoom: () => 13 }),
+    useMap: () => ({ flyTo: jest.fn(), fitBounds: jest.fn(), getZoom: () => 13, getCenter: () => ({ lat: 21, lng: 105 }) }),
+    useMapEvents: () => ({ getZoom: () => 13, getCenter: () => ({ lat: 21, lng: 105 }) }),
+    Polyline: Pass,
+    Tooltip: Pass,
   };
 });
 
@@ -47,6 +50,7 @@ const grave: LocatedGrave = {
   caretaker: null,
   lastCare: null,
   careDue: true,
+  facing: null,
   anniversary: null,
   tributes: 0,
   lastTribute: null,
@@ -74,7 +78,7 @@ const labels = {
 describe("CemeteryMapView", () => {
   it.each(["vi", "en", "zh"] as const)("shows a grave with its record and the way there in %s", (locale) => {
     __setLocaleForTest(locale);
-    render(<CemeteryMapView graves={[grave]} selectedId={null} onSelect={jest.fn()} />);
+    render(<CemeteryMapView graves={[grave]} colorOf={() => "#0d9488"} selectedId={null} onSelect={jest.fn()} />);
 
     expect(screen.getByText("Nguyễn Văn Tổ")).toBeInTheDocument();
     expect(screen.getByText(labels[locale].care)).toBeInTheDocument();
@@ -87,8 +91,8 @@ describe("CemeteryMapView", () => {
 
   it("tells how often a cemetery was visited, who is there now, and the way in", () => {
     __setLocaleForTest("vi");
-    const cemetery = { id: "c1", name: "Nghĩa trang Nghĩa Phong", boundary: [], lat: 20.07, lng: 106.19 } as unknown as CemeterySummary;
-    render(<CemeteryMapView graves={[]} cemeteries={[cemetery]} visits={{ c1: 4 }} visiting={{ c1: 2 }} selectedId="c1" onSelect={jest.fn()} />);
+    const cemetery = { id: "c1", name: "Nghĩa trang Nghĩa Phong", boundary: [], drawing: [], lat: 20.07, lng: 106.19 } as unknown as CemeterySummary;
+    render(<CemeteryMapView graves={[]} cemeteries={[cemetery]} visits={{ c1: 4 }} visiting={{ c1: 2 }} colorOf={() => "#0d9488"} selectedId="c1" onSelect={jest.fn()} />);
 
     expect(screen.getByText("4 lượt viếng")).toBeInTheDocument();
     expect(screen.getByText("2 người trong họ đang viếng ở đây")).toBeInTheDocument();

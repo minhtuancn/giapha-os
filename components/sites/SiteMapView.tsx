@@ -3,7 +3,10 @@
 import L from "leaflet";
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, Marker, Polygon, Tooltip, useMap } from "react-leaflet";
+import DrawnShapes, { DrawnBox } from "@/components/graves/DrawnShapes";
 import MapLayers from "@/components/graves/MapLayers";
+import { useShapeName } from "@/components/graves/useShapeName";
+import type { Placed } from "@/lib/graves/drawing";
 import type { Corner } from "@/lib/graves/plan";
 import type { Site } from "@/lib/sites/values";
 
@@ -14,6 +17,15 @@ export interface Dot {
   label: string;
   color: string;
   at: Corner;
+  tomb: Omit<Placed, "at"> | null;
+}
+
+/** The part of one family. */
+export interface ColoredArea {
+  id: string;
+  label: string;
+  color: string;
+  boundary: Corner[];
 }
 
 function Follow({ dots, selectedId }: { dots: Dot[]; selectedId: string | null }) {
@@ -25,16 +37,24 @@ function Follow({ dots, selectedId }: { dots: Dot[]; selectedId: string | null }
   return null;
 }
 
-export default function SiteMapView({ site, dots, selectedId, onSelect }: { site: Site; dots: Dot[]; selectedId: string | null; onSelect: (id: string) => void }) {
+export default function SiteMapView({ site, areas, dots, selectedId, onSelect }: { site: Site; areas: ColoredArea[]; dots: Dot[]; selectedId: string | null; onSelect: (id: string) => void }) {
   const middle: Corner | null = site.lat !== null && site.lng !== null ? [site.lat, site.lng] : null;
-  const points = [...site.boundary, ...dots.map(({ at }) => at)];
+  const nameOf = useShapeName();
+  const drawn = site.drawing.flatMap((shape) => (shape.kind === "path" ? shape.points : [shape.at]));
+  const points = [...site.boundary, ...drawn, ...areas.flatMap(({ boundary }) => boundary), ...dots.map(({ at }) => at)];
   // With nothing drawn yet there is only the pin to look at.
   const view = points.length > 1 ? { bounds: L.latLngBounds(middle ? [...points, middle] : points), boundsOptions: { padding: [32, 32] as [number, number], maxZoom: 19 } } : { center: points[0] ?? middle ?? HANOI, zoom: points.length || middle ? 18 : 11 };
   return (
     <MapContainer {...view} maxZoom={21} className="z-0 h-full w-full">
       <MapLayers satellite />
       <Follow dots={dots} selectedId={selectedId} />
-      {site.boundary.length >= 3 && <Polygon positions={site.boundary} pathOptions={{ color: "#f59e0b", weight: 3, fillOpacity: 0.12 }} interactive={false} />}
+      <DrawnShapes drawing={{ boundary: site.boundary, shapes: site.drawing }} nameOf={nameOf} />
+      {areas.map(({ id, label, color, boundary }) => (
+        <Polygon key={id} positions={boundary} pathOptions={{ color, weight: 2, fillOpacity: 0.15 }}>
+          <Tooltip sticky>{label}</Tooltip>
+        </Polygon>
+      ))}
+      {dots.map(({ id, at, tomb, color }) => tomb && <DrawnBox key={`tomb-${id}`} box={{ ...tomb, at }} color={color} fill={0.6} chosen={id === selectedId} />)}
       {middle && dots.length === 0 && <Marker position={middle} interactive={false} icon={L.divIcon({ className: "", html: '<span style="display:block;width:18px;height:18px;border-radius:9px;background:#0f766e;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)"></span>', iconSize: [18, 18] })} />}
       {dots.map(({ id, label, color, at }) => (
         <CircleMarker

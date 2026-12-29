@@ -1,9 +1,10 @@
 // What people may write about a shared cemetery and the graves in it.
 
 import { CEMETERY_KINDS, type CemeteryKind, cemeteryKey } from "@/lib/graves/overview";
+import { BOXES, type Drawing, type DrawingChange, type Placed, readShapes, type Shape, turn } from "@/lib/graves/drawing";
 import { boundaryCenter, type Corner, isLatitude, isLongitude, readBoundary } from "@/lib/graves/plan";
 
-export type ProposalKind = "site" | "details" | "grave";
+export type ProposalKind = "site" | "details" | "drawing" | "grave";
 export type ProposalStatus = "pending" | "approved" | "rejected";
 
 export interface SiteValues {
@@ -14,6 +15,20 @@ export interface SiteValues {
   lat: number | null;
   lng: number | null;
   boundary: Corner[];
+  drawing: Shape[];
+}
+
+/** The tomb of someone who is in no tree; the way it faces is not always known. */
+export interface SiteTomb {
+  double: boolean;
+  width: number;
+  length: number;
+  facing: number | null;
+}
+
+/** A change to what is drawn has no name of its own. */
+export interface SiteDrawingValues extends DrawingChange {
+  name?: undefined;
 }
 
 export interface SiteGraveValues {
@@ -23,6 +38,7 @@ export interface SiteGraveValues {
   lat: number | null;
   lng: number | null;
   note: string;
+  tomb: SiteTomb;
 }
 
 export interface Site extends SiteValues {
@@ -39,6 +55,8 @@ export interface PublicGrave {
   lat: number | null;
   lng: number | null;
   note: string;
+  /** Its sides on the ground, once the way it faces is known. */
+  tomb: Omit<Placed, "at"> | null;
   family: { id: string; name: string } | null;
   /** Whose memorial page the family opened. */
   memorial: string | null;
@@ -48,9 +66,11 @@ export interface Proposal {
   id: string;
   kind: ProposalKind;
   site: { id: string; name: string } | null;
-  values: SiteValues | SiteGraveValues;
+  values: SiteValues | SiteGraveValues | SiteDrawingValues;
   /** What the cemetery says now, beside a change to it. */
   before: SiteValues | null;
+  /** What is drawn there now, beside a change to that. */
+  drawn: Drawing | null;
   by: string;
   at: string;
   status: ProposalStatus;
@@ -79,6 +99,7 @@ export function readSite(value: unknown): SiteValues | null {
     lat: at.lat ?? middle?.[0] ?? null,
     lng: at.lng ?? middle?.[1] ?? null,
     boundary,
+    drawing: readShapes(from.drawing),
   };
 }
 
@@ -89,7 +110,21 @@ export function readSiteGrave(value: unknown): SiteGraveValues | null {
   const birthYear = year(from.birthYear);
   const deathYear = year(from.deathYear);
   if (!name || (birthYear && deathYear && birthYear > deathYear)) return null;
-  return { name, birthYear, deathYear, ...point(from), note: text(from.note, 500) };
+  return { name, birthYear, deathYear, ...point(from), note: text(from.note, 500), tomb: readSiteTomb(from.tomb) };
+}
+
+export function readSiteTomb(value: unknown): SiteTomb {
+  const from = record(value);
+  const double = from.double === true;
+  const usual = BOXES[double ? "double" : "single"];
+  const side = (given: unknown, [least, most, otherwise]: readonly [number, number, number]) =>
+    typeof given === "number" && Number.isFinite(given) ? Math.min(most, Math.max(least, given)) : otherwise;
+  return {
+    double,
+    width: side(from.width, usual.width),
+    length: side(from.length, usual.length),
+    facing: typeof from.facing === "number" && Number.isFinite(from.facing) ? turn(from.facing) : null,
+  };
 }
 
 /** Two entries for the same place: one name, and nothing says they lie apart. */

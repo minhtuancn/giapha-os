@@ -1,9 +1,12 @@
 import "server-only";
 import { getDb } from "@/lib/db";
-import { readBoundary } from "@/lib/graves/plan";
+import { readTombOptions } from "@/lib/graves/design";
+import { type Drawing, isNothing, readChange, readShapes, withChange } from "@/lib/graves/drawing";
+import { type Corner, readBoundary } from "@/lib/graves/plan";
+import { automaticStyle, isTombStyle, tombSize } from "@/lib/graves/tomb";
 import { cemeteryKey } from "@/lib/graves/overview";
 import { type Deciders, mayDecide } from "./rights";
-import { type Proposal, type ProposalKind, type ProposalStatus, type PublicGrave, readSite, readSiteGrave, sameSite, type Site, type SiteGraveValues, type SiteValues } from "./values";
+import { type Proposal, type ProposalKind, type ProposalStatus, type PublicGrave, readSite, readSiteGrave, readSiteTomb, sameSite, type Site, type SiteDrawingValues, type SiteGraveValues, type SiteValues } from "./values";
 
 // Shared cemeteries belong to no family, so everything here reads across families
 // and picks out itself what may leave.
@@ -24,13 +27,16 @@ function siteOf(row: Record<string, any>): SiteRow {
     lat: row.gps_lat,
     lng: row.gps_lng,
     boundary: readBoundary(row.boundary),
+    drawing: readShapes(row.drawing),
     managerId: row.manager_user_id,
   };
 }
 
 export const siteColumns = ({ lat, lng, ...values }: SiteValues) => ({ ...values, gps_lat: lat, gps_lng: lng });
 
-export const valuesOf = ({ name, address, kind, description, lat, lng, boundary }: SiteValues): SiteValues => ({ name, address, kind, description, lat, lng, boundary });
+export const valuesOf = ({ name, address, kind, description, lat, lng, boundary, drawing }: SiteValues): SiteValues => ({ name, address, kind, description, lat, lng, boundary, drawing });
+
+const drawnOn = ({ boundary, drawing }: SiteValues): Drawing => ({ boundary, shapes: drawing });
 
 export async function getSite(id: string): Promise<SiteRow | null> {
   const { data } = await getDb().from("cemetery_sites").select("*").eq("id", id).maybeSingle();
@@ -70,7 +76,7 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
   const areas = await areasOf([siteId]);
   const [{ data: records }, { data: added }, { data: families }] = await Promise.all([
     areas.length
-      ? db.from("grave_records").select("id, person_id, partner_person_id, family_id, gps_lat, gps_lng, public_memorial").in("cemetery_id", areas.map(({ id }) => id)).neq("grave_status", "no_grave").execute()
+      ? db.from("grave_records").select("id, person_id, partner_person_id, family_id, gps_lat, gps_lng, facing, grave_status, tomb_style, tomb_options, public_memorial").in("cemetery_id", areas.map(({ id }) => id)).neq("grave_status", "no_grave").execute()
       : { data: [] },
     db.from("site_graves").select("*").eq("site_id", siteId).execute(),
     areas.length ? db.from("families").select("id, name").in("id", unique(areas.map(({ family_id }) => family_id))).execute() : { data: [] },
@@ -84,6 +90,8 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
 
   const graves = rows.flatMap((row): PublicGrave[] => {
     // Who rests beside in a tomb for two is only on this record, unless they have one too.
+    const style = isTombStyle(row.tomb_style) ? row.tomb_style : automaticStyle(row.grave_status);
+    const { width, length } = tombSize({ style, roof: false, options: readTombOptions(row.tomb_options) });
     const beside = row.partner_person_id && !withRecord.has(row.partner_person_id) ? people.get(row.partner_person_id) : null;
     return [people.get(row.person_id), beside?.is_deceased ? beside : null].flatMap((person, index) =>
       person
@@ -96,6 +104,8 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
               lat: row.gps_lat,
               lng: row.gps_lng,
               note: "",
+              // A couple lies in one tomb, which is drawn once.
+              tomb: row.facing === null || index ? null : { width, length, facing: row.facing },
               family: familyById.get(row.family_id) ?? null,
               memorial: row.public_memorial && person.is_deceased && !index ? person.id : null,
             },
@@ -103,10 +113,32 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
         : [],
     );
   });
-  const others = ((added ?? []) as any[]).map((row): PublicGrave => ({
-    id: row.id, name: row.name, birthYear: row.birth_year, deathYear: row.death_year, lat: row.gps_lat, lng: row.gps_lng, note: row.note, family: null, memorial: null,
-  }));
+  const others = ((added ?? []) as any[]).map((row): PublicGrave => {
+    const { width, length, facing } = readSiteTomb(row.tomb);
+    return {
+      id: row.id, name: row.name, birthYear: row.birth_year, deathYear: row.death_year, lat: row.gps_lat, lng: row.gps_lng, note: row.note,
+      tomb: facing === null ? null : { width, length, facing }, family: null, memorial: null,
+    };
+  });
   return [...graves, ...others].sort((a, b) => Number(a.name === null) - Number(b.name === null) || (a.name ?? "").localeCompare(b.name ?? "", "vi"));
+}
+
+export interface PublicArea {
+  id: string;
+  familyId: string;
+  family: string;
+  boundary: Corner[];
+}
+
+/** Where the families have their own parts, by their boundary. */
+export async function getPublicAreas(siteId: string): Promise<PublicArea[]> {
+  const db = getDb();
+  const { data: areas } = await db.from("cemeteries").select("id, family_id, boundary").eq("site_id", siteId).execute();
+  const drawn = ((areas ?? []) as any[]).map((row) => ({ id: row.id as string, familyId: row.family_id as string | null, boundary: readBoundary(row.boundary) })).filter(({ boundary, familyId }) => familyId && boundary.length >= 3);
+  if (!drawn.length) return [];
+  const { data: families } = await db.from("families").select("id, name").in("id", unique(drawn.map(({ familyId }) => familyId))).execute();
+  const names = new Map((families ?? []).map((family: any) => [family.id, family.name as string]));
+  return drawn.map(({ id, familyId, boundary }) => ({ id, familyId: familyId!, family: names.get(familyId!) ?? "", boundary }));
 }
 
 /** Null for someone without a working account. */
@@ -183,6 +215,7 @@ export async function getProposals(who: Deciders): Promise<{ waiting: Proposal[]
       site: site ? { id: site.id, name: site.name } : null,
       values: row.values,
       before: row.kind === "details" && row.status === "pending" && site ? valuesOf(site) : null,
+      drawn: row.kind === "drawing" && site ? drawnOn(site) : null,
       by: names.get(row.user_id) ?? "",
       at: new Date(row.created_at).toISOString(),
       status: row.status as ProposalStatus,
@@ -197,7 +230,7 @@ export async function getProposals(who: Deciders): Promise<{ waiting: Proposal[]
   };
 }
 
-export type SiteFailure = "forbidden" | "name" | "duplicate" | "tooMany" | "gone" | "failed";
+export type SiteFailure = "forbidden" | "name" | "duplicate" | "nothing" | "tooMany" | "gone" | "failed";
 export type SiteResult<T = object> = ({ ok: true } & T) | { ok: false; error: SiteFailure };
 const refuse = (error: SiteFailure) => ({ ok: false, error }) as const;
 
@@ -216,7 +249,7 @@ async function tell(userIds: string[], about: keyof typeof TOLD, body: string) {
 async function whoDecides(kind: ProposalKind, site: SiteRow | null, familyId: string | null): Promise<string[]> {
   const db = getDb();
   const about = site ? (await deciding([site])).get(site.id)! : null;
-  const familyIds = kind === "site" ? unique([familyId]) : kind === "details" && about?.managerId ? [] : (about?.familyIds ?? []);
+  const familyIds = kind === "site" ? unique([familyId]) : (kind === "details" || kind === "drawing") && about?.managerId ? [] : (about?.familyIds ?? []);
   const [{ data: admins }, { data: platform }] = await Promise.all([
     familyIds.length ? db.from("family_members").select("user_id").in("family_id", familyIds).in("role", ["owner", "admin"]).execute() : { data: [] },
     db.from("profiles").select("id").in("role", ["admin", "super_admin"]).eq("is_active", true).execute(),
@@ -247,12 +280,21 @@ async function apply(
   if (row.kind === "grave") {
     const grave = readSiteGrave(row.values)!;
     await must(
-      tx.from("site_graves").insert({ id: row.id, site_id: siteId, name: grave.name, birth_year: grave.birthYear, death_year: grave.deathYear, gps_lat: grave.lat, gps_lng: grave.lng, note: grave.note, created_by: row.user_id }).execute(),
+      tx.from("site_graves").insert({ id: row.id, site_id: siteId, name: grave.name, birth_year: grave.birthYear, death_year: grave.deathYear, gps_lat: grave.lat, gps_lng: grave.lng, note: grave.note, tomb: grave.tomb, created_by: row.user_id }).execute(),
     );
+  } else if (row.kind === "drawing") {
+    // On what is there now: others may have drawn while this waited, or save at
+    // this moment, so the row is taken before it is read.
+    await must(tx.from("cemetery_sites").update({ updated_at: new Date().toISOString() }).eq("id", siteId).execute());
+    const { data: site } = await tx.from("cemetery_sites").select("*").eq("id", siteId).single();
+    const { boundary, shapes } = withChange(drawnOn(siteOf(site)), readChange(row.values));
+    await must(tx.from("cemetery_sites").update({ boundary, drawing: shapes, updated_at: new Date().toISOString() }).eq("id", siteId).execute());
   } else {
     const values = siteColumns(readSite(row.values)!);
     if (row.kind === "details") {
-      await must(tx.from("cemetery_sites").update({ ...values, updated_at: new Date().toISOString() }).eq("id", siteId).execute());
+      // What is drawn has contributions of its own.
+      const { boundary: _boundary, drawing: _drawing, ...written } = values;
+      await must(tx.from("cemetery_sites").update({ ...written, updated_at: new Date().toISOString() }).eq("id", siteId).execute());
       return siteId!;
     }
     siteId = row.id;
@@ -271,11 +313,13 @@ export async function contribute(
   input: { kind: ProposalKind; siteId: string | null; values: unknown; familyId?: string | null; cemeteryId?: string | null },
 ): Promise<SiteResult<{ applied: boolean; siteId: string | null }>> {
   const db = getDb();
-  const values: SiteValues | SiteGraveValues | null = input.kind === "grave" ? readSiteGrave(input.values) : readSite(input.values);
+  const values: SiteValues | SiteGraveValues | SiteDrawingValues | null =
+    input.kind === "grave" ? readSiteGrave(input.values) : input.kind === "drawing" ? readChange(input.values) : readSite(input.values);
+  if (input.kind === "drawing" && isNothing(values as SiteDrawingValues)) return refuse("nothing");
   if (!values) return refuse("name");
   const site = input.kind === "site" ? null : input.siteId ? await getSite(input.siteId) : null;
   if (input.kind !== "site" && !site) return refuse("gone");
-  if (input.kind !== "grave" && (await getSites()).some((other) => other.id !== site?.id && sameSite(other, values as SiteValues))) return refuse("duplicate");
+  if ((input.kind === "site" || input.kind === "details") && (await getSites()).some((other) => other.id !== site?.id && sameSite(other, values as SiteValues))) return refuse("duplicate");
 
   const familyId = input.kind === "site" ? (input.familyId ?? null) : null;
   const decides = site ? await mayManage(who, site, input.kind) : mayDecide(who, { kind: "site", familyId });
@@ -293,7 +337,7 @@ export async function contribute(
     const done = await decide(who, row.id, true, "");
     return done.ok ? { ok: true, applied: true, siteId: done.siteId } : done;
   }
-  await tell(await whoDecides(input.kind, site, familyId), "waiting", site ? `${values.name}, ${site.name}` : values.name);
+  await tell(await whoDecides(input.kind, site, familyId), "waiting", [values.name, site?.name].filter(Boolean).join(", "));
   return { ok: true, applied: false, siteId: null };
 }
 
@@ -331,7 +375,7 @@ export async function decide(who: Deciders, id: string, approve: boolean, reason
     return refuse("failed");
   }
   if (row.user_id !== who.userId) {
-    await tell([row.user_id], approve ? "approved" : "rejected", [row.values.name, reason.trim()].filter(Boolean).join(": "));
+    await tell([row.user_id], approve ? "approved" : "rejected", [row.values.name ?? site?.name, reason.trim()].filter(Boolean).join(": "));
   }
   return { ok: true, siteId };
 }

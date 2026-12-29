@@ -460,6 +460,8 @@ export interface GraveRecord {
   cemetery_address: string | null;
   gps_lat: number | null;
   gps_lng: number | null;
+  /** The way the tomb looks, in degrees from north. */
+  facing?: number | null;
 
   cause_of_death: string | null;
   epitaph: string | null;

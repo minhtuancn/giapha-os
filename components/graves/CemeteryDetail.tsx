@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { deleteCemetery } from "@/app/actions/cemeteries";
 import ConfirmModal from "@/components/ConfirmModal";
+import type { Drawing } from "@/lib/graves/drawing";
 import type { CemeterySummary, GraveSummary } from "@/lib/graves/overview";
 import CemeteryForm from "./CemeteryForm";
 import AreaDesigner from "./AreaDesigner";
@@ -15,7 +16,7 @@ import CemeteryPlan from "./CemeteryPlan";
 import SharedPlace from "@/components/sites/SharedPlace";
 import type { SiteChoice } from "@/components/sites/SharedPlace";
 
-export default function CemeteryDetail({ cemetery, graves, loose, canEdit, sites }: { cemetery: CemeterySummary; graves: GraveSummary[]; loose: GraveSummary[]; canEdit: boolean; sites: SiteChoice[] }) {
+export default function CemeteryDetail({ cemetery, graves, loose, canEdit, sites, shared }: { cemetery: CemeterySummary; graves: GraveSummary[]; loose: GraveSummary[]; canEdit: boolean; sites: SiteChoice[]; shared: Drawing | null }) {
   const t = useTranslations("cemeteries");
   const format = useFormatter();
   const router = useRouter();
@@ -88,7 +89,7 @@ export default function CemeteryDetail({ cemetery, graves, loose, canEdit, sites
       <SharedPlace cemetery={cemetery} sites={sites} canEdit={canEdit} />
       <CemeteryPlan key={`${cemetery.plan?.rows}-${cemetery.plan?.columns}`} cemetery={cemetery} graves={graves} loose={loose} canEdit={canEdit} />
       {canEdit && <AreaDesigner key={`design-${cemetery.id}`} cemetery={cemetery} graves={graves} />}
-      <CemeteryPlace cemetery={cemetery} graves={graves} canEdit={canEdit} />
+      <CemeteryPlace cemetery={cemetery} graves={graves} canEdit={canEdit} shared={shared} />
 
       <ConfirmModal open={asking} onClose={() => setAsking(false)} onConfirm={remove} title={t("delete")} description={t("confirmDelete")} confirmText={t("delete")} variant="danger" loading={pending} />
     </div>

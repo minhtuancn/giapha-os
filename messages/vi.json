@@ -3085,6 +3085,96 @@
     "withLocation": "Có vị trí ({count})",
     "withoutLocation": "Chưa có vị trí ({count})"
   },
+  "mapDrawing": {
+    "beside": "Thêm mộ bên cạnh",
+    "between": "Thêm góc ở đây",
+    "cancel": "Hủy",
+    "change": {
+      "added": "Thêm: {name}",
+      "boundary": "Vẽ lại ranh giới",
+      "edited": "Sửa: {name}",
+      "more": "và {count} thay đổi khác",
+      "noBoundary": "Xóa ranh giới",
+      "removed": "Xóa: {name}"
+    },
+    "chooseTomb": "Chọn một ngôi mộ",
+    "close": "Đóng",
+    "colors": {
+      "care": "Tình trạng chăm sóc",
+      "cared": "Đã chăm sóc",
+      "cemetery": "Nghĩa trang",
+      "generation": "Đời",
+      "label": "Tô màu theo",
+      "line": "Nhánh",
+      "lineNumber": "Nhánh {number}",
+      "unknown": "Chưa rõ"
+    },
+    "directions": {
+      "0": "Bắc",
+      "1": "Đông Bắc",
+      "2": "Đông",
+      "3": "Đông Nam",
+      "4": "Nam",
+      "5": "Tây Nam",
+      "6": "Tây",
+      "7": "Tây Bắc"
+    },
+    "drawn": "Những gì đã vẽ",
+    "facing": "Mặt trước nhìn về {direction} ({degrees}°)",
+    "facingUnknown": "Chưa rõ",
+    "failed": "Chưa làm được, hãy thử lại.",
+    "familyTombs": "Mộ của dòng họ",
+    "finish": "Xong hình này",
+    "followPlan": "Xếp mộ theo sơ đồ khu",
+    "found": {
+      "area": "Khu {area} nằm trong {name}.",
+      "graves": "Nằm trong {name}: {graves}.",
+      "link": "Nối vào nghĩa trang này",
+      "public": "Khi nối, tên, năm sinh, năm mất và vị trí các mộ hiện công khai ở trang nghĩa trang chung.",
+      "takeIn": "Đưa vào nghĩa trang này",
+      "title": "Theo tọa độ, các mộ này nằm trong nghĩa trang"
+    },
+    "here": "Chỗ tôi đang đứng",
+    "hints": {
+      "boundary": "Bấm lần lượt vào từng góc của nghĩa trang.",
+      "box": "{name}: bấm vào giữa chỗ muốn đặt.",
+      "chosen": "Kéo chấm xanh để dời, chấm vàng để xoay, chấm đen để đổi kích thước; ranh giới và đường đi thì kéo từng góc.",
+      "path": "Bấm lần lượt dọc theo đường đi.",
+      "start": "Chọn thứ muốn vẽ, hoặc bấm vào hình đã vẽ để sửa.",
+      "tomb": "Bấm vào chỗ có mộ {name}."
+    },
+    "kinds": {
+      "area": "Khu lăng mộ",
+      "boundary": "Ranh giới",
+      "building": "Nhà, đài",
+      "double": "Mộ đôi",
+      "gate": "Cổng",
+      "path": "Đường đi",
+      "single": "Mộ đơn"
+    },
+    "label": "Tên gọi",
+    "leave": "Bỏ những gì vừa vẽ mà chưa lưu?",
+    "length": "Chiều sâu, từ trước ra sau",
+    "metres": "{value} m",
+    "move": "Kéo để dời",
+    "noPosition": "Không lấy được vị trí của bạn.",
+    "open": "Vẽ trên bản đồ",
+    "point": "Kéo để dời góc",
+    "remove": "Xóa",
+    "save": "Lưu bản vẽ",
+    "saving": "Đang lưu…",
+    "size": "Kéo để đổi kích thước",
+    "squareMetres": "{value} m²",
+    "title": "Vẽ nghĩa trang trên bản đồ",
+    "tombFacing": "Hướng mộ (mặt trước nhìn về)",
+    "tombKind": "Loại mộ",
+    "tools": "Thứ muốn vẽ",
+    "turn": "Kéo để xoay",
+    "undo": "Hoàn tác",
+    "undoPoint": "Bỏ điểm cuối",
+    "width": "Chiều rộng",
+    "withoutPlace": "{name} (chưa có vị trí)"
+  },
   "memberDetail": {
     "birth": "Sinh",
     "collapse": "Thu gọn",
@@ -3846,6 +3936,7 @@
       "forbidden": "Bạn không có quyền làm việc này.",
       "gone": "Mục này không còn hoặc đã được xử lý.",
       "name": "Hãy nhập tên, và năm mất không trước năm sinh.",
+      "nothing": "Bản vẽ chưa có gì thay đổi.",
       "tooMany": "Bạn gửi quá nhiều, hãy đợi thêm."
     },
     "family": "Dòng họ",
@@ -3853,6 +3944,7 @@
     "graveNote": "Ghi chú (hàng, lối đi, đặc điểm)",
     "kinds": {
       "details": "Sửa thông tin nghĩa trang",
+      "drawing": "Vẽ trên bản đồ",
       "grave": "Thêm mộ",
       "site": "Nghĩa trang mới"
     },
@@ -4499,7 +4591,6 @@
     "builtPlot": "Mộ xây sẵn, chưa có người",
     "cancel": "Hủy",
     "choose": "Chọn ngôi mộ",
-    "clearBoundary": "Xóa ranh giới",
     "clearPlot": "Để trống ô này",
     "columns": "Số ô mỗi hàng",
     "confirmDelete": "Xóa nghĩa trang này cùng sơ đồ? Các hồ sơ mộ vẫn được giữ.",
@@ -4508,8 +4599,6 @@
     "description": "Quản lý nghĩa trang của dòng họ: vị trí, diện tích, sơ đồ từng ô mộ.",
     "details": "Thông tin",
     "directions": "Chỉ đường",
-    "drawBoundary": "Vẽ ranh giới",
-    "drawHint": "Chạm lần lượt vào từng góc của nghĩa trang trên bản đồ. Phóng to và chọn ảnh vệ tinh để nhìn rõ.",
     "edit": "Sửa thông tin",
     "empty": "Chưa có nghĩa trang nào. Tạo nghĩa trang để vẽ ranh giới, lập sơ đồ và ghé thăm bằng 3D.",
     "errors": {
@@ -4519,7 +4608,6 @@
       "name": "Hãy nhập tên nghĩa trang.",
       "occupied": "Chỗ này không đủ cho ngôi mộ. Hãy chọn ô khác."
     },
-    "finishDrawing": "Xong",
     "freePlot": "Ô trống",
     "gate": "Cổng",
     "graveCount": "{count} mộ của gia đình",
@@ -4563,7 +4651,6 @@
     "saving": "Đang lưu...",
     "takeCell": "Đánh dấu mộ của gia đình khác",
     "title": "Nghĩa trang",
-    "undo": "Bỏ góc vừa vẽ",
     "unmanaged": "Tên nghĩa trang đang ghi trong hồ sơ mộ",
     "useMine": "Dùng vị trí hiện tại",
     "visit": "Ghé thăm 3D"

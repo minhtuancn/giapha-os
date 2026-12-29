@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { readDesign } from "@/lib/graves/design";
 import { randomUUID } from "crypto";
-import { addGrave, arrangeGraves, type CemeteryInput, deleteCemetery, markPlot, placeGrave, saveCemetery, saveDesign } from "@/app/actions/cemeteries";
+import { addGrave, arrangeGraves, type CemeteryInput, deleteCemetery, markPlot, placeGrave, saveCemetery, saveDesign, saveDrawing, takeInGraves } from "@/app/actions/cemeteries";
 import { setTombDesign } from "@/app/actions/graves";
 import { getDb } from "@/lib/db";
 
@@ -69,6 +69,33 @@ it("takes in the graves that carry its name and measures the boundary", async ()
   expect(await saveCemetery(null, input({ name: "ĐỒNG SEN" }))).toEqual({ ok: false, error: "duplicate" });
   expect(await saveCemetery(id, input({ name: "Đồng Sen Mới" }))).toMatchObject({ ok: true });
   expect(await plots()).toMatchObject({ mother: { cemetery_id: id, cemetery_name: "Đồng Sen Mới" }, son: { cemetery_id: id } });
+});
+
+it("keeps what was drawn, puts a couple in one place, and takes in graves that have no cemetery", async () => {
+  const at: [number, number] = [20.1, 106.4];
+  const path = { id: "path1", kind: "path" as const, label: "", points: [at, [20.101, 106.4]] as Array<[number, number]>, width: 3 };
+  expect(await saveDrawing(id, { boundary: null, shapes: [path], removed: [] }, [{ graveId: graves.father, at, facing: 450 }])).toEqual({ ok: true });
+  expect(await saveDrawing(id, { boundary: null, shapes: [{ ...path, id: "path2" }], removed: [] }, [])).toEqual({ ok: true });
+  const { data: row } = await getDb().from("cemeteries").select("drawing").eq("id", id).single();
+  expect(row.drawing.map((shape: { id: string }) => shape.id)).toEqual(["path1", "path2"]);
+  const placed = async () => {
+    const { data } = await getDb().from("grave_records").select("id, gps_lat, facing, cemetery_id").eq("family_id", mockFamily).execute();
+    return Object.fromEntries(data!.map((grave) => [grave.id, grave]));
+  };
+  let now = await placed();
+  expect(now[graves.father]).toMatchObject({ gps_lat: 20.1, facing: 90 });
+  expect(now[graves.mother]).toMatchObject({ gps_lat: 20.1, facing: 90 });
+  expect(now[graves.son]).toMatchObject({ gps_lat: null, facing: null });
+  await must(getDb().from("grave_records").update({ cemetery_id: null }).eq("id", graves.son).execute());
+  expect(await takeInGraves(id, [graves.son])).toEqual({ ok: true });
+  now = await placed();
+  expect(now[graves.son].cemetery_id).toBe(id);
+  // Whoever lies somewhere already stays there.
+  expect(await takeInGraves(id, [graves.son])).toMatchObject({ ok: false });
+  permissions.canEdit = false;
+  expect(await saveDrawing(id, { boundary: null, shapes: [], removed: ["path1"] }, [])).toEqual({ ok: false, error: "forbidden" });
+  permissions.canEdit = true;
+  await must(getDb().from("grave_records").update({ gps_lat: null, gps_lng: null, facing: null }).eq("family_id", mockFamily).execute());
 });
 
 it("takes in a grave without a cemetery, but none that has one", async () => {

@@ -3085,6 +3085,96 @@
     "withLocation": "有位置（{count}）",
     "withoutLocation": "无位置（{count}）"
   },
+  "mapDrawing": {
+    "beside": "在旁边添加墓",
+    "between": "在此添加拐点",
+    "cancel": "取消",
+    "change": {
+      "added": "新增：{name}",
+      "boundary": "重新绘制边界",
+      "edited": "修改：{name}",
+      "more": "以及另外 {count} 处更改",
+      "noBoundary": "删除边界",
+      "removed": "删除：{name}"
+    },
+    "chooseTomb": "选择一座墓",
+    "close": "关闭",
+    "colors": {
+      "care": "养护情况",
+      "cared": "已养护",
+      "cemetery": "墓地",
+      "generation": "世代",
+      "label": "着色依据",
+      "line": "支系",
+      "lineNumber": "第 {number} 支",
+      "unknown": "未知"
+    },
+    "directions": {
+      "0": "北",
+      "1": "东北",
+      "2": "东",
+      "3": "东南",
+      "4": "南",
+      "5": "西南",
+      "6": "西",
+      "7": "西北"
+    },
+    "drawn": "已绘制的内容",
+    "facing": "正面朝{direction}（{degrees}°）",
+    "facingUnknown": "未知",
+    "failed": "操作失败，请重试。",
+    "familyTombs": "家族的墓",
+    "finish": "完成此图形",
+    "followPlan": "按墓区平面图排列",
+    "found": {
+      "area": "墓区 {area} 位于{name}内。",
+      "graves": "位于{name}内：{graves}。",
+      "link": "关联到此墓地",
+      "public": "关联后，姓名、生卒年份和墓的位置会在公共墓地页面公开。",
+      "takeIn": "归入此墓地",
+      "title": "根据坐标，这些墓位于墓地内"
+    },
+    "here": "我所在的位置",
+    "hints": {
+      "boundary": "依次点按墓地的每个拐角。",
+      "box": "{name}：点按所在位置的中心。",
+      "chosen": "拖动绿点移动，黄点旋转，黑点调整大小；边界和道路则拖动各拐点。",
+      "path": "沿道路依次点按。",
+      "start": "选择要绘制的内容，或点按已有图形进行修改。",
+      "tomb": "点按 {name} 的墓所在位置。"
+    },
+    "kinds": {
+      "area": "墓区",
+      "boundary": "边界",
+      "building": "建筑",
+      "double": "双人墓",
+      "gate": "大门",
+      "path": "道路",
+      "single": "单人墓"
+    },
+    "label": "名称",
+    "leave": "放弃尚未保存的绘制内容？",
+    "length": "进深（前后）",
+    "metres": "{value} 米",
+    "move": "拖动以移动",
+    "noPosition": "无法获取您的位置。",
+    "open": "在地图上绘制",
+    "point": "拖动以移动拐点",
+    "remove": "删除",
+    "save": "保存绘图",
+    "saving": "正在保存…",
+    "size": "拖动以调整大小",
+    "squareMetres": "{value} 平方米",
+    "title": "在地图上绘制墓地",
+    "tombFacing": "墓的朝向（正面）",
+    "tombKind": "墓的类型",
+    "tools": "要绘制的内容",
+    "turn": "拖动以旋转",
+    "undo": "撤销",
+    "undoPoint": "撤销最后一点",
+    "width": "宽度",
+    "withoutPlace": "{name}（尚未定位）"
+  },
   "memberDetail": {
     "birth": "出生",
     "collapse": "收起",
@@ -3846,6 +3936,7 @@
       "forbidden": "您无权执行此操作。",
       "gone": "此项已不存在或已处理。",
       "name": "请输入姓名，且去世年份不得早于出生年份。",
+      "nothing": "绘图没有任何更改。",
       "tooMany": "您提交过多，请稍候。"
     },
     "family": "家族",
@@ -3853,6 +3944,7 @@
     "graveNote": "备注（排、通道、特征）",
     "kinds": {
       "details": "修改墓园信息",
+      "drawing": "地图绘制",
       "grave": "新增墓位",
       "site": "新墓园"
     },
@@ -4499,7 +4591,6 @@
     "builtPlot": "已建空墓",
     "cancel": "取消",
     "choose": "选择墓",
-    "clearBoundary": "删除边界",
     "clearPlot": "此位留空",
     "columns": "每排墓位数",
     "confirmDelete": "删除此墓地及其平面图？墓葬档案会保留。",
@@ -4508,8 +4599,6 @@
     "description": "管理家族墓地：位置、面积和每个墓位的平面图。",
     "details": "信息",
     "directions": "导航",
-    "drawBoundary": "绘制边界",
-    "drawHint": "在地图上依次点按墓地的每个角。放大并选择卫星图可看得更清楚。",
     "edit": "编辑信息",
     "empty": "还没有墓地。创建后可绘制边界、规划墓位并进行三维参观。",
     "errors": {
@@ -4519,7 +4608,6 @@
       "name": "请输入墓地名称。",
       "occupied": "此处放不下该墓，请选择其他墓位。"
     },
-    "finishDrawing": "完成",
     "freePlot": "空位",
     "gate": "大门",
     "graveCount": "家族墓 {count} 座",
@@ -4563,7 +4651,6 @@
     "saving": "正在保存...",
     "takeCell": "标记为其他家族的墓",
     "title": "墓地",
-    "undo": "撤销上一个角",
     "unmanaged": "墓葬档案中出现的墓地名称",
     "useMine": "使用当前位置",
     "visit": "三维参观"

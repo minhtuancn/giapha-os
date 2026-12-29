@@ -16,6 +16,9 @@ import Incense from "./Incense";
 import { Monument, StarStones } from "./Monument";
 import Tomb from "./Tomb";
 import { useStone } from "./TombParts";
+import type { Visitor } from "@/lib/graves/visitors";
+import type { Pose } from "@/hooks/useVisitors";
+import Visitors from "./Visitors";
 import Walk, { type Step } from "./Walk";
 
 /** From a corner, straight from above, in through the gate, on foot, or from grave to grave. */
@@ -43,6 +46,9 @@ interface CemeterySceneProps {
   steps: RefObject<Set<Step>>;
   light: Light;
   reducedMotion: boolean;
+  /** Who of the family is here too, and where I stand for them. */
+  visitors: Array<Visitor & { label: string }>;
+  pose: RefObject<(() => Pose) | null>;
 }
 
 const { ACTION } = CameraControlsImpl;
@@ -267,7 +273,7 @@ function Ground({ width, depth, size, rows, altarZ }: { width: number; depth: nu
   );
 }
 
-function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedId, onSelect, light, reducedMotion, shadows }: CemeterySceneProps & { shadows: boolean }) {
+function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedId, onSelect, light, reducedMotion, visitors, pose, shadows }: CemeterySceneProps & { shadows: boolean }) {
   const walking = view === "walk";
   const night = light === "night";
   const sky = SKY[light];
@@ -394,6 +400,8 @@ function SceneContent({ title, tombs, plan, region, kind, view, steps, selectedI
           <span className="whitespace-nowrap rounded-full bg-stone-900/80 px-2 py-0.5 text-[11px] font-semibold text-white">{tomb.name}</span>
         </Html>
       ))}
+
+      <Visitors visitors={visitors} layout={layout} selected={selected} walking={walking} poseRef={pose} still={reducedMotion} />
 
       {walking ? (
         <Walk layout={layout} held={steps} selected={selected} />

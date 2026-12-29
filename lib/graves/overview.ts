@@ -369,3 +369,13 @@ export function groupByCemetery(graves: GraveSummary[]): Array<{ cemetery: strin
     .map(([cemetery, list]) => ({ cemetery, graves: list }))
     .sort((a, b) => Number(a.cemetery === null) - Number(b.cemetery === null) || b.graves.length - a.graves.length);
 }
+
+/** One tribute at a grave of the family, as told to the family. */
+export interface RecentVisit {
+  id: string;
+  graveId: string;
+  /** Empty when the visitor's account has no name. */
+  visitor: string;
+  kind: string;
+  at: string;
+}

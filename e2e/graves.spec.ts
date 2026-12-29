@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pageOf } from "./sign-in";
 
 // From scripts/seed_sample_data.sql.
 const ANCESTOR = "Nguyễn Cụ Kỵ";
@@ -305,5 +306,36 @@ test("a 3D scene fills the screen and shows other views, on a computer and on a 
   await main.getByRole("button", { name: "Từ gốc nhìn lên" }).click();
   await page.keyboard.press("Escape");
   await expect(main.getByRole("button", { name: "Xem toàn màn hình" })).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});
+
+test("two members of the family meet in the 3D cemetery, only when they want to be seen", async ({ page, browser }) => {
+  const errors = watchErrors(page);
+  const other = await pageOf(browser, "admin@example.com");
+  await other.context().addCookies([{ name: "current_family_id", value: "00000000-0000-0000-0000-000000000002", url: "http://localhost:8765" }]);
+  const here = (who: Page) => who.getByRole("region", { name: "Cùng viếng mộ" });
+  await page.goto(`/dashboard/graves/3d?grave=${GRAVE}`);
+  await other.goto(`/dashboard/graves/3d?grave=${GRAVE}`);
+  await expect(here(page).getByText("Chưa có ai khác hiện mình ở đây.")).toBeVisible();
+
+  const switched = here(other).getByLabel("Hiện tôi với người trong họ");
+  await expect(switched).not.toBeChecked();
+  await switched.check();
+  // Nobody stands in the scene before it is built, which takes a busy machine a while.
+  await expect(here(other).getByText("Bạn", { exact: true })).toBeVisible({ timeout: 15_000 });
+  // The other one is seen in the list and as a figure with a name in the scene.
+  await expect(here(page).getByRole("listitem").first()).toBeVisible({ timeout: 15_000 });
+  await expect(here(page).getByText("Bạn", { exact: true })).toHaveCount(0);
+  await expect(page.locator("canvas").locator("..").locator("..").locator("span.bg-teal-800\\/90")).toHaveCount(1);
+
+  await other.getByRole("button", { name: "Thắp hương" }).click();
+  await expect(here(page).getByText(/vừa thắp hương cho Nguyễn Cụ Kỵ/)).toBeVisible({ timeout: 15_000 });
+
+  await switched.uncheck();
+  await expect(here(page).getByText("Chưa có ai khác hiện mình ở đây.")).toBeVisible({ timeout: 15_000 });
+  await page.reload();
+  await here(page).getByText("Lượt viếng gần đây").click();
+  await expect(here(page).getByRole("button", { name: /thắp hương cho Nguyễn Cụ Kỵ/ }).first()).toBeVisible();
+  await other.context().close();
   expect(errors).toEqual([]);
 });

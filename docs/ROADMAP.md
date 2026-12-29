@@ -91,7 +91,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 **Mục tiêu:** tìm được nghĩa trang gần quê mình mà không phải tự nhập.
 
 - [x] Tìm theo tên hoặc quê quán, dán link Google Maps, Apple Maps, cảnh 3D nghĩa trang liệt sĩ
-- [ ] Bổ sung Ninh Bình trước: có đủ nghĩa trang liệt sĩ của các xã Hồng Phong, Quỹ Nhất, Rạng Đông, Nghĩa Sơn, kèm tọa độ và số mộ. Còn thiếu Rạng Đông và Nghĩa Sơn; các nơi đã có ở Hồng Phong và Quỹ Nhất chưa có tọa độ
+- [ ] Bổ sung Ninh Bình trước: có đủ nghĩa trang liệt sĩ của các xã Hồng Phong, Quỹ Nhất, Rạng Đông, Nghĩa Sơn, kèm tọa độ và số mộ. Còn thiếu Rạng Đông và Nghĩa Sơn; các nghĩa trang liệt sĩ đã có ở Hồng Phong và Quỹ Nhất chưa có tọa độ. Đã có tọa độ của năm nghĩa trang nhân dân ở Hồng Phong
 - [ ] Người dùng đề nghị bổ sung hoặc sửa một nghĩa trang trong danh mục, quản trị duyệt
 
 ## Giai đoạn 7 — Trợ lý AI và MCP
@@ -112,7 +112,7 @@ Dữ liệu Google Maps không được chép hàng loạt vào danh mục theo 
 
 - [x] Người trong họ đang ở khu mộ 3D hiện thành nhân vật đi lại, có tên, thấy nhau thắp hương. Chỉ trong cùng dòng họ, mỗi người tự bật hoặc tắt.
 - [x] Lượt viếng gần đây và người đang thăm, ngay cạnh khu mộ 3D.
-- [ ] Lượt viếng trên trang Bản đồ.
+- [x] Lượt viếng trên trang Bản đồ: lượt gần đây, mộ đang có hương, số người đang viếng ở từng nghĩa trang.
 - [ ] Bản đồ chung cả nước chỉ hiện số lượt theo tỉnh, không hiện tên người hay vị trí thật của họ.
 
 ## Sau đó

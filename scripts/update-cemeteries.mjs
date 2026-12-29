@@ -2,7 +2,8 @@
 /**
  * Renews data/places/cemeteries.json from OpenStreetMap (ODbL), through the
  * public query service of the University of Freiburg, and adds the cemeteries
- * of data/places/cemeteries-known.json, of which only the commune is known.
+ * of data/places/cemeteries-known.json: with coordinates when somebody who knows
+ * the place gave them, otherwise only the commune is known.
  *
  *   node scripts/update-cemeteries.mjs                 # download and write
  *   node scripts/update-cemeteries.mjs --cache <dir>   # keep the answers there, use those that are
@@ -157,11 +158,11 @@ for (const source of ["cemeteries", "graveyards", "tombs"]) {
     found.push([name, kindOf(name, source === "tombs"), round(lat), round(lng), commune.code, 0]);
   }
 }
-for (const { name, kind, commune } of JSON.parse(readFileSync(KNOWN, "utf8"))) {
+for (const { name, kind, commune, lat, lng } of JSON.parse(readFileSync(KNOWN, "utf8"))) {
   if (found.some((other) => other[4] === commune && key(other[0]) === key(name))) continue;
   const middle = communes.get(commune);
   if (!middle) throw new Error(`No commune ${commune} for ${name}`);
-  found.push([name, kind, middle[1], middle[2], commune, 1]);
+  found.push(lat && lng ? [name, kind, round(lat), round(lng), commune, 0] : [name, kind, middle[1], middle[2], commune, 1]);
 }
 found.sort((a, b) => a[4] - b[4] || a[0].localeCompare(b[0], "vi"));
 

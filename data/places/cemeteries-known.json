@@ -6,5 +6,10 @@
   { "name": "Nghĩa trang liệt sĩ Văn Lý", "kind": "martyrs", "commune": 13573, "source": "https://www.phattuvietnam.net/ninh-binh-phat-giao-ly-nhan-le-cau-sieu-va-thap-nen-tri-an-anh-hung-liet-si/" },
   { "name": "Nghĩa trang liệt sĩ Bạch Long", "kind": "martyrs", "commune": 14194, "source": "https://giaobinh.ninhbinh.gov.vn/xa-giao-binh-to-chuc-le-don-nhan-va-an-tang-hai-cot-liet-sy-vu-van-cao" },
   { "name": "Nghĩa trang liệt sĩ Ninh Nhất", "kind": "martyrs", "commune": 14329, "source": "https://hoalu.ninhbinh.gov.vn/hoat-dong-co-so/le-dang-huong-va-thap-nen-tri-an-cac-anh-hung-liet-si-tai-nghia-trang-liet-si-xa-ninh-nhat-cu-655.html" },
-  { "name": "Nghĩa trang liệt sĩ Ninh An", "kind": "martyrs", "commune": 14359, "source": "https://nbtv.vn/ninh-binh-thap-nen-tri-an-cac-anh-hung-liet-si-nhan-ky-niem-77-nam-ngay-thuong-binh-liet-si-76337.html" }
+  { "name": "Nghĩa trang liệt sĩ Ninh An", "kind": "martyrs", "commune": 14359, "source": "https://nbtv.vn/ninh-binh-thap-nen-tri-an-cac-anh-hung-liet-si-nhan-ky-niem-77-nam-ngay-thuong-binh-liet-si-76337.html" },
+  { "name": "Nghĩa trang Nghĩa Phong", "kind": "public", "commune": 13927, "lat": 20.06998, "lng": 106.1866, "source": "https://maps.app.goo.gl/adFWdF3f759Wxy5z5" },
+  { "name": "Nghĩa trang Quần Lạc", "kind": "public", "commune": 13927, "lat": 20.09623, "lng": 106.19655, "source": "https://maps.app.goo.gl/JeYqttqEfrcupTiX9" },
+  { "name": "Nghĩa trang Thành An", "kind": "public", "commune": 13927, "lat": 20.09362, "lng": 106.19942, "source": "https://maps.app.goo.gl/y29J2fb2ovZPazQV8" },
+  { "name": "Thánh địa Mồ Côi", "kind": "unclaimed", "commune": 13927, "lat": 20.10033, "lng": 106.18019, "source": "https://maps.app.goo.gl/tws9kQSudogs8FrJA" },
+  { "name": "Nghĩa trang Giáp Nghĩa", "kind": "public", "commune": 13927, "lat": 20.09989, "lng": 106.1802, "source": "https://maps.app.goo.gl/a6yyX75aHMmV5GjV6" }
 ]

@@ -142,6 +142,8 @@ export interface GraveSummary {
   careDue: boolean;
   anniversary: { date: string; label: string; daysUntil: number } | null;
   tributes: number;
+  /** When somebody last paid respects here through the app. */
+  lastTribute: string | null;
   incenseBurning: boolean;
 }
 
@@ -313,6 +315,7 @@ export async function buildGravesOverview(
             }
           : null,
         tributes: tribute?.count ?? 0,
+        lastTribute: tribute ? new Date(tribute.latest).toISOString() : null,
         incenseBurning: Boolean(tribute && now.getTime() - tribute.latest < INCENSE_HOURS * 3_600_000),
       },
     ];

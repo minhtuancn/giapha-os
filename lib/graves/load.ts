@@ -1,6 +1,8 @@
 import { getDb } from "@/lib/db";
+import { getRedis } from "@/lib/redis/client";
 import { getActiveFamilyDb } from "@/utils/auth/family-access";
 import { buildGravesOverview, type GravesOverview, type RecentVisit } from "./overview";
+import { countVisitors } from "./visitors";
 
 /** What the overview needs to know about a member. */
 export const PERSON_COLUMNS =
@@ -44,4 +46,11 @@ export async function loadRecentVisits(familyId: string, graveIds: string[]): Pr
   const { data } = await getDb(familyId)
     .from("grave_tributes").select("id, grave_id, kind, name, created_at").in("grave_id", graveIds).order("created_at", { ascending: false }).limit(6).execute();
   return (data ?? []).map((row) => ({ id: row.id, graveId: row.grave_id, visitor: row.name ?? "", kind: row.kind, at: new Date(row.created_at).toISOString() }));
+}
+
+/** How many of the family are in each cemetery now. Nobody when Redis does not answer at once. */
+export async function loadVisitorCounts(familyId: string, cemeteryIds: string[]): Promise<Record<string, number>> {
+  if (!cemeteryIds.length) return {};
+  const late = new Promise<Record<string, number>>((done) => setTimeout(done, 500, {}));
+  return Promise.race([countVisitors(getRedis(), familyId, cemeteryIds).catch(() => ({})), late]);
 }

@@ -171,11 +171,18 @@ export function changeBetween(before: Drawing, after: Drawing): DrawingChange {
 
 export const isNothing = ({ boundary, shapes, removed }: DrawingChange) => boundary === null && !shapes.length && !removed.length;
 
+/** Two people may each stay within the limit and pass it together; then nothing may be saved, or work would be lost unseen. */
+export class TooManyShapes extends Error {}
+export function withinLimit(drawing: Drawing): Drawing {
+  if (drawing.shapes.length > MAX_SHAPES) throw new TooManyShapes();
+  return drawing;
+}
+
 export function withChange({ boundary, shapes }: Drawing, change: DrawingChange): Drawing {
   const changed = new Map(change.shapes.map((shape) => [shape.id, shape]));
   const known = new Set(shapes.map(({ id }) => id));
   return {
     boundary: change.boundary ?? boundary,
-    shapes: [...shapes.filter(({ id }) => !change.removed.includes(id)).map((shape) => changed.get(shape.id) ?? shape), ...change.shapes.filter(({ id }) => !known.has(id))].slice(0, MAX_SHAPES),
+    shapes: [...shapes.filter(({ id }) => !change.removed.includes(id)).map((shape) => changed.get(shape.id) ?? shape), ...change.shapes.filter(({ id }) => !known.has(id))],
   };
 }

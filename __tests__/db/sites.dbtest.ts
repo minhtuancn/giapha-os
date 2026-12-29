@@ -106,6 +106,11 @@ it("puts a drawing in place once it is approved, beside what others drew meanwhi
   expect(entry.drawn).toMatchObject({ boundary, shapes: [{ id: "gate2" }] });
   expect(await decide(await who(stranger), entry.id, true, "")).toEqual({ ok: false, error: "forbidden" });
   expect(await decide(await who(admin), entry.id, true, "")).toMatchObject({ ok: true });
+  // What does not fit is refused, not cut off, and does not wait for a decision either.
+  const many = Array.from({ length: 399 }, (_, index) => ({ ...gate, id: `many${index}` }));
+  expect(await contribute(await who(admin), { kind: "drawing", siteId, values: { ...nothing, shapes: many } })).toEqual({ ok: false, error: "full" });
+  expect((await getSite(siteId))!.drawing).toHaveLength(2);
+  expect((await getProposals(await who(admin))).waiting.filter(({ kind }) => kind === "drawing")).toEqual([]);
   // Changing the words leaves the drawing alone.
   await contribute(await who(admin), { kind: "details", siteId, values: { ...site, description: "Cạnh sông" } });
   expect(await getSite(siteId)).toMatchObject({ description: "Cạnh sông", boundary, drawing: [{ id: "gate2" }, gate] });
@@ -119,6 +124,12 @@ it("shows the parts of the families and tombs true to size", async () => {
   const graves = await getPublicGraves(siteId);
   expect(graves.find(({ name: called }) => called === "Người Đã Mất")!.tomb).toMatchObject({ facing: 90 });
   expect(graves.find(({ name: called }) => called === null)!.tomb).toBeNull();
+  // Both have a record in the tomb they share: it is drawn once, and both are named.
+  await must(getDb().from("grave_records").update({ facing: 90, partner_person_id: dead }).eq("person_id", alive).execute());
+  await must(getDb().from("grave_records").update({ partner_person_id: alive }).eq("person_id", dead).execute());
+  const couple = (await getPublicGraves(siteId)).filter(({ family: of }) => of?.id === family);
+  expect(couple).toHaveLength(2);
+  expect(couple.filter(({ tomb }) => tomb)).toHaveLength(1);
   await contribute(await who(admin), { kind: "grave", siteId, values: { name: "Mộ Đôi", birthYear: null, deathYear: 1960, lat: 20.1, lng: 106.4, note: "", tomb: { double: true, width: 99, length: 3, facing: 45 } } });
   expect((await getPublicGraves(siteId)).find(({ name: called }) => called === "Mộ Đôi")!.tomb).toEqual({ width: 12, length: 3, facing: 45 });
 });

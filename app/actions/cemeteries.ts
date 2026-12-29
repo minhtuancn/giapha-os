@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { type AreaDesign, readDesign } from "@/lib/graves/design";
-import { type DrawingChange, readChange, turn, withChange } from "@/lib/graves/drawing";
+import { type DrawingChange, readChange, TooManyShapes, turn, withChange, withinLimit } from "@/lib/graves/drawing";
 import { loadGravesOverview } from "@/lib/graves/load";
 import { CEMETERY_KINDS, cemeteryKey, summarizeCemetery } from "@/lib/graves/overview";
 import {
@@ -26,7 +26,7 @@ import { isRegion, sharedTombs } from "@/lib/graves/tomb";
 import { getActiveFamilyId, getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
 
-type Failure = "forbidden" | "name" | "duplicate" | "occupied" | "failed";
+type Failure = "forbidden" | "name" | "duplicate" | "occupied" | "full" | "failed";
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: Failure };
 
 export interface CemeteryInput {
@@ -172,7 +172,7 @@ export async function saveDrawing(cemeteryId: string, change: DrawingChange, pla
       await must(tx.from("cemeteries").update({ updated_at: new Date().toISOString() }).eq("id", cemeteryId).execute());
       const { data: row } = await tx.from("cemeteries").select("*").eq("id", cemeteryId).single();
       const now = summarizeCemetery(row);
-      const { boundary, shapes } = withChange({ boundary: now.boundary, shapes: now.drawing }, drawn);
+      const { boundary, shapes } = withinLimit(withChange({ boundary: now.boundary, shapes: now.drawing }, drawn));
       const center = boundaryCenter(boundary);
       await must(
         tx
@@ -193,8 +193,8 @@ export async function saveDrawing(cemeteryId: string, change: DrawingChange, pla
         await must(tx.from("grave_records").update({ gps_lat: corner[0], gps_lng: corner[1], facing: turn(facing) }).in("id", together).execute());
       }
     })
-    .then(() => false, () => true);
-  if (failed) return { ok: false, error: "failed" };
+    .then(() => null, (error): Failure => (error instanceof TooManyShapes ? "full" : "failed"));
+  if (failed) return { ok: false, error: failed };
   refresh();
   revalidatePath("/nghia-trang", "layout");
   return { ok: true };

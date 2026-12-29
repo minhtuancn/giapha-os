@@ -1,9 +1,9 @@
 import "server-only";
 import { getDb } from "@/lib/db";
 import { readTombOptions } from "@/lib/graves/design";
-import { type Drawing, isNothing, readChange, readShapes, withChange } from "@/lib/graves/drawing";
+import { type Drawing, isNothing, readChange, readShapes, TooManyShapes, withChange, withinLimit } from "@/lib/graves/drawing";
 import { type Corner, readBoundary } from "@/lib/graves/plan";
-import { automaticStyle, isTombStyle, tombSize } from "@/lib/graves/tomb";
+import { automaticStyle, isTombStyle, sharedTombs, tombSize } from "@/lib/graves/tomb";
 import { cemeteryKey } from "@/lib/graves/overview";
 import { type Deciders, mayDecide } from "./rights";
 import { type Proposal, type ProposalKind, type ProposalStatus, type PublicGrave, readSite, readSiteGrave, readSiteTomb, sameSite, type Site, type SiteDrawingValues, type SiteGraveValues, type SiteValues } from "./values";
@@ -88,9 +88,13 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
   const people = new Map<string, any>((persons ?? []).map((person: any) => [person.id, person]));
   const familyById = new Map<string, { id: string; name: string }>((families ?? []).map((family: any) => [family.id, { id: family.id, name: family.name }]));
 
+  const styleOf = (row: any) => (isTombStyle(row.tomb_style) ? row.tomb_style : automaticStyle(row.grave_status));
+  // A couple with a record each lies in one tomb.
+  const hosts = sharedTombs(rows.map((row) => ({ id: row.id, personId: row.person_id, style: styleOf(row), partner: row.partner_person_id ? { personId: row.partner_person_id } : null })));
+
   const graves = rows.flatMap((row): PublicGrave[] => {
+    const style = styleOf(row);
     // Who rests beside in a tomb for two is only on this record, unless they have one too.
-    const style = isTombStyle(row.tomb_style) ? row.tomb_style : automaticStyle(row.grave_status);
     const { width, length } = tombSize({ style, roof: false, options: readTombOptions(row.tomb_options) });
     const beside = row.partner_person_id && !withRecord.has(row.partner_person_id) ? people.get(row.partner_person_id) : null;
     return [people.get(row.person_id), beside?.is_deceased ? beside : null].flatMap((person, index) =>
@@ -105,7 +109,7 @@ export async function getPublicGraves(siteId: string): Promise<PublicGrave[]> {
               lng: row.gps_lng,
               note: "",
               // A couple lies in one tomb, which is drawn once.
-              tomb: row.facing === null || index ? null : { width, length, facing: row.facing },
+              tomb: row.facing === null || index || hosts.get(row.id) !== row.id ? null : { width, length, facing: row.facing },
               family: familyById.get(row.family_id) ?? null,
               memorial: row.public_memorial && person.is_deceased && !index ? person.id : null,
             },
@@ -230,7 +234,7 @@ export async function getProposals(who: Deciders): Promise<{ waiting: Proposal[]
   };
 }
 
-export type SiteFailure = "forbidden" | "name" | "duplicate" | "nothing" | "tooMany" | "gone" | "failed";
+export type SiteFailure = "forbidden" | "name" | "duplicate" | "full" | "nothing" | "tooMany" | "gone" | "failed";
 export type SiteResult<T = object> = ({ ok: true } & T) | { ok: false; error: SiteFailure };
 const refuse = (error: SiteFailure) => ({ ok: false, error }) as const;
 
@@ -287,7 +291,7 @@ async function apply(
     // this moment, so the row is taken before it is read.
     await must(tx.from("cemetery_sites").update({ updated_at: new Date().toISOString() }).eq("id", siteId).execute());
     const { data: site } = await tx.from("cemetery_sites").select("*").eq("id", siteId).single();
-    const { boundary, shapes } = withChange(drawnOn(siteOf(site)), readChange(row.values));
+    const { boundary, shapes } = withinLimit(withChange(drawnOn(siteOf(site)), readChange(row.values)));
     await must(tx.from("cemetery_sites").update({ boundary, drawing: shapes, updated_at: new Date().toISOString() }).eq("id", siteId).execute());
   } else {
     const values = siteColumns(readSite(row.values)!);
@@ -335,7 +339,10 @@ export async function contribute(
   if (error || !row) return refuse("failed");
   if (decides) {
     const done = await decide(who, row.id, true, "");
-    return done.ok ? { ok: true, applied: true, siteId: done.siteId } : done;
+    if (done.ok) return { ok: true, applied: true, siteId: done.siteId };
+    // The sender is told and still has it; it must not wait for a decision as well.
+    await db.from("site_proposals").delete().eq("id", row.id).eq("status", "pending").execute();
+    return done;
   }
   await tell(await whoDecides(input.kind, site, familyId), "waiting", [values.name, site?.name].filter(Boolean).join(", "));
   return { ok: true, applied: false, siteId: null };
@@ -371,8 +378,8 @@ export async function decide(who: Deciders, id: string, approve: boolean, reason
       return true;
     });
     if (!taken) return refuse("gone");
-  } catch {
-    return refuse("failed");
+  } catch (error) {
+    return refuse(error instanceof TooManyShapes ? "full" : "failed");
   }
   if (row.user_id !== who.userId) {
     await tell([row.user_id], approve ? "approved" : "rejected", [row.values.name ?? site?.name, reason.trim()].filter(Boolean).join(": "));

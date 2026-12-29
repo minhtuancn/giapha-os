@@ -2349,6 +2349,12 @@
     "events": "活动",
     "map": "墓地地图"
   },
+  "familyGate": {
+    "create": "创建新家谱",
+    "description": "此页面显示某个家族的数据。请创建新家谱，或在首页输入邀请码加入已有家谱。",
+    "join": "输入邀请码",
+    "title": "您还没有加入任何家谱"
+  },
   "featureUi": {
     "characterCount": "{count} 个字符",
     "close": "关闭",

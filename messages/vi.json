@@ -2349,6 +2349,12 @@
     "events": "Sự kiện",
     "map": "Bản đồ mộ"
   },
+  "familyGate": {
+    "create": "Tạo gia phả mới",
+    "description": "Trang này hiện dữ liệu của một dòng họ. Hãy tạo gia phả mới, hoặc nhập mã mời ở Trang chủ để tham gia gia phả đã có.",
+    "join": "Nhập mã mời",
+    "title": "Bạn chưa thuộc gia phả nào"
+  },
   "featureUi": {
     "characterCount": "{count} ký tự",
     "close": "Đóng",

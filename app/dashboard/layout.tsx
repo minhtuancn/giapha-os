@@ -1,4 +1,5 @@
 import BrandLogo from "@/components/BrandLogo";
+import FamilyGate from "@/components/FamilyGate";
 import Footer from "@/components/Footer";
 import ImpersonationBanner from "@/components/ImpersonationBanner";
 import LogoutButton from "@/components/LogoutButton";
@@ -73,7 +74,7 @@ export default async function DashboardLayout({
     <UserProvider user={user} profile={profile} family={await getFamilyPermissions()}>
       <div className="flex min-h-0 flex-1 flex-col [&>*]:w-full">
         <ImpersonationBanner />
-        {children}
+        <FamilyGate>{children}</FamilyGate>
         <Footer
           className="mt-auto bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-700"
           showDisclaimer={true}

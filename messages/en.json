@@ -2349,6 +2349,12 @@
     "events": "Events",
     "map": "Cemetery map"
   },
+  "familyGate": {
+    "create": "Create a family tree",
+    "description": "This page shows the data of one family. Create a new tree, or enter an invitation code on the home page to join one.",
+    "join": "Enter an invitation code",
+    "title": "You are not in a family tree yet"
+  },
   "featureUi": {
     "characterCount": "{count} characters",
     "close": "Close",

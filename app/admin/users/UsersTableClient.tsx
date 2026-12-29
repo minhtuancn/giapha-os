@@ -137,7 +137,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
                   <td data-label={t("users.columns.actions")} className="px-4 py-3 text-right relative">
                     <button
                       onClick={() => setOpenMenu(openMenu === u.id ? null : u.id)}
-                      className="rounded-md p-1.5 hover:bg-stone-100 transition-colors dark:hover:bg-stone-700"
+                      className="inline-flex size-11 items-center justify-center rounded-md hover:bg-stone-100 transition-colors dark:hover:bg-stone-700"
                       disabled={loading === u.id}
                       aria-label={t("users.actions")}
                     >

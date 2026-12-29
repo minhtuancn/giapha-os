@@ -1,3 +1,4 @@
+import { mapUrl } from "@/lib/graves/format";
 import { formatStoredLunarDate } from "@/utils/dateHelpers";
 import { GRAVE_EVENT_ICONS } from "@/components/icons";
 import { MapPin, Ruler, Shapes, User } from "@phosphor-icons/react/ssr";
@@ -286,7 +287,7 @@ export default async function MemorialPage({ params }: PageProps) {
                       <dt className="text-stone-500 dark:text-stone-400 w-28 shrink-0 font-medium hidden sm:block">{t("coordinates")}</dt>
                       <dd>
                         <a
-                          href={`https://www.openstreetmap.org/?mlat=${grave.gps_lat}&mlon=${grave.gps_lng}#map=19/${grave.gps_lat}/${grave.gps_lng}`}
+                          href={mapUrl(grave.gps_lat, grave.gps_lng)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-teal-100 dark:hover:bg-teal-500/20 transition-colors font-medium text-sm border border-amber-200/50 dark:border-amber-500/20"
@@ -390,7 +391,7 @@ export default async function MemorialPage({ params }: PageProps) {
                       <dt className="text-stone-500 dark:text-stone-400 w-32 shrink-0 font-medium">{t("coordinates")}</dt>
                       <dd>
                         <a
-                          href={`https://www.openstreetmap.org/?mlat=${cemetery.gps_lat}&mlon=${cemetery.gps_lng}#map=19/${cemetery.gps_lat}/${cemetery.gps_lng}`}
+                          href={mapUrl(cemetery.gps_lat, cemetery.gps_lng)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 text-xs font-medium border border-emerald-200/50"

@@ -159,7 +159,7 @@ export interface GraveSummary {
 export interface GravesOverview {
   graves: GraveSummary[];
   /** Members who have died and whose grave is not recorded yet. */
-  withoutGrave: Array<{ id: string; name: string; deathYear: number | null }>;
+  withoutGrave: Array<{ id: string; name: string; gender: string | null; avatarUrl: string | null; deathYear: number | null }>;
   /** Living members without a grave built in advance. */
   living: Array<{ id: string; name: string }>;
   cemeteries: CemeterySummary[];
@@ -299,7 +299,7 @@ export async function buildGravesOverview(
   const recorded = new Set([...input.graves.map((grave) => grave.person_id), ...graves.map(({ partner }) => partner?.personId)]);
   const withoutGrave = input.persons
     .filter((person) => person.is_deceased && !recorded.has(person.id))
-    .map((person) => ({ id: person.id, name: person.full_name, deathYear: person.death_year }));
+    .map((person) => ({ id: person.id, name: person.full_name, gender: person.gender, avatarUrl: person.avatar_url, deathYear: person.death_year }));
 
   const living = input.persons
     .filter((person) => !person.is_deceased && !recorded.has(person.id))

@@ -1,5 +1,6 @@
 "use client";
 
+import { mapUrl } from "@/lib/graves/format";
 import { useLoad } from "@/hooks/useLoad";
 import {
   upsertGraveRecord,
@@ -459,7 +460,7 @@ export default function GraveSection({
           <div className="sm:col-span-2">
             <span className="text-xs text-stone-500 dark:text-stone-400">{t("gpsCoords")}</span>
             <a
-              href={`https://www.openstreetmap.org/?mlat=${record!.gps_lat}&mlon=${record!.gps_lng}#map=17/${record!.gps_lat}/${record!.gps_lng}`}
+              href={mapUrl(record!.gps_lat, record!.gps_lng)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 font-medium text-amber-600 hover:text-teal-800 transition-colors dark:text-amber-400 dark:hover:text-teal-300"

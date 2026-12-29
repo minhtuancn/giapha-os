@@ -436,14 +436,94 @@ model Cemetery {
   plotColumns   Int?     @map("plot_columns")
   takenPlots    Json     @default("[]") @map("taken_plots") // [row, column] of other families' graves
   design        Json     @default("{}") // size, direction, altar, fence, floor: see lib/graves/design.ts
+  siteId        String?  @map("site_id") @db.Uuid // the shared cemetery this area of the family lies in
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   family Family?    @relation("family_cemeteries", fields: [familyId], references: [id], onDelete: Cascade)
   graves GraveRecord[]
+  site   CemeterySite? @relation(fields: [siteId], references: [id], onDelete: SetNull)
 
   @@index([familyId])
+  @@index([siteId])
   @@map("cemeteries")
+}
+
+// A cemetery as everyone knows it, shared by the families that have graves there. Belongs to no family.
+model CemeterySite {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  address         String   @default("")
+  kind            String   @default("village")
+  description     String   @default("")
+  gps_lat         Float?
+  gps_lng         Float?
+  boundary        Json     @default("[]")
+  manager_user_id String?  @db.Uuid
+  created_by      String?  @db.Uuid
+  created_at      DateTime @default(now()) @db.Timestamptz
+  updated_at      DateTime @default(now()) @db.Timestamptz
+
+  areas     Cemetery[]
+  graves    SiteGrave[]
+  proposals SiteProposal[]
+  posts     SitePost[]
+
+  @@map("cemetery_sites")
+}
+
+// The grave of someone who is in no family tree here
+model SiteGrave {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  site_id    String   @db.Uuid
+  name       String
+  birth_year Int?
+  death_year Int?
+  gps_lat    Float?
+  gps_lng    Float?
+  note       String   @default("")
+  created_by String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  site CemeterySite @relation(fields: [site_id], references: [id], onDelete: Cascade)
+
+  @@index([site_id])
+  @@map("site_graves")
+}
+
+// What users send in about shared cemeteries; also the history of what was decided
+model SiteProposal {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  site_id     String?   @db.Uuid
+  kind        String // site, details, grave
+  values      Json
+  user_id     String    @db.Uuid
+  family_id   String?   @db.Uuid // whose admins may approve a new cemetery
+  cemetery_id String?   @db.Uuid // area of that family to link once the cemetery is approved
+  status      String    @default("pending") // pending, approved, rejected
+  reason      String    @default("")
+  decided_by  String?   @db.Uuid
+  decided_at  DateTime? @db.Timestamptz
+  created_at  DateTime  @default(now()) @db.Timestamptz
+
+  site CemeterySite? @relation(fields: [site_id], references: [id], onDelete: Cascade)
+
+  @@index([status, site_id])
+  @@index([user_id])
+  @@map("site_proposals")
+}
+
+model SitePost {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  site_id    String   @db.Uuid
+  user_id    String   @db.Uuid
+  body       String
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  site CemeterySite @relation(fields: [site_id], references: [id], onDelete: Cascade)
+
+  @@index([site_id, created_at(sort: Desc)])
+  @@map("site_posts")
 }
 
 // Tương tác online cho mộ phần: thắp hương/nến, tặng hoa, lời thăm hỏi

@@ -1,0 +1,100 @@
+// What people may write about a shared cemetery and the graves in it.
+
+import { CEMETERY_KINDS, type CemeteryKind, cemeteryKey } from "@/lib/graves/overview";
+import { boundaryCenter, type Corner, isLatitude, isLongitude, readBoundary } from "@/lib/graves/plan";
+
+export type ProposalKind = "site" | "details" | "grave";
+export type ProposalStatus = "pending" | "approved" | "rejected";
+
+export interface SiteValues {
+  name: string;
+  address: string;
+  kind: CemeteryKind;
+  description: string;
+  lat: number | null;
+  lng: number | null;
+  boundary: Corner[];
+}
+
+export interface SiteGraveValues {
+  name: string;
+  birthYear: number | null;
+  deathYear: number | null;
+  lat: number | null;
+  lng: number | null;
+  note: string;
+}
+
+export interface Site extends SiteValues {
+  id: string;
+}
+
+/** A grave as anyone may see it. */
+export interface PublicGrave {
+  id: string;
+  /** Null for a tomb built in advance: the living are not named. */
+  name: string | null;
+  birthYear: number | null;
+  deathYear: number | null;
+  lat: number | null;
+  lng: number | null;
+  note: string;
+  family: { id: string; name: string } | null;
+  /** Whose memorial page the family opened. */
+  memorial: string | null;
+}
+
+export interface Proposal {
+  id: string;
+  kind: ProposalKind;
+  site: { id: string; name: string } | null;
+  values: SiteValues | SiteGraveValues;
+  /** What the cemetery says now, beside a change to it. */
+  before: SiteValues | null;
+  by: string;
+  at: string;
+  status: ProposalStatus;
+  reason: string;
+}
+
+const text = (value: unknown, length: number) => (typeof value === "string" ? value.trim().slice(0, length) : "");
+const record = (value: unknown) => (value && typeof value === "object" ? (value as Record<string, unknown>) : {});
+const year = (value: unknown) => (Number.isInteger(value) && (value as number) > 0 && (value as number) <= new Date().getFullYear() ? (value as number) : null);
+const point = ({ lat, lng }: Record<string, unknown>) => (isLatitude(lat) && isLongitude(lng) ? { lat: lat as number, lng: lng as number } : { lat: null, lng: null });
+
+/** Null without a name. */
+export function readSite(value: unknown): SiteValues | null {
+  const from = record(value);
+  const name = text(from.name, 200).replace(/\s+/g, " ");
+  if (!name) return null;
+  const corners = readBoundary(from.boundary);
+  const boundary = corners.length >= 3 ? corners : [];
+  const at = point(from);
+  const middle = at.lat === null ? boundaryCenter(boundary) : null;
+  return {
+    name,
+    address: text(from.address, 300),
+    kind: CEMETERY_KINDS.find((kind) => kind === from.kind) ?? "village",
+    description: text(from.description, 2000),
+    lat: at.lat ?? middle?.[0] ?? null,
+    lng: at.lng ?? middle?.[1] ?? null,
+    boundary,
+  };
+}
+
+/** Null without a name, or when the years contradict each other. */
+export function readSiteGrave(value: unknown): SiteGraveValues | null {
+  const from = record(value);
+  const name = text(from.name, 200).replace(/\s+/g, " ");
+  const birthYear = year(from.birthYear);
+  const deathYear = year(from.deathYear);
+  if (!name || (birthYear && deathYear && birthYear > deathYear)) return null;
+  return { name, birthYear, deathYear, ...point(from), note: text(from.note, 500) };
+}
+
+/** Two entries for the same place: one name, and nothing says they lie apart. */
+export function sameSite(a: SiteValues, b: SiteValues): boolean {
+  if (cemeteryKey(a.name) !== cemeteryKey(b.name)) return false;
+  if (a.lat !== null && a.lng !== null && b.lat !== null && b.lng !== null) return Math.abs(a.lat - b.lat) < 0.03 && Math.abs(a.lng - b.lng) < 0.03;
+  return !a.address || !b.address || cemeteryKey(a.address) === cemeteryKey(b.address);
+}

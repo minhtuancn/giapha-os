@@ -21,6 +21,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Nghĩa trang chung** (`/nghia-trang`, ai cũng xem được): mỗi nghĩa trang một trang với bản đồ, mộ của mọi dòng họ (mỗi họ một màu), tìm theo tên và bảng tin. Người còn sống có sinh phần không hiện tên. Dòng họ chọn nghĩa trang của mình từ danh sách, trong hồ sơ mộ hay ở mục Nghĩa trang.
+- **Đóng góp và duyệt nghĩa trang**: người có tài khoản gửi nghĩa trang mới, sửa thông tin, thêm mộ của người ngoài gia phả; quản trị hệ thống, người quản lý nghĩa trang và quản trị dòng họ có mộ ở đó duyệt tại "Đóng góp nghĩa trang", có lịch sử và lời nhắn.
 - **Trợ lý AI của từng dòng họ** dùng được mô hình ở địa chỉ mạng nội bộ khi super admin đã khai báo cùng địa chỉ đó ở `/admin/ai-settings`; có Thử kết nối, danh sách mô hình để chọn và nút xóa khóa. Trước đây luôn báo "Private address refused".
 - Viết nháp tiểu sử và giải thích quan hệ dùng được mô hình trên máy riêng và dịch vụ chung, không bắt buộc khóa riêng; dịch vụ bên ngoài không nhận tên người còn sống.
 - **Bot của chi làm lại**: lưu được nhóm chat, `/lichgio` tính theo ngày âm, `/id` cho biết số nhóm để khai báo, `/hoi` hỏi trợ lý của dòng họ.

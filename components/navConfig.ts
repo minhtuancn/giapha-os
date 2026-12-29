@@ -98,6 +98,7 @@ const MORE: NavItem[] = [
       { labelKey: "nav.graves3d", href: "/dashboard/graves/3d" },
       { labelKey: "nav.cemeteries", href: "/dashboard/cemeteries" },
       { labelKey: "nav.cemeteryMap", href: "/dashboard/cemetery-map" },
+      { labelKey: "nav.cemeteryReview", href: "/dashboard/cemetery-review" },
     ],
   },
   { labelKey: "nav.gallery", icon: Images, tabs: [{ labelKey: "nav.gallery", href: "/dashboard/gallery" }] },

@@ -63,6 +63,7 @@ export interface OverviewCemetery {
   plot_columns: number | null;
   taken_plots: unknown;
   design?: unknown;
+  site_id?: string | null;
 }
 
 export const CEMETERY_KINDS = ["family", "village", "public", "martyrs", "temple", "mausoleum", "unclaimed"] as const;
@@ -83,6 +84,8 @@ export interface CemeterySummary {
   boundary: Corner[];
   plan: Plan | null;
   design: AreaDesign;
+  /** The shared cemetery it lies in, where its graves are public. */
+  siteId: string | null;
 }
 
 interface OverviewLink {
@@ -370,6 +373,7 @@ export function summarizeCemetery(row: OverviewCemetery): CemeterySummary {
     boundary,
     plan: readPlan(row.plot_rows, row.plot_columns, row.taken_plots),
     design: readDesign(row.design),
+    siteId: row.site_id ?? null,
   };
 }
 

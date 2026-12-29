@@ -16,6 +16,7 @@ const FILTERED_BY_CALLER = [
   "family_public_profiles",
   "notification_log",
   "ocr_configs",
+  "site_proposals", // about shared cemeteries; the family only says who may approve
   "subscriptions",
   "tuvi_charts", // the route looks the person up in scope first
 ];

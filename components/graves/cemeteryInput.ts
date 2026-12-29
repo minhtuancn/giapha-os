@@ -18,7 +18,7 @@ export const NEW_CEMETERY: CemeteryInput = {
 };
 
 /** Everything a cemetery has, to be saved again with some of it changed. */
-export const inputOf = ({ id: _id, plan, ...rest }: CemeterySummary): CemeteryInput => ({
+export const inputOf = ({ id: _id, siteId: _siteId, plan, ...rest }: CemeterySummary): CemeteryInput => ({
   ...rest,
   rows: plan?.rows ?? null,
   columns: plan?.columns ?? null,

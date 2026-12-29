@@ -3,6 +3,7 @@
 import { getActiveFamilyDb, getFamilyPermissions, getPersonPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser as getAuthUser } from "@/utils/auth/queries";
 import { cemeteryKey } from "@/lib/graves/overview";
+import { getSites } from "@/lib/sites/server";
 import { getStorage } from "@/lib/storage";
 import { storedPath } from "@/lib/storage/stored-file";
 import { revalidatePath } from "next/cache";
@@ -45,6 +46,18 @@ async function findGraveId(table: "grave_events" | "grave_photos", id: string) {
 // GRAVE RECORDS ACTIONS
 // ==========================================
 
+/** An area for the family in the shared cemetery of this name; null when there is none, or more than one. */
+async function areaInShared(db: Awaited<ReturnType<typeof getScopedDb>>, familyId: string, name: string): Promise<string | null> {
+  const [site, ...others] = (await getSites()).filter((other) => cemeteryKey(other.name) === cemeteryKey(name));
+  if (!site || others.length) return null;
+  const { data } = await db
+    .from("cemeteries")
+    .insert({ family_id: familyId, site_id: site.id, name: site.name, address: site.address, kind: site.kind, gps_lat: site.lat, gps_lng: site.lng })
+    .select("id")
+    .single();
+  return data?.id ?? null;
+}
+
 /** Follows the name typed on the grave to a managed cemetery; in another one it has no plot yet. */
 async function linkToCemetery(db: Awaited<ReturnType<typeof getScopedDb>>, personId: string, familyId: string | undefined, name: string | null | undefined) {
   if (name === undefined || !familyId) return {};
@@ -52,7 +65,7 @@ async function linkToCemetery(db: Awaited<ReturnType<typeof getScopedDb>>, perso
     db.from("cemeteries").select("id, name").eq("family_id", familyId).execute(),
     db.from("grave_records").select("cemetery_id").eq("person_id", personId).maybeSingle(),
   ]);
-  const cemetery_id: string | null = (name && cemeteries?.find((cemetery) => cemeteryKey(cemetery.name) === cemeteryKey(name))?.id) || null;
+  const cemetery_id: string | null = (name && (cemeteries?.find((cemetery) => cemeteryKey(cemetery.name) === cemeteryKey(name))?.id ?? (await areaInShared(db, familyId, name)))) || null;
   return before && before.cemetery_id === cemetery_id ? { cemetery_id } : { cemetery_id, plot_row: null, plot_column: null };
 }
 
@@ -262,10 +275,11 @@ export async function getGravePhotos(graveId: string) {
 
 export async function getDistinctCemeteryNames(): Promise<string[]> {
   const db = await getActiveFamilyDb();
-  const [graves, cemeteries] = await Promise.all([
+  const [graves, cemeteries, shared] = await Promise.all([
     db.from("grave_records").select("cemetery_name").not("cemetery_name", "is", null).execute(),
     db.from("cemeteries").select("name").execute(),
+    getSites(),
   ]);
-  const names = [...(cemeteries.data ?? []).map(({ name }) => name), ...(graves.data ?? []).map((grave) => grave.cemetery_name)] as string[];
+  const names = [...shared.map(({ name }) => name), ...(cemeteries.data ?? []).map(({ name }) => name), ...(graves.data ?? []).map((grave) => grave.cemetery_name)] as string[];
   return [...new Map(names.filter(Boolean).reverse().map((name) => [cemeteryKey(name), name])).values()].sort((a, b) => a.localeCompare(b, "vi"));
 }

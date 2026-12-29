@@ -12,8 +12,10 @@ import CemeteryForm from "./CemeteryForm";
 import AreaDesigner from "./AreaDesigner";
 import CemeteryPlace from "./CemeteryPlace";
 import CemeteryPlan from "./CemeteryPlan";
+import SharedPlace from "@/components/sites/SharedPlace";
+import type { SiteChoice } from "@/components/sites/SharedPlace";
 
-export default function CemeteryDetail({ cemetery, graves, loose, canEdit }: { cemetery: CemeterySummary; graves: GraveSummary[]; loose: GraveSummary[]; canEdit: boolean }) {
+export default function CemeteryDetail({ cemetery, graves, loose, canEdit, sites }: { cemetery: CemeterySummary; graves: GraveSummary[]; loose: GraveSummary[]; canEdit: boolean; sites: SiteChoice[] }) {
   const t = useTranslations("cemeteries");
   const format = useFormatter();
   const router = useRouter();
@@ -83,6 +85,7 @@ export default function CemeteryDetail({ cemetery, graves, loose, canEdit }: { c
         </section>
       )}
 
+      <SharedPlace cemetery={cemetery} sites={sites} canEdit={canEdit} />
       <CemeteryPlan key={`${cemetery.plan?.rows}-${cemetery.plan?.columns}`} cemetery={cemetery} graves={graves} loose={loose} canEdit={canEdit} />
       {canEdit && <AreaDesigner key={`design-${cemetery.id}`} cemetery={cemetery} graves={graves} />}
       <CemeteryPlace cemetery={cemetery} graves={graves} canEdit={canEdit} />

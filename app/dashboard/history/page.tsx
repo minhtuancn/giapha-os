@@ -72,6 +72,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
   const entries = (logs ?? []) as AuditLogEntry[];
   const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
 
+  const shown = (value: string) => (value === "true" ? t("yes") : value === "male" || value === "female" ? t(`gender.${value}`) : value);
   const buildUrl = (overrides: Record<string, string | number>) => {
     const p = new URLSearchParams();
     if (actionFilter) p.set("action", actionFilter);
@@ -205,22 +206,22 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                         </span>
                       </td>
                       <td data-label={t("columns.field")} className="px-4 py-3 text-stone-600 dark:text-stone-300">
-                        {entry.field_changed ?? <span className="text-stone-300">—</span>}
+                        {entry.field_changed ? (t.has(`fields.${entry.field_changed}`) ? t(`fields.${entry.field_changed}`) : entry.field_changed) : <span className="text-stone-300">—</span>}
                       </td>
                       <td data-label={t("columns.oldToNew")} className="px-4 py-3 text-stone-600 max-w-xs dark:text-stone-300">
                         {entry.old_value || entry.new_value ? (
                           <span className="flex items-center gap-1 flex-wrap">
                             {entry.old_value && (
-                              <span className="bg-red-50 text-red-700 px-1.5 py-0.5 rounded text-xs font-mono truncate max-w-[120px] dark:bg-red-900/30 dark:text-red-300">
-                                {entry.old_value}
+                              <span className="bg-red-50 text-red-700 px-1.5 py-0.5 rounded text-xs break-words dark:bg-red-900/30 dark:text-red-300">
+                                {shown(entry.old_value)}
                               </span>
                             )}
                             {entry.old_value && entry.new_value && (
                               <span className="text-stone-400">→</span>
                             )}
                             {entry.new_value && (
-                              <span className="bg-green-50 text-green-700 px-1.5 py-0.5 rounded text-xs font-mono truncate max-w-[120px] dark:bg-green-900/30 dark:text-green-300">
-                                {entry.new_value}
+                              <span className="bg-green-50 text-green-700 px-1.5 py-0.5 rounded text-xs break-words dark:bg-green-900/30 dark:text-green-300">
+                                {shown(entry.new_value)}
                               </span>
                             )}
                           </span>

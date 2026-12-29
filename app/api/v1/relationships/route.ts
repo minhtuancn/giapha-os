@@ -1,3 +1,4 @@
+import { logLink } from "@/utils/auditLog";
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
@@ -185,6 +186,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await logLink({ userId: auth.userId, familyId: auth.familyId }, { person_a, person_b, type }, "added");
     return jsonResponse(request, { relationship: newRel }, 201);
   } catch (err) {
     console.error("Error creating relationship:", err);
@@ -228,7 +230,7 @@ export async function DELETE(request: NextRequest) {
     // Verify relationship exists and belongs to the caller family
     const { data: rel } = await db
       .from("relationships")
-      .select("id, family_id")
+      .select("id, family_id, person_a, person_b, type")
       .eq("id", id)
       .single();
 
@@ -251,6 +253,7 @@ export async function DELETE(request: NextRequest) {
       return errorResponse(request, "Failed to delete relationship", "DB_ERROR", 500);
     }
 
+    await logLink({ userId: auth.userId, familyId: rel.family_id }, rel, "removed");
     return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") });
   } catch (err) {
     console.error("Error deleting relationship:", err);

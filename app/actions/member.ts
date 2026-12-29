@@ -3,8 +3,11 @@
 import { actionError } from "@/utils/actionError";
 import { logAudit } from "@/utils/auditLog";
 import { getPersonPermissions, getScopedDb } from "@/utils/auth/family-access";
+import { getUser } from "@/utils/auth/queries";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+
+const author = async (familyId: string | null | undefined) => ({ userId: (await getUser())?.id, familyId });
 
 export async function deleteMemberProfile(memberId: string) {
   const { canEdit } = await getPersonPermissions(memberId);
@@ -39,7 +42,7 @@ export async function deleteMemberProfile(memberId: string) {
   // 3. Fetch person name before deleting for the audit log
   const { data: person } = await db
     .from("persons")
-    .select("full_name")
+    .select("full_name, family_id")
     .eq("id", memberId)
     .single();
 
@@ -56,7 +59,7 @@ export async function deleteMemberProfile(memberId: string) {
   }
 
   // 5. Log the deletion
-  await logAudit({
+  await logAudit(await author(person?.family_id), {
     personId: memberId,
     personName: person?.full_name ?? undefined,
     action: "delete",
@@ -104,7 +107,7 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
 
     const { data: person } = await db
       .from("persons")
-      .select("full_name")
+      .select("full_name, family_id")
       .eq("id", memberId)
       .single();
 
@@ -119,7 +122,7 @@ export async function bulkDeleteMembers(memberIds: string[]): Promise<{
       continue;
     }
 
-    await logAudit({
+    await logAudit(await author(person?.family_id), {
       personId: memberId,
       personName: person?.full_name ?? undefined,
       action: "delete",

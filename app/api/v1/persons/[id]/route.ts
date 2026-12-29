@@ -1,3 +1,5 @@
+import { changesOf } from "@/lib/history/changes";
+import { logAudit } from "@/utils/auditLog";
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
@@ -117,7 +119,7 @@ export async function PATCH(
     // Tenant isolation: the person must belong to a family the caller can edit.
     const { data: existing } = await db
       .from("persons")
-      .select("family_id")
+      .select("*")
       .eq("id", id)
       .single();
     if (!existing || !hasFamilyAccess(auth, (existing as { family_id?: string | null }).family_id)) {
@@ -163,6 +165,9 @@ export async function PATCH(
       return errorResponse(request, "Person not found", "NOT_FOUND", 404);
     }
 
+    const changes = changesOf(existing, updated);
+    if (changes.length) await logAudit({ userId: auth.userId, familyId: updated.family_id }, { personId: id, personName: updated.full_name, action: "update", changes });
+
     // Fire member.updated webhook (best-effort)
     if (familyId && updated) {
       try {
@@ -207,7 +212,7 @@ export async function DELETE(
     // Tenant isolation: the person must belong to a family the caller can edit.
     const { data: existing } = await db
       .from("persons")
-      .select("family_id")
+      .select("family_id, full_name")
       .eq("id", id)
       .single();
     if (!existing || !hasFamilyAccess(auth, (existing as { family_id?: string | null }).family_id)) {
@@ -266,6 +271,8 @@ export async function DELETE(
     if (error) {
       return errorResponse(request, "Failed to delete person", "DB_ERROR", 500);
     }
+
+    await logAudit({ userId: auth.userId, familyId: existing.family_id }, { personId: id, personName: existing.full_name, action: "delete" });
 
     // Fire member.deleted webhook (best-effort)
     if (familyId) {

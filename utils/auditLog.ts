@@ -1,33 +1,69 @@
-"use server";
+import "server-only";
 
 import { getDb } from "@/lib/db";
-import { getUser } from "@/utils/auth/queries";
+import type { Change } from "@/lib/history/changes";
 
-export async function logAudit(params: {
-  personId?: string;
-  personName?: string;
+interface Entry {
+  personId: string;
+  personName: string | null | undefined;
   action: "create" | "update" | "delete";
-  fieldChanged?: string;
-  oldValue?: string;
-  newValue?: string;
-}) {
+  changes?: Change[];
+}
+
+/**
+ * Adds to the history of a family. Called where the change is made, so that it
+ * holds what every screen, the assistant and the API did, and nothing else.
+ * Never throws: the change itself has been saved.
+ */
+export async function logAudit(by: { userId: string | undefined; familyId: string | null | undefined }, ...entries: Entry[]): Promise<void> {
+  const { userId, familyId } = by;
+  if (!userId || !familyId || !entries.length) return;
   try {
-    const user = await getUser();
+    const db = getDb(familyId);
+    const { data: account } = await getDb().from("auth_users").select("email").eq("id", userId).maybeSingle();
+    const { error } = await db
+      .from("audit_log")
+      .insert(
+        entries.flatMap(({ personId, personName, action, changes }) =>
+          (changes ?? [null]).map((change) => ({
+            // The row of a deleted member is gone; the name stays.
+            person_id: action === "delete" ? null : personId,
+            person_name: personName ?? null,
+            action,
+            field_changed: change?.field ?? null,
+            old_value: change?.before ?? null,
+            new_value: change?.after ?? null,
+            changed_by: userId,
+            changed_by_email: (account as { email?: string } | null)?.email ?? null,
+          })),
+        ),
+      )
+      .execute();
+    if (error) console.error("[history]", error);
+  } catch (error) {
+    console.error("[history]", error);
+  }
+}
 
-    if (!user) return;
-
-    const db = getDb();
-    await db.from("audit_log").insert({
-      person_id: params.personId ?? null,
-      person_name: params.personName ?? null,
-      action: params.action,
-      field_changed: params.fieldChanged ?? null,
-      old_value: params.oldValue ?? null,
-      new_value: params.newValue ?? null,
-      changed_by: user.id,
-      changed_by_email: user.email ?? null,
-    }).execute();
-  } catch {
-    // Silently fail — don't break the main flow
+/** A link between two relatives, told from the first one: "child: Nguyễn Văn An". */
+export async function logLink(
+  by: { userId: string | undefined; familyId: string | null | undefined },
+  link: { person_a: string; person_b: string; type: string },
+  what: "added" | "removed",
+): Promise<void> {
+  if (!by.familyId) return;
+  try {
+    const { data } = await getDb(by.familyId).from("persons").select("id, full_name").in("id", [link.person_a, link.person_b]).execute();
+    const name = (id: string) => ((data ?? []) as Array<{ id: string; full_name: string }>).find((person) => person.id === id)?.full_name ?? null;
+    const field = link.type === "marriage" ? "spouse" : link.type.endsWith("_child") ? "child" : "relative";
+    const other = name(link.person_b);
+    await logAudit(by, {
+      personId: link.person_a,
+      personName: name(link.person_a),
+      action: "update",
+      changes: [{ field, before: what === "removed" ? other : null, after: what === "added" ? other : null }],
+    });
+  } catch (error) {
+    console.error("[history]", error);
   }
 }

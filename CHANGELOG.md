@@ -43,6 +43,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- **Lịch sử chỉnh sửa** ghi đủ mọi thay đổi: từng mục đã sửa với giá trị cũ và mới, nối và gỡ người thân, thay đổi qua trợ lý; xóa thành viên trước đây không để lại dấu vết. Việc ghi do máy chủ làm nên không sửa giả được.
 - Biểu mẫu mộ phần hiện đúng tên các trạng thái mộ thay vì mã.
 - Mục **Cây gia phả** mở thẳng cây của gia phả đang chọn; cây bắt đầu từ cụ có nhiều con cháu nhất.
 - Tên các kiểu xem cây hiện cả trên điện thoại.

@@ -54,6 +54,10 @@ function Assistant({ onClose }: { onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  /** Counts the talks shown, so that an answer to one that was left does not land in another. */
+  const shown = useRef(0);
+  /** Changes to one message are written one after the other: each rewrites the whole list. */
+  const writing = useRef<Promise<unknown>>(Promise.resolve());
 
   const loadTalks = useCallback(async () => {
     const { data } = await apiClient.get<{ conversations: Conversation[]; quota: { left: number } }>(ADDRESS);
@@ -97,6 +101,8 @@ function Assistant({ onClose }: { onClose: () => void }) {
   const all = messages.flatMap(({ proposals }) => proposals);
 
   const startNew = () => {
+    shown.current++;
+    setAsking(false);
     setTalkId(null);
     setMessages([]);
     setPicks({});
@@ -108,7 +114,9 @@ function Assistant({ onClose }: { onClose: () => void }) {
 
   const openTalk = async (id: string) => {
     startNew();
+    const talk = shown.current;
     const { data } = await apiClient.get<{ messages: Message[] }>(`${ADDRESS}/${id}`);
+    if (talk !== shown.current) return;
     if (!data) return setProblem(t("problem.UNAVAILABLE"));
     setTalkId(id);
     setMessages(data.messages);
@@ -124,11 +132,14 @@ function Assistant({ onClose }: { onClose: () => void }) {
   const ask = async (text: string) => {
     const message = text.trim();
     if (!message || asking) return;
+    const talk = shown.current;
     setAsking(true);
     setProblem(null);
     setInput("");
     setMessages((list) => [...list, { role: "user", content: message, proposals: [] }]);
     const { data, error } = await apiClient.post<Reply>("/api/v1/ai/chat", { message, conversation_id: talkId });
+    // The answer is stored with its own talk and can be opened from the list.
+    if (talk !== shown.current) return void loadTalks();
     setAsking(false);
     if (!data) {
       const known = PROBLEMS.find((code) => code === error?.code);
@@ -149,7 +160,7 @@ function Assistant({ onClose }: { onClose: () => void }) {
   /** Remembered with the talk, so that opening it again does not offer the same change. */
   const finish = (id: string, done: Done) => {
     setMessages((list) => list.map((message) => ({ ...message, proposals: message.proposals.map((proposal) => (proposal.id === id ? { ...proposal, done } : proposal)) })));
-    if (talkId) void apiClient.patch(`${ADDRESS}/${talkId}`, { proposal_id: id, done });
+    if (talkId) writing.current = writing.current.then(() => apiClient.patch(`${ADDRESS}/${talkId}`, { proposal_id: id, done }));
   };
 
   const save = async (list: Proposal[]) => {

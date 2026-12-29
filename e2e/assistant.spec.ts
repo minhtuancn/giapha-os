@@ -39,7 +39,8 @@ test.beforeAll(async () => {
       const { messages } = JSON.parse(body) as { messages: Turn[] };
       asked.push(messages);
       response.setHeader("Content-Type", "application/json");
-      response.end(JSON.stringify({ choices: [{ message: reply(messages) }], usage: { total_tokens: 10 } }));
+      const slow = messages.at(-1)?.content?.startsWith("Chậm");
+      setTimeout(() => response.end(JSON.stringify({ choices: [{ message: reply(messages) }], usage: { total_tokens: 10 } })), slow ? 1500 : 0);
     });
   });
   await new Promise<void>((done) => server.listen(PORT, "127.0.0.1", done));
@@ -82,6 +83,7 @@ test("the assistant fills in a family and saves only what the user agrees to", a
   await panel.getByRole("button", { name: "Các cuộc trò chuyện" }).click();
   await panel.getByRole("button", { name: `Thêm ông Cả và cô Út ${stamp}`, exact: true }).click();
   await expect(father.getByText("Đã lưu")).toBeVisible();
+  await expect(child.getByText("Đã lưu")).toBeVisible();
   await panel.getByRole("textbox").fill("Cảm ơn");
   await panel.getByRole("button", { name: "Gửi" }).click();
   await expect(panel.getByText("Đã đọc 4 tin.")).toBeVisible();
@@ -91,6 +93,23 @@ test("the assistant fills in a family and saves only what the user agrees to", a
   await panel.getByRole("button", { name: `Xóa cuộc trò chuyện Thêm ông Cả và cô Út ${stamp}` }).click();
   await expect(panel.getByText(stamp)).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("an answer does not land in another talk", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.getByRole("banner").getByRole("button", { name: "Trợ lý gia phả" }).click();
+  const panel = page.getByRole("dialog", { name: "Trợ lý gia phả" });
+  await panel.getByRole("textbox").fill(`Chậm ${stamp}`);
+  const answered = page.waitForResponse((response) => response.url().endsWith("/ai/chat"));
+  await panel.getByRole("button", { name: "Gửi" }).click();
+  await panel.getByRole("button", { name: "Cuộc trò chuyện mới" }).click();
+  await answered;
+  await panel.getByRole("button", { name: "Các cuộc trò chuyện" }).click();
+  await expect(panel.getByRole("button", { name: `Chậm ${stamp}`, exact: true })).toBeVisible();
+  await panel.getByRole("button", { name: "Quay lại" }).click();
+  await expect(panel.getByText("Đã đọc")).toHaveCount(0);
+  await panel.getByRole("button", { name: "Các cuộc trò chuyện" }).click();
+  await panel.getByRole("button", { name: `Xóa cuộc trò chuyện Chậm ${stamp}` }).click();
 });
 
 test("a talk belongs to the person who had it", async ({ request }) => {

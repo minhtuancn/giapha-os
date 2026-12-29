@@ -11,6 +11,7 @@ test("the history keeps every change, also of a deleted member", async ({ page, 
   const id = await add({ full_name: NAME, gender: "male", birth_year: 1950 });
   const child = await add({ full_name: CHILD, gender: "male" });
   expect((await page.request.patch(`/api/v1/persons/${id}`, { headers, data: { full_name: NAME, birth_year: 1951 } })).ok()).toBe(true);
+  expect((await page.request.patch(`/api/v1/persons/${id}/details`, { headers, data: { phone_number: "0912345678" } })).ok()).toBe(true);
   const link = (await (await page.request.post("/api/v1/relationships", { headers, data: { person_a: id, person_b: child, type: "biological_child" } })).json()) as { relationship: { id: string } };
   expect((await page.request.delete(`/api/v1/relationships/${link.relationship.id}`, { headers })).status()).toBe(204);
   expect((await page.request.delete(`/api/v1/persons/${id}`, { headers })).status()).toBe(204);
@@ -24,6 +25,8 @@ test("the history keeps every change, also of a deleted member", async ({ page, 
   await expect(row("Tạo mới")).toHaveCount(1);
   await expect(row("Ngày sinh")).toContainText("?/?/1950");
   await expect(row("Ngày sinh")).toContainText("?/?/1951");
+  await expect(row("Số điện thoại")).toHaveCount(1);
+  await expect(row("Số điện thoại")).not.toContainText("0912345678");
   await expect(row(CHILD)).toHaveCount(2);
   await expect(row("Xoá")).toHaveCount(1);
   await expect(row("Xoá")).toContainText("test@test.com");

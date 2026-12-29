@@ -1,4 +1,4 @@
-import { changesOf, HISTORY_FIELDS } from "@/lib/history/changes";
+import { changesOf, detailChangesOf, HISTORY_FIELDS } from "@/lib/history/changes";
 import messages from "@/messages/vi.json";
 
 const before = { full_name: "An", birth_year: 1950, birth_month: null, birth_day: null, is_deceased: false, note: null, email: "a@b.c", achievements: [] };
@@ -14,6 +14,18 @@ it("keeps only what differs, though the form sends everything", () => {
 
 it("does not copy private details into the history", () => {
   expect(changesOf(before, { ...before, email: "new@b.c" })).toEqual([{ field: "email", before: null, after: null }]);
+});
+
+it("notices a change late in a long text, and keeps its beginning", () => {
+  const long = "a".repeat(300);
+  const [change] = changesOf({ note: long }, { note: `${long}b` });
+  expect(change.field).toBe("note");
+  expect(change.after).toHaveLength(200);
+});
+
+it("names private details that changed, without their values", () => {
+  expect(detailChangesOf({}, { phone_number: "0900000000", occupation: null })).toEqual([{ field: "phone_number", before: null, after: null }]);
+  expect(detailChangesOf({ phone_number: "1" }, { phone_number: "1" })).toEqual([]);
 });
 
 it("has a name for every field", () => {

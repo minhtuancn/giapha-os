@@ -57,3 +57,11 @@ INSERT INTO persons (id, full_name, gender, generation, birth_year, death_year, 
   ('c0000000-0000-0000-0000-000000000002', 'Trần Văn Khánh', 'male', 2, 1960, NULL, false, 'SECRETC note', '00000000-0000-0000-0000-0000000000c2') ON CONFLICT DO NOTHING;
 INSERT INTO relationships (id, type, person_a, person_b, note, family_id)
   VALUES ('c4000000-0000-0000-0000-000000000001', 'biological_child', 'c0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'SECRETC', '00000000-0000-0000-0000-0000000000c2') ON CONFLICT DO NOTHING;
+
+-- The operator of the deployment, for the pages under /admin. Same password as the others.
+INSERT INTO auth_users (id, email, password_hash)
+SELECT '00000000-0000-0000-0000-0000000000c1', 'super@test.com', password_hash FROM auth_users WHERE email = 'admin@example.com'
+ON CONFLICT DO NOTHING;
+INSERT INTO profiles (id, role, is_active, account_status)
+VALUES ('00000000-0000-0000-0000-0000000000c1', 'super_admin', true, 'active')
+ON CONFLICT (id) DO UPDATE SET role = 'super_admin';

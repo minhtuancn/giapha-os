@@ -130,13 +130,6 @@
     },
     "aiSettings": {
       "description": "Configure platform-wide AI settings.",
-      "noteTitle": "How platform AI keys work",
-      "notes": {
-        "override": "Bot-specific settings override the platform defaults.",
-        "platformKey": "The platform key is used when a bot has no custom key.",
-        "storagePrefix": "Keys are stored securely",
-        "storageSuffix": "and are never shown after saving."
-      },
       "title": "AI settings"
     },
     "analytics": {
@@ -485,16 +478,23 @@
       "title": "Kinship terms"
     },
     "platformAi": {
-      "apiKey": "API key",
-      "baseUrl": "Base URL",
-      "getKeyAt": "Get an API key at",
-      "hideKey": "Hide API key",
+      "apiKey": "Access key (API key)",
+      "badAddress": "The address must start with http:// or https://.",
+      "baseUrl": "Address",
+      "getKey": "Get a key",
+      "keyEmpty": "Paste the key here",
+      "keyKept": "Leave empty to keep it",
+      "keyMissing": "No key yet.",
+      "keyNeeded": "You changed the address, please enter the key again.",
+      "keySet": "A key is saved, ending in {end}.",
       "limit_free": "Free plan",
       "limit_pro": "Pro plan",
       "limits": "Questions each family may ask in a month",
-      "localOff": "No model on your own machine is connected (LOCAL_AI_URL). The assistant uses the outside service below.",
-      "localOn": "The model on your own machine, {model}, is asked first. The outside service below is used only when it does not answer.",
-      "model": "Model",
+      "localHelp": "Asked first. The family's data does not leave your machine.",
+      "localTitle": "Model on your own machine",
+      "model": "Model name",
+      "platformHelp": "Used only when your own machine does not answer. Names of living people are not sent.",
+      "platformTitle": "Outside service",
       "provider": "Provider",
       "providers": {
         "anthropic": "Anthropic",
@@ -502,11 +502,18 @@
         "openai": "OpenAI",
         "openrouter": "OpenRouter"
       },
+      "removeConfirm": "Remove this key? The assistant may stop answering.",
+      "removed": "The saved key was removed.",
+      "removeKey": "Remove the key",
       "saveFailed": "Could not save settings.",
       "saveSettings": "Save settings",
       "saveSuccess": "Settings saved successfully.",
-      "showKey": "Show API key",
-      "title": "Platform AI settings"
+      "test": "Test the connection",
+      "test_not_set": "Not set up yet: fill in and save before testing.",
+      "test_ok": "It works: the model answered in {seconds} seconds.",
+      "test_refused": "The model refused (code {status}). Check the model's name.",
+      "test_unreachable": "This address cannot be reached, or the model took too long.",
+      "test_wrong_key": "The key is wrong or missing."
     },
     "privacy": {
       "columns": {
@@ -1332,6 +1339,37 @@
     "title": "Community family trees",
     "view": "View"
   },
+  "connections": {
+    "address": "MCP server address",
+    "claudeCode": "Command for Claude Code",
+    "config": "Settings for Cursor and similar apps",
+    "copied": "Copied",
+    "copy": "Copy",
+    "create": "Create key",
+    "failed": "That did not work, please try again.",
+    "intro": "Let AI apps such as Claude Code or Cursor read the family tree to answer questions about it. They can only read, never change anything.",
+    "key": "Key",
+    "list": "Current connections",
+    "living": "Also let it read living people",
+    "livingHelp": "Otherwise names and birthdays of living people stay hidden. AI apps usually send data to an outside service.",
+    "madeHelp": "Copy it now. Anyone with this key can read the family tree, so do not share it with strangers.",
+    "madeTitle": "New key, shown only once",
+    "name": "A name to remember it by",
+    "nameExample": "For example: Nam's computer",
+    "neverUsed": "Never used",
+    "new": "New connection",
+    "none": "No connections yet.",
+    "off": "turned off",
+    "readsAll": "Reads living people too",
+    "readsDeceased": "Living people stay hidden",
+    "remove": "Revoke",
+    "removeConfirm": "Revoke “{name}”? The app using it can no longer read the family tree.",
+    "removeNamed": "Revoke {name}",
+    "title": "Connect AI apps",
+    "tooMany": "There are already 10 connections. Revoke one first.",
+    "used": "Last used {when}",
+    "which": "Works with apps that accept an MCP address and a key (Claude Code, Cursor, VS Code). Apps that only accept OAuth sign-in are not supported yet. Each key may be used 1,000 times a day."
+  },
   "coordinateInput": {
     "asking": "Opening the link...",
     "failed": "No coordinates found. Drop a pin on the exact spot and share the link again, or type them like 21.0285, 105.8542.",
@@ -1845,6 +1883,8 @@
     "settingsPage": {
       "branchManagement": "Branch management",
       "branchManagementDescription": "Organize the family tree into branches for easier member management",
+      "connections": "Connect AI apps",
+      "connectionsDescription": "Create and revoke keys that let AI apps read the tree",
       "invitationManagement": "Invitation management",
       "invitationManagementDescription": "Create invitation links so new members join the correct family branch",
       "linkedAccounts": "Linked accounts",

@@ -10,7 +10,7 @@ import { getPublicShare } from "@/lib/family/public-share";
 import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { getIsAdmin } from "@/utils/auth/queries";
 import FamilyLinksSettings from "@/components/FamilyLinksSettings";
-import {GitBranch, Link as LinkIcon, Gear} from "@phosphor-icons/react/ssr"
+import {GitBranch, Link as LinkIcon, Gear, Plugs} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -170,6 +170,21 @@ export default async function SettingsPage() {
           </p>
         </div>
         <span className="ml-auto text-stone-300 group-hover:text-emerald-500 transition-colors">→</span>
+      </Link>
+
+      {/* Outside AI apps */}
+      <Link
+        href="/dashboard/settings/connections"
+        className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group dark:hover:border-teal-800"
+      >
+        <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 group-hover:bg-teal-100 transition-colors dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-300 dark:group-hover:bg-teal-900/40">
+          <Plugs weight="duotone" className="size-5" />
+        </div>
+        <div>
+          <p className="font-semibold text-stone-800 dark:text-stone-100">{t("settingsPage.connections")}</p>
+          <p className="text-sm text-stone-600 dark:text-stone-300 mt-0.5">{t("settingsPage.connectionsDescription")}</p>
+        </div>
+        <span className="ml-auto text-stone-300 group-hover:text-teal-500 transition-colors">→</span>
       </Link>
 
       </>)}

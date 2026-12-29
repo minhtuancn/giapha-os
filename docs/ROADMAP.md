@@ -96,7 +96,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 
 ## Giai đoạn 7 — Trợ lý AI và MCP
 
-Đã xong mục 1 đến 4 (`lib/assistant/`); còn máy chủ MCP.
+Đã xong (`lib/assistant/`, `app/api/mcp/`). Chưa làm: ứng dụng AI đề nghị thay đổi qua MCP, và đăng nhập OAuth cho ứng dụng không nhận khóa.
 
 **Mục tiêu:** nói hoặc dán văn bản, trợ lý điền sẵn, người dùng xem lại rồi mới lưu.
 
@@ -104,7 +104,7 @@ Mỗi giai đoạn có một mục tiêu. Đạt điều kiện hoàn thành r�
 2. **Trợ lý trong ứng dụng**: lưu các cuộc trò chuyện để mở lại và xóa được, gợi ý câu hỏi và việc còn thiếu (chưa có năm sinh, chưa nối cha mẹ, mộ chưa có tọa độ).
 3. **Chọn mô hình theo thứ tự**: máy chủ AI riêng, mô hình miễn phí, rồi khóa riêng của dòng họ (OpenAI, Anthropic, OpenRouter, proxy tương thích OpenAI). Dữ liệu người còn sống không gửi sang mô hình miễn phí bên ngoài, vì nhiều nơi dùng nội dung để huấn luyện.
 4. **Hạn mức theo gói**: đếm lượt theo tháng cho từng dòng họ, quản trị đặt mức cho từng gói; dùng khóa riêng thì không tính.
-5. **Máy chủ MCP** (`/api/mcp`): cùng bộ công cụ cho ứng dụng AI bên ngoài, đăng nhập bằng mã riêng từng người, thu hồi được, mặc định chỉ đọc.
+5. **Máy chủ MCP** (`/api/mcp`): cùng bộ công cụ cho ứng dụng AI bên ngoài, mỗi ứng dụng một khóa do quản trị dòng họ tạo, thu hồi được, chỉ đọc, giữ kín người còn sống trừ khi được cho phép.
 
 Dữ liệu Google Maps không được chép hàng loạt vào danh mục theo điều khoản của Google; tọa độ lấy từ từng link người dùng dán, diện tích đo bằng cách vẽ ranh giới trên ảnh vệ tinh.
 

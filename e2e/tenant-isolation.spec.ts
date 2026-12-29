@@ -151,6 +151,7 @@ const API_WRITES: [string, string, object?][] = [
   ['POST','/admin/family-plan',{family_id:FAMILY_B,plan:'pro',plan_tier:'pro'}],
   ['POST','/webhooks',{family_id:FAMILY_B,url:'https://x.y',events:['person.created']}],
   ['GET','/admin/api-keys'],
+  ['DELETE',`/api-keys/${WEBHOOK}`],
   ['DELETE',`/relationships/${RELATIONSHIP}`],
   ['DELETE',`/relationships?id=${RELATIONSHIP}`],
   ['DELETE',`/branches/${BRANCH}`],

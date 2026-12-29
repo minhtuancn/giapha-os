@@ -130,13 +130,6 @@
     },
     "aiSettings": {
       "description": "Cấu hình API AI dùng chung cho toàn hệ thống.",
-      "noteTitle": "Lưu ý",
-      "notes": {
-        "override": "Cấu hình riêng của bot sẽ được ưu tiên.",
-        "platformKey": "API key nền tảng sẽ được dùng khi bot không có key riêng.",
-        "storagePrefix": "API key được lưu",
-        "storageSuffix": "một cách an toàn."
-      },
       "title": "Cài đặt AI nền tảng"
     },
     "analytics": {
@@ -485,16 +478,23 @@
       "title": "Danh xưng họ hàng"
     },
     "platformAi": {
-      "apiKey": "API key",
-      "baseUrl": "URL cơ sở",
-      "getKeyAt": "Lấy API key tại",
-      "hideKey": "Ẩn API key",
+      "apiKey": "Khóa truy cập (API key)",
+      "badAddress": "Địa chỉ phải bắt đầu bằng http:// hoặc https://.",
+      "baseUrl": "Địa chỉ",
+      "getKey": "Lấy khóa",
+      "keyEmpty": "Dán khóa vào đây",
+      "keyKept": "Để trống nếu không đổi",
+      "keyMissing": "Chưa có khóa.",
+      "keyNeeded": "Bạn đã đổi địa chỉ, hãy nhập lại khóa.",
+      "keySet": "Đã có khóa, kết thúc bằng {end}.",
       "limit_free": "Gói miễn phí",
       "limit_pro": "Gói Pro",
       "limits": "Số câu hỏi mỗi dòng họ được hỏi trong một tháng",
-      "localOff": "Chưa nối mô hình trên máy riêng (biến LOCAL_AI_URL). Trợ lý dùng dịch vụ bên ngoài dưới đây.",
-      "localOn": "Mô hình trên máy riêng {model} được hỏi trước. Dịch vụ bên ngoài dưới đây chỉ dùng khi máy riêng không trả lời.",
-      "model": "Mô hình",
+      "localHelp": "Được hỏi trước. Dữ liệu gia phả không ra khỏi máy của bạn.",
+      "localTitle": "Mô hình trên máy riêng",
+      "model": "Tên mô hình",
+      "platformHelp": "Chỉ dùng khi máy riêng không trả lời. Tên người còn sống không được gửi đi.",
+      "platformTitle": "Dịch vụ bên ngoài",
       "provider": "Nhà cung cấp",
       "providers": {
         "anthropic": "Anthropic",
@@ -502,11 +502,18 @@
         "openai": "OpenAI",
         "openrouter": "OpenRouter"
       },
+      "removeConfirm": "Xóa khóa này? Trợ lý có thể ngừng trả lời.",
+      "removed": "Đã xóa khóa đã lưu.",
+      "removeKey": "Xóa khóa",
       "saveFailed": "Không thể lưu cài đặt AI nền tảng.",
       "saveSettings": "Lưu cài đặt",
       "saveSuccess": "Đã lưu cài đặt AI nền tảng.",
-      "showKey": "Hiện API key",
-      "title": "AI nền tảng"
+      "test": "Thử kết nối",
+      "test_not_set": "Chưa cài đặt xong: hãy điền và lưu trước khi thử.",
+      "test_ok": "Kết nối tốt, mô hình trả lời sau {seconds} giây.",
+      "test_refused": "Mô hình từ chối trả lời (mã {status}). Hãy kiểm tra tên mô hình.",
+      "test_unreachable": "Không kết nối được tới địa chỉ này, hoặc mô hình trả lời quá lâu.",
+      "test_wrong_key": "Khóa chưa đúng hoặc còn thiếu."
     },
     "privacy": {
       "columns": {
@@ -1332,6 +1339,37 @@
     "title": "Gia phả cộng đồng",
     "view": "Xem"
   },
+  "connections": {
+    "address": "Địa chỉ máy chủ MCP",
+    "claudeCode": "Lệnh cho Claude Code",
+    "config": "Cấu hình cho Cursor và ứng dụng tương tự",
+    "copied": "Đã chép",
+    "copy": "Chép",
+    "create": "Tạo khóa",
+    "failed": "Chưa thực hiện được, hãy thử lại.",
+    "intro": "Cho ứng dụng AI như Claude Code hay Cursor đọc gia phả để trả lời câu hỏi về dòng họ. Ứng dụng chỉ được đọc, không sửa được gì.",
+    "key": "Khóa",
+    "list": "Các kết nối đang có",
+    "living": "Cho đọc cả người còn sống",
+    "livingHelp": "Khi không chọn, tên và ngày sinh của người còn sống được giữ kín. Ứng dụng AI thường gửi dữ liệu ra dịch vụ bên ngoài.",
+    "madeHelp": "Hãy chép ngay. Ai có khóa này đều đọc được gia phả, đừng gửi cho người lạ.",
+    "madeTitle": "Khóa mới, chỉ hiện một lần",
+    "name": "Tên để bạn nhớ",
+    "nameExample": "Ví dụ: máy tính của anh Nam",
+    "neverUsed": "Chưa dùng lần nào",
+    "new": "Tạo kết nối mới",
+    "none": "Chưa có kết nối nào.",
+    "off": "đang tắt",
+    "readsAll": "Đọc cả người còn sống",
+    "readsDeceased": "Giữ kín người còn sống",
+    "remove": "Thu hồi",
+    "removeConfirm": "Thu hồi kết nối “{name}”? Ứng dụng đang dùng sẽ không đọc được gia phả nữa.",
+    "removeNamed": "Thu hồi {name}",
+    "title": "Kết nối ứng dụng AI",
+    "tooMany": "Đã đủ 10 kết nối. Hãy thu hồi bớt trước khi tạo thêm.",
+    "used": "Dùng lần cuối {when}",
+    "which": "Dùng được với ứng dụng cho phép nhập địa chỉ MCP kèm khóa (Claude Code, Cursor, VS Code). Ứng dụng chỉ nhận đăng nhập OAuth thì chưa dùng được. Mỗi khóa dùng tối đa 1.000 lần một ngày."
+  },
   "coordinateInput": {
     "asking": "Đang mở link...",
     "failed": "Không đọc được tọa độ. Hãy ghim đúng vị trí trên bản đồ rồi chia sẻ lại link, hoặc nhập như 21.0285, 105.8542.",
@@ -1845,6 +1883,8 @@
     "settingsPage": {
       "branchManagement": "Quản lý chi / nhánh",
       "branchManagementDescription": "Phân chia dòng họ theo các chi, nhánh để dễ quản lý thành viên",
+      "connections": "Kết nối ứng dụng AI",
+      "connectionsDescription": "Tạo và thu hồi khóa để ứng dụng AI đọc gia phả",
       "invitationManagement": "Quản lý lời mời",
       "invitationManagementDescription": "Tạo link mời để thành viên mới tham gia đúng nhánh dòng họ",
       "linkedAccounts": "Tài khoản liên kết",

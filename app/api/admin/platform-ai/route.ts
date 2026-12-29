@@ -1,39 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getIsAdmin } from "@/utils/auth/queries";
+import { z } from "zod";
+import { type ModelPlace, saveModel, viewModel } from "@/lib/assistant/platform";
 import { LIMIT_KEYS } from "@/lib/assistant/quota";
 import { getDb } from "@/lib/db";
+import { getIsSuperAdmin } from "@/utils/auth/queries";
 
-const PROVIDER_KEYS = ["platform_ai_api_key", "platform_ai_model", "platform_ai_base_url"];
+const model = z.object({ baseUrl: z.string().trim().max(500), model: z.string().trim().max(200), apiKey: z.string().trim().min(1).max(500).nullish() });
+const limit = z.string().regex(/^\d{0,7}$/);
+const input = z.object({
+  local: model.optional(),
+  platform: model.optional(),
+  limits: z.object({ free: limit, pro: limit }).optional(),
+});
 
-export async function POST(req: NextRequest) {
-  const isAdmin = await getIsAdmin();
-  if (!isAdmin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+/** Saves the models everybody uses. Only the super admin: the server itself calls these addresses. */
+export async function POST(request: NextRequest) {
+  if (!(await getIsSuperAdmin())) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const parsed = input.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
 
-  const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
-  const limits: string[] = Object.values(LIMIT_KEYS);
-  const upserts = [...PROVIDER_KEYS, ...limits]
-    .filter((key) => typeof body[key] === "string")
-    .map((key) => ({ setting_key: key, setting_value: (body[key] as string).trim() }));
-  if (upserts.some(({ setting_key, setting_value }) => limits.includes(setting_key) && !/^\d{0,7}$/.test(setting_value))) {
-    return NextResponse.json({ error: "Limits must be whole numbers" }, { status: 400 });
+  const { limits, ...models } = parsed.data;
+  for (const place of Object.keys(models) as ModelPlace[]) {
+    const wanted = models[place];
+    if (!wanted) continue;
+    const problem = await saveModel(place, wanted);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
   }
-
-  if (upserts.length === 0) {
-    return NextResponse.json({ error: "No settings provided" }, { status: 400 });
-  }
-
-  // Upsert each setting individually since the adapter upsert takes a single record
-  const db = getDb();
-  for (const upsert of upserts) {
-    const { error } = await db
-      .from("family_settings")
-      .upsert(upsert, { onConflict: "setting_key" })
-      .execute();
-
-    if (error) {
-      return NextResponse.json({ error }, { status: 500 });
+  if (limits) {
+    for (const tier of ["free", "pro"] as const) {
+      const { error } = await getDb().from("family_settings").upsert({ setting_key: LIMIT_KEYS[tier], setting_value: limits[tier] }, { onConflict: "setting_key" }).execute();
+      if (error) return NextResponse.json({ error: "failed" }, { status: 500 });
     }
   }
-
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ local: await viewModel("local"), platform: await viewModel("platform") });
 }

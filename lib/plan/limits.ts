@@ -15,3 +15,6 @@ export const PRO_FEATURES = [
 
 export type ProFeature = (typeof PRO_FEATURES)[number];
 export type PlanTier = "free" | "pro";
+
+/** Questions to the assistant each month, unless the administrator sets others. */
+export const AI_MONTHLY_QUESTIONS: Record<PlanTier, number> = { free: 100, pro: 2000 };

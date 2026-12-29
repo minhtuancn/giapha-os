@@ -33,6 +33,8 @@ export const TABLE_TO_MODEL: Record<string, string> = {
   ai_usage_events: "aiUsageEvent",
   announcements: "announcement",
   api_keys: "apiKey",
+  assistant_conversations: "assistantConversation",
+  assistant_messages: "assistantMessage",
   audit_log: "auditLog",
   auth_sessions: "authSession",
   auth_users: "authUser",

@@ -19,7 +19,6 @@ function json(data: unknown, status = 200) {
 }
 
 export async function OPTIONS() {
-  const _unusedFamilyId = undefined; // TODO: add request param
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(new Request("http://localhost"), "GET, PUT, OPTIONS") });
 }
 
@@ -54,7 +53,6 @@ export async function GET(req: NextRequest) {
 
 /** PUT /api/v1/ai/config → upsert encrypted config */
 export async function PUT(req: NextRequest) {
-  const familyId = req.headers ? req.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(req);
   if (!auth.valid) return json({ error: "Unauthorized" }, 401);
   if (!isFamilyAdmin(auth)) {
@@ -75,7 +73,8 @@ export async function PUT(req: NextRequest) {
   }
 
   const db = getDb(tenantScope(auth));
-  const _authFamilyId = auth.familyId ?? "";
+  const { familyId } = auth;
+  if (!familyId) return json({ error: "No family context" }, 400);
 
   const existing = await db
     .from("ai_configs")

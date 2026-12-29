@@ -190,7 +190,6 @@ function pickAllowed(body: Record<string, unknown>): Record<string, unknown> {
 }
 
 export async function POST(request: NextRequest) {
-  const familyId = request.headers ? request.headers.get("x-family-id") || undefined : undefined;
   const auth = await verifyAuth(request);
   if (!auth.valid) {
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
@@ -201,6 +200,10 @@ export async function POST(request: NextRequest) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
   }
 
+  const { familyId } = auth;
+  if (!familyId) {
+    return errorResponse(request, "Missing family context — include x-family-id", "FORBIDDEN", 403);
+  }
   const memberLimit = await checkMemberLimit(familyId);
   if (!memberLimit.allowed) {
     return errorResponse(request, `Member limit reached (${memberLimit.current}/${memberLimit.max}). Upgrade to Pro.`, "PLAN_LIMIT", 403);

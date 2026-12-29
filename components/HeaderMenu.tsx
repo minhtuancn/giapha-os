@@ -14,7 +14,6 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
   const { user } = useUser();
   const { theme, toggle } = useTheme();
   const t = useTranslations();
-  const dashboardT = useTranslations("dashboardWorkflow");
   const userEmail = user?.email;
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -143,7 +142,7 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
                 className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-stone-700"
               >
                 <Robot weight="duotone" className="size-4" />
-                {dashboardT("aiAssistant")}
+                {t("assistant.title")}
               </button>
               <div className="px-2 py-1">
                 <LanguageSwitcher />

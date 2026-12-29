@@ -259,3 +259,47 @@ test("a martyrs' cemetery is found from the hometown, pinned with a map link and
   await deleteCemetery(page);
   expect(errors).toEqual([]);
 });
+
+test("a 3D scene fills the screen and shows other views, on a computer and on a phone", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const main = page.getByRole("main");
+  const canvas = page.locator("canvas");
+  for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    // An iPhone cannot hide the browser: the scene fills the window by itself.
+    if (size.width < 500) await page.addInitScript(() => delete (Element.prototype as { requestFullscreen?: unknown }).requestFullscreen);
+    await page.goto(`/dashboard/graves/3d?grave=${GRAVE}`);
+    await expect(canvas).toBeVisible();
+
+    await main.getByRole("button", { name: "Xem toàn màn hình" }).click();
+    await expect(main.getByRole("button", { name: "Xem toàn màn hình" })).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(async () => (await canvas.boundingBox())?.width).toBe(size.width);
+    // Nothing of the page lies over the scene.
+    const top = await page.evaluate(() => [[0.5, 0.02], [0.5, 0.98]].map(([x, y]) => Boolean(document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest(".full-view"))));
+    expect(top).toEqual([true, true]);
+
+    await main.getByRole("button", { name: "Kiểu xem" }).click();
+    await main.getByRole("button", { name: "Hoàng hôn" }).click();
+    await main.getByRole("button", { name: "Từ trên cao" }).click();
+    await expect(main.locator("canvas ~ div").or(main.getByText(ANCESTOR)).first()).toBeVisible();
+    await main.getByRole("button", { name: "Kiểu xem" }).click();
+    await expect(main.getByRole("button", { name: "Từ trên cao" })).toHaveAttribute("aria-pressed", "true");
+    // The visit goes to a grave by itself.
+    await main.getByRole("button", { name: "Tự đi thăm" }).click();
+    await expect(main.getByRole("heading", { name: ANCESTOR })).toBeVisible();
+
+    await main.getByRole("button", { name: "Xem toàn màn hình" }).click();
+    await expect.poll(async () => (await canvas.boundingBox())!.width).toBeLessThan(size.width);
+  }
+
+  await page.goto("/f/gia-pha-nguyen/tree?view=3d");
+  await expect(canvas).toBeVisible();
+  await main.getByRole("button", { name: "Xem toàn màn hình" }).click();
+  await main.getByRole("button", { name: "Kiểu xem" }).click();
+  await main.getByRole("button", { name: "Hiện lá" }).click();
+  await main.getByRole("button", { name: "Từ gốc nhìn lên" }).click();
+  await page.keyboard.press("Escape");
+  await expect(main.getByRole("button", { name: "Xem toàn màn hình" })).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});

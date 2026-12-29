@@ -1,22 +1,32 @@
 "use client";
 
-import { ArrowLeft, ArrowsClockwise, ArrowsOut, Pause, Play } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, ArrowLeft, ArrowsClockwise, Pause, Play } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDashboard } from "@/components/DashboardContext";
 import ConfirmModal from "@/components/ConfirmModal";
+import type { Light } from "@/components/three/light";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
+import SceneTools from "@/components/three/SceneTools";
 import { useTheme } from "@/components/ThemeProvider";
+import { useFullView } from "@/hooks/useFullView";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { generationsAbove, layoutTree3D } from "@/lib/tree3d/layout";
 import type { Person, Relationship } from "@/types";
+import type { TreeView } from "./FamilyTreeScene";
 
 const FamilyTreeScene = dynamic(() => import("./FamilyTreeScene"), { ssr: false, loading: SceneLoading });
 
 /** How long the whole life of the tree plays, and how often it is redrawn. */
 const PLAY_MS = 14_000;
 const STEP_MS = 90;
+
+const SKY: Record<Light, string> = {
+  day: "from-sky-200 via-sky-50 to-lime-50",
+  dusk: "from-indigo-300 via-orange-200 to-amber-100",
+  night: "from-slate-950 via-slate-900 to-emerald-950",
+};
 
 interface FamilyTree3DProps {
   personsMap: Map<string, Person>;
@@ -30,7 +40,16 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
   const { memberModalId, cardId, openPerson, setRootId } = useDashboard();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [spinning, setSpinning] = useState(true);
-  const [resetKey, setResetKey] = useState(0);
+  // A new object at every choice: the same view again goes back to it.
+  const [view, setView] = useState<{ id: TreeView }>({ id: "whole" });
+  const [leaves, setLeaves] = useState(true);
+  const [chosenLight, setLight] = useState<Light | null>(null);
+  const light = chosenLight ?? (theme === "dark" ? "night" : "day");
+  const { full, toggle: toggleFull, fullClass } = useFullView();
+  const look = (id: TreeView) => {
+    setFocusId(null);
+    setView({ id });
+  };
   /** Stays marked in the tree after their details are closed. */
   const [focusId, setFocusId] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -112,7 +131,7 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-3xl border border-stone-200 bg-gradient-to-b from-sky-200 via-sky-50 to-lime-50 dark:border-stone-700 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950">
+    <div className={`relative h-full w-full overflow-hidden rounded-3xl border border-stone-200 bg-gradient-to-b dark:border-stone-700 ${SKY[light]} ${fullClass}`}>
       <SceneFrame>
         <FamilyTreeScene
           layout={layout}
@@ -121,10 +140,11 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
           branchId={asked ?? hovered}
           onBranchHover={setHovered}
           onBranchPick={pickBranch}
-          resetKey={resetKey}
+          view={view}
+          leaves={leaves}
           spinning={spinning && !focusId}
           year={year}
-          night={theme === "dark"}
+          light={light}
           reducedMotion={reducedMotion}
           generationLabel={generationLabel}
         />
@@ -148,7 +168,16 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
         confirmText={t("switchConfirm")}
         cancelText={t("switchCancel")}
       />
-      <div className="absolute right-3 top-3 flex flex-col gap-2">
+      <SceneTools
+        views={(["whole", "above", "below", "founder"] as const).map((id) => ({ id, label: t(`view_${id}`) }))}
+        view={focusId ? null : view.id}
+        onView={look}
+        light={light}
+        onLight={setLight}
+        full={full}
+        onFull={toggleFull}
+        option={{ label: t("leaves"), on: leaves, toggle: () => setLeaves(!leaves) }}
+      >
         {!reducedMotion && (
           <button
             type="button"
@@ -156,18 +185,15 @@ export default function FamilyTree3D({ personsMap, relationships, roots }: Famil
             aria-pressed={spinning}
             aria-label={t("spin")}
             title={t("spin")}
-            className="btn size-11 px-0"
+            className="btn size-11 px-0 shadow-lg"
           >
             {spinning ? <Pause weight="duotone" className="size-5" aria-hidden="true" /> : <ArrowsClockwise weight="duotone" className="size-5" aria-hidden="true" />}
           </button>
         )}
-        <button type="button" onClick={() => {
-            setFocusId(null);
-            setResetKey((key) => key + 1);
-          }} aria-label={t("reset")} title={t("reset")} className="btn size-11 px-0">
-          <ArrowsOut weight="duotone" className="size-5" aria-hidden="true" />
+        <button type="button" onClick={() => look("whole")} aria-label={t("reset")} title={t("reset")} className="btn size-11 px-0 shadow-lg">
+          <ArrowCounterClockwise weight="bold" className="size-5" aria-hidden="true" />
         </button>
-      </div>
+      </SceneTools>
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
         <p className="rounded-full bg-stone-900/70 px-4 py-2 text-center text-xs text-white">
           {hint}

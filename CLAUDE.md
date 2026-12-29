@@ -287,6 +287,7 @@ SaaS subscription model with Free/Pro tiers:
 ### AI Bot Integration
 - **Telegram:** Full CRUD (create, read, update, delete members/events) from v1.9
 - **Zalo OA:** Webhook-based, HMAC-SHA256 verified
+- **Assistant** (`lib/assistant/`, `components/assistant/`): `tools.ts` holds what the model may read and propose; nothing is saved by the model, the user confirms cards that call the normal API. Model order: family key, `LOCAL_AI_*`, platform service (names of living people hidden). Try a model with `scripts/try-assistant.ts`
 - **AI Chat:** Supports OpenAI, Anthropic, OpenRouter, LiteLLM — BYOK (Bring Your Own Key)
 - **Multi-channel notifications:** Email (Resend), Telegram bot, Firebase push
 - **Cron reminders:** Daily at 7 AM UTC via cron container (`/api/cron/reminders`)

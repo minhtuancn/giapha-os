@@ -288,3 +288,28 @@ button, a, select { cursor: pointer; }
   .tree-canvas { height: var(--print-height) !important; background: white !important; }
   .tree-canvas > #export-container { transform: scale(var(--print-scale)) !important; }
 }
+
+/* A scene that fills the window, under the person card and the dialogs. What
+   contains it must not hold it back with a layer of its own. */
+.full-view {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 45 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+:has(.full-view) {
+  position: static !important;
+  z-index: auto !important;
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  contain: none !important;
+  will-change: auto !important;
+  isolation: auto !important;
+}

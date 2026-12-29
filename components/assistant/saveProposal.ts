@@ -1,0 +1,86 @@
+import type { Done, Fields, LinkRole, Option, Proposal, Who } from "@/lib/assistant/proposals";
+import { apiClient } from "@/utils/api/client";
+
+export type Saved = NonNullable<Done["person"]>;
+/** Whom the user picked where a name was not enough, by proposal and place in it. */
+export type Picks = Record<string, string>;
+
+export const linkKey = (proposal: Proposal, place: number | "who" | "other") => `${proposal.id}:${place}`;
+
+/** Who is meant: the choice of the user, the person just added, or the only one of that name. */
+export function resolve(who: Who, picked: string | undefined, proposals: Proposal[]): Saved | null {
+  const draft = who.draft && proposals.find(({ id }) => id === who.draft)?.done?.person;
+  if (picked) return who.options.find(({ id }) => id === picked) ?? null;
+  if (draft) return draft;
+  return !who.draft && who.options.length === 1 ? who.options[0] : null;
+}
+
+/** Who has to be chosen or saved before this proposal can be. */
+export function waitingFor(proposal: Proposal, picks: Picks, proposals: Proposal[]): string | null {
+  const people: Array<[Who, number | "who" | "other"]> =
+    proposal.kind === "add"
+      ? proposal.links.map((link, place) => [link, place])
+      : proposal.kind === "link"
+        ? [[proposal.who, "who"], [proposal.other, "other"]]
+        : [[proposal.who, "who"]];
+  for (const [who, place] of people) {
+    // A relative nobody knows is left out of a new person; the rest is still worth saving.
+    if (proposal.kind === "add" && !who.options.length && !stillComing(who, proposals)) continue;
+    if (!resolve(who, picks[linkKey(proposal, place)], proposals)) return who.name;
+  }
+  return null;
+}
+
+/** True while the person named was proposed and neither saved nor set aside. */
+export function stillComing(who: Who, proposals: Proposal[]): boolean {
+  const draft = who.draft && proposals.find(({ id }) => id === who.draft);
+  return Boolean(draft && !draft.done);
+}
+
+const STEP: Record<LinkRole, number> = { parent: 1, spouse: 0, child: -1 };
+
+/** Everything about the new person, with their place in the tree from the first relative. */
+export function newPerson(person: Fields, links: Array<{ role: LinkRole; person: Saved }>) {
+  const near = links.find(({ person: other }) => other.generation != null);
+  const generation = near ? near.person.generation! + STEP[near.role] : null;
+  const of = (role: LinkRole) => links.filter((link) => link.role === role).map((link) => link.person.id);
+  return {
+    ...person,
+    generation: generation && generation > 0 ? generation : null,
+    branch_id: links.find(({ person: other }) => other.branch_id)?.person.branch_id ?? null,
+    // Married into the family rather than born in it.
+    is_in_law: links.length > 0 && links.every(({ role }) => role === "spouse"),
+    ...(of("parent").length > 0 && { parent_ids: of("parent") }),
+    ...(of("spouse").length > 0 && { spouse_id: of("spouse")[0] }),
+    ...(of("child").length > 0 && { child_id: of("child")[0] }),
+  };
+}
+
+type Result = { person: Saved } | { error: string };
+
+/** Writes a proposal through the same addresses as the forms, with the rights of the user. */
+export async function saveProposal(proposal: Proposal, picks: Picks, proposals: Proposal[]): Promise<Result> {
+  const chosen = (who: Who, place: number | "who" | "other") => resolve(who, picks[linkKey(proposal, place)], proposals);
+  const failed = (code: string | undefined): Result => ({ error: code ?? "UNKNOWN" });
+
+  if (proposal.kind === "add") {
+    const links = proposal.links.flatMap((link, place) => {
+      const person = chosen(link, place);
+      return person ? [{ role: link.role, person }] : [];
+    });
+    const response = await apiClient.post<{ person: Option }>("/api/v1/persons", newPerson(proposal.person, links));
+    const person = response.data?.person;
+    return person ? { person: { id: person.id, generation: person.generation, branch_id: person.branch_id } } : failed(response.error?.code);
+  }
+  const who = chosen(proposal.who, "who");
+  if (!who) return failed("NOT_FOUND");
+  if (proposal.kind === "change") {
+    const response = await apiClient.patch(`/api/v1/persons/${who.id}`, proposal.fields);
+    return response.error ? failed(response.error.code) : { person: who };
+  }
+  const other = chosen(proposal.other, "other");
+  if (!other) return failed("NOT_FOUND");
+  const [person_a, person_b] = proposal.role === "parent" ? [other.id, who.id] : [who.id, other.id];
+  const response = await apiClient.post("/api/v1/relationships", { person_a, person_b, type: proposal.role === "spouse" ? "marriage" : "biological_child" });
+  return response.error ? failed(response.error.code) : { person: who };
+}

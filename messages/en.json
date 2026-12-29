@@ -489,6 +489,11 @@
       "baseUrl": "Base URL",
       "getKeyAt": "Get an API key at",
       "hideKey": "Hide API key",
+      "limit_free": "Free plan",
+      "limit_pro": "Pro plan",
+      "limits": "Questions each family may ask in a month",
+      "localOff": "No model on your own machine is connected (LOCAL_AI_URL). The assistant uses the outside service below.",
+      "localOn": "The model on your own machine, {model}, is asked first. The outside service below is used only when it does not answer.",
       "model": "Model",
       "provider": "Provider",
       "providers": {
@@ -976,6 +981,75 @@
     "unlinkConfirm": "Unlink your account from this member?",
     "viewProfile": "View profile"
   },
+  "assistant": {
+    "addTitle": "Add {name}",
+    "back": "Back",
+    "changeTitle": "Change the details of {name}",
+    "choose": "Choose the right {name}",
+    "close": "Close the assistant",
+    "dateUnknown": "date unknown",
+    "delete": "Delete the conversation {title}",
+    "dismiss": "Skip",
+    "dismissed": "Skipped",
+    "field": {
+      "birth": "Born",
+      "birth_order": "Order of birth",
+      "death": "Died",
+      "full_name": "New name",
+      "gender": "Gender",
+      "lunarDeath": "Death anniversary (lunar)",
+      "note": "Note",
+      "occupation_detail": "Occupation",
+      "other_names": "Other names",
+      "place_of_birth": "Place of birth"
+    },
+    "female": "Female",
+    "intro": "Tell about your relatives in your own words. The assistant fills in the details for you to check before anything is saved. You can also ask about the family tree.",
+    "left": "{count} questions left this month.",
+    "linkTitle": "Link {name} with {other}",
+    "male": "Male",
+    "new": "New conversation",
+    "newOne": "{name}, just added above",
+    "noTalks": "No conversations yet.",
+    "notFound": "Not in the family tree, so not linked yet.",
+    "notice": "The assistant can be wrong. Check before saving.",
+    "open": "Open the profile",
+    "placeholder": "Tell or ask about the family...",
+    "problem": {
+      "NOT_CONFIGURED": "The assistant is not set up. Ask your family administrator to turn it on in Settings.",
+      "QUOTA": "The family has used all questions of this month. You can upgrade the plan or use your own AI key.",
+      "RATE_LIMITED": "That was a little fast. Wait a minute and try again.",
+      "UNAVAILABLE": "The assistant cannot answer right now. Send it again in a few minutes."
+    },
+    "role": {
+      "child": "Child:",
+      "parent": "Parent:",
+      "spouse": "Spouse:"
+    },
+    "sameName": "{count, plural, one {# person} other {# people}} of this name already in the tree. Check that it is not the same person:",
+    "save": "Save",
+    "saveAll": "Save all {count} suggestions",
+    "saveError": {
+      "CONFLICT": "This is already recorded, or the child already has two parents.",
+      "FORBIDDEN": "You may not change this family tree.",
+      "OTHER": "Could not save. Try again.",
+      "PLAN_LIMIT": "The current plan has no room for more people or generations."
+    },
+    "saved": "Saved",
+    "saving": "Saving...",
+    "send": "Send",
+    "suggestion": {
+      "add": "Add Nguyễn Văn An, a man born in 1950, a child of...",
+      "days": "Which death anniversaries are coming up next month?",
+      "missing": "What is still missing in the family tree?",
+      "related": "What do I call Mr An?"
+    },
+    "talks": "Conversations",
+    "thinking": "Looking in the family tree...",
+    "title": "Family tree assistant",
+    "waiting": "Choose or save {name} first.",
+    "who": "Person:"
+  },
   "auth": {
     "accountDisabled": "This account is disabled. Please contact the administrator.",
     "accountPending": "This account is waiting for an administrator's approval.",
@@ -1373,13 +1447,8 @@
     "addRelationship": "Add relationship",
     "addSpouse": "Add spouse",
     "adminOnly": "Administrators only",
-    "aiAssistant": "AI assistant",
     "allBranches": "All branches",
     "allGenerations": "All generations",
-    "askQuestion": "Enter a question...",
-    "assistantPrompt": "Ask about family history, family relationships, or events...",
-    "assistantTitle": "Gia Phả AI assistant",
-    "assistantUnavailable": "Sorry, I cannot answer right now.",
     "avatar": "Profile photo",
     "avatarCropConfirm": "Confirm",
     "avatarCropTitle": "Crop avatar",
@@ -2349,6 +2418,10 @@
     "tributeCount": "{count} tributes",
     "unnamedCemetery": "Cemetery not recorded",
     "upcoming": "Coming anniversaries",
+    "view_above": "From above",
+    "view_gate": "From the gate",
+    "view_overview": "Overview",
+    "view_tour": "Guided visit",
     "visit3d": "Enter the 3D cemetery",
     "walk": "Walk around",
     "walkHint": "Drag to look around. Use the arrows or W A S D to walk.",
@@ -3427,8 +3500,19 @@
     "viewTree": "View the family tree"
   },
   "scene3d": {
+    "day": "Day",
+    "dusk": "Sunset",
+    "full": "Full screen",
+    "leaveFull": "Leave full screen",
+    "light": "Light",
     "loading": "Building the 3D scene...",
-    "unsupported": "This browser cannot show 3D. Please use the regular view."
+    "night": "Night",
+    "tomb_above": "From above",
+    "tomb_corner": "Corner",
+    "tomb_front": "Front",
+    "tomb_side": "Side",
+    "unsupported": "This browser cannot show 3D. Please use the regular view.",
+    "view": "View"
   },
   "search": {
     "publicMemberPlaceholder": "Search by name…"
@@ -3792,6 +3876,7 @@
     "generation": "Gen. {number}",
     "grow": "Watch the tree grow",
     "hint": "Tap a name to see the person, a branch to open its tree, drag to turn",
+    "leaves": "Show leaves",
     "pause": "Pause",
     "personHint": "Twig of {name}. Click to see this person",
     "reset": "Show the whole tree",
@@ -3802,6 +3887,10 @@
     "switchTitle": "Switch to the tree of {name}?",
     "timeline": "Year in the life of the tree",
     "tooLarge": "{count} people are not shown. Choose a later root to see them.",
+    "view_above": "From above",
+    "view_below": "Up from the roots",
+    "view_founder": "Near the ancestor",
+    "view_whole": "Whole tree",
     "yearCount": "{year} · {count, plural, one {# person} other {# people}}"
   },
   "treeIndex": {

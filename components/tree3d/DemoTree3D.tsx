@@ -59,9 +59,8 @@ export default function DemoTree3D() {
         layout={layout}
         selectedId={null}
         onSelect={nothing}
-        resetKey={0}
         spinning
-        night={theme === "dark"}
+        light={theme === "dark" ? "night" : "day"}
         reducedMotion={reducedMotion}
         generationLabel={generationLabel}
         decorative

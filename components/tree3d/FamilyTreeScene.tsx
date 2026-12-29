@@ -7,9 +7,15 @@ import {
   Color, DoubleSide, type Group, type InstancedMesh, Mesh, Object3D, QuadraticBezierCurve3, RepeatWrapping, Shape, ShapeGeometry, type Texture, TubeGeometry, Vector3,
 } from "three";
 import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canvasText";
+import type { Light } from "@/components/three/light";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import { CAMERA_RISE, frameTree, type Limb, type TreeLayout3D, type TreeNode3D } from "@/lib/tree3d/layout";
 import type { Person } from "@/types";
+
+/** All of it, straight from above, from the foot up, or close to the ancestor. */
+export type TreeView = "whole" | "above" | "below" | "founder";
+
+const WHOLE: { id: TreeView } = { id: "whole" };
 
 interface FamilyTreeSceneProps {
   layout: TreeLayout3D;
@@ -20,12 +26,14 @@ interface FamilyTreeSceneProps {
   onBranchHover?: (id: string | null) => void;
   /** A tap on the wood of a branch, away from the names. */
   onBranchPick?: (id: string) => void;
-  /** Bumped to look at the whole tree again. */
-  resetKey: number;
+  /** Where to look from. A new object goes there again after the viewer moved. */
+  view?: { id: TreeView };
+  /** Without leaves every branch can be seen. */
+  leaves?: boolean;
   spinning: boolean;
   /** The tree as it was in this year; all of it when left out. */
   year?: number;
-  night: boolean;
+  light: Light;
   reducedMotion: boolean;
   generationLabel: (depth: number) => string;
   /** A picture on a page: it turns, but leaves scrolling and taps to the page. */
@@ -33,6 +41,11 @@ interface FamilyTreeSceneProps {
 }
 
 const FOV = 45;
+const SKY: Record<Light, { from: string; ground: string; glow: number; sun: string; strength: number; at: [number, number, number] }> = {
+  day: { from: "#fffbeb", ground: "#8fa86f", glow: 1.7, sun: "#ffe8c2", strength: 2.6, at: [0.6, 1.3, 0.8] },
+  dusk: { from: "#ffe0c7", ground: "#7d6b52", glow: 1.2, sun: "#ff9a54", strength: 2.9, at: [-1.1, 0.5, 0.8] },
+  night: { from: "#c7d2fe", ground: "#3b2f25", glow: 1.1, sun: "#dbeafe", strength: 1.1, at: [0.6, 1.3, 0.8] },
+};
 /** How far the leaves reach above the highest name. */
 const LEAVES = 2;
 /** Height of the grass; the ancestor hangs on the trunk above it. */
@@ -458,9 +471,11 @@ function YearMark({ year, height, x, reached, night }: { year: number; height: n
 const inFront = (weight: number) => 0.7 + Math.sqrt(weight) * 0.1;
 
 function SceneContent({
-  layout, selectedId, onSelect, branchId = null, onBranchHover, onBranchPick, resetKey, spinning, year = layout.lastYear, night, reducedMotion, generationLabel, decorative, shadows,
+  layout, selectedId, onSelect, branchId = null, onBranchHover, onBranchPick, view = WHOLE, leaves = true, spinning, year = layout.lastYear, light, reducedMotion, generationLabel, decorative, shadows,
 }: FamilyTreeSceneProps & { shadows: boolean }) {
   const { nodes, limbs, marks, height, radius } = layout;
+  const night = light === "night";
+  const sky = SKY[light];
   const controls = useRef<CameraControls>(null);
   const turning = useRef<Group>(null);
   const aspect = useThree(({ size }) => size.width / size.height);
@@ -484,11 +499,17 @@ function SceneContent({
 
   // Fit the tree, also on a narrow phone, above the timeline at the bottom of the picture.
   useEffect(() => {
+    const look = (from: [number, number, number], to: [number, number, number]) => void controls.current?.setLookAt(...from, ...to, !reducedMotion);
+    const slope = Math.tan(((FOV / 2) * Math.PI) / 180);
+    // A little to the front of the middle, above the timeline.
+    if (view.id === "above") return look([0, height + (widest + 2) / (slope * Math.min(1, aspect)), widest * 0.2 + 0.01], [0, height / 2, widest * 0.2]);
+    if (view.id === "founder") return look([0, 0, 8 / Math.min(1, aspect * 1.4)], [0, -1, 0]);
     const points = nodes.map(({ position: [x, y, z] }) => ({ reach: Math.hypot(x, z) + LEAVES * 0.6, y: y + LEAVES }));
     points.push({ reach: -scaleX + 1, y: height });
-    const { distance, middle } = frameTree(points, Math.tan(((FOV / 2) * Math.PI) / 180), aspect, decorative ? -0.85 : -0.4);
-    void controls.current?.setLookAt(0, middle + distance * CAMERA_RISE, distance, 0, middle, 0, !reducedMotion);
-  }, [nodes, height, scaleX, aspect, resetKey, reducedMotion, decorative]);
+    const { distance, middle } = frameTree(points, slope, aspect, decorative ? -0.85 : -0.4);
+    if (view.id === "below") return look([distance * 0.2, GROUND + 1.6, distance * 0.62], [0, height * 0.42, 0]);
+    look([0, middle + distance * CAMERA_RISE, distance], [0, middle, 0]);
+  }, [nodes, height, scaleX, widest, aspect, view, reducedMotion, decorative]);
 
   useEffect(() => {
     const node = nodes.find(({ person, spouses }) => person.id === selectedId || spouses.some(({ id }) => id === selectedId));
@@ -505,12 +526,12 @@ function SceneContent({
 
   return (
     <>
-      <hemisphereLight args={[night ? "#c7d2fe" : "#fffbeb", night ? "#3b2f25" : "#8fa86f", night ? 1.1 : 1.7]} />
+      <hemisphereLight args={[sky.from, sky.ground, sky.glow]} />
       <directionalLight
         key={reach}
-        position={[reach * 0.6, reach * 1.3, reach * 0.8]}
-        intensity={night ? 1.1 : 2.6}
-        color={night ? "#dbeafe" : "#ffe8c2"}
+        position={[reach * sky.at[0], reach * sky.at[1], reach * sky.at[2]]}
+        intensity={sky.strength}
+        color={sky.sun}
         castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0006}
@@ -532,7 +553,7 @@ function SceneContent({
           <Lawn radius={Math.max(8, widest * 1.15)} night={night} />
         </Suspense>
         <Wood limbs={limbs} lit={lit} year={year} night={night} bark={bark} onHover={onBranchHover} onPick={onBranchPick} />
-        <Leaves nodes={nodes} year={year} night={night} />
+        {leaves && <Leaves nodes={nodes} year={year} night={night} />}
         {nodes.map(({ person, spouses, position, depth, weight, year: born, spouseYear }) => (
           <Billboard key={person.id} position={position} visible={born <= year}>
             {/* Hangs under its place on the branch, in front of the wood. */}
@@ -559,7 +580,7 @@ function SceneContent({
         <YearMark key={mark.year} year={mark.year} height={mark.height} x={scaleX} reached={mark.year <= year} night={night} />
       ))}
 
-      <CameraControls ref={controls} makeDefault minDistance={3} maxDistance={Math.max(60, widest * 8 + 30)} maxPolarAngle={Math.PI * 0.62} enabled={!decorative} smoothTime={0.4} />
+      <CameraControls ref={controls} makeDefault minDistance={3} maxDistance={Math.max(60, widest * 8 + 30)} maxPolarAngle={Math.PI * (view.id === "below" ? 0.85 : 0.62)} enabled={!decorative} smoothTime={0.4} />
     </>
   );
 }

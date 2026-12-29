@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {CheckCircle, XCircle, CircleNotch, Eye, EyeSlash, FloppyDisk, ArrowSquareOut} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
+import type { PlanTier } from "@/lib/plan/limits";
 import { customFetch } from "@/utils/api/fetch";
 
 type PlatformProvider = "openai" | "anthropic" | "openrouter" | "custom";
@@ -39,12 +40,17 @@ interface PlatformAIFormProps {
   initialApiKey: string;
   initialModel: string;
   initialBaseUrl: string;
+  initialLimits: Record<PlanTier, number>;
+  /** The model on the operator's own machine, asked before the outside service. */
+  localModel: string | null;
 }
 
 export default function PlatformAIForm({
   initialApiKey,
   initialModel,
   initialBaseUrl,
+  initialLimits,
+  localModel,
 }: PlatformAIFormProps) {
   const t = useTranslations("admin");
   function detectProvider(baseUrl: string): PlatformProvider {
@@ -58,6 +64,7 @@ export default function PlatformAIForm({
   const [apiKey, setApiKey] = useState(initialApiKey);
   const [model, setModel] = useState(initialModel);
   const [baseUrl, setBaseUrl] = useState(initialBaseUrl);
+  const [limits, setLimits] = useState({ free: String(initialLimits.free), pro: String(initialLimits.pro) });
   const [showKey, setShowKey] = useState(false);
 
   const [saving, setSaving] = useState(false);
@@ -86,6 +93,8 @@ export default function PlatformAIForm({
           platform_ai_api_key: apiKey,
           platform_ai_model: model || MODEL_EXAMPLES[provider],
           platform_ai_base_url: showBaseUrl ? baseUrl : DEFAULT_BASE_URLS[provider],
+          platform_ai_limit_free: limits.free,
+          platform_ai_limit_pro: limits.pro,
         }),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
@@ -106,6 +115,7 @@ export default function PlatformAIForm({
   return (
     <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-6 space-y-5 shadow-sm">
       <h2 className="font-semibold text-stone-800 text-sm dark:text-stone-100">{t("platformAi.title")}</h2>
+      <p className="text-sm text-stone-600 dark:text-stone-300">{localModel ? t("platformAi.localOn", { model: localModel }) : t("platformAi.localOff")}</p>
 
       {/* Provider */}
       <div>
@@ -184,6 +194,25 @@ export default function PlatformAIForm({
         </div>
       )}
 
+      <fieldset>
+        <legend className="text-sm font-medium text-stone-700 dark:text-stone-200">{t("platformAi.limits")}</legend>
+        <div className="mt-1.5 grid grid-cols-2 gap-3">
+          {(["free", "pro"] as const).map((tier) => (
+            <label key={tier} className="text-sm text-stone-600 dark:text-stone-300">
+              {t(`platformAi.limit_${tier}`)}
+              <input
+                type="number"
+                min={0}
+                max={9999999}
+                value={limits[tier]}
+                onChange={(event) => setLimits((before) => ({ ...before, [tier]: event.target.value }))}
+                className="input-base mt-1 w-full"
+              />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       {/* Feedback */}
       {error && (
         <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700 dark:border-rose-800 dark:bg-rose-900/30 dark:text-rose-300">
@@ -200,7 +229,7 @@ export default function PlatformAIForm({
 
       <button
         onClick={handleSave}
-        disabled={saving || !apiKey}
+        disabled={saving}
         className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         {saving ? <CircleNotch className="size-4 animate-spin" /> : <FloppyDisk weight="duotone" className="size-4" />}

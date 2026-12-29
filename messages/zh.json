@@ -489,6 +489,11 @@
       "baseUrl": "基础 URL",
       "getKeyAt": "获取密钥：",
       "hideKey": "隐藏 API 密钥",
+      "limit_free": "免费套餐",
+      "limit_pro": "专业套餐",
+      "limits": "每个家族每月可提问次数",
+      "localOff": "尚未连接自有机器上的模型（LOCAL_AI_URL）。助手使用下方的外部服务。",
+      "localOn": "优先使用自有机器上的模型 {model}，仅在其无响应时才使用下方的外部服务。",
       "model": "模型",
       "provider": "提供商",
       "providers": {
@@ -976,6 +981,75 @@
     "unlinkConfirm": "确定取消账户与该成员的关联？",
     "viewProfile": "查看资料"
   },
+  "assistant": {
+    "addTitle": "添加{name}",
+    "back": "返回",
+    "changeTitle": "修改{name}的资料",
+    "choose": "请选择正确的{name}",
+    "close": "关闭助手",
+    "dateUnknown": "日期不详",
+    "delete": "删除对话：{title}",
+    "dismiss": "跳过",
+    "dismissed": "已跳过",
+    "field": {
+      "birth": "出生",
+      "birth_order": "排行",
+      "death": "去世",
+      "full_name": "新姓名",
+      "gender": "性别",
+      "lunarDeath": "忌日（农历）",
+      "note": "备注",
+      "occupation_detail": "职业",
+      "other_names": "别名",
+      "place_of_birth": "出生地"
+    },
+    "female": "女",
+    "intro": "用您自己的话讲述亲人的情况，助手会先填好内容，经您确认后才保存。您也可以询问族谱中的问题。",
+    "left": "本月还可提问 {count} 次。",
+    "linkTitle": "关联{name}与{other}",
+    "male": "男",
+    "new": "新对话",
+    "newOne": "上方刚添加的{name}",
+    "noTalks": "还没有对话。",
+    "notFound": "族谱中尚无此人，暂不关联。",
+    "notice": "助手可能出错，保存前请核对。",
+    "open": "打开资料",
+    "placeholder": "讲述或询问家族情况……",
+    "problem": {
+      "NOT_CONFIGURED": "助手尚未设置，请家族管理员在设置中开启。",
+      "QUOTA": "本家族本月的提问次数已用完。您可以升级套餐或使用自己的 AI 密钥。",
+      "RATE_LIMITED": "提问太快了，请等一分钟再试。",
+      "UNAVAILABLE": "助手暂时无法回答，请几分钟后重新发送。"
+    },
+    "role": {
+      "child": "子女：",
+      "parent": "父母：",
+      "spouse": "配偶："
+    },
+    "sameName": "族谱中已有 {count} 位同名的人，请核对以免重复：",
+    "save": "保存",
+    "saveAll": "保存全部 {count} 条建议",
+    "saveError": {
+      "CONFLICT": "该信息已存在，或该子女已有父母双方。",
+      "FORBIDDEN": "您没有修改族谱的权限。",
+      "OTHER": "保存失败，请重试。",
+      "PLAN_LIMIT": "当前套餐的人数或代数已达上限。"
+    },
+    "saved": "已保存",
+    "saving": "正在保存……",
+    "send": "发送",
+    "suggestion": {
+      "add": "添加阮文安，男，1950 年出生，是……的孩子",
+      "days": "下个月有哪些忌日？",
+      "missing": "族谱还缺少哪些信息？",
+      "related": "我该怎么称呼阮文安？"
+    },
+    "talks": "对话记录",
+    "thinking": "正在查阅族谱……",
+    "title": "族谱助手",
+    "waiting": "请先选择或保存{name}。",
+    "who": "人物："
+  },
   "auth": {
     "accountDisabled": "此账户已停用，请联系管理员。",
     "accountPending": "此账户正在等待管理员批准。",
@@ -1373,13 +1447,8 @@
     "addRelationship": "添加关系",
     "addSpouse": "添加配偶",
     "adminOnly": "仅管理员",
-    "aiAssistant": "AI 助手",
     "allBranches": "所有分支",
     "allGenerations": "所有世代",
-    "askQuestion": "输入问题...",
-    "assistantPrompt": "询问家族历史、亲属关系或活动...",
-    "assistantTitle": "Gia Phả AI 助手",
-    "assistantUnavailable": "抱歉，我现在无法回答。",
     "avatar": "头像",
     "avatarCropConfirm": "确认",
     "avatarCropTitle": "裁剪头像",
@@ -2349,6 +2418,10 @@
     "tributeCount": "{count} 次祭扫",
     "unnamedCemetery": "未记录墓园",
     "upcoming": "即将到来的忌日",
+    "view_above": "俯视",
+    "view_gate": "从大门看",
+    "view_overview": "全景",
+    "view_tour": "自动参观",
     "visit3d": "进入 3D 墓园",
     "walk": "步行参观",
     "walkHint": "拖动可环顾四周。用箭头或 W A S D 键行走。",
@@ -3427,8 +3500,19 @@
     "viewTree": "查看家谱树"
   },
   "scene3d": {
+    "day": "白天",
+    "dusk": "黄昏",
+    "full": "全屏观看",
+    "leaveFull": "退出全屏",
+    "light": "光线",
     "loading": "正在构建 3D 场景...",
-    "unsupported": "此浏览器无法显示 3D，请使用普通视图。"
+    "night": "夜晚",
+    "tomb_above": "俯视",
+    "tomb_corner": "斜角",
+    "tomb_front": "正面",
+    "tomb_side": "侧面",
+    "unsupported": "此浏览器无法显示 3D，请使用普通视图。",
+    "view": "观看方式"
   },
   "search": {
     "publicMemberPlaceholder": "按姓名搜索…"
@@ -3792,6 +3876,7 @@
     "generation": "第 {number} 代",
     "grow": "观看树的成长",
     "hint": "点姓名看此人，点树枝打开该支，拖动旋转",
+    "leaves": "显示树叶",
     "pause": "暂停",
     "personHint": "{name} 的枝条。点击查看此人",
     "reset": "查看整棵树",
@@ -3802,6 +3887,10 @@
     "switchTitle": "切换到 {name} 的树？",
     "timeline": "树的时间轴年份",
     "tooLarge": "还有 {count} 人未显示。请选择后代作为根节点继续查看。",
+    "view_above": "俯视",
+    "view_below": "从树根仰望",
+    "view_founder": "靠近始祖",
+    "view_whole": "整棵树",
     "yearCount": "{year} · {count} 人"
   },
   "treeIndex": {

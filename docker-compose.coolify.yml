@@ -3,7 +3,7 @@
 # Coolify generates every SERVICE_PASSWORD_* value; no secret belongs in this file.
 services:
   app:
-    image: ghcr.io/minhtuancn/giapha-os:sha-5646da0480b14427a8c5bc10a1084ab97da59d30
+    image: ghcr.io/minhtuancn/giapha-os:sha-08857e25d9c8dcf9d46826cba67569a3f103a4d3
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,6 +38,9 @@ services:
       - FIREBASE_SERVICE_ACCOUNT=${FIREBASE_SERVICE_ACCOUNT:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - TRUSTED_PRIVATE_HOSTS=${TRUSTED_PRIVATE_HOSTS:-}
+      - LOCAL_AI_URL=${LOCAL_AI_URL:-}
+      - LOCAL_AI_KEY=${LOCAL_AI_KEY:-}
+      - LOCAL_AI_MODEL=${LOCAL_AI_MODEL:-}
       - VNPAY_TMN_CODE=${VNPAY_TMN_CODE:-}
       - VNPAY_HASH_SECRET=${VNPAY_HASH_SECRET:-}
       - VNPAY_API_URL=${VNPAY_API_URL:-}

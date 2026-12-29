@@ -1,3 +1,4 @@
+import { planLimits } from "@/lib/assistant/quota";
 import { getDb } from "@/lib/db";
 import { getIsAdmin } from "@/utils/auth/queries";
 import {Cpu} from "@phosphor-icons/react/ssr"
@@ -11,6 +12,7 @@ export default async function AdminAISettingsPage() {
   if (!(await getIsAdmin())) redirect("/dashboard");
 
   const db = getDb();
+  const limits = await planLimits();
 
   const { data: settings } = await db
     .from("family_settings")
@@ -41,6 +43,8 @@ export default async function AdminAISettingsPage() {
         initialApiKey={map["platform_ai_api_key"] ?? ""}
         initialModel={map["platform_ai_model"] ?? ""}
         initialBaseUrl={map["platform_ai_base_url"] ?? ""}
+        initialLimits={limits}
+        localModel={process.env.LOCAL_AI_URL ? process.env.LOCAL_AI_MODEL || "default" : null}
       />
 
       <div className="rounded-xl border border-teal-100 bg-teal-50 p-4 text-sm text-teal-800 space-y-1 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-300">

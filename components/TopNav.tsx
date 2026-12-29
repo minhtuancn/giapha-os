@@ -10,12 +10,12 @@ import DashboardOverflowMenu from "@/components/DashboardOverflowMenu";
 import FamilySelector from "@/components/FamilySelector";
 import MobileSidebar from "@/components/MobileSidebar";
 import NotificationBell from "@/components/NotificationBell";
-import AIChatModal from "@/components/AIChatModal";
+import AssistantPanel from "@/components/assistant/AssistantPanel";
 import { useTranslations } from "next-intl";
-import { SignIn, Info, ShieldCheck } from "@phosphor-icons/react";
+import { SignIn, Info, Robot, ShieldCheck } from "@phosphor-icons/react";
 import { useUser } from "./UserProvider";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 interface TopNavProps {
   user: any | null; // From server auth
@@ -43,10 +43,12 @@ function SuperAdminButton({ label }: { label: string }) {
 export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false }: TopNavProps) {
   const pathname = usePathname();
   const tAuth = useTranslations("auth");
+  const tAssistant = useTranslations("assistant");
   const tCommon = useTranslations("common");
   const tNav = useTranslations("nav");
   const tWorkflow = useTranslations("dashboardWorkflow");
   const [aiChatOpen, setAiChatOpen] = useState(false);
+  const closeAiChat = useCallback(() => setAiChatOpen(false), []);
 
   // Hide TopNav on auth pages completely
   const isAuthPage = ["/login", "/register", "/forgot-password", "/reset-password"].some((p) => pathname?.startsWith(p));
@@ -76,6 +78,15 @@ export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false
                 <AdvancedSearch />
                 <SuperAdminButton label={tWorkflow("headerMenu.superAdmin")} />
               </div>
+              <button
+                type="button"
+                onClick={() => setAiChatOpen(true)}
+                aria-label={tAssistant("title")}
+                title={tAssistant("title")}
+                className="inline-flex size-11 items-center justify-center rounded-xl text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-stone-800"
+              >
+                <Robot weight="duotone" className="size-6" aria-hidden="true" />
+              </button>
               <NotificationBell />
               <MobileSidebar onOpenAiChat={() => setAiChatOpen(true)} />
               <HeaderMenu onOpenAiChat={() => setAiChatOpen(true)} />
@@ -126,7 +137,7 @@ export default function TopNav({ user, activeFamilyId, hideLogoOnDesktop = false
           )}
         </div>
       </div>
-      <AIChatModal open={aiChatOpen} onClose={() => setAiChatOpen(false)} />
+      <AssistantPanel open={aiChatOpen} onClose={closeAiChat} />
     </header>
   );
 }

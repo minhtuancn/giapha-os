@@ -1011,6 +1011,31 @@ CREATE TABLE "ai_configs" (
 );
 
 -- CreateTable
+CREATE TABLE "assistant_conversations" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "family_id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "title" TEXT NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "assistant_conversations_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "assistant_messages" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "conversation_id" UUID NOT NULL,
+    "role" TEXT NOT NULL,
+    "content" TEXT NOT NULL,
+    "source" TEXT NOT NULL,
+    "proposals" JSONB NOT NULL DEFAULT '[]',
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "assistant_messages_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "webhooks" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "family_id" UUID NOT NULL,
@@ -1387,6 +1412,12 @@ CREATE INDEX "ai_configs_family_id_idx" ON "ai_configs"("family_id");
 CREATE UNIQUE INDEX "ai_configs_family_id_key" ON "ai_configs"("family_id");
 
 -- CreateIndex
+CREATE INDEX "assistant_conversations_user_id_family_id_updated_at_idx" ON "assistant_conversations"("user_id", "family_id", "updated_at");
+
+-- CreateIndex
+CREATE INDEX "assistant_messages_conversation_id_created_at_idx" ON "assistant_messages"("conversation_id", "created_at");
+
+-- CreateIndex
 CREATE INDEX "webhooks_family_id_idx" ON "webhooks"("family_id");
 
 -- CreateIndex
@@ -1643,6 +1674,12 @@ ALTER TABLE "gallery_items" ADD CONSTRAINT "gallery_items_album_id_fkey" FOREIGN
 
 -- AddForeignKey
 ALTER TABLE "ai_configs" ADD CONSTRAINT "ai_configs_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "assistant_conversations" ADD CONSTRAINT "assistant_conversations_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "assistant_messages" ADD CONSTRAINT "assistant_messages_conversation_id_fkey" FOREIGN KEY ("conversation_id") REFERENCES "assistant_conversations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "webhooks" ADD CONSTRAINT "webhooks_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;

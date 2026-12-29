@@ -10,10 +10,13 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Bảo mật
+- Bot Telegram khi hỏi AI đọc danh sách tổ tiên của mọi dòng họ; nay chỉ đọc dòng họ của bot. Giới hạn gói, sửa thành viên và cấu hình AI luôn tính theo dòng họ đã xác minh của người gọi.
 - Khi chưa cấu hình VNPay, người lạ có thể tự tạo xác nhận thanh toán để mở Pro; nay mọi xác nhận đều bị từ chối nếu thiếu khóa.
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Trợ lý gia phả** (biểu tượng ở thanh trên cùng): kể về người thân bằng lời, trợ lý điền sẵn từng thẻ để kiểm tra rồi mới lưu; nhận ngày giỗ âm lịch, báo người trùng tên, nối cha mẹ, vợ chồng, con. Hỏi được cách xưng hô, ngày giỗ sắp tới, thông tin còn thiếu, nghĩa trang. Các cuộc trò chuyện được lưu riêng cho từng người, mở lại và xóa được. Ưu tiên mô hình trên máy riêng (`LOCAL_AI_URL`), rồi dịch vụ quản trị viên chọn (không gửi tên người còn sống); dòng họ có khóa riêng thì dùng khóa đó. Số câu hỏi mỗi tháng theo gói, quản trị viên đặt được. Thử mô hình khác bằng `scripts/try-assistant.ts`.
+- **Xem 3D toàn màn hình và nhiều kiểu xem**: khu mộ có toàn cảnh, từ trên cao, từ cổng, đi bộ, tự bay quanh; cây gia phả có toàn cây, từ trên, từ gốc, gần cụ tổ, ẩn hiện lá; từng ngôi mộ xem bốn phía. Ánh sáng ngày, chiều, đêm. Chạy được trên iPhone.
 - **Tìm nghĩa trang, lăng mộ**: danh mục gần 1.000 nơi trên cả nước (hơn 300 nghĩa trang liệt sĩ, lăng mộ, nghĩa trủng, đất thánh nhà thờ, đất chùa). Gõ tên hoặc quê quán, cả tên xã cũ, để xem nơi gần nhất rồi thêm vào gia phả. Nơi mới biết xã mà chưa có tọa độ thì ghi rõ. Dữ liệu OpenStreetMap (ODbL), chưa đầy đủ; làm mới bằng `node scripts/update-cemeteries.mjs`.
 - **Nhận link bản đồ**: dán link Google Maps, Apple Maps (cả link rút gọn), OpenStreetMap hoặc tọa độ để ghim mộ và nghĩa trang.
 - **Nghĩa trang liệt sĩ 3D**: đài Tổ quốc ghi công, mộ đồng đều, bia có sao vàng và chữ "LIỆT SĨ". Thêm loại lăng mộ và nghĩa trủng, mộ vô chủ, đồng nhi.

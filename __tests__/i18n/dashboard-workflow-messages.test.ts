@@ -42,7 +42,6 @@ describe("dashboard workflow messages", () => {
   it("routes completed dashboard shell surfaces through next-intl", () => {
     const files = [
       "components/DashboardMemberList.tsx",
-      "components/AIChatModal.tsx",
       "components/MemberDetailModal.tsx",
       "components/TopNav.tsx",
       "components/settings/ThemeSettings.tsx",
@@ -57,7 +56,6 @@ describe("dashboard workflow messages", () => {
       "app/dashboard/settings/page.tsx",
       "components/GlobalSearch.tsx",
       "components/AdvancedSearch.tsx",
-      "components/HeaderMenu.tsx",
     ];
 
     for (const file of files) {

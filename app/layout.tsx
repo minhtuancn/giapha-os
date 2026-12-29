@@ -5,6 +5,8 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import config from "./config";
 import ThemeProvider from "@/components/ThemeProvider";
 import AppShell from "@/components/AppShell";
+// Here and not in the maps: a stylesheet that arrives late makes React hold back what is typed meanwhile.
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
 const inter = Inter({

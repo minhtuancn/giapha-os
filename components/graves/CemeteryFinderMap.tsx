@@ -1,6 +1,5 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, Tooltip, useMap } from "react-leaflet";

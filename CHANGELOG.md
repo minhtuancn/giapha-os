@@ -70,6 +70,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Mạng chậm: chữ gõ vào các biểu mẫu có bản đồ không còn biến mất trong lúc bản đồ đang tải.
 - Khi có lỗi, trang hiện câu tiếng của người dùng thay cho câu tiếng Anh của máy chủ.
 - Xóa được ngay thông báo chung vừa đăng.
 - Bỏ các công tắc không điều khiển gì: trang chủ công khai, thời tiết, liên kết nhanh, trung tâm thông báo, lịch, giao diện và tên trang trong Cài đặt hệ thống.

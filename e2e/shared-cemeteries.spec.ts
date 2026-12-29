@@ -10,8 +10,6 @@ test("a contributed cemetery and grave appear for everyone once approved", async
   await editor.goto("/nghia-trang");
   await editor.getByRole("button", { name: "Gửi nghĩa trang mới" }).click();
   const form = editor.getByRole("form", { name: "Gửi nghĩa trang mới" });
-  // Typed while the map still loads, the name could be lost.
-  await expect(form.locator(".leaflet-container")).toBeVisible();
   await form.getByLabel("Tên nghĩa trang").fill(name);
   await form.getByLabel("Link bản đồ hoặc tọa độ").fill("20.2345, 106.4321");
   await form.getByRole("button", { name: "Lấy vị trí" }).click();
@@ -52,8 +50,6 @@ test("a family chooses a shared cemetery and its area is linked to it", async ({
   await admin.goto("/dashboard/cemeteries");
   await admin.getByRole("button", { name: "Gửi nghĩa trang mới" }).click();
   const form = admin.getByRole("form", { name: "Gửi nghĩa trang mới" });
-  // Typed while the map still loads, the name could be lost.
-  await expect(form.locator(".leaflet-container")).toBeVisible();
   await form.getByLabel("Tên nghĩa trang").fill(name);
   await form.getByRole("button", { name: "Gửi", exact: true }).click();
   await expect(form.getByRole("status").filter({ hasText: "Đã lưu." })).toBeVisible();

@@ -463,6 +463,7 @@ export interface GraveRecord {
 
   cause_of_death: string | null;
   epitaph: string | null;
+  headstone_text?: string | null;
   caretaker_person_id: string | null;
   branch_head_person_id: string | null;
 

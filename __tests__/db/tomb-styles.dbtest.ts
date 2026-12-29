@@ -25,7 +25,7 @@ beforeAll(async () => {
   id = own![0].id;
   const { data: people } = await db.from("persons").select("id").eq("family_id", FAMILY).neq("id", own![0].person_id).limit(1).execute();
   partner = people![0].id;
-  const { data: users } = await db.from("profiles").select("id").limit(1).execute();
+  const { data: users } = await db.from("profiles").select("id").order("created_at").limit(1).execute();
   await db.from("families").insert({ id: other.family, name: "Other", slug: `other-${other.family}`, created_by: users![0].id }).execute();
   const { error } = await db.from("persons").insert({ id: other.person, family_id: other.family, full_name: "Stranger", gender: "male" }).execute();
   if (error) throw new Error(String(error));

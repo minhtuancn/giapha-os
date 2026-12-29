@@ -21,6 +21,7 @@ const PUBLIC_ROUTES = [
   "/families",
   "/community",
   "/gia-pha-cong-khai",
+  "/nghia-trang",
   "/p",
 ];
 

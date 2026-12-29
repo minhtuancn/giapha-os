@@ -205,7 +205,7 @@ test("a session without 'remember me' survives a new tab", async ({ browser }) =
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, baseURL: "http://localhost:8765" });
   const first = await context.newPage();
   await first.goto("/login");
-  await first.getByText("Ghi nhớ đăng nhập").click();
+  await first.getByRole("main").getByText("Ghi nhớ đăng nhập").click();
   await expect(first.locator('input[type="checkbox"]')).not.toBeChecked();
   await first.fill('input[name="email"]', "test@test.com");
   await first.fill('input[name="password"]', "Test12345!");

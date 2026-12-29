@@ -1,7 +1,9 @@
 "use client";
 
 import { useLoad } from "@/hooks/useLoad";
+import { getMemberLinks } from "@/app/actions/memberLinks";
 import MemberDetailContent from "@/components/MemberDetailContent";
+import type { MemberLinks } from "@/lib/family/member-details";
 import MemberForm from "@/components/MemberForm";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
@@ -44,6 +46,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
   const [error, setError] = useState<string | null>(null);
 
   const [person, setPerson] = useState<Person | null>(null);
+  const [links, setLinks] = useState<MemberLinks | null>(null);
   const [privateData, setPrivateData] = useState<Record<
     string,
     unknown
@@ -109,6 +112,9 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
           throw new Error(t("unexpectedError"));
         }
         const { person: personData } = await res.json();
+        const found = await getMemberLinks(id);
+        if (!found) throw new Error(t("unexpectedError"));
+        setLinks(found);
         setPerson(personData);
 
         // 2. Fetch Private Data if Admin via API
@@ -141,6 +147,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
     setShownId(memberId);
     setIsEditing(false);
     setPerson(null);
+    setLinks(null);
     setPrivateData(null);
     setError(null);
   }
@@ -181,6 +188,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
     // Clear stale data first so the loading state is shown while refetching
     setIsEditing(false);
     setPerson(null);
+    setLinks(null);
     setPrivateData(null);
     fetchData(savedPersonId);
     // Revalidate Next.js server component cache so the dashboard list/members updates
@@ -339,11 +347,12 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   onCancel={closeModal}
                 />
               </div>
-            ) : person ? (
+            ) : person && links ? (
               /* ── DETAIL MODE ── */
               <div className="flex-1 overflow-y-auto custom-scrollbar">
                 <MemberDetailContent
                   person={person}
+                  links={links}
                   privateData={privateData}
                   isAdmin={isAdmin}
                   role={role}

@@ -3,7 +3,8 @@
 import { selectFamily } from "@/utils/family/selection";
 import { useEffect, useState, useRef } from "react";
 import { customFetch } from "@/utils/api/fetch";
-import {CaretDown, UsersThree, Check} from "@phosphor-icons/react"
+import { CaretDown, Check, PencilSimple, Plus, UsersThree } from "@phosphor-icons/react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -13,6 +14,8 @@ interface Family {
   slug: string;
   user_role: string;
 }
+
+const action = "flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-sm text-stone-700 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-700";
 
 export default function FamilySelector({ activeFamilyId: selectedId }: { activeFamilyId?: string }) {
   const [families, setFamilies] = useState<Family[]>([]);
@@ -71,9 +74,7 @@ export default function FamilySelector({ activeFamilyId: selectedId }: { activeF
 
   const currentFamily = families.find((f) => f.id === activeFamilyId);
 
-  if (isLoading || families.length <= 1) {
-    return null; // Don't show switcher if they only have 1 family
-  }
+  if (isLoading || families.length === 0) return null;
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -108,6 +109,18 @@ export default function FamilySelector({ activeFamilyId: selectedId }: { activeF
               {family.id === activeFamilyId && <Check className="size-4 text-amber-600 dark:text-amber-500" />}
             </button>
           ))}
+          <div className="mt-1 border-t border-stone-200 pt-1 dark:border-stone-700">
+            {["owner", "admin"].includes(currentFamily?.user_role ?? "") && (
+              <Link href="/dashboard/families/edit" onClick={() => setIsOpen(false)} className={action}>
+                <PencilSimple weight="duotone" className="size-4" aria-hidden="true" />
+                {t("editFamily")}
+              </Link>
+            )}
+            <Link href="/families/new" onClick={() => setIsOpen(false)} className={action}>
+              <Plus className="size-4" aria-hidden="true" />
+              {t("addFamily")}
+            </Link>
+          </div>
         </div>
       )}
     </div>

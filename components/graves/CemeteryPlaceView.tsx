@@ -1,6 +1,5 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect } from "react";
 import { CircleMarker, MapContainer, Marker, Polygon, Polyline, Tooltip, useMap, useMapEvents } from "react-leaflet";
@@ -18,6 +17,8 @@ const PIN = L.divIcon({
 
 interface PlaceViewProps {
   pin: Corner | null;
+  /** Where to look while there is no pin yet. */
+  center?: Corner | null;
   boundary: Corner[];
   graves: Array<{ id: string; name: string; at: Corner }>;
   /** While drawing, the boundary stays open and every tap adds a corner. */
@@ -45,8 +46,8 @@ function Fit({ pin, boundary, still }: { pin: Corner | null; boundary: Corner[];
   return null;
 }
 
-export default function CemeteryPlaceView({ pin, boundary, graves, drawing, onTap }: PlaceViewProps) {
-  const known = pin ?? boundaryCenter(boundary) ?? graves[0]?.at;
+export default function CemeteryPlaceView({ pin, center, boundary, graves, drawing, onTap }: PlaceViewProps) {
+  const known = pin ?? center ?? boundaryCenter(boundary) ?? graves[0]?.at;
   return (
     <MapContainer center={known ?? HANOI} zoom={known ? 17 : 11} maxZoom={21} className="z-0 h-full w-full">
       <MapLayers satellite />

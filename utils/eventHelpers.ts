@@ -77,31 +77,7 @@ function nextSolarForLunar(
   fromDate: Date,
   isLeapMonth: boolean = false,
 ): Date | null {
-  const todaySolar = Solar.fromYmd(
-    fromDate.getFullYear(),
-    fromDate.getMonth() + 1,
-    fromDate.getDate(),
-  );
-  const currentLunarYear = todaySolar.getLunar().getYear();
-
-  const monthValue = isLeapMonth ? -lunarMonth : lunarMonth;
-  const LunarClass = Lunar as any;
-  for (let offset = 0; offset <= 2; offset++) {
-    try {
-      const l = LunarClass.fromYmd(
-        currentLunarYear + offset,
-        monthValue,
-        lunarDay,
-      );
-      const s = l.getSolar();
-      const candidate = new Date(s.getYear(), s.getMonth() - 1, s.getDay());
-      if (candidate >= fromDate) return candidate;
-    } catch {
-      // lunar date may not exist in this year; try next
-    }
-  }
-  console.error("[LUNAR-DEBUG] nextSolarForLunar null", { lunarMonth, lunarDay, SolarType: typeof Solar, LunarType: typeof Lunar });
-  return null;
+  return nextSolarForLunarWith(lunarMonth, lunarDay, fromDate, isLeapMonth, Solar, Lunar);
 }
 
 /**
@@ -161,27 +137,11 @@ export function computeEvents(
     }
 
     // ── Death anniversary (lunar) ────────────────────────────────────
-    if (p.is_deceased && p.death_month && p.death_day) {
+    const death = lunarDeath(p, Solar);
+    if (death) {
       try {
-        let lunarMonth: number;
-        let lunarDay: number;
-        let next: Date | null = null;
-
-        if (p.lunar_death_month && p.lunar_death_day) {
-          // Prefer stored lunar death fields with leap-month support
-          lunarMonth = p.lunar_death_month;
-          lunarDay = p.lunar_death_day;
-          next = nextSolarForLunar(lunarMonth, lunarDay, today, p.lunar_death_is_leap_month);
-        } else {
-          // Fall back: convert solar death date to lunar
-          const deathYear = p.death_year ?? new Date().getFullYear();
-          const solar = Solar.fromYmd(deathYear, p.death_month, p.death_day);
-          const lunar = solar.getLunar();
-          lunarMonth = Math.abs(lunar.getMonth());
-          lunarDay = lunar.getDay();
-          next = nextSolarForLunar(lunarMonth, lunarDay, today);
-        }
-
+        const { month: lunarMonth, day: lunarDay } = death;
+        const next = nextSolarForLunarWith(lunarMonth, lunarDay, today, death.leap, Solar, Lunar);
         if (!next) continue;
 
         const daysUntil = Math.round(
@@ -360,23 +320,11 @@ export function computeEventsWithLunar(
         isDeceased: p.is_deceased,
       });
     }
-    if (p.is_deceased && p.death_month && p.death_day) {
+    const death = lunarDeath(p, solar);
+    if (death) {
       try {
-        let lunarMonth: number;
-        let lunarDay: number;
-        let next: Date | null = null;
-        if (p.lunar_death_month && p.lunar_death_day) {
-          lunarMonth = p.lunar_death_month;
-          lunarDay = p.lunar_death_day;
-          next = nextSolarForLunarWith(lunarMonth, lunarDay, today, p.lunar_death_is_leap_month, solar, lunar);
-        } else {
-          const deathYear = p.death_year ?? new Date().getFullYear();
-          const solarDate = solar.fromYmd(deathYear, p.death_month, p.death_day);
-          const lunarDate = solarDate.getLunar();
-          lunarMonth = Math.abs(lunarDate.getMonth());
-          lunarDay = lunarDate.getDay();
-          next = nextSolarForLunarWith(lunarMonth, lunarDay, today, false, solar, lunar);
-        }
+        const { month: lunarMonth, day: lunarDay } = death;
+        const next = nextSolarForLunarWith(lunarMonth, lunarDay, today, death.leap, solar, lunar);
         if (!next) continue;
         const daysUntil = Math.round((next.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
         events.push({
@@ -444,14 +392,31 @@ function nextSolarForLunarWith(
 ): Date | null {
   const todaySolar = solar.fromYmd(fromDate.getFullYear(), fromDate.getMonth() + 1, fromDate.getDate());
   const currentLunarYear = todaySolar.getLunar().getYear();
-  const monthValue = isLeapMonth ? -lunarMonth : lunarMonth;
+  // The day is kept every year: a leap month only comes back after years, and a
+  // month may lack its 30th. The nearest day that exists is then observed.
+  const wanted = [...(isLeapMonth ? [-lunarMonth] : []), lunarMonth].flatMap((month) => (lunarDay === 30 ? [[month, 30], [month, 29]] : [[month, lunarDay]]));
   for (let offset = 0; offset <= 2; offset++) {
-    try {
-      const l = lunar.fromYmd(currentLunarYear + offset, monthValue, lunarDay);
-      const s = l.getSolar();
-      const candidate = new Date(s.getYear(), s.getMonth() - 1, s.getDay());
-      if (candidate >= fromDate) return candidate;
-    } catch { /* try next year */ }
+    for (const [month, day] of wanted) {
+      try {
+        const s = lunar.fromYmd(currentLunarYear + offset, month, day).getSolar();
+        const candidate = new Date(s.getYear(), s.getMonth() - 1, s.getDay());
+        if (candidate >= fromDate) return candidate;
+        break; // observed already in that year
+      } catch { /* no such day in that year */ }
+    }
   }
   return null;
+}
+
+/** The lunar day someone is remembered on: as it was entered, or else from the solar date. Many families know only the lunar one. */
+function lunarDeath(p: Parameters<typeof computeEvents>[0][number], solar: any): { month: number; day: number; leap: boolean } | null {
+  if (!p.is_deceased) return null;
+  if (p.lunar_death_month && p.lunar_death_day) return { month: p.lunar_death_month, day: p.lunar_death_day, leap: p.lunar_death_is_leap_month };
+  if (!p.death_month || !p.death_day) return null;
+  try {
+    const date = solar.fromYmd(p.death_year ?? new Date().getFullYear(), p.death_month, p.death_day).getLunar();
+    return { month: Math.abs(date.getMonth()), day: date.getDay(), leap: date.getMonth() < 0 };
+  } catch {
+    return null;
+  }
 }

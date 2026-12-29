@@ -1,5 +1,7 @@
 import {
   Broom,
+  Cake,
+  CalendarBlank,
   CalendarHeart,
   CubeTransparent,
   Globe,
@@ -92,6 +94,8 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
     }));
 
   const years = grave.birthYear || grave.deathYear ? `${grave.birthYear ?? "?"} – ${grave.deathYear ?? ""}` : "";
+  const dayOf = (person: { [key: string]: any }, event: "birth" | "death") =>
+    [person[`${event}_day`], person[`${event}_month`], person[`${event}_year`]].filter(Boolean).join("/") || null;
   const iconClass = "size-5";
 
   return (
@@ -121,7 +125,9 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
         />
 
         <section className="flex flex-col rounded-3xl border border-stone-200 bg-white p-6 dark:border-stone-700 dark:bg-stone-900">
-          <h1 className="font-serif text-2xl font-bold text-stone-900 sm:text-3xl dark:text-stone-100">{grave.name}</h1>
+          <h1 className="font-serif text-2xl font-bold text-stone-900 sm:text-3xl dark:text-stone-100">
+            <Link href={`/dashboard/members/${grave.personId}`} className="hover:text-teal-700 hover:underline dark:hover:text-teal-300">{grave.name}</Link>
+          </h1>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
             {[grave.generation && t("generation", { number: grave.generation }), years, grave.prepared && t("preparedGrave")].filter(Boolean).join(" · ")}
           </p>
@@ -130,6 +136,19 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
           )}
 
           <dl className="mt-5 grid grid-cols-1 flex-1 content-start gap-4 sm:grid-cols-2">
+            {own && dayOf(own, "birth") && (
+              <Fact icon={<Cake weight="duotone" className={iconClass} />} label={t("born")}>{dayOf(own, "birth")}</Fact>
+            )}
+            {own && !grave.prepared && (
+              <Fact icon={<CalendarBlank weight="duotone" className={iconClass} />} label={t("died")}>
+                {dayOf(own, "death") ?? t("anniversaryUnknown")}
+                {canEdit && !grave.anniversary && (
+                  <Link href={`/dashboard/members/${grave.personId}/edit`} className="mt-1 block text-teal-700 hover:underline dark:text-teal-300">
+                    {t("addDeathDate")}
+                  </Link>
+                )}
+              </Fact>
+            )}
             {!grave.prepared && (
               <Fact icon={<CalendarHeart weight="duotone" className={iconClass} />} label={t("anniversary")}>
                 {grave.anniversary

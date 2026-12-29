@@ -1,11 +1,13 @@
 "use client";
 
 import DefaultAvatar from "@/components/DefaultAvatar";
+import MemberGraveCard from "@/components/graves/MemberGraveCard";
 import GraveSection from "@/components/graves/GraveSection";
 import MemberPhotoGallery from "@/components/MemberPhotoGallery";
 import NoteRenderer from "@/components/NoteRenderer";
 import RelationshipManager from "@/components/RelationshipManager";
-import { Person, GraveRecord, Religion } from "@/types";
+import type { MemberLinks } from "@/lib/family/member-details";
+import { Person, Religion } from "@/types";
 import {
   calculateAge,
   formatDisplayDate,
@@ -33,17 +35,10 @@ interface MemberDetailContentProps {
   isAdmin: boolean;
   role: "admin" | "editor" | "member";
   canEdit?: boolean;
-  graveRecord?: GraveRecord | null;
+  /** The grave and the relatives. */
+  links: MemberLinks;
   /** Show the grave section of a living member, to record a grave built in advance. */
   prepareGrave?: boolean;
-  persons?: Array<{ id: string; full_name: string }>;
-  relationships?: Array<{
-    id?: string;
-    type?: string;
-    person_a: string;
-    person_b: string;
-  }>;
-  cemeteryNames?: string[];
   currentUserId?: string;
 }
 
@@ -53,13 +48,11 @@ export default function MemberDetailContent({
   isAdmin,
   role,
   canEdit = false,
-  graveRecord = null,
+  links,
   prepareGrave = false,
-  persons = [],
-  relationships = [],
-  cemeteryNames = [],
   currentUserId,
 }: MemberDetailContentProps) {
+  const { grave: graveRecord, sharedGrave, persons, relationships, cemeteryNames } = links;
   const t = useTranslations();
   const [isNoteExpanded, setIsNoteExpanded] = useState(false);
   const [isCareerExpanded, setIsCareerExpanded] = useState(false);
@@ -398,6 +391,8 @@ export default function MemberDetailContent({
             </div>
           </div>
         </motion.div>
+
+        <MemberGraveCard grave={graveRecord} shared={sharedGrave} />
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Main Info */}

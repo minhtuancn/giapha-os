@@ -27,7 +27,7 @@ const bot = async () => (await getDb().from("branch_bots").select("*").eq("branc
 beforeAll(async () => {
   process.env.JWT_SECRET ??= "x".repeat(64);
   const db = getDb();
-  user = ((await db.from("profiles").select("id").limit(1).execute()).data as Array<{ id: string }>)[0].id;
+  user = ((await db.from("profiles").select("id").order("created_at").limit(1).execute()).data as Array<{ id: string }>)[0].id;
   for (const id of [mine, other]) await must(db.from("families").insert({ id, name: "Họ thử", slug: `bot-${id}`, created_by: user }).execute());
   await must(db.from("branches").insert([{ id: branch, family_id: mine, name: "Chi trưởng" }, { id: otherBranch, family_id: other, name: "Chi khác" }]).execute());
   // A lunar day a week from now, whatever today is.

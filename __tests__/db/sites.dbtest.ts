@@ -1,0 +1,114 @@
+/** @jest-environment node */
+import { randomUUID } from "crypto";
+import { getDb } from "@/lib/db";
+import { contribute, decide, decidersOf, getProposals, getPublicGraves, getSite, linkArea } from "@/lib/sites/server";
+
+jest.mock("server-only", () => ({}), { virtual: true });
+
+const [admin, stranger, member, platform] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+const [family, other] = [randomUUID(), randomUUID()];
+const [dead, alive] = [randomUUID(), randomUUID()];
+const area = randomUUID();
+const name = `Nghĩa trang thử ${family}`;
+const site = { name, address: "", kind: "village", description: "", lat: 20.1, lng: 106.4, boundary: [] };
+const who = async (id: string) => (await decidersOf(id))!;
+const must = async (query: PromiseLike<{ error?: unknown }>) => {
+  const { error } = await query;
+  if (error) throw new Error(JSON.stringify(error));
+};
+let siteId: string;
+
+beforeAll(async () => {
+  const db = getDb();
+  await must(db.from("profiles").insert([admin, stranger, member, platform].map((id) => ({ id, is_active: true, full_name: id.slice(0, 4), role: id === platform ? "admin" : "member" }))).execute());
+  await must(db.from("families").insert([{ id: family, name: "Họ Thử", slug: `ho-${family}`, created_by: admin }, { id: other, name: "Họ Khác", slug: `ho-${other}`, created_by: stranger }]).execute());
+  await must(
+    db.from("family_members").insert([{ family_id: family, user_id: admin, role: "owner" }, { family_id: family, user_id: member, role: "member" }, { family_id: other, user_id: stranger, role: "owner" }]).execute(),
+  );
+  await must(
+    db.from("persons").insert([
+      { id: dead, family_id: family, full_name: "Người Đã Mất", gender: "male", birth_year: 1900, death_year: 1980, is_deceased: true },
+      { id: alive, family_id: family, full_name: "Người Còn Sống", gender: "male", birth_year: 1950, is_deceased: false },
+    ]).execute(),
+  );
+  await must(db.from("cemeteries").insert({ id: area, family_id: family, name }).execute());
+  await must(
+    db.from("grave_records").insert([
+      { person_id: dead, family_id: family, cemetery_name: name.toUpperCase(), grave_status: "has_grave", epitaph: "RIENG", gps_lat: 20.1, gps_lng: 106.4 },
+      { person_id: alive, family_id: family, cemetery_id: area, cemetery_name: name, grave_status: "has_grave", is_prepared: true },
+    ]).execute(),
+  );
+});
+
+afterAll(async () => {
+  const db = getDb();
+  await db.from("site_proposals").delete().in("user_id", [admin, stranger, member, platform]).execute();
+  if (siteId) await db.from("cemetery_sites").delete().eq("id", siteId).execute();
+  for (const table of ["grave_records", "cemeteries", "persons", "family_members"]) await db.from(table).delete().in("family_id", [family, other]).execute();
+  await db.from("families").delete().in("id", [family, other]).execute();
+  await db.from("notifications").delete().in("user_id", [admin, stranger, member, platform]).execute();
+  await db.from("profiles").delete().in("id", [admin, stranger, member, platform]).execute();
+});
+
+it("lists a cemetery only after an admin of the sender's family agrees, and links their area", async () => {
+  expect(await contribute(await who(member), { kind: "site", siteId: null, values: site, familyId: family, cemeteryId: area })).toEqual({ ok: true, applied: false, siteId: null });
+  const { waiting } = await getProposals(await who(admin));
+  expect(waiting.map(({ values }) => values.name)).toEqual([name]);
+  expect((await getProposals(await who(stranger))).waiting).toEqual([]);
+  expect(await decide(await who(stranger), waiting[0].id, true, "")).toEqual({ ok: false, error: "forbidden" });
+  const done = await decide(await who(admin), waiting[0].id, true, "Cảm ơn");
+  if (!done.ok) throw new Error(done.error);
+  siteId = done.siteId!;
+  expect(await decide(await who(admin), waiting[0].id, true, "")).toEqual({ ok: false, error: "gone" });
+  expect(await getSite(siteId)).toMatchObject({ name, lat: 20.1, managerId: admin });
+  expect((await getProposals(await who(member))).mine[0]).toMatchObject({ status: "approved", reason: "Cảm ơn" });
+});
+
+it("refuses the same cemetery twice, but not one of that name elsewhere", async () => {
+  expect(await contribute(await who(stranger), { kind: "site", siteId: null, values: { ...site, name: name.toUpperCase() }, familyId: other })).toEqual({ ok: false, error: "duplicate" });
+  expect(await contribute(await who(member), { kind: "site", siteId: null, values: { ...site, lat: 10.1 }, familyId: family })).toMatchObject({ ok: true, applied: false });
+});
+
+it("shows every family's graves without the names of the living or private words", async () => {
+  const graves = await getPublicGraves(siteId);
+  expect(graves).toHaveLength(2);
+  expect(graves[0]).toMatchObject({ name: "Người Đã Mất", birthYear: 1900, deathYear: 1980, lat: 20.1, family: { name: "Họ Thử" }, memorial: null });
+  expect(graves[1]).toMatchObject({ name: null, birthYear: null });
+  expect(JSON.stringify(graves)).not.toMatch(/Còn Sống|RIENG|1950/);
+});
+
+it("lets a family that joins decide about graves, but not rename the place", async () => {
+  const joined = randomUUID();
+  const db = getDb(other);
+  await must(getDb().from("cemeteries").insert({ id: joined, family_id: other, name }).execute());
+  await linkArea(db, { id: joined, name, family_id: other }, siteId);
+  const grave = { name: "Người Ngoài", birthYear: 1920, deathYear: 1999, lat: null, lng: null, note: "" };
+  expect(await contribute(await who(stranger), { kind: "grave", siteId, values: grave })).toMatchObject({ ok: true, applied: true });
+  expect(await contribute(await who(stranger), { kind: "details", siteId, values: { ...site, name: "Tên khác" } })).toMatchObject({ ok: true, applied: false });
+  expect((await getSite(siteId))!.name).toBe(name);
+  expect((await getPublicGraves(siteId)).map((one) => one.name)).toContain("Người Ngoài");
+  const { waiting } = await getProposals(await who(admin));
+  const change = waiting.find(({ kind }) => kind === "details")!;
+  expect(change.before!.name).toBe(name);
+  expect(await decide(await who(platform), change.id, false, "Sai tên")).toMatchObject({ ok: true });
+  expect((await getSite(siteId))!.name).toBe(name);
+  expect(await contribute(await who(member), { kind: "grave", siteId, values: { ...grave, deathYear: 1900 } })).toEqual({ ok: false, error: "name" });
+});
+
+it("gives an account that is switched off no say", async () => {
+  await getDb().from("profiles").update({ is_active: false }).eq("id", member).execute();
+  expect(await decidersOf(member)).toBeNull();
+});
+
+it("lets one of two people decide who press at the same moment", async () => {
+  const values = { name: "Người Chờ", birthYear: null, deathYear: 1970, lat: null, lng: null, note: "" };
+  const helper = randomUUID();
+  await must(getDb().from("profiles").insert({ id: helper, is_active: true, full_name: "helper", role: "member" }).execute());
+  await contribute(await who(helper), { kind: "grave", siteId, values });
+  const [entry] = (await getProposals(await who(admin))).waiting.filter(({ values: { name: called } }) => called === values.name);
+  const results = await Promise.all([decide(await who(admin), entry.id, true, ""), decide(await who(platform), entry.id, false, "")]);
+  expect(results.filter(({ ok }) => ok)).toHaveLength(1);
+  const { data } = await getDb().from("site_proposals").select("status").eq("id", entry.id).single();
+  expect((await getPublicGraves(siteId)).some(({ name: called }) => called === values.name)).toBe(data.status === "approved");
+  await getDb().from("profiles").delete().eq("id", helper).execute();
+});

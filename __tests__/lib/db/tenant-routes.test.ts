@@ -32,6 +32,7 @@ const UNSCOPED: Record<string, string> = {
   "app/community/": "public or followed families only",
   "app/families/": "public families, and creating a new one",
   "app/gia-pha-cong-khai/": "families that chose to be public",
+  "app/actions/sites.ts": "shared cemeteries belong to no family; rights are checked in lib/sites",
   "app/groups/": "public group page",
   "app/join/": "finds the invitation by its token",
   "app/memorial/": "public memorial; privacy checked in the page",

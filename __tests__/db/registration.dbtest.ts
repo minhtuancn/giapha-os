@@ -36,7 +36,7 @@ const profile = async (email: string, values?: object) => {
 beforeAll(async () => {
   process.env.JWT_SECRET ??= "x".repeat(64);
   const db = getDb();
-  const { data: users } = await db.from("profiles").select("id").limit(1).execute();
+  const { data: users } = await db.from("profiles").select("id").order("created_at").limit(1).execute();
   await db.from("families").insert({ id: family, name: "Họ thử", slug: `reg-${family}`, created_by: users![0].id }).execute();
   const { error } = await db.from("invitations").insert({ family_id: family, token: invitation, role: "member", email: mail("guest"), max_uses: 1, uses_count: 0, invited_by: users![0].id }).execute();
   if (error) throw new Error(error);

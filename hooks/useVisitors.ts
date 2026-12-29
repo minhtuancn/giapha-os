@@ -34,8 +34,11 @@ export function useVisitors(familyId: string, place: string, pose: RefObject<(()
   const latest = useRef({ lit });
   // One request at a time: a late "here I am" must not follow a "hide me".
   const last = useRef<Promise<unknown>>(Promise.resolve());
+  const askNow = useRef<(() => void) | null>(null);
+  // Incense is told at once, not at the next round.
   useEffect(() => {
     latest.current = { lit };
+    if (lit) askNow.current?.();
   }, [lit]);
 
   // After hydration, so that the first render is the one of the server.
@@ -85,11 +88,13 @@ export function useVisitors(familyId: string, place: string, pose: RefObject<(()
           await last.current;
           if (over) return;
           const here = pose.current?.();
-          const found = await ask(shown && here ? { ...here, lit: latest.current.lit } : null);
+          const { lit: told } = latest.current;
+          const found = await ask(shown && here ? { ...here, lit: told } : null);
           if (over) return;
           setVisitors(found);
           setAvailable(true);
           if (found.some(({ me }) => !me) || (shown && !here)) wait = TOGETHER_MS;
+          if (shown && latest.current.lit !== told) wait = 0;
         } catch {
           if (over) return;
           setVisitors([]);
@@ -105,10 +110,12 @@ export function useVisitors(familyId: string, place: string, pose: RefObject<(()
       clearTimeout(timer);
       void round();
     };
+    askNow.current = back;
     void round();
     document.addEventListener("visibilitychange", back);
     return () => {
       over = true;
+      askNow.current = null;
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", back);
       setVisitors([]);

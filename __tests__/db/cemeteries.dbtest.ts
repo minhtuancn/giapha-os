@@ -36,7 +36,7 @@ const must = async (query: Promise<{ error?: unknown }>) => {
 
 beforeAll(async () => {
   const db = getDb();
-  const { data: users } = await db.from("profiles").select("id").limit(1).execute();
+  const { data: users } = await db.from("profiles").select("id").order("created_at").limit(1).execute();
   for (const family of [mockFamily, other]) await must(db.from("families").insert({ id: family, name: "Họ thử", slug: `ho-${family}`, created_by: users![0].id }).execute());
   await must(db.from("persons").insert([
     { id: father, family_id: mockFamily, full_name: "Cha", gender: "male", generation: 1, is_deceased: true },

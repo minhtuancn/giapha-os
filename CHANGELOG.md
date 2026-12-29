@@ -21,6 +21,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Sửa thông tin gia phả** (tên, giới thiệu, vùng miền, ngày giỗ tổ) và **Thêm gia phả** có trong menu Quản lý gia phả và trong ô chọn dòng họ. Trước đây tên gia phả không sửa được ở đâu.
+- Hồ sơ thành viên hiện **nơi an nghỉ** ngay trên đầu: hình mộ, nghĩa trang, chữ trên bia, mở hồ sơ mộ, bản đồ, trang tưởng nhớ; người nằm chung mộ được dẫn tới ngôi mộ đó. Hồ sơ mộ hiện ngày sinh, ngày mất và dẫn về hồ sơ người.
+- **Nghĩa trang chung** (`/nghia-trang`, ai cũng xem được): mỗi nghĩa trang một trang với bản đồ, mộ của mọi dòng họ (mỗi họ một màu), tìm theo tên và bảng tin. Người còn sống có sinh phần không hiện tên. Dòng họ chọn nghĩa trang của mình từ danh sách, trong hồ sơ mộ hay ở mục Nghĩa trang.
+- **Đóng góp và duyệt nghĩa trang**: người có tài khoản gửi nghĩa trang mới, sửa thông tin, thêm mộ của người ngoài gia phả; quản trị hệ thống, người quản lý nghĩa trang và quản trị dòng họ có mộ ở đó duyệt tại "Đóng góp nghĩa trang", có lịch sử và lời nhắn.
 - **Trợ lý AI của từng dòng họ** dùng được mô hình ở địa chỉ mạng nội bộ khi super admin đã khai báo cùng địa chỉ đó ở `/admin/ai-settings`; có Thử kết nối, danh sách mô hình để chọn và nút xóa khóa. Trước đây luôn báo "Private address refused".
 - Viết nháp tiểu sử và giải thích quan hệ dùng được mô hình trên máy riêng và dịch vụ chung, không bắt buộc khóa riêng; dịch vụ bên ngoài không nhận tên người còn sống.
 - **Bot của chi làm lại**: lưu được nhóm chat, `/lichgio` tính theo ngày âm, `/id` cho biết số nhóm để khai báo, `/hoi` hỏi trợ lý của dòng họ.
@@ -68,6 +72,12 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Ứng dụng tự nối lại Redis sau khi Redis khởi động lại; trước đây phải khởi động lại ứng dụng thì đăng xuất mới thu hồi được phiên.
+- Nén hương vừa thắp trong nghĩa trang 3D được báo ngay cho người đang cùng viếng.
+- **Ngày giỗ chỉ nhập âm lịch** không được tính ở trang mộ, lịch giỗ, lời nhắc và bot; nay được tính. Người mất vào tháng nhuận hoặc ngày 30 cũng có giỗ hằng năm.
+- Cửa sổ hồ sơ mở từ danh sách, cây và lịch giỗ không biết người đó đã có mộ, và có thể ghi đè hồ sơ mộ bằng ô trống.
+- Ngày mất lấy từ ảnh bia hoặc tệp nhập vào nay tự đánh dấu đã mất và có cả ngày âm.
+- Mạng chậm: chữ gõ vào các biểu mẫu có bản đồ không còn biến mất trong lúc bản đồ đang tải.
 - Khi có lỗi, trang hiện câu tiếng của người dùng thay cho câu tiếng Anh của máy chủ.
 - Xóa được ngay thông báo chung vừa đăng.
 - Bỏ các công tắc không điều khiển gì: trang chủ công khai, thời tiết, liên kết nhanh, trung tâm thông báo, lịch, giao diện và tên trang trong Cài đặt hệ thống.

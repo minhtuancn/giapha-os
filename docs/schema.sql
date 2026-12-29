@@ -274,10 +274,74 @@ CREATE TABLE "cemeteries" (
     "plot_columns" INTEGER,
     "taken_plots" JSONB NOT NULL DEFAULT '[]',
     "design" JSONB NOT NULL DEFAULT '{}',
+    "site_id" UUID,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL,
 
     CONSTRAINT "cemeteries_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "cemetery_sites" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "name" TEXT NOT NULL,
+    "address" TEXT NOT NULL DEFAULT '',
+    "kind" TEXT NOT NULL DEFAULT 'village',
+    "description" TEXT NOT NULL DEFAULT '',
+    "gps_lat" DOUBLE PRECISION,
+    "gps_lng" DOUBLE PRECISION,
+    "boundary" JSONB NOT NULL DEFAULT '[]',
+    "manager_user_id" UUID,
+    "created_by" UUID,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "cemetery_sites_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "site_graves" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "site_id" UUID NOT NULL,
+    "name" TEXT NOT NULL,
+    "birth_year" INTEGER,
+    "death_year" INTEGER,
+    "gps_lat" DOUBLE PRECISION,
+    "gps_lng" DOUBLE PRECISION,
+    "note" TEXT NOT NULL DEFAULT '',
+    "created_by" UUID,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "site_graves_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "site_proposals" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "site_id" UUID,
+    "kind" TEXT NOT NULL,
+    "values" JSONB NOT NULL,
+    "user_id" UUID NOT NULL,
+    "family_id" UUID,
+    "cemetery_id" UUID,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "reason" TEXT NOT NULL DEFAULT '',
+    "decided_by" UUID,
+    "decided_at" TIMESTAMPTZ,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "site_proposals_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "site_posts" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "site_id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "body" TEXT NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "site_posts_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -1167,6 +1231,21 @@ CREATE INDEX "grave_records_cemetery_name_idx" ON "grave_records"("cemetery_name
 CREATE INDEX "cemeteries_family_id_idx" ON "cemeteries"("family_id");
 
 -- CreateIndex
+CREATE INDEX "cemeteries_site_id_idx" ON "cemeteries"("site_id");
+
+-- CreateIndex
+CREATE INDEX "site_graves_site_id_idx" ON "site_graves"("site_id");
+
+-- CreateIndex
+CREATE INDEX "site_proposals_status_site_id_idx" ON "site_proposals"("status", "site_id");
+
+-- CreateIndex
+CREATE INDEX "site_proposals_user_id_idx" ON "site_proposals"("user_id");
+
+-- CreateIndex
+CREATE INDEX "site_posts_site_id_created_at_idx" ON "site_posts"("site_id", "created_at" DESC);
+
+-- CreateIndex
 CREATE INDEX "grave_tributes_grave_id_idx" ON "grave_tributes"("grave_id");
 
 -- CreateIndex
@@ -1561,6 +1640,18 @@ ALTER TABLE "grave_records" ADD CONSTRAINT "grave_records_family_id_fkey" FOREIG
 
 -- AddForeignKey
 ALTER TABLE "cemeteries" ADD CONSTRAINT "cemeteries_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "cemeteries" ADD CONSTRAINT "cemeteries_site_id_fkey" FOREIGN KEY ("site_id") REFERENCES "cemetery_sites"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "site_graves" ADD CONSTRAINT "site_graves_site_id_fkey" FOREIGN KEY ("site_id") REFERENCES "cemetery_sites"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "site_proposals" ADD CONSTRAINT "site_proposals_site_id_fkey" FOREIGN KEY ("site_id") REFERENCES "cemetery_sites"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "site_posts" ADD CONSTRAINT "site_posts_site_id_fkey" FOREIGN KEY ("site_id") REFERENCES "cemetery_sites"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "grave_tributes" ADD CONSTRAINT "grave_tributes_grave_id_fkey" FOREIGN KEY ("grave_id") REFERENCES "grave_records"("id") ON DELETE CASCADE ON UPDATE CASCADE;

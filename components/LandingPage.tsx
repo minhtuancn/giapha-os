@@ -46,6 +46,9 @@ export default function LandingPage() {
               <Link href="/gia-pha-cong-khai" className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-stone-300 bg-white px-7 py-3.5 text-base font-bold text-stone-700 transition-colors hover:border-teal-500 hover:text-teal-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200">
                 {t("viewPublic")}
               </Link>
+              <Link href="/nghia-trang" className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-stone-300 bg-white px-7 py-3.5 text-base font-bold text-stone-700 transition-colors hover:border-teal-500 hover:text-teal-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200">
+                {t("viewCemeteries")}
+              </Link>
             </div>
           </div>
           <figure>

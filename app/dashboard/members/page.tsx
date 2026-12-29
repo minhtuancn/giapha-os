@@ -171,7 +171,7 @@ export default function FamilyTreePage() {
   const alone = canEdit ? missingLinks(persons, relationships).alone.length : 0;
 
   return (
-    <DashboardProvider initialRootId={finalRootId} personCard>
+    <DashboardProvider urlMemberModalId={searchParams.get("memberModalId")} initialRootId={finalRootId} personCard>
       <h1 className="px-4 pt-3 text-xl font-serif font-bold text-stone-800 no-export print:hidden dark:text-stone-100">{t("familyTree.pageTitle")}</h1>
       {alone > 0 && (
         <div className="no-export px-4 pt-3 print:hidden">

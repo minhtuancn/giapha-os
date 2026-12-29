@@ -1,3 +1,4 @@
+import { completeDates } from "@/utils/completeDates";
 import { changesOf } from "@/lib/history/changes";
 import { logAudit } from "@/utils/auditLog";
 import { NextRequest } from "next/server";
@@ -127,7 +128,7 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const updateData = pickAllowed(body);
+    const updateData = completeDates(pickAllowed(body));
 
     // Validate JSONB fields
     if (updateData.social_links !== undefined && updateData.social_links !== null) {

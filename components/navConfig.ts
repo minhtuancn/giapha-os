@@ -98,6 +98,7 @@ const MORE: NavItem[] = [
       { labelKey: "nav.graves3d", href: "/dashboard/graves/3d" },
       { labelKey: "nav.cemeteries", href: "/dashboard/cemeteries" },
       { labelKey: "nav.cemeteryMap", href: "/dashboard/cemetery-map" },
+      { labelKey: "nav.cemeteryReview", href: "/dashboard/cemetery-review" },
     ],
   },
   { labelKey: "nav.gallery", icon: Images, tabs: [{ labelKey: "nav.gallery", href: "/dashboard/gallery" }] },
@@ -124,6 +125,8 @@ const MORE: NavItem[] = [
     icon: UsersFour,
     tabs: [
       { labelKey: "nav.myFamilies", href: "/dashboard/families" },
+      { labelKey: "nav.editFamily", href: "/dashboard/families/edit", only: "family" },
+      { labelKey: "nav.addFamily", href: "/families/new" },
       { labelKey: "nav.invitations", href: "/dashboard/invitations", only: "family" },
       { labelKey: "nav.moderation", href: "/dashboard/moderation", only: "family" },
       { labelKey: "nav.history", href: "/dashboard/history", only: "family" },

@@ -1,7 +1,7 @@
 /**
  * POST /api/v1/import/json
  *
- * Round-trip JSON import with dry-run preview, ID mapping, and conflict resolution.
+ * Round-trip JSON import import with dry-run preview, ID mapping, and conflict resolution.
  *
  * Modes:
  *  - dryRun=true  → returns preview (conflicts, new items, ID mappings) without writing.
@@ -12,6 +12,7 @@
  *  - overwrite : update existing record with incoming data
  *  - duplicate : always insert as a new record (new ID assigned)
  */
+import { completeDates } from "@/utils/completeDates";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
@@ -95,7 +96,7 @@ function normalizePerson(p: Partial<ImportPerson>): ImportPerson {
     death_day: p.death_day ?? null,
     generation: p.generation ?? p.generation_int ?? null,
     birth_order: p.birth_order ?? p.birth_order_int ?? null,
-    is_deceased: p.is_deceased ?? false,
+    is_deceased: p.is_deceased,
     note: p.note ?? null,
     branch_id: p.branch_id ?? null,
   };
@@ -276,7 +277,7 @@ async function doImport(
       if (mode === "overwrite") {
         const { error } = await db
           .from("persons")
-          .update({
+          .update(completeDates({
             full_name: person.full_name,
             gender: person.gender,
             birth_year: person.birth_year ?? null,
@@ -287,10 +288,10 @@ async function doImport(
             death_day: person.death_day ?? null,
             generation: person.generation ?? null,
             birth_order: person.birth_order ?? null,
-            is_deceased: person.is_deceased ?? false,
+            is_deceased: person.is_deceased,
             note: person.note ?? null,
             branch_id: person.branch_id ?? null,
-          })
+          }))
           .eq("id", matched.id)
           .execute();
 
@@ -310,7 +311,7 @@ async function doImport(
     // Insert as new
     const { data: inserted, error } = await db
       .from("persons")
-      .insert({
+      .insert(completeDates({
         full_name: person.full_name,
         gender: person.gender,
         birth_year: person.birth_year ?? null,
@@ -321,10 +322,10 @@ async function doImport(
         death_day: person.death_day ?? null,
         generation: person.generation ?? null,
         birth_order: person.birth_order ?? null,
-        is_deceased: person.is_deceased ?? false,
+        is_deceased: person.is_deceased,
         note: person.note ?? null,
         branch_id: person.branch_id ?? null,
-      })
+      }))
       .select("id")
       .execute();
 

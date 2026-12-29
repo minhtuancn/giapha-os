@@ -63,6 +63,7 @@ export interface OverviewCemetery {
   plot_columns: number | null;
   taken_plots: unknown;
   design?: unknown;
+  site_id?: string | null;
 }
 
 export const CEMETERY_KINDS = ["family", "village", "public", "martyrs", "temple", "mausoleum", "unclaimed"] as const;
@@ -83,6 +84,8 @@ export interface CemeterySummary {
   boundary: Corner[];
   plan: Plan | null;
   design: AreaDesign;
+  /** The shared cemetery it lies in, where its graves are public. */
+  siteId: string | null;
 }
 
 interface OverviewLink {
@@ -336,7 +339,7 @@ export async function buildGravesOverview(
       a.name.localeCompare(b.name, "vi"),
   );
 
-  const recorded = new Set(input.graves.map((grave) => grave.person_id));
+  const recorded = new Set([...input.graves.map((grave) => grave.person_id), ...graves.map(({ partner }) => partner?.personId)]);
   const withoutGrave = input.persons
     .filter((person) => person.is_deceased && !recorded.has(person.id))
     .map((person) => ({ id: person.id, name: person.full_name, deathYear: person.death_year }));
@@ -370,6 +373,7 @@ export function summarizeCemetery(row: OverviewCemetery): CemeterySummary {
     boundary,
     plan: readPlan(row.plot_rows, row.plot_columns, row.taken_plots),
     design: readDesign(row.design),
+    siteId: row.site_id ?? null,
   };
 }
 

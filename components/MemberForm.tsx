@@ -33,11 +33,13 @@ import AvatarCropDialog from "@/components/AvatarCropDialog";
 import { useTranslations } from "next-intl";
 import PlaceInput from "@/components/PlaceInput";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { completeDualDate, EMPTY_DUAL_DATE, withLunar, withSolar } from "@/utils/dualDate";
 
 const numberOrEmpty = (value: string): number | "" => (value ? Number(value) : "");
+
+const never = () => () => {};
 
 function CollapsibleSection({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -86,6 +88,7 @@ export default function MemberForm({
   const memberT = useTranslations("members");
   // Storage provider for avatar uploads (client stub — use server API instead)
   const _storage = getClientStorage();
+  const ready = useSyncExternalStore(never, () => true, () => false);
   const [everything, setEverything] = useState(isEditing);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -523,7 +526,9 @@ export default function MemberForm({
   const dateClasses = `${inputClasses} max-sm:px-2 max-sm:text-center`;
 
   return (
-    <form id="member-form" onSubmit={handleSubmit} className="space-y-6 sm:space-y-8 pb-24 md:pb-0">
+    <form id="member-form" onSubmit={handleSubmit}>
+      {/* What is typed before the page is ready would be lost: the fields open when it is. */}
+      <fieldset disabled={!ready} className="min-w-0 space-y-6 sm:space-y-8 pb-24 md:pb-0">
       {/* Family Scope Selector — shown when user has access to multiple families */}
       {userFamilies.length > 1 && (
         <motion.div
@@ -1650,6 +1655,7 @@ export default function MemberForm({
           setCropFile(null);
         }}
       />
+      </fieldset>
     </form>
   );
 }

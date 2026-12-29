@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import type { DrawingChange } from "@/lib/graves/drawing";
 import { summarizeCemetery } from "@/lib/graves/overview";
-import { contribute, decide, decidersOf, getSite, linkArea, mayManage, type SiteResult, valuesOf } from "@/lib/sites/server";
+import { contribute, decide, decidersOf, dropPhoto, getSite, linkArea, mayManage, type SiteResult, valuesOf } from "@/lib/sites/server";
 import type { SiteGraveValues, SiteValues } from "@/lib/sites/values";
 import { getActiveFamilyId, getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
@@ -118,6 +118,20 @@ export async function removeSiteGrave(siteId: string, graveId: string): Promise<
   if (!site || !(await mayManage(who, site, "grave"))) return FORBIDDEN;
   const { error } = await getDb().from("site_graves").delete().eq("id", graveId).eq("site_id", siteId).execute();
   return error ? FAILED : done({ ok: true });
+}
+
+/** Those who sent a photo may take it down, and who looks after the place. */
+export async function removeSitePhoto(siteId: string, photoId: string): Promise<SiteResult> {
+  const [who, site] = await Promise.all([caller(), getSite(siteId)]);
+  if (!who || !site) return FORBIDDEN;
+  const db = getDb();
+  const { data: photo } = await db.from("site_photos").select("storage_path, created_by").eq("id", photoId).eq("site_id", siteId).maybeSingle();
+  if (!photo) return { ok: false, error: "gone" };
+  if (photo.created_by !== who.userId && !(await mayManage(who, site, "photo"))) return FORBIDDEN;
+  const { error } = await db.from("site_photos").delete().eq("id", photoId).execute();
+  if (error) return FAILED;
+  await dropPhoto(photo.storage_path);
+  return done({ ok: true });
 }
 
 const POSTS_A_DAY = 20;

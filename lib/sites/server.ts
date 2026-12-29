@@ -1,4 +1,6 @@
 import "server-only";
+import { getStorage } from "@/lib/storage";
+import { findStoredFile } from "@/lib/storage/stored-file";
 import { getDb } from "@/lib/db";
 import { readTombOptions } from "@/lib/graves/design";
 import { type Drawing, isNothing, readChange, readShapes, TooManyShapes, withChange, withinLimit } from "@/lib/graves/drawing";
@@ -6,7 +8,7 @@ import { type Corner, readBoundary } from "@/lib/graves/plan";
 import { automaticStyle, isTombStyle, sharedTombs, tombSize } from "@/lib/graves/tomb";
 import { cemeteryKey } from "@/lib/graves/overview";
 import { type Deciders, mayDecide } from "./rights";
-import { type Proposal, type ProposalKind, type ProposalStatus, type PublicGrave, readSite, readSiteGrave, readSiteTomb, sameSite, type Site, type SiteDrawingValues, type SiteGraveValues, type SiteValues } from "./values";
+import { type Proposal, type ProposalKind, type ProposalStatus, type PublicGrave, readSite, readSiteGrave, readSitePhoto, readSiteTomb, sameSite, type Site, type SiteDrawingValues, type SiteGraveValues, type SitePhoto, type SitePhotoValues, type SiteValues } from "./values";
 
 // Shared cemeteries belong to no family, so everything here reads across families
 // and picks out itself what may leave.
@@ -286,6 +288,11 @@ async function apply(
     await must(
       tx.from("site_graves").insert({ id: row.id, site_id: siteId, name: grave.name, birth_year: grave.birthYear, death_year: grave.deathYear, gps_lat: grave.lat, gps_lng: grave.lng, note: grave.note, tomb: grave.tomb, created_by: row.user_id }).execute(),
     );
+  } else if (row.kind === "photo") {
+    const { url, panorama, caption, lat, lng, takenOn, graveId } = readSitePhoto(row.values)!;
+    await must(
+      tx.from("site_photos").insert({ id: row.id, site_id: siteId, storage_path: url, is_panorama: panorama, caption, gps_lat: lat, gps_lng: lng, taken_on: takenOn, grave_id: graveId, created_by: row.user_id }).execute(),
+    );
   } else if (row.kind === "drawing") {
     // On what is there now: others may have drawn while this waited, or save at
     // this moment, so the row is taken before it is read.
@@ -315,10 +322,10 @@ async function apply(
 export async function contribute(
   who: Deciders,
   input: { kind: ProposalKind; siteId: string | null; values: unknown; familyId?: string | null; cemeteryId?: string | null },
-): Promise<SiteResult<{ applied: boolean; siteId: string | null }>> {
+): Promise<SiteResult<{ applied: boolean; siteId: string | null; id: string }>> {
   const db = getDb();
-  const values: SiteValues | SiteGraveValues | SiteDrawingValues | null =
-    input.kind === "grave" ? readSiteGrave(input.values) : input.kind === "drawing" ? readChange(input.values) : readSite(input.values);
+  const values: SiteValues | SiteGraveValues | SiteDrawingValues | SitePhotoValues | null =
+    input.kind === "grave" ? readSiteGrave(input.values) : input.kind === "photo" ? readSitePhoto(input.values) : input.kind === "drawing" ? readChange(input.values) : readSite(input.values);
   if (input.kind === "drawing" && isNothing(values as SiteDrawingValues)) return refuse("nothing");
   if (!values) return refuse("name");
   const site = input.kind === "site" ? null : input.siteId ? await getSite(input.siteId) : null;
@@ -339,13 +346,13 @@ export async function contribute(
   if (error || !row) return refuse("failed");
   if (decides) {
     const done = await decide(who, row.id, true, "");
-    if (done.ok) return { ok: true, applied: true, siteId: done.siteId };
+    if (done.ok) return { ok: true, applied: true, siteId: done.siteId, id: row.id };
     // The sender is told and still has it; it must not wait for a decision as well.
     await db.from("site_proposals").delete().eq("id", row.id).eq("status", "pending").execute();
     return done;
   }
   await tell(await whoDecides(input.kind, site, familyId), "waiting", [values.name, site?.name].filter(Boolean).join(", "));
-  return { ok: true, applied: false, siteId: null };
+  return { ok: true, applied: false, siteId: null, id: row.id };
 }
 
 export async function decide(who: Deciders, id: string, approve: boolean, reason: string): Promise<SiteResult<{ siteId: string | null }>> {
@@ -381,10 +388,35 @@ export async function decide(who: Deciders, id: string, approve: boolean, reason
   } catch (error) {
     return refuse(error instanceof TooManyShapes ? "full" : "failed");
   }
+  if (!approve && row.kind === "photo") await dropPhoto(row.values.url);
   if (row.user_id !== who.userId) {
     await tell([row.user_id], approve ? "approved" : "rejected", [row.values.name ?? site?.name, reason.trim()].filter(Boolean).join(": "));
   }
   return { ok: true, siteId };
+}
+
+/** Takes the file of a photo away for good. */
+export async function dropPhoto(url: string): Promise<void> {
+  const storage = getStorage();
+  const file = findStoredFile(storage, url);
+  if (file) await storage.delete(file.bucket, [file.path]);
+}
+
+/** Newest first. `graves` are those everyone may see: a tomb that is no longer among them is not named by its photo either. */
+export async function getSitePhotos(siteId: string, graves: PublicGrave[], userId?: string): Promise<SitePhoto[]> {
+  const { data } = await getDb().from("site_photos").select("*").eq("site_id", siteId).order("created_at", { ascending: false }).limit(500).execute();
+  const known = new Set(graves.map(({ id }) => id));
+  return ((data ?? []) as any[]).map((row) => ({
+    id: row.id,
+    url: row.storage_path,
+    panorama: row.is_panorama,
+    caption: row.caption,
+    lat: row.gps_lat,
+    lng: row.gps_lng,
+    takenOn: row.taken_on ? new Date(row.taken_on).toISOString().slice(0, 10) : null,
+    graveId: known.has(row.grave_id) ? row.grave_id : null,
+    mine: userId !== undefined && row.created_by === userId,
+  }));
 }
 
 export interface SitePost {

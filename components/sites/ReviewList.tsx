@@ -8,8 +8,8 @@ import { type ReactNode, useState, useTransition } from "react";
 import { decideProposal } from "@/app/actions/sites";
 import { useShapeName } from "@/components/graves/useShapeName";
 import { type Drawing, withChange } from "@/lib/graves/drawing";
-import { mapUrl } from "@/lib/graves/format";
-import type { Proposal, SiteDrawingValues, SiteGraveValues, SiteValues } from "@/lib/sites/values";
+import { formatDay, mapUrl } from "@/lib/graves/format";
+import type { Proposal, SiteDrawingValues, SiteGraveValues, SitePhotoValues, SiteValues } from "@/lib/sites/values";
 
 const DrawingPreview = dynamic(() => import("./DrawingPreview"), { ssr: false });
 const NOTHING: Drawing = { boundary: [], shapes: [] };
@@ -53,6 +53,28 @@ function Facts({ proposal: { kind, before, ...proposal } }: { proposal: Proposal
           </div>
         ))}
     </dl>
+  );
+}
+
+/** A photo as it was sent in; the file of one that was turned down is gone. */
+function Photo({ proposal: { values, status } }: { proposal: Proposal }) {
+  const t = useTranslations("sitePhotos");
+  const photo = values as SitePhotoValues;
+  return (
+    <div className="mt-3 space-y-2">
+      {status !== "rejected" && (
+        <a href={photo.url} target="_blank" rel="noopener noreferrer" className="block">
+          {/* eslint-disable-next-line @next/next/no-img-element -- from our own storage */}
+          <img src={photo.url} alt={photo.caption || t("photo")} loading="lazy" className="max-h-80 w-full rounded-2xl bg-stone-100 object-contain dark:bg-stone-800" />
+        </a>
+      )}
+      <p className="text-base break-words text-stone-800 dark:text-stone-100">{[photo.panorama && "360°", photo.caption, photo.takenOn && t("takenOn", { day: formatDay(photo.takenOn) })].filter(Boolean).join(" · ")}</p>
+      {photo.lat !== null && photo.lng !== null && (
+        <a href={mapUrl(photo.lat, photo.lng)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-base text-teal-800 underline dark:text-teal-300">
+          {photo.lat}, {photo.lng}
+        </a>
+      )}
+    </div>
   );
 }
 
@@ -102,7 +124,7 @@ function Entry({ proposal, children }: { proposal: Proposal; children?: ReactNod
       <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
         {[proposal.by || t("someone"), format.dateTime(new Date(proposal.at), { dateStyle: "medium" }), t(`status.${proposal.status}`)].join(" · ")}
       </p>
-      {proposal.kind === "drawing" ? <DrawnChange proposal={proposal} /> : <Facts proposal={proposal} />}
+      {proposal.kind === "drawing" ? <DrawnChange proposal={proposal} /> : proposal.kind === "photo" ? <Photo proposal={proposal} /> : <Facts proposal={proposal} />}
       {proposal.reason && <p className="mt-3 text-base break-words text-stone-700 dark:text-stone-200">{t("reasonGiven", { reason: proposal.reason })}</p>}
       {children}
     </li>

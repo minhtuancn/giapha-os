@@ -3,15 +3,13 @@ import { makeRequest } from "../../../utils";
 jest.mock("@/utils/api/auth", () => ({ verifyAuth: jest.fn() }));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
 jest.mock("@/lib/storage", () => ({ getStorage: jest.fn() }));
-jest.mock("@/lib/ocr/getOcrProvider", () => ({ getFamilyOcrProvider: jest.fn() }));
-jest.mock("@/lib/ocr/extractGraveDetails", () => ({ extractGraveDetails: jest.fn() }));
+jest.mock("@/lib/ocr/readStone", () => ({ readStone: jest.fn(), ReaderBusy: class extends Error {} }));
 jest.mock("@/utils/api/rateLimit", () => ({ checkRateLimit: jest.fn(), getClientIp: jest.fn() }));
 jest.mock("@/utils/api/cors", () => ({ getCorsHeaders: jest.fn(() => ({})) }));
 
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
-import { getFamilyOcrProvider } from "@/lib/ocr/getOcrProvider";
-import { extractGraveDetails } from "@/lib/ocr/extractGraveDetails";
+import { readStone } from "@/lib/ocr/readStone";
 import { checkRateLimit, getClientIp } from "@/utils/api/rateLimit";
 import { verifyAuth } from "@/utils/api/auth";
 import { POST } from "@/app/api/v1/graves/ocr/route";
@@ -19,8 +17,7 @@ import { POST } from "@/app/api/v1/graves/ocr/route";
 const mockVerifyAuth = verifyAuth as jest.MockedFunction<typeof verifyAuth>;
 const mockGetDb = getDb as jest.MockedFunction<typeof getDb>;
 const mockGetStorage = getStorage as jest.MockedFunction<typeof getStorage>;
-const mockGetFamilyOcrProvider = getFamilyOcrProvider as jest.MockedFunction<typeof getFamilyOcrProvider>;
-const mockExtractGraveDetails = extractGraveDetails as jest.MockedFunction<typeof extractGraveDetails>;
+const recognize = readStone as jest.MockedFunction<typeof readStone>;
 const mockCheckRateLimit = checkRateLimit as jest.MockedFunction<typeof checkRateLimit>;
 const mockGetClientIp = getClientIp as jest.MockedFunction<typeof getClientIp>;
 
@@ -55,7 +52,6 @@ function createSequentialDb(results: Array<{ data: unknown; error?: string }>) {
 }
 
 describe("POST /api/v1/graves/ocr", () => {
-  const recognize = jest.fn();
   const download = jest.fn();
 
   beforeEach(() => {
@@ -63,9 +59,7 @@ describe("POST /api/v1/graves/ocr", () => {
     mockVerifyAuth.mockResolvedValue({ valid: true, userId: "user-1", userRole: "admin", familyId: "family-1" });
     mockCheckRateLimit.mockReturnValue({ allowed: true, remaining: 4, resetAt: Date.now() + 60_000 });
     mockGetClientIp.mockReturnValue("127.0.0.1");
-    mockGetFamilyOcrProvider.mockResolvedValue({ name: "tesseract", recognize });
-    mockExtractGraveDetails.mockReturnValue({ fullName: "Nguyễn Văn An" });
-    recognize.mockResolvedValue({ rawText: "Nguyễn Văn An", confidence: 0.92 });
+    recognize.mockResolvedValue({ rawText: "Nguyễn Văn An", suggested: { fullName: "Nguyễn Văn An" } });
     mockGetStorage.mockReturnValue({ download, getPublicUrl: (bucket: string, path: string) => `/uploads/${bucket}/${path}` } as never);
   });
 
@@ -82,11 +76,11 @@ describe("POST /api/v1/graves/ocr", () => {
   it("returns 429 before resolving an OCR provider when rate limited", async () => {
     mockCheckRateLimit.mockReturnValue({ allowed: false, remaining: 0, resetAt: Date.now() + 60_000 });
     expect((await POST(fileRequest(imageFile) as never)).status).toBe(429);
-    expect(mockGetFamilyOcrProvider).not.toHaveBeenCalled();
+    expect(recognize).not.toHaveBeenCalled();
   });
 
   it("returns 400 when OCR is unconfigured", async () => {
-    mockGetFamilyOcrProvider.mockResolvedValue(null);
+    recognize.mockResolvedValue(null);
     expect((await POST(fileRequest(imageFile) as never)).status).toBe(400);
   });
 
@@ -128,7 +122,7 @@ describe("POST /api/v1/graves/ocr", () => {
     const response = await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never);
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ rawText: "Nguyễn Văn An", confidence: 0.92, suggested: { fullName: "Nguyễn Văn An" } });
+    await expect(response.json()).resolves.toEqual({ rawText: "Nguyễn Văn An", suggested: { fullName: "Nguyễn Văn An" } });
     expect(db.from.mock.calls.map(([table]) => table)).toEqual(["grave_photos", "grave_records"]);
     expect(db.chains[0].eq).toHaveBeenCalledWith("id", "photo-1");
     expect(db.chains[1].eq).toHaveBeenCalledWith("id", "grave-1");
@@ -146,7 +140,7 @@ describe("POST /api/v1/graves/ocr", () => {
     download.mockResolvedValue({ contentType: undefined, contentLength: jpeg.length, body: new ReadableStream({ start(controller) { controller.enqueue(jpeg); controller.close(); } }) });
 
     expect((await POST(makeRequest("POST", "http://localhost:3000/api/v1/graves/ocr", { gravePhotoId: "photo-1" }) as never)).status).toBe(200);
-    expect(recognize).toHaveBeenCalledWith({ buffer: Buffer.from(jpeg), mimeType: "image/jpeg" });
+    expect(recognize).toHaveBeenCalledWith(Buffer.from(jpeg), "user-1", "family-1");
   });
 
   it("rejects a saved object without image metadata or image magic bytes", async () => {

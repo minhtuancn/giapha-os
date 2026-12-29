@@ -1,38 +1,58 @@
 "use client";
 
-import { MapPin, Trash } from "@phosphor-icons/react";
+import { Image as Picture, MapPin, Trash } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState, useTransition } from "react";
-import { removeSiteGrave } from "@/app/actions/sites";
+import { removeSiteGrave, removeSitePhoto } from "@/app/actions/sites";
 import { COLORS } from "@/components/graves/colors";
 import type { Corner } from "@/lib/graves/plan";
-import type { PublicGrave, Site } from "@/lib/sites/values";
+import type { PublicGrave, Site, SitePhoto } from "@/lib/sites/values";
 import type { PublicArea } from "@/lib/sites/server";
 import { toPlain } from "@/utils/plain";
+import PhotoDialog from "./PhotoDialog";
+import SitePhotos from "./SitePhotos";
 
 const SiteMapView = dynamic(() => import("./SiteMapView"), { ssr: false });
 
 const OUTSIDE = "#a8a29e";
 const PAGE = 60;
 
-/** Who rests in a cemetery: on the map and by name, a colour for each family. */
-export default function SiteGraves({ site, areas, graves, canRemove }: { site: Site; areas: PublicArea[]; graves: PublicGrave[]; canRemove: boolean }) {
+/** Who rests in a cemetery: on the map and by name, a colour for each family; and the photos of the place. */
+export default function SiteGraves({ site, areas, graves, photos, canRemove }: { site: Site; areas: PublicArea[]; graves: PublicGrave[]; photos: SitePhoto[]; canRemove: boolean }) {
   const t = useTranslations("sites");
+  const tPhoto = useTranslations("sitePhotos");
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState("");
   const [most, setMost] = useState(PAGE);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [photoId, setPhotoId] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const map = useRef<HTMLDivElement>(null);
 
   const families = useMemo(() => [...new Map(graves.flatMap((grave) => (grave.family ? [[grave.family.id, grave.family]] : []))).values()].sort((a, b) => a.name.localeCompare(b.name, "vi")), [graves]);
   const colorOf = (grave: PublicGrave) => (grave.family ? COLORS[families.findIndex(({ id }) => id === grave.family!.id) % COLORS.length] : OUTSIDE);
   const nameOf = (grave: PublicGrave) => grave.name ?? t("prepared");
+  const graveById = useMemo(() => new Map(graves.map((grave) => [grave.id, grave])), [graves]);
+  const shownOn = (photo: SitePhoto) => {
+    const grave = photo.graveId ? graveById.get(photo.graveId) : undefined;
+    return grave ? nameOf(grave) : null;
+  };
+  const photoOf = new Map([...photos].reverse().flatMap((photo) => (photo.graveId ? [[photo.graveId, photo] as const] : [])));
+  const removePhoto = (photo: SitePhoto) => {
+    if (!confirm(tPhoto("confirmRemove"))) return;
+    startTransition(async () => {
+      const result = await removeSitePhoto(site.id, photo.id).catch(() => ({ ok: false }));
+      setFailed(!result.ok);
+      setPhotoId(null);
+      router.refresh();
+    });
+  };
   const wanted = toPlain(query).split(/\s+/).filter(Boolean);
   const shown = graves.filter((grave) => (!family || (grave.family?.id ?? "outside") === family) && wanted.every((word) => toPlain(nameOf(grave)).includes(word)));
   const dots = shown.flatMap((grave) => (grave.lat !== null && grave.lng !== null ? [{ id: grave.id, label: nameOf(grave), color: colorOf(grave), at: [grave.lat, grave.lng] as Corner, tomb: grave.tomb }] : []));
@@ -52,13 +72,17 @@ export default function SiteGraves({ site, areas, graves, canRemove }: { site: S
     });
   };
 
+  const spots = photos.flatMap((photo) => (photo.lat !== null && photo.lng !== null ? [{ id: photo.id, label: shownOn(photo) ?? (photo.caption || tPhoto("photo")), at: [photo.lat, photo.lng] as Corner }] : []));
+  const open = photos.find(({ id }) => id === photoId);
+
   return (
+    <>
     <section aria-labelledby="site-graves" className="space-y-4">
       <h2 id="site-graves" className="text-lg font-bold text-stone-900 dark:text-stone-100">
         {t("whoRests", { count: graves.length })}
       </h2>
       <div ref={map} className="h-96 scroll-mt-4 overflow-hidden rounded-3xl border border-stone-200 sm:h-[32rem] dark:border-stone-700">
-        <SiteMapView site={site} areas={parts} dots={dots} selectedId={selectedId} onSelect={setSelectedId} />
+        <SiteMapView site={site} areas={parts} dots={dots} photos={spots} selectedId={selectedId} onSelect={setSelectedId} onPhoto={setPhotoId} />
       </div>
       {graves.length > 0 && (
         <div className="flex flex-wrap gap-3">
@@ -95,6 +119,11 @@ export default function SiteGraves({ site, areas, graves, canRemove }: { site: S
               </p>
               {grave.note && <p className="mt-1 text-sm break-words text-stone-600 dark:text-stone-300">{grave.note}</p>}
             </div>
+            {photoOf.has(grave.id) && (
+              <button type="button" onClick={() => setPhotoId(photoOf.get(grave.id)!.id)} aria-label={tPhoto("ofGrave", { name: nameOf(grave) })} className="btn min-h-11 min-w-11 shrink-0 px-2">
+                <Picture weight="duotone" className="size-5" aria-hidden="true" />
+              </button>
+            )}
             {grave.lat !== null && (
               <button
                 type="button"
@@ -122,5 +151,13 @@ export default function SiteGraves({ site, areas, graves, canRemove }: { site: S
         </button>
       )}
     </section>
+    <SitePhotos photos={photos} nameOf={shownOn} onOpen={setPhotoId} />
+    {failed && (
+      <p role="alert" className="text-base text-rose-700 dark:text-rose-300">
+        {t("errors.failed")}
+      </p>
+    )}
+    {open && <PhotoDialog photos={photos} openId={open.id} nameOf={shownOn} onOpen={setPhotoId} onRemove={open.mine || canRemove ? removePhoto : undefined} />}
+    </>
   );
 }

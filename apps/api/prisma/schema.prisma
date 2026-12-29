@@ -471,6 +471,7 @@ model CemeterySite {
   graves    SiteGrave[]
   proposals SiteProposal[]
   posts     SitePost[]
+  photos    SitePhoto[]
 
   @@map("cemetery_sites")
 }
@@ -499,7 +500,7 @@ model SiteGrave {
 model SiteProposal {
   id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   site_id     String?   @db.Uuid
-  kind        String // site, details, drawing, grave
+  kind        String // site, details, drawing, grave, photo
   values      Json
   user_id     String    @db.Uuid
   family_id   String?   @db.Uuid // whose admins may approve a new cemetery
@@ -515,6 +516,26 @@ model SiteProposal {
   @@index([status, site_id])
   @@index([user_id])
   @@map("site_proposals")
+}
+
+// Pictures of a shared cemetery and the graves in it, seen by everyone
+model SitePhoto {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  site_id      String    @db.Uuid
+  storage_path String
+  is_panorama  Boolean   @default(false)
+  caption      String    @default("")
+  gps_lat      Float?
+  gps_lng      Float?
+  taken_on     DateTime? @db.Date
+  grave_id     String?   @db.Uuid // of site_graves, or of grave_records while that family has an area here
+  created_by   String?   @db.Uuid
+  created_at   DateTime  @default(now()) @db.Timestamptz
+
+  site CemeterySite @relation(fields: [site_id], references: [id], onDelete: Cascade)
+
+  @@index([site_id, created_at(sort: Desc)])
+  @@map("site_photos")
 }
 
 model SitePost {

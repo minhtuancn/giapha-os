@@ -46,3 +46,14 @@ test.each(["REST IN PEACE", "---"])(
     });
   }
 );
+
+test("reads stones as they are really cut: titles, capitals, dates in words", () => {
+  expect(extractGraveDetails("PHẦN MỘ\nCỤ ÔNG NGUYỄN VĂN ĐỨC\nSinh năm 1920\nMất ngày 12 tháng 3 năm 1988\nHưởng thọ 68 tuổi")).toEqual({ fullName: "Nguyễn Văn Đức", birthDate: "1920", deathDate: "12/3/1988" });
+  expect(extractGraveDetails("TỔ QUỐC GHI CÔNG\nLIỆT SỸ\nTrần Đình Hải\nSinh 1948 - Hy sinh 5.6.1972\nQuê quán: Nam Định")).toEqual({ fullName: "Trần Đình Hải", birthDate: "1948", deathDate: "5-6-1972" });
+  expect(extractGraveDetails("Bà PHẠM THỊ LỤA\n1931 – 2004")).toEqual({ fullName: "Phạm Thị Lụa", birthDate: "1931", deathDate: "2004" });
+});
+
+test("does not take other words on a stone for a name", () => {
+  expect(extractGraveDetails("Hương Hồn\nCon cháu lập mộ\nĐời đời nhớ ơn")).toEqual({ fullName: "Hương Hồn" });
+  expect(extractGraveDetails("con cháu nội ngoại\nVĩnh biệt\nQuê Quán Nam Định")).toEqual({});
+});

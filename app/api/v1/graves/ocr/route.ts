@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
-import { extractGraveDetails } from "@/lib/ocr/extractGraveDetails";
-import { getFamilyOcrProvider } from "@/lib/ocr/getOcrProvider";
+import { ReaderBusy, readStone } from "@/lib/ocr/readStone";
 import { getStorage } from "@/lib/storage";
 import { storedPath } from "@/lib/storage/stored-file";
 import { StorageObjectTooLargeError } from "@/lib/storage/types";
@@ -131,20 +130,16 @@ export async function POST(request: NextRequest) {
     }
 
     if (!input) return json(request, { error: "Invalid image" }, 400);
-    const provider = await getFamilyOcrProvider(auth.familyId);
-    if (!provider) return json(request, { error: "OCR is not configured" }, 400);
-
-    let result;
+    let reading;
     try {
-      result = await provider.recognize(input);
-    } catch {
+      reading = await readStone(input.buffer, auth.userId, auth.familyId);
+    } catch (error) {
+      if (error instanceof ReaderBusy) return json(request, { error: "Too many OCR requests", code: "RATE_LIMITED" }, 429);
       return json(request, { error: "OCR provider is unavailable" }, 502);
     }
-    return json(request, {
-      rawText: result.rawText,
-      ...(result.confidence === undefined ? {} : { confidence: result.confidence }),
-      suggested: extractGraveDetails(result.rawText),
-    });
+    if (reading === "unreadable") return json(request, { error: "Invalid image" }, 400);
+    if (!reading) return json(request, { error: "OCR is not configured" }, 400);
+    return json(request, reading);
   } catch {
     return json(request, { error: "Failed to process grave marker image" }, 500);
   }

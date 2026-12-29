@@ -6,6 +6,7 @@ import {
   CubeTransparent,
   Globe,
   MapPin,
+  GoogleLogo,
   NavigationArrow,
   TreeStructure,
   User,
@@ -21,7 +22,7 @@ import GraveQuickActions from "@/components/graves/GraveQuickActions";
 import GraveSection from "@/components/graves/GraveSection";
 import Headstone3D from "@/components/graves/Headstone3D";
 import TombDesigner from "@/components/graves/TombDesigner";
-import { directionsUrl, formatDay } from "@/lib/graves/format";
+import { directionsUrl, formatDay, streetViewUrl } from "@/lib/graves/format";
 import { buildGravesOverview } from "@/lib/graves/overview";
 import { PERSON_COLUMNS } from "@/lib/graves/load";
 import { automaticStyle, carve, tombOf } from "@/lib/graves/tomb";
@@ -51,9 +52,10 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
   const { data: record } = await db.from("grave_records").select("*").eq("id", id).maybeSingle();
   if (!record) notFound();
 
-  const [t, tNav, { canEdit }, people, events, tributes, cemeteryNames, links, cemeteries] = await Promise.all([
+  const [t, tNav, tPhoto, { canEdit }, people, events, tributes, cemeteryNames, links, cemeteries] = await Promise.all([
     getTranslations("graveCare"),
     getTranslations("nav"),
+    getTranslations("sitePhotos"),
     getFamilyPermissions(record.family_id),
     db.from("persons").select(PERSON_COLUMNS).eq("family_id", record.family_id).order("full_name").execute(),
     db.from("grave_events").select("grave_id, event_type, event_date").eq("grave_id", id).execute(),
@@ -200,6 +202,10 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
                 <a href={directionsUrl(grave.lat, grave.lng)} target="_blank" rel="noopener noreferrer" className="btn min-h-11">
                   <NavigationArrow weight="duotone" className="size-4" aria-hidden="true" />
                   {t("directions")}
+                </a>
+                <a href={streetViewUrl(grave.lat, grave.lng)} target="_blank" rel="noopener noreferrer" className="btn min-h-11">
+                  <GoogleLogo weight="duotone" className="size-4" aria-hidden="true" />
+                  {tPhoto("google360")}
                 </a>
               </>
             )}

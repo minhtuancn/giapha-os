@@ -52,6 +52,7 @@ export const TABLE_TO_MODEL: Record<string, string> = {
   cemeteries: "cemetery",
   cemetery_sites: "cemeterySite",
   site_graves: "siteGrave",
+  site_photos: "sitePhoto",
   site_posts: "sitePost",
   site_proposals: "siteProposal",
   family_news: "familyNews",

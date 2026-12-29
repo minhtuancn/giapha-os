@@ -1,5 +1,6 @@
 "use client";
 
+import { Crosshair } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -20,9 +21,9 @@ const NEW_SITE: SiteValues = { name: "", address: "", kind: "village", descripti
 const NEW_GRAVE: SiteGraveValues = { name: "", birthYear: null, deathYear: null, lat: null, lng: null, note: "", tomb: { double: false, width: BOXES.single.width[2], length: BOXES.single.length[2], facing: null } };
 /** Eighths of a turn from north. */
 const EIGHT = [0, 1, 2, 3, 4, 5, 6, 7] as const;
-const style = "input-base min-h-11 w-full text-base";
+export const style = "input-base min-h-11 w-full text-base";
 
-function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: (id: string) => ReactNode }) {
+export function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
     <div className={wide ? "sm:col-span-2" : ""}>
@@ -35,8 +36,21 @@ function Field({ label, wide = false, children }: { label: string; wide?: boolea
 }
 
 /** A place on the map: tapped, typed, or from a link of a map app. */
-function Spot({ at, near, tomb = null, onChange }: { at: Corner | null; near?: Site; tomb?: Omit<Placed, "at"> | null; onChange: (at: Corner) => void }) {
+export function Spot({ at, near, tomb = null, onChange }: { at: Corner | null; near?: Site; tomb?: Omit<Placed, "at"> | null; onChange: (at: Corner) => void }) {
   const t = useTranslations("sites");
+  const [locating, setLocating] = useState<"no" | "yes" | "failed">("no");
+  const locate = () => {
+    if (!navigator.geolocation) return setLocating("failed");
+    setLocating("yes");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating("no");
+        onChange([round(coords.latitude), round(coords.longitude)]);
+      },
+      () => setLocating("failed"),
+      { enableHighAccuracy: true, timeout: 15_000 },
+    );
+  };
   const round = (value: number) => Number(value.toFixed(7));
   const around = useMemo<Corner | null>(() => (near?.lat != null && near.lng != null ? [near.lat, near.lng] : null), [near]);
   const drawing = useMemo<Drawing>(() => ({ boundary: near?.boundary ?? [], shapes: near?.drawing ?? [] }), [near]);
@@ -46,6 +60,15 @@ function Spot({ at, near, tomb = null, onChange }: { at: Corner | null; near?: S
       <div className="h-72 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-700">
         <CemeteryPlaceView pin={at} center={around} drawing={drawing} graves={at && tomb ? [{ id: "new", name: "", at, tomb }] : NO_GRAVES} onTap={([lat, lng]) => onChange([round(lat), round(lng)])} />
       </div>
+      <button type="button" disabled={locating === "yes"} onClick={locate} className="btn min-h-11 gap-2 disabled:opacity-60">
+        <Crosshair weight="duotone" className="size-5" aria-hidden="true" />
+        {t(locating === "yes" ? "locating" : "standingHere")}
+      </button>
+      {locating === "failed" && (
+        <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+          {t("notLocated")}
+        </p>
+      )}
       <CoordinateInput onFound={({ lat, lng }) => onChange([round(lat), round(lng)])} />
     </div>
   );

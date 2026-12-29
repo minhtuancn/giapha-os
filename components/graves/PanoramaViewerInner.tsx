@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 interface PanoramaViewerInnerProps {
   imageUrl: string;
-  height?: number;
+  height?: number | string;
 }
 
 export default function PanoramaViewerInner({ imageUrl, height = 400 }: PanoramaViewerInnerProps) {

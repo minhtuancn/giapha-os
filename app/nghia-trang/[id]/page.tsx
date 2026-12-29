@@ -1,4 +1,4 @@
-import { MapPin, NavigationArrow } from "@phosphor-icons/react/dist/ssr";
+import { GoogleLogo, MapPin, NavigationArrow } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -6,8 +6,8 @@ import { notFound } from "next/navigation";
 import SiteBoard from "@/components/sites/SiteBoard";
 import SiteGraves from "@/components/sites/SiteGraves";
 import SiteTools from "@/components/sites/SiteTools";
-import { directionsUrl } from "@/lib/graves/format";
-import { decidersOf, getPosts, getPublicAreas, getPublicGraves, getSite, mayManage, valuesOf } from "@/lib/sites/server";
+import { directionsUrl, streetViewUrl } from "@/lib/graves/format";
+import { decidersOf, getPosts, getPublicAreas, getPublicGraves, getSite, getSitePhotos, mayManage, valuesOf } from "@/lib/sites/server";
 import { getProfile, getUser } from "@/utils/auth/queries";
 
 interface PageProps {
@@ -23,15 +23,17 @@ export default async function SharedCemeteryPage({ params }: PageProps) {
   const row = await getSite((await params).id);
   if (!row) notFound();
   const user = await getUser();
-  const [t, tCemetery, graves, areas, posts, who, manager] = await Promise.all([
+  const [t, tCemetery, tPhoto, graves, areas, posts, who, manager] = await Promise.all([
     getTranslations("sites"),
     getTranslations("cemeteries"),
+    getTranslations("sitePhotos"),
     getPublicGraves(row.id),
     getPublicAreas(row.id),
     getPosts(row.id, user?.id),
     decidersOf(user?.id),
     row.managerId ? getProfile(row.managerId) : null,
   ]);
+  const photos = await getSitePhotos(row.id, graves, user?.id);
   const manages = await mayManage(who, row, "grave");
   const site = { id: row.id, ...valuesOf(row) };
   return (
@@ -53,14 +55,20 @@ export default async function SharedCemeteryPage({ params }: PageProps) {
           {site.description && <p className="mt-3 max-w-prose text-base whitespace-pre-line text-stone-700 dark:text-stone-200">{site.description}</p>}
         </div>
         {site.lat !== null && site.lng !== null && (
-          <a href={directionsUrl(site.lat, site.lng)} target="_blank" rel="noopener noreferrer" className="btn min-h-11 gap-2">
-            <NavigationArrow weight="duotone" className="size-5" aria-hidden="true" />
-            {tCemetery("directions")}
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <a href={directionsUrl(site.lat, site.lng)} target="_blank" rel="noopener noreferrer" className="btn min-h-11 gap-2">
+              <NavigationArrow weight="duotone" className="size-5" aria-hidden="true" />
+              {tCemetery("directions")}
+            </a>
+            <a href={streetViewUrl(site.lat, site.lng)} target="_blank" rel="noopener noreferrer" className="btn min-h-11 gap-2">
+              <GoogleLogo weight="duotone" className="size-5" aria-hidden="true" />
+              {tPhoto("google360")}
+            </a>
+          </div>
         )}
       </header>
       {who ? (
-        <SiteTools site={site} platform={who.platform} managed={row.managerId !== null} />
+        <SiteTools site={site} graves={graves} platform={who.platform} managed={row.managerId !== null} />
       ) : (
         <p className="text-base text-stone-700 dark:text-stone-200">
           {t.rich("signInToAdd", {
@@ -72,7 +80,7 @@ export default async function SharedCemeteryPage({ params }: PageProps) {
           })}
         </p>
       )}
-      <SiteGraves site={site} areas={areas} graves={graves} canRemove={manages} />
+      <SiteGraves site={site} areas={areas} graves={graves} photos={photos} canRemove={manages} />
       <SiteBoard siteId={site.id} posts={posts} canWrite={who !== null} canClean={manages} />
     </>
   );

@@ -258,7 +258,7 @@ Database adapter wrapping Prisma:
 
 ### Shared cemeteries (`lib/sites/`)
 - `cemetery_sites` belong to no family; an area of a family (`cemeteries.site_id`) lies in one, and its graves are then public at `/nghia-trang/[id]`. `lib/sites/server.ts` reads across families and picks what may leave (never names of the living, notes or contacts); `rights.ts` says who decides
-- Everything users send in goes through `site_proposals` (`contribute`, `decide`); `site_graves` holds people who are in no tree, `site_posts` the notice board. Plan of the next steps: `docs/superpowers/specs/2026-12-29-shared-cemeteries-design.md`
+- Everything users send in goes through `site_proposals` (`contribute`, `decide`); `site_graves` holds people who are in no tree, `site_posts` the notice board, `site_photos` the photos (`POST /api/v1/sites/[siteId]/photos`; `lib/photos/facts.ts` reads place and day in the browser, `prepare.ts` stores a picture upright and without metadata; use it for every new upload). `lib/ocr/readStone.ts` reads a headstone: family's service, family's model, then the `tesseract` program of the image. Plan of the next steps: `docs/superpowers/specs/2026-12-29-shared-cemeteries-design.md`
 
 ### Migration Files (`docs/migrations/`)
 30+ ordered SQL migrations from v1.7.1 to v2.7.1:

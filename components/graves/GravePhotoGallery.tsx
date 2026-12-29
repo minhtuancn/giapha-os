@@ -1,6 +1,9 @@
 "use client";
 
 import { useLoad } from "@/hooks/useLoad";
+import type { Corner } from "@/lib/graves/plan";
+import { FACTS_IN, readPhotoFacts } from "@/lib/photos/facts";
+import { shrinkPhoto } from "@/lib/photos/shrink";
 import { apiClient } from "@/utils/api/client";
 import type { GravePhoto } from "@/types";
 import { Camera, Images, CircleNotch, Plus, Scan, X } from "@phosphor-icons/react";
@@ -21,6 +24,15 @@ interface GravePhotoGalleryProps {
   canEdit: boolean;
   panoramaUrl?: string | null;
   onPanoramaChange?: (url: string | null) => void;
+  /** Where the grave lies, to offer the place of a photo when it is not known or elsewhere. */
+  position?: Corner | null;
+  onPosition?: (at: Corner) => Promise<void>;
+}
+
+/** Closer than this, the place of a photo says nothing new. */
+const SAME_PLACE_M = 15;
+function metresApart([lat, lng]: Corner, [otherLat, otherLng]: Corner): number {
+  return Math.hypot((lat - otherLat) * 111_320, (lng - otherLng) * 111_320 * Math.cos((lat * Math.PI) / 180));
 }
 
 export default function GravePhotoGallery({
@@ -28,6 +40,8 @@ export default function GravePhotoGallery({
   canEdit,
   panoramaUrl,
   onPanoramaChange,
+  position = null,
+  onPosition,
 }: GravePhotoGalleryProps) {
   const t = useTranslations("graves");
 
@@ -38,6 +52,8 @@ export default function GravePhotoGallery({
   const [error, setError] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [showPanorama, setShowPanorama] = useState(false);
+
+  const [place, setPlace] = useState<Corner | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const panoInputRef = useRef<HTMLInputElement>(null);
@@ -84,12 +100,14 @@ export default function GravePhotoGallery({
     file: File,
     options: { isPanorama?: boolean; caption?: string | null; photoTag?: string | null },
   ): Promise<GravePhotoWithUrl> {
-    if (file.size > MAX_SIZE) {
+    const { at } = readPhotoFacts(await file.slice(0, FACTS_IN).arrayBuffer());
+    const smaller = options.isPanorama ? file : await shrinkPhoto(file, 2400);
+    if (smaller.size > MAX_SIZE) {
       throw new Error(t("errors.photoTooLarge", { name: file.name }));
     }
 
     const formData = new FormData();
-    formData.append("file", file, file.name);
+    formData.append("file", smaller, smaller === file ? file.name : file.name.replace(/\.\w+$/, "") + ".jpg");
     if (options.caption) formData.append("caption", options.caption);
     if (options.photoTag) formData.append("photo_tag", options.photoTag);
     if (options.isPanorama) formData.append("is_panorama", "true");
@@ -101,8 +119,9 @@ export default function GravePhotoGallery({
     );
 
     if (response.error || !response.data) {
-      throw new Error(response.error?.message ?? t("errors.uploadPhoto"));
+      throw new Error(response.error?.code === "NOT_WHOLE" ? t("errors.notWhole") : (response.error?.message ?? t("errors.uploadPhoto")));
     }
+    if (at && onPosition && (!position || metresApart(position, [at.lat, at.lng]) > SAME_PLACE_M)) setPlace([at.lat, at.lng]);
 
     const photo = (response.data as any).photo;
     return { ...photo, publicUrl: photo.storage_path };
@@ -183,6 +202,25 @@ export default function GravePhotoGallery({
         </div>
       )}
 
+      {place && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-base text-stone-800 dark:border-teal-800 dark:bg-teal-950/40 dark:text-stone-100">
+          <p className="w-full">{t(position ? "photoElsewhere" : "photoPlace", { coordinates: place.join(", ") })}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setPlace(null);
+              onPosition?.(place).catch((e) => setError(readableError(e, t("unknownError"))));
+            }}
+            className="btn-primary min-h-11"
+          >
+            {t("usePhotoPlace")}
+          </button>
+          <button type="button" onClick={() => setPlace(null)} className="btn min-h-11">
+            {t("keepPlace")}
+          </button>
+        </div>
+      )}
+
       {/* ── 360° Panorama section ── */}
       <div>
         <div className="flex items-center justify-between mb-3">
@@ -204,7 +242,7 @@ export default function GravePhotoGallery({
                 <input
                   ref={panoInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   aria-label={t("uploadPanoramaAria")}
                   className="hidden"
                   onChange={(e) => handlePanoramaUpload(e.target.files)}
@@ -262,7 +300,7 @@ export default function GravePhotoGallery({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 multiple
                 aria-label={t("uploadPhotoAria")}
                 className="hidden"

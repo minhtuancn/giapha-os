@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { pageOf } from "./sign-in";
 
 // A cemetery everyone shares: sent in by one, approved by another, read by all.
@@ -114,4 +115,68 @@ test("a family chooses a shared cemetery and its area is linked to it", async ({
   await expect(admin.getByText(`Khu này nằm trong ${name}`)).toBeVisible();
   await admin.getByRole("link", { name: "Mở trang chung" }).click();
   await expect(admin.getByRole("heading", { name })).toBeVisible();
+});
+
+test("a photo says where it was taken, is approved, and is then seen by all", async ({ browser }) => {
+  test.slow();
+  const name = `Nghĩa trang Có Ảnh ${Date.now().toString(36)}`;
+  const admin = await pageOf(browser, "admin@example.com");
+  await admin.goto("/nghia-trang");
+  await admin.getByRole("button", { name: "Gửi nghĩa trang mới" }).click();
+  const form = admin.getByRole("form", { name: "Gửi nghĩa trang mới" });
+  await form.getByLabel("Tên nghĩa trang").fill(name);
+  await form.getByLabel("Link bản đồ hoặc tọa độ").fill("20.2084, 106.1849");
+  await form.getByRole("button", { name: "Lấy vị trí" }).click();
+  await form.getByRole("button", { name: "Gửi", exact: true }).click();
+  await expect(form.getByRole("status").filter({ hasText: "Đã lưu." })).toBeVisible();
+  await admin.goto("/nghia-trang");
+  await admin.getByRole("link", { name }).click();
+  await expect(admin.getByRole("heading", { level: 1, name })).toBeVisible();
+  const address = admin.url();
+
+  const picture = sharp({ create: { width: 900, height: 600, channels: 3, background: "#4d7c5f" } }).jpeg();
+  const photo = await picture
+    .withExif({ IFD2: { DateTimeOriginal: "2026:04:05 08:30:00" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "20/1 12/1 3042/100", GPSLongitudeRef: "E", GPSLongitude: "106/1 11/1 600/100" } })
+    .toBuffer();
+  const editor = await pageOf(browser, "test@test.com");
+  await editor.goto(address);
+  await editor.getByRole("button", { name: "Thêm ảnh" }).click();
+  const send = editor.getByRole("form", { name: "Thêm ảnh" });
+  await send.getByLabel("Chọn ảnh").setInputFiles({ name: "cong.jpg", mimeType: "image/jpeg", buffer: photo });
+  await expect(send.getByText("Chụp ngày 05/04/2026")).toBeVisible();
+  await expect(send.getByText(/Đã lấy vị trí ghi trong ảnh/)).toBeVisible();
+  await expect(send.getByRole("checkbox", { name: /Đây là ảnh 360/ })).not.toBeChecked();
+  await send.getByLabel("Lời ghi cho ảnh").fill("Cổng chính buổi sáng");
+  await send.getByRole("button", { name: "Gửi", exact: true }).click();
+  await expect(send.getByRole("status").filter({ hasText: /^Đã gửi/ })).toBeVisible();
+
+  const guest = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
+  await guest.goto(address);
+  await expect(guest.getByRole("button", { name: /Mở ảnh/ })).toHaveCount(0);
+
+  await admin.goto("/dashboard/cemetery-review");
+  const entry = admin.getByRole("listitem").filter({ hasText: "Cổng chính buổi sáng" }).filter({ hasText: name });
+  await expect(entry.getByRole("img", { name: "Cổng chính buổi sáng" })).toBeVisible();
+  await entry.getByRole("button", { name: "Duyệt" }).click();
+  await expect(entry.getByRole("button", { name: "Duyệt" })).toHaveCount(0);
+
+  await guest.reload();
+  await guest.getByRole("button", { name: "Mở ảnh: Cổng chính buổi sáng" }).click();
+  const viewer = guest.getByRole("dialog", { name: "Cổng chính buổi sáng" });
+  const shown = viewer.getByRole("img", { name: "Cổng chính buổi sáng" });
+  await expect(shown).toBeVisible();
+  await expect(viewer.getByRole("link", { name: "Chỉ đường" })).toHaveAttribute("href", /20\.20845/);
+  await expect(viewer.getByRole("button", { name: "Xóa ảnh" })).toHaveCount(0);
+  // The file itself no longer says where it was taken.
+  const stored = await guest.request.get(new URL((await shown.getAttribute("src"))!, address).href);
+  expect(stored.status()).toBe(200);
+  expect((await sharp(await stored.body()).metadata()).exif).toBeUndefined();
+  await guest.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+
+  await editor.goto(address);
+  await editor.getByRole("button", { name: "Mở ảnh: Cổng chính buổi sáng" }).click();
+  await editor.getByRole("button", { name: "Xóa ảnh" }).click();
+  await expect(editor.getByRole("button", { name: /Mở ảnh/ })).toHaveCount(0);
+  expect((await guest.request.get(stored.url())).status()).toBe(404);
 });

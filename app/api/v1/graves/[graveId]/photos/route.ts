@@ -4,11 +4,10 @@ import { isFamilyEditor } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
 import { getCorsHeaders } from "@/utils/api/cors";
-import sharp from "sharp";
+import { MAX_PHOTO_BYTES as MAX_SIZE, preparePhoto } from "@/lib/photos/prepare";
 
 export const runtime = "nodejs";
 
-const MAX_SIZE = 20 * 1024 * 1024; // 20 MB
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export async function OPTIONS(request: NextRequest) {
@@ -194,25 +193,22 @@ export async function POST(
       photoTag = (formData.get("photo_tag") as string | null) || null;
       isPanorama = formData.get("is_panorama") === "true";
 
-      const buffer = Buffer.from(await file.arrayBuffer());
-      const ext = file.name.split(".").pop() || "jpg";
-      const filename = `${graveId}-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const picture = await preparePhoto(Buffer.from(await file.arrayBuffer()), isPanorama);
+      if (typeof picture === "string") {
+        const broken = picture === "unreadable";
+        return NextResponse.json(
+          { error: broken ? "Not a readable picture" : "Not a whole 360 picture", code: broken ? "INVALID_TYPE" : "NOT_WHOLE" },
+          { status: 400, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") },
+        );
+      }
       const folder = isPanorama ? "grave-photos/panorama" : "grave-photos";
-      storagePath = `${folder}/${graveId}/${filename}`;
-
-      // Panoramas are stored as-is (need full resolution); gallery photos resized.
-      const processed = isPanorama
-        ? buffer
-        : await sharp(buffer)
-          .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
-          .jpeg({ quality: 85 })
-          .toBuffer();
+      storagePath = `${folder}/${graveId}/${crypto.randomUUID()}.jpg`;
 
       const storage = getStorage();
       const { url, error: uploadError } = await storage.upload(
         "grave-photos",
         storagePath,
-        processed,
+        picture.data,
       );
 
       if (uploadError || !url) {

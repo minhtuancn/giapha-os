@@ -74,17 +74,6 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/apps/api/prisma ./apps/api/prisma
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
 
-# Copy tesseract files (outside /app, chown separately)
-RUN mkdir -p /opt/tesseract/core /opt/tesseract/lang && \
-    cp /usr/share/tesseract-ocr/5/tessdata/vie.traineddata /opt/tesseract/lang/vie.traineddata && \
-    chown -R nextjs:nodejs /opt/tesseract
-COPY --from=builder /app/node_modules/tesseract.js/dist/worker.min.js /opt/tesseract/worker.min.js
-COPY --from=builder /app/node_modules/.pnpm/tesseract.js-core@7.0.0/node_modules/tesseract.js-core/tesseract-core.wasm.js /opt/tesseract/core/tesseract-core.wasm.js
-COPY --from=builder /app/node_modules/.pnpm/tesseract.js-core@7.0.0/node_modules/tesseract.js-core/tesseract-core.wasm /opt/tesseract/core/tesseract-core.wasm
-ENV TESSERACT_WORKER_PATH=/opt/tesseract/worker.min.js
-ENV TESSERACT_CORE_PATH=/opt/tesseract/core/tesseract-core.wasm.js
-ENV TESSERACT_LANG_PATH=/opt/tesseract/lang
-
 # Copy i18n messages (needed for next-intl)
 COPY --from=builder --chown=nextjs:nodejs /app/messages ./messages
 

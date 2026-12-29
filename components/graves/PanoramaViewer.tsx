@@ -20,7 +20,7 @@ const PanoramaViewerInner = dynamic(
 
 interface PanoramaViewerProps {
   imageUrl: string;
-  height?: number;
+  height?: number | string;
 }
 
 export default function PanoramaViewer({ imageUrl, height }: PanoramaViewerProps) {

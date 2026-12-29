@@ -85,6 +85,8 @@ it("tells another group nothing but its number", async () => {
   const id = await botAnswer(await bot(), "42", "/id");
   expect(id).toContain("42");
   expect(id).not.toContain(GROUP);
+  expect(await botAnswer(await bot(), "42", "/id", "en")).toMatch(/not allowed to answer here/);
+  expect(await botAnswer(await bot(), "42", "/id", "zh-hans")).toMatch(/群组/);
   expect(answer).not.toHaveBeenCalled();
 });
 

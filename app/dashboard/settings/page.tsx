@@ -116,6 +116,7 @@ export default async function SettingsPage() {
 
       <ResendEmailSettings
         initialHint={await resendKeyHint()}
+        initialRemovable={!!settingsMap.resend_api_key}
       />
 
       <OcrSettings role="admin" />

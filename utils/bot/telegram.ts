@@ -8,7 +8,7 @@ export interface TelegramUpdate {
 
 export interface TelegramMessage {
   message_id: number;
-  from?: { id: number; username?: string; first_name?: string };
+  from?: { id: number; username?: string; first_name?: string; language_code?: string };
   chat: { id: number; type: string; title?: string };
   text?: string;
   date: number;

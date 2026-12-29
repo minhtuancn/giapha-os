@@ -8,13 +8,16 @@ import { customFetch } from "@/utils/api/fetch";
 import { readableError } from "@/utils/readableError";
 
 interface Props {
+  /** Whether the key was entered here, and is not the one of the server */
+  initialRemovable: boolean;
   /** The end of the saved key; the key itself stays on the server */
   initialHint: string | null;
 }
 
-export default function ResendEmailSettings({ initialHint }: Props) {
+export default function ResendEmailSettings({ initialHint, initialRemovable }: Props) {
   const t = useTranslations("admin");
   const [apiKey, setApiKey] = useState("");
+  const [removable, setRemovable] = useState(initialRemovable);
   const [hint, setHint] = useState(initialHint);
   const [email, setEmail] = useState("");
   const [saving, setSaving] = useState(false);
@@ -27,12 +30,13 @@ export default function ResendEmailSettings({ initialHint }: Props) {
     setTimeout(() => setMessage(null), 4000);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (key: string) => {
     setSaving(true);
     try {
-      setHint(await saveResendKey(apiKey));
+      setHint(await saveResendKey(key));
+      setRemovable(!!key.trim());
       setApiKey("");
-      showMsg("success", t("resend.saveSuccess"));
+      showMsg("success", t(key ? "resend.saveSuccess" : "resend.keyRemoved"));
     } catch (err) {
       showMsg("error", readableError(err, t("resend.saveError")));
     } finally {
@@ -143,9 +147,9 @@ export default function ResendEmailSettings({ initialHint }: Props) {
         )}
 
         {/* Buttons */}
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
-            onClick={handleSave}
+            onClick={() => handleSave(apiKey)}
             disabled={saving || !apiKey.trim()}
             className="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors"
           >
@@ -160,6 +164,16 @@ export default function ResendEmailSettings({ initialHint }: Props) {
             {testing ? <CircleNotch className="size-4 animate-spin" /> : <PaperPlane weight="duotone" className="size-4" />}
             {t("resend.sendTest")}
           </button>
+          {removable && (
+            <button
+              type="button"
+              onClick={() => confirm(t("resend.confirmRemove")) && handleSave("")}
+              disabled={saving}
+              className="px-3 py-2 text-sm font-medium text-rose-700 hover:underline disabled:opacity-50 dark:text-rose-300"
+            >
+              {t("resend.removeKey")}
+            </button>
+          )}
         </div>
       </div>
     </div>

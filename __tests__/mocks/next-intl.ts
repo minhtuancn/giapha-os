@@ -12,8 +12,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function translate(namespace: string, key: string, values?: Record<string, string | number>): string {
-  let value: unknown = messagesByLocale[currentLocale];
+export function translate(namespace: string, key: string, values?: Record<string, string | number>, locale: Locale = currentLocale): string {
+  let value: unknown = messagesByLocale[locale];
   for (const segment of [...namespace.split(".").filter(Boolean), ...key.split(".")]) {
     if (!isRecord(value)) return `${namespace}.${key}`;
     value = value[segment];

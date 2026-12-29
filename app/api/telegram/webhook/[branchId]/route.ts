@@ -27,11 +27,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     const { message } = (await request.json()) as TelegramUpdate;
     if (!message?.text) return NextResponse.json({ ok: true });
-    const { text, chat } = message;
+    const { text, chat, from } = message;
     // A model may take longer than Telegram waits before it brings the message again.
     after(async () => {
       try {
-        const reply = await botAnswer(bot, String(chat.id), text);
+        const reply = await botAnswer(bot, String(chat.id), text, from?.language_code);
         if (reply) await telegramRequest(token, "sendMessage", { chat_id: chat.id, text: reply.slice(0, 4000) });
       } catch (error) {
         console.error("[telegram] no answer:", error instanceof Error ? error.message : error);

@@ -1,4 +1,6 @@
 import "server-only";
+import { getTranslations } from "next-intl/server";
+import { type Locale, resolveLocale } from "@/i18n/routing";
 import { answer, AssistantError, type StoredMessage } from "@/lib/assistant/chat";
 import { isLiving, type KnownPerson, peopleNamed, PERSON_COLUMNS } from "@/lib/assistant/family";
 import { getDb } from "@/lib/db";
@@ -15,13 +17,6 @@ export interface Bot {
 }
 export const BOT_COLUMNS = "id, branch_id, bot_token, chat_id, webhook_secret, ai_enabled, ai_system_prompt, created_by";
 
-const HELP = `🏡 Gia Phả Bot
-
-/lichgio – Ngày giỗ trong 30 ngày tới
-/sukien – Việc họ sắp tới
-/giapha <tên> – Tìm người trong gia phả
-/hoi <câu hỏi> – Hỏi trợ lý, ví dụ: /hoi Ông An gọi ông Bình là gì?
-/help – Xem lại hướng dẫn này`;
 const DAYS = 30;
 const HISTORY = 10;
 
@@ -31,19 +26,24 @@ export function readCommand(text: string): [command: string, rest: string] {
   return found ? [found[1].toLowerCase(), found[2]?.trim() ?? ""] : ["hoi", text.trim()];
 }
 
-const day = (date: Date) => date.toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", year: "numeric" });
-const inDays = (days: number) => (days === 0 ? "hôm nay" : days === 1 ? "ngày mai" : `còn ${days} ngày`);
+type Words = Awaited<ReturnType<typeof getTranslations>>;
+const FORMATS: Record<Locale, string> = { vi: "vi-VN", en: "en-GB", zh: "zh-CN" };
 
 /**
  * Null when there is nothing to say. Only the group the family's admin entered
  * learns anything: whoever finds the bot can write to it.
+ * `language` is that of the writer's app, such as "en" or "zh-hans".
  */
-export async function botAnswer(bot: Bot, chatId: string, text: string): Promise<string | null> {
+export async function botAnswer(bot: Bot, chatId: string, text: string, language?: string): Promise<string | null> {
   const [command, rest] = readCommand(text);
+  const locale = resolveLocale(language?.toLowerCase().split("-")[0]);
+  const t = await getTranslations({ locale, namespace: "botReply" });
+  const day = (date: Date) => date.toLocaleDateString(FORMATS[locale], { day: "numeric", month: "numeric", year: "numeric" });
+  const inDays = (days: number) => (days === 0 ? t("today") : days === 1 ? t("tomorrow") : t("inDays", { days }));
   if (!bot.branch_id) return null;
   if (bot.chat_id !== chatId) {
     if (!["start", "help", "id"].includes(command)) return null;
-    return `Mã của cuộc trò chuyện này là:\n${chatId}\n\nBot chưa được phép trả lời ở đây. Quản trị dòng họ hãy dán mã này vào ô "Mã nhóm" trong phần cài đặt bot của chi.`;
+    return `${t("chatId")}\n${chatId}\n\n${t("notAllowed")}`;
   }
   const { data: branch } = await getDb().from("branches").select("family_id").eq("id", bot.branch_id).maybeSingle();
   const familyId = (branch as { family_id?: string | null } | null)?.family_id;
@@ -58,17 +58,17 @@ export async function botAnswer(bot: Bot, chatId: string, text: string): Promise
   switch (command) {
     case "start":
     case "help":
-      return HELP;
+      return ["🏡 Gia Phả Bot", "", `/lichgio – ${t("helpAnniversaries", { days: DAYS })}`, `/sukien – ${t("helpEvents")}`, `/giapha An – ${t("helpFind")}`, `/hoi – ${t("helpAsk")}`, `/id – ${t("helpId")}`, `/help – ${t("helpAgain")}`].join("\n");
     case "id":
-      return `Mã của cuộc trò chuyện này là:\n${chatId}`;
+      return `${t("chatId")}\n${chatId}`;
     case "lichgio": {
       // By the lunar calendar, as the rest of the app.
       const due = computeEvents(await people())
         .filter(({ type, daysUntil }) => type === "death_anniversary" && daysUntil >= 0 && daysUntil <= DAYS)
         .sort((a, b) => a.daysUntil - b.daysUntil)
         .slice(0, 20);
-      if (!due.length) return `📅 Không có ngày giỗ nào trong ${DAYS} ngày tới.`;
-      return [`🕯️ Ngày giỗ trong ${DAYS} ngày tới:`, "", ...due.map((event) => `• ${event.personName}: ${event.eventDateLabel}, dương lịch ${day(event.nextOccurrence)} (${inDays(event.daysUntil)})`)].join("\n");
+      if (!due.length) return `📅 ${t("noAnniversaries", { days: DAYS })}`;
+      return [`🕯️ ${t("anniversaries", { days: DAYS })}`, "", ...due.map((event) => `• ${event.personName}: ${t("anniversary", { lunar: event.eventDateLabel.split(" ")[0], solar: day(event.nextOccurrence) })} (${inDays(event.daysUntil)})`)].join("\n");
     }
     case "sukien": {
       const { data } = await db
@@ -79,33 +79,33 @@ export async function botAnswer(bot: Bot, chatId: string, text: string): Promise
         .limit(10)
         .execute();
       const events = (data ?? []) as Array<{ title: string; event_date: string; location: string | null }>;
-      if (!events.length) return "📅 Chưa có việc họ nào sắp tới.";
-      return ["📋 Việc họ sắp tới:", "", ...events.map((event) => `• ${event.title}: ${day(new Date(event.event_date))}${event.location ? `, tại ${event.location}` : ""}`)].join("\n");
+      if (!events.length) return `📅 ${t("noEvents")}`;
+      return [`📋 ${t("events")}`, "", ...events.map((event) => `• ${event.title}: ${day(new Date(event.event_date))}${event.location ? `, ${event.location}` : ""}`)].join("\n");
     }
     case "giapha": {
-      if (!rest) return "Hãy gõ tên cần tìm, ví dụ: /giapha An";
+      if (!rest) return t("nameNeeded");
       const found = peopleNamed(rest, await people());
-      if (!found.length) return `🔍 Không có ai tên "${rest.slice(0, 100)}" trong gia phả.`;
+      if (!found.length) return `🔍 ${t("nobody", { name: rest.slice(0, 100) })}`;
       const lines = found.slice(0, 10).map((person) =>
         [
           `• ${person.full_name}`,
-          person.generation != null && `đời ${person.generation}`,
-          person.birth_year && `sinh ${person.birth_year}`,
-          !isLiving(person) && (person.death_year ? `mất ${person.death_year}` : "đã mất"),
+          person.generation != null && t("generation", { generation: person.generation }),
+          person.birth_year && t("born", { year: String(person.birth_year) }),
+          !isLiving(person) && (person.death_year ? t("died", { year: String(person.death_year) }) : t("deceased")),
         ].filter(Boolean).join(", "),
       );
-      return [`🔍 Tìm thấy ${found.length} người:`, "", ...lines, ...(found.length > 10 ? ["Hãy gõ đủ họ tên để tìm chính xác hơn."] : [])].join("\n");
+      return [`🔍 ${t("found", { count: found.length })}`, "", ...lines, ...(found.length > 10 ? [t("moreFound")] : [])].join("\n");
     }
     case "hoi":
-      if (!rest) return "Hãy gõ câu hỏi, ví dụ: /hoi Tháng này có ngày giỗ nào?";
+      if (!rest) return t("questionNeeded");
       // Without the assistant the bot keeps out of what people say to each other.
-      return bot.ai_enabled && bot.created_by ? question(bot, familyId, bot.created_by, chatId, rest.slice(0, 2000)) : text.trim().startsWith("/") ? "Trợ lý chưa được bật cho bot này." : null;
+      return bot.ai_enabled && bot.created_by ? question(t, bot, familyId, bot.created_by, chatId, rest.slice(0, 2000)) : text.trim().startsWith("/") ? t("assistantOff") : null;
     default:
       return null;
   }
 }
 
-async function question(bot: Bot, familyId: string, userId: string, chatId: string, message: string): Promise<string> {
+async function question(t: Words, bot: Bot, familyId: string, userId: string, chatId: string, message: string): Promise<string> {
   const db = getDb(familyId);
   const { data } = await db
     .from("bot_conversations")
@@ -127,9 +127,9 @@ async function question(bot: Bot, familyId: string, userId: string, chatId: stri
         { branch_bot_id: bot.id, telegram_chat_id: chatId, role: "assistant", content: reply, created_at: new Date(now + 1).toISOString() },
       ])
       .execute();
-    return reply || "Trợ lý chưa có câu trả lời. Hãy hỏi lại bằng cách khác.";
+    return reply || t("noAnswer");
   } catch (error) {
     if (!(error instanceof AssistantError)) throw error;
-    return { not_configured: "Trợ lý chưa được cài đặt.", quota: "Dòng họ đã dùng hết số câu hỏi của tháng này.", unavailable: "Trợ lý đang bận, hãy thử lại sau." }[error.code];
+    return t({ not_configured: "notConfigured", quota: "quota", unavailable: "busy" }[error.code]);
   }
 }

@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 import type { SystemSettingsConfig } from "@/types";
-import ThemeSettings from "./ThemeSettings";
 import LocalizationSettings from "./LocalizationSettings";
-import CalendarSettings from "./CalendarSettings";
 import { updatePlanLimit, setFamilyTemplate } from "@/app/admin/system-settings/actions";
 import {FloppyDisk, CircleNotch, Trash, ArrowSquareOut} from "@phosphor-icons/react"
 import Link from "next/link";
@@ -14,7 +12,7 @@ import { apiClient } from "@/utils/api/client";
 type PlanLimits = { free: number | null; pro: number | null; enterprise: number | null };
 type TemplateFamilySummary = { id: string; name: string; slug: string; memberCount: number };
 
-const TABS = ['general', 'localization', 'calendar', 'platform', 'limits', 'community'] as const;
+const TABS = ['platform', 'localization', 'limits', 'community'] as const;
 
 type TabKey = typeof TABS[number];
 
@@ -30,7 +28,7 @@ export default function SystemSettingsForm({
   templateFamilies,
 }: SystemSettingsFormProps) {
   const t = useTranslations("dashboardWorkflow");
-  const [activeTab, setActiveTab] = useState<TabKey>('general');
+  const [activeTab, setActiveTab] = useState<TabKey>('platform');
   const [settings, setSettings] = useState(initialSettings);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<'success' | 'error' | null>(null);
@@ -41,21 +39,6 @@ export default function SystemSettingsForm({
       [category]: { ...(settings as any)[category], [field]: value },
     };
     setSettings(newSettings as SystemSettingsConfig);
-
-    // Sync theme changes immediately (not just DB save)
-    if (category === 'general' && field === 'theme') {
-      if (value === 'system') {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', prefersDark);
-        localStorage.removeItem('theme');
-      } else {
-        const isDark = value === 'dark';
-        document.documentElement.classList.toggle('dark', isDark);
-        localStorage.setItem('theme', value);
-      }
-      // Dispatch custom event so ThemeProvider can sync its state
-      window.dispatchEvent(new Event('themechange'));
-    }
 
     setSaving(true);
     setStatus(null);
@@ -94,35 +77,11 @@ export default function SystemSettingsForm({
         ))}
       </div>
 
-      {/* General Tab */}
-      {activeTab === 'general' && (
-        <div className="bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-6 space-y-4">
-          <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t("systemSettings.generalTitle")}</h3>
-          <div>
-            <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("systemSettings.siteName")}</label>
-            <input
-              type="text"
-              value={settings.general.site_name}
-              onChange={(e) => updateSetting('general', 'site_name', e.target.value)}
-              className="mt-1 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm bg-white dark:bg-stone-800 dark:border-stone-700 dark:text-stone-200"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("theme")}</label>
-            <ThemeSettings
-              value={settings.general.theme}
-              onChange={(v) => updateSetting('general', 'theme', v)}
-            />
-          </div>
-        </div>
-      )}
-
       {/* Localization Tab */}
       {activeTab === 'localization' && (
         <div className="bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-6 space-y-4">
           <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t("languageAndFormat")}</h3>
           <LocalizationSettings
-            locale={settings.localization.locale}
             dateFormat={settings.localization.date_format}
             numberFormat={settings.localization.number_format}
             onChange={(field, value) => updateSetting('localization', field, value)}
@@ -130,20 +89,7 @@ export default function SystemSettingsForm({
         </div>
       )}
 
-      {/* Calendar Tab */}
-      {activeTab === 'calendar' && (
-        <div className="bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-6 space-y-4">
-          <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t("calendarAndDates")}</h3>
-          <CalendarSettings
-            defaultView={settings.calendar.default_view}
-            lunarEnabled={settings.calendar.lunar_enabled}
-            lunarRegion={settings.calendar.lunar_region}
-            onChange={(field, value) => updateSetting('calendar', field, value)}
-          />
-        </div>
-      )}
-
-      {/* Platform Tab — registration + feature flags */}
+      {/* Platform Tab — who may register */}
       {activeTab === 'platform' && (
         <div className="bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-6 space-y-4">
           <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t('systemSettings.platformTitle')}</h3>
@@ -152,21 +98,6 @@ export default function SystemSettingsForm({
             label={t('systemSettings.registrationEnabled')}
             checked={settings.platform?.registration_enabled ?? true}
             onChange={(v) => updateSetting('platform', 'registration_enabled', v)}
-          />
-          <ToggleRow
-            label={t('systemSettings.featureWeather')}
-            checked={settings.platform?.feature_weather ?? true}
-            onChange={(v) => updateSetting('platform', 'feature_weather', v)}
-          />
-          <ToggleRow
-            label={t('systemSettings.featureNotifications')}
-            checked={settings.platform?.feature_notifications ?? true}
-            onChange={(v) => updateSetting('platform', 'feature_notifications', v)}
-          />
-          <ToggleRow
-            label={t('systemSettings.featureFavorites')}
-            checked={settings.platform?.feature_favorites ?? true}
-            onChange={(v) => updateSetting('platform', 'feature_favorites', v)}
           />
         </div>
       )}

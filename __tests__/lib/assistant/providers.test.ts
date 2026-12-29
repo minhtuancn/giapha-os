@@ -4,7 +4,9 @@ import type { AddressInfo } from "node:net";
 
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
 jest.mock("@/lib/db/prisma-client", () => ({ prisma: {} }));
-import { complete, listModels, type Source } from "@/lib/assistant/providers";
+jest.mock("@/lib/assistant/platform", () => ({ getModel: jest.fn(), operatorAddresses: jest.fn(async () => []) }));
+import { operatorAddresses } from "@/lib/assistant/platform";
+import { complete, listModels, type Source, testModel } from "@/lib/assistant/providers";
 
 let server: Server;
 let baseUrl: string;
@@ -39,6 +41,16 @@ it("does not let a family's own address reach the private network", async () => 
   await expect(ask("own")).rejects.toThrow("Private address refused");
   expect(await listModels({ source: "own", baseUrl, apiKey: "k" })).toEqual([]);
   expect(asked).toEqual([]);
+});
+
+it("lets a family use a private address the super admin entered, and only that service", async () => {
+  jest.mocked(operatorAddresses).mockResolvedValue([baseUrl.replace("/v1/", "/other")]);
+  expect(await testModel({ source: "own", baseUrl, apiKey: "k", model: "cx/one" })).toMatchObject({ result: "ok", models: ["cx/one", "two"] });
+  jest.mocked(operatorAddresses).mockResolvedValue(["http://127.0.0.1:1/v1"]);
+  expect((await testModel({ source: "own", baseUrl, apiKey: "k", model: "cx/one" })).result).toBe("private");
+  // A name is only found out to be private when it is looked up.
+  expect((await testModel({ source: "own", baseUrl: baseUrl.replace("127.0.0.1", "localhost"), apiKey: "k", model: "cx/one" })).result).toBe("private");
+  jest.mocked(operatorAddresses).mockResolvedValue([]);
 });
 
 it("lists the models of a service, or none when it does not tell", async () => {

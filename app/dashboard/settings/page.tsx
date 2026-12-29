@@ -1,11 +1,12 @@
 import FamilyChannels from "@/components/FamilyChannels";
 import NotificationSettings from "@/components/NotificationSettings";
 import OcrSettings from "@/components/OcrSettings";
-import PublicDashboardSettings from "@/components/PublicDashboardSettings";
+import AnnouncementSettings from "@/components/AnnouncementSettings";
 import ResendEmailSettings from "@/components/ResendEmailSettings";
 import UserSessionSettings from "@/components/UserSessionSettings";
 import PasskeySettings from "@/components/PasskeySettings";
 import { getDb } from "@/lib/db";
+import { resendKeyHint } from "@/lib/notifications/email";
 import { getPublicShare } from "@/lib/family/public-share";
 import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { getIsAdmin } from "@/utils/auth/queries";
@@ -104,10 +105,7 @@ export default async function SettingsPage() {
       </>)}
 
       {isPlatformAdmin && (<>
-      <PublicDashboardSettings
-        initialEnabled={settingsMap.public_dashboard_enabled === "true"}
-        initialAnnouncements={announcements ?? []}
-      />
+      <AnnouncementSettings initial={announcements ?? []} />
 
       <ApiKeySettings
         initialEnabled={settingsMap.api_key_enabled === "true"}
@@ -117,7 +115,8 @@ export default async function SettingsPage() {
       <SocialLoginSettings />
 
       <ResendEmailSettings
-        initialApiKey={settingsMap.resend_api_key ?? null}
+        initialHint={await resendKeyHint()}
+        initialRemovable={!!settingsMap.resend_api_key}
       />
 
       <OcrSettings role="admin" />

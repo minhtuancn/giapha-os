@@ -24,6 +24,7 @@ import Image from "next/image";
 import { useState } from "react";
 import DefaultAvatar from "./DefaultAvatar";
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 interface ChildReorderListProps {
   parentId: string;
@@ -161,7 +162,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
       setTimeout(() => setSaved(false), 3000);
       void result;
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("failed"));
+      setError(readableError(err, t("failed")));
       setTimeout(() => setError(null), 5000);
     } finally {
       setSaving(false);

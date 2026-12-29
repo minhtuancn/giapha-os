@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 type OcrResponse = {
   rawText: string;
@@ -129,7 +130,7 @@ export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDi
       setRawText(result.rawText);
       setDraft(result.suggested);
     } catch (scanError) {
-      setError(scanError instanceof Error ? scanError.message : t("scanFailed"));
+      setError(readableError(scanError, t("scanFailed")));
     } finally {
       setIsProcessing(false);
     }

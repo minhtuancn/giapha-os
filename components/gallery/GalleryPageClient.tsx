@@ -7,6 +7,7 @@ import GalleryGrid from '@/components/gallery/GalleryGrid'
 import { useTranslations } from 'next-intl'
 import { customFetch } from '@/utils/api/fetch'
 import { FolderPlus, Trash } from '@phosphor-icons/react'
+import { readableError } from "@/utils/readableError";
 
 interface Album {
   id: string
@@ -66,7 +67,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
       setNewAlbumName('')
       await fetchAlbums()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('createAlbumFailed'))
+      setError(readableError(e, t('createAlbumFailed')))
     } finally {
       setCreating(false)
     }
@@ -82,7 +83,7 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
       if (!res.ok) throw new Error(t('deleteAlbumFailed'))
       await fetchAlbums()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('deleteAlbumFailed'))
+      setError(readableError(e, t('deleteAlbumFailed')))
     }
   }
 

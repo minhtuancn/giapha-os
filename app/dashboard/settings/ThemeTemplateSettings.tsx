@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {Check, Layout, ArrowSquareOut} from "@phosphor-icons/react"
 import { updateThemeTemplate } from "./actions";
+import { readableError } from "@/utils/readableError";
 
 const TEMPLATES = [
   { id: "classic" },
@@ -37,7 +38,7 @@ export default function ThemeTemplateSettings({ initialTheme, slug, isListedPubl
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("saveFailed"));
+      setError(readableError(e, t("saveFailed")));
     } finally {
       setSaving(false);
     }

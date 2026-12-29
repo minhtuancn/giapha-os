@@ -14,6 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { readableError } from "@/utils/readableError";
 
 /* ---------- types ---------- */
 interface FamilyInfo {
@@ -153,6 +154,7 @@ function PersonSelector({ containerRef, ...props }: {
 /* ---------- component ---------- */
 export default function FamilyLinksSettings() {
   const t = useTranslations("dashboardWorkflow.familyLinks");
+  const tCommon = useTranslations("common");
 
   // data
   const [links, setLinks] = useState<FederationLink[]>([]);
@@ -330,7 +332,7 @@ export default function FamilyLinksSettings() {
         setCreatedCode(res.data.link.invite_code);
       }
     } catch (err) {
-      setCreateError((err as Error).message);
+      setCreateError(readableError(err, tCommon("actionFailed")));
     } finally {
       setCreating(false);
     }
@@ -363,7 +365,7 @@ export default function FamilyLinksSettings() {
       setAcceptPerson("");
       setTimeout(() => setAcceptSuccess(false), 3000);
     } catch (err) {
-      setAcceptError((err as Error).message);
+      setAcceptError(readableError(err, tCommon("actionFailed")));
     } finally {
       setAccepting(false);
     }

@@ -3,7 +3,8 @@ import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
-import { acceptInvitation } from "@/lib/invitations/accept";
+import { acceptInvitation, isUsableInvitation } from "@/lib/invitations/accept";
+import { registrationOpen } from "@/lib/settings/registration";
 import { logger } from "@/lib/logger";
 
 export async function OPTIONS(request: NextRequest) {
@@ -31,6 +32,11 @@ export async function POST(request: NextRequest) {
     // Check if first user → auto admin (before signUp to avoid race condition)
     const { count } = await db.from("profiles").select("id", { count: "exact", head: true }).execute();
     const isFirstUser = (count ?? 0) === 0;
+
+    // Someone invited by a family may come in while the door is closed to strangers.
+    if (!isFirstUser && !(await registrationOpen()) && !(await isUsableInvitation(invitation_token, email))) {
+      return NextResponse.json({ error: "Registration is closed", code: "REGISTRATION_CLOSED" }, { status: 403, headers: getCorsHeaders(request, "POST, OPTIONS") });
+    }
 
     const auth = getAuth();
     const result = await auth.signUp(email, password);

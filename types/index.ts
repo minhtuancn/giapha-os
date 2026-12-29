@@ -70,9 +70,7 @@ export interface SystemSetting {
 // ── System Settings Config ───────────────────────────────────────────────────
 export interface SystemSettingsConfig {
   general: {
-    site_name: string
     timezone: string
-    theme: 'light' | 'dark' | 'system'
   }
   localization: {
     locale: 'vi' | 'en' | 'zh'
@@ -86,16 +84,8 @@ export interface SystemSettingsConfig {
     decimal_places_default: number
     symbol_position: 'prefix' | 'suffix'
   }
-  calendar: {
-    default_view: 'solar' | 'lunar' | 'both_primary_solar' | 'both_primary_lunar'
-    lunar_enabled: boolean
-    lunar_region: 'VN' | 'CN'
-  }
   platform: {
     registration_enabled: boolean
-    feature_weather: boolean
-    feature_notifications: boolean
-    feature_favorites: boolean
   }
   social_login?: {
     providers: {
@@ -128,9 +118,7 @@ export interface PublicProviderStatus {
 
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsConfig = {
   general: {
-    site_name: 'Gia Phả OS',
     timezone: 'Asia/Ho_Chi_Minh',
-    theme: 'system',
   },
   localization: {
     locale: 'vi',
@@ -144,16 +132,8 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettingsConfig = {
     decimal_places_default: 2,
     symbol_position: 'suffix',
   },
-  calendar: {
-    default_view: 'both_primary_solar',
-    lunar_enabled: true,
-    lunar_region: 'VN',
-  },
   platform: {
     registration_enabled: true,
-    feature_weather: true,
-    feature_notifications: true,
-    feature_favorites: true,
   },
 }
 

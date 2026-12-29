@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 export interface AlbumOption {
   id: string
@@ -68,7 +69,7 @@ export default function GalleryUpload({
       setAlbumId('')
       onUploaded()
     } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : t('uploadFailed')
+      const message = readableError(e, t('uploadFailed'))
       setError(message)
     } finally {
       setUploading(false)

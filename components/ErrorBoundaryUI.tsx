@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 export default function ErrorBoundaryUI({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useTranslations("public");
@@ -15,7 +16,7 @@ export default function ErrorBoundaryUI({ error, reset }: { error: Error & { dig
           </svg>
         </div>
         <h2 className="text-xl font-bold text-stone-800 dark:text-stone-100">{t("errorTitle")}</h2>
-        <p className="text-sm text-stone-500 dark:text-stone-400">{error.message || t("errorFallback")}</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400">{readableError(error, t("errorFallback"))}</p>
         <div className="flex gap-3 justify-center pt-2">
           <button onClick={reset} className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium text-sm transition-colors">{t("retry")}</button>
           <Link href="/" className="px-4 py-2 border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 rounded-xl font-medium text-sm hover:bg-stone-50 dark:hover:bg-stone-700">{t("home")}</Link>

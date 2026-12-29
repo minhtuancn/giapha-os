@@ -16,9 +16,11 @@ import { defaultRoot } from "@/lib/tree/layout";
 import { missingLinks } from "@/lib/kinship/links";
 import { useTranslations } from "next-intl";
 import type { DuplicateCandidate } from "@/components/DuplicateResultsModal";
+import { readableError } from "@/utils/readableError";
 
 export default function FamilyTreePage() {
   const t = useTranslations("dashboardWorkflow");
+  const tCommon = useTranslations("common");
   const tLink = useTranslations("linkRelatives");
   const searchParams = useSearchParams();
   const rootId = searchParams.get("rootId");
@@ -112,7 +114,7 @@ export default function FamilyTreePage() {
         setCanEdit(Boolean(meData?.permissions?.canEdit));
       } catch (err) {
         console.error("Error fetching family tree data:", err);
-        setError((err as Error).message || "Failed to load family tree");
+        setError(readableError(err, tCommon("loadFailed")));
       } finally {
         setLoading(false);
       }
@@ -160,7 +162,7 @@ export default function FamilyTreePage() {
       setDupOpen(true);
     } catch (err) {
       console.error(err);
-      alert(t("familyTree.duplicateSearchError", { reason: (err as Error).message }));
+      alert(t("familyTree.duplicateSearchError", { reason: readableError(err, tCommon("tryAgain")) }));
     } finally {
       setDupLoading(false);
     }

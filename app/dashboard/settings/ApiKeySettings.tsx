@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import {Check, Copy, Eye, EyeSlash, ArrowSquareOut, Key, ArrowClockwise} from "@phosphor-icons/react"
 import { useCallback, useRef, useState } from "react";
 import { regenerateApiKey, toggleApiKey } from "./actions";
+import { readableError } from "@/utils/readableError";
 
 interface ApiKeySettingsProps {
   initialEnabled: boolean;
@@ -37,7 +38,7 @@ export default function ApiKeySettings({
       setEnabled(next);
       if (newKey) setApiKey(newKey);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error"));
+      setError(readableError(e, t("error")));
     } finally {
       setToggling(false);
     }
@@ -57,7 +58,7 @@ export default function ApiKeySettings({
       setApiKey(newKey);
       setRevealed(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error"));
+      setError(readableError(e, t("error")));
     } finally {
       setRegenerating(false);
     }

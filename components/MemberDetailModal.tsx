@@ -14,6 +14,7 @@ import { formatAgeDetail } from "@/utils/ageHelpers";
 import { useDashboard } from "./DashboardContext";
 import { useUser } from "./UserProvider";
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 interface MemberDetailModalProps {
   /** Reload the page's own copy of the members; defaults to refreshing server components. */
@@ -89,7 +90,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
       setMemberModalId(null);
       refresh();
     } catch (err) {
-      alert((err as Error).message || t("deleteMemberFailed"));
+      alert(readableError(err, t("deleteMemberFailed")));
     } finally {
       setDeleting(false);
     }
@@ -126,7 +127,7 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
         }
       } catch (err: any) {
         console.error("Error fetching member details:", err);
-        setError(err?.message || t("unexpectedError"));
+        setError(readableError(err, t("unexpectedError")));
       } finally {
         setLoading(false);
       }

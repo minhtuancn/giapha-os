@@ -120,6 +120,8 @@ Each family gets its own isolated branch with slug-based routing (`/f/[slug]`). 
 - **Middleware** (`proxy.ts`, the Next.js 16 name) validates JWT and enforces route guards (PUBLIC_ROUTES, ADMIN_ROUTES, SUPER_ADMIN_ROUTES)
 - **Two role levels:** family role (`auth.userRole`: owner > admin > editor > member) and platform role (`auth.profileRole`: super_admin, admin, editor, member). Check them with `utils/api/permissions.ts` (API) and `utils/auth/family-access.ts` (server pages/actions)
 - **Redis** used for token revocation on logout (self-hosted mode)
+- Closed registration (`lib/settings/registration.ts`) holds for the register route and for new Google/Facebook accounts (`lib/auth/social-account.ts`); a valid invitation still gets in
+- Show failures with `utils/readableError.ts`: API routes answer in English
 - API routes verify the token with `verifyAuth`; never trust `x-user-*` headers in an API route, the proxy does not run there
 
 ### Database Adapter Pattern (`lib/db/`)
@@ -282,10 +284,12 @@ SaaS subscription model with Free/Pro tiers:
 - Components: `components/DataImportExport.tsx`, `components/publish/` (printed genealogies: book, tree, list; `lib/publish/compose.ts` lays out the sheets, `draw.ts` turns them into the preview, the PDF and pictures)
 
 ### AI Bot Integration
-- **Telegram:** Full CRUD (create, read, update, delete members/events) from v1.9
+- **Telegram:** reading commands and questions in the branch's group
 - **Zalo OA:** Webhook-based, HMAC-SHA256 verified
 - **Assistant** (`lib/assistant/`, `components/assistant/`): `tools.ts` holds what the model may read and propose; nothing is saved by the model, the user confirms cards that call the normal API. Model order: family key, `LOCAL_AI_*`, platform service (names of living people hidden). Try a model with `scripts/try-assistant.ts`
 - **MCP** (`app/api/mcp/`): the reading tools of `lib/assistant/tools.ts` for outside AI apps. Keys: `utils/api/keyManager.ts` (`takeApiKey`), made at `/dashboard/settings/connections`
+- **Family model** (`lib/assistant/own.ts`): a private address works only when the super admin entered the same origin (`operatorAddresses`, `utils/publicFetch.ts`). Short texts (biography, relationship) go through `lib/assistant/write.ts`
+- **Branch bots** (`lib/bot/`): `settings.ts` saves (token sealed), `answer.ts` answers only the group entered, from the bot's own family, with the family's assistant
 - **Shared models** (`lib/assistant/platform.ts`): address, model and encrypted key set at `/admin/ai-settings`, before `LOCAL_AI_*`
 - **AI Chat:** Supports OpenAI, Anthropic, OpenRouter, LiteLLM — BYOK (Bring Your Own Key)
 - **Multi-channel notifications:** Email (Resend), Firebase push, branch bots, and the Telegram group and Zalo webhook of each family (`lib/notifications/channels.ts`, set by its admin at `/dashboard/settings`, stored encrypted)

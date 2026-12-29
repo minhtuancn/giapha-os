@@ -32,6 +32,7 @@ import PlaceInput from "@/components/PlaceInput";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 const BURIAL_OPTIONS: BurialType[] = ["burial", "cremation", "cremation_urn", "sea_burial", "other"];
 /** The messages of the status have their keys in camel case. */
@@ -151,7 +152,7 @@ export default function GraveSection({
       setRecord((await getGraveRecord(personId)) as GraveRecord | null);
       setIsEditing(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("unknownError"));
+      setError(readableError(err, t("unknownError")));
     } finally {
       setIsSaving(false);
     }
@@ -235,7 +236,7 @@ export default function GraveSection({
       if (!response.ok) throw new Error(t("updateMemberFailed"));
       setStagedPersonDraft(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("updateMemberFailed"));
+      setError(readableError(err, t("updateMemberFailed")));
     }
   }
 

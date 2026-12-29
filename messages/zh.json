@@ -87,47 +87,6 @@
       "title": "越南行政区划",
       "update": "该列表随应用更新一同提供。"
     },
-    "aiChat": {
-      "actions": {
-        "save": "保存设置",
-        "testConnection": "测试连接"
-      },
-      "apiKey": {
-        "hide": "隐藏 API 密钥",
-        "keepExisting": "（留空以保留现有密钥）",
-        "label": "API 密钥",
-        "show": "显示 API 密钥"
-      },
-      "baseUrl": {
-        "label": "基础 URL"
-      },
-      "enable": "启用 AI 聊天",
-      "errors": {
-        "connectionFailed": "连接失败。",
-        "saveFailed": "无法保存设置。",
-        "testFailed": "无法测试连接。"
-      },
-      "model": {
-        "label": "模型"
-      },
-      "provider": {
-        "label": "提供商",
-        "options": {
-          "anthropic": "Anthropic",
-          "custom": "自定义",
-          "openai": "OpenAI",
-          "openrouter": "OpenRouter"
-        }
-      },
-      "status": {
-        "configured": "已配置（{hint}）",
-        "notConfigured": "尚未配置"
-      },
-      "success": {
-        "connection": "连接成功。"
-      },
-      "title": "AI 聊天设置"
-    },
     "aiSettings": {
       "description": "配置平台级 AI 服务。",
       "title": "AI 设置"
@@ -184,106 +143,45 @@
       "title": "待审核账户"
     },
     "bot": {
-      "actions": {
-        "deregisterWebhook": "取消注册 Webhook",
-        "registerWebhook": "注册 Webhook",
-        "updateWebhook": "更新 Webhook"
-      },
-      "chatId": {
-        "description": "发送 /start 给机器人以获取聊天 ID。",
-        "label": "聊天 ID"
-      },
+      "ai": "允许助手在群里回答问题",
+      "aiHelp": "机器人使用在<settings>家谱助手</settings>中选择的模型，只读取本家族的家谱，不做任何修改。",
+      "chatId": "群组编号",
+      "chatIdHelp": "机器人只在此群回答和发送提醒，其他群看不到任何内容。",
       "commands": {
-        "deathAnniversaries": "查看即将到来的忌日",
-        "events": "查看即将到来的活动",
-        "help": "显示帮助",
-        "search": "按姓名搜索成员",
-        "searchSyntax": "/tim <姓名>",
-        "title": "可用命令"
+        "ask": "询问助手",
+        "deathAnniversaries": "未来 30 天的忌日",
+        "events": "即将举行的家族活动",
+        "id": "查看群组编号",
+        "search": "按姓名查找",
+        "title": "群内命令"
       },
-      "errors": {
-        "unknown": "发生未知错误。"
+      "connect": "连接机器人",
+      "connected": "已连接 @{username}",
+      "disconnect": "断开机器人",
+      "disconnectConfirm": "断开此机器人？已保存的令牌将被删除。",
+      "disconnected": "机器人已断开。",
+      "notConnected": "尚未连接机器人",
+      "problem": {
+        "bad_chat": "群组编号必须是数字，通常以减号开头。",
+        "bad_token": "令牌不正确，请从 BotFather 重新复制。",
+        "failed": "无法保存，请重试。",
+        "no_token": "请粘贴机器人的令牌。",
+        "unreachable": "无法连接 Telegram。网站需要公开的 https 地址。"
       },
-      "instructions": {
-        "securityNote": "请妥善保管机器人令牌，切勿分享给他人。",
-        "step1": {
-          "afterLink": "并创建一个新机器人。",
-          "beforeLink": "在 Telegram 中打开"
-        },
-        "step2": "复制 BotFather 提供的机器人令牌。",
-        "step3": {
-          "afterSecondLink": "以设置 Webhook。",
-          "beforeFirstLink": "在浏览器中访问",
-          "betweenLinks": "并将 <token> 替换为您的令牌，<url> 替换为下方的 Webhook URL"
-        },
-        "step4": "在 Telegram 中向您的机器人发送 /start。",
-        "title": "设置说明"
-      },
-      "status": {
-        "notRegistered": "Webhook 未注册",
-        "registered": "Webhook 已注册"
-      },
-      "success": {
-        "webhookDeregistered": "Webhook 已取消注册。",
-        "webhookRegistered": "Webhook 已为 @{username} 注册。"
-      },
-      "title": "{branchName} 的 Telegram 机器人",
-      "token": {
-        "getFrom": "从 @BotFather 获取",
-        "hide": "隐藏机器人令牌",
-        "label": "机器人令牌",
-        "show": "显示机器人令牌"
-      },
-      "webhookUrl": "Webhook URL"
-    },
-    "botAi": {
-      "actions": {
-        "save": "保存",
-        "test": "测试 AI"
-      },
-      "apiKey": {
-        "description": "将安全地加密保存。",
-        "getFrom": "获取 API 密钥",
-        "hide": "隐藏 API 密钥",
-        "label": "API 密钥",
-        "show": "显示 API 密钥"
-      },
-      "baseUrl": {
-        "description": "仅适用于自定义或兼容 OpenAI 的端点。",
-        "label": "基础 URL"
-      },
-      "enable": "启用机器人 AI",
-      "errors": {
-        "apiResponse": "API 返回错误（{status}）：{message}",
-        "connection": "连接错误：{error}",
-        "noResponse": "AI 未返回回复。",
-        "saveFailed": "无法保存设置。"
-      },
-      "model": {
-        "example": "示例",
-        "label": "模型"
-      },
-      "provider": {
-        "label": "提供商",
-        "options": {
-          "anthropic": "Anthropic",
-          "custom": "自定义",
-          "litellm": "LiteLLM",
-          "openai": "OpenAI",
-          "openrouter": "OpenRouter"
-        }
-      },
-      "success": {
-        "saved": "AI 设置已保存。",
-        "tested": "AI 响应：{reply}",
-        "usingPlatformKey": "正在使用平台 API 密钥。"
-      },
-      "systemPrompt": {
-        "description": "为 AI 设定回复方式。",
-        "label": "系统提示词",
-        "placeholder": "您是家谱助手…"
-      },
-      "title": "{branchName} 的机器人 AI"
+      "prompt": "给助手的补充说明",
+      "promptExample": "例如：始终使用敬语回答。",
+      "save": "保存设置",
+      "saved": "已保存，机器人已可在群里使用。",
+      "savedNoChat": "机器人已连接。请在群里输入 /id，并将编号粘贴到“群组编号”中，机器人才会回答。",
+      "step1": "在 Telegram 打开 <bot>@BotFather</bot>，输入 /newbot 并为机器人命名。",
+      "step2": "将 BotFather 给出的令牌粘贴到下方，然后点击“连接机器人”。",
+      "step3": "将机器人加入本支的 Telegram 群，并在群里输入 /id。",
+      "step4": "将机器人回复的编号粘贴到“群组编号”并保存。",
+      "stepsTitle": "如何连接机器人",
+      "token": "机器人令牌",
+      "tokenHelp": "令牌保存时会加密，请勿告诉他人。",
+      "tokenKept": "留空则不更改",
+      "tokenSaved": "已保存令牌，末尾为 {end}。"
     },
     "botDetail": {
       "active": "已启用",
@@ -291,15 +189,10 @@
         "admin": "管理",
         "bots": "机器人"
       },
-      "default": "默认",
       "disabled": "已禁用",
       "enabled": "已启用",
       "fields": {
-        "aiApiKey": "AI API 密钥",
-        "aiBaseUrl": "AI 基础 URL",
         "aiEnabled": "AI 已启用",
-        "aiModel": "AI 模型",
-        "aiProvider": "AI 提供商",
         "botToken": "机器人令牌",
         "branch": "支系",
         "chatId": "聊天 ID",
@@ -325,7 +218,6 @@
       },
       "systemWide": "全平台",
       "title": "机器人详情",
-      "usingSystemKey": "正在使用系统密钥",
       "viewBranch": "查看支系"
     },
     "bots": {
@@ -479,15 +371,16 @@
     },
     "platformAi": {
       "apiKey": "访问密钥（API key）",
-      "badAddress": "地址必须以 http:// 或 https:// 开头。",
       "baseUrl": "地址",
       "chooseModel": "此地址提供的模型（{count}）",
       "chooseModelHint": "选择模型后保存",
+      "enabled": "启用",
+      "familyHelp": "可选。设置后，家族助手会优先询问此模型，且不计入每月提问次数。留空则使用系统的共用模型。",
+      "familyTitle": "家族自己的模型",
       "getKey": "获取密钥",
       "keyEmpty": "在此粘贴密钥",
       "keyKept": "留空则保持不变",
       "keyMissing": "尚无密钥。",
-      "keyNeeded": "地址已更改，请重新输入密钥。",
       "keySet": "已保存密钥，结尾为 {end}。",
       "limit_free": "免费套餐",
       "limit_pro": "专业套餐",
@@ -495,8 +388,14 @@
       "localHelp": "优先使用，家谱数据不会离开您的机器。",
       "localTitle": "自有机器上的模型",
       "model": "模型名称",
+      "openPlatform": "打开系统 AI 设置",
       "platformHelp": "仅在自有机器无响应时使用，不会发送在世者的姓名。",
       "platformTitle": "外部服务",
+      "privateHelp": "内网地址（例如 10.x 或 192.168.x）只有在系统管理员已在系统 AI 设置页面填写相同地址后才能使用。",
+      "problem_bad_address": "地址必须以 http:// 或 https:// 开头。",
+      "problem_key_needed": "地址已更改，请重新输入密钥。",
+      "problem_no_key": "请输入访问密钥。",
+      "problem_no_model": "请输入模型名称。",
       "provider": "提供商",
       "providers": {
         "anthropic": "Anthropic",
@@ -514,10 +413,12 @@
       "test_bad_answer": "该地址有响应，但不是 OpenAI 格式。请检查地址（通常以 /v1 结尾）和模型名称。",
       "test_not_set": "尚未设置完成，请先填写并保存。",
       "test_ok": "连接正常，模型在 {seconds} 秒内回复。",
+      "test_private": "此地址位于内网，系统管理员尚未在系统 AI 设置页面填写。",
       "test_refused": "模型拒绝回复（代码 {status}），请检查模型名称。",
       "test_too_slow": "模型响应时间过长。",
       "test_unreachable": "无法连接到此地址。请检查地址和端口。",
-      "test_wrong_key": "密钥错误或缺失。"
+      "test_wrong_key": "密钥错误或缺失。",
+      "testFailed": "无法测试连接，请几分钟后再试。"
     },
     "privacy": {
       "columns": {
@@ -548,14 +449,6 @@
       "saveSuccess": "隐私设置已保存。",
       "saving": "保存中…",
       "title": "隐私设置"
-    },
-    "publicDashboard": {
-      "description": "向未登录访客显示统计和公告",
-      "enable": "启用公开首页",
-      "labelHelp": "允许访客在首页查看家族统计",
-      "title": "公开首页",
-      "toggleAriaLabel": "切换公开首页",
-      "unknownError": "未知错误"
     },
     "reminderLogDetail": {
       "breadcrumb": {
@@ -611,14 +504,18 @@
     },
     "resend": {
       "apiKey": "Resend API 密钥",
+      "confirmRemove": "删除已保存的 Resend 密钥？",
       "connectionError": "连接服务器时发生错误。",
       "description": "配置 Resend 以发送邮件提醒。",
       "freeTier": "免费套餐每月最多可发送 3,000 封邮件。",
       "getKeyAt": "获取 API 密钥：",
       "hideKey": "隐藏 API 密钥",
+      "keyRemoved": "已删除保存的密钥。",
       "missingFields": "请填写 API 密钥和通知邮箱。",
       "notificationEmail": "测试收件人",
       "notificationEmailHelp": "仅用于发送测试邮件。提醒的收件人由各家族自行设置。",
+      "removeKey": "删除密钥",
+      "savedKey": "当前密钥以 {hint} 结尾。不更改请留空。",
       "saveError": "无法保存邮件设置。",
       "saveSettings": "保存邮件设置",
       "saveSuccess": "邮件设置已保存。",
@@ -823,44 +720,6 @@
       "unblock": "解除封锁",
       "unlinkSuccess": "成员关联已解除。",
       "you": "您"
-    },
-    "zalo": {
-      "accessToken": {
-        "hide": "隐藏访问令牌",
-        "label": "访问令牌",
-        "placeholder": "输入 Zalo OA 访问令牌",
-        "show": "显示访问令牌"
-      },
-      "actions": {
-        "copied": "已复制",
-        "copy": "复制",
-        "save": "保存设置"
-      },
-      "chatId": {
-        "label": "聊天 ID",
-        "placeholder": "输入测试聊天 ID"
-      },
-      "developerPortal": "打开 Zalo 开发者门户",
-      "errors": {
-        "unknown": "发生未知错误。"
-      },
-      "notes": {
-        "appId": "在 Zalo Developer 中配置 OA 应用 ID。",
-        "followOnly": "只能向关注 OA 的用户发送消息。",
-        "registerAt": "在此注册 Webhook：",
-        "title": "重要说明",
-        "tokenRefresh": "访问令牌会过期，需要定期刷新。"
-      },
-      "oaId": {
-        "label": "OA ID",
-        "placeholder": "输入 Zalo OA ID"
-      },
-      "success": {
-        "saved": "Zalo 设置已保存。"
-      },
-      "title": "Zalo OA 设置",
-      "webhookHelp": "将此 URL 复制到 Zalo Developer Portal 的 Webhook 配置中。",
-      "webhookUrl": "Webhook URL"
     }
   },
   "age": {
@@ -872,17 +731,7 @@
     "years": "{count} 年前"
   },
   "aiChat": {
-    "configuration": "AI 聊天配置",
-    "configured": "已配置",
-    "connectionFailed": "连接失败",
-    "enable": "启用 AI 聊天",
-    "keepExisting": "留空以保留当前值",
-    "notConfigured": "未配置",
-    "saveFailed": "保存失败。",
-    "saveSuccess": "AI 设置已保存。",
-    "settingsTitle": "AI 聊天设置",
-    "telegramBotDescription": "为此支系配置 Telegram 机器人",
-    "testConnection": "测试连接"
+    "settingsTitle": "家谱助手"
   },
   "aiRelationship": {
     "aiExplanation": "AI 解释",
@@ -891,6 +740,7 @@
     "distance": "{count} 级",
     "female": "女",
     "male": "男",
+    "noExplanation": "助手未能写出说明，但上面的称呼仍然正确。",
     "other": "其他",
     "personA": "成员 A",
     "personB": "成员 B",
@@ -1161,6 +1011,7 @@
     "processing": "处理中...",
     "register": "注册",
     "registerSuccess": "注册成功！",
+    "registrationClosed": "本站暂停新用户注册。请向家族索取邀请链接。",
     "registrationPending": "注册成功！请等待管理员激活您的账户。",
     "rememberMe": "记住我",
     "resetDescription": "链接在 1 小时内有效，且只能使用一次。",
@@ -1173,7 +1024,11 @@
     "sessionList": "查看和管理活动会话",
     "sessionManagement": "会话管理",
     "showPassword": "显示密码",
+    "socialDenied": "您已取消登录。",
+    "socialFailed": "此方式登录失败。请重试，或使用邮箱和密码。",
+    "socialLinkFirst": "该邮箱已有账户。请用密码登录，然后在设置的“关联账户”中关联。",
     "socialLogin": "或使用以下方式登录",
+    "socialNoEmail": "该账户未提供邮箱，无法用于登录。",
     "switchToLogin": "已有账户？登录",
     "switchToRegister": "没有账户？立即注册",
     "tooManyAttempts": "尝试次数过多，请稍等几分钟。",
@@ -1220,6 +1075,38 @@
     "all": "全部",
     "label": "分支",
     "title": "按分支筛选 — 也适用于 PDF 导出"
+  },
+  "botReply": {
+    "anniversaries": "未来 {days} 天的忌日：",
+    "anniversary": "农历 {lunar}，公历 {solar}",
+    "assistantOff": "此机器人尚未启用助手。",
+    "born": "生于 {year}",
+    "busy": "助手正忙，请稍后再试。",
+    "chatId": "此聊天的 ID 是：",
+    "deceased": "已故",
+    "died": "卒于 {year}",
+    "events": "近期家族活动：",
+    "found": "找到 {count} 人：",
+    "generation": "第 {generation} 代",
+    "helpAgain": "再次查看本说明",
+    "helpAnniversaries": "未来 {days} 天的忌日",
+    "helpAsk": "询问助手，例如：/hoi 安怎么称呼平？",
+    "helpEvents": "近期家族活动",
+    "helpFind": "按姓名查找族人",
+    "helpId": "查看群组 ID",
+    "inDays": "还有 {days} 天",
+    "moreFound": "请输入全名以缩小范围。",
+    "nameNeeded": "请输入要查找的姓名，例如：/giapha An",
+    "noAnniversaries": "未来 {days} 天没有忌日。",
+    "noAnswer": "助手没有答案，请换种方式提问。",
+    "nobody": "族谱中没有名为“{name}”的人。",
+    "noEvents": "近期没有家族活动。",
+    "notAllowed": "机器人尚未获准在此回答。请家族管理员将此 ID 粘贴到该分支机器人设置的群组 ID 栏。",
+    "notConfigured": "助手尚未设置。",
+    "questionNeeded": "请输入问题，例如：/hoi 这个月有哪些忌日？",
+    "quota": "本月的提问次数已用完。",
+    "today": "今天",
+    "tomorrow": "明天"
   },
   "branches": {
     "botTitle": "Telegram 机器人 — {name}",
@@ -1341,6 +1228,7 @@
   },
   "common": {
     "account": "账户",
+    "actionFailed": "操作失败，请重试。",
     "admin": "管理员",
     "all": "全部",
     "close": "关闭",
@@ -1353,6 +1241,7 @@
     "language": "语言",
     "largeText": "大字体",
     "lightMode": "亮色模式",
+    "loadFailed": "数据加载失败，请刷新页面。",
     "loading": "加载中...",
     "member": "成员",
     "menu": "菜单",
@@ -1366,6 +1255,7 @@
     "retry": "重试",
     "success": "成功",
     "switchFamily": "切换家族",
+    "tryAgain": "请重试",
     "unknown": "未知",
     "warning": "警告",
     "yes": "是"
@@ -1723,14 +1613,15 @@
       "biographyDraft": "用 AI 起草",
       "biographyDraftError": "未能生成草稿，请重试。",
       "biographyDraftHint": "根据已保存的此人资料撰写。保存前请阅读并修改。",
-      "biographyDraftNoAi": "本家族尚未配置 AI。管理员可在设置 → AI 助手中添加。",
       "biographyDrafting": "正在撰写…",
+      "biographyDraftNoAi": "本家族尚未配置 AI。管理员可在设置 → AI 助手中添加。",
       "biographyPlaceholder": "工作经历、成就和贡献...",
       "birthNamePlaceholder": "出生证明上的完整姓名...",
       "civilTitlePlaceholder": "例如：官员、部长、教师...",
       "commonNamePlaceholder": "家中常用称呼...",
       "companyPlaceholder": "公司或机构名称...",
       "deceasedPhoneDisabled": "已故成员不能填写电话号码",
+      "editingIn": "此人属于族谱 <b>{name}</b>",
       "education": {
         "college": "大专",
         "doctorate": "博士",
@@ -1948,29 +1839,22 @@
       "communityDescription": "当前展示在社区页面的家谱列表",
       "communityFamilies": "社区家谱",
       "communityInstructions": "要将家谱加入社区，请打开其管理页面并启用",
-      "featureFavorites": "启用收藏（快捷链接）",
-      "featureNotifications": "启用通知中心",
-      "featureWeather": "启用天气组件",
-      "generalTitle": "常规设置",
       "invalidPlanLimit": "{plan} 套餐的值无效",
       "noCommunityFamilies": "暂无社区家谱。",
       "openDashboard": "打开管理面板",
       "planLimitSaved": "保存成功，立即生效。",
       "planLimits": "家谱限制",
       "planLimitsDescription": "每个用户最多可创建的家谱数量。留空表示不限制。",
-      "platformDescription": "适用于整个系统的默认设置。",
-      "platformTitle": "平台配置",
+      "platformDescription": "关闭后，只有持家族邀请链接的人才能创建账户。",
+      "platformTitle": "账户注册",
       "registrationEnabled": "允许新账户注册",
       "removeFromCommunity": "移出社区",
       "saveSettings": "保存设置",
-      "siteName": "站点名称",
       "tabs": {
-        "calendar": "日历与日期",
         "community": "社区家谱",
-        "general": "常规",
         "limits": "家谱限制",
         "localization": "语言与格式",
-        "platform": "平台"
+        "platform": "注册"
       },
       "unlimited": "∞ 不限制"
     },

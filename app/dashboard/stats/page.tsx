@@ -6,6 +6,7 @@ import FamilyStats from "@/components/FamilyStats";
 import Link from "next/link";
 import { BookOpenText } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 export default function StatsPage() {
   const t = useTranslations("stats");
@@ -49,7 +50,7 @@ export default function StatsPage() {
         setFamilyName(familyNameValue);
       } catch (err) {
         console.error("Error fetching stats data:", err);
-        setError((err as Error).message || t("loadFailed"));
+        setError(readableError(err, t("loadFailed")));
       } finally {
         setLoading(false);
       }

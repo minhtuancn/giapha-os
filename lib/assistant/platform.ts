@@ -28,7 +28,9 @@ async function saved(place: ModelPlace) {
   return { url: value(names.url), model: value(names.model), key: unseal(value(names.key)) };
 }
 
-const clean = (url: string) => url.trim().replace(/\/+$/, "");
+export const cleanAddress = (url: string) => url.trim().replace(/\/+$/, "");
+
+export const isWebAddress = (url: string) => URL.canParse(url) && /^https?:$/.test(new URL(url).protocol);
 
 /** What was entered in the app goes before the server's own settings. */
 export async function getModel(place: ModelPlace): Promise<Model | null> {
@@ -38,8 +40,14 @@ export async function getModel(place: ModelPlace): Promise<Model | null> {
   const baseUrl = url || LOCAL_AI_URL;
   if (!baseUrl) return null;
   // The server's key belongs to the server's address and goes nowhere else.
-  const known = clean(baseUrl) === clean(LOCAL_AI_URL) ? LOCAL_AI_KEY : "";
+  const known = cleanAddress(baseUrl) === cleanAddress(LOCAL_AI_URL) ? LOCAL_AI_KEY : "";
   return { baseUrl, apiKey: key || known, model: model || LOCAL_AI_MODEL || "default" };
+}
+
+/** Addresses the super admin entered; a family may use them with its own key, even on a private network. */
+export async function operatorAddresses(): Promise<string[]> {
+  const models = await Promise.all([getModel("local"), getModel("platform")]);
+  return models.flatMap((model) => (model ? [model.baseUrl] : []));
 }
 
 export interface ModelView {
@@ -65,12 +73,12 @@ export type SaveProblem = "bad_address" | "key_needed";
 
 /** `apiKey`: a new key, null to remove it, undefined to keep it. */
 export async function saveModel(place: ModelPlace, wanted: { baseUrl: string; model: string; apiKey?: string | null }): Promise<SaveProblem | null> {
-  const baseUrl = clean(wanted.baseUrl);
-  if (!/^https?:$/.test(URL.canParse(baseUrl) ? new URL(baseUrl).protocol : "")) return "bad_address";
+  const baseUrl = cleanAddress(wanted.baseUrl);
+  if (!isWebAddress(baseUrl)) return "bad_address";
   const [before, stored] = await Promise.all([getModel(place), saved(place)]);
   // A key must not follow to an address it was not given for.
   const keeps = wanted.apiKey === undefined && stored.key;
-  if (keeps && clean(before?.baseUrl ?? stored.url) !== baseUrl) return "key_needed";
+  if (keeps && cleanAddress(before?.baseUrl ?? stored.url) !== baseUrl) return "key_needed";
 
   const names = NAMES[place];
   const rows: Array<[string, string]> = [[names.url, baseUrl], [names.model, wanted.model.trim()]];

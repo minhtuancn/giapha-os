@@ -1,18 +1,24 @@
 "use client";
 
-import { saveResendEmailSettings } from "@/app/dashboard/settings/actions";
+import { saveResendKey } from "@/app/dashboard/settings/actions";
 import {Check, LockKey, CircleNotch, Envelope, PaperPlane, X} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 interface Props {
-  initialApiKey: string | null;
+  /** Whether the key was entered here, and is not the one of the server */
+  initialRemovable: boolean;
+  /** The end of the saved key; the key itself stays on the server */
+  initialHint: string | null;
 }
 
-export default function ResendEmailSettings({ initialApiKey }: Props) {
+export default function ResendEmailSettings({ initialHint, initialRemovable }: Props) {
   const t = useTranslations("admin");
-  const [apiKey, setApiKey] = useState(initialApiKey ?? "");
+  const [apiKey, setApiKey] = useState("");
+  const [removable, setRemovable] = useState(initialRemovable);
+  const [hint, setHint] = useState(initialHint);
   const [email, setEmail] = useState("");
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -24,20 +30,22 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
     setTimeout(() => setMessage(null), 4000);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (key: string) => {
     setSaving(true);
     try {
-      await saveResendEmailSettings(apiKey.trim());
-      showMsg("success", t("resend.saveSuccess"));
+      setHint(await saveResendKey(key));
+      setRemovable(!!key.trim());
+      setApiKey("");
+      showMsg("success", t(key ? "resend.saveSuccess" : "resend.keyRemoved"));
     } catch (err) {
-      showMsg("error", err instanceof Error ? err.message : t("resend.saveError"));
+      showMsg("error", readableError(err, t("resend.saveError")));
     } finally {
       setSaving(false);
     }
   };
 
   const handleTest = async () => {
-    if (!apiKey.trim() || !email.trim()) {
+    if (!(apiKey.trim() || hint) || !email.trim()) {
       showMsg("error", t("resend.missingFields"));
       return;
     }
@@ -46,7 +54,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
       const res = await customFetch("/api/email/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ apiKey: apiKey.trim(), to: email.trim() }),
+        body: JSON.stringify({ apiKey: apiKey.trim() || undefined, to: email.trim() }),
       });
       const data = await res.json() as { ok?: boolean; error?: string };
       if (data.ok) {
@@ -55,7 +63,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
         showMsg("error", data.error ?? t("resend.sendFailed"));
       }
     } catch (err) {
-      showMsg("error", err instanceof Error ? err.message : t("resend.connectionError"));
+      showMsg("error", readableError(err, t("resend.connectionError")));
     } finally {
       setTesting(false);
     }
@@ -98,6 +106,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
               {t(showKey ? "resend.hideKey" : "resend.showKey")}
             </button>
           </div>
+          {hint && <p className="text-xs text-stone-600 dark:text-stone-300 mt-1">{t("resend.savedKey", { hint })}</p>}
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
             {t("resend.getKeyAt")} {" "}
             <a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-amber-600 hover:underline dark:text-amber-400">
@@ -138,10 +147,10 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
         )}
 
         {/* Buttons */}
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
-            onClick={handleSave}
-            disabled={saving}
+            onClick={() => handleSave(apiKey)}
+            disabled={saving || !apiKey.trim()}
             className="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-colors"
           >
             {saving ? <CircleNotch className="size-4 animate-spin" /> : <Check className="size-4" />}
@@ -149,12 +158,22 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
           </button>
           <button
             onClick={handleTest}
-            disabled={testing || !apiKey || !email}
+            disabled={testing || !(apiKey || hint) || !email}
             className="flex items-center gap-2 px-4 py-2 border border-stone-200 dark:border-stone-700 hover:border-stone-300 disabled:opacity-40 text-stone-700 dark:text-stone-200 rounded-xl text-sm font-medium transition-colors dark:hover:border-stone-600"
           >
             {testing ? <CircleNotch className="size-4 animate-spin" /> : <PaperPlane weight="duotone" className="size-4" />}
             {t("resend.sendTest")}
           </button>
+          {removable && (
+            <button
+              type="button"
+              onClick={() => confirm(t("resend.confirmRemove")) && handleSave("")}
+              disabled={saving}
+              className="px-3 py-2 text-sm font-medium text-rose-700 hover:underline disabled:opacity-50 dark:text-rose-300"
+            >
+              {t("resend.removeKey")}
+            </button>
+          )}
         </div>
       </div>
     </div>

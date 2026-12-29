@@ -25,8 +25,8 @@ describe("locale selection", () => {
     expect(layout).toContain('getTranslations("metadata")');
     expect(layout).toContain("<html lang={locale}");
     expect(manifest).toContain('getTranslations("metadata")');
-    expect(requestConfig).toContain('cookieStore.get("NEXT_LOCALE")');
-    expect(requestConfig).toContain("resolveLocale(raw)");
+    expect(requestConfig).toContain('get("NEXT_LOCALE")');
+    expect(requestConfig).toContain("resolveLocale(asked ?? ");
     expect(switcher).toContain("useLocale()");
     expect(switcher).not.toContain("document.cookie\n    .split");
     expect(loading).toContain("LoadingComponent");

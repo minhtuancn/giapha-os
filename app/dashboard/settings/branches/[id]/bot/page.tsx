@@ -2,7 +2,8 @@ import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import {Robot} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import BotSettings from "@/components/BotSettings";
-import BotAISettings from "@/components/BotAISettings";
+import { viewBot } from "@/lib/bot/settings";
+import { getDb } from "@/lib/db";
 import { getTranslations } from "next-intl/server";
 
 export default async function BotSettingsPage({
@@ -24,12 +25,7 @@ export default async function BotSettingsPage({
   const { isAdmin } = await getFamilyPermissions(branch.family_id);
   if (!isAdmin) redirect("/dashboard");
 
-  const { data: botConfig } = await db
-    .from("branch_bots")
-    .select("*")
-    .eq("branch_id", id)
-    .eq("platform", "telegram")
-    .maybeSingle();
+  const bot = await viewBot(getDb(branch.family_id as string), id);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
@@ -45,9 +41,7 @@ export default async function BotSettingsPage({
         </div>
       </div>
 
-      <BotSettings branchId={id} branchName={branch.name} initialBot={botConfig} />
-
-      <BotAISettings branchId={id} branchName={branch.name} initialBot={botConfig} />
+      <BotSettings branchId={id} initial={bot} />
     </div>
   );
 }

@@ -1,65 +1,26 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { familyModel } from "@/lib/assistant/own";
+import { testModel } from "@/lib/assistant/providers";
 import { verifyAuth } from "@/utils/api/auth";
-import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
-import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
-import { decrypt } from "@/utils/encryption";
-import { publicFetch } from "@/utils/publicFetch";
+import { isFamilyAdmin } from "@/utils/api/permissions";
+import { rateLimitMiddleware } from "@/utils/api/rateLimit";
 
-function json(data: unknown, status = 200) {
-  return NextResponse.json(data, { status, headers: getCorsHeaders(new Request("http://localhost"), "POST, OPTIONS") });
+const METHODS = "POST, OPTIONS";
+const PER_MINUTE = { maxTokens: 10, refillRate: 0, windowMs: 60_000 };
+const json = (request: Request, data: unknown, status = 200) => Response.json(data, { status, headers: getCorsHeaders(request, METHODS) });
+
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, METHODS) });
 }
 
-export async function OPTIONS() {
-  const _unusedFamilyId = undefined; // TODO: add request param
-  return new NextResponse(null, { status: 204, headers: getCorsHeaders(new Request("http://localhost"), "POST, OPTIONS") });
-}
+/** POST /api/v1/ai/config/test → asks the family's own model one short question. */
+export async function POST(request: NextRequest) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) return json(request, { error: "Unauthorized" }, 401);
+  if (!isFamilyAdmin(auth) || !auth.familyId) return json(request, { error: "Forbidden: admin only" }, 403);
+  if (!rateLimitMiddleware(`ai-test:${auth.familyId}`, PER_MINUTE).allowed) return json(request, { error: "Too many tests" }, 429);
 
-/** POST /api/v1/ai/config/test → verify AI connection */
-export async function POST(req: NextRequest) {
-  const auth = await verifyAuth(req);
-  if (!auth.valid) return json({ error: "Unauthorized" }, 401);
-  if (!isFamilyAdmin(auth)) {
-    return json({ error: "Forbidden: admin only" }, 403);
-  }
-
-  const db = getDb(tenantScope(auth));
-  const { data: config } = await db
-    .from("ai_configs")
-    .select("provider, model, base_url, api_key_encrypted, is_active")
-    .eq("family_id", auth.familyId ?? "")
-    .single();
-
-  if (!config || !(config as any).is_active) {
-    return json({ ok: false, error: "AI not configured or inactive" }, 400);
-  }
-
-  const { model, base_url, api_key_encrypted } = config as any;
-  const apiKey = decrypt(api_key_encrypted);
-  const endpoint = base_url.replace(/\/$/, "") + "/chat/completions";
-
-  try {
-    const res = await publicFetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        ...(base_url.includes("anthropic") ? { "anthropic-version": "2023-06-01" } : {}),
-      },
-      body: JSON.stringify({
-        model: model || "gpt-4o-mini",
-        messages: [{ role: "user", content: "hi" }],
-        max_tokens: 5,
-      }),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      return json({ ok: false, error: `${res.status}: ${errText.slice(0, 200)}` });
-    }
-
-    return json({ ok: true });
-  } catch (e) {
-    return json({ ok: false, error: (e as Error).message });
-  }
+  const model = await familyModel(auth.familyId);
+  return json(request, await testModel(model && { source: "own", ...model }));
 }

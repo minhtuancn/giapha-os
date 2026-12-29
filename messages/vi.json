@@ -87,47 +87,6 @@
       "title": "Đơn vị hành chính Việt Nam",
       "update": "Danh sách đi kèm mỗi bản cập nhật của ứng dụng."
     },
-    "aiChat": {
-      "actions": {
-        "save": "Lưu cài đặt",
-        "testConnection": "Kiểm tra kết nối"
-      },
-      "apiKey": {
-        "hide": "Ẩn API key",
-        "keepExisting": "Để trống để giữ API key hiện có",
-        "label": "API key",
-        "show": "Hiện API key"
-      },
-      "baseUrl": {
-        "label": "URL cơ sở"
-      },
-      "enable": "Bật AI Chat",
-      "errors": {
-        "connectionFailed": "Kết nối thất bại.",
-        "saveFailed": "Không thể lưu cài đặt.",
-        "testFailed": "Không thể kiểm tra kết nối."
-      },
-      "model": {
-        "label": "Mô hình"
-      },
-      "provider": {
-        "label": "Nhà cung cấp",
-        "options": {
-          "anthropic": "Anthropic",
-          "custom": "Tùy chỉnh",
-          "openai": "OpenAI",
-          "openrouter": "OpenRouter"
-        }
-      },
-      "status": {
-        "configured": "Đã cấu hình",
-        "notConfigured": "Chưa cấu hình"
-      },
-      "success": {
-        "connection": "Kết nối thành công."
-      },
-      "title": "Cài đặt AI Chat"
-    },
     "aiSettings": {
       "description": "Cấu hình API AI dùng chung cho toàn hệ thống.",
       "title": "Cài đặt AI nền tảng"
@@ -184,106 +143,45 @@
       "title": "Tài khoản chờ phê duyệt"
     },
     "bot": {
-      "actions": {
-        "deregisterWebhook": "Hủy đăng ký webhook",
-        "registerWebhook": "Đăng ký webhook",
-        "updateWebhook": "Cập nhật webhook"
-      },
-      "chatId": {
-        "description": "ID cuộc trò chuyện nhận thông báo.",
-        "label": "Chat ID"
-      },
+      "ai": "Cho trợ lý trả lời câu hỏi trong nhóm",
+      "aiHelp": "Bot dùng mô hình đã chọn ở <settings>Trợ lý gia phả</settings>, chỉ đọc gia phả của dòng họ này và không sửa gì.",
+      "chatId": "Mã nhóm",
+      "chatIdHelp": "Bot chỉ trả lời và gửi lời nhắc vào nhóm này. Nhóm khác không xem được gì.",
       "commands": {
-        "deathAnniversaries": "Xem ngày giỗ",
-        "events": "Xem sự kiện",
-        "help": "Xem trợ giúp",
-        "search": "Tìm thành viên",
-        "searchSyntax": "Dùng /search <tên> để tìm kiếm.",
-        "title": "Lệnh hỗ trợ"
+        "ask": "Hỏi trợ lý",
+        "deathAnniversaries": "Ngày giỗ trong 30 ngày tới",
+        "events": "Việc họ sắp tới",
+        "id": "Xem mã của nhóm",
+        "search": "Tìm người theo tên",
+        "title": "Các lệnh trong nhóm"
       },
-      "errors": {
-        "unknown": "Đã xảy ra lỗi không xác định."
+      "connect": "Nối bot",
+      "connected": "Đã nối với @{username}",
+      "disconnect": "Ngắt bot",
+      "disconnectConfirm": "Ngắt bot này? Token đã lưu sẽ bị xóa.",
+      "disconnected": "Đã ngắt bot.",
+      "notConnected": "Chưa nối bot nào",
+      "problem": {
+        "bad_chat": "Mã nhóm phải là một dãy số, thường bắt đầu bằng dấu trừ.",
+        "bad_token": "Token chưa đúng. Hãy chép lại từ BotFather.",
+        "failed": "Không lưu được, hãy thử lại.",
+        "no_token": "Hãy dán token của bot.",
+        "unreachable": "Không nối được tới Telegram. Trang web cần có địa chỉ https công khai."
       },
-      "instructions": {
-        "securityNote": "Không chia sẻ bot token với người khác.",
-        "step1": {
-          "afterLink": "và tạo bot mới.",
-          "beforeLink": "Mở"
-        },
-        "step2": "Sao chép token của bot vào trường Bot token.",
-        "step3": {
-          "afterSecondLink": "để lấy Chat ID.",
-          "beforeFirstLink": "Mở",
-          "betweenLinks": "rồi gửi"
-        },
-        "step4": "Lưu cài đặt và đăng ký webhook.",
-        "title": "Hướng dẫn thiết lập"
-      },
-      "status": {
-        "notRegistered": "Chưa đăng ký",
-        "registered": "Đã đăng ký"
-      },
-      "success": {
-        "webhookDeregistered": "Đã hủy đăng ký webhook.",
-        "webhookRegistered": "Đã đăng ký webhook."
-      },
-      "title": "Cài đặt bot",
-      "token": {
-        "getFrom": "Lấy token từ",
-        "hide": "Ẩn token",
-        "label": "Bot token",
-        "show": "Hiện token"
-      },
-      "webhookUrl": "URL webhook"
-    },
-    "botAi": {
-      "actions": {
-        "save": "Lưu cài đặt",
-        "test": "Kiểm tra AI"
-      },
-      "apiKey": {
-        "description": "API key riêng cho bot này.",
-        "getFrom": "Lấy API key từ",
-        "hide": "Ẩn API key",
-        "label": "API key",
-        "show": "Hiện API key"
-      },
-      "baseUrl": {
-        "description": "Để trống để dùng URL mặc định của nhà cung cấp.",
-        "label": "URL cơ sở"
-      },
-      "enable": "Bật AI cho bot",
-      "errors": {
-        "apiResponse": "API trả về lỗi.",
-        "connection": "Không thể kết nối tới nhà cung cấp AI.",
-        "noResponse": "AI không phản hồi.",
-        "saveFailed": "Không thể lưu cài đặt AI."
-      },
-      "model": {
-        "example": "Ví dụ: {model}",
-        "label": "Mô hình"
-      },
-      "provider": {
-        "label": "Nhà cung cấp",
-        "options": {
-          "anthropic": "Anthropic",
-          "custom": "Tùy chỉnh",
-          "litellm": "LiteLLM",
-          "openai": "OpenAI",
-          "openrouter": "OpenRouter"
-        }
-      },
-      "success": {
-        "saved": "Đã lưu cài đặt AI.",
-        "tested": "Kiểm tra AI thành công.",
-        "usingPlatformKey": "Đang dùng API key nền tảng."
-      },
-      "systemPrompt": {
-        "description": "Hướng dẫn AI cách phản hồi.",
-        "label": "Lời nhắc hệ thống",
-        "placeholder": "Bạn là trợ lý gia phả thân thiện..."
-      },
-      "title": "AI cho bot"
+      "prompt": "Dặn thêm cho trợ lý",
+      "promptExample": "Ví dụ: Luôn xưng con, gọi người hỏi là ông bà.",
+      "save": "Lưu cài đặt",
+      "saved": "Đã lưu. Bot đã sẵn sàng trong nhóm.",
+      "savedNoChat": "Đã nối bot. Hãy gõ /id trong nhóm rồi dán mã vào ô Mã nhóm để bot trả lời.",
+      "step1": "Mở <bot>@BotFather</bot> trên Telegram, gõ /newbot và đặt tên cho bot.",
+      "step2": "Dán token BotFather đưa vào ô bên dưới rồi bấm Nối bot.",
+      "step3": "Thêm bot vào nhóm Telegram của chi và gõ /id trong nhóm.",
+      "step4": "Dán mã nhóm bot trả lời vào ô Mã nhóm rồi lưu.",
+      "stepsTitle": "Cách nối bot",
+      "token": "Token của bot",
+      "tokenHelp": "Token được mã hóa khi lưu. Đừng gửi cho ai.",
+      "tokenKept": "Để trống nếu không đổi",
+      "tokenSaved": "Đã có token, kết thúc bằng {end}."
     },
     "botDetail": {
       "active": "Hoạt động",
@@ -291,15 +189,10 @@
         "admin": "Quản trị",
         "bots": "Bots"
       },
-      "default": "Mặc định",
       "disabled": "Đã tắt",
       "enabled": "Đã bật",
       "fields": {
-        "aiApiKey": "API key AI",
-        "aiBaseUrl": "URL cơ sở AI",
         "aiEnabled": "Bật AI",
-        "aiModel": "Mô hình AI",
-        "aiProvider": "Nhà cung cấp AI",
         "botToken": "Bot token",
         "branch": "Chi nhánh",
         "chatId": "Chat ID",
@@ -325,7 +218,6 @@
       },
       "systemWide": "Toàn hệ thống",
       "title": "Chi tiết bot",
-      "usingSystemKey": "Dùng API key hệ thống",
       "viewBranch": "Xem chi nhánh"
     },
     "bots": {
@@ -479,15 +371,16 @@
     },
     "platformAi": {
       "apiKey": "Khóa truy cập (API key)",
-      "badAddress": "Địa chỉ phải bắt đầu bằng http:// hoặc https://.",
       "baseUrl": "Địa chỉ",
       "chooseModel": "Mô hình có ở địa chỉ này ({count})",
       "chooseModelHint": "Chọn một mô hình rồi lưu",
+      "enabled": "Đang dùng",
+      "familyHelp": "Không bắt buộc. Khi có, trợ lý của dòng họ hỏi mô hình này trước và không tính vào số câu hỏi hằng tháng. Để trống thì dùng mô hình chung của hệ thống.",
+      "familyTitle": "Mô hình riêng của dòng họ",
       "getKey": "Lấy khóa",
       "keyEmpty": "Dán khóa vào đây",
       "keyKept": "Để trống nếu không đổi",
       "keyMissing": "Chưa có khóa.",
-      "keyNeeded": "Bạn đã đổi địa chỉ, hãy nhập lại khóa.",
       "keySet": "Đã có khóa, kết thúc bằng {end}.",
       "limit_free": "Gói miễn phí",
       "limit_pro": "Gói Pro",
@@ -495,8 +388,14 @@
       "localHelp": "Được hỏi trước. Dữ liệu gia phả không ra khỏi máy của bạn.",
       "localTitle": "Mô hình trên máy riêng",
       "model": "Tên mô hình",
+      "openPlatform": "Mở Cài đặt AI của hệ thống",
       "platformHelp": "Chỉ dùng khi máy riêng không trả lời. Tên người còn sống không được gửi đi.",
       "platformTitle": "Dịch vụ bên ngoài",
+      "privateHelp": "Địa chỉ trong mạng nội bộ (ví dụ 10.x hoặc 192.168.x) chỉ dùng được khi quản trị hệ thống đã khai báo cùng địa chỉ đó ở trang Cài đặt AI của hệ thống.",
+      "problem_bad_address": "Địa chỉ phải bắt đầu bằng http:// hoặc https://.",
+      "problem_key_needed": "Bạn đã đổi địa chỉ, hãy nhập lại khóa.",
+      "problem_no_key": "Hãy nhập khóa truy cập.",
+      "problem_no_model": "Hãy nhập tên mô hình.",
       "provider": "Nhà cung cấp",
       "providers": {
         "anthropic": "Anthropic",
@@ -507,17 +406,19 @@
       "removeConfirm": "Xóa khóa này? Trợ lý có thể ngừng trả lời.",
       "removed": "Đã xóa khóa đã lưu.",
       "removeKey": "Xóa khóa",
-      "saveFailed": "Không thể lưu cài đặt AI nền tảng.",
+      "saveFailed": "Không lưu được cài đặt.",
       "saveSettings": "Lưu cài đặt",
-      "saveSuccess": "Đã lưu cài đặt AI nền tảng.",
+      "saveSuccess": "Đã lưu cài đặt.",
       "test": "Thử kết nối",
       "test_bad_answer": "Địa chỉ có trả lời nhưng không đúng kiểu OpenAI. Hãy kiểm tra địa chỉ (thường kết thúc bằng /v1) và tên mô hình.",
       "test_not_set": "Chưa cài đặt xong: hãy điền và lưu trước khi thử.",
       "test_ok": "Kết nối tốt, mô hình trả lời sau {seconds} giây.",
+      "test_private": "Địa chỉ này nằm trong mạng nội bộ và chưa được quản trị hệ thống khai báo ở trang Cài đặt AI của hệ thống.",
       "test_refused": "Mô hình từ chối trả lời (mã {status}). Hãy kiểm tra tên mô hình.",
       "test_too_slow": "Mô hình trả lời quá lâu.",
       "test_unreachable": "Không kết nối được tới địa chỉ này. Hãy kiểm tra địa chỉ và cổng.",
-      "test_wrong_key": "Khóa chưa đúng hoặc còn thiếu."
+      "test_wrong_key": "Khóa chưa đúng hoặc còn thiếu.",
+      "testFailed": "Không thử được kết nối, hãy thử lại sau ít phút."
     },
     "privacy": {
       "columns": {
@@ -548,14 +449,6 @@
       "saveSuccess": "Đã lưu cài đặt quyền riêng tư.",
       "saving": "Đang lưu...",
       "title": "Cài đặt quyền riêng tư"
-    },
-    "publicDashboard": {
-      "description": "Hiển thị thống kê và thông báo cho người chưa đăng nhập",
-      "enable": "Bật trang chủ công khai",
-      "labelHelp": "Cho phép khách truy cập xem thống kê gia tộc tại trang chủ",
-      "title": "Trang chủ công khai",
-      "toggleAriaLabel": "Bật hoặc tắt trang chủ công khai",
-      "unknownError": "Lỗi không xác định"
     },
     "reminderLogDetail": {
       "breadcrumb": {
@@ -611,14 +504,18 @@
     },
     "resend": {
       "apiKey": "Resend API key",
+      "confirmRemove": "Xóa khóa Resend đã lưu?",
       "connectionError": "Không thể kết nối tới Resend.",
       "description": "Cấu hình email gửi thông báo qua Resend.",
       "freeTier": "Gói miễn phí của Resend có giới hạn gửi email.",
       "getKeyAt": "Lấy API key tại",
       "hideKey": "Ẩn API key",
+      "keyRemoved": "Đã xóa khóa đã lưu.",
       "missingFields": "Vui lòng điền đầy đủ các trường bắt buộc.",
       "notificationEmail": "Email nhận thử",
       "notificationEmailHelp": "Chỉ dùng để gửi thử. Người nhận nhắc nhở do từng dòng họ tự đặt.",
+      "removeKey": "Xóa khóa",
+      "savedKey": "Đang dùng khóa kết thúc bằng {hint}. Để trống nếu không đổi.",
       "saveError": "Không thể lưu cài đặt Resend.",
       "saveSettings": "Lưu cài đặt",
       "saveSuccess": "Đã lưu cài đặt Resend.",
@@ -823,44 +720,6 @@
       "unblock": "Bỏ chặn",
       "unlinkSuccess": "Đã hủy liên kết với thành viên.",
       "you": "Bạn"
-    },
-    "zalo": {
-      "accessToken": {
-        "hide": "Ẩn access token",
-        "label": "Access token",
-        "placeholder": "Nhập access token",
-        "show": "Hiện access token"
-      },
-      "actions": {
-        "copied": "Đã sao chép",
-        "copy": "Sao chép",
-        "save": "Lưu cài đặt"
-      },
-      "chatId": {
-        "label": "Chat ID",
-        "placeholder": "Nhập Chat ID"
-      },
-      "developerPortal": "Cổng nhà phát triển Zalo",
-      "errors": {
-        "unknown": "Lỗi không xác định."
-      },
-      "notes": {
-        "appId": "Cần tạo ứng dụng Zalo OA.",
-        "followOnly": "Chỉ có thể gửi tin cho người đã theo dõi OA.",
-        "registerAt": "Đăng ký tại cổng nhà phát triển Zalo.",
-        "title": "Lưu ý",
-        "tokenRefresh": "Access token cần được làm mới định kỳ."
-      },
-      "oaId": {
-        "label": "OA ID",
-        "placeholder": "Nhập OA ID"
-      },
-      "success": {
-        "saved": "Đã lưu cài đặt Zalo."
-      },
-      "title": "Cài đặt Zalo OA",
-      "webhookHelp": "Cấu hình URL này trong cổng Zalo OA.",
-      "webhookUrl": "URL webhook"
     }
   },
   "age": {
@@ -872,17 +731,7 @@
     "years": "{count} năm"
   },
   "aiChat": {
-    "configuration": "Cấu hình AI Chat",
-    "configured": "Đã cấu hình",
-    "connectionFailed": "Kết nối thất bại",
-    "enable": "Kích hoạt AI Chat",
-    "keepExisting": "để trống = giữ nguyên",
-    "notConfigured": "Chưa cấu hình",
-    "saveFailed": "Lưu thất bại.",
-    "saveSuccess": "Đã lưu cài đặt AI.",
-    "settingsTitle": "Cài đặt AI Chat",
-    "telegramBotDescription": "Cấu hình bot Telegram cho chi/nhánh này",
-    "testConnection": "Test kết nối"
+    "settingsTitle": "Trợ lý gia phả"
   },
   "aiRelationship": {
     "aiExplanation": "Giải thích từ AI",
@@ -891,6 +740,7 @@
     "distance": "{count} bậc",
     "female": "Nữ",
     "male": "Nam",
+    "noExplanation": "Trợ lý chưa viết được lời giải thích. Cách xưng hô ở trên vẫn đúng.",
     "other": "Khác",
     "personA": "Người A",
     "personB": "Người B",
@@ -1161,6 +1011,7 @@
     "processing": "Đang xử lý...",
     "register": "Đăng ký",
     "registerSuccess": "Đăng ký thành công!",
+    "registrationClosed": "Trang này đang tạm dừng nhận đăng ký mới. Hãy xin link mời của dòng họ.",
     "registrationPending": "Đăng ký thành công! Vui lòng chờ quản trị viên kích hoạt tài khoản.",
     "rememberMe": "Ghi nhớ đăng nhập",
     "resetDescription": "Liên kết có hiệu lực trong 1 giờ và chỉ dùng một lần.",
@@ -1173,7 +1024,11 @@
     "sessionList": "Xem và thu hồi các phiên đang hoạt động",
     "sessionManagement": "Quản lý phiên đăng nhập",
     "showPassword": "Hiện mật khẩu",
+    "socialDenied": "Bạn đã hủy đăng nhập.",
+    "socialFailed": "Không đăng nhập được bằng cách này. Vui lòng thử lại hoặc dùng email và mật khẩu.",
+    "socialLinkFirst": "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu rồi liên kết tại Cài đặt, mục Tài khoản liên kết.",
     "socialLogin": "Hoặc đăng nhập với",
+    "socialNoEmail": "Tài khoản này không chia sẻ email nên không đăng nhập được.",
     "switchToLogin": "Đã có tài khoản? Đăng nhập",
     "switchToRegister": "Chưa có tài khoản? Đăng ký ngay",
     "tooManyAttempts": "Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút.",
@@ -1220,6 +1075,38 @@
     "all": "Toàn bộ",
     "label": "Theo nhánh",
     "title": "Lọc theo nhánh — áp dụng cho cả xuất PDF"
+  },
+  "botReply": {
+    "anniversaries": "Ngày giỗ trong {days} ngày tới:",
+    "anniversary": "{lunar} âm lịch, dương lịch {solar}",
+    "assistantOff": "Trợ lý chưa được bật cho bot này.",
+    "born": "sinh {year}",
+    "busy": "Trợ lý đang bận, hãy thử lại sau.",
+    "chatId": "Mã của cuộc trò chuyện này là:",
+    "deceased": "đã mất",
+    "died": "mất {year}",
+    "events": "Việc họ sắp tới:",
+    "found": "Tìm thấy {count} người:",
+    "generation": "đời {generation}",
+    "helpAgain": "Xem lại hướng dẫn này",
+    "helpAnniversaries": "Ngày giỗ trong {days} ngày tới",
+    "helpAsk": "Hỏi trợ lý, ví dụ: /hoi Ông An gọi ông Bình là gì?",
+    "helpEvents": "Việc họ sắp tới",
+    "helpFind": "Tìm người theo tên trong gia phả",
+    "helpId": "Xem mã của nhóm",
+    "inDays": "còn {days} ngày",
+    "moreFound": "Hãy gõ đủ họ tên để tìm chính xác hơn.",
+    "nameNeeded": "Hãy gõ tên cần tìm, ví dụ: /giapha An",
+    "noAnniversaries": "Không có ngày giỗ nào trong {days} ngày tới.",
+    "noAnswer": "Trợ lý chưa có câu trả lời. Hãy hỏi lại bằng cách khác.",
+    "nobody": "Không có ai tên \"{name}\" trong gia phả.",
+    "noEvents": "Chưa có việc họ nào sắp tới.",
+    "notAllowed": "Bot chưa được phép trả lời ở đây. Quản trị dòng họ hãy dán mã này vào ô \"Mã nhóm\" trong phần cài đặt bot của chi.",
+    "notConfigured": "Trợ lý chưa được cài đặt.",
+    "questionNeeded": "Hãy gõ câu hỏi, ví dụ: /hoi Tháng này có ngày giỗ nào?",
+    "quota": "Dòng họ đã dùng hết số câu hỏi của tháng này.",
+    "today": "hôm nay",
+    "tomorrow": "ngày mai"
   },
   "branches": {
     "botTitle": "Bot Telegram — {name}",
@@ -1341,6 +1228,7 @@
   },
   "common": {
     "account": "Tài khoản",
+    "actionFailed": "Không thực hiện được. Vui lòng thử lại.",
     "admin": "Quản trị viên",
     "all": "Tất cả",
     "close": "Đóng",
@@ -1353,6 +1241,7 @@
     "language": "Ngôn ngữ",
     "largeText": "Chữ to",
     "lightMode": "Chế độ sáng",
+    "loadFailed": "Không tải được dữ liệu. Vui lòng tải lại trang.",
     "loading": "Đang tải...",
     "member": "Thành viên",
     "menu": "Menu",
@@ -1366,6 +1255,7 @@
     "retry": "Thử lại",
     "success": "Thành công",
     "switchFamily": "Chuyển gia phả",
+    "tryAgain": "vui lòng thử lại",
     "unknown": "Không rõ",
     "warning": "Cảnh báo",
     "yes": "Có"
@@ -1723,14 +1613,15 @@
       "biographyDraft": "Viết nháp bằng AI",
       "biographyDraftError": "Chưa viết được bản nháp. Vui lòng thử lại.",
       "biographyDraftHint": "Viết từ thông tin đã lưu của người này. Hãy đọc và sửa trước khi lưu.",
-      "biographyDraftNoAi": "Dòng họ chưa cấu hình AI. Quản trị viên có thể thêm ở Cài đặt → Trợ lý AI.",
       "biographyDrafting": "Đang viết…",
+      "biographyDraftNoAi": "Dòng họ chưa cấu hình AI. Quản trị viên có thể thêm ở Cài đặt → Trợ lý AI.",
       "biographyPlaceholder": "Quá trình công tác, thành tích, đóng góp...",
       "birthNamePlaceholder": "Tên đầy đủ theo giấy khai sinh...",
       "civilTitlePlaceholder": "Ví dụ: Cán bộ, Bộ trưởng, Giáo viên...",
       "commonNamePlaceholder": "Tên thường gọi trong gia đình...",
       "companyPlaceholder": "Tên công ty hoặc tổ chức...",
       "deceasedPhoneDisabled": "Không thể nhập số điện thoại cho người đã mất",
+      "editingIn": "Người này thuộc gia phả <b>{name}</b>",
       "education": {
         "college": "Cao đẳng",
         "doctorate": "Tiến sĩ",
@@ -1948,29 +1839,22 @@
       "communityDescription": "Danh sách gia phả đang hiển thị trong trang cộng đồng",
       "communityFamilies": "Gia phả cộng đồng",
       "communityInstructions": "Để thêm gia phả vào cộng đồng, vào trang quản lý của gia phả đó và bật cờ",
-      "featureFavorites": "Bật liên kết nhanh (Favorites)",
-      "featureNotifications": "Bật trung tâm thông báo",
-      "featureWeather": "Bật tiện ích thời tiết",
-      "generalTitle": "Cài đặt chung",
       "invalidPlanLimit": "Giá trị không hợp lệ cho gói {plan}",
       "noCommunityFamilies": "Chưa có gia phả cộng đồng nào.",
       "openDashboard": "Mở dashboard",
       "planLimitSaved": "Đã lưu thành công. Có hiệu lực ngay.",
       "planLimits": "Giới hạn gia phả",
       "planLimitsDescription": "Số gia phả tối đa mỗi người dùng được tạo. Để trống = không giới hạn.",
-      "platformDescription": "Các lựa chọn mặc định áp dụng cho toàn hệ thống.",
-      "platformTitle": "Cấu hình nền tảng",
+      "platformDescription": "Khi tắt, chỉ người có link mời của một dòng họ mới tạo được tài khoản.",
+      "platformTitle": "Đăng ký tài khoản",
       "registrationEnabled": "Cho phép đăng ký tài khoản mới",
       "removeFromCommunity": "Bỏ khỏi cộng đồng",
       "saveSettings": "Lưu cài đặt",
-      "siteName": "Tên trang",
       "tabs": {
-        "calendar": "Lịch & Ngày tháng",
         "community": "Gia phả cộng đồng",
-        "general": "Chung",
         "limits": "Giới hạn gia phả",
         "localization": "Ngôn ngữ & Định dạng",
-        "platform": "Nền tảng"
+        "platform": "Đăng ký"
       },
       "unlimited": "∞ không giới hạn"
     },

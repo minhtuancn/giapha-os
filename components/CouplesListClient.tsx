@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import { Heart, UsersThree, MagnifyingGlass } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 interface CoupleCard {
   id: string;
@@ -34,6 +35,7 @@ interface RelRow {
 
 export default function CouplesListClient() {
   const t = useTranslations("couples");
+  const tCommon = useTranslations("common");
   const ts = useTranslations("stats");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -78,13 +80,13 @@ export default function CouplesListClient() {
         list.sort((a, b) => (a.marriageYear ?? 9999) - (b.marriageYear ?? 9999));
         if (!cancelled) setCouples(list);
       } catch (err) {
-        if (!cancelled) setError((err as Error).message || "Failed to load couples");
+        if (!cancelled) setError(readableError(err, tCommon("loadFailed")));
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [tCommon]);
 
   const filtered = couples.filter((c) => {
     if (!query.trim()) return true;

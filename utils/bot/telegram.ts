@@ -8,7 +8,7 @@ export interface TelegramUpdate {
 
 export interface TelegramMessage {
   message_id: number;
-  from?: { id: number; username?: string; first_name?: string };
+  from?: { id: number; username?: string; first_name?: string; language_code?: string };
   chat: { id: number; type: string; title?: string };
   text?: string;
   date: number;
@@ -43,23 +43,6 @@ export async function setWebhook(
 
 export async function deleteWebhook(botToken: string): Promise<void> {
   await telegramRequest(botToken, "deleteWebhook", { drop_pending_updates: false });
-}
-
-export async function sendTelegramMessage(
-  botToken: string,
-  chatId: string | number,
-  text: string,
-  parseMode: "HTML" | "Markdown" = "HTML",
-): Promise<void> {
-  try {
-    await telegramRequest(botToken, "sendMessage", {
-      chat_id: chatId,
-      text,
-      parse_mode: parseMode,
-    });
-  } catch {
-    // Non-critical
-  }
 }
 
 export async function getBotInfo(

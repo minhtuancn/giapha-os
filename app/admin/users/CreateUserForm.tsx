@@ -5,6 +5,7 @@ import { useState } from "react";
 import {X} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { adminCreateUser } from "@/app/actions/user";
+import { readableError } from "@/utils/readableError";
 
 interface Props {
   open: boolean;
@@ -37,7 +38,7 @@ export default function CreateUserForm({ open, onClose }: Props) {
       onClose();
       window.location.reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("users.create.unknownError"));
+      setError(readableError(err, t("users.create.unknownError")));
     } finally {
       setLoading(false);
     }

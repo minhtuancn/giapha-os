@@ -12,6 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { readableError } from "@/utils/readableError";
 
 /* ---------- types ---------- */
 interface Person {
@@ -28,6 +29,7 @@ interface MeProfile {
 /* ---------- component ---------- */
 export default function LinkAccountPerson() {
   const t = useTranslations("preferences");
+  const tCommon = useTranslations("common");
 
   /* data */
   const [profile, setProfile] = useState<MeProfile | null>(null);
@@ -133,7 +135,7 @@ export default function LinkAccountPerson() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setError((err as Error).message);
+      setError(readableError(err, tCommon("actionFailed")));
     } finally {
       setSaving(false);
     }
@@ -156,7 +158,7 @@ export default function LinkAccountPerson() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setError((err as Error).message);
+      setError(readableError(err, tCommon("actionFailed")));
     } finally {
       setSaving(false);
     }

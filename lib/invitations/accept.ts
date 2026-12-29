@@ -1,6 +1,19 @@
 import { actionError } from "@/utils/actionError";
 import { getDb } from "@/lib/db";
 
+/** Whether this address could join with the invitation, before there is an account. */
+export async function isUsableInvitation(token: unknown, email: unknown): Promise<boolean> {
+  if (typeof token !== "string" || !token) return false;
+  const { data: inv } = await getDb()
+    .from("invitations")
+    .select("email, expires_at, uses_count, max_uses")
+    .eq("token", token)
+    .maybeSingle();
+  if (!inv || inv.uses_count >= inv.max_uses) return false;
+  if (inv.expires_at && new Date(inv.expires_at) < new Date()) return false;
+  return !inv.email || inv.email.toLowerCase() === String(email).toLowerCase();
+}
+
 /**
  * Adds an account to the family that invited it and activates the account: the
  * invitation stands in for an administrator's approval. Throws a message for

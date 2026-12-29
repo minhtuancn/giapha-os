@@ -4,6 +4,7 @@ import { useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import { useTranslations } from "next-intl";
 import {Brain, CaretDown, ArrowClockwise} from "@phosphor-icons/react"
+import { readableError } from "@/utils/readableError";
 
 interface PersonOption {
   id: string;
@@ -27,7 +28,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
     bCallsA: string;
     description: string;
     distance: number;
-    explanation: string;
+    explanation: string | null;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,12 +44,12 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
         personBId,
       });
       if (res.error) {
-        setError(res.error.message || t("requestError"));
+        setError(readableError(res.error, t("requestError")));
         return;
       }
       setResult(res.data as any);
     } catch (e) {
-      setError((e as Error).message || t("unknownError"));
+      setError(readableError(e, t("unknownError")));
     } finally {
       setLoading(false);
     }
@@ -181,7 +182,7 @@ export default function RelationshipSuggest({ persons }: RelationshipSuggestProp
               </span>
             </div>
             <p className="text-stone-700 dark:text-stone-200 text-sm leading-relaxed">
-              {result.explanation}
+              {result.explanation ?? t("noExplanation")}
             </p>
           </div>
         </div>

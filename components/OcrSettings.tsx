@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { customFetch } from "@/utils/api/fetch";
+import { readableError } from "@/utils/readableError";
 
 type OcrConfig = {
   configured: boolean;
@@ -51,7 +52,7 @@ export default function OcrSettings({ role }: OcrSettingsProps) {
       setConfig({ configured: true, provider, is_active: isActive });
       setMessage(t("configured"));
     } catch (saveError) {
-      setMessage(saveError instanceof Error ? saveError.message : t("scanFailed"));
+      setMessage(readableError(saveError, t("scanFailed")));
     } finally {
       setIsSaving(false);
     }

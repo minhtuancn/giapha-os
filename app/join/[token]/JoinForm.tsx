@@ -6,6 +6,7 @@ import { redeemInvitationToken } from "@/app/dashboard/settings/invitations/acti
 import { CircleNotch, SignIn, Confetti } from "@phosphor-icons/react"
 import { selectFamily } from "@/utils/family/selection";
 import { useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 interface Props {
   token: string;
@@ -31,7 +32,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
       setStep("success");
       setTimeout(() => router.push("/dashboard"), 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("unknownError"));
+      setError(readableError(err, t("unknownError")));
     } finally {
       setSaving(false);
     }

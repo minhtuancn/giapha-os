@@ -1,170 +1,81 @@
-/**
- * Tests for GET/PUT /api/v1/ai/config + POST /api/v1/ai/config/test
- * C1: AI Chat Configuration UI
- */
-
-import { makeRequest, makeMockDb } from "../../../../utils";
+/** @jest-environment node */
+import { makeMockDb, makeRequest } from "../../../../utils";
 
 jest.mock("@/utils/api/auth", () => ({ verifyAuth: jest.fn() }));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
-jest.mock("@/utils/api/cors", () => ({ getCorsHeaders: jest.fn(() => ({})) }));
+jest.mock("@/lib/db/prisma-client", () => ({ prisma: {} }));
 jest.mock("@/utils/encryption", () => ({
-  encrypt: jest.fn((s) => "encrypted-" + s),
-  decrypt: jest.fn((s) => s.replace("encrypted-", "")),
-  keyHint: jest.fn((s) => "...." + s.slice(-4)),
+  ...jest.requireActual("@/utils/encryption"),
+  encrypt: (plain: string) => `encrypted-${plain}`,
+  decrypt: (stored: string) => stored.replace("encrypted-", ""),
 }));
 
-import { verifyAuth } from "@/utils/api/auth";
-import { getDb } from "@/lib/db";
-import { GET, PUT } from "@/app/api/v1/ai/config/route";
+import { DELETE, GET, PUT } from "@/app/api/v1/ai/config/route";
 import { POST } from "@/app/api/v1/ai/config/test/route";
+import { getDb } from "@/lib/db";
+import { verifyAuth } from "@/utils/api/auth";
 
-const mockVerifyAuth = verifyAuth as jest.MockedFunction<typeof verifyAuth>;
-const mockGetDb = getDb as jest.MockedFunction<typeof getDb>;
+const URL = "http://localhost:3000/api/v1/ai/config";
+const saved = { model: "gpt-4o-mini", base_url: "https://api.openai.com/v1", api_key_encrypted: "encrypted-sk-old", api_key_hint: "....-old", is_active: true };
+const put = (body: object) => PUT(makeRequest("PUT", URL, body as never) as never);
+let db: ReturnType<typeof makeMockDb>;
 
-describe("C1: AI Config API", () => {
-  let mockDb: ReturnType<typeof makeMockDb>;
+beforeEach(() => {
+  db = makeMockDb();
+  jest.mocked(getDb).mockReturnValue(db as never);
+  jest.mocked(verifyAuth).mockResolvedValue({ valid: true, userId: "u1", userRole: "admin", familyId: "family-1" });
+});
+const stored = (row: object | null) => db._chain.maybeSingle.mockResolvedValue({ data: row, error: undefined } as never);
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockDb = makeMockDb();
-    mockGetDb.mockReturnValue(mockDb as any);
-    mockVerifyAuth.mockResolvedValue({
-      valid: true,
-      userId: "u1",
-      userRole: "admin",
-      familyId: "family-1",
-    });
+describe("who may see and change it", () => {
+  const calls = { GET: () => GET(makeRequest("GET", URL) as never), PUT: () => put({}), DELETE: () => DELETE(makeRequest("DELETE", URL) as never), test: () => POST(makeRequest("POST", `${URL}/test`) as never) };
+  it.each(Object.entries(calls))("%s is for the admin of the family", async (_name, call) => {
+    jest.mocked(verifyAuth).mockResolvedValue({ valid: false });
+    expect((await call()).status).toBe(401);
+    jest.mocked(verifyAuth).mockResolvedValue({ valid: true, userId: "u1", userRole: "editor", familyId: "family-1" });
+    expect((await call()).status).toBe(403);
   });
+});
 
-  // ── GET /api/v1/ai/config ────────────────────────────────────────────────
+it("shows of the key only its end", async () => {
+  stored(saved);
+  const text = await (await GET(makeRequest("GET", URL) as never)).text();
+  expect(JSON.parse(text)).toMatchObject({ baseUrl: saved.base_url, model: saved.model, keyHint: "....-old", enabled: true });
+  expect(text).not.toContain("sk-old");
+  expect(getDb).toHaveBeenCalledWith("family-1");
+});
 
-  it("returns 401 when not authenticated", async () => {
-    mockVerifyAuth.mockResolvedValue({ valid: false });
-    const req = makeRequest("GET", "http://localhost:3000/api/v1/ai/config");
-    const res = await GET(req as any);
-    expect(res.status).toBe(401);
-  });
+it("stores a first key encrypted", async () => {
+  stored(null);
+  expect((await put({ provider: "openai", model: "gpt-4o-mini", api_key: "sk-test1234" })).status).toBe(200);
+  expect(db._chain.insert).toHaveBeenCalledWith(expect.objectContaining({ family_id: "family-1", base_url: "https://api.openai.com/v1", api_key_encrypted: "encrypted-sk-test1234", api_key_hint: "....1234" }));
+});
 
-  it("returns 403 for editor role (admin only)", async () => {
-    mockVerifyAuth.mockResolvedValue({ valid: true, userRole: "editor", familyId: "f1" });
-    const req = makeRequest("GET", "http://localhost:3000/api/v1/ai/config");
-    const res = await GET(req as any);
-    expect(res.status).toBe(403);
-  });
+it("keeps the key when only the model changes", async () => {
+  stored(saved);
+  expect((await put({ provider: "openai", model: "gpt-4o" })).status).toBe(200);
+  expect(db._chain.update.mock.calls[0][0]).toMatchObject({ model: "gpt-4o" });
+  expect(db._chain.update.mock.calls[0][0]).not.toHaveProperty("api_key_encrypted");
+});
 
-  it("returns configured: false when no config exists", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
-    const req = makeRequest("GET", "http://localhost:3000/api/v1/ai/config");
-    const res = await GET(req as any);
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.configured).toBe(false);
-  });
+it.each([
+  ["an unknown provider", saved, { provider: "other", model: "m" }, undefined],
+  ["no model", saved, { provider: "openai" }, "no_model"],
+  ["no key the first time", null, { provider: "openai", model: "m" }, "no_key"],
+  ["an address that is not one of the web", saved, { provider: "custom", model: "m", base_url: "file:///etc" }, "bad_address"],
+  ["the old key at another address", saved, { provider: "custom", model: "m", base_url: "https://elsewhere.example/v1" }, "key_needed"],
+])("refuses %s", async (_what, row, body, code) => {
+  stored(row);
+  const response = await put(body);
+  expect(response.status).toBe(400);
+  expect((await response.json()).code).toBe(code);
+  expect(db._chain.update).not.toHaveBeenCalled();
+  expect(db._chain.insert).not.toHaveBeenCalled();
+});
 
-  it("returns config without raw key", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({
-      data: {
-        provider: "openai",
-        model: "gpt-4o-mini",
-        base_url: "https://api.openai.com/v1",
-        api_key_hint: "....sk-1234",
-        is_active: true,
-      },
-      error: null,
-    });
-    const req = makeRequest("GET", "http://localhost:3000/api/v1/ai/config");
-    const res = await GET(req as any);
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.configured).toBe(true);
-    expect(data.provider).toBe("openai");
-    expect(data.api_key_hint).toBe("....sk-1234");
-    // Never return raw key
-    expect(data.api_key).toBeUndefined();
-  });
-
-  // ── PUT /api/v1/ai/config ────────────────────────────────────────────────
-
-  it("returns 400 for invalid provider", async () => {
-    const req = makeRequest(
-      "PUT",
-      "http://localhost:3000/api/v1/ai/config",
-      { provider: "invalid" },
-    );
-    const res = await PUT(req as any);
-    expect(res.status).toBe(400);
-  });
-
-  it("creates new config for family", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
-    const req = makeRequest("PUT", "http://localhost:3000/api/v1/ai/config", {
-      provider: "openai",
-      model: "gpt-4o-mini",
-      api_key: "sk-test1234",
-    });
-    const res = await PUT(req as any);
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.ok).toBe(true);
-    // Verify insert called with encrypted key
-    expect(mockDb._chain.insert).toHaveBeenCalled();
-    const insertCall = mockDb._chain.insert.mock.calls[0][0];
-    expect(insertCall.api_key_encrypted).toBe("encrypted-sk-test1234");
-  });
-
-  it("updates existing config, keeps old key if api_key empty", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({
-      data: { api_key_encrypted: "encrypted-old" },
-      error: null,
-    });
-    const req = makeRequest("PUT", "http://localhost:3000/api/v1/ai/config", {
-      provider: "anthropic",
-      model: "claude-3-5-sonnet",
-      // api_key omitted = keep existing
-    });
-    const res = await PUT(req as any);
-    expect(res.status).toBe(200);
-    expect(mockDb._chain.update).toHaveBeenCalled();
-    const updateCall = mockDb._chain.update.mock.calls[0][0];
-    expect(updateCall.provider).toBe("anthropic");
-    expect(updateCall.api_key_encrypted).toBeUndefined(); // not re-encrypted
-  });
-
-  it("returns 400 if api_key missing on first-time setup", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
-    const req = makeRequest("PUT", "http://localhost:3000/api/v1/ai/config", {
-      provider: "openai",
-      model: "gpt-4o-mini",
-      // no api_key
-    });
-    const res = await PUT(req as any);
-    expect(res.status).toBe(400);
-  });
-
-  // ── POST /api/v1/ai/config/test ──────────────────────────────────────────
-
-  it("returns 401 when not authenticated", async () => {
-    mockVerifyAuth.mockResolvedValue({ valid: false });
-    const req = makeRequest("POST", "http://localhost:3000/api/v1/ai/config/test");
-    const res = await POST(req as any);
-    expect(res.status).toBe(401);
-  });
-
-  it("returns 403 for non-admin", async () => {
-    mockVerifyAuth.mockResolvedValue({ valid: true, userRole: "editor", familyId: "f1" });
-    const req = makeRequest("POST", "http://localhost:3000/api/v1/ai/config/test");
-    const res = await POST(req as any);
-    expect(res.status).toBe(403);
-  });
-
-  it("returns 400 if AI not configured", async () => {
-    mockDb._chain.single.mockResolvedValueOnce({ data: null, error: { code: "PGRST116" } });
-    const req = makeRequest("POST", "http://localhost:3000/api/v1/ai/config/test");
-    const res = await POST(req as any);
-    expect(res.status).toBe(400);
-    const data = await res.json();
-    expect(data.ok).toBe(false);
-    expect(data.error).toContain("not configured");
-  });
+it("says so when nothing is set or it is switched off", async () => {
+  for (const row of [null, { ...saved, is_active: false }]) {
+    stored(row);
+    expect(await (await POST(makeRequest("POST", `${URL}/test`) as never)).json()).toEqual({ result: "not_set" });
+  }
 });

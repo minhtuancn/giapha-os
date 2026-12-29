@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {Trash} from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { readableError } from "@/utils/readableError";
 
 interface PersonOption {
   id: string;
@@ -170,7 +171,7 @@ export default function AdminUserList({
       setUsers(users.map((u) => u.id === userId ? { ...u, linked_person_id: personId } : u));
       showNotification(t(personId ? "users.linkSuccess" : "users.unlinkSuccess"), "success");
     } catch (error: unknown) {
-      showNotification(error instanceof Error ? error.message : t("common.unknownError"), "error");
+      showNotification(readableError(error, t("common.unknownError")), "error");
     } finally {
       setLoadingId(null);
     }

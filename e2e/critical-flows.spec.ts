@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { pageOf } from "./sign-in";
 
 // The things a family cannot do without, through the real screens and
 // database. Each test signs in as the person who would do it.
@@ -52,6 +53,8 @@ test("an editor adds a child and links the parents in the same form", async ({ p
 
   // The family has no AI yet: the draft button says where to set it up.
   await page.goto(`${new URL(page.url()).pathname}/edit`);
+  // Another test may be playing the server's model at this moment.
+  await page.route("**/api/v1/ai/biography", (route) => route.fulfill({ status: 400, json: { error: "No model", code: "AI_NOT_CONFIGURED" } }));
   await page.getByRole("button", { name: "Viết nháp bằng AI" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "chưa cấu hình AI" })).toBeVisible();
 });
@@ -215,4 +218,52 @@ test("a session without 'remember me' survives a new tab", async ({ browser }) =
   await first.goto("/dashboard/members");
   await expect(first).toHaveURL(/\/dashboard\/members/);
   await context.close();
+});
+
+// Here, since the tests of one file wait for each other and others above register.
+test("the operator closes registration, and the sign-in page and the API follow", async ({ browser }) => {
+  const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const admin = await pageOf(browser, "super@test.com");
+  const page = await visitor.newPage();
+  const form = page.getByRole("button", { name: "Chưa có tài khoản? Đăng ký ngay" });
+  await admin.goto("/admin/system-settings");
+  const toggle = admin.getByRole("switch", { name: "Cho phép đăng ký tài khoản mới" });
+  try {
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(admin.getByText("Đã lưu", { exact: false })).toBeVisible();
+    await page.goto("/login");
+    await expect(page.getByRole("main").getByText("tạm dừng nhận đăng ký mới")).toBeVisible();
+    await expect(form).toBeHidden();
+    const refused = await visitor.request.post("/api/v1/auth/register", { data: { email: "closed@example.com", password: "Test12345!" } });
+    expect(refused.status()).toBe(403);
+  } finally {
+    if (!(await toggle.isChecked())) {
+      const saved = admin.waitForResponse((response) => response.url().endsWith("/api/v1/settings") && response.request().method() === "PUT");
+      await toggle.click();
+      await saved;
+    }
+    await admin.context().close();
+  }
+  await page.goto("/login?error=link_first");
+  await expect(form).toBeVisible();
+  await expect(page.getByRole("main").getByText("Hãy đăng nhập bằng mật khẩu rồi liên kết")).toBeVisible();
+  await visitor.close();
+});
+
+test("someone being edited stays in their own family, whichever comes first in the list", async ({ page }) => {
+  await signIn(page, "test@test.com");
+  await page.route("**/api/v1/families", (route) =>
+    route.fulfill({
+      json: {
+        families: [
+          { id: "00000000-0000-0000-0000-0000000000aa", name: "Another family", slug: "another" },
+          { id: "00000000-0000-0000-0000-000000000002", name: "Their own family", slug: "own" },
+        ],
+      },
+    }),
+  );
+  await page.goto("/dashboard/members/10000000-0000-0000-0000-000000000001/edit");
+  await expect(page.getByRole("main").getByText("Người này thuộc gia phả Their own family")).toBeVisible();
+  await expect(page.getByRole("option", { name: "Another family" })).toHaveCount(0);
 });

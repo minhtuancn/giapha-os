@@ -6,6 +6,7 @@ import { apiClient } from "@/utils/api/client";
 import { Images, X, CaretLeft, CaretRight, Plus, CircleNotch } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readableError } from "@/utils/readableError";
 
 interface PersonPhoto {
   id: string;
@@ -22,6 +23,7 @@ interface MemberPhotoGalleryProps {
 
 export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGalleryProps) {
   const t = useTranslations("memberDetail.photos");
+  const tCommon = useTranslations("common");
   const [photos, setPhotos] = useState<PersonPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -97,7 +99,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
       );
 
       if (response.error) {
-        setError(t("uploadFailed", { name: file.name, error: response.error.message ?? response.error.error }));
+        setError(t("uploadFailed", { name: file.name, error: readableError(response.error, tCommon("tryAgain")) }));
       }
     }
 
@@ -111,7 +113,7 @@ export default function MemberPhotoGallery({ personId, canEdit }: MemberPhotoGal
     );
 
     if (response.error) {
-      setError(t("deleteFailed", { error: response.error.message ?? response.error.error }));
+      setError(t("deleteFailed", { error: readableError(response.error, tCommon("tryAgain")) }));
       return;
     }
 

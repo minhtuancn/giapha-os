@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import {Check, Copy, ArrowSquareOut, Link, ArrowClockwise} from "@phosphor-icons/react"
 import { useCallback, useRef, useState } from "react";
 import { regenerateToken, togglePublicShare } from "./actions";
+import { readableError } from "@/utils/readableError";
 
 interface PublicShareSettingsProps {
   initialEnabled: boolean;
@@ -38,7 +39,7 @@ export default function PublicShareSettings({
       setToken(await togglePublicShare(next));
       setEnabled(next);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error"));
+      setError(readableError(e, t("error")));
     } finally {
       setToggling(false);
     }
@@ -53,7 +54,7 @@ export default function PublicShareSettings({
       const newToken = await regenerateToken();
       setToken(newToken);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error"));
+      setError(readableError(e, t("error")));
     } finally {
       setRegenerating(false);
     }

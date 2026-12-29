@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
-import { getFamilyAIConfig } from "@/utils/bot/aiClient";
-import { publicFetch } from "@/utils/publicFetch";
-import { getModel } from "./platform";
+import { publicFetch, wasRefused } from "@/utils/publicFetch";
+import { familyModel } from "./own";
+import { getModel, operatorAddresses } from "./platform";
 
 /**
  * Whose model answers: the family's own key, the model on the operator's
@@ -34,7 +34,7 @@ const MAX_TOKENS = 1500;
 /** In the order they are tried. A family that entered its own key wants that one used. */
 export async function providersFor(familyId: string): Promise<Provider[]> {
   const found: Provider[] = [];
-  const [own, local, platform] = await Promise.all([getFamilyAIConfig(familyId), getModel("local"), getModel("platform")]);
+  const [own, local, platform] = await Promise.all([familyModel(familyId), getModel("local"), getModel("platform")]);
   if (own) found.push({ source: "own", ...own });
   if (local) found.push({ source: "local", ...local });
   if (platform) found.push({ source: "platform", ...platform });
@@ -48,13 +48,13 @@ export class ModelError extends Error {
 }
 
 /**
- * A family types the address of its own service, so that one must be public.
- * The other two are set by the super admin, who may name a machine or a proxy
- * on the private network.
+ * A family types the address of its own service, so that one must be public or
+ * one the super admin entered too. The other two are set by the super admin, who
+ * may name a machine or a proxy on the private network.
  */
-function send({ source, baseUrl, apiKey }: Omit<Provider, "model">, path: string, init: RequestInit): Promise<Response> {
-  const ask = source === "own" ? publicFetch : fetch;
-  return ask(`${baseUrl.replace(/\/+$/, "")}/${path}`, {
+async function send({ source, baseUrl, apiKey }: Omit<Provider, "model">, path: string, init: RequestInit): Promise<Response> {
+  const address = `${baseUrl.replace(/\/+$/, "")}/${path}`;
+  const request: RequestInit = {
     ...init,
     redirect: "error",
     headers: {
@@ -62,7 +62,8 @@ function send({ source, baseUrl, apiKey }: Omit<Provider, "model">, path: string
       Authorization: `Bearer ${apiKey}`,
       ...(baseUrl.includes("anthropic") && { "anthropic-version": "2023-06-01" }),
     },
-  });
+  };
+  return source === "own" ? publicFetch(address, request, await operatorAddresses()) : fetch(address, request);
 }
 
 /** The names of the models a service offers; empty when it does not tell. */
@@ -92,6 +93,31 @@ export async function complete(provider: Provider, messages: ChatTurn[], tools: 
     turn: { role: "assistant", content: message.content ?? null, ...(message.tool_calls?.length && { tool_calls: message.tool_calls }) },
     tokens: data.usage?.total_tokens ?? 0,
   };
+}
+
+export type TestResult = "ok" | "not_set" | "private" | "wrong_key" | "refused" | "too_slow" | "unreachable" | "bad_answer";
+export interface Tested {
+  result: TestResult;
+  seconds?: number;
+  status?: number;
+  models?: string[];
+}
+
+/** Asks one short question, and which models there are. */
+export async function testModel(provider: Provider | null): Promise<Tested> {
+  if (!provider) return { result: "not_set" };
+  const models = await listModels(provider);
+  const start = Date.now();
+  try {
+    await complete(provider, [{ role: "user", content: "Trả lời một từ: được" }], []);
+    return { result: "ok", seconds: Math.max(1, Math.round((Date.now() - start) / 1000)), models };
+  } catch (error) {
+    console.error(`[ai] test of the ${provider.source} model failed:`, error);
+    if (error instanceof ModelError) return { result: error.status === 401 || error.status === 403 ? "wrong_key" : "refused", status: error.status, models };
+    if (wasRefused(error)) return { result: "private", models };
+    const slow = error instanceof Error && error.name === "TimeoutError";
+    return { result: slow ? "too_slow" : error instanceof TypeError ? "unreachable" : "bad_answer", models };
+  }
 }
 
 export async function recordUse(userId: string, familyId: string, provider: Provider, tokens: number): Promise<void> {

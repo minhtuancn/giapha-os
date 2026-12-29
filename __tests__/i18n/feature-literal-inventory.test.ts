@@ -4,9 +4,6 @@ import { resolve } from "node:path";
 const VIETNAMESE_CHARACTER = /[À-ỹ]/;
 
 const REVIEWED_ALLOWLIST: Record<string, readonly string[]> = {
-  "components/BotAISettings.tsx": [
-    'content: "Xin chào! Trả lời ngắn gọn bằng tiếng Việt."',
-  ],
   "components/calendar/NguHanhPanel.tsx": ["'Tương sinh'", "'Tương khắc'"],
   "components/fengshui/FengShuiStudio.tsx": ['"nữ"'],
   "components/fengshui/LaBanSVG.tsx": [
@@ -28,7 +25,6 @@ const REVIEWED_ALLOWLIST: Record<string, readonly string[]> = {
 
 const MIGRATED_VISIBLE_FILES = [
   "components/graves/PanoramaViewer.tsx",
-  "components/FamilyDistributionMap.tsx",
   "components/RootSelector.tsx",
   "components/DuplicateResultsModal.tsx",
   "components/RichNoteEditor.tsx",

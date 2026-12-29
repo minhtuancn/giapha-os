@@ -57,8 +57,8 @@ export async function PUT(request: NextRequest) {
 
     const db = getDb(tenantScope(auth));
 
-    // Validate category (general, localization, currency, calendar)
-    const validCategories = ["general", "localization", "currency", "calendar", "platform"];
+    // Validate category 
+    const validCategories = ["general", "localization", "currency", "platform"];
     if (!validCategories.includes(category)) {
       return errorResponse(request, "Invalid category", "INVALID_INPUT", 400);
     }
@@ -93,8 +93,8 @@ export async function PUT(request: NextRequest) {
       status: 200,
       headers: getCorsHeaders(request, "GET, PUT, OPTIONS"),
     });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error updating system settings:", err);
-    return errorResponse(request, err.message || "Internal server error", "INTERNAL_ERROR", 500);
+    return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }
 }

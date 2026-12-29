@@ -1,0 +1,90 @@
+/** @jest-environment node */
+import { randomUUID } from "crypto";
+import { NextRequest } from "next/server";
+import { POST } from "@/app/api/v1/auth/register/route";
+import { accountOf, type SocialIdentity } from "@/lib/auth/social-account";
+import { getDb } from "@/lib/db";
+
+jest.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
+jest.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
+
+const mark = randomUUID().slice(0, 8);
+const mail = (name: string) => `${name}-${mark}@example.com`;
+const family = randomUUID();
+const invitation = randomUUID();
+let address = 0;
+const register = async (email: string, invitation_token?: string) => {
+  const response = await POST(new NextRequest("http://localhost/api/v1/auth/register", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": `10.9.0.${++address}`, "x-real-ip": `10.9.0.${address}` },
+    body: JSON.stringify({ email, password: "Test12345!", full_name: "Người Thử", invitation_token }),
+  }));
+  return { status: response.status, ...(await response.json()) };
+};
+const door = async (open: boolean) => {
+  const { error } = await getDb().from("system_settings").upsert({ key: "platform", value: { registration_enabled: open }, updated_at: new Date().toISOString() }, { onConflict: "key" }).execute();
+  if (error) throw new Error(error);
+};
+const google = (values: Partial<SocialIdentity> = {}): SocialIdentity => ({ provider: "google", accountId: `g-${mark}`, email: mail("google"), emailVerified: true, name: "Người Google", avatarUrl: null, ...values });
+const profile = async (email: string, values?: object) => {
+  const db = getDb();
+  const { data: user } = await db.from("auth_users").select("id").eq("email", email).maybeSingle();
+  if (values) await db.from("profiles").update(values).eq("id", user!.id).execute();
+  return user && (await db.from("profiles").select("account_status, is_active").eq("id", user.id).maybeSingle()).data;
+};
+
+beforeAll(async () => {
+  process.env.JWT_SECRET ??= "x".repeat(64);
+  const db = getDb();
+  const { data: users } = await db.from("profiles").select("id").limit(1).execute();
+  await db.from("families").insert({ id: family, name: "Họ thử", slug: `reg-${family}`, created_by: users![0].id }).execute();
+  const { error } = await db.from("invitations").insert({ family_id: family, token: invitation, role: "member", email: mail("guest"), max_uses: 1, uses_count: 0, invited_by: users![0].id }).execute();
+  if (error) throw new Error(error);
+});
+afterAll(async () => {
+  const db = getDb();
+  await door(true);
+  const emails = ["stranger", "guest", "google", "known", "later"].map(mail);
+  const { data } = await db.from("auth_users").select("id").in("email", emails).execute();
+  const ids = (data ?? []).map((user: { id: string }) => user.id);
+  await db.from("invitations").delete().eq("family_id", family).execute();
+  await db.from("family_members").delete().eq("family_id", family).execute();
+  await db.from("families").delete().eq("id", family).execute();
+  if (ids.length) {
+    await db.from("accounts").delete().in("user_id", ids).execute();
+    await db.from("profiles").delete().in("id", ids).execute();
+    await db.from("auth_users").delete().in("id", ids).execute();
+  }
+});
+
+it("lets nobody but the invited make an account while registration is closed", async () => {
+  await door(false);
+  expect(await register(mail("stranger"))).toMatchObject({ status: 403, code: "REGISTRATION_CLOSED" });
+  expect(await register(mail("stranger"), "made-up")).toMatchObject({ status: 403 });
+  // The invitation names another address.
+  expect(await register(mail("stranger"), invitation)).toMatchObject({ status: 403 });
+  expect(await profile(mail("stranger"))).toBeNull();
+  expect(await register(mail("guest"), invitation)).toMatchObject({ status: 201, family_id: family });
+  expect(await accountOf(google())).toEqual({ refused: "registration_closed" });
+  expect(await profile(mail("google"))).toBeNull();
+  await door(true);
+  expect(await register(mail("stranger"))).toMatchObject({ status: 201, account_status: "pending" });
+});
+
+it("makes a new Google account wait for approval, and keeps a locked one out", async () => {
+  expect(await accountOf(google())).toEqual({ refused: "pending" });
+  expect(await profile(mail("google"))).toEqual({ account_status: "pending", is_active: false });
+  await profile(mail("google"), { account_status: "active", is_active: true });
+  expect(await accountOf(google({ email: null }))).toMatchObject({ user: { email: mail("google") }, claims: { role: "member", is_active: true } });
+  await profile(mail("google"), { account_status: "disabled", is_active: false });
+  expect(await accountOf(google())).toEqual({ refused: "disabled" });
+});
+
+it("opens an existing account only for an address the provider has checked", async () => {
+  await register(mail("known"));
+  await profile(mail("known"), { account_status: "active", is_active: true, role: "admin" });
+  const facebook = google({ provider: "facebook", accountId: `f-${mark}`, email: mail("known"), emailVerified: false });
+  expect(await accountOf(facebook)).toEqual({ refused: "link_first" });
+  expect(await accountOf(google({ accountId: `g2-${mark}`, email: mail("known").toUpperCase() }))).toMatchObject({ claims: { role: "admin" } });
+  expect(await accountOf(google({ accountId: `g3-${mark}`, email: null }))).toEqual({ refused: "no_email" });
+});

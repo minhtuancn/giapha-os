@@ -14,6 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 interface LineageManagerProps {
   persons: Person[];
@@ -246,7 +247,7 @@ export default function LineageManager({
 
       setUpdates(result);
     } catch (err) {
-      setError((err as Error).message || t("calculationError"));
+      setError(readableError(err, t("calculationError")));
     } finally {
       setComputing(false);
     }
@@ -271,13 +272,13 @@ export default function LineageManager({
       });
 
       if (response.error) {
-        setError(response.error.message || t("updateError"));
+        setError(readableError(response.error, t("updateError")));
         return;
       }
 
       setApplied(true);
     } catch (err) {
-      setError((err as Error).message || t("updateError"));
+      setError(readableError(err, t("updateError")));
     } finally {
       setApplying(false);
     }

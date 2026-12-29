@@ -2,10 +2,9 @@ import { getRequestConfig } from "next-intl/server";
 import { cookies } from "next/headers";
 import { resolveLocale } from "./routing";
 
-export default getRequestConfig(async () => {
-  const cookieStore = await cookies();
-  const raw = cookieStore.get("NEXT_LOCALE")?.value;
-  const locale = resolveLocale(raw);
+export default getRequestConfig(async ({ locale: asked }) => {
+  // A bot answers in the language of the writer, who has no cookie.
+  const locale = resolveLocale(asked ?? (await cookies()).get("NEXT_LOCALE")?.value);
 
   return {
     locale,

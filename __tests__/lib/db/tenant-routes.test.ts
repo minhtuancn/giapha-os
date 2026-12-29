@@ -28,7 +28,6 @@ const UNSCOPED: Record<string, string> = {
   "app/api/v1/graves/[graveId]/tributes/": "public memorial; privacy checked in the route",
   "app/api/zalo/": "webhook; finds the family from the bot",
   "app/api/telegram/": "webhook; finds the family from the bot",
-  "app/api/bots/": "checks the role in the branch's family",
   "app/actions/user.ts": "account administration",
   "app/community/": "public or followed families only",
   "app/families/": "public families, and creating a new one",

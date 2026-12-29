@@ -22,6 +22,7 @@ import {
   UserCircle,
   X,
 } from "@phosphor-icons/react";
+import { readableError } from "@/utils/readableError";
 
 interface Person {
   id: string;
@@ -46,6 +47,7 @@ export default function AssignSelfToFamily({
   familySlug,
 }: Props) {
   const t = useTranslations("assignSelf");
+  const tCommon = useTranslations("common");
 
   const [profile, setProfile] = useState<MeProfile | null>(null);
   const [persons, setPersons] = useState<Person[]>([]);
@@ -147,7 +149,7 @@ export default function AssignSelfToFamily({
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setError((err as Error).message);
+      setError(readableError(err, tCommon("actionFailed")));
     } finally {
       setSaving(false);
     }
@@ -177,7 +179,7 @@ export default function AssignSelfToFamily({
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
-      setError((err as Error).message);
+      setError(readableError(err, tCommon("actionFailed")));
     } finally {
       setSaving(false);
     }

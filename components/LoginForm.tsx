@@ -63,6 +63,10 @@ export interface LoginFormProps {
   onSuccess?: () => void;
   /** From a join link: registering accepts it, signing in goes back to it */
   invitationToken?: string;
+  /** False when the operator has closed registration */
+  canRegister?: boolean;
+  /** Why a Google or Facebook sign-in failed */
+  socialError?: string;
 }
 
 // ─── Social login config (placeholder — add env vars to activate) ─────
@@ -150,15 +154,26 @@ const ERROR_KEYS: Record<string, string> = {
   ACCOUNT_INACTIVE: "accountDisabled",
   EMAIL_TAKEN: "emailTaken",
   RATE_LIMITED: "tooManyAttempts",
+  REGISTRATION_CLOSED: "registrationClosed",
+};
+
+/** Why a Google or Facebook sign-in came back, from ?error= in the address. */
+const SOCIAL_NOTICES: Record<string, string> = {
+  disabled: "accountDisabled",
+  link_first: "socialLinkFirst",
+  no_email: "socialNoEmail",
+  pending: "accountPending",
+  registration_closed: "registrationClosed",
+  social_denied: "socialDenied",
 };
 
 const onDemoHost = () => window.location.hostname === config.demoDomain;
 
-export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps) {
+export default function LoginForm({ onSuccess, invitationToken, canRegister = true, socialError }: LoginFormProps) {
   const t = useTranslations("auth");
   const errorText = (error: { code?: string; message?: string }, fallback: string) => {
     const key = ERROR_KEYS[error.code ?? ""];
-    return key ? t(key) : error.message || fallback;
+    return key ? t(key) : fallback;
   };
 
   /** Where to go once signed in. `joined` is the family the invitation led to. */
@@ -214,7 +229,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
-  const [globalError, setGlobalError] = useState<string | null>(null);
+  const [globalError, setGlobalError] = useState<string | null>(socialError ? t(SOCIAL_NOTICES[socialError] ?? "socialFailed") : null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>({});
 
@@ -753,6 +768,9 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
           )}
 
           {/* ── Toggle login/register ── */}
+          {isLogin && !canRegister ? (
+            <p className="text-center text-sm text-stone-600 dark:text-stone-300">{t("registrationClosed")}</p>
+          ) : (
           <button
             type="button"
             onClick={toggleMode}
@@ -760,7 +778,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
             className="w-full text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 bg-white dark:bg-stone-700 hover:bg-stone-50 dark:hover:bg-stone-600 border border-stone-200/80 dark:border-stone-600 py-3.5 rounded-xl shadow-[0_2px_8px_-3px_rgba(0,0,0,0.05)] focus:outline-none transition-all duration-200 disabled:opacity-50"
           >
             {isLogin ? t("switchToRegister") : t("switchToLogin")}
-          </button>
+          </button>)}
         </div>
       </form>
 

@@ -12,6 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { readableError } from "@/utils/readableError";
 
 interface Props {
   invitations: Invitation[];
@@ -69,7 +70,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       setShowForm(false);
       setForm(EMPTY_FORM);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("unknownError"));
+      setError(readableError(err, t("unknownError")));
     } finally {
       setSaving(false);
     }

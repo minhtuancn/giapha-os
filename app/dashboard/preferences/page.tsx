@@ -9,8 +9,10 @@ import { getUserPreferences } from "./actions";
 import InstallApp from "@/components/InstallApp";
 import LinkAccountPerson from "@/components/LinkAccountPerson";
 import UserPreferencesForm from "@/components/UserPreferencesForm";
+import { readableError } from "@/utils/readableError";
 export default function PreferencesPage() {
   const t = useTranslations("preferences");
+  const tCommon = useTranslations("common");
   const [loading, setLoading] = useState(true);
   const [persons, setPersons] = useState<any[]>([]);
   const [branches, setBranches] = useState<any[]>([]);
@@ -55,14 +57,14 @@ export default function PreferencesPage() {
         setPrefs(prefsRes);
       } catch (err) {
         console.error("Error fetching preferences data:", err);
-        setError((err as Error).message || "Failed to load preferences");
+        setError(readableError(err, tCommon("loadFailed")));
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, []);
+  }, [tCommon]);
 
   if (loading) {
     return (

@@ -1,115 +1,68 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { removeFamilyModel, saveFamilyModel, viewFamilyModel } from "@/lib/assistant/own";
 import { verifyAuth } from "@/utils/api/auth";
-import { isFamilyAdmin, tenantScope } from "@/utils/api/permissions";
-import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
-import { encrypt, keyHint } from "@/utils/encryption";
+import { isFamilyAdmin } from "@/utils/api/permissions";
 
-const ALLOWED_PROVIDERS = ["openai", "anthropic", "openrouter", "custom"];
-
-const DEFAULT_BASE_URLS: Record<string, string> = {
+const METHODS = "GET, PUT, DELETE, OPTIONS";
+const ADDRESSES = {
   openai: "https://api.openai.com/v1",
   anthropic: "https://api.anthropic.com/v1",
   openrouter: "https://openrouter.ai/api/v1",
   custom: "",
 };
+const isProvider = (value: unknown): value is keyof typeof ADDRESSES => typeof value === "string" && Object.hasOwn(ADDRESSES, value);
 
-function json(data: unknown, status = 200) {
-  return NextResponse.json(data, { status, headers: getCorsHeaders(new Request("http://localhost"), "GET, PUT, OPTIONS") });
+const json = (request: Request, data: unknown, status = 200) => Response.json(data, { status, headers: getCorsHeaders(request, METHODS) });
+const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+
+/** The admin of the active family, or the answer that refuses the caller. */
+async function admin(request: NextRequest) {
+  const auth = await verifyAuth(request);
+  if (!auth.valid) return { refused: json(request, { error: "Unauthorized" }, 401) };
+  if (!isFamilyAdmin(auth)) return { refused: json(request, { error: "Forbidden: admin only" }, 403) };
+  if (!auth.familyId) return { refused: json(request, { error: "No family context" }, 400) };
+  return { familyId: auth.familyId, userId: auth.userId! };
 }
 
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: getCorsHeaders(new Request("http://localhost"), "GET, PUT, OPTIONS") });
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request, METHODS) });
 }
 
-/** GET /api/v1/ai/config → returns config WITHOUT raw key */
-export async function GET(req: NextRequest) {
-  const auth = await verifyAuth(req);
-  if (!auth.valid) return json({ error: "Unauthorized" }, 401);
-  if (!isFamilyAdmin(auth)) {
-    return json({ error: "Forbidden: admin only" }, 403);
-  }
+/** GET /api/v1/ai/config → the family's own model; of its key only the end. */
+export async function GET(request: NextRequest) {
+  const caller = await admin(request);
+  if (caller.refused) return caller.refused;
+  return json(request, await viewFamilyModel(caller.familyId));
+}
 
-  const db = getDb(tenantScope(auth));
-  const { data, error } = (await db
-    .from("ai_configs")
-    .select("id, provider, model, base_url, api_key_hint, is_active")
-    .eq("family_id", auth.familyId ?? "")
-    .single()) as unknown as { data: any; error: any };
+/** PUT /api/v1/ai/config → saves it; the key is stored encrypted. */
+export async function PUT(request: NextRequest) {
+  const caller = await admin(request);
+  if (caller.refused) return caller.refused;
 
-  if (error || !data) {
-    return json({ configured: false });
-  }
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body) return json(request, { error: "Invalid JSON" }, 400);
+  const provider = body.provider ?? "openai";
+  if (!isProvider(provider)) return json(request, { error: "Invalid provider" }, 400);
+  const model = text(body.model, 200);
+  if (!model) return json(request, { error: "model is required", code: "no_model" }, 400);
 
-  return json({
-    configured: true,
-    provider: (data as any).provider,
-    model: (data as any).model,
-    base_url: (data as any).base_url,
-    api_key_hint: (data as any).api_key_hint,
-    is_active: (data as any).is_active,
+  const problem = await saveFamilyModel(caller.familyId, caller.userId, {
+    provider,
+    model,
+    baseUrl: text(body.base_url, 500) || ADDRESSES[provider],
+    apiKey: text(body.api_key, 1000) || undefined,
+    enabled: body.is_active !== false,
   });
+  if (problem) return json(request, { error: "Not saved", code: problem }, 400);
+  return json(request, await viewFamilyModel(caller.familyId));
 }
 
-/** PUT /api/v1/ai/config → upsert encrypted config */
-export async function PUT(req: NextRequest) {
-  const auth = await verifyAuth(req);
-  if (!auth.valid) return json({ error: "Unauthorized" }, 401);
-  if (!isFamilyAdmin(auth)) {
-    return json({ error: "Forbidden: admin only" }, 403);
-  }
-
-  let body: any;
-  try {
-    body = await req.json();
-  } catch {
-    return json({ error: "Invalid JSON" }, 400);
-  }
-
-  const { provider, model, base_url, api_key, is_active } = body;
-
-  if (provider && !ALLOWED_PROVIDERS.includes(provider)) {
-    return json({ error: "Invalid provider" }, 400);
-  }
-
-  const db = getDb(tenantScope(auth));
-  const { familyId } = auth;
-  if (!familyId) return json({ error: "No family context" }, 400);
-
-  const existing = await db
-    .from("ai_configs")
-    .select("id, api_key_encrypted")
-    .eq("family_id", familyId)
-    .single();
-
-  const update: Record<string, unknown> = {
-    provider: provider ?? "openai",
-    model: model ?? "gpt-4o-mini",
-    base_url: base_url ?? DEFAULT_BASE_URLS[provider ?? "openai"] ?? "https://api.openai.com/v1",
-    is_active: is_active ?? true,
-    updated_at: new Date().toISOString(),
-  };
-
-  // Only re-encrypt if a new key is provided
-  if (api_key && api_key.trim().length > 0) {
-    update.api_key_encrypted = encrypt(api_key.trim());
-    update.api_key_hint = keyHint(api_key.trim());
-  } else if (!existing.data) {
-    return json({ error: "api_key is required for first-time setup" }, 400);
-  }
-
-  if (existing.data) {
-    await db.from("ai_configs").update(update).eq("family_id", familyId).execute();
-  } else {
-    await db
-      .from("ai_configs")
-      .insert({
-        family_id: familyId,
-        created_by: auth.userId,
-        ...update,
-      })
-      .execute();
-  }
-
-  return json({ ok: true });
+/** DELETE /api/v1/ai/config → forgets address and key. */
+export async function DELETE(request: NextRequest) {
+  const caller = await admin(request);
+  if (caller.refused) return caller.refused;
+  await removeFamilyModel(caller.familyId);
+  return json(request, await viewFamilyModel(caller.familyId));
 }

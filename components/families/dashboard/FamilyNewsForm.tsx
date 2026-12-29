@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { customFetch } from '@/utils/api/fetch';
 import { PaperPlaneTilt, CircleNotch } from '@phosphor-icons/react';
+import { readableError } from "@/utils/readableError";
 
 export default function FamilyNewsForm({ familyId }: { familyId: string }) {
   const t = useTranslations('dashboardFamily.news');
@@ -36,7 +37,7 @@ export default function FamilyNewsForm({ familyId }: { familyId: string }) {
       setContent('');
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('postFailed'));
+      setError(readableError(err, t('postFailed')));
     } finally {
       setPosting(false);
     }

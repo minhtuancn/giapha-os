@@ -3736,6 +3736,13 @@
   "search": {
     "publicMemberPlaceholder": "按姓名搜索…"
   },
+  "searchSelect": {
+    "choose": "请选择",
+    "close": "关闭",
+    "more": "还有 {count} 项，请继续输入以缩小范围。",
+    "noResults": "未找到。",
+    "search": "输入以搜索"
+  },
   "settings": {
     "apiKey": "API密钥",
     "apiKeyPanel": {
@@ -3934,6 +3941,7 @@
       "duplicate": "共享列表中已有此墓园。",
       "failed": "操作失败，请重试。",
       "forbidden": "您无权执行此操作。",
+      "full": "绘图已达 400 个图形，请删除一些后再保存。",
       "gone": "此项已不存在或已处理。",
       "name": "请输入姓名，且去世年份不得早于出生年份。",
       "nothing": "绘图没有任何更改。",
@@ -4605,6 +4613,7 @@
       "duplicate": "已有同名墓地。",
       "failed": "未能保存，请重试。",
       "forbidden": "您无权修改此墓地。",
+      "full": "绘图已达 400 个图形，请删除一些后再保存。",
       "name": "请输入墓地名称。",
       "occupied": "此处放不下该墓，请选择其他墓位。"
     },

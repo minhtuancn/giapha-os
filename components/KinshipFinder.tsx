@@ -1,6 +1,7 @@
 "use client";
 
 import { computeKinship } from "@/utils/kinshipHelpers";
+import { toPlain } from "@/utils/plain";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowsLeftRight,
@@ -77,7 +78,7 @@ function PersonSelector({
         .filter(
           (p) =>
             p.id !== disabledId &&
-            p.full_name.toLowerCase().includes(search.toLowerCase()),
+            toPlain(p.full_name).includes(toPlain(search).trim()),
         )
         .slice(0, 20),
     [persons, disabledId, search],

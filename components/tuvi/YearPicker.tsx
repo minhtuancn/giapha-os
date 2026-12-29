@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import SearchSelect from "@/components/SearchSelect";
 import type { BirthPerson } from "@/lib/tuvi/load";
 import { gioiTinhOf, lunarBirthYear } from "@/lib/tuvi/tuoi";
 import type { GioiTinh } from "@/lib/tuvi/types";
@@ -33,15 +34,7 @@ export default function YearPicker({ label, people, value, onChange }: { label: 
       <legend className="sr-only">{label}</legend>
       <label className="col-span-2 block sm:col-span-1">
         <span className={FIELD_LABEL}>{label}</span>
-        <select value={value.personId} onChange={(event) => onChange(choiceOf(people.find(({ id }) => id === event.target.value)))} className={FIELD}>
-          <option value="">{t("byHand")}</option>
-          {people.map((person) => (
-            <option key={person.id} value={person.id}>
-              {person.name}
-              {person.birthYear ? ` (${person.birthYear})` : ""}
-            </option>
-          ))}
-        </select>
+        <SearchSelect value={value.personId} onChange={(next) => onChange(choiceOf(people.find(({ id }) => id === next)))} options={people.map(({ id, name, birthYear }) => ({ value: id, label: birthYear ? `${name} (${birthYear})` : name }))} empty={t("byHand")} className={FIELD} />
       </label>
       <label className="block">
         <span className={FIELD_LABEL}>{t("lunarYear")}</span>

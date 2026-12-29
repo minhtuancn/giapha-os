@@ -1,6 +1,7 @@
 "use client";
 
 import { MapPin, Trash } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,7 @@ import { COLORS } from "@/components/graves/colors";
 import type { Corner } from "@/lib/graves/plan";
 import type { PublicGrave, Site } from "@/lib/sites/values";
 import type { PublicArea } from "@/lib/sites/server";
-import { toPlain } from "./plain";
+import { toPlain } from "@/utils/plain";
 
 const SiteMapView = dynamic(() => import("./SiteMapView"), { ssr: false });
 
@@ -63,15 +64,14 @@ export default function SiteGraves({ site, areas, graves, canRemove }: { site: S
         <div className="flex flex-wrap gap-3">
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label={t("searchName")} placeholder={t("searchName")} className="input-base min-h-11 w-full text-base sm:max-w-sm" />
           {families.length > 0 && (
-            <select value={family} onChange={(event) => setFamily(event.target.value)} aria-label={t("family")} className="input-base min-h-11 w-full text-base sm:w-auto sm:max-w-sm">
-              <option value="">{t("allFamilies")}</option>
-              {families.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-              {graves.some((grave) => !grave.family) && <option value="outside">{t("noFamily")}</option>}
-            </select>
+            <SearchSelect
+              label={t("family")}
+              value={family}
+              onChange={setFamily}
+              options={[...families.map(({ id, name }) => ({ value: id, label: name })), ...(graves.some((grave) => !grave.family) ? [{ value: "outside", label: t("noFamily") }] : [])]}
+              empty={t("allFamilies")}
+              className="input-base min-h-11 w-full text-base sm:w-auto sm:max-w-sm"
+            />
           )}
         </div>
       )}

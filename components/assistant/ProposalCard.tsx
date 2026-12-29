@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle, LinkSimple, PencilSimple, UserPlus, Warning } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { Fields, Proposal, Who } from "@/lib/assistant/proposals";
@@ -58,14 +59,15 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
       return (
         <label key={key} className="block text-sm text-stone-600 dark:text-stone-300">
           {label}
-          <select value={picks[key] ?? ""} onChange={(event) => onPick(key, event.target.value)} disabled={Boolean(proposal.done)} className="input-base mt-1 min-h-11 w-full text-sm">
-            <option value="">{who.draft ? t("newOne", { name: who.name }) : t("choose", { name: who.name })}</option>
-            {who.options.map((option) => (
-              <option key={option.id} value={option.id}>
-                {[option.name, option.about].filter(Boolean).join(", ")}
-              </option>
-            ))}
-          </select>
+          <SearchSelect
+            label={label}
+            value={picks[key] ?? ""}
+            onChange={(id) => onPick(key, id)}
+            disabled={Boolean(proposal.done)}
+            options={who.options.map((option) => ({ value: option.id, label: option.name, hint: option.about }))}
+            empty={who.draft ? t("newOne", { name: who.name }) : t("choose", { name: who.name })}
+            className="input-base mt-1 min-h-11 w-full text-sm"
+          />
         </label>
       );
     }

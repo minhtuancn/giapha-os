@@ -1,6 +1,7 @@
 "use client";
 
 import { apiClient } from "@/utils/api/client";
+import SearchSelect from "@/components/SearchSelect";
 import { Branch } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import {Funnel, CircleNotch, MagnifyingGlass, User, X} from "@phosphor-icons/react"
@@ -266,18 +267,7 @@ export default function AdvancedSearch({ branches: propBranches }: AdvancedSearc
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.branch")}</label>
-                      <select
-                        value={branchId}
-                        onChange={(e) => setBranchId(e.target.value)}
-                        className={`${inputClasses} appearance-none`}
-                      >
-                        <option value="all">{t("search.all")}</option>
-                        {branches.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.name}
-                          </option>
-                        ))}
-                      </select>
+                      <SearchSelect label={t("search.branch")} value={branchId} onChange={setBranchId} options={[{ value: "all", label: t("search.all") }, ...branches.map(({ id, name }) => ({ value: id, label: name }))]} className={inputClasses} />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-stone-500 mb-1 dark:text-stone-400">{t("search.sortBy")}</label>

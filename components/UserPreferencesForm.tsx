@@ -1,6 +1,7 @@
 "use client";
 
 import { saveUserPreferences } from "@/app/dashboard/preferences/actions";
+import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import { CircleNotch, FloppyDisk, CheckCircle } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -77,20 +78,7 @@ export default function UserPreferencesForm({
           {t("defaultRootPerson")}
         </label>
         <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">{t("rootPersonHelp")}</p>
-        <select
-          value={rootPersonId}
-          onChange={(e) => setRootPersonId(e.target.value)}
-          className={`${inputClasses} appearance-none`}
-        >
-          <option value="">{t("systemDefaultRoot")}</option>
-          {persons.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.full_name}
-              {p.birth_year ? ` (${p.birth_year})` : ""}
-              {p.generation != null ? t("generation", { generation: p.generation }) : ""}
-            </option>
-          ))}
-        </select>
+        <SearchSelect label={t("defaultRootPerson")} value={rootPersonId} onChange={setRootPersonId} options={peopleChoices(persons)} empty={t("systemDefaultRoot")} className={inputClasses} />
       </div>
 
       {branches.length > 0 && (
@@ -99,16 +87,7 @@ export default function UserPreferencesForm({
             {t("defaultBranch")}
           </label>
           <p className="text-xs text-stone-500 dark:text-stone-400 mb-2">{t("branchHelp")}</p>
-          <select
-            value={branchId}
-            onChange={(e) => setBranchId(e.target.value)}
-            className={`${inputClasses} appearance-none`}
-          >
-            <option value="">{t("allBranches")}</option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>{b.name}</option>
-            ))}
-          </select>
+          <SearchSelect label={t("defaultBranch")} value={branchId} onChange={setBranchId} options={branches.map(({ id, name }) => ({ value: id, label: name }))} empty={t("allBranches")} className={inputClasses} />
         </div>
       )}
 

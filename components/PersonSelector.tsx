@@ -1,6 +1,7 @@
 "use client";
 
 import { Person } from "@/types";
+import { toPlain } from "@/utils/plain";
 import { AnimatePresence, motion } from "framer-motion";
 import {Check, CaretDown, Database, MagnifyingGlass} from "@phosphor-icons/react"
 import Image from "next/image";
@@ -53,8 +54,8 @@ export default function PersonSelector({
   const currentPerson = persons.find((p) => p.id === selectedId);
 
   const allFiltered = persons.filter((p) => {
-    const searchStr = `${p.full_name} ${p.birth_year || ""}`.toLowerCase();
-    return searchStr.includes(searchTerm.toLowerCase());
+    const searchStr = toPlain(`${p.full_name} ${p.birth_year || ""}`);
+    return searchStr.includes(toPlain(searchTerm).trim());
   });
   const filteredPersons = allFiltered.slice(0, visibleCount);
   const hasMore = allFiltered.length > filteredPersons.length;

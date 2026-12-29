@@ -3736,6 +3736,13 @@
   "search": {
     "publicMemberPlaceholder": "Tìm kiếm theo tên…"
   },
+  "searchSelect": {
+    "choose": "Chọn",
+    "close": "Đóng",
+    "more": "Còn {count} mục nữa, hãy gõ thêm để tìm.",
+    "noResults": "Không tìm thấy.",
+    "search": "Gõ để tìm, không cần dấu"
+  },
   "settings": {
     "apiKey": "API Key",
     "apiKeyPanel": {
@@ -3934,6 +3941,7 @@
       "duplicate": "Nghĩa trang này đã có trong danh sách chung.",
       "failed": "Chưa làm được, hãy thử lại.",
       "forbidden": "Bạn không có quyền làm việc này.",
+      "full": "Bản vẽ đã đủ 400 hình. Hãy xóa bớt hình không cần rồi lưu lại.",
       "gone": "Mục này không còn hoặc đã được xử lý.",
       "name": "Hãy nhập tên, và năm mất không trước năm sinh.",
       "nothing": "Bản vẽ chưa có gì thay đổi.",
@@ -4605,6 +4613,7 @@
       "duplicate": "Đã có nghĩa trang trùng tên.",
       "failed": "Chưa lưu được. Hãy thử lại.",
       "forbidden": "Bạn không có quyền sửa nghĩa trang này.",
+      "full": "Bản vẽ đã đủ 400 hình. Hãy xóa bớt hình không cần rồi lưu lại.",
       "name": "Hãy nhập tên nghĩa trang.",
       "occupied": "Chỗ này không đủ cho ngôi mộ. Hãy chọn ô khác."
     },

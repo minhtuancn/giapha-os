@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowSquareOut, CheckCircle, CircleNotch, FloppyDisk, TestTube, Trash, XCircle } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useState } from "react";
 import type { ModelView } from "@/lib/assistant/platform";
@@ -138,10 +139,7 @@ export default function ModelForm({ id, title, children, initial, services = fal
       {models.length > 0 && (
         <label className={LABEL}>
           {t("chooseModel", { count: models.length })}
-          <select value={models.includes(model) ? model : ""} onChange={(event) => setModel(event.target.value)} className="input-base mt-1.5 w-full">
-            <option value="" disabled>{t("chooseModelHint")}</option>
-            {models.map((name) => <option key={name}>{name}</option>)}
-          </select>
+          <SearchSelect value={models.includes(model) ? model : ""} onChange={setModel} options={models.map((name) => ({ value: name, label: name }))} placeholder={t("chooseModelHint")} className="input-base mt-1.5 min-h-11 w-full" />
         </label>
       )}
       <div>

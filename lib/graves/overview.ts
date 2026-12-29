@@ -168,7 +168,7 @@ export interface GravesOverview {
   /** Members who have died and whose grave is not recorded yet. */
   withoutGrave: Array<{ id: string; name: string; gender: string | null; avatarUrl: string | null; deathYear: number | null }>;
   /** Living members without a grave built in advance. */
-  living: Array<{ id: string; name: string }>;
+  living: Array<{ id: string; name: string; birthYear: number | null }>;
   cemeteries: CemeterySummary[];
 }
 
@@ -311,7 +311,7 @@ export async function buildGravesOverview(
 
   const living = input.persons
     .filter((person) => !person.is_deceased && !recorded.has(person.id))
-    .map((person) => ({ id: person.id, name: person.full_name }))
+    .map((person) => ({ id: person.id, name: person.full_name, birthYear: person.birth_year ?? null }))
     .sort((a, b) => a.name.localeCompare(b.name, "vi"));
 
   return { graves, withoutGrave, living, cemeteries };

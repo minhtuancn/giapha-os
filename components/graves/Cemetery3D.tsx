@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowsOutSimple, Broom, CaretDown, CaretLeft, CaretRight, CaretUp, Flame, MapPin, NavigationArrow, PersonSimpleWalk, Scroll, X } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -306,20 +307,14 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
         {groups.length > 1 && (
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-stone-500 dark:text-stone-400">{t("cemetery")}</span>
-            <select
-              value={groupIndex}
-              onChange={(event) => {
-                setGroupIndex(Number(event.target.value));
+            <SearchSelect
+              value={String(groupIndex)}
+              onChange={(next) => {
+                setGroupIndex(Number(next));
                 choose(null);
               }}
-              className="input-base w-full"
-            >
-              {groups.map(({ cemetery, graves: list }, index) => (
-                <option key={cemetery ?? ""} value={index}>
-                  {cemetery ?? t("unnamedCemetery")} ({list.length})
-                </option>
-              ))}
-            </select>
+              options={groups.map(({ cemetery, graves: list }, index) => ({ value: String(index), label: `${cemetery ?? t("unnamedCemetery")} (${list.length})` }))}
+            />
           </label>
         )}
         <ul className="max-h-80 divide-y divide-stone-100 overflow-y-auto rounded-2xl border border-stone-200 bg-white lg:max-h-[calc(100dvh-24rem)] dark:divide-stone-800 dark:border-stone-700 dark:bg-stone-900">

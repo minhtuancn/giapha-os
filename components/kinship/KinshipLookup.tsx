@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import SearchSelect from "@/components/SearchSelect";
 import { useTranslations } from "next-intl";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 
@@ -238,18 +239,7 @@ export default function KinshipLookup() {
             >
               {t("selectA")}
             </label>
-            <select
-              id="kinship-relation-a"
-              value={relationA}
-              onChange={(e) => setRelationA(e.target.value)}
-              className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-            >
-              {aOptions.map((v) => (
-                <option key={v} value={v}>
-                  {labelFor(v)}
-                </option>
-              ))}
-            </select>
+            <SearchSelect id="kinship-relation-a" value={relationA} onChange={setRelationA} options={aOptions.map((value) => ({ value, label: labelFor(value) }))} />
           </div>
           <div>
             <label
@@ -258,18 +248,7 @@ export default function KinshipLookup() {
             >
               {t("selectB")}
             </label>
-            <select
-              id="kinship-relation-b"
-              value={relationB}
-              onChange={(e) => setRelationB(e.target.value)}
-              className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
-            >
-              {bOptions.map((v) => (
-                <option key={v} value={v}>
-                  {labelFor(v)}
-                </option>
-              ))}
-            </select>
+            <SearchSelect id="kinship-relation-b" value={relationB} onChange={setRelationB} options={bOptions.map((value) => ({ value, label: labelFor(value) }))} />
           </div>
         </div>
 

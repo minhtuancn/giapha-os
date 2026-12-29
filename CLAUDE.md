@@ -136,6 +136,9 @@ Database adapter wrapping Prisma:
 - `model-metadata.ts` — column/field names, JSON and date conversion from Prisma metadata
 - Migration-only vendor import scripts are isolated under `scripts/legacy/supabase-import/`.
 
+### Choosing from long lists
+- People, places, cemeteries and branches are chosen with `components/SearchSelect.tsx` (search without accents, `peopleChoices`), not with a plain `<select>`; compare typed text with `toPlain` (`utils/plain.ts`)
+
 ### Path Aliases (tsconfig.json)
 - `@/*` → project root
 - `@giapha-os/types` → `packages/types/src`

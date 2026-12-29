@@ -1,5 +1,6 @@
 "use client";
 import HourSelect from "@/components/tuvi/HourSelect";
+import SearchSelect from "@/components/SearchSelect";
 import { customFetch } from "@/utils/api/fetch";
 import { selectedFamily, selectFamily } from "@/utils/family/selection";
 import UpgradeProButton from "@/components/UpgradeProButton";
@@ -551,17 +552,7 @@ export default function MemberForm({
             <BookOpenText weight="duotone" className="size-4" />
             {t("memberForm.family")}
           </label>
-          <select
-            value={currentFamilyId}
-            onChange={(e) => handleFamilyChange(e.target.value)}
-            className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 block w-full rounded-xl border border-teal-300 dark:border-teal-600 shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm px-4 py-3 transition-all outline-none! appearance-none"
-          >
-            {userFamilies.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
+          <SearchSelect label={t("memberForm.family")} value={currentFamilyId} onChange={handleFamilyChange} options={userFamilies.map(({ id, name }) => ({ value: id, label: name }))} />
           <p className="text-xs text-teal-600/70 dark:text-teal-400/70 mt-1.5">
             {t("memberForm.familyHint")}
           </p>
@@ -1508,16 +1499,7 @@ export default function MemberForm({
                   {memberT("branch")}
                 </label>
                 <div className="relative">
-                  <select
-                    value={branchId}
-                    onChange={(e) => setBranchId(e.target.value)}
-                    className={`${inputClasses} appearance-none`}
-                  >
-                    <option value="">— {memberT("noBranch")} —</option>
-                    {branches.map((b) => (
-                      <option key={b.id} value={b.id}>{b.name}</option>
-                    ))}
-                  </select>
+                  <SearchSelect label={memberT("branch")} value={branchId} onChange={setBranchId} options={branches.map(({ id, name }) => ({ value: id, label: name }))} empty={memberT("noBranch")} className={inputClasses} />
                 </div>
               </div>
             )}

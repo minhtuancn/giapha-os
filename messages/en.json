@@ -3736,6 +3736,13 @@
   "search": {
     "publicMemberPlaceholder": "Search by name…"
   },
+  "searchSelect": {
+    "choose": "Choose",
+    "close": "Close",
+    "more": "{count} more; type to narrow the list.",
+    "noResults": "Nothing found.",
+    "search": "Type to search"
+  },
   "settings": {
     "apiKey": "API Key",
     "apiKeyPanel": {
@@ -3934,6 +3941,7 @@
       "duplicate": "This cemetery is already in the shared list.",
       "failed": "That did not work, please try again.",
       "forbidden": "You may not do this.",
+      "full": "The drawing already has 400 shapes. Remove some and save again.",
       "gone": "This is gone or was already decided.",
       "name": "Enter a name; the year of death cannot be before the year of birth.",
       "nothing": "Nothing in the drawing was changed.",
@@ -4605,6 +4613,7 @@
       "duplicate": "There is already a cemetery with this name.",
       "failed": "Could not save. Please try again.",
       "forbidden": "You may not change this cemetery.",
+      "full": "The drawing already has 400 shapes. Remove some and save again.",
       "name": "Enter the name of the cemetery.",
       "occupied": "The tomb does not fit here. Choose another plot."
     },

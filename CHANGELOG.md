@@ -21,6 +21,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Ô tìm kiếm trong các danh sách dài**: tỉnh thành, xã phường, chọn người (sinh phần, người trông mộ, người nằm cùng, tử vi, nối quan hệ…), nghĩa trang, chi. Gõ không cần dấu; trên điện thoại danh sách mở rộng cả màn hình. Các ô tìm người có sẵn nay cũng tìm được không dấu.
 - **Vẽ nghĩa trang trên bản đồ** (nền vệ tinh): ranh giới, đường đi, cổng, khu lăng mộ, mộ đơn, mộ đôi, nhà đài, đúng kích thước theo mét. Bấm để đặt, kéo để dời, xoay, đổi cỡ; có hoàn tác, vị trí đang đứng và toàn màn hình, dùng được trên điện thoại. Khu lăng dời hay xoay thì các mộ bên trong đi theo; mộ của dòng họ xếp được theo sơ đồ khu.
 - Trang nghĩa trang chung hiện đường đi, cổng, khu của từng dòng họ và mộ đúng kích thước. Bản vẽ của thành viên chờ duyệt, người duyệt xem ngay trên bản đồ phần nào thay đổi.
 - Mộ có tọa độ nằm trong một nghĩa trang mà hồ sơ chưa ghi thì được **gợi ý đưa vào**. Bản đồ mộ của dòng họ tô màu theo nghĩa trang, đời, nhánh hoặc tình trạng chăm sóc.

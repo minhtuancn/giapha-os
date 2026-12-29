@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { expect, test } from "@playwright/test";
-import { pageOf } from "./sign-in";
+import { pageOf, pick } from "./sign-in";
 
 // The app asks its model at LOCAL_AI_URL; this file plays the model.
 const PORT = 8799;
@@ -158,7 +158,7 @@ test("the super admin sets the model and its key in the app", async ({ browser, 
     await card.getByRole("button", { name: "Thử kết nối" }).click();
     await expect(card.getByRole("status")).toContainText("Kết nối tốt");
 
-    await card.getByLabel("Mô hình có ở địa chỉ này (2)").selectOption("cx/big");
+    await pick(card.getByLabel("Mô hình có ở địa chỉ này (2)"), "cx/big");
     await expect(card.getByLabel("Tên mô hình")).toHaveValue("cx/big");
 
     await page.reload();
@@ -192,7 +192,7 @@ test("a family uses its own model, on a private address only when the operator e
     await expect(form.getByText("Địa chỉ này nằm trong mạng nội bộ")).toBeVisible();
     await save(`http://127.0.0.1:${PORT}/v1`);
     await expect(form.getByText("Kết nối tốt")).toBeVisible();
-    await expect(form.getByLabel("Mô hình có ở địa chỉ này (2)")).toContainText("cx/two");
+    await pick(form.getByLabel("Mô hình có ở địa chỉ này (2)"), "cx/two");
     await page.reload();
     await expect(form.getByText("kết thúc bằng ....9876")).toBeVisible();
   } finally {

@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle, Cube } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
@@ -205,14 +206,12 @@ export default function TombDesigner({ graveId, tomb, chosen, automatic, options
           {isForTwo(shown) && (
             <label className="block">
               <span className="mb-1 block text-sm font-semibold text-stone-700 dark:text-stone-200">{t("partner")}</span>
-              <select value={besideId} onChange={(event) => setBeside(event.target.value)} className="input-base min-h-11 w-full text-base">
-                <option value="">{t("nobody")}</option>
-                {partners.map(({ id, name, birthYear, spouse }) => (
-                  <option key={id} value={id}>
-                    {[name, birthYear && `(${birthYear})`, spouse && `· ${t("spouse")}`].filter(Boolean).join(" ")}
-                  </option>
-                ))}
-              </select>
+              <SearchSelect
+                value={besideId}
+                onChange={setBeside}
+                options={partners.map(({ id, name, birthYear, spouse }) => ({ value: id, label: [name, birthYear && `(${birthYear})`, spouse && `· ${t("spouse")}`].filter(Boolean).join(" ") }))}
+                empty={t("nobody")}
+              />
               <span className="mt-1 block text-sm text-stone-600 dark:text-stone-300">{t("preparedHint")}</span>
             </label>
           )}

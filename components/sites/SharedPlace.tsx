@@ -1,6 +1,7 @@
 "use client";
 
 import { GlobeHemisphereEast } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -59,14 +60,7 @@ export default function SharedPlace({ cemetery, sites, canEdit }: { cemetery: Ce
                   <label htmlFor={id} className="mb-1 block text-sm font-semibold text-stone-700 dark:text-stone-200">
                     {t("choose")}
                   </label>
-                  <select id={id} value={chosen} onChange={(event) => setChosen(event.target.value)} className="input-base min-h-11 w-full text-base">
-                    <option value="">{t("chooseNone")}</option>
-                    {sites.map(({ id: value, name, address }) => (
-                      <option key={value} value={value}>
-                        {[name, address].filter(Boolean).join(", ")}
-                      </option>
-                    ))}
-                  </select>
+                  <SearchSelect id={id} value={chosen} onChange={setChosen} options={sites.map(({ id: value, name, address }) => ({ value, label: name, hint: address || undefined }))} empty={t("chooseNone")} />
                 </div>
                 <button type="button" disabled={pending || !chosen} onClick={() => run(() => linkToSite(cemetery.id, chosen))} className="btn-primary min-h-11 disabled:opacity-60">
                   {t("link")}

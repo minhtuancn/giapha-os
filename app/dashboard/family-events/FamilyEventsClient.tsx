@@ -1,6 +1,7 @@
 "use client";
 
 import { FAMILY_EVENT_ICONS } from "@/components/icons";
+import SearchSelect from "@/components/SearchSelect";
 import type { Branch, FamilyEvent, FamilyEventType } from "@/types";
 import {
   createFamilyEvent,
@@ -233,17 +234,7 @@ export default function FamilyEventsClient({
                 <label htmlFor="event-branchOptional" className="block text-xs font-semibold text-stone-600 mb-1 dark:text-stone-300">
                   {t("branchOptional")}
                 </label>
-                <select
-                  id="event-branchOptional"
-                  value={form.branch_id ?? ""}
-                  onChange={(e) => setForm((f) => ({ ...f, branch_id: e.target.value || null }))}
-                  className={inputCls}
-                >
-                  <option value="">{t("allBranches")}</option>
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
-                </select>
+                <SearchSelect id="event-branchOptional" value={form.branch_id ?? ""} onChange={(id) => setForm((f) => ({ ...f, branch_id: id || null }))} options={branches.map(({ id, name }) => ({ value: id, label: name }))} empty={t("allBranches")} className={inputCls} />
               </div>
             )}
             <div className="sm:col-span-2">

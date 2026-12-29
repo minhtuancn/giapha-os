@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowCounterClockwise, Buildings, CopySimple, CornersIn, CornersOut, Crosshair, DoorOpen, type Icon, Path, Polygon, Rectangle, SquaresFour, SquareSplitHorizontal, Trash } from "@phosphor-icons/react";
+import SearchSelect from "@/components/SearchSelect";
 import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
@@ -392,24 +393,18 @@ export default function MapEditor({ start, center, tombs = NO_TOMBS, backdrop = 
             <label htmlFor={`${id}-tomb`} className="mb-1 block text-sm font-semibold text-stone-700 dark:text-stone-200">
               {t("familyTombs")}
             </label>
-            <select
+            <SearchSelect
               id={`${id}-tomb`}
               value=""
-              onChange={(event) => {
-                const wanted = page.tombs.find((one) => one.id === event.target.value);
+              placeholder={t("chooseTomb")}
+              options={page.tombs.map((one) => ({ value: one.id, label: one.at ? one.name : t("withoutPlace", { name: one.name }) }))}
+              onChange={(next) => {
+                const wanted = page.tombs.find((one) => one.id === next);
                 if (!wanted) return;
                 setChosenId(wanted.at ? wanted.id : null);
                 setPuttingId(wanted.at ? null : wanted.id);
               }}
-              className="input-base min-h-11 w-full text-base"
-            >
-              <option value="">{t("chooseTomb")}</option>
-              {page.tombs.map((one) => (
-                <option key={one.id} value={one.id}>
-                  {one.at ? one.name : t("withoutPlace", { name: one.name })}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         )}
         {!busy && (page.shapes.length > 0 || page.boundary.length >= 3) && (

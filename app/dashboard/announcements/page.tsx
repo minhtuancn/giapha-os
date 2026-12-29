@@ -66,7 +66,7 @@ export default async function AnnouncementsIndexPage() {
                       )}
                       {a.title}
                     </h2>
-                    <span className="text-[10px] text-stone-400 shrink-0">
+                    <span className="text-xs text-stone-500 dark:text-stone-400 shrink-0">
                       {new Date(a.created_at).toLocaleDateString("vi-VN")}
                     </span>
                   </div>
@@ -74,7 +74,7 @@ export default async function AnnouncementsIndexPage() {
                     <p className="text-sm text-stone-600 dark:text-stone-300 mt-2 whitespace-pre-wrap">{a.content}</p>
                   )}
                   {a.expires_at && (
-                    <p className="text-[10px] text-stone-400 mt-2">
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-2">
                       {t("expiredPrefix")}: {new Date(a.expires_at).toLocaleDateString("vi-VN")}
                     </p>
                   )}

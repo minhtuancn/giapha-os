@@ -145,7 +145,7 @@ function LinkedAccountsContent() {
                     {account.email || t("linked")}
                   </p>
                 ) : (
-                  <p className="text-sm text-stone-400 dark:text-stone-500">
+                  <p className="text-sm text-stone-500 dark:text-stone-500">
                     {t("notLinked")}
                   </p>
                 )}
@@ -159,7 +159,7 @@ function LinkedAccountsContent() {
                   className="text-sm px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-700 transition-colors flex items-center gap-2 hover:text-rose-600 hover:border-rose-200 disabled:opacity-50 dark:hover:text-rose-400 dark:hover:border-rose-800"
                 >
                   {isUnlinking ? (
-                    <CircleNotch weight="duotone" className="size-4 animate-spin text-stone-400" />
+                    <CircleNotch weight="duotone" className="size-4 animate-spin text-stone-500 dark:text-stone-400" />
                   ) : (
                     <LinkBreak weight="duotone" className="size-4" />
                   )}
@@ -175,7 +175,7 @@ function LinkedAccountsContent() {
                 </button>
               )
             ) : (
-              <span className="text-xs text-stone-400 dark:text-stone-500 italic">
+              <span className="text-xs text-stone-500 dark:text-stone-500 italic">
                 {t("notEnabled")}
               </span>
             )}

@@ -156,6 +156,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       # Starts its own PostgreSQL and Redis, and seeds the data the tests need
       - run: pnpm verify
+        env:
+          ALL_BROWSERS: "1"

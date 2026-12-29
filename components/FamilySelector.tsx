@@ -86,7 +86,7 @@ export default function FamilySelector({ activeFamilyId: selectedId }: { activeF
         <span className="max-w-[120px] truncate sm:max-w-[160px]">
           {currentFamily?.name || t("loading")}
         </span>
-        <CaretDown weight="bold" className="size-4 text-stone-400" />
+        <CaretDown weight="bold" className="size-4 text-stone-500 dark:text-stone-400" />
       </button>
 
       {isOpen && (

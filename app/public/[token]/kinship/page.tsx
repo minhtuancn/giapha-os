@@ -79,7 +79,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
         />
       </main>
 
-      <footer className="border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 py-4 text-center text-xs text-stone-400">
+      <footer className="border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 py-4 text-center text-xs text-stone-500 dark:text-stone-400">
         {config.siteName} · {t("publicView")}
       </footer>
     </div>

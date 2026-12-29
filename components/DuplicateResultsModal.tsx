@@ -51,7 +51,7 @@ export default function DuplicateResultsModal({
           </div>
           <button
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-600 transition-colors dark:hover:text-stone-300"
+            className="text-stone-500 dark:text-stone-400 hover:text-stone-600 transition-colors dark:hover:text-stone-300"
             aria-label={t("close")}
           >
             <X className="size-5" />
@@ -60,7 +60,7 @@ export default function DuplicateResultsModal({
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
           {visible.length === 0 ? (
-            <p className="text-center text-stone-400 text-sm py-10">
+            <p className="text-center text-stone-500 dark:text-stone-400 text-sm py-10">
               {t("noDuplicatePairs")}
             </p>
           ) : (
@@ -74,7 +74,7 @@ export default function DuplicateResultsModal({
                     <span className="font-medium text-stone-800 dark:text-stone-100">
                       {c.a.full_name}
                     </span>
-                    <span className="text-stone-400"> ↔ </span>
+                    <span className="text-stone-500 dark:text-stone-400"> ↔ </span>
                     <span className="font-medium text-stone-800 dark:text-stone-100">
                       {c.b.full_name}
                     </span>
@@ -87,7 +87,7 @@ export default function DuplicateResultsModal({
                   {c.reasons.map((r, i) => (
                     <span
                       key={i}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-700 text-stone-500 dark:text-stone-400"
+                      className="text-xs px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-700 text-stone-500 dark:text-stone-400"
                     >
                       {r}
                     </span>
@@ -99,7 +99,7 @@ export default function DuplicateResultsModal({
                       setIgnored((prev) => new Set(prev).add(`${c.a.id}-${c.b.id}`));
                       onIgnore(c);
                     }}
-                    className="text-xs text-stone-400 hover:text-stone-600 flex items-center gap-1 dark:hover:text-stone-300"
+                    className="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 flex items-center gap-1 dark:hover:text-stone-300"
                   >
                     <Copy className="size-3" /> {t("ignoreDuplicatePair")}
                   </button>

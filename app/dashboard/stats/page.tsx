@@ -104,7 +104,7 @@ export default function StatsPage() {
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{t("description")}</p>
         </div>
         <div className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 px-3 py-2 shadow-sm">
-          <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{familyName}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">{familyName}</span>
         </div>
         <Link href="/dashboard/publish" className="btn-secondary min-h-11">
           <BookOpenText weight="duotone" className="size-5" />

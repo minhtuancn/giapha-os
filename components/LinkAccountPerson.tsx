@@ -166,7 +166,7 @@ export default function LinkAccountPerson() {
   if (loading) {
     return (
       <SectionShell>
-        <div className="flex items-center gap-2 text-stone-400 py-4">
+        <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 py-4">
           <CircleNotch className="size-4 animate-spin" />
           <span className="text-sm">{t("loading")}</span>
         </div>
@@ -194,13 +194,13 @@ export default function LinkAccountPerson() {
             {t("linkedPersonCurrent", { name: linkedPerson.full_name })}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-400 text-xs font-medium dark:bg-stone-700">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 text-stone-500 dark:text-stone-400 text-xs font-medium dark:bg-stone-700">
             {t("linkedPersonNone")}
           </span>
         )}
       </div>
 
-      <p className="text-xs text-stone-400 mt-1">{t("linkAccountDescription")}</p>
+      <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">{t("linkAccountDescription")}</p>
 
       {/* person selector */}
       <div className="relative mt-3" ref={searchRef}>
@@ -210,7 +210,7 @@ export default function LinkAccountPerson() {
           onClick={() => setOpen((v) => !v)}
           className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-800 text-sm text-left text-stone-700 dark:text-stone-200 hover:border-teal-400 focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all outline-none"
         >
-          <MagnifyingGlass weight="duotone" className="size-4 text-stone-400 shrink-0" />
+          <MagnifyingGlass weight="duotone" className="size-4 text-stone-500 dark:text-stone-400 shrink-0" />
           <span className="flex-1 truncate">
             {currentlySelected
               ? currentlySelected.full_name
@@ -218,7 +218,7 @@ export default function LinkAccountPerson() {
                 ? linkedPerson.full_name
                 : t("linkPersonSelect")}
           </span>
-          <span className="text-xs text-stone-400">
+          <span className="text-xs text-stone-500 dark:text-stone-400">
             {open ? "▲" : "▼"}
           </span>
         </button>
@@ -231,7 +231,7 @@ export default function LinkAccountPerson() {
               <div className="relative">
                 <MagnifyingGlass
                   weight="duotone"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400"
                 />
                 <input
                   autoFocus
@@ -244,7 +244,7 @@ export default function LinkAccountPerson() {
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
                   >
                     <X className="size-4" />
                   </button>
@@ -255,7 +255,7 @@ export default function LinkAccountPerson() {
             {/* results */}
             <div className="overflow-y-auto flex-1">
               {filtered.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-stone-400">
+                <p className="px-3 py-6 text-center text-sm text-stone-500 dark:text-stone-400">
                   {t("none")}
                 </p>
               ) : (
@@ -274,12 +274,12 @@ export default function LinkAccountPerson() {
                     >
                       <span className="truncate flex-1">{p.full_name}</span>
                       {p.birth_year && (
-                        <span className="text-xs text-stone-400 shrink-0">
+                        <span className="text-xs text-stone-500 dark:text-stone-400 shrink-0">
                           ({p.birth_year})
                         </span>
                       )}
                       {p.generation != null && (
-                        <span className="text-xs text-stone-400 shrink-0">
+                        <span className="text-xs text-stone-500 dark:text-stone-400 shrink-0">
                           {t("generation", { generation: p.generation })}
                         </span>
                       )}

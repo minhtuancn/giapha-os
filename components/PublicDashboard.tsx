@@ -68,7 +68,7 @@ export default function PublicDashboard({
       {/* ── Stats Row ── */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <TrendUp weight="duotone" className="size-4 text-stone-400" />
+          <TrendUp weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
           <h2 className="text-sm font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wide">{tp("familyStats")}</h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -145,7 +145,7 @@ export default function PublicDashboard({
                     <p className="text-sm font-medium text-stone-700 dark:text-stone-300 truncate">
                       {evt.isDeceased ? evt.personName : maskName(evt.personName)}
                     </p>
-                    <p className="text-xs text-stone-400 dark:text-stone-500">
+                    <p className="text-xs text-stone-500 dark:text-stone-500">
                       {evt.dateLabel}
                       {evt.daysUntil === 0 ? ` · ${tt("today")}` : evt.daysUntil === 1 ? ` · ${tt("tomorrow")}` : ` · ${tt("daysRemaining", { count: evt.daysUntil })}`}
                     </p>
@@ -157,7 +157,7 @@ export default function PublicDashboard({
         ) : (
           <section className="bg-white dark:bg-stone-800 rounded-2xl border border-stone-200/60 dark:border-stone-700 shadow-sm p-8 flex flex-col items-center justify-center text-center gap-2">
             <Bell weight="duotone" className="size-8 text-stone-200 dark:text-stone-600" />
-            <p className="text-sm text-stone-400 dark:text-stone-500 font-medium">{tp("noUpcomingEvents")}</p>
+            <p className="text-sm text-stone-500 dark:text-stone-500 font-medium">{tp("noUpcomingEvents")}</p>
           </section>
         )}
 
@@ -184,7 +184,7 @@ export default function PublicDashboard({
                       {member.is_deceased ? member.full_name : maskName(member.full_name)}
                     </p>
                     {member.birth_year && (
-                      <p className="text-xs text-stone-400 dark:text-stone-500">{tt("born", { year: member.birth_year })}</p>
+                      <p className="text-xs text-stone-500 dark:text-stone-500">{tt("born", { year: member.birth_year })}</p>
                     )}
                   </div>
                   {member.is_deceased && (
@@ -201,7 +201,7 @@ export default function PublicDashboard({
       {regularAnnouncements.length > 0 && (
         <section className="space-y-3">
           <h2 className="font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-2 text-sm uppercase tracking-wide">
-            <Bell weight="duotone" className="size-4 text-stone-400" />
+            <Bell weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
             {tp("announcements")}
           </h2>
           {regularAnnouncements.map((ann) => (
@@ -210,7 +210,7 @@ export default function PublicDashboard({
               className="flex items-start gap-4 p-4 rounded-2xl bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700 shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="p-2 rounded-xl bg-stone-50 dark:bg-stone-700 shrink-0">
-                <Bell weight="duotone" className="size-4 text-stone-400" />
+                <Bell weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-stone-800 dark:text-stone-200 text-sm">{ann.title}</h3>
@@ -219,7 +219,7 @@ export default function PublicDashboard({
                     {ann.content}
                   </p>
                 )}
-                <p className="text-xs text-stone-400 dark:text-stone-500 mt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-500 mt-1">
                   {new Date(ann.created_at).toLocaleDateString("vi-VN")}
                 </p>
               </div>

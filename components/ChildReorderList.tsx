@@ -101,7 +101,7 @@ function SortableChildItem({ child, index, dragHandleLabel, orderPrefix }: Sorta
       {/* Name + info */}
       <div className="flex-1 min-w-0">
         <span className="text-stone-900 font-medium text-sm truncate dark:text-stone-100">{child.full_name}</span>
-        <div className="flex items-center gap-2 text-xs text-stone-400">
+        <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
           {child.birth_year && <span>{t("born", { year: String(child.birth_year) })}</span>}
           {child.is_deceased && <span>· {t("deceased")}</span>}
         </div>
@@ -172,7 +172,7 @@ export default function ChildReorderList({ parentId, items: initItems, onReorder
 
   if (items.length < 2) {
     return (
-      <p className="text-xs text-stone-400 italic">
+      <p className="text-xs text-stone-500 dark:text-stone-400 italic">
         {t("minChildren")}
       </p>
     );

@@ -127,7 +127,7 @@ export default function PasskeySettings() {
       )}
 
       {!loading && passkeys.length === 0 && (
-        <p className="text-sm text-stone-400 dark:text-stone-500 py-4 text-center">
+        <p className="text-sm text-stone-500 dark:text-stone-500 py-4 text-center">
           {t("empty")}
         </p>
       )}
@@ -145,7 +145,7 @@ export default function PasskeySettings() {
                   <p className="text-sm font-medium text-stone-800 dark:text-stone-200">
                     {pk.device_name || "Passkey"}
                   </p>
-                  <p className="text-[11px] text-stone-400 dark:text-stone-500">
+                  <p className="text-xs text-stone-500 dark:text-stone-500">
                     {t("lastUsed", { date: formatDate(pk.last_used_at) })}
                   </p>
                 </div>

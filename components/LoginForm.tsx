@@ -109,7 +109,7 @@ function PasswordStrength({ password }: { password: string }) {
           className={`h-full rounded-full ${colors[level]}`}
         />
       </div>
-      <p className={`mt-1 text-[11px] font-semibold tracking-wide ${
+      <p className={`mt-1 text-xs font-semibold tracking-wide ${
         level === "weak" ? "text-rose-600 dark:text-rose-400" :
         level === "medium" ? "text-amber-600 dark:text-amber-400" :
         "text-emerald-600 dark:text-emerald-400"
@@ -397,7 +397,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                 className={`absolute left-3.5 size-5 transition-colors ${
                   fieldErrors.email
                     ? "text-rose-400"
-                    : "text-stone-400 group-focus-within:text-teal-500"
+                    : "text-stone-500 dark:text-stone-400 group-focus-within:text-teal-500"
                 }`}
               />
               <input
@@ -432,7 +432,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                 className={`absolute left-3.5 size-5 transition-colors ${
                   fieldErrors.password
                     ? "text-rose-400"
-                    : "text-stone-400 group-focus-within:text-teal-500"
+                    : "text-stone-500 dark:text-stone-400 group-focus-within:text-teal-500"
                 }`}
               />
               <input
@@ -452,7 +452,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 tabIndex={-1}
-                className="absolute right-3.5 p-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
+                className="absolute right-3.5 p-1 text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
                 aria-label={showPassword ? t("hidePassword") : t("showPassword")}
               >
                 {showPassword ? (
@@ -495,7 +495,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                       className={`absolute left-3.5 size-5 transition-colors ${
                         fieldErrors.confirmPassword
                           ? "text-rose-400"
-                          : "text-stone-400 group-focus-within:text-teal-500"
+                          : "text-stone-500 dark:text-stone-400 group-focus-within:text-teal-500"
                       }`}
                     />
                     <input
@@ -515,7 +515,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       tabIndex={-1}
-                      className="absolute right-3.5 p-1 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
+                      className="absolute right-3.5 p-1 text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
                       aria-label={showConfirmPassword ? t("hidePassword") : t("showPassword")}
                     >
                       {showConfirmPassword ? (
@@ -629,7 +629,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
                     </div>
                   )}
                   {!isLogin && (
-                    <p className="pt-2 text-[12px] text-stone-400 dark:text-stone-500 italic">
+                    <p className="pt-2 text-[12px] text-stone-500 dark:text-stone-500 italic">
                       {t("finishHint")}
                     </p>
                   )}
@@ -733,7 +733,7 @@ export default function LoginForm({ onSuccess, invitationToken }: LoginFormProps
             <>
               <div className="relative flex items-center py-1 opacity-60">
                 <div className="grow border-t border-stone-200 dark:border-stone-600"></div>
-                <span className="shrink-0 mx-4 text-stone-400 dark:text-stone-500 text-[11px] uppercase tracking-wider font-bold">
+                <span className="shrink-0 mx-4 text-stone-500 dark:text-stone-500 text-xs uppercase tracking-wider font-bold">
                   {t("or")}
                 </span>
                 <div className="grow border-t border-stone-200 dark:border-stone-600"></div>

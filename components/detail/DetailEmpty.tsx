@@ -22,7 +22,7 @@ export const DetailEmpty: React.FC<DetailEmptyProps> = ({
   return (
     <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
       <div className="w-16 h-16 bg-stone-100 dark:bg-stone-800 rounded-full flex items-center justify-center mb-4">
-        <Question weight="duotone" className="w-8 h-8 text-stone-400 dark:text-stone-600" />
+        <Question weight="duotone" className="w-8 h-8 text-stone-500 dark:text-stone-600" />
       </div>
       <h3 className="text-xl font-bold text-stone-900 dark:text-white mb-2">
         {title ?? t("emptyTitle")}

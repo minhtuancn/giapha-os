@@ -311,7 +311,7 @@ export default function FamilyTree({
                       if (spouseParents.length === 0) return null;
                       return (
                         <div className="mt-1 flex flex-col items-center gap-0.5">
-                          <span className="text-[8px] uppercase tracking-widest text-stone-400 font-bold">
+                          <span className="text-[8px] uppercase tracking-widest text-stone-500 dark:text-stone-400 font-bold">
                             {t("inLawBranch")}
                           </span>
                           <div className="flex flex-wrap justify-center gap-1">
@@ -325,7 +325,7 @@ export default function FamilyTree({
                                 className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 text-[9px] font-medium text-stone-600 dark:text-stone-300 hover:border-teal-300 hover:text-teal-700 transition-colors dark:hover:border-teal-800 dark:hover:text-teal-300"
                                 title={parent.full_name}
                               >
-                                <span className="text-stone-400">
+                                <span className="text-stone-500 dark:text-stone-400">
                                   {parent.gender === "male" ? t("parentShort.male") : t("parentShort.female")}
                                 </span>
                                 <span className="max-w-[80px] truncate">{parent.full_name}</span>

@@ -32,9 +32,9 @@ function FamilyCard({ family, roleLabel }: { family: FamilyWithRole; roleLabel: 
           {family.description}
         </p>
       )}
-      <div className="flex items-center gap-1 text-xs text-stone-400 mt-auto">
+      <div className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400 mt-auto">
         <UsersThree weight="duotone" size={12} />
-        <span className="font-mono text-stone-400">/f/{family.slug}</span>
+        <span className="font-mono text-stone-500 dark:text-stone-400">/f/{family.slug}</span>
       </div>
     </Link>
   )
@@ -84,7 +84,7 @@ export default async function MyFamiliesPage() {
 
         {myFamilies.length > 0 && (
           <section className="mb-8">
-            <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-4">
               <Crown weight="duotone" size={12} /> {t('managedFamilies')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -95,7 +95,7 @@ export default async function MyFamiliesPage() {
 
         {joinedFamilies.length > 0 && (
           <section>
-            <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">
+            <h2 className="flex items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-4">
               <UsersThree weight="duotone" size={12} /> {t('joinedFamilies')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

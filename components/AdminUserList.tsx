@@ -403,7 +403,7 @@ export default function AdminUserList({
                          {user.accounts.map((acc, i) => (
                            <span
                              key={i}
-                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-stone-100 text-stone-700 border border-stone-200 dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
+                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700 border border-stone-200 dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600"
                            >
                              {acc.provider === "google" ? (
                                <svg className="size-3" viewBox="0 0 24 24" fill="currentColor">

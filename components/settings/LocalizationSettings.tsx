@@ -16,7 +16,7 @@ export default function LocalizationSettings({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
-        <label className="text-xs font-medium text-stone-400 uppercase tracking-wider">{t("language")}</label>
+        <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("language")}</label>
         <select
           value={locale}
           onChange={(e) => onChange('locale', e.target.value)}
@@ -28,7 +28,7 @@ export default function LocalizationSettings({
         </select>
       </div>
       <div>
-        <label className="text-xs font-medium text-stone-400 uppercase tracking-wider">{t("dateFormat")}</label>
+        <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("dateFormat")}</label>
         <select
           value={dateFormat}
           onChange={(e) => onChange('date_format', e.target.value)}
@@ -40,7 +40,7 @@ export default function LocalizationSettings({
         </select>
       </div>
       <div>
-        <label className="text-xs font-medium text-stone-400 uppercase tracking-wider">{t("numberFormat")}</label>
+        <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("numberFormat")}</label>
         <select
           value={numberFormat}
           onChange={(e) => onChange('number_format', e.target.value)}

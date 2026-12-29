@@ -96,7 +96,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       {/* Ngày tốt/xấu hôm nay + ngày mai */}
       <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-4 shadow-sm">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3 flex items-center gap-2">
+        <h3 className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-3 flex items-center gap-2">
           <Sparkle weight="duotone" className="size-4 text-amber-500" /> {t("dailyFortune")}
         </h3>
         <div className="space-y-3">
@@ -130,7 +130,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
       {/* Liên kết nhanh (favorites) */}
       <div className="lg:col-span-2 bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-stone-400 flex items-center gap-2">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400 flex items-center gap-2">
             <LinkSimple weight="duotone" className="size-4 text-teal-500" /> {t("quickLinks")}
           </h3>
           <button
@@ -167,9 +167,9 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
         )}
 
         {loading ? (
-          <p className="text-sm text-stone-400 py-4 text-center">{t("loadingLinks")}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400 py-4 text-center">{t("loadingLinks")}</p>
         ) : allLinks.length === 0 ? (
-          <p className="col-span-full text-sm text-stone-400 py-4 text-center">{t("noQuickLinks")}</p>
+          <p className="col-span-full text-sm text-stone-500 dark:text-stone-400 py-4 text-center">{t("noQuickLinks")}</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {allLinks.map((f) => (
@@ -186,7 +186,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
                     type="button"
                     aria-label={t("removeLink")}
                     onClick={() => void removeFavorite(f.id)}
-                    className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 inline-flex size-6 items-center justify-center rounded-md text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-opacity dark:hover:text-rose-400"
+                    className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 inline-flex size-6 items-center justify-center rounded-md text-stone-500 dark:text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-opacity dark:hover:text-rose-400"
                   >
                     <Trash className="size-3.5" />
                   </button>

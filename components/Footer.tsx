@@ -46,7 +46,7 @@ export default function Footer({
             </svg>
             Gia Tộc Số
           </a>
-          <span className="text-stone-400 dark:text-stone-500 text-xs font-mono bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded">
+          <span className="text-stone-500 dark:text-stone-500 text-xs font-mono bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded">
             v{APP_VERSION}
           </span>
           {t("footerBy")}

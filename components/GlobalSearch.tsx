@@ -140,8 +140,8 @@ export default function GlobalSearch() {
         aria-label={t("search.globalLabel")}
       >
         <MagnifyingGlass weight="duotone" className="size-4" />
-        <span className="hidden sm:inline text-stone-400">{t("search.globalPlaceholder")}</span>
-        <kbd className="hidden sm:inline text-[10px] font-mono bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 rounded px-1 py-0.5 text-stone-400">
+        <span className="hidden sm:inline text-stone-500 dark:text-stone-400">{t("search.globalPlaceholder")}</span>
+        <kbd className="hidden sm:inline text-xs font-mono bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-600 rounded px-1 py-0.5 text-stone-500 dark:text-stone-400">
           ⌘K
         </kbd>
       </button>
@@ -167,9 +167,9 @@ export default function GlobalSearch() {
               <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-700 overflow-hidden">
                 <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-100 dark:border-stone-700">
                   {loading ? (
-                    <CircleNotch className="size-5 text-stone-400 shrink-0 animate-spin" />
+                    <CircleNotch className="size-5 text-stone-500 dark:text-stone-400 shrink-0 animate-spin" />
                   ) : (
-                    <MagnifyingGlass weight="duotone" className="size-5 text-stone-400 shrink-0" />
+                    <MagnifyingGlass weight="duotone" className="size-5 text-stone-500 dark:text-stone-400 shrink-0" />
                   )}
                   <input
                     ref={inputRef}
@@ -190,14 +190,14 @@ export default function GlobalSearch() {
                         setQuery("");
                         setActiveIndex(0);
                       }}
-                      className="text-stone-400 hover:text-stone-600 transition-colors dark:hover:text-stone-300"
+                      className="text-stone-500 dark:text-stone-400 hover:text-stone-600 transition-colors dark:hover:text-stone-300"
                     >
                       <X className="size-4" />
                     </button>
                   )}
                   <button
                     onClick={closeSearch}
-                    className="text-stone-400 hover:text-stone-600 transition-colors ml-1 dark:hover:text-stone-300"
+                    className="text-stone-500 dark:text-stone-400 hover:text-stone-600 transition-colors ml-1 dark:hover:text-stone-300"
                   >
                     <X className="size-4" />
                   </button>
@@ -206,7 +206,7 @@ export default function GlobalSearch() {
                 <div className="max-h-[60vh] overflow-y-auto">
                   {results.length === 0 && !loading ? (
                     <div className="py-10 text-center space-y-1">
-                      <p className="text-stone-400 dark:text-stone-500 text-sm">
+                      <p className="text-stone-500 dark:text-stone-500 text-sm">
                         {t("search.noResultsFor", { query })}
                       </p>
                       <p className="text-stone-300 text-xs">
@@ -217,7 +217,7 @@ export default function GlobalSearch() {
                     <ul className="py-2">
                       {!query && (
                         <li className="px-4 py-1.5">
-                          <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+                          <span className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
                             {t("search.members", { count: persons.length })}
                           </span>
                         </li>
@@ -243,14 +243,14 @@ export default function GlobalSearch() {
                                   className="object-cover size-full"
                                 />
                               ) : (
-                                <User weight="duotone" className="size-4 text-stone-400" />
+                                <User weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="font-semibold text-sm truncate">
                                 {highlightMatch(person.full_name, query)}
                               </p>
-                              <p className="text-xs text-stone-400 truncate flex items-center gap-2">
+                              <p className="text-xs text-stone-500 dark:text-stone-400 truncate flex items-center gap-2">
                                 {person.other_names && (
                                   <span>{highlightMatch(person.other_names, query)}</span>
                                 )}
@@ -264,7 +264,7 @@ export default function GlobalSearch() {
                               </p>
                             </div>
                             {person.generation && (
-                              <span className="shrink-0 text-[10px] font-bold text-stone-400 bg-stone-100 border border-stone-200 rounded-md px-1.5 py-0.5 dark:bg-stone-700 dark:border-stone-700">
+                              <span className="shrink-0 text-xs font-bold text-stone-500 dark:text-stone-400 bg-stone-100 border border-stone-200 rounded-md px-1.5 py-0.5 dark:bg-stone-700 dark:border-stone-700">
                                 {t("search.generation", { value: person.generation })}
                               </span>
                             )}
@@ -275,7 +275,7 @@ export default function GlobalSearch() {
                   )}
                 </div>
 
-                <div className="px-4 py-2 border-t border-stone-100 flex items-center gap-4 text-[11px] text-stone-400 dark:border-stone-700">
+                <div className="px-4 py-2 border-t border-stone-100 flex items-center gap-4 text-xs text-stone-500 dark:text-stone-400 dark:border-stone-700">
                   <span>
                     <kbd className="font-mono bg-stone-100 border border-stone-200 rounded px-1 dark:bg-stone-700 dark:border-stone-700">↑↓</kbd>{" "}
                     {t("search.move")}

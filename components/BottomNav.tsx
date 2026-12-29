@@ -1,29 +1,26 @@
 "use client";
 
-import { CalendarDots, FlowerLotus, House, List, TreeStructure } from "@phosphor-icons/react";
+import { DotsNine } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { findActive } from "@/components/navConfig";
+import { useUser } from "@/components/UserProvider";
+import { findActive, visibleSections, visibleTabs } from "@/components/navConfig";
 
 /** Open the phone menu; MobileSidebar listens for the event. */
 export function openMobileSidebar() {
   window.dispatchEvent(new CustomEvent("giapha:open-mobile-sidebar"));
 }
 
-const ITEMS = [
-  { href: "/dashboard", labelKey: "nav.home", area: "nav.dashboard", icon: House },
-  { href: "/dashboard/tree", labelKey: "nav.tree", area: "nav.tree", icon: TreeStructure },
-  { href: "/dashboard/graves", labelKey: "nav.graves", area: "nav.graves", icon: FlowerLotus },
-  { href: "/dashboard/events", labelKey: "nav.events", area: "nav.eventsAndCalendar", icon: CalendarDots },
-];
-
 const ITEM_CLASS =
-  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors";
+  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors";
 
-/** The four areas used most, and the menu, within reach of a thumb. */
+/** The five places: four areas used most, and the rest behind a button. */
 export default function BottomNav() {
-  const active = findActive(usePathname())?.item.labelKey;
+  const viewer = useUser();
+  const [places, more] = visibleSections(viewer);
+  const active = findActive(usePathname())?.item;
+  const inMore = active ? more.items.includes(active) : false;
   const t = useTranslations();
 
   return (
@@ -33,19 +30,20 @@ export default function BottomNav() {
       data-testid="bottom-nav"
     >
       <div className="grid grid-cols-5">
-        {ITEMS.map(({ href, labelKey, area, icon: Icon }) => {
-          const current = area === active;
+        {places.items.map((item) => {
+          const { labelKey, shortKey, icon: Icon } = item;
+          const current = item === active;
           return (
             <Link
-              key={href}
-              href={href}
+              key={labelKey}
+              href={visibleTabs(item, viewer)[0].href}
               aria-current={current ? "page" : undefined}
-              className={`${ITEM_CLASS} ${current ? "text-teal-700 dark:text-teal-300" : "text-stone-500 dark:text-stone-400"}`}
+              className={`${ITEM_CLASS} ${current ? "text-teal-700 dark:text-teal-300" : "text-stone-600 dark:text-stone-300"}`}
             >
               <span className={`rounded-full px-4 py-0.5 transition-colors ${current ? "bg-teal-100 dark:bg-teal-900/50" : ""}`}>
                 <Icon weight={current ? "fill" : "duotone"} className="size-6" aria-hidden="true" />
               </span>
-              <span className="max-w-full truncate px-1">{t(labelKey)}</span>
+              <span className="max-w-full text-center leading-tight">{t(shortKey ?? labelKey)}</span>
             </Link>
           );
         })}
@@ -53,12 +51,12 @@ export default function BottomNav() {
           type="button"
           onClick={openMobileSidebar}
           aria-haspopup="dialog"
-          className={`${ITEM_CLASS} text-stone-500 dark:text-stone-400`}
+          className={`${ITEM_CLASS} ${inMore ? "text-teal-700 dark:text-teal-300" : "text-stone-600 dark:text-stone-300"}`}
         >
-          <span className="px-4 py-0.5">
-            <List weight="bold" className="size-6" aria-hidden="true" />
+          <span className={`rounded-full px-4 py-0.5 ${inMore ? "bg-teal-100 dark:bg-teal-900/50" : ""}`}>
+            <DotsNine weight="bold" className="size-6" aria-hidden="true" />
           </span>
-          <span>{t("common.menu")}</span>
+          <span>{t("nav.more")}</span>
         </button>
       </div>
     </nav>

@@ -39,7 +39,7 @@ export async function FamilyNewsWidget({ slug, familyId, canEdit }: FamilyNewsWi
       {canEdit && <FamilyNewsForm familyId={familyId} />}
 
       {(!news || news.length === 0) && (
-        <div className="text-center py-6 text-stone-400 dark:text-stone-500 text-xs">{t('empty')}</div>
+        <div className="text-center py-6 text-stone-500 dark:text-stone-500 text-xs">{t('empty')}</div>
       )}
       <div className="space-y-3">
         {(news ?? []).map((item: any) => (
@@ -48,7 +48,7 @@ export async function FamilyNewsWidget({ slug, familyId, canEdit }: FamilyNewsWi
             {item.content && (
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 line-clamp-3 whitespace-pre-wrap">{item.content}</p>
             )}
-            <p className="text-[10px] text-stone-400 mt-2">
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-2">
               {new Date(item.created_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}
             </p>
           </article>

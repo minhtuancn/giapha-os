@@ -27,7 +27,7 @@ export default function UpgradePrompt({ type, max, featureName, onClose }: Upgra
       <div className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl max-w-md w-full p-8 relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+          className="absolute top-4 right-4 text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
         >
           <X className="size-5" />
         </button>

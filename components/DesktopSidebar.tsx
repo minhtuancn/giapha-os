@@ -39,7 +39,7 @@ export default function DesktopSidebar() {
                     key={item.labelKey}
                     href={visibleTabs(item, viewer)[0].href}
                     aria-current={current ? "page" : undefined}
-                    className={`group flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors lg:min-h-10 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-left lg:text-sm ${
+                    className={`group flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-xs font-medium leading-tight transition-colors lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-left lg:text-base ${
                       current
                         ? "bg-teal-600 text-white shadow-sm shadow-teal-900/20 dark:bg-teal-700"
                         : "text-stone-600 hover:bg-teal-50 hover:text-teal-800 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-teal-200"

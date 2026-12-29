@@ -99,11 +99,11 @@ export default function FamilyActivityFeed({ familyIds, familyNames }: FamilyAct
 
   return (
     <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-5 shadow-sm">
-      <h2 className="text-sm font-bold uppercase tracking-widest text-stone-400 mb-4">
+      <h2 className="text-sm font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-4">
         {t("activityFeed")}
       </h2>
       {items.length === 0 ? (
-        <p className="text-sm text-stone-400 py-4 text-center">{t("noActivity")}</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400 py-4 text-center">{t("noActivity")}</p>
       ) : (
         <ul className="space-y-1">
           {items.map((item) => {
@@ -117,7 +117,7 @@ export default function FamilyActivityFeed({ familyIds, familyNames }: FamilyAct
                   <p className="text-sm text-stone-700 dark:text-stone-200 line-clamp-2">
                     {item.message || t("activityDefault")}
                   </p>
-                  <p className="text-[11px] text-stone-400 mt-0.5 flex items-center gap-2">
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 flex items-center gap-2">
                     <span>{item.familyName}</span>
                     <span>·</span>
                     <span>{timeAgo(item.created_at)}</span>

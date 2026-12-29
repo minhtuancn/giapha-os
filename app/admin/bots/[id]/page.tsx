@@ -105,7 +105,7 @@ export default async function BotDetailPage({
                     {branchName || t("botDetail.viewBranch")}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">{t("botDetail.systemWide")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("botDetail.systemWide")}</span>
                 )
               }
             />
@@ -163,7 +163,7 @@ export default async function BotDetailPage({
                     {t("botDetail.maskedToken", { token: bot.bot_token.substring(0, 10) })}
                   </code>
                 ) : (
-                  <span className="text-stone-400 italic">{t("botDetail.notSet")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("botDetail.notSet")}</span>
                 )
               }
               colSpan={2}
@@ -176,7 +176,7 @@ export default async function BotDetailPage({
                     {t("botDetail.maskedToken", { token: bot.ai_api_key.substring(0, 10) })}
                   </code>
                 ) : (
-                  <span className="text-stone-400 italic">{t("botDetail.usingSystemKey")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("botDetail.usingSystemKey")}</span>
                 )
               }
               colSpan={2}

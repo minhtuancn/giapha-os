@@ -91,7 +91,7 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
   if (!personA || !personB) {
     return (
       <div className="max-w-3xl mx-auto py-16 px-4 text-center">
-        <p className="text-stone-400">{t('notFound')}</p>
+        <p className="text-stone-500 dark:text-stone-400">{t('notFound')}</p>
         <Link href="/dashboard/stats" className="text-teal-600 hover:underline text-sm mt-2 inline-block dark:text-teal-400">← {t('backToStats')}</Link>
       </div>
     );
@@ -141,34 +141,34 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <UsersThree weight="duotone" className="size-5 text-teal-600 mx-auto mb-1 dark:text-teal-400" />
           <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{descendants.length}</p>
-          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('totalDescendants')}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{t('totalDescendants')}</p>
         </div>
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <UsersThree weight="duotone" className="size-5 text-emerald-600 mx-auto mb-1 dark:text-emerald-400" />
           <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{directChildren.length}</p>
-          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('directChildren')}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{t('directChildren')}</p>
         </div>
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <Cake weight="duotone" className="size-5 text-rose-500 mx-auto mb-1" />
           <p className="text-lg font-bold text-stone-800 dark:text-stone-100 truncate" title={firstChild?.full_name}>
             {firstChild?.full_name ?? '—'}
           </p>
-          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('firstChild')}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{t('firstChild')}</p>
         </div>
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <TreeEvergreen weight="duotone" className="size-5 text-stone-500 mx-auto mb-1 dark:text-stone-400" />
           <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{descendants.length - deceasedCount}</p>
-          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('living')}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{t('living')}</p>
         </div>
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <CalendarDots weight="duotone" className="size-5 text-purple-500 mx-auto mb-1" />
           <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{deceasedCount}</p>
-          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('deceased')}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{t('deceased')}</p>
         </div>
         <div className="bg-white/80 dark:bg-stone-800/80 rounded-2xl border border-stone-200/60 p-4 text-center dark:border-stone-700/60">
           <Cake weight="duotone" className="size-5 text-amber-500 mx-auto mb-1" />
           <p className="text-lg font-bold text-stone-800 dark:text-stone-100">{oldestAge >= 60 ? t('years', { count: oldestAge }) : '—'}</p>
-          <p className="text-[10px] text-stone-500 dark:text-stone-400">{t('longevity')}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{t('longevity')}</p>
         </div>
       </div>
 
@@ -200,10 +200,10 @@ export default function CoupleDetail({ pairId, persons, relationships, graves }:
             >
               <span className={`size-2 rounded-full ${d.gender === 'male' ? 'bg-emerald-400' : d.gender === 'female' ? 'bg-rose-400' : 'bg-stone-400'}`} />
               <span className="truncate max-w-[140px]">{d.full_name}</span>
-              {d.birth_year && <span className="text-xs text-stone-400">({d.birth_year})</span>}
+              {d.birth_year && <span className="text-xs text-stone-500 dark:text-stone-400">({d.birth_year})</span>}
             </Link>
           ))}
-          {descendants.length > 60 && <span className="text-xs text-stone-400 self-center">+{descendants.length - 60}</span>}
+          {descendants.length > 60 && <span className="text-xs text-stone-500 dark:text-stone-400 self-center">+{descendants.length - 60}</span>}
         </div>
       </div>
     </div>

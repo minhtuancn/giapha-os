@@ -7,6 +7,8 @@ test("a member's origin is found by its old name and kept", async ({ page }) => 
   await page.fill("#field-fullname", `Nguyễn Quê ${stamp}`);
 
   const origin = page.getByRole("combobox", { name: "Quê quán" });
+  await expect(origin).toBeHidden();
+  await page.getByRole("button", { name: /Thêm thông tin khác/ }).click();
   await origin.pressSequentially("Xóm 3, Quất Lâm, Nam Định", { delay: 15 });
   const option = page.getByRole("option", { name: /Thị trấn Quất Lâm, Huyện Giao Thủy, Nam Định/ });
   await expect(option).toContainText("Xã Giao Ninh, Tỉnh Ninh Bình");

@@ -126,7 +126,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
             {t("search")}
           </label>
           <div className="relative">
-            <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
+            <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400" />
             <input
               type="text"
               value={searchQuery}
@@ -196,7 +196,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
 
       {/* Timeline */}
       {grouped.length === 0 ? (
-        <div className="py-20 text-center text-stone-400">
+        <div className="py-20 text-center text-stone-500 dark:text-stone-400">
           <CalendarDots weight="duotone" className="size-12 mx-auto mb-3 opacity-30" />
           <p className="text-base font-medium">{t("noEvents")}</p>
           {hasActiveFilters && (
@@ -258,20 +258,20 @@ export default function TimelineList({ events, generations }: TimelineListProps)
                                 {event.year}
                               </span>
                               {event.year && getCanChiYear(event.year) && (
-                                <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800/60">
+                                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 whitespace-nowrap dark:text-amber-300 dark:bg-amber-900/30 dark:border-amber-800/60">
                                   {getCanChiYear(event.year)}
                                 </span>
                               )}
 
                               {/* Type badge */}
-                              <span className="text-xs text-stone-400">
+                              <span className="text-xs text-stone-500 dark:text-stone-400">
                                 {t(event.type)}
                               </span>
                             </div>
 
                             {/* Date */}
                             {(event.month || event.day) && (
-                              <span className="text-xs text-stone-400 whitespace-nowrap">
+                              <span className="text-xs text-stone-500 dark:text-stone-400 whitespace-nowrap">
                                 {dateStr}
                               </span>
                             )}
@@ -296,7 +296,7 @@ export default function TimelineList({ events, generations }: TimelineListProps)
                             )}
 
                             {event.generation != null && (
-                              <span className="mt-1 inline-block text-xs text-stone-400">
+                              <span className="mt-1 inline-block text-xs text-stone-500 dark:text-stone-400">
                                 {t("generationN", { g: event.generation })}
                               </span>
                             )}

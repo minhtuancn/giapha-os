@@ -65,7 +65,7 @@ function MiniBarChart({ bars }: { bars: { date: string; count: number }[] }) {
             className="w-full rounded-sm bg-amber-400 group-hover:bg-teal-500 transition-colors"
             style={{ height: `${Math.round((b.count / max) * 40)}px`, minHeight: 2 }}
           />
-          <span className="text-[9px] text-stone-400 hidden group-hover:block absolute -bottom-5 whitespace-nowrap">
+          <span className="text-xs text-stone-500 dark:text-stone-400 hidden group-hover:block absolute -bottom-5 whitespace-nowrap">
             {b.date.slice(5)} ({b.count})
           </span>
         </div>
@@ -233,7 +233,7 @@ export default async function AdminDashboardPage() {
             <span className="text-sm font-medium text-stone-800 group-hover:text-teal-700 transition-colors flex-1 dark:text-stone-100 dark:group-hover:text-teal-300">
               {t(`dashboard.navigation.${key}`)}
             </span>
-            <CaretRight weight="bold" className="size-3.5 text-stone-400 group-hover:text-teal-500 shrink-0" />
+            <CaretRight weight="bold" className="size-3.5 text-stone-500 dark:text-stone-400 group-hover:text-teal-500 shrink-0" />
           </Link>
         ))}
       </div>

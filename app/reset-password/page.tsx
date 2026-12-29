@@ -103,9 +103,9 @@ function PasswordField({ id, label, value, onChange, visible, onToggle }: { id: 
     <div>
       <label htmlFor={id} className="block text-sm font-semibold text-stone-700 dark:text-stone-300 mb-2">{label}</label>
       <div className="relative">
-        <LockKey weight="duotone" className="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 text-stone-400" />
+        <LockKey weight="duotone" className="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 text-stone-500 dark:text-stone-400" />
         <input id={id} type={visible ? "text" : "password"} autoComplete="new-password" required value={value} onChange={(event) => onChange(event.target.value)} className="bg-white/60 dark:bg-stone-700 text-stone-900 dark:text-stone-100 block w-full rounded-xl border border-stone-200 dark:border-stone-600 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 pl-11 pr-12 py-3.5" />
-        <button type="button" onClick={onToggle} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200" aria-label={visible ? t("hidePassword") : t("showPassword")}>
+        <button type="button" onClick={onToggle} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200" aria-label={visible ? t("hidePassword") : t("showPassword")}>
           {visible ? <EyeSlash weight="duotone" className="size-5" /> : <Eye weight="duotone" className="size-5" />}
         </button>
       </div>

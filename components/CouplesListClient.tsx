@@ -106,13 +106,13 @@ export default function CouplesListClient() {
         </div>
         <div className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 px-3 py-2 shadow-sm">
           <UsersThree weight="duotone" className="size-4 text-rose-500" />
-          <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{ts("coupleCount")}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">{ts("coupleCount")}</span>
           <span className="text-lg font-bold text-rose-600 dark:text-rose-400">{couples.length}</span>
         </div>
       </div>
 
       <div className="relative">
-        <MagnifyingGlass weight="duotone" className="size-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <MagnifyingGlass weight="duotone" className="size-4 text-stone-500 dark:text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -157,12 +157,12 @@ export default function CouplesListClient() {
                       <p className="text-sm font-bold text-stone-800 dark:text-stone-100 truncate">
                         {c.personAName} &amp; {c.personBName}
                       </p>
-                      <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
+                      <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
                         {c.marriageYear ? `${ts("weddingYear")}: ${c.marriageYear}` : ts("weddingUnknown")}
                       </p>
                     </div>
                   </div>
-                  <p className="text-[10px] text-teal-600 dark:text-teal-400 mt-2 font-medium group-hover:translate-x-0.5 transition-transform">
+                  <p className="text-xs text-teal-600 dark:text-teal-400 mt-2 font-medium group-hover:translate-x-0.5 transition-transform">
                     {ts("viewCoupleTree")} →
                   </p>
                 </a>

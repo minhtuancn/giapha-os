@@ -55,7 +55,7 @@ export async function UpcomingEventsWidget({ slug, events }: UpcomingEventsWidge
         </div>
 
         {events.length === 0 ? (
-          <div className="text-center py-8 text-stone-400 dark:text-stone-500 text-xs">
+          <div className="text-center py-8 text-stone-500 dark:text-stone-500 text-xs">
             {t('empty')}
           </div>
         ) : (

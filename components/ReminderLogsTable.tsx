@@ -84,7 +84,7 @@ export default function ReminderLogsTable({ logs }: Props) {
               <td data-label={t("reminderLogs.statusLabel")} className="px-4 py-3">
                 <div className="flex items-center gap-1.5">
                   {STATUS_ICON[log.status as keyof typeof STATUS_ICON] ?? (
-                    <Clock weight="duotone" className="size-4 text-stone-400" />
+                    <Clock weight="duotone" className="size-4 text-stone-500 dark:text-stone-400" />
                   )}
                   <span
                     className={
@@ -110,7 +110,7 @@ export default function ReminderLogsTable({ logs }: Props) {
                     : log.reminder_type
                   : emptyValue}
                 {log.days_before !== null && (
-                  <span className="ml-1.5 text-xs text-stone-400">
+                  <span className="ml-1.5 text-xs text-stone-500 dark:text-stone-400">
                     {t("reminderLogs.daysBefore", { days: log.days_before })}
                   </span>
                 )}

@@ -242,7 +242,7 @@ export default function GravePhotoGallery({
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-3 bg-stone-50 dark:bg-stone-900 border border-dashed border-stone-300 px-4 py-4 rounded-xl text-sm text-stone-400 text-center justify-center dark:border-stone-600">
+          <div className="flex items-center gap-3 bg-stone-50 dark:bg-stone-900 border border-dashed border-stone-300 px-4 py-4 rounded-xl text-sm text-stone-500 dark:text-stone-400 text-center justify-center dark:border-stone-600">
             <Scan weight="duotone" className="size-5 opacity-40" />
             <span>{canEdit ? t("panoramaUploadHint") : t("noPanorama")}</span>
           </div>
@@ -284,11 +284,11 @@ export default function GravePhotoGallery({
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-10 text-stone-400">
+          <div className="flex items-center justify-center py-10 text-stone-500 dark:text-stone-400">
             <CircleNotch className="size-5 animate-spin" />
           </div>
         ) : normalPhotos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-stone-400 gap-2">
+          <div className="flex flex-col items-center justify-center py-8 text-stone-500 dark:text-stone-400 gap-2">
             <Images weight="duotone" className="size-7 opacity-40" />
             <p className="text-sm italic">{t("noPhotos")}</p>
           </div>
@@ -310,7 +310,7 @@ export default function GravePhotoGallery({
                 />
                 {/* Tag badge */}
                 {photo.photo_tag && photo.photo_tag !== "other" && (
-                  <div className="absolute top-1.5 left-1.5 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded-md font-medium">
+                  <div className="absolute top-1.5 left-1.5 bg-black/50 text-white text-xs px-1.5 py-0.5 rounded-md font-medium">
                     {PHOTO_TAGS.includes(photo.photo_tag as typeof PHOTO_TAGS[number]) ? t(`photoTag.${photo.photo_tag}`) : photo.photo_tag}
                   </div>
                 )}

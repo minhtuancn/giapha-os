@@ -93,12 +93,12 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
             <button
               type="button"
               onClick={() => setShowKey((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
             >
               {t(showKey ? "resend.hideKey" : "resend.showKey")}
             </button>
           </div>
-          <p className="text-xs text-stone-400 mt-1">
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
             {t("resend.getKeyAt")} {" "}
             <a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-amber-600 hover:underline dark:text-amber-400">
               resend.com/api-keys
@@ -120,7 +120,7 @@ export default function ResendEmailSettings({ initialApiKey }: Props) {
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 text-sm focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-500/20 dark:bg-stone-800/60"
           />
-          <p className="text-xs text-stone-400 mt-1">
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
             {t("resend.notificationEmailHelp")}
           </p>
         </div>

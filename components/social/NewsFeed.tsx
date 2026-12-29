@@ -149,9 +149,9 @@ export default function NewsFeed({ families }: NewsFeedProps) {
       </div>
 
       {loading ? (
-        <p className="text-sm text-stone-400 text-center py-8">{t("loading")}</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-8">{t("loading")}</p>
       ) : posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-600 p-10 text-center text-sm text-stone-400">
+        <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-600 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
           {t("noPosts")}
         </div>
       ) : (

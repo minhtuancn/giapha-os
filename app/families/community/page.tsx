@@ -61,14 +61,14 @@ export default async function CommunityPage() {
           </div>
           <Link
             href="/families"
-            className="text-xs text-stone-400 hover:text-teal-600 transition-colors shrink-0 dark:hover:text-teal-400"
+            className="text-xs text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors shrink-0 dark:hover:text-teal-400"
           >
             {t('backToMyFamilies')}
           </Link>
         </div>
 
         {families.length === 0 ? (
-          <div className="text-center py-20 text-stone-400 dark:text-stone-500">
+          <div className="text-center py-20 text-stone-500 dark:text-stone-500">
             <p className="text-lg">{t('empty')}</p>
             <p className="text-sm mt-1">{t('emptyDescription')}</p>
           </div>
@@ -87,7 +87,7 @@ export default async function CommunityPage() {
                     {family.description}
                   </p>
                 )}
-                <div className="flex items-center gap-1 text-xs text-stone-400 mt-auto mb-4">
+                <div className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400 mt-auto mb-4">
                   <UsersThree weight="duotone" size={12} aria-hidden="true" />
                   <span>{t('members', { count: family.memberCount })}</span>
                 </div>

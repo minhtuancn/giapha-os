@@ -109,7 +109,7 @@ export default async function AnnouncementDetailPage({
                       </p>
                     ))
                   ) : (
-                    <span className="text-stone-400 italic">{t("emptyContent")}</span>
+                    <span className="text-stone-500 dark:text-stone-400 italic">{t("emptyContent")}</span>
                   )}
                 </div>
               }
@@ -135,7 +135,7 @@ export default async function AnnouncementDetailPage({
                     {creatorName || announcement.created_by}
                   </Link>
                 ) : (
-                  <span className="text-stone-400 italic">{t("system")}</span>
+                  <span className="text-stone-500 dark:text-stone-400 italic">{t("system")}</span>
                 )
               }
               icon={<User weight="duotone" className="w-4 h-4" />}

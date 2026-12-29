@@ -245,7 +245,7 @@ export default function GraveSection({
   // ─── NO RECORD + cannot edit ────────────────────────────────────────────────
   if (!record && !canEdit) {
     return (
-      <p className="text-sm text-stone-400 italic">
+      <p className="text-sm text-stone-500 dark:text-stone-400 italic">
         {t("noRecord")}
       </p>
     );
@@ -414,13 +414,13 @@ export default function GraveSection({
         </div>
         {canEdit && (
           <div className="flex gap-1.5">
-            <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={tOcr("scanAction")} title={tOcr("scanAction")} className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30">
+            <button type="button" onClick={() => setIsOcrOpen(true)} aria-label={tOcr("scanAction")} title={tOcr("scanAction")} className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30">
               <Scan weight="duotone" aria-hidden="true" className="size-3.5" />
             </button>
-            <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30" aria-label={t("edit")} title={t("edit")}>
+            <button onClick={() => { setForm(recordToForm(record)); setIsEditing(true); }} className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-teal-600 hover:bg-teal-50 transition-colors dark:hover:text-teal-400 dark:hover:bg-teal-900/30" aria-label={t("edit")} title={t("edit")}>
               <Pencil weight="duotone" className="size-3.5" />
             </button>
-            <button onClick={handleDelete} className="p-1.5 rounded-lg text-stone-400 hover:text-rose-500 hover:bg-rose-50 transition-colors dark:hover:bg-rose-900/30" aria-label={t("delete")} title={t("delete")}>
+            <button onClick={handleDelete} className="p-1.5 rounded-lg text-stone-500 dark:text-stone-400 hover:text-rose-500 hover:bg-rose-50 transition-colors dark:hover:bg-rose-900/30" aria-label={t("delete")} title={t("delete")}>
               <Trash weight="duotone" className="size-3.5" />
             </button>
           </div>
@@ -438,25 +438,25 @@ export default function GraveSection({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         {record!.grave_type && (
           <div>
-            <span className="text-xs text-stone-400">{t("graveTypeLabel")}</span>
+            <span className="text-xs text-stone-500 dark:text-stone-400">{t("graveTypeLabel")}</span>
             <p className="font-medium text-stone-700 dark:text-stone-200">{record!.grave_type}</p>
           </div>
         )}
         {record!.cemetery_name && (
           <div>
-            <span className="text-xs text-stone-400">{t("cemeteryLabel")}</span>
+            <span className="text-xs text-stone-500 dark:text-stone-400">{t("cemeteryLabel")}</span>
             <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cemetery_name}</p>
           </div>
         )}
         {record!.cemetery_address && (
           <div className="sm:col-span-2">
-            <span className="text-xs text-stone-400">{t("addressLabel")}</span>
+            <span className="text-xs text-stone-500 dark:text-stone-400">{t("addressLabel")}</span>
             <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cemetery_address}</p>
           </div>
         )}
         {(record!.gps_lat != null && record!.gps_lng != null) && (
           <div className="sm:col-span-2">
-            <span className="text-xs text-stone-400">{t("gpsCoords")}</span>
+            <span className="text-xs text-stone-500 dark:text-stone-400">{t("gpsCoords")}</span>
             <a
               href={`https://www.openstreetmap.org/?mlat=${record!.gps_lat}&mlon=${record!.gps_lng}#map=17/${record!.gps_lat}/${record!.gps_lng}`}
               target="_blank"
@@ -470,7 +470,7 @@ export default function GraveSection({
         )}
         {record!.cause_of_death && (
           <div className="sm:col-span-2">
-            <span className="text-xs text-stone-400">{t("causeOfDeathLabel")}</span>
+            <span className="text-xs text-stone-500 dark:text-stone-400">{t("causeOfDeathLabel")}</span>
             <p className="font-medium text-stone-700 dark:text-stone-200">{record!.cause_of_death}</p>
           </div>
         )}
@@ -485,7 +485,7 @@ export default function GraveSection({
 
       {/* Timeline */}
       <div>
-        <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-3">{t("burialHistory")}</h4>
+        <h4 className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-3">{t("burialHistory")}</h4>
         <GraveTimeline
           events={events}
           canEdit={canEdit}
@@ -510,7 +510,7 @@ export default function GraveSection({
       {record && (
         <div>
           <hr className="border-stone-100 mb-4 dark:border-stone-700" />
-          <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-4">{t("photoSectionTitle")}</h4>
+          <h4 className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-4">{t("photoSectionTitle")}</h4>
           <GravePhotoGallery
             graveId={record.id}
             canEdit={canEdit}

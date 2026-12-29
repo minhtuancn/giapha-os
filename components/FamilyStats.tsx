@@ -63,7 +63,7 @@ function StatCard({
           <span className={`absolute inset-0 opacity-15 ${color}`} />
           <span className="relative block">{icon}</span>
         </div>
-        <span className="text-xs font-semibold text-stone-400 bg-stone-100 dark:bg-stone-700 px-2 py-1 rounded-full">
+        <span className="text-xs font-semibold text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-700 px-2 py-1 rounded-full">
           {pct}%
         </span>
       </div>
@@ -690,7 +690,7 @@ export default function FamilyStats({
     {
       label: ts("unmarried"),
       value: stats.unmarried,
-      icon: <User weight="duotone" className="size-5 text-stone-400" />,
+      icon: <User weight="duotone" className="size-5 text-stone-500 dark:text-stone-400" />,
       color: "bg-stone-300",
     },
     {
@@ -724,14 +724,14 @@ export default function FamilyStats({
       {/* Branch filter + view tabs */}
       <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{ts("scope")}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">{ts("scope")}</span>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" onClick={() => setSelectedBranch("all")} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${selectedBranch === "all" ? "bg-teal-600 text-white" : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/30"}`}>{ts("allBranches")}</button>
             {branches.map((b) => (<button key={b.id} type="button" onClick={() => setSelectedBranch(b.id)} className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${selectedBranch === b.id ? "bg-teal-600 text-white" : "bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/30"}`}>{b.name}</button>))}
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 dark:border-stone-700 pt-3">
-          <span className="text-xs font-bold uppercase tracking-widest text-stone-400">{ts("rootScope")}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">{ts("rootScope")}</span>
           <select
             value={selectedRoot}
             onChange={(e) => setSelectedRoot(e.target.value)}
@@ -797,7 +797,7 @@ export default function FamilyStats({
             </div>
           ))}
         </div>
-        <p className="text-xs text-stone-400 mt-4 italic">* {ts("ageDistributionNote")}</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400 mt-4 italic">* {ts("ageDistributionNote")}</p>
       </motion.div>
 
       {/* Generation Breakdown */}
@@ -823,7 +823,7 @@ export default function FamilyStats({
               />
             ))}
           </div>
-          <p className="text-xs text-stone-400 mt-4 italic">
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-4 italic">
             * {ts("generationNote")}
           </p>
         </motion.div>
@@ -983,7 +983,7 @@ export default function FamilyStats({
               </div>
             ))}
           </div>
-          <p className="text-xs text-stone-400 mt-4 italic">
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-4 italic">
             * {ts("branchNote")}
           </p>
         </motion.div>
@@ -1111,7 +1111,7 @@ export default function FamilyStats({
                 <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">
                   {stats.averageLifespan} <span className="text-sm font-medium text-stone-500 dark:text-stone-400">{ts("years")}</span>
                 </p>
-                <p className="text-xs text-stone-400 mt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
                   {ts("averageLifespanNote")}
                 </p>
               </div>
@@ -1154,7 +1154,7 @@ export default function FamilyStats({
                 />
                 <span className="max-w-[140px] truncate">{p.full_name}</span>
                 {p.birth_year && (
-                  <span className="text-xs text-stone-400">{p.birth_year}</span>
+                  <span className="text-xs text-stone-500 dark:text-stone-400">{p.birth_year}</span>
                 )}
               </span>
             ))}
@@ -1198,7 +1198,7 @@ export default function FamilyStats({
               </span>
             ))}
             {stats.missingBirthYear.length > 30 && (
-              <span className="text-xs text-stone-400 self-center">
+              <span className="text-xs text-stone-500 dark:text-stone-400 self-center">
                 +{stats.missingBirthYear.length - 30}...
               </span>
             )}
@@ -1266,11 +1266,11 @@ export default function FamilyStats({
                   }`}
                 />
                 <span className="max-w-[120px] truncate">{p.full_name}</span>
-                {p.birth_year && <span className="text-stone-400">({p.birth_year})</span>}
+                {p.birth_year && <span className="text-stone-500 dark:text-stone-400">({p.birth_year})</span>}
               </span>
             ))}
             {stats.unmarriedAdults.length > 24 && (
-              <span className="text-xs text-stone-400 self-center">
+              <span className="text-xs text-stone-500 dark:text-stone-400 self-center">
                 +{stats.unmarriedAdults.length - 24}...
               </span>
             )}
@@ -1294,11 +1294,11 @@ export default function FamilyStats({
                     }`}
                   />
                   <span className="max-w-[120px] truncate">{p.full_name}</span>
-                  {p.birth_year && <span className="text-stone-400">({p.birth_year})</span>}
+                  {p.birth_year && <span className="text-stone-500 dark:text-stone-400">({p.birth_year})</span>}
                 </span>
               ))}
               {stats.lonelyOver40.length > 24 && (
-                <span className="text-xs text-stone-400 self-center">
+                <span className="text-xs text-stone-500 dark:text-stone-400 self-center">
                   +{stats.lonelyOver40.length - 24}...
                 </span>
               )}
@@ -1330,10 +1330,10 @@ export default function FamilyStats({
             <div key={i} className="bg-stone-50 dark:bg-stone-700/40 rounded-xl p-3 text-center border border-stone-100 dark:border-stone-700">
               <span className={`inline-block w-8 h-1.5 rounded-full mb-2 ${item.color}`} />
               <p className="text-2xl font-bold text-stone-800 dark:text-stone-100">{item.value}</p>
-              <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-1 leading-tight">{item.label}</p>
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 leading-tight">{item.label}</p>
             </div>
           ))}
-          <p className="text-xs text-stone-400 mt-3 italic">* {ts("ageDetailNote")}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-3 italic">* {ts("ageDetailNote")}</p>
         </div>
       </motion.div>
 
@@ -1367,19 +1367,19 @@ export default function FamilyStats({
                     <p className="text-sm font-bold text-stone-800 dark:text-stone-100 truncate">
                       {c.personAName} &amp; {c.personBName}
                     </p>
-                    <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
                       {c.marriageYear ? `${ts("weddingYear")}: ${c.marriageYear}` : ts("weddingUnknown")}
                     </p>
                   </div>
                 </div>
-                <p className="text-[10px] text-teal-600 dark:text-teal-400 mt-2 font-medium group-hover:translate-x-0.5 transition-transform">
+                <p className="text-xs text-teal-600 dark:text-teal-400 mt-2 font-medium group-hover:translate-x-0.5 transition-transform">
                   {ts("viewCoupleTree")} →
                 </p>
               </a>
             ))}
           </div>
           {stats.coupleList.length > 18 && (
-            <p className="text-xs text-stone-400 mt-3">+{stats.coupleList.length - 18} {ts("moreCouples")}</p>
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-3">+{stats.coupleList.length - 18} {ts("moreCouples")}</p>
           )}
         </motion.div>
       )}
@@ -1441,7 +1441,7 @@ export default function FamilyStats({
               ) : null}
             </ResponsiveContainer>
           </div>
-          <p className="text-xs text-stone-400 mt-2">{ts("membersByYearNote")}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-2">{ts("membersByYearNote")}</p>
         </motion.div>
       )}
 
@@ -1482,7 +1482,7 @@ export default function FamilyStats({
               );
             })}
           </div>
-          <p className="text-xs text-stone-400 mt-3">{ts("bloodLineGroupsNote")}</p>
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-3">{ts("bloodLineGroupsNote")}</p>
         </motion.div>
       )}
       </div>

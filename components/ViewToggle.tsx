@@ -63,7 +63,7 @@ export default function ViewToggle() {
               />
             )}
             <span
-              className={`transition-colors duration-300 ${isActive ? "text-teal-700 dark:text-teal-300" : "text-stone-400"}`}
+              className={`transition-colors duration-300 ${isActive ? "text-teal-700 dark:text-teal-300" : "text-stone-500"}`}
             >
               {tab.icon}
             </span>

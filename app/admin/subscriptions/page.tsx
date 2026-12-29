@@ -64,7 +64,7 @@ export default async function AdminSubscriptionsPage() {
           {t("subscriptions.resetHistory")}
         </h2>
         {allResets.length === 0 ? (
-          <p className="text-sm text-stone-400 text-center py-6 border border-dashed border-stone-200 rounded-xl dark:border-stone-700">
+          <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6 border border-dashed border-stone-200 rounded-xl dark:border-stone-700">
             {t("subscriptions.noResets")}
           </p>
         ) : (

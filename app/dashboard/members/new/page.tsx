@@ -100,7 +100,7 @@ export default async function NewMemberPage({
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href={backHref}
-            className="p-2 -ml-2 shrink-0 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700"
+            className="p-2 -ml-2 shrink-0 text-stone-500 dark:text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-full transition-colors dark:hover:text-stone-300 dark:hover:bg-stone-700"
             aria-label={tActions("back")}
             title={tActions("back")}
           >

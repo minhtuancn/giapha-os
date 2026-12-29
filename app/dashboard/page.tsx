@@ -301,7 +301,7 @@ export default async function PersonalHomePage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-2 mb-3">
                     <span
-                      className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${ROLE_BADGE[fam.my_role] ?? ROLE_BADGE.member}`}
+                      className={`text-xs px-2 py-0.5 rounded-full font-semibold ${ROLE_BADGE[fam.my_role] ?? ROLE_BADGE.member}`}
                     >
                       {fam.my_role === "owner"
                         ? tf("roleOwner")
@@ -311,18 +311,18 @@ export default async function PersonalHomePage() {
                             ? tf("roleEditor")
                             : tf("roleMember")}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-stone-400">
+                    <span className="inline-flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                       <UsersThree className="size-3.5" />
                       {t("memberCount", { count: countMap.get(fam.id) ?? 0 })}
                     </span>
                     {planMap.get(fam.id) === "free" && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
                         <Crown weight="fill" className="size-3.5" />
                         {t("freePlan")}
                       </span>
                     )}
                     {planMap.get(fam.id) === "pro" && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 dark:text-teal-400">
                         <Crown weight="fill" className="size-3.5" />
                         Pro
                       </span>
@@ -339,7 +339,7 @@ export default async function PersonalHomePage() {
               ))}
             </div>
           )}
-          <p className="mt-3 text-xs text-stone-400">{t("chooseFamilyHint")}</p>
+          <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">{t("chooseFamilyHint")}</p>
         </section>
 
         <DailyFortuneCard

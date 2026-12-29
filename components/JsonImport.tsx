@@ -167,7 +167,7 @@ export default function JsonImport() {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 i <= activeStepIndex
                   ? "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
-                  : "bg-stone-100 text-stone-400 dark:bg-stone-700/50"
+                  : "bg-stone-100 text-stone-500 dark:bg-stone-700/50"
               }`}
             >
               {i < activeStepIndex && <CheckCircle weight="duotone" className="size-3.5" />}
@@ -222,7 +222,7 @@ export default function JsonImport() {
             <span className="text-sm font-medium">
               {t("dropzone")}
             </span>
-            <span className="text-xs text-stone-400">
+            <span className="text-xs text-stone-500 dark:text-stone-400">
               {t("dropzoneHint")}
             </span>
           </button>
@@ -239,14 +239,14 @@ export default function JsonImport() {
               <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
                 {file?.name}
               </p>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-stone-500 dark:text-stone-400">
                 {(file ? (file.size / 1024).toFixed(1) : "0")} KB
               </p>
             </div>
             <button
               onClick={reset}
               disabled={step === "importing"}
-              className="text-stone-400 hover:text-stone-600 disabled:opacity-50 dark:hover:text-stone-300"
+              className="text-stone-500 dark:text-stone-400 hover:text-stone-600 disabled:opacity-50 dark:hover:text-stone-300"
             >
               <X className="size-4" />
             </button>
@@ -302,7 +302,7 @@ export default function JsonImport() {
                   </div>
                 ))}
                 {preview.conflicts.length > 20 && (
-                  <p className="text-xs text-stone-400 px-2">
+                  <p className="text-xs text-stone-500 dark:text-stone-400 px-2">
                     {t("moreConflicts", { count: preview.conflicts.length - 20 })}
                   </p>
                 )}
@@ -344,7 +344,7 @@ export default function JsonImport() {
                       <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
                         {opt.label}
                       </p>
-                      <p className="text-xs text-stone-400">{opt.desc}</p>
+                      <p className="text-xs text-stone-500 dark:text-stone-400">{opt.desc}</p>
                     </button>
                   ))}
                 </div>

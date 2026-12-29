@@ -646,7 +646,7 @@ export default function RelationshipManager({
                           </span>
                         )}
                         {rel.type === "adopted_child" && (
-                          <span className="text-xs text-stone-400 italic mt-0.5">
+                          <span className="text-xs text-stone-500 dark:text-stone-400 italic mt-0.5">
                             ({t("relationships.adoptedChild")})
                           </span>
                         )}
@@ -698,7 +698,7 @@ export default function RelationshipManager({
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-stone-400 italic">
+              <p className="text-xs text-stone-500 dark:text-stone-400 italic">
                 {t("relationshipEmpty")}
               </p>
             )}
@@ -880,7 +880,7 @@ export default function RelationshipManager({
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-stone-400 italic mt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-400 italic mt-1">
                   {t("relationships.marriageOrderHelp")}
                 </p>
               </div>
@@ -903,7 +903,7 @@ export default function RelationshipManager({
                   !selectedTargetId &&
                   recentMembers.length > 0)) && (
                 <div className="mt-2 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-md shadow-lg max-h-[250px] overflow-y-auto">
-                  <div className="px-3 py-1.5 bg-stone-100 dark:bg-stone-700 text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wide border-b border-stone-200 dark:border-stone-700 sticky top-0 z-10">
+                  <div className="px-3 py-1.5 bg-stone-100 dark:bg-stone-700 text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wide border-b border-stone-200 dark:border-stone-700 sticky top-0 z-10">
                     {searchResults.length > 0
                       ? t("relationships.searchResults")
                       : t("relationships.recentMembers")}
@@ -938,7 +938,7 @@ export default function RelationshipManager({
                           {p.full_name}
                         </span>
                       </div>
-                      <span className="text-[10px] text-stone-400">
+                      <span className="text-xs text-stone-500 dark:text-stone-400">
                         {formatDisplayDate(
                           p.birth_year,
                           p.birth_month,
@@ -1016,7 +1016,7 @@ export default function RelationshipManager({
               </label>
               {bulkChildren.map((child, index) => (
                 <div key={index} className="flex gap-2 items-center">
-                  <span className="text-stone-400 text-xs w-4">
+                  <span className="text-stone-500 dark:text-stone-400 text-xs w-4">
                     {index + 1}.
                   </span>
                   <input
@@ -1073,7 +1073,7 @@ export default function RelationshipManager({
                       }
                       setBulkChildren(newBulk);
                     }}
-                    className="text-stone-400 hover:text-rose-500 p-2"
+                    className="text-stone-500 dark:text-stone-400 hover:text-rose-500 p-2"
                   >
                     <X weight="bold" className="size-4" />
                   </button>
@@ -1208,7 +1208,7 @@ export default function RelationshipManager({
                           </span>
                           <span className="font-medium text-stone-800 dark:text-stone-100">{p.full_name}</span>
                         </div>
-                        <span className="text-[10px] text-stone-400">
+                        <span className="text-xs text-stone-500 dark:text-stone-400">
                           {formatDisplayDate(p.birth_year, p.birth_month, p.birth_day)}
                         </span>
                       </button>

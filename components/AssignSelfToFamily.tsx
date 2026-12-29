@@ -185,7 +185,7 @@ export default function AssignSelfToFamily({
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-stone-400 py-3">
+      <div className="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400 py-3">
         <CircleNotch className="size-4 animate-spin" />
         <span>{t("loading")}</span>
       </div>
@@ -251,7 +251,7 @@ export default function AssignSelfToFamily({
                   e.stopPropagation();
                   setSelectedId(null);
                 }}
-                className="text-stone-400 hover:text-rose-500"
+                className="text-stone-500 dark:text-stone-400 hover:text-rose-500"
               >
                 <X weight="bold" className="size-4" />
               </button>
@@ -295,17 +295,17 @@ export default function AssignSelfToFamily({
                           : ""
                       }`}
                     >
-                      <UserCircle className="size-4.5 shrink-0 text-stone-400" />
+                      <UserCircle className="size-4.5 shrink-0 text-stone-500 dark:text-stone-400" />
                       <span className="flex-1 truncate font-medium text-stone-700 dark:text-stone-200">
                         {p.full_name}
                       </span>
                       {p.birth_year && (
-                        <span className="text-xs text-stone-400">
+                        <span className="text-xs text-stone-500 dark:text-stone-400">
                           {p.birth_year}
                         </span>
                       )}
                       {p.id === profile?.linked_person_id && (
-                        <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
                           {t("myBadge")}
                         </span>
                       )}
@@ -331,7 +331,7 @@ export default function AssignSelfToFamily({
                 )}
                 {t("linkBtn")}
               </button>
-              <span className="text-xs text-stone-400">{t("selectHint")}</span>
+              <span className="text-xs text-stone-500 dark:text-stone-400">{t("selectHint")}</span>
             </div>
           )}
         </div>

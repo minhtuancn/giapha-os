@@ -18,7 +18,7 @@ export default async function LinkedAccountsPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/dashboard/settings"
-          className="p-2 -ml-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-full transition-colors"
+          className="p-2 -ml-2 text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-full transition-colors"
           title={t("back")}
         >
           <ArrowLeft weight="bold" className="size-5" />

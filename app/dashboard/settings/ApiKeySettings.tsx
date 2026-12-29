@@ -113,7 +113,7 @@ export default function ApiKeySettings({
       {enabled && apiKey && (
         <div className="space-y-3">
           <div className="flex items-center gap-2 p-3 bg-stone-50 dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-700">
-            <Key weight="duotone" className="size-4 text-stone-400 shrink-0" />
+            <Key weight="duotone" className="size-4 text-stone-500 dark:text-stone-400 shrink-0" />
             <span className="flex-1 text-sm text-stone-700 dark:text-stone-200 font-mono truncate">
               {revealed ? apiKey : maskedKey}
             </span>
@@ -165,7 +165,7 @@ export default function ApiKeySettings({
             </a>
           </div>
 
-          <div className="text-xs text-stone-400 space-y-1">
+          <div className="text-xs text-stone-500 dark:text-stone-400 space-y-1">
             <p>
               {t("useHeader")}{" "}
               <code className="bg-stone-100 px-1 py-0.5 rounded font-mono dark:bg-stone-700">
@@ -183,13 +183,13 @@ export default function ApiKeySettings({
       )}
 
       {enabled && !apiKey && (
-        <p className="text-sm text-stone-400 italic">
+        <p className="text-sm text-stone-500 dark:text-stone-400 italic">
           {t("creating")}
         </p>
       )}
 
       {!enabled && (
-        <p className="text-sm text-stone-400 italic">
+        <p className="text-sm text-stone-500 dark:text-stone-400 italic">
           {t("enableHint")}
         </p>
       )}

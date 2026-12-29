@@ -95,7 +95,7 @@ export default function PersonSelector({
                 ? `${getAvatarBg(currentPerson.gender)} text-white`
                 : showAllOption && selectedId === null
                   ? "bg-stone-500 text-white"
-                  : "bg-stone-100 text-stone-400 dark:bg-stone-700"
+                  : "bg-stone-100 text-stone-500 dark:text-stone-400 dark:bg-stone-700"
             }`}
           >
             {currentPerson ? (
@@ -132,7 +132,7 @@ export default function PersonSelector({
 
         <div className="flex-1 min-w-0 text-left">
           {resolvedLabel && (
-            <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest leading-none mb-0.5">
+            <p className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest leading-none mb-0.5">
               {resolvedLabel}
             </p>
           )}
@@ -150,7 +150,7 @@ export default function PersonSelector({
           transition={{ duration: 0.3, ease: "easeInOut" }}
         >
           <CaretDown weight="bold"
-            className={`size-4 shrink-0 transition-colors ${isOpen ? "text-amber-600 dark:text-amber-400" : "text-stone-400 group-hover:text-stone-600 dark:group-hover:text-stone-300"}`}
+            className={`size-4 shrink-0 transition-colors ${isOpen ? "text-amber-600 dark:text-amber-400" : "text-stone-500 group-hover:text-stone-600 dark:group-hover:text-stone-300"}`}
           />
         </motion.div>
       </button>
@@ -166,7 +166,7 @@ export default function PersonSelector({
           >
             <div className="p-2 border-b border-stone-100/80 bg-stone-50/50 backdrop-blur-sm sticky top-0 z-10 dark:border-stone-700/80 dark:bg-stone-800/60">
               <div className="relative">
-                <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
+                <MagnifyingGlass weight="duotone" className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-stone-500 dark:text-stone-400" />
                 <input
                   type="text"
                   aria-label={t("searchAriaLabel")}
@@ -229,7 +229,7 @@ export default function PersonSelector({
                       >
                         <div className="relative shrink-0">
                           <div
-                            className={`size-8 rounded-full flex items-center justify-center text-[10px] font-bold text-white overflow-hidden ring-1 ring-white shadow-xs
+                            className={`size-8 rounded-full flex items-center justify-center text-xs font-bold text-white overflow-hidden ring-1 ring-white shadow-xs
                             ${getAvatarBg(person.gender)}`}
                           >
                             {person.avatar_url ? (
@@ -262,13 +262,13 @@ export default function PersonSelector({
                           >
                             {person.full_name}{" "}
                             {person.birth_year ? (
-                              <span className="text-stone-400 font-normal">
+                              <span className="text-stone-500 dark:text-stone-400 font-normal">
                                 ({person.birth_year})
                               </span>
                             ) : null}
                           </p>
                           {person.generation != null && (
-                            <p className="text-[10px] text-stone-400 font-medium">
+                            <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">
                               {t("generation", { generation: person.generation })}
                             </p>
                           )}
@@ -289,7 +289,7 @@ export default function PersonSelector({
                   <div className="text-sm font-medium text-stone-600 dark:text-stone-300">
                     {t("noResults")}
                   </div>
-                  <div className="text-xs text-stone-400">
+                  <div className="text-xs text-stone-500 dark:text-stone-400">
                     {t("tryAnotherName")}
                   </div>
                 </div>

@@ -40,9 +40,23 @@ describe("navigation", () => {
   it("shows members only what they can open", () => {
     const member = { isAdmin: false, family: { canEdit: false, isAdmin: false } };
     const shown = visibleSections(member).flatMap((section) => section.items);
-    expect(shown.map(({ labelKey }) => labelKey)).not.toContain("nav.data");
+    const family = shown.find(({ labelKey }) => labelKey === "nav.manageFamily")!;
+    expect(visibleTabs(family, member).map(({ href }) => href)).toEqual(["/dashboard/families"]);
     const settings = shown.find(({ labelKey }) => labelKey === "nav.settings")!;
     expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/preferences", "/dashboard/plan"]);
+  });
+
+  it("has four places and the rest, for everyone", () => {
+    const member = { isAdmin: false, family: { canEdit: false, isAdmin: false } };
+    const [places, more, ...others] = visibleSections(member);
+    expect(places.items.map(({ tabs }) => tabs[0].href)).toEqual([
+      "/dashboard",
+      "/dashboard/tree",
+      "/dashboard/members",
+      "/dashboard/events",
+    ]);
+    expect(more.items.length).toBeGreaterThan(0);
+    expect(others).toEqual([]);
   });
 
   it("offers editors the page that links relatives", () => {

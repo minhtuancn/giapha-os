@@ -37,7 +37,7 @@ export default function GraveTimeline({
   const t = useTranslations("graves");
   if (events.length === 0 && !canEdit) {
     return (
-      <p className="text-sm text-stone-400 italic">{t("noEvents")}</p>
+      <p className="text-sm text-stone-500 dark:text-stone-400 italic">{t("noEvents")}</p>
     );
   }
 
@@ -66,13 +66,13 @@ export default function GraveTimeline({
                     <p className="text-sm text-stone-600 dark:text-stone-300 italic mt-1">{ev.notes}</p>
                   )}
                   {ev.conducted_by && (
-                    <p className="text-xs text-stone-400 mt-0.5">{t("conductedBy", { name: ev.conducted_by })}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">{t("conductedBy", { name: ev.conducted_by })}</p>
                   )}
                 </div>
                 {canEdit && onDeleteEvent && (
                   <button
                     onClick={() => onDeleteEvent(ev.id)}
-                    className="p-1.5 rounded-md text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all flex-shrink-0"
+                    className="p-1.5 rounded-md text-stone-500 dark:text-stone-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all flex-shrink-0"
                     title={t("deleteEvent")}
                   >
                     <Trash weight="duotone" className="size-3.5" />

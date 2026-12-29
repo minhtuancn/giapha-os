@@ -99,7 +99,7 @@ export default function SystemSettingsForm({
         <div className="bg-white/60 dark:bg-stone-800/60 rounded-2xl border border-stone-200/60 dark:border-stone-700/60 p-6 space-y-4">
           <h3 className="font-semibold text-stone-800 dark:text-stone-100">{t("systemSettings.generalTitle")}</h3>
           <div>
-            <label className="text-xs font-medium text-stone-400 uppercase tracking-wider">{t("systemSettings.siteName")}</label>
+            <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("systemSettings.siteName")}</label>
             <input
               type="text"
               value={settings.general.site_name}
@@ -108,7 +108,7 @@ export default function SystemSettingsForm({
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-stone-400 uppercase tracking-wider">{t("theme")}</label>
+            <label className="text-xs font-medium text-stone-500 dark:text-stone-400 uppercase tracking-wider">{t("theme")}</label>
             <ThemeSettings
               value={settings.general.theme}
               onChange={(v) => updateSetting('general', 'theme', v)}
@@ -182,7 +182,7 @@ export default function SystemSettingsForm({
       )}
 
       {activeTab !== 'limits' && activeTab !== 'community' && (saving || status) && (
-        <p className={`text-sm text-center ${status === 'error' ? 'text-rose-500' : 'text-stone-400'}`}>
+        <p className={`text-sm text-center ${status === 'error' ? 'text-rose-500' : 'text-stone-500 dark:text-stone-400'}`}>
           {saving ? t("saving") : status === 'success' ? t("savedSettings") : t("saveSettingsError")}
         </p>
       )}
@@ -311,18 +311,18 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
       )}
 
       {families.length === 0 ? (
-        <p className="text-stone-400 text-sm py-4">{t("systemSettings.noCommunityFamilies")}</p>
+        <p className="text-stone-500 dark:text-stone-400 text-sm py-4">{t("systemSettings.noCommunityFamilies")}</p>
       ) : (
         <div className="bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 divide-y divide-stone-100 dark:divide-stone-700">
           {families.map(f => (
             <div key={f.id} className="flex items-center gap-3 p-4">
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-stone-800 dark:text-stone-100 text-sm truncate">{f.name}</p>
-                <p className="text-xs text-stone-400">/f/{f.slug} · {t("membersCount", { count: f.memberCount })}</p>
+                <p className="text-xs text-stone-500 dark:text-stone-400">/f/{f.slug} · {t("membersCount", { count: f.memberCount })}</p>
               </div>
               <Link
                 href={`/f/${f.slug}/dashboard`}
-                className="p-1.5 text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
+                className="p-1.5 text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
                 title={t("systemSettings.openDashboard")}
               >
                 <ArrowSquareOut weight="duotone" size={14} aria-hidden="true" />

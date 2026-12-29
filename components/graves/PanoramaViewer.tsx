@@ -8,7 +8,7 @@ function PanoramaLoading() {
 
   return (
     <div className="flex items-center justify-center bg-stone-100 dark:bg-stone-700 rounded-xl" style={{ height: 400 }}>
-      <span className="text-stone-400 text-sm">{t("panoramaLoading")}</span>
+      <span className="text-stone-500 dark:text-stone-400 text-sm">{t("panoramaLoading")}</span>
     </div>
   );
 }

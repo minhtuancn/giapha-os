@@ -62,7 +62,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
     <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-6 sm:p-8">
       <div className="max-w-xl mx-auto">
         <div className="mb-6">
-          <Link href={`/f/${slug}/dashboard`} className="text-sm text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400">
+          <Link href={`/f/${slug}/dashboard`} className="text-sm text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400">
             ← {t("back")}
           </Link>
           <h1 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mt-3">{t("title")}</h1>
@@ -82,7 +82,7 @@ export default function DeletePageClient({ slug, familyName, familyStatus }: Pro
         {/* Export first */}
         <section className="bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 p-5 mb-4">
           <h2 className="font-semibold text-stone-800 dark:text-stone-100 flex items-center gap-2 mb-2">
-            <FileArrowDown weight="duotone" size={16} className="text-stone-400" aria-hidden="true" /> {t("export")}
+            <FileArrowDown weight="duotone" size={16} className="text-stone-500 dark:text-stone-400" aria-hidden="true" /> {t("export")}
           </h2>
           <p className="text-sm text-stone-500 mb-3 dark:text-stone-400">
             {t("exportDescription")}

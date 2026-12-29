@@ -87,7 +87,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
             <div key={k.id} className="bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-stone-700/60 p-2">
               <Icon weight="duotone" className="size-4 mx-auto mb-1 text-amber-600 dark:text-amber-400" />
               <p className="text-base font-bold text-stone-800 dark:text-stone-100">{counts[k.id as keyof typeof counts]}</p>
-              <p className="text-[9px] text-stone-500 dark:text-stone-400">{k.label}</p>
+              <p className="text-xs text-stone-500 dark:text-stone-400">{k.label}</p>
             </div>
           );
         })}
@@ -154,7 +154,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-stone-700 dark:text-stone-200">{tr.name}</p>
                   {tr.message && <p className="text-xs text-stone-500 mt-0.5 whitespace-pre-wrap dark:text-stone-400">{tr.message}</p>}
-                  <p className="text-[10px] text-stone-400 mt-1">
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
                     {new Date(tr.created_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                   </p>
                 </div>

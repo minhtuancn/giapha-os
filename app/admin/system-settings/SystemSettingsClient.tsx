@@ -163,18 +163,18 @@ function CommunityFamiliesTab({ families: initialFamilies }: { families: Templat
       )}
 
       {families.length === 0 ? (
-        <p className="text-stone-400 text-sm py-4">{t('systemSettings.noCommunityFamilies')}</p>
+        <p className="text-stone-500 dark:text-stone-400 text-sm py-4">{t('systemSettings.noCommunityFamilies')}</p>
       ) : (
         <div className="bg-white dark:bg-stone-800 rounded-xl border border-stone-200 dark:border-stone-700 divide-y divide-stone-100 dark:divide-stone-700">
           {families.map(f => (
             <div key={f.id} className="flex items-center gap-3 p-4">
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-stone-800 dark:text-stone-100 text-sm truncate">{f.name}</p>
-                <p className="text-xs text-stone-400">{t('systemSettings.familySummary', { slug: f.slug, count: f.memberCount })}</p>
+                <p className="text-xs text-stone-500 dark:text-stone-400">{t('systemSettings.familySummary', { slug: f.slug, count: f.memberCount })}</p>
               </div>
               <Link
                 href={`/f/${f.slug}/dashboard`}
-                className="p-1.5 text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
+                className="p-1.5 text-stone-500 dark:text-stone-400 hover:text-teal-600 transition-colors dark:hover:text-teal-400"
                 title={t('systemSettings.openDashboard')}
               >
                 <ArrowSquareOut weight="duotone" size={14} aria-hidden="true" />

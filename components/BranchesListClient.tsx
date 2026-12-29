@@ -115,7 +115,7 @@ export default function BranchesListClient() {
                       <div className="min-w-0">
                         <h2 className="font-bold text-stone-800 dark:text-stone-100 truncate">{b.name}</h2>
                         {root && (
-                          <p className="text-[11px] text-stone-500 dark:text-stone-400 flex items-center gap-1 mt-0.5">
+                          <p className="text-xs text-stone-500 dark:text-stone-400 flex items-center gap-1 mt-0.5">
                             <Crown weight="duotone" className="size-3 text-amber-500" />
                             {t("leader")}: {root.full_name}
                           </p>

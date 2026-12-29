@@ -167,7 +167,8 @@ test("a branch of the 3D tree opens its own tree after a question, a name shows 
   // The scene draws its first picture a moment after the canvas is there.
   let branch: { x: number; y: number } | null = null;
   await expect(async () => {
-    branch = await find(range(0.51, 0.6, 0.015), range(0.62, 0.44, 0.02), onBranch);
+    // Straight down beside the trunk: that line crosses a branch, with few pictures to wait for.
+    for (const x of [0.55, 0.57, 0.53, 0.59]) if ((branch = await find([x], range(0.4, 0.62, 0.012), onBranch))) break;
     expect(branch).not.toBeNull();
   }).toPass({ timeout: 45_000 });
 
@@ -197,12 +198,15 @@ test("a branch of the 3D tree opens its own tree after a question, a name shows 
 test("a phone reaches every area from the bottom bar and the menu", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 760 });
   await page.goto("/dashboard");
-  await page.getByRole("link", { name: "Mộ phần", exact: true }).last().click();
+  await page.getByTestId("bottom-nav").getByRole("link", { name: "Thành viên" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/members$/);
+  await page.getByRole("button", { name: "Khác", exact: true }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Mộ phần" }).click();
   await expect(page).toHaveURL(/\/dashboard\/graves$/);
   await page.getByRole("link", { name: "Bản đồ", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard\/cemetery-map$/);
 
-  await page.getByRole("button", { name: "Menu" }).last().click();
+  await page.getByRole("button", { name: "Khác", exact: true }).click();
   const menu = page.getByRole("dialog");
   await expect(menu).toBeVisible();
   await menu.getByRole("link", { name: "Thống kê" }).click();

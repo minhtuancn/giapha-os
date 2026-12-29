@@ -14,7 +14,7 @@ import { useUser } from "@/components/UserProvider";
 import { useTheme } from "@/components/ThemeProvider";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import LogoutButton from "@/components/LogoutButton";
-import { Robot, Sun, Moon } from "@phosphor-icons/react";
+import { Check, Robot, Sun, Moon, TextAa } from "@phosphor-icons/react";
 
 interface MobileSidebarProps {
   /** Called when the user opens the AI assistant chat from the sidebar. */
@@ -26,7 +26,7 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
   const pathname = usePathname();
   const t = useTranslations();
   const viewer = useUser();
-  const { theme, toggle } = useTheme();
+  const { theme, toggle, largeText, toggleLargeText } = useTheme();
   const panelRef = useRef<HTMLDivElement>(null);
   /** What had the focus when the menu opened: the menu button of BottomNav. */
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -100,7 +100,7 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
               id={menuId}
               role="dialog"
               aria-modal="true"
-              aria-label={t("common.menu")}
+              aria-label={t("nav.more")}
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
@@ -122,12 +122,10 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
                 </button>
               </div>
 
-              <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label={t("common.menu")}>
-                {visibleSections(viewer).map((section) => (
+              <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label={t("nav.more")}>
+                {/* The other places are always in the bar below. */}
+                {visibleSections(viewer).slice(1).map((section) => (
                   <div key={section.labelKey}>
-                    <p className="px-1 pb-2 text-xs font-semibold text-stone-500 dark:text-stone-400">
-                      {t(section.labelKey)}
-                    </p>
                     <div className="grid grid-cols-3 gap-2">
                       {section.items.map((item) => {
                         const Icon = item.icon;
@@ -138,7 +136,7 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
                             href={visibleTabs(item, viewer)[0].href}
                             onClick={() => close()}
                             aria-current={current ? "page" : undefined}
-                            className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl px-1.5 py-2.5 text-center text-xs font-medium leading-tight transition-transform active:scale-95 ${
+                            className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl px-1.5 py-2.5 text-center text-sm font-medium leading-tight transition-transform active:scale-95 ${
                               current
                                 ? "bg-teal-600 text-white dark:bg-teal-700"
                                 : "bg-stone-50 text-stone-700 dark:bg-stone-800 dark:text-stone-200"
@@ -176,6 +174,17 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
                 </button>
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={largeText}
+                  onClick={toggleLargeText}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 min-h-11 text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                >
+                  <TextAa weight="duotone" className="size-4" />
+                  {t("common.largeText")}
+                  {largeText && <Check weight="bold" className="size-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />}
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     onOpenAiChat();
                     close();
@@ -188,7 +197,7 @@ export default function MobileSidebar({ onOpenAiChat }: MobileSidebarProps) {
                 <div className="px-2.5 py-1.5">
                   <LanguageSwitcher />
                 </div>
-                <div className="px-1 pt-1">
+                <div className="col-span-2 px-1 pt-1">
                   <LogoutButton />
                 </div>
               </div>

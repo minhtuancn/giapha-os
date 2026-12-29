@@ -149,7 +149,7 @@ export default async function MemorialPage({ params }: PageProps) {
                 />
               ) : (
                 <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-stone-800 border-4 border-stone-900 flex items-center justify-center text-5xl shadow-2xl">
-                  <User weight="duotone" className="size-16 text-stone-400" />
+                  <User weight="duotone" className="size-16 text-stone-500 dark:text-stone-400" />
                 </div>
               )}
             </div>
@@ -339,7 +339,7 @@ export default async function MemorialPage({ params }: PageProps) {
                       {ev.conducted_by && (
                         <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-4 flex items-center gap-2">
                           <span className="inline-block w-4 h-px bg-stone-300 dark:bg-stone-600"></span>
-                          <span className="uppercase tracking-wider text-[10px] sm:text-xs font-semibold">{t("conductedBy", { name: ev.conducted_by })}</span>
+                          <span className="uppercase tracking-wider text-xs sm:text-xs font-semibold">{t("conductedBy", { name: ev.conducted_by })}</span>
                         </p>
                       )}
                     </div>
@@ -490,7 +490,7 @@ export default async function MemorialPage({ params }: PageProps) {
         </div>
 
         {/* Footer */}
-        <footer className="text-center text-sm font-medium text-stone-400 dark:text-stone-500 mt-16 pb-8 fade-in flex items-center justify-center gap-2">
+        <footer className="text-center text-sm font-medium text-stone-500 dark:text-stone-500 mt-16 pb-8 fade-in flex items-center justify-center gap-2">
           <span>{t("createdBy")}</span>
           <Link href="/" className="text-amber-600 dark:text-amber-500 hover:text-teal-700 dark:hover:text-teal-400 hover:underline underline-offset-4 transition-colors">
             Gia Tộc Số

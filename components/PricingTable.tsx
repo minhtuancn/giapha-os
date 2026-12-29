@@ -60,7 +60,7 @@ function PricingTable() {
                 className={
                   f.included
                     ? "text-stone-700 dark:text-stone-300"
-                    : "text-stone-400 dark:text-stone-500"
+                    : "text-stone-500 dark:text-stone-500"
                 }
               >
                 {t(f.key)}

@@ -216,7 +216,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
 
       {/* List */}
       {invitations.length === 0 ? (
-        <div className="text-center py-12 text-stone-400">
+        <div className="text-center py-12 text-stone-500 dark:text-stone-400">
           <Link className="size-10 mx-auto mb-3 opacity-30" />
           <p className="font-medium">{t("empty")}</p>
         </div>
@@ -251,15 +251,15 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                       </span>
                       <span className="text-xs text-stone-500 capitalize dark:text-stone-400">{inv.role}</span>
                       {inv.email && (
-                        <span className="text-xs text-stone-400 truncate max-w-[120px]">
+                        <span className="text-xs text-stone-500 dark:text-stone-400 truncate max-w-[120px]">
                           {inv.email}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs font-mono text-stone-400 truncate">
+                    <p className="text-xs font-mono text-stone-500 dark:text-stone-400 truncate">
                       {link}
                     </p>
-                    <p className="text-xs text-stone-400 mt-1">
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
                       {t("uses", { used: inv.uses_count, total: inv.max_uses })}
                       {inv.expires_at &&
                         t("expiresAt", { date: new Date(inv.expires_at).toLocaleDateString(locale) })}
@@ -280,7 +280,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
                     <button
                       onClick={() => handleDelete(inv.id)}
                       disabled={deletingId === inv.id}
-                      className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
+                      className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-500 dark:text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
                     >
                       <Trash weight="duotone" className="size-3.5" />
                     </button>

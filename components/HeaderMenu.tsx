@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CaretDown, Moon, Sun, Robot } from "@phosphor-icons/react";
+import { CaretDown, Check, Moon, Sun, Robot, TextAa } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -12,7 +12,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void }) {
   const { user } = useUser();
-  const { theme, toggle } = useTheme();
+  const { theme, toggle, largeText, toggleLargeText } = useTheme();
   const t = useTranslations();
   const userEmail = user?.email;
   const [isOpen, setIsOpen] = useState(false);
@@ -112,7 +112,7 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
             onKeyDown={handleMenuKeyDown}
           >
             <div className="px-4 py-3 border-b border-stone-100 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-900/50">
-              <p className="text-xs font-semibold text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-0.5">
+              <p className="text-xs font-semibold text-stone-500 dark:text-stone-500 uppercase tracking-wider mb-0.5">
                 {t("common.account")}
               </p>
               <p className="text-sm font-medium text-stone-900 dark:text-stone-100 truncate">
@@ -131,6 +131,17 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
               >
                 {theme === "dark" ? <Sun weight="duotone" className="size-4" /> : <Moon weight="duotone" className="size-4" />}
                 {theme === "dark" ? t("common.lightMode") : t("common.darkMode")}
+              </button>
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={largeText}
+                onClick={toggleLargeText}
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
+              >
+                <TextAa weight="duotone" className="size-4" />
+                <span className="flex-1 text-left">{t("common.largeText")}</span>
+                {largeText && <Check weight="bold" className="size-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />}
               </button>
               <button
                 type="button"

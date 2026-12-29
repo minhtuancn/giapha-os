@@ -114,7 +114,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
                 aria-label={showToken ? t("zalo.accessToken.hide") : t("zalo.accessToken.show")}
-                className="absolute right-2 top-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+                className="absolute right-2 top-2 text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
               >
                 {showToken ? <EyeSlash weight="duotone" className="size-4" /> : <Eye weight="duotone" className="size-4" />}
               </button>
@@ -155,7 +155,7 @@ export default function ZaloBotSettings({ branchId, branchName, initialBot }: Za
                 {copied ? t("zalo.actions.copied") : t("zalo.actions.copy")}
               </button>
             </div>
-            <p className="mt-1 text-xs text-stone-400">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               {t("zalo.webhookHelp")}
             </p>
           </div>

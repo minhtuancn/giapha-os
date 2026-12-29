@@ -43,7 +43,7 @@ export default async function GroupPublicPage({ params }: { params: Promise<{ sl
                 <UsersThree weight="duotone" className="size-6 text-teal-600 shrink-0 dark:text-teal-400" /> {group.name}
               </h1>
               {group.description && <p className="text-sm text-stone-500 dark:text-stone-400 mt-2">{group.description}</p>}
-              <p className="text-xs text-stone-400 mt-3 flex items-center gap-1.5">
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-3 flex items-center gap-1.5">
                 {group.is_public ? <UsersThree weight="duotone" className="size-3.5" /> : <LockSimple weight="duotone" className="size-3.5" />}
                 {group.is_public ? t("groupPublic") : t("groupPrivate")}
               </p>

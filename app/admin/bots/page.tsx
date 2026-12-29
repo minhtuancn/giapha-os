@@ -67,7 +67,7 @@ export default async function AdminBotsPage() {
             <tbody className="divide-y divide-stone-100 dark:divide-stone-700">
               {(bots ?? []).length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-stone-400">
+                  <td colSpan={6} className="px-4 py-8 text-center text-stone-500 dark:text-stone-400">
                     {t("bots.empty")}
                   </td>
                 </tr>
@@ -98,7 +98,7 @@ export default async function AdminBotsPage() {
                       {failures > 0 ? (
                         <span className="text-rose-600 font-semibold dark:text-rose-400">{failures}</span>
                       ) : (
-                        <span className="text-stone-400">0</span>
+                        <span className="text-stone-500 dark:text-stone-400">0</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-stone-500 dark:text-stone-400">
@@ -148,7 +148,7 @@ export default async function AdminBotsPage() {
             <tbody className="divide-y divide-stone-100 dark:divide-stone-700">
               {(failedLogs ?? []).length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-stone-400">
+                  <td colSpan={5} className="px-4 py-8 text-center text-stone-500 dark:text-stone-400">
                     {t("bots.noFailures")}
                   </td>
                 </tr>

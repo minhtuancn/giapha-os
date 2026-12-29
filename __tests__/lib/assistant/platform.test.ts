@@ -4,9 +4,19 @@ jest.mock("@/lib/db", () => ({
   getDb: () => ({
     from: () => ({
       select: () => ({ in: (_: string, keys: string[]) => ({ execute: async () => ({ data: keys.filter((key) => rows.has(key)).map((key) => ({ setting_key: key, setting_value: rows.get(key) })), error: null }) }) }),
-      upsert: (row: { setting_key: string; setting_value: string }) => ({ execute: async () => (rows.set(row.setting_key, row.setting_value), { error: null }) }),
     }),
   }),
+}));
+type Write = { create: { setting_key: string; setting_value: string } };
+let fails = false;
+jest.mock("@/lib/db/prisma-client", () => ({
+  prisma: {
+    familySettings: { upsert: (write: Write) => write.create },
+    $transaction: async (writes: Write["create"][]) => {
+      if (fails) throw new Error("no connection");
+      for (const { setting_key, setting_value } of writes) rows.set(setting_key, setting_value);
+    },
+  },
 }));
 import { getModel, saveModel, viewModel } from "@/lib/assistant/platform";
 
@@ -39,6 +49,14 @@ it("sends no key to an address it was not given for", async () => {
   await saveModel("local", { baseUrl: "http://other:1/v1", model: "", apiKey: "secret" });
   expect(await saveModel("local", { baseUrl: "http://third:1/v1", model: "" })).toBe("key_needed");
   expect((await getModel("local"))?.baseUrl).toBe("http://other:1/v1");
+});
+
+it("saves the address and its key together or not at all", async () => {
+  await saveModel("local", { baseUrl: "http://other:1/v1", model: "", apiKey: "secret" });
+  fails = true;
+  await expect(saveModel("local", { baseUrl: "http://third:1/v1", model: "", apiKey: "new" })).rejects.toThrow();
+  fails = false;
+  expect(await getModel("local")).toMatchObject({ baseUrl: "http://other:1/v1", apiKey: "secret" });
 });
 
 it("reads keys saved before they were encrypted, and survives a changed secret", async () => {

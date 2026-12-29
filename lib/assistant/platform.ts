@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "@/lib/db";
+import { prisma } from "@/lib/db/prisma-client";
 import { decrypt, encrypt, keyHint } from "@/utils/encryption";
 
 /**
@@ -86,9 +87,12 @@ export async function saveModel(place: ModelPlace, wanted: { baseUrl: string; mo
   const names = NAMES[place];
   const rows: Array<[string, string]> = [[names.url, baseUrl], [names.model, wanted.model.trim()]];
   if (wanted.apiKey !== undefined) rows.push([names.key, wanted.apiKey ? SEALED + encrypt(wanted.apiKey.trim()) : ""]);
-  for (const [setting_key, setting_value] of rows) {
-    const { error } = await getDb().from("family_settings").upsert({ setting_key, setting_value, updated_at: new Date().toISOString() }, { onConflict: "setting_key" }).execute();
-    if (error) throw new Error("The AI settings cannot be saved");
-  }
+  // Together or not at all: a question asked in between must not take the old key to the new address.
+  const updated_at = new Date();
+  await prisma.$transaction(
+    rows.map(([setting_key, setting_value]) =>
+      prisma.familySettings.upsert({ where: { setting_key }, create: { setting_key, setting_value }, update: { setting_value, updated_at } }),
+    ),
+  );
   return null;
 }

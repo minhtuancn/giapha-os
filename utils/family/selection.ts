@@ -13,6 +13,14 @@ export function selectFamily(familyId: string): void {
   document.cookie = `${KEY}=${encodeURIComponent(familyId)}; path=/; max-age=${ONE_YEAR}; SameSite=Lax`;
 }
 
+export function selectedFamily(): string | null {
+  try {
+    return window.localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function clearSelectedFamily(): void {
   try {
     window.localStorage.removeItem(KEY);

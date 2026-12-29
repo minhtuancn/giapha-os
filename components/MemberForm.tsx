@@ -1,7 +1,7 @@
 "use client";
 import HourSelect from "@/components/tuvi/HourSelect";
 import { customFetch } from "@/utils/api/fetch";
-import { selectFamily } from "@/utils/family/selection";
+import { selectedFamily, selectFamily } from "@/utils/family/selection";
 import UpgradeProButton from "@/components/UpgradeProButton";
 
 import PersonSearchField, { type FoundPerson } from "@/components/PersonSearchField";
@@ -61,7 +61,7 @@ function CollapsibleSection({ title, defaultOpen = false, children }: { title: s
 }
 
 interface MemberFormProps {
-  initialData?: Person;
+  initialData?: Person & { family_id?: string | null };
   isEditing?: boolean;
   isAdmin?: boolean;
   branches?: Array<{ id: string; name: string }>;
@@ -105,14 +105,16 @@ export default function MemberForm({
   const [spouse, setSpouse] = useState<FoundPerson | null>(null);
   const relativeIds = [...parents, spouse].flatMap((person) => (person ? [person.id] : []));
 
-  const [currentFamilyId, setCurrentFamilyId] = useState<string>(propFamilyId ?? "");
+  /** Someone who is in the tree stays in the family that has them. */
+  const ownFamilyId = propFamilyId ?? (isEditing ? initialData?.family_id : null) ?? undefined;
+  const [currentFamilyId, setCurrentFamilyId] = useState<string>(ownFamilyId ?? "");
   /** User's families list (fetched for the family selector) */
   const [userFamilies, setUserFamilies] = useState<Array<{ id: string; name: string; slug: string }>>([]);
 
   // The API scopes requests by the selected family
   useEffect(() => {
-    if (propFamilyId) selectFamily(propFamilyId);
-  }, [propFamilyId]);
+    if (ownFamilyId) selectFamily(ownFamilyId);
+  }, [ownFamilyId]);
 
   // Fetch user's families on mount for the family selector
   useEffect(() => {
@@ -122,6 +124,9 @@ export default function MemberForm({
         const data = await res.json();
         if (data?.families?.length) {
           setUserFamilies(data.families.map((f: any) => ({ id: f.id, name: f.name, slug: f.slug })));
+          // Without a family of its own the form adds to the one in use, not to the first of the list.
+          const active = selectedFamily();
+          setCurrentFamilyId((chosen) => chosen || (data.families.find((f: any) => f.id === active) ?? data.families[0]).id);
         }
       } catch (e) {
         console.error("Failed to fetch user families:", e);
@@ -535,7 +540,7 @@ export default function MemberForm({
       {/* What is typed before the page is ready would be lost: the fields open when it is. */}
       <fieldset disabled={!ready} className="min-w-0 space-y-6 sm:space-y-8 pb-24 md:pb-0">
       {/* Family Scope Selector — shown when user has access to multiple families */}
-      {userFamilies.length > 1 && (
+      {!isEditing && userFamilies.length > 1 && (
         <motion.div
           variants={formSectionVariants}
           initial="hidden"
@@ -564,7 +569,7 @@ export default function MemberForm({
       )}
 
       {/* Single-family context: just show a subtle label */}
-      {userFamilies.length === 1 && currentFamilyId && (
+      {(isEditing || userFamilies.length === 1) && userFamilies.some((f) => f.id === currentFamilyId) && (
         <motion.div
           variants={formSectionVariants}
           initial="hidden"
@@ -573,7 +578,7 @@ export default function MemberForm({
         >
           <BookOpenText weight="duotone" className="size-4 text-teal-600 shrink-0 dark:text-teal-400" />
           <span>
-            {t.rich("memberForm.addingTo", {
+            {t.rich(isEditing ? "memberForm.editingIn" : "memberForm.addingTo", {
               name: userFamilies.find((f) => f.id === currentFamilyId)?.name ?? "",
               b: (chunks) => <span className="font-semibold text-stone-700 dark:text-stone-200">{chunks}</span>,
             })}

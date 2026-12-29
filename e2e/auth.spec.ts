@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Authentication', () => {
+  // While the page arrives, a hidden copy of the form is in it too.
   test('shows login page', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.locator('input[name="email"]')).toBeVisible();
-    await expect(page.locator('input[name="password"]')).toBeVisible();
+    await expect(page.locator('input[name="email"]:visible')).toBeVisible();
+    await expect(page.locator('input[name="password"]:visible')).toBeVisible();
   });
 
   test('shows error for invalid credentials', async ({ page }) => {

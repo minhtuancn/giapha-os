@@ -250,3 +250,20 @@ test("the operator closes registration, and the sign-in page and the API follow"
   await expect(page.getByRole("main").getByText("Hãy đăng nhập bằng mật khẩu rồi liên kết")).toBeVisible();
   await visitor.close();
 });
+
+test("someone being edited stays in their own family, whichever comes first in the list", async ({ page }) => {
+  await signIn(page, "test@test.com");
+  await page.route("**/api/v1/families", (route) =>
+    route.fulfill({
+      json: {
+        families: [
+          { id: "00000000-0000-0000-0000-0000000000aa", name: "Another family", slug: "another" },
+          { id: "00000000-0000-0000-0000-000000000002", name: "Their own family", slug: "own" },
+        ],
+      },
+    }),
+  );
+  await page.goto("/dashboard/members/10000000-0000-0000-0000-000000000001/edit");
+  await expect(page.getByRole("main").getByText("Người này thuộc gia phả Their own family")).toBeVisible();
+  await expect(page.getByRole("option", { name: "Another family" })).toHaveCount(0);
+});

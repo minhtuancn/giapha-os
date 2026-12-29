@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { publicFetch } from "@/utils/publicFetch";
 import { getDb } from "@/lib/db";

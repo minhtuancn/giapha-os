@@ -23,7 +23,7 @@ const PAGE = 60;
 
 /** Choose a person, then their father, mother, spouses and children; every choice is saved at once. */
 export default function LinkRelatives({
-  persons,
+  persons: initialPersons,
   initialLinks,
   initialPersonId,
 }: {
@@ -32,6 +32,7 @@ export default function LinkRelatives({
   initialPersonId?: string;
 }) {
   const t = useTranslations("linkRelatives");
+  const [persons, setPersons] = useState(initialPersons);
   const [links, setLinks] = useState(initialLinks);
   const [selectedId, setSelectedId] = useState(initialPersonId);
   const [filter, setFilter] = useState<Filter>(() => (missingLinks(persons, initialLinks).alone.length > 0 ? "alone" : "all"));
@@ -269,6 +270,11 @@ export default function LinkRelatives({
                         busy={busy}
                         onCancel={() => setPicking(null)}
                         onChoose={(ids, coParentId) => link(selected, role, ids, coParentId)}
+                        onElsewhere={(person, coParentId) => {
+                          if (person.id === selected.id) return;
+                          setPersons((all) => (all.some(({ id }) => id === person.id) ? all : [...all, person]));
+                          link(selected, role, [person.id], coParentId);
+                        }}
                       />
                     ) : (
                       canAdd && (

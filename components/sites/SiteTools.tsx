@@ -1,22 +1,24 @@
 "use client";
 
-import { PencilRuler, PencilSimple, Plus } from "@phosphor-icons/react";
+import { Camera, PencilRuler, PencilSimple, Plus } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useState, useTransition } from "react";
 import { proposeDrawing, setSiteManager } from "@/app/actions/sites";
 import MapEditor from "@/components/graves/MapEditor";
-import type { Site } from "@/lib/sites/values";
+import type { PublicGrave, Site } from "@/lib/sites/values";
+import SitePhotoForm from "./SitePhotoForm";
 import SiteForm, { SiteGraveForm } from "./SiteForm";
 
 /** What someone with an account can add here; the platform also names who looks after the place. */
-export default function SiteTools({ site, platform, managed }: { site: Site; platform: boolean; managed: boolean }) {
+export default function SiteTools({ site, graves, platform, managed }: { site: Site; graves: PublicGrave[]; platform: boolean; managed: boolean }) {
   const t = useTranslations("sites");
   const router = useRouter();
   const id = useId();
-  const [open, setOpen] = useState<"grave" | "details" | "drawing" | null>(null);
+  const [open, setOpen] = useState<"grave" | "photo" | "details" | "drawing" | null>(null);
   const [email, setEmail] = useState("");
   const tDrawing = useTranslations("mapDrawing");
+  const tPhoto = useTranslations("sitePhotos");
   const [drawn, setDrawn] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -31,6 +33,7 @@ export default function SiteTools({ site, platform, managed }: { site: Site; pla
   };
 
   if (open === "grave") return <SiteGraveForm site={site} onClose={() => setOpen(null)} />;
+  if (open === "photo") return <SitePhotoForm site={site} graves={graves} onClose={() => setOpen(null)} />;
   if (open === "details") return <SiteForm site={site} onClose={() => setOpen(null)} />;
   if (open === "drawing")
     return (
@@ -54,6 +57,10 @@ export default function SiteTools({ site, platform, managed }: { site: Site; pla
         <button type="button" onClick={() => setOpen("grave")} className="btn-primary min-h-11 gap-2">
           <Plus weight="bold" className="size-4" aria-hidden="true" />
           {t("addGrave")}
+        </button>
+        <button type="button" onClick={() => setOpen("photo")} className="btn min-h-11 gap-2">
+          <Camera weight="duotone" className="size-5" aria-hidden="true" />
+          {tPhoto("add")}
         </button>
         <button
           type="button"

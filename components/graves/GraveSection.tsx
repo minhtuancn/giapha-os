@@ -1,6 +1,6 @@
 "use client";
 
-import { mapUrl } from "@/lib/graves/format";
+import { mapUrl, streetViewUrl } from "@/lib/graves/format";
 import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import { useLoad } from "@/hooks/useLoad";
 import {
@@ -103,6 +103,7 @@ export default function GraveSection({
 }: GraveSectionProps) {
   const t = useTranslations("graves");
   const tActions = useTranslations("actions");
+  const tPhoto = useTranslations("sitePhotos");
   const tOcr = useTranslations("graveOcr");
   const canEdit = role === "admin" || role === "editor";
   const [record, setRecord] = useState<GraveRecord | null>(initialRecord);
@@ -463,6 +464,9 @@ export default function GraveSection({
               <MapPin weight="duotone" className="size-3.5" />
               {t("viewOnMap", { coordinates: `${record!.gps_lat}, ${record!.gps_lng}` })}
             </a>
+            <a href={streetViewUrl(record!.gps_lat, record!.gps_lng)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-teal-800 underline dark:text-teal-300">
+              {tPhoto("google360")}
+            </a>
           </div>
         )}
         {record!.cause_of_death && (
@@ -512,6 +516,12 @@ export default function GraveSection({
             graveId={record.id}
             canEdit={canEdit}
             panoramaUrl={record.panorama_url}
+            position={record.gps_lat != null && record.gps_lng != null ? [record.gps_lat, record.gps_lng] : null}
+            onPosition={async ([gps_lat, gps_lng]) => {
+              await upsertGraveRecord(personId, { gps_lat, gps_lng, grave_type: record.grave_type });
+              setRecord((before) => before && { ...before, gps_lat, gps_lng });
+              setForm((before) => ({ ...before, gps_lat: String(gps_lat), gps_lng: String(gps_lng) }));
+            }}
             onPanoramaChange={(url) => {
               setRecord((prev) => prev ? { ...prev, panorama_url: url } : prev);
             }}

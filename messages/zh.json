@@ -1564,7 +1564,8 @@
       "title": "家谱连接",
       "typeBloodRelative": "血缘关系",
       "typeMarriage": "婚姻",
-      "typeParentChild": "亲子关系"
+      "typeParentChild": "亲子关系",
+      "typeSamePerson": "同一人"
     },
     "familyTree": {
       "duplicateSearchError": "无法查找重复记录：{reason}",
@@ -1727,11 +1728,12 @@
         "stepParent": "继父母"
       },
       "ifApplicable": "如适用",
+      "knownChild": "已有资料的子女（本家族或您管理的其他家族）",
       "marriageEndYear": "结束年份",
       "marriageOrder": "第 {order} 段婚姻",
+      "marriageOrderHelp": "若已有配偶，请选择不同顺序（例如：第二任配偶）",
       "marriageOrderLabel": "配偶顺序",
       "marriageOrderOption": "第 {order} 段婚姻",
-      "marriageOrderHelp": "若已有配偶，请选择不同顺序（例如：第二任配偶）",
       "marriageStartYear": "结婚年份",
       "marriageStartYearExample": "例如：1990",
       "note": "关系备注（可选）",
@@ -1967,6 +1969,26 @@
     "home": "首页",
     "notSet": "未更新",
     "retry": "重试"
+  },
+  "elsewhere": {
+    "add": "添加并关联",
+    "adding": "正在添加…",
+    "alsoIn": "也在家谱 {family} 中",
+    "askSame": "本家族已有 {name}。与 {family} 的 {name} 是同一人吗？",
+    "cancel": "取消",
+    "different": "不是，添加新资料",
+    "explain": "{name} 将在本家族建立资料，并与 {family} 的资料关联。以后任一方修改姓名、日期、照片或职业经历，另一方同步更新。双方的父母、配偶和子女仍各自独立。",
+    "here": "已在本家族",
+    "noYear": "年份不详",
+    "problems": {
+      "failed": "添加失败，请重试。",
+      "full": "家族成员数已达当前套餐上限。",
+      "taken": "该资料已与那个家族的另一人关联。"
+    },
+    "same": "是，就是 {name}（{years}）",
+    "searchHint": "例如女儿、女婿、外孙。按姓名搜索，无需重复录入。",
+    "searchLabel": "此人已在您管理的其他家族中吗？",
+    "title": "在您管理的其他家族中"
   },
   "errors": {
     "dashboardNotFound": {
@@ -2542,6 +2564,7 @@
     "errors": {
       "deletePhoto": "无法删除照片。",
       "loadPhoto": "无法加载墓地照片。",
+      "notWhole": "这不是完整的 360° 照片。",
       "photoTooLarge": "照片\"{name}\"超过 20MB。",
       "upload": "上传错误：{reason}",
       "uploadPanorama": "无法上传 360° 照片。",
@@ -2570,6 +2593,7 @@
     "graveTypePlaceholder": "花岗岩、砖、土...",
     "headstoneText": "碑文",
     "hide": "隐藏",
+    "keepPlace": "忽略",
     "latitudeLabel": "GPS — 纬度",
     "leapMonth": "（闰月）",
     "living": "在世",
@@ -2591,6 +2615,8 @@
     "panoramaTitle": "360° 全景图",
     "panoramaUploadHint": "暂无 360° 照片。请上传等距柱状全景图。",
     "photoAlt": "照片 {index}",
+    "photoElsewhere": "照片拍摄地点与已记录的墓地位置不同：{coordinates}。使用照片中的位置吗？",
+    "photoPlace": "照片记录的位置为 {coordinates}。用作墓地位置吗？",
     "photoSectionTitle": "墓地照片",
     "photosTitle": "墓地照片（{count}）",
     "photoTag": {
@@ -2645,6 +2671,7 @@
     "uploadPhotoAria": "上传墓地照片",
     "useCurrentLocation": "使用我当前的位置",
     "useCurrentLocationHint": "站在墓旁点击此按钮即可填入准确坐标。",
+    "usePhotoPlace": "使用此位置",
     "view360": "查看 360°",
     "viewDetails": "查看详情 →",
     "viewMember": "查看成员",
@@ -3917,6 +3944,54 @@
     "title": "设置数据库",
     "viewSchema": "查看完整 schema (docs/schema.sql)"
   },
+  "sitePhotos": {
+    "add": "添加照片",
+    "addThisGrave": "将此墓添加到墓园",
+    "caption": "照片说明（可选）",
+    "checkStone": "识别可能有误，请对照照片更正。",
+    "close": "关闭",
+    "confirmRemove": "永久删除这张照片？",
+    "directions": "路线",
+    "file": "选择照片",
+    "google360": "在 Google 地图看 360° 全景",
+    "hint": "大门、道路、墓区或墓碑的照片。审核通过后将公开，请避免拍到他人面部。",
+    "isPanorama": "这是 360° 全景照片",
+    "likely": "可能是以下的墓：",
+    "more": "再显示 {count} 张照片",
+    "next": "下一张",
+    "nobodys": "不是某座墓的照片",
+    "noPlace": "照片不含位置信息。您可以在下方设置位置，也可以留空。",
+    "ofGrave": "查看 {name} 的墓照",
+    "onStone": "碑文识别结果",
+    "open": "打开照片：{name}",
+    "panoramaHint": "完整环绕画面，宽为高的两倍，用全景相机或球面照片应用拍摄。",
+    "photo": "墓园照片",
+    "placeRead": "已读取照片中的位置。请在地图上核对，如有偏差请点选正确位置。",
+    "preview": "您选择的照片",
+    "previous": "上一张",
+    "problems": {
+      "badGrave": "请输入碑上姓名，且逝世年份不得早于出生年份。",
+      "failed": "照片发送失败，请重试。",
+      "forbidden": "请重新登录后再发送照片。",
+      "gone": "该墓园已不在列表中。",
+      "noPicture": "无法打开该文件，请选择 JPG、PNG 或 WebP 图片。",
+      "notWhole": "这不是完整的 360° 照片。请取消勾选“这是 360° 全景照片”，按普通照片发送。",
+      "tooLarge": "照片过大，最大 20 MB。",
+      "tooMany": "发送过多，请稍后再试。"
+    },
+    "readFailed": {
+      "busy": "使用人数较多，请一分钟后再试。",
+      "nothing": "未能识别碑文。请正面、近距离并在光线充足时拍摄，或使用“添加墓”自行填写。",
+      "unavailable": "暂时无法识别碑文，但仍可发送照片。"
+    },
+    "readHint": "适用于墓碑照片：自动建议姓名和生卒年份。",
+    "reading": "正在识别…",
+    "readStone": "识别碑文",
+    "remove": "删除照片",
+    "takenOn": "拍摄于 {day}",
+    "title": "墓园照片（{count}）",
+    "whose": "照片中是谁的墓"
+  },
   "sites": {
     "about": "简介、入口",
     "addGrave": "添加墓位",
@@ -3954,6 +4029,7 @@
       "details": "修改墓园信息",
       "drawing": "地图绘制",
       "grave": "新增墓位",
+      "photo": "墓园照片",
       "site": "新墓园"
     },
     "liesIn": "此区域位于{name}。墓主姓名、生卒年与位置在该处公开；在世者仅显示为“生基”。",
@@ -3961,6 +4037,7 @@
     "linkHint": "选择此墓区所在的共享墓园。关联后，家族墓位的姓名、生卒年与位置将公开。",
     "listHint": "每个墓园一个页面：各家族的墓位、地图与公告板。",
     "listTitle": "共享墓园",
+    "locating": "正在定位…",
     "managedBy": "管理人：{name}",
     "managerEmail": "管理人邮箱",
     "mine": "我的贡献",
@@ -3975,6 +4052,7 @@
     "noPosts": "暂无消息。",
     "noSites": "暂无共享墓园。",
     "nothingWaiting": "没有待您审核的内容。",
+    "notLocated": "无法获取位置。请允许浏览器使用定位后重试。",
     "open": "打开共享页面",
     "personName": "逝者姓名",
     "position": "坐标",
@@ -3999,6 +4077,7 @@
     "signIn": "登录",
     "signInToAdd": "<a>登录</a>后可添加墓位、修改信息或在公告板留言。",
     "someone": "一位成员",
+    "standingHere": "使用我当前的位置",
     "status": {
       "approved": "已批准",
       "pending": "待审核",

@@ -1,9 +1,11 @@
 /** @jest-environment node */
 import { randomUUID } from "crypto";
 import { getDb } from "@/lib/db";
-import { contribute, decide, decidersOf, getProposals, getPublicAreas, getPublicGraves, getSite, linkArea } from "@/lib/sites/server";
+import { contribute, decide, decidersOf, getProposals, getPublicAreas, getPublicGraves, getSite, getSitePhotos, linkArea } from "@/lib/sites/server";
 
 jest.mock("server-only", () => ({}), { virtual: true });
+const removed = jest.fn();
+jest.mock("@/lib/storage", () => ({ getStorage: () => ({ getPublicUrl: (bucket: string, path: string) => `/uploads/${bucket}/${path}`, delete: async (...file: unknown[]) => removed(...file) }) }));
 
 const [admin, stranger, member, platform] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
 const [family, other] = [randomUUID(), randomUUID()];
@@ -51,7 +53,7 @@ afterAll(async () => {
 });
 
 it("lists a cemetery only after an admin of the sender's family agrees, and links their area", async () => {
-  expect(await contribute(await who(member), { kind: "site", siteId: null, values: site, familyId: family, cemeteryId: area })).toEqual({ ok: true, applied: false, siteId: null });
+  expect(await contribute(await who(member), { kind: "site", siteId: null, values: site, familyId: family, cemeteryId: area })).toMatchObject({ ok: true, applied: false, siteId: null });
   const { waiting } = await getProposals(await who(admin));
   expect(waiting.map(({ values }) => values.name)).toEqual([name]);
   expect((await getProposals(await who(stranger))).waiting).toEqual([]);
@@ -132,6 +134,30 @@ it("shows the parts of the families and tombs true to size", async () => {
   expect(couple.filter(({ tomb }) => tomb)).toHaveLength(1);
   await contribute(await who(admin), { kind: "grave", siteId, values: { name: "Mộ Đôi", birthYear: null, deathYear: 1960, lat: 20.1, lng: 106.4, note: "", tomb: { double: true, width: 99, length: 3, facing: 45 } } });
   expect((await getPublicGraves(siteId)).find(({ name: called }) => called === "Mộ Đôi")!.tomb).toEqual({ width: 12, length: 3, facing: 45 });
+});
+
+it("shows a photo once it is approved, and throws the file of a refused one away", async () => {
+  const photo = (file: string, rest = {}) => ({ url: `/uploads/grave-photos/sites/${siteId}/${file}.jpg`, panorama: false, caption: "Cổng", lat: 20.1, lng: 106.4, takenOn: "2026-04-05", graveId: null, ...rest });
+  const graves = await getPublicGraves(siteId);
+  // Whoever names a tomb that nobody may see learns nothing about it.
+  const sent = await contribute(await who(member), { kind: "photo", siteId, values: photo("one", { graveId: randomUUID() }) });
+  await contribute(await who(member), { kind: "photo", siteId, values: photo("two") });
+  if (!sent.ok) throw new Error(sent.error);
+  expect(sent.applied).toBe(false);
+  expect(await getSitePhotos(siteId, graves)).toEqual([]);
+  const other = (await getProposals(await who(admin))).waiting.find(({ kind, id }) => kind === "photo" && id !== sent.id)!;
+  expect(await decide(await who(admin), other.id, false, "Mờ")).toMatchObject({ ok: true });
+  expect(removed.mock.calls).toEqual([["grave-photos", [`sites/${siteId}/two.jpg`]]]);
+  expect(await decide(await who(admin), sent.id, true, "")).toMatchObject({ ok: true });
+  expect(await getSitePhotos(siteId, graves, member)).toEqual([{ id: sent.id, ...photo("one"), mine: true }]);
+  expect(await getSitePhotos(siteId, graves)).toMatchObject([{ mine: false, takenOn: "2026-04-05" }]);
+  const grave = graves.find(({ name: called }) => called === "Người Đã Mất")!;
+  expect(await contribute(await who(admin), { kind: "photo", siteId, values: photo("three", { graveId: grave.id, panorama: true }) })).toMatchObject({ ok: true, applied: true });
+  expect((await getSitePhotos(siteId, graves))[0]).toMatchObject({ graveId: grave.id, panorama: true });
+  // The second person of a double tomb, not the first.
+  const second = { ...grave, id: `${grave.id}-2` };
+  await contribute(await who(admin), { kind: "photo", siteId, values: photo("four", { graveId: second.id }) });
+  expect((await getSitePhotos(siteId, [...graves, second]))[0].graveId).toBe(second.id);
 });
 
 it("gives an account that is switched off no say", async () => {

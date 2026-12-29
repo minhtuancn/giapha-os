@@ -1,57 +1,42 @@
-jest.mock("tesseract.js", () => ({ createWorker: jest.fn() }));
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
 
-import { createWorker } from "tesseract.js";
-import { TesseractOcrProvider } from "@/lib/ocr/providers/tesseract";
+// A stand-in for the program, which not every machine has.
+const folder = mkdtempSync(join(tmpdir(), "ocr-"));
+const path = process.env.PATH;
+const program = (script: string) => {
+  writeFileSync(join(folder, "tesseract"), `#!/bin/sh\n${script}\n`);
+  chmodSync(join(folder, "tesseract"), 0o755);
+};
+const load = () => {
+  jest.resetModules();
+  return jest.requireActual("@/lib/ocr/providers/tesseract") as typeof import("@/lib/ocr/providers/tesseract");
+};
 
-const createWorkerMock = createWorker as jest.MockedFunction<typeof createWorker>;
+beforeAll(() => {
+  process.env.PATH = `${folder}:${path}`;
+});
+afterAll(() => {
+  process.env.PATH = path;
+  rmSync(folder, { recursive: true });
+});
 
-describe("TesseractOcrProvider", () => {
-  beforeEach(() => {
-    process.env.TESSERACT_CORE_PATH = "/opt/tesseract/core";
-    process.env.TESSERACT_LANG_PATH = "/opt/tesseract/lang";
-    process.env.TESSERACT_WORKER_PATH = "/opt/tesseract/worker.min.js";
-  });
+test("hands the picture to the program and returns its words", async () => {
+  program('echo "$@"; cat');
+  const { TesseractOcrProvider } = load();
+  await expect(new TesseractOcrProvider().recognize({ buffer: Buffer.from("Nguyễn Văn An"), mimeType: "image/png" })).resolves.toEqual({ rawText: "stdin stdout -l vie --psm 11\nNguyễn Văn An" });
+});
 
-  afterEach(() => {
-    delete process.env.TESSERACT_CORE_PATH;
-    delete process.env.TESSERACT_LANG_PATH;
-    delete process.env.TESSERACT_WORKER_PATH;
-    jest.clearAllMocks();
-  });
+test("a program that fails is an error, not an empty stone", async () => {
+  program("exit 3");
+  const { TesseractOcrProvider } = load();
+  await expect(new TesseractOcrProvider().recognize({ buffer: Buffer.alloc(300_000), mimeType: "image/png" })).rejects.toThrow("tesseract ended with 3");
+});
 
-  it("creates a Vietnamese worker, recognizes the image, and terminates it", async () => {
-    const recognize = jest.fn().mockResolvedValue({
-      data: { text: "Nguyễn Văn An", confidence: 84 },
-    });
-    const terminate = jest.fn().mockResolvedValue(undefined);
-    createWorkerMock.mockResolvedValue({ recognize, terminate } as never);
-    const provider = new TesseractOcrProvider();
-    const input = { buffer: Buffer.from("image"), mimeType: "image/jpeg" };
-
-    await expect(provider.recognize(input)).resolves.toEqual({
-      rawText: "Nguyễn Văn An",
-      confidence: 0.84,
-    });
-
-    expect(createWorkerMock).toHaveBeenCalledWith("vie", 1, {
-      corePath: "/opt/tesseract/core",
-      langPath: "/opt/tesseract/lang",
-      workerPath: "/opt/tesseract/worker.min.js",
-    });
-    expect(recognize).toHaveBeenCalledWith(input.buffer);
-    expect(terminate).toHaveBeenCalledTimes(1);
-  });
-
-  it("terminates the worker when recognition rejects", async () => {
-    const recognize = jest.fn().mockRejectedValue(new Error("recognition failed"));
-    const terminate = jest.fn().mockResolvedValue(undefined);
-    createWorkerMock.mockResolvedValue({ recognize, terminate } as never);
-    const provider = new TesseractOcrProvider();
-
-    await expect(
-      provider.recognize({ buffer: Buffer.from("image"), mimeType: "image/jpeg" }),
-    ).rejects.toThrow("recognition failed");
-
-    expect(terminate).toHaveBeenCalledTimes(1);
-  });
+test("reads here only with the Vietnamese letters installed", async () => {
+  program("echo eng; echo vie");
+  await expect(load().canReadHere()).resolves.toBe(true);
+  program("echo eng");
+  await expect(load().canReadHere()).resolves.toBe(false);
 });

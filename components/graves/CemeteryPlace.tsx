@@ -1,13 +1,13 @@
 "use client";
 
-import { Crosshair, MapPin, NavigationArrow, PencilRuler } from "@phosphor-icons/react";
+import { Crosshair, MapPin, GoogleLogo, NavigationArrow, PencilRuler } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import CoordinateInput from "@/components/CoordinateInput";
 import { type CemeteryInput, saveCemetery, saveDrawing } from "@/app/actions/cemeteries";
-import { directionsUrl } from "@/lib/graves/format";
+import { directionsUrl, streetViewUrl } from "@/lib/graves/format";
 import type { CemeterySummary, GraveSummary } from "@/lib/graves/overview";
 import { layoutPlan, placeTombs, planInUse } from "@/lib/graves/cemetery";
 import type { Drawing } from "@/lib/graves/drawing";
@@ -22,6 +22,7 @@ const CemeteryPlaceView = dynamic(() => import("./CemeteryPlaceView"), { ssr: fa
 export default function CemeteryPlace({ cemetery, graves, canEdit, shared }: { cemetery: CemeterySummary; graves: GraveSummary[]; canEdit: boolean; shared: Drawing | null }) {
   const t = useTranslations("cemeteries");
   const tDrawing = useTranslations("mapDrawing");
+  const tPhoto = useTranslations("sitePhotos");
   const router = useRouter();
   const [mode, setMode] = useState<"pin" | "drawing" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -148,6 +149,12 @@ export default function CemeteryPlace({ cemetery, graves, canEdit, shared }: { c
           <a href={directionsUrl(...target)} target="_blank" rel="noopener noreferrer" className={button}>
             <NavigationArrow weight="duotone" className="size-5" aria-hidden="true" />
             {t("directions")}
+          </a>
+        )}
+        {target && !mode && (
+          <a href={streetViewUrl(...target)} target="_blank" rel="noopener noreferrer" className={button}>
+            <GoogleLogo weight="duotone" className="size-5" aria-hidden="true" />
+            {tPhoto("google360")}
           </a>
         )}
       </div>

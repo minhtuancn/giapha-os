@@ -1564,7 +1564,8 @@
       "title": "Liên kết gia phả",
       "typeBloodRelative": "Huyết thống",
       "typeMarriage": "Hôn nhân",
-      "typeParentChild": "Cha - Con"
+      "typeParentChild": "Cha - Con",
+      "typeSamePerson": "Cùng một người"
     },
     "familyTree": {
       "duplicateSearchError": "Không thể tìm bản ghi trùng lặp: {reason}",
@@ -1727,11 +1728,12 @@
         "stepParent": "Cha dượng / Mẹ kế"
       },
       "ifApplicable": "Nếu có",
+      "knownChild": "Con đã có hồ sơ (họ này hoặc họ khác bạn quản lý)",
       "marriageEndYear": "Năm kết thúc",
       "marriageOrder": "Thứ {order}",
+      "marriageOrderHelp": "Chọn thứ tự khác nếu đã có vợ/chồng trước đó (ví dụ: Vợ thứ 2)",
       "marriageOrderLabel": "Thứ tự vợ/chồng",
       "marriageOrderOption": "Thứ {order}",
-      "marriageOrderHelp": "Chọn thứ tự khác nếu đã có vợ/chồng trước đó (ví dụ: Vợ thứ 2)",
       "marriageStartYear": "Năm kết hôn",
       "marriageStartYearExample": "Ví dụ: 1990",
       "note": "Ghi chú mối quan hệ (tùy chọn)",
@@ -1967,6 +1969,26 @@
     "home": "Trang chủ",
     "notSet": "Chưa cập nhật",
     "retry": "Thử lại"
+  },
+  "elsewhere": {
+    "add": "Thêm và nối",
+    "adding": "Đang thêm…",
+    "alsoIn": "Cũng có trong gia phả {family}",
+    "askSame": "Dòng họ này đã có người tên {name}. Có phải là cùng một người với {name} bên {family} không?",
+    "cancel": "Thôi",
+    "different": "Không phải, thêm hồ sơ mới",
+    "explain": "{name} sẽ có hồ sơ trong dòng họ này, nối với hồ sơ bên {family}. Sau này sửa tên, ngày tháng, ảnh hay nghề nghiệp ở một bên thì bên kia đổi theo. Cha mẹ, vợ chồng, con cái của hai bên vẫn riêng.",
+    "here": "đã có trong họ này",
+    "noYear": "chưa rõ năm",
+    "problems": {
+      "failed": "Chưa thêm được, hãy thử lại.",
+      "full": "Dòng họ đã đủ số thành viên của gói đang dùng.",
+      "taken": "Người này đã nối với một người khác bên dòng họ đó."
+    },
+    "same": "Đúng, là {name} ({years})",
+    "searchHint": "Ví dụ con gái, con rể, cháu ngoại. Tìm theo tên để khỏi nhập lại.",
+    "searchLabel": "Người này đã có ở dòng họ khác bạn quản lý?",
+    "title": "Ở dòng họ khác bạn quản lý"
   },
   "errors": {
     "dashboardNotFound": {
@@ -2542,6 +2564,7 @@
     "errors": {
       "deletePhoto": "Lỗi xóa ảnh.",
       "loadPhoto": "Không thể tải ảnh mộ.",
+      "notWhole": "Ảnh này không phải ảnh 360 trọn vòng.",
       "photoTooLarge": "Ảnh \"{name}\" vượt quá 20MB.",
       "upload": "Lỗi tải lên: {reason}",
       "uploadPanorama": "Lỗi tải ảnh 360°.",
@@ -2570,6 +2593,7 @@
     "graveTypePlaceholder": "Đá hoa cương, gạch, đất...",
     "headstoneText": "Chữ khắc trên bia",
     "hide": "Ẩn",
+    "keepPlace": "Bỏ qua",
     "latitudeLabel": "GPS — Vĩ độ (Latitude)",
     "leapMonth": " (nhuận)",
     "living": "Còn sống",
@@ -2591,6 +2615,8 @@
     "panoramaTitle": "Ảnh toàn cảnh 360°",
     "panoramaUploadHint": "Chưa có ảnh 360°. Tải lên ảnh panorama equirectangular.",
     "photoAlt": "Ảnh {index}",
+    "photoElsewhere": "Ảnh vừa tải chụp ở chỗ khác với vị trí mộ đang ghi: {coordinates}. Dùng vị trí trong ảnh?",
+    "photoPlace": "Ảnh vừa tải có ghi vị trí {coordinates}. Dùng làm vị trí ngôi mộ?",
     "photoSectionTitle": "Ảnh mộ phần",
     "photosTitle": "Ảnh mộ phần ({count})",
     "photoTag": {
@@ -2645,6 +2671,7 @@
     "uploadPhotoAria": "Tải ảnh mộ",
     "useCurrentLocation": "Lấy vị trí tôi đang đứng",
     "useCurrentLocationHint": "Đứng cạnh mộ rồi bấm nút này để điền tọa độ chính xác.",
+    "usePhotoPlace": "Dùng vị trí này",
     "view360": "Xem 360°",
     "viewDetails": "Xem chi tiết →",
     "viewMember": "Xem thành viên",
@@ -3917,6 +3944,54 @@
     "title": "Thiết lập cơ sở dữ liệu",
     "viewSchema": "Xem toàn bộ schema (docs/schema.sql)"
   },
+  "sitePhotos": {
+    "add": "Thêm ảnh",
+    "addThisGrave": "Thêm ngôi mộ này vào nghĩa trang",
+    "caption": "Lời ghi cho ảnh (không bắt buộc)",
+    "checkStone": "Máy có thể đọc nhầm. Hãy so với ảnh và sửa lại cho đúng.",
+    "close": "Đóng",
+    "confirmRemove": "Xóa hẳn ảnh này?",
+    "directions": "Chỉ đường",
+    "file": "Chọn ảnh",
+    "google360": "Ảnh 360 trên Google Maps",
+    "hint": "Ảnh cổng, lối đi, khu mộ hoặc bia mộ. Ảnh đã duyệt sẽ hiện công khai, nên hãy tránh chụp rõ mặt người khác.",
+    "isPanorama": "Đây là ảnh 360",
+    "likely": "Có thể là mộ của:",
+    "more": "Xem thêm {count} ảnh",
+    "next": "Ảnh sau",
+    "nobodys": "Không phải ảnh một ngôi mộ",
+    "noPlace": "Ảnh không kèm vị trí. Bạn có thể đặt vị trí ở dưới, hoặc để trống.",
+    "ofGrave": "Xem ảnh mộ {name}",
+    "onStone": "Chữ đọc được trên bia",
+    "open": "Mở ảnh: {name}",
+    "panoramaHint": "Ảnh tròn cả vòng, rộng gấp đôi cao, chụp bằng máy ảnh 360 hoặc ứng dụng chụp ảnh cầu.",
+    "photo": "Ảnh nghĩa trang",
+    "placeRead": "Đã lấy vị trí ghi trong ảnh. Xem trên bản đồ, nếu lệch hãy bấm vào chỗ đúng.",
+    "preview": "Ảnh bạn đã chọn",
+    "previous": "Ảnh trước",
+    "problems": {
+      "badGrave": "Hãy nhập tên trên bia, và năm mất không trước năm sinh.",
+      "failed": "Chưa gửi được ảnh, hãy thử lại.",
+      "forbidden": "Hãy đăng nhập lại để gửi ảnh.",
+      "gone": "Nghĩa trang này không còn trong danh sách.",
+      "noPicture": "Không mở được tệp này. Hãy chọn ảnh JPG, PNG hoặc WebP.",
+      "notWhole": "Ảnh này không phải ảnh 360 trọn vòng. Hãy bỏ chọn \"Đây là ảnh 360\" để gửi như ảnh thường.",
+      "tooLarge": "Ảnh quá lớn, tối đa 20 MB.",
+      "tooMany": "Bạn gửi quá nhiều, hãy đợi thêm."
+    },
+    "readFailed": {
+      "busy": "Đang có nhiều người dùng, hãy thử lại sau một phút.",
+      "nothing": "Không đọc được chữ trên bia. Hãy chụp thẳng, gần và đủ sáng, hoặc tự nhập ở nút Thêm mộ.",
+      "unavailable": "Chưa đọc được chữ trên bia lúc này. Bạn vẫn gửi được ảnh."
+    },
+    "readHint": "Dùng cho ảnh chụp bia mộ: máy gợi ý họ tên, năm sinh, năm mất.",
+    "reading": "Đang đọc…",
+    "readStone": "Đọc chữ trên bia",
+    "remove": "Xóa ảnh",
+    "takenOn": "Chụp ngày {day}",
+    "title": "Ảnh nghĩa trang ({count})",
+    "whose": "Ảnh chụp mộ của ai"
+  },
   "sites": {
     "about": "Giới thiệu, lối vào",
     "addGrave": "Thêm mộ",
@@ -3954,6 +4029,7 @@
       "details": "Sửa thông tin nghĩa trang",
       "drawing": "Vẽ trên bản đồ",
       "grave": "Thêm mộ",
+      "photo": "Ảnh nghĩa trang",
       "site": "Nghĩa trang mới"
     },
     "liesIn": "Khu này nằm trong {name}. Tên, năm sinh, năm mất và vị trí các mộ hiện công khai ở đó; người còn sống chỉ hiện \"Sinh phần\".",
@@ -3961,6 +4037,7 @@
     "linkHint": "Chọn nghĩa trang chung mà khu mộ này nằm trong đó. Khi đã nối, tên, năm sinh, năm mất và vị trí các mộ của dòng họ hiện công khai cho mọi người.",
     "listHint": "Mỗi nghĩa trang một trang chung: mộ của mọi dòng họ, vị trí trên bản đồ và bảng tin.",
     "listTitle": "Nghĩa trang chung",
+    "locating": "Đang tìm vị trí…",
     "managedBy": "Người quản lý: {name}",
     "managerEmail": "Email người quản lý",
     "mine": "Đóng góp của tôi",
@@ -3975,6 +4052,7 @@
     "noPosts": "Chưa có tin nào.",
     "noSites": "Chưa có nghĩa trang chung nào.",
     "nothingWaiting": "Không có đóng góp nào chờ bạn duyệt.",
+    "notLocated": "Không lấy được vị trí. Hãy cho phép trình duyệt dùng vị trí rồi thử lại.",
     "open": "Mở trang chung",
     "personName": "Họ tên người đã mất",
     "position": "Tọa độ",
@@ -3999,6 +4077,7 @@
     "signIn": "Đăng nhập",
     "signInToAdd": "<a>Đăng nhập</a> để thêm mộ, sửa thông tin hoặc viết lên bảng tin.",
     "someone": "Một thành viên",
+    "standingHere": "Dùng chỗ tôi đang đứng",
     "status": {
       "approved": "đã duyệt",
       "pending": "chờ duyệt",

@@ -28,6 +28,12 @@ export interface ChatTurn {
   tool_call_id?: string;
 }
 
+/** A question about a picture, which only some models can see. */
+export interface PictureTurn {
+  role: "user";
+  content: Array<{ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } }>;
+}
+
 const TIMEOUT_MS = 90_000;
 const MAX_TOKENS = 1500;
 
@@ -78,7 +84,7 @@ export async function listModels(provider: Omit<Provider, "model">): Promise<str
 }
 
 /** One answer of the model: words, or tools it wants to use. */
-export async function complete(provider: Provider, messages: ChatTurn[], tools: unknown[]): Promise<{ turn: ChatTurn; tokens: number }> {
+export async function complete(provider: Provider, messages: Array<ChatTurn | PictureTurn>, tools: unknown[]): Promise<{ turn: ChatTurn; tokens: number }> {
   const response = await send(provider, "chat/completions", {
     method: "POST",
     // Some proxies answer in pieces unless told not to.

@@ -1564,7 +1564,8 @@
       "title": "Family Connections",
       "typeBloodRelative": "Blood relative",
       "typeMarriage": "Marriage",
-      "typeParentChild": "Parent - Child"
+      "typeParentChild": "Parent - Child",
+      "typeSamePerson": "Same person"
     },
     "familyTree": {
       "duplicateSearchError": "Could not find duplicates: {reason}",
@@ -1727,11 +1728,12 @@
         "stepParent": "Step-parents"
       },
       "ifApplicable": "If applicable",
+      "knownChild": "Child with a record (here or in another family you look after)",
       "marriageEndYear": "End year",
       "marriageOrder": "Marriage {order}",
+      "marriageOrderHelp": "Pick a different order if a spouse already exists (e.g., 2nd spouse)",
       "marriageOrderLabel": "Spouse order",
       "marriageOrderOption": "Marriage {order}",
-      "marriageOrderHelp": "Pick a different order if a spouse already exists (e.g., 2nd spouse)",
       "marriageStartYear": "Marriage year",
       "marriageStartYearExample": "For example: 1990",
       "note": "Relationship note (optional)",
@@ -1967,6 +1969,26 @@
     "home": "Home",
     "notSet": "Not set",
     "retry": "Try again"
+  },
+  "elsewhere": {
+    "add": "Add and link",
+    "adding": "Adding…",
+    "alsoIn": "Also in the genealogy {family}",
+    "askSame": "This family already has {name}. Is it the same person as {name} of {family}?",
+    "cancel": "Cancel",
+    "different": "No, add a new record",
+    "explain": "{name} gets a record in this family, linked with the one in {family}. Later corrections of names, dates, photo and career on one side reach the other. Parents, spouses and children stay separate on each side.",
+    "here": "already in this family",
+    "noYear": "year unknown",
+    "problems": {
+      "failed": "Could not be added. Please try again.",
+      "full": "The family has reached the member limit of its plan.",
+      "taken": "This record is already linked with someone else of that family."
+    },
+    "same": "Yes, it is {name} ({years})",
+    "searchHint": "A daughter, a son-in-law or a grandchild, for example. Search by name instead of typing everything again.",
+    "searchLabel": "Is this person in another family you look after?",
+    "title": "In other families you look after"
   },
   "errors": {
     "dashboardNotFound": {
@@ -2542,6 +2564,7 @@
     "errors": {
       "deletePhoto": "Could not delete the photo.",
       "loadPhoto": "Could not load grave photos.",
+      "notWhole": "This is not a whole 360° photo.",
       "photoTooLarge": "Photo \"{name}\" exceeds 20 MB.",
       "upload": "Upload error: {reason}",
       "uploadPanorama": "Could not upload the 360° photo.",
@@ -2570,6 +2593,7 @@
     "graveTypePlaceholder": "Granite, brick, earth...",
     "headstoneText": "Headstone text",
     "hide": "Hide",
+    "keepPlace": "Skip",
     "latitudeLabel": "GPS — Latitude",
     "leapMonth": " (leap)",
     "living": "Living",
@@ -2591,6 +2615,8 @@
     "panoramaTitle": "360° panorama",
     "panoramaUploadHint": "No 360° photo is available. Upload an equirectangular panorama.",
     "photoAlt": "Photo {index}",
+    "photoElsewhere": "The photo was taken elsewhere than the recorded place of the grave: {coordinates}. Use the place of the photo?",
+    "photoPlace": "The photo says it was taken at {coordinates}. Use this as the place of the grave?",
     "photoSectionTitle": "Grave photos",
     "photosTitle": "Grave photos ({count})",
     "photoTag": {
@@ -2645,6 +2671,7 @@
     "uploadPhotoAria": "Upload grave photos",
     "useCurrentLocation": "Use my current position",
     "useCurrentLocationHint": "Stand next to the grave and press this to fill in its exact coordinates.",
+    "usePhotoPlace": "Use this place",
     "view360": "View 360°",
     "viewDetails": "View details →",
     "viewMember": "View member",
@@ -3917,6 +3944,54 @@
     "title": "Set up the database",
     "viewSchema": "View the full schema (docs/schema.sql)"
   },
+  "sitePhotos": {
+    "add": "Add a photo",
+    "addThisGrave": "Add this grave to the cemetery",
+    "caption": "Caption (optional)",
+    "checkStone": "The reading may be wrong. Compare it with the photo and correct it.",
+    "close": "Close",
+    "confirmRemove": "Delete this photo for good?",
+    "directions": "Directions",
+    "file": "Choose a photo",
+    "google360": "360° view on Google Maps",
+    "hint": "The gate, the paths, a group of graves or a headstone. Approved photos are public, so please avoid showing other people's faces.",
+    "isPanorama": "This is a 360° photo",
+    "likely": "It may be the grave of:",
+    "more": "Show {count} more photos",
+    "next": "Next photo",
+    "nobodys": "Not of one grave",
+    "noPlace": "The photo does not say where it was taken. You can set the place below, or leave it empty.",
+    "ofGrave": "Photo of the grave of {name}",
+    "onStone": "Read from the stone",
+    "open": "Open photo: {name}",
+    "panoramaHint": "The whole view around, twice as wide as high, from a 360° camera or a photo sphere app.",
+    "photo": "Photo of the cemetery",
+    "placeRead": "The place was read from the photo. Check it on the map and tap the right spot if it is off.",
+    "preview": "The photo you chose",
+    "previous": "Previous photo",
+    "problems": {
+      "badGrave": "Enter the name on the stone, and a year of death not before the birth.",
+      "failed": "The photo could not be sent. Please try again.",
+      "forbidden": "Please sign in again to send photos.",
+      "gone": "This cemetery is no longer listed.",
+      "noPicture": "This file cannot be opened. Choose a JPG, PNG or WebP picture.",
+      "notWhole": "This is not a whole 360° photo. Clear \"This is a 360° photo\" to send it as an ordinary one.",
+      "tooLarge": "The photo is too large. The most is 20 MB.",
+      "tooMany": "You sent too many. Please wait a while."
+    },
+    "readFailed": {
+      "busy": "Many people are using this. Try again in a minute.",
+      "nothing": "No words could be read. Take the photo straight on, close and in good light, or use Add a grave.",
+      "unavailable": "The stone cannot be read right now. You can still send the photo."
+    },
+    "readHint": "For a photo of a headstone: suggests the name and the years.",
+    "reading": "Reading…",
+    "readStone": "Read the headstone",
+    "remove": "Delete photo",
+    "takenOn": "Taken on {day}",
+    "title": "Photos of the cemetery ({count})",
+    "whose": "Whose grave it shows"
+  },
   "sites": {
     "about": "About, how to get in",
     "addGrave": "Add a grave",
@@ -3954,6 +4029,7 @@
       "details": "Change to a cemetery",
       "drawing": "Drawing on the map",
       "grave": "New grave",
+      "photo": "Photo of the cemetery",
       "site": "New cemetery"
     },
     "liesIn": "This area lies in {name}. Names, years and positions of its graves are public there; the living only show as a tomb built in advance.",
@@ -3961,6 +4037,7 @@
     "linkHint": "Choose the shared cemetery this area lies in. Once linked, the names, years and positions of the family's graves are public.",
     "listHint": "One page for each cemetery: the graves of every family, the map and a notice board.",
     "listTitle": "Shared cemeteries",
+    "locating": "Finding your place…",
     "managedBy": "Looked after by {name}",
     "managerEmail": "Email of the manager",
     "mine": "My contributions",
@@ -3975,6 +4052,7 @@
     "noPosts": "No messages yet.",
     "noSites": "No shared cemeteries yet.",
     "nothingWaiting": "Nothing is waiting for you.",
+    "notLocated": "Your place could not be found. Allow the browser to use it and try again.",
     "open": "Open the shared page",
     "personName": "Name of the deceased",
     "position": "Coordinates",
@@ -3999,6 +4077,7 @@
     "signIn": "Sign in",
     "signInToAdd": "<a>Sign in</a> to add graves, change details or write on the board.",
     "someone": "A member",
+    "standingHere": "Use where I am standing",
     "status": {
       "approved": "approved",
       "pending": "waiting",

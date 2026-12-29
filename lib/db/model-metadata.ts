@@ -112,6 +112,7 @@ export function toPrismaData(meta: ModelMeta | undefined, data: Record<string, a
 export const DATE_COLUMNS: Record<string, string[]> = {
   CustomEvent: ["event_date"],
   GraveEvent: ["event_date"],
+  SitePhoto: ["taken_on"],
   NotificationLog: ["scheduled_date"],
   ReminderLog: ["scheduled_date"],
   GalleryItem: ["eventDate"],

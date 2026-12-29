@@ -55,7 +55,7 @@ export default function MemberDetailContent({
   prepareGrave = false,
   currentUserId,
 }: MemberDetailContentProps) {
-  const { grave: graveRecord, sharedGrave, persons, relationships, cemeteryNames } = links;
+  const { grave: graveRecord, sharedGrave, elsewhere, persons, relationships, cemeteryNames } = links;
   const t = useTranslations();
   const [isNoteExpanded, setIsNoteExpanded] = useState(false);
   const [isCareerExpanded, setIsCareerExpanded] = useState(false);
@@ -394,6 +394,19 @@ export default function MemberDetailContent({
             </div>
           </div>
         </motion.div>
+
+        {elsewhere.length > 0 && (
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {elsewhere.map(({ id, family }) => (
+              <li key={id}>
+                <a href={`/dashboard/members/${id}`} className="btn min-h-11 gap-2">
+                  <UsersThree weight="duotone" className="size-5" aria-hidden="true" />
+                  {t("elsewhere.alsoIn", { family })}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <MemberGraveCard grave={graveRecord} shared={sharedGrave} />
 

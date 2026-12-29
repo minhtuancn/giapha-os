@@ -1,6 +1,7 @@
 import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/actions";
 import type { GraveRecord } from "@/types";
-import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
+import { samePeople } from "@/lib/family/kin";
+import { getFamilyIds, getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 
 export interface MemberLinks {
   grave: GraveRecord | null;
@@ -9,6 +10,8 @@ export interface MemberLinks {
   persons: Array<{ id: string; full_name: string }>;
   relationships: Array<{ id?: string; type?: string; person_a: string; person_b: string }>;
   cemeteryNames: string[];
+  /** The same person in other families of the reader. */
+  elsewhere: Array<{ id: string; family: string }>;
 }
 
 /** What a profile shows besides the person: their grave and their relatives. The page and the window opened from lists use the same. */
@@ -31,7 +34,12 @@ export async function loadMemberLinks(personId: string, familyId: string): Promi
     (canEdit ? everyone : everyone.in("id", relatives)).order("full_name").execute(),
     canEdit ? getDistinctCemeteryNames() : [],
   ]);
+  const same = (await samePeople(await getFamilyIds()))(personId);
+  const { data: records } = same.length ? await db.from("persons").select("id, family_id").in("id", same).execute() : { data: [] };
+  const { data: families } = records?.length ? await db.from("families").select("id, name").in("id", records.map((one: { family_id: string }) => one.family_id)).is("deleted_at", null).execute() : { data: [] };
+  const familyName = new Map((families ?? []).map(({ id, name }: { id: string; name: string }) => [id, name]));
   return {
+    elsewhere: (records ?? []).flatMap((one: { id: string; family_id: string }) => (familyName.has(one.family_id) ? [{ id: one.id, family: familyName.get(one.family_id)! as string }] : [])),
     grave: (own.data as GraveRecord | null) ?? null,
     sharedGrave: tomb && owner ? { id: tomb.id, owner: owner.full_name, cemetery: tomb.cemetery_name } : null,
     persons: persons.data ?? [],

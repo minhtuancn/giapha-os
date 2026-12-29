@@ -2,9 +2,10 @@
 
 import { CEMETERY_KINDS, type CemeteryKind, cemeteryKey } from "@/lib/graves/overview";
 import { BOXES, type Drawing, type DrawingChange, type Placed, readShapes, type Shape, turn } from "@/lib/graves/drawing";
+import { isDay } from "@/lib/photos/facts";
 import { boundaryCenter, type Corner, isLatitude, isLongitude, readBoundary } from "@/lib/graves/plan";
 
-export type ProposalKind = "site" | "details" | "drawing" | "grave";
+export type ProposalKind = "site" | "details" | "drawing" | "grave" | "photo";
 export type ProposalStatus = "pending" | "approved" | "rejected";
 
 export interface SiteValues {
@@ -41,6 +42,26 @@ export interface SiteGraveValues {
   tomb: SiteTomb;
 }
 
+export interface SitePhotoValues {
+  name?: undefined;
+  /** Where the file is; the server puts it there before anyone may write this. */
+  url: string;
+  panorama: boolean;
+  caption: string;
+  lat: number | null;
+  lng: number | null;
+  /** 2026-04-05 */
+  takenOn: string | null;
+  /** Whose tomb it shows, as in PublicGrave. */
+  graveId: string | null;
+}
+
+export interface SitePhoto extends SitePhotoValues {
+  id: string;
+  /** Sent in by the reader, who may take it down. */
+  mine: boolean;
+}
+
 export interface Site extends SiteValues {
   id: string;
 }
@@ -66,7 +87,7 @@ export interface Proposal {
   id: string;
   kind: ProposalKind;
   site: { id: string; name: string } | null;
-  values: SiteValues | SiteGraveValues | SiteDrawingValues;
+  values: SiteValues | SiteGraveValues | SiteDrawingValues | SitePhotoValues;
   /** What the cemetery says now, beside a change to it. */
   before: SiteValues | null;
   /** What is drawn there now, beside a change to that. */
@@ -111,6 +132,23 @@ export function readSiteGrave(value: unknown): SiteGraveValues | null {
   const deathYear = year(from.deathYear);
   if (!name || (birthYear && deathYear && birthYear > deathYear)) return null;
   return { name, birthYear, deathYear, ...point(from), note: text(from.note, 500), tomb: readSiteTomb(from.tomb) };
+}
+
+/** Null without a file. */
+export function readSitePhoto(value: unknown): SitePhotoValues | null {
+  const from = record(value);
+  const url = text(from.url, 500);
+  if (!url) return null;
+  // The second person of a double tomb is named by the record and "-2".
+  const graveId = text(from.graveId, 40);
+  return {
+    url,
+    panorama: from.panorama === true,
+    caption: text(from.caption, 300).replace(/\s+/g, " "),
+    ...point(from),
+    takenOn: isDay(from.takenOn) ? from.takenOn : null,
+    graveId: /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-2)?$/.test(graveId) ? graveId : null,
+  };
 }
 
 export function readSiteTomb(value: unknown): SiteTomb {

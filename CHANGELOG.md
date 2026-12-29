@@ -21,6 +21,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Nối người giữa các dòng họ bạn quản lý**: khi thêm con, vợ chồng, cha mẹ hay thành viên mới, ô tìm hiện cả người ở dòng họ khác mà bạn có quyền sửa. Chọn là người đó có hồ sơ trong họ đang mở, nối với hồ sơ gốc; trùng tên thì được hỏi có phải cùng một người. Sửa tên, ngày tháng, ảnh, nghề nghiệp ở một bên thì bên kia đổi theo, còn cây và đời thứ của mỗi họ vẫn riêng. Hồ sơ có nút mở sang bên kia.
+- **Ảnh nghĩa trang**: ai có tài khoản cũng gửi được, hiện công khai sau khi duyệt. Vị trí và ngày chụp lấy từ ảnh; bấm **Đọc chữ trên bia** thì máy gợi ý họ tên, năm sinh, năm mất và tìm mộ trùng tên trong nghĩa trang, người gửi xem lại rồi mới lưu. Có ảnh 360 tự chụp, dấu máy ảnh trên bản đồ và nút mở ảnh 360 của Google Maps ở nghĩa trang và mộ.
+- Tải ảnh mộ của gia đình có kèm vị trí thì được hỏi có dùng làm vị trí ngôi mộ không.
+- Đọc chữ trên bia dùng được ngay, không cần cấu hình: mô hình AI của dòng họ nếu có, không thì chương trình đọc chữ ngay trên máy chủ.
 - **Ô tìm kiếm trong các danh sách dài**: tỉnh thành, xã phường, chọn người (sinh phần, người trông mộ, người nằm cùng, tử vi, nối quan hệ…), nghĩa trang, chi. Gõ không cần dấu; trên điện thoại danh sách mở rộng cả màn hình. Các ô tìm người có sẵn nay cũng tìm được không dấu.
 - **Vẽ nghĩa trang trên bản đồ** (nền vệ tinh): ranh giới, đường đi, cổng, khu lăng mộ, mộ đơn, mộ đôi, nhà đài, đúng kích thước theo mét. Bấm để đặt, kéo để dời, xoay, đổi cỡ; có hoàn tác, vị trí đang đứng và toàn màn hình, dùng được trên điện thoại. Khu lăng dời hay xoay thì các mộ bên trong đi theo; mộ của dòng họ xếp được theo sơ đồ khu.
 - Trang nghĩa trang chung hiện đường đi, cổng, khu của từng dòng họ và mộ đúng kích thước. Bản vẽ của thành viên chờ duyệt, người duyệt xem ngay trên bản đồ phần nào thay đổi.
@@ -80,6 +84,7 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Ảnh mộ chụp bằng điện thoại không còn nằm ngang, và tệp lưu lại không còn ghi nơi chụp hay thông tin máy.
 - Mọi liên kết xem vị trí mộ, nghĩa trang mở bằng Google Maps (trước đây hồ sơ mộ và trang tưởng niệm mở OpenStreetMap).
 - Trang Mộ phần hiện ảnh của từng người, ở danh sách, giỗ sắp tới, người chưa có mộ, bản đồ và cảnh 3D.
 - **Thư viện ảnh** không tải được ảnh nào: trang tìm khóa đăng nhập sai tên nên dừng trước khi gửi. Nay tải được nhiều ảnh một lần, báo tên ảnh nào hỏng và chỉ gửi lại ảnh đó; ảnh được xoay đúng chiều, thu gọn và bỏ vị trí chụp. Xóa ảnh có hỏi lại, xóa cả tệp, dùng được trên điện thoại; bấm ảnh nào mở đúng ảnh đó; album hiện tên thật.

@@ -1,3 +1,4 @@
+import { SAME_PERSON } from "@/lib/family/kin";
 import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
@@ -34,7 +35,11 @@ export async function GET(request: NextRequest) {
 
     if (error) throw error;
 
-    return jsonResponse(request, { links: links || [] }, 200);
+    // Nobody agreed on a "same person" link with the other family: only who belongs to both learns of it.
+    const shown = (links ?? [])
+      .filter((link: any) => link.connection_type !== SAME_PERSON || [link.source_family_id, link.target_family_id].every((id) => auth.familyIds?.includes(id)))
+      .map((link: any) => ({ ...link, outgoing: link.source_family_id === familyId }));
+    return jsonResponse(request, { links: shown }, 200);
   } catch (err: any) {
     console.error("GET /federation/links error:", err);
     return errorResponse(request, err.message || "Internal server error", "INTERNAL_ERROR", 500);

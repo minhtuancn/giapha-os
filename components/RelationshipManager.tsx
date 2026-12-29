@@ -11,6 +11,8 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useState } from "react";
+import Elsewhere from "@/components/relatives/Elsewhere";
+import PersonSearchField from "@/components/PersonSearchField";
 import DefaultAvatar from "./DefaultAvatar";
 import ChildReorderList from "@/components/ChildReorderList";
 import { readableError } from "@/utils/readableError";
@@ -370,6 +372,23 @@ export default function RelationshipManager({
     } finally {
       setProcessing(false);
     }
+  };
+
+  /** A child who has a record already, here or brought from another family. */
+  const addKnownChild = async (childId: string) => {
+    setProcessing(true);
+    setError(null);
+    const parents = [personId, ...(selectedSpouseId && selectedSpouseId !== "unknown" ? [selectedSpouseId] : [])];
+    for (const parent of parents) {
+      const response = await apiClient.post("/api/v1/relationships", { person_a: parent, person_b: childId, type: "biological_child" });
+      if (response.error) {
+        setError(t("relationships.addFailed", { reason: readableError(response.error, tCommon("tryAgain")) }));
+        break;
+      }
+    }
+    setProcessing(false);
+    fetchRelationships();
+    router.refresh();
   };
 
   const handleQuickAddSpouse = async () => {
@@ -896,7 +915,10 @@ export default function RelationshipManager({
                 type="text"
                 placeholder={t("relationships.findRelativePlaceholder")}
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setSelectedTargetId(null);
+                }}
                 className="bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 block w-full text-sm rounded-md sm:rounded-lg border-stone-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 sm:p-2.5 border transition-colors dark:border-stone-600"
               />
               {/* Search Results Dropdown */}
@@ -951,6 +973,7 @@ export default function RelationshipManager({
                   ))}
                 </div>
               )}
+             <Elsewhere query={selectedTargetId ? "" : searchTerm} excludeIds={[personId]} onFound={(person) => { setSelectedTargetId(person.id); setSearchTerm(person.full_name); }} />
               {selectedTargetId && (
                 <p className="text-xs text-emerald-600 mt-1 dark:text-emerald-400">
                   {t("relationships.selected", { name: searchTerm })}
@@ -1011,6 +1034,14 @@ export default function RelationshipManager({
                 ))}
               </select>
             </div>
+
+            <PersonSearchField
+              label={t("relationships.knownChild")}
+              value={null}
+              onChange={(person) => person && !processing && addKnownChild(person.id)}
+              excludeIds={[personId, ...relationships.map(({ targetPerson }) => targetPerson.id)]}
+            />
+            {error && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p>}
 
             <div className="space-y-2">
               <label className="block text-xs font-medium text-stone-500 mb-1 dark:text-stone-400">
@@ -1217,6 +1248,7 @@ export default function RelationshipManager({
                     ))}
                   </div>
                 )}
+                <Elsewhere query={selectedExistingSpouseId ? "" : spouseSearchTerm} excludeIds={[personId]} onFound={(person) => { setSelectedExistingSpouseId(person.id); setSpouseSearchTerm(person.full_name); }} />
                 {selectedExistingSpouseId && (
                   <p className="text-xs text-emerald-600 mt-1 dark:text-emerald-400">
                     {t("relationships.selected", { name: spouseSearchTerm })}

@@ -338,6 +338,23 @@ CREATE TABLE "site_proposals" (
 );
 
 -- CreateTable
+CREATE TABLE "site_photos" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "site_id" UUID NOT NULL,
+    "storage_path" TEXT NOT NULL,
+    "is_panorama" BOOLEAN NOT NULL DEFAULT false,
+    "caption" TEXT NOT NULL DEFAULT '',
+    "gps_lat" DOUBLE PRECISION,
+    "gps_lng" DOUBLE PRECISION,
+    "taken_on" DATE,
+    "grave_id" TEXT,
+    "created_by" UUID,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "site_photos_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "site_posts" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "site_id" UUID NOT NULL,
@@ -1247,6 +1264,9 @@ CREATE INDEX "site_proposals_status_site_id_idx" ON "site_proposals"("status", "
 CREATE INDEX "site_proposals_user_id_idx" ON "site_proposals"("user_id");
 
 -- CreateIndex
+CREATE INDEX "site_photos_site_id_created_at_idx" ON "site_photos"("site_id", "created_at" DESC);
+
+-- CreateIndex
 CREATE INDEX "site_posts_site_id_created_at_idx" ON "site_posts"("site_id", "created_at" DESC);
 
 -- CreateIndex
@@ -1653,6 +1673,9 @@ ALTER TABLE "site_graves" ADD CONSTRAINT "site_graves_site_id_fkey" FOREIGN KEY 
 
 -- AddForeignKey
 ALTER TABLE "site_proposals" ADD CONSTRAINT "site_proposals_site_id_fkey" FOREIGN KEY ("site_id") REFERENCES "cemetery_sites"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "site_photos" ADD CONSTRAINT "site_photos_site_id_fkey" FOREIGN KEY ("site_id") REFERENCES "cemetery_sites"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "site_posts" ADD CONSTRAINT "site_posts_site_id_fkey" FOREIGN KEY ("site_id") REFERENCES "cemetery_sites"("id") ON DELETE CASCADE ON UPDATE CASCADE;

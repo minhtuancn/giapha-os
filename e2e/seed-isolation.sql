@@ -65,3 +65,21 @@ ON CONFLICT DO NOTHING;
 INSERT INTO profiles (id, role, is_active, account_status)
 VALUES ('00000000-0000-0000-0000-0000000000c1', 'super_admin', true, 'active')
 ON CONFLICT (id) DO UPDATE SET role = 'super_admin';
+
+-- One account that looks after two families, for linking people between them.
+INSERT INTO auth_users (id, email, password_hash)
+SELECT '00000000-0000-0000-0000-0000000000d0', 'two@test.com', password_hash FROM auth_users WHERE email = 'admin@example.com'
+ON CONFLICT DO NOTHING;
+INSERT INTO profiles (id, role, is_active, account_status)
+  VALUES ('00000000-0000-0000-0000-0000000000d0', 'member', true, 'active') ON CONFLICT DO NOTHING;
+INSERT INTO families (id, name, slug, created_by, is_public, status) VALUES
+  ('00000000-0000-0000-0000-0000000000d2', 'Họ Nội', 'ho-noi', '00000000-0000-0000-0000-0000000000d0', false, 'active'),
+  ('00000000-0000-0000-0000-0000000000d3', 'Họ Ngoại', 'ho-ngoai', '00000000-0000-0000-0000-0000000000d0', false, 'active') ON CONFLICT DO NOTHING;
+INSERT INTO family_members (family_id, user_id, role) VALUES
+  ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000d0', 'owner'),
+  ('00000000-0000-0000-0000-0000000000d3', '00000000-0000-0000-0000-0000000000d0', 'editor') ON CONFLICT DO NOTHING;
+INSERT INTO persons (id, full_name, gender, generation, birth_year, family_id) VALUES
+  ('d0000000-0000-0000-0000-000000000001', 'Lê Văn Gốc', 'male', 3, 1940, '00000000-0000-0000-0000-0000000000d2'),
+  ('d0000000-0000-0000-0000-000000000002', 'Lê Thị Hoa', 'female', NULL, NULL, '00000000-0000-0000-0000-0000000000d2'),
+  ('d0000000-0000-0000-0000-000000000003', 'Lê Thị Hoa', 'female', 9, 1970, '00000000-0000-0000-0000-0000000000d3'),
+  ('d0000000-0000-0000-0000-000000000004', 'Phạm Văn Cháu', 'male', 9, 1972, '00000000-0000-0000-0000-0000000000d3') ON CONFLICT DO NOTHING;

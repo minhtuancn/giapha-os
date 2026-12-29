@@ -1,5 +1,6 @@
 import { completeDates } from "@/utils/completeDates";
 import { changesOf } from "@/lib/history/changes";
+import { passOn } from "@/lib/family/kin";
 import { logAudit } from "@/utils/auditLog";
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
@@ -168,6 +169,7 @@ export async function PATCH(
 
     const changes = changesOf(existing, updated);
     if (changes.length) await logAudit({ userId: auth.userId, familyId: updated.family_id }, { personId: id, personName: updated.full_name, action: "update", changes });
+    await passOn(auth, existing, updated);
 
     // Fire member.updated webhook (best-effort)
     if (familyId && updated) {
@@ -249,7 +251,9 @@ export async function DELETE(
 
       const storage = getStorage();
       const avatar = findStoredFile(storage, person?.avatar_url);
-      if (avatar) await storage.delete(avatar.bucket, [avatar.path]);
+      // The same person in another family may show the same picture.
+      const { data: others } = avatar ? await getDb((auth.familyIds ?? []).filter((other) => other !== existing.family_id)).from("persons").select("id").eq("avatar_url", person.avatar_url).limit(1).execute() : { data: null };
+      if (avatar && !others?.length) await storage.delete(avatar.bucket, [avatar.path]);
     } catch (err) {
       console.error("Failed to cleanup avatar from storage:", err);
     }

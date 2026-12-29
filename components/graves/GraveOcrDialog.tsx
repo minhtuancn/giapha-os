@@ -4,6 +4,7 @@ import type { GraveOcrDraft } from "@/lib/ocr/types";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { shrinkPhoto } from "@/lib/photos/shrink";
 import { customFetch } from "@/utils/api/fetch";
 import { readableError } from "@/utils/readableError";
 
@@ -115,9 +116,9 @@ export default function GraveOcrDialog({ graveId, onClose, onApply }: GraveOcrDi
     setError(null);
     try {
       const response = file
-        ? await (() => {
+        ? await (async () => {
           const formData = new FormData();
-          formData.append("file", file);
+          formData.append("file", await shrinkPhoto(file, 2400), "stone.jpg");
           return customFetch("/api/v1/graves/ocr", { method: "POST", body: formData });
         })()
         : await customFetch("/api/v1/graves/ocr", {

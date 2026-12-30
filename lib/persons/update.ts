@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "@/lib/db";
+import { isMissingRowError } from "@/lib/db/types";
 import { passOn } from "@/lib/family/kin";
 import { changesOf } from "@/lib/history/changes";
 import type { AuthResult } from "@/utils/api/auth";
@@ -30,11 +31,16 @@ type Row = Record<string, any>;
  * Saves a correction to a person the caller may edit: into the record, the
  * history of the family and the caller's other families, and to its webhooks.
  * Whether the caller may do so is for the caller of this function to check.
+ * With `unless`, nothing is written if these columns no longer say what they say
+ * in `existing`: compared by the database in the same statement.
  */
-export async function updatePerson(auth: AuthResult, existing: Row, given: Row): Promise<{ person: Row } | { error: string }> {
+export async function updatePerson(auth: AuthResult, existing: Row, given: Row, unless: { changed?: string[] } = {}): Promise<{ person: Row } | { error: string }> {
   const values = completeDates(Object.fromEntries(PERSON_FIELDS.filter((key) => key in given).map((key) => [key, given[key]])));
   if (typeof values.full_name === "string") values.full_name = values.full_name.trim();
-  const { data: person, error } = await getDb(existing.family_id).from("persons").update(values).eq("id", existing.id).select("*").single();
+  let write = getDb(existing.family_id).from("persons").update(values).eq("id", existing.id);
+  for (const column of unless.changed ?? []) write = write.eq(column, existing[column] ?? null);
+  const { data: person, error } = await write.select("*").single();
+  if (error && unless.changed && isMissingRowError(error)) return { error: "CHANGED" };
   if (error || !person) return { error: error ? "DB_ERROR" : "NOT_FOUND" };
 
   const changes = changesOf(existing, person);

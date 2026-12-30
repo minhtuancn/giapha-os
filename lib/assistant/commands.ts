@@ -74,6 +74,7 @@ export async function runCommand(t: Words, context: ToolContext, { command, rest
 export const REQUESTS: Partial<Record<Command, string>> = {
   add: "Thêm người này vào gia phả:",
   update: "Sửa hồ sơ trong gia phả:",
+  many: "Sửa cho nhiều người trong gia phả:",
   link: "Nối những người này trong gia phả:",
   event: "Tạo sự kiện của dòng họ:",
 };

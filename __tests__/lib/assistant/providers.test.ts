@@ -57,3 +57,32 @@ it("lists the models of a service, or none when it does not tell", async () => {
   expect(await listModels({ source: "platform", baseUrl, apiKey: "k" })).toEqual(["cx/one", "two"]);
   expect(await listModels({ source: "platform", baseUrl: "http://127.0.0.1:1/v1", apiKey: "k" })).toEqual([]);
 });
+
+describe("long answers", () => {
+  /** Answers one after another, whatever is asked. */
+  const playing = async (answers: Array<{ status?: number; body: object }>) => {
+    const other = createServer(async (request, response) => {
+      asked.push({ body: await read(request) });
+      const { status = 200, body } = answers.shift()!;
+      response.statusCode = status;
+      response.end(JSON.stringify(body));
+    });
+    await new Promise<void>((done) => other.listen(0, "127.0.0.1", done));
+    return { other, provider: { source: "local" as const, baseUrl: `http://127.0.0.1:${(other.address() as AddressInfo).port}/v1`, apiKey: "k", model: "m" } };
+  };
+  const said = (content: string, finish_reason: string) => ({ body: { choices: [{ message: { content }, finish_reason }], usage: { total_tokens: 5 } } });
+
+  it("asks for less from a model that cannot write as much", async () => {
+    const { other, provider } = await playing([{ status: 400, body: {} }, said("được", "stop")]);
+    expect((await complete(provider, [{ role: "user", content: "?" }], [])).turn.content).toBe("được");
+    const [first, second] = asked.map(({ body }) => JSON.parse(body).max_tokens);
+    expect(second).toBeLessThan(first);
+    other.close();
+  });
+
+  it("says when an answer broke off", async () => {
+    const { other, provider } = await playing([said("một nửa", "length")]);
+    expect(await complete(provider, [{ role: "user", content: "?" }], [])).toMatchObject({ cut: true });
+    other.close();
+  });
+});

@@ -56,6 +56,8 @@ test("a cemetery's address is chosen from the lists on a phone", async ({ page }
 test("a long list of people is searched without accents, also above a phone's keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/dashboard/preferences");
+  // A click before the scripts have arrived opens nothing.
+  await page.waitForLoadState("networkidle");
   const field = page.getByRole("combobox", { name: "Người gốc mặc định" });
   await field.click();
   const list = page.getByRole("dialog");

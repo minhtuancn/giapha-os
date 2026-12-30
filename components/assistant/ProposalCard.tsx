@@ -1,29 +1,49 @@
 "use client";
 
-import { CalendarPlus, CheckCircle, LinkSimple, PencilSimple, UserPlus, Warning } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CalendarPlus, CheckCircle, LinkBreak, LinkSimple, MapPin, PencilSimple, UserPlus, UsersThree, Warning } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useDates } from "@/components/DisplayProvider";
-import type { EventFields, Fields, Proposal, Who } from "@/lib/assistant/proposals";
-import { linkKey, type Picks, resolve, stillComing, waitingFor } from "./saveProposal";
+import type { EventFields, Fields, GraveFields, Proposal, Who } from "@/lib/assistant/proposals";
+import ManyRows from "./ManyRows";
+import { chosenRows, linkKey, type Picks, resolve, stillComing, waitingFor } from "./saveProposal";
 
-const ICONS = { add: UserPlus, change: PencilSimple, link: LinkSimple, event: CalendarPlus };
-const PLAIN = ["full_name", "birth_order", "other_names", "place_of_birth", "occupation_detail", "note"] as const;
+const ICONS = { add: UserPlus, change: PencilSimple, many: UsersThree, link: LinkSimple, unlink: LinkBreak, event: CalendarPlus, grave: MapPin };
+const FAITHS = ["buddhist", "catholic", "protestant", "islam", "cao_dai", "hoa_hao", "none", "other"] as const;
+const DATES = ["birth", "death", "lunar_birth", "lunar_death"] as const;
+const YES_NO = new Set(["is_deceased", "is_in_law"]);
 
-/** Dates in one line each, the way they are written on a form. */
-function useLines() {
+type Line = { key: string; label: string; value: string };
+
+/** What the columns say, in the words of the form: one line for a date, null as an empty one. */
+export function useLines() {
   const t = useTranslations("assistant");
-  return (fields: Fields): Array<[string, string]> => {
+  const name = useTranslations("history.fields");
+  return (fields: Fields, branches: Record<string, string> = {}): Line[] => {
+    const lines: Line[] = [];
     const date = (prefix: string) => [fields[`${prefix}_day`], fields[`${prefix}_month`], fields[`${prefix}_year`]].filter(Boolean).join("/");
-    const lunar = date("lunar_death");
-    return [
-      ...(fields.gender ? [[t("field.gender"), t(fields.gender === "male" ? "male" : "female")] as [string, string]] : []),
-      ...(date("birth") ? [[t("field.birth"), date("birth")] as [string, string]] : []),
-      ...(date("death") ? [[t("field.death"), date("death")] as [string, string]] : fields.is_deceased && !lunar ? [[t("field.death"), t("dateUnknown")] as [string, string]] : []),
-      ...(lunar ? [[t("field.lunarDeath"), lunar] as [string, string]] : []),
-      ...PLAIN.filter((key) => key !== "full_name" && fields[key] != null).map((key) => [t(`field.${key}`), String(fields[key])] as [string, string]),
-    ];
+    for (const key of DATES) {
+      if (![`${key}_day`, `${key}_month`, `${key}_year`].some((column) => column in fields)) continue;
+      // The other calendar only repeats a day of birth.
+      if (key === "lunar_birth" && ("birth_day" in fields || "birth_year" in fields)) continue;
+      lines.push({ key, label: key === "lunar_birth" ? t("field.lunarBirth") : name(key), value: date(key) });
+    }
+    for (const [key, value] of Object.entries(fields)) {
+      if (/^(lunar_)?(birth|death)_(day|month|year|is_leap_month)$/.test(key)) continue;
+      if (key === "is_deceased" && value && (date("death") || date("lunar_death"))) continue;
+      const faith = FAITHS.find((known) => known === value);
+      const shown =
+        value === null || value === "" ? ""
+        : key === "gender" ? (value === "male" || value === "female" ? t(value) : "")
+        : key === "religion" && faith ? t(`faith.${faith}`)
+        : key === "branch_id" ? (branches[String(value)] ?? "")
+        : YES_NO.has(key) ? t(value ? "yes" : "no")
+        : key === "birth_hour" ? `${value}:00`
+        : String(value);
+      lines.push({ key, label: name.has(key) ? name(key) : key, value: shown });
+    }
+    return lines;
   };
 }
 
@@ -34,12 +54,13 @@ interface ProposalCardProps {
   picks: Picks;
   onPick: (key: string, id: string) => void;
   onSave: () => void;
+  onUndo: () => void;
   onDismiss: () => void;
   busy: boolean;
   error?: string;
 }
 
-export default function ProposalCard({ proposal, all, picks, onPick, onSave, onDismiss, busy, error }: ProposalCardProps) {
+export default function ProposalCard({ proposal, all, picks, onPick, onSave, onUndo, onDismiss, busy, error }: ProposalCardProps) {
   const t = useTranslations("assistant");
   const lines = useLines();
   const dates = useDates();
@@ -53,7 +74,11 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
         ? t(proposal.review ? "reviewTitle" : "changeTitle", { name: proposal.who.name })
         : proposal.kind === "event"
           ? t("eventTitle", { name: proposal.event.name })
-          : t("linkTitle", { name: proposal.who.name, other: proposal.other.name });
+          : proposal.kind === "many"
+            ? t("manyTitle", { count: proposal.rows.length })
+            : proposal.kind === "grave"
+              ? t("graveTitle", { name: proposal.who.name })
+              : t(proposal.kind === "unlink" ? "unlinkTitle" : "linkTitle", { name: proposal.who.name, other: proposal.other.name });
 
   const eventLines = ({ event_date, lunar_day, lunar_month, location, content }: EventFields): Array<[string, string]> => {
     const found: Array<[string, string | undefined]> = [
@@ -64,6 +89,22 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
     ];
     return found.filter((line): line is [string, string] => Boolean(line[1]));
   };
+
+  const graveLines = ({ cemetery_name, cemetery_address, gps_lat, gps_lng, epitaph }: GraveFields): Array<[string, string]> => {
+    const found: Array<[string, string | undefined]> = [
+      [t("field.cemetery"), cemetery_name],
+      [t("field.address"), cemetery_address],
+      [t("field.position"), gps_lat !== undefined && gps_lng !== undefined ? `${gps_lat}, ${gps_lng}` : undefined],
+      [t("field.epitaph"), epitaph],
+    ];
+    return found.filter((line): line is [string, string] => Boolean(line[1]));
+  };
+  const shown: Array<[string, string]> =
+    proposal.kind === "event" ? eventLines(proposal.event)
+    : proposal.kind === "grave" ? graveLines(proposal.grave)
+    // The name of a new person is the title already.
+    : lines(fields, proposal.kind === "change" ? proposal.branches : undefined).filter(({ key }) => proposal.kind !== "add" || key !== "full_name").map(({ key, label, value }) => [key === "full_name" ? t("field.full_name") : label, value || t("emptied")]);
+  const chosen = proposal.kind === "many" ? chosenRows(proposal, picks).length : 1;
 
   const person = (who: Who, place: number | "who" | "other", label: string) => {
     const key = linkKey(proposal, place);
@@ -100,13 +141,12 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
         {title}
       </h3>
       <div className="mt-2 space-y-1.5">
-        {proposal.kind === "change" && proposal.who.options.length > 1 && person(proposal.who, "who", t("who"))}
+        {(proposal.kind === "change" || proposal.kind === "grave") && proposal.who.options.length > 1 && person(proposal.who, "who", t("who"))}
         {proposal.kind === "link" && person(proposal.who, "who", t("who"))}
         {proposal.kind === "link" && person(proposal.other, "other", t(`role.${proposal.role}`))}
-        {typeof fields.full_name === "string" && proposal.kind === "change" && (
-          <p className="text-sm text-stone-600 dark:text-stone-300">{t("field.full_name")} <span className="font-semibold text-stone-900 dark:text-stone-100">{fields.full_name}</span></p>
-        )}
-        {(proposal.kind === "event" ? eventLines(proposal.event) : lines(fields)).map(([label, value]) => (
+        {proposal.kind === "many" && <ManyRows proposal={proposal} picks={picks} onPick={onPick} />}
+        {proposal.kind === "unlink" && <p className="text-sm text-stone-600 dark:text-stone-300">{t("unlinkHint", { role: t(`role.${proposal.role}`) })}</p>}
+        {shown.map(([label, value]) => (
           <p key={label} className="text-sm text-stone-600 dark:text-stone-300">
             {label} <span className="font-semibold text-stone-900 dark:text-stone-100">{value}</span>
           </p>
@@ -130,7 +170,21 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
         )}
       </div>
       {error && <p role="alert" className="mt-2 text-sm font-medium text-rose-700 dark:text-rose-300">{error}</p>}
-      {proposal.done ? (
+      {proposal.kind === "many" && proposal.done?.saved ? (
+        <div className="mt-3 space-y-2">
+          <p role="status" className="flex items-center gap-2 text-sm font-semibold text-teal-800 dark:text-teal-300">
+            <CheckCircle weight="fill" className="size-5 shrink-0" aria-hidden="true" />
+            {t(proposal.done.undone ? "manyUndone" : "manySaved", { count: proposal.done.saved.length - (proposal.done.undone ? (proposal.done.left ?? 0) : 0) })}
+          </p>
+          {proposal.done.left && <p className="text-sm text-amber-800 dark:text-amber-300">{t("manyLeft", { count: proposal.done.left })}</p>}
+          {!proposal.done.undone && (
+            <button type="button" onClick={onUndo} disabled={busy} className="btn-secondary min-h-11 w-full disabled:opacity-50">
+              <ArrowCounterClockwise weight="bold" className="size-5" aria-hidden="true" />
+              {t(busy ? "saving" : "undo")}
+            </button>
+          )}
+        </div>
+      ) : proposal.done ? (
         <p className="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-800 dark:text-teal-300">
           {proposal.done.person || proposal.done.event ? (
             <>
@@ -147,7 +201,7 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
           {waiting && <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{t("waiting", { name: waiting })}</p>}
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={onDismiss} disabled={busy} className="btn-secondary min-h-11 flex-1">{t("dismiss")}</button>
-            <button type="button" onClick={onSave} disabled={busy || waiting !== null} className="btn-primary min-h-11 flex-1 disabled:opacity-50">{busy ? t("saving") : t(proposal.kind === "change" && proposal.review ? "sendOn" : "save")}</button>
+            <button type="button" onClick={onSave} disabled={busy || waiting !== null || chosen === 0} className="btn-primary min-h-11 flex-1 disabled:opacity-50">{busy ? t("saving") : t(proposal.kind === "change" && proposal.review ? "sendOn" : "save")}{proposal.kind === "many" && !busy && ` (${chosen})`}</button>
           </div>
         </>
       )}

@@ -227,7 +227,11 @@ export default function NewsFeed({ families, familyId, initial, suggestions, pos
               post={item}
               highlighted={item.id === postId}
               familyName={familyId ? undefined : names.get(item.family_id)}
-              onChange={(post) => change(post.id, () => post)}
+              onChange={(post) => {
+                change(post.id, () => post);
+                // It moves to the top, or back to its place.
+                if (post.pinned !== item.pinned) void load();
+              }}
               onRemove={(id) => change(id, () => null)}
             />
           ) : (

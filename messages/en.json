@@ -1438,6 +1438,15 @@
     "newest": {
       "more": "All",
       "title": "Newly added"
+    },
+    "memories": {
+      "ago": "{year}, {years, plural, one {# year} other {# years}} ago",
+      "birth": "Born",
+      "death": "Passed away",
+      "event": "Event",
+      "photo": "Photo",
+      "post": "Post",
+      "title": "On this day"
     }
   },
   "dashboardFeatures": {
@@ -2240,7 +2249,8 @@
     },
     "updatedAt": "Last updated",
     "viewBranch": "View branch",
-    "viewMember": "View member"
+    "viewMember": "View member",
+    "whoComes": "Who is coming"
   },
   "familyEvents": {
     "add": "Add event",
@@ -4590,6 +4600,8 @@
     "nothingFound": "No posts found.",
     "openPhotos": "View photos",
     "photoOf": "Photo posted by {name}",
+    "pinned": "Pinned",
+    "pinPost": "Pin to the top",
     "post": "Post",
     "postBy": "Post by {name}",
     "postFailed": "The post could not be published. Please try again.",
@@ -4631,6 +4643,7 @@
     "suggest_death_anniversary": "Remember {name} on this anniversary",
     "suggest_death_anniversary_text": "Today is the death anniversary of {name}. The family remembers with love and gratitude.",
     "unknownAuthor": "Member",
+    "unpinPost": "Unpin",
     "uploadFailed": "The photo could not be uploaded. Choose a JPG, PNG or WebP under 10 MB.",
     "uploading": "Uploading...",
     "writePost": "Write a post",
@@ -4992,5 +5005,18 @@
       "tight": "Close together",
       "wide": "Wide"
     }
+  },
+  "eventReplies": {
+    "coming": "I'm coming",
+    "count": "{count, plural, one {# person} other {# people}} coming",
+    "failed": "Could not save, please try again",
+    "fewer": "One fewer",
+    "howMany": "People",
+    "label": "Reply to: {name}",
+    "more": "One more",
+    "notComing": "Can't come",
+    "oneComing": "{name}: {count}",
+    "oneNotComing": "{name}: can't come",
+    "somebody": "Member"
   }
 }

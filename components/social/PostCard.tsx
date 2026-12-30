@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { ChatCircleDots, DotsThree, Eye, EyeSlash, Flag, HandsPraying, Heart, type Icon, Link as LinkIcon, PencilSimple, Smiley, SmileySad, ThumbsUp, Trash } from "@phosphor-icons/react";
+import { ChatCircleDots, DotsThree, Eye, EyeSlash, Flag, HandsPraying, Heart, type Icon, Link as LinkIcon, PencilSimple, PushPin, PushPinSlash, Smiley, SmileySad, ThumbsUp, Trash } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -113,6 +113,12 @@ export default function PostCard({ post, familyName, highlighted = false, onChan
       await socialRequest(familyId, `${url}/moderate`, "PATCH", { hidden: !post.is_hidden });
       onChange({ ...post, is_hidden: !post.is_hidden });
     }, t("saveFailed"));
+  const pin = () =>
+    attempt(async () => {
+      setMenu(false);
+      await socialRequest(familyId, `${url}/moderate`, "PATCH", { pinned: !post.pinned });
+      onChange({ ...post, pinned: !post.pinned });
+    }, t("saveFailed"));
   const remove = () =>
     attempt(async () => {
       await socialRequest(familyId, `/api/v1/posts?id=${id}`, "DELETE");
@@ -132,6 +138,12 @@ export default function PostCard({ post, familyName, highlighted = false, onChan
 
   return (
     <article className={`card-base ${highlighted ? "ring-2 ring-amber-400" : ""}`} aria-label={t("postBy", { name: author })}>
+      {post.pinned && (
+        <p className="flex items-center gap-2 border-b border-stone-100 px-4 py-2 text-sm font-semibold text-amber-800 sm:px-5 dark:border-stone-700 dark:text-amber-300">
+          <PushPin weight="fill" className="size-4" aria-hidden="true" />
+          {t("pinned")}
+        </p>
+      )}
       <header className="flex items-center gap-3 px-4 pt-4 sm:px-5">
         <PersonPhoto src={post.author.avatar_url} gender={post.author.gender} className="size-11" />
         <div className="min-w-0 flex-1">
@@ -163,6 +175,12 @@ export default function PostCard({ post, familyName, highlighted = false, onChan
                 <button type="button" onClick={() => write("edit")} className={MENU_ITEM}>
                   <PencilSimple weight="duotone" className="size-5" aria-hidden="true" />
                   {t("editPost")}
+                </button>
+              )}
+              {post.can_moderate && (
+                <button type="button" onClick={pin} className={MENU_ITEM}>
+                  {post.pinned ? <PushPinSlash weight="duotone" className="size-5" aria-hidden="true" /> : <PushPin weight="duotone" className="size-5" aria-hidden="true" />}
+                  {t(post.pinned ? "unpinPost" : "pinPost")}
                 </button>
               )}
               {post.can_moderate && (

@@ -1438,6 +1438,15 @@
     "newest": {
       "more": "Tất cả",
       "title": "Mới thêm vào gia phả"
+    },
+    "memories": {
+      "ago": "năm {year}, {years} năm trước",
+      "birth": "Ngày sinh",
+      "death": "Ngày mất",
+      "event": "Sự kiện",
+      "photo": "Ảnh",
+      "post": "Bài viết",
+      "title": "Ngày này năm xưa"
     }
   },
   "dashboardFeatures": {
@@ -2240,7 +2249,8 @@
     },
     "updatedAt": "Cập nhật lần cuối",
     "viewBranch": "Xem chi nhánh",
-    "viewMember": "Xem thành viên"
+    "viewMember": "Xem thành viên",
+    "whoComes": "Ai sẽ về"
   },
   "familyEvents": {
     "add": "Thêm sự kiện",
@@ -4590,6 +4600,8 @@
     "nothingFound": "Không tìm thấy bài viết nào.",
     "openPhotos": "Xem ảnh",
     "photoOf": "Ảnh do {name} đăng",
+    "pinned": "Đã ghim",
+    "pinPost": "Ghim lên đầu",
     "post": "Đăng",
     "postBy": "Bài viết của {name}",
     "postFailed": "Không đăng được bài. Hãy thử lại.",
@@ -4631,6 +4643,7 @@
     "suggest_death_anniversary": "Tưởng nhớ {name} nhân ngày giỗ",
     "suggest_death_anniversary_text": "Hôm nay là ngày giỗ của {name}. Con cháu thành kính tưởng nhớ và biết ơn.",
     "unknownAuthor": "Thành viên",
+    "unpinPost": "Bỏ ghim",
     "uploadFailed": "Không tải được ảnh lên. Chọn ảnh JPG, PNG hoặc WebP dưới 10 MB.",
     "uploading": "Đang tải...",
     "writePost": "Viết bài",
@@ -4992,5 +5005,18 @@
       "tight": "Sát nhau",
       "wide": "Rộng"
     }
+  },
+  "eventReplies": {
+    "coming": "Sẽ về",
+    "count": "{count} người sẽ về",
+    "failed": "Chưa lưu được, bạn thử lại nhé",
+    "fewer": "Bớt một người",
+    "howMany": "Số người",
+    "label": "Báo tham dự: {name}",
+    "more": "Thêm một người",
+    "notComing": "Không về",
+    "oneComing": "{name}: {count} người",
+    "oneNotComing": "{name}: không về",
+    "somebody": "Thành viên"
   }
 }

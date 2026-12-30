@@ -17,6 +17,9 @@ export interface FeedQuery {
   limit?: number;
 }
 
+/** How many posts a family can keep at the top. */
+export const PINNED = 3;
+
 const wanted = (reader: Reader, familyId?: string | null) =>
   familyId ? (reader.families.has(familyId) ? [familyId] : []) : [...reader.families.keys()];
 
@@ -31,10 +34,11 @@ export async function feedPage(reader: Reader, query: FeedQuery): Promise<FeedPa
 async function readPage(reader: Reader, { familyId, before = null, search = "", postsOnly = false, postId, limit = 15 }: FeedQuery): Promise<FeedPage> {
   const now = new Date().toISOString();
   const familyIds = wanted(reader, familyId);
-  const [written, done, linked] = await Promise.all([
+  const [written, done, linked, kept] = await Promise.all([
     findPosts(reader, { familyIds, before: before ?? undefined, search, limit }),
     postsOnly || search ? { items: [], more: false, horizon: 0 } : findActivity(reader, familyIds, before, limit),
     postId && !before ? findPost(reader, postId) : null,
+    before || search ? { posts: [] } : findPosts(reader, { familyIds, pinned: true, limit: PINNED * Math.max(1, familyIds.length) }),
   ]);
   const all: FeedItem[] = [...written.posts, ...done.items]
     // Older than this one of the tables was not read to the end.
@@ -43,8 +47,10 @@ async function readPage(reader: Reader, { familyId, before = null, search = "", 
   const items = wholeMoments(all, limit, ({ created_at }) => created_at);
   const more = all.length > items.length || written.more || done.more;
   const last = items.at(-1)?.created_at ?? (done.horizon ? new Date(done.horizon - 1).toISOString() : null);
+  const first = [...new Map([linked, ...kept.posts].flatMap((post) => (post ? [[post.id, post] as const] : []))).values()];
+  const above = new Set(first.map(({ id }) => id));
   return {
-    items: linked ? [linked, ...items.filter(({ id }) => id !== linked.id)] : items,
+    items: [...first, ...items.filter(({ id }) => !above.has(id))],
     nextBefore: more ? last : null,
     now,
   };

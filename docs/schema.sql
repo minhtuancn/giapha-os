@@ -198,6 +198,20 @@ CREATE TABLE "family_events" (
 );
 
 -- CreateTable
+CREATE TABLE "event_replies" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "family_id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "subject" TEXT NOT NULL,
+    "occurs_on" DATE NOT NULL,
+    "is_coming" BOOLEAN NOT NULL,
+    "guests" INTEGER NOT NULL DEFAULT 1,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "event_replies_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "family_event_photos" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "event_id" UUID NOT NULL,
@@ -828,6 +842,7 @@ CREATE TABLE "posts" (
     "image_url" TEXT,
     "is_hidden" BOOLEAN NOT NULL DEFAULT false,
     "mentions" JSONB,
+    "pinned_at" TIMESTAMPTZ,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -1237,6 +1252,9 @@ CREATE INDEX "custom_events_family_id_idx" ON "custom_events"("family_id");
 CREATE INDEX "family_events_event_date_idx" ON "family_events"("event_date");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "event_replies_family_id_subject_occurs_on_user_id_key" ON "event_replies"("family_id", "subject", "occurs_on", "user_id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "grave_records_person_id_key" ON "grave_records"("person_id");
 
 -- CreateIndex
@@ -1634,6 +1652,9 @@ ALTER TABLE "family_events" ADD CONSTRAINT "family_events_created_by_fkey" FOREI
 
 -- AddForeignKey
 ALTER TABLE "family_events" ADD CONSTRAINT "family_events_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "event_replies" ADD CONSTRAINT "event_replies_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "family_event_photos" ADD CONSTRAINT "family_event_photos_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "family_events"("id") ON DELETE CASCADE ON UPDATE CASCADE;

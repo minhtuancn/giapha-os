@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getDb } from "@/lib/db";
+import { dayInVietnam, localDay } from "@/lib/events/day";
 import { nextAncestorDay } from "@/lib/family/ancestorDay";
 import { generationsOf } from "@/lib/tree/generations";
 import type { Person } from "@/types";
@@ -17,6 +18,9 @@ export interface UpcomingEvent {
   date: string;
   type: EventType;
   daysUntil: number;
+  /** What relatives answer to, and the date they answer for; birthdays and the like are not asked about. */
+  subject: string | null;
+  occursOn: string;
 }
 
 export interface FamilyOverview {
@@ -52,13 +56,14 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
   const db = getDb(family.id);
   const since = new Date(Date.now() - BACK * 86_400_000).toISOString();
   const added = async (table: string) => (await db.from(table).select("id", { count: "exact", head: true }).gte("created_at", since).execute()).count ?? 0;
-  const [persons, customEvents, relationships, graves, personPhotos, galleryPhotos, visits, posts] = await Promise.all([
+  const [persons, customEvents, familyEvents, relationships, graves, personPhotos, galleryPhotos, visits, posts] = await Promise.all([
     db
       .from("persons")
       .select("id, full_name, gender, is_deceased, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, generation, avatar_url, created_at")
       .eq("family_id", family.id)
       .execute(),
     db.from("custom_events").select("id, name, content, event_date, location, created_by").execute(),
+    db.from("family_events").select("id, title, event_date").gte("event_date", new Date(Date.now() - 2 * 86_400_000).toISOString()).lt("event_date", new Date(Date.now() + (AHEAD + 2) * 86_400_000).toISOString()).execute(),
     db.from("relationships").select("person_a, person_b, type").eq("family_id", family.id).execute(),
     db.from("grave_records").select("person_id").execute(),
     added("person_photos"),
@@ -77,9 +82,19 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
   const found = await computeEventsAsync(people, (customEvents.data ?? []) as Parameters<typeof computeEventsAsync>[1]);
   const events: UpcomingEvent[] = found
     .filter(({ daysUntil }) => daysUntil >= 0 && daysUntil <= AHEAD)
-    .map((event, index) => ({ id: `${event.personId ?? "custom"}-${event.type}-${index}`, personId: event.personId ?? null, name: event.personName, date: event.eventDateLabel, type: event.type, daysUntil: event.daysUntil }));
+    .map((event, index) => ({ id: `${event.personId ?? "custom"}-${event.type}-${index}`, personId: event.personId ?? null, name: event.personName, date: event.eventDateLabel, type: event.type, daysUntil: event.daysUntil,
+      subject: event.type === "death_anniversary" && event.personId ? `person:${event.personId}` : event.type === "custom_event" && event.eventId ? `custom:${event.eventId}` : null,
+      occursOn: localDay(event.nextOccurrence),
+    }));
+  const now = new Date();
+  const today = localDay(now);
+  for (const { id, title, event_date } of (familyEvents.data ?? []) as Array<{ id: string; title: string; event_date: string | Date }>) {
+    const day = dayInVietnam(event_date);
+    const daysUntil = Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
+    if (daysUntil >= 0 && daysUntil <= AHEAD) events.push({ id: `event-${id}`, personId: null, name: title, date: day.split("-").reverse().join("/"), type: "custom_event", daysUntil, subject: `event:${id}`, occursOn: day });
+  }
   const founder = nextAncestorDay(family.gio_to_lunar_month ?? 1, family.gio_to_lunar_day ?? 12);
-  if (founder && founder.daysUntil <= AHEAD) events.push({ id: "gio-to", personId: null, name: family.gio_to_name || ancestorDay, date: founder.label, type: "death_anniversary", daysUntil: founder.daysUntil });
+  if (founder && founder.daysUntil <= AHEAD) events.push({ id: "gio-to", personId: null, name: family.gio_to_name || ancestorDay, date: founder.label, type: "death_anniversary", daysUntil: founder.daysUntil, subject: "founder", occursOn: localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + founder.daysUntil)) });
   events.sort((a, b) => a.daysUntil - b.daysUntil);
 
   const eldest = people.reduce<PersonRow | null>((first, person) => (person.birth_year && (!first?.birth_year || person.birth_year < first.birth_year) ? person : first), null);

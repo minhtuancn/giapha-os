@@ -13,11 +13,12 @@ interface PostRow {
   content: string;
   image_url: string | null;
   is_hidden: boolean;
+  pinned_at: string | Date | null;
   created_at: string | Date;
   updated_at: string | Date;
 }
 
-const COLUMNS = "id, family_id, group_id, author_id, content, image_url, is_hidden, created_at, updated_at";
+const COLUMNS = "id, family_id, group_id, author_id, content, image_url, is_hidden, pinned_at, created_at, updated_at";
 
 /** Groups of these families whose posts the reader may see: the open ones, and those joined. */
 async function groupsFor({ userId }: Reader, familyIds: string[]): Promise<Map<string, string>> {
@@ -57,11 +58,13 @@ export interface PostQuery {
   search?: string;
   before?: string;
   ids?: string[];
+  /** Only those kept at the top. */
+  pinned?: boolean;
   limit: number;
 }
 
 /** The newest posts the reader may see, with what others did with them. */
-export async function findPosts(reader: Reader, { familyIds: asked, groupId, search, before, ids, limit }: PostQuery): Promise<{ posts: FeedPost[]; more: boolean }> {
+export async function findPosts(reader: Reader, { familyIds: asked, groupId, search, before, ids, pinned, limit }: PostQuery): Promise<{ posts: FeedPost[]; more: boolean }> {
   const familyIds = asked.filter((id) => reader.families.has(id));
   if (familyIds.length === 0) return { posts: [], more: false };
   const groups = await groupsFor(reader, familyIds);
@@ -75,6 +78,7 @@ export async function findPosts(reader: Reader, { familyIds: asked, groupId, sea
   query = query.or(["is_hidden.is.false", ...(governed.length ? [`family_id.in.(${governed.join(",")})`] : [])].join(","));
   if (search) query = query.ilike("content", `%${search}%`);
   if (before) query = query.lt("created_at", before);
+  if (pinned) query = query.gt("pinned_at", "1970-01-01T00:00:00.000Z");
   if (ids) query = query.in("id", ids);
   const { data, error } = await query.execute();
   if (error) throw new Error(String(error));
@@ -84,11 +88,12 @@ export async function findPosts(reader: Reader, { familyIds: asked, groupId, sea
   const [accounts, pulses] = await Promise.all([getAccounts(rows.map(({ author_id }) => author_id)), pulseOf(reader, rows.map(({ id }) => id))]);
   return {
     more: all.length > limit,
-    posts: rows.map(({ author_id, created_at, updated_at, ...row }) => {
+    posts: rows.map(({ author_id, created_at, updated_at, pinned_at, ...row }) => {
       const admin = reader.families.get(row.family_id)!.admin;
       return {
         kind: "post",
         ...row,
+        pinned: pinned_at !== null,
         group: row.group_id ? { id: row.group_id, name: groups.get(row.group_id) ?? "" } : null,
         created_at: new Date(created_at).toISOString(),
         edited: new Date(updated_at).getTime() - new Date(created_at).getTime() > 2000,

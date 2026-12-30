@@ -167,7 +167,7 @@ export async function findActivity(reader: Reader, familyIds: string[], before: 
       return person ? [{ what: "story", key: id, familyId: person.family_id, time: at(created_at), actorId: author_id, person, title, text: content, href: `/dashboard/members/${person_id}` }] : [];
     }),
     ...events.map(({ id, title, description, created_by, family_id, created_at }): Deed => ({
-      what: "event", key: id, familyId: family_id, time: at(created_at), actorId: created_by, title, text: description, href: `/f/${slug(family_id)}/family-events`,
+      what: "event", key: id, familyId: family_id, time: at(created_at), actorId: created_by, title, text: description, href: `/dashboard/family-events/${id}`,
     })),
     ...news.map(({ id, title, content, author_id, family_id, created_at }): Deed => ({
       what: "news", key: id, familyId: family_id, time: at(created_at), actorId: author_id, title, text: content, href: `/f/${slug(family_id)}/dashboard`,

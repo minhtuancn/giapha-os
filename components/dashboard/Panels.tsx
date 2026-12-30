@@ -1,10 +1,13 @@
 import type { Icon } from "@phosphor-icons/react";
-import { ArrowRight, Cake, CalendarDots, Camera, ChatCircleText, FlowerTulip, HandsPraying, UserPlus, Wrench } from "@phosphor-icons/react/ssr";
+import { ArrowRight, Baby, Cake, CalendarDots, CalendarStar, Camera, ChatCircleText, FlowerTulip, HandsPraying, UserPlus, Wrench } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import PersonPhoto from "@/components/PersonPhoto";
+import ReplyBar from "@/components/events/ReplyBar";
 import TimeAgo from "@/components/social/TimeAgo";
+import type { Memory } from "@/lib/dashboard/onThisDay";
+import { replyKey, type ReplySummary } from "@/lib/events/day";
 import type { FamilyOverview, UpcomingEvent } from "@/lib/dashboard/overview";
 
 function Panel({ title, more, children }: { title: string; more?: { href: string; label: string }; children: ReactNode }) {
@@ -26,8 +29,11 @@ function Panel({ title, more, children }: { title: string; more?: { href: string
 
 const EVENT_ICONS: Record<UpcomingEvent["type"], Icon> = { birthday: Cake, death_anniversary: FlowerTulip, grave_maintenance: Wrench, custom_event: CalendarDots };
 
+/** How many of the coming days are listed. */
+export const SHOWN_EVENTS = 6;
+
 /** Birthdays, death anniversaries and other days of the next weeks. */
-export async function EventsPanel({ slug, events }: { slug: string; events: UpcomingEvent[] }) {
+export async function EventsPanel({ family: { id: familyId, slug }, events, replies }: { family: { id: string; slug: string }; events: UpcomingEvent[]; replies: Map<string, ReplySummary> }) {
   const t = await getTranslations("dashboardFamily.upcomingEvents");
   return (
     <Panel title={t("title")} more={{ href: `/f/${slug}/events`, label: t("viewAll") }}>
@@ -35,11 +41,12 @@ export async function EventsPanel({ slug, events }: { slug: string; events: Upco
         <p className="py-4 text-sm text-stone-600 dark:text-stone-300">{t("empty")}</p>
       ) : (
         <ul className="divide-y divide-stone-100 dark:divide-stone-700">
-          {events.slice(0, 6).map(({ id, personId, name, date, type, daysUntil }) => {
+          {events.map(({ id, personId, name, date, type, daysUntil, subject, occursOn }) => {
             const Mark = EVENT_ICONS[type];
+            const reply = subject && replies.get(replyKey(subject, occursOn));
             return (
               <li key={id}>
-                <Link href={personId ? `/dashboard/members/${personId}` : `/f/${slug}/events`} className="flex min-h-14 items-center gap-3 py-2 hover:text-teal-700 dark:hover:text-teal-300">
+                <Link href={personId ? `/dashboard/members/${personId}` : subject?.startsWith("event:") ? `/dashboard/family-events/${subject.slice(6)}` : `/f/${slug}/events`} className="flex min-h-14 items-center gap-3 py-2 hover:text-teal-700 dark:hover:text-teal-300">
                   <Mark weight="duotone" className="size-6 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-base font-medium">{name}</span>
@@ -51,11 +58,47 @@ export async function EventsPanel({ slug, events }: { slug: string; events: Upco
                     {daysUntil === 0 ? t("today") : daysUntil === 1 ? t("tomorrow") : t("daysLeft", { days: daysUntil })}
                   </span>
                 </Link>
+                {subject && reply && <ReplyBar familyId={familyId} subject={subject} occursOn={occursOn} name={name} initial={reply} className="pb-3 pl-9" />}
               </li>
             );
           })}
         </ul>
       )}
+    </Panel>
+  );
+}
+
+const MEMORY_ICONS: Record<Memory["kind"], Icon> = { photo: Camera, event: CalendarStar, post: ChatCircleText, birth: Baby, death: FlowerTulip };
+
+/** What happened on this day in earlier years; nothing is shown when nothing did. */
+export async function MemoriesPanel({ memories }: { memories: Memory[] }) {
+  const t = await getTranslations("dashboardFamily.memories");
+  if (memories.length === 0) return null;
+  return (
+    <Panel title={t("title")}>
+      <ul className="space-y-1">
+        {memories.map(({ id, kind, year, years, title, image, href }) => {
+          const Mark = MEMORY_ICONS[kind];
+          return (
+            <li key={id}>
+              <Link href={href} className="block py-2 hover:text-teal-700 dark:hover:text-teal-300">
+                <span className="flex items-start gap-3">
+                  <Mark weight="duotone" className="size-6 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-3 break-words text-base font-medium">{title || t(kind)}</span>
+                    <span className="block text-sm text-stone-500 dark:text-stone-400">
+                      {title ? `${t(kind)} · ` : ""}
+                      {t("ago", { year, years })}
+                    </span>
+                  </span>
+                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {image && <img src={image} alt="" loading="lazy" className="mt-2 max-h-56 w-full rounded-xl bg-stone-100 object-cover dark:bg-stone-900" />}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </Panel>
   );
 }

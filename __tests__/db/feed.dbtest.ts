@@ -2,6 +2,9 @@
 import { getDb } from "@/lib/db";
 import { feedPage } from "@/lib/feed/page";
 import { anythingSince } from "@/lib/feed/activity";
+import { onThisDay } from "@/lib/dashboard/onThisDay";
+import { dayInVietnam } from "@/lib/events/day";
+import { isOccasion, repliesFor } from "@/lib/events/replies";
 import { getReader } from "@/lib/feed/reader";
 
 // Reading the whole feed page by page, against a real database.
@@ -60,7 +63,7 @@ it("loses nothing that was done at the same moment, and opens it in its own fami
     const page = await feedPage(reader, { before, limit: 2 });
     for (const item of page.items) if (item.kind === "activity" && item.what === "event") {
       titles.push(item.title!);
-      expect(item.href).toBe("/f/feed-f1/family-events");
+      expect(item.href).toMatch(/^\/dashboard\/family-events\/[0-9a-f-]{36}$/);
     }
     before = page.nextBefore;
   } while (before);
@@ -84,4 +87,44 @@ it("notices an edit, a grave and a new member, but only in the own family", asyn
   expect(await news(5)).toBe(false);
   await insert("family_members", { family_id: FAMILY, user_id: "f0000000-0000-4000-8000-000000000002", role: "member", created_at: moment(6) });
   expect(await news(5)).toBe(true);
+});
+
+it("keeps pinned posts at the top once, whatever their age", async () => {
+  const reader = await getReader(USER);
+  await getDb().from("posts").update({ pinned_at: new Date(NOON).toISOString() }).eq("family_id", FAMILY).eq("content", "Bài 6").execute();
+  const first = await feedPage(reader, { limit: 40 });
+  expect(first.items[0]).toMatchObject({ content: "Bài 6", pinned: true });
+  expect(first.items.filter((item) => item.kind === "post" && item.content === "Bài 6")).toHaveLength(1);
+  // Someone who searches is not shown what they did not ask for.
+  expect((await feedPage(reader, { search: "Bài 3" })).items).toHaveLength(1);
+});
+
+it("counts who comes on one date, without those who have left", async () => {
+  const reader = await getReader(USER);
+  const today = dayInVietnam(new Date());
+  const occasion = { subject: "founder", occursOn: today };
+  const reply = (user_id: string, guests: number, occurs_on = today) => ({ family_id: FAMILY, user_id, subject: "founder", occurs_on, is_coming: true, guests });
+  await insert("event_replies", [reply(USER, 4), reply("f0000000-0000-4000-8000-000000000009", 9), reply(USER, 2, "2020-01-01")]);
+  const summary = [...(await repliesFor(reader, FAMILY, [occasion])).values()][0];
+  expect(summary).toMatchObject({ coming: 4, mine: { isComing: true, guests: 4 } });
+  expect([...(await repliesFor(reader, OTHER, [occasion])).values()][0].people).toEqual([]);
+});
+
+it("answers only to days of the own family", async () => {
+  const today = dayInVietnam(new Date());
+  const idOf = async (family: string) => ((await getDb().from("persons").select("id").eq("family_id", family).limit(1).execute()).data as Array<{ id: string }>)[0].id;
+  expect(await isOccasion(FAMILY, { subject: `person:${await idOf(FAMILY)}`, occursOn: today })).toBe(true);
+  expect(await isOccasion(FAMILY, { subject: `person:${await idOf(OTHER)}`, occursOn: today })).toBe(false);
+  expect(await isOccasion(FAMILY, { subject: "founder", occursOn: "2020-01-01" })).toBe(false);
+  expect(await isOccasion(FAMILY, { subject: "founder", occursOn: "2026-02-31" })).toBe(false);
+  expect(await isOccasion(FAMILY, { subject: "anything", occursOn: today })).toBe(false);
+});
+
+it("remembers this day of earlier years", async () => {
+  const now = new Date("2026-08-20T18:00:00Z"); // The 21st in Vietnam.
+  const person = (full_name: string, day: number, is_deceased: boolean) => ({ full_name, gender: "male", family_id: FAMILY, birth_year: 1920, birth_month: 8, birth_day: day, is_deceased });
+  await insert("persons", [person("Cụ sinh hôm nay", 21, true), person("Người còn sống", 21, false), person("Cụ sinh hôm qua", 20, true)]);
+  await insert("family_events", { family_id: FAMILY, title: "Họp họ năm ngoái", event_type: "reunion", event_date: "2025-08-21T00:00:00Z" });
+  expect((await onThisDay({ id: FAMILY, slug: "x" }, now)).map(({ kind, title, years }) => [kind, title, years])).toEqual([["event", "Họp họ năm ngoái", 1], ["birth", "Cụ sinh hôm nay", 106]]);
+  expect(await onThisDay({ id: OTHER, slug: "x" }, now)).toEqual([]);
 });

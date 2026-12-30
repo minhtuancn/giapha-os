@@ -44,6 +44,7 @@ export const TABLE_TO_MODEL: Record<string, string> = {
   custom_events: "customEvent",
   families: "family",
   family_event_attendees: "familyEventAttendee",
+  event_replies: "eventReply",
   family_event_photos: "familyEventPhoto",
   family_events: "familyEvent",
   family_links: "familyLink",

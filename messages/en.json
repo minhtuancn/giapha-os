@@ -2480,6 +2480,28 @@
     "phoneMissing": "This device has no compass, or may not use it. Please enter the degrees.",
     "phoneStart": "Use the phone's compass",
     "phoneStop": "Keep this direction",
+    "rooms": {
+      "altar": {
+        "name": "Family altar",
+        "tip": "Its back to a solid wall, in a quiet place; not under a beam, nor beside a bathroom or the kitchen."
+      },
+      "bed": {
+        "name": "Bed",
+        "tip": "Take the direction of the headboard. Put it against a wall, and no mirror facing the bed."
+      },
+      "desk": {
+        "name": "Desk",
+        "tip": "Take the direction you face. Have a wall behind you, and do not sit with your back to the door."
+      },
+      "door": {
+        "name": "Main door and gate",
+        "tip": "Take the direction looking out from inside. Avoid a straight line from the front door to the back door."
+      },
+      "kitchen": {
+        "name": "Kitchen stove",
+        "tip": "Turn the stove to a good direction; not right beside the sink, nor facing the main door."
+      }
+    },
     "roomsNote": "Directions for each part of the house by age, the best first.",
     "roomsTitle": "Arranging the house",
     "sitting": "Back to {direction}, mountain {mountain}. Trigram of the front: {bagua}.",

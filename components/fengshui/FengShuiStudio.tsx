@@ -119,13 +119,13 @@ export default function FengShuiStudio({ people, initialId, initialDegree, thisY
               <ToolCard title={t("roomsTitle")} desc={t("roomsNote")}>
                 {mansions ? (
                   <ul className="divide-y divide-stone-200 dark:divide-stone-700">
-                    {xepPhong(mansions).map(({ ten, huong, luuY }) => (
-                      <li key={ten} className="py-3">
-                        <h3 className="text-base font-bold text-stone-900 dark:text-stone-100">{ten}</h3>
+                    {xepPhong(mansions).map(({ key, huong }) => (
+                      <li key={key} className="py-3">
+                        <h3 className="text-base font-bold text-stone-900 dark:text-stone-100">{t(`rooms.${key}.name`)}</h3>
                         <p className="mt-1 flex flex-wrap gap-2">
                           {huong.map((one) => <span key={one.huong} className="rounded-full bg-emerald-100 px-3 py-1 text-base font-semibold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100">{one.huong} <span className="font-normal">({one.sao})</span></span>)}
                         </p>
-                        <p className="mt-1 text-base text-stone-700 dark:text-stone-200">{luuY}</p>
+                        <p className="mt-1 text-base text-stone-700 dark:text-stone-200">{t(`rooms.${key}.tip`)}</p>
                       </li>
                     ))}
                   </ul>

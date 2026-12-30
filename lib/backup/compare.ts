@@ -1,7 +1,9 @@
 import type { DatabaseAdapter } from "@/lib/db/types";
-import { getModelMetaByTable } from "@/lib/db/prisma-adapter";
+import { getStorage } from "@/lib/storage";
+import { findStoredFile } from "@/lib/storage/stored-file";
+import { readBackup } from "./export";
 import { cleanRow } from "./restore";
-import { BACKUP_TABLES } from "./tables";
+import { FILE_PREFIX, PRIVATE_FIELDS } from "./tables";
 
 type Row = Record<string, any>;
 
@@ -21,26 +23,32 @@ const IGNORED = new Set(["created_at", "updated_at", "family_id"]);
 
 const same = (a: Row, b: Row) => Object.keys(b).every((column) => IGNORED.has(column) || JSON.stringify(a[column] ?? null) === JSON.stringify(b[column] ?? null));
 
+/** The address of a picture, the same whether it names this server or not. */
+function filed(value: unknown): unknown {
+  const stored = findStoredFile(getStorage(), value);
+  return stored ? `${FILE_PREFIX}${stored.bucket}/${stored.path}` : value;
+}
+
+/** Everything a restore writes about each person, as text, the way the file went through JSON. */
+function peopleOf(persons: Row[], details: Row[]): Map<string, Row> {
+  const own = new Map(details.map(({ person_id, ...rest }) => [person_id, rest]));
+  const people = persons.map((person) => ({ ...person, ...(person.avatar_url && { avatar_url: filed(person.avatar_url) }), ...own.get(person.id) }) as Row);
+  return new Map(people.map((person) => [person.id, JSON.parse(JSON.stringify(person))]));
+}
+
 export async function compareBackup(db: DatabaseAdapter, rows: Record<string, Row[]>): Promise<Comparison> {
-  const read = async (table: string, columns: string): Promise<Row[]> => {
-    const { data, error } = await db.from(table).select(columns).execute();
-    if (error) throw new Error(`Could not read ${table}: ${error}`);
-    return (data ?? []) as Row[];
-  };
-  const definitions = [{ key: "relationships", table: "relationships" }, ...BACKUP_TABLES].filter(({ key }) => COMPARED.includes(key));
-  const lists = await Promise.all(
-    definitions.map(async ({ key, table }) => ({ key, now: key === "persons" ? 0 : (await read(table, getModelMetaByTable(table)?.fields.some(({ name }) => name === "id") ? "id" : "*")).length, file: rows[key]?.length ?? null })),
+  // The family as it would be written into a file now: like is compared with like.
+  const backup = JSON.parse(JSON.stringify(await readBackup(db, { privateDetails: true })));
+  const now = peopleOf(
+    backup.persons.map((person: Row) => cleanRow("persons", person)),
+    backup.persons.map((person: Row) => ({ person_id: person.id, ...Object.fromEntries(PRIVATE_FIELDS.map((field) => [field, person[field]])) })),
   );
-  // Through JSON and back, as the file went, so that dates compare as text.
-  const people: Row[] = JSON.parse(JSON.stringify(await read("persons", "*"))).map((row: Row) => JSON.parse(JSON.stringify(cleanRow("persons", row))));
-  lists.find(({ key }) => key === "persons")!.now = people.length;
-  const now = new Map(people.map((person) => [person.id as string, person]));
-  const file = new Map(rows.persons.map((person) => [person.id as string, JSON.parse(JSON.stringify(person)) as Row]));
+  const file = peopleOf(rows.persons, rows.private ?? []);
   const names = (list: Row[]) => list.map(({ full_name }) => full_name as string).sort((a, b) => a.localeCompare(b, "vi"));
   return {
-    lists: lists.sort((a, b) => COMPARED.indexOf(a.key) - COMPARED.indexOf(b.key)),
+    lists: COMPARED.map((key) => ({ key, now: backup[key].length, file: rows[key]?.length ?? null })),
     added: names([...file.values()].filter(({ id }) => !now.has(id))),
-    removed: names(people.filter(({ id }) => !file.has(id))),
+    removed: names([...now.values()].filter(({ id }) => !file.has(id))),
     changed: names([...file.values()].filter((person) => now.has(person.id) && !same(now.get(person.id)!, person))),
   };
 }

@@ -2480,6 +2480,28 @@
     "phoneMissing": "Thiết bị này không có la bàn, hoặc chưa được phép dùng. Hãy nhập số độ.",
     "phoneStart": "Dùng la bàn của điện thoại",
     "phoneStop": "Giữ hướng này",
+    "rooms": {
+      "altar": {
+        "name": "Bàn thờ",
+        "tip": "Lưng tựa tường vững, nơi yên tĩnh; không đặt dưới xà, cạnh nhà vệ sinh hay bếp."
+      },
+      "bed": {
+        "name": "Giường ngủ",
+        "tip": "Lấy hướng đầu giường. Đầu giường tựa tường, tránh gương chiếu thẳng vào giường."
+      },
+      "desk": {
+        "name": "Bàn làm việc, bàn học",
+        "tip": "Lấy hướng mặt nhìn. Lưng có tường, tránh quay lưng ra cửa."
+      },
+      "door": {
+        "name": "Cửa chính, cổng",
+        "tip": "Lấy hướng nhìn từ trong nhà ra. Tránh cửa thông thẳng ra cửa sau."
+      },
+      "kitchen": {
+        "name": "Bếp",
+        "tip": "Mặt bếp quay về hướng tốt; bếp không sát bồn rửa hay đối diện cửa chính."
+      }
+    },
     "roomsNote": "Hướng nên chọn cho từng nơi trong nhà theo tuổi, hợp nhất đứng trước.",
     "roomsTitle": "Bố trí trong nhà",
     "sitting": "Lưng tựa {direction}, sơn {mountain}. Quẻ của hướng: {bagua}.",

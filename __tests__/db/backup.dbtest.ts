@@ -116,6 +116,16 @@ it.each([
 it("says what a file would change before it changes anything", async () => {
   const file = JSON.parse(JSON.stringify(await readBackup(db, { privateDetails: true })));
   expect(await compareBackup(db, parseBackup(file))).toMatchObject({ added: [], removed: [], changed: [] });
+  // What is private about someone is written back too, and a picture has one address in the file and another here.
+  await db.from("persons").update({ avatar_url: getStorage().getPublicUrl("avatars", "avatars/a.jpg") }).eq("id", file.persons[0].id).execute();
+  const own = JSON.parse(JSON.stringify(await readBackup(db, { privateDetails: true })));
+  expect(own.persons.find(({ avatar_url }: { avatar_url: string | null }) => avatar_url)?.avatar_url).toMatch(/^storage:/);
+  expect((await compareBackup(db, parseBackup(own))).changed).toEqual([]);
+  const phone = own.persons.find(({ phone_number }: { phone_number: string | null }) => phone_number);
+  phone.phone_number = "0911222333";
+  expect((await compareBackup(db, parseBackup(own))).changed).toEqual([phone.full_name]);
+  await db.from("persons").update({ avatar_url: null }).eq("id", file.persons[0].id).execute();
+
   const before = await rows("persons");
   const [first, ...others] = file.persons;
   const gone = others.at(-1);

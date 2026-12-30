@@ -16,7 +16,7 @@ test("news is read in the bell and on its page, and unwanted kinds are left out"
   const { post } = await (await call(reader, "POST", "/posts", { content: `Tin ${stamp}`, family_id: family })).json();
   expect((await call(author, "POST", `/posts/${post.id}/reactions`, { type: "like" })).ok()).toBe(true);
 
-  await reader.reload();
+  await reader.reload({ waitUntil: "networkidle" });
   const bell = reader.getByRole("banner").getByRole("button", { name: /Thông báo, \d+ chưa đọc/ });
   await bell.click();
   const list = reader.getByRole("dialog", { name: "Thông báo" });

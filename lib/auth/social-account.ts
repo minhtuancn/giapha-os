@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { getDb } from "@/lib/db";
 import { acceptInvitation, isUsableInvitation } from "@/lib/invitations/accept";
+import { referrerOf } from "@/lib/referral";
 import { registrationOpen } from "@/lib/settings/registration";
 
 export interface SocialIdentity {
@@ -34,7 +35,7 @@ async function insert(table: string, row: Record<string, unknown>) {
  * The account behind a Google or Facebook sign-in. A new one waits for approval
  * like any other, unless the person came with an invitation.
  */
-export async function accountOf(identity: SocialIdentity, invitation?: string): Promise<SocialResult> {
+export async function accountOf(identity: SocialIdentity, invitation?: string, referral?: string): Promise<SocialResult> {
   const db = getDb();
   const link = (userId: string) => insert("accounts", {
     user_id: userId,
@@ -70,7 +71,7 @@ export async function accountOf(identity: SocialIdentity, invitation?: string): 
         .single();
       if (failed || !created) throw new Error("The account cannot be made");
       userId = created.id as string;
-      await insert("profiles", { id: userId, role: "member", is_active: false, account_status: "pending", full_name: identity.name?.slice(0, 200) ?? null });
+      await insert("profiles", { id: userId, role: "member", is_active: false, account_status: "pending", full_name: identity.name?.slice(0, 200) ?? null, referred_by: await referrerOf(referral) });
       await link(userId);
     }
   }

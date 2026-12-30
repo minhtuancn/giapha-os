@@ -21,6 +21,8 @@ CREATE TABLE "profiles" (
     "verified_father_id" UUID,
     "verified_mother_id" UUID,
     "invited_via_token" TEXT,
+    "referral_code" TEXT,
+    "referred_by" UUID,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -775,6 +777,11 @@ CREATE TABLE "payment_orders" (
     "created_by" UUID,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "paid_at" TIMESTAMPTZ,
+    "payer_name" TEXT NOT NULL DEFAULT '',
+    "note" TEXT NOT NULL DEFAULT '',
+    "show_name" BOOLEAN NOT NULL DEFAULT false,
+    "said_at" TIMESTAMPTZ,
+    "settled_by" UUID,
 
     CONSTRAINT "payment_orders_pkey" PRIMARY KEY ("id")
 );
@@ -1307,10 +1314,16 @@ CREATE TABLE "api_keys" (
 );
 
 -- CreateIndex
+CREATE UNIQUE INDEX "profiles_referral_code_key" ON "profiles"("referral_code");
+
+-- CreateIndex
 CREATE INDEX "profiles_role_idx" ON "profiles"("role");
 
 -- CreateIndex
 CREATE INDEX "profiles_is_active_idx" ON "profiles"("is_active");
+
+-- CreateIndex
+CREATE INDEX "profiles_referred_by_idx" ON "profiles"("referred_by");
 
 -- CreateIndex
 CREATE INDEX "persons_family_id_idx" ON "persons"("family_id");

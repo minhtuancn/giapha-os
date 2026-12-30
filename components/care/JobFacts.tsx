@@ -1,9 +1,8 @@
 import { useTranslations } from "next-intl";
 import { formatDay } from "@/lib/graves/format";
 import type { CareReport, Service } from "@/lib/care/values";
+import { money } from "@/utils/money";
 import { useDates } from "@/components/DisplayProvider";
-
-export const money = (amount: number) => new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount);
 
 /** What was asked for, seen by the family and by the worker alike. */
 export function Asked({ services, note, dueOn, price }: { services: Service[]; note: string; dueOn: string | null; price?: number }) {

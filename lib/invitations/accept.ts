@@ -51,7 +51,7 @@ export async function acceptInvitation(
     .eq("user_id", user.id)
     .maybeSingle();
 
-  const { data: profile } = await db.from("profiles").select("full_name, account_status, is_active").eq("id", user.id).maybeSingle();
+  const { data: profile } = await db.from("profiles").select("full_name, account_status, is_active, referred_by").eq("id", user.id).maybeSingle();
   // An invitation stands in for approval; it does not open an account that was closed.
   if (!profile || (profile.account_status !== "pending" && !(profile.is_active && (profile.account_status ?? "active") === "active")))
     throw new Error(await actionError("noPermission"));
@@ -87,6 +87,8 @@ export async function acceptInvitation(
         ...(userData.full_name?.trim() ? { full_name: userData.full_name.trim() } : {}),
         ...(userData.phone_number?.trim() ? { phone_number: userData.phone_number.trim() } : {}),
         onboarding_completed: true,
+        // Whoever invited a new account brought it, unless a link did before.
+        ...(profile.account_status === "pending" && !profile.referred_by && inv.invited_by ? { referred_by: inv.invited_by } : {}),
         invited_via_token: token,
         updated_at: new Date().toISOString(),
       })

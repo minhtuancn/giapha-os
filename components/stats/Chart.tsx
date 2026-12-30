@@ -57,7 +57,8 @@ function ChartFrame({ title, note, series, table, children }: FrameProps) {
 
 /** Steps for the axis: round numbers, never parts of a person. */
 function ticks(most: number) {
-  const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((size) => most / size <= 4) ?? 10_000;
+  let step = 1;
+  for (let turn = 0; most / step > 4; turn++) step *= turn % 3 === 1 ? 2.5 : 2;
   const top = Math.max(1, Math.ceil(most / step)) * step;
   return Array.from({ length: top / step + 1 }, (_, index) => index * step);
 }
@@ -78,6 +79,7 @@ interface ColumnsProps {
 /** Upright columns; touching or pointing at one shows its numbers. */
 export function Columns({ title, note, axis, series, columns, stacked, hint = (label) => label }: ColumnsProps) {
   const t = useTranslations("stats");
+  const { number } = useFormatter();
   const [at, setAt] = useState<number | null>(null);
   // A series nobody is in is not worth a colour.
   const used = series.map((_, index) => index).filter((index) => index < 2 || columns.some(({ values }) => values[index] > 0));
@@ -87,6 +89,7 @@ export function Columns({ title, note, axis, series, columns, stacked, hint = (l
   const names = used.map((index) => series[index]);
   // Columns that stand close together cannot each have their name below.
   const every = columns.length > 12 ? 2 : 1;
+  const crowded = columns.length > 8;
   const shown = at !== null ? columns[at] : null;
   return (
     <ChartFrame
@@ -99,8 +102,10 @@ export function Columns({ title, note, axis, series, columns, stacked, hint = (l
         {shown && <><strong>{hint(shown.label)}</strong>: {used.map((index) => (names.length > 1 ? `${series[index]} ${shown.values[index] ?? 0}` : t("people", { count: shown.values[index] ?? 0 }))).join(", ")}</>}
       </p>
       <div className="flex gap-2">
-        <div className="relative h-52 w-7 shrink-0 text-right text-xs tabular-nums text-stone-600 dark:text-stone-300" aria-hidden="true">
-          {steps.map((step) => <span key={step} className="absolute right-0 translate-y-1/2" style={{ bottom: `${(step / top) * 100}%` }}>{step}</span>)}
+        <div className="relative h-52 shrink-0 text-right text-xs tabular-nums text-stone-600 dark:text-stone-300" aria-hidden="true">
+          {/* Keeps room for the widest number. */}
+          <span className="invisible block min-w-7">{number(top)}</span>
+          {steps.map((step) => <span key={step} className="absolute right-0 translate-y-1/2" style={{ bottom: `${(step / top) * 100}%` }}>{number(step)}</span>)}
         </div>
         <div className="min-w-0 flex-1" onPointerLeave={() => setAt(null)}>
           <div className="relative flex h-52 border-b border-stone-400 dark:border-stone-500">
@@ -124,7 +129,7 @@ export function Columns({ title, note, axis, series, columns, stacked, hint = (l
             ))}
           </div>
           <div className="flex text-xs text-stone-600 dark:text-stone-300" aria-hidden="true">
-            {columns.map(({ label }, index) => <span key={label} className="flex min-w-0 flex-1 justify-center pt-1"><span className="whitespace-nowrap">{index % every ? "" : label}</span></span>)}
+            {columns.map(({ label }, index) => <span key={label} className="flex min-w-0 flex-1 justify-center pt-1"><span className={`whitespace-nowrap ${crowded && index % 2 ? "hidden sm:inline" : ""}`}>{index % every ? "" : label}</span></span>)}
           </div>
         </div>
       </div>

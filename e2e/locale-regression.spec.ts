@@ -20,7 +20,7 @@ test.describe("Locale regression", () => {
 
     await expect(page.getByRole("button", { name: /language/i })).toContainText("English");
     // Reload and verify persistence
-    await page.reload();
+    await page.reload({ waitUntil: "networkidle" });
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("button", { name: /language/i })).toContainText("English");
   });
@@ -33,7 +33,7 @@ test.describe("Locale regression", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(page.getByRole("button", { name: /语言/i })).toContainText("漢字");
-    await page.reload();
+    await page.reload({ waitUntil: "networkidle" });
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("button", { name: /语言/i })).toContainText("漢字");
   });

@@ -48,7 +48,7 @@ test("work at a grave is given by link, reported with a photo, confirmed and pai
   await desk.getByRole("button", { name: "Gửi báo cáo" }).click();
   await expect(desk.getByText("Đã gửi ảnh cho gia đình.")).toBeVisible();
 
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(job).toContainText("Mộ đã sạch");
   const photo = job.getByRole("img", { name: "Ảnh 1" });
   await photo.scrollIntoViewIfNeeded();
@@ -60,7 +60,7 @@ test("work at a grave is given by link, reported with a photo, confirmed and pai
   await expect(job).toContainText(/Đã trả 250\.000\s₫/);
   await job.getByRole("button", { name: "Xác nhận đã xong" }).click();
   await expect(job).toContainText("Đã xong");
-  await desk.reload();
+  await desk.reload({ waitUntil: "networkidle" });
   await expect(desk.getByText("Gia đình đã xác nhận xong.").filter({ visible: true })).toBeVisible();
   expect((await context.request.post(`/api/v1/care/${link.split("/").pop()}`, { multipart: { step: "accept" } })).status()).toBe(404);
   await context.close();

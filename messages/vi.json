@@ -280,7 +280,7 @@
         "privacy": "Quyền riêng tư",
         "reminders": "Nhật ký nhắc nhở",
         "sessions": "Phiên đăng nhập",
-        "subscriptions": "Thuê bao",
+        "subscriptions": "Thanh toán",
         "system": "Cài đặt hệ thống",
         "users": "Người dùng"
       },
@@ -510,50 +510,11 @@
     },
     "save": "Lưu",
     "subscription": {
-      "aiRequestsThisMonth": "Yêu cầu AI tháng này",
-      "availablePlans": "Các gói có sẵn",
-      "connectionError": "Lỗi kết nối.",
-      "contactToUpgrade": "Liên hệ để nâng cấp lên gói {plan}.",
-      "currentPlan": "Gói hiện tại",
-      "expiresAt": "Hết hạn {date}",
-      "features": {
-        "allBotPlatforms": "Tất cả nền tảng bot",
-        "anniversaryReminders": "Nhắc ngày giỗ",
-        "automatedReminders": "Nhắc nhở tự động",
-        "basicGenealogy": "Gia phả cơ bản",
-        "customAiEndpoint": "Điểm cuối AI tùy chỉnh",
-        "dataExport": "Xuất dữ liệu",
-        "hundredAiRequests": "100 yêu cầu AI/tháng",
-        "multiBotAi": "Nhiều bot có AI",
-        "prioritySupport": "Hỗ trợ ưu tiên",
-        "telegramBotAi": "Bot Telegram có AI",
-        "telegramBotNoAi": "Bot Telegram không AI",
-        "thousandAiRequests": "1.000 yêu cầu AI/tháng",
-        "unlimitedAiRequests": "Không giới hạn yêu cầu AI",
-        "unlimitedMembers": "Không giới hạn thành viên",
-        "upTo200Members": "Tối đa 200 thành viên",
-        "upTo50Members": "Tối đa 50 thành viên"
-      },
-      "loadError": "Không thể tải thông tin thuê bao.",
-      "noSubscription": "Chưa có gói thuê bao.",
       "plan": "Gói",
       "plans": {
-        "basic": "Cơ bản",
-        "enterprise": "Doanh nghiệp",
         "free": "Miễn phí",
         "pro": "Chuyên nghiệp"
-      },
-      "prices": {
-        "basic": "Liên hệ",
-        "enterprise": "Liên hệ",
-        "free": "Miễn phí",
-        "pro": "Liên hệ"
-      },
-      "resetAt": "Đặt lại vào {date}",
-      "resetError": "Không thể đặt lại hạn mức AI.",
-      "resetQuota": "Đặt lại hạn mức",
-      "resetSuccess": "Đã đặt lại hạn mức AI.",
-      "unlimitedAiRequests": "Không giới hạn yêu cầu AI"
+      }
     },
     "subscriptionDetail": {
       "active": "Đang hoạt động",
@@ -585,18 +546,6 @@
       },
       "title": "Chi tiết thuê bao",
       "updatePlan": "Cập nhật gói"
-    },
-    "subscriptions": {
-      "columns": {
-        "plan": "Gói",
-        "quotaAtReset": "Hạn mức khi đặt lại",
-        "resetAt": "Thời điểm đặt lại",
-        "resetBy": "Người đặt lại"
-      },
-      "description": "Theo dõi lịch sử đặt lại hạn mức AI.",
-      "noResets": "Chưa có lần đặt lại nào.",
-      "resetHistory": "Lịch sử đặt lại",
-      "title": "Lịch sử thuê bao"
     },
     "systemSettings": {
       "communityDescriptionPrefix": "Các gia phả này xuất hiện tại",
@@ -3837,6 +3786,18 @@
       "care_reported": {
         "body": "{place} {note}",
         "title": "{name} đã gửi ảnh chăm sóc mộ"
+      },
+      "payment_sent": {
+        "body": "{amount, number} đồng, nội dung {words}.",
+        "title": "{name} báo đã chuyển khoản"
+      },
+      "payment_received": {
+        "body": "{plan, select, support {Cảm ơn bạn đã ủng hộ Gia Tộc Số.} other {Gói Pro đã được cộng thêm một năm.}}",
+        "title": "Đã nhận khoản chuyển của bạn"
+      },
+      "payment_missing": {
+        "body": "Nội dung {words}, {amount, number} đồng. Hãy kiểm tra lại với ngân hàng.",
+        "title": "Chưa thấy khoản chuyển của bạn"
       }
     },
     "unread": "Chưa đọc",
@@ -3844,6 +3805,7 @@
       "care": "Chăm sóc mộ",
       "cemeteries": "Nghĩa trang",
       "days": "Ngày giỗ, sự kiện",
+      "payments": "Thanh toán",
       "people": "Người mới",
       "posts": "Bài viết",
       "records": "Đề xuất hồ sơ"
@@ -3852,6 +3814,7 @@
       "care": "Người chăm sóc mộ nhận việc, từ chối hoặc gửi ảnh.",
       "cemeteries": "Khi có đóng góp cần duyệt, hoặc đóng góp của bạn được trả lời.",
       "days": "Báo trước 7 ngày và 1 ngày.",
+      "payments": "Khi khoản chuyển của bạn được xác nhận.",
       "people": "Khi có người vào bằng lời mời của bạn, hoặc vào nhóm của bạn.",
       "posts": "Khi có người nhắc tên, bình luận hoặc bày tỏ cảm xúc.",
       "records": "Khi có đề xuất cần duyệt, hoặc đề xuất của bạn được trả lời."
@@ -3948,7 +3911,6 @@
       "free": "Gói miễn phí",
       "usage": "{count}/{max} thành viên — gói Pro không giới hạn thành viên + xuất PDF, thư viện ảnh, AI chat"
     },
-    "comingSoon": "Sắp ra mắt",
     "forever": "mãi mãi",
     "freeAvatar": "Ảnh đại diện (≤600x600)",
     "freeDarkI18n": "Dark mode & 3 ngôn ngữ",
@@ -3959,6 +3921,7 @@
     "freeTree": "Cây gia phả đầy đủ",
     "maxGenerations": "Đã đạt giới hạn {max} thế hệ",
     "maxMembers": "Đã đạt giới hạn {max} thành viên",
+    "perYear": "mỗi năm, cho cả dòng họ",
     "plan": {
       "failed": "Thanh toán chưa hoàn tất. Nếu tài khoản đã bị trừ tiền, vui lòng liên hệ quản trị viên.",
       "freeUsage": "Đang dùng {count}/{max} thành viên",
@@ -3988,7 +3951,6 @@
     "startFree": "Tạo gia phả miễn phí",
     "title": "Bảng giá",
     "upgrade": {
-      "adminHint": "Nếu bạn là quản trị viên — kích hoạt gói Pro trực tiếp tại Trang quản trị →",
       "button": "Nâng cấp Pro — {price}đ/năm",
       "choose": "Chọn gia phả để nâng cấp:",
       "connectionError": "Lỗi kết nối. Vui lòng thử lại.",
@@ -5770,5 +5732,122 @@
       "tooLarge": "Ảnh quá lớn hoặc quá nhiều.",
       "tooMany": "Gửi quá nhanh, đợi một phút rồi thử lại."
     }
+  },
+  "payments": {
+    "account": "Số tài khoản",
+    "adminHint": "Tiền vào, giao dịch chờ xác nhận, các dòng họ dùng gói Pro và người giới thiệu.",
+    "adminTitle": "Thanh toán",
+    "amount": "Số tiền",
+    "amountPaid": "Số tiền đã nhận",
+    "arrived": "Đã nhận tiền",
+    "askAt": "Cần hỗ trợ thanh toán: {contact}",
+    "bank": "Ngân hàng",
+    "brand": "Gia Tộc Số",
+    "brought": "{count, plural, =0 {Chưa có ai vào bằng link của bạn.} other {# người đã tạo tài khoản nhờ bạn.}}",
+    "broughtFacts": "{people} người · {families} gia phả · đã trả {paid}",
+    "byTransfer": "Chuyển khoản ngân hàng",
+    "closed": "Hiện chưa mở nhận ủng hộ. Cảm ơn bạn đã quan tâm.",
+    "codeAlt": "Mã QR chuyển khoản",
+    "confirmEnd": "Dừng gói Pro của {name}? Dữ liệu vẫn được giữ.",
+    "confirmMissing": "Báo cho người gửi là chưa nhận được tiền?",
+    "contact": "Liên hệ khi cần hỗ trợ",
+    "copied": "Đã chép",
+    "copyByHand": "Chép đường link này:",
+    "currency": "Tiền tệ",
+    "download": "Tải bảng CSV",
+    "ended": "Đã hết hạn",
+    "endPro": "Dừng Pro",
+    "family": "Gia phả",
+    "for": "Nội dung",
+    "forPro": "Gói Pro",
+    "forSupport": "Ủng hộ",
+    "give": "Gửi ủng hộ",
+    "giveHint": "Số tiền tùy tâm. Mọi tính năng vẫn như cũ dù bạn có ủng hộ hay không.",
+    "givePro": "Tặng gói Pro cho dòng họ khác",
+    "guestNote": "Ung ho Gia Toc So",
+    "holder": "Chủ tài khoản",
+    "howMuch": "Số tiền",
+    "incomeNote": "12 tháng gần đây, đơn vị nghìn đồng.",
+    "incomeTitle": "Thu nhập theo tháng",
+    "iSent": "Tôi đã chuyển khoản",
+    "makeCode": "Tạo mã chuyển khoản",
+    "message": "Lời nhắn (không bắt buộc)",
+    "method": "Hình thức",
+    "missing": "Chưa thấy tiền",
+    "month": "Tháng",
+    "moreInFile": "Đang hiện {shown} trên {count} giao dịch. Tải bảng CSV để xem hết.",
+    "nameFirst": "Hãy điền tên muốn ghi trong danh sách.",
+    "nameless": "Chưa có tên",
+    "nameToShow": "Tên muốn ghi",
+    "noBank": "Không có",
+    "noEnd": "Không giới hạn thời gian",
+    "noOrders": "Chưa có giao dịch nào.",
+    "noPro": "Chưa có dòng họ nào dùng gói Pro.",
+    "noReferrers": "Chưa có ai giới thiệu người mới.",
+    "nothingWaits": "Không có giao dịch nào chờ xác nhận.",
+    "notTaxInvoice": "Biên nhận này xác nhận đã nhận tiền, không thay cho hóa đơn giá trị gia tăng.",
+    "orderDay": "Ngày đặt",
+    "orders": "Giao dịch",
+    "otherAmount": "Số khác",
+    "paidDay": "Ngày nhận tiền",
+    "payer": "Người nộp",
+    "print": "In biên nhận",
+    "proCount": "Dòng họ dùng Pro",
+    "proHint": "Đổi ngày hết hạn, hoặc để trống ngày để không giới hạn.",
+    "proTitle": "Các dòng họ dùng Pro",
+    "proUntil": "Ngày hết hạn Pro của {name}",
+    "receipt": "Biên nhận",
+    "receiptDay": "Ngày nhận tiền",
+    "receiptNo": "Số",
+    "receiver": "Người nhận",
+    "receiverHint": "Người dùng quét mã VietQR để chuyển thẳng vào tài khoản này. Bỏ trống ngân hàng và số tài khoản để tắt.",
+    "receiverTitle": "Tài khoản nhận tiền",
+    "referralHint": "Người tạo tài khoản từ link này được ghi là do bạn giới thiệu. Bạn chỉ thấy số người, không thấy họ là ai.",
+    "referralLink": "Link giới thiệu của bạn",
+    "referralText": "Mời bạn dùng Gia Tộc Số để lưu gia phả của dòng họ.",
+    "referralTitle": "Giới thiệu cho dòng họ khác",
+    "referrers": "Người giới thiệu",
+    "referrersHint": "Tính từ link giới thiệu và lời mời vào gia phả.",
+    "save": "Lưu",
+    "saved": "Đã lưu.",
+    "scanHint": "Mở ứng dụng ngân hàng, quét mã này và giữ nguyên nội dung chuyển khoản.",
+    "sentThanks": "Cảm ơn bạn. Chúng tôi sẽ kiểm tra tài khoản và báo lại trên chuông thông báo.",
+    "share": "Chia sẻ",
+    "showName": "Ghi tên và lời nhắn của tôi trong danh sách ủng hộ",
+    "signInToBeNamed": "Muốn ghi tên trong danh sách ủng hộ, hãy <link>đăng nhập</link> trước.",
+    "state": "Tình trạng",
+    "supporters": "Những người đã ủng hộ",
+    "supportHint": "Gia Tộc Số dùng miễn phí cho hầu hết dòng họ. Nếu thấy có ích, bạn có thể góp tiền máy chủ và phát triển.",
+    "supportOpen": "Mở trang ủng hộ",
+    "supportTitle": "Ủng hộ Gia Tộc Số",
+    "thisMonth": "Tháng này",
+    "thisYear": "Năm nay",
+    "transferWords": "Nội dung chuyển khoản",
+    "until": "Đến ngày {date}",
+    "waitingCount": "Chờ xác nhận",
+    "waitingForUs": "Đã ghi nhận bạn báo chuyển khoản. Chúng tôi đang kiểm tra tài khoản.",
+    "waitingHint": "Mở ứng dụng ngân hàng, tìm đúng nội dung chuyển khoản và số tiền rồi xác nhận.",
+    "waitingTitle": "Chuyển khoản chờ xác nhận",
+    "errors": {
+      "amount": "Số tiền từ 10.000 đến 100.000.000 đồng.",
+      "bank": "Hãy chọn ngân hàng, điền số tài khoản và chủ tài khoản; hoặc bỏ trống cả ba để tắt.",
+      "date": "Ngày chưa đúng.",
+      "failed": "Chưa lưu được. Vui lòng thử lại.",
+      "forbidden": "Bạn không có quyền làm việc này.",
+      "waiting": "Lần chuyển trước đang chờ xác nhận. Vui lòng đợi, không chuyển thêm."
+    },
+    "providers": {
+      "alipay": "Alipay",
+      "bank": "Chuyển khoản",
+      "vnpay": "VNPay",
+      "wechat": "WeChat Pay"
+    },
+    "states": {
+      "all": "Tất cả",
+      "failed": "Không thành công",
+      "paid": "Đã nhận tiền",
+      "pending": "Chờ thanh toán"
+    },
+    "yourSupport": "Những lần bạn ủng hộ"
   }
 }

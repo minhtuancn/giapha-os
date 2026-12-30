@@ -52,7 +52,7 @@ test("an AI app reads the family with a key until the key is taken back", async 
   expect(await ask(await connect(second.address, second.key), "find_person", { name: stamp })).toContain(alive);
 
   // The key is shown once, and closes when it is taken back.
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByText(second.key)).toHaveCount(0);
   for (const name of [`Kín ${stamp}`, `Mở ${stamp}`]) {
     await page.getByRole("button", { name: `Thu hồi ${name}` }).click();

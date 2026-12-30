@@ -95,6 +95,7 @@ fresh_database() {
     sql_file docs/migrations/v2.27.0_notices_and_assistant.sql
     sql_file docs/migrations/v2.28.0_visits.sql
     sql_file docs/migrations/v2.29.0_grave_care.sql
+    sql_file docs/migrations/v2.30.0_payments.sql
   done
   prisma db push --skip-generate
   sql_file scripts/seed_sample_data.sql

@@ -179,7 +179,7 @@ test("a photo says where it was taken, is approved, and is then seen by all", as
   await entry.getByRole("button", { name: "Duyệt" }).click();
   await expect(entry.getByRole("button", { name: "Duyệt" })).toHaveCount(0);
 
-  await guest.reload();
+  await guest.reload({ waitUntil: "networkidle" });
   await guest.getByRole("button", { name: "Mở ảnh: Cổng chính buổi sáng" }).click();
   const viewer = guest.getByRole("dialog", { name: "Cổng chính buổi sáng" });
   const shown = viewer.getByRole("img", { name: "Cổng chính buổi sáng" });

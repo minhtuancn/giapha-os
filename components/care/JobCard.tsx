@@ -7,7 +7,8 @@ import { useState, useTransition } from "react";
 import { decideCare, noteCarePaid } from "@/app/actions/care";
 import { type CareJob, type FamilyStep, stepFrom, type Worker } from "@/lib/care/values";
 import { formatDay } from "@/lib/graves/format";
-import { Asked, money, Reports } from "./JobFacts";
+import { Asked, Reports } from "./JobFacts";
+import { money } from "@/utils/money";
 import PayWorker from "./PayWorker";
 
 const COLOURS: Record<CareJob["status"], string> = {

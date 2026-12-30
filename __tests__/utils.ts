@@ -118,6 +118,7 @@ export function makeRequest(
     })),
     json: async () => body,
     nextUrl: new URL(url),
+    cookies: { get: () => undefined },
   };
 }
 

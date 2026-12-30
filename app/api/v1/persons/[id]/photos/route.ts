@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
-import { tenantScope } from "@/utils/api/permissions";
+import { isFamilyEditor, tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
 import { storedPath } from "@/lib/storage/stored-file";
@@ -110,6 +110,13 @@ export async function POST(
         status: 401,
         headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS"),
       }
+    );
+  }
+
+  if (!isFamilyEditor(auth)) {
+    return NextResponse.json(
+      { error: "Insufficient permissions", code: "FORBIDDEN" },
+      { status: 403, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
     );
   }
 
@@ -240,7 +247,14 @@ export async function DELETE(
     );
   }
 
-  const { id: _id } = await params;
+  if (!isFamilyEditor(auth)) {
+    return NextResponse.json(
+      { error: "Insufficient permissions", code: "FORBIDDEN" },
+      { status: 403, headers: getCorsHeaders(request, "GET, POST, DELETE, OPTIONS") }
+    );
+  }
+
+  const { id } = await params;
 
   try {
     const url = new URL(request.url);
@@ -260,6 +274,7 @@ export async function DELETE(
       .from("person_photos")
       .select("id, storage_path, person_id")
       .eq("id", photoId)
+      .eq("person_id", id)
       .single();
 
     if (fetchError || !photo) {

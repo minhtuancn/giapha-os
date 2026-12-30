@@ -36,6 +36,8 @@ model Profile {
   verified_father_id        String?   @db.Uuid
   verified_mother_id        String?   @db.Uuid
   invited_via_token         String?
+  referral_code             String?   @unique
+  referred_by               String?   @db.Uuid
   created_at                DateTime  @default(now()) @db.Timestamptz
   updated_at                DateTime  @default(now()) @db.Timestamptz
 
@@ -56,6 +58,7 @@ model Profile {
 
   @@index([role])
   @@index([is_active])
+  @@index([referred_by])
   @@map("profiles")
 }
 
@@ -1093,8 +1096,8 @@ model PaymentOrder {
   id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   order_ref    String    @unique
   family_id    String?   @db.Uuid
-  provider     String // vnpay, alipay, wechat
-  plan         String    @default("pro")
+  provider     String // vnpay, alipay, wechat, bank
+  plan         String    @default("pro") // pro, support
   amount       Int // whole units of VND, fen of CNY
   currency     String
   status       String    @default("pending") // pending, paid, failed
@@ -1102,6 +1105,11 @@ model PaymentOrder {
   created_by   String?   @db.Uuid
   created_at   DateTime  @default(now()) @db.Timestamptz
   paid_at      DateTime? @db.Timestamptz
+  payer_name   String    @default("")
+  note         String    @default("")
+  show_name    Boolean   @default(false) // may stand in the list of those who support the project
+  said_at      DateTime? @db.Timestamptz // when the payer said that the transfer was made
+  settled_by   String?   @db.Uuid // who found the transfer in the bank account
 
   // Kept without its family when the family is deleted: it records money received.
   family Family? @relation(fields: [family_id], references: [id], onDelete: SetNull)

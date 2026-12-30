@@ -27,7 +27,7 @@ test("a family connects its own group, and sees its new events", async ({ browse
   await save.click();
   await expect(told).toContainText("Đã lưu.");
 
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(telegram.getByText("9876")).toBeVisible();
   await expect(telegram.getByLabel("Mã nhóm (Chat ID)")).toHaveValue("-1001234567890");
   expect(await page.content()).not.toContain("not-a-real-token");

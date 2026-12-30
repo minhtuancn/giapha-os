@@ -2,7 +2,16 @@ import { randomBytes } from "crypto";
 import { getDb } from "@/lib/db";
 import type { DatabaseAdapter } from "@/lib/db/types";
 
-export type PaymentProvider = "vnpay" | "alipay" | "wechat";
+export type PaymentProvider = "vnpay" | "alipay" | "wechat" | "bank";
+/** What the payer sees of an order. */
+export interface ShownOrder {
+  id: string;
+  provider: PaymentProvider;
+  amount: number;
+  currency: string;
+  status: string;
+  created_at: string;
+}
 export type Settlement = "paid" | "already_paid" | "not_found" | "wrong_amount";
 
 const YEAR_MS = 365 * 24 * 3600 * 1000;
@@ -34,11 +43,11 @@ export async function createOrder(order: {
 export async function findOrder(orderRef: string, provider: PaymentProvider) {
   const { data } = await getDb()
     .from("payment_orders")
-    .select("order_ref, family_id, amount, status")
+    .select("order_ref, family_id, plan, amount, status")
     .eq("order_ref", orderRef)
     .eq("provider", provider)
     .maybeSingle();
-  return data as { order_ref: string; family_id: string | null; amount: number; status: string } | null;
+  return data as { order_ref: string; family_id: string | null; plan: string; amount: number; status: string } | null;
 }
 
 /**
@@ -51,22 +60,24 @@ export async function settleOrder(payment: {
   provider: PaymentProvider;
   amount: number;
   providerRef?: string;
+  /** Who found a transfer in the bank account; gateways confirm by themselves. */
+  settledBy?: string;
 }): Promise<Settlement> {
   const order = await findOrder(payment.orderRef, payment.provider);
-  if (!order?.family_id) return "not_found";
+  // Support for the project belongs to no family.
+  if (!order || (order.plan === "pro" && !order.family_id)) return "not_found";
   if (order.amount !== payment.amount) return "wrong_amount";
-  const familyId = order.family_id;
 
   return getDb().transaction(async (tx) => {
     const { count, error } = await tx
       .from("payment_orders")
-      .update({ status: "paid", paid_at: new Date().toISOString(), provider_ref: payment.providerRef ?? null })
+      .update({ status: "paid", paid_at: new Date().toISOString(), provider_ref: payment.providerRef ?? null, settled_by: payment.settledBy ?? null })
       .eq("order_ref", order.order_ref)
       .neq("status", "paid")
       .execute();
     if (error) throw new Error(`Could not settle the order: ${error}`);
     if (!count) return "already_paid";
-    await extendPro(tx, familyId);
+    if (order.plan === "pro" && order.family_id) await extendPro(tx, order.family_id);
     return "paid";
   });
 }

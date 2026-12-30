@@ -25,7 +25,7 @@ test("an editor adds an event and it stays after a reload", async ({ page }) => 
   await page.locator('form input[type="date"]').first().fill(`${new Date().getFullYear() + 1}-01-05`);
   await page.locator('form button[type="submit"]').click();
   await expect(page.getByText(name).first()).toBeVisible();
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByText(name).first()).toBeVisible();
 });
 
@@ -142,7 +142,7 @@ test("an administrator saves reminders for their own family", async ({ page }) =
   const card = page.locator("div", { has: toggle }).filter({ hasText: recipient }).last();
   await card.getByRole("button", { name: /^lưu/i }).click();
   await expect(page.getByText(/đã lưu/i).first()).toBeVisible();
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByRole("listitem").getByText(recipient)).toBeVisible();
 });
 
@@ -190,7 +190,7 @@ test("a relative without an account joins through the invitation link", async ({
   await guestPage.goto("http://localhost:8765/dashboard/members");
   await expect(guestPage.getByText(/Nguyễn/).first()).toBeVisible();
 
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(invitation.getByText("Đã vào: Người Được Mời")).toBeVisible();
 
   // The newcomer only reads, so a correction goes through an editor.
@@ -226,7 +226,7 @@ test("a relative without an account joins through the invitation link", async ({
   await expect(password.getByText("Mật khẩu hiện tại chưa đúng.")).toBeVisible();
   await change("Test12345!");
   await expect(password.getByText(/Đã đổi mật khẩu/)).toBeVisible();
-  await guestPage.reload();
+  await guestPage.reload({ waitUntil: "networkidle" });
   await expect(guestPage.getByRole("heading", { level: 1, name: "Tài khoản của tôi" })).toBeVisible();
   const old = await guestPage.request.get("http://localhost:8765/api/v1/me", { headers: { authorization: `Bearer ${token}` } });
   expect(old.status()).toBe(401);

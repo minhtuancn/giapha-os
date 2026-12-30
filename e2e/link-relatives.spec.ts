@@ -26,7 +26,7 @@ test("puts a family together on a phone", async ({ page }) => {
   await add(page, NAMES.first, "male", 1980);
   await add(page, NAMES.second, "female", 1985);
 
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   const role = (name: string) => page.getByRole("group", { name, exact: true });
   await page.getByRole("searchbox").fill(`cha ${stamp}`); // no accents needed
   await page.getByRole("button", { name: NAMES.father }).click();
@@ -45,7 +45,7 @@ test("puts a family together on a phone", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("Đã lưu.");
 
   // Both parents were saved for each child, and the choice survives a reload.
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await page.getByRole("button", { name: /^Tất cả/ }).click();
   await page.getByRole("searchbox").fill(stamp);
   await page.getByRole("button", { name: NAMES.second }).click();

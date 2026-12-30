@@ -25,9 +25,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   try {
     const body = await request.json();
     const updates: Record<string, unknown> = {};
-    for (const key of ["name", "description", "display_order", "color", "icon"]) {
+    for (const key of ["name", "description", "display_order", "color", "icon", "root_person_id"]) {
       if (key in body) updates[key] = body[key];
     }
+    if ("name" in updates && !(typeof updates.name === "string" && updates.name.trim())) return errorResponse(request, "Branch name required", "VALIDATION_ERROR", 400);
     const db = getDb(tenantScope(auth));
     const { data, error } = await db.from("branches").update(updates).eq("id", id).select("*").single();
     if (isMissingRowError(error)) return errorResponse(request, "Branch not found", "NOT_FOUND", 404);

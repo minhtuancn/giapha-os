@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { name } = body;
+    const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
     if (!name) return errorResponse(request, "Branch name required", "VALIDATION_ERROR", 400);
 
     const db = getDb(tenantScope(auth));
@@ -73,6 +73,7 @@ export async function POST(request: NextRequest) {
       display_order: body.display_order || 0,
       color: body.color || null,
       icon: body.icon || null,
+      root_person_id: body.root_person_id || null,
     }]).select("*").single();
 
     if (error) return errorResponse(request, "Failed to create branch", "DB_ERROR", 500);

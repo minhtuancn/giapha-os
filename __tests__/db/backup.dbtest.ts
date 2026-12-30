@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { compareBackup } from "@/lib/backup/compare";
 import { readBackup } from "@/lib/backup/export";
 import { BackupError, parseBackup, restoreBackup } from "@/lib/backup/restore";
 import { getDb } from "@/lib/db";
@@ -110,4 +111,21 @@ it.each([
   } catch (error) {
     expect((error as BackupError).key).toBe(key);
   }
+});
+
+it("says what a file would change before it changes anything", async () => {
+  const file = JSON.parse(JSON.stringify(await readBackup(db, { privateDetails: true })));
+  expect(await compareBackup(db, parseBackup(file))).toMatchObject({ added: [], removed: [], changed: [] });
+  const before = await rows("persons");
+  const [first, ...others] = file.persons;
+  const gone = others.at(-1);
+  file.persons = [{ ...first, full_name: "Tên Mới" }, ...others.slice(0, -1), { id: randomUUID(), full_name: "Người Thêm", gender: "male" }];
+  file.relationships = [];
+  delete file.stories;
+  delete file.graves;
+  const { lists, ...people } = await compareBackup(db, parseBackup(file));
+  expect(people).toEqual({ added: ["Người Thêm"], removed: [gone.full_name], changed: ["Tên Mới"] });
+  expect(lists.find(({ key }) => key === "persons")).toEqual({ key: "persons", now: before.length, file: before.length });
+  expect(lists.find(({ key }) => key === "graves")).toMatchObject({ file: null });
+  expect(await rows("persons")).toEqual(before);
 });

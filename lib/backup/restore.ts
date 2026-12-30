@@ -27,7 +27,7 @@ const LIMITS: Record<string, number> = { persons: 50_000, relationships: 200_000
  * Keep the columns this version knows, in the type the database wants. CSV
  * cells are all text, and an empty one means nothing was recorded.
  */
-function clean(table: string, input: unknown): Row {
+export function cleanRow(table: string, input: unknown): Row {
   if (typeof input !== "object" || input === null) throw new BackupError("invalidRow", { table });
   const meta = getModelMetaByTable(table);
   const row: Row = {};
@@ -86,13 +86,13 @@ export function parseBackup(payload: unknown): Record<string, Row[]> {
   }
   const rows: Record<string, Row[]> = {
     relationships: file.relationships.map((row: unknown) => {
-      const { id: _id, ...relationship } = clean("relationships", row);
+      const { id: _id, ...relationship } = cleanRow("relationships", row);
       return relationship;
     }),
   };
   for (const { key, table, id } of BACKUP_TABLES) {
     if (!Array.isArray(file[key])) continue;
-    rows[key] = file[key].map((row: unknown) => clean(table, row));
+    rows[key] = file[key].map((row: unknown) => cleanRow(table, row));
     if (key !== "persons" && rows[key].some((row) => id.some((column) => !UUID.test(row[column] ?? "")))) {
       throw new BackupError("invalidRow", { table });
     }
@@ -102,7 +102,7 @@ export function parseBackup(payload: unknown): Record<string, Row[]> {
   if (people.size !== rows.persons.length) throw new BackupError("duplicatePerson");
   rows.relationships.forEach((relationship, index) => checkRelationship(relationship, index + 1, people));
   rows.private = (file.persons as Row[])
-    .map((person) => clean("person_details_private", { ...person, person_id: person.id }))
+    .map((person) => cleanRow("person_details_private", { ...person, person_id: person.id }))
     .map((row) => ({ person_id: row.person_id, ...Object.fromEntries(PRIVATE_FIELDS.map((field) => [field, row[field] ?? null])) }) as Row)
     .filter((row) => PRIVATE_FIELDS.some((field) => row[field]));
   return rows;

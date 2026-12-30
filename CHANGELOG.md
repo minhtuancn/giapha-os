@@ -25,6 +25,12 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Chi nhánh** gộp về một trang: chọn người đứng đầu rồi đưa cả nhánh con cháu, dâu rể vào chi bằng một lần bấm; thêm, bỏ từng người, sắp thứ tự, xem số người, số đời. Thành viên xem được, trước đây chỉ quản trị mở được.
+- **Thống kê** thành bảng điều khiển: biểu đồ theo đời, độ tuổi, sinh và mất theo thập kỷ, tuổi thọ, số con, tháng giỗ, tên hay gặp; mỗi biểu đồ có bảng số. Tính riêng cho một chi hay một nhánh. Báo **mừng thọ** năm nay, năm tới và chỗ **có thể ghi nhầm** (cha mẹ trẻ hơn con, mất trước khi sinh...).
+- **Xem trước khi phục hồi**: so sánh file với gia phả hiện tại, nêu tên người sẽ bị xóa, thêm, đổi, và tải bản sao dữ liệu hiện tại về máy trước.
+- Thêm con trên cây được báo khi **trùng tên với tổ tiên**.
+- **Tử vi**: xem từng ngày theo tuổi, chọn ngày tốt cho cưới hỏi, khai trương, động thổ..., vận năm và 12 tháng, nghề hợp mệnh. **Tuổi hợp**: tìm năm sinh hợp để kết hôn. **Phong thủy**: bố trí cửa, bàn thờ, bếp, giường, bàn làm việc.
+- **Trợ lý luận giải** tử vi, tuổi hợp, phong thủy từ số liệu đã tính; mô hình không nhận tên hay ngày sinh.
 - **Trợ lý biết ai đang hỏi**: hiểu "tôi" và "người này" (hồ sơ đang mở), gợi ý câu hỏi từ chính gia phả, đứng cạnh trang trên máy tính và giữ cuộc trò chuyện khi đóng hay sang trang khác.
 - **Lệnh nhanh** `/tim`, `/xungho`, `/gio`, `/thieu`, `/mo`, `/so` trả lời ngay từ dữ liệu, không cần mô hình AI và không tính vào hạn mức; `/them`, `/sua`, `/noi`, `/sukien`, `/nho` để nhờ trợ lý.
 - Trợ lý **ghi nhớ** điều bạn nhờ (chỉ bạn thấy, xem và xóa được, không gửi ra dịch vụ bên ngoài), liệt kê người theo đời, xem số liệu, tìm mộ, soạn sự kiện. Thành viên không có quyền sửa gửi được đề xuất qua trợ lý.
@@ -112,6 +118,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Menu Cài đặt có mục **Trợ lý AI** (trang cấu hình trước đây không có liên kết).
 
 ### Sửa
+- Đổi mật khẩu đôi khi đẩy chính người đổi ra trang đăng nhập.
+- Chi nhánh mới tạo không lưu người đứng đầu đã chọn.
 - Từ nửa đêm đến 7 giờ sáng, ngày giỗ và sinh nhật của hôm nay bị báo là "Ngày mai"; nay luôn tính theo giờ Việt Nam.
 - Tạo nhóm trong dòng họ luôn báo lỗi; nay tạo được. Thông báo nhắc tên không còn hiện mã tài khoản mà hiện tên người.
 - Bài của nhóm kín không còn lọt ra bảng tin của cả họ; bài bị ẩn không còn hiện ở trang nhóm và thư viện ảnh của nhóm.

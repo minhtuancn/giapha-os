@@ -27,8 +27,9 @@ export async function revokeAllTokens(userId: string): Promise<void> {
 export async function isRevoked(userId: string, token: string, claims: { iat?: number; at?: unknown }): Promise<boolean> {
   try {
     const [ended, before] = await getRedis().mget(one(userId, token), all(userId));
+    // A new one handed out right after the others ended can carry the same millisecond.
     const issuedAt = typeof claims.at === "number" ? claims.at : (claims.iat ?? 0) * 1000;
-    return Boolean(ended) || (before !== null && issuedAt <= Number(before));
+    return Boolean(ended) || (before !== null && issuedAt < Number(before));
   } catch {
     return false;
   }

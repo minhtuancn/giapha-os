@@ -21,7 +21,7 @@ export default async function BotSettingsPage({
     .eq("id", id)
     .single();
 
-  if (!branch) redirect("/dashboard/settings/branches");
+  if (!branch) redirect("/dashboard/branches");
   const { isAdmin } = await getFamilyPermissions(branch.family_id);
   if (!isAdmin) redirect("/dashboard");
 

@@ -19,6 +19,8 @@ describe("ending every token", () => {
     const after = { iat: 1_800_000_000, at: 1_800_000_000_500 };
     expect(await isRevoked("u", "old", before)).toBe(true);
     expect(await isRevoked("u", "new", after)).toBe(false);
+    // The one handed out at once, as when a password was changed.
+    expect(await isRevoked("u", "at once", { iat: 1_800_000_000, at: 1_800_000_000_400 })).toBe(false);
   });
 
   it("ends tokens from before the exact time was written in them", async () => {

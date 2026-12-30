@@ -1,3 +1,4 @@
+import { compareBackup } from "@/lib/backup/compare";
 import { readBackup } from "@/lib/backup/export";
 import { BackupError, parseBackup, restoreBackup } from "@/lib/backup/restore";
 import { getDb } from "@/lib/db";
@@ -37,7 +38,8 @@ export async function GET(request: NextRequest) {
 
 /**
  * POST /api/v1/backup — replaces the family's data with the file. Everything
- * happens in one transaction, so a bad file changes nothing.
+ * happens in one transaction, so a bad file changes nothing. With ?check=1 only
+ * says what would change.
  */
 export async function POST(request: NextRequest) {
   const access = await requireAdmin(request);
@@ -45,6 +47,7 @@ export async function POST(request: NextRequest) {
   const { db, headers, userId } = access;
   try {
     const rows = parseBackup(await request.json().catch(() => null));
+    if (request.nextUrl.searchParams.has("check")) return NextResponse.json({ comparison: await compareBackup(db, rows) }, { headers });
     const restored = await db.transaction((tx) => restoreBackup(tx, rows, userId));
     revalidatePath("/dashboard", "layout");
     return NextResponse.json({ restored }, { headers });

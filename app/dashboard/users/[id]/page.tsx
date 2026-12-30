@@ -8,8 +8,7 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync } from "@/utils/format";
+import { getDates } from "@/lib/display";
 import {User as UserIcon, Envelope, Shield, CheckCircle, CalendarDots, Link as LinkIcon} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 
@@ -75,13 +74,13 @@ export default async function UserDetailPage({
     { label: userProfile.phone_number || userProfile.id }
   ];
 
-  const settings = await getSystemSettings();
-  const formattedCreatedAt = formatDateSync(userProfile.created_at, settings);
-  const formattedUpdatedAt = formatDateSync(userProfile.updated_at, settings);
-  const formattedApprovedAt = userProfile.approved_at ? formatDateSync(userProfile.approved_at, settings) : null;
+  const show = await getDates();
+  const formattedCreatedAt = show.day(userProfile.created_at);
+  const formattedUpdatedAt = show.day(userProfile.updated_at);
+  const formattedApprovedAt = userProfile.approved_at ? show.day(userProfile.approved_at) : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 *:max-w-5xl">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

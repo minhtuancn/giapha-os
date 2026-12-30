@@ -1,8 +1,10 @@
+import { getDates } from "@/lib/display";
+import PageFrame from "@/components/PageFrame";
 import { getActiveFamilyDb, getFamilyPermissions } from "@/utils/auth/family-access";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {ClockCounterClockwise} from "@phosphor-icons/react/ssr"
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 const PAGE_SIZE = 25;
 
@@ -34,8 +36,8 @@ interface PageProps {
 }
 
 export default async function AuditHistoryPage({ searchParams }: PageProps) {
+  const show = await getDates();
   const t = await getTranslations("history");
-  const locale = await getLocale();
   const { isAdmin } = await getFamilyPermissions();
 
   if (!isAdmin) {
@@ -86,20 +88,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
   };
 
   return (
-    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
-      <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
-        {/* Header */}
-        <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="title flex items-center gap-2">
-              <ClockCounterClockwise weight="duotone" className="size-6 text-stone-600 dark:text-stone-300" />
-              {t("title")}
-            </h1>
-            <p className="text-stone-500 mt-2 text-sm sm:text-base dark:text-stone-400">
-              {t("description")}
-            </p>
-          </div>
-        </div>
+    <PageFrame title={t("title")} description={t("description")}>
 
         {/* Filters */}
         <form
@@ -233,13 +222,7 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
                         {entry.changed_by_email ?? <span className="text-stone-300">—</span>}
                       </td>
                       <td data-label={t("columns.time")} className="px-4 py-3 text-stone-500 text-xs whitespace-nowrap dark:text-stone-400">
-                        {new Date(entry.changed_at).toLocaleString(locale, {
-                          year: "numeric",
-                          month: "2-digit",
-                          day: "2-digit",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {show.moment(entry.changed_at)}
                       </td>
                     </tr>
                   ))}
@@ -275,7 +258,6 @@ export default async function AuditHistoryPage({ searchParams }: PageProps) {
             </div>
           </div>
         )}
-      </div>
-    </main>
+    </PageFrame>
   );
 }

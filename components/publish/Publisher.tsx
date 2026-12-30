@@ -1,9 +1,10 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { ArrowSquareOut, CaretDown, BookOpenText, CircleNotch, FileImage, FilePdf, ListBullets, ShareNetwork, TreeStructure } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import type { Icon } from "@phosphor-icons/react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import PersonSelector from "@/components/PersonSelector";
 import { compose, FORMATS, headCouple, type Kind, KINDS, LAYOUT, type PublishedLink, type PublishedPerson, type PublishOptions, type Source, type Theme, THEMES } from "@/lib/publish/compose";
@@ -54,8 +55,8 @@ function save(blob: Blob, name: string) {
 
 /** Choose what to publish, look at it, then take it as a PDF or as pictures. */
 export default function Publisher({ persons, links, branches, familyName, sharePath, start }: Props) {
+  const show = useDates();
   const t = useTranslations("publish");
-  const locale = useLocale();
   const known = (id: string | undefined) => persons.some((person) => person.id === id);
   const kind = KINDS.find((one) => one === start.kind) ?? "book";
   const [chosen, setOptions] = useState<PublishOptions>({
@@ -123,9 +124,9 @@ export default function Publisher({ persons, links, branches, familyName, shareP
 
   const publication = useMemo(() => {
     if (!measure) return null;
-    const date = new Date().toLocaleDateString(locale);
+    const date = show.day(new Date());
     return compose({ persons, links, familyName, date, code: withCode && options.kind !== "tree" ? code : null }, options, measure, (key, values) => t(`print.${key}`, values));
-  }, [measure, persons, links, familyName, options, code, withCode, locale, t]);
+  }, [measure, persons, links, familyName, options, code, withCode, show, t]);
   const empty = publication?.people === 0;
 
   const run = async (what: NonNullable<typeof busy>, work: () => Promise<void>) => {

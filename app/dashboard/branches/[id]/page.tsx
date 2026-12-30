@@ -8,8 +8,7 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync } from "@/utils/format";
+import { getDates } from "@/lib/display";
 import {GitBranch, CalendarDots, User, Info, Gear} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -60,12 +59,12 @@ export default async function BranchDetailPage({
     { label: branch.name }
   ];
 
-  const settings = await getSystemSettings();
-  const formattedCreatedAt = formatDateSync(branch.created_at, settings);
-  const formattedUpdatedAt = formatDateSync(branch.updated_at, settings);
+  const show = await getDates();
+  const formattedCreatedAt = show.day(branch.created_at);
+  const formattedUpdatedAt = show.day(branch.updated_at);
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 *:max-w-5xl">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

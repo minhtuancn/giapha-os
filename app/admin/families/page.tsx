@@ -1,11 +1,12 @@
 // app/admin/families/page.tsx
+import { getDates } from "@/lib/display";
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import {TreeEvergreen, Trash} from "@phosphor-icons/react/ssr"
 import { forceDeleteFamily, toggleFamilyTemplate, setFamilyStatus } from "./actions";
 import FamilyPlanActions from "@/components/FamilyPlanActions";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,8 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default async function AdminFamiliesPage({ searchParams }: PageProps) {
-  const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
+  const show = await getDates();
+  const t = await getTranslations("admin");
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -152,7 +154,7 @@ export default async function AdminFamiliesPage({ searchParams }: PageProps) {
                   </form>
                 </td>
                 <td data-label={t("families.columns.created")} className="px-4 py-3 text-stone-500 dark:text-stone-400">
-                  {new Date(f.created_at).toLocaleDateString(locale)}
+                  {show.day(f.created_at)}
                 </td>
                 <td data-label={t("families.columns.actions")} className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">

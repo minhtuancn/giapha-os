@@ -976,7 +976,6 @@
     "inactive": "账户未激活",
     "login": "登录",
     "loginButton": "登录",
-    "loginDescription": "登录以访问您的家谱。",
     "loginError": "邮箱或密码错误",
     "loginSuccess": "登录成功！",
     "loginWith": "使用 {provider} 登录",
@@ -1439,6 +1438,15 @@
       "photo": "照片",
       "post": "帖子",
       "title": "往年今日"
+    },
+    "missing": {
+      "birthYear": "无出生年份",
+      "grave": "已故但无墓地",
+      "links": "未关联父母或配偶",
+      "memorialDay": "已故但无忌日",
+      "people": "{count} 人",
+      "photo": "无照片",
+      "title": "待补充"
     }
   },
   "dashboardFeatures": {
@@ -3436,8 +3444,9 @@
   },
   "metadata": {
     "applicationName": "家族数",
-    "description": "跨越世代保存并连接家族故事。",
-    "shortName": "家谱"
+    "description": "守护根源，连接世代。家谱、忌日与墓地，汇于一处。",
+    "shortName": "家谱",
+    "slogan": "守护根源，连接世代"
   },
   "nav": {
     "about": "简介",
@@ -3616,21 +3625,38 @@
   "preferences": {
     "allBranches": "— 查看所有支系 —",
     "branchHelp": "仅显示此支系的成员",
+    "clock": "时间格式",
+    "dateStyle": "日期格式",
+    "dateStyleHint": "示例：2026年9月2日。",
     "defaultBranch": "默认支系",
     "defaultRootPerson": "家谱树的默认根成员",
-    "description": "保存账户的默认视图",
-    "generation": "— 第 {generation} 代",
-    "loading": "正在加载数据...",
-    "none": "无",
-    "retry": "重试",
+    "description": "语言、字号、日期格式以及默认打开的内容。",
+    "displayHint": "立即在此浏览器中生效。",
+    "displayTitle": "显示",
+    "kinshipRegion": "称谓习惯",
+    "kinshipRegionHelp": "例如母亲称 Mẹ、Mạ 或 Má；父亲的姐姐称 Bác 或 Cô。",
+    "language": "语言",
+    "regionFamily": "跟随家族",
     "rootPersonHelp": "打开家谱树时将从此成员开始",
     "save": "保存偏好",
     "saveSuccess": "偏好已保存",
-    "startGeneration": "从第几代开始显示（可选）",
-    "startGenerationHelp": "隐藏此前的世代——例如输入 3 以从第三代开始显示",
-    "startGenerationPlaceholder": "输入要开始显示的世代...",
+    "sizeLarge": "大",
+    "sizeLarger": "特大",
+    "sizeUsual": "标准",
     "systemDefaultRoot": "— 系统默认（最早一代）—",
-    "title": "个人偏好"
+    "textSize": "字号",
+    "theme": "外观",
+    "themeDark": "深色",
+    "themeDevice": "跟随设备",
+    "themeLight": "浅色",
+    "title": "个人偏好",
+    "treeHint": "随账户保存，适用于所有设备。",
+    "treeTitle": "家谱与称谓",
+    "regions": {
+      "bac": "北部",
+      "nam": "南部",
+      "trung": "中部"
+    }
   },
   "pricing": {
     "banner": {

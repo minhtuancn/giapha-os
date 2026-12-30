@@ -1,9 +1,10 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { useState } from "react";
 import { Announcement } from "@/types";
 import {Bell, PushPin, Plus, Trash, X} from "@phosphor-icons/react"
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 interface AnnouncementManagerProps {
   announcements: Announcement[];
@@ -21,8 +22,8 @@ export default function AnnouncementManager({
   onCreate,
   onDelete,
 }: AnnouncementManagerProps) {
+  const show = useDates();
   const t = useTranslations("announcements");
-  const locale = useLocale();
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -179,9 +180,9 @@ export default function AnnouncementManager({
                   </p>
                 )}
                 <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-                  {new Date(ann.created_at).toLocaleDateString(locale)}
+                  {show.day(ann.created_at)}
                   {ann.expires_at &&
-                    ` · ${t("expiredPrefix")}: ${new Date(ann.expires_at).toLocaleDateString(locale)}`}
+                    ` · ${t("expiredPrefix")}: ${show.day(ann.expires_at)}`}
                 </p>
               </div>
               <button

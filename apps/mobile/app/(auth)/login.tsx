@@ -36,7 +36,7 @@ export default function LoginScreen() {
       >
         <View style={styles.formContainer}>
           <Text style={styles.title}>Đăng nhập</Text>
-          <Text style={styles.subtitle}>Chào mừng đến với Gia Phả OS</Text>
+          <Text style={styles.subtitle}>Chào mừng đến với Gia Tộc Số</Text>
 
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 

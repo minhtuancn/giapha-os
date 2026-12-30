@@ -1,5 +1,6 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { Invitation, Branch } from "@/types";
 import SearchSelect from "@/components/SearchSelect";
 import { changeInvitation, createInvitation, deleteInvitation } from "./actions";
@@ -13,7 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { readableError } from "@/utils/readableError";
 
 interface Props {
@@ -31,8 +32,8 @@ const EMPTY_FORM = {
 };
 
 export default function InvitationManager({ invitations, branches, baseUrl }: Props) {
+  const show = useDates();
   const t = useTranslations("invitations");
-  const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [showForm, setShowForm] = useState(false);
@@ -230,7 +231,7 @@ export default function InvitationManager({ invitations, branches, baseUrl }: Pr
                 </div>
                 <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
                   {t("uses", { used: inv.uses_count, total: inv.max_uses })}
-                  {inv.expires_at && t("expiresAt", { date: new Date(inv.expires_at).toLocaleDateString(locale) })}
+                  {inv.expires_at && t("expiresAt", { date: show.day(inv.expires_at) })}
                 </p>
                 {inv.usedBy.length > 0 && <p className="mt-1 text-base break-words text-stone-800 dark:text-stone-100">{t("usedBy", { names: inv.usedBy.join(", ") })}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">

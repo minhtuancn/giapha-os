@@ -36,6 +36,8 @@ test("a contributed cemetery and grave appear for everyone once approved", async
   await expect(grave.getByRole("status").filter({ hasText: "Đã lưu." })).toBeVisible();
   await admin.getByRole("textbox", { name: "Viết tin cho mọi người" }).fill("Chủ nhật này dọn cỏ.");
   await admin.getByRole("button", { name: "Đăng", exact: true }).click();
+  // Emptied once it is saved; until then the words are only in the field.
+  await expect(admin.getByRole("textbox", { name: "Viết tin cho mọi người" })).toHaveValue("");
   await expect(admin.getByText("Chủ nhật này dọn cỏ.", { exact: true })).toBeVisible();
 
   const guest = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();

@@ -45,6 +45,7 @@ export default function DashboardMemberList({
   relationships?: Relationship[];
 }) {
   const t = useTranslations("dashboardWorkflow");
+  const tMissing = useTranslations("dashboardFamily.missing");
   const tMembers = useTranslations("members");
   const tCommon = useTranslations("common");
   const tStats = useTranslations("stats");
@@ -134,6 +135,15 @@ export default function DashboardMemberList({
 
       let matchesFilter = true;
       switch (filterOption) {
+        case "no_birth_year":
+          matchesFilter = !person.birth_year;
+          break;
+        case "no_memorial_day":
+          matchesFilter = person.is_deceased && !(person.lunar_death_day && person.lunar_death_month) && !(person.death_day && person.death_month);
+          break;
+        case "no_photo":
+          matchesFilter = !person.avatar_url;
+          break;
         case "male":
           matchesFilter = person.gender === "male";
           break;
@@ -586,6 +596,9 @@ export default function DashboardMemberList({
                   <option value="all">{tCommon("all")}</option>
                   <option value="alive">{tStats("living")}</option>
                   <option value="deceased">{tMembers("isDeceased")}</option>
+                  <option value="no_memorial_day">{tMissing("memorialDay")}</option>
+                  <option value="no_birth_year">{tMissing("birthYear")}</option>
+                  <option value="no_photo">{tMissing("photo")}</option>
                   <option value="male">{tMembers("male")}</option>
                   <option value="female">{tMembers("female")}</option>
                   <option value="in_law_female">{tStats("daughterInLaw")}</option>

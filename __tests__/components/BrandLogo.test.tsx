@@ -20,7 +20,7 @@ describe("BrandLogo", () => {
       const { container } = render(<BrandLogo variant={variant} />);
 
       const link = screen.getByRole("link", { name: "Gia Tộc Số" });
-      const image = container.querySelector('img[src="/icon.png"]');
+      const image = container.querySelector('img[src="/logo.svg"]');
 
       expect(link).toHaveAttribute("href", "/");
       expect(link).toHaveClass("min-h-[44px]", "min-w-[44px]");

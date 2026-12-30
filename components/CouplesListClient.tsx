@@ -1,9 +1,10 @@
 "use client";
 
+import PageFrame from "@/components/PageFrame";
 import { useEffect, useState } from "react";
 import { toPlain } from "@/utils/plain";
 import { apiClient } from "@/utils/api/client";
-import { Heart, UsersThree, MagnifyingGlass } from "@phosphor-icons/react";
+import { Heart, MagnifyingGlass } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { readableError } from "@/utils/readableError";
 
@@ -96,23 +97,7 @@ export default function CouplesListClient() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-400">
-            <Heart weight="duotone" className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("title")}</h1>
-            <p className="text-sm text-stone-500 dark:text-stone-400">{t("description")}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 px-3 py-2 shadow-sm">
-          <UsersThree weight="duotone" className="size-4 text-rose-500" />
-          <span className="text-xs font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">{ts("coupleCount")}</span>
-          <span className="text-lg font-bold text-rose-600 dark:text-rose-400">{couples.length}</span>
-        </div>
-      </div>
+    <PageFrame width="list" title={t("title")} description={`${t("description")} · ${ts("coupleCount")}: ${couples.length}`}>
 
       <div className="relative">
         <MagnifyingGlass weight="duotone" className="size-4 text-stone-500 dark:text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -174,6 +159,6 @@ export default function CouplesListClient() {
           )}
         </>
       )}
-    </div>
+    </PageFrame>
   );
 }

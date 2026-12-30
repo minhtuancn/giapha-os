@@ -1,3 +1,4 @@
+import PageFrame from "@/components/PageFrame";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import AIChatSettings from "@/components/AIChatSettings";
@@ -10,9 +11,8 @@ export default async function AIChatSettingsPage() {
   if (!isAdmin || !familyId) redirect("/dashboard");
 
   return (
-    <div className="max-w-2xl mx-auto py-8 px-4">
-      <h1 className="text-2xl font-bold text-stone-800 dark:text-stone-100 mb-6">{t("settingsTitle")}</h1>
+    <PageFrame width="reading" title={t("settingsTitle")}>
       <AIChatSettings initial={await viewFamilyModel(familyId)} superAdmin={superAdmin} />
-    </div>
+    </PageFrame>
   );
 }

@@ -79,7 +79,7 @@ export default async function MemberDetailPage({ params, searchParams }: PagePro
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto py-8 px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 *:max-w-5xl">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

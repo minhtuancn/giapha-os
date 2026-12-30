@@ -5,6 +5,7 @@
  * Used in /dashboard/settings.
  */
 
+import { useDates } from "@/components/DisplayProvider";
 import { useLoad } from "@/hooks/useLoad";
 import { apiClient } from "@/utils/api/client";
 import { useState, useCallback } from "react";
@@ -31,6 +32,7 @@ interface Session {
 }
 
 export default function UserSessionSettings() {
+  const show = useDates();
   const ts = useTranslations("settings.sessions");
   const t = useTranslations("auth");
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -79,13 +81,7 @@ export default function UserSessionSettings() {
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return "—";
-    return new Date(dateStr).toLocaleDateString("vi-VN", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return show.moment(dateStr);
   };
 
   const getDeviceIcon = (deviceName: string | null) => {

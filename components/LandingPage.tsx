@@ -15,6 +15,7 @@ import PricingTable, { StartFreeLabel } from "./PricingTable";
 
 export default function LandingPage() {
   const t = useTranslations("landing");
+  const tBrand = useTranslations("metadata");
 
   const features = [
     { icon: Tree, title: t("featureTreeTitle"), description: t("featureTreeDescription") },
@@ -35,6 +36,7 @@ export default function LandingPage() {
             <h1 className="mb-5 text-balance font-serif text-4xl font-bold leading-[1.15] tracking-tight text-stone-900 sm:text-5xl xl:text-6xl dark:text-stone-100">
               {t("heroTitle")} <span className="text-teal-700 dark:text-teal-300">{t("heroTitleAccent")}</span>
             </h1>
+            <p className="mb-3 font-serif text-xl font-semibold text-amber-700 dark:text-amber-300">{tBrand("slogan")}</p>
             <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-stone-600 lg:mx-0 dark:text-stone-300">
               {t("heroDescription")}
             </p>

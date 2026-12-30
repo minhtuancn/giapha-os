@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-Gia Phả OS is a Next.js 16, React 19, TypeScript genealogy app. The root `app/` directory contains App Router pages, API routes under `app/api/`, protected screens under `app/dashboard/`, and public flows such as `app/login/`, `app/join/`, and `app/memorial/`. Shared UI lives in `components/`; reusable logic lives in `lib/`, `utils/`, and `hooks/`. Translations are in `messages/{vi,en,zh}.json`. Static assets and screenshots belong in `public/` and `docs/screenshots/`. Workspace packages are defined in `pnpm-workspace.yaml`: `apps/api` contains the Prisma-backed API service, while `packages/types` and `packages/api-client` provide shared contracts and SDK code. Jest tests live in `__tests__/`; Playwright specs live in `e2e/`.
+Gia Tộc Số is a Next.js 16, React 19, TypeScript genealogy app. The root `app/` directory contains App Router pages, API routes under `app/api/`, protected screens under `app/dashboard/`, and public flows such as `app/login/`, `app/join/`, and `app/memorial/`. Shared UI lives in `components/`; reusable logic lives in `lib/`, `utils/`, and `hooks/`. Translations are in `messages/{vi,en,zh}.json`. Static assets and screenshots belong in `public/` and `docs/screenshots/`. Workspace packages are defined in `pnpm-workspace.yaml`: `apps/api` contains the Prisma-backed API service, while `packages/types` and `packages/api-client` provide shared contracts and SDK code. Jest tests live in `__tests__/`; Playwright specs live in `e2e/`.
 
 ## Build, Test, and Development Commands
 
@@ -59,7 +59,7 @@ Never commit secrets. Local setup uses `.env.local`; browser-exposed values must
 - **2,463 keys** each, alphabetical key ordering, 2-space indentation
 - **Zero missing/orphan/empty** keys across all locales
 - **next-intl** for runtime translation, `useTranslations` hook for client components
-- Brand names (Gia Phả OS, API Key, OpenAI, etc.) preserved as-is
+- Brand names (Gia Tộc Số, API Key, OpenAI, etc.) preserved as-is
 
 ## Deployment
 

@@ -8,8 +8,7 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync } from "@/utils/format";
+import { getDates } from "@/lib/display";
 import {UsersThree, Globe, Info, CalendarDots, Tag, User, Shield} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 
@@ -68,9 +67,9 @@ export default async function FamilyDetailPage({
     { label: family.name }
   ];
 
-  const settings = await getSystemSettings();
-  const formattedCreatedAt = formatDateSync(family.created_at, settings);
-  const formattedUpdatedAt = formatDateSync(family.updated_at, settings);
+  const show = await getDates();
+  const formattedCreatedAt = show.day(family.created_at);
+  const formattedUpdatedAt = show.day(family.updated_at);
 
   const statusLabels: Record<string, string> = {
     active: t("statusActive"),
@@ -87,7 +86,7 @@ export default async function FamilyDetailPage({
   const canEdit = isAdmin;
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 *:max-w-5xl">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

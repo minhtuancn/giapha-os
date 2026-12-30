@@ -1,8 +1,9 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { ArrowCounterClockwise, ArrowLeft, ArrowsClockwise, Camera, CircleNotch, Pause, Play } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BaseToolbar from "@/components/BaseToolbar";
 import { useDashboard } from "@/components/DashboardContext";
@@ -41,8 +42,8 @@ interface FamilyTree3DProps {
 }
 
 export default function FamilyTree3D({ personsMap, relationships, roots, canExport = true }: FamilyTree3DProps) {
+  const show = useDates();
   const t = useTranslations("tree3d");
-  const locale = useLocale();
   const { theme } = useTheme();
   const { memberModalId, cardId, openPerson, setRootId } = useDashboard();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -142,7 +143,7 @@ export default function FamilyTree3D({ personsMap, relationships, roots, canExpo
   const named = layout.nodes.filter(({ bare }) => !bare);
   const takePicture = () => {
     if (!shutterRef.current) throw new Error("The scene is not drawn yet");
-    const note = [t("pictureCount", { count: named.reduce((sum, { spouses }) => sum + 1 + spouses.length, 0) }), new Date().toLocaleDateString(locale)].join(" · ");
+    const note = [t("pictureCount", { count: named.reduce((sum, { spouses }) => sum + 1 + spouses.length, 0) }), show.day(new Date())].join(" · ");
     return shutterRef.current({ title: t("pictureTitle", { name: root.full_name }), note });
   };
   const savePicture = async () => {

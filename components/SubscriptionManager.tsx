@@ -1,9 +1,10 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { useLoad } from "@/hooks/useLoad";
 import { useCallback, useState } from "react";
 import {CreditCard, ArrowClockwise, CheckCircle, CircleNotch, Warning, Lightning} from "@phosphor-icons/react"
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { customFetch } from "@/utils/api/fetch";
 
 interface Subscription {
@@ -43,8 +44,8 @@ const PLANS = [
 ] as const;
 
 export default function SubscriptionManager() {
+  const show = useDates();
   const t = useTranslations("admin");
-  const locale = useLocale();
   const [sub, setSub] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetting, setResetting] = useState(false);
@@ -138,11 +139,7 @@ export default function SubscriptionManager() {
                 {sub.reset_at && (
                   <p className="text-xs text-stone-500 dark:text-stone-400">
                     {t("subscription.resetAt")}{" "}
-                    {new Date(sub.reset_at).toLocaleDateString(locale, {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric",
-                    })}
+                    {show.day(sub.reset_at)}
                   </p>
                 )}
               </div>
@@ -151,11 +148,7 @@ export default function SubscriptionManager() {
             {sub.expires_at && (
               <p className="text-xs text-stone-500 dark:text-stone-400">
                 {t("subscription.expiresAt")}{" "}
-                {new Date(sub.expires_at).toLocaleDateString(locale, {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                })}
+                {show.day(sub.expires_at)}
               </p>
             )}
 

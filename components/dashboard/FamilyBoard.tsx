@@ -7,7 +7,7 @@ import { onThisDay } from "@/lib/dashboard/onThisDay";
 import { repliesFor } from "@/lib/events/replies";
 import { feedPage } from "@/lib/feed/page";
 import type { Reader } from "@/lib/feed/reader";
-import { EventsPanel, GenerationsPanel, MemoriesPanel, MonthPanel, NewestPanel, SHOWN_EVENTS } from "./Panels";
+import { EventsPanel, GenerationsPanel, MemoriesPanel, MissingPanel, MonthPanel, NewestPanel, SHOWN_EVENTS } from "./Panels";
 import StatTiles from "./StatTiles";
 
 interface FamilyBoardProps {
@@ -15,6 +15,8 @@ interface FamilyBoardProps {
   family: { id: string; slug: string };
   overview: FamilyOverview;
   reader: Reader;
+  /** The reader may fill in what is missing. */
+  canEdit?: boolean;
   /** The feed tells of this family only. */
   only?: boolean;
   /** Under the panels of the right side. */
@@ -25,7 +27,7 @@ interface FamilyBoardProps {
  * Numbers, coming days and the feed. On a phone the coming days stand before
  * the feed, which has no end; on a wide screen they stand beside it.
  */
-export default async function FamilyBoard({ family, overview, reader, only = false, children }: FamilyBoardProps) {
+export default async function FamilyBoard({ family, overview, reader, canEdit = false, only = false, children }: FamilyBoardProps) {
   const upcoming = overview.events.slice(0, SHOWN_EVENTS);
   const [t, initial, replies, memories] = await Promise.all([
     getTranslations("social"),
@@ -52,6 +54,7 @@ export default async function FamilyBoard({ family, overview, reader, only = fal
         </section>
         <div className="min-w-0 space-y-6 lg:col-start-3 lg:row-start-2">
           <MemoriesPanel memories={memories} />
+          {canEdit && <MissingPanel slug={family.slug} overview={overview} />}
           <MonthPanel month={overview.month} />
           <GenerationsPanel slug={family.slug} generations={overview.generations} />
           <NewestPanel slug={family.slug} newest={overview.newest} />

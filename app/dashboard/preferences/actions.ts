@@ -21,7 +21,7 @@ export async function getUserPreferences() {
 export async function saveUserPreferences(prefs: {
   default_root_person_id?: string | null;
   default_branch_id?: string | null;
-  default_generation_from?: number | null;
+  kinship_region?: string | null;
 }) {
   const user = await getUser();
   if (!user) throw new Error(await actionError("notLoggedIn"));
@@ -44,7 +44,7 @@ export async function saveUserPreferences(prefs: {
       user_id: user.id,
       default_root_person_id: prefs.default_root_person_id ?? null,
       default_branch_id: prefs.default_branch_id ?? null,
-      default_generation_from: prefs.default_generation_from ?? null,
+      kinship_region: ["bac", "trung", "nam"].includes(prefs.kinship_region ?? "") ? prefs.kinship_region : null,
     }, { onConflict: "user_id" })
     .execute();
 

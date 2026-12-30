@@ -1,6 +1,6 @@
-# Gia Phả OS Design System
+# Gia Tộc Số Design System
 
-Gia Phả OS dùng ngôn ngữ **Warm stone / amber**: nền đá ấm, chữ có độ tương phản cao và amber làm điểm nhấn cho các thao tác chính. Đây là tài liệu chuẩn hoá giao diện hiện hữu, không phải một đợt rebrand.
+Gia Tộc Số dùng ngôn ngữ **Warm stone / amber**: nền đá ấm, chữ có độ tương phản cao và amber làm điểm nhấn cho các thao tác chính. Đây là tài liệu chuẩn hoá giao diện hiện hữu, không phải một đợt rebrand.
 
 ## 1. Mục tiêu và nguyên tắc
 
@@ -110,18 +110,18 @@ Không dùng z-index tuỳ tiện giữa các lớp này. Tạo stacking context
 
 `BrandLogo` là primitive duy nhất cho nhận diện ở các top-level header trong đợt remediation tiếp theo. Nó luôn:
 
-- dùng đúng asset `/icon.png` (512px gốc, không thay bằng icon cây hay SVG khác);
-- liên kết tới `/` bằng một link có accessible site name `Gia Phả OS`;
+- dùng đúng asset `/logo.svg` (mái đình hai tầng trên ba nhánh con cháu), không thay bằng icon khác; các tệp PNG và favicon xuất từ chính tệp này;
+- liên kết tới `/` bằng một link có accessible site name `Gia Tộc Số`;
 - render ảnh có kích thước nội tại 32px × 32px, `alt=""` vì tên truy cập nằm trên link;
 - cung cấp vùng tương tác tối thiểu 44px × 44px, không làm méo ảnh và không cắt logo;
 - không dùng text brand như ảnh; text phải có thể đọc bởi assistive technology.
 
 | Variant | Bối cảnh | Nội dung hiển thị |
 | --- | --- | --- |
-| `public` | Header công khai | `/icon.png` 32px + tên `Gia Phả OS`; tên có thể ẩn trực quan ở 320px khi link vẫn có accessible site name. |
-| `dashboard` | Header đã đăng nhập | `/icon.png` 32px + tên `Gia Phả OS`; ưu tiên nhận diện hơn tiêu đề trang khi không đủ chỗ. |
-| `compact` | Toolbar/mobile/không gian hẹp | Chỉ `/icon.png` 32px trong target 44px; link vẫn có accessible site name `Gia Phả OS`. |
+| `public` | Header công khai | `/logo.svg` 32px + tên `Gia Tộc Số`; tên có thể ẩn trực quan ở 320px khi link vẫn có accessible site name. |
+| `dashboard` | Header đã đăng nhập | `/logo.svg` 32px + tên `Gia Tộc Số`; ưu tiên nhận diện hơn tiêu đề trang khi không đủ chỗ. |
+| `compact` | Toolbar/mobile/không gian hẹp | Chỉ `/logo.svg` 32px trong target 44px; link vẫn có accessible site name `Gia Tộc Số`. |
 
 Không thêm variant thứ tư nếu chỉ khác spacing hoặc breakpoint; hãy điều chỉnh layout của nơi sử dụng. Logo không phải control toggle và không có tooltip trùng lặp khi đã có accessible name.
 
-All `BrandLogo` variants honor dark mode. Trên nền dark, asset `/icon.png` giữ nguyên tỷ lệ và vùng 44px; text brand dùng `dark:text-stone-200` hoặc token tương đương có tương phản AA, còn hover/focus vẫn dùng accent amber đã quy định.
+All `BrandLogo` variants honor dark mode. Trên nền dark, asset `/logo.svg` giữ nguyên tỷ lệ và vùng 44px; text brand dùng `dark:text-stone-200` hoặc token tương đương có tương phản AA, còn hover/focus vẫn dùng accent amber đã quy định.

@@ -976,7 +976,6 @@
     "inactive": "Tài khoản chưa được kích hoạt",
     "login": "Đăng nhập",
     "loginButton": "Đăng nhập",
-    "loginDescription": "Đăng nhập để truy cập gia phả.",
     "loginError": "Email hoặc mật khẩu không đúng",
     "loginSuccess": "Đăng nhập thành công!",
     "loginWith": "Đăng nhập bằng {provider}",
@@ -1439,6 +1438,15 @@
       "photo": "Ảnh",
       "post": "Bài viết",
       "title": "Ngày này năm xưa"
+    },
+    "missing": {
+      "birthYear": "Chưa có năm sinh",
+      "grave": "Đã mất, chưa có mộ phần",
+      "links": "Chưa nối cha mẹ, vợ chồng",
+      "memorialDay": "Đã mất, chưa có ngày giỗ",
+      "people": "{count} người",
+      "photo": "Chưa có ảnh",
+      "title": "Việc nên bổ sung"
     }
   },
   "dashboardFeatures": {
@@ -3436,8 +3444,9 @@
   },
   "metadata": {
     "applicationName": "Gia Tộc Số",
-    "description": "Lưu giữ và kết nối câu chuyện gia đình qua nhiều thế hệ.",
-    "shortName": "Gia Tộc Số"
+    "description": "Gìn giữ cội nguồn, kết nối muôn đời. Cây gia phả, ngày giỗ và mộ phần của dòng họ ở một nơi.",
+    "shortName": "Gia Tộc Số",
+    "slogan": "Gìn giữ cội nguồn, kết nối muôn đời"
   },
   "nav": {
     "about": "Giới thiệu",
@@ -3616,21 +3625,38 @@
   "preferences": {
     "allBranches": "— Xem tất cả chi —",
     "branchHelp": "Chỉ xem thành viên thuộc chi này",
+    "clock": "Cách ghi giờ",
+    "dateStyle": "Cách ghi ngày",
+    "dateStyleHint": "Ví dụ ngày 2 tháng 9 năm 2026.",
     "defaultBranch": "Chi / Nhánh mặc định",
     "defaultRootPerson": "Người gốc mặc định khi xem cây gia phả",
-    "description": "Lưu chế độ xem mặc định cho tài khoản của bạn",
-    "generation": "— Đời {generation}",
-    "loading": "Đang tải dữ liệu...",
-    "none": "Không có",
-    "retry": "Thử lại",
+    "description": "Ngôn ngữ, cỡ chữ, cách ghi ngày và những gì mở ra trước tiên.",
+    "displayHint": "Áp dụng ngay cho trình duyệt này.",
+    "displayTitle": "Hiển thị",
+    "kinshipRegion": "Cách xưng hô",
+    "kinshipRegionHelp": "Ví dụ mẹ là Mẹ, Mạ hoặc Má; chị của bố là Bác hoặc Cô.",
+    "language": "Ngôn ngữ",
+    "regionFamily": "Theo dòng họ",
     "rootPersonHelp": "Cây sẽ bắt đầu từ người này khi bạn vào xem",
     "save": "Lưu tùy chọn",
     "saveSuccess": "Đã lưu tùy chọn",
-    "startGeneration": "Hiển thị từ đời thứ (tùy chọn)",
-    "startGenerationHelp": "Ẩn các đời trước đời này — ví dụ nhập 3 để chỉ xem từ đời thứ 3",
-    "startGenerationPlaceholder": "Nhập số đời muốn bắt đầu hiển thị...",
+    "sizeLarge": "Chữ to",
+    "sizeLarger": "Rất to",
+    "sizeUsual": "Bình thường",
     "systemDefaultRoot": "— Mặc định hệ thống (người đời đầu tiên) —",
-    "title": "Tùy chọn cá nhân"
+    "textSize": "Cỡ chữ",
+    "theme": "Màu nền",
+    "themeDark": "Tối",
+    "themeDevice": "Theo thiết bị",
+    "themeLight": "Sáng",
+    "title": "Tùy chọn cá nhân",
+    "treeHint": "Lưu theo tài khoản, dùng trên mọi thiết bị.",
+    "treeTitle": "Cây gia phả và xưng hô",
+    "regions": {
+      "bac": "Miền Bắc",
+      "nam": "Miền Nam",
+      "trung": "Miền Trung"
+    }
   },
   "pricing": {
     "banner": {

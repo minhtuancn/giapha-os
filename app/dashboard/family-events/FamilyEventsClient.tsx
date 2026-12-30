@@ -1,5 +1,6 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { FAMILY_EVENT_ICONS } from "@/components/icons";
 import SearchSelect from "@/components/SearchSelect";
 import type { Branch, FamilyEvent, FamilyEventType } from "@/types";
@@ -19,7 +20,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import PlaceInput from "@/components/PlaceInput";
 import { readableError } from "@/utils/readableError";
 
@@ -57,9 +58,9 @@ export default function FamilyEventsClient({
   branches,
   isAdmin,
 }: Props) {
+  const show = useDates();
   const t = useTranslations("familyEvents");
   const tActions = useTranslations("actions");
-  const locale = useLocale();
   const [events, setEvents] = useState<FamilyEvent[]>(initialEvents);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -319,7 +320,7 @@ export default function FamilyEventsClient({
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
                       <span className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                         <CalendarDots weight="duotone" className="size-3" />
-                        {new Date(evt.event_date).toLocaleDateString(locale)}
+                        {show.day(evt.event_date)}
                       </span>
                       {evt.location && (
                         <span className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">

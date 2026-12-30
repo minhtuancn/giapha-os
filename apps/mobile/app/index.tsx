@@ -4,7 +4,7 @@ import { Link } from 'expo-router';
 export default function Index() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Welcome to Gia Phả OS Mobile</Text>
+      <Text style={styles.title}>Welcome to Gia Tộc Số Mobile</Text>
       <Link href="/(auth)/login" style={styles.link}>Go to Login</Link>
       <Link href="/(tabs)" style={styles.link}>Go to Tabs</Link>
     </View>

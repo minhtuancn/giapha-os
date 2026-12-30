@@ -1,8 +1,8 @@
+import PageFrame from "@/components/PageFrame";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { UsersThree } from "@phosphor-icons/react/ssr";
 import { getUser } from "@/utils/auth/queries";
-import ToolPageHeader from "@/components/tools/ToolPageHeader";
 import ToolCard from "@/components/tools/ToolCard";
 import KinshipLookup from "@/components/kinship/KinshipLookup";
 
@@ -15,12 +15,11 @@ export default async function KinshipPage() {
   const t = await getTranslations("kinship");
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <ToolPageHeader title={t("title")} subtitle={t("description")} />
+    <PageFrame width="list" title={t("title")} description={t("description")}>
 
       <ToolCard icon={<UsersThree weight="duotone" className="size-5" />}>
         <KinshipLookup />
       </ToolCard>
-    </div>
+    </PageFrame>
   );
 }

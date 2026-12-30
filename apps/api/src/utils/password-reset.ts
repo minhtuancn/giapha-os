@@ -30,7 +30,7 @@ export function buildResetEmailHtml(resetUrl: string): string {
 <body style="font-family:Arial,sans-serif;background:#f5f5f4;padding:32px;color:#292524">
   <main style="max-width:560px;margin:auto;background:#fff;padding:32px;border-radius:12px">
     <h1 style="color:#0f766e">Đặt lại mật khẩu</h1>
-    <p>Nhấn nút bên dưới để đặt lại mật khẩu Gia Phả OS. Liên kết hết hạn sau 1 giờ và chỉ dùng được một lần.</p>
+    <p>Nhấn nút bên dưới để đặt lại mật khẩu Gia Tộc Số. Liên kết hết hạn sau 1 giờ và chỉ dùng được một lần.</p>
     <p><a href="${escapedUrl}" style="display:inline-block;background:#0d9488;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Đặt lại mật khẩu</a></p>
     <p style="color:#78716c;font-size:13px">Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>
   </main>
@@ -47,9 +47,9 @@ export async function sendResetEmail(email: string, token: string): Promise<void
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: process.env.RESEND_FROM_EMAIL || "Gia Phả OS <noreply@giapha.app>",
+      from: process.env.RESEND_FROM_EMAIL || "Gia Tộc Số <noreply@giapha.app>",
       to: [email],
-      subject: "Đặt lại mật khẩu Gia Phả OS",
+      subject: "Đặt lại mật khẩu Gia Tộc Số",
       html: buildResetEmailHtml(getResetUrl(token)),
     }),
   });

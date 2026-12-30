@@ -1,12 +1,13 @@
 // app/admin/users/UsersTableClient.tsx
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {UserPlus, DotsThreeVertical} from "@phosphor-icons/react"
 import CreateUserForm from "./CreateUserForm";
 import { approveUser, setUserRole, blockUser, unblockUser } from "./actions";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 interface User {
   id: string;
@@ -45,8 +46,8 @@ const TABS: { key: FilterTab }[] = [
 ];
 
 export default function UsersTableClient({ users, tab, counts }: Props) {
+  const show = useDates();
   const t = useTranslations("admin");
-  const locale = useLocale();
   const router = useRouter();
   const [createOpen, setCreateOpen] = useState(false);
   const [openMenu, setOpenMenu]     = useState<string | null>(null);
@@ -132,7 +133,7 @@ export default function UsersTableClient({ users, tab, counts }: Props) {
                     </span>
                   </td>
                   <td data-label={t("users.columns.joined")} className="px-4 py-3 text-stone-500 dark:text-stone-400">
-                    {new Date(u.created_at).toLocaleDateString(locale)}
+                    {show.day(u.created_at)}
                   </td>
                   <td data-label={t("users.columns.actions")} className="px-4 py-3 text-right relative">
                     <button

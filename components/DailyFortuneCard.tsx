@@ -4,7 +4,7 @@ import { StoredIcon } from "@/components/icons";
 import { useLoad } from "@/hooks/useLoad";
 import { getCanChiDay, getHoangDaoDay } from "@/utils/canChi";
 import { customFetch } from "@/utils/api/fetch";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Sun, Moon, Sparkle, LinkSimple, Plus, Trash, CalendarDots } from "@phosphor-icons/react";
 import { useCallback, useState } from "react";
 
@@ -26,6 +26,7 @@ function getDayQuality(date: Date): { label: string; isGood: boolean } {
  */
 export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink[] }) {
   const t = useTranslations("dashboardHome");
+  const locale = useLocale();
   const [favorites, setFavorites] = useState<FavLink[]>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [label, setLabel] = useState("");
@@ -40,7 +41,7 @@ export default function DailyFortuneCard({ favLinks = [] }: { favLinks?: FavLink
   const tomorrowQ = getDayQuality(tomorrow);
 
   const fmt = (d: Date) =>
-    d.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+    d.toLocaleDateString(locale, { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
 
   const loadFavorites = useCallback(async () => {
     try {

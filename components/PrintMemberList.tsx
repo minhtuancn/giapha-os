@@ -1,3 +1,4 @@
+import { useDates } from "@/components/DisplayProvider";
 import { useTranslations } from "next-intl";
 import { Person } from "@/types";
 
@@ -6,12 +7,9 @@ interface PrintMemberListProps {
 }
 
 export default function PrintMemberList({ persons }: PrintMemberListProps) {
+  const show = useDates();
   const t = useTranslations("printList");
-  const printDate = new Date().toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+  const printDate = show.day(new Date());
 
   return (
     <div className="print-show hidden">

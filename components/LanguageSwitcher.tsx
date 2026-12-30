@@ -4,13 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import {Globe} from "@phosphor-icons/react"
 import { useEffect, useId, useRef, useState } from "react";
+import { keepCookie, LOCALE_NAMES } from "@/i18n/choose";
 import { locales, resolveLocale, type Locale } from "@/i18n/routing";
-
-const LOCALE_LABELS: Record<Locale, string> = {
-  vi: "Tiếng Việt",
-  en: "English",
-  zh: "漢字",
-};
 
 export default function LanguageSwitcher() {
   const t = useTranslations("common");
@@ -53,9 +48,7 @@ export default function LanguageSwitcher() {
   }, [open]);
 
   function switchLocale(locale: Locale) {
-    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-    // eslint-disable-next-line react-hooks/immutability
-    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; SameSite=Lax${secure}`;
+    keepCookie("NEXT_LOCALE", locale);
     setPicked(locale);
     closeMenu();
     router.refresh();
@@ -73,7 +66,7 @@ export default function LanguageSwitcher() {
         aria-expanded={open}
       >
         <Globe weight="duotone" className="size-4 shrink-0" aria-hidden="true" />
-        <span className="text-xs">{LOCALE_LABELS[current]}</span>
+        <span className="text-xs">{LOCALE_NAMES[current]}</span>
       </button>
 
       {open && (
@@ -90,7 +83,7 @@ export default function LanguageSwitcher() {
                   : "text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700"
               }`}
             >
-              <span>{LOCALE_LABELS[locale]}</span>
+              <span>{LOCALE_NAMES[locale]}</span>
             </button>
           ))}
         </div>

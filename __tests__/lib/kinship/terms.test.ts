@@ -87,6 +87,7 @@ describe('getKinshipTerms', () => {
             execute: jest.fn().mockResolvedValue({
               data: [
                 { term_key: 'father', male_term: 'Cha', female_term: 'Bố' },
+                { term_key: 'child', male_term: 'Con trai', female_term: 'Con gái' },
               ],
               error: undefined,
             }),
@@ -96,10 +97,12 @@ describe('getKinshipTerms', () => {
 
     const terms = await getKinshipTerms('nam')
 
-    expect((terms as any).father.male).toBe('Cha')
+    // The default words, but those the region says differently.
+    expect((terms as any).child.female).toBe('Con gái')
+    expect((terms as any).father.male).toBe('Ba')
   })
 
-  test('returns empty map when even default region has no rows', async () => {
+  test('still has the words of the region when the table is empty', async () => {
     mockFrom
       .mockReturnValueOnce({
         select: jest.fn().mockReturnValue({
@@ -118,6 +121,7 @@ describe('getKinshipTerms', () => {
 
     const terms = await getKinshipTerms('trung')
 
-    expect(Object.keys(terms)).toHaveLength(0)
+    expect((terms as any).mother.male).toBe('Mạ')
+    expect(terms).not.toHaveProperty('child')
   })
 })

@@ -5,6 +5,7 @@
  * Users can register passkeys (Touch ID, Face ID, Windows Hello) for passwordless login.
  */
 
+import { useDates } from "@/components/DisplayProvider";
 import { useTranslations } from "next-intl";
 import { apiClient } from "@/utils/api/client";
 import { useState, useCallback } from "react";
@@ -20,6 +21,7 @@ interface Passkey {
 }
 
 export default function PasskeySettings() {
+  const show = useDates();
   const t = useTranslations("settings.passkeys");
   const [passkeys, setPasskeys] = useState<Passkey[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,11 +89,7 @@ export default function PasskeySettings() {
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return t("neverUsed");
-    return new Date(dateStr).toLocaleDateString("vi-VN", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
+    return show.day(dateStr);
   };
 
   return (

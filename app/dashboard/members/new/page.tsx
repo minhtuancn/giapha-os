@@ -95,8 +95,8 @@ export default async function NewMemberPage({
     : memberListHref;
 
   return (
-    <div className="flex-1 w-full relative flex flex-col pb-8">
-      <div className="w-full relative z-20 py-4 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto flex items-center justify-between">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 *:max-w-3xl">
+      <div className="flex items-center justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             href={backHref}
@@ -132,7 +132,7 @@ export default async function NewMemberPage({
         </Link>
       </div>
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 w-full flex-1">
+      <main>
         <MemberForm
           key={familyId}
           isAdmin={isAdmin}

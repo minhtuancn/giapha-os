@@ -1,3 +1,4 @@
+import PageFrame from "@/components/PageFrame";
 import FamilyChannels from "@/components/FamilyChannels";
 import NotificationSettings from "@/components/NotificationSettings";
 import OcrSettings from "@/components/OcrSettings";
@@ -9,7 +10,7 @@ import { getPublicShare } from "@/lib/family/public-share";
 import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-access";
 import { getIsAdmin } from "@/utils/auth/queries";
 import FamilyLinksSettings from "@/components/FamilyLinksSettings";
-import {GitBranch, Link as LinkIcon, Gear, Plugs} from "@phosphor-icons/react/ssr"
+import { GitBranch, Link as LinkIcon, Plugs } from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -69,18 +70,7 @@ export default async function SettingsPage() {
   const channels = isFamilyAdmin ? await getFamilyChannels() : null;
 
   return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div className="flex items-center gap-3">
-        <div className="p-2 bg-amber-100 rounded-xl text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-          <Gear weight="duotone" className="size-5" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
-            {t("headerMenu.settings")}
-          </h1>
-          <p className="text-sm text-stone-500 dark:text-stone-400">{t("settingsDescription")}</p>
-        </div>
-      </div>
+    <PageFrame width="reading" title={t("headerMenu.settings")} description={t("settingsDescription")}>
 
       {isFamilyAdmin && (<>
       <PublicShareSettings initialEnabled={share.enabled} initialToken={share.token} />
@@ -194,6 +184,6 @@ export default async function SettingsPage() {
         <span className="ml-auto text-stone-300 group-hover:text-teal-500 transition-colors">→</span>
       </Link>
 
-    </main>
+    </PageFrame>
   );
 }

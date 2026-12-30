@@ -32,6 +32,7 @@ export const DashboardContext = createContext<DashboardState | undefined>(
 export function DashboardProvider({
   children,
   initialRootId,
+  initialBranchId,
   initialView,
   urlRootId,
   urlAvatar,
@@ -40,6 +41,7 @@ export function DashboardProvider({
 }: {
   children: React.ReactNode;
   initialRootId?: string | null;
+  initialBranchId?: string | null;
   initialView?: ViewMode;
   urlRootId?: string | null;
   urlAvatar?: string | null;
@@ -57,7 +59,7 @@ export function DashboardProvider({
   // write to it without going through the router.
   // Initialize rootId from urlRootId if provided, otherwise from initialRootId prop
   const [rootId, setRootIdState] = useState<string | null>(urlRootId ?? initialRootId ?? null);
-  const [branchId, setBranchId] = useState<string | null>(null);
+  const [branchId, setBranchId] = useState<string | null>(initialBranchId ?? null);
 
   // The members, and with them the first root, can arrive after the first
   // render. A root from the URL or picked by the user is never replaced.

@@ -2,8 +2,7 @@ import { getDb } from "@/lib/db";
 import { getIsAdmin } from "@/utils/auth/queries";
 import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync } from "@/utils/format";
+import { getDates } from "@/lib/display";
 import {Bell, CalendarDots, Warning, CheckCircle, XCircle, Clock} from "@phosphor-icons/react/ssr"
 import { getTranslations } from "next-intl/server";
 
@@ -21,9 +20,9 @@ export default async function ReminderLogDetailPage({ params }: { params: Promis
   const { data: log, error } = await db.from("reminder_logs").select("*, branch_bot(*)").eq("id", id).single();
   if (error || !log) notFound();
 
-  const settings = await getSystemSettings();
-  const scheduledDate = formatDateSync(log.scheduled_date, settings);
-  const sentAt = log.sent_at ? formatDateSync(log.sent_at, settings) : "---";
+  const show = await getDates();
+  const scheduledDate = show.day(log.scheduled_date);
+  const sentAt = log.sent_at ? show.day(log.sent_at) : "---";
 
   const statusCfg = STATUS_CONFIG[log.status] ?? { key: log.status, class: "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400", icon: null };
   const statusLabel = STATUS_CONFIG[log.status] ? t(`reminderLogs.status.${statusCfg.key}`) : statusCfg.key;

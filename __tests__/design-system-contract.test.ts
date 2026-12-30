@@ -9,7 +9,7 @@ describe("design-system contract", () => {
   it("documents the shared brand, responsive, accessibility, and logo rules", () => {
     const designSystem = readFileSync(designSystemPath, "utf8")
 
-    expect(designSystem).toContain("# Gia Phả OS Design System")
+    expect(designSystem).toContain("# Gia Tộc Số Design System")
     expect(designSystem).toContain("Warm stone / amber")
     expect(designSystem).toContain("#d97706")
     expect(designSystem).toContain("Inter")
@@ -20,7 +20,7 @@ describe("design-system contract", () => {
     expect(designSystem).toContain("1280px")
     expect(designSystem).toContain("44px")
     expect(designSystem).toContain("prefers-reduced-motion")
-    expect(designSystem).toContain("/icon.png")
+    expect(designSystem).toContain("/logo.svg")
     expect(designSystem).toContain("### Header states")
     expect(designSystem).toContain("### Button states")
     expect(designSystem).toContain("### Menu states")

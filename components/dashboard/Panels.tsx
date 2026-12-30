@@ -29,15 +29,15 @@ function Panel({ title, more, children }: { title: string; more?: { href: string
 
 const EVENT_ICONS: Record<UpcomingEvent["type"], Icon> = { birthday: Cake, death_anniversary: FlowerTulip, grave_maintenance: Wrench, custom_event: CalendarDots };
 
-/** What the records lack, the most useful first; nothing when all is there. */
+/** Opens each list for the family of this board, which need not be the one last chosen. What the records lack, the most useful first; nothing when all is there. */
 export async function MissingPanel({ slug, overview: { missing, withoutGrave } }: { slug: string; overview: FamilyOverview }) {
   const t = await getTranslations("dashboardFamily.missing");
   const gaps = [
-    { key: "links", count: missing.links, href: "/dashboard/link-relatives" },
-    { key: "memorialDay", count: missing.memorialDay, href: "/dashboard/members?filter=no_memorial_day" },
+    { key: "links", count: missing.links, href: `/f/${slug}/link-relatives` },
+    { key: "memorialDay", count: missing.memorialDay, href: `/f/${slug}/members?filter=no_memorial_day` },
     { key: "grave", count: withoutGrave, href: `/f/${slug}/graves` },
-    { key: "birthYear", count: missing.birthYear, href: "/dashboard/members?filter=no_birth_year" },
-    { key: "photo", count: missing.photo, href: "/dashboard/members?filter=no_photo" },
+    { key: "birthYear", count: missing.birthYear, href: `/f/${slug}/members?filter=no_birth_year` },
+    { key: "photo", count: missing.photo, href: `/f/${slug}/members?filter=no_photo` },
   ].filter(({ count }) => count > 0);
   if (!gaps.length) return null;
   return (

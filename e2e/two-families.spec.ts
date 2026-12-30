@@ -69,3 +69,13 @@ test("a namesake is asked about, and both records stay in step", async ({ browse
   const seen = await cousin.request.get("/api/v1/federation/links", { headers: { Authorization: `Bearer ${other}`, "x-family-id": INNER } });
   expect(await seen.text()).not.toContain("Lê Thị Hoa");
 });
+
+test("the lists of what is missing open for the family of the board", async ({ browser }) => {
+  const page = await pageOf(browser, "two@test.com");
+  await open(page); // the other family was chosen last
+  await page.goto("/f/ho-ngoai/dashboard");
+  await page.getByRole("link", { name: /Chưa có ảnh/ }).click();
+  await expect(page).toHaveURL(/\/dashboard\/members\?filter=no_photo$/);
+  await expect(page.getByText("Phạm Văn Cháu").first()).toBeVisible();
+  await expect(page.getByText("Lê Văn Gốc")).toHaveCount(0);
+});

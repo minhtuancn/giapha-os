@@ -68,8 +68,28 @@ function simplified(line: Corner[]): Corner[] {
   return result.map(roundCorner);
 }
 
+const same = (a: Corner, b: Corner) => a[0] === b[0] && a[1] === b[1];
+
+/** A ring is often drawn in pieces, each in its own direction: they are joined end to end until it closes. */
+export function joined(pieces: Corner[][]): Corner[][] {
+  const left = pieces.filter((piece) => piece.length > 1);
+  const rings: Corner[][] = [];
+  while (left.length) {
+    let ring = left.shift()!;
+    while (!isClosed(ring)) {
+      const end = ring.at(-1)!;
+      const next = left.findIndex((piece) => same(piece[0], end) || same(piece.at(-1)!, end));
+      if (next < 0) break;
+      const [piece] = left.splice(next, 1);
+      ring = [...ring, ...(same(piece[0], end) ? piece : [...piece].reverse()).slice(1)];
+    }
+    rings.push(ring);
+  }
+  return rings;
+}
+
 const outlineOf = (element: MapElement): Corner[] => {
-  const lines = element.type === "relation" ? (element.members ?? []).filter(({ role }) => role !== "inner").map(({ geometry }) => cornersOf(geometry)) : [cornersOf(element.geometry)];
+  const lines = element.type === "relation" ? joined((element.members ?? []).filter(({ role }) => role !== "inner").map(({ geometry }) => cornersOf(geometry))) : [cornersOf(element.geometry)];
   const [largest] = lines.filter(isClosed).sort((a, b) => boundaryArea(b) - boundaryArea(a));
   // The ring ends where it began; ours does not say it twice.
   return largest ? simplified(largest).slice(0, -1) : [];

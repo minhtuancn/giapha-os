@@ -50,3 +50,10 @@ export const OCCASIONS = ["usual", "anniversary", "thanhMinh", "newYear", "mourn
 export type Occasion = (typeof OCCASIONS)[number];
 /** So many sentences are suggested for each, `visitWords.<occasion>.<number>` in the messages. */
 export const WORDS_EACH = 4;
+
+/** What lies at a tomb two share; of their flowers those of the first. */
+export function laidTogether(all: Array<Laid | null | undefined>): Laid | null {
+  const [first, ...others] = all.filter((laid) => laid != null);
+  if (!first) return null;
+  return others.reduce((both, laid) => ({ flower: both.flower ?? laid.flower, fruit: both.fruit || laid.fruit, tea: both.tea || laid.tea, candle: both.candle || laid.candle }), first);
+}

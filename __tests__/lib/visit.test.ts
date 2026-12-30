@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { occasionOf } from "@/lib/graves/occasion";
-import { laidNow, OCCASIONS, readRespects, WORDS_EACH } from "@/lib/graves/visit";
+import { laidNow, laidTogether, OCCASIONS, readRespects, WORDS_EACH } from "@/lib/graves/visit";
 import en from "@/messages/en.json";
 import vi from "@/messages/vi.json";
 import zh from "@/messages/zh.json";
@@ -20,6 +20,13 @@ it("shows the newest flowers while they are fresh, and candles for a day", () =>
   expect(laidNow([{ kind: "flower", offering: "rose", created_at: ago(50) }, { kind: "flower", offering: "lily", created_at: ago(2) }, { kind: "candle", created_at: ago(30) }], NOW)).toEqual({ flower: "lily", fruit: false, tea: false, candle: false });
   expect(laidNow([{ kind: "flower", offering: "rose", created_at: ago(24 * 8) }], NOW)).toBeNull();
   expect(laidNow([{ kind: "incense", created_at: ago(1) }], NOW)).toBeNull();
+});
+
+it("puts together what was brought to each of two in one tomb", () => {
+  const none = { flower: null, fruit: false, tea: false, candle: false };
+  expect(laidTogether([null, { ...none, flower: "rose" }])?.flower).toBe("rose");
+  expect(laidTogether([{ ...none, tea: true }, { ...none, flower: "lily", fruit: true }])).toEqual({ flower: "lily", fruit: true, tea: true, candle: false });
+  expect(laidTogether([null, undefined])).toBeNull();
 });
 
 it.each([

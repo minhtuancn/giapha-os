@@ -43,6 +43,15 @@ describe("a cemetery on the open map", () => {
     expect(readOpenMap([way(3, { landuse: "forest" }, ring(around(50, 50)))], MIDDLE)).toBeNull();
   });
 
+  it("joins a boundary drawn in pieces, whichever way each runs", () => {
+    const [a, b, c, d] = around(100, 80);
+    const relation = (...members: Corner[][]): MapElement => ({ type: "relation", id: 7, tags: { landuse: "cemetery", name: "Ghép" }, members: members.map((points) => ({ type: "way", role: "outer", geometry: line(...points) })) });
+    expect(boundaryArea(readOpenMap([relation([a, b, c], [a, d, c])], MIDDLE)!.boundary)).toBeCloseTo(8000, -2);
+    expect(boundaryArea(readOpenMap([relation([c, d], [b, a], [c, b], [d, a])], MIDDLE)!.boundary)).toBeCloseTo(8000, -2);
+    // A piece is missing: there is no telling where the boundary runs.
+    expect(readOpenMap([relation([a, b, c], [c, d])], MIDDLE)).toBeNull();
+  });
+
   it("keeps a winding boundary within the corners we store", () => {
     const winding = Array.from({ length: 400 }, (_, index) => {
       const angle = (index / 400) * 2 * Math.PI;

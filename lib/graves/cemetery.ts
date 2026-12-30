@@ -1,6 +1,7 @@
 import { type AreaDesign, readDesign } from "./design";
 import type { GraveSummary } from "./overview";
 import { occupiedPlots, type Plan, type Plot, plotKey, planTombs, plotSpan } from "./plan";
+import { laidTogether } from "./visit";
 import { isForTwo, sharedTombs, type TombData, tombOf, tombSize } from "./tomb";
 
 export interface PlacedTomb extends TombData {
@@ -139,5 +140,6 @@ export function placeTombs(graves: GraveSummary[], martyrs: boolean, t: Paramete
       plot: plots.get(grave.id) ?? null,
       roof: !martyrs && !grave.styleChosen && founders < 99 && grave.generation === founders,
       burning: burning.has(grave.id),
+      laid: laidTogether([grave, ...graves.filter(({ id }) => id !== grave.id && hosts.get(id) === grave.id)].map(({ laid }) => laid)),
     }));
 }

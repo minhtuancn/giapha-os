@@ -26,6 +26,9 @@ test("how the app looks follows the choices of its reader", async ({ browser }) 
 });
 
 test("the dashboard says what the records lack", async ({ page }) => {
+  const token = (await page.context().cookies()).find(({ name }) => name === "access_token")!.value;
+  const added = await page.request.post("/api/v1/persons", { headers: { Authorization: `Bearer ${token}` }, data: { full_name: `Người Thiếu Năm ${Date.now().toString(36)}`, gender: "male" } });
+  expect(added.status()).toBe(201);
   await page.goto("/dashboard");
   await page.getByRole("link", { name: /Chưa có năm sinh/ }).click();
   await expect(page).toHaveURL(/filter=no_birth_year/);

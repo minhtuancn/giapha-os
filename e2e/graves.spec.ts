@@ -38,7 +38,7 @@ test("a visit and incense are recorded on the grave and shown in the 3D cemetery
   await expect(page).toHaveURL(`/dashboard/graves/${GRAVE}`);
   await expect(page.getByRole("heading", { level: 1, name: ANCESTOR })).toBeVisible();
   await page.getByRole("button", { name: "Thắp hương" }).click();
-  await expect(page.getByText("Đã thắp một nén hương.")).toBeVisible();
+  await expect(page.getByText(/^Đã thắp hương cho /)).toBeVisible();
   await page.getByRole("button", { name: "Đã chăm sóc" }).click();
   await expect(page.getByText("Đã ghi nhận chăm sóc hôm nay.")).toBeVisible();
 
@@ -51,6 +51,54 @@ test("a visit and incense are recorded on the grave and shown in the 3D cemetery
   await page.goto("/dashboard/cemetery-map");
   await expect(page.locator(".leaflet-marker-icon").first()).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("flowers and words are brought to a grave", async ({ page }) => {
+  const errors = watchErrors(page);
+  const words = `Con cháu luôn nhớ ${Date.now().toString(36)}`;
+  await page.goto(`/dashboard/graves/${GRAVE}`);
+  await page.getByRole("button", { name: "Dâng hoa" }).click();
+  await page.getByRole("button", { name: "Hoa sen" }).click();
+  await expect(page.getByText(/^Đã dâng hoa lên /)).toBeVisible();
+  await page.getByRole("button", { name: "Gửi lời", exact: true }).click();
+  await page.getByLabel("Dịp").selectOption({ label: "Ngày giỗ" });
+  await page.getByRole("list", { name: "Lời gợi ý" }).getByRole("button").first().click();
+  await expect(page.getByLabel("Lời của bạn")).not.toHaveValue("");
+  await page.getByLabel("Lời của bạn").fill(words);
+  await page.getByRole("button", { name: "Gửi lời viếng" }).click();
+  const visit = page.getByRole("list", { name: "Lượt viếng" }).getByRole("listitem").filter({ hasText: words });
+  await expect(visit).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await visit.getByRole("button", { name: /^Gỡ lượt viếng/ }).click();
+  await expect(visit).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a letter to the dead is read by its writer alone until it is shared", async ({ page, browser }) => {
+  const words = `Thư thử ${Date.now().toString(36)}`;
+  await page.goto(`/dashboard/graves/${GRAVE}`);
+  await page.getByRole("link", { name: "Viết thư, trò chuyện" }).click();
+  await page.getByRole("button", { name: "Lời cảm ơn" }).click();
+  await expect(page.getByLabel("Thư của bạn")).not.toHaveValue("");
+  await page.getByLabel("Thư của bạn").fill(words);
+  await page.getByRole("button", { name: "Lưu thư" }).click();
+  const letter = page.getByRole("listitem").filter({ hasText: words });
+  await expect(letter).toContainText("Chỉ mình bạn đọc được");
+  const address = page.url();
+
+  const relative = await pageOf(browser, "admin@example.com");
+  await relative.goto(address);
+  await expect(relative.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(relative.getByText(words)).toHaveCount(0);
+  await letter.getByRole("button", { name: "Chia sẻ với cả họ" }).click();
+  await expect(letter).toContainText("Bạn đã chia sẻ với cả họ");
+  await relative.reload();
+  await expect(relative.getByText(words)).toBeVisible();
+  await expect(relative.getByRole("listitem").filter({ hasText: words }).getByRole("button")).toHaveCount(0);
+  await relative.context().close();
+  page.once("dialog", (dialog) => dialog.accept());
+  await letter.getByRole("button", { name: "Xóa thư" }).click();
+  await expect(letter).toHaveCount(0);
 });
 
 test("a ready-made tomb is chosen from pictures, for one or for a couple", async ({ page }) => {
@@ -410,7 +458,7 @@ test("the map tells who visited lately and where incense burns", async ({ page }
   const errors = watchErrors(page);
   await page.goto(`/dashboard/graves/${GRAVE}`);
   await page.getByRole("button", { name: "Thắp hương" }).click();
-  await expect(page.getByText("Đã thắp một nén hương.")).toBeVisible();
+  await expect(page.getByText(/^Đã thắp hương cho /)).toBeVisible();
 
   await page.goto("/dashboard/cemetery-map");
   const visit = page.getByRole("complementary").getByRole("button", { name: /thắp hương cho Nguyễn Cụ Kỵ/ }).first();

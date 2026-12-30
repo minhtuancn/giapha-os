@@ -280,6 +280,11 @@ Database adapter wrapping Prisma:
 - `lib/graves/drawing.ts`: shapes in metres (`drawing` of `cemeteries` and `cemetery_sites`), saved as changes put on the current drawing, so nobody overwrites others. `components/graves/MapEditor.tsx` edits, `DrawnShapes.tsx` shows; `lib/graves/found.ts` matches graves with a position to a cemetery. `grave_records.facing` turns a tomb on the map
 - `lib/graves/world.ts` turns a drawing and graves with a position into metres on the ground (`buildWorld`; x east, z south) for `components/graves/MapWorld.tsx`, the 3D of `/nghia-trang/[id]` and of a family's cemetery. `scene/MapScene.tsx` builds it: tombs near the viewer in full, the others instanced (`PlainTombs`). Sky, meadow and trees of every cemetery scene are in `scene/Nature.tsx`, drawn in code without files
 
+### Visits and letters
+- `lib/graves/visit.ts`: what can be brought to a grave (`grave_tributes`, kind and offering) and what lies there now; `occasion.ts` picks the occasion, the words are `visitWords.*` of the messages. `components/graves/VisitPanel.tsx` for the family and for guests of a memorial page. `lib/kinship/myWord.ts`: what the reader calls a person
+- `lib/letters/`: letters to the dead (`person_letters`), read by their writer alone unless shared; no model reads or answers them, and backups leave them out
+- `lib/places/open-map-service.ts` asks OpenStreetMap from the server; `here.ts` reads the position of the device
+
 ### Shared cemeteries (`lib/sites/`)
 - `cemetery_sites` belong to no family; an area of a family (`cemeteries.site_id`) lies in one, and its graves are then public at `/nghia-trang/[id]`. `lib/sites/server.ts` reads across families and picks what may leave (never names of the living, notes or contacts); `rights.ts` says who decides
 - Everything users send in goes through `site_proposals` (`contribute`, `decide`); `site_graves` holds people who are in no tree, `site_posts` the notice board, `site_photos` the photos (`POST /api/v1/sites/[siteId]/photos`; `lib/photos/facts.ts` reads place and day in the browser, `prepare.ts` stores a picture upright and without metadata; use it for every new upload). `lib/ocr/readStone.ts` reads a headstone: family's service, family's model, then the `tesseract` program of the image. Plan of the next steps: `docs/superpowers/specs/2026-12-29-shared-cemeteries-design.md`

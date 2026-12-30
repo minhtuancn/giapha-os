@@ -4,6 +4,7 @@ import {
   CalendarBlank,
   CalendarHeart,
   CubeTransparent,
+  EnvelopeSimple,
   Globe,
   MapPin,
   GoogleLogo,
@@ -20,16 +21,22 @@ import { getDistinctCemeteryNames } from "@/app/dashboard/members/[id]/grave/act
 import { DetailBreadcrumb } from "@/components/detail";
 import GraveQuickActions from "@/components/graves/GraveQuickActions";
 import GraveSection from "@/components/graves/GraveSection";
+import { FamilyVisit, type Tribute } from "@/components/graves/VisitPanel";
+import { PageSection } from "@/components/PageFrame";
 import Headstone3D from "@/components/graves/Headstone3D";
 import TombDesigner from "@/components/graves/TombDesigner";
 import { directionsUrl, formatDay, streetViewUrl } from "@/lib/graves/format";
 import { buildGravesOverview } from "@/lib/graves/overview";
 import { PERSON_COLUMNS } from "@/lib/graves/load";
+import { occasionOf } from "@/lib/graves/occasion";
 import { automaticStyle, carve, tombOf } from "@/lib/graves/tomb";
+import { todayInVietnam } from "@/lib/events/day";
+import { myWordFor } from "@/lib/kinship/myWord";
 import { readTombOptions } from "@/lib/graves/design";
 import { MARRIAGE_TYPES } from "@/lib/kinship/links";
 import type { GraveRecord } from "@/types";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
+import { getUser } from "@/utils/auth/queries";
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
@@ -52,10 +59,12 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
   const { data: record } = await db.from("grave_records").select("*").eq("id", id).maybeSingle();
   if (!record) notFound();
 
-  const [t, tNav, tPhoto, { canEdit }, people, events, tributes, cemeteryNames, links, cemeteries] = await Promise.all([
+  const [t, tNav, tPhoto, tVisit, tLetters, { canEdit }, people, events, tributes, cemeteryNames, links, cemeteries] = await Promise.all([
     getTranslations("graveCare"),
     getTranslations("nav"),
     getTranslations("sitePhotos"),
+    getTranslations("visit"),
+    getTranslations("letters"),
     getFamilyPermissions(record.family_id),
     db.from("persons").select(PERSON_COLUMNS).eq("family_id", record.family_id).order("full_name").execute(),
     db.from("grave_events").select("grave_id, event_type, event_date").eq("grave_id", id).execute(),
@@ -74,7 +83,8 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
   });
   if (!grave) notFound();
 
-  const area = areas.find(({ id: areaId }) => areaId === grave.cemeteryId)?.design;
+  const cemetery = areas.find(({ id: areaId }) => areaId === grave.cemeteryId);
+  const area = cemetery?.design;
   const own = persons.find(({ id: personId }) => personId === grave.personId);
   const spouseIds = (links.data ?? []).flatMap(({ person_a, person_b }) =>
     person_a === grave.personId ? [person_b] : person_b === grave.personId ? [person_a] : [],
@@ -94,6 +104,15 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
       prepared: !person.is_deceased,
       spouse: spouseIds.includes(person.id),
     }));
+
+  const user = await getUser();
+  const word = user && !grave.prepared ? await myWordFor(record.family_id, user.id, grave.personId) : null;
+  const visits = ((tributes.data ?? []) as Array<Tribute & { created_at: string | Date }>)
+    .map(({ id: visitId, kind, offering, name, message, created_at }) => ({ id: visitId, kind, offering, name, message, created_at: new Date(created_at).toISOString() }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+  const diedOn = own?.death_year && own.death_month && own.death_day ? new Date(own.death_year, own.death_month - 1, own.death_day) : null;
+  const occasion = occasionOf({ anniversaryIn: grave.anniversary?.daysUntil ?? null, diedOn, martyr: cemetery?.kind === "martyrs" }, todayInVietnam());
 
   const years = grave.birthYear || grave.deathYear ? `${grave.birthYear ?? "?"} – ${grave.deathYear ?? ""}` : "";
   const dayOf = (person: { [key: string]: any }, event: "birth" | "death") =>
@@ -178,7 +197,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
           </dl>
 
           <div className="mt-6">
-            <GraveQuickActions graveId={grave.id} canEdit={canEdit} canLightIncense={!grave.prepared} tributes={grave.tributes} />
+            {canEdit && <GraveQuickActions graveId={grave.id} />}
           </div>
           <nav aria-label={t("related")} className="mt-3 flex flex-wrap gap-2 border-t border-stone-100 pt-4 dark:border-stone-800">
             <Link href={`/dashboard/members/${grave.personId}`} className="btn min-h-11">
@@ -218,6 +237,16 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
           </nav>
         </section>
       </div>
+
+      {!grave.prepared && (
+        <PageSection title={tVisit("title")}>
+          <FamilyVisit graveId={grave.id} who={word ?? grave.name} occasion={occasion} tributes={visits} canEdit={canEdit} />
+          <Link href={`/dashboard/members/${grave.personId}/letters`} className="btn mt-4 min-h-11">
+            <EnvelopeSimple weight="duotone" className="size-5" aria-hidden="true" />
+            {tLetters("open")}
+          </Link>
+        </PageSection>
+      )}
 
       <section className="rounded-3xl border border-stone-200 bg-white p-4 sm:p-6 dark:border-stone-700 dark:bg-stone-900">
         <h2 className="mb-4 font-serif text-xl font-bold text-stone-900 dark:text-stone-100">{t("record")}</h2>

@@ -50,6 +50,7 @@ model Profile {
   family_events_created FamilyEvent[]        @relation("event_created_by")
   branch_bots           BranchBot[]
   authored_stories      Story[]              @relation("story_author")
+  letters PersonLetter[] @relation("letter_writer")
   authored_comments     StoryComment[]       @relation("comment_author")
   person_verifications  PersonVerification[] @relation("verifier")
 
@@ -189,6 +190,7 @@ model Person {
   organized_events         FamilyEvent[]         @relation("event_organizer")
   event_attendances        FamilyEventAttendee[]
   stories                  Story[]               @relation("person_stories")
+  letters PersonLetter[] @relation("person_letters")
   verifications            PersonVerification[]  @relation("person_verifications")
   source_person_links      FamilyLink[]          @relation("source_person_links")
   target_person_links      FamilyLink[]          @relation("target_person_links")
@@ -576,7 +578,8 @@ model SitePost {
 model GraveTribute {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   graveId    String   @map("grave_id") @db.Uuid
-  kind       String   @default("incense") // incense | candle | flower | condolence
+  kind       String   @default("incense") // incense | candle | flower | fruit | tea | condolence
+  offering   String   @default("") // which flower, see lib/graves/visit.ts
   name       String   @default("Khách viếng")
   message    String   @default("")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
@@ -840,6 +843,23 @@ model ActivityFeed {
 // ============================================================================
 // Stories & Comments
 // ============================================================================
+
+/// What someone writes to a person who has died. Read by its writer alone, unless shared with the family.
+model PersonLetter {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  person_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  body       String
+  shared     Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  person Person  @relation("person_letters", fields: [person_id], references: [id], onDelete: Cascade)
+  writer Profile @relation("letter_writer", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([person_id])
+  @@index([user_id])
+  @@map("person_letters")
+}
 
 model Story {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

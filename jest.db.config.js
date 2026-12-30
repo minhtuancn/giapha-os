@@ -7,6 +7,7 @@ module.exports = {
   ...base,
   testMatch: ['**/__tests__/**/*.dbtest.ts'],
   setupFiles: ['<rootDir>/__tests__/db/env.ts'],
+  setupFilesAfterEnv: [...(base.setupFilesAfterEnv ?? []), '<rootDir>/__tests__/db/after.ts'],
   coverageThreshold: undefined,
   // jose ships ES modules only; use the real one here, to check real tokens.
   transform: {

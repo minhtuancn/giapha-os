@@ -3,7 +3,7 @@
 import { CameraControls, CameraControlsImpl, Html, Instance, Instances, useTexture } from "@react-three/drei";
 import { Canvas, type ThreeEvent, useThree } from "@react-three/fiber";
 import { type RefObject, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { RepeatWrapping } from "three";
+import { MathUtils, RepeatWrapping } from "three";
 import type { Light } from "@/components/three/light";
 import { SceneSpeed, useSceneQuality } from "@/components/three/quality";
 import { type CemeteryLayout, layoutCemetery, layoutPlan, MONUMENT_DEPTH, type PlacedTomb } from "@/lib/graves/cemetery";
@@ -277,6 +277,7 @@ function SceneContent({ title, tombs, plan, design, north, region, kind, view, s
         <group
           key={tomb.id}
           position={[x, 0, z]}
+          rotation={[0, MathUtils.degToRad(tomb.options?.turn ?? 0), 0]}
           onClick={(event) => select(event, tomb.id)}
           onPointerOver={(event) => {
             event.stopPropagation();

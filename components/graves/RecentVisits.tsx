@@ -4,8 +4,7 @@ import { Flame } from "@phosphor-icons/react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { useHydrated } from "@/hooks/useClientValue";
 import type { RecentVisit } from "@/lib/graves/overview";
-
-const KINDS = ["incense", "candle", "flower", "condolence"] as const;
+import { isGift } from "@/lib/graves/visit";
 
 interface RecentVisitsProps {
   visits: RecentVisit[];
@@ -31,7 +30,7 @@ export default function RecentVisits({ visits, graveName, onGrave, open }: Recen
             <button type="button" onClick={() => onGrave(visit.graveId)} className="flex min-h-11 w-full items-center gap-2 text-left text-stone-700 dark:text-stone-200">
               <Flame weight="duotone" className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <span>
-                {t(`visit_${KINDS.find((kind) => kind === visit.kind) ?? "incense"}`, { name: visit.visitor || t("visitorUnnamed"), grave: graveName(visit.graveId) ?? "" })}
+                {t(`visit_${isGift(visit.kind) ? visit.kind : "incense"}`, { name: visit.visitor || t("visitorUnnamed"), grave: graveName(visit.graveId) ?? "" })}
                 <span className="block text-xs text-stone-600 dark:text-stone-300">{hydrated && format.relativeTime(new Date(visit.at), now)}</span>
               </span>
             </button>

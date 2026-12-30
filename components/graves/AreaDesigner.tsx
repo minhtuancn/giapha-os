@@ -20,6 +20,7 @@ import { ALTAR_HEIGHTS, ALTAR_PLACES, ALTAR_STYLES, altarHeight, type AreaDesign
 import type { CemeterySummary, GraveSummary } from "@/lib/graves/overview";
 import { isForTwo, TOMB_STYLES, type TombStyle } from "@/lib/graves/tomb";
 import ColorChoice from "./ColorChoice";
+import Compass from "./Compass";
 import MetreInput from "./MetreInput";
 import type { CemeteryView } from "./scene/CemeteryScene";
 import type { Step } from "./scene/Walk";
@@ -70,6 +71,7 @@ export default function AreaDesigner({ cemetery, graves }: { cemetery: CemeteryS
   const t = useTranslations("areaDesign");
   const tStyle = useTranslations("tombStyles");
   const tScene = useTranslations("graveCare");
+  const tDirections = useTranslations("mapDrawing.directions");
   const router = useRouter();
   const { theme } = useTheme();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -192,7 +194,14 @@ export default function AreaDesigner({ cemetery, graves }: { cemetery: CemeteryS
               <MetreInput label={t("rowGap")} value={design.rowGap} usual={5} min={LIMITS.rowGap[0]} max={LIMITS.rowGap[1]} step={0.1} onChange={(rowGap) => set({ rowGap })} />
               <MetreInput label={t("columnGap")} value={design.columnGap} usual={3.4} min={LIMITS.columnGap[0]} max={LIMITS.columnGap[1]} step={0.1} onChange={(columnGap) => set({ columnGap })} />
               <MetreInput label={t("facing")} unit="°" value={design.facing} usual={180} min={0} max={359} step={1} onChange={(facing) => set({ facing })} />
-              <p className="self-center text-sm text-stone-700 dark:text-stone-200">
+              <Compass
+                label={t("facing")}
+                text={`${faces?.huongChinh ?? ""} ${design.facing ?? 180}°`.trim()}
+                points={[tDirections("0"), tDirections("2"), tDirections("4"), tDirections("6")]}
+                value={design.facing ?? 180}
+                onChange={(facing) => set({ facing })}
+              />
+              <p className="col-span-2 self-center text-base text-stone-700 dark:text-stone-200">
                 {faces ? t("faces", { direction: faces.huongChinh, mountain: faces.son }) : t("facingUnknown")}{" "}
                 <Link href={`/dashboard/fengshui?degree=${design.facing ?? 180}`} className="font-semibold text-teal-700 underline dark:text-teal-300">{t("checkFacing")}</Link>
               </p>

@@ -25,9 +25,14 @@ export async function POST(request: NextRequest) {
       {
         id: userId,
         tag: (id) => createHash("sha256").update(`${familyId}:${id}`).digest("hex").slice(0, 12),
-        name: async () => {
-          const { data } = await getDb(familyId).from("profiles").select("full_name").eq("id", userId).maybeSingle();
-          return ((data as { full_name?: string | null } | null)?.full_name ?? "").trim().slice(0, 80);
+        // The name in the genealogy, when the account is linked to somebody of this family.
+        who: async () => {
+          const { data } = await getDb(familyId).from("profiles").select("full_name, linked_person_id").eq("id", userId).maybeSingle();
+          const profile = data as { full_name?: string | null; linked_person_id?: string | null } | null;
+          const { data: person } = profile?.linked_person_id
+            ? await getDb(familyId).from("persons").select("full_name, gender").eq("id", profile.linked_person_id).maybeSingle()
+            : { data: null };
+          return { name: (person?.full_name ?? profile?.full_name ?? "").trim().slice(0, 80), gender: person?.gender ?? null };
         },
       },
       parsed.data,

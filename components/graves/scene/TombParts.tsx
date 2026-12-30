@@ -8,6 +8,7 @@ import { createCanvasTexture, pageFont, wrapText } from "@/components/three/canv
 import { paleStone } from "./Architecture";
 import { Tint, useTint } from "./tint";
 import { type Faith, isChristian, MARTYR, type Resident } from "@/lib/graves/tomb";
+import type { Laid } from "@/lib/graves/visit";
 
 const STONE = { width: 1.2, height: 1.55, depth: 0.16 };
 
@@ -290,19 +291,60 @@ export function Pavilion() {
   );
 }
 
-export function Flowers({ x }: { x: number }) {
+/** A vase of flowers; those a visitor brought are fuller. */
+export function Flowers({ x, color }: { x: number; color?: string }) {
   return (
     <group position={[x, 0.16, 1.12]}>
       <mesh position={[0, 0.13, 0]} castShadow>
         <cylinderGeometry args={[0.07, 0.05, 0.26, 16]} />
         <meshStandardMaterial color="#f4f1ea" roughness={0.3} />
       </mesh>
-      {[0, 1, 2, 3, 4].map((index) => (
-        <mesh key={index} position={[Math.cos(index * 1.26) * 0.08, 0.36 + (index % 2) * 0.07, Math.sin(index * 1.26) * 0.08]}>
-          <sphereGeometry args={[0.055, 10, 10]} />
-          <meshStandardMaterial color={index % 2 ? "#f2c14e" : "#f7f3e8"} roughness={0.8} />
+      {(color ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 1, 2, 3, 4]).map((index) => (
+        <mesh key={index} position={[Math.cos(index * 1.26) * (color ? 0.11 : 0.08), 0.36 + (index % 2) * 0.07 + (index > 4 ? 0.09 : 0), Math.sin(index * 1.26) * (color ? 0.11 : 0.08)]}>
+          <sphereGeometry args={[color ? 0.068 : 0.055, 10, 10]} />
+          <meshStandardMaterial color={color ?? (index % 2 ? "#f2c14e" : "#f7f3e8")} roughness={0.8} />
         </mesh>
       ))}
+    </group>
+  );
+}
+
+/** Fruit, a cup of tea and a candle before the bowl of incense. */
+export function Gifts({ laid }: { laid: Laid }) {
+  return (
+    <group position={[0, 0.16, 1.48]}>
+      {laid.fruit && (
+        <group position={[-0.32, 0, 0]}>
+          <mesh position={[0, 0.03, 0]} castShadow>
+            <cylinderGeometry args={[0.16, 0.1, 0.06, 20]} />
+            <meshStandardMaterial color="#e9e4d8" roughness={0.35} />
+          </mesh>
+          {["#e08a1e", "#c9402f", "#d9b33a", "#7fa23c"].map((color, index) => (
+            <mesh key={color} position={[index < 3 ? Math.cos(index * 2.1) * 0.07 : 0, index < 3 ? 0.11 : 0.2, index < 3 ? Math.sin(index * 2.1) * 0.07 : 0]} castShadow>
+              <sphereGeometry args={[0.062, 14, 12]} />
+              <meshStandardMaterial color={color} roughness={0.55} />
+            </mesh>
+          ))}
+        </group>
+      )}
+      {laid.tea && (
+        <mesh position={[0, 0.045, 0]} castShadow>
+          <cylinderGeometry args={[0.05, 0.035, 0.09, 16]} />
+          <meshStandardMaterial color="#dfe9ea" roughness={0.25} />
+        </mesh>
+      )}
+      {laid.candle && (
+        <group position={[0.32, 0, 0]}>
+          <mesh position={[0, 0.1, 0]} castShadow>
+            <cylinderGeometry args={[0.035, 0.035, 0.2, 14]} />
+            <meshStandardMaterial color="#b3202c" roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.235, 0]} scale={[1, 1.9, 1]}>
+            <sphereGeometry args={[0.02, 10, 10]} />
+            <meshBasicMaterial color="#ffc04d" toneMapped={false} />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }

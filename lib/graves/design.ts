@@ -94,6 +94,9 @@ export function readDesign(value: unknown): AreaDesign {
 
 export const altarHeight = ({ style, height }: AreaDesign["altar"]) => height ?? ALTAR_HEIGHTS[style].usual;
 
+/** How far a tomb may be turned in its plot, either way; more would reach into the next one. */
+export const MOST_TURN = 45;
+
 export function readTombOptions(value: unknown): TombOptions {
   const options = record(value);
   return {
@@ -102,6 +105,7 @@ export function readTombOptions(value: unknown): TombOptions {
     height: within(options.height, [0.8, 6]),
     color: colour(options.color),
     bench: options.bench === true,
+    turn: Math.round(within(options.turn, [-MOST_TURN, MOST_TURN]) ?? 0),
     roof: typeof options.roof === "boolean" ? options.roof : null,
   };
 }

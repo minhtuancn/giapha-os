@@ -10,6 +10,7 @@ import { directionsUrl } from "@/lib/graves/format";
 import { CEMETERY_KINDS, type CemeteryKind } from "@/lib/graves/overview";
 import type { Region } from "@/lib/graves/tomb";
 import type { CemeterySearch, ListedCemetery } from "@/lib/places/cemeteries";
+import { findHere } from "@/lib/places/here";
 import { customFetch } from "@/utils/api/fetch";
 import { NEW_CEMETERY } from "./cemeteryInput";
 
@@ -53,15 +54,13 @@ export default function CemeteryFinder({ canEdit }: { canEdit: boolean }) {
   };
 
   const nearMe = () => {
-    if (!navigator.geolocation) return setError(t("noLocation"));
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
+    // A district is near enough here: the first answer will do.
+    findHere(undefined, 8_000)
+      .then(({ lat, lng }) => {
         setQuery("");
-        void search({ at: `${coords.latitude.toFixed(6)},${coords.longitude.toFixed(6)}`, kind });
-      },
-      () => setError(t("noLocation")),
-      { enableHighAccuracy: false, timeout: 15_000 },
-    );
+        void search({ at: `${lat.toFixed(6)},${lng.toFixed(6)}`, kind });
+      })
+      .catch(() => setError(t("noLocation")));
   };
 
   const adopt = (place: ListedCemetery) =>

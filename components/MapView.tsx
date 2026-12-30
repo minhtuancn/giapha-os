@@ -1,131 +1,47 @@
 "use client";
 
 import L from "leaflet";
-import { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import type { Person } from "@/types";
-import { communeOf } from "@/lib/places/address";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { customFetch } from "@/utils/api/fetch";
+import { useMemo } from "react";
+import { MapContainer, Marker, Popup } from "react-leaflet";
+import type { BirthPlace } from "@/components/MapViewWrapper";
+import MapLayers from "@/components/graves/MapLayers";
 
-// Leaflet looks for its marker images next to its CSS, which a bundler moves;
-// serve them from public/ instead.
-L.Icon.Default.mergeOptions({
-  iconUrl: "/leaflet/marker-icon.png",
-  iconRetinaUrl: "/leaflet/marker-icon-2x.png",
-  shadowUrl: "/leaflet/marker-shadow.png",
-});
+const VIETNAM: [number, number] = [16.047079, 108.20623];
 
-interface NominatimResult {
-  lat: string;
-  lon: string;
-}
+/** One round mark for each place, with how many were born there. */
+const mark = (count: number) =>
+  L.divIcon({
+    className: "",
+    html: `<span style="display:grid;place-items:center;width:44px;height:44px;border-radius:9999px;background:#0f766e;border:3px solid #fff;color:#fff;font:700 16px/1 sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35)">${count}</span>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+  });
 
-/** Asks by the commune: a house number is unknown to the map service, and nobody else's business. */
-async function geocodePlace(address: string): Promise<[number, number] | null> {
-  const place = communeOf(address);
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(place)}&format=json&limit=1`;
-    const res = await customFetch(url, {
-      headers: {
-        "User-Agent": "GiaphaOS/1.0 (genealogy app)",
-      },
-    });
-    if (!res.ok) return null;
-    const data: NominatimResult[] = await res.json();
-    if (data.length === 0) return null;
-    return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-  } catch {
-    return null;
-  }
-}
-
-interface MapViewProps {
-  persons: Person[];
-}
-
-export default function MapView({ persons }: MapViewProps) {
+export default function MapView({ places }: { places: BirthPlace[] }) {
   const t = useTranslations("map");
-  const [coords, setCoords] = useState<Record<string, [number, number]>>({});
-
-  useEffect(() => {
-    let cancelled = false;
-    const inFlight = new Set<string>();
-
-    async function loadCoords() {
-      const placesToFetch = Array.from(
-        new Set(
-          persons
-            .map((p) => p.place_of_birth)
-            .filter((p): p is string => Boolean(p)),
-        ),
-      );
-
-      for (const place of placesToFetch) {
-        if (cancelled) break;
-
-        // Skip if already cached or request is in-flight
-        setCoords((prev) => {
-          if (prev[place] || inFlight.has(place)) return prev;
-          inFlight.add(place);
-
-          geocodePlace(place).then((result) => {
-            inFlight.delete(place);
-            if (result && !cancelled) {
-              setCoords((c) => ({ ...c, [place]: result }));
-            }
-          });
-
-          return prev;
-        });
-
-        // Respect Nominatim 1 req/sec policy
-        await new Promise((resolve) => setTimeout(resolve, 1100));
-      }
-    }
-
-    loadCoords();
-    return () => {
-      cancelled = true;
-    };
-  }, [persons]);
-
-  const mappedPersons = persons.filter(
-    (p) => p.place_of_birth && coords[p.place_of_birth],
-  );
-
-  // Default center: Vietnam
-  const defaultCenter: [number, number] = [16.047079, 108.20623];
-
+  const bounds = useMemo(() => (places.length > 1 ? L.latLngBounds(places.map(({ at }) => at)).pad(0.2) : undefined), [places]);
   return (
-    <div className="relative z-0 overflow-hidden rounded-xl border border-stone-200 dark:border-stone-700">
-    <MapContainer
-      center={defaultCenter}
-      zoom={6}
-      className="h-[520px] w-full"
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      {mappedPersons.map((person) => {
-        const place = person.place_of_birth as string;
-        const position = coords[place];
-        return (
-          <Marker key={person.id} position={position}>
-            <Popup>
-              <div className="text-sm space-y-0.5 min-w-[160px]">
-                <p className="font-semibold text-stone-800 dark:text-stone-100">{person.full_name}</p>
-                {person.birth_year && (
-                  <p className="text-stone-500 dark:text-stone-400">{t("birthYear", { year: person.birth_year })}</p>
-                )}
-                <p className="text-stone-500 dark:text-stone-400 italic">{place}</p>
-              </div>
-            </Popup>
-          </Marker>
-        );
-      })}
+    <MapContainer {...(bounds ? { bounds } : { center: places[0]?.at ?? VIETNAM, zoom: places.length ? 12 : 6 })} maxZoom={18} className="z-0 h-full w-full">
+      <MapLayers />
+      {places.map(({ place, at, people }) => (
+        <Marker key={place} position={at} icon={mark(people.length)} title={place} alt={t("bornHere", { place, count: people.length })}>
+          <Popup>
+            <p className="!my-0 text-base font-semibold text-stone-900">{place}</p>
+            <ul className="mt-2 max-h-56 min-w-48 overflow-y-auto">
+              {people.map(({ id, name, year }) => (
+                <li key={id}>
+                  <Link href={`/dashboard/members/${id}`} className="flex min-h-11 items-center text-base !text-teal-800">
+                    {name}
+                    {year ? ` (${year})` : ""}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Popup>
+        </Marker>
+      ))}
     </MapContainer>
-    </div>
   );
 }

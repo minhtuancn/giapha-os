@@ -2,7 +2,7 @@ import { layoutCemetery, layoutPlan, type PlacedTomb } from "@/lib/graves/cemete
 import { altarHeight, readDesign, readTombOptions } from "@/lib/graves/design";
 import { automaticStyle, isRoofed, type TombOptions, tombSize } from "@/lib/graves/tomb";
 
-const NONE: TombOptions = { width: null, length: null, height: null, color: null, bench: false, roof: null };
+const NONE: TombOptions = { width: null, length: null, height: null, color: null, bench: false, roof: null, turn: 0 };
 const tomb = (id: string, plot: [number, number] | null, options: Partial<TombOptions> = {}): PlacedTomb =>
   ({ id, name: id, lines: [], style: "slab", row: 1, order: 0, line: 0, plot, options: { ...NONE, ...options } });
 const plan = { rows: 4, columns: 5, taken: [[1, 1]] as Array<[number, number]> };

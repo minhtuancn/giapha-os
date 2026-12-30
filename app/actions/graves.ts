@@ -6,6 +6,7 @@ import { isoDay } from "@/lib/graves/overview";
 import { fits, occupiedPlots, planTombs } from "@/lib/graves/plan";
 import { isFaith, isForTwo, isTombStyle, type TombOptions } from "@/lib/graves/tomb";
 import { readTombOptions } from "@/lib/graves/design";
+import { readRespects, type Respects } from "@/lib/graves/visit";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 import { getUser } from "@/utils/auth/queries";
 
@@ -50,16 +51,29 @@ export async function recordGraveCare(graveId: string, notes = ""): Promise<Acti
   return { ok: true };
 }
 
-/** Lights incense at a grave of one's own family. */
-export async function lightIncense(graveId: string): Promise<ActionResult> {
+/** Incense, flowers or words at a grave of one's own family. */
+export async function payRespects(graveId: string, input: Partial<Respects> = {}): Promise<ActionResult> {
   const found = await openGrave(graveId);
   if (!found?.permissions.canView) return { ok: false, error: "forbidden" };
+  const respects = readRespects(input);
+  if (!respects) return { ok: false, error: "failed" };
   const { error } = await found.db
     .from("grave_tributes")
-    .insert({ grave_id: graveId, kind: "incense", name: await displayName(found.db, found.user.id), message: "" })
+    .insert({ grave_id: graveId, ...respects, name: await displayName(found.db, found.user.id) })
     .execute();
   if (error) return { ok: false, error: "failed" };
   refresh(found.grave.person_id);
+  return { ok: true };
+}
+
+/** Anyone may write at a public memorial; the editors of the family take away what does not belong there. */
+export async function removeTribute(graveId: string, id: string): Promise<ActionResult> {
+  const found = await openGrave(graveId);
+  if (!found?.permissions.canEdit) return { ok: false, error: "forbidden" };
+  const { error } = await found.db.from("grave_tributes").delete().eq("id", id).eq("grave_id", graveId).execute();
+  if (error) return { ok: false, error: "failed" };
+  refresh(found.grave.person_id);
+  revalidatePath(`/memorial/${found.grave.person_id}`);
   return { ok: true };
 }
 
@@ -93,6 +107,17 @@ export async function setTombDesign(graveId: string, { style, partnerId, faith, 
     .execute();
   if (error) return { ok: false, error: "failed" };
   await leavePlotIfTooSmall(found.db, graveId, found.grave.family_id);
+  refresh(found.grave.person_id);
+  return { ok: true };
+}
+
+/** Turns a tomb in its plot, in degrees from the direction of its row. */
+export async function turnTomb(graveId: string, turn: number): Promise<ActionResult> {
+  const found = await openGrave(graveId);
+  if (!found?.permissions.canEdit) return { ok: false, error: "forbidden" };
+  const { data: grave } = await found.db.from("grave_records").select("tomb_options").eq("id", graveId).maybeSingle();
+  const { error } = await found.db.from("grave_records").update({ tomb_options: { ...readTombOptions({ ...(grave?.tomb_options ?? {}), turn }) } }).eq("id", graveId).execute();
+  if (error) return { ok: false, error: "failed" };
   refresh(found.grave.person_id);
   return { ok: true };
 }

@@ -11,7 +11,9 @@ import QRCodeSection from "@/components/QRCodeSection";
 import Headstone3D from "@/components/graves/Headstone3D";
 import TombPreview from "@/components/graves/TombPreview";
 import { carve, isForTwo, tombStyle, withoutIncense } from "@/lib/graves/tomb";
-import GraveTributePanel from "@/components/graves/GraveTributePanel";
+import { GuestVisit } from "@/components/graves/VisitPanel";
+import { todayInVietnam } from "@/lib/events/day";
+import { occasionOf } from "@/lib/graves/occasion";
 import { getDb } from "@/lib/db";
 import { getStorage } from "@/lib/storage";
 
@@ -124,6 +126,15 @@ export default async function MemorialPage({ params }: PageProps) {
     lunarDay && t("lunarDay", { date: lunarDay }),
   ].filter(Boolean).join(" · ") || t("unknown");
 
+  const occasion = occasionOf(
+    {
+      anniversaryIn: null,
+      diedOn: person.death_year && person.death_month && person.death_day ? new Date(person.death_year, person.death_month - 1, person.death_day) : null,
+      martyr: cemetery?.kind === "martyrs",
+    },
+    todayInVietnam(),
+  );
+
   const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/memorial/${id}`;
 
   return (
@@ -131,7 +142,6 @@ export default async function MemorialPage({ params }: PageProps) {
       {/* Premium Hero Section */}
       <div className="relative overflow-hidden bg-gradient-to-b from-stone-900 to-stone-800 dark:from-black dark:to-stone-900 text-white py-20 px-4">
         {/* Subtle Background Elements */}
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 mix-blend-overlay pointer-events-none"></div>
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-64 bg-amber-500/10 blur-[100px] rounded-full pointer-events-none"></div>
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-stone-50 dark:from-[#0a0a0a] to-transparent z-10 pointer-events-none"></div>
 
@@ -455,7 +465,7 @@ export default async function MemorialPage({ params }: PageProps) {
                 <span className="w-1.5 h-6 bg-amber-500 rounded-full inline-block shadow-sm shadow-amber-500/20"></span>
                 {t("tributes")}
               </h2>
-              <GraveTributePanel graveId={grave.id} />
+              <GuestVisit graveId={grave.id} who={person.full_name} occasion={occasion} />
             </section>
           )}
 

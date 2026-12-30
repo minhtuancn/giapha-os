@@ -80,7 +80,7 @@ export default function CemeteryMapView({ graves, cemeteries = NO_CEMETERIES, vi
 
   return (
     <MapContainer center={center} zoom={13} maxZoom={21} className="z-0 h-full w-full">
-      <MapLayers />
+      <MapLayers satellite />
       {cemeteries.map(({ id, name, boundary, lat, lng }) => {
         const label = (
           <Popup>

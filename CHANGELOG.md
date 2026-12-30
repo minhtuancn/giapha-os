@@ -25,6 +25,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Thăm viếng**: thắp hương, thắp nến, dâng hoa (cúc, sen, ly, hồng), dâng quả, mời trà hoặc gửi lời; hoa quả vừa dâng hiện trên mộ trong cảnh 3D. Lời gợi ý theo dịp (ngày giỗ, thanh minh, Tết, mới mất, liệt sĩ), xưng hô đúng với người viếng.
+- **Thư gửi người đã khuất**: nơi riêng để viết điều muốn nói; chỉ mình đọc được, trừ khi chia sẻ với cả họ. Không ai trả lời thay người đã khuất, và trợ lý AI không đọc thư.
+- **Khu mộ 3D**: người viếng có dáng nam, nữ như thật; xoay từng ngôi mộ và khu mộ ngay trong cảnh.
+- **Bản đồ**: tên tiếng Việt, ảnh vệ tinh có tên đường; lấy tọa độ từ vị trí đang đứng, từ ảnh chụp hoặc từ bản đồ mở OpenStreetMap.
 - **Trợ lý sửa được hàng loạt**: "con cháu trực hệ ông A theo Công giáo", "đời 3 vào chi Hai"... Trợ lý tự tìm đủ người theo con cháu, tổ tiên, đời, chi, giới tính, còn sống hay đã mất, nơi sinh, tôn giáo hoặc mục còn trống; một thẻ nêu từng người, đang ghi gì và sẽ ghi gì, bỏ chọn được ai không đúng, lưu xong vẫn **hoàn tác** được. Hồ sơ vừa có người khác sửa thì giữ nguyên, mỗi thay đổi có trong lịch sử.
 - Trợ lý sửa thêm tôn giáo, tên thánh, giờ sinh, ngày sinh âm lịch, học vấn, chức danh, tiểu sử, đời, dâu rể, chi nhánh, mộ phần; xóa trắng mục ghi sai; thêm cả gia đình một lần; gỡ quan hệ ghi nhầm; nối con nuôi. Lệnh nhanh `/hangloat`.
 - Trợ lý trả lời dài hơn, viết tiếp khi câu trả lời bị ngắt, và nhớ được nhiều lượt trò chuyện hơn.

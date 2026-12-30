@@ -385,6 +385,7 @@ CREATE TABLE "grave_tributes" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "grave_id" UUID NOT NULL,
     "kind" TEXT NOT NULL DEFAULT 'incense',
+    "offering" TEXT NOT NULL DEFAULT '',
     "name" TEXT NOT NULL DEFAULT 'Khách viếng',
     "message" TEXT NOT NULL DEFAULT '',
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -574,6 +575,18 @@ CREATE TABLE "activity_feed" (
     "family_id" UUID,
 
     CONSTRAINT "activity_feed_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "person_letters" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "person_id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "body" TEXT NOT NULL,
+    "shared" BOOLEAN NOT NULL DEFAULT false,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "person_letters_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -1396,6 +1409,12 @@ CREATE INDEX "activity_feed_created_at_idx" ON "activity_feed"("created_at" DESC
 CREATE INDEX "activity_feed_family_id_created_at_idx" ON "activity_feed"("family_id", "created_at" DESC);
 
 -- CreateIndex
+CREATE INDEX "person_letters_person_id_idx" ON "person_letters"("person_id");
+
+-- CreateIndex
+CREATE INDEX "person_letters_user_id_idx" ON "person_letters"("user_id");
+
+-- CreateIndex
 CREATE INDEX "stories_person_id_idx" ON "stories"("person_id");
 
 -- CreateIndex
@@ -1814,6 +1833,12 @@ ALTER TABLE "activity_feed" ADD CONSTRAINT "activity_feed_subject_person_id_fkey
 
 -- AddForeignKey
 ALTER TABLE "activity_feed" ADD CONSTRAINT "activity_feed_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "person_letters" ADD CONSTRAINT "person_letters_person_id_fkey" FOREIGN KEY ("person_id") REFERENCES "persons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "person_letters" ADD CONSTRAINT "person_letters_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "stories" ADD CONSTRAINT "stories_person_id_fkey" FOREIGN KEY ("person_id") REFERENCES "persons"("id") ON DELETE CASCADE ON UPDATE CASCADE;

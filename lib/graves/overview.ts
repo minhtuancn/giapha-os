@@ -1,4 +1,5 @@
 import { readShapes, type Shape } from "./drawing";
+import { type Laid, laidNow } from "./visit";
 import { familyOrder } from "@/lib/tree/generations";
 import { computeEventsAsync } from "@/utils/eventHelpers";
 import { type AreaDesign, readDesign, readTombOptions } from "./design";
@@ -161,6 +162,8 @@ export interface GraveSummary {
   /** When somebody last paid respects here through the app. */
   lastTribute: string | null;
   incenseBurning: boolean;
+  /** Flowers and gifts that still lie there. */
+  laid: Laid | null;
 }
 
 export interface GravesOverview {
@@ -189,7 +192,7 @@ export async function buildGravesOverview(
     persons: OverviewPerson[];
     graves: OverviewGrave[];
     events: Array<{ grave_id: string; event_type: string; event_date: string | Date | null }>;
-    tributes: Array<{ grave_id: string; created_at: string | Date }>;
+    tributes: Array<{ grave_id: string; kind?: string; offering?: string; created_at: string | Date }>;
     /** Who is whose child and spouse, to put families together. */
     links?: OverviewLink[];
   cemeteries?: OverviewCemetery[];
@@ -210,13 +213,15 @@ export async function buildGravesOverview(
     if (day > (lastCare.get(event.grave_id) ?? "")) lastCare.set(event.grave_id, day);
   }
 
-  const tributes = new Map<string, { count: number; latest: number }>();
-  for (const { grave_id, created_at } of input.tributes) {
-    const known = tributes.get(grave_id) ?? { count: 0, latest: 0 };
-    tributes.set(grave_id, {
-      count: known.count + 1,
-      latest: Math.max(known.latest, new Date(created_at).getTime()),
-    });
+  const tributes = new Map<string, { count: number; latest: number; incense: number; gifts: typeof input.tributes }>();
+  for (const gift of input.tributes) {
+    const known = tributes.get(gift.grave_id) ?? { count: 0, latest: 0, incense: 0, gifts: [] };
+    const at = new Date(gift.created_at).getTime();
+    known.count += 1;
+    known.latest = Math.max(known.latest, at);
+    if ((gift.kind ?? "incense") === "incense") known.incense = Math.max(known.incense, at);
+    known.gifts.push(gift);
+    tributes.set(gift.grave_id, known);
   }
 
   const places = familyOrder(input.persons, input.links ?? []);
@@ -292,7 +297,8 @@ export async function buildGravesOverview(
           : null,
         tributes: tribute?.count ?? 0,
         lastTribute: tribute ? new Date(tribute.latest).toISOString() : null,
-        incenseBurning: Boolean(tribute && now.getTime() - tribute.latest < INCENSE_HOURS * 3_600_000),
+        incenseBurning: Boolean(tribute && now.getTime() - tribute.incense < INCENSE_HOURS * 3_600_000),
+        laid: laidNow(tribute?.gifts ?? [], now.getTime()),
       },
     ];
   });

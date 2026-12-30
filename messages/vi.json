@@ -1426,9 +1426,16 @@
     "asking": "Đang mở link...",
     "failed": "Không đọc được tọa độ. Hãy ghim đúng vị trí trên bản đồ rồi chia sẻ lại link, hoặc nhập như 21.0285, 105.8542.",
     "found": "Đã nhận tọa độ {coordinates}",
-    "hint": "Nhận link Google Maps, Apple Maps (kể cả link rút gọn) hoặc tọa độ như 21.0285, 105.8542.",
+    "foundWithin": "Đã nhận tọa độ {coordinates}, sai số khoảng {metres} m.",
+    "fromPhoto": "Đọc từ ảnh chụp tại mộ",
+    "hint": "Nhận link Google Maps, Apple Maps (kể cả link rút gọn), tọa độ như 21.0285, 105.8542, hoặc ảnh có ghi vị trí. Ảnh không bị gửi đi.",
     "label": "Link bản đồ hoặc tọa độ",
+    "locating": "Đang tìm vị trí, hãy đứng yên ngoài trời…",
+    "locatingWithin": "Đang tìm vị trí chính xác hơn, hiện sai số khoảng {metres} m…",
+    "noPhotoPlace": "Ảnh này không ghi vị trí. Hãy chọn ảnh gốc chụp bằng điện thoại có bật định vị; ảnh gửi qua Zalo, Facebook thường đã mất vị trí.",
+    "notLocated": "Không lấy được vị trí đủ chính xác. Hãy cho phép trình duyệt dùng vị trí, đứng ngoài trời rồi thử lại.",
     "placeholder": "Dán link hoặc tọa độ vào đây",
+    "standingHere": "Dùng chỗ tôi đang đứng",
     "use": "Lấy vị trí"
   },
   "customEvents": {
@@ -2622,7 +2629,6 @@
     "generation": "Đời thứ {number}",
     "goToOverview": "Đến trang chăm sóc mộ",
     "incenseBurning": "Đang có hương",
-    "incenseLit": "Đã thắp một nén hương.",
     "inDays": "{days, plural, =0 {Hôm nay} other {# ngày}}",
     "lastCare": "Chăm sóc gần nhất {date}",
     "lastTribute": "gần nhất {when}",
@@ -2675,6 +2681,11 @@
     "together": "Cùng viếng mộ",
     "togetherUnavailable": "Tạm thời chưa xem được ai đang viếng.",
     "tributeCount": "{count} lượt viếng",
+    "turnedBy": "Lệch {degrees}°",
+    "turnLeft": "Xoay sang trái",
+    "turnRight": "Xoay sang phải",
+    "turnStraight": "Đặt thẳng",
+    "turnTomb": "Xoay mộ",
     "unnamedCemetery": "Chưa rõ nghĩa trang",
     "upcoming": "Giỗ sắp tới",
     "view_above": "Từ trên cao",
@@ -2686,7 +2697,9 @@
     "visit_candle": "{name} thắp nến cho {grave}",
     "visit_condolence": "{name} gửi lời tưởng nhớ {grave}",
     "visit_flower": "{name} dâng hoa cho {grave}",
+    "visit_fruit": "{name} dâng quả cho {grave}",
     "visit_incense": "{name} thắp hương cho {grave}",
+    "visit_tea": "{name} mời trà {grave}",
     "visitingNow": "{count} người trong họ đang viếng ở đây",
     "visitorLit": "{name} vừa thắp hương cho {grave}",
     "visitorMe": "Bạn",
@@ -2808,9 +2821,7 @@
     "latitudeLabel": "GPS — Vĩ độ (Latitude)",
     "leapMonth": " (nhuận)",
     "living": "Còn sống",
-    "locating": "Đang lấy vị trí...",
     "location": "Vị trí",
-    "locationFailed": "Không lấy được vị trí. Hãy cho phép truy cập vị trí hoặc nhập tọa độ.",
     "longitudeLabel": "GPS — Kinh độ (Longitude)",
     "lunarEventDate": "Mùng {day} tháng {month}{isLeap} năm {year} (âm)",
     "needsMaintenance": "Cần chăm sóc",
@@ -2880,8 +2891,6 @@
     "uploading": "Đang tải...",
     "uploadPanoramaAria": "Tải ảnh 360° toàn cảnh mộ",
     "uploadPhotoAria": "Tải ảnh mộ",
-    "useCurrentLocation": "Lấy vị trí tôi đang đứng",
-    "useCurrentLocationHint": "Đứng cạnh mộ rồi bấm nút này để điền tọa độ chính xác.",
     "usePhotoPlace": "Dùng vị trí này",
     "view360": "Xem 360°",
     "viewDetails": "Xem chi tiết →",
@@ -3327,14 +3336,13 @@
     "familyData": "Đang tải dữ liệu gia phả..."
   },
   "map": {
-    "allMembersLocated": "Tất cả thành viên đã có vị trí",
     "birthYear": "Sinh: {year}",
-    "description": "Hiển thị nơi sinh và nơi ở của các thành viên",
-    "memberList": "Danh sách thành viên",
-    "noMembersWithLocation": "Chưa có thành viên nào",
+    "bornHere": "{place}: {count} người",
+    "description": "Nơi sinh của các thành viên theo xã, phường. Bấm vào số để xem từng người.",
     "title": "Bản đồ gia phả",
-    "withLocation": "Có vị trí ({count})",
-    "withoutLocation": "Chưa có vị trí ({count})"
+    "unknownPlace": "Chưa nhận ra nơi sinh ({count})",
+    "unknownPlaceHint": "Địa chỉ này không khớp xã, phường nào. Hãy mở hồ sơ và chọn lại nơi sinh trong danh sách gợi ý.",
+    "withoutLocation": "Chưa có nơi sinh ({count})"
   },
   "mapDrawing": {
     "as3d": "Xem 3D",
@@ -3413,6 +3421,11 @@
     "noPosition": "Không lấy được vị trí của bạn.",
     "nothingToBuild": "Chưa có gì được vẽ và chưa ngôi mộ nào có vị trí, nên chưa dựng được 3D.",
     "open": "Vẽ trên bản đồ",
+    "openMap": "Lấy từ bản đồ mở",
+    "openMapAsking": "Đang hỏi bản đồ mở…",
+    "openMapBusy": "Bản đồ mở đang bận. Hãy thử lại sau ít phút, hoặc tự vẽ.",
+    "openMapNothing": "Bản đồ mở chưa có ranh giới nghĩa trang ở chỗ này. Hãy tự vẽ.",
+    "openMapTaken": "{name}, {area} m²: {outline, select, true {đã lấy ranh giới} other {giữ ranh giới bạn đã vẽ}}, thêm {count} đường đi, cổng, công trình. Hãy xem lại rồi lưu. Dữ liệu © OpenStreetMap.",
     "point": "Kéo để dời góc",
     "remove": "Xóa",
     "save": "Lưu bản vẽ",
@@ -4360,7 +4373,6 @@
     "linkHint": "Chọn nghĩa trang chung mà khu mộ này nằm trong đó. Khi đã nối, tên, năm sinh, năm mất và vị trí các mộ của dòng họ hiện công khai cho mọi người.",
     "listHint": "Mỗi nghĩa trang một trang chung: mộ của mọi dòng họ, vị trí trên bản đồ và bảng tin.",
     "listTitle": "Nghĩa trang chung",
-    "locating": "Đang tìm vị trí…",
     "managedBy": "Người quản lý: {name}",
     "managerEmail": "Email người quản lý",
     "mine": "Đóng góp của tôi",
@@ -4375,7 +4387,6 @@
     "noPosts": "Chưa có tin nào.",
     "noSites": "Chưa có nghĩa trang chung nào.",
     "nothingWaiting": "Không có đóng góp nào chờ bạn duyệt.",
-    "notLocated": "Không lấy được vị trí. Hãy cho phép trình duyệt dùng vị trí rồi thử lại.",
     "open": "Mở trang chung",
     "personName": "Họ tên người đã mất",
     "position": "Tọa độ",
@@ -4401,7 +4412,6 @@
     "signIn": "Đăng nhập",
     "signInToAdd": "<a>Đăng nhập</a> để thêm mộ, sửa thông tin hoặc viết lên bảng tin.",
     "someone": "Một thành viên",
-    "standingHere": "Dùng chỗ tôi đang đứng",
     "status": {
       "approved": "đã duyệt",
       "pending": "chờ duyệt",
@@ -4829,16 +4839,7 @@
     "tree3d": "Cây 3D"
   },
   "graveTributes": {
-    "incense": "Thắp hương",
-    "candle": "Thắp nến",
-    "flower": "Tặng hoa",
-    "condolence": "Lời thăm hỏi",
-    "send": "Gửi",
-    "failed": "Không thể gửi",
-    "namePlaceholder": "Tên của bạn (mặc định: Khách viếng)",
-    "messagePlaceholder": "Lời thăm hỏi, kỷ niệm...",
-    "preparedTomb": "LĂNG SINH PHẦN",
-    "visitor": "Khách viếng"
+    "preparedTomb": "LĂNG SINH PHẦN"
   },
   "couples": {
     "backToStats": "← Về thống kê",
@@ -5216,7 +5217,6 @@
     "takeCell": "Đánh dấu mộ của gia đình khác",
     "title": "Nghĩa trang",
     "unmanaged": "Tên nghĩa trang đang ghi trong hồ sơ mộ",
-    "useMine": "Dùng vị trí hiện tại",
     "visit": "Ghé thăm 3D"
   },
   "publish": {
@@ -5492,6 +5492,139 @@
       "taken": "Người này đã được nối với một tài khoản khác.",
       "too_many": "Bạn có quá nhiều đề xuất đang chờ. Hãy đợi trả lời rồi gửi tiếp.",
       "unchanged": "Bạn chưa sửa gì."
+    }
+  },
+  "visitWords": {
+    "usual": {
+      "1": "Con cháu về thăm {who}. Mong {who} yên nghỉ và phù hộ cho cả nhà được bình an.",
+      "2": "Thắp nén hương thơm, con cháu luôn nhớ ơn {who}.",
+      "3": "Cả nhà vẫn khỏe, vẫn nhắc đến {who} mỗi ngày.",
+      "4": "Lâu ngày mới được về, con cháu kính cẩn nghiêng mình trước {who}."
+    },
+    "anniversary": {
+      "1": "Đến ngày giỗ, con cháu kính dâng nén hương lên {who}.",
+      "2": "Kính mời {who} về chứng giám lòng thành và dùng bữa cơm cùng con cháu.",
+      "3": "Ngày giỗ, cả nhà quây quần, kể cho nhau nghe về {who}.",
+      "4": "Công ơn sinh thành, dưỡng dục của {who}, con cháu đời đời ghi nhớ."
+    },
+    "thanhMinh": {
+      "1": "Tiết Thanh minh, con cháu về sửa sang phần mộ của {who}.",
+      "2": "Cỏ đã dọn, hoa đã thay, mong {who} an nghỉ nơi đây.",
+      "3": "Uống nước nhớ nguồn, con cháu tảo mộ {who} với lòng biết ơn.",
+      "4": "Năm nay các cháu nhỏ cũng về, để biết nơi {who} yên nghỉ."
+    },
+    "newYear": {
+      "1": "Năm hết Tết đến, kính mời {who} về ăn Tết cùng con cháu.",
+      "2": "Đầu xuân năm mới, con cháu dâng hương, nhớ về {who}.",
+      "3": "Một năm qua cả nhà bình an, con cháu xin thưa với {who}.",
+      "4": "Mong {who} phù hộ cho cả nhà một năm mới khỏe mạnh, thuận hòa."
+    },
+    "mourning": {
+      "1": "Vô cùng thương tiếc {who}. Mong {who} yên nghỉ.",
+      "2": "Xin chia buồn cùng gia đình. Mọi người sẽ luôn nhớ {who}.",
+      "3": "{who} đã đi xa, nhưng tình thương còn ở lại với cả nhà.",
+      "4": "Nhà vắng {who}, cả nhà nhớ nhiều lắm."
+    },
+    "martyr": {
+      "1": "Đời đời nhớ ơn {who} đã hy sinh vì Tổ quốc.",
+      "2": "Tổ quốc ghi công. Con cháu tự hào về {who}.",
+      "3": "Xin dâng {who} nén hương thơm và lòng biết ơn sâu nặng.",
+      "4": "Nhờ {who} và đồng đội, hôm nay con cháu được sống trong hòa bình."
+    }
+  },
+  "visit": {
+    "confirmRemove": "Gỡ lượt viếng này?",
+    "failed": "Chưa gửi được, hãy thử lại.",
+    "gaveFlower": "dâng {flower}",
+    "guest": "Khách viếng",
+    "more": "Xem thêm {count}",
+    "occasion": "Dịp",
+    "recent": "Lượt viếng",
+    "remove": "Gỡ lượt viếng của {name}",
+    "send": "Gửi lời viếng",
+    "sending": "Đang gửi...",
+    "someone": "Người trong họ",
+    "suggestions": "Lời gợi ý",
+    "title": "Thăm viếng",
+    "whichFlower": "Chọn loại hoa",
+    "yourName": "Tên của bạn",
+    "yourWords": "Lời của bạn",
+    "gifts": {
+      "candle": "Thắp nến",
+      "condolence": "Gửi lời",
+      "flower": "Dâng hoa",
+      "fruit": "Dâng quả",
+      "incense": "Thắp hương",
+      "tea": "Mời trà"
+    },
+    "flowers": {
+      "chrysanthemum": "Hoa cúc",
+      "lily": "Hoa ly trắng",
+      "lotus": "Hoa sen",
+      "rose": "Hoa hồng đỏ"
+    },
+    "occasions": {
+      "anniversary": "Ngày giỗ",
+      "martyr": "Liệt sĩ",
+      "mourning": "Mới mất, chia buồn",
+      "newYear": "Ngày Tết",
+      "thanhMinh": "Thanh minh, tảo mộ",
+      "usual": "Ngày thường"
+    },
+    "done": {
+      "candle": "Đã thắp nến cho {who}.",
+      "condolence": "Đã gửi lời đến {who}.",
+      "flower": "Đã dâng hoa lên {who}.",
+      "fruit": "Đã dâng quả lên {who}.",
+      "incense": "Đã thắp hương cho {who}.",
+      "tea": "Đã mời trà {who}."
+    },
+    "gave": {
+      "candle": "thắp nến",
+      "condolence": "gửi lời",
+      "flower": "dâng hoa",
+      "fruit": "dâng quả",
+      "incense": "thắp hương",
+      "tea": "mời trà"
+    }
+  },
+  "letters": {
+    "beginnings": "Gợi ý mở đầu",
+    "confirmDelete": "Xóa thư này? Không lấy lại được.",
+    "delete": "Xóa thư",
+    "failed": "Chưa lưu được, hãy thử lại.",
+    "hint": "Một nơi yên tĩnh để nói điều muốn nói. Chỉ mình bạn đọc được, trừ khi bạn chia sẻ với cả họ.",
+    "keep": "Lưu thư",
+    "kept": "Đã lưu thư.",
+    "onlyMe": "Chỉ mình bạn đọc được",
+    "open": "Viết thư, trò chuyện",
+    "placeholder": "{who} ơi...",
+    "profile": "Hồ sơ",
+    "remembered": "Cả họ còn nhớ",
+    "share": "Chia sẻ với cả họ",
+    "sharedByMe": "Bạn đã chia sẻ với cả họ",
+    "shareWithFamily": "Cho cả họ cùng đọc",
+    "someone": "Người trong họ",
+    "title": "Thư gửi {who}",
+    "unshare": "Thôi chia sẻ",
+    "write": "Viết thư",
+    "written": "Thư đã viết",
+    "yourLetter": "Thư của bạn",
+    "about": {
+      "ask": "Điều muốn hỏi",
+      "miss": "Nỗi nhớ",
+      "news": "Kể chuyện nhà",
+      "promise": "Lời hứa",
+      "sorry": "Lời xin lỗi",
+      "thanks": "Lời cảm ơn"
+    },
+    "begin": {
+      "ask": "{who} ơi, nếu còn ở đây, muốn được hỏi {who} rằng ",
+      "miss": "{who} ơi, hôm nay tự nhiên thấy nhớ {who}, nhớ những lúc ",
+      "news": "{who} ơi, dạo này nhà mình có chuyện vui: ",
+      "promise": "{who} ơi, xin hứa với {who} là sẽ ",
+      "sorry": "{who} ơi, có một điều vẫn muốn xin lỗi {who}: ",
+      "thanks": "{who} ơi, có một điều chưa kịp cảm ơn {who}: "
     }
   }
 }

@@ -3,6 +3,9 @@ import { getDb } from "@/lib/db";
 import { sendPushToUsers } from "@/lib/notifications/push";
 import { generateKeyPairSync } from "crypto";
 
+// Making a key pair takes seconds on a busy machine.
+jest.setTimeout(20_000);
+
 const USER = "00000000-0000-0000-0000-000000000001"; // from the sample data
 
 it("sends to the user's active devices and drops the ones Firebase no longer knows", async () => {

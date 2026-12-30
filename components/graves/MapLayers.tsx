@@ -1,9 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LayersControl, TileLayer } from "react-leaflet";
+import { LayerGroup, LayersControl, TileLayer } from "react-leaflet";
 
-/** Streets, or the ground as seen from above. Zooming goes on past the sharpest picture. */
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+const above = (service: string) => `${ESRI}/${service}/MapServer/tile/{z}/{y}/{x}`;
+
+/** Streets, or the ground as seen from above with roads and names on it. Zooming goes on past the sharpest picture. */
 export default function MapLayers({ satellite = false }: { satellite?: boolean }) {
   const t = useTranslations("graveCare");
   return (
@@ -17,12 +20,11 @@ export default function MapLayers({ satellite = false }: { satellite?: boolean }
         />
       </LayersControl.BaseLayer>
       <LayersControl.BaseLayer checked={satellite} name={t("satelliteMap")}>
-        <TileLayer
-          attribution="Tiles &copy; Esri, Maxar, Earthstar Geographics"
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-          maxNativeZoom={18}
-          maxZoom={21}
-        />
+        <LayerGroup>
+          <TileLayer attribution="Tiles &copy; Esri, Maxar, Earthstar Geographics" url={above("World_Imagery")} maxNativeZoom={18} maxZoom={21} />
+          <TileLayer url={above("Reference/World_Transportation")} maxNativeZoom={17} maxZoom={21} zIndex={2} />
+          <TileLayer url={above("Reference/World_Boundaries_and_Places")} maxNativeZoom={17} maxZoom={21} zIndex={3} />
+        </LayerGroup>
       </LayersControl.BaseLayer>
     </LayersControl>
   );

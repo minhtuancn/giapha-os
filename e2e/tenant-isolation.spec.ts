@@ -118,6 +118,7 @@ const PAGES = [
   "/dashboard/history",
   "/dashboard/members/new",
   `/dashboard/members/${FATHER}/suggest`,
+  `/dashboard/members/${FATHER}/letters`,
   "/dashboard/account",
   "/dashboard/proposals",
   "/dashboard/welcome",

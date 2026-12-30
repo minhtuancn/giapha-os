@@ -65,6 +65,7 @@ export const TABLE_TO_MODEL: Record<string, string> = {
   grave_photos: "gravePhoto",
   grave_records: "graveRecord",
   grave_tributes: "graveTribute",
+  person_letters: "personLetter",
   invitations: "invitation",
   invitation_uses: "invitationUse",
   kinship_terms: "kinshipTerm",

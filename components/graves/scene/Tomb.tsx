@@ -2,11 +2,12 @@
 
 import { RoundedBox } from "@react-three/drei";
 import { type ReactNode, useMemo } from "react";
+import { FLOWERS } from "@/lib/graves/visit";
 import { isForTwo, isRoofed, type Resident, type TombData, tombSize, type TombStyle, tombWidth, withoutIncense } from "@/lib/graves/tomb";
 import { Balustrade, Block, Columns, CurvedRoof, markerGeometry, mosaic, RingWall, Screen, turtleShell } from "./Architecture";
 import Incense from "./Incense";
 import { Tint } from "./tint";
-import { Cross, Flowers, Headstone, Inscription, MoundBody, PALE_STONE, Pavilion, RoundBody, StoneBody, Stupa, UrnBody, useStone } from "./TombParts";
+import { Cross, Flowers, Gifts, Headstone, Inscription, MoundBody, PALE_STONE, Pavilion, RoundBody, StoneBody, Stupa, UrnBody, useStone } from "./TombParts";
 
 interface PartProps {
   /** From left to right as a visitor sees them. */
@@ -365,8 +366,10 @@ export default function Tomb({ tomb, night, highlighted = false }: { tomb: TombD
           <Incense burning={Boolean(tomb.burning)} night={night} />
         </group>
       )}
-      <Flowers x={-width / 2 + 0.55} />
-      <Flowers x={width / 2 - 0.55} />
+      {[-1, 1].map((side) => (
+        <Flowers key={side} x={side * (width / 2 - 0.55)} color={tomb.laid?.flower ? FLOWERS[tomb.laid.flower] : undefined} />
+      ))}
+      {tomb.laid && <Gifts laid={tomb.laid} />}
       {isRoofed(tomb) && (
         <group scale={[width / 2.3, 1, 1]}>
           <Pavilion />

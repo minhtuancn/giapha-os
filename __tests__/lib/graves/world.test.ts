@@ -64,6 +64,15 @@ describe("a drawn cemetery on the ground", () => {
     );
   });
 
+  it("lets visitors reach every grave entered from one spot", () => {
+    const place = world({}, Array.from({ length: 110 }, (_, index) => tomb(`c${index}`, 0, 0, null)));
+    for (const { x, z, length } of place.tombs) {
+      expect(Math.abs(z) + length / 2).toBeLessThan(place.depth / 2);
+      expect(Math.abs(x)).toBeLessThan(place.width / 2);
+      expect(canStand(place, { x, z: z + length / 2 + 0.6 })).toBe(true);
+    }
+  });
+
   it("does not build a drawn tomb twice when a grave lies in it", () => {
     const shapes = [box("one", "single", 0, 0, { width: 2, length: 3 }), box("two", "single", 12, 0, { width: 2, length: 3 })];
     expect(world({ boundary, shapes }, [tomb("a", 0.5, 0.5)]).strangers.map(({ id }) => id)).toEqual(["two"]);
@@ -112,5 +121,7 @@ it("builds public graves without a word about the living", () => {
   expect(tombs).toHaveLength(1);
   expect(tombs[0]).toMatchObject({ label: "Cụ Ông · Sinh phần", about: "1900 – 1970 · Họ Trần", people: ["a", "a-2"], facing: null });
   expect(tombs[0].tomb.partner).toEqual({ name: "", prepared: true, lines: ["", ""] });
+  // Only the one beside has a position.
+  expect(publicTombs([grave("a", { lat: null }), grave("c", { liesWith: "a", lat: 20.5 })], "village", () => "#fff", "Sinh phần")).toMatchObject([{ id: "a", at: [20.5, 106] }]);
   expect([21, 16, 10].map(regionAt)).toEqual(["north", "central", "south"]);
 });

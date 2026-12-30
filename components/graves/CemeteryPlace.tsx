@@ -75,8 +75,12 @@ export default function CemeteryPlace({ cemetery, graves, canEdit, shared }: { c
   const edges = useMemo(() => (shared?.boundary.length && boundary.length ? [{ id: cemetery.id, color: COLORS[0], boundary }] : []), [shared, boundary, cemetery.id]);
   const built = useMemo<WorldTomb[]>(() => {
     const stones = new Map(placeTombs(graves, cemetery.kind === "martyrs", tGrave).map((tomb) => [tomb.id, tomb]));
-    return standing.tombs.flatMap(({ at, ...own }) => {
+    const hosts = sharedTombs(graves);
+    return standing.tombs.flatMap(({ at: written, ...own }) => {
       const tomb = stones.get(own.id);
+      // A couple lies in one place, whichever of them it was written down for.
+      const beside = graves.find(({ id, lat, lng }) => hosts.get(id) === own.id && lat != null && lng != null);
+      const at = written ?? (beside ? ([beside.lat, beside.lng] as Corner) : null);
       return at && tomb ? [{ ...own, at, tomb, label: own.name, about: tomb.lines.filter(Boolean).slice(0, 2).join(" · "), color: COLORS[0], href: `/dashboard/graves/${own.id}`, people: [own.id] }] : [];
     });
   }, [standing, graves, cemetery.kind, tGrave]);

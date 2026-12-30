@@ -214,8 +214,10 @@ export function buildWorld({ boundary, shapes }: Drawing, tombs: MapTomb[], usua
     }),
   );
   const strangers = [...of("single"), ...of("double")].filter((box) => !standing.some((tomb) => covers(box, tomb, 0.3)));
-  const width = Math.max(24, 2 * Math.max(...spread.map((corner) => Math.abs(ground(corner).x))) + 6);
-  const depth = Math.max(24, 2 * Math.max(...spread.map((corner) => Math.abs(ground(corner).z))) + 6);
+  // Tombs that stepped aside may stand further out than anything on the map.
+  const reach = [...spread.map(ground), ...standing.flatMap((tomb) => [-1, 1].map((side) => beside(tomb, 0, side * (tomb.length / 2 + 1))))];
+  const width = Math.max(24, 2 * Math.max(...reach.map(({ x }) => Math.abs(x))) + 6);
+  const depth = Math.max(24, 2 * Math.max(...reach.map(({ z }) => Math.abs(z))) + 6);
 
   return { origin, boundary: edge, walls: buildWalls(edge, gates, paths), paths, gates, areas, buildings: of("building"), tombs: standing, strangers, width, depth, entrance: enter(edge, gates, paths, depth) };
 }

@@ -12,8 +12,11 @@ const years = ({ birthYear, deathYear }: PublicGrave) => (birthYear || deathYear
 export function publicTombs(graves: PublicGrave[], kind: CemeteryKind, colorOf: (grave: PublicGrave) => string, prepared: string): WorldTomb[] {
   const beside = new Map(graves.flatMap((grave) => (grave.liesWith ? [[grave.liesWith, grave]] : [])));
   return graves.flatMap((grave): WorldTomb[] => {
-    if (grave.lat === null || grave.lng === null || grave.liesWith) return [];
+    if (grave.liesWith) return [];
     const partner = beside.get(grave.id);
+    // A couple lies in one place, whichever of them it was written down for.
+    const { lat, lng } = grave.lat !== null && grave.lng !== null ? grave : (partner ?? grave);
+    if (lat === null || lng === null) return [];
     const { style, options } = kind === "martyrs" && !isForTwo(grave.stone.style) ? { style: "martyr" as const, options: null } : grave.stone;
     const shape = { style, roof: false, options: options ?? undefined };
     const { width, length } = tombSize(shape);
@@ -22,7 +25,7 @@ export function publicTombs(graves: PublicGrave[], kind: CemeteryKind, colorOf: 
     return [
       {
         id: grave.id,
-        at: [grave.lat, grave.lng],
+        at: [lat, lng],
         facing: grave.tomb?.facing ?? null,
         width: grave.tomb?.width ?? width,
         length: grave.tomb?.length ?? length,

@@ -181,12 +181,12 @@ function SceneContent({ title, world, tombs, edges, region, north, view, steps, 
 
   return (
     <>
-      <Sky light={light} />
+      <Sky light={light} fine={shadows} />
       <fog attach="fog" args={[sky.air, Math.max(70, size * 1.2, above ? high : 0), Math.max(200, size * 3.4, above ? high * 2.5 : 0)]} />
       <hemisphereLight args={[sky.from, sky.ground, sky.glow]} />
       <Sun light={light} shadows={shadows} />
 
-      <Meadow radius={Math.max(230, size * 3.6)} />
+      <Meadow radius={Math.max(230, size * 3.6)} fine={shadows} />
       {boundary.length >= 3 && <Inside boundary={boundary} />}
       {world.paths.map((way, index) => (
         <PathStrip key={way.id} way={way} level={index % 12} />
@@ -209,7 +209,7 @@ function SceneContent({ title, world, tombs, edges, region, north, view, steps, 
       <group position={[beside(entrance, 4.5, 3.5).x, 0.03, beside(entrance, 4.5, 3.5).z]}>
         <NorthStone facing={180} label={north} position={[0, 0, 0]} />
       </group>
-      <Trees plants={plants} />
+      <Trees plants={plants} fine={shadows} />
       {shadows && <Tufts places={tufts} />}
 
       <PlainTombs tombs={world.strangers} />

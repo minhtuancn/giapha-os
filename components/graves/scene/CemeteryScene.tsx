@@ -129,13 +129,13 @@ function Strangers({ places, kind }: { places: CemeteryLayout["strangers"]; kind
   );
 }
 
-function Ground({ width, depth, size, rows, altarZ, floor }: { floor: AreaDesign["floor"]; width: number; depth: number; size: number; rows: number[]; altarZ: number | null }) {
+function Ground({ fine, width, depth, size, rows, altarZ, floor }: { fine: boolean; floor: AreaDesign["floor"]; width: number; depth: number; size: number; rows: number[]; altarZ: number | null }) {
   const path = useTexture("/textures/marble.webp", (stone) => {
     stone.wrapS = stone.wrapT = RepeatWrapping;
   });
   return (
     <>
-      <Meadow radius={Math.max(140, size * 1.7)} />
+      <Meadow radius={Math.max(140, size * 1.7)} fine={fine} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, depth / 2 + 4]} receiveShadow>
         <planeGeometry args={[3, 13]} />
         <meshStandardMaterial map={path} roughness={0.9} />
@@ -243,7 +243,7 @@ function SceneContent({ title, tombs, plan, design, north, region, kind, view, s
 
   return (
     <>
-      <Sky light={light} />
+      <Sky light={light} fine={shadows} />
       <fog attach="fog" args={[sky.air, Math.max(40, size, above ? high : 0), Math.max(105, size * 2.8, above ? high * 2.5 : 0)]} />
       <hemisphereLight args={[sky.from, sky.ground, sky.glow]} />
       <directionalLight
@@ -260,7 +260,7 @@ function SceneContent({ title, tombs, plan, design, north, region, kind, view, s
         shadow-camera-far={90}
       />
 
-      <Ground width={width} depth={depth} size={size} rows={rows} altarZ={altarZ} floor={design.floor} />
+      <Ground fine={shadows} width={width} depth={depth} size={size} rows={rows} altarZ={altarZ} floor={design.floor} />
       <Strangers places={built.length > MAX_BUILT ? [...strangers, ...built.slice(MAX_BUILT)] : strangers} kind={kind} />
       {built.slice(0, MAX_BUILT).map(({ x, z }) => (
         <group key={`${x} ${z}`} position={[x, 0, z]}>
@@ -270,7 +270,7 @@ function SceneContent({ title, tombs, plan, design, north, region, kind, view, s
       {design.facing !== null && <NorthStone facing={design.facing} label={north} position={[5, 0.02, depth / 2 + 3]} />}
       {kind === "martyrs" && <Monument z={-depth / 2 + 5.5} night={night} />}
       <Enclosure title={title} region={region} fence={design.fence} width={width} depth={depth} gateless={underGate || !design.gate} />
-      <Trees plants={plants} />
+      <Trees plants={plants} fine={shadows} />
       {altarZ !== null && <Altar z={altarZ} design={design.altar} burning={tombs.some(({ burning }) => burning)} night={night} />}
 
       {spots.map(({ tomb, x, z }) => (

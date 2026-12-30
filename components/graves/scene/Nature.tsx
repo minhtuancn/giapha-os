@@ -31,11 +31,13 @@ export const SKY: Record<Light, { air: string; from: string; ground: string; glo
 };
 
 /** The whole sky as one picture. */
-const skyPicture = (light: Light) =>
-  once(`sky-${light}`, () => {
+const skyPicture = (light: Light, fine: boolean) =>
+  once(`sky-${light}-${fine}`, () => {
     const { air, dome, cloud, at, sun } = SKY[light];
     const [wide, high] = [2048, 1024];
-    const texture = createCanvasTexture(wide, high, (context) => {
+    const scale = fine ? 1 : 0.5;
+    const texture = createCanvasTexture(wide * scale, high * scale, (context) => {
+      context.scale(scale, scale);
       const random = dice(23);
       const air2 = context.createLinearGradient(0, 0, 0, high);
       air2.addColorStop(0, dome[0]);
@@ -91,27 +93,27 @@ const skyPicture = (light: Light) =>
 /** The same sky, small: a mirror of stone is dull, and a large one takes a slow device seconds to prepare. */
 const mirrorPicture = (light: Light) =>
   once(`mirror-${light}`, () => {
-    const texture = createCanvasTexture(256, 128, (context) => context.drawImage(skyPicture(light).image as HTMLCanvasElement, 0, 0, 256, 128));
+    const texture = createCanvasTexture(256, 128, (context) => context.drawImage(skyPicture(light, true).image as HTMLCanvasElement, 0, 0, 256, 128));
     texture.mapping = EquirectangularReflectionMapping;
     return texture;
   });
 
-/** Behind everything, and in whatever shines. */
-export function Sky({ light }: { light: Light }) {
+/** Behind everything, and in whatever shines. Without `fine` a slow device is spared the reflections. */
+export function Sky({ light, fine }: { light: Light; fine: boolean }) {
   const get = useThree((state) => state.get);
   const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
     const { scene } = get();
-    const picture = skyPicture(light);
+    const picture = skyPicture(light, fine);
     scene.background = picture;
-    scene.environment = mirrorPicture(light);
+    scene.environment = fine ? mirrorPicture(light) : null;
     scene.environmentIntensity = SKY[light].mirror;
     invalidate();
     return () => {
       scene.background = null;
       scene.environment = null;
     };
-  }, [get, invalidate, light]);
+  }, [get, invalidate, light, fine]);
   return null;
 }
 
@@ -128,7 +130,7 @@ function untiled(material: MeshLambertMaterial | null) {
 }
 
 /** Grass as far as one sees, in patches of lighter and darker green. */
-export function Meadow({ radius }: { radius: number }) {
+export function Meadow({ radius, fine }: { radius: number; fine: boolean }) {
   const grass = useTexture("/textures/grass.webp");
   const texture = useMemo(() => {
     const own = grass.clone();
@@ -158,7 +160,7 @@ export function Meadow({ radius }: { radius: number }) {
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <meshLambertMaterial ref={untiled} map={texture} vertexColors />
+      <meshLambertMaterial key={String(fine)} ref={fine ? untiled : undefined} map={texture} vertexColors />
     </mesh>
   );
 }
@@ -342,12 +344,12 @@ function Many({ geometry, places, tinted, shadow = true, children }: { geometry:
 }
 
 /** Broad trees, cypresses and areca palms, each where a plant is. */
-export function Trees({ plants }: { plants: Plant[] }) {
+export function Trees({ plants, fine }: { plants: Plant[]; fine: boolean }) {
   const kinds = useMemo(() => {
     const sorted: Record<Kind, Plant[]> = { round: [], cypress: [], palm: [] };
-    plants.forEach((plant, index) => sorted[index % 5 === 2 ? "cypress" : index % 7 === 3 ? "palm" : "round"].push(plant));
+    plants.forEach((plant, index) => (fine || index % 2 === 0) && sorted[index % 5 === 2 ? "cypress" : index % 7 === 3 ? "palm" : "round"].push(plant));
     return Object.entries(sorted) as Array<[Kind, Plant[]]>;
-  }, [plants]);
+  }, [plants, fine]);
   return (
     <>
       {kinds.map(([kind, places]) => (

@@ -4,6 +4,7 @@ import { Component, type ReactNode } from "react";
 import { CubeTransparent } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useClientValue } from "@/hooks/useClientValue";
+import { noteRenderer } from "./quality";
 
 let webgl: boolean | undefined;
 
@@ -12,6 +13,8 @@ function hasWebGL(): boolean {
     try {
       const context = document.createElement("canvas").getContext("webgl2");
       webgl = context !== null;
+      const names = context?.getExtension("WEBGL_debug_renderer_info");
+      if (context && names) noteRenderer(String(context.getParameter(names.UNMASKED_RENDERER_WEBGL)));
       context?.getExtension("WEBGL_lose_context")?.loseContext();
     } catch {
       webgl = false;

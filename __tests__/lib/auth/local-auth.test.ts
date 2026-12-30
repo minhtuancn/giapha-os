@@ -469,47 +469,6 @@ describe("LocalAuthProvider", () => {
     });
   });
 
-  describe("updatePassword", () => {
-    test("updates password for valid user", async () => {
-      mockJwtVerify.mockResolvedValue({
-        payload: { sub: "u1", email: "a@b.com" },
-      });
-
-      const updateMock = jest.fn().mockReturnValue({
-        eq: jest.fn().mockReturnValue({
-          execute: jest.fn().mockResolvedValue({ data: [], error: undefined }),
-        }),
-      });
-
-      // Need auth_users table available for updatePassword
-      mockDb.from.mockImplementation((table: string) => {
-        if (table === "auth_users") {
-          return { update: updateMock };
-        }
-        // For getUser called by updatePassword - it doesn't need DB (uses JWT)
-        return {
-          select: jest.fn().mockReturnValue({
-            eq: jest.fn().mockReturnValue({
-              single: jest.fn().mockResolvedValue({ data: null, error: undefined }),
-            }),
-          }),
-        };
-      });
-
-      const result = await auth.updatePassword("valid-jwt", "newpassword");
-
-      expect(result.error).toBeUndefined();
-      expect(updateMock).toHaveBeenCalled();
-    });
-
-    test("returns error for invalid token", async () => {
-      mockJwtVerify.mockRejectedValue(new Error("Invalid"));
-
-      const result = await auth.updatePassword("invalid-jwt", "newpassword");
-      expect(result.error).toBe("Invalid or expired token");
-    });
-  });
-
   describe("getClientIp / getUserAgent", () => {
     test("getClientIp reads from env vars", () => {
       process.env["X-Forwarded-For"] = "  1.2.3.4, 5.6.7.8 ";

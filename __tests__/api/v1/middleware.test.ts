@@ -121,7 +121,7 @@ describe("JWT Route Middleware", () => {
       const result = await verifyAuth(makeRequest('GET', 'http://localhost:3000/api/test'));
 
       expect(mockDb.from).toHaveBeenNthCalledWith(1, 'profiles');
-      expect(mockDb._chain.select).toHaveBeenNthCalledWith(1, 'role, account_status');
+      expect(mockDb._chain.select).toHaveBeenNthCalledWith(1, 'role, account_status, is_active');
       expect(mockDb.from).toHaveBeenNthCalledWith(2, 'family_members');
       expect(mockDb._chain.select).toHaveBeenNthCalledWith(2, 'family_id, role');
       expect(mockDb._chain.execute).toHaveBeenCalledTimes(1);

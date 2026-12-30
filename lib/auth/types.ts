@@ -18,7 +18,6 @@ export interface AuthProvider {
   refreshToken(refreshToken: string): Promise<AuthResult>;
   resetPassword(email: string): Promise<{ error?: string }>;
   resetPasswordWithToken(token: string, newPassword: string): Promise<{ error?: string }>;
-  updatePassword(token: string, newPassword: string): Promise<{ error?: string }>;
   createUser(email: string, password: string): Promise<AuthResult>;
   deleteUser(userId: string): Promise<{ error?: string }>;
 }

@@ -30,7 +30,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
       const joined = await redeemInvitationToken(token, { full_name: fullName, phone_number: phoneNumber });
       selectFamily(joined.family_id);
       setStep("success");
-      setTimeout(() => router.push("/dashboard"), 2000);
+      setTimeout(() => router.push("/dashboard/welcome"), 1200);
     } catch (err) {
       setError(readableError(err, t("unknownError")));
     } finally {
@@ -80,7 +80,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
         </div>
         <div>
           <label className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-200">
-            {t("phone")} *
+            {t("phone")}
           </label>
           <input
             type="tel"
@@ -88,7 +88,6 @@ export default function JoinForm({ token, invitedRole }: Props) {
             onChange={(e) => setPhoneNumber(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
             placeholder="0912 345 678"
-            required
           />
         </div>
 
@@ -100,7 +99,7 @@ export default function JoinForm({ token, invitedRole }: Props) {
 
         <button
           type="submit"
-          disabled={saving || !phoneNumber}
+          disabled={saving}
           className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition-colors disabled:opacity-60"
         >
           {saving ? (

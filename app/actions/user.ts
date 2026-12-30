@@ -1,6 +1,8 @@
 "use server";
 import { actionError } from "@/utils/actionError";
 import { getAuth } from "@/lib/auth";
+import { issueResetToken } from "@/lib/auth/local-auth";
+import { revokeAllTokens } from "@/lib/auth/revocation";
 import { getDb } from "@/lib/db";
 
 import { UserRole } from "@/types";
@@ -150,6 +152,7 @@ export async function toggleUserStatus(userId: string, newStatus: boolean) {
     console.error("Failed to change user status:", error);
     return { error };
   }
+  if (!newStatus) await revokeAllTokens(userId);
 
   revalidatePath("/dashboard/users");
   return { success: true };
@@ -157,6 +160,8 @@ export async function toggleUserStatus(userId: string, newStatus: boolean) {
 
 export async function approveUser(userId: string) {
   try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
+  const denied = await accountGuard(userId);
+  if (denied) return { error: denied };
   const db = getDb();
   const { error } = await db
     .from("profiles")
@@ -212,9 +217,25 @@ export async function batchApproveUsers(userIds: string[]) {
   return { success: true };
 }
 
+/** A link with which someone who has forgotten the password chooses a new one; for passing on while no email is set up. */
+export async function createResetLink(userId: string): Promise<{ path: string } | { error: string }> {
+  try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
+  const denied = await accountGuard(userId);
+  if (denied) return { error: denied };
+  try {
+    return { path: `/reset-password?token=${await issueResetToken(userId, 24 * 60 * 60 * 1000)}` };
+  } catch {
+    return { error: await actionError("saveFailed") };
+  }
+}
+
 export async function linkUserToPerson(userId: string, personId: string | null) {
   try { await requireAdmin(); } catch { return { error: await actionError("noPermission") }; }
   const db = getDb();
+  if (personId) {
+    const { data: taken } = await db.from("profiles").select("id").eq("linked_person_id", personId).neq("id", userId).neq("account_status", "deleted").limit(1).execute();
+    if (taken?.length) return { error: await actionError("personTaken") };
+  }
   const { error } = await db
     .from("profiles")
     .update({ linked_person_id: personId, updated_at: new Date().toISOString() })

@@ -147,7 +147,7 @@ test("an administrator saves reminders for their own family", async ({ page }) =
 });
 
 test("a relative without an account joins through the invitation link", async ({ page, browser }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   await signIn(page, "admin@example.com");
   await page.goto("/dashboard/settings/invitations?family=gia-pha-nguyen");
   await page.getByRole("button", { name: /tạo link mời/i }).first().click();
@@ -155,11 +155,21 @@ test("a relative without an account joins through the invitation link", async ({
   await page.locator('form input[type="email"]').fill(email);
   await page.locator('form button[type="submit"]').click();
   // Older invitations are on the page too, and a link only admits its own address.
-  const link = await page.locator("div", { has: page.getByText(email, { exact: true }) }).filter({ hasText: "/join/" }).last().getByText(/\/join\/[0-9a-f]{64}/).innerText();
+  const invitation = page.getByRole("listitem").filter({ hasText: email });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await invitation.getByRole("button", { name: /copy link/i }).click();
+  await expect(invitation.getByRole("button", { name: "Đã copy" })).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
   const path = link.match(/\/join\/[0-9a-f]{64}/)![0];
 
   const guest = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const guestPage = await guest.newPage();
+  await invitation.getByRole("button", { name: "Tạm dừng" }).click();
+  await expect(invitation.getByRole("button", { name: "Mở lại" })).toBeVisible();
+  await guestPage.goto(`http://localhost:8765${path}`);
+  await expect(guestPage.getByText("Lời mời đang tạm dừng")).toBeVisible();
+  await invitation.getByRole("button", { name: "Mở lại" }).click();
+  await expect(invitation.getByRole("button", { name: "Tạm dừng" })).toBeVisible();
   await guestPage.goto(`http://localhost:8765${path}`);
   // By role: while the page streams in, React keeps a hidden copy of the form.
   const next = guestPage.getByRole("button", { name: "Tiếp tục" });
@@ -175,9 +185,51 @@ test("a relative without an account joins through the invitation link", async ({
   await fullName.fill("Người Được Mời");
   await next.click();
   await guestPage.getByRole("button", { name: "Hoàn tất" }).click();
-  await guestPage.waitForURL(/\/dashboard/);
+  await guestPage.waitForURL(/\/dashboard\/welcome/);
+  await expect(guestPage.getByRole("heading", { name: "Bạn là ai trong gia phả?" })).toBeVisible();
   await guestPage.goto("http://localhost:8765/dashboard/members");
   await expect(guestPage.getByText(/Nguyễn/).first()).toBeVisible();
+
+  await page.reload();
+  await expect(invitation.getByText("Đã vào: Người Được Mời")).toBeVisible();
+
+  // The newcomer only reads, so a correction goes through an editor.
+  const token = (await guest.cookies()).find(({ name }) => name === "access_token")!.value;
+  const found = await guestPage.request.get("http://localhost:8765/api/v1/persons", { headers: { authorization: `Bearer ${token}` } });
+  const person = (await found.json()).persons.find((one: { full_name: string }) => one.full_name === "Nguyễn Bà Tư");
+  await guestPage.goto(`http://localhost:8765/dashboard/members/${person.id}`);
+  await guestPage.getByRole("link", { name: "Đề xuất sửa" }).last().click();
+  await expect(guestPage.getByRole("heading", { level: 1, name: /Đề xuất sửa: Nguyễn Bà Tư/ })).toBeVisible();
+  await expect(async () => {
+    await guestPage.getByLabel("Tên khác").fill(`Bà Tư ${stamp}`);
+    await guestPage.getByRole("button", { name: "Gửi đề xuất" }).click();
+    await expect(guestPage.getByText("Đã gửi đề xuất.", { exact: false })).toBeVisible({ timeout: 3000 });
+  }).toPass();
+
+  await page.goto("/dashboard/proposals");
+  const proposal = page.getByRole("listitem").filter({ hasText: `Bà Tư ${stamp}` });
+  await proposal.getByRole("button", { name: "Duyệt", exact: true }).click();
+  await expect(proposal.getByText(/đã duyệt/)).toBeVisible();
+  await guestPage.goto(`http://localhost:8765/dashboard/members/${person.id}`);
+  await expect(guestPage.getByText(`Bà Tư ${stamp}`).first()).toBeVisible();
+
+  // Their own password: the old one is needed, and this device stays signed in.
+  await guestPage.goto("http://localhost:8765/dashboard/account");
+  const password = guestPage.locator("#password");
+  const change = async (current: string) => {
+    await password.getByLabel("Mật khẩu hiện tại").fill(current);
+    await password.getByLabel("Mật khẩu mới", { exact: true }).fill("Moi12345!");
+    await password.getByLabel("Nhập lại mật khẩu mới").fill("Moi12345!");
+    await password.getByRole("button", { name: "Lưu mật khẩu" }).click();
+  };
+  await change("Sai12345!");
+  await expect(password.getByText("Mật khẩu hiện tại chưa đúng.")).toBeVisible();
+  await change("Test12345!");
+  await expect(password.getByText(/Đã đổi mật khẩu/)).toBeVisible();
+  await guestPage.reload();
+  await expect(guestPage.getByRole("heading", { level: 1, name: "Tài khoản của tôi" })).toBeVisible();
+  const old = await guestPage.request.get("http://localhost:8765/api/v1/me", { headers: { authorization: `Bearer ${token}` } });
+  expect(old.status()).toBe(401);
   await guest.close();
 });
 

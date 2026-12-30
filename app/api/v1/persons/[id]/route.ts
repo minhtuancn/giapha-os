@@ -1,6 +1,4 @@
-import { completeDates } from "@/utils/completeDates";
-import { changesOf } from "@/lib/history/changes";
-import { passOn } from "@/lib/family/kin";
+import { PERSON_FIELDS, updatePerson } from "@/lib/persons/update";
 import { logAudit } from "@/utils/auditLog";
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
@@ -21,34 +19,6 @@ function errorResponse(request: Request, error: string, code: string, status: nu
 
 export async function OPTIONS(request: Request) {
   return new Response(null, { status: 204, headers: getCorsHeaders(request, "GET, PATCH, DELETE, OPTIONS") });
-}
-
-// Allowed fields for update
-const ALLOWED_FIELDS = [
-  "full_name", "gender", "birth_year", "birth_month", "birth_day", "birth_hour",
-  "death_year", "death_month", "death_day",
-  "lunar_birth_year", "lunar_birth_month", "lunar_birth_day", "lunar_birth_is_leap_month",
-  "lunar_death_year", "lunar_death_month", "lunar_death_day", "lunar_death_is_leap_month",
-  "is_deceased", "is_in_law", "birth_order", "generation",
-  "other_names", "place_of_birth", "avatar_url", "note",
-  "birth_name", "common_name", "saint_name",
-  "religion", "religious_title", "civil_title",
-  "career_description", "privacy_level", "branch_id",
-  "marital_status", "national_id",
-  "occupation_detail", "company", "position",
-  "education_level", "school_name", "achievements",
-  "hobbies", "last_words", "social_links",
-  "address", "email",
-];
-
-function pickAllowed(body: Record<string, unknown>): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  for (const key of ALLOWED_FIELDS) {
-    if (key in body) {
-      result[key] = body[key];
-    }
-  }
-  return result;
 }
 
 export async function GET(
@@ -108,7 +78,6 @@ export async function PATCH(
     return errorResponse(request, auth.error ?? "Unauthorized", "UNAUTHORIZED", 401);
   }
 
-  const { familyId } = auth;
   const isAdminLevel = isFamilyEditor(auth);
   if (!isAdminLevel) {
     return errorResponse(request, "Insufficient permissions", "FORBIDDEN", 403);
@@ -129,7 +98,7 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const updateData = completeDates(pickAllowed(body));
+    const updateData: Record<string, unknown> = Object.fromEntries(PERSON_FIELDS.filter((key) => key in body).map((key) => [key, body[key]]));
 
     // Validate JSONB fields
     if (updateData.social_links !== undefined && updateData.social_links !== null) {
@@ -147,41 +116,14 @@ export async function PATCH(
       return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
     }
 
-    if (typeof updateData.full_name === "string") {
-      updateData.full_name = (updateData.full_name as string).trim();
+    const saved = await updatePerson(auth, existing, updateData);
+    if ("error" in saved) {
+      return saved.error === "NOT_FOUND"
+        ? errorResponse(request, "Person not found", "NOT_FOUND", 404)
+        : errorResponse(request, "Failed to update person", "DB_ERROR", 500);
     }
 
-    const { data: updated, error } = await db
-      .from("persons")
-      .update(updateData)
-      .eq("id", id)
-      .select("*")
-      .single();
-
-    if (error) {
-      console.error("DB error:", error);
-      return errorResponse(request, "Failed to update person", "DB_ERROR", 500);
-    }
-
-    if (!updated) {
-      return errorResponse(request, "Person not found", "NOT_FOUND", 404);
-    }
-
-    const changes = changesOf(existing, updated);
-    if (changes.length) await logAudit({ userId: auth.userId, familyId: updated.family_id }, { personId: id, personName: updated.full_name, action: "update", changes });
-    await passOn(auth, existing, updated);
-
-    // Fire member.updated webhook (best-effort)
-    if (familyId && updated) {
-      try {
-        const { dispatchEvent } = await import("@/lib/webhooks/dispatcher");
-        void dispatchEvent(familyId, "member.updated", updated);
-      } catch (webhookErr) {
-        console.error("[persons PATCH] webhook dispatch import failed:", webhookErr);
-      }
-    }
-
-    return jsonResponse(request, updated);
+    return jsonResponse(request, saved.person);
   } catch (err) {
     console.error("Error updating person:", err);
     return errorResponse(

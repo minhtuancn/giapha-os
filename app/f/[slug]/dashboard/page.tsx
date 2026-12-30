@@ -17,7 +17,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 import { FamilyMemberRole } from "@/types";
-import AssignSelfToFamily from "@/components/AssignSelfToFamily";
+import AccountNotes from "@/components/dashboard/AccountNotes";
 import PlanBanner from "@/components/PlanBanner";
 import { getPlanTier } from "@/lib/plan";
 
@@ -112,6 +112,8 @@ export default async function FamilyDashboardPage({ params }: Props) {
         </Link>
       </HeroPanel>
 
+      <AccountNotes userId={user.id} familyId={family.id} />
+
       <FamilyBoard family={family} overview={overview} reader={reader} only>
         <GravesCard slug={slug} familyId={family.id} />
       </FamilyBoard>
@@ -122,14 +124,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
 
       <FamilyNewsWidget slug={slug} familyId={family.id} canEdit={canEdit} />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <AssignSelfToFamily familyId={family.id} familyName={family.name} familySlug={slug} />
-        <ShareCard
-          url={`/f/${slug}/tree`}
-          name={tDash("shareName", { name: family.name })}
-          privateLink={!family.is_public}
-        />
-      </div>
+      <ShareCard url={`/f/${slug}/tree`} name={tDash("shareName", { name: family.name })} privateLink={!family.is_public} />
 
       {membership.role === "owner" && (
         <Link

@@ -16,7 +16,9 @@ describe("navigation", () => {
       .readdirSync("app/dashboard", { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && fs.existsSync(`app/dashboard/${entry.name}/page.tsx`))
       .map(({ name }) => `/dashboard/${name}`);
-    expect(pages.filter((page) => !tabs.some(({ href }) => href === page))).toEqual([]);
+    // Shown once, after an invitation.
+    const OUTSIDE = ["/dashboard/welcome"];
+    expect(pages.filter((page) => !OUTSIDE.includes(page) && !tabs.some(({ href }) => href === page))).toEqual([]);
   });
 
   it("reaches the AI settings, family administrators only", () => {
@@ -43,7 +45,7 @@ describe("navigation", () => {
     const family = shown.find(({ labelKey }) => labelKey === "nav.manageFamily")!;
     expect(visibleTabs(family, member).map(({ href }) => href)).toEqual(["/dashboard/families", "/families/new"]);
     const settings = shown.find(({ labelKey }) => labelKey === "nav.settings")!;
-    expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/preferences", "/dashboard/plan"]);
+    expect(visibleTabs(settings, member).map(({ href }) => href)).toEqual(["/dashboard/account", "/dashboard/preferences", "/dashboard/plan"]);
   });
 
   it("has four places and the rest, for everyone", () => {

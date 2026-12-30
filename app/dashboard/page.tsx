@@ -20,6 +20,7 @@ import FamilyDefaultsClient from "@/components/FamilyDefaultsClient";
 import DailyFortuneCard from "@/components/DailyFortuneCard";
 import InstallApp from "@/components/InstallApp";
 import PlanBanner from "@/components/PlanBanner";
+import AccountNotes from "@/components/dashboard/AccountNotes";
 import FamilyBoard from "@/components/dashboard/FamilyBoard";
 import FamilySwitch from "@/components/dashboard/FamilySwitch";
 import { familyOverview } from "@/lib/dashboard/overview";
@@ -145,6 +146,7 @@ export default async function PersonalHomePage({ searchParams }: Props) {
               </h2>
               {families.length > 1 && <FamilySwitch value={shown.slug} families={families.map(({ slug, name }) => ({ slug, name }))} />}
             </div>
+            <AccountNotes userId={user.id} familyId={shown.id} />
             <FamilyBoard family={shown} overview={overview} reader={reader} />
           </section>
         )}

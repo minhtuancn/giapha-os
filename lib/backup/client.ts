@@ -17,11 +17,12 @@ const PARALLEL = 4;
 /** Every stored file the backup mentions, once. */
 export function listFiles(backup: Record<string, unknown>): string[] {
   const files = new Set<string>();
-  for (const { key, file } of BACKUP_TABLES) {
-    if (!file || !Array.isArray(backup[key])) continue;
+  for (const { key, file, files: list } of BACKUP_TABLES) {
+    if (!(file || list) || !Array.isArray(backup[key])) continue;
     for (const row of backup[key] as Row[]) {
-      const value = row[file];
-      if (typeof value === "string" && value.startsWith(FILE_PREFIX)) files.add(value);
+      for (const value of [file && row[file], ...(list && Array.isArray(row[list]) ? row[list] : [])]) {
+        if (typeof value === "string" && value.startsWith(FILE_PREFIX)) files.add(value);
+      }
     }
   }
   return [...files];

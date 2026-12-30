@@ -114,6 +114,7 @@ export const DATE_COLUMNS: Record<string, string[]> = {
   GraveEvent: ["event_date"],
   SitePhoto: ["taken_on"],
   EventReply: ["occurs_on"],
+  CareJob: ["due_on", "paid_on"],
   NotificationLog: ["scheduled_date"],
   ReminderLog: ["scheduled_date"],
   GalleryItem: ["eventDate"],

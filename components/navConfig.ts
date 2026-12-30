@@ -96,6 +96,7 @@ const MORE: NavItem[] = [
     icon: FlowerLotus,
     tabs: [
       { labelKey: "nav.gravesOverview", href: "/dashboard/graves" },
+      { labelKey: "nav.graveWork", href: "/dashboard/graves/care" },
       { labelKey: "nav.graves3d", href: "/dashboard/graves/3d" },
       { labelKey: "nav.cemeteries", href: "/dashboard/cemeteries" },
       { labelKey: "nav.cemeteryMap", href: "/dashboard/cemetery-map" },

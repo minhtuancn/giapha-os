@@ -32,7 +32,9 @@ async function findFile(request: NextRequest): Promise<{ file: StoredFile } | { 
       db.from(table).select("id").eq(column!, url).limit(1).execute(),
     ),
   );
-  return uses.some(({ data }) => data?.length) ? { file } : { status: 404 };
+  if (uses.some(({ data }) => data?.length)) return { file };
+  const lists = await Promise.all(BACKUP_TABLES.filter((definition) => definition.files).map(async ({ table, files }) => ((await db.from(table).select(files!).execute()).data ?? []).flatMap((row: Record<string, unknown>) => row[files!])));
+  return lists.flat().includes(url) ? { file } : { status: 404 };
 }
 
 /** One stored picture, for the browser to put in the backup. */

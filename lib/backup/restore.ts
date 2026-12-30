@@ -147,7 +147,7 @@ export async function restoreBackup(db: DatabaseAdapter, rows: Record<string, Ro
   /** Ids each table ends up with, to resolve references. */
   const present: Record<string, Set<string>> = {};
   const counts: Record<string, number> = {};
-  const prepare = ({ refs = {}, required = [], users: userColumns = [], file, key }: BackupTable, row: Row): Row | null => {
+  const prepare = ({ refs = {}, required = [], users: userColumns = [], file, files, key }: BackupTable, row: Row): Row | null => {
     const next = { ...row };
     for (const [column, parent] of Object.entries(refs)) {
       if (next[column] && !present[parent].has(next[column])) next[column] = null;
@@ -158,6 +158,7 @@ export async function restoreBackup(db: DatabaseAdapter, rows: Record<string, Ro
       next[file] = localFile(next[file]);
       if (next[file] === null && file !== "avatar_url" && file !== "panorama_url") next[file] = "";
     }
+    if (files) next[files] = (Array.isArray(next[files]) ? next[files] : []).map(localFile).filter((url: unknown) => typeof url === "string");
     if (key === "branches") next.root_person_id = null;
     if (key === "gallery_items") next.uploaded_by = next.uploaded_by || userId;
     return next;

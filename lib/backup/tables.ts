@@ -15,6 +15,10 @@ export interface BackupTable {
   users?: string[];
   /** Column holding the URL of a stored file. */
   file?: string;
+  /** Column holding a list of such URLs. */
+  files?: string;
+  /** Phones and bank accounts: only in the backup of an administrator, left out of an editor's export. */
+  confidential?: boolean;
 }
 
 export const BACKUP_TABLES: BackupTable[] = [
@@ -30,6 +34,9 @@ export const BACKUP_TABLES: BackupTable[] = [
   { key: "grave_events", table: "grave_events", id: ["id"], refs: { grave_id: "graves" }, required: ["grave_id"] },
   { key: "grave_photos", table: "grave_photos", id: ["id"], refs: { grave_id: "graves" }, required: ["grave_id"], file: "storage_path" },
   { key: "grave_tributes", table: "grave_tributes", id: ["id"], refs: { grave_id: "graves" }, required: ["grave_id"] },
+  { key: "care_workers", table: "care_workers", id: ["id"], confidential: true },
+  { key: "care_jobs", table: "care_jobs", id: ["id"], refs: { grave_id: "graves", worker_id: "care_workers" }, required: ["grave_id", "worker_id"], users: ["created_by"], confidential: true },
+  { key: "care_reports", table: "care_reports", id: ["id"], refs: { job_id: "care_jobs" }, required: ["job_id"], files: "photos", confidential: true },
   {
     key: "family_events", table: "family_events", id: ["id"],
     refs: { organizer_person_id: "persons", branch_id: "branches" }, users: ["created_by"],

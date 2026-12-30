@@ -3,3 +3,4 @@ js/request-forgery utils/publicFetch.ts Refuses private addresses at connection 
 js/request-forgery utils/notifyTelegram.ts The host is always api.telegram.org.
 js/request-forgery utils/bot/telegram.ts The host is always api.telegram.org.
 js/missing-rate-limiting apps/api/src/middleware/auth.ts configureRateLimit limits every route.
+js/xss-through-dom components/care/WorkerDesk.tsx The address comes from createObjectURL and only fills the src of an img.

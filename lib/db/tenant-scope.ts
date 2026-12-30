@@ -29,6 +29,8 @@ const DIRECT_TABLES: Record<string, string> = {
   assistant_conversations: "assistantConversation",
   assistant_memories: "assistantMemory",
   audit_log: "auditLog",
+  care_workers: "careWorker",
+  care_jobs: "careJob",
 };
 
 /** Tables owned through a parent: any listed relation in the family grants access. */
@@ -39,6 +41,7 @@ const RELATED_TABLES: Record<string, string[]> = {
   branch_bots: ["branch"],
   person_photos: ["person"],
   person_letters: ["person"],
+  care_reports: ["job"],
   person_verifications: ["person"],
   activity_feed: ["family", "subject_person"],
   assistant_messages: ["conversation"],
@@ -61,6 +64,8 @@ const PARENT_KEYS: Record<string, Record<string, string>> = {
   person_details_private: { person_id: "persons" },
   person_photos: { person_id: "persons" },
   person_letters: { person_id: "persons" },
+  care_jobs: { grave_id: "grave_records", worker_id: "care_workers" },
+  care_reports: { job_id: "care_jobs" },
   person_verifications: { person_id: "persons" },
   activity_feed: { subject_person_id: "persons" },
   audit_log: { person_id: "persons" },

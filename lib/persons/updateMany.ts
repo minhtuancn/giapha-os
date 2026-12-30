@@ -36,7 +36,7 @@ export const correction = z
   .partial()
   .strict();
 const value = z.union([z.string().max(20_000), z.number(), z.boolean(), z.null()]);
-export const corrections = z.array(z.object({ id: z.guid(), fields: correction, before: z.record(z.string().max(60), value) })).min(1).max(MOST_ROWS);
+export const corrections = z.array(z.object({ id: z.guid(), fields: correction, before: z.record(z.string().max(60), value) }).refine(({ fields, before }) => Object.keys(fields).every((column) => column in before) && Object.keys(before).every((column) => column in correction.shape))).min(1).max(MOST_ROWS);
 export type Corrections = z.infer<typeof corrections>;
 
 export interface Outcome {
@@ -68,8 +68,8 @@ export async function updateMany(auth: AuthResult, familyId: string, rows: Corre
       outcome.changed.push(id);
       continue;
     }
-    const result = await updatePerson(auth, person, fields).catch(() => ({ error: "DB_ERROR" }));
-    outcome["error" in result ? "failed" : "saved"].push(id);
+    const result = await updatePerson(auth, person, fields, { changed: Object.keys(before) }).catch(() => ({ error: "DB_ERROR" }));
+    outcome[!("error" in result) ? "saved" : result.error === "CHANGED" ? "changed" : "failed"].push(id);
   }
   return outcome;
 }

@@ -43,10 +43,19 @@ it("corrects many, notes each, leaves alone what changed meanwhile and other fam
   expect(await of(root)).toMatchObject({ religion: null, branch_id: null });
 });
 
+it("lets only one of two editors who save at once through", async () => {
+  await db.from("persons").update({ religion: null }).eq("id", root).execute();
+  const save = (religion: string) => updateMany(auth, family, [{ id: root, fields: { religion }, before: { religion: null } }]);
+  const outcomes = await Promise.all(["catholic", "buddhist", "protestant", "islam"].map(save));
+  expect(outcomes.flatMap((outcome) => ("saved" in outcome ? outcome.saved : []))).toEqual([root]);
+  expect(outcomes.flatMap((outcome) => ("changed" in outcome ? outcome.changed : []))).toHaveLength(3);
+});
+
 it("takes no branch of another family and no private field", async () => {
   const foreign = randomUUID();
   await db.from("branches").insert({ id: foreign, family_id: other, name: "Chi Lạ" }).execute();
   expect(await updateMany(auth, family, [{ id: root, fields: { branch_id: foreign }, before: { branch_id: null } }])).toEqual({ error: "branch" });
+  expect(corrections.safeParse([{ id: root, fields: { religion: "catholic" }, before: {} }]).success).toBe(false);
   expect(corrections.safeParse([{ id: root, fields: { national_id: "1" }, before: {} }]).success).toBe(false);
   expect(corrections.safeParse([{ id: root, fields: { family_id: other }, before: {} }]).success).toBe(false);
 });

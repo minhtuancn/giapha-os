@@ -16,7 +16,8 @@ const LACKS: Record<string, (person: KnownPerson) => boolean> = {
 };
 
 const absent = (value: unknown) => (value === "" || value === null || value === "null" ? undefined : value);
-const words = z.preprocess(absent, z.string().trim().max(200).optional());
+// Only spaces is no condition either: it must not pass for one.
+const words = z.preprocess((value) => absent(typeof value === "string" ? value.trim() : value), z.string().max(200).optional());
 const count = z.preprocess(absent, z.coerce.number().int().min(1).max(100).optional());
 const yes = z.preprocess((value) => (value === "true" ? true : value === "false" ? false : absent(value)), z.boolean().optional());
 

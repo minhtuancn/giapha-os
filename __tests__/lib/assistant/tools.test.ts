@@ -217,7 +217,7 @@ describe("changes of many", () => {
     expect(ctx.proposals[0]).toMatchObject({ branches: { hai: "Chi Hai" } });
     const none = context();
     expect((await run(none, "propose_group_change", { group: {}, set: { religion: "Phật giáo" } })).error).toBeTruthy();
-    expect((await run(none, "propose_group_change", { group: { include_spouses: true }, set: { religion: "Phật giáo" } })).error).toBeTruthy();
+    expect((await run(none, "propose_group_change", { group: { include_spouses: true, birthplace: "  ", branch: " " }, set: { religion: "Phật giáo" } })).error).toBeTruthy();
     expect((await run(none, "propose_group_change", { group: { generation: 2 }, set: {} })).error).toBeTruthy();
     expect((await run(none, "propose_group_change", { group: { generation: 2 }, set: { branch: "Chi Ba" } })).error).toContain("Chi Cả");
     expect((await run(none, "propose_group_change", { group: { generation: 2 }, set: { religion: "đạo lạ" } })).error).toBeTruthy();

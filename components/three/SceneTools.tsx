@@ -19,12 +19,14 @@ interface SceneToolsProps<View extends string> {
   onFull: () => void;
   /** Something of this scene to show or hide. */
   option?: { label: string; on: boolean; toggle: () => void };
+  /** More choices in the panel. */
+  more?: ReactNode;
   /** More buttons under these. */
   children?: ReactNode;
 }
 
 /** The buttons in the corner of every 3D scene. Goes inside its positioned frame. */
-export default function SceneTools<View extends string>({ views, view, onView, light, onLight, full, onFull, option, children }: SceneToolsProps<View>) {
+export default function SceneTools<View extends string>({ views, view, onView, light, onLight, full, onFull, option, more, children }: SceneToolsProps<View>) {
   const t = useTranslations("scene3d");
   const [open, setOpen] = useState(false);
   const tools = useRef<HTMLDivElement>(null);
@@ -91,6 +93,7 @@ export default function SceneTools<View extends string>({ views, view, onView, l
               {option.label}
             </button>
           )}
+          {more && <div className="mt-3 border-t border-stone-200 pt-3 dark:border-stone-700">{more}</div>}
         </div>
       )}
       <div className="pointer-events-auto flex flex-col gap-2">

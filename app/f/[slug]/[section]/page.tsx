@@ -4,10 +4,13 @@ import { getFamilyBySlug } from "@/utils/familyAuth";
 
 const SECTIONS: Record<string, string> = {
   events: "/dashboard/events",
+  "family-events": "/dashboard/family-events",
+  gallery: "/dashboard/gallery",
   graves: "/dashboard/graves",
   map: "/dashboard/map",
   members: "/dashboard/members",
   settings: "/dashboard/settings",
+  stats: "/dashboard/stats",
 };
 
 interface Props {

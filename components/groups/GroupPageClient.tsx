@@ -3,7 +3,8 @@
 import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import PostCard, { FeedPost } from "@/components/social/PostCard";
+import PostCard from "@/components/social/PostCard";
+import type { FeedPost } from "@/lib/feed/types";
 import ShareCard from "@/components/ShareCard";
 
 interface GroupPageClientProps {
@@ -59,7 +60,13 @@ export default function GroupPageClient({ groupId, groupSlug, isMember, initialP
       ) : visiblePosts.length === 0 ? (
         <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6">{t("noPosts")}</p>
       ) : visiblePosts.map((post) => (
-        <PostCard key={post.id} post={post} familyName={groupName} />
+        <PostCard
+          key={post.id}
+          post={post}
+          familyName={groupName}
+          onChange={(next) => setPosts((all) => all.map((one) => (one.id === next.id ? next : one)))}
+          onRemove={(id) => setPosts((all) => all.filter((one) => one.id !== id))}
+        />
       ))}
     </div>
   );

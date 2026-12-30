@@ -3,7 +3,15 @@
 
 import { getDb } from "@/lib/db";
 
-export async function getAccountNames(userIds: Array<string | null | undefined>): Promise<Map<string, string>> {
+export interface Account {
+  id: string;
+  full_name: string | null;
+  /** The photo of the family member the account belongs to. */
+  avatar_url: string | null;
+  gender: string | null;
+}
+
+export async function getAccounts(userIds: Array<string | null | undefined>): Promise<Map<string, Account>> {
   const ids = [...new Set(userIds.filter((id): id is string => Boolean(id)))];
   if (ids.length === 0) return new Map();
 
@@ -17,27 +25,25 @@ export async function getAccountNames(userIds: Array<string | null | undefined>)
 
   const personIds = rows.map((row) => row.linked_person_id).filter(Boolean);
   const { data: persons } = personIds.length
-    ? await db.from("persons").select("id, full_name").in("id", personIds).execute()
+    ? await db.from("persons").select("id, full_name, avatar_url, gender").in("id", personIds).execute()
     : { data: [] };
-  const personNames = new Map(
-    ((persons ?? []) as Array<{ id: string; full_name: string }>).map((p) => [p.id, p.full_name]),
-  );
+  const byId = new Map(((persons ?? []) as Account[]).map((person) => [person.id, person]));
 
-  const names = new Map<string, string>();
-  for (const row of rows) {
-    const name = (row.linked_person_id && personNames.get(row.linked_person_id)) || row.full_name;
-    if (name) names.set(row.id, name);
-  }
-  return names;
+  return new Map(
+    rows.map(({ id, full_name, linked_person_id }) => {
+      const person = byId.get(linked_person_id ?? "");
+      return [id, { id, full_name: person?.full_name || full_name, avatar_url: person?.avatar_url ?? null, gender: person?.gender ?? null }];
+    }),
+  );
 }
 
-/** Adds `author: { id, full_name }` to rows that carry an `author_id`. */
-export async function withAuthors<T extends { author_id: string }>(
-  rows: T[],
-): Promise<Array<T & { author: { id: string; full_name: string | null } }>> {
-  const names = await getAccountNames(rows.map((row) => row.author_id));
-  return rows.map((row) => ({
-    ...row,
-    author: { id: row.author_id, full_name: names.get(row.author_id) ?? null },
-  }));
+export async function getAccountNames(userIds: Array<string | null | undefined>): Promise<Map<string, string>> {
+  const accounts = await getAccounts(userIds);
+  return new Map([...accounts].flatMap(([id, { full_name }]) => (full_name ? [[id, full_name] as const] : [])));
+}
+
+/** Adds `author` with name and photo to rows that carry an `author_id`. */
+export async function withAuthors<T extends { author_id: string }>(rows: T[]): Promise<Array<T & { author: Account }>> {
+  const accounts = await getAccounts(rows.map((row) => row.author_id));
+  return rows.map((row) => ({ ...row, author: accounts.get(row.author_id) ?? { id: row.author_id, full_name: null, avatar_url: null, gender: null } }));
 }

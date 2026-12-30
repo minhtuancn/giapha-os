@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { getDb } from "@/lib/db";
-import { withAuthors } from "@/utils/accountNames";
+import { findPosts } from "@/lib/feed/posts";
+import { getReader } from "@/lib/feed/reader";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
@@ -51,14 +52,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Member: include family posts from this group.
-    const { data: posts } = await db
-      .from("posts")
-      .select("*")
-      .eq("group_id", (group as { id: string }).id)
-      .order("created_at", { ascending: false })
-      .limit(50)
-      .execute();
-    return Response.json({ group: safe, posts: await withAuthors(posts || []), isMember: true }, {
+    const reader = await getReader(auth.userId!, auth.profileRole);
+    const { id: groupId, family_id: familyId } = group as { id: string; family_id: string };
+    const { posts } = await findPosts(reader, { familyIds: [familyId], groupId, limit: 50 });
+    return Response.json({ group: safe, posts, isMember: true }, {
       status: 200,
       headers: getCorsHeaders(request, "GET, OPTIONS"),
     });

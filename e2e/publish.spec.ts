@@ -32,4 +32,29 @@ test.describe("printing the genealogy", () => {
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Tải ảnh" }).click()]);
     expect(download.suggestedFilename()).toMatch(/\.png$/);
   });
+
+  test("names the couple at the root until another title is chosen", async ({ page }) => {
+    const title = page.getByRole("textbox", { name: "Tên", exact: true });
+    await expect(title).toHaveValue(/^Gia phả cụ .+ và cụ .+/);
+    const couple = await title.inputValue();
+    await page.getByRole("button", { name: "Theo tên gia phả" }).click();
+    await expect(title).toHaveValue("Gia Phả Nguyễn");
+    await title.fill("Tên tôi tự đặt");
+    await page.getByRole("button", { name: "Theo ông bà gốc" }).click();
+    await expect(title).toHaveValue(couple);
+  });
+
+  test("lays the book out as asked", async ({ page }) => {
+    const size = page.getByTestId("publication-size");
+    const pages = async () => Number(/(\d+) trang/.exec((await size.textContent()) ?? "")?.[1]);
+    const before = await pages();
+    await page.getByRole("group").filter({ hasText: "5. Tùy chỉnh trình bày" }).locator("summary").click();
+    await page.getByRole("checkbox", { name: "Mỗi đời bắt đầu trang mới" }).check();
+    await expect.poll(pages).toBeGreaterThan(before);
+    const fresh = await pages();
+    await page.getByRole("textbox", { name: "Lời nói đầu (in sau bìa)" }).fill("Uống nước nhớ nguồn.");
+    await expect.poll(pages).toBe(fresh + 1);
+    await page.getByRole("button", { name: "Trở về trình bày ban đầu" }).click();
+    await expect.poll(pages).toBe(before);
+  });
 });

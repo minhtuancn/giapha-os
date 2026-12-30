@@ -2,6 +2,8 @@ import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
+import { findPosts } from "@/lib/feed/posts";
+import { getReader } from "@/lib/feed/reader";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function errorResponse(request: Request, error: string, code: string, status: number) { return Response.json({ error, code }, { status, headers: getCorsHeaders(request, "GET, OPTIONS") }); }
@@ -18,16 +20,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (!group || !hasFamilyAccess(auth, (group as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
-    const { data: posts, error } = await db
-      .from("posts")
-      .select("id, image_url, content, created_at")
-      .eq("group_id", groupId)
-      .neq("image_url", null)
-      .order("created_at", { ascending: false })
-      .limit(100)
-      .execute();
-    if (error) return errorResponse(request, "Failed to fetch media", "DB_ERROR", 500);
-    return Response.json({ media: posts || [] }, { status: 200, headers: getCorsHeaders(request, "GET, OPTIONS") });
+    const reader = await getReader(auth.userId!, auth.profileRole);
+    const { posts } = await findPosts(reader, { familyIds: [(group as { family_id: string }).family_id], groupId, limit: 300 });
+    const media = posts.filter(({ image_url }) => image_url).slice(0, 100).map(({ id, image_url, content, created_at }) => ({ id, image_url, content, created_at }));
+    return Response.json({ media }, { status: 200, headers: getCorsHeaders(request, "GET, OPTIONS") });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }

@@ -5,12 +5,13 @@ import { useLoad } from "@/hooks/useLoad";
 import { customFetch } from "@/utils/api/fetch";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
-import { UsersThree, Plus, Trash, ChatCircleDots, QrCode, Crown, ShieldCheck, User, X } from "@phosphor-icons/react";
+import { UsersThree, Plus, Trash, QrCode, Crown, ShieldCheck, User, X } from "@phosphor-icons/react";
+import Composer from "@/components/social/Composer";
 import PostCard from "@/components/social/PostCard";
+import type { FeedPost } from "@/lib/feed/types";
 
 interface FamilyOption { id: string; name: string; slug: string }
 interface SocialGroup { id: string; name: string; slug?: string | null; invite_code?: string | null; description?: string | null; is_public: boolean; created_at: string; member_count?: number }
-interface Post { id: string; content: string; created_at: string; family_id: string; group_id?: string | null; author?: { full_name?: string } | null }
 interface GroupMember { id: string; user_id?: string; role: string; is_me?: boolean; display_name?: string | null; user?: { id?: string } | null }
 
 interface GroupsClientProps { families: FamilyOption[] }
@@ -24,12 +25,11 @@ export default function GroupsClient({ families }: GroupsClientProps) {
   const [groups, setGroups] = useState<SocialGroup[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<SocialGroup | null>(null);
   const selectedFamilyName = families.find((f) => f.id === selectedFamily)?.name ?? "";
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isPublic, setIsPublic] = useState(false);
-  const [postContent, setPostContent] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [inviteCode, setInviteCode] = useState("");
@@ -110,7 +110,7 @@ export default function GroupsClient({ families }: GroupsClientProps) {
     try {
       const res = await familyFetch(`/api/v1/posts?family_id=${encodeURIComponent(selectedFamily)}&group_id=${encodeURIComponent(group.id)}&limit=50`, { credentials: "include" });
       if (res.ok) {
-        const data = (await res.json()) as { posts: Post[] };
+        const data = (await res.json()) as { posts: FeedPost[] };
         setPosts(data.posts ?? []);
       }
     } catch { /* non-fatal */ }
@@ -172,22 +172,6 @@ export default function GroupsClient({ families }: GroupsClientProps) {
       }
     } catch { /* non-fatal */ }
   };
-  const createPost = async () => {
-    if (!postContent.trim() || !selectedGroup) return;
-    try {
-      const res = await familyFetch("/api/v1/posts", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ family_id: selectedFamily, group_id: selectedGroup.id, content: postContent.trim() }),
-      });
-      if (res.ok) {
-        setPostContent("");
-        void selectGroup(selectedGroup);
-      }
-    } catch { /* non-fatal */ }
-  };
-
   return (
     <div className="space-y-6">
       {/* Family switcher */}
@@ -338,24 +322,15 @@ export default function GroupsClient({ families }: GroupsClientProps) {
                   {inviteCode ? <span className="font-mono tracking-[0.2em] text-xs font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-900/30 px-2 py-1 rounded-lg select-all">{inviteCode}</span> : null}
                 </div>
               </div>
-              <div className="rounded-2xl border border-stone-200/60 dark:border-stone-700/60 bg-white/80 dark:bg-stone-800/80 p-4">
-                <div className="flex gap-2">
-                  <textarea
-                    value={postContent}
-                    onChange={(e) => setPostContent(e.target.value)}
-                    placeholder={t("postPlaceholder")}
-                    rows={2}
-                    className="flex-1 rounded-lg px-3 py-2 text-sm bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void createPost()}
-                    className="self-end inline-flex items-center gap-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors"
-                  >
-                    <ChatCircleDots weight="duotone" className="size-4" /> {t("post")}
-                  </button>
-                </div>
-              </div>
+              {myMembership && (
+                <Composer
+                  key={selectedGroup.id}
+                  families={families.filter(({ id }) => id === selectedFamily)}
+                  familyId={selectedFamily}
+                  groupId={selectedGroup.id}
+                  onPosted={(post) => setPosts((all) => [post, ...all])}
+                />
+              )}
               <div className="flex gap-1 border-b border-stone-200 dark:border-stone-700 pb-2">
                 <button type="button" onClick={() => setGroupTab("posts")} className={groupTab === "posts" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400"}>{t("groupPostsTab")}</button>
                 <button type="button" onClick={() => setGroupTab("media")} className={groupTab === "media" ? "rounded-lg px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400"}>{t("groupMediaTab")}</button>
@@ -365,7 +340,13 @@ export default function GroupsClient({ families }: GroupsClientProps) {
               ) : posts.length === 0 ? (
                 <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6">{t("noPosts")}</p>
               ) : posts.map((post) => (
-                <PostCard key={post.id} post={post} familyName={selectedFamilyName} onChanged={() => void selectGroup(selectedGroup)} />
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  familyName={selectedFamilyName}
+                  onChange={(next) => setPosts((all) => all.map((one) => (one.id === next.id ? next : one)))}
+                  onRemove={(id) => setPosts((all) => all.filter((one) => one.id !== id))}
+                />
               ))}
             </div>
           )}

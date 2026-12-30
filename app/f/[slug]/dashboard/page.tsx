@@ -1,8 +1,8 @@
-import { generationsOf } from "@/lib/tree/generations";
-import { getDb } from "@/lib/db";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
-import { getUser } from "@/utils/auth/queries";
-import { computeEvents } from "@/utils/eventHelpers";
+import FamilyBoard from "@/components/dashboard/FamilyBoard";
+import { familyOverview } from "@/lib/dashboard/overview";
+import { getReader } from "@/lib/feed/reader";
+import { getProfile, getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { ElementType } from "react";
@@ -17,15 +17,11 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 import { FamilyMemberRole } from "@/types";
-import { Lunar, Solar } from "lunar-javascript";
 import AssignSelfToFamily from "@/components/AssignSelfToFamily";
 import PlanBanner from "@/components/PlanBanner";
 import { getPlanTier } from "@/lib/plan";
 
-import { FamilyStatsRow } from "@/components/families/dashboard/FamilyStatsRow";
 import { QuickToolsPanel } from "@/components/families/dashboard/QuickToolsPanel";
-import { UpcomingEventsWidget } from "@/components/families/dashboard/UpcomingEventsWidget";
-import { RecentActivitiesWidget } from "@/components/families/dashboard/RecentActivitiesWidget";
 import { GravesCard } from "@/components/families/dashboard/GravesCard";
 import HeroPanel, { HERO_PRIMARY, HERO_SECONDARY } from "@/components/HeroPanel";
 import { FamilyNewsWidget } from "@/components/families/dashboard/FamilyNewsWidget";
@@ -58,116 +54,9 @@ export default async function FamilyDashboardPage({ params }: Props) {
   const membership = await getFamilyMembership(user.id, family.id);
   if (!membership) redirect("/families");
 
-  // Parallel fetch: family members and custom events
-  const db = getDb(family.id);
-  const [personsRes, customEventsRes, relationshipsRes] = await Promise.all([
-    db
-      .from("persons")
-      .select(
-        "id, full_name, gender, is_deceased, birth_year, birth_month, birth_day, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, generation, avatar_url, created_at, updated_at"
-      )
-      .eq("family_id", family.id)
-      .execute(),
-    db
-      .from("custom_events")
-      .select("id, name, content, event_date, location, created_by")
-      .execute(),
-    db
-      .from("relationships")
-      .select("id, person_a, person_b, type")
-      .eq("family_id", family.id)
-      .execute(),
-  ]);
-
-  const persons = (personsRes.data ?? []) as any[];
-  const customEvents = (customEventsRes.data ?? []) as any[];
-  const relationships = (relationshipsRes.data ?? []) as any[];
-
-  // Calculate stats
-  const totalMembers = persons.length;
-  const planTier = await getPlanTier(family.id);
-  const maleCount = persons.filter((p) => p.gender === "male").length;
-  const femaleCount = persons.filter((p) => p.gender === "female").length;
-  const deceasedCount = persons.filter((p) => Boolean(p.is_deceased)).length;
-  const generationsCount = new Set(generationsOf(persons, relationships).values()).size;
-
-  // Calculate Data Health
-  const withBirthYear = persons.filter((p) => Boolean(p.birth_year)).length;
-  const withGender = persons.filter((p) => Boolean(p.gender)).length;
-  const withAvatar = persons.filter((p) => Boolean(p.avatar_url)).length;
-  const dataHealthPercent =
-    totalMembers > 0
-      ? Math.round(
-          ((withBirthYear + withGender + withAvatar) / (totalMembers * 3)) * 100
-        )
-      : 100;
-
-  // Compute Upcoming Events (< 30 days). computeEvents already includes
-  // death anniversaries (giỗ) via lunar-javascript with proper ESM/CJS
-  // normalization — no duplicate manual computation (was pushing giỗ twice).
-  const allEvents = computeEvents(persons, customEvents);
-  const upcomingEvents = allEvents
-    .filter((e) => e.daysUntil >= 0 && e.daysUntil <= 30)
-    .slice(0, 5)
-    .map((e, idx) => ({
-      id: `${e.personId ?? "custom"}-${e.type}-${idx}`,
-      personId: e.personId,
-      name: e.personName,
-      dateStr: e.eventDateLabel,
-      type: e.type,
-      daysUntil: e.daysUntil,
-    }));
-
-  // Giỗ tổ (clan ancestor day) — stored on the family row, default 12th of 1st lunar month.
-  const gioToNext = (() => {
-    try {
-      const gMonth = family.gio_to_lunar_month ?? 1;
-      const gDay = family.gio_to_lunar_day ?? 12;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const todaySolar = Solar.fromYmd(
-        today.getFullYear(), today.getMonth() + 1, today.getDate(),
-      );
-      const curLunarYear = todaySolar.getLunar().getYear();
-      for (let off = 0; off <= 2; off++) {
-        try {
-          const l = Lunar.fromYmd(curLunarYear + off, gMonth, gDay);
-          const s = l.getSolar();
-          const candidate = new Date(s.getYear(), s.getMonth() - 1, s.getDay());
-          if (candidate >= today) {
-            const daysUntil = Math.round((candidate.getTime() - today.getTime()) / 86400000);
-            return {
-              id: "gio-to",
-              personId: null,
-              name: family.gio_to_name || tDash("ancestorDay"),
-              dateStr: `${String(gDay).padStart(2, "0")}/${String(gMonth).padStart(2, "0")} ÂL`,
-              type: "death_anniversary" as const,
-              daysUntil,
-            };
-          }
-        } catch { /* try next lunar year */ }
-      }
-    } catch { /* fall through */ }
-    return null;
-  })();
-  if (gioToNext && gioToNext.daysUntil >= 0 && gioToNext.daysUntil <= 30) {
-    upcomingEvents.push(gioToNext);
-    upcomingEvents.sort((x, y) => x.daysUntil - y.daysUntil);
-  }
-
-  // Compute Recent Activities (latest 5 modified/created members)
-  const recentActivities = [...persons]
-    .sort(
-      (a, b) =>
-        new Date(b.updated_at || b.created_at || 0).getTime() -
-        new Date(a.updated_at || a.created_at || 0).getTime()
-    )
-    .slice(0, 5)
-    .map((p) => ({
-      id: p.id,
-      fullName: p.full_name,
-      updatedAt: p.updated_at || p.created_at || new Date().toISOString(),
-    }));
+  const profile = await getProfile();
+  const [overview, planTier, reader] = await Promise.all([familyOverview(family, tDash("ancestorDay")), getPlanTier(family.id), getReader(user.id, profile?.role)]);
+  const { total, completeness, eldest } = overview;
 
   const canEdit =
     membership.role === "owner" ||
@@ -180,10 +69,6 @@ export default async function FamilyDashboardPage({ params }: Props) {
     editor: tFam("roleEditor"),
     member: tFam("roleMember"),
   };
-
-  const eldest = persons
-    .filter((person) => person.birth_year)
-    .sort((a, b) => a.birth_year - b.birth_year)[0];
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -201,7 +86,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
         description={
           <>
             {family.description && <p className="line-clamp-3 whitespace-pre-wrap">{family.description}</p>}
-            {eldest && <p>{tDash("eldest", { name: eldest.full_name, year: eldest.birth_year })}</p>}
+            {eldest && <p>{tDash("eldest", eldest)}</p>}
           </>
         }
         watermark={<TreeStructure weight="duotone" />}
@@ -209,10 +94,10 @@ export default async function FamilyDashboardPage({ params }: Props) {
           <div className="w-full rounded-2xl bg-white/10 p-4 lg:w-64">
             <div className="mb-2 flex justify-between text-sm">
               <span>{tDash("dataHealth")}</span>
-              <span className="font-bold">{dataHealthPercent}%</span>
+              <span className="font-bold">{completeness}%</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-white/20">
-              <div className="h-full rounded-full bg-white dark:bg-stone-800" style={{ width: `${dataHealthPercent}%` }} />
+              <div className="h-full rounded-full bg-white dark:bg-stone-800" style={{ width: `${completeness}%` }} />
             </div>
           </div>
         }
@@ -227,27 +112,15 @@ export default async function FamilyDashboardPage({ params }: Props) {
         </Link>
       </HeroPanel>
 
-      <FamilyStatsRow
-        totalMembers={totalMembers}
-        generationsCount={generationsCount}
-        maleCount={maleCount}
-        femaleCount={femaleCount}
-        deceasedCount={deceasedCount}
-      />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <UpcomingEventsWidget slug={slug} events={upcomingEvents} />
+      <FamilyBoard family={family} overview={overview} reader={reader} only>
         <GravesCard slug={slug} familyId={family.id} />
-      </div>
+      </FamilyBoard>
 
-      <PlanBanner tier={planTier} memberCount={totalMembers} memberMax={50} familyId={family.id} />
+      <PlanBanner tier={planTier} memberCount={total} memberMax={50} familyId={family.id} />
 
       <QuickToolsPanel />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <FamilyNewsWidget slug={slug} familyId={family.id} canEdit={canEdit} />
-        <RecentActivitiesWidget activities={recentActivities} />
-      </div>
+      <FamilyNewsWidget slug={slug} familyId={family.id} canEdit={canEdit} />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <AssignSelfToFamily familyId={family.id} familyName={family.name} familySlug={slug} />

@@ -2,7 +2,8 @@ import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
 import { getDb } from "@/lib/db";
-import { withAuthors } from "@/utils/accountNames";
+import { findPosts } from "@/lib/feed/posts";
+import { getReader } from "@/lib/feed/reader";
 import { getCorsHeaders } from "@/utils/api/cors";
 
 function errorResponse(request: Request, error: string, code: string, status: number) {
@@ -25,15 +26,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (!group || !hasFamilyAccess(auth, (group as { family_id?: string }).family_id)) {
       return errorResponse(request, "Not a member of this family", "FORBIDDEN", 403);
     }
-    const { data: posts, error } = await db
-      .from("posts")
-      .select("*")
-      .eq("group_id", groupId)
-      .order("created_at", { ascending: false })
-      .limit(50)
-      .execute();
-    if (error) return errorResponse(request, "Failed to fetch posts", "DB_ERROR", 500);
-    return Response.json({ posts: await withAuthors(posts || []), group_name: (group as { name: string }).name }, {
+    const reader = await getReader(auth.userId!, auth.profileRole);
+    const { posts } = await findPosts(reader, { familyIds: [(group as { family_id: string }).family_id], groupId, limit: 50 });
+    return Response.json({ posts, group_name: (group as { name: string }).name }, {
       status: 200,
       headers: getCorsHeaders(request, "GET, OPTIONS"),
     });

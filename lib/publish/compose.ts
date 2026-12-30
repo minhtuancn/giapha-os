@@ -2,6 +2,7 @@
 import type { Person, Relationship } from "@/types";
 import { buildTree, defaultRoot, type TreeNode, years } from "@/lib/tree/layout";
 import { familyOrder, withGenerations } from "@/lib/tree/generations";
+import { MARRIAGE_TYPES } from "@/lib/kinship/links";
 import { type AdjacencyLists, buildAdjacencyLists } from "@/utils/treeHelpers";
 import { clip, type Mark, type Measure, place, type Sheet, wrap } from "./sheet";
 
@@ -37,7 +38,48 @@ export const THEMES = {
 } as const;
 export type Theme = keyof typeof THEMES;
 
-export interface PublishOptions {
+/** How the contents are laid out and which of them are printed. */
+export interface Layout {
+  /** Size of the letters, where 1 is ordinary. */
+  textScale: number;
+  /** Columns of the book; narrow paper always has one. */
+  columns: 1 | 2;
+  /** Every generation starts on a page of its own. */
+  freshPages: boolean;
+  /** Printed after the cover of a book or a list. */
+  preface: string;
+  withYears: boolean;
+  withOtherNames: boolean;
+  withParents: boolean;
+  withChildren: boolean;
+  withPlaces: boolean;
+  /** Width of a box in the tree in millimetres. */
+  boxWidth: number;
+  /** Room between the boxes, where 1 is ordinary. */
+  spacing: number;
+  /** Children without children of their own stand below each other. */
+  stacked: boolean;
+  /** The name of the genealogy above the title. */
+  withFamilyName: boolean;
+}
+
+export const LAYOUT: Layout = {
+  textScale: 1,
+  columns: 1,
+  freshPages: false,
+  preface: "",
+  withYears: true,
+  withOtherNames: true,
+  withParents: true,
+  withChildren: true,
+  withPlaces: true,
+  boxWidth: 38,
+  spacing: 1,
+  stacked: true,
+  withFamilyName: true,
+};
+
+export interface PublishOptions extends Layout {
   kind: Kind;
   format: Format;
   landscape: boolean;
@@ -75,6 +117,7 @@ type Words = (key: string, values?: Record<string, string | number>) => string;
 export interface Source {
   persons: PublishedPerson[];
   links: PublishedLink[];
+  familyName?: string;
   /** Printed under the date on the cover. */
   date: string;
   /** Rows of a QR code that opens the shared tree. */
@@ -118,12 +161,29 @@ function readFamily({ persons: given, links }: Source): Family {
   return { persons: map, adj, parents, places: familyOrder(persons, links) };
 }
 
-function treeOf({ persons, adj }: Family, links: PublishedLink[], options: PublishOptions): TreeNode[] {
-  const { scope } = options;
+/** Who the tree of a scope starts from. */
+function rootOf(persons: Map<string, PublishedPerson>, links: PublishedLink[], scope: PublishOptions["scope"]): string | null {
   const within = scope.type === "branch" ? [...persons.values()].filter(({ branch_id }) => branch_id === scope.id) : [...persons.values()];
   // The parents of the head of a branch are not in it, and do not count here.
   const inside = new Set(within.map(({ id }) => id));
-  const root = scope.type === "person" ? scope.id : defaultRoot(within, links.filter(({ person_a, person_b }) => inside.has(person_a) && inside.has(person_b)) as Relationship[]);
+  return scope.type === "person" ? scope.id : defaultRoot(within, links.filter(({ person_a, person_b }) => inside.has(person_a) && inside.has(person_b)) as Relationship[]);
+}
+
+/** The couple a publication is about: the husband first, whichever of them the tree starts from. */
+export function headCouple({ persons: given, links }: Pick<Source, "persons" | "links">, scope: PublishOptions["scope"]): PublishedPerson[] {
+  const persons = new Map(given.map((person) => [person.id, person]));
+  const root = persons.get(rootOf(persons, links, scope) ?? "");
+  if (!root) return [];
+  const [spouse] = links
+    .filter(({ type, person_a, person_b }) => MARRIAGE_TYPES.includes(type) && (person_a === root.id || person_b === root.id))
+    .sort((a, b) => (a.marriage_order ?? 99) - (b.marriage_order ?? 99))
+    .flatMap(({ person_a, person_b }) => persons.get(person_a === root.id ? person_b : person_a) ?? []);
+  if (!spouse) return [root];
+  return root.gender === "female" && spouse.gender === "male" ? [spouse, root] : [root, spouse];
+}
+
+function treeOf({ persons, adj }: Family, links: PublishedLink[], options: PublishOptions): TreeNode[] {
+  const root = rootOf(persons, links, options.scope);
   if (!root) return [];
   return buildTree(root, persons as unknown as Map<string, Person>, adj, {
     hideRes: !options.withSpouses,
@@ -167,7 +227,7 @@ function entriesOf(family: Family, links: PublishedLink[], options: PublishOptio
 }
 
 const lifetime = (person: PublishedPerson, options: PublishOptions) =>
-  !person.is_deceased && !person.death_year && options.hideLiving ? "" : years(person).replaceAll(" ", "\u00a0");
+  !options.withYears || (!person.is_deceased && !person.death_year && options.hideLiving) ? "" : years(person).replaceAll(" ", "\u00a0");
 
 export function compose(source: Source, options: PublishOptions, measure: Measure, words: Words): Publication {
   const family = readFamily(source);
@@ -175,6 +235,7 @@ export function compose(source: Source, options: PublishOptions, measure: Measur
   const entries = entriesOf(family, source.links, options);
   const pages = new Pages(options, measure);
   cover(pages, source, entries, words);
+  if (options.preface.trim()) preface(pages, options.preface, words);
   if (options.kind === "book") writeBook(pages, family, entries, words);
   else writeList(pages, family, entries, words);
   if (source.code) codePage(pages, source.code, words);
@@ -189,6 +250,8 @@ class Pages {
   readonly height: number;
   readonly margin: number;
   readonly text: number;
+  readonly columns: number;
+  column = 0;
   y = 0;
   /** What to repeat at the top of a page that goes on with a chapter. */
   onNewPage: (() => void) | null = null;
@@ -201,12 +264,21 @@ class Pages {
     this.width = lying ? paper.height : paper.width;
     this.height = lying ? paper.width : paper.height;
     this.margin = paper.margin;
-    this.text = paper.text;
+    this.text = paper.text * options.textScale;
+    this.columns = options.kind === "book" && this.width - this.margin * 2 > 110 ? options.columns : 1;
     this.colors = THEMES[options.theme];
   }
 
+  /** Width of a column. */
   get inner() {
-    return this.width - this.margin * 2;
+    return (this.width - this.margin * 2 - this.gutter * (this.columns - 1)) / this.columns;
+  }
+  get gutter() {
+    return this.text * 2;
+  }
+  /** Where the column begins. */
+  get left() {
+    return this.margin + this.column * (this.inner + this.gutter);
   }
   get bottom() {
     return this.height - this.margin - this.text * 1.6;
@@ -219,6 +291,14 @@ class Pages {
   newPage() {
     this.sheets.push({ width: this.width, height: this.height, marks: [{ kind: "rect", x: 0, y: 0, width: this.width, height: this.height, fill: this.colors.paper }] });
     this.y = this.margin;
+    this.column = 0;
+  }
+
+  /** The next column, or a new page after the last. */
+  next() {
+    if (this.column + 1 >= this.columns) return this.newPage();
+    this.column++;
+    this.y = this.margin;
   }
 
   /** Makes sure that this much fits below. */
@@ -228,11 +308,11 @@ class Pages {
     if (this.y + height <= this.bottom) return;
     // A heading does not stay behind at the bottom of a page.
     if (lonely) this.sheets[this.sheets.length - 1].marks.length = lonely.marks;
-    this.newPage();
+    this.next();
     (lonely?.write ?? this.onNewPage)?.();
   }
 
-  line(text: string, { size = this.text, color = this.colors.ink as string, bold = false, x = this.margin, align }: { size?: number; color?: string; bold?: boolean; x?: number; align?: "center" | "right" } = {}) {
+  line(text: string, { size = this.text, color = this.colors.ink as string, bold = false, x = this.left, align }: { size?: number; color?: string; bold?: boolean; x?: number; align?: "center" | "right" } = {}) {
     this.add({ kind: "text", x, y: this.y + size, text, size, color, bold, align });
   }
 
@@ -240,8 +320,8 @@ class Pages {
     const size = this.text * 1.35;
     const height = size * 2;
     this.add(
-      { kind: "rect", x: this.margin, y: this.y, width: this.inner, height, fill: this.colors.main, radius: 0.8 },
-      { kind: "text", x: this.width / 2, y: this.y + height / 2 + size * 0.36, text: clip(text, this.inner - 4, size, this.measure, true), size, color: "#ffffff", bold: true, align: "center" },
+      { kind: "rect", x: this.left, y: this.y, width: this.inner, height, fill: this.colors.main, radius: 0.8 },
+      { kind: "text", x: this.left + this.inner / 2, y: this.y + height / 2 + size * 0.36, text: clip(text, this.inner - 4, size, this.measure, true), size, color: "#ffffff", bold: true, align: "center" },
     );
     this.y += height + this.text;
   }
@@ -255,7 +335,7 @@ class Pages {
       const page = words("page", { page: index + 1, pages: this.sheets.length });
       marks.push(
         { kind: "text", x: this.width - this.margin, y, text: page, size, color: this.colors.soft, align: "right" },
-        { kind: "text", x: this.margin, y, text: clip(this.options.title, this.inner - this.measure(page, size) - 4, size, this.measure), size, color: this.colors.soft },
+        { kind: "text", x: this.margin, y, text: clip(this.options.title, this.width - this.margin * 2 - this.measure(page, size) - 4, size, this.measure), size, color: this.colors.soft },
       );
     });
     return this.sheets;
@@ -290,15 +370,22 @@ function lotus(x: number, y: number, size: number, color: string): Mark[] {
   });
 }
 
-function cover(pages: Pages, { date }: Source, entries: Entry[], words: Words) {
-  const { width, height, text, colors, options, measure, margin } = pages;
+function cover(pages: Pages, { date, familyName }: Source, entries: Entry[], words: Words) {
+  const { width, height, colors, options, measure, margin } = pages;
+  // The cover is a picture of its own: larger letters inside do not change it.
+  const text = pages.text / options.textScale;
   pages.newPage();
   pages.add(...frame(width, height, margin * 0.6, colors));
   const inner = width - margin * 3.4;
   const size = Math.min(text * 2.9, height * 0.09);
   const titles = wrap(options.title, inner, size, measure, true).slice(0, 4);
   let y = height * 0.42 - (titles.length * size * 1.3) / 2;
-  pages.add(...lotus(width / 2, y - size * 0.7, size * 1.7, colors.accent));
+  const above = options.withFamilyName && familyName && familyName.trim() !== options.title.trim() ? wrap(familyName, inner, text * 1.3, measure).slice(0, 2) : [];
+  y = Math.max(y, margin * 1.2 + size * 2.4 + above.length * text * 1.9);
+  pages.add(...lotus(width / 2, y - size * 0.7 - above.length * text * 1.9, size * 1.7, colors.accent));
+  above.forEach((line, index) =>
+    pages.add({ kind: "text", x: width / 2, y: y - (above.length - 1 - index) * text * 1.9, text: line, size: text * 1.3, color: colors.soft, align: "center" }),
+  );
   for (const title of titles) {
     y += size * 1.3;
     pages.add({ kind: "text", x: width / 2, y, text: title, size, color: colors.main, bold: true, align: "center" });
@@ -318,14 +405,31 @@ function cover(pages: Pages, { date }: Source, entries: Entry[], words: Words) {
   }
 }
 
+/** What the family wishes to say first; an empty line starts a paragraph. */
+function preface(pages: Pages, said: string, words: Words) {
+  const { text, measure } = pages;
+  pages.newPage();
+  pages.heading(words("preface"));
+  for (const paragraph of said.trim().split("\n")) {
+    for (const line of paragraph.trim() ? wrap(paragraph.trim(), pages.inner, text * 1.05, measure) : [""]) {
+      pages.need(text * 1.6);
+      if (line) pages.line(line, { size: text * 1.05 });
+      pages.y += text * (line ? 1.6 : 0.8);
+    }
+    pages.y += text * 0.4;
+  }
+}
+
 /** The people of each generation with a heading that comes back on every page. */
 function chapters(pages: Pages, entries: Entry[], words: Words, write: (entry: Entry) => void, head?: () => void) {
   const generations = new Map<number | null, Entry[]>();
   for (const entry of entries) generations.set(entry.generation, [...(generations.get(entry.generation) ?? []), entry]);
+  let first = true;
   for (const [generation, members] of generations) {
     const title = generation === null ? words("noGeneration") : words("generation", { number: generation });
-    if (pages.sheets.length === 1) pages.newPage();
+    if (first || pages.options.freshPages) pages.newPage();
     else pages.y += pages.text;
+    first = false;
     const start = () => {
       pages.heading(`${title} · ${words("peopleCount", { count: members.length })}`);
       head?.();
@@ -366,14 +470,14 @@ function writeBook(pages: Pages, { adj, parents }: Family, entries: Entry[], wor
     const children = adj.childrenByPersonId.get(person.id) ?? [];
     const day = anniversary(person);
     const facts = [
-      person.other_names && words("otherNames", { names: person.other_names }),
-      dates(person, words),
-      parents.get(person.id)?.length && words("childOf", { names: names(parents.get(person.id)!) }),
-      spouses.length && words(person.gender === "female" ? "husband" : "wife", { names: names(spouses) }),
-      children.length && words("children", { count: children.length, names: names(children) }),
+      options.withOtherNames && person.other_names && words("otherNames", { names: person.other_names }),
+      options.withYears && dates(person, words),
+      options.withParents && parents.get(person.id)?.length && words("childOf", { names: names(parents.get(person.id)!) }),
+      options.withSpouses && spouses.length && words(person.gender === "female" ? "husband" : "wife", { names: names(spouses) }),
+      options.withChildren && children.length && words("children", { count: children.length, names: names(children) }),
       options.withAnniversaries && person.is_deceased && day && words("anniversary", { day }),
-      person.is_deceased && person.place_of_birth && words("origin", { place: person.place_of_birth }),
-      person.is_deceased && person.resting_place && words("restsAt", { place: person.resting_place }),
+      options.withPlaces && person.is_deceased && person.place_of_birth && words("origin", { place: person.place_of_birth }),
+      options.withPlaces && person.is_deceased && person.resting_place && words("restsAt", { place: person.resting_place }),
     ].filter((fact): fact is string => Boolean(fact));
 
     const size = text * 1.12;
@@ -384,18 +488,32 @@ function writeBook(pages: Pages, { adj, parents }: Family, entries: Entry[], wor
     // A person is not torn apart, unless there are more children than a page has lines.
     const height = title.length * size * 1.4 + lines.length * text * 1.42 + text * 0.9;
     pages.need(Math.min(height, (pages.bottom - pages.margin) * 0.6));
-    pages.add({ kind: "rect", x: pages.margin, y: pages.y + size * 0.2, width: text * 0.5, height: size, fill: person.is_in_law ? colors.accent : colors.main });
+    pages.add({ kind: "rect", x: pages.left, y: pages.y + size * 0.2, width: text * 0.5, height: size, fill: person.is_in_law ? colors.accent : colors.main });
     title.forEach((line, index) => {
-      pages.line(line, { size, bold: true, x: pages.margin + indent });
-      if (index === 0 && life) pages.line(life, { x: pages.width - pages.margin, align: "right", color: colors.soft });
+      pages.line(line, { size, bold: true, x: pages.left + indent });
+      if (index === 0 && life) pages.line(life, { x: pages.left + pages.inner, align: "right", color: colors.soft });
       pages.y += size * 1.4;
     });
     for (const line of lines) {
       pages.need(text * 1.42);
-      pages.line(line, { x: pages.margin + indent, color: colors.soft });
+      pages.line(line, { x: pages.left + indent, color: colors.soft });
       pages.y += text * 1.42;
     }
     pages.y += text * 0.9;
+  });
+}
+
+/** Columns side by side over the whole width, in proportion to what each needs. */
+function shares(wanted: Array<[key: string, width: number] | false>) {
+  const columns = wanted.filter((column) => column !== false);
+  const gap = 0.01;
+  const full = columns.reduce((sum, [, width]) => sum + width, 0);
+  const room = 1 - gap * (columns.length - 1);
+  let at = 0;
+  return columns.map(([key, share]) => {
+    const column = { key, at, width: (share / full) * room };
+    at += column.width + gap;
+    return column;
   });
 }
 
@@ -405,15 +523,17 @@ function writeList(pages: Pages, { adj, parents }: Family, entries: Entry[], wor
   const day = options.withAnniversaries;
   /** A phone has room for the name and the years only; the rest goes below. */
   const narrow = inner < 100;
+  // Years do not break into lines; large letters take the room from the others.
+  const life = measure("0000\u00a0–\u00a00000", size) / inner;
   const columns = narrow
-    ? [{ key: "name", at: 0, width: 0.66 }, { key: "years", at: 0.68, width: 0.32 }]
-    : [
-        { key: "name", at: 0, width: 0.26 },
-        { key: "years", at: 0.27, width: 0.2 },
-        { key: "parents", at: 0.48, width: day ? 0.2 : 0.25 },
-        { key: "spouses", at: day ? 0.69 : 0.74, width: day ? 0.2 : 0.26 },
-        ...(day ? [{ key: "anniversaryShort", at: 0.9, width: 0.1 }] : []),
-      ];
+    ? shares([["name", 0.66], options.withYears && ["years", Math.max(0.32, (life * 0.66) / (0.97 - life))]])
+    : shares([
+        ["name", 0.26],
+        options.withYears && ["years", Math.max(0.2, (life * 0.76) / (0.95 - life))],
+        options.withParents && ["parents", 0.2],
+        options.withSpouses && ["spouses", 0.2],
+        day && ["anniversaryShort", 0.1],
+      ]);
   const head = () => {
     for (const { key, at, width } of columns) {
       pages.line(clip(words(`column.${key}`), width * inner, size * 0.9, measure, true), { size: size * 0.9, bold: true, x: margin + at * inner, color: colors.main });
@@ -435,7 +555,7 @@ function writeList(pages: Pages, { adj, parents }: Family, entries: Entry[], wor
       };
       const wrapped = columns.map(({ key, width }) => (cells[key] ? wrap(cells[key], width * inner, size, measure, key === "name") : []));
       const below = narrow
-        ? [cells.parents && words("childOf", { names: cells.parents }), day && cells.anniversaryShort && words("anniversary", { day: cells.anniversaryShort })]
+        ? [options.withParents && cells.parents && words("childOf", { names: cells.parents }), day && cells.anniversaryShort && words("anniversary", { day: cells.anniversaryShort })]
             .filter((line): line is string => Boolean(line))
             .flatMap((line) => wrap(line, inner, size * 0.88, measure))
         : [];
@@ -488,11 +608,6 @@ function codePage(pages: Pages, { rows, address }: NonNullable<Source["code"]>, 
 
 // ---- The tree on one large sheet -------------------------------------------
 
-const BOX = 38;
-const GAP = 5;
-const LEVEL = 13;
-const NAME = 3.6;
-const SMALL = 2.8;
 const LINES = ["#0f766e", "#b45309", "#7c3aed", "#be123c", "#0369a1", "#4d7c0f", "#a21caf", "#c2410c"];
 
 interface Block {
@@ -502,9 +617,14 @@ interface Block {
   draw: (x: number, y: number, marks: Mark[]) => void;
 }
 
-function composeTree(family: Family, { links, date }: Source, options: PublishOptions, measure: Measure, words: Words): Publication {
+function composeTree(family: Family, { links, date, familyName }: Source, options: PublishOptions, measure: Measure, words: Words): Publication {
   const tops = treeOf(family, links, options);
   const colors = THEMES[options.theme];
+  const BOX = options.boxWidth;
+  const GAP = 5 * options.spacing;
+  const LEVEL = 13 * options.spacing;
+  const NAME = 3.6 * options.textScale;
+  const SMALL = 2.8 * options.textScale;
   let people = 0;
   const { scope } = options;
   const reached = new Set<string>();
@@ -530,7 +650,7 @@ function composeTree(family: Family, { links, date }: Source, options: PublishOp
   // Every generation stands on one line, as deep as its tallest box.
   const depths: number[] = [];
   const first = Math.min(...tops.map(({ generation }) => generation));
-  const isStack = ({ children }: TreeNode) => children.length > 1 && children.every((child) => !child.children.length);
+  const isStack = ({ children }: TreeNode) => options.stacked && children.length > 1 && children.every((child) => !child.children.length);
   const measureDepth = (node: TreeNode, level: number) => {
     depths[level] = Math.max(depths[level] ?? 0, look(node).height);
     if (isStack(node)) {
@@ -620,8 +740,10 @@ function composeTree(family: Family, { links, date }: Source, options: PublishOp
   const width = blocks.reduce((total, one) => (one.draw(total, 0, marks), total + one.width), 0) - GAP;
   const height = Math.max(levelTop(depths.length) - LEVEL, 1);
 
+  // Under the title stands what the family wrote, or else the name of the genealogy.
+  const subtitle = options.subtitle || (options.withFamilyName && familyName && familyName.trim() !== options.title.trim() ? familyName : "");
   const title = { size: Math.max(9, Math.min(22, width / 28)), gap: 0 };
-  title.gap = title.size * 2.6 + (options.subtitle ? title.size * 0.8 : 0);
+  title.gap = title.size * 2.6 + (subtitle ? title.size * 0.8 : 0);
   /** The tree with its heading in a frame, `margin` away from the edge, at a scale. */
   const draw = (sheetWidth: number, sheetHeight: number, margin: number, heading = Math.min(title.gap * 2, (sheetHeight - margin * 3.8) * 0.16)): { sheet: Sheet; scale: number } => {
     const border = margin * 1.9;
@@ -635,8 +757,8 @@ function composeTree(family: Family, { links, date }: Source, options: PublishOp
         { kind: "rect", x: 0, y: 0, width: sheetWidth, height: sheetHeight, fill: colors.paper },
         ...frame(sheetWidth, sheetHeight, margin * 0.6, colors),
         { kind: "text", x: sheetWidth / 2, y: border + size * 0.9, text: options.title, size, color: colors.main, bold: true, align: "center" },
-        ...(options.subtitle
-          ? [{ kind: "text", x: sheetWidth / 2, y: border + size * 1.75, text: clip(options.subtitle, sheetWidth - border * 2, size * 0.45, measure), size: size * 0.45, color: colors.soft, align: "center" } as Mark]
+        ...(subtitle
+          ? [{ kind: "text", x: sheetWidth / 2, y: border + size * 1.75, text: clip(subtitle, sheetWidth - border * 2, size * 0.45, measure), size: size * 0.45, color: colors.soft, align: "center" } as Mark]
           : []),
         ...marks.map((mark) => place(mark, (sheetWidth - width * scale) / 2, top + Math.max(0, sheetHeight - border - top - height * scale) * 0.2, scale)),
         { kind: "text", x: sheetWidth / 2, y: sheetHeight - margin * 1.3, text: date, size: Math.max(2.4, margin * 0.2), color: colors.soft, align: "center" },

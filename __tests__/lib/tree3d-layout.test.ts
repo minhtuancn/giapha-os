@@ -119,4 +119,18 @@ describe("frameTree", () => {
     expect(seen(0, 0, view)).toBeCloseTo(-0.4, 1);
     expect(reach / (view.distance * slope * aspect)).toBeLessThan(1.05);
   });
+
+  it("shows the generations and spouses asked for", () => {
+    const persons = people([1900, 1930, 1960, 1990, 1902, 1931]);
+    persons.get("p4")!.gender = "female";
+    persons.get("p5")!.gender = "male";
+    const links = [child(0, 1), child(1, 2), child(2, 3), link("marriage", "p0", "p4"), link("marriage", "p1", "p5")];
+    const grown = (filters: Parameters<typeof layoutTree3D>[4]) => layoutTree3D(persons.get("p0")!, persons, links, undefined, filters);
+    expect(grown({ genTo: 2 }).nodes.map(({ person }) => person.id)).toEqual(["p0", "p1"]);
+    expect(grown({ genTo: 2 }).hidden).toBe(0);
+    // The wood of the generations before stays, without their names.
+    expect(grown({ genFrom: 3 }).nodes.map(({ bare }) => bare)).toEqual([true, true, false, false]);
+    expect(grown({ hideDau: true }).nodes.map(({ spouses }) => spouses.length)).toEqual([0, 1, 0, 0]);
+    expect(grown({ hideRes: true }).nodes.map(({ spouses }) => spouses.length)).toEqual([1, 0, 0, 0]);
+  });
 });

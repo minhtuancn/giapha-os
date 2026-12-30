@@ -99,6 +99,11 @@ COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.10.0_family_no
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.11.0_payment_orders.sql /app/migrations/03_v2.11.0.sql
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.17.0_family_history.sql /app/migrations/04_v2.17.0.sql
 COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.20.0_family_channels.sql /app/migrations/05_v2.20.0.sql
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.26.0_person_proposals.sql /app/migrations/06_v2.26.0.sql
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.27.0_notices_and_assistant.sql /app/migrations/07_v2.27.0.sql
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.28.0_visits.sql /app/migrations/08_v2.28.0.sql
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.29.0_grave_care.sql /app/migrations/09_v2.29.0.sql
+COPY --from=builder --chown=nextjs:nodejs /app/docs/migrations/v2.30.0_payments.sql /app/migrations/10_v2.30.0.sql
 
 COPY <<"STARTUP" /app/startup.sh
 #!/bin/sh

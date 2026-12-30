@@ -34,8 +34,11 @@ export interface PictureTurn {
   content: Array<{ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } }>;
 }
 
-const TIMEOUT_MS = 90_000;
-const MAX_TOKENS = 1500;
+const TIMEOUT_MS = 150_000;
+/** Room for a long answer, or for a family of sixty in one call of a tool. */
+const MAX_TOKENS = 8000;
+/** For models that take no more. */
+const FEWER_TOKENS = 2000;
 
 /** In the order they are tried. A family that entered its own key wants that one used. */
 export async function providersFor(familyId: string): Promise<Provider[]> {
@@ -84,20 +87,24 @@ export async function listModels(provider: Omit<Provider, "model">): Promise<str
 }
 
 /** One answer of the model: words, or tools it wants to use. */
-export async function complete(provider: Provider, messages: Array<ChatTurn | PictureTurn>, tools: unknown[]): Promise<{ turn: ChatTurn; tokens: number }> {
-  const response = await send(provider, "chat/completions", {
-    method: "POST",
-    // Some proxies answer in pieces unless told not to.
-    body: JSON.stringify({ model: provider.model, messages, max_tokens: MAX_TOKENS, temperature: 0.2, stream: false, ...(tools.length > 0 && { tools }) }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+export async function complete(provider: Provider, messages: Array<ChatTurn | PictureTurn>, tools: unknown[]): Promise<{ turn: ChatTurn; tokens: number; cut?: true }> {
+  const request = (max_tokens: number) =>
+    send(provider, "chat/completions", {
+      method: "POST",
+      // Some proxies answer in pieces unless told not to.
+      body: JSON.stringify({ model: provider.model, messages, max_tokens, temperature: 0.2, stream: false, ...(tools.length > 0 && { tools }) }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  let response = await request(MAX_TOKENS);
+  if (response.status === 400 || response.status === 422) response = await request(FEWER_TOKENS);
   if (!response.ok) throw new ModelError(response.status);
-  const data = (await response.json()) as { choices?: Array<{ message?: ChatTurn }>; usage?: { total_tokens?: number } };
+  const data = (await response.json()) as { choices?: Array<{ message?: ChatTurn; finish_reason?: string }>; usage?: { total_tokens?: number } };
   const message = data.choices?.[0]?.message;
   if (!message) throw new Error("Model gave no answer");
   return {
     turn: { role: "assistant", content: message.content ?? null, ...(message.tool_calls?.length && { tool_calls: message.tool_calls }) },
     tokens: data.usage?.total_tokens ?? 0,
+    ...(data.choices?.[0]?.finish_reason === "length" && { cut: true as const }),
   };
 }
 

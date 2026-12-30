@@ -1,5 +1,6 @@
 import { sendProposal } from "@/app/actions/proposals";
-import type { Done, Fields, LinkRole, Option, Proposal, Who } from "@/lib/assistant/proposals";
+import { upsertGraveRecord } from "@/app/dashboard/members/[id]/grave/actions";
+import type { Done, Fields, LinkRole, Option, Proposal, Row, Who } from "@/lib/assistant/proposals";
 import { apiClient } from "@/utils/api/client";
 
 export type Saved = NonNullable<Done["person"]>;
@@ -7,6 +8,11 @@ export type Saved = NonNullable<Done["person"]>;
 export type Picks = Record<string, string>;
 
 export const linkKey = (proposal: Proposal, place: number | "who" | "other") => `${proposal.id}:${place}`;
+
+type Many = Extract<Proposal, { kind: "many" }>;
+/** Everybody is chosen until the user leaves them out. */
+export const leftOutKey = (proposal: Proposal, row: Row) => `${proposal.id}:without:${row.id}`;
+export const chosenRows = (proposal: Many, picks: Picks) => proposal.rows.filter((row) => !picks[leftOutKey(proposal, row)]);
 
 /** Who is meant: the choice of the user, the person just added, or the only one of that name. */
 export function resolve(who: Who, picked: string | undefined, proposals: Proposal[]): Saved | null {
@@ -18,7 +24,7 @@ export function resolve(who: Who, picked: string | undefined, proposals: Proposa
 
 /** Who has to be chosen or saved before this proposal can be. */
 export function waitingFor(proposal: Proposal, picks: Picks, proposals: Proposal[]): string | null {
-  if (proposal.kind === "event") return null;
+  if (proposal.kind === "event" || proposal.kind === "many" || proposal.kind === "unlink") return null;
   const people: Array<[Who, number | "who" | "other"]> =
     proposal.kind === "add"
       ? proposal.links.map((link, place) => [link, place])
@@ -60,6 +66,37 @@ export function newPerson(person: Fields, links: Array<{ role: LinkRole; person:
 
 type Result = Done | { error: string };
 
+/** So many in a request that it does not run into the limit of a proxy. */
+const AT_ONCE = 50;
+type Correction = Pick<Row, "id" | "fields" | "before">;
+
+async function correct(rows: Correction[]): Promise<{ saved: string[]; code?: string }> {
+  const saved: string[] = [];
+  for (let from = 0; from < rows.length; from += AT_ONCE) {
+    const { data, error } = await apiClient.post<{ saved: string[]; changed: string[] }>("/api/v1/persons/corrections", { rows: rows.slice(from, from + AT_ONCE).map(({ id, fields, before }) => ({ id, fields, before })) });
+    if (!data) return { saved, code: error?.code ?? "UNKNOWN" };
+    saved.push(...data.saved);
+  }
+  return { saved };
+}
+
+async function saveMany(proposal: Many, picks: Picks): Promise<Result> {
+  const rows = chosenRows(proposal, picks);
+  if (!rows.length) return { person: null };
+  const { saved, code } = await correct(rows);
+  if (!saved.length) return { error: code ?? "CHANGED" };
+  return { person: null, saved, ...(saved.length < rows.length && { left: rows.length - saved.length }) };
+}
+
+/** Puts back what the records said, except where somebody changed them again since. */
+export async function undoMany(proposal: Many): Promise<Result> {
+  const written = new Set(proposal.done?.saved);
+  const rows = proposal.rows.filter(({ id }) => written.has(id)).map(({ id, fields, before }) => ({ id, fields: before, before: fields }));
+  const { saved, code } = await correct(rows);
+  if (!saved.length) return { error: code ?? "CHANGED" };
+  return { person: null, saved: [...written], undone: true, ...(saved.length < rows.length && { left: rows.length - saved.length }) };
+}
+
 /** Writes a proposal through the same addresses as the forms, with the rights of the user. */
 export async function saveProposal(proposal: Proposal, picks: Picks, proposals: Proposal[]): Promise<Result> {
   const chosen = (who: Who, place: number | "who" | "other") => resolve(who, picks[linkKey(proposal, place)], proposals);
@@ -73,6 +110,11 @@ export async function saveProposal(proposal: Proposal, picks: Picks, proposals: 
     const response = await apiClient.post<{ person: Option }>("/api/v1/persons", newPerson(proposal.person, links));
     const person = response.data?.person;
     return person ? { person: { id: person.id, generation: person.generation, branch_id: person.branch_id } } : failed(response.error?.code);
+  }
+  if (proposal.kind === "many") return saveMany(proposal, picks);
+  if (proposal.kind === "unlink") {
+    const response = await apiClient.delete(`/api/v1/relationships/${proposal.linkId}`);
+    return response.error ? failed(response.error.code) : { person: proposal.who };
   }
   if (proposal.kind === "event") {
     const response = await apiClient.post("/api/v1/events", proposal.event);
@@ -88,9 +130,17 @@ export async function saveProposal(proposal: Proposal, picks: Picks, proposals: 
     const response = await apiClient.patch(`/api/v1/persons/${who.id}`, proposal.fields);
     return response.error ? failed(response.error.code) : { person: who };
   }
+  if (proposal.kind === "grave") {
+    try {
+      await upsertGraveRecord(who.id, proposal.grave);
+      return { person: who };
+    } catch {
+      return failed("OTHER");
+    }
+  }
   const other = chosen(proposal.other, "other");
   if (!other) return failed("NOT_FOUND");
   const [person_a, person_b] = proposal.role === "parent" ? [other.id, who.id] : [who.id, other.id];
-  const response = await apiClient.post("/api/v1/relationships", { person_a, person_b, type: proposal.role === "spouse" ? "marriage" : "biological_child" });
+  const response = await apiClient.post("/api/v1/relationships", { person_a, person_b, type: proposal.role === "spouse" ? "marriage" : proposal.adopted ? "adopted_child" : "biological_child" });
   return response.error ? failed(response.error.code) : { person: who };
 }

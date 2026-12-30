@@ -1,7 +1,8 @@
 /** What the assistant may read and suggest, without a model. */
 jest.mock("server-only", () => ({}));
 jest.mock("@/app/actions/proposals", () => ({ sendProposal: jest.fn() }));
-import { newPerson, resolve, waitingFor } from "@/components/assistant/saveProposal";
+jest.mock("@/app/dashboard/members/[id]/grave/actions", () => ({ upsertGraveRecord: jest.fn() }));
+import { chosenRows, leftOutKey, newPerson, resolve, waitingFor } from "@/components/assistant/saveProposal";
 import type { Proposal } from "@/lib/assistant/proposals";
 import { runCommand } from "@/lib/assistant/commands";
 import { readCommand } from "@/lib/assistant/slash";
@@ -14,6 +15,7 @@ const person = (id: string, full_name: string, extra: object = {}) => ({
   lunar_death_is_leap_month: false, other_names: null, place_of_birth: null, branch_id: null, ...extra,
 });
 const ROWS: Record<string, unknown[]> = {
+  branches: [{ id: "chi", name: "Chi Cả" }, { id: "hai", name: "Chi Hai" }],
   persons: [
     person("to", "Nguyễn Văn Tổ", { generation: 1, birth_year: 1900, branch_id: "chi" }),
     person("an", "Nguyễn Văn An", { generation: 2, birth_year: 1930 }),
@@ -28,7 +30,7 @@ const db = {
   from: (table: string) => {
     const result = { data: ROWS[table] ?? [], error: null, count: 0 };
     const chain: Record<string, unknown> = { execute: async () => result, maybeSingle: async () => ({ data: null, error: null }) };
-    for (const step of ["select", "eq", "is"]) chain[step] = () => chain;
+    for (const step of ["select", "eq", "is", "in"]) chain[step] = () => chain;
     return chain;
   },
 };
@@ -192,5 +194,90 @@ describe("saving", () => {
     const [proposal] = ctx.proposals;
     expect(waitingFor(proposal, {}, ctx.proposals)).toBe("Trần Thị Lan");
     expect(waitingFor(proposal, { [`${proposal.id}:0`]: "lan2" }, ctx.proposals)).toBeNull();
+  });
+});
+
+describe("changes of many", () => {
+  type Many = Extract<Proposal, { kind: "many" }>;
+  const names = (ctx: ToolContext) => (ctx.proposals[0] as Many).rows.map(({ name }) => name).sort();
+
+  it("writes one fact for everybody who descends from somebody", async () => {
+    const ctx = context();
+    expect(await run(ctx, "propose_group_change", { group: { descendants_of: "cụ Tổ" }, set: { religion: "Công giáo" } })).toMatchObject({ ok: true, in_group: 4, to_change: 4 });
+    expect(names(ctx)).toEqual(["Nguyễn Văn An", "Nguyễn Văn Bình", "Nguyễn Văn Cường", "Nguyễn Văn Tổ"]);
+    expect((ctx.proposals[0] as Many).rows[0]).toMatchObject({ before: { religion: null }, fields: { religion: "catholic" } });
+    const [proposal] = ctx.proposals as Many[];
+    expect(chosenRows(proposal, { [leftOutKey(proposal, proposal.rows[0])]: "1" })).toHaveLength(3);
+  });
+
+  it("narrows by every condition given, and reaches nobody without one", async () => {
+    const ctx = context();
+    await run(ctx, "propose_group_change", { group: { descendants_of: "Nguyễn Văn Tổ", include_self: false, living: false }, set: { branch: "chi hai" } });
+    expect(names(ctx)).toEqual(["Nguyễn Văn An", "Nguyễn Văn Bình"]);
+    expect(ctx.proposals[0]).toMatchObject({ branches: { hai: "Chi Hai" } });
+    const none = context();
+    expect((await run(none, "propose_group_change", { group: {}, set: { religion: "Phật giáo" } })).error).toBeTruthy();
+    expect((await run(none, "propose_group_change", { group: { include_spouses: true }, set: { religion: "Phật giáo" } })).error).toBeTruthy();
+    expect((await run(none, "propose_group_change", { group: { generation: 2 }, set: {} })).error).toBeTruthy();
+    expect((await run(none, "propose_group_change", { group: { generation: 2 }, set: { branch: "Chi Ba" } })).error).toContain("Chi Cả");
+    expect((await run(none, "propose_group_change", { group: { generation: 2 }, set: { religion: "đạo lạ" } })).error).toBeTruthy();
+    expect(none.proposals).toEqual([]);
+  });
+
+  it("leaves out who has it already, and on request who has anything", async () => {
+    const all = context();
+    expect(await run(all, "propose_group_change", { group: { descendants_of: "Nguyễn Văn Tổ" }, set: { branch: "Chi Cả" } })).toMatchObject({ to_change: 3, already_so: 1 });
+    const empty = context();
+    expect(await run(empty, "propose_group_change", { group: { descendants_of: "Nguyễn Văn Tổ" }, set: { branch: "Chi Hai" }, only_empty: true })).toMatchObject({ to_change: 3, kept_because_filled: 1 });
+    const over = context();
+    expect(await run(over, "propose_group_change", { group: { descendants_of: "Nguyễn Văn Tổ" }, set: { branch: "Chi Hai" } })).toMatchObject({ to_change: 4, replaces_something_else: 1 });
+  });
+
+  it("asks who is meant instead of guessing, and takes the mark it gave", async () => {
+    const ctx = context();
+    const { error } = await run(ctx, "propose_group_change", { group: { names: ["Trần Thị Lan"] }, set: { religion: "none" } });
+    expect(error).toContain("#lan1");
+    expect(ctx.proposals).toEqual([]);
+    await run(ctx, "propose_group_change", { group: { names: ["Trần Thị Lan (1940)"] }, set: { religion: "none" } });
+    expect((ctx.proposals[0] as Many).rows.map(({ id }) => id)).toEqual(["lan1"]);
+  });
+
+  it("corrects several people differently in one card, and tells what it could not", async () => {
+    const ctx = context();
+    const answer = await run(ctx, "propose_changes", { changes: [{ name: "Nguyễn Văn An", birth_year: 1931 }, { name: "Nguyễn Văn Bình", clear: ["birth_date"], religion: "Phật giáo" }, { name: "Người Lạ", birth_year: 1900 }, { name: "Nguyễn Văn Tổ", birth_year: 3000 }] });
+    expect(answer).toMatchObject({ to_change: 2 });
+    expect(answer.problems).toHaveLength(2);
+    expect((ctx.proposals[0] as Many).rows).toMatchObject([{ id: "an", before: { birth_year: 1930 }, fields: { birth_year: 1931 } }, { id: "binh", fields: { birth_year: null, religion: "buddhist" } }]);
+  });
+
+  it("adds a whole family at once, without one mistake holding back the others", async () => {
+    const ctx = context();
+    const answer = await run(ctx, "propose_people", { people: [{ full_name: "Nguyễn Văn Đức", gender: "male", parents: ["Nguyễn Văn Cường"] }, { full_name: "Nguyễn Thị Mai", gender: "female", parents: ["Nguyễn Văn Đức"] }, { gender: "male" }] });
+    expect(answer).toMatchObject({ proposed: 2 });
+    expect(answer.problems).toHaveLength(1);
+    expect(ctx.proposals[1]).toMatchObject({ kind: "add", links: [{ role: "parent", draft: ctx.proposals[0].id }] });
+  });
+
+  it("names no living person to an outside service", async () => {
+    const outside = context({ hideLiving: true });
+    const text = await runTool(outside, "propose_group_change", JSON.stringify({ group: { descendants_of: "Nguyễn Văn Tổ" }, set: { religion: "Công giáo" } }));
+    expect(text).not.toContain("Cường");
+    expect(outside.proposals[0]).toMatchObject({ rows: expect.arrayContaining([expect.objectContaining({ id: "cuong" })]) });
+    expect(await runTool(outside, "list_people", JSON.stringify({ descendants_of: "Nguyễn Văn An" }))).not.toContain("Cường");
+  });
+
+  it("takes a wrong link away, and is for editors only", async () => {
+    const ctx = context();
+    await run(ctx, "propose_unlink", { name: "Nguyễn Văn An", other: "Nguyễn Văn Tổ" });
+    expect(ctx.proposals).toMatchObject([{ kind: "unlink", role: "parent", linkId: "r0" }]);
+    expect((await run(ctx, "propose_unlink", { name: "Nguyễn Văn An", other: "Nguyễn Văn Bình" })).error).toBeTruthy();
+    const member = context({ canEdit: false, mayPropose: true });
+    for (const tool of ["propose_group_change", "propose_changes", "propose_people", "propose_unlink", "propose_grave"]) expect((await run(member, tool, { group: { generation: 1 } })).error).toBe("Không có công cụ này.");
+  });
+
+  it("empties a field that is wrong", async () => {
+    const ctx = context();
+    await run(ctx, "propose_change", { name: "Nguyễn Văn An", clear: ["religion", "branch"] });
+    expect(ctx.proposals).toMatchObject([{ kind: "change", fields: { religion: null, branch_id: null } }]);
   });
 });

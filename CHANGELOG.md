@@ -25,6 +25,9 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Trợ lý sửa được hàng loạt**: "con cháu trực hệ ông A theo Công giáo", "đời 3 vào chi Hai"... Trợ lý tự tìm đủ người theo con cháu, tổ tiên, đời, chi, giới tính, còn sống hay đã mất, nơi sinh, tôn giáo hoặc mục còn trống; một thẻ nêu từng người, đang ghi gì và sẽ ghi gì, bỏ chọn được ai không đúng, lưu xong vẫn **hoàn tác** được. Hồ sơ vừa có người khác sửa thì giữ nguyên, mỗi thay đổi có trong lịch sử.
+- Trợ lý sửa thêm tôn giáo, tên thánh, giờ sinh, ngày sinh âm lịch, học vấn, chức danh, tiểu sử, đời, dâu rể, chi nhánh, mộ phần; xóa trắng mục ghi sai; thêm cả gia đình một lần; gỡ quan hệ ghi nhầm; nối con nuôi. Lệnh nhanh `/hangloat`.
+- Trợ lý trả lời dài hơn, viết tiếp khi câu trả lời bị ngắt, và nhớ được nhiều lượt trò chuyện hơn.
 - **Chi nhánh** gộp về một trang: chọn người đứng đầu rồi đưa cả nhánh con cháu, dâu rể vào chi bằng một lần bấm; thêm, bỏ từng người, sắp thứ tự, xem số người, số đời. Thành viên xem được, trước đây chỉ quản trị mở được.
 - **Thống kê** thành bảng điều khiển: biểu đồ theo đời, độ tuổi, sinh và mất theo thập kỷ, tuổi thọ, số con, tháng giỗ, tên hay gặp; mỗi biểu đồ có bảng số. Tính riêng cho một chi hay một nhánh. Báo **mừng thọ** năm nay, năm tới và chỗ **có thể ghi nhầm** (cha mẹ trẻ hơn con, mất trước khi sinh...).
 - **Xem trước khi phục hồi**: so sánh file với gia phả hiện tại, nêu tên người sẽ bị xóa, thêm, đổi, và tải bản sao dữ liệu hiện tại về máy trước.

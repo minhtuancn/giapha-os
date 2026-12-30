@@ -29,6 +29,8 @@ function reply(turns: Turn[]) {
       ],
     };
   }
+  const group = last.role === "user" && /^Con cháu ông (.+) theo Công giáo$/.exec(last.content ?? "");
+  if (group) return { role: "assistant", content: null, tool_calls: [call("3", "propose_group_change", { group: { descendants_of: group[1] }, set: { religion: "Công giáo" } })] };
   return { role: "assistant", content: last.role === "tool" ? "Mời bạn kiểm tra hai thẻ dưới đây." : `Đã đọc ${turns.length} tin.` };
 }
 
@@ -95,6 +97,44 @@ test("the assistant fills in a family and saves only what the user agrees to", a
   await panel.getByRole("button", { name: `Xóa cuộc trò chuyện Thêm ông Cả và cô Út ${stamp}` }).click();
   await expect(panel.getByText(stamp)).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("one fact is written for all descendants, without those left out, and can be undone", async ({ page }) => {
+  const [root, son, grandson] = ["Tổ", "Hai", "Ba"].map((name) => `Lương Văn ${name} ${stamp}`);
+  await page.goto("/dashboard");
+  const token = (await page.context().cookies()).find((cookie) => cookie.name === "access_token")!.value;
+  const headers = { Authorization: `Bearer ${token}` };
+  const ids: string[] = [];
+  for (const full_name of [root, son, grandson]) {
+    const response = await page.request.post("/api/v1/persons", { headers, data: { full_name, gender: "male", is_deceased: true, ...(ids.length > 0 && { parent_ids: [ids.at(-1)] }) } });
+    expect(response.ok()).toBe(true);
+    ids.push(((await response.json()) as { person: { id: string } }).person.id);
+  }
+  const faiths = () => Promise.all(ids.map(async (id) => ((await (await page.request.get(`/api/v1/persons/${id}`, { headers })).json()) as { person: { religion: string | null } }).person.religion));
+  try {
+    await page.getByRole("banner").getByRole("button", { name: "Trợ lý gia phả" }).click();
+    const panel = page.getByRole("dialog", { name: "Trợ lý gia phả" });
+    await panel.getByRole("textbox").fill(`Con cháu ông ${root} theo Công giáo`);
+    await panel.getByRole("button", { name: "Gửi" }).click();
+    const card = panel.getByRole("article").filter({ hasText: "Sửa 3 người" });
+    await expect(card.getByRole("checkbox")).toHaveCount(3);
+    await card.getByRole("checkbox", { name: new RegExp(`^${son}`) }).uncheck();
+    expect(await faiths()).toEqual([null, null, null]);
+    await card.getByRole("button", { name: "Lưu (2)" }).click();
+    await expect(card.getByText("Đã lưu 2 người")).toBeVisible();
+    expect(await faiths()).toEqual(["catholic", null, "catholic"]);
+    await card.getByRole("button", { name: "Hoàn tác" }).click();
+    await expect(card.getByText("Đã hoàn tác 2 người")).toBeVisible();
+    expect(await faiths()).toEqual([null, null, null]);
+
+    const member = await page.request.post("/api/v1/auth/login", { data: { email: "b@test.com", password: "Test12345!" } });
+    const stranger = { Authorization: `Bearer ${((await member.json()) as { access_token: string }).access_token}` };
+    const tried = await page.request.post("/api/v1/persons/corrections", { headers: stranger, data: { rows: [{ id: ids[0], fields: { religion: "buddhist" }, before: { religion: null } }] } });
+    if (tried.ok()) expect(((await tried.json()) as { saved: string[] }).saved).toEqual([]);
+    expect((await faiths())[0]).toBeNull();
+  } finally {
+    for (const id of ids.reverse()) await page.request.delete(`/api/v1/persons/${id}`, { headers });
+  }
 });
 
 test("an answer does not land in another talk", async ({ page }) => {

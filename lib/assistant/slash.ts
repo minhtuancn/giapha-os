@@ -13,6 +13,7 @@ export const COMMANDS = {
   numbers: ["so", "numbers"],
   add: ["them", "add"],
   update: ["sua", "update"],
+  many: ["hangloat", "many"],
   link: ["noi", "link"],
   event: ["sukien", "event"],
   remember: ["nho", "remember"],
@@ -20,7 +21,7 @@ export const COMMANDS = {
 export type Command = keyof typeof COMMANDS;
 export const COMMAND_NAMES = Object.keys(COMMANDS) as Command[];
 /** Who may not edit can only have a correction sent on. */
-export const FOR_EDITORS: readonly Command[] = ["add", "link", "event"];
+export const FOR_EDITORS: readonly Command[] = ["add", "many", "link", "event"];
 
 export function readCommand(message: string): { command: Command; rest: string } | null {
   const found = /^\/([\p{L}\p{M}\d]+)(?:\s+([\s\S]*))?$/u.exec(message.trim());

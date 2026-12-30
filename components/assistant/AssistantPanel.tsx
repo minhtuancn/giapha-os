@@ -14,7 +14,7 @@ import type { Suggestion } from "@/lib/assistant/suggestions";
 import { apiClient } from "@/utils/api/client";
 import { toPlain } from "@/utils/plain";
 import ProposalCard from "./ProposalCard";
-import { type Picks, saveProposal, waitingFor } from "./saveProposal";
+import { type Picks, saveProposal, undoMany, waitingFor } from "./saveProposal";
 
 interface Message {
   role: "user" | "assistant";
@@ -226,7 +226,7 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
       setSaving(proposal.id);
       const result = await saveProposal(proposal, picks, current);
       if ("error" in result) {
-        const code = (["PLAN_LIMIT", "CONFLICT", "FORBIDDEN", "UNCHANGED", "TOO_MANY"] as const).find((known) => known === result.error);
+        const code = (["PLAN_LIMIT", "CONFLICT", "CHANGED", "FORBIDDEN", "UNCHANGED", "TOO_MANY"] as const).find((known) => known === result.error);
         setErrors((before) => ({ ...before, [proposal.id]: t(`saveError.${code ?? "OTHER"}`) }));
         break;
       }
@@ -234,6 +234,15 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
       finish(proposal.id, result);
       current = current.map((entry) => (entry.id === proposal.id ? { ...entry, done: result } : entry));
     }
+    setSaving(null);
+    router.refresh();
+  };
+
+  const undo = async (proposal: Extract<Proposal, { kind: "many" }>) => {
+    setSaving(proposal.id);
+    const result = await undoMany(proposal);
+    setErrors(({ [proposal.id]: _before, ...rest }) => ("error" in result ? { ...rest, [proposal.id]: t(`saveError.${result.error === "CHANGED" ? "CHANGED" : "OTHER"}`) } : rest));
+    if (!("error" in result)) finish(proposal.id, result);
     setSaving(null);
     router.refresh();
   };
@@ -331,6 +340,7 @@ function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
                         picks={picks}
                         onPick={(key, id) => setPicks((before) => ({ ...before, [key]: id }))}
                         onSave={() => void save([proposal])}
+                        onUndo={() => proposal.kind === "many" && void undo(proposal)}
                         onDismiss={() => finish(proposal.id, { person: null })}
                         busy={saving !== null}
                         error={errors[proposal.id]}

@@ -17,10 +17,13 @@ export interface KnownPerson extends PersonNode {
   lunar_death_is_leap_month: boolean;
   is_deceased: boolean;
   branch_id: string | null;
+  religion?: string | null;
+  saint_name?: string | null;
+  occupation_detail?: string | null;
 }
 
 export const PERSON_COLUMNS =
-  "id, full_name, gender, birth_year, birth_month, birth_day, birth_order, generation, is_in_law, is_deceased, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, other_names, place_of_birth, branch_id";
+  "id, full_name, gender, birth_year, birth_month, birth_day, birth_order, generation, is_in_law, is_deceased, death_year, death_month, death_day, lunar_death_year, lunar_death_month, lunar_death_day, lunar_death_is_leap_month, other_names, place_of_birth, branch_id, religion, saint_name, occupation_detail";
 
 export interface Family {
   persons: KnownPerson[];
@@ -41,10 +44,21 @@ export interface Pointers {
 /** Whom a name means, also "tôi" and "người này". */
 export function peopleMeant(name: string, persons: KnownPerson[], { me, viewing }: Pointers): KnownPerson[] {
   const plain = plainWords(name.slice(0, 200)).join(" ");
+  // A person the tools told of, by the mark they gave.
+  const mark = /^#([0-9a-z]{2,8})$/i.exec(name.trim())?.[1].toLowerCase();
+  if (mark) return persons.filter((person) => person.id.startsWith(mark));
   const id = MYSELF.has(plain) || name.trim() === "我" ? me : THIS_ONE.has(plain) || name.trim() === "此人" ? viewing : undefined;
   if (id !== undefined) return persons.filter((person) => person.id === id);
-  return peopleNamed(name, persons);
+  // "Nguyễn Văn An (1930)", as lists write it.
+  const dated = /^(.*\p{L})[\s,(]+(?:sinh\s+)?(?:năm\s+)?(\d{3,4})\)?$/iu.exec(name.trim());
+  if (!dated) return peopleNamed(name, persons);
+  const named = peopleNamed(dated[1], persons);
+  const born = named.filter((person) => person.birth_year === Number(dated[2]));
+  return born.length ? born : named;
 }
+
+/** Points at one person among others of the same name. */
+export const markOf = ({ id }: { id: string }) => `#${id.slice(0, 8)}`;
 
 /** An honorific before the name is how people speak, not a part of the name. */
 const TITLES = new Set(["cu", "ong", "ba", "bac", "chu", "co", "di", "cau", "mo", "thim", "anh", "chi", "em", "chau", "to", "ky"]);

@@ -1,16 +1,18 @@
 import { z } from "zod";
 import type { PrismaAdapter } from "@/lib/db/prisma-adapter";
-import { CHILD_TYPES, makesLoop, missingLinks, relativesOf } from "@/lib/kinship/links";
+import { CHILD_TYPES, makesLoop, MARRIAGE_TYPES, missingLinks, relativesOf } from "@/lib/kinship/links";
 import { kinshipTermsFor } from "@/lib/kinship/terms";
 import { searchCemeteries } from "@/lib/places/cemeteries";
-import { plainWords, searchPlaces } from "@/lib/places/vietnam";
+import { searchPlaces } from "@/lib/places/vietnam";
 import { PROPOSED_COLUMNS } from "@/lib/proposals/fields";
 import { generationsOf } from "@/lib/tree/generations";
 import { computeEvents } from "@/utils/eventHelpers";
 import { computeKinship, type KinshipTermsMap, type RelEdge } from "@/utils/kinshipHelpers";
-import { describe, type Family, isLiving, type KnownPerson, peopleMeant, peopleNamed, PERSON_COLUMNS, type Pointers } from "./family";
+import { describe, type Family, isLiving, type KnownPerson, markOf, peopleMeant, peopleNamed, PERSON_COLUMNS, type Pointers } from "./family";
+import { type Branch, branchNamed, choose, GROUP_PARAMETERS, groupFields, isNarrowed, onlyOne } from "./group";
 import { remember } from "./memory";
-import { details, eventFields, type LinkRole, type Option, personFields, type Proposal, type Who } from "./proposals";
+import { CLEARABLE, cleared, details, eventFields, type Fields, graveFields, type LinkRole, MOST_ROWS, type Option, personFields, type Proposal, type Row, type Who } from "./proposals";
+import { SPOKEN_FAITH } from "./words";
 
 export interface ToolContext extends Pointers {
   /** Confined to the family of the caller. */
@@ -32,7 +34,9 @@ export interface ToolContext extends Pointers {
 }
 
 const MAX_FOUND = 8;
-const MAX_LISTED = 40;
+const MAX_LISTED = 150;
+/** People one call may add or correct one by one. */
+const MAX_TOLD = 60;
 const isMe = (name: string) => /^(tôi|mình|me|我)$/iu.test(name.trim().normalize("NFC"));
 const HIDDEN = "người còn sống (tên được giữ kín)";
 
@@ -48,6 +52,8 @@ export function familyOf(context: ToolContext): Promise<Family> {
   return context.family;
 }
 
+const branchesOf = async (context: ToolContext): Promise<Branch[]> => ((await context.db.from("branches").select("id, name").execute()).data ?? []) as Branch[];
+
 const nameFor = (context: ToolContext, person: KnownPerson) => (context.hideLiving && isLiving(person) ? HIDDEN : person.full_name);
 
 function card(context: ToolContext, family: Family, person: KnownPerson) {
@@ -57,6 +63,7 @@ function card(context: ToolContext, family: Family, person: KnownPerson) {
   const names = (list: typeof parents) => list.map((entry) => nameFor(context, entry.person as KnownPerson));
   const date = (day: number | null, month: number | null, year: number | null) => (year || month ? [day, month, year].filter(Boolean).join("/") : undefined);
   return {
+    ref: markOf(person),
     name: person.full_name,
     gender: person.gender === "male" ? "nam" : person.gender === "female" ? "nữ" : undefined,
     born: date(person.birth_day, person.birth_month, person.birth_year),
@@ -65,6 +72,9 @@ function card(context: ToolContext, family: Family, person: KnownPerson) {
     died_lunar: date(person.lunar_death_day, person.lunar_death_month, person.lunar_death_year),
     generation: person.generation ?? undefined,
     birthplace: person.place_of_birth ?? undefined,
+    religion: person.religion ? (SPOKEN_FAITH[person.religion] ?? person.religion) : undefined,
+    saint_name: person.saint_name ?? undefined,
+    occupation: person.occupation_detail ?? undefined,
     parents: names(parents),
     spouses: names(spouses),
     children: names(children),
@@ -106,10 +116,14 @@ const S = (description: string) => ({ type: "string", description });
 const N = (description: string) => ({ type: "integer", description });
 const object = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, required });
 
+const F = (description: string) => ({ type: "boolean", description });
+const FAITH = S("Tôn giáo: Phật giáo, Công giáo, Tin Lành, Hồi giáo, Cao Đài, Hòa Hảo, không, khác");
 const DETAILS = {
   birth_year: N("Năm sinh dương lịch"),
   birth_month: N("Tháng sinh dương lịch"),
   birth_day: N("Ngày sinh dương lịch"),
+  birth_date_is_lunar: F("true nếu ngày sinh là âm lịch"),
+  birth_hour: N("Giờ sinh, 0 đến 23"),
   birth_order: N("Con thứ mấy, con cả là 1"),
   is_deceased: { type: "boolean", description: "true nếu đã mất, kể cả khi không rõ ngày" },
   death_year: N("Năm mất"),
@@ -119,10 +133,115 @@ const DETAILS = {
   other_names: S("Tên khác, tên húy, tên hiệu"),
   place_of_birth: S("Nơi sinh"),
   occupation_detail: S("Nghề nghiệp"),
+  religion: FAITH,
+  saint_name: S("Tên thánh"),
+  religious_title: S("Chức sắc tôn giáo"),
+  birth_name: S("Tên khai sinh"),
+  common_name: S("Tên thường gọi"),
+  civil_title: S("Chức danh, phẩm hàm"),
+  company: S("Nơi làm việc"),
+  position: S("Chức vụ"),
+  education_level: S("Học vấn"),
+  school_name: S("Trường học"),
+  career_description: S("Sự nghiệp, tiểu sử"),
+  hobbies: S("Sở thích"),
+  last_words: S("Di ngôn"),
+  is_in_law: F("Là dâu hoặc rể"),
+  generation: N("Đời thứ mấy, chỉ khi người dùng nói"),
   note: S("Điều khác người dùng kể"),
 };
+/** The same fields inside a list, told once only. */
+const BRIEF = Object.fromEntries(Object.entries(DETAILS).map(([key, { type }]) => [key, { type }]));
+const GENDER = { type: "string", enum: ["male", "female"] };
+const CHANGES = {
+  gender: GENDER,
+  branch: S("Chuyển vào chi, nhánh tên này"),
+  clear: { type: "array", items: { type: "string", enum: [...CLEARABLE] }, description: "Những mục cần xóa trắng vì ghi sai" },
+};
+const listed = <T extends z.ZodType>(entry: T) => z.preprocess((value) => (typeof value === "string" ? [value] : (value ?? [])), z.array(entry));
+const branchName = z.string().trim().max(200).nullish();
+const clear = listed(z.enum(CLEARABLE)).optional();
 const ROLES = ["parent", "spouse", "child"] as const satisfies readonly LinkRole[];
 const name = z.string().trim().min(1).max(200);
+const newPerson = details.extend({
+  full_name: name,
+  gender: z.enum(["male", "female"]),
+  parents: z.preprocess((value) => (typeof value === "string" ? [value] : (value ?? [])), z.array(z.string().trim().max(200)).max(2)),
+  spouse: z.string().trim().max(200).nullish(),
+  child: z.string().trim().max(200).nullish(),
+});
+const RELATIVES = {
+  parents: { type: "array", items: { type: "string" }, description: "Tên cha và mẹ, nếu người dùng nói" },
+  spouse: S("Tên vợ hoặc chồng. Luôn điền khi hai người là vợ chồng, kể cả khi người kia vừa được đề nghị"),
+  child: S("Tên một người con đã có trong gia phả"),
+};
+
+async function addPerson(context: ToolContext, { full_name, gender, parents, spouse, child, ...rest }: z.infer<typeof newPerson>) {
+  const family = await familyOf(context);
+  const twin = context.proposals.find((proposal) => proposal.kind === "add" && !proposal.done && proposal.person.full_name === full_name && (proposal.person.birth_year ?? null) === (rest.birth_year ?? null));
+  if (twin) return { ok: true, note: "Đã đề nghị người này rồi, không cần gọi lại." };
+  const person = { full_name, gender, ...personFields(rest) };
+  const links = [
+    ...parents.filter(Boolean).map((parent) => ({ role: "parent" as const, ...who(context, family, parent) })),
+    ...(spouse ? [{ role: "spouse" as const, ...who(context, family, spouse) }] : []),
+    ...(child ? [{ role: "child" as const, ...who(context, family, child) }] : []),
+  ];
+  const same = peopleNamed(full_name, family.persons).slice(0, MAX_FOUND).map(option(family));
+  context.proposals.push({ id: crypto.randomUUID(), kind: "add", person, links, same });
+  return {
+    ok: true,
+    note: "Người dùng sẽ thấy thẻ đề nghị để kiểm tra và bấm Lưu. Chưa có gì được lưu.",
+    links: links.map((link) => told(context, link)),
+    ...(same.length > 0 && { warning: `Gia phả đã có ${same.length} người cùng tên, có thể là một người.` }),
+  };
+}
+
+const known = (value: unknown) => value !== null && value !== undefined && value !== "" && value !== false;
+
+/** Only what really changes, next to what the records say now. */
+async function rowsFor(context: ToolContext, family: Family, wanted: Array<{ person: KnownPerson; fields: Fields }>, onlyEmpty = false): Promise<{ rows: Row[]; same: number; kept: number; replaced: number }> {
+  const columns = [...new Set(wanted.flatMap(({ fields }) => Object.keys(fields)))];
+  const { data, error } = await context.db.from("persons").select(["id", ...columns].join(", ")).in("id", wanted.map(({ person }) => person.id)).execute();
+  if (error) throw new Error("Không đọc được gia phả.");
+  const now = new Map(((data ?? []) as Array<Fields & { id: string }>).map((row) => [row.id, row]));
+  const rows: Row[] = [];
+  let [same, kept, replaced] = [0, 0, 0];
+  for (const { person, fields } of wanted) {
+    const record = now.get(person.id);
+    if (!record) continue;
+    const different = Object.entries(fields).filter(([column, value]) => (known(value) || known(record[column])) && record[column] !== value);
+    const changed = onlyEmpty ? different.filter(([column]) => !known(record[column])) : different;
+    if (!changed.length) {
+      if (different.length) kept++;
+      else same++;
+      continue;
+    }
+    if (changed.some(([column]) => known(record[column]))) replaced++;
+    rows.push({ id: person.id, name: person.full_name, about: describe(person, family), before: Object.fromEntries(changed.map(([column]) => [column, record[column] ?? null])), fields: Object.fromEntries(changed) });
+  }
+  return { rows, same, kept, replaced };
+}
+
+/** One card for all of them, and what the model is told about it: numbers, no names. */
+function proposeRows(context: ToolContext, { rows, same, kept, replaced }: Awaited<ReturnType<typeof rowsFor>>, branches?: Record<string, string>) {
+  const already = { ...(same > 0 && { already_so: same }), ...(kept > 0 && { kept_because_filled: kept }) };
+  if (!rows.length) return { error: "Không có gì phải sửa: hồ sơ đã ghi như vậy rồi.", ...already };
+  context.proposals.push({ id: crypto.randomUUID(), kind: "many", rows, ...(branches && Object.keys(branches).length > 0 && { branches }) });
+  return { ok: true, to_change: rows.length, ...already, ...(replaced > 0 && { replaces_something_else: replaced }), note: "Chưa lưu gì. Người dùng xem từng người trong một thẻ, bỏ chọn ai không đúng, rồi bấm Lưu; lưu xong vẫn hoàn tác được." };
+}
+
+/** The branch asked for, as a column. */
+async function branchField(context: ToolContext, wanted: string | null | undefined): Promise<{ fields: Fields; branches?: Record<string, string> }> {
+  if (!wanted) return { fields: {} };
+  const branch = branchNamed(wanted, await branchesOf(context));
+  if (typeof branch === "string") throw new Error(branch);
+  return { fields: { branch_id: branch.id }, branches: { [branch.id]: branch.name } };
+}
+/** Names of the branches the records are in now, for the reader. */
+const namesOf = (rows: Row[], branches: Branch[]) => {
+  const used = new Set(rows.flatMap(({ before, fields }) => [before.branch_id, fields.branch_id]));
+  return Object.fromEntries(branches.filter(({ id }) => used.has(id)).map((branch) => [branch.id, branch.name]));
+};
 
 type Relation =
   | { a: string; b: string; aCallsB: string; bCallsA: string; explanation: string }
@@ -223,18 +342,25 @@ export const TOOLS = [
   }),
   tool({
     name: "list_people",
-    description: "Liệt kê hoặc đếm người trong gia phả theo đời, giới tính, còn sống hay đã mất, nơi sinh.",
-    parameters: object({ generation: N("Đời thứ mấy"), gender: { type: "string", enum: ["male", "female"] }, living: { type: "boolean", description: "true: còn sống, false: đã mất" }, birthplace: S("Một phần nơi sinh") }),
-    input: z.object({ generation: z.coerce.number().int().min(1).max(100).nullish(), gender: z.enum(["male", "female"]).nullish(), living: z.boolean().nullish(), birthplace: z.string().trim().max(200).nullish() }),
-    run: async (context, { generation, gender, living, birthplace }) => {
-      const { persons, links } = await familyOf(context);
-      const generations = generationsOf(persons, links);
-      const place = plainWords(birthplace ?? "").join(" ");
-      const found = persons.filter((person) =>
-        (generation == null || generations.get(person.id) === generation) && (gender == null || person.gender === gender) && (living == null || isLiving(person) === living) &&
-        (!place || plainWords(person.place_of_birth ?? "").join(" ").includes(place)));
-      const named = found.filter((person) => !context.hideLiving || !isLiving(person));
-      return { count: found.length, names: named.slice(0, MAX_LISTED).map((person) => `${person.full_name}${person.birth_year ? ` (${person.birth_year})` : ""}`), ...(named.length > MAX_LISTED && { more: named.length - MAX_LISTED }) };
+    description: "Liệt kê hoặc đếm người trong gia phả theo nhóm: con cháu hoặc tổ tiên của một người, đời, chi, giới tính, còn sống hay đã mất, nơi sinh, tôn giáo, chưa ghi điều gì. Các điều kiện cộng lại.",
+    parameters: object(GROUP_PARAMETERS),
+    input: groupFields,
+    run: async (context, group) => {
+      const family = await familyOf(context);
+      const { people, error } = choose(group, family, context, group.branch ? await branchesOf(context) : []);
+      if (error !== undefined) return { error };
+      const named = people.filter((person) => !context.hideLiving || !isLiving(person));
+      return { count: people.length, names: named.slice(0, MAX_LISTED).map((person) => `${person.full_name}${person.birth_year ? ` (${person.birth_year})` : ""}`), ...(named.length > MAX_LISTED && { more: named.length - MAX_LISTED }) };
+    },
+  }),
+  tool({
+    name: "list_branches",
+    description: "Các chi, nhánh của dòng họ và số người mỗi chi.",
+    parameters: object({}),
+    input: z.object({}),
+    run: async (context) => {
+      const [{ persons }, branches] = await Promise.all([familyOf(context), branchesOf(context)]);
+      return { branches: branches.map(({ id, name }) => ({ name, members: persons.filter((person) => person.branch_id === id).length })), without_branch: persons.filter((person) => !person.branch_id).length };
     },
   }),
   tool({
@@ -307,67 +433,180 @@ export const TOOLS = [
     parameters: object(
       {
         full_name: S("Họ tên đầy đủ, không kèm cụ, ông, bà"),
-        gender: { type: "string", enum: ["male", "female"] },
+        gender: GENDER,
         ...DETAILS,
-        parents: { type: "array", items: { type: "string" }, description: "Tên cha và mẹ, nếu người dùng nói" },
-        spouse: S("Tên vợ hoặc chồng. Luôn điền khi hai người là vợ chồng, kể cả khi người kia vừa được đề nghị"),
-        child: S("Tên một người con đã có trong gia phả"),
+        ...RELATIVES,
       },
       ["full_name", "gender"],
     ),
-    input: details.extend({
-      full_name: name,
-      gender: z.enum(["male", "female"]),
-      parents: z.preprocess((value) => (typeof value === "string" ? [value] : (value ?? [])), z.array(z.string().trim().max(200)).max(2)),
-      spouse: z.string().trim().max(200).nullish(),
-      child: z.string().trim().max(200).nullish(),
-    }),
+    input: newPerson,
     edits: true,
-    run: async (context, { full_name, gender, parents, spouse, child, ...rest }) => {
-      const family = await familyOf(context);
-      const twin = context.proposals.find((proposal) => proposal.kind === "add" && !proposal.done && proposal.person.full_name === full_name && (proposal.person.birth_year ?? null) === (rest.birth_year ?? null));
-      if (twin) return { ok: true, note: "Đã đề nghị người này rồi, không cần gọi lại." };
-      const person = { full_name, gender, ...personFields(rest) };
-      const links = [
-        ...parents.filter(Boolean).map((parent) => ({ role: "parent" as const, ...who(context, family, parent) })),
-        ...(spouse ? [{ role: "spouse" as const, ...who(context, family, spouse) }] : []),
-        ...(child ? [{ role: "child" as const, ...who(context, family, child) }] : []),
-      ];
-      const same = peopleNamed(full_name, family.persons).slice(0, MAX_FOUND).map(option(family));
-      context.proposals.push({ id: crypto.randomUUID(), kind: "add", person, links, same });
-      return {
-        ok: true,
-        note: "Người dùng sẽ thấy thẻ đề nghị để kiểm tra và bấm Lưu. Chưa có gì được lưu.",
-        links: links.map((link) => told(context, link)),
-        ...(same.length > 0 && { warning: `Gia phả đã có ${same.length} người cùng tên, có thể là một người.` }),
-      };
+    run: addPerson,
+  }),
+  tool({
+    name: "propose_people",
+    description: `Đề nghị thêm NHIỀU người mới một lần, ví dụ cả gia đình hoặc một danh sách. Người đời trên đứng trước. Tối đa ${MAX_TOLD} người mỗi lần gọi; nhiều hơn thì gọi tiếp. Các mục có nghĩa như trong propose_person.`,
+    parameters: object({ people: { type: "array", items: object({ full_name: { type: "string" }, ...BRIEF, gender: GENDER, parents: { type: "array", items: { type: "string" } }, spouse: { type: "string" }, child: { type: "string" } }, ["full_name", "gender"]) } }, ["people"]),
+    input: z.object({ people: z.array(z.unknown()).min(1).max(MAX_TOLD) }),
+    edits: true,
+    run: async (context, { people }) => {
+      const problems: string[] = [];
+      let proposed = 0;
+      // One wrong date does not hold back the others.
+      for (const [place, entry] of people.entries()) {
+        const about = `Người thứ ${place + 1}`;
+        const person = newPerson.safeParse(entry);
+        if (!person.success) {
+          problems.push(`${about}: ${person.error.issues.map(({ path, message }) => `${path.join(".")}: ${message}`).join("; ")}`);
+          continue;
+        }
+        try {
+          const { warning } = await addPerson(context, person.data) as { warning?: string };
+          proposed++;
+          if (warning) problems.push(`${about} (${person.data.full_name}): ${warning}`);
+        } catch (error) {
+          problems.push(`${about} (${person.data.full_name}): ${error instanceof Error ? error.message : "chưa đề nghị được"}`);
+        }
+      }
+      return { ok: proposed > 0, proposed, ...(problems.length > 0 && { problems }), note: "Chưa lưu gì. Người dùng kiểm tra từng thẻ hoặc bấm Lưu cả." };
     },
   }),
   tool({
     name: "propose_change",
     description: "Đề nghị sửa thông tin của một người đã có trong gia phả.",
-    parameters: object({ name: S("Tên người cần sửa"), new_name: S("Họ tên mới, nếu sửa tên"), ...DETAILS }, ["name"]),
-    input: details.extend({ name, new_name: z.string().trim().max(200).nullish() }),
+    parameters: object({ name: S("Tên người cần sửa"), new_name: S("Họ tên mới, nếu sửa tên"), ...DETAILS, ...CHANGES }, ["name"]),
+    input: details.extend({ name, new_name: z.string().trim().max(200).nullish(), branch: branchName, clear }),
     edits: true,
     proposes: true,
-    run: async (context, { name: wanted, new_name, ...rest }) => {
+    run: async (context, { name: wanted, new_name, branch, clear: emptied = [], ...rest }) => {
       const family = await familyOf(context);
-      const fields: ReturnType<typeof personFields> = { ...(new_name && { full_name: new_name }), ...personFields(rest) };
+      const moved = context.canEdit ? await branchField(context, branch) : { fields: {} };
+      const fields: Fields = { ...cleared(context.canEdit ? emptied : []), ...(new_name && { full_name: new_name }), ...personFields(rest), ...moved.fields };
       // A proposal holds what was said; the other calendar is counted when it is approved.
-      if (!context.canEdit) for (const column of Object.keys(fields)) if (column.endsWith("_is_leap_month") || (fields.death_day && column.startsWith("lunar_death_"))) delete fields[column];
+      if (!context.canEdit) for (const column of Object.keys(fields)) if (column.endsWith("_is_leap_month") || (fields.death_day && column.startsWith("lunar_death_")) || (fields.birth_day && column.startsWith("lunar_birth_"))) delete fields[column];
       if (!Object.keys(fields).length) return { error: "Chưa rõ sửa điều gì." };
       const person = who(context, family, wanted);
       if (!person.options.length) return { error: `Không có ai tên ${wanted} trong gia phả.` };
       if (!context.canEdit && Object.keys(fields).some((column) => !PROPOSED_COLUMNS.includes(column))) return { error: "Người dùng chỉ đề nghị sửa được họ tên, tên khác, giới tính, ngày sinh, ngày mất, nơi sinh và ghi chú." };
-      context.proposals.push({ id: crypto.randomUUID(), kind: "change", who: { name: person.name, options: person.options }, fields, ...(!context.canEdit && { review: true }) });
+      context.proposals.push({ id: crypto.randomUUID(), kind: "change", who: { name: person.name, options: person.options }, fields, ...(moved.branches && { branches: moved.branches }), ...(!context.canEdit && { review: true }) });
       return { ok: true, person: told(context, person), note: context.canEdit ? "Người dùng sẽ kiểm tra và bấm Lưu." : "Người dùng sẽ kiểm tra và bấm Gửi, rồi quản trị dòng họ duyệt." };
+    },
+  }),
+  tool({
+    name: "propose_group_change",
+    description: "Đề nghị ghi CÙNG MỘT điều cho cả nhóm người, ví dụ: con cháu trực hệ của ông A theo Công giáo, cả đời 3 vào chi Hai. Máy tự tìm đủ người, không cần liệt kê tên. Người dùng xem từng người trước khi lưu.",
+    parameters: object(
+      {
+        group: { ...object(GROUP_PARAMETERS), description: "Những ai được sửa; các điều kiện cộng lại" },
+        set: {
+          ...object({
+            religion: FAITH, place_of_birth: DETAILS.place_of_birth, occupation_detail: DETAILS.occupation_detail, company: DETAILS.company, school_name: DETAILS.school_name, education_level: DETAILS.education_level,
+            gender: GENDER, is_deceased: F("Đã mất"), is_in_law: DETAILS.is_in_law, generation: N("Đời thứ mấy"), ...{ branch: CHANGES.branch, clear: CHANGES.clear },
+          }),
+          description: "Điều cần ghi",
+        },
+        shift_generation: N("Cộng thêm (hoặc trừ, số âm) bấy nhiêu đời cho mỗi người"),
+        only_empty: F("true: chỉ điền cho người chưa ghi mục đó, giữ nguyên điều đã ghi"),
+        whole_family: F("true chỉ khi người dùng nói rõ là cả dòng họ"),
+      },
+      ["group"],
+    ),
+    input: z.object({
+      group: z.preprocess((value) => value ?? {}, groupFields),
+      set: z.preprocess((value) => value ?? {}, details.pick({ religion: true, place_of_birth: true, occupation_detail: true, company: true, school_name: true, education_level: true, gender: true, is_deceased: true, is_in_law: true, generation: true }).extend({ branch: branchName, clear })),
+      shift_generation: z.preprocess((value) => value || undefined, z.coerce.number().int().min(-20).max(20).optional()),
+      only_empty: z.preprocess((value) => value === true || value === "true", z.boolean()),
+      whole_family: z.preprocess((value) => value === true || value === "true", z.boolean()),
+    }),
+    edits: true,
+    run: async (context, { group, set: { branch, clear: emptied = [], ...rest }, shift_generation: shift, only_empty, whole_family }) => {
+      if (!isNarrowed(group) && !whole_family) return { error: "Chưa rõ sửa cho nhóm nào, hãy hỏi lại người dùng." };
+      const [family, branches, moved] = await Promise.all([familyOf(context), branchesOf(context), branchField(context, branch)]);
+      const fields: Fields = { ...cleared(emptied), ...personFields(rest), ...moved.fields };
+      if (!Object.keys(fields).length && !shift) return { error: "Chưa rõ ghi điều gì." };
+      const { people, error } = choose(group, family, context, branches);
+      if (error !== undefined) return { error };
+      if (!people.length) return { error: "Không có ai trong nhóm này." };
+      const wanted = people.map((person) => ({ person, fields: { ...fields, ...(shift && person.generation != null && person.generation + shift > 0 && { generation: person.generation + shift }) } }));
+      const found = await rowsFor(context, family, wanted, only_empty);
+      if (found.rows.length > MOST_ROWS) return { error: `Nhóm này có ${found.rows.length} người, mỗi lần sửa được ${MOST_ROWS}. Hãy chia theo đời (generation, to_generation) hoặc theo chi.` };
+      return { in_group: people.length, ...proposeRows(context, found, namesOf(found.rows, branches)) };
+    },
+  }),
+  tool({
+    name: "propose_changes",
+    description: `Đề nghị sửa NHIỀU người, mỗi người một điều khác nhau, trong một thẻ; ví dụ người dùng đưa danh sách năm sinh. Tối đa ${MAX_TOLD} người mỗi lần gọi. Các mục có nghĩa như trong propose_change.`,
+    parameters: object({ changes: { type: "array", items: object({ name: { type: "string" }, new_name: { type: "string" }, ...BRIEF, gender: GENDER, branch: { type: "string" }, clear: CHANGES.clear }, ["name"]) } }, ["changes"]),
+    input: z.object({ changes: z.array(z.unknown()).min(1).max(MAX_TOLD) }),
+    edits: true,
+    run: async (context, { changes }) => {
+      const [family, branches] = await Promise.all([familyOf(context), branchesOf(context)]);
+      const wanted = new Map<string, { person: KnownPerson; fields: Fields }>();
+      const problems: string[] = [];
+      for (const [place, entry] of changes.entries()) {
+        const change = details.extend({ name, new_name: z.string().trim().max(200).nullish(), branch: branchName, clear }).safeParse(entry);
+        if (!change.success) {
+          problems.push(`Dòng ${place + 1}: ${change.error.issues.map(({ path, message }) => `${path.join(".")}: ${message}`).join("; ")}`);
+          continue;
+        }
+        const { name: of, new_name, branch, clear: emptied = [], ...rest } = change.data;
+        const person = onlyOne(of, family, context);
+        const into = branch ? branchNamed(branch, branches) : null;
+        if (typeof person === "string" || typeof into === "string") {
+          problems.push(typeof person === "string" ? person : String(into));
+          continue;
+        }
+        try {
+          const fields = { ...cleared(emptied), ...(new_name && { full_name: new_name }), ...personFields(rest), ...(into && { branch_id: into.id }) };
+          wanted.set(person.id, { person, fields: { ...wanted.get(person.id)?.fields, ...fields } });
+        } catch (error) {
+          problems.push(`${of}: ${error instanceof Error ? error.message : "chưa đề nghị được"}`);
+        }
+      }
+      if (!wanted.size) return { error: problems.join(" ") || "Chưa rõ sửa ai." };
+      const found = await rowsFor(context, family, [...wanted.values()]);
+      return { ...proposeRows(context, found, namesOf(found.rows, branches)), ...(problems.length > 0 && { problems }) };
+    },
+  }),
+  tool({
+    name: "propose_grave",
+    description: "Đề nghị ghi mộ của một người đã mất: nghĩa trang, địa chỉ, tọa độ, văn bia. Điều không nói đến giữ nguyên.",
+    parameters: object({ name: S("Tên người đã mất"), cemetery_name: S("Tên nghĩa trang"), cemetery_address: S("Địa chỉ nghĩa trang"), gps_lat: { type: "number", description: "Vĩ độ" }, gps_lng: { type: "number", description: "Kinh độ" }, epitaph: S("Văn bia") }, ["name"]),
+    input: graveFields.extend({ name }),
+    edits: true,
+    run: async (context, { name: wanted, ...given }) => {
+      const grave = Object.fromEntries(Object.entries(given).filter(([, value]) => value !== undefined));
+      if (!Object.keys(grave).length) return { error: "Chưa rõ ghi điều gì về mộ." };
+      if ((given.gps_lat === undefined) !== (given.gps_lng === undefined)) return { error: "Tọa độ cần đủ vĩ độ và kinh độ." };
+      const person = who(context, await familyOf(context), wanted);
+      if (!person.options.length) return { error: `Không có ai tên ${wanted} trong gia phả.` };
+      context.proposals.push({ id: crypto.randomUUID(), kind: "grave", who: { name: person.name, options: person.options }, grave });
+      return { ok: true, person: told(context, person), note: "Người dùng sẽ kiểm tra và bấm Lưu." };
+    },
+  }),
+  tool({
+    name: "propose_unlink",
+    description: "Đề nghị gỡ quan hệ ghi nhầm giữa hai người (cha mẹ con hoặc vợ chồng). Hai người vẫn còn trong gia phả.",
+    parameters: object({ name: S("Tên người thứ nhất"), other: S("Tên người thứ hai") }, ["name", "other"]),
+    input: z.object({ name, other: name }),
+    edits: true,
+    run: async (context, input) => {
+      const family = await familyOf(context);
+      const [first, other] = [onlyOne(input.name, family, context), onlyOne(input.other, family, context)];
+      if (typeof first === "string") return { error: first };
+      if (typeof other === "string") return { error: other };
+      const link = family.links.find(({ type, person_a, person_b }) => [...CHILD_TYPES, ...MARRIAGE_TYPES].includes(type) && ((person_a === first.id && person_b === other.id) || (person_a === other.id && person_b === first.id)));
+      if (!link) return { error: "Hai người này không được nối trực tiếp với nhau." };
+      if (context.proposals.some((proposal) => proposal.kind === "unlink" && !proposal.done && proposal.linkId === link.id)) return { ok: true, note: "Đã đề nghị rồi." };
+      context.proposals.push({ id: crypto.randomUUID(), kind: "unlink", linkId: link.id, role: MARRIAGE_TYPES.includes(link.type) ? "spouse" : link.person_a === other.id ? "parent" : "child", who: option(family)(first), other: option(family)(other) });
+      return { ok: true, note: "Người dùng sẽ kiểm tra và bấm Lưu." };
     },
   }),
   tool({
     name: "propose_link",
     description: "Đề nghị nối hai người đã có trong gia phả: cha mẹ, vợ chồng hoặc con.",
-    parameters: object({ name: S("Tên người thứ nhất"), other: S("Tên người thứ hai"), role: { type: "string", enum: [...ROLES], description: "Người thứ hai là gì của người thứ nhất" } }, ["name", "other", "role"]),
-    input: z.object({ name, other: name, role: z.enum(ROLES) }),
+    parameters: object({ name: S("Tên người thứ nhất"), other: S("Tên người thứ hai"), role: { type: "string", enum: [...ROLES], description: "Người thứ hai là gì của người thứ nhất" }, adopted: F("Con nuôi, cha mẹ nuôi") }, ["name", "other", "role"]),
+    input: z.object({ name, other: name, role: z.enum(ROLES), adopted: z.boolean().nullish() }),
     edits: true,
     run: async (context, input) => {
       const family = await familyOf(context);
@@ -381,7 +620,7 @@ export const TOOLS = [
         const child = input.role === "parent" ? a : b;
         if (input.role !== "spouse" && family.links.filter((link) => CHILD_TYPES.includes(link.type) && link.person_b === child).length >= 2) return { error: "Người con đã có đủ cha mẹ." };
       }
-      context.proposals.push({ id: crypto.randomUUID(), kind: "link", role: input.role, who: first, other });
+      context.proposals.push({ id: crypto.randomUUID(), kind: "link", role: input.role, who: first, other, ...(input.adopted && input.role !== "spouse" && { adopted: true as const }) });
       return { ok: true, people: [told(context, first), told(context, other)], note: "Người dùng sẽ kiểm tra và bấm Lưu." };
     },
   }),

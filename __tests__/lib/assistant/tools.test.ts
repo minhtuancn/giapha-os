@@ -85,6 +85,15 @@ describe("who asks, and where", () => {
   });
 });
 
+describe("a member who may only propose", () => {
+  it("proposes a whole day of death, which counts its lunar day when approved", async () => {
+    const member = context({ canEdit: false, mayPropose: true });
+    expect(await run(member, "propose_change", { name: "Nguyễn Văn An", death_year: 1990, death_month: 3, death_day: 4 })).toMatchObject({ ok: true });
+    expect(member.proposals).toMatchObject([{ kind: "change", review: true, fields: { death_year: 1990, death_month: 3, death_day: 4, is_deceased: true } }]);
+    expect(Object.keys((member.proposals[0] as { fields: object }).fields).filter((column) => column.startsWith("lunar_"))).toEqual([]);
+  });
+});
+
 describe("commands", () => {
   const words = (key: string, params?: object) => `${key}${params ? JSON.stringify(params) : ""}`;
   it("are read with and without accents, in both languages", () => {
@@ -98,6 +107,7 @@ describe("commands", () => {
     const mine = context({ me: "cuong" });
     expect(await runCommand(words, mine, { command: "find", rest: "van an" })).toContain("Nguyễn Văn An");
     expect(await runCommand(words, mine, { command: "related", rest: "Nguyễn Văn Bình" })).toContain("Chú");
+    expect(await runCommand(words, context(), { command: "related", rest: "Nguyễn Văn Bình" })).toBe('relation.notLinked{"name":"tôi","count":0}');
     expect(await runCommand(words, mine, { command: "numbers", rest: "" })).toContain('"members":6');
     expect(await runCommand(words, mine, { command: "missing", rest: "" })).toContain("gap.not_linked_to_anyone");
     expect(await runCommand(words, mine, { command: "add", rest: "ông Cả" })).toBeNull();

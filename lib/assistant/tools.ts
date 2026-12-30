@@ -124,6 +124,24 @@ const DETAILS = {
 const ROLES = ["parent", "spouse", "child"] as const satisfies readonly LinkRole[];
 const name = z.string().trim().min(1).max(200);
 
+type Relation =
+  | { a: string; b: string; aCallsB: string; bCallsA: string; explanation: string }
+  | { problem: "several" | "notLinked" | "nobody" | "noPath"; name: string; people?: Array<ReturnType<typeof card>> };
+
+/** What two people call each other. What stands in the way is named, not told: the model and a reader are told in their own words. */
+export async function relationOf(context: ToolContext, fromName: string, toName: string): Promise<Relation> {
+  const family = await familyOf(context);
+  const [from, to] = [fromName, toName].map((wanted) => peopleMeant(wanted, family.persons, context));
+  for (const [list, wanted] of [[from, fromName], [to, toName]] as const) {
+    if (list.length > 1) return { problem: "several", name: wanted, people: list.slice(0, MAX_FOUND).map((person) => card(context, family, person)) };
+    if (!list.length) return { problem: isMe(wanted) ? "notLinked" : "nobody", name: wanted };
+  }
+  const terms = context.terms ?? await kinshipTermsFor(context.familyId, context.userId);
+  const result = computeKinship(from[0], to[0], family.persons, family.links as RelEdge[], terms);
+  if (!result || result.distance < 0) return { problem: "noPath", name: toName };
+  return { a: nameFor(context, from[0]), b: nameFor(context, to[0]), aCallsB: result.aCallsB, bCallsA: result.bCallsA, explanation: result.description };
+}
+
 export const TOOLS = [
   tool({
     name: "find_person",
@@ -142,16 +160,19 @@ export const TOOLS = [
     parameters: object({ from: S("Tên người gọi; \"tôi\" là người đang hỏi"), to: S("Tên người được gọi; \"tôi\" là người đang hỏi") }, ["from", "to"]),
     input: z.object({ from: name, to: name }),
     run: async (context, input) => {
-      const family = await familyOf(context);
-      const [from, to] = [input.from, input.to].map((wanted) => peopleMeant(wanted, family.persons, context));
-      for (const [list, wanted] of [[from, input.from], [to, input.to]] as const) {
-        if (list.length !== 1) return { error: list.length ? `Có ${list.length} người tên ${wanted}, hãy hỏi rõ là ai.` : isMe(wanted) ? "Tài khoản của người hỏi chưa nối với ai trong gia phả. Nối ở trang Tài khoản của tôi." : `Không có ai tên ${wanted}.`, people: list.slice(0, MAX_FOUND).map((person) => card(context, family, person)) };
+      const found = await relationOf(context, input.from, input.to);
+      if ("problem" in found) {
+        const { problem, name: wanted, people = [] } = found;
+        const error = {
+          several: `Có ${people.length} người tên ${wanted}, hãy hỏi rõ là ai.`,
+          notLinked: "Tài khoản của người hỏi chưa nối với ai trong gia phả. Nối ở trang Tài khoản của tôi.",
+          nobody: `Không có ai tên ${wanted}.`,
+          noPath: "Gia phả chưa có đường nối giữa hai người.",
+        }[problem];
+        return { error, people };
       }
-      const terms = context.terms ?? await kinshipTermsFor(context.familyId, context.userId);
-      const result = computeKinship(from[0], to[0], family.persons, family.links as RelEdge[], terms);
-      if (!result || result.distance < 0) return { error: "Gia phả chưa có đường nối giữa hai người." };
-      const [a, b] = [nameFor(context, from[0]), nameFor(context, to[0])];
-      return { [`${a} gọi ${b} là`]: result.aCallsB, [`${b} gọi ${a} là`]: result.bCallsA, ...(!context.hideLiving && { explanation: result.description }) };
+      const { a, b, aCallsB, bCallsA, explanation } = found;
+      return { [`${a} gọi ${b} là`]: aCallsB, [`${b} gọi ${a} là`]: bCallsA, ...(!context.hideLiving && { explanation }) };
     },
   }),
   tool({
@@ -331,7 +352,9 @@ export const TOOLS = [
     proposes: true,
     run: async (context, { name: wanted, new_name, ...rest }) => {
       const family = await familyOf(context);
-      const fields = { ...(new_name && { full_name: new_name }), ...personFields(rest) };
+      const fields: ReturnType<typeof personFields> = { ...(new_name && { full_name: new_name }), ...personFields(rest) };
+      // A proposal holds what was said; the other calendar is counted when it is approved.
+      if (!context.canEdit) for (const column of Object.keys(fields)) if (column.endsWith("_is_leap_month") || (fields.death_day && column.startsWith("lunar_death_"))) delete fields[column];
       if (!Object.keys(fields).length) return { error: "Chưa rõ sửa điều gì." };
       const person = who(context, family, wanted);
       if (!person.options.length) return { error: `Không có ai tên ${wanted} trong gia phả.` };

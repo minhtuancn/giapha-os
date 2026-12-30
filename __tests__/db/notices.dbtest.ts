@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { forget, memoriesOf, remember } from "@/lib/assistant/memory";
 import { usageOf } from "@/lib/assistant/usage";
 import { getDb } from "@/lib/db";
+import { solarToLunar } from "@/lib/calendar/lunar";
 import { dayInVietnam } from "@/lib/events/day";
 import { tellComingDays } from "@/lib/notifications/days";
 import { tell } from "@/lib/notifications/tell";
@@ -15,12 +16,15 @@ const news = { kind: "reaction", params: { name: "Bà Tư" }, link: "/dashboard"
 
 beforeAll(async () => {
   const [year, month, day] = dayInVietnam(Date.now() + 7 * 86_400_000).split("-").map(Number);
+  const lunar = solarToLunar({ year, month, day });
   for (const [table, rows] of [
     ["auth_users", people.map((id) => ({ id, email: `${id}@example.com`, password_hash: "x" }))],
     ["profiles", people.map((id) => ({ id, role: "member", is_active: true }))],
     ["families", [family, other].map((id) => ({ id, name: `Họ ${id.slice(0, 4)}`, slug: id, status: "active", created_by: reader }))],
     ["family_members", [[family, reader], [family, quiet], [other, stranger]].map(([family_id, user_id]) => ({ family_id, user_id, role: "member" }))],
     ["persons", [{ id: person, family_id: family, full_name: "Người Sắp Sinh Nhật", gender: "male", birth_day: day, birth_month: month, birth_year: year - 40 }]],
+    // Kept by the lunar calendar alone.
+    ["custom_events", [{ person_id: person, name: "Rằm của họ", lunar_day: lunar.day, lunar_month: lunar.month, created_by: reader }]],
     ["user_preferences", [{ user_id: quiet, muted_notices: ["posts", "days"] }]],
   ] as const) {
     const { error } = await db.from(table).insert(rows as never).execute();
@@ -30,6 +34,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await db.from("ai_usage_events").delete().eq("family_id", family).execute();
   await db.from("notifications").delete().in("user_id", people).execute();
+  await db.from("custom_events").delete().eq("person_id", person).execute();
   await db.from("persons").delete().eq("id", person).execute();
   await db.from("family_members").delete().in("family_id", [family, other]).execute();
   await db.from("families").delete().in("id", [family, other]).execute();
@@ -50,7 +55,8 @@ it("tells the members of a family about a coming day, once", async () => {
   await tellComingDays();
   await tellComingDays();
   const told = (await rowsOf(reader)).filter(({ type }) => type === "event_day");
-  expect(told).toMatchObject([{ params: { what: "birthday", name: "Người Sắp Sinh Nhật", days: 7 }, link: `/dashboard/members/${person}` }]);
+  expect(told.map(({ params }) => (params as { what: string }).what).sort()).toEqual(["birthday", "custom_event"]);
+  expect(told.filter(({ params }) => (params as { what: string }).what === "birthday")).toMatchObject([{ params: { what: "birthday", name: "Người Sắp Sinh Nhật", days: 7 }, link: `/dashboard/members/${person}` }]);
   expect((await rowsOf(quiet)).filter(({ type }) => type === "event_day")).toEqual([]);
   expect((await rowsOf(stranger)).filter(({ link }) => String(link).includes(person))).toEqual([]);
 });

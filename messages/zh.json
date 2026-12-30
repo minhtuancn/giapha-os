@@ -1020,6 +1020,13 @@
       "numbers": "共 {members} 人：男 {men}，女 {women}；在世 {living}，已故 {deceased}。",
       "occasion": "{name}",
       "parents": "父母 {names}",
+      "relation": {
+        "calls": "{name}称呼{other}为{word}",
+        "nobody": "没有名为 {name} 的人。",
+        "noPath": "家谱中这两人尚无关联。",
+        "notLinked": "您的账户尚未关联家谱中的任何人。请在“我的账户”页面关联。",
+        "several": "有 {count} 人名为 {name}。请写得更具体："
+      },
       "remembered": "已记住。可在对话列表中查看或删除。",
       "spouses": "配偶 {names}",
       "gap": {

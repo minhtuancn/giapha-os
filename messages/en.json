@@ -1020,6 +1020,13 @@
       "numbers": "{members} people: {men} men, {women} women; {living} living, {deceased} deceased.",
       "occasion": "{name}",
       "parents": "child of {names}",
+      "relation": {
+        "calls": "{name} calls {other}: {word}",
+        "nobody": "Nobody is called {name}.",
+        "noPath": "The family tree does not link these two people yet.",
+        "notLinked": "Your account is not linked to anyone in the family tree yet. Link it on the My account page.",
+        "several": "{count} people are called {name}. Please be more precise:"
+      },
       "remembered": "Remembered. See or delete it under your talks.",
       "spouses": "spouse {names}",
       "gap": {

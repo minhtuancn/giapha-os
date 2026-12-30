@@ -1,5 +1,5 @@
 import type { Command } from "./slash";
-import { runTool, type ToolContext } from "./tools";
+import { relationOf, runTool, type ToolContext } from "./tools";
 
 /** A translator of `assistant.command`. */
 type Words = (key: string, params?: Record<string, string | number>) => string;
@@ -36,9 +36,9 @@ export async function runCommand(t: Words, context: ToolContext, { command, rest
     // One name: what the reader calls them.
     const [from, to] = names.length > 1 ? names : ["tôi", names[0]];
     if (!to) return t("needNames");
-    const { error, people, explanation, ...called } = (await read("how_related", { from, to })) as { error?: string; people?: Card[]; explanation?: string };
-    if (error) return [error, ...(people ?? []).map(line)].join("\n");
-    return [...Object.entries(called).map(([who, what]) => `${who}: ${String(what)}`), explanation].filter(Boolean).join("\n");
+    const found = await relationOf(context, from, to);
+    if ("problem" in found) return [t(`relation.${found.problem}`, { name: found.name, count: found.people?.length ?? 0 }), ...(found.people ?? []).map(line)].join("\n");
+    return [t("relation.calls", { name: found.a, other: found.b, word: found.aCallsB }), t("relation.calls", { name: found.b, other: found.a, word: found.bCallsA })].join("\n");
   }
   if (command === "days") {
     const days = Number(/\d+/.exec(rest)?.[0] ?? 30);

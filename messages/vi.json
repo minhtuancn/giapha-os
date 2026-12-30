@@ -1020,6 +1020,13 @@
       "numbers": "{members} người: {men} nam, {women} nữ; {living} còn sống, {deceased} đã mất.",
       "occasion": "{name}",
       "parents": "con của {names}",
+      "relation": {
+        "calls": "{name} gọi {other} là {word}",
+        "nobody": "Không có ai tên {name}.",
+        "noPath": "Gia phả chưa có đường nối giữa hai người.",
+        "notLinked": "Tài khoản của bạn chưa nối với ai trong gia phả. Hãy nối ở trang Tài khoản của tôi.",
+        "several": "Có {count} người tên {name}. Hãy ghi rõ hơn:"
+      },
       "remembered": "Đã nhớ. Bạn xem hoặc xóa trong Các cuộc trò chuyện.",
       "spouses": "vợ chồng {names}",
       "gap": {

@@ -1,95 +1,62 @@
-import PageFrame from "@/components/PageFrame";
-import { getActiveFamilyDb } from "@/utils/auth/family-access";
-import type { Person } from "@/types";
-import MapViewWrapper from "@/components/MapViewWrapper";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import MapViewWrapper, { type BirthPlace } from "@/components/MapViewWrapper";
+import PageFrame, { PageSection } from "@/components/PageFrame";
+import { whereabouts } from "@/lib/places/cemeteries";
+import type { Person } from "@/types";
+import { getActiveFamilyDb } from "@/utils/auth/family-access";
 
+type Shown = Pick<Person, "id" | "full_name" | "birth_year" | "place_of_birth">;
+
+/** Where the people of the family were born, by commune: addresses are looked up here, not asked of a map service. */
 export default async function MapPage() {
-  const db = await getActiveFamilyDb();
-  const t = await getTranslations("map");
+  const [db, t] = await Promise.all([getActiveFamilyDb(), getTranslations("map")]);
+  const { data } = await db.from("persons").select("id, full_name, birth_year, place_of_birth").order("birth_year", { ascending: true }).execute();
+  const places = new Map<string, BirthPlace>();
+  const unknown: Shown[] = [];
+  const missing: Shown[] = [];
+  for (const person of (data ?? []) as Shown[]) {
+    const address = person.place_of_birth?.trim();
+    if (!address) {
+      missing.push(person);
+      continue;
+    }
+    const at = whereabouts(address);
+    if (!at) {
+      unknown.push(person);
+      continue;
+    }
+    // Two spellings of one commune are one place.
+    const key = `${at.lat},${at.lng}`;
+    const place = places.get(key) ?? { place: address, at: [at.lat, at.lng], people: [] };
+    place.people.push({ id: person.id, name: person.full_name, year: person.birth_year });
+    places.set(key, place);
+  }
+  const found = [...places.values()].sort((a, b) => b.people.length - a.people.length);
 
-  const [withLocationRes, withoutLocationRes] = await Promise.all([
-    db
-      .from("persons")
-      .select("*")
-      .not("place_of_birth", "is", null)
-      .order("full_name", { ascending: true })
-      .execute(),
-    db
-      .from("persons")
-      .select("*")
-      .is("place_of_birth", null)
-      .order("full_name", { ascending: true })
-      .execute(),
-  ]);
-
-  const withLocation: Person[] = withLocationRes.data ?? [];
-  const withoutLocation: Person[] = withoutLocationRes.data ?? [];
-
+  const list = (people: Shown[], detail: (person: Shown) => string | null) => (
+    <ul className="max-h-96 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-700">
+      {people.map((person) => (
+        <li key={person.id}>
+          <Link href={`/dashboard/members/${person.id}`} className="flex min-h-11 flex-wrap items-center gap-x-3 py-1 text-base hover:underline">
+            <span className="font-semibold text-stone-900 dark:text-stone-100">{person.full_name}</span>
+            <span className="text-stone-600 dark:text-stone-300">{detail(person)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <PageFrame title={t("title")} description={t("description")}>
-      <div className="flex flex-col gap-4 md:h-[70vh] md:flex-row">
-        <div className="min-h-96 min-w-0 flex-1">
-          <MapViewWrapper persons={withLocation} />
-        </div>
-      <aside className="max-h-64 w-full md:max-h-none md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700 overflow-hidden">
-        <div className="px-4 py-3 border-b border-stone-100 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-900/50">
-          <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-300">
-            {t("memberList")}
-          </h2>
-        </div>
-
-        {/* Tab: with location */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="px-4 py-2 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-100 dark:border-amber-800/30 sticky top-0">
-            <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
-              {t("withLocation", { count: withLocation.length })}
-            </p>
-          </div>
-          <ul className="divide-y divide-stone-100 dark:divide-stone-700">
-            {withLocation.map((person) => (
-              <li key={person.id} className="px-4 py-2.5">
-                <p className="text-sm font-medium text-stone-800 dark:text-stone-200 truncate">
-                  {person.full_name}
-                </p>
-                <p className="text-xs text-stone-500 dark:text-stone-400 truncate">{person.place_of_birth}</p>
-              </li>
-            ))}
-            {withLocation.length === 0 && (
-              <li className="px-4 py-4 text-xs text-stone-500 dark:text-stone-400 italic text-center">
-                {t("noMembersWithLocation")}
-              </li>
-            )}
-          </ul>
-
-          {/* Tab: without location */}
-          <div className="px-4 py-2 bg-stone-50 dark:bg-stone-900/40 border-y border-stone-100 dark:border-stone-700 sticky top-0">
-            <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
-              {t("withoutLocation", { count: withoutLocation.length })}
-            </p>
-          </div>
-          <ul className="divide-y divide-stone-100 dark:divide-stone-700">
-            {withoutLocation.map((person) => (
-              <li key={person.id} className="px-4 py-2.5">
-                <p className="text-sm font-medium text-stone-700 dark:text-stone-300 truncate">
-                  {person.full_name}
-                </p>
-                {person.birth_year && (
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
-                    {t("birthYear", { year: person.birth_year })}
-                  </p>
-                )}
-              </li>
-            ))}
-            {withoutLocation.length === 0 && (
-              <li className="px-4 py-4 text-xs text-stone-500 dark:text-stone-400 italic text-center">
-                {t("allMembersLocated")}
-              </li>
-            )}
-          </ul>
-        </div>
-      </aside>
+      <div className="h-[60dvh] min-h-96 overflow-hidden rounded-3xl border border-stone-200 dark:border-stone-700">
+        <MapViewWrapper places={found} />
       </div>
+      {unknown.length > 0 && (
+        <PageSection title={t("unknownPlace", { count: unknown.length })} description={t("unknownPlaceHint")}>
+          {list(unknown, (person) => person.place_of_birth)}
+        </PageSection>
+      )}
+      {missing.length > 0 && <PageSection title={t("withoutLocation", { count: missing.length })}>{list(missing, (person) => (person.birth_year ? t("birthYear", { year: person.birth_year }) : null))}</PageSection>}
     </PageFrame>
   );
 }

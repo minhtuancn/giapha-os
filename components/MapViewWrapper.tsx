@@ -1,14 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { Person } from "@/types";
+
+export interface BirthPlace {
+  place: string;
+  at: [number, number];
+  people: Array<{ id: string; name: string; year: number | null }>;
+}
 
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false });
 
-interface MapViewWrapperProps {
-  persons: Person[];
-}
-
-export default function MapViewWrapper({ persons }: MapViewWrapperProps) {
-  return <MapView persons={persons} />;
+export default function MapViewWrapper({ places }: { places: BirthPlace[] }) {
+  return <MapView places={places} />;
 }

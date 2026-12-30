@@ -1,13 +1,16 @@
 "use client";
 
-import { ArrowCounterClockwise, Buildings, CopySimple, CornersIn, CornersOut, Crosshair, DoorOpen, type Icon, Path, Polygon, Rectangle, SquaresFour, SquareSplitHorizontal, Trash } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Buildings, CopySimple, CornersIn, CornersOut, Crosshair, DoorOpen, type Icon, MapTrifold, Path, Polygon, Rectangle, SquaresFour, SquareSplitHorizontal, Trash } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { useFullView } from "@/hooks/useFullView";
 import { BOXES, type BoxKind, type BoxShape, boxCorners, carried, changeBetween, type Drawing, type DrawingChange, isInside, isNothing, MAX_SHAPES, newId, PATH_WIDTH, pathLength, type Placed, placeAt, roundCorner, type Shape, turn } from "@/lib/graves/drawing";
-import { boundaryArea, type Corner, MAX_CORNERS } from "@/lib/graves/plan";
+import { boundaryArea, boundaryCenter, type Corner, MAX_CORNERS } from "@/lib/graves/plan";
+import { findHere, TOO_VAGUE } from "@/lib/places/here";
+import type { MapFind } from "@/lib/places/open-map";
+import { customFetch } from "@/utils/api/fetch";
 import type { EditorTomb } from "./MapEditorView";
 import MetreInput from "./MetreInput";
 import { useShapeName } from "./useShapeName";
@@ -76,6 +79,9 @@ export default function MapEditor({ start, center, tombs = NO_TOMBS, backdrop = 
   const [facing, setFacing] = useState(area?.facing ?? 180);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [asking, setAsking] = useState(false);
+  /** What came from the open map. */
+  const [taken, setTaken] = useState<string | null>(null);
 
   const change = (to: (before: Page) => Page, name: string | null = null) =>
     setHistory((before) => ({
@@ -153,11 +159,27 @@ export default function MapEditor({ start, center, tombs = NO_TOMBS, backdrop = 
   };
 
   const locate = () =>
-    navigator.geolocation?.getCurrentPosition(
-      ({ coords }) => tap([coords.latitude, coords.longitude]),
-      () => setError(t("noPosition")),
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
+    findHere()
+      .then((here) => (here.accuracy <= TOO_VAGUE ? tap([here.lat, here.lng]) : setError(t("noPosition"))))
+      .catch(() => setError(t("noPosition")));
+
+  const middle = boundaryCenter(page.boundary) ?? center;
+  /** Puts what the open map shows into the drawing, to be looked at and saved like anything drawn by hand. */
+  const askMap = async () => {
+    if (!middle) return;
+    setAsking(true);
+    setError(null);
+    setTaken(null);
+    const response = await customFetch(`/api/v1/places/open-map?at=${middle.map((part) => part.toFixed(6)).join(",")}`).catch(() => null);
+    const found: MapFind | null = response?.ok ? await response.json().catch(() => null) : null;
+    setAsking(false);
+    if (!found) return setError(t(response?.status === 404 ? "openMapNothing" : "openMapBusy"));
+    const known = new Set(page.shapes.map((one) => one.id));
+    const added = found.shapes.filter((one) => !known.has(one.id)).slice(0, MAX_SHAPES - page.shapes.length);
+    const outline = page.boundary.length < 3;
+    if (outline || added.length) change((before) => ({ ...before, boundary: outline ? found.boundary : before.boundary, shapes: [...before.shapes, ...added] }));
+    setTaken(t("openMapTaken", { name: found.name || t("kinds.boundary"), area: format.number(Math.round(boundaryArea(found.boundary))), outline: String(outline), count: added.length }));
+  };
 
   const take = (next: Tool) => {
     setChosenId(null);
@@ -274,6 +296,7 @@ export default function MapEditor({ start, center, tombs = NO_TOMBS, backdrop = 
       <div className={`space-y-3 ${full ? "max-h-[42dvh] shrink-0 overflow-y-auto" : ""}`}>
         <p role="status" className="text-base text-stone-700 dark:text-stone-200">
           {hint}
+          {taken && !busy && <span className="mt-1 block">{taken}</span>}
         </p>
         {error && (
           <p role="alert" className="text-base text-rose-700 dark:text-rose-300">
@@ -327,6 +350,12 @@ export default function MapEditor({ start, center, tombs = NO_TOMBS, backdrop = 
                 <ArrowCounterClockwise className={iconSize} aria-hidden="true" />
                 {t("undo")}
               </button>
+              {middle && (
+                <button type="button" disabled={pending || asking} onClick={askMap} className={button}>
+                  <MapTrifold weight="duotone" className={iconSize} aria-hidden="true" />
+                  {t(asking ? "openMapAsking" : "openMap")}
+                </button>
+              )}
               <button type="button" disabled={pending} onClick={close} className={button}>
                 {t("close")}
               </button>

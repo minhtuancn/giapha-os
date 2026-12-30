@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
+import { readRespects } from "@/lib/graves/visit";
 import { getCorsHeaders } from "@/utils/api/cors";
+import { checkRateLimit, getClientIp } from "@/utils/api/rateLimit";
 
 function jsonResponse(request: Request, data: unknown, status = 200) {
   return Response.json(data, { status, headers: getCorsHeaders(request, "GET, POST, OPTIONS") });
@@ -30,9 +32,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
     const { data, error } = await db
       .from("grave_tributes")
-      .select("*")
-      .eq("graveId", graveId)
-      .order("createdAt", { ascending: false })
+      .select("id, kind, offering, name, message, created_at")
+      .eq("grave_id", graveId)
+      .order("created_at", { ascending: false })
       .limit(50)
       .execute();
     if (error) return errorResponse(request, "Failed to fetch tributes", "DB_ERROR", 500);
@@ -45,15 +47,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 // POST /api/v1/graves/[id]/tributes — public only for graves with public_memorial=true
 export async function POST(request: NextRequest, { params }: { params: Promise<{ graveId: string }> }) {
   try {
-    const body = await request.json();
-    const { graveId } = await params;
-    const kind = (body.kind || "incense").toString();
-    const name = (body.name || "Khách viếng").toString().slice(0, 80);
-    const message = (body.message || "").toString().slice(0, 500);
-    if (!graveId) return errorResponse(request, "grave_id required", "VALIDATION_ERROR", 400);
-    if (!["incense", "candle", "flower", "condolence"].includes(kind)) {
-      return errorResponse(request, "Invalid kind", "VALIDATION_ERROR", 400);
+    if (!checkRateLimit(`tribute:${getClientIp(request)}`, { maxTokens: 12, refillRate: 0.1, windowMs: 60_000 }).allowed) {
+      return errorResponse(request, "Too many requests", "RATE_LIMITED", 429);
     }
+    const body = await request.json().catch(() => null);
+    const { graveId } = await params;
+    const respects = readRespects(body);
+    if (!graveId || !respects) return errorResponse(request, "Invalid tribute", "VALIDATION_ERROR", 400);
+    const name = (typeof body.name === "string" ? body.name.trim().slice(0, 80) : "") || "Khách viếng";
     const db = getDb();
     // Privacy: only public memorial graves accept anonymous tributes.
     const { data: grave } = await db
@@ -66,8 +67,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     const { data, error } = await db
       .from("grave_tributes")
-      .insert([{ grave_id: graveId, kind, name, message }])
-      .select("*")
+      .insert([{ grave_id: graveId, name, ...respects }])
+      .select("id, kind, offering, name, message, created_at")
       .single();
     if (error) return errorResponse(request, "Failed to add tribute", "DB_ERROR", 500);
     return jsonResponse(request, { tribute: data }, 201);

@@ -2,7 +2,8 @@ import "server-only";
 import data from "@/data/places/cemeteries.json";
 import type { CemeteryKind } from "@/lib/graves/overview";
 import { type Coordinates, distance } from "./coordinates";
-import { communeName, plainWords, searchPlaces } from "./vietnam";
+import { communeOf } from "./address";
+import { communeName, plainWords, provinceOf, searchPlaces } from "./vietnam";
 
 /** Cemeteries and tombs marked on the open map, and where every commune lies. */
 
@@ -59,6 +60,20 @@ function allMiddles(): Map<string, Coordinates> {
 }
 /** The middle of a commune, or of all communes of a province. */
 export const middleOf = (label: string): Coordinates | null => allMiddles().get(label) ?? null;
+
+const KIND = /^\s*(?:tỉnh|thành phố|thị xã|thị trấn|quận|huyện|xã|phường|đặc khu) /iu;
+
+/** Where an address lies, as near as its commune or province tells; earlier names are known too. */
+export function whereabouts(address: string): Coordinates | null {
+  const commune = communeOf(address);
+  const known = middleOf(commune);
+  if (known) return known;
+  // The search is made for typing and also finds the same words in another order.
+  const named = (text: string) => plainWords(text.split(",")[0].replace(KIND, "")).join(" ");
+  const first = searchPlaces(commune, 8).places.find(({ label, before }) => middleOf(label) && named(before ?? label) === named(commune));
+  const label = first?.label ?? provinceOf(address);
+  return label ? middleOf(label) : null;
+}
 
 /** The province of the commune whose middle is nearest; null far from all of them. */
 export function provinceAt(at: Coordinates): string | null {

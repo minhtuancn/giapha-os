@@ -6,6 +6,7 @@ export interface Visitor {
   /** Tells figures apart; not the id of the account. */
   id: string;
   name: string;
+  gender: string | null;
   x: number;
   z: number;
   /** Which way they look, in radians. */
@@ -35,10 +36,10 @@ const keyOf = (family: string, place: string) => `visitors:${family}:${place}`;
 const round = (value: number) => Math.round(value * 100) / 100;
 
 /** Notes where I am, or that I do not want to be seen, and tells who else is there. */
-export async function meet(redis: Redis, family: string, user: { id: string; tag: (id: string) => string; name: () => Promise<string> }, { place, me }: Visit, now = Date.now()): Promise<Visitor[]> {
+export async function meet(redis: Redis, family: string, user: { id: string; tag: (id: string) => string; who: () => Promise<{ name: string; gender: string | null }> }, { place, me }: Visit, now = Date.now()): Promise<Visitor[]> {
   const key = keyOf(family, place);
   if (me) {
-    const mine: Stored = { name: await user.name(), x: round(me.x), z: round(me.z), yaw: round(me.yaw), lit: me.lit, at: now };
+    const mine: Stored = { ...(await user.who()), x: round(me.x), z: round(me.z), yaw: round(me.yaw), lit: me.lit, at: now };
     await redis.hset(key, user.id, JSON.stringify(mine));
     await redis.expire(key, 60);
   } else {

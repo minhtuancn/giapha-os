@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowsOutSimple, Broom, CaretLeft, CaretRight, Flame, MapPin, NavigationArrow, PersonSimpleWalk, Scroll, X } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowCounterClockwise, ArrowsOutSimple, Broom, CaretLeft, CaretRight, Flame, MapPin, NavigationArrow, PersonSimpleWalk, Scroll, X } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { lightIncense, recordGraveCare } from "@/app/actions/graves";
+import { payRespects, recordGraveCare, turnTomb } from "@/app/actions/graves";
 import type { Light } from "@/components/three/light";
 import SceneFrame, { SceneLoading } from "@/components/three/SceneFrame";
 import SceneTools from "@/components/three/SceneTools";
@@ -19,7 +19,7 @@ import PersonPhoto from "@/components/PersonPhoto";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { type CemeterySummary, groupByCemetery, type GraveSummary, type RecentVisit } from "@/lib/graves/overview";
 import { placeTombs, planInUse } from "@/lib/graves/cemetery";
-import { readDesign } from "@/lib/graves/design";
+import { MOST_TURN, readDesign } from "@/lib/graves/design";
 import { planTombs } from "@/lib/graves/plan";
 import { sharedTombs } from "@/lib/graves/tomb";
 import VisitTogether from "./VisitTogether";
@@ -44,6 +44,9 @@ interface Cemetery3DProps {
   initialCemeteryId?: string;
 }
 
+/** Degrees at each press. */
+const TURN_STEP = 5;
+
 export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEdit, initialGraveId, initialCemeteryId }: Cemetery3DProps) {
   const t = useTranslations("graveCare");
   const router = useRouter();
@@ -62,6 +65,7 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
   const { full, toggle: toggleFull, fullClass } = useFullView();
   const steps = useRef(new Set<Step>());
   const [litIds, setLitIds] = useState<string[]>([]);
+  const [turns, setTurns] = useState<Record<string, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -82,9 +86,28 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
 
   /** A couple with a record each lies in one tomb: which one shows them. */
   const hosts = useMemo(() => sharedTombs(group?.graves ?? []), [group]);
-  const tombs = useMemo(() => placeTombs(group?.graves ?? [], cemetery?.kind === "martyrs", t, lit), [group, lit, cemetery?.kind, t]);
+  const tombs = useMemo(
+    () => placeTombs(group?.graves ?? [], cemetery?.kind === "martyrs", t, lit).map((tomb) => (tomb.id in turns && tomb.options ? { ...tomb, options: { ...tomb.options, turn: turns[tomb.id] } } : tomb)),
+    [group, lit, cemetery?.kind, t, turns],
+  );
 
   const selected = group?.graves.find(({ id }) => id === selectedId);
+
+  /** The tomb that shows the chosen grave, and how far it is turned. */
+  const chosenTomb = tombs.find(({ id }) => id === (selectedId && hosts.get(selectedId)));
+  const turnChosen = (by: number) => {
+    if (!chosenTomb) return;
+    const { id } = chosenTomb;
+    const before = chosenTomb.options?.turn ?? 0;
+    const turn = by === 0 ? 0 : Math.max(-MOST_TURN, Math.min(MOST_TURN, before + by));
+    if (turn === before) return;
+    setTurns((all) => ({ ...all, [id]: turn }));
+    run(async () => {
+      const result = await turnTomb(id, turn).catch(() => ({ ok: false, error: "failed" }) as const);
+      if (!result.ok) setTurns((all) => ({ ...all, [id]: before }));
+      return result;
+    });
+  };
 
   const isPlaced = (id: string) => !plan || Boolean(plots.get(hosts.get(id) ?? id));
   /** Around the graves in the order of the list, each tomb once. */
@@ -116,7 +139,7 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
     else setSelectedId(null);
   };
 
-  const run = (action: () => ReturnType<typeof lightIncense>, done?: () => void) =>
+  const run = (action: () => ReturnType<typeof payRespects>, done?: () => void) =>
     startTransition(async () => {
       setError(null);
       const result = await action().catch(() => ({ ok: false }) as const);
@@ -215,7 +238,7 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => run(() => lightIncense(selected.id), () => setLitIds((ids) => [...ids, selected.id]))}
+                  onClick={() => run(() => payRespects(selected.id), () => setLitIds((ids) => [...ids, selected.id]))}
                   className="btn-primary min-h-11 gap-1.5 disabled:opacity-60"
                 >
                   <Flame weight="fill" className="size-4" aria-hidden="true" />
@@ -244,6 +267,22 @@ export default function Cemetery3D({ familyId, recent, graves, cemeteries, canEd
                 </a>
               )}
             </div>
+            {canEdit && chosenTomb?.options && (
+              <div role="group" aria-label={t("turnTomb")} className="mt-2 flex flex-wrap items-center gap-2">
+                <button type="button" disabled={pending} onClick={() => turnChosen(TURN_STEP)} aria-label={t("turnLeft")} className="btn min-h-11 min-w-11">
+                  <ArrowCounterClockwise className="size-5" aria-hidden="true" />
+                </button>
+                <span className="text-sm text-stone-700 dark:text-stone-200">{t("turnedBy", { degrees: chosenTomb.options.turn ?? 0 })}</span>
+                <button type="button" disabled={pending} onClick={() => turnChosen(-TURN_STEP)} aria-label={t("turnRight")} className="btn min-h-11 min-w-11">
+                  <ArrowClockwise className="size-5" aria-hidden="true" />
+                </button>
+                {Boolean(chosenTomb.options.turn) && (
+                  <button type="button" disabled={pending} onClick={() => turnChosen(0)} className="btn min-h-11">
+                    {t("turnStraight")}
+                  </button>
+                )}
+              </div>
+            )}
             <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
               {selected.lastCare ? t("lastCare", { date: formatDay(selected.lastCare) }) : t("neverCared")}
             </p>

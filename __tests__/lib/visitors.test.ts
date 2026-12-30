@@ -12,13 +12,13 @@ function store() {
     expire: async () => 1,
   } as never;
 }
-const user = (id: string) => ({ id, tag: (other: string) => `tag-${other}`, name: async () => `Tên ${id}` });
+const user = (id: string) => ({ id, tag: (other: string) => `tag-${other}`, who: async () => ({ name: `Tên ${id}`, gender: "male" }) });
 const at = (x: number) => ({ x, z: 1.23456, yaw: 0, lit: null });
 
 it("shows those who want to be seen, in their own cemetery and family only", async () => {
   const redis = store();
   await meet(redis, "f", user("an"), { place: "A", me: at(1) }, 0);
-  expect(await meet(redis, "f", user("binh"), { place: "A", me: null }, 1000)).toEqual([{ id: "tag-an", name: "Tên an", x: 1, z: 1.23, yaw: 0, lit: null }]);
+  expect(await meet(redis, "f", user("binh"), { place: "A", me: null }, 1000)).toEqual([{ id: "tag-an", name: "Tên an", gender: "male", x: 1, z: 1.23, yaw: 0, lit: null }]);
   expect(await meet(redis, "f", user("an"), { place: "A", me: at(2) }, 1000)).toMatchObject([{ me: true, x: 2 }]);
   expect(await meet(redis, "f", user("binh"), { place: "B", me: null }, 1000)).toEqual([]);
   expect(await meet(redis, "g", user("binh"), { place: "A", me: null }, 1000)).toEqual([]);

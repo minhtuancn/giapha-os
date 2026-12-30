@@ -1,3 +1,5 @@
+import type { Laid } from "./visit";
+
 export const REGIONS = ["north", "central", "south"] as const;
 export type Region = (typeof REGIONS)[number];
 
@@ -57,6 +59,8 @@ export interface TombOptions {
   /** A stone bench for visitors in front. */
   bench: boolean;
   roof: boolean | null;
+  /** Degrees to the left (from above) of the direction of its row. */
+  turn?: number;
 }
 
 /** Room a tomb takes from head to foot. */
@@ -154,6 +158,7 @@ export interface TombData extends Resident {
   roof?: boolean;
   options?: TombOptions;
   burning?: boolean;
+  laid?: Laid | null;
 }
 
 /** What a tomb shows of a grave; `GraveSummary` has all of it. */
@@ -167,6 +172,7 @@ interface TombSource {
   prepared: boolean;
   style: TombStyle;
   incenseBurning: boolean;
+  laid?: Laid | null;
   faith: Faith | null;
   options: TombOptions;
   portrait: string | null;
@@ -190,6 +196,7 @@ export function tombOf(grave: TombSource, t: Translate): TombData {
     faith: grave.faith,
     portrait: grave.portrait,
     burning: grave.incenseBurning,
+    laid: grave.laid,
     lines: [
       grave.generation ? t("generation", { number: grave.generation }) : "",
       years(grave.birthYear, grave.deathYear, grave.prepared),

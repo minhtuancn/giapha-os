@@ -1426,9 +1426,16 @@
     "asking": "Opening the link...",
     "failed": "No coordinates found. Drop a pin on the exact spot and share the link again, or type them like 21.0285, 105.8542.",
     "found": "Coordinates {coordinates} received",
-    "hint": "Takes links from Google Maps and Apple Maps (short ones too) or coordinates like 21.0285, 105.8542.",
+    "foundWithin": "Position {coordinates}, within about {metres} m.",
+    "fromPhoto": "Read from a photo taken there",
+    "hint": "Takes links from Google Maps or Apple Maps (short ones too), coordinates like 21.0285, 105.8542, or a photo that holds its position. The photo is not sent anywhere.",
     "label": "Map link or coordinates",
+    "locating": "Finding your position; stand still in the open…",
+    "locatingWithin": "Getting closer, now within about {metres} m…",
+    "noPhotoPlace": "This photo holds no position. Choose the original taken with location turned on; photos sent through chat apps usually lose it.",
+    "notLocated": "No position precise enough. Allow the browser to use your location, stand in the open and try again.",
     "placeholder": "Paste a link or coordinates here",
+    "standingHere": "Use where I am standing",
     "use": "Use place"
   },
   "customEvents": {
@@ -2622,7 +2629,6 @@
     "generation": "Generation {number}",
     "goToOverview": "Go to grave care",
     "incenseBurning": "Incense is burning",
-    "incenseLit": "Incense lit.",
     "inDays": "{days, plural, =0 {Today} one {# day} other {# days}}",
     "lastCare": "Last visit {date}",
     "lastTribute": "last {when}",
@@ -2675,6 +2681,11 @@
     "together": "Visiting together",
     "togetherUnavailable": "Cannot tell who is visiting right now.",
     "tributeCount": "{count} tributes",
+    "turnedBy": "Turned {degrees}°",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "turnStraight": "Straighten",
+    "turnTomb": "Turn the tomb",
     "unnamedCemetery": "Cemetery not recorded",
     "upcoming": "Coming anniversaries",
     "view_above": "From above",
@@ -2686,7 +2697,9 @@
     "visit_candle": "{name} lit a candle for {grave}",
     "visit_condolence": "{name} left words for {grave}",
     "visit_flower": "{name} brought flowers for {grave}",
+    "visit_fruit": "{name} brought fruit to {grave}",
     "visit_incense": "{name} lit incense for {grave}",
+    "visit_tea": "{name} poured tea for {grave}",
     "visitingNow": "{count, plural, one {# family member is} other {# family members are}} visiting here now",
     "visitorLit": "{name} lit incense for {grave}",
     "visitorMe": "You",
@@ -2808,9 +2821,7 @@
     "latitudeLabel": "GPS — Latitude",
     "leapMonth": " (leap)",
     "living": "Living",
-    "locating": "Finding your position...",
     "location": "Location",
-    "locationFailed": "Could not find your position. Allow location access or enter the coordinates.",
     "longitudeLabel": "GPS — Longitude",
     "lunarEventDate": "Day {day}, month {month}{isLeap}, year {year} (lunar)",
     "needsMaintenance": "Needs maintenance",
@@ -2880,8 +2891,6 @@
     "uploading": "Uploading...",
     "uploadPanoramaAria": "Upload a 360° grave panorama",
     "uploadPhotoAria": "Upload grave photos",
-    "useCurrentLocation": "Use my current position",
-    "useCurrentLocationHint": "Stand next to the grave and press this to fill in its exact coordinates.",
     "usePhotoPlace": "Use this place",
     "view360": "View 360°",
     "viewDetails": "View details →",
@@ -3327,14 +3336,13 @@
     "familyData": "Loading family data..."
   },
   "map": {
-    "allMembersLocated": "All members have a location",
     "birthYear": "Born: {year}",
-    "description": "Show members' birthplaces and residences",
-    "memberList": "Member list",
-    "noMembersWithLocation": "No members yet",
+    "bornHere": "{place}: {count} people",
+    "description": "Where people were born, by commune. Tap a number to see who.",
     "title": "Family map",
-    "withLocation": "With location ({count})",
-    "withoutLocation": "Without location ({count})"
+    "unknownPlace": "Birthplace not recognised ({count})",
+    "unknownPlaceHint": "This address matches no commune. Open the profile and choose the birthplace from the suggestions.",
+    "withoutLocation": "No birthplace yet ({count})"
   },
   "mapDrawing": {
     "as3d": "3D view",
@@ -3413,6 +3421,11 @@
     "noPosition": "Your position could not be found.",
     "nothingToBuild": "Nothing is drawn yet and no grave has a position, so there is nothing to show in 3D.",
     "open": "Draw on the map",
+    "openMap": "Take from the open map",
+    "openMapAsking": "Asking the open map…",
+    "openMapBusy": "The open map is busy. Try again in a few minutes, or draw it yourself.",
+    "openMapNothing": "The open map has no cemetery boundary here. Please draw it yourself.",
+    "openMapTaken": "{name}, {area} m²: {outline, select, true {boundary taken} other {your own boundary kept}}, {count} paths, gates and buildings added. Check them, then save. Data © OpenStreetMap.",
     "point": "Drag to move the corner",
     "remove": "Remove",
     "save": "Save the drawing",
@@ -4360,7 +4373,6 @@
     "linkHint": "Choose the shared cemetery this area lies in. Once linked, the names, years and positions of the family's graves are public.",
     "listHint": "One page for each cemetery: the graves of every family, the map and a notice board.",
     "listTitle": "Shared cemeteries",
-    "locating": "Finding your place…",
     "managedBy": "Looked after by {name}",
     "managerEmail": "Email of the manager",
     "mine": "My contributions",
@@ -4375,7 +4387,6 @@
     "noPosts": "No messages yet.",
     "noSites": "No shared cemeteries yet.",
     "nothingWaiting": "Nothing is waiting for you.",
-    "notLocated": "Your place could not be found. Allow the browser to use it and try again.",
     "open": "Open the shared page",
     "personName": "Name of the deceased",
     "position": "Coordinates",
@@ -4401,7 +4412,6 @@
     "signIn": "Sign in",
     "signInToAdd": "<a>Sign in</a> to add graves, change details or write on the board.",
     "someone": "A member",
-    "standingHere": "Use where I am standing",
     "status": {
       "approved": "approved",
       "pending": "waiting",
@@ -4829,16 +4839,7 @@
     "tree3d": "3D tree"
   },
   "graveTributes": {
-    "incense": "Incense",
-    "candle": "Candle",
-    "flower": "Flower",
-    "condolence": "Condolence",
-    "send": "Send",
-    "failed": "Failed to send",
-    "namePlaceholder": "Your name (default: Visitor)",
-    "messagePlaceholder": "Condolence message, memories...",
-    "preparedTomb": "PREPARED TOMB",
-    "visitor": "A visitor"
+    "preparedTomb": "PREPARED TOMB"
   },
   "couples": {
     "backToStats": "← Back to stats",
@@ -5216,7 +5217,6 @@
     "takeCell": "Mark as another family's",
     "title": "Cemeteries",
     "unmanaged": "Names of cemeteries found on grave records",
-    "useMine": "Use my location",
     "visit": "Visit in 3D"
   },
   "publish": {
@@ -5492,6 +5492,139 @@
       "taken": "This person already belongs to another account.",
       "too_many": "Too many of your suggestions are waiting. Please wait for answers first.",
       "unchanged": "You have not changed anything."
+    }
+  },
+  "visitWords": {
+    "usual": {
+      "1": "We have come to visit {who}. May {who} rest in peace and watch over the family.",
+      "2": "With this incense, we remember {who} with gratitude.",
+      "3": "The family is well, and speaks of {who} every day.",
+      "4": "It has been a long time. We bow with respect before {who}."
+    },
+    "anniversary": {
+      "1": "On this day of remembrance, we offer incense to {who}.",
+      "2": "We respectfully invite {who} to share this meal with the family.",
+      "3": "Today the family gathers and tells stories about {who}.",
+      "4": "What {who} did for us will be remembered by every generation."
+    },
+    "thanhMinh": {
+      "1": "For Thanh Minh, we have come to tend the grave of {who}.",
+      "2": "The grass is cleared and the flowers are fresh. May {who} rest here in peace.",
+      "3": "Remembering where we come from, we tend the grave of {who} with gratitude.",
+      "4": "This year the little ones came too, to know where {who} rests."
+    },
+    "newYear": {
+      "1": "As the year ends, we invite {who} home to celebrate Tet with the family.",
+      "2": "At the start of spring, we offer incense and remember {who}.",
+      "3": "The family has had a peaceful year, and wants {who} to know.",
+      "4": "May {who} watch over the family for a healthy and harmonious new year."
+    },
+    "mourning": {
+      "1": "In deep sorrow for {who}. May {who} rest in peace.",
+      "2": "Our condolences to the family. {who} will always be remembered.",
+      "3": "{who} is gone, but the love remains with the family.",
+      "4": "The house is quiet without {who}. We miss you dearly."
+    },
+    "martyr": {
+      "1": "Forever grateful to {who}, who gave their life for the country.",
+      "2": "The nation remembers. We are proud of {who}.",
+      "3": "We offer {who} this incense and our deep gratitude.",
+      "4": "Thanks to {who} and their comrades, we live in peace today."
+    }
+  },
+  "visit": {
+    "confirmRemove": "Remove this visit?",
+    "failed": "Could not be sent, please try again.",
+    "gaveFlower": "brought flowers ({flower})",
+    "guest": "Visitor",
+    "more": "Show {count} more",
+    "occasion": "Occasion",
+    "recent": "Visits",
+    "remove": "Remove the visit of {name}",
+    "send": "Send",
+    "sending": "Sending...",
+    "someone": "A relative",
+    "suggestions": "Suggested words",
+    "title": "Pay respects",
+    "whichFlower": "Choose the flowers",
+    "yourName": "Your name",
+    "yourWords": "Your words",
+    "gifts": {
+      "candle": "Light a candle",
+      "condolence": "Leave words",
+      "flower": "Bring flowers",
+      "fruit": "Bring fruit",
+      "incense": "Light incense",
+      "tea": "Pour tea"
+    },
+    "flowers": {
+      "chrysanthemum": "Chrysanthemums",
+      "lily": "White lilies",
+      "lotus": "Lotus",
+      "rose": "Red roses"
+    },
+    "occasions": {
+      "anniversary": "Death anniversary",
+      "martyr": "Fallen for the country",
+      "mourning": "Recent loss, condolences",
+      "newYear": "Lunar New Year",
+      "thanhMinh": "Thanh Minh, tending graves",
+      "usual": "Any day"
+    },
+    "done": {
+      "candle": "Candle lit for {who}.",
+      "condolence": "Your words were left for {who}.",
+      "flower": "Flowers laid for {who}.",
+      "fruit": "Fruit laid for {who}.",
+      "incense": "Incense lit for {who}.",
+      "tea": "Tea poured for {who}."
+    },
+    "gave": {
+      "candle": "lit a candle",
+      "condolence": "left words",
+      "flower": "brought flowers",
+      "fruit": "brought fruit",
+      "incense": "lit incense",
+      "tea": "poured tea"
+    }
+  },
+  "letters": {
+    "beginnings": "Ways to begin",
+    "confirmDelete": "Delete this letter? This cannot be undone.",
+    "delete": "Delete the letter",
+    "failed": "Could not be saved, please try again.",
+    "hint": "A quiet place to say what you want to say. Only you can read it, unless you share it with the family.",
+    "keep": "Keep the letter",
+    "kept": "The letter is kept.",
+    "onlyMe": "Only you can read this",
+    "open": "Write a letter",
+    "placeholder": "Dear {who}...",
+    "profile": "Profile",
+    "remembered": "What the family remembers",
+    "share": "Share with the family",
+    "sharedByMe": "You shared this with the family",
+    "shareWithFamily": "Let the family read it",
+    "someone": "A relative",
+    "title": "Letters to {who}",
+    "unshare": "Stop sharing",
+    "write": "Write",
+    "written": "Letters written",
+    "yourLetter": "Your letter",
+    "about": {
+      "ask": "Something to ask",
+      "miss": "Missing you",
+      "news": "Family news",
+      "promise": "A promise",
+      "sorry": "Saying sorry",
+      "thanks": "Thanks"
+    },
+    "begin": {
+      "ask": "Dear {who}, if you were here, I would ask you ",
+      "miss": "Dear {who}, today I miss you, and the times when ",
+      "news": "Dear {who}, there is good news at home: ",
+      "promise": "Dear {who}, I promise you that I will ",
+      "sorry": "Dear {who}, there is something I am still sorry for: ",
+      "thanks": "Dear {who}, there is something I never thanked you for: "
     }
   }
 }

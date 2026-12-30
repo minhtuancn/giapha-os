@@ -160,7 +160,7 @@ export async function findActivity(reader: Reader, familyIds: string[], before: 
     }),
     ...tributes.flatMap(({ grave_id, name, message, created_at }): Deed[] => {
       const person = people.get(known.get(grave_id)?.person_id ?? "");
-      return person ? [{ what: "visits", key: grave_id, familyId: person.family_id, time: at(created_at), person, text: message.trim() ? `${name}: ${message.trim()}` : null, href: `/dashboard/graves/${grave_id}` }] : [];
+      return person ? [{ what: "visits", key: grave_id, familyId: person.family_id, time: at(created_at), person, text: message.trim() ? [name, message.trim()].filter(Boolean).join(": ") : null, href: `/dashboard/graves/${grave_id}` }] : [];
     }),
     ...stories.flatMap(({ id, person_id, title, content, author_id, created_at }): Deed[] => {
       const person = people.get(person_id);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Crosshair, MapPin, GoogleLogo, NavigationArrow, PencilRuler } from "@phosphor-icons/react";
+import { MapPin, GoogleLogo, NavigationArrow, PencilRuler } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -101,13 +101,6 @@ export default function CemeteryPlace({ cemetery, graves, canEdit, shared }: { c
     save({ lat: at[0], lng: at[1] });
   };
 
-  const locate = () =>
-    navigator.geolocation?.getCurrentPosition(
-      ({ coords }) => save({ lat: Number(coords.latitude.toFixed(7)), lng: Number(coords.longitude.toFixed(7)) }),
-      () => setError(t("errors.failed")),
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
-
   const button = "btn min-h-11 gap-2 disabled:opacity-60";
   if (mode === "drawing")
     return (
@@ -167,10 +160,6 @@ export default function CemeteryPlace({ cemetery, graves, canEdit, shared }: { c
             <button type="button" onClick={() => setMode("pin")} className={button}>
               <MapPin weight="duotone" className="size-5" aria-hidden="true" />
               {t("pin")}
-            </button>
-            <button type="button" disabled={pending} onClick={locate} className={button}>
-              <Crosshair weight="duotone" className="size-5" aria-hidden="true" />
-              {t("useMine")}
             </button>
           </>
         )}

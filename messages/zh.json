@@ -1426,9 +1426,16 @@
     "asking": "正在打开链接...",
     "failed": "未能读取坐标。请在地图上准确标记位置后重新分享链接，或输入如 21.0285, 105.8542。",
     "found": "已获取坐标 {coordinates}",
-    "hint": "可粘贴 Google 地图、Apple 地图链接（含短链接）或坐标，如 21.0285, 105.8542。",
+    "foundWithin": "已获取坐标 {coordinates}，误差约 {metres} 米。",
+    "fromPhoto": "从现场照片读取",
+    "hint": "支持 Google 地图、Apple 地图链接（含短链接）、如 21.0285, 105.8542 的坐标，或带位置信息的照片。照片不会被上传。",
     "label": "地图链接或坐标",
+    "locating": "正在定位，请在室外站定…",
+    "locatingWithin": "正在提高精度，目前误差约 {metres} 米…",
+    "noPhotoPlace": "此照片没有位置信息。请选择开启定位拍摄的原图；通过聊天软件发送的照片通常会丢失位置。",
+    "notLocated": "无法获得足够精确的位置。请允许浏览器使用位置信息，并在室外重试。",
     "placeholder": "在此粘贴链接或坐标",
+    "standingHere": "使用我所在的位置",
     "use": "获取位置"
   },
   "customEvents": {
@@ -2622,7 +2629,6 @@
     "generation": "第 {number} 代",
     "goToOverview": "前往墓地维护",
     "incenseBurning": "香火正燃",
-    "incenseLit": "已上香。",
     "inDays": "{days, plural, =0 {今天} other {# 天}}",
     "lastCare": "最近维护 {date}",
     "lastTribute": "最近一次 {when}",
@@ -2675,6 +2681,11 @@
     "together": "共同扫墓",
     "togetherUnavailable": "暂时无法查看谁在扫墓。",
     "tributeCount": "{count} 次祭扫",
+    "turnedBy": "偏转 {degrees}°",
+    "turnLeft": "向左转",
+    "turnRight": "向右转",
+    "turnStraight": "摆正",
+    "turnTomb": "旋转墓",
     "unnamedCemetery": "未记录墓园",
     "upcoming": "即将到来的忌日",
     "view_above": "俯视",
@@ -2686,7 +2697,9 @@
     "visit_candle": "{name} 为 {grave} 点烛",
     "visit_condolence": "{name} 为 {grave} 留下悼念",
     "visit_flower": "{name} 为 {grave} 献花",
+    "visit_fruit": "{name} 为 {grave} 供果",
     "visit_incense": "{name} 为 {grave} 上香",
+    "visit_tea": "{name} 向 {grave} 敬茶",
     "visitingNow": "现在有 {count} 位家人在此祭拜",
     "visitorLit": "{name} 刚为 {grave} 上香",
     "visitorMe": "您",
@@ -2808,9 +2821,7 @@
     "latitudeLabel": "GPS — 纬度",
     "leapMonth": "（闰月）",
     "living": "在世",
-    "locating": "正在定位...",
     "location": "位置",
-    "locationFailed": "无法获取位置。请允许访问位置或手动输入坐标。",
     "longitudeLabel": "GPS — 经度",
     "lunarEventDate": "农历{year}年{month}月{day}日{isLeap}",
     "needsMaintenance": "需要维护",
@@ -2880,8 +2891,6 @@
     "uploading": "正在上传...",
     "uploadPanoramaAria": "上传墓地 360° 全景图",
     "uploadPhotoAria": "上传墓地照片",
-    "useCurrentLocation": "使用我当前的位置",
-    "useCurrentLocationHint": "站在墓旁点击此按钮即可填入准确坐标。",
     "usePhotoPlace": "使用此位置",
     "view360": "查看 360°",
     "viewDetails": "查看详情 →",
@@ -3327,14 +3336,13 @@
     "familyData": "正在加载家谱数据..."
   },
   "map": {
-    "allMembersLocated": "所有成员均已有位置",
     "birthYear": "出生：{year}",
-    "description": "显示成员的出生地和居住地",
-    "memberList": "成员列表",
-    "noMembersWithLocation": "暂无成员",
+    "bornHere": "{place}：{count} 人",
+    "description": "按乡、坊显示成员出生地。点击数字查看名单。",
     "title": "家谱地图",
-    "withLocation": "有位置（{count}）",
-    "withoutLocation": "无位置（{count}）"
+    "unknownPlace": "无法识别的出生地（{count}）",
+    "unknownPlaceHint": "该地址与任何乡、坊都不匹配。请打开资料，从建议列表中重新选择出生地。",
+    "withoutLocation": "尚无出生地（{count}）"
   },
   "mapDrawing": {
     "as3d": "3D 视图",
@@ -3413,6 +3421,11 @@
     "noPosition": "无法获取您的位置。",
     "nothingToBuild": "尚未绘制任何内容，也没有坟墓标注位置，因此无法显示 3D。",
     "open": "在地图上绘制",
+    "openMap": "从开放地图获取",
+    "openMapAsking": "正在查询开放地图…",
+    "openMapBusy": "开放地图正忙。请几分钟后重试，或自行绘制。",
+    "openMapNothing": "开放地图在此处没有墓地边界。请自行绘制。",
+    "openMapTaken": "{name}，{area} 平方米：{outline, select, true {已获取边界} other {保留您绘制的边界}}，新增 {count} 条道路、大门和建筑。请核对后保存。数据 © OpenStreetMap。",
     "point": "拖动以移动拐点",
     "remove": "删除",
     "save": "保存绘图",
@@ -4360,7 +4373,6 @@
     "linkHint": "选择此墓区所在的共享墓园。关联后，家族墓位的姓名、生卒年与位置将公开。",
     "listHint": "每个墓园一个页面：各家族的墓位、地图与公告板。",
     "listTitle": "共享墓园",
-    "locating": "正在定位…",
     "managedBy": "管理人：{name}",
     "managerEmail": "管理人邮箱",
     "mine": "我的贡献",
@@ -4375,7 +4387,6 @@
     "noPosts": "暂无消息。",
     "noSites": "暂无共享墓园。",
     "nothingWaiting": "没有待您审核的内容。",
-    "notLocated": "无法获取位置。请允许浏览器使用定位后重试。",
     "open": "打开共享页面",
     "personName": "逝者姓名",
     "position": "坐标",
@@ -4401,7 +4412,6 @@
     "signIn": "登录",
     "signInToAdd": "<a>登录</a>后可添加墓位、修改信息或在公告板留言。",
     "someone": "一位成员",
-    "standingHere": "使用我当前的位置",
     "status": {
       "approved": "已批准",
       "pending": "待审核",
@@ -4829,16 +4839,7 @@
     "tree3d": "3D 树"
   },
   "graveTributes": {
-    "incense": "上香",
-    "candle": "点烛",
-    "flower": "献花",
-    "condolence": "留言",
-    "send": "发送",
-    "failed": "发送失败",
-    "namePlaceholder": "您的姓名（默认：访客）",
-    "messagePlaceholder": "悼念留言、回忆...",
-    "preparedTomb": "预修墓",
-    "visitor": "访客"
+    "preparedTomb": "预修墓"
   },
   "couples": {
     "backToStats": "← 返回统计",
@@ -5216,7 +5217,6 @@
     "takeCell": "标记为其他家族的墓",
     "title": "墓地",
     "unmanaged": "墓葬档案中出现的墓地名称",
-    "useMine": "使用当前位置",
     "visit": "三维参观"
   },
   "publish": {
@@ -5492,6 +5492,139 @@
       "taken": "此人已关联其他账户。",
       "too_many": "您待处理的建议过多，请等待答复后再提交。",
       "unchanged": "您尚未作任何修改。"
+    }
+  },
+  "visitWords": {
+    "usual": {
+      "1": "晚辈来看望{who}，愿{who}安息，保佑全家平安。",
+      "2": "一炷清香，晚辈永念{who}之恩。",
+      "3": "家中一切安好，大家每天都念着{who}。",
+      "4": "久未前来，晚辈在{who}墓前恭敬行礼。"
+    },
+    "anniversary": {
+      "1": "忌日之际，晚辈向{who}敬献心香。",
+      "2": "恭请{who}回来，鉴察诚心，与子孙同聚。",
+      "3": "忌日这天，全家团聚，讲述{who}的往事。",
+      "4": "{who}的养育之恩，子孙世代铭记。"
+    },
+    "thanhMinh": {
+      "1": "清明时节，晚辈前来为{who}扫墓。",
+      "2": "杂草已除，鲜花已换，愿{who}在此安息。",
+      "3": "饮水思源，晚辈怀着感恩为{who}扫墓。",
+      "4": "今年孩子们也来了，好让他们知道{who}长眠之处。"
+    },
+    "newYear": {
+      "1": "岁末年关，恭请{who}回家与子孙一同过年。",
+      "2": "新春伊始，晚辈敬香，怀念{who}。",
+      "3": "过去一年全家平安，特来禀告{who}。",
+      "4": "愿{who}保佑全家新年安康和睦。"
+    },
+    "mourning": {
+      "1": "沉痛悼念{who}，愿{who}安息。",
+      "2": "谨向家属致哀，大家会永远记得{who}。",
+      "3": "{who}虽已远行，但爱仍留在家中。",
+      "4": "家里少了{who}，大家都很想念。"
+    },
+    "martyr": {
+      "1": "永远铭记为国捐躯的{who}。",
+      "2": "祖国铭记功勋，子孙以{who}为荣。",
+      "3": "谨向{who}献上清香与深深的感恩。",
+      "4": "因为{who}和战友们，今天的子孙得享和平。"
+    }
+  },
+  "visit": {
+    "confirmRemove": "删除这条祭拜记录？",
+    "failed": "未能发送，请重试。",
+    "gaveFlower": "献上{flower}",
+    "guest": "访客",
+    "more": "再显示 {count} 条",
+    "occasion": "时节",
+    "recent": "祭拜记录",
+    "remove": "删除 {name} 的祭拜",
+    "send": "发送",
+    "sending": "发送中...",
+    "someone": "族人",
+    "suggestions": "建议的话语",
+    "title": "祭拜",
+    "whichFlower": "选择花",
+    "yourName": "您的姓名",
+    "yourWords": "您的话",
+    "gifts": {
+      "candle": "点烛",
+      "condolence": "留言",
+      "flower": "献花",
+      "fruit": "供果",
+      "incense": "上香",
+      "tea": "敬茶"
+    },
+    "flowers": {
+      "chrysanthemum": "菊花",
+      "lily": "白百合",
+      "lotus": "莲花",
+      "rose": "红玫瑰"
+    },
+    "occasions": {
+      "anniversary": "忌日",
+      "martyr": "烈士",
+      "mourning": "新丧慰问",
+      "newYear": "春节",
+      "thanhMinh": "清明扫墓",
+      "usual": "平日"
+    },
+    "done": {
+      "candle": "已为{who}点烛。",
+      "condolence": "已为{who}留言。",
+      "flower": "已向{who}献花。",
+      "fruit": "已向{who}供果。",
+      "incense": "已为{who}上香。",
+      "tea": "已向{who}敬茶。"
+    },
+    "gave": {
+      "candle": "点了烛",
+      "condolence": "留了言",
+      "flower": "献了花",
+      "fruit": "供了果",
+      "incense": "上了香",
+      "tea": "敬了茶"
+    }
+  },
+  "letters": {
+    "beginnings": "开头建议",
+    "confirmDelete": "删除这封信？无法恢复。",
+    "delete": "删除信",
+    "failed": "未能保存，请重试。",
+    "hint": "一个可以静静倾诉的地方。除非您与家族分享，否则只有您能看到。",
+    "keep": "保存",
+    "kept": "信已保存。",
+    "onlyMe": "仅自己可见",
+    "open": "写信",
+    "placeholder": "亲爱的{who}……",
+    "profile": "档案",
+    "remembered": "家族的记忆",
+    "share": "与家族分享",
+    "sharedByMe": "您已与家族分享",
+    "shareWithFamily": "让家族成员阅读",
+    "someone": "族人",
+    "title": "写给{who}的信",
+    "unshare": "取消分享",
+    "write": "写信",
+    "written": "已写的信",
+    "yourLetter": "您的信",
+    "about": {
+      "ask": "想问的事",
+      "miss": "思念",
+      "news": "讲讲家事",
+      "promise": "承诺",
+      "sorry": "道歉",
+      "thanks": "感谢"
+    },
+    "begin": {
+      "ask": "{who}，如果您还在，我想问您",
+      "miss": "{who}，今天忽然很想您，想起那时",
+      "news": "{who}，最近家里有件喜事：",
+      "promise": "{who}，我答应您，我会",
+      "sorry": "{who}，有件事一直想向您道歉：",
+      "thanks": "{who}，有件事一直没来得及谢您："
     }
   }
 }

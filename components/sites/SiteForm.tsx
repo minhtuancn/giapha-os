@@ -1,6 +1,5 @@
 "use client";
 
-import { Crosshair } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -38,19 +37,6 @@ export function Field({ label, wide = false, children }: { label: string; wide?:
 /** A place on the map: tapped, typed, or from a link of a map app. */
 export function Spot({ at, near, tomb = null, onChange }: { at: Corner | null; near?: Site; tomb?: Omit<Placed, "at"> | null; onChange: (at: Corner) => void }) {
   const t = useTranslations("sites");
-  const [locating, setLocating] = useState<"no" | "yes" | "failed">("no");
-  const locate = () => {
-    if (!navigator.geolocation) return setLocating("failed");
-    setLocating("yes");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setLocating("no");
-        onChange([round(coords.latitude), round(coords.longitude)]);
-      },
-      () => setLocating("failed"),
-      { enableHighAccuracy: true, timeout: 15_000 },
-    );
-  };
   const round = (value: number) => Number(value.toFixed(7));
   const around = useMemo<Corner | null>(() => (near?.lat != null && near.lng != null ? [near.lat, near.lng] : null), [near]);
   const drawing = useMemo<Drawing>(() => ({ boundary: near?.boundary ?? [], shapes: near?.drawing ?? [] }), [near]);
@@ -60,15 +46,6 @@ export function Spot({ at, near, tomb = null, onChange }: { at: Corner | null; n
       <div className="h-72 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-700">
         <CemeteryPlaceView pin={at} center={around} drawing={drawing} graves={at && tomb ? [{ id: "new", name: "", at, tomb }] : NO_GRAVES} onTap={([lat, lng]) => onChange([round(lat), round(lng)])} />
       </div>
-      <button type="button" disabled={locating === "yes"} onClick={locate} className="btn min-h-11 gap-2 disabled:opacity-60">
-        <Crosshair weight="duotone" className="size-5" aria-hidden="true" />
-        {t(locating === "yes" ? "locating" : "standingHere")}
-      </button>
-      {locating === "failed" && (
-        <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
-          {t("notLocated")}
-        </p>
-      )}
       <CoordinateInput onFound={({ lat, lng }) => onChange([round(lat), round(lng)])} />
     </div>
   );

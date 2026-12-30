@@ -27,7 +27,7 @@ import type {
   GraveStatus,
   RemainsStatus,
 } from "@/types";
-import { Crosshair, CubeTransparent, MapPin, Pencil, Trash, Plus, Scan, GlobeHemisphereEast } from "@phosphor-icons/react"
+import { CubeTransparent, MapPin, Pencil, Trash, Plus, Scan, GlobeHemisphereEast } from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import CoordinateInput from "@/components/CoordinateInput";
 import PlaceInput from "@/components/PlaceInput";
@@ -114,7 +114,6 @@ export default function GraveSection({
     initialRecord ? recordToForm(initialRecord) : { ...recordToForm(null), is_prepared: !isDeceased },
   );
   const [isSaving, setIsSaving] = useState(false);
-  const [isLocating, setIsLocating] = useState(false);
   const [isOcrOpen, setIsOcrOpen] = useState(false);
   const [stagedPersonDraft, setStagedPersonDraft] = useState<Pick<GraveOcrDraft, "fullName" | "birthDate" | "deathDate"> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -177,23 +176,6 @@ export default function GraveSection({
 
   function set(field: keyof FormData, value: string | boolean) {
     setForm((prev) => ({ ...prev, [field]: value }));
-  }
-
-  function fillCurrentLocation() {
-    if (!navigator.geolocation) return setError(t("locationFailed"));
-    setIsLocating(true);
-    setError(null);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setForm((prev) => ({ ...prev, gps_lat: coords.latitude.toFixed(6), gps_lng: coords.longitude.toFixed(6) }));
-        setIsLocating(false);
-      },
-      () => {
-        setError(t("locationFailed"));
-        setIsLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 15_000 },
-    );
   }
 
   async function handleOcrApply(draft: GraveOcrDraft) {
@@ -326,13 +308,6 @@ export default function GraveSection({
           <div>
             <label className={labelCls}>{t("longitudeLabel")}</label>
             <input type="number" step="any" value={form.gps_lng} onChange={(e) => set("gps_lng", e.target.value)} placeholder="105.8542" className={inputCls} />
-          </div>
-          <div className="sm:col-span-2">
-            <button type="button" onClick={fillCurrentLocation} disabled={isLocating} className="btn min-h-11 disabled:opacity-60">
-              <Crosshair weight="duotone" className="size-4" aria-hidden="true" />
-              {isLocating ? t("locating") : t("useCurrentLocation")}
-            </button>
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{t("useCurrentLocationHint")}</p>
           </div>
           <div>
             <label className={labelCls}>{t("caretakerLabel")}</label>

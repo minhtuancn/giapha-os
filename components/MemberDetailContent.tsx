@@ -19,8 +19,9 @@ import {
 import { getCanChiYear } from "@/utils/canChi";
 import { useTranslations } from "next-intl";
 import { motion, Variants } from "framer-motion";
-import { Briefcase, Camera, CaretDown, Cross, Info, MapPin, Moon, Phone, StarFour, UsersThree, Leaf, IdentificationCard, LockKey } from "@phosphor-icons/react";
+import { Briefcase, Camera, CaretDown, Cross, Info, MapPin, Moon, Phone, StarFour, UsersThree, Leaf, IdentificationCard, LockKey, EnvelopeSimple } from "@phosphor-icons/react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { FemaleIcon, MaleIcon } from "./GenderIcons";
 import FamilyRelationsSuggest from "./FamilyRelationsSuggest";
@@ -409,6 +410,12 @@ export default function MemberDetailContent({
         )}
 
         <MemberGraveCard grave={graveRecord} shared={sharedGrave} />
+        {person.is_deceased && (
+          <Link href={`/dashboard/members/${person.id}/letters`} className="btn mt-4 min-h-11">
+            <EnvelopeSimple weight="duotone" className="size-5" aria-hidden="true" />
+            {t("letters.open")}
+          </Link>
+        )}
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Main Info */}

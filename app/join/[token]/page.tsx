@@ -20,7 +20,7 @@ export default async function JoinPage({ params }: Props) {
   // Verify token is valid
   const { data: inv } = await db
     .from("invitations")
-    .select("id, branch_id, role, email, max_uses, uses_count, expires_at")
+    .select("id, branch_id, role, email, max_uses, uses_count, expires_at, paused_at, family:families(name), branch:branches(family:families(name))")
     .eq("token", token)
     .maybeSingle();
 
@@ -47,13 +47,13 @@ export default async function JoinPage({ params }: Props) {
   const isExpired = inv.expires_at ? new Date(inv.expires_at) < new Date() : false;
   const isFull = inv.uses_count >= inv.max_uses;
 
-  if (isExpired || isFull) {
+  if (isExpired || isFull || inv.paused_at) {
     return (
       <div className="min-h-screen bg-stone-50 dark:bg-stone-900 flex items-center justify-center p-4">
         <div className="max-w-sm w-full text-center bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm p-8">
           <div className="text-4xl mb-4">⏰</div>
           <h1 className="text-xl font-bold text-stone-800 mb-2 dark:text-stone-100">
-            {isExpired ? t("expiredTitle") : t("fullTitle")}
+            {inv.paused_at ? t("pausedTitle") : isExpired ? t("expiredTitle") : t("fullTitle")}
           </h1>
           <p className="text-stone-500 dark:text-stone-400 text-sm mb-6">
             {t("contactAdmin")}
@@ -69,13 +69,15 @@ export default async function JoinPage({ params }: Props) {
     );
   }
 
+  const familyName: string | undefined = inv.family?.name ?? inv.branch?.family?.name;
+
   return (
-    <div className="min-h-screen bg-[#fafaf9] flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-30%,#fef3c7,transparent)] pointer-events-none" />
+    <div className="min-h-screen bg-[#fafaf9] dark:bg-stone-900 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute inset-0 dark:hidden bg-[radial-gradient(circle_800px_at_50%_-30%,#fef3c7,transparent)] pointer-events-none" />
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">{config.siteName}</h1>
-          <p className="text-stone-500 dark:text-stone-400 mt-2 text-sm">{t("invited")}</p>
+          <p className="text-stone-500 dark:text-stone-400 mt-2 text-base">{familyName ? t("invitedTo", { family: familyName }) : t("invited")}</p>
         </div>
         {user ? (
           <JoinForm token={token} invitedRole={inv.role} />

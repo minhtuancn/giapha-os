@@ -363,6 +363,7 @@ export interface Invitation {
   max_uses: number;
   uses_count: number;
   expires_at?: string | null;
+  paused_at?: string | null;
   created_at: string;
 }
 

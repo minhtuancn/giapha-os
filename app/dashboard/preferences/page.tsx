@@ -7,7 +7,6 @@ import {GearSix} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import { getUserPreferences } from "./actions";
 import InstallApp from "@/components/InstallApp";
-import LinkAccountPerson from "@/components/LinkAccountPerson";
 import UserPreferencesForm from "@/components/UserPreferencesForm";
 import { readableError } from "@/utils/readableError";
 export default function PreferencesPage() {
@@ -126,8 +125,6 @@ export default function PreferencesPage() {
         branches={branches}
         initialPrefs={prefs}
       />
-
-      <LinkAccountPerson />
     </div>
   );
 }

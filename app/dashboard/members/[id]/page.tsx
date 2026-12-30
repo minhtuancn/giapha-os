@@ -129,7 +129,11 @@ export default async function MemberDetailPage({ params, searchParams }: PagePro
               </Link>
               <DeleteMemberButton memberId={id} />
             </>
-          ) : undefined
+          ) : (
+            <Link href={`/dashboard/members/${id}/suggest`} className="btn min-h-11">
+              {t("suggest")}
+            </Link>
+          )
         }
       />
 

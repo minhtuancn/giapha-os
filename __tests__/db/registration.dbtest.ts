@@ -44,7 +44,7 @@ beforeAll(async () => {
 afterAll(async () => {
   const db = getDb();
   await door(true);
-  const emails = ["stranger", "guest", "google", "known", "later"].map(mail);
+  const emails = ["stranger", "guest", "google", "known", "later", "invited", "closed"].map(mail);
   const { data } = await db.from("auth_users").select("id").in("email", emails).execute();
   const ids = (data ?? []).map((user: { id: string }) => user.id);
   await db.from("invitations").delete().eq("family_id", family).execute();
@@ -87,4 +87,41 @@ it("opens an existing account only for an address the provider has checked", asy
   expect(await accountOf(facebook)).toEqual({ refused: "link_first" });
   expect(await accountOf(google({ accountId: `g2-${mark}`, email: mail("known").toUpperCase() }))).toMatchObject({ claims: { role: "admin" } });
   expect(await accountOf(google({ accountId: `g3-${mark}`, email: null }))).toEqual({ refused: "no_email" });
+});
+
+const invite = async (values: object = {}) => {
+  const token = randomUUID().replace(/-/g, "");
+  const { data: users } = await getDb().from("profiles").select("id").order("created_at").limit(1).execute();
+  const { error } = await getDb().from("invitations").insert({ family_id: family, token, role: "member", max_uses: 2, uses_count: 0, invited_by: users![0].id, ...values }).execute();
+  if (error) throw new Error(error);
+  return token;
+};
+
+it("takes a Google sign-in with an invitation straight into the family, and says who used it", async () => {
+  await door(false);
+  const token = await invite();
+  const person = google({ accountId: `gi-${mark}`, email: mail("invited") });
+  const account = await accountOf(person, token);
+  expect(account).toMatchObject({ familyId: family, claims: { account_status: "active" } });
+  const { data: uses } = await getDb().from("invitation_uses").select("user_id, invitations(token)").eq("user_id", (account as { user: { id: string } }).user.id).execute();
+  expect(uses).toHaveLength(1);
+  // Coming back costs no second use.
+  await accountOf(person, token);
+  const { data: after } = await getDb().from("invitations").select("uses_count").eq("token", token).maybeSingle();
+  expect(after!.uses_count).toBe(1);
+  const { data: user } = await getDb().from("auth_users").select("has_password").eq("email", mail("invited")).maybeSingle();
+  expect(user!.has_password).toBe(false);
+});
+
+it("does not open closed accounts, nor doors that are paused", async () => {
+  await door(true);
+  const person = google({ accountId: `gc-${mark}`, email: mail("closed") });
+  await accountOf(person);
+  await profile(mail("closed"), { account_status: "active", is_active: false });
+  expect(await accountOf(person, await invite())).toEqual({ refused: "disabled" });
+  expect(await profile(mail("closed"))).toMatchObject({ is_active: false });
+
+  await door(false);
+  const paused = await invite({ paused_at: new Date().toISOString() });
+  expect(await accountOf(google({ accountId: `gp-${mark}`, email: mail("later") }), paused)).toEqual({ refused: "registration_closed" });
 });

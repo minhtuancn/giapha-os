@@ -1,6 +1,9 @@
+import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import PageFrame from "@/components/PageFrame";
+import type { Invitation } from "@/types";
+import { getAccountNames } from "@/utils/accountNames";
 import { getActiveFamilyDb, getFamilyPermissions } from "@/utils/auth/family-access";
 import InvitationManager from "./InvitationManager";
 
@@ -14,24 +17,25 @@ export default async function InvitationsPage() {
     db.from("invitations").select("*").order("created_at", { ascending: false }).execute(),
     db.from("branches").select("id, name").order("name").execute(),
   ]);
+  const list = (invitations ?? []) as Invitation[];
+  const { data: uses } = list.length ? await db.from("invitation_uses").select("invitation_id, user_id").in("invitation_id", list.map(({ id }) => id)).execute() : { data: [] };
+  const used = (uses ?? []) as Array<{ invitation_id: string; user_id: string }>;
+  const names = await getAccountNames(used.map(({ user_id }) => user_id));
 
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
   const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
 
   return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-8">
-        <h1 className="title">{t("title")}</h1>
-        <p className="text-stone-500 mt-1 text-sm dark:text-stone-400">
-          {t("description")}
-        </p>
-      </div>
+    <PageFrame width="reading" title={t("title")} description={t("description")}>
       <InvitationManager
-        invitations={invitations ?? []}
+        invitations={list.map((invitation) => ({
+          ...invitation,
+          usedBy: used.filter(({ invitation_id }) => invitation_id === invitation.id).map(({ user_id }) => names.get(user_id) ?? t("deletedAccount")),
+        }))}
         branches={branches ?? []}
         baseUrl={`${protocol}://${host}`}
       />
-    </main>
+    </PageFrame>
   );
 }

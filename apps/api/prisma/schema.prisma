@@ -181,6 +181,7 @@ model Person {
   activity_feed            ActivityFeed[]
   branch_root              Branch[]              @relation("branch_root")
   caretaker_graves         GraveRecord[]         @relation("caretaker")
+  proposals                PersonProposal[]
   shared_graves            GraveRecord[]         @relation("grave_partner")
   branch_head_graves       GraveRecord[]         @relation("branch_head")
   organized_events         FamilyEvent[]         @relation("event_organizer")
@@ -759,14 +760,53 @@ model Invitation {
   max_uses   Int       @default(1)
   uses_count Int       @default(0)
   expires_at DateTime? @db.Timestamptz
+  paused_at  DateTime? @db.Timestamptz
   created_at DateTime  @default(now()) @db.Timestamptz
 
   // Relations
-  family  Family?  @relation(fields: [family_id], references: [id], onDelete: Cascade)
-  branch  Branch?  @relation(fields: [branch_id], references: [id], onDelete: SetNull)
-  inviter Profile? @relation("invited_by", fields: [invited_by], references: [id])
+  family  Family?         @relation(fields: [family_id], references: [id], onDelete: Cascade)
+  branch  Branch?         @relation(fields: [branch_id], references: [id], onDelete: SetNull)
+  inviter Profile?        @relation("invited_by", fields: [invited_by], references: [id])
+  uses    InvitationUse[]
 
   @@map("invitations")
+}
+
+/// Who came in with an invitation.
+model InvitationUse {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitation_id String   @db.Uuid
+  user_id       String   @db.Uuid
+  used_at       DateTime @default(now()) @db.Timestamptz
+
+  invitation Invitation @relation(fields: [invitation_id], references: [id], onDelete: Cascade)
+
+  @@unique([invitation_id, user_id])
+  @@map("invitation_uses")
+}
+
+/// What someone without the right to edit asks for: a corrected record, or to be the person in it.
+model PersonProposal {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id  String    @db.Uuid
+  person_id  String    @db.Uuid
+  user_id    String    @db.Uuid
+  kind       String // edit, self
+  values     Json      @default("{}")
+  before     Json      @default("{}") // the same fields when it was sent in
+  note       String    @default("")
+  status     String    @default("pending") // pending, approved, rejected
+  reason     String    @default("")
+  decided_by String?   @db.Uuid
+  decided_at DateTime? @db.Timestamptz
+  created_at DateTime  @default(now()) @db.Timestamptz
+
+  family Family @relation(fields: [family_id], references: [id], onDelete: Cascade)
+  person Person @relation(fields: [person_id], references: [id], onDelete: Cascade)
+
+  @@index([family_id, status])
+  @@index([user_id])
+  @@map("person_proposals")
 }
 
 // ============================================================================
@@ -994,6 +1034,7 @@ model AuthUser {
   id                  String               @id @default(uuid()) @db.Uuid
   email               String               @unique
   password_hash       String
+  has_password        Boolean              @default(true) // false: made by Google or Facebook, the hash is of nothing
   created_at          DateTime             @default(now()) @db.Timestamptz
   updated_at          DateTime             @default(now()) @updatedAt @db.Timestamptz
   sessions            AuthSession[]
@@ -1279,6 +1320,7 @@ model Family {
   notification_log      NotificationLog[]
   activity_feed         ActivityFeed[]
   event_replies EventReply[]
+  person_proposals PersonProposal[]
 
   @@index([slug])
   @@index([status])

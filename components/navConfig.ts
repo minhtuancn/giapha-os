@@ -70,6 +70,7 @@ const PLACES: NavItem[] = [
     icon: Users,
     tabs: [
       { labelKey: "nav.members", href: "/dashboard/members" },
+      { labelKey: "nav.proposals", href: "/dashboard/proposals" },
       { labelKey: "nav.linkRelatives", href: "/dashboard/link-relatives", only: "editor" },
       { labelKey: "nav.couples", href: "/dashboard/couples" },
       { labelKey: "nav.branches", href: "/dashboard/branches" },
@@ -138,6 +139,7 @@ const MORE: NavItem[] = [
     labelKey: "nav.settings",
     icon: Gear,
     tabs: [
+      { labelKey: "nav.account", href: "/dashboard/account" },
       { labelKey: "nav.preferences", href: "/dashboard/preferences" },
       { labelKey: "nav.plan", href: "/dashboard/plan" },
       { labelKey: "nav.familySettings", href: "/dashboard/settings", only: "family" },

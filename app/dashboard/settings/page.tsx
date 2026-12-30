@@ -3,8 +3,6 @@ import NotificationSettings from "@/components/NotificationSettings";
 import OcrSettings from "@/components/OcrSettings";
 import AnnouncementSettings from "@/components/AnnouncementSettings";
 import ResendEmailSettings from "@/components/ResendEmailSettings";
-import UserSessionSettings from "@/components/UserSessionSettings";
-import PasskeySettings from "@/components/PasskeySettings";
 import { getDb } from "@/lib/db";
 import { resendKeyHint } from "@/lib/notifications/email";
 import { getPublicShare } from "@/lib/family/public-share";
@@ -179,32 +177,23 @@ export default async function SettingsPage() {
 
       </>)}
 
-      {/* Linked Accounts quick link */}
+      {/* What belongs to the person, not to the family */}
       <Link
-        href="/dashboard/settings/accounts"
+        href="/dashboard/account"
         className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group dark:hover:border-teal-800"
       >
         <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 group-hover:bg-teal-100 transition-colors dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-300 dark:group-hover:bg-teal-900/40">
           <LinkIcon weight="duotone" className="size-5" />
         </div>
         <div>
-          <p className="font-semibold text-stone-800 dark:text-stone-100">{t("settingsPage.linkedAccounts")}</p>
+          <p className="font-semibold text-stone-800 dark:text-stone-100">{t("settingsPage.account")}</p>
           <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            {t("settingsPage.linkedAccountsDescription")}
+            {t("settingsPage.accountDescription")}
           </p>
         </div>
         <span className="ml-auto text-stone-300 group-hover:text-teal-500 transition-colors">→</span>
       </Link>
 
-      {/* Active sessions */}
-      <div className="mt-2">
-        <UserSessionSettings />
-      </div>
-
-      {/* Passkey / Biometric */}
-      <div className="mt-4">
-        <PasskeySettings />
-      </div>
     </main>
   );
 }

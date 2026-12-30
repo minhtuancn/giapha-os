@@ -25,10 +25,10 @@ jest.mock("@/lib/db", () => ({
 }));
 
 // Mock Redis for blacklist checks
-const mockRedisGet = jest.fn().mockResolvedValue(null);
+const mockRedisGet = jest.fn().mockResolvedValue([null, null]);
 
 jest.mock("@/lib/redis/client", () => ({
-  getRedis: () => ({ get: mockRedisGet }),
+  getRedis: () => ({ mget: mockRedisGet }),
   closeRedis: jest.fn(),
 }));
 
@@ -61,7 +61,7 @@ describe("proxy.ts", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockJwtVerify.mockReset();
-    mockRedisGet.mockResolvedValue(null);
+    mockRedisGet.mockResolvedValue([null, null]);
   });
 
   describe("roleRedirect", () => {
@@ -127,11 +127,19 @@ describe("proxy.ts", () => {
       mockJwtVerify.mockResolvedValue({
         payload: { sub: "u1", email: "a@b.com" },
       });
-      mockRedisGet.mockResolvedValue("1");
+      mockRedisGet.mockResolvedValue(["1", null]);
 
       const user = await verifyLocalToken("blacklisted-token");
       expect(user).toBeNull();
-      expect(mockRedisGet).toHaveBeenCalledWith(expect.stringMatching(/^bl:u1:/));
+      expect(mockRedisGet).toHaveBeenCalledWith(expect.stringMatching(/^bl:u1:/), "bl:before:u1");
+    });
+
+    test("returns null for a token from before the password was changed", async () => {
+      mockRedisGet.mockResolvedValue([null, "2000"]);
+      mockJwtVerify.mockResolvedValue({ payload: { sub: "u1", email: "a@b.com", iat: 1999 } });
+      expect(await verifyLocalToken("old-token")).toBeNull();
+      mockJwtVerify.mockResolvedValue({ payload: { sub: "u1", email: "a@b.com", iat: 2000 } });
+      expect(await verifyLocalToken("new-token")).toEqual({ id: "u1", email: "a@b.com" });
     });
 
     test("returns user when Redis is unavailable", async () => {

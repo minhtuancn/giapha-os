@@ -254,8 +254,12 @@ export default function MemberDetailModal({ onChanged }: MemberDetailModalProps)
                   <ArrowLeft weight="bold" className="size-4" />
                   <span className="hidden sm:inline">{tActions("back")}</span>
                 </button>
+              ) : person && !canEdit ? (
+                <Link href={`/dashboard/members/${person.id}/suggest`} onClick={closeModal} className="btn min-h-11">
+                  <PencilSimple weight="duotone" className="size-4" aria-hidden="true" />
+                  {t("suggest")}
+                </Link>
               ) : (
-                canEdit &&
                 person && (
                   <>
                     <Link

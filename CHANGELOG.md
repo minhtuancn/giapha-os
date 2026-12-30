@@ -10,6 +10,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Bảo mật
+- **Đổi mật khẩu** phải nhập mật khẩu cũ; các thiết bị khác bị đăng xuất ngay. Trước đây ai cầm máy đang đăng nhập cũng đổi được mật khẩu.
+- Mã đăng nhập đã đăng xuất, hoặc của tài khoản vừa bị khóa, không còn dùng được với API.
+- Quản trị viên không còn đổi quyền hay khóa được quản trị viên cấp cao ở trang quản trị người dùng.
+- Lời mời không mở lại được tài khoản đã bị khóa.
 - **Bot của chi** (Telegram, Zalo) đọc thành viên và sự kiện của mọi dòng họ và trả lời bất kỳ ai nhắn tới; nay chỉ đọc dòng họ của mình và chỉ trả lời nhóm đã khai báo. Khóa bot lưu mã hóa, không gửi lại trình duyệt; chỉ quản trị của dòng họ đó thiết lập được.
 - Công tắc **"Cho phép đăng ký tài khoản mới"** trước đây không có tác dụng; nay tắt là người lạ không tạo được tài khoản, chỉ link mời của dòng họ còn dùng được.
 - Đăng nhập Google, Facebook: tài khoản mới phải chờ duyệt như mọi tài khoản, người đã bị khóa không vào được, và chỉ nối vào tài khoản có sẵn khi email đã được xác minh.
@@ -21,6 +25,11 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Tài khoản của tôi** (trong menu ảnh đại diện): họ tên, điện thoại, bạn là ai trong gia phả, các gia phả tham gia, đổi mật khẩu, Google/Facebook, khóa vân tay, thiết bị đang đăng nhập.
+- **Đây là tôi**: sau khi vào gia phả, hệ thống gợi ý người trùng tên để nối tài khoản với hồ sơ. Người quản lý nối được ngay, thành viên chờ xác nhận; mỗi người chỉ thuộc một tài khoản.
+- **Đề xuất sửa**: thành viên gửi thông tin cần sửa kèm nguồn; chủ, quản trị và biên tập viên xem cũ, mới rồi duyệt hoặc từ chối. Người gửi nhận thông báo.
+- **Lời mời**: tạm dừng, mở lại, thêm 30 ngày, thêm lượt, xem ai đã vào bằng lời mời nào; người mời được báo. Đăng nhập Google/Facebook từ trang mời thì vào thẳng dòng họ, kể cả khi đang đóng đăng ký.
+- Quản trị viên tạo được **liên kết đặt lại mật khẩu** để gửi tay khi chưa cài email.
 - **Báo tham dự** ngày giỗ, họp họ và sự kiện: bấm **Sẽ về** hay **Không về** ngay ở mục Sắp tới hoặc trang sự kiện, chọn số người đi cùng; cả họ thấy tổng số và ai sẽ về.
 - **Ghim bài viết**: quản trị dòng họ ghim được tối đa 3 bài lên đầu bảng tin; ghim thêm thì bài ghim lâu nhất tự bỏ.
 - **Ngày này năm xưa**: trang chủ nhắc ảnh, sự kiện, bài viết cũ và ngày sinh, ngày mất của người đã khuất trùng với hôm nay.

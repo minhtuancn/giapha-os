@@ -18,15 +18,9 @@ export async function verifyLocalToken(token: string): Promise<TokenUser | null>
     const { payload } = await jwtVerify(token, getJwtSecret());
     if (!payload.sub || !payload.email) return null;
 
-    // Check Redis blacklist
-    try {
-      if (process.env.NEXT_RUNTIME !== "edge") {
-        const { getRedis } = await import("@/lib/redis/client");
-        const blacklisted = await getRedis().get(`bl:${payload.sub}:${token.slice(-16)}`);
-        if (blacklisted) return null; // Revoked on logout
-      }
-    } catch {
-      // Redis offline: fall through and trust the signature
+    if (process.env.NEXT_RUNTIME !== "edge") {
+      const { isRevoked } = await import("@/lib/auth/revocation");
+      if (await isRevoked(payload.sub, token, payload.iat)) return null;
     }
 
     return {

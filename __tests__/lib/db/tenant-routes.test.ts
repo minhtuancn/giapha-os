@@ -29,6 +29,7 @@ const UNSCOPED: Record<string, string> = {
   "app/api/zalo/": "webhook; finds the family from the bot",
   "app/api/telegram/": "webhook; finds the family from the bot",
   "app/actions/user.ts": "account administration",
+  "app/actions/account.ts": "the profile of the signed-in user",
   "app/community/": "public or followed families only",
   "app/families/": "public families, and creating a new one",
   "app/gia-pha-cong-khai/": "families that chose to be public",

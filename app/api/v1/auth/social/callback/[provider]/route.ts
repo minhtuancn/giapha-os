@@ -7,6 +7,9 @@
  * 3. Fetch user info from provider
  * 4. Find or create the local account (lib/auth/social-account.ts)
  * 5. Generate JWT + refresh token and redirect to dashboard
+ *
+ * With the cookies of /api/v1/auth/social it also adds the provider to the
+ * account signed in, or takes the new person into the family that invited them.
  */
 
 import { startSession } from "@/lib/auth/refresh-tokens";
@@ -14,7 +17,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSocialConfig } from "@/lib/auth/social";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { generateAccessToken } from "@/lib/auth/local-auth";
-import { accountOf } from "@/lib/auth/social-account";
+import { resolveRequestUser } from "@/lib/auth/request-user";
+import { accountOf, linkIdentity, type SocialIdentity } from "@/lib/auth/social-account";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "GET, OPTIONS") });
@@ -89,7 +93,7 @@ export async function GET(
     }
 
     // 3. The account, which must be allowed in
-    const account = await accountOf({
+    const identity: SocialIdentity = {
       provider: provider.id,
       accountId: String(providerAccountId),
       email: typeof email === "string" ? email : null,
@@ -97,7 +101,17 @@ export async function GET(
       emailVerified: provider.id === "google" && [true, "true"].includes(userInfo.email_verified ?? userInfo.verified_email),
       name: typeof userInfo.name === "string" ? userInfo.name : null,
       avatarUrl: avatarUrl ?? null,
-    });
+    };
+    if (request.cookies.get("oauth_link")?.value === state) {
+      // Only the session says whose account it is, never something the browser could write itself.
+      const user = await resolveRequestUser(null, request.cookies.get("access_token")?.value);
+      const result = user ? await linkIdentity(user.id, identity) : null;
+      const linked = NextResponse.redirect(new URL(!result ? "/login" : `/dashboard/account?${result === "linked" ? "success" : "error"}=${result}#linked`, request.url));
+      linked.cookies.delete("oauth_link");
+      return linked;
+    }
+    const invitation = request.cookies.get("oauth_invitation")?.value;
+    const account = await accountOf(identity, invitation);
     if ("refused" in account) {
       return NextResponse.redirect(new URL(`/login?error=${account.refused}`, request.url));
     }
@@ -113,8 +127,13 @@ export async function GET(
 
     // 6. Redirect to dashboard with tokens in fragment (hash) to avoid server logs
     // Actually set cookies directly for the redirect
-    const response = NextResponse.redirect(new URL("/dashboard", request.url));
+    // An invitation that did not work says why on its own page.
+    const next = account.familyId ? "/dashboard/welcome" : invitation ? `/join/${invitation}` : "/dashboard";
+    const response = NextResponse.redirect(new URL(next, request.url));
     const isSecure = process.env.NODE_ENV === "production";
+    response.cookies.delete("oauth_invitation");
+    // The family that pages show; the browser's own copy follows from it.
+    if (account.familyId) response.cookies.set("current_family_id", account.familyId, { sameSite: "lax", secure: isSecure, maxAge: 365 * 86_400, path: "/" });
 
     response.cookies.set("access_token", jwt, {
       httpOnly: false, // must be readable by client JS for apiClient
@@ -128,15 +147,6 @@ export async function GET(
       secure: isSecure,
       sameSite: "lax",
       maxAge: 7 * 24 * 3600,
-      path: "/",
-    });
-
-    // Also set a flag so client JS knows to save to localStorage
-    response.cookies.set("social_login", "true", {
-      httpOnly: false,
-      secure: isSecure,
-      sameSite: "lax",
-      maxAge: 60,
       path: "/",
     });
 

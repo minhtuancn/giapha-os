@@ -122,6 +122,7 @@ Each family gets its own isolated branch with slug-based routing (`/f/[slug]`). 
 - **Redis** used for token revocation on logout (self-hosted mode)
 - Closed registration (`lib/settings/registration.ts`) holds for the register route and for new Google/Facebook accounts (`lib/auth/social-account.ts`); a valid invitation still gets in
 - Show failures with `utils/readableError.ts`: API routes answer in English
+- Ended tokens: `lib/auth/revocation.ts` (one on sign-out, all on a new password). One's own password: `lib/auth/password.ts`; accounts from Google have `has_password = false` until one is chosen
 - API routes verify the token with `verifyAuth`; never trust `x-user-*` headers in an API route, the proxy does not run there
 
 ### Database Adapter Pattern (`lib/db/`)
@@ -138,6 +139,11 @@ Database adapter wrapping Prisma:
 
 ### One person in two families
 - `lib/family/kin.ts`: each family keeps its own record; a `family_links` row of type `same_person` says they are the same one. `bringIn` adds, `passOn` carries corrected facts (`FACTS`) over; only between families the caller may edit. `components/relatives/Elsewhere.tsx` is the search shown wherever a relative is chosen
+
+### Proposals and who an account is
+- `lib/proposals/`: members propose (`person_proposals`, kind `edit` or `self`), editors decide at `/dashboard/proposals`. `fields.ts` holds what can be proposed. Every change to a person's record goes through `lib/persons/update.ts` (history, other families, webhooks)
+- An account is linked to a person only by `claimPerson` (`components/account/WhoAmI.tsx`) or a platform admin; never write `linked_person_id` elsewhere
+- New pages use `components/PageFrame.tsx` (one title, three widths) and `PageSection`
 
 ### Dashboard and feed
 - `lib/dashboard/overview.ts` counts a family; `components/dashboard/FamilyBoard.tsx` shows it on `/dashboard` and `/f/[slug]/dashboard`

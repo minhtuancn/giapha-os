@@ -6,10 +6,10 @@ export async function isUsableInvitation(token: unknown, email: unknown): Promis
   if (typeof token !== "string" || !token) return false;
   const { data: inv } = await getDb()
     .from("invitations")
-    .select("email, expires_at, uses_count, max_uses")
+    .select("email, expires_at, paused_at, uses_count, max_uses")
     .eq("token", token)
     .maybeSingle();
-  if (!inv || inv.uses_count >= inv.max_uses) return false;
+  if (!inv || inv.paused_at || inv.uses_count >= inv.max_uses) return false;
   if (inv.expires_at && new Date(inv.expires_at) < new Date()) return false;
   return !inv.email || inv.email.toLowerCase() === String(email).toLowerCase();
 }
@@ -35,6 +35,7 @@ export async function acceptInvitation(
   if (!inv) throw new Error(await actionError("inviteInvalid"));
   if (inv.expires_at && new Date(inv.expires_at) < new Date())
     throw new Error(await actionError("inviteExpired"));
+  if (inv.paused_at) throw new Error(await actionError("invitePaused"));
   if (inv.email && inv.email.toLowerCase() !== user.email?.toLowerCase())
     throw new Error(await actionError("inviteOtherEmail"));
 
@@ -48,6 +49,11 @@ export async function acceptInvitation(
     .eq("family_id", familyId)
     .eq("user_id", user.id)
     .maybeSingle();
+
+  const { data: profile } = await db.from("profiles").select("full_name, account_status, is_active").eq("id", user.id).maybeSingle();
+  // An invitation stands in for approval; it does not open an account that was closed.
+  if (!profile || (profile.account_status !== "pending" && !(profile.is_active && (profile.account_status ?? "active") === "active")))
+    throw new Error(await actionError("noPermission"));
 
   await db.transaction(async (tx) => {
     if (!membership) {
@@ -67,6 +73,9 @@ export async function acceptInvitation(
         .insert({ family_id: familyId, user_id: user.id, role: inv.role })
         .execute();
       if (joined.error) throw new Error(joined.error);
+
+      const noted = await tx.from("invitation_uses").upsert({ invitation_id: inv.id, user_id: user.id }, { onConflict: "invitation_id,user_id" }).execute();
+      if (noted.error) throw new Error(noted.error);
     }
 
     const { error } = await tx
@@ -84,6 +93,16 @@ export async function acceptInvitation(
       .execute();
     if (error) throw new Error(error);
   });
+
+  if (!membership && inv.invited_by && inv.invited_by !== user.id) {
+    // In the language of the notifications already sent; the bell shows them as they are.
+    const name = userData.full_name?.trim() || profile.full_name || user.email || "Một người";
+    const { error } = await db
+      .from("notifications")
+      .insert({ user_id: inv.invited_by, title: "Có người vào gia phả", body: `${name} đã vào bằng lời mời của bạn.`, type: "invitation_used", link: "/dashboard/invitations" })
+      .execute();
+    if (error) console.error("[invitations] The inviter was not told:", error);
+  }
 
   return { family_id: familyId, branch_id: inv.branch_id };
 }

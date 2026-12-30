@@ -10,7 +10,7 @@
 import { useClientValue } from "@/hooks/useClientValue";
 import config from "@/app/config";
 import { apiClient } from "@/utils/api/client";
-import { setTokens } from "@/utils/auth/jwt";
+import { clearTokens, setTokens } from "@/utils/auth/jwt";
 import { selectFamily } from "@/utils/family/selection";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -182,7 +182,7 @@ export default function LoginForm({ onSuccess, invitationToken, canRegister = tr
     setTimeout(() => {
       if (onSuccess) onSuccess();
       else if (invitationToken && !joined) window.location.href = `/join/${invitationToken}`;
-      else window.location.href = "/dashboard";
+      else window.location.href = joined ? "/dashboard/welcome" : "/dashboard";
     }, 800);
   };
   const [socialProviders, setSocialProviders] = useState<SocialProvider[]>([]);
@@ -370,7 +370,9 @@ export default function LoginForm({ onSuccess, invitationToken, canRegister = tr
 
   // ── Social login handler ──
   const handleSocialLogin = (provider: SocialProvider) => {
-    window.location.assign(`/api/v1/auth/social?provider=${provider.id}`);
+    // Tokens of an earlier account would be used instead of the new ones.
+    clearTokens();
+    window.location.assign(`/api/v1/auth/social?${new URLSearchParams({ provider: provider.id, ...(invitationToken ? { invitation: invitationToken } : {}) })}`);
   };
 
   // ── Toggle mode ──

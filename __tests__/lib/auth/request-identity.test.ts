@@ -5,7 +5,7 @@ let requestHeaders: Record<string, string> = {};
 let requestCookies: Record<string, string> = {};
 
 jest.mock("jose", () => ({ jwtVerify: mockJwtVerify }));
-jest.mock("@/lib/redis/client", () => ({ getRedis: () => ({ get: mockRedisGet }) }));
+jest.mock("@/lib/redis/client", () => ({ getRedis: () => ({ mget: mockRedisGet }) }));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
 jest.mock("react", () => ({ ...jest.requireActual("react"), cache: <T,>(fn: T) => fn }));
 jest.mock("next/headers", () => ({
@@ -24,7 +24,7 @@ describe("getUser", () => {
     jest.clearAllMocks();
     requestHeaders = {};
     requestCookies = {};
-    mockRedisGet.mockResolvedValue(null);
+    mockRedisGet.mockResolvedValue([null, null]);
     mockJwtVerify.mockResolvedValue({ payload: claims });
   });
 
@@ -50,7 +50,7 @@ describe("getUser", () => {
 
   it("rejects a token revoked on logout", async () => {
     requestCookies = { access_token: "token" };
-    mockRedisGet.mockResolvedValue("1");
+    mockRedisGet.mockResolvedValue(["1", null]);
     await expect(getUser()).resolves.toBeNull();
   });
 });

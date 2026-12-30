@@ -5,6 +5,7 @@ import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import {
   adminCreateUser,
   changeUserRole,
+  createResetLink,
   deleteUser,
   linkUserToPerson,
   toggleUserStatus,
@@ -12,7 +13,7 @@ import {
 import config from "@/app/config";
 import { AdminUserData, UserRole } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
-import {Trash} from "@phosphor-icons/react"
+import { Key, Trash } from "@phosphor-icons/react"
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useMemo } from "react";
 import { readableError } from "@/utils/readableError";
@@ -50,6 +51,7 @@ export default function AdminUserList({
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [notification, setNotification] = useState<Notification | null>(null);
+  const [resetLink, setResetLink] = useState<string | null>(null);
   const isDemo = useClientValue(onDemoHost, false);
 
   const showNotification = (
@@ -165,6 +167,15 @@ export default function AdminUserList({
     }
   };
 
+  /** Shown to be passed on by hand: no email is needed. */
+  const handleResetLink = async (userId: string) => {
+    setLoadingId(userId);
+    const result = await createResetLink(userId).catch(() => ({ error: t("users.resetLinkFailed") }));
+    setLoadingId(null);
+    if ("error" in result) showNotification(result.error, "error");
+    else setResetLink(`${window.location.origin}${result.path}`);
+  };
+
   const handleLinkPerson = async (userId: string, personId: string | null) => {
     try {
       setLoadingId(userId);
@@ -218,6 +229,24 @@ export default function AdminUserList({
 
   return (
     <div className="space-y-6 relative">
+      {resetLink && (
+        <div role="status" className="card-base space-y-3 border-teal-200 p-4 dark:border-teal-800">
+          <p className="text-base text-stone-800 dark:text-stone-100">{t("users.resetLinkReady")}</p>
+          <input readOnly value={resetLink} aria-label={t("users.resetLink")} onFocus={(event) => event.target.select()} className="input-base min-h-11 w-full font-mono" />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => navigator.clipboard.writeText(resetLink).then(() => showNotification(t("users.resetLinkCopied"), "success"), () => undefined)}
+              className="btn-primary min-h-11"
+            >
+              {t("users.resetLinkCopy")}
+            </button>
+            <button type="button" onClick={() => setResetLink(null)} className="btn min-h-11">
+              {t("users.resetLinkClose")}
+            </button>
+          </div>
+        </div>
+      )}
       <AnimatePresence>
         {notification && (
           <motion.div
@@ -447,6 +476,16 @@ export default function AdminUserList({
                   <td data-label={t("common.actions")} className="px-6 py-4 text-right">
                     {user.id !== currentUserId && (
                       <div className="flex justify-end items-center gap-2">
+                        <button
+                          type="button"
+                          title={t("users.resetLink")}
+                          aria-label={t("users.resetLink")}
+                          disabled={loadingId === user.id}
+                          onClick={() => handleResetLink(user.id)}
+                          className="inline-flex size-11 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-teal-50 hover:text-teal-700 disabled:opacity-50 dark:hover:bg-teal-900/30 dark:hover:text-teal-300"
+                        >
+                          <Key weight="duotone" className="size-4" aria-hidden="true" />
+                        </button>
                         <button
                           title={t("users.delete")}
                           disabled={loadingId === user.id}

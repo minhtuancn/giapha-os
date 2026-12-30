@@ -523,9 +523,39 @@ CREATE TABLE "invitations" (
     "max_uses" INTEGER NOT NULL DEFAULT 1,
     "uses_count" INTEGER NOT NULL DEFAULT 0,
     "expires_at" TIMESTAMPTZ,
+    "paused_at" TIMESTAMPTZ,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "invitations_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "invitation_uses" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "invitation_id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "used_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "invitation_uses_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "person_proposals" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "family_id" UUID NOT NULL,
+    "person_id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "kind" TEXT NOT NULL,
+    "values" JSONB NOT NULL DEFAULT '{}',
+    "before" JSONB NOT NULL DEFAULT '{}',
+    "note" TEXT NOT NULL DEFAULT '',
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "reason" TEXT NOT NULL DEFAULT '',
+    "decided_by" UUID,
+    "decided_at" TIMESTAMPTZ,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "person_proposals_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -692,6 +722,7 @@ CREATE TABLE "auth_users" (
     "id" UUID NOT NULL,
     "email" TEXT NOT NULL,
     "password_hash" TEXT NOT NULL,
+    "has_password" BOOLEAN NOT NULL DEFAULT true,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -1336,6 +1367,15 @@ CREATE INDEX "audit_log_person_id_idx" ON "audit_log"("person_id");
 CREATE UNIQUE INDEX "invitations_token_key" ON "invitations"("token");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "invitation_uses_invitation_id_user_id_key" ON "invitation_uses"("invitation_id", "user_id");
+
+-- CreateIndex
+CREATE INDEX "person_proposals_family_id_status_idx" ON "person_proposals"("family_id", "status");
+
+-- CreateIndex
+CREATE INDEX "person_proposals_user_id_idx" ON "person_proposals"("user_id");
+
+-- CreateIndex
 CREATE INDEX "activity_feed_created_at_idx" ON "activity_feed"("created_at" DESC);
 
 -- CreateIndex
@@ -1739,6 +1779,15 @@ ALTER TABLE "invitations" ADD CONSTRAINT "invitations_branch_id_fkey" FOREIGN KE
 
 -- AddForeignKey
 ALTER TABLE "invitations" ADD CONSTRAINT "invitations_invited_by_fkey" FOREIGN KEY ("invited_by") REFERENCES "profiles"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "invitation_uses" ADD CONSTRAINT "invitation_uses_invitation_id_fkey" FOREIGN KEY ("invitation_id") REFERENCES "invitations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "person_proposals" ADD CONSTRAINT "person_proposals_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "person_proposals" ADD CONSTRAINT "person_proposals_person_id_fkey" FOREIGN KEY ("person_id") REFERENCES "persons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "activity_feed" ADD CONSTRAINT "activity_feed_subject_person_id_fkey" FOREIGN KEY ("subject_person_id") REFERENCES "persons"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
 import { canManageFamilyLineage } from "@/utils/familyAuth";
+import { askerIn, claimPerson } from "@/lib/proposals/server";
 import { getDb } from "@/lib/db";
 import { getCorsHeaders } from "@/utils/api/cors";
 
@@ -71,13 +72,22 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const ALLOWED = ["linked_person_id", "onboarding_completed"];
     const updates: Record<string, unknown> = {};
-    for (const key of ALLOWED) {
-      if (key in body) updates[key] = body[key];
-    }
+    if ("onboarding_completed" in body) updates.onboarding_completed = Boolean(body.onboarding_completed);
 
     const db = getDb(tenantScope(auth));
+
+    // Whom the account belongs to is checked, and for most members approved by an editor.
+    let linked: boolean | undefined;
+    if (body.linked_person_id === null) updates.linked_person_id = null;
+    else if (body.linked_person_id !== undefined) {
+      const { data: person } = await db.from("persons").select("family_id").eq("id", String(body.linked_person_id)).maybeSingle();
+      const who = await askerIn(auth.userId, person?.family_id);
+      if (!who) return errorResponse(request, "Person not found", "NOT_FOUND", 404);
+      const answer = await claimPerson(who, String(body.linked_person_id));
+      if (!answer.ok) return errorResponse(request, "This person cannot be linked", answer.error.toUpperCase(), answer.error === "failed" ? 500 : 409);
+      linked = answer.linked;
+    }
 
     // Optional preferences update (e.g. default_family_id for the personal
     // home page). Upsert the user_preferences row.
@@ -121,11 +131,11 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
-    if (Object.keys(updates).length === 0 && Object.keys(prefsUpdates).length === 0) {
+    if (Object.keys(updates).length === 0 && Object.keys(prefsUpdates).length === 0 && linked === undefined) {
       return errorResponse(request, "No valid fields to update", "VALIDATION_ERROR", 400);
     }
 
-    return jsonResponse(request, { message: "Profile updated" });
+    return jsonResponse(request, { message: "Profile updated", ...(linked === undefined ? {} : { linked }) });
   } catch {
     return errorResponse(request, "Internal server error", "INTERNAL_ERROR", 500);
   }

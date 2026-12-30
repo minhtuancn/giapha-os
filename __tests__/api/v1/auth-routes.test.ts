@@ -18,6 +18,11 @@ jest.mock('@/utils/api/cors', () => ({
   getCorsHeaders: jest.fn(() => ({})),
 }));
 
+jest.mock('jose', () => ({}));
+jest.mock('@/lib/auth/local-auth', () => ({ generateAccessToken: async () => 'fresh-token' }));
+jest.mock('@/lib/auth/password', () => ({ ...jest.requireActual('@/lib/auth/password'), changePassword: jest.fn() }));
+
+import { changePassword } from '@/lib/auth/password';
 import { verifyAuth } from '@/utils/api/auth';
 import { getAuth } from '@/lib/auth';
 import { getDb } from '@/lib/db';
@@ -192,6 +197,27 @@ describe('Auth Routes (new)', () => {
       });
       await POST_RESET(req as any);
       expect(verifyAuth).not.toHaveBeenCalled();
+    });
+
+    it('changes the password only with the current one, and keeps this device signed in', async () => {
+      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'changer', userRole: 'member', familyId: 'f1' });
+      mockGetAuth.mockReturnValue({ getUser: jest.fn().mockResolvedValue({ user: { id: 'changer', email: 'a@b.com' } }) } as any);
+      const change = changePassword as jest.MockedFunction<typeof changePassword>;
+      const send = () => POST_RESET(makeRequest('POST', 'http://localhost:3000/api/v1/auth/reset-password', { current_password: 'Old1!aaa', new_password: 'NewPassword1!', refresh_token: 'mine' }) as any);
+
+      change.mockResolvedValue('wrong_password');
+      const refused = await send();
+      expect(refused.status).toBe(400);
+      expect((await refused.json()).code).toBe('WRONG_PASSWORD');
+
+      change.mockResolvedValue('changed');
+      const changed = await send();
+      expect(changed.status).toBe(200);
+      expect((await changed.json()).access_token).toBe('fresh-token');
+      expect(change).toHaveBeenLastCalledWith('changer', 'Old1!aaa', 'NewPassword1!', 'mine');
+
+      for (let i = 0; i < 3; i++) await send();
+      expect((await send()).status).toBe(429);
     });
 
     it('returns 400 when new password is too short', async () => {

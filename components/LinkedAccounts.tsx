@@ -58,7 +58,7 @@ function LinkedAccountsContent() {
   }, []);
 
   const handleLink = (provider: string) => {
-    window.location.assign(`/api/v1/auth/social/link/${provider}`);
+    window.location.assign(`/api/v1/auth/social?provider=${provider}&link=1`);
   };
 
   const handleUnlink = async (provider: string) => {

@@ -58,11 +58,11 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
     const db = getDb();
     const { data: profile } = await db
       .from("profiles")
-      .select("role, account_status")
+      .select("role, account_status, is_active")
       .eq("id", user.id)
       .single();
 
-    if (!profile || profile.account_status !== "active") {
+    if (!profile || profile.account_status !== "active" || profile.is_active === false) {
       return {
         valid: false,
         error: "Account is not active",

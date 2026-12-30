@@ -2,7 +2,7 @@
 
 import { Invitation, Branch } from "@/types";
 import SearchSelect from "@/components/SearchSelect";
-import { createInvitation, deleteInvitation } from "./actions";
+import { changeInvitation, createInvitation, deleteInvitation } from "./actions";
 import {
   Check,
   Copy,
@@ -11,12 +11,13 @@ import {
   Trash,
   X,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { readableError } from "@/utils/readableError";
 
 interface Props {
-  invitations: Invitation[];
+  invitations: Array<Invitation & { usedBy: string[] }>;
   branches: Pick<Branch, "id" | "name">[];
   baseUrl: string;
 }
@@ -29,14 +30,14 @@ const EMPTY_FORM = {
   expires_days: 30 as number | null,
 };
 
-export default function InvitationManager({ invitations: init, branches, baseUrl }: Props) {
+export default function InvitationManager({ invitations, branches, baseUrl }: Props) {
   const t = useTranslations("invitations");
   const locale = useLocale();
-  const [invitations, setInvitations] = useState<Invitation[]>(init);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -50,23 +51,7 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       const created = await createInvitation(form);
       if (created) {
         if (created.emailed) setNotice(t("emailed", { email: form.email }));
-        setInvitations((prev) => [
-          {
-            id: created.id,
-            token: created.token,
-            branch_id: form.branch_id,
-            invited_by: null,
-            role: form.role,
-            email: form.email || null,
-            max_uses: form.max_uses,
-            uses_count: 0,
-            expires_at: form.expires_days
-              ? new Date(Date.now() + form.expires_days * 86400 * 1000).toISOString()
-              : null,
-            created_at: new Date().toISOString(),
-          },
-          ...prev,
-        ]);
+        router.refresh();
       }
       setShowForm(false);
       setForm(EMPTY_FORM);
@@ -77,20 +62,25 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
     }
   };
 
-  const handleDelete = async (id: string) => {
-    setDeletingId(id);
-    try {
-      await deleteInvitation(id);
-      setInvitations((prev) => prev.filter((i) => i.id !== id));
-    } finally {
-      setDeletingId(null);
-    }
-  };
+  const change = (action: () => Promise<void>) =>
+    startTransition(async () => {
+      setError(null);
+      try {
+        await action();
+        router.refresh();
+      } catch (err) {
+        setError(readableError(err, t("unknownError")));
+      }
+    });
 
-  const copyLink = (token: string) => {
-    navigator.clipboard.writeText(`${baseUrl}/join/${token}`);
-    setCopiedToken(token);
-    setTimeout(() => setCopiedToken(null), 2500);
+  const copyLink = async (token: string) => {
+    try {
+      await navigator.clipboard.writeText(`${baseUrl}/join/${token}`);
+      setCopiedToken(token);
+      setTimeout(() => setCopiedToken(null), 2500);
+    } catch {
+      setError(t("copyFailed"));
+    }
   };
 
   const inputCls =
@@ -113,6 +103,12 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
       {notice && (
         <p role="status" className="text-sm text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-100 dark:text-emerald-300 dark:bg-emerald-900/30 dark:border-emerald-800">
           {notice}
+        </p>
+      )}
+
+      {error && (
+        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-base text-rose-700 dark:border-rose-800 dark:bg-rose-900/30 dark:text-rose-300">
+          {error}
         </p>
       )}
 
@@ -183,11 +179,6 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
               />
             </div>
           </div>
-          {error && (
-            <p className="text-sm text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100 dark:text-rose-400 dark:bg-rose-900/30 dark:border-rose-800">
-              {error}
-            </p>
-          )}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -214,75 +205,61 @@ export default function InvitationManager({ invitations: init, branches, baseUrl
           <p className="font-medium">{t("empty")}</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <ul className="space-y-3">
           {invitations.map((inv) => {
-            const isExpired = inv.expires_at
-              ? new Date(inv.expires_at) < new Date()
-              : false;
+            const isExpired = Boolean(inv.expires_at && new Date(inv.expires_at) < new Date());
             const isFull = inv.uses_count >= inv.max_uses;
-            const isActive = !isExpired && !isFull;
-            const link = `${baseUrl}/join/${inv.token}`;
-
+            const isPaused = Boolean(inv.paused_at);
+            const isActive = !isExpired && !isFull && !isPaused;
+            const branch = branches.find(({ id }) => id === inv.branch_id)?.name;
             return (
-              <div
-                key={inv.id}
-                className={`bg-white dark:bg-stone-800 rounded-2xl border shadow-sm p-4 ${
-                  isActive ? "border-stone-200 dark:border-stone-700" : "border-stone-100 opacity-60 dark:border-stone-700"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${
-                          isActive
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
-                            : "bg-stone-50 text-stone-500 border-stone-200 dark:bg-stone-800/60 dark:text-stone-400 dark:border-stone-700"
-                        }`}
-                      >
-                        {isExpired ? t("expired") : isFull ? t("full") : t("active")}
-                      </span>
-                      <span className="text-xs text-stone-500 capitalize dark:text-stone-400">{inv.role}</span>
-                      {inv.email && (
-                        <span className="text-xs text-stone-500 dark:text-stone-400 truncate max-w-[120px]">
-                          {inv.email}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs font-mono text-stone-500 dark:text-stone-400 truncate">
-                      {link}
-                    </p>
-                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-                      {t("uses", { used: inv.uses_count, total: inv.max_uses })}
-                      {inv.expires_at &&
-                        t("expiresAt", { date: new Date(inv.expires_at).toLocaleDateString(locale) })}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      onClick={() => copyLink(inv.token)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-900 hover:bg-teal-50 border border-stone-200 dark:border-stone-700 hover:border-teal-200 text-stone-500 dark:text-stone-400 hover:text-teal-700 text-xs font-medium transition-colors dark:hover:bg-teal-900/30 dark:hover:border-teal-800 dark:hover:text-teal-300"
-                    >
-                      {copiedToken === inv.token ? (
-                        <Check className="size-3.5 text-emerald-500" />
-                      ) : (
-                        <Copy className="size-3.5" />
-                      )}
+              <li key={inv.id} className="card-base p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-sm font-semibold ${
+                      isActive
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200"
+                        : "border-stone-200 bg-stone-100 text-stone-700 dark:border-stone-600 dark:bg-stone-700 dark:text-stone-200"
+                    }`}
+                  >
+                    {isPaused ? t("paused") : isExpired ? t("expired") : isFull ? t("full") : t("active")}
+                  </span>
+                  <span className="text-base text-stone-800 dark:text-stone-100">
+                    {[t(inv.role === "editor" ? "editor" : "member"), branch, inv.email].filter(Boolean).join(" · ")}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
+                  {t("uses", { used: inv.uses_count, total: inv.max_uses })}
+                  {inv.expires_at && t("expiresAt", { date: new Date(inv.expires_at).toLocaleDateString(locale) })}
+                </p>
+                {inv.usedBy.length > 0 && <p className="mt-1 text-base break-words text-stone-800 dark:text-stone-100">{t("usedBy", { names: inv.usedBy.join(", ") })}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {isActive && (
+                    <button type="button" onClick={() => copyLink(inv.token)} className="btn-primary min-h-11">
+                      {copiedToken === inv.token ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                       {copiedToken === inv.token ? t("copied") : t("copyLink")}
                     </button>
-                    <button
-                      onClick={() => handleDelete(inv.id)}
-                      disabled={deletingId === inv.id}
-                      className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-500 dark:text-stone-400 hover:text-rose-600 transition-colors disabled:opacity-50 dark:hover:bg-rose-900/30 dark:hover:text-rose-400"
-                    >
-                      <Trash weight="duotone" className="size-3.5" />
+                  )}
+                  <button type="button" disabled={pending} onClick={() => change(() => changeInvitation(inv.id, isPaused ? "resume" : "pause"))} className="btn min-h-11">
+                    {t(isPaused ? "resume" : "pause")}
+                  </button>
+                  {inv.expires_at && (
+                    <button type="button" disabled={pending} onClick={() => change(() => changeInvitation(inv.id, "extend"))} className="btn min-h-11">
+                      {t("extend")}
                     </button>
-                  </div>
+                  )}
+                  <button type="button" disabled={pending} onClick={() => change(() => changeInvitation(inv.id, "more"))} className="btn min-h-11">
+                    {t("moreUses")}
+                  </button>
+                  <button type="button" disabled={pending} onClick={() => window.confirm(t("deleteConfirm")) && change(() => deleteInvitation(inv.id))} className="btn min-h-11 text-rose-700 dark:text-rose-300">
+                    <Trash weight="duotone" className="size-4" aria-hidden="true" />
+                    {t("delete")}
+                  </button>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CaretDown, Check, Moon, Sun, Robot, TextAa } from "@phosphor-icons/react";
+import { CaretDown, Check, Moon, ShieldCheck, Sun, Robot, TextAa, UserCircle } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import LogoutButton from "./LogoutButton";
@@ -11,7 +12,7 @@ import { useTheme } from "./ThemeProvider";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void }) {
-  const { user } = useUser();
+  const { user, isSuperAdmin } = useUser();
   const { theme, toggle, largeText, toggleLargeText } = useTheme();
   const t = useTranslations();
   const userEmail = user?.email;
@@ -122,6 +123,23 @@ export default function HeaderMenu({ onOpenAiChat }: { onOpenAiChat: () => void 
 
             <div className="border-t border-stone-100 dark:border-stone-700 my-1" data-testid="divider" />
             <div className="px-2 py-1">
+              {[
+                { href: "/dashboard/account", label: t("nav.account"), icon: UserCircle, shown: true },
+                { href: "/admin", label: t("nav.systemAdmin"), icon: ShieldCheck, shown: isSuperAdmin },
+              ]
+                .filter(({ shown }) => shown)
+                .map(({ href, label, icon: Mark }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    role="menuitem"
+                    onClick={() => closeMenu()}
+                    className="mb-1 flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
+                  >
+                    <Mark weight="duotone" className="size-4" aria-hidden="true" />
+                    {label}
+                  </Link>
+                ))}
               <button
                 type="button"
                 role="menuitem"

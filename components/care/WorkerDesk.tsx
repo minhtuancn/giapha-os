@@ -8,7 +8,8 @@ import type { WorkerView } from "@/lib/care/server";
 import { MOST_PHOTOS, stepFrom, type WorkerStep } from "@/lib/care/values";
 import { directionsUrl, formatDay } from "@/lib/graves/format";
 import { shrinkPhoto } from "@/lib/photos/shrink";
-import { Asked, money, Reports } from "./JobFacts";
+import { Asked, Reports } from "./JobFacts";
+import { money } from "@/utils/money";
 
 const LONGEST = 2000;
 const PROBLEMS = ["gone", "noPicture", "tooLarge", "tooMany"] as const;

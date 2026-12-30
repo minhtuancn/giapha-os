@@ -5,7 +5,7 @@ import { type FormEvent, useState } from "react";
 import { askForCare } from "@/app/actions/care";
 import SearchSelect, { type Choice } from "@/components/SearchSelect";
 import { MOST_PRICE, type NewJob, type Service, SERVICES, type Worker } from "@/lib/care/values";
-import { money } from "./JobFacts";
+import { money } from "@/utils/money";
 
 const labelStyle = "mb-1 block text-base font-semibold text-stone-800 dark:text-stone-100";
 

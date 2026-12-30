@@ -109,7 +109,7 @@ test("dark mode is remembered", async ({ page }) => {
   await page.getByRole("button", { name: "Tài khoản" }).click();
   await page.getByRole("menuitem", { name: "Chế độ tối" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
@@ -119,7 +119,7 @@ test("the language switcher translates the page", async ({ browser }) => {
   await page.goto("http://localhost:8765/login");
   await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
   await page.context().addCookies([{ name: "NEXT_LOCALE", value: "en", url: "http://localhost:8765" }]);
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
   await context.close();
 });
@@ -131,7 +131,7 @@ test("large text enlarges the page and is kept", async ({ page }) => {
   await page.getByRole("button", { name: "Tài khoản" }).click();
   await page.getByRole("menuitemcheckbox", { name: "Chữ to" }).click();
   await expect.poll(size).toBeGreaterThan(before);
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   expect(await size()).toBeGreaterThan(before);
 });
 
@@ -139,7 +139,7 @@ test("a browser that is too old says so", async ({ page }) => {
   await page.goto("/about");
   await expect(page.locator("#old-browser")).toBeHidden();
   await page.addInitScript(() => Reflect.deleteProperty(window, "CSSPropertyRule"));
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator("#old-browser")).toContainText("Trình duyệt này đã cũ");
   await page.waitForLoadState("networkidle");
   await expect(page.locator("#old-browser")).toBeVisible();

@@ -280,7 +280,7 @@
         "privacy": "隐私",
         "reminders": "提醒日志",
         "sessions": "登录会话",
-        "subscriptions": "订阅",
+        "subscriptions": "付款",
         "system": "系统设置",
         "users": "用户"
       },
@@ -510,50 +510,11 @@
     },
     "save": "保存",
     "subscription": {
-      "aiRequestsThisMonth": "本月 AI 请求",
-      "availablePlans": "可选套餐",
-      "connectionError": "连接服务器时发生错误。",
-      "contactToUpgrade": "联系管理员升级到 {plan}",
-      "currentPlan": "当前套餐",
-      "expiresAt": "到期时间",
-      "features": {
-        "allBotPlatforms": "所有机器人平台",
-        "anniversaryReminders": "忌日提醒",
-        "automatedReminders": "自动提醒",
-        "basicGenealogy": "基础家谱功能",
-        "customAiEndpoint": "自定义 AI 端点",
-        "dataExport": "数据导出",
-        "hundredAiRequests": "每月 100 次 AI 请求",
-        "multiBotAi": "多平台机器人 AI",
-        "prioritySupport": "优先支持",
-        "telegramBotAi": "支持 AI 的 Telegram 机器人",
-        "telegramBotNoAi": "Telegram 机器人（无 AI）",
-        "thousandAiRequests": "每月 1,000 次 AI 请求",
-        "unlimitedAiRequests": "无限 AI 请求",
-        "unlimitedMembers": "无限成员",
-        "upTo200Members": "最多 200 位成员",
-        "upTo50Members": "最多 50 位成员"
-      },
-      "loadError": "无法加载订阅信息。",
-      "noSubscription": "没有有效订阅。",
       "plan": "套餐",
       "plans": {
-        "basic": "基础版",
-        "enterprise": "企业版",
         "free": "免费",
         "pro": "专业版"
-      },
-      "prices": {
-        "basic": "每月 99,000 ₫",
-        "enterprise": "联系我们",
-        "free": "免费",
-        "pro": "每月 299,000 ₫"
-      },
-      "resetAt": "重置时间",
-      "resetError": "无法重置配额。",
-      "resetQuota": "重置配额",
-      "resetSuccess": "配额已重置。",
-      "unlimitedAiRequests": "无限 AI 请求"
+      }
     },
     "subscriptionDetail": {
       "active": "已启用",
@@ -585,18 +546,6 @@
       },
       "title": "订阅 {id}",
       "updatePlan": "更新套餐"
-    },
-    "subscriptions": {
-      "columns": {
-        "plan": "套餐",
-        "quotaAtReset": "重置时的配额",
-        "resetAt": "重置时间",
-        "resetBy": "重置人"
-      },
-      "description": "查看订阅和配额重置历史。",
-      "noResets": "暂无配额重置记录。",
-      "resetHistory": "配额重置历史",
-      "title": "订阅管理"
     },
     "systemSettings": {
       "communityDescriptionPrefix": "在公开社区页面显示此家族",
@@ -3837,6 +3786,18 @@
       "care_reported": {
         "body": "{place} {note}",
         "title": "{name} 发来了墓地照片"
+      },
+      "payment_sent": {
+        "body": "{amount, number} 越南盾，附言 {words}。",
+        "title": "{name} 称已转账"
+      },
+      "payment_received": {
+        "body": "{plan, select, support {感谢您支持 Gia Tộc Số。} other {专业版已延长一年。}}",
+        "title": "已收到您的转账"
+      },
+      "payment_missing": {
+        "body": "附言 {words}，{amount, number} 越南盾。请与银行核对。",
+        "title": "未找到您的转账"
       }
     },
     "unread": "未读",
@@ -3844,6 +3805,7 @@
       "care": "照看墓地",
       "cemeteries": "墓园",
       "days": "忌日与活动",
+      "payments": "付款",
       "people": "新成员",
       "posts": "帖子",
       "records": "资料建议"
@@ -3852,6 +3814,7 @@
       "care": "照看人接受、拒绝或发送照片。",
       "cemeteries": "有贡献待审核，或您的贡献得到答复时。",
       "days": "提前 7 天和 1 天。",
+      "payments": "当您的转账被确认时。",
       "people": "有人使用您的邀请或加入您的群组时。",
       "posts": "有人提到您、评论或回应时。",
       "records": "有建议待审核，或您的建议得到答复时。"
@@ -3948,7 +3911,6 @@
       "free": "免费版",
       "usage": "{count}/{max} 名成员 — Pro 不限成员数，并支持 PDF 导出、相册和 AI 聊天"
     },
-    "comingSoon": "即将推出",
     "forever": "永久",
     "freeAvatar": "头像照片 (≤600x600)",
     "freeDarkI18n": "暗色模式 & 3种语言",
@@ -3959,6 +3921,7 @@
     "freeTree": "完整家谱",
     "maxGenerations": "已达{max}代上限",
     "maxMembers": "已达{max}名成员上限",
+    "perYear": "每年，全家族共用",
     "plan": {
       "failed": "付款未完成。如果您的账户已扣款，请联系管理员。",
       "freeUsage": "已使用 {count}/{max} 位成员",
@@ -3988,7 +3951,6 @@
     "startFree": "免费创建家谱",
     "title": "价格",
     "upgrade": {
-      "adminHint": "如果您是管理员，可在管理页面直接启用 Pro →",
       "button": "升级 Pro — {price}₫/年",
       "choose": "选择要升级的家谱：",
       "connectionError": "连接错误，请重试。",
@@ -5770,5 +5732,122 @@
       "tooLarge": "照片过大或过多。",
       "tooMany": "操作过快，请稍等一分钟再试。"
     }
+  },
+  "payments": {
+    "account": "账号",
+    "adminHint": "收入、待确认的转账、使用专业版的家族以及介绍人。",
+    "adminTitle": "付款",
+    "amount": "金额",
+    "amountPaid": "已收金额",
+    "arrived": "已收到款",
+    "askAt": "付款帮助：{contact}",
+    "bank": "银行",
+    "brand": "Gia Tộc Số",
+    "brought": "{count, plural, =0 {还没有人通过您的链接加入。} other {已有 # 人因您加入。}}",
+    "broughtFacts": "{people} 人 · {families} 部家谱 · 已付 {paid}",
+    "byTransfer": "银行转账",
+    "closed": "目前尚未开放支持。感谢您的关注。",
+    "codeAlt": "转账二维码",
+    "confirmEnd": "结束 {name} 的专业版？数据会保留。",
+    "confirmMissing": "通知付款人未收到款项？",
+    "contact": "帮助联系方式",
+    "copied": "已复制",
+    "copyByHand": "请复制此链接：",
+    "currency": "货币",
+    "download": "下载 CSV",
+    "ended": "已到期",
+    "endPro": "结束专业版",
+    "family": "家谱",
+    "for": "内容",
+    "forPro": "专业版",
+    "forSupport": "支持",
+    "give": "支持我们",
+    "giveHint": "金额随意，不影响任何功能。",
+    "givePro": "为其他家族开通专业版",
+    "guestNote": "Ung ho Gia Toc So",
+    "holder": "户名",
+    "howMuch": "金额",
+    "incomeNote": "最近 12 个月，单位：千越南盾。",
+    "incomeTitle": "每月收入",
+    "iSent": "我已转账",
+    "makeCode": "生成转账二维码",
+    "message": "留言（可选）",
+    "method": "方式",
+    "missing": "未收到",
+    "month": "月份",
+    "moreInFile": "显示 {count} 笔中的 {shown} 笔，下载 CSV 查看全部。",
+    "nameFirst": "请填写要在名单中显示的姓名。",
+    "nameless": "未命名",
+    "nameToShow": "显示的姓名",
+    "noBank": "无",
+    "noEnd": "不限期",
+    "noOrders": "暂无交易。",
+    "noPro": "暂无家族使用专业版。",
+    "noReferrers": "暂无介绍人。",
+    "nothingWaits": "没有待确认的转账。",
+    "notTaxInvoice": "本收据仅确认收款，不可代替增值税发票。",
+    "orderDay": "下单日期",
+    "orders": "交易",
+    "otherAmount": "其他金额",
+    "paidDay": "收款日期",
+    "payer": "付款人",
+    "print": "打印",
+    "proCount": "专业版家族",
+    "proHint": "更改到期日，留空表示不限期。",
+    "proTitle": "使用专业版的家族",
+    "proUntil": "{name} 专业版到期日",
+    "receipt": "收据",
+    "receiptDay": "收款日期",
+    "receiptNo": "编号",
+    "receiver": "收款人",
+    "receiverHint": "用户扫描 VietQR 码直接转入此账户。银行和账号留空即关闭。",
+    "receiverTitle": "收款账户",
+    "referralHint": "通过此链接注册的人会记为由您介绍。您只能看到人数，看不到是谁。",
+    "referralLink": "您的推荐链接",
+    "referralText": "邀请您使用 Gia Tộc Số 保存家谱。",
+    "referralTitle": "推荐给其他家族",
+    "referrers": "介绍人",
+    "referrersHint": "来自推荐链接和家谱邀请。",
+    "save": "保存",
+    "saved": "已保存。",
+    "scanHint": "用银行应用扫描此码，请勿修改转账附言。",
+    "sentThanks": "谢谢。我们核对账户后会通过通知告知您。",
+    "share": "分享",
+    "showName": "在支持者名单中显示我的姓名和留言",
+    "signInToBeNamed": "若想在名单中留名，请先<link>登录</link>。",
+    "state": "状态",
+    "supporters": "支持者",
+    "supportHint": "Gia Tộc Số 对大多数家族免费。若对您有帮助，您可以支持服务器和开发费用。",
+    "supportOpen": "打开支持页面",
+    "supportTitle": "支持 Gia Tộc Số",
+    "thisMonth": "本月",
+    "thisYear": "今年",
+    "transferWords": "转账附言",
+    "until": "至 {date}",
+    "waitingCount": "待确认",
+    "waitingForUs": "已记录您的转账，我们正在核对账户。",
+    "waitingHint": "请在银行账户中核对附言和金额后确认。",
+    "waitingTitle": "待确认的转账",
+    "errors": {
+      "amount": "金额须在 10,000 至 100,000,000 越南盾之间。",
+      "bank": "请选择银行并填写账号和户名；或全部留空以关闭。",
+      "date": "日期不正确。",
+      "failed": "未能保存，请重试。",
+      "forbidden": "您没有权限。",
+      "waiting": "您之前的转账正在等待确认，请勿重复转账。"
+    },
+    "providers": {
+      "alipay": "支付宝",
+      "bank": "银行转账",
+      "vnpay": "VNPay",
+      "wechat": "微信支付"
+    },
+    "states": {
+      "all": "全部",
+      "failed": "未成功",
+      "paid": "已收款",
+      "pending": "待付款"
+    },
+    "yourSupport": "您的支持记录"
   }
 }

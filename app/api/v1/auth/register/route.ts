@@ -6,6 +6,7 @@ import { rateLimitMiddleware, getClientIp } from "@/utils/api/rateLimit";
 import { acceptInvitation, isUsableInvitation } from "@/lib/invitations/accept";
 import { registrationOpen } from "@/lib/settings/registration";
 import { logger } from "@/lib/logger";
+import { REFERRAL_COOKIE, referrerOf } from "@/lib/referral";
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: getCorsHeaders(request, "POST, OPTIONS") });
@@ -57,6 +58,7 @@ export async function POST(request: NextRequest) {
       account_status: accountStatus,
       full_name: text(full_name),
       phone_number: text(phone),
+      referred_by: await referrerOf(request.cookies.get(REFERRAL_COOKIE)?.value),
     }).execute();
     if (profileError) throw new Error(profileError);
 

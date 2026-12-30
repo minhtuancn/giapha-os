@@ -17,7 +17,7 @@ test("an admin finds and changes the name of the family from the menu", async ({
     await name.fill(value);
     await form.getByRole("button", { name: "Lưu" }).click();
     await expect(form.getByRole("status")).toHaveText("Đã lưu.");
-    await page.reload();
+    await page.reload({ waitUntil: "networkidle" });
     await expect(name).toHaveValue(value);
   }
 });

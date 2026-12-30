@@ -18,6 +18,7 @@ import { getSocialConfig } from "@/lib/auth/social";
 import { getCorsHeaders } from "@/utils/api/cors";
 import { generateAccessToken } from "@/lib/auth/local-auth";
 import { resolveRequestUser } from "@/lib/auth/request-user";
+import { REFERRAL_COOKIE } from "@/lib/referral";
 import { accountOf, linkIdentity, type SocialIdentity } from "@/lib/auth/social-account";
 
 export async function OPTIONS(request: NextRequest) {
@@ -111,7 +112,7 @@ export async function GET(
       return linked;
     }
     const invitation = request.cookies.get("oauth_invitation")?.value;
-    const account = await accountOf(identity, invitation);
+    const account = await accountOf(identity, invitation, request.cookies.get(REFERRAL_COOKIE)?.value);
     if ("refused" in account) {
       return NextResponse.redirect(new URL(`/login?error=${account.refused}`, request.url));
     }

@@ -51,7 +51,7 @@ test("a post can be written, reacted to, discussed, changed and deleted", async 
   await expect(seen.getByText("Cả nhà sẽ về đông đủ")).toBeVisible();
 
   // The writer sees both after coming back, without having reacted themselves.
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(post.getByLabel("1 cảm xúc")).toBeVisible();
   await expect(post.getByRole("button", { name: "Tưởng nhớ" })).toHaveAttribute("aria-pressed", "false");
   await post.getByRole("button", { name: "1 bình luận" }).click();
@@ -166,7 +166,7 @@ test("relatives say whether they come to a day of the family", async ({ page }) 
   await bar.getByRole("button", { name: "Thêm một người" }).click();
   await bar.getByRole("button", { name: "2 người sẽ về" }).click();
   await expect(bar.getByRole("listitem")).toHaveCount(1);
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(bar.getByRole("button", { name: "2 người sẽ về" })).toBeVisible();
   await bar.getByRole("button", { name: "Không về" }).click();
   await expect(bar.getByRole("button", { name: "0 người sẽ về" })).toBeVisible();

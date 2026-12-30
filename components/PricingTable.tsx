@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle, X } from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
 import UpgradeProButton from "@/components/UpgradeProButton";
+import { PRO_PRICE_VND } from "@/lib/plan/limits";
 
 export function StartFreeLabel() {
   const t = useTranslations("pricing");
@@ -82,8 +83,10 @@ function PricingTable() {
         <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-stone-100 mb-1">
           {t("proTitle")}
         </h3>
-        <p className="text-3xl font-bold text-stone-900 dark:text-stone-100 mb-1">—</p>
-        <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">{t("comingSoon")}</p>
+        <p className="text-3xl font-bold text-stone-900 dark:text-stone-100 mb-1">
+          {PRO_PRICE_VND.toLocaleString("vi-VN")} <span className="text-base font-normal text-stone-500 dark:text-stone-400">VND</span>
+        </p>
+        <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">{t("perYear")}</p>
 
         <ul className="space-y-3 flex-1">
           {proFeatures.map((f) => (

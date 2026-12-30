@@ -280,7 +280,7 @@
         "privacy": "Privacy",
         "reminders": "Reminder Logs",
         "sessions": "Sessions",
-        "subscriptions": "Subscriptions",
+        "subscriptions": "Payments",
         "system": "System Settings",
         "users": "Users"
       },
@@ -510,50 +510,11 @@
     },
     "save": "Save",
     "subscription": {
-      "aiRequestsThisMonth": "AI requests this month",
-      "availablePlans": "Available plans",
-      "connectionError": "Connection error.",
-      "contactToUpgrade": "Contact us to upgrade to the {plan} plan.",
-      "currentPlan": "Current plan",
-      "expiresAt": "Expires {date}",
-      "features": {
-        "allBotPlatforms": "All bot platforms",
-        "anniversaryReminders": "Death anniversary reminders",
-        "automatedReminders": "Automated reminders",
-        "basicGenealogy": "Basic genealogy",
-        "customAiEndpoint": "Custom AI endpoint",
-        "dataExport": "Data export",
-        "hundredAiRequests": "100 AI requests per month",
-        "multiBotAi": "Multiple AI-enabled bots",
-        "prioritySupport": "Priority support",
-        "telegramBotAi": "Telegram bot with AI",
-        "telegramBotNoAi": "Telegram bot without AI",
-        "thousandAiRequests": "1,000 AI requests per month",
-        "unlimitedAiRequests": "Unlimited AI requests",
-        "unlimitedMembers": "Unlimited members",
-        "upTo200Members": "Up to 200 members",
-        "upTo50Members": "Up to 50 members"
-      },
-      "loadError": "Could not load subscription.",
-      "noSubscription": "No subscription found.",
       "plan": "Plan",
       "plans": {
-        "basic": "Basic",
-        "enterprise": "Enterprise",
         "free": "Free",
         "pro": "Professional"
-      },
-      "prices": {
-        "basic": "Contact us",
-        "enterprise": "Contact us",
-        "free": "Free",
-        "pro": "Contact us"
-      },
-      "resetAt": "Resets at {date}",
-      "resetError": "Could not reset quota.",
-      "resetQuota": "Reset quota",
-      "resetSuccess": "Quota reset successfully.",
-      "unlimitedAiRequests": "Unlimited AI requests"
+      }
     },
     "subscriptionDetail": {
       "active": "Active",
@@ -585,18 +546,6 @@
       },
       "title": "Subscription details",
       "updatePlan": "Update plan"
-    },
-    "subscriptions": {
-      "columns": {
-        "plan": "Plan",
-        "quotaAtReset": "Quota at reset",
-        "resetAt": "Reset at",
-        "resetBy": "Reset by"
-      },
-      "description": "Manage subscription usage and reset history.",
-      "noResets": "No resets recorded.",
-      "resetHistory": "Reset history",
-      "title": "Subscriptions"
     },
     "systemSettings": {
       "communityDescriptionPrefix": "Choose families shown in the",
@@ -3837,6 +3786,18 @@
       "care_reported": {
         "body": "{place} {note}",
         "title": "{name} sent photos of the grave"
+      },
+      "payment_sent": {
+        "body": "{amount, number} VND, with the words {words}.",
+        "title": "{name} says a transfer was sent"
+      },
+      "payment_received": {
+        "body": "{plan, select, support {Thank you for supporting Gia Tộc Số.} other {A year of Pro was added.}}",
+        "title": "Your transfer arrived"
+      },
+      "payment_missing": {
+        "body": "Words {words}, {amount, number} VND. Please check with your bank.",
+        "title": "Your transfer was not found"
       }
     },
     "unread": "Unread",
@@ -3844,6 +3805,7 @@
       "care": "Grave care",
       "cemeteries": "Cemeteries",
       "days": "Memorial days, events",
+      "payments": "Payments",
       "people": "New people",
       "posts": "Posts",
       "records": "Record proposals"
@@ -3852,6 +3814,7 @@
       "care": "A worker accepts, declines or sends photos.",
       "cemeteries": "When a contribution waits for you, or yours is answered.",
       "days": "7 days and 1 day ahead.",
+      "payments": "When your transfer is confirmed.",
       "people": "When someone uses your invitation or joins your group.",
       "posts": "When someone mentions you, comments or reacts.",
       "records": "When a proposal waits for you, or yours is answered."
@@ -3948,7 +3911,6 @@
       "free": "Free plan",
       "usage": "{count}/{max} members — Pro has unlimited members, PDF export, photo gallery and AI chat"
     },
-    "comingSoon": "Coming soon",
     "forever": "forever",
     "freeAvatar": "Avatar photos (≤600x600)",
     "freeDarkI18n": "Dark mode & 3 languages",
@@ -3959,6 +3921,7 @@
     "freeTree": "Full family tree",
     "maxGenerations": "Reached limit of {max} generations",
     "maxMembers": "Reached limit of {max} members",
+    "perYear": "per year, for the whole family",
     "plan": {
       "failed": "The payment was not completed. If money was taken from your account, please contact the administrator.",
       "freeUsage": "{count} of {max} members used",
@@ -3988,7 +3951,6 @@
     "startFree": "Create free family tree",
     "title": "Pricing",
     "upgrade": {
-      "adminHint": "If you are an administrator, activate Pro on the admin page →",
       "button": "Upgrade to Pro — {price}₫/year",
       "choose": "Choose a family tree to upgrade:",
       "connectionError": "Connection error. Please try again.",
@@ -5770,5 +5732,122 @@
       "tooLarge": "The photos are too large or too many.",
       "tooMany": "Too fast, wait a minute and try again."
     }
+  },
+  "payments": {
+    "account": "Account number",
+    "adminHint": "Income, transfers to confirm, families on Pro and who referred whom.",
+    "adminTitle": "Payments",
+    "amount": "Amount",
+    "amountPaid": "Amount received",
+    "arrived": "Money received",
+    "askAt": "Help with paying: {contact}",
+    "bank": "Bank",
+    "brand": "Gia Tộc Số",
+    "brought": "{count, plural, =0 {Nobody has joined with your link yet.} one {# person joined thanks to you.} other {# people joined thanks to you.}}",
+    "broughtFacts": "{people} people · {families} family trees · paid {paid}",
+    "byTransfer": "Bank transfer",
+    "closed": "Support is not open yet. Thank you for your interest.",
+    "codeAlt": "QR code of the transfer",
+    "confirmEnd": "End Pro of {name}? The data stays.",
+    "confirmMissing": "Tell the payer that no money arrived?",
+    "contact": "Contact for help",
+    "copied": "Copied",
+    "copyByHand": "Copy this link:",
+    "currency": "Currency",
+    "download": "Download CSV",
+    "ended": "Ended",
+    "endPro": "End Pro",
+    "family": "Family tree",
+    "for": "For",
+    "forPro": "Pro plan",
+    "forSupport": "Support",
+    "give": "Give",
+    "giveHint": "Any amount. Nothing is unlocked or taken away by it.",
+    "givePro": "Give Pro to another family",
+    "guestNote": "Ung ho Gia Toc So",
+    "holder": "Account holder",
+    "howMuch": "Amount",
+    "incomeNote": "The last 12 months, in thousands of VND.",
+    "incomeTitle": "Income by month",
+    "iSent": "I have sent it",
+    "makeCode": "Make the transfer code",
+    "message": "Message (optional)",
+    "method": "Method",
+    "missing": "Not found",
+    "month": "Month",
+    "moreInFile": "Showing {shown} of {count}. Download the CSV for all.",
+    "nameFirst": "Please enter the name to show in the list.",
+    "nameless": "No name",
+    "nameToShow": "Name to show",
+    "noBank": "None",
+    "noEnd": "Without an end",
+    "noOrders": "No payments yet.",
+    "noPro": "No family has Pro.",
+    "noReferrers": "Nobody has referred anyone yet.",
+    "nothingWaits": "Nothing is waiting.",
+    "notTaxInvoice": "This receipt confirms the payment. It is not a VAT invoice.",
+    "orderDay": "Ordered on",
+    "orders": "Payments",
+    "otherAmount": "Other amount",
+    "paidDay": "Received on",
+    "payer": "Paid by",
+    "print": "Print",
+    "proCount": "Families on Pro",
+    "proHint": "Change the last day, or leave it empty for no end.",
+    "proTitle": "Families on Pro",
+    "proUntil": "Last day of Pro of {name}",
+    "receipt": "Receipt",
+    "receiptDay": "Received on",
+    "receiptNo": "Number",
+    "receiver": "Received by",
+    "receiverHint": "Users scan a VietQR code and pay straight into this account. Leave the bank and the number empty to switch it off.",
+    "receiverTitle": "Receiving account",
+    "referralHint": "Whoever makes an account from this link counts as brought by you. You see how many, not who.",
+    "referralLink": "Your referral link",
+    "referralText": "Keep your family tree with Gia Tộc Số.",
+    "referralTitle": "Tell other families",
+    "referrers": "Referrers",
+    "referrersHint": "From referral links and invitations to a family.",
+    "save": "Save",
+    "saved": "Saved.",
+    "scanHint": "Scan this code with your bank app and keep the words of the transfer as they are.",
+    "sentThanks": "Thank you. We will check the account and tell you in your notifications.",
+    "share": "Share",
+    "showName": "Show my name and message in the list of supporters",
+    "signInToBeNamed": "To be named among the supporters, <link>sign in</link> first.",
+    "state": "State",
+    "supporters": "Our supporters",
+    "supportHint": "Gia Tộc Số is free for most families. If it helps you, you can contribute to its servers and work.",
+    "supportOpen": "Open the support page",
+    "supportTitle": "Support Gia Tộc Số",
+    "thisMonth": "This month",
+    "thisYear": "This year",
+    "transferWords": "Words of the transfer",
+    "until": "Until {date}",
+    "waitingCount": "To confirm",
+    "waitingForUs": "We noted your transfer and are checking the account.",
+    "waitingHint": "Find the words and the amount in your bank account, then confirm.",
+    "waitingTitle": "Transfers to confirm",
+    "errors": {
+      "amount": "The amount is between 10,000 and 100,000,000 VND.",
+      "bank": "Choose the bank and fill in the number and the holder, or leave all three empty to switch it off.",
+      "date": "The date is not right.",
+      "failed": "It was not saved. Please try again.",
+      "forbidden": "You may not do this.",
+      "waiting": "Your earlier transfer is waiting to be confirmed. Please wait and do not send again."
+    },
+    "providers": {
+      "alipay": "Alipay",
+      "bank": "Bank transfer",
+      "vnpay": "VNPay",
+      "wechat": "WeChat Pay"
+    },
+    "states": {
+      "all": "All",
+      "failed": "Failed",
+      "paid": "Received",
+      "pending": "Waiting"
+    },
+    "yourSupport": "Your support"
   }
 }

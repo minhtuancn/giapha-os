@@ -236,7 +236,7 @@ test("the super admin sets the model and its key in the app", async ({ browser, 
     await pick(card.getByLabel("Mô hình có ở địa chỉ này (2)"), "cx/big");
     await expect(card.getByLabel("Tên mô hình")).toHaveValue("cx/big");
 
-    await page.reload();
+    await page.reload({ waitUntil: "networkidle" });
     expect(await page.content()).not.toContain("right-key");
     await expect(card.getByText("9876")).toBeVisible();
   } finally {
@@ -268,7 +268,7 @@ test("a family uses its own model, on a private address only when the operator e
     await save(`http://127.0.0.1:${PORT}/v1`);
     await expect(form.getByText("Kết nối tốt")).toBeVisible();
     await pick(form.getByLabel("Mô hình có ở địa chỉ này (2)"), "cx/two");
-    await page.reload();
+    await page.reload({ waitUntil: "networkidle" });
     await expect(form.getByText("kết thúc bằng ....9876")).toBeVisible();
   } finally {
     await form.getByRole("button", { name: "Xóa khóa" }).click();

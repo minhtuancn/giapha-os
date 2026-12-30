@@ -92,7 +92,7 @@ test("a letter to the dead is read by its writer alone until it is shared", asyn
   await expect(relative.getByText(words)).toHaveCount(0);
   await letter.getByRole("button", { name: "Chia sẻ với cả họ" }).click();
   await expect(letter).toContainText("Bạn đã chia sẻ với cả họ");
-  await relative.reload();
+  await relative.reload({ waitUntil: "networkidle" });
   await expect(relative.getByText(words)).toBeVisible();
   await expect(relative.getByRole("listitem").filter({ hasText: words }).getByRole("button")).toHaveCount(0);
   await relative.context().close();
@@ -113,7 +113,7 @@ test("a ready-made tomb is chosen from pictures, for one or for a couple", async
   await designer.getByRole("button", { name: "Lưu mẫu này" }).click();
   await expect(page.getByText("Đã lưu mẫu mộ.")).toBeVisible();
 
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByRole("main").getByText("Mộ đôi, một bia chung")).toBeVisible();
   await page.goto("/dashboard/graves/3d");
   await expect(page.locator("canvas")).toBeVisible();
@@ -124,7 +124,7 @@ test("a ready-made tomb is chosen from pictures, for one or for a couple", async
   await expect(designer.getByRole("radio", { name: "Mộ đôi, một bia chung" })).toBeChecked();
   await designer.getByRole("button", { name: "Để tự động" }).click();
   await expect(page.getByText("Đã lưu mẫu mộ.")).toBeVisible();
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByRole("main").getByText("Mộ đá", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -196,7 +196,7 @@ test("the family designs its tomb area, and the choices stay", async ({ page }) 
   await main.getByLabel("Hướng cổng (°)").fill("165");
   await main.getByRole("button", { name: "Lưu thiết kế" }).click();
   await expect(main.getByText("Đã lưu thiết kế khu lăng.")).toBeVisible();
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await main.getByRole("button", { name: "Thiết kế", exact: true }).click();
   await expect(main.getByLabel("Chữ chính giữa")).toHaveValue("Lăng họ thử");
   await expect(main.getByLabel("Hướng cổng (°)")).toHaveValue("165");
@@ -447,7 +447,7 @@ test("two members of the family meet in the 3D cemetery, only when they want to 
 
   await switched.uncheck();
   await expect(here(page).getByText("Chưa có ai khác hiện mình ở đây.")).toBeVisible({ timeout: 15_000 });
-  await page.reload();
+  await page.reload({ waitUntil: "networkidle" });
   await here(page).getByText("Lượt viếng gần đây").click();
   await expect(here(page).getByRole("button", { name: /thắp hương cho Nguyễn Cụ Kỵ/ }).first()).toBeVisible();
   await other.context().close();

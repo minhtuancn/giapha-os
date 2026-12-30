@@ -10,6 +10,8 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành]
 
 ### Bảo mật
+- Thành viên thường không còn xóa hay thêm được ảnh hồ sơ của người khác qua API; nay cần quyền biên tập, đúng như giao diện.
+- Bỏ địa chỉ ghi thẳng một mục thư viện ảnh với đường dẫn tự khai: xóa mục đó từng xóa được tệp của dòng họ khác.
 - **Đổi mật khẩu** phải nhập mật khẩu cũ; các thiết bị khác bị đăng xuất ngay. Trước đây ai cầm máy đang đăng nhập cũng đổi được mật khẩu.
 - Mã đăng nhập đã đăng xuất, hoặc của tài khoản vừa bị khóa, không còn dùng được với API.
 - Quản trị viên không còn đổi quyền hay khóa được quản trị viên cấp cao ở trang quản trị người dùng.
@@ -25,6 +27,10 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Thanh toán bằng chuyển khoản**: người dùng quét mã VietQR để mua gói Pro; quản trị trang kiểm tra tài khoản rồi xác nhận, gói được cộng một năm và người nộp nhận thông báo. Có biên nhận để in.
+- **Trang Thanh toán cho quản trị cấp cao** (`/admin/subscriptions`): thu nhập theo tháng, giao dịch chờ xác nhận, mọi giao dịch và bảng CSV, ngày hết hạn Pro của từng dòng họ, người giới thiệu, tài khoản nhận tiền.
+- **Ủng hộ** (`/ung-ho`): góp tiền tùy tâm; chỉ ghi tên người đã đồng ý, không bao giờ ghi số tiền.
+- **Link giới thiệu** của mỗi người; người vào bằng lời mời gia phả cũng được tính cho người mời.
 - **Thăm viếng**: thắp hương, thắp nến, dâng hoa (cúc, sen, ly, hồng), dâng quả, mời trà hoặc gửi lời; hoa quả vừa dâng hiện trên mộ trong cảnh 3D. Lời gợi ý theo dịp (ngày giỗ, thanh minh, Tết, mới mất, liệt sĩ), xưng hô đúng với người viếng.
 - **Thư gửi người đã khuất**: nơi riêng để viết điều muốn nói; chỉ mình đọc được, trừ khi chia sẻ với cả họ. Không ai trả lời thay người đã khuất, và trợ lý AI không đọc thư.
 - **Thuê chăm sóc mộ**: lưu người chăm sóc của họ, giao việc (dọn cỏ, đặt hoa, sơn lại chữ...) kèm hạn và tiền công; người nhận mở bằng link, không cần tài khoản, trả lời và gửi ảnh báo cáo. Trả tiền thẳng cho họ bằng mã VietQR tạo ngay trên máy chủ của mình; hệ thống không giữ tiền.

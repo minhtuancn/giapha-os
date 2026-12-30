@@ -1,13 +1,13 @@
 "use client";
 
 import type { Icon } from "@phosphor-icons/react";
-import { Bell, CalendarHeart, ChatCircleText, ClipboardText, FlowerLotus, Broom, UserPlus } from "@phosphor-icons/react";
+import { Bell, CalendarHeart, ChatCircleText, ClipboardText, FlowerLotus, Broom, Receipt, UserPlus } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import TimeAgo from "@/components/social/TimeAgo";
 import { groupOf, type Notice, type NoticeGroup, noticeText } from "@/utils/notices";
 
-const ICONS: Record<NoticeGroup, Icon> = { days: CalendarHeart, posts: ChatCircleText, records: ClipboardText, people: UserPlus, cemeteries: FlowerLotus, care: Broom };
+const ICONS: Record<NoticeGroup, Icon> = { days: CalendarHeart, posts: ChatCircleText, records: ClipboardText, people: UserPlus, cemeteries: FlowerLotus, care: Broom, payments: Receipt };
 
 /** One piece of news, in the language of its reader. */
 export default function NoticeRow({ notice, onOpen }: { notice: Notice; onOpen: () => void }) {

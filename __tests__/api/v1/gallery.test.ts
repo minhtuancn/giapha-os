@@ -19,7 +19,7 @@ jest.mock('@/utils/api/cors', () => ({
 
 import { verifyAuth } from '@/utils/api/auth';
 import { getDb } from '@/lib/db';
-import { GET, POST } from '@/app/api/v1/gallery/route';
+import { GET } from '@/app/api/v1/gallery/route';
 import { DELETE, PATCH } from '@/app/api/v1/gallery/[id]/route';
 
 const mockVerifyAuth = verifyAuth as jest.MockedFunction<typeof verifyAuth>;
@@ -69,51 +69,6 @@ describe('Gallery API', () => {
       expect(res.status).toBe(200);
       const json = await res.json();
       expect(json.data).toHaveLength(1);
-    });
-  });
-
-  describe('POST /api/v1/gallery', () => {
-    it('returns 401 when not authenticated', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: false, error: 'No token', userId: undefined, userRole: undefined, familyId: undefined });
-      const req = makeRequest('POST', 'http://localhost:3000/api/v1/gallery', {});
-      const res = await POST(req as any);
-      expect(res.status).toBe(401);
-    });
-
-    it('returns 400 when required fields are missing', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member', familyId: 'f1' });
-      const req = makeRequest('POST', 'http://localhost:3000/api/v1/gallery', { family_id: 'f1' });
-      const res = await POST(req as any);
-      expect(res.status).toBe(400);
-      const json = await res.json();
-      expect(json.code).toBe('MISSING_FIELDS');
-    });
-
-    it('returns 403 when user does not belong to the family', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member', familyId: 'f1' });
-      const req = makeRequest('POST', 'http://localhost:3000/api/v1/gallery', {
-        family_id: 'f2',
-        storage_path: 'photos/test.jpg',
-        filename: 'test.jpg',
-      });
-      const res = await POST(req as any);
-      expect(res.status).toBe(403);
-    });
-
-    it('creates gallery item successfully', async () => {
-      mockVerifyAuth.mockResolvedValue({ valid: true, userId: 'u1', userRole: 'member', familyId: 'f1' });
-      mockDb._chain.execute.mockResolvedValue({
-        data: { id: 'g1', family_id: 'f1', title: 'My Photo' },
-        error: undefined,
-      });
-      const req = makeRequest('POST', 'http://localhost:3000/api/v1/gallery', {
-        family_id: 'f1',
-        storage_path: 'photos/test.jpg',
-        filename: 'test.jpg',
-        title: 'My Photo',
-      });
-      const res = await POST(req as any);
-      expect(res.status).toBe(201);
     });
   });
 

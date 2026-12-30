@@ -41,7 +41,6 @@ export default function UpgradeProButton({
   const [error, setError] = useState<string | null>(null);
   const [families, setFamilies] = useState<FamilyOption[] | null>(null);
   const [picking, setPicking] = useState(false);
-  const [notConfigured, setNotConfigured] = useState(false);
 
   async function startCheckout(targetFamilyId: string) {
     setBusy(true);
@@ -62,8 +61,8 @@ export default function UpgradeProButton({
         return;
       }
       if (data.code && data.code.endsWith("_NOT_CONFIGURED")) {
-        setError(t("notConfigured"));
-        setNotConfigured(true);
+        // Other ways to pay, if any, are on the page of the plan.
+        window.location.assign(`/dashboard/plan?family=${encodeURIComponent(targetFamilyId)}`);
       } else {
         setError(data.error || t("orderFailed"));
       }
@@ -118,14 +117,6 @@ export default function UpgradeProButton({
         {busy ? t("creating") : t(renew ? "renew" : "button", { price: PRO_PRICE_VND.toLocaleString("vi-VN") })}
       </button>
       {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
-      {notConfigured && (
-        <a
-          href="/admin/families"
-          className="text-sm text-teal-600 dark:text-teal-400 font-medium underline underline-offset-2 hover:text-teal-700 dark:hover:text-teal-300"
-        >
-          {t("adminHint")}
-        </a>
-      )}
 
       {picking && families && (
         <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-3 shadow-lg space-y-2">

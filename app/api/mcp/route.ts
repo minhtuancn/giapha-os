@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: toolList(false).map(({ function: { name, description, parameters } }) => ({
+    tools: toolList({ canEdit: false, hideLiving: true }).map(({ function: { name, description, parameters } }) => ({
       name,
       description,
       inputSchema: parameters as Tool["inputSchema"],

@@ -44,7 +44,7 @@ async function main() {
   for (const question of QUESTIONS) {
     const context: ToolContext = { db, familyId: "sample", canEdit: true, hideLiving: false, terms: {}, proposals: [] };
     const start = Date.now();
-    const { reply, tokens } = await ask(provider, [{ role: "system", content: instructions("Họ Nguyễn", "Nguyễn Văn Nam", true) }, { role: "user", content: question }], context, (name, args) => console.log(`   ${name} ${args}`));
+    const { reply, tokens } = await ask(provider, [{ role: "system", content: instructions({ family: "Họ Nguyễn", me: "Nguyễn Văn Nam", canEdit: true }) }, { role: "user", content: question }], context, (name, args) => console.log(`   ${name} ${args}`));
     console.log(`> ${question}\n${reply}\n   ${context.proposals.length} proposals, ${tokens} tokens, ${((Date.now() - start) / 1000).toFixed(1)} s\n`);
   }
 }

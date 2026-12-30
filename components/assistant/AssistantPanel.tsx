@@ -1,13 +1,18 @@
 "use client";
 
 import { ArrowLeft, CircleNotch, ClockCounterClockwise, NotePencil, PaperPlaneRight, Robot, Trash, X } from "@phosphor-icons/react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { type FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useLoad } from "@/hooks/useLoad";
+import type { Memory } from "@/lib/assistant/memory";
 import type { Source } from "@/lib/assistant/providers";
 import type { Done, Proposal } from "@/lib/assistant/proposals";
+import { type Command, COMMAND_NAMES, COMMANDS, FOR_EDITORS } from "@/lib/assistant/slash";
+import type { Suggestion } from "@/lib/assistant/suggestions";
 import { apiClient } from "@/utils/api/client";
+import { toPlain } from "@/utils/plain";
 import ProposalCard from "./ProposalCard";
 import { type Picks, saveProposal, waitingFor } from "./saveProposal";
 
@@ -16,6 +21,14 @@ interface Message {
   content: string;
   source?: Source;
   proposals: Proposal[];
+}
+/** What the server knows of the talks, the reader and the page. */
+interface Desk {
+  conversations: Conversation[];
+  quota: { left: number };
+  memories: Memory[];
+  suggestions: Suggestion[];
+  can_edit: boolean;
 }
 interface Conversation {
   id: string;
@@ -30,17 +43,34 @@ interface Reply {
 }
 
 const ADDRESS = "/api/v1/ai/conversations";
-const SUGGESTIONS = ["add", "missing", "days", "related"] as const;
 const PROBLEMS = ["NOT_CONFIGURED", "QUOTA", "UNAVAILABLE", "RATE_LIMITED"] as const;
 
+/** Beside the page, which stays in use; the widest screens make room for it (globals.css). */
+const WIDE = "(min-width: 1024px)";
+const watchWide = (told: () => void) => {
+  const query = matchMedia(WIDE);
+  query.addEventListener("change", told);
+  return () => query.removeEventListener("change", told);
+};
+const isWide = () => matchMedia(WIDE).matches;
+
+/** Once opened it stays: closing it or going to another page keeps the talk. */
 export default function AssistantPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return open ? createPortal(<Assistant onClose={onClose} />, document.body) : null;
+  const [used, setUsed] = useState(open);
+  if (open && !used) setUsed(true);
+  return used ? createPortal(<Assistant open={open} onClose={onClose} />, document.body) : null;
 }
 
-function Assistant({ onClose }: { onClose: () => void }) {
+function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations("assistant");
+  const locale = useLocale();
   const router = useRouter();
-  const [talks, setTalks] = useState<Conversation[]>([]);
+  const pathname = usePathname();
+  const wide = useSyncExternalStore(watchWide, isWide, () => false);
+  /** The person whose page is open. */
+  const viewing = /^\/dashboard\/members\/([0-9a-f-]{36})$/.exec(pathname)?.[1] ?? null;
+  const [desk, setDesk] = useState<Desk | null>(null);
+  const talks = desk?.conversations ?? [];
   const [showTalks, setShowTalks] = useState(false);
   const [talkId, setTalkId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -51,35 +81,48 @@ function Assistant({ onClose }: { onClose: () => void }) {
   const [picks, setPicks] = useState<Picks>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const panel = useRef<HTMLDivElement>(null);
-  const bottom = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
   /** Counts the talks shown, so that an answer to one that was left does not land in another. */
-  const shown = useRef(0);
+  const shownRef = useRef(0);
   /** Changes to one message are written one after the other: each rewrites the whole list. */
-  const writing = useRef<Promise<unknown>>(Promise.resolve());
+  const writingRef = useRef<Promise<unknown>>(Promise.resolve());
 
   const loadTalks = useCallback(async () => {
-    const { data } = await apiClient.get<{ conversations: Conversation[]; quota: { left: number } }>(ADDRESS);
+    if (!open) return;
+    const { data } = await apiClient.get<Desk>(viewing ? `${ADDRESS}?viewing=${viewing}` : ADDRESS);
     if (!data) return;
-    setTalks(data.conversations);
+    setDesk(data);
     setLeft(data.quota.left);
-  }, []);
+  }, [open, viewing]);
+  useLoad(loadTalks);
+
+  const modal = open && !wide;
+  useEffect(() => {
+    if (!open || !wide) return;
+    document.documentElement.dataset.assistant = "open";
+    return () => void delete document.documentElement.dataset.assistant;
+  }, [open, wide]);
+
+  // On a phone it covers the page, so it makes way for the one just opened.
+  const pathRef = useRef(pathname);
+  useEffect(() => {
+    if (pathRef.current === pathname) return;
+    pathRef.current = pathname;
+    if (!isWide()) onClose();
+  }, [pathname, onClose]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set after the answer arrives
-    void loadTalks();
-  }, [loadTalks]);
-
-  useEffect(() => {
+    if (!open) return;
     const before = document.activeElement as HTMLElement | null;
     const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    field.current?.focus();
+    if (modal) document.body.style.overflow = "hidden";
+    fieldRef.current?.focus();
     const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") return onClose();
-      if (event.key !== "Tab" || !panel.current) return;
-      const stops = [...panel.current.querySelectorAll<HTMLElement>("button, a, textarea, select")].filter((stop) => !stop.matches(":disabled"));
+      if (event.key === "Escape" && (modal || panelRef.current?.contains(document.activeElement))) return onClose();
+      if (!modal || event.key !== "Tab" || !panelRef.current) return;
+      const stops = [...panelRef.current.querySelectorAll<HTMLElement>("button, a, textarea, select")].filter((stop) => !stop.matches(":disabled"));
       const [first, last] = [stops[0], stops.at(-1)];
       if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
         event.preventDefault();
@@ -92,16 +135,16 @@ function Assistant({ onClose }: { onClose: () => void }) {
       window.removeEventListener("keydown", key);
       before?.focus?.();
     };
-  }, [onClose]);
+  }, [open, modal, onClose]);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
-  }, [messages.length, asking, problem]);
+    bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages.length, asking, problem, open]);
 
   const all = messages.flatMap(({ proposals }) => proposals);
 
   const startNew = () => {
-    shown.current++;
+    shownRef.current++;
     setAsking(false);
     setTalkId(null);
     setMessages([]);
@@ -109,14 +152,14 @@ function Assistant({ onClose }: { onClose: () => void }) {
     setErrors({});
     setProblem(null);
     setShowTalks(false);
-    field.current?.focus();
+    fieldRef.current?.focus();
   };
 
   const openTalk = async (id: string) => {
     startNew();
-    const talk = shown.current;
+    const talk = shownRef.current;
     const { data } = await apiClient.get<{ messages: Message[] }>(`${ADDRESS}/${id}`);
-    if (talk !== shown.current) return;
+    if (talk !== shownRef.current) return;
     if (!data) return setProblem(t("problem.UNAVAILABLE"));
     setTalkId(id);
     setMessages(data.messages);
@@ -125,21 +168,35 @@ function Assistant({ onClose }: { onClose: () => void }) {
   const deleteTalk = async (id: string) => {
     const { error } = await apiClient.delete(`${ADDRESS}/${id}`);
     if (error) return;
-    setTalks((list) => list.filter((talk) => talk.id !== id));
+    setDesk((before) => before && { ...before, conversations: before.conversations.filter((talk) => talk.id !== id) });
     if (id === talkId) startNew();
   };
+
+  const forget = async (id: string) => {
+    const { error } = await apiClient.delete(`${ADDRESS}?memory=${id}`);
+    if (!error) setDesk((before) => before && { ...before, memories: before.memories.filter((memory) => memory.id !== id) });
+  };
+
+  /** Puts words in the field to be finished or sent. */
+  const write = (text: string) => {
+    setInput(text);
+    fieldRef.current?.focus();
+  };
+  const wordOf = (command: Command) => COMMANDS[command][locale === "vi" ? 0 : 1];
+  const typed = /^\/([^\s]*)$/.exec(input)?.[1];
+  const commands = typed === undefined ? [] : COMMAND_NAMES.filter((name) => (desk?.can_edit || !FOR_EDITORS.includes(name)) && wordOf(name).startsWith(toPlain(typed)));
 
   const ask = async (text: string) => {
     const message = text.trim();
     if (!message || asking) return;
-    const talk = shown.current;
+    const talk = shownRef.current;
     setAsking(true);
     setProblem(null);
     setInput("");
     setMessages((list) => [...list, { role: "user", content: message, proposals: [] }]);
-    const { data, error } = await apiClient.post<Reply>("/api/v1/ai/chat", { message, conversation_id: talkId });
+    const { data, error } = await apiClient.post<Reply>("/api/v1/ai/chat", { message, conversation_id: talkId, viewing });
     // The answer is stored with its own talk and can be opened from the list.
-    if (talk !== shown.current) return void loadTalks();
+    if (talk !== shownRef.current) return void loadTalks();
     setAsking(false);
     if (!data) {
       const known = PROBLEMS.find((code) => code === error?.code);
@@ -151,16 +208,15 @@ function Assistant({ onClose }: { onClose: () => void }) {
     }
     setMessages((list) => [...list, { role: "assistant", content: data.reply, source: data.source, proposals: data.proposals }]);
     if (data.left !== null) setLeft(data.left);
-    if (!talkId) {
-      setTalkId(data.conversation_id);
-      void loadTalks();
-    }
+    setTalkId(data.conversation_id);
+    // Also what it was just asked to remember.
+    void loadTalks();
   };
 
   /** Remembered with the talk, so that opening it again does not offer the same change. */
   const finish = (id: string, done: Done) => {
     setMessages((list) => list.map((message) => ({ ...message, proposals: message.proposals.map((proposal) => (proposal.id === id ? { ...proposal, done } : proposal)) })));
-    if (talkId) writing.current = writing.current.then(() => apiClient.patch(`${ADDRESS}/${talkId}`, { proposal_id: id, done }));
+    if (talkId) writingRef.current = writingRef.current.then(() => apiClient.patch(`${ADDRESS}/${talkId}`, { proposal_id: id, done }));
   };
 
   const save = async (list: Proposal[]) => {
@@ -170,7 +226,7 @@ function Assistant({ onClose }: { onClose: () => void }) {
       setSaving(proposal.id);
       const result = await saveProposal(proposal, picks, current);
       if ("error" in result) {
-        const code = (["PLAN_LIMIT", "CONFLICT", "FORBIDDEN"] as const).find((known) => known === result.error);
+        const code = (["PLAN_LIMIT", "CONFLICT", "FORBIDDEN", "UNCHANGED", "TOO_MANY"] as const).find((known) => known === result.error);
         setErrors((before) => ({ ...before, [proposal.id]: t(`saveError.${code ?? "OTHER"}`) }));
         break;
       }
@@ -190,8 +246,8 @@ function Assistant({ onClose }: { onClose: () => void }) {
   const iconButton = "inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800";
 
   return (
-    <div className="fixed inset-0 z-[90] flex justify-end bg-stone-950/40" onClick={(event) => event.target === event.currentTarget && onClose()}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-label={t("title")} className="flex h-dvh w-full flex-col bg-stone-50 shadow-2xl sm:max-w-md dark:bg-stone-900">
+    <div hidden={!open} className="no-export fixed inset-0 z-[90] flex justify-end bg-stone-950/40 [&[hidden]]:hidden lg:left-auto lg:w-md lg:border-l lg:border-stone-200 lg:bg-transparent dark:lg:border-stone-700" onClick={(event) => event.target === event.currentTarget && onClose()}>
+      <div ref={panelRef} role="dialog" aria-modal={modal} aria-label={t("title")} className="flex h-dvh w-full flex-col bg-stone-50 shadow-2xl sm:max-w-md dark:bg-stone-900">
         <header className="flex items-center gap-1 border-b border-stone-200 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900">
           {showTalks ? (
             <button type="button" onClick={() => setShowTalks(false)} aria-label={t("back")} className={iconButton}>
@@ -215,7 +271,8 @@ function Assistant({ onClose }: { onClose: () => void }) {
         </header>
 
         {showTalks ? (
-          <ul className="flex-1 divide-y divide-stone-200 overflow-y-auto dark:divide-stone-800">
+          <div className="flex-1 overflow-y-auto">
+          <ul className="divide-y divide-stone-200 dark:divide-stone-800">
             {talks.length === 0 && <li className="p-6 text-center text-stone-500 dark:text-stone-400">{t("noTalks")}</li>}
             {talks.map((talk) => (
               <li key={talk.id} className="flex items-center pr-2">
@@ -228,25 +285,33 @@ function Assistant({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
+          <section aria-labelledby="remembered" className="border-t border-stone-200 dark:border-stone-700">
+            <h3 id="remembered" className="px-4 pt-4 text-base font-semibold text-stone-900 dark:text-stone-100">{t("remembered")}</h3>
+            <p className="px-4 pb-2 pt-1 text-sm text-stone-600 dark:text-stone-300">{t("rememberedHint")}</p>
+            <ul className="divide-y divide-stone-200 dark:divide-stone-800">
+              {desk?.memories.map((memory) => (
+                <li key={memory.id} className="flex items-center pr-2">
+                  <p className="min-w-0 flex-1 break-words px-4 py-3 text-base text-stone-800 dark:text-stone-100">{memory.content}</p>
+                  <button type="button" onClick={() => void forget(memory.id)} aria-label={t("forget", { content: memory.content })} className={iconButton}>
+                    <Trash weight="duotone" className="size-5" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+          </div>
         ) : (
           <>
             <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
               {messages.length === 0 && (
                 <div className="space-y-3 pt-4">
                   <p className="text-base text-stone-700 dark:text-stone-200">{t("intro")}</p>
-                  {SUGGESTIONS.map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => {
-                        setInput(t(`suggestion.${key}`));
-                        field.current?.focus();
-                      }}
-                      className="block w-full rounded-2xl border border-stone-200 bg-white p-3.5 text-left text-base text-stone-800 hover:border-teal-400 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
-                    >
-                      {t(`suggestion.${key}`)}
+                  {desk?.suggestions.map(({ kind, name = "", date = "" }) => (
+                    <button key={`${kind}${name}`} type="button" onClick={() => write(t(`suggest.${kind}`, { name, date }))} className="block min-h-11 w-full rounded-2xl border border-stone-200 bg-white p-3.5 text-left text-base text-stone-800 hover:border-teal-400 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100">
+                      {t(`suggest.${kind}`, { name, date })}
                     </button>
                   ))}
+                  <p className="text-sm text-stone-600 dark:text-stone-300">{t("slashHint")}</p>
                 </div>
               )}
               {messages.map((message, index) => {
@@ -286,12 +351,24 @@ function Assistant({ onClose }: { onClose: () => void }) {
                 </p>
               )}
               {problem && <p role="alert" className="rounded-2xl bg-rose-50 p-3 text-base text-rose-800 dark:bg-rose-900/30 dark:text-rose-200">{problem}</p>}
-              <div ref={bottom} />
+              <div ref={bottomRef} />
             </div>
             <form onSubmit={submit} className="border-t border-stone-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] dark:border-stone-700 dark:bg-stone-900">
+              {commands.length > 0 && (
+                <ul aria-label={t("commands")} className="mb-2 max-h-64 overflow-y-auto rounded-2xl border border-stone-200 dark:border-stone-700">
+                  {commands.map((name) => (
+                    <li key={name}>
+                      <button type="button" onClick={() => write(`/${wordOf(name)} `)} className="flex min-h-11 w-full items-baseline gap-3 px-3 py-2 text-left text-base hover:bg-stone-100 dark:hover:bg-stone-800">
+                        <span className="w-20 shrink-0 font-semibold text-teal-700 dark:text-teal-300">/{wordOf(name)}</span>
+                        <span className="text-stone-700 dark:text-stone-200">{t(`commandHint.${name}`)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="flex items-end gap-2">
                 <textarea
-                  ref={field}
+                  ref={fieldRef}
                   rows={2}
                   maxLength={6000}
                   value={input}

@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb } from "@/lib/db";
 import { updatePerson } from "@/lib/persons/update";
+import { tell } from "@/lib/notifications/tell";
 import { getAccountNames } from "@/utils/accountNames";
 import type { AuthResult } from "@/utils/api/auth";
 import { isFamilyEditor } from "@/utils/api/permissions";
@@ -56,13 +57,6 @@ export async function askerIn(userId: string | undefined, familyId: string | nul
   return { userId, familyId, familyIds: rows.map((row) => row.family_id), role: own.role, profileRole: profile.role ?? "member" };
 }
 
-/** In the language of the notifications already sent; the bell shows them as they are. */
-async function tell(userIds: string[], title: string, body: string, link: string) {
-  if (!userIds.length) return;
-  const { error } = await getDb().from("notifications").insert(userIds.map((user_id) => ({ user_id, title, body, type: "person_proposal", link }))).execute();
-  if (error) console.error("[proposals] Nobody was told:", error);
-}
-
 async function deciders(familyId: string, except: string): Promise<string[]> {
   const { data } = await getDb().from("family_members").select("user_id").eq("family_id", familyId).in("role", ["owner", "admin", "editor"]).execute();
   return ((data ?? []) as Array<{ user_id: string }>).map((row) => row.user_id).filter((id) => id !== except);
@@ -87,13 +81,11 @@ async function send(who: Asker, person: Record<string, any>, kind: Proposal["kin
     })
     .execute();
   if (error) return no("failed");
-  const name = (await getAccountNames([who.userId])).get(who.userId) ?? "Một thành viên";
-  await tell(
-    await deciders(who.familyId, who.userId),
-    kind === "self" ? "Có người nhận hồ sơ của mình" : "Có đề xuất sửa hồ sơ",
-    kind === "self" ? `${name} cho biết mình là ${person.full_name}.` : `${name} đề xuất sửa hồ sơ của ${person.full_name}.`,
-    "/dashboard/proposals",
-  );
+  await tell(await deciders(who.familyId, who.userId), {
+    kind: kind === "self" ? "proposal_self" : "proposal_edit",
+    params: { name: (await getAccountNames([who.userId])).get(who.userId) ?? "", person: person.full_name },
+    link: "/dashboard/proposals",
+  });
   return { ok: true };
 }
 
@@ -155,8 +147,11 @@ export async function decideProposal(who: Asker, id: string, approve: boolean, r
       return no(refused);
     }
   }
-  const about = proposal.kind === "self" ? `Bạn là ${person?.full_name ?? ""}` : `Đề xuất sửa hồ sơ của ${person?.full_name ?? ""}`;
-  await tell([proposal.user_id], approve ? "Đề xuất đã được duyệt" : "Đề xuất chưa được duyệt", [`${about}.`, decision.reason].filter(Boolean).join(" "), "/dashboard/proposals");
+  await tell([proposal.user_id], {
+    kind: approve ? "proposal_approved" : "proposal_rejected",
+    params: { about: proposal.kind, person: person?.full_name ?? "", note: decision.reason },
+    link: "/dashboard/proposals",
+  });
   return { ok: true };
 }
 

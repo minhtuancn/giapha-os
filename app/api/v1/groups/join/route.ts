@@ -1,3 +1,5 @@
+import { tell } from "@/lib/notifications/tell";
+import { getAccountNames } from "@/utils/accountNames";
 import { NextRequest } from "next/server";
 import { verifyAuth, hasFamilyAccess } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
@@ -48,16 +50,8 @@ export async function POST(request: NextRequest) {
           .eq("group_id", groupId)
           .eq("role", "owner")
           .execute();
-        for (const o of ownerRows ?? []) {
-          if ((o as { user_id: string }).user_id === auth.userId!) continue;
-          await db.from("notifications").insert([{
-            user_id: (o as { user_id: string }).user_id,
-            title: "Thành viên mới trong nhóm",
-            body: `Có thành viên vừa tham gia nhóm ${(group as { name: string }).name} qua mã mời.`,
-            type: "group",
-            link: "/dashboard/groups",
-          }]).execute();
-        }
+        const owners = ((ownerRows ?? []) as Array<{ user_id: string }>).map((row) => row.user_id).filter((id) => id !== auth.userId);
+        await tell(owners, { kind: "group_joined", params: { name: (await getAccountNames([auth.userId!])).get(auth.userId!) ?? "", group: (group as { name: string }).name }, link: "/dashboard/groups" });
       } catch { /* non-fatal */ }
     })();
     return Response.json({ ok: true, name: (group as { name: string }).name }, { status: 201, headers: getCorsHeaders(request, "POST, OPTIONS") });

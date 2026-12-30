@@ -39,6 +39,7 @@ CREATE TABLE "user_preferences" (
     "gio_to_lunar_month" SMALLINT,
     "gio_to_lunar_day" SMALLINT,
     "gio_to_name" TEXT,
+    "muted_notices" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "user_preferences_pkey" PRIMARY KEY ("user_id")
@@ -829,6 +830,8 @@ CREATE TABLE "notifications" (
     "body" TEXT,
     "type" TEXT NOT NULL DEFAULT 'system',
     "link" TEXT,
+    "params" JSONB,
+    "once" TEXT,
     "is_read" BOOLEAN NOT NULL DEFAULT false,
     "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -1164,6 +1167,17 @@ CREATE TABLE "assistant_conversations" (
 );
 
 -- CreateTable
+CREATE TABLE "assistant_memories" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "family_id" UUID NOT NULL,
+    "user_id" UUID NOT NULL,
+    "content" TEXT NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "assistant_memories_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "assistant_messages" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "conversation_id" UUID NOT NULL,
@@ -1469,6 +1483,9 @@ CREATE UNIQUE INDEX "user_favorites_user_id_entity_type_entity_id_key" ON "user_
 CREATE INDEX "notifications_user_id_is_read_created_at_idx" ON "notifications"("user_id", "is_read", "created_at" DESC);
 
 -- CreateIndex
+CREATE UNIQUE INDEX "notifications_user_id_once_key" ON "notifications"("user_id", "once");
+
+-- CreateIndex
 CREATE INDEX "groups_family_id_created_at_idx" ON "groups"("family_id", "created_at" DESC);
 
 -- CreateIndex
@@ -1590,6 +1607,9 @@ CREATE UNIQUE INDEX "ai_configs_family_id_key" ON "ai_configs"("family_id");
 
 -- CreateIndex
 CREATE INDEX "assistant_conversations_user_id_family_id_updated_at_idx" ON "assistant_conversations"("user_id", "family_id", "updated_at");
+
+-- CreateIndex
+CREATE INDEX "assistant_memories_user_id_family_id_idx" ON "assistant_memories"("user_id", "family_id");
 
 -- CreateIndex
 CREATE INDEX "assistant_messages_conversation_id_created_at_idx" ON "assistant_messages"("conversation_id", "created_at");
@@ -1887,6 +1907,9 @@ ALTER TABLE "ai_configs" ADD CONSTRAINT "ai_configs_family_id_fkey" FOREIGN KEY 
 
 -- AddForeignKey
 ALTER TABLE "assistant_conversations" ADD CONSTRAINT "assistant_conversations_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "assistant_memories" ADD CONSTRAINT "assistant_memories_family_id_fkey" FOREIGN KEY ("family_id") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "assistant_messages" ADD CONSTRAINT "assistant_messages_conversation_id_fkey" FOREIGN KEY ("conversation_id") REFERENCES "assistant_conversations"("id") ON DELETE CASCADE ON UPDATE CASCADE;

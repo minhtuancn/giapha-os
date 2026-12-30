@@ -114,6 +114,41 @@ test("an answer does not land in another talk", async ({ page }) => {
   await panel.getByRole("button", { name: `Xóa cuộc trò chuyện Chậm ${stamp}` }).click();
 });
 
+test("the talk goes on from page to page, and commands are answered without a model", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/dashboard");
+  await page.getByRole("banner").getByRole("button", { name: "Trợ lý gia phả" }).click();
+  const panel = page.getByRole("dialog", { name: "Trợ lý gia phả" });
+  const field = panel.getByRole("textbox");
+  const before = asked.length;
+  await field.fill("/s");
+  await panel.getByRole("button", { name: /\/so/ }).click();
+  await panel.getByRole("button", { name: "Gửi" }).click();
+  await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
+  await field.fill(`/nho Nhà thờ họ ở đầu làng ${stamp}`);
+  await panel.getByRole("button", { name: "Gửi" }).click();
+  await expect(panel.getByText(/^Đã nhớ/)).toBeVisible();
+  expect(asked).toHaveLength(before);
+
+  // Another page, with the panel beside it.
+  await page.getByRole("complementary").getByRole("link", { name: "Thành viên" }).first().click();
+  await expect(page).toHaveURL(/\/dashboard\/members/);
+  await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
+  await panel.getByRole("button", { name: "Đóng trợ lý" }).click();
+  await expect(panel).toBeHidden();
+  await page.getByRole("banner").getByRole("button", { name: "Trợ lý gia phả" }).click();
+  await expect(panel.getByText(/\d+ người: \d+ nam/)).toBeVisible();
+
+  // What was remembered is told to our own model, and can be deleted.
+  await field.fill("Chào");
+  await panel.getByRole("button", { name: "Gửi" }).click();
+  await expect(panel.getByText("Đã đọc")).toBeVisible();
+  expect(asked.at(-1)![0].content).toContain(`Nhà thờ họ ở đầu làng ${stamp}`);
+  await panel.getByRole("button", { name: "Các cuộc trò chuyện" }).click();
+  await panel.getByRole("button", { name: `Xóa điều đã nhớ: Nhà thờ họ ở đầu làng ${stamp}` }).click();
+  await expect(panel.getByText(`Nhà thờ họ ở đầu làng ${stamp}`)).toHaveCount(0);
+});
+
 test("a talk belongs to the person who had it", async ({ request }) => {
   const login = async (email: string) => {
     const response = await request.post("/api/v1/auth/login", { data: { email, password: "Test12345!" } });

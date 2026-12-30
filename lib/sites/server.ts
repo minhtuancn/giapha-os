@@ -1,6 +1,7 @@
 import "server-only";
 import { getStorage } from "@/lib/storage";
 import { findStoredFile } from "@/lib/storage/stored-file";
+import { tell } from "@/lib/notifications/tell";
 import { getDb } from "@/lib/db";
 import { readTombOptions } from "@/lib/graves/design";
 import { type Drawing, isNothing, readChange, readShapes, TooManyShapes, withChange, withinLimit } from "@/lib/graves/drawing";
@@ -245,15 +246,7 @@ const refuse = (error: SiteFailure) => ({ ok: false, error }) as const;
 
 /** Nobody may bury the people who decide in work. */
 const MOST_WAITING = 30;
-
-/** The bell shows these in the language of the reader, by the type; the text is for whoever reads the table. */
-const TOLD = { waiting: "Có đóng góp về nghĩa trang cần duyệt", approved: "Đóng góp về nghĩa trang đã được duyệt", rejected: "Đóng góp về nghĩa trang chưa được duyệt" };
-
-/** Tells people inside the app; the contribution counts even when this fails. */
-async function tell(userIds: string[], about: keyof typeof TOLD, body: string) {
-  if (!userIds.length) return;
-  await getDb().from("notifications").insert(userIds.map((user_id) => ({ user_id, title: TOLD[about], body, type: `cemetery_${about}`, link: "/dashboard/cemetery-review" }))).execute();
-}
+const REVIEW = "/dashboard/cemetery-review";
 
 async function whoDecides(kind: ProposalKind, site: SiteRow | null, familyId: string | null): Promise<string[]> {
   const db = getDb();
@@ -354,7 +347,7 @@ export async function contribute(
     await db.from("site_proposals").delete().eq("id", row.id).eq("status", "pending").execute();
     return done;
   }
-  await tell(await whoDecides(input.kind, site, familyId), "waiting", [values.name, site?.name].filter(Boolean).join(", "));
+  await tell(await whoDecides(input.kind, site, familyId), { kind: "cemetery_waiting", params: { place: [values.name, site?.name].filter(Boolean).join(", ") }, link: REVIEW });
   return { ok: true, applied: false, siteId: null, id: row.id };
 }
 
@@ -393,7 +386,7 @@ export async function decide(who: Deciders, id: string, approve: boolean, reason
   }
   if (!approve && row.kind === "photo") await dropPhoto(row.values.url);
   if (row.user_id !== who.userId) {
-    await tell([row.user_id], approve ? "approved" : "rejected", [row.values.name ?? site?.name, reason.trim()].filter(Boolean).join(": "));
+    await tell([row.user_id], { kind: approve ? "cemetery_approved" : "cemetery_rejected", params: { place: row.values.name ?? site?.name ?? "", note: reason.trim() }, link: REVIEW });
   }
   return { ok: true, siteId };
 }

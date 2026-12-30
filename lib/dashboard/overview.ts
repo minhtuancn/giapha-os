@@ -85,7 +85,8 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
 
   const found = await computeEventsAsync(people, (customEvents.data ?? []) as Parameters<typeof computeEventsAsync>[1]);
   const events: UpcomingEvent[] = found
-    .filter(({ daysUntil }) => daysUntil >= 0 && daysUntil <= AHEAD)
+    // Nobody celebrates the birthday of someone who has died.
+    .filter(({ daysUntil, type, isDeceased }) => daysUntil >= 0 && daysUntil <= AHEAD && !(type === "birthday" && isDeceased))
     .map((event, index) => ({ id: `${event.personId ?? "custom"}-${event.type}-${index}`, personId: event.personId ?? null, name: event.personName, date: event.eventDateLabel, type: event.type, daysUntil: event.daysUntil,
       subject: event.type === "death_anniversary" && event.personId ? `person:${event.personId}` : event.type === "custom_event" && event.eventId ? `custom:${event.eventId}` : null,
       occursOn: localDay(event.nextOccurrence),

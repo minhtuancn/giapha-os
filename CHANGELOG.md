@@ -25,6 +25,11 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Trợ lý biết ai đang hỏi**: hiểu "tôi" và "người này" (hồ sơ đang mở), gợi ý câu hỏi từ chính gia phả, đứng cạnh trang trên máy tính và giữ cuộc trò chuyện khi đóng hay sang trang khác.
+- **Lệnh nhanh** `/tim`, `/xungho`, `/gio`, `/thieu`, `/mo`, `/so` trả lời ngay từ dữ liệu, không cần mô hình AI và không tính vào hạn mức; `/them`, `/sua`, `/noi`, `/sukien`, `/nho` để nhờ trợ lý.
+- Trợ lý **ghi nhớ** điều bạn nhờ (chỉ bạn thấy, xem và xóa được, không gửi ra dịch vụ bên ngoài), liệt kê người theo đời, xem số liệu, tìm mộ, soạn sự kiện. Thành viên không có quyền sửa gửi được đề xuất qua trợ lý.
+- **Thông báo**: trang Thông báo của tôi (lọc, xóa tin đã đọc, chọn loại muốn nhận), báo trước ngày giỗ, sinh nhật, sự kiện 7 ngày và 1 ngày; nội dung hiện theo ngôn ngữ của người đọc.
+- **Quản lý AI** cho quản trị viên cấp cao: số câu hỏi theo ngày, dòng họ, người dùng, mô hình; bật tắt từng mô hình dùng chung.
 - **Logo và tên Gia Tộc Số**: mái đình hai tầng trên ba nhánh con cháu, dùng cho biểu tượng trang, ứng dụng cài trên điện thoại, trang đăng nhập và trang mời. Khẩu hiệu: Gìn giữ cội nguồn, kết nối muôn đời.
 - **Tùy chọn cá nhân**: ngôn ngữ, cỡ chữ (ba mức), nền sáng hay tối, cách ghi ngày và giờ, có tác dụng ngay ở mọi trang; người gốc và chi mở sẵn khi vào cây.
 - **Cách xưng hô theo miền**: Bắc, Trung, Nam (Bố, Ba; Mẹ, Mạ, Má; bác gái hay cô), theo người xem hoặc theo dòng họ.

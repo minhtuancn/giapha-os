@@ -40,13 +40,14 @@ export async function GET(request: NextRequest, context: Context) {
 export async function PATCH(request: NextRequest, context: Context) {
   const found = await find(request, context);
   if (found.refusal) return found.refusal;
-  const body = (await request.json().catch(() => null)) as { proposal_id?: unknown; done?: { person?: Partial<NonNullable<Done["person"]>> | null } } | null;
+  const body = (await request.json().catch(() => null)) as { proposal_id?: unknown; done?: { person?: Partial<NonNullable<Done["person"]>> | null; event?: unknown } } | null;
   const { data } = await found.db.from("assistant_messages").select("id, proposals").eq("conversation_id", found.id).execute();
   const message = ((data ?? []) as Array<{ id: string; proposals: Proposal[] }>).find(({ proposals }) => proposals.some(({ id }) => id === body?.proposal_id));
   if (!message || !body?.done) return Response.json({ error: "Proposal not found", code: "NOT_FOUND" }, { status: 404, headers: found.headers });
   const { person } = body.done;
   const done: Done = {
     person: typeof person?.id === "string" ? { id: person.id.slice(0, 36), generation: Number(person.generation) || null, branch_id: typeof person.branch_id === "string" ? person.branch_id.slice(0, 36) : null } : null,
+    ...(body.done.event === true && { event: true as const }),
   };
   const proposals = message.proposals.map((proposal) => (proposal.id === body.proposal_id ? { ...proposal, done } : proposal));
   const { error } = await found.db.from("assistant_messages").update({ proposals }).eq("id", message.id).execute();

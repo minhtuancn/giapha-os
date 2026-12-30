@@ -141,6 +141,7 @@ const MORE: NavItem[] = [
     tabs: [
       { labelKey: "nav.account", href: "/dashboard/account" },
       { labelKey: "nav.preferences", href: "/dashboard/preferences" },
+      { labelKey: "nav.notifications", href: "/dashboard/notifications" },
       { labelKey: "nav.plan", href: "/dashboard/plan" },
       { labelKey: "nav.familySettings", href: "/dashboard/settings", only: "family" },
       { labelKey: "nav.aiAssistant", href: "/dashboard/settings/ai-chat", only: "family" },

@@ -1,13 +1,14 @@
 "use client";
 
-import { CheckCircle, LinkSimple, PencilSimple, UserPlus, Warning } from "@phosphor-icons/react";
+import { CalendarPlus, CheckCircle, LinkSimple, PencilSimple, UserPlus, Warning } from "@phosphor-icons/react";
 import SearchSelect from "@/components/SearchSelect";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { Fields, Proposal, Who } from "@/lib/assistant/proposals";
+import { useDates } from "@/components/DisplayProvider";
+import type { EventFields, Fields, Proposal, Who } from "@/lib/assistant/proposals";
 import { linkKey, type Picks, resolve, stillComing, waitingFor } from "./saveProposal";
 
-const ICONS = { add: UserPlus, change: PencilSimple, link: LinkSimple };
+const ICONS = { add: UserPlus, change: PencilSimple, link: LinkSimple, event: CalendarPlus };
 const PLAIN = ["full_name", "birth_order", "other_names", "place_of_birth", "occupation_detail", "note"] as const;
 
 /** Dates in one line each, the way they are written on a form. */
@@ -41,6 +42,7 @@ interface ProposalCardProps {
 export default function ProposalCard({ proposal, all, picks, onPick, onSave, onDismiss, busy, error }: ProposalCardProps) {
   const t = useTranslations("assistant");
   const lines = useLines();
+  const dates = useDates();
   const Icon = ICONS[proposal.kind];
   const waiting = waitingFor(proposal, picks, all);
   const fields = proposal.kind === "add" ? proposal.person : proposal.kind === "change" ? proposal.fields : {};
@@ -48,8 +50,20 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
     proposal.kind === "add"
       ? t("addTitle", { name: String(proposal.person.full_name) })
       : proposal.kind === "change"
-        ? t("changeTitle", { name: proposal.who.name })
-        : t("linkTitle", { name: proposal.who.name, other: proposal.other.name });
+        ? t(proposal.review ? "reviewTitle" : "changeTitle", { name: proposal.who.name })
+        : proposal.kind === "event"
+          ? t("eventTitle", { name: proposal.event.name })
+          : t("linkTitle", { name: proposal.who.name, other: proposal.other.name });
+
+  const eventLines = ({ event_date, lunar_day, lunar_month, location, content }: EventFields): Array<[string, string]> => {
+    const found: Array<[string, string | undefined]> = [
+      [t("field.date"), event_date && dates.day(event_date)],
+      [t("field.lunarDate"), lunar_day && lunar_month ? `${lunar_day}/${lunar_month}` : undefined],
+      [t("field.location"), location],
+      [t("field.content"), content],
+    ];
+    return found.filter((line): line is [string, string] => Boolean(line[1]));
+  };
 
   const person = (who: Who, place: number | "who" | "other", label: string) => {
     const key = linkKey(proposal, place);
@@ -92,7 +106,7 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
         {typeof fields.full_name === "string" && proposal.kind === "change" && (
           <p className="text-sm text-stone-600 dark:text-stone-300">{t("field.full_name")} <span className="font-semibold text-stone-900 dark:text-stone-100">{fields.full_name}</span></p>
         )}
-        {lines(fields).map(([label, value]) => (
+        {(proposal.kind === "event" ? eventLines(proposal.event) : lines(fields)).map(([label, value]) => (
           <p key={label} className="text-sm text-stone-600 dark:text-stone-300">
             {label} <span className="font-semibold text-stone-900 dark:text-stone-100">{value}</span>
           </p>
@@ -118,11 +132,11 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
       {error && <p role="alert" className="mt-2 text-sm font-medium text-rose-700 dark:text-rose-300">{error}</p>}
       {proposal.done ? (
         <p className="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-800 dark:text-teal-300">
-          {proposal.done.person ? (
+          {proposal.done.person || proposal.done.event ? (
             <>
               <CheckCircle weight="fill" className="size-5" aria-hidden="true" />
-              {t("saved")}
-              <Link href={`/dashboard/members/${proposal.done.person.id}`} className="ml-auto inline-flex min-h-11 items-center underline">{t("open")}</Link>
+              {t(proposal.kind === "change" && proposal.review ? "sent" : "saved")}
+              <Link href={proposal.done.person ? `/dashboard/members/${proposal.done.person.id}` : "/dashboard/events"} className="ml-auto inline-flex min-h-11 items-center underline">{t(proposal.done.person ? "open" : "openEvents")}</Link>
             </>
           ) : (
             <span className="text-stone-500 dark:text-stone-400">{t("dismissed")}</span>
@@ -133,7 +147,7 @@ export default function ProposalCard({ proposal, all, picks, onPick, onSave, onD
           {waiting && <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">{t("waiting", { name: waiting })}</p>}
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={onDismiss} disabled={busy} className="btn-secondary min-h-11 flex-1">{t("dismiss")}</button>
-            <button type="button" onClick={onSave} disabled={busy || waiting !== null} className="btn-primary min-h-11 flex-1 disabled:opacity-50">{busy ? t("saving") : t("save")}</button>
+            <button type="button" onClick={onSave} disabled={busy || waiting !== null} className="btn-primary min-h-11 flex-1 disabled:opacity-50">{busy ? t("saving") : t(proposal.kind === "change" && proposal.review ? "sendOn" : "save")}</button>
           </div>
         </>
       )}

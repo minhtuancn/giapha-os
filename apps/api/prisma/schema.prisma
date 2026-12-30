@@ -69,6 +69,8 @@ model UserPreferences {
   gio_to_lunar_month     Int?     @map("gio_to_lunar_month") @db.SmallInt
   gio_to_lunar_day       Int?     @map("gio_to_lunar_day") @db.SmallInt
   gio_to_name            String?  @map("gio_to_name")
+  // Kinds of notifications this person does not want.
+  muted_notices          String[] @default([])
   updated_at             DateTime @default(now()) @db.Timestamptz
 
   // Relations
@@ -1163,9 +1165,14 @@ model Notification {
   body       String?
   type       String   @default("system")
   link       String?
+  // What the words of this type are filled in with, see lib/notifications/tell.ts.
+  params     Json?
+  // The same news is told to one person once.
+  once       String?
   is_read    Boolean  @default(false)
   created_at DateTime @default(now()) @db.Timestamptz
 
+  @@unique([user_id, once])
   @@index([user_id, is_read, created_at(sort: Desc)])
   @@map("notifications")
 }
@@ -1313,6 +1320,7 @@ model Family {
   family_news    FamilyNews[]   @relation("family_news")
   cemeteries     Cemetery[]     @relation("family_cemeteries")
   assistant_conversations AssistantConversation[]
+  assistant_memories AssistantMemory[]
   audit_logs              AuditLog[]
   subscription  Subscription?
   payment_orders PaymentOrder[]
@@ -1614,6 +1622,20 @@ model AssistantConversation {
 
   @@index([user_id, family_id, updated_at])
   @@map("assistant_conversations")
+}
+
+/// What somebody asked the assistant to remember, for them alone.
+model AssistantMemory {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  family_id  String   @db.Uuid
+  user_id    String   @db.Uuid
+  content    String
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  family Family @relation(fields: [family_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, family_id])
+  @@map("assistant_memories")
 }
 
 model AssistantMessage {

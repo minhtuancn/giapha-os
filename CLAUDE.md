@@ -151,6 +151,9 @@ Database adapter wrapping Prisma:
 - `lib/feed/`: `posts.ts` is the only place that decides who may see a post (private groups, hidden posts): use `findPosts`/`findPost` in every route. `activity.ts` derives what was done from the tables themselves, nothing is logged for it. `GET /api/v1/feed`, `/feed/live` (asked every 25 s by `components/social/NewsFeed.tsx`)
 - `lib/events/replies.ts`: who comes to a day of the family (`event_replies`: subject and date), shown by `components/events/ReplyBar.tsx`. `lib/dashboard/onThisDay.ts` finds what happened on this day. At most `PINNED` posts of a family stay at the top
 
+### Notifications
+- `lib/notifications/tell.ts` is the only way to tell users something (bell, phone, what they muted, `once`). Kinds and groups: `utils/notices.ts`; words: `notifications.told.<kind>` of the messages, put together when read. `days.ts` tells members about coming days from the reminders cron
+
 ### Choosing from long lists
 - People, places, cemeteries and branches are chosen with `components/SearchSelect.tsx` (search without accents, `peopleChoices`), not with a plain `<select>`; compare typed text with `toPlain` (`utils/plain.ts`)
 
@@ -313,6 +316,7 @@ SaaS subscription model with Free/Pro tiers:
 - **Telegram:** reading commands and questions in the branch's group
 - **Zalo OA:** Webhook-based, HMAC-SHA256 verified
 - **Assistant** (`lib/assistant/`, `components/assistant/`): `tools.ts` holds what the model may read and propose; nothing is saved by the model, the user confirms cards that call the normal API. Model order: family key, `LOCAL_AI_*`, platform service (names of living people hidden). Try a model with `scripts/try-assistant.ts`
+- `lib/assistant/slash.ts` names the slash commands, `commands.ts` answers those that only read (no model, no quota); `suggestions.ts` what to ask on a page; `memory.ts` what a user asked to keep in mind (`assistant_memories`, never sent to the outside service); `usage.ts` the counts at `/admin/ai-settings`. `peopleMeant` resolves "tôi" and "người này"
 - **MCP** (`app/api/mcp/`): the reading tools of `lib/assistant/tools.ts` for outside AI apps. Keys: `utils/api/keyManager.ts` (`takeApiKey`), made at `/dashboard/settings/connections`
 - **Family model** (`lib/assistant/own.ts`): a private address works only when the super admin entered the same origin (`operatorAddresses`, `utils/publicFetch.ts`). Short texts (biography, relationship) go through `lib/assistant/write.ts`
 - **Branch bots** (`lib/bot/`): `settings.ts` saves (token sealed), `answer.ts` answers only the group entered, from the bot's own family, with the family's assistant

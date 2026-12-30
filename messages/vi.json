@@ -391,6 +391,8 @@
       "localHelp": "Được hỏi trước. Dữ liệu gia phả không ra khỏi máy của bạn.",
       "localTitle": "Mô hình trên máy riêng",
       "model": "Tên mô hình",
+      "on": "Cho trợ lý dùng mô hình này",
+      "onHint": "Tắt thì vẫn giữ địa chỉ và khóa. Dòng họ có khóa riêng không bị ảnh hưởng.",
       "openPlatform": "Mở Cài đặt AI của hệ thống",
       "platformHelp": "Chỉ dùng khi máy riêng không trả lời. Tên người còn sống không được gửi đi.",
       "platformTitle": "Dịch vụ bên ngoài",
@@ -729,6 +731,21 @@
       "unblock": "Bỏ chặn",
       "unlinkSuccess": "Đã hủy liên kết với thành viên.",
       "you": "Bạn"
+    },
+    "aiUsage": {
+      "day": "Ngày",
+      "families": "Theo dòng họ",
+      "models": "Theo mô hình",
+      "none": "Chưa có câu hỏi nào trong 30 ngày qua.",
+      "own": "Bằng khóa riêng",
+      "people": "Theo người dùng",
+      "perDay": "Câu hỏi mỗi ngày",
+      "privacy": "Chỉ đếm số lần, không hiện nội dung đã hỏi.",
+      "questions": "Câu hỏi",
+      "table": "Xem dạng bảng",
+      "title": "Sử dụng trong 30 ngày",
+      "tokens": "Token",
+      "unknown": "Không rõ"
     }
   },
   "age": {
@@ -885,16 +902,22 @@
     "changeTitle": "Sửa thông tin của {name}",
     "choose": "Chọn đúng {name}",
     "close": "Đóng trợ lý",
+    "commands": "Lệnh nhanh",
     "dateUnknown": "không rõ ngày",
     "delete": "Xóa cuộc trò chuyện {title}",
     "dismiss": "Bỏ qua",
     "dismissed": "Đã bỏ qua",
+    "eventTitle": "Tạo sự kiện {name}",
     "field": {
       "birth": "Sinh",
       "birth_order": "Con thứ",
+      "content": "Nội dung",
+      "date": "Ngày",
       "death": "Mất",
       "full_name": "Họ tên mới",
       "gender": "Giới tính",
+      "location": "Nơi",
+      "lunarDate": "Ngày âm lịch",
       "lunarDeath": "Ngày giỗ (âm lịch)",
       "note": "Ghi chú",
       "occupation_detail": "Nghề nghiệp",
@@ -902,7 +925,8 @@
       "place_of_birth": "Nơi sinh"
     },
     "female": "Nữ",
-    "intro": "Kể về người thân bằng lời của bạn, trợ lý sẽ điền sẵn để bạn xem lại rồi mới lưu. Bạn cũng có thể hỏi về gia phả.",
+    "forget": "Xóa điều đã nhớ: {content}",
+    "intro": "Kể về người thân bằng lời của bạn, trợ lý sẽ điền sẵn để bạn xem lại. Bạn cũng có thể hỏi về gia phả.",
     "left": "Tháng này còn {count} câu hỏi.",
     "linkTitle": "Nối {name} với {other}",
     "male": "Nam",
@@ -912,6 +936,7 @@
     "notFound": "Chưa có trong gia phả nên sẽ chưa được nối.",
     "notice": "Trợ lý có thể nhầm, hãy kiểm tra trước khi lưu.",
     "open": "Mở hồ sơ",
+    "openEvents": "Mở sự kiện",
     "placeholder": "Kể hoặc hỏi về dòng họ...",
     "problem": {
       "NOT_CONFIGURED": "Trợ lý chưa được cài đặt. Hãy nhờ quản trị dòng họ mở trong phần Cài đặt.",
@@ -919,6 +944,9 @@
       "RATE_LIMITED": "Bạn hỏi hơi nhanh, hãy đợi một phút rồi thử lại.",
       "UNAVAILABLE": "Trợ lý chưa trả lời được lúc này. Hãy thử gửi lại sau ít phút."
     },
+    "remembered": "Điều trợ lý ghi nhớ",
+    "rememberedHint": "Chỉ bạn thấy. Bảo trợ lý “hãy nhớ…” hoặc gõ /nho để thêm.",
+    "reviewTitle": "Đề nghị sửa thông tin của {name}",
     "role": {
       "child": "Con là",
       "parent": "Cha mẹ là",
@@ -931,22 +959,77 @@
       "CONFLICT": "Thông tin này đã có hoặc người con đã đủ cha mẹ.",
       "FORBIDDEN": "Bạn chưa có quyền sửa gia phả.",
       "OTHER": "Chưa lưu được, hãy thử lại.",
-      "PLAN_LIMIT": "Gói hiện tại đã đủ số người hoặc số đời."
+      "PLAN_LIMIT": "Gói hiện tại đã đủ số người hoặc số đời.",
+      "TOO_MANY": "Hồ sơ này đang có nhiều đề xuất chờ duyệt.",
+      "UNCHANGED": "Hồ sơ đã ghi đúng như vậy rồi."
     },
     "saved": "Đã lưu",
     "saving": "Đang lưu...",
     "send": "Gửi",
-    "suggestion": {
-      "add": "Thêm ông Nguyễn Văn An, sinh năm 1950, là con của cụ...",
-      "days": "Tháng tới có những ngày giỗ nào?",
-      "missing": "Gia phả còn thiếu những thông tin gì?",
-      "related": "Tôi gọi ông An là gì?"
-    },
+    "sendOn": "Gửi",
+    "sent": "Đã gửi, chờ duyệt",
+    "slashHint": "Gõ / để chọn lệnh nhanh, ví dụ /gio 30.",
     "talks": "Các cuộc trò chuyện",
     "thinking": "Đang tìm trong gia phả...",
     "title": "Trợ lý gia phả",
     "waiting": "Cần chọn hoặc lưu {name} trước.",
-    "who": "Người"
+    "who": "Người",
+    "suggest": {
+      "about": "Kể cho tôi về {name}",
+      "days": "Tháng tới có những ngày giỗ nào?",
+      "fill": "{name} sinh năm ",
+      "memorial": "Giỗ {name} vào ngày {date}, cần chuẩn bị gì?",
+      "missing": "Gia phả còn thiếu những thông tin gì?",
+      "numbers": "Dòng họ có bao nhiêu người, bao nhiêu đời?",
+      "parents": "{name} là con của ",
+      "related": "Tôi gọi {name} là gì?"
+    },
+    "commandHint": {
+      "add": "Thêm người",
+      "days": "Ngày giỗ, sinh nhật sắp tới",
+      "event": "Tạo sự kiện",
+      "find": "Tìm một người",
+      "grave": "Mộ của một người ở đâu",
+      "link": "Nối cha mẹ, vợ chồng, con",
+      "missing": "Thông tin còn thiếu",
+      "numbers": "Số người, số đời",
+      "related": "Hai người gọi nhau là gì",
+      "remember": "Nhờ trợ lý ghi nhớ",
+      "update": "Sửa thông tin một người"
+    },
+    "command": {
+      "birthday": "sinh nhật {name}",
+      "born": "sinh {date}",
+      "children": "con là {names}",
+      "days": "Trong {days} ngày tới:",
+      "died": "mất {date}",
+      "editorsOnly": "Chỉ quản trị hoặc biên tập viên của dòng họ dùng được lệnh này.",
+      "found": "Tìm thấy {count} người:",
+      "generation": "đời {count}",
+      "inDays": "{count, plural, =0 {hôm nay} =1 {ngày mai} other {còn # ngày}}",
+      "lunar": "giỗ {date} âm lịch",
+      "memorial": "giỗ {name}",
+      "needName": "Hãy ghi tên người cần tìm sau lệnh.",
+      "needNames": "Hãy ghi một tên để biết bạn gọi họ là gì, hoặc hai tên cách nhau bằng dấu phẩy.",
+      "needWords": "Hãy ghi rõ nội dung sau lệnh.",
+      "nobody": "Không có ai tên {name}.",
+      "noDays": "{days} ngày tới không có ngày nào.",
+      "noGrave": "Chưa ghi mộ phần của {name}.",
+      "nothingMissing": "Không thấy thông tin quan trọng nào còn thiếu.",
+      "notRemembered": "Chưa ghi nhớ được. Có thể đã đủ 30 điều.",
+      "numbers": "{members} người: {men} nam, {women} nữ; {living} còn sống, {deceased} đã mất.",
+      "occasion": "{name}",
+      "parents": "con của {names}",
+      "remembered": "Đã nhớ. Bạn xem hoặc xóa trong Các cuộc trò chuyện.",
+      "spouses": "vợ chồng {names}",
+      "gap": {
+        "deceased_without_anniversary": "{count} người đã mất chưa có ngày giỗ:",
+        "graves": "{count} mộ chưa có tọa độ",
+        "not_linked_to_anyone": "{count} người chưa nối với ai:",
+        "without_birth_year": "{count} người chưa có năm sinh:",
+        "without_parents": "{count} người chưa có cha mẹ:"
+      }
+    }
   },
   "auth": {
     "accountDisabled": "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.",
@@ -3494,6 +3577,7 @@
     "moderation": "Kiểm duyệt",
     "more": "Khác",
     "myFamilies": "Gia phả của tôi",
+    "notifications": "Thông báo của tôi",
     "overview": "Tổng quan",
     "places": "Chính",
     "plan": "Gói dịch vụ",
@@ -3511,6 +3595,8 @@
   },
   "notifications": {
     "add": "Thêm",
+    "again": "Thử lại",
+    "all": "Tất cả",
     "channels": {
       "bad_address": "Địa chỉ phải bắt đầu bằng https://.",
       "bad_chat": "Mã nhóm phải là một dãy số, hoặc tên nhóm bắt đầu bằng @.",
@@ -3539,6 +3625,10 @@
       "zaloHelp": "Dán địa chỉ webhook từ n8n, Make hoặc dịch vụ khác chuyển tin vào nhóm Zalo.",
       "zaloSecret": "Địa chỉ webhook"
     },
+    "choicesHint": "Bỏ chọn loại không cần. Áp dụng cho chuông và điện thoại của bạn.",
+    "choicesTitle": "Muốn nhận thông báo nào",
+    "clearConfirm": "Xóa mọi thông báo đã đọc?",
+    "clearRead": "Xóa thông báo đã đọc",
     "days": "{count} ngày",
     "daysAgo": "{count} ngày trước",
     "deleteRecipient": "Xoá email",
@@ -3551,9 +3641,13 @@
     "hoursAgo": "{count} giờ trước",
     "justNow": "Vừa xong",
     "leadTimeHelp": "Chọn một hoặc nhiều mốc thời gian để nhận thông báo.",
+    "loadFailed": "Chưa tải được thông báo.",
     "loading": "Đang tải...",
     "markAllRead": "Đã đọc tất cả",
     "minutesAgo": "{count} phút trước",
+    "myDescription": "Những gì dòng họ vừa báo cho bạn.",
+    "myTitle": "Thông báo của tôi",
+    "older": "Xem cũ hơn",
     "qingmingDescription": "Gửi email nhắc thăm mộ 7 ngày trước và vào ngày 3/3 âm lịch",
     "qingmingTitle": "Nhắc Tết Thanh Minh",
     "qingmingToggleAria": "Bật nhắc Tết Thanh Minh",
@@ -3563,14 +3657,86 @@
     "reminderLeadTime": "Nhắc nhở trước sự kiện",
     "saveSettings": "Lưu cài đặt",
     "saveSuccess": "Đã lưu cài đặt thông báo.",
+    "seeAll": "Xem tất cả",
     "sendError": "Đã xảy ra lỗi khi gửi email",
     "sendTestEmail": "Gửi email thử",
+    "show": "Lọc thông báo",
+    "someone": "Một thành viên",
     "testSent": "Email thử nghiệm đã được gửi tới {recipients}.",
     "title": "Thông báo",
+    "titleUnread": "Thông báo, {count} chưa đọc",
     "told": {
-      "cemetery_approved": "Đóng góp về nghĩa trang đã được duyệt",
-      "cemetery_rejected": "Đóng góp về nghĩa trang chưa được duyệt",
-      "cemetery_waiting": "Có đóng góp về nghĩa trang cần duyệt"
+      "event_day": {
+        "body": "{family}: {days, plural, =0 {hôm nay} =1 {ngày mai} other {còn # ngày nữa}}.",
+        "title": "{what, select, death_anniversary {Giỗ {name}} birthday {Sinh nhật {name}} other {{name}}}"
+      },
+      "mention": {
+        "body": "Trong một bài viết của dòng họ.",
+        "title": "{name} nhắc đến bạn"
+      },
+      "comment": {
+        "body": "Bấm để xem và trả lời.",
+        "title": "{name} bình luận bài viết của bạn"
+      },
+      "comment_other": {
+        "body": "Trong bài viết bạn đã bình luận.",
+        "title": "{name} cũng bình luận"
+      },
+      "reaction": {
+        "body": "Về bài viết của bạn.",
+        "title": "{name} bày tỏ cảm xúc"
+      },
+      "proposal_edit": {
+        "body": "{name} đề xuất sửa hồ sơ của {person}.",
+        "title": "Có đề xuất sửa hồ sơ"
+      },
+      "proposal_self": {
+        "body": "{name} cho biết mình là {person}.",
+        "title": "Có người nhận hồ sơ của mình"
+      },
+      "proposal_approved": {
+        "body": "{about, select, self {Bạn là {person}.} other {Hồ sơ của {person} đã được sửa.}} {note}",
+        "title": "Đề xuất đã được duyệt"
+      },
+      "proposal_rejected": {
+        "body": "{about, select, self {Bạn là {person}.} other {Hồ sơ của {person}.}} {note}",
+        "title": "Đề xuất chưa được duyệt"
+      },
+      "invitation_used": {
+        "body": "{name} đã vào {family} bằng lời mời của bạn.",
+        "title": "Có người vào gia phả"
+      },
+      "group_joined": {
+        "body": "{name} vừa vào nhóm {group}.",
+        "title": "Có người mới trong nhóm"
+      },
+      "cemetery_waiting": {
+        "body": "{place}",
+        "title": "Có đóng góp về nghĩa trang cần duyệt"
+      },
+      "cemetery_approved": {
+        "body": "{place} {note}",
+        "title": "Đóng góp về nghĩa trang đã được duyệt"
+      },
+      "cemetery_rejected": {
+        "body": "{place} {note}",
+        "title": "Đóng góp về nghĩa trang chưa được duyệt"
+      }
+    },
+    "unread": "Chưa đọc",
+    "group": {
+      "cemeteries": "Nghĩa trang",
+      "days": "Ngày giỗ, sự kiện",
+      "people": "Người mới",
+      "posts": "Bài viết",
+      "records": "Đề xuất hồ sơ"
+    },
+    "groupHint": {
+      "cemeteries": "Khi có đóng góp cần duyệt, hoặc đóng góp của bạn được trả lời.",
+      "days": "Báo trước 7 ngày và 1 ngày.",
+      "people": "Khi có người vào bằng lời mời của bạn, hoặc vào nhóm của bạn.",
+      "posts": "Khi có người nhắc tên, bình luận hoặc bày tỏ cảm xúc.",
+      "records": "Khi có đề xuất cần duyệt, hoặc đề xuất của bạn được trả lời."
     }
   },
   "personCard": {

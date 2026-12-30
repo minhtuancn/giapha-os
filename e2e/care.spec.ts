@@ -61,7 +61,7 @@ test("work at a grave is given by link, reported with a photo, confirmed and pai
   await job.getByRole("button", { name: "Xác nhận đã xong" }).click();
   await expect(job).toContainText("Đã xong");
   await desk.reload();
-  await expect(desk.getByText("Gia đình đã xác nhận xong.")).toBeVisible();
+  await expect(desk.getByText("Gia đình đã xác nhận xong.").filter({ visible: true })).toBeVisible();
   expect((await context.request.post(`/api/v1/care/${link.split("/").pop()}`, { multipart: { step: "accept" } })).status()).toBe(404);
   await context.close();
 });

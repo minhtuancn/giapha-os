@@ -976,7 +976,6 @@
     "inactive": "Account not activated",
     "login": "Log in",
     "loginButton": "Log in",
-    "loginDescription": "Log in to access your family tree.",
     "loginError": "Invalid email or password",
     "loginSuccess": "Login successful!",
     "loginWith": "Log in with {provider}",
@@ -1439,6 +1438,15 @@
       "photo": "Photo",
       "post": "Post",
       "title": "On this day"
+    },
+    "missing": {
+      "birthYear": "No year of birth",
+      "grave": "Deceased, no grave",
+      "links": "Not linked to parents or spouse",
+      "memorialDay": "Deceased, no memorial day",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "photo": "No photo",
+      "title": "Worth adding"
     }
   },
   "dashboardFeatures": {
@@ -3436,8 +3444,9 @@
   },
   "metadata": {
     "applicationName": "Gia Tộc Số",
-    "description": "Preserve and connect your family stories across generations.",
-    "shortName": "Gia Pha"
+    "description": "Keep the roots, join the generations. A clan's family tree, memorial days and graves in one place.",
+    "shortName": "Gia Tộc Số",
+    "slogan": "Keep the roots, join the generations"
   },
   "nav": {
     "about": "About",
@@ -3616,21 +3625,38 @@
   "preferences": {
     "allBranches": "— View all branches —",
     "branchHelp": "Only show members in this branch",
+    "clock": "Time format",
+    "dateStyle": "Date format",
+    "dateStyleHint": "Example: 2 September 2026.",
     "defaultBranch": "Default branch",
     "defaultRootPerson": "Default root person for the family tree",
-    "description": "Save the default view for your account",
-    "generation": "— Generation {generation}",
-    "loading": "Loading data...",
-    "none": "None",
-    "retry": "Try again",
+    "description": "Language, text size, dates, and what opens first.",
+    "displayHint": "Takes effect at once, in this browser.",
+    "displayTitle": "Display",
+    "kinshipRegion": "Kinship words",
+    "kinshipRegionHelp": "For example, mother is Mẹ, Mạ or Má; father's elder sister is Bác or Cô.",
+    "language": "Language",
+    "regionFamily": "Same as the family",
     "rootPersonHelp": "The tree will start from this person when you open it",
     "save": "Save preferences",
     "saveSuccess": "Preferences saved",
-    "startGeneration": "Show from generation (optional)",
-    "startGenerationHelp": "Hide generations before this one — for example, enter 3 to show from generation 3",
-    "startGenerationPlaceholder": "Enter the generation to start showing...",
+    "sizeLarge": "Large",
+    "sizeLarger": "Larger",
+    "sizeUsual": "Normal",
     "systemDefaultRoot": "— System default (the earliest generation) —",
-    "title": "Personal preferences"
+    "textSize": "Text size",
+    "theme": "Colours",
+    "themeDark": "Dark",
+    "themeDevice": "Same as device",
+    "themeLight": "Light",
+    "title": "Personal preferences",
+    "treeHint": "Saved with your account, on every device.",
+    "treeTitle": "Family tree and kinship words",
+    "regions": {
+      "bac": "Northern",
+      "nam": "Southern",
+      "trung": "Central"
+    }
   },
   "pricing": {
     "banner": {

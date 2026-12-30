@@ -1,3 +1,4 @@
+import PageFrame from "@/components/PageFrame";
 import { CheckCircle, Crown, WarningCircle } from "@phosphor-icons/react/ssr";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -59,13 +60,7 @@ export default async function PlanPage({
   const isPro = plan.tier === "pro";
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-100">{t("plan.title")}</h1>
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          {(family.data as { name: string } | null)?.name}
-        </p>
-      </div>
+    <PageFrame width="reading" title={t("plan.title")} description={(family.data as { name: string } | null)?.name}>
 
       {payment === "paid" && (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
@@ -132,6 +127,6 @@ export default async function PlanPage({
           )}
         </section>
       )}
-    </div>
+    </PageFrame>
   );
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import PageFrame from "@/components/PageFrame";
 import { useLoad } from '@/hooks/useLoad'
 import { useCallback, useState } from 'react'
 import GalleryUpload, { AlbumOption } from '@/components/gallery/GalleryUpload'
@@ -85,20 +86,17 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
 
   if (!familyId) {
     return (
-      <main className="mx-auto flex min-h-64 max-w-6xl items-center px-4 py-6 sm:px-6" role="status">
-        <p className="text-sm text-stone-600 dark:text-stone-300">{t("familyRequired")}</p>
-      </main>
+      <PageFrame title={t("title")}>
+        <p role="status" className="text-base text-stone-600 dark:text-stone-300">{t("familyRequired")}</p>
+      </PageFrame>
     )
   }
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <div className="flex items-center gap-2">
-          <GalleryUpload familyId={familyId} albums={albumOptions} onUploaded={() => setGalleryVersion((version) => version + 1)} />
-        </div>
-      </div>
+    <PageFrame
+      title={t("title")}
+      actions={<GalleryUpload familyId={familyId} albums={albumOptions} onUploaded={() => setGalleryVersion((version) => version + 1)} />}
+    >
 
       {/* Album manager */}
       <div className="bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 rounded-2xl p-4 shadow-sm">
@@ -141,6 +139,6 @@ export default function GalleryPageClient({ familyId }: GalleryPageClientProps) 
       </div>
 
       <GalleryGrid familyId={familyId} albums={albumOptions} refreshKey={galleryVersion} />
-    </main>
+    </PageFrame>
   )
 }

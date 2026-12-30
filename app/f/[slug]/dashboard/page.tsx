@@ -114,7 +114,7 @@ export default async function FamilyDashboardPage({ params }: Props) {
 
       <AccountNotes userId={user.id} familyId={family.id} />
 
-      <FamilyBoard family={family} overview={overview} reader={reader} only>
+      <FamilyBoard family={family} overview={overview} reader={reader} canEdit={canEdit} only>
         <GravesCard slug={slug} familyId={family.id} />
       </FamilyBoard>
 

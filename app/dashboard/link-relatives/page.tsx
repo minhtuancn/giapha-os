@@ -1,3 +1,4 @@
+import PageFrame from "@/components/PageFrame";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import LinkRelatives from "@/components/relatives/LinkRelatives";
@@ -25,11 +26,7 @@ export default async function LinkRelativesPage({
   if (failure) throw failure;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="title">{t("title")}</h1>
-      <p className="mt-2 max-w-2xl text-base text-stone-600 dark:text-stone-300">
-        {canEdit ? t("description") : t("editorsOnly")}
-      </p>
+    <PageFrame title={t("title")} description={canEdit ? t("description") : t("editorsOnly")}>
       {canEdit && (
         <LinkRelatives
           persons={(persons?.data ?? []) as LinkPerson[]}
@@ -37,6 +34,6 @@ export default async function LinkRelativesPage({
           initialPersonId={typeof person === "string" ? person : undefined}
         />
       )}
-    </main>
+    </PageFrame>
   );
 }

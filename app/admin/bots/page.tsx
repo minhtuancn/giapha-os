@@ -1,15 +1,17 @@
 // app/admin/bots/page.tsx
+import { getDates } from "@/lib/display";
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import {Robot, ArrowClockwise} from "@phosphor-icons/react/ssr"
 import { retryReminderLog, toggleBotActive } from "./actions";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminBotsPage() {
-  const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
+  const show = await getDates();
+  const t = await getTranslations("admin");
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -102,7 +104,7 @@ export default async function AdminBotsPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-stone-500 dark:text-stone-400">
-                      {new Date(bot.created_at).toLocaleDateString(locale)}
+                      {show.day(bot.created_at)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <form action={async () => {
@@ -170,7 +172,7 @@ export default async function AdminBotsPage() {
                       {l.error_message ?? "—"}
                     </td>
                     <td className="px-4 py-3 text-stone-500 dark:text-stone-400">
-                      {new Date(l.sent_at).toLocaleString(locale)}
+                      {show.moment(l.sent_at)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <form action={async () => {

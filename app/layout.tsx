@@ -5,6 +5,8 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import config from "./config";
 import ThemeProvider from "@/components/ThemeProvider";
 import AppShell from "@/components/AppShell";
+import DisplayProvider from "@/components/DisplayProvider";
+import { getDisplay } from "@/lib/display";
 // Here and not in the maps: a stylesheet that arrives late makes React hold back what is typed meanwhile.
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
@@ -33,6 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t("description"),
     applicationName: t("applicationName"),
     manifest: "/manifest.webmanifest",
+    icons: { icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/logo.svg", type: "image/svg+xml" }], apple: "/apple-touch-icon.png" },
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",
@@ -55,7 +58,7 @@ export default async function RootLayout({
           <meta name="theme-color" content="#0d9488" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}if(localStorage.getItem('largeText')==='1'){document.documentElement.classList.add('large-text')}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}var z=localStorage.getItem('largeText');if(z==='1'){document.documentElement.classList.add('large-text')}else if(z==='2'){document.documentElement.classList.add('larger-text')}}catch(e){}`,
           }}
         />
         <script
@@ -84,7 +87,9 @@ export default async function RootLayout({
         />
         <ThemeProvider>
             <NextIntlClientProvider locale={locale} messages={messages}>
-              <AppShell>{children}</AppShell>
+              <DisplayProvider value={await getDisplay()}>
+                <AppShell>{children}</AppShell>
+              </DisplayProvider>
             </NextIntlClientProvider>
           </ThemeProvider>
       </body>

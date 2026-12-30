@@ -1,4 +1,4 @@
-import { MapTrifold } from "@phosphor-icons/react/ssr";
+import PageFrame from "@/components/PageFrame";
 import { getActiveFamilyDb } from "@/utils/auth/family-access";
 import type { Person } from "@/types";
 import MapViewWrapper from "@/components/MapViewWrapper";
@@ -27,8 +27,11 @@ export default async function MapPage() {
   const withoutLocation: Person[] = withoutLocationRes.data ?? [];
 
   return (
-    <div className="flex flex-col md:flex-row md:h-[calc(100vh-64px)] gap-4 p-4 md:overflow-hidden">
-      {/* Sidebar */}
+    <PageFrame title={t("title")} description={t("description")}>
+      <div className="flex flex-col gap-4 md:h-[70vh] md:flex-row">
+        <div className="min-h-96 min-w-0 flex-1">
+          <MapViewWrapper persons={withLocation} />
+        </div>
       <aside className="max-h-64 w-full md:max-h-none md:w-72 md:shrink-0 flex flex-col bg-white dark:bg-stone-800 rounded-2xl shadow-sm border border-stone-200/60 dark:border-stone-700 overflow-hidden">
         <div className="px-4 py-3 border-b border-stone-100 dark:border-stone-700 bg-stone-50/50 dark:bg-stone-900/50">
           <h2 className="text-sm font-semibold text-stone-700 dark:text-stone-300">
@@ -86,22 +89,7 @@ export default async function MapPage() {
           </ul>
         </div>
       </aside>
-
-      {/* Map */}
-      <main className="flex-1 min-w-0 flex flex-col">
-        <div className="mb-3">
-          <h1 className="flex items-center gap-2 text-xl font-bold text-stone-800 dark:text-stone-100">
-            <MapTrifold weight="duotone" className="size-6 text-teal-600 dark:text-teal-400" />
-            {t("title")}
-          </h1>
-          <p className="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
-            {t("description")}
-          </p>
-        </div>
-        <div className="flex-1">
-          <MapViewWrapper persons={withLocation} />
-        </div>
-      </main>
-    </div>
+      </div>
+    </PageFrame>
   );
 }

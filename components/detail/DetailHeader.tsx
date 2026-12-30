@@ -41,7 +41,7 @@ export const DetailHeader: React.FC<DetailHeaderProps> = ({
         </Link>
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-bold text-stone-900 dark:text-white max-w-full break-words">
+            <h1 className="title max-w-full break-words">
               {title}
             </h1>
             {badge}

@@ -25,6 +25,11 @@ phiên bản tuân theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Một dòng họ trả tiền không còn bật Pro cho mọi dòng họ; trang kết quả thanh toán không còn chèn nội dung từ địa chỉ vào HTML.
 
 ### Thêm
+- **Logo và tên Gia Tộc Số**: mái đình hai tầng trên ba nhánh con cháu, dùng cho biểu tượng trang, ứng dụng cài trên điện thoại, trang đăng nhập và trang mời. Khẩu hiệu: Gìn giữ cội nguồn, kết nối muôn đời.
+- **Tùy chọn cá nhân**: ngôn ngữ, cỡ chữ (ba mức), nền sáng hay tối, cách ghi ngày và giờ, có tác dụng ngay ở mọi trang; người gốc và chi mở sẵn khi vào cây.
+- **Cách xưng hô theo miền**: Bắc, Trung, Nam (Bố, Ba; Mẹ, Mạ, Má; bác gái hay cô), theo người xem hoặc theo dòng họ.
+- **Khung chung**: mọi trang quản lý dùng chung một khung: cùng cỡ tiêu đề, cùng lề, cùng cách báo đang tải và báo lỗi.
+- **Việc nên bổ sung** ở trang chủ: ai chưa nối, chưa có ngày giỗ, mộ phần, năm sinh, ảnh; bấm là đến đúng danh sách.
 - **Tài khoản của tôi** (trong menu ảnh đại diện): họ tên, điện thoại, bạn là ai trong gia phả, các gia phả tham gia, đổi mật khẩu, Google/Facebook, khóa vân tay, thiết bị đang đăng nhập.
 - **Đây là tôi**: sau khi vào gia phả, hệ thống gợi ý người trùng tên để nối tài khoản với hồ sơ. Người quản lý nối được ngay, thành viên chờ xác nhận; mỗi người chỉ thuộc một tài khoản.
 - **Đề xuất sửa**: thành viên gửi thông tin cần sửa kèm nguồn; chủ, quản trị và biên tập viên xem cũ, mới rồi duyệt hoặc từ chối. Người gửi nhận thông báo.

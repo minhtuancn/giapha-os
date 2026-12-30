@@ -1,5 +1,6 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { useClientValue } from "@/hooks/useClientValue";
 import SearchSelect, { peopleChoices } from "@/components/SearchSelect";
 import {
@@ -14,7 +15,7 @@ import config from "@/app/config";
 import { AdminUserData, UserRole } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { Key, Trash } from "@phosphor-icons/react"
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useMemo } from "react";
 import { readableError } from "@/utils/readableError";
 
@@ -43,9 +44,9 @@ export default function AdminUserList({
   currentUserId,
   persons = [],
 }: AdminUserListProps) {
+  const show = useDates();
   const people = useMemo(() => peopleChoices(persons), [persons]);
   const t = useTranslations("admin");
-  const locale = useLocale();
   const [users, setUsers] = useState<AdminUserData[]>(initialUsers);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -427,7 +428,7 @@ export default function AdminUserList({
                     </button>
                   </td>
                    <td data-label={t("users.createdAt")} className="px-6 py-4 text-stone-500 dark:text-stone-400 text-xs">
-                     {new Date(user.created_at).toLocaleDateString(locale)}
+                     {show.day(user.created_at)}
                    </td>
                    <td data-label={t("users.columns.accounts")} className="px-6 py-4">
                      {user.accounts && user.accounts.length > 0 ? (

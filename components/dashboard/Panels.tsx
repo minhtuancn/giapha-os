@@ -29,6 +29,33 @@ function Panel({ title, more, children }: { title: string; more?: { href: string
 
 const EVENT_ICONS: Record<UpcomingEvent["type"], Icon> = { birthday: Cake, death_anniversary: FlowerTulip, grave_maintenance: Wrench, custom_event: CalendarDots };
 
+/** What the records lack, the most useful first; nothing when all is there. */
+export async function MissingPanel({ slug, overview: { missing, withoutGrave } }: { slug: string; overview: FamilyOverview }) {
+  const t = await getTranslations("dashboardFamily.missing");
+  const gaps = [
+    { key: "links", count: missing.links, href: "/dashboard/link-relatives" },
+    { key: "memorialDay", count: missing.memorialDay, href: "/dashboard/members?filter=no_memorial_day" },
+    { key: "grave", count: withoutGrave, href: `/f/${slug}/graves` },
+    { key: "birthYear", count: missing.birthYear, href: "/dashboard/members?filter=no_birth_year" },
+    { key: "photo", count: missing.photo, href: "/dashboard/members?filter=no_photo" },
+  ].filter(({ count }) => count > 0);
+  if (!gaps.length) return null;
+  return (
+    <Panel title={t("title")}>
+      <ul className="divide-y divide-stone-100 dark:divide-stone-700">
+        {gaps.map(({ key, count, href }) => (
+          <li key={key}>
+            <Link href={href} className="flex min-h-12 items-center justify-between gap-3 py-2 text-base hover:text-teal-700 dark:hover:text-teal-300">
+              {t(key)}
+              <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">{t("people", { count })}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 /** How many of the coming days are listed. */
 export const SHOWN_EVENTS = 6;
 

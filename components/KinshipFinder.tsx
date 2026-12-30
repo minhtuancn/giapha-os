@@ -1,6 +1,6 @@
 "use client";
 
-import { computeKinship } from "@/utils/kinshipHelpers";
+import { computeKinship, type KinshipTermsMap } from "@/utils/kinshipHelpers";
 import { toPlain } from "@/utils/plain";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -39,6 +39,8 @@ interface RelEdge {
 interface Props {
   persons: PersonNode[];
   relationships: RelEdge[];
+  /** The words of the region. */
+  terms?: KinshipTermsMap;
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -234,7 +236,7 @@ function PersonSelector({
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function KinshipFinder({ persons, relationships }: Props) {
+export default function KinshipFinder({ persons, relationships, terms }: Props) {
   const t = useTranslations("kinship");
   const router = useRouter();
   const pathname = usePathname();
@@ -277,8 +279,8 @@ export default function KinshipFinder({ persons, relationships }: Props) {
 
   const result = useMemo(() => {
     if (!personA || !personB) return null;
-    return computeKinship(personA, personB, persons, relationships);
-  }, [personA, personB, persons, relationships]);
+    return computeKinship(personA, personB, persons, relationships, terms);
+  }, [personA, personB, persons, relationships, terms]);
 
   const swap = () => {
     updateUrl(p2Id, p1Id);

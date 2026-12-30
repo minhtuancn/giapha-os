@@ -4,6 +4,7 @@ import LoginForm from "@/components/LoginForm";
 import { getUser } from "@/utils/auth/queries";
 import JoinForm from "./JoinForm";
 import config from "@/app/config";
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -76,6 +77,7 @@ export default async function JoinPage({ params }: Props) {
       <div className="absolute inset-0 dark:hidden bg-[radial-gradient(circle_800px_at_50%_-30%,#fef3c7,transparent)] pointer-events-none" />
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-8">
+          <Image src="/logo.svg" alt="" width={64} height={64} className="mx-auto mb-3 size-16" />
           <h1 className="text-3xl font-serif font-bold text-stone-800 dark:text-stone-100">{config.siteName}</h1>
           <p className="text-stone-500 dark:text-stone-400 mt-2 text-base">{familyName ? t("invitedTo", { family: familyName }) : t("invited")}</p>
         </div>

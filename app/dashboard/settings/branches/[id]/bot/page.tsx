@@ -1,5 +1,5 @@
+import PageFrame from "@/components/PageFrame";
 import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
-import {Robot} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import BotSettings from "@/components/BotSettings";
 import { viewBot } from "@/lib/bot/settings";
@@ -28,20 +28,9 @@ export default async function BotSettingsPage({
   const bot = await viewBot(getDb(branch.family_id as string), id);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 px-4 sm:px-6 py-8">
-      <div className="flex items-center gap-3">
-        <Robot weight="duotone" className="size-6 text-amber-600 dark:text-amber-400" />
-        <div>
-          <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
-            {t("botTitle", { name: branch.name })}
-          </h1>
-          <p className="text-sm text-stone-500 mt-0.5 dark:text-stone-400">
-            {t("telegramBotDescription")}
-          </p>
-        </div>
-      </div>
+    <PageFrame width="reading" title={t("botTitle", { name: branch.name })} description={t("telegramBotDescription")}>
 
       <BotSettings branchId={id} initial={bot} />
-    </div>
+    </PageFrame>
   );
 }

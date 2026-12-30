@@ -1,5 +1,7 @@
 "use client";
 
+import PageFrame from "@/components/PageFrame";
+import { PageFailed, PageLoading } from "@/components/PageState";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
 import { selectFamily } from "@/utils/family/selection";
@@ -124,30 +126,11 @@ export default function FamilyTreePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rootId, reloadCount]);
 
-  if (loading) {
+  if (loading || error) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-          <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">{t("familyTree.loading")}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
-          <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
-          >
-            {t("tryAgain")}
-          </button>
-        </div>
-      </div>
+      <PageFrame title={t("familyTree.pageTitle")}>
+        {error ? <PageFailed message={error} retry={t("tryAgain")} /> : <PageLoading label={t("familyTree.loading")} />}
+      </PageFrame>
     );
   }
 
@@ -172,7 +155,7 @@ export default function FamilyTreePage() {
 
   return (
     <DashboardProvider urlMemberModalId={searchParams.get("memberModalId")} initialRootId={finalRootId} personCard>
-      <h1 className="px-4 pt-3 text-xl font-serif font-bold text-stone-800 no-export print:hidden dark:text-stone-100">{t("familyTree.pageTitle")}</h1>
+      <h1 className="title mx-auto w-full max-w-7xl px-4 pt-6 no-export print:hidden sm:px-6 lg:px-8">{t("familyTree.pageTitle")}</h1>
       {alone > 0 && (
         <div className="no-export px-4 pt-3 print:hidden">
           <Link

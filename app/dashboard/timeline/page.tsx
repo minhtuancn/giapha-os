@@ -1,12 +1,13 @@
 "use client";
 
+import PageFrame from "@/components/PageFrame";
+import { PageFailed, PageLoading } from "@/components/PageState";
 import { withGenerations } from "@/lib/tree/generations";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiClient } from "@/utils/api/client";
 import TimelineList, { TimelineEvent } from "@/components/TimelineList";
 import ActivityFeed from "@/components/ActivityFeed";
-import {GitCommit} from "@phosphor-icons/react"
 import { useTranslations } from "next-intl";
 import type { ActivityFeedItem } from "@/types";
 import { readableError } from "@/utils/readableError";
@@ -137,48 +138,22 @@ export default function TimelinePage() {
 
   if (loading) {
     return (
-      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
-        <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
-          <div className="text-center py-8">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
-            <p className="text-sm text-stone-500 mt-3 dark:text-stone-400">{t("loading")}</p>
-          </div>
-        </div>
-      </main>
+      <PageFrame width="list" title={t("title")} description={t("description")}>
+        <PageLoading label={t("loading")} />
+      </PageFrame>
     );
   }
 
   if (error) {
     return (
-      <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
-        <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
-          <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 dark:bg-rose-900/30 dark:border-rose-800">
-            <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="mt-3 px-4 py-2 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700"
-            >
-              {t("retry")}
-            </button>
-          </div>
-        </div>
-      </main>
+      <PageFrame width="list" title={t("title")} description={t("description")}>
+        <PageFailed message={error} retry={t("retry")} />
+      </PageFrame>
     );
   }
 
   return (
-    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
-      <div className="max-w-4xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="title flex items-center gap-2">
-            <GitCommit weight="duotone" className="size-6 text-stone-600 dark:text-stone-300" />
-            {t("title")}
-          </h1>
-          <p className="text-stone-500 mt-2 text-sm sm:text-base dark:text-stone-400">
-            {t("description")}
-          </p>
-        </div>
+    <PageFrame width="list" title={t("title")} description={t("description")}>
 
         <TimelineList events={events} generations={generations} />
 
@@ -192,7 +167,6 @@ export default function TimelinePage() {
             <ActivityFeed items={activityFeed} />
           </div>
         )}
-      </div>
-    </main>
+    </PageFrame>
   );
 }

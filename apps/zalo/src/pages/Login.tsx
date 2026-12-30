@@ -42,7 +42,7 @@ export default function Login() {
           fontSize: '24px',
           fontWeight: 'bold'
         }}>
-          Gia Phả OS
+          Gia Tộc Số
         </h1>
         <p style={{ color: '#555', marginBottom: '2rem' }}>
           Đăng nhập để xem cây gia phả của bạn

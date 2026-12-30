@@ -1,5 +1,7 @@
+import Image from "next/image";
 import config from "@/app/config";
 import { getDb } from "@/lib/db";
+import { kinshipTermsFor } from "@/lib/kinship/terms";
 import {
   maskPublicPerson,
   PUBLIC_PERSON_COLUMNS,
@@ -50,7 +52,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
       <header className="sticky top-0 z-20 bg-white/90 dark:bg-stone-800/90 backdrop-blur border-b border-stone-200 dark:border-stone-700">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <TreeEvergreen weight="duotone" className="size-5 text-amber-600 shrink-0 dark:text-amber-400" />
+            <Image src="/logo.svg" alt="" width={28} height={28} className="size-7 shrink-0" />
             <h1 className="font-serif font-bold text-stone-800 text-lg dark:text-stone-100">{config.siteName}</h1>
           </div>
           <div className="flex items-center gap-2 text-sm">
@@ -76,6 +78,7 @@ export default async function PublicKinshipPage({ params }: PageProps) {
         <KinshipFinder
           persons={(persons ?? []).map(maskPublicPerson) as any}
           relationships={(relationships ?? []) as any}
+          terms={await kinshipTermsFor(familyId)}
         />
       </main>
 

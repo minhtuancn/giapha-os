@@ -1,9 +1,10 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { approveUser, batchApproveUsers, rejectUser } from "@/app/actions/user";
 import { AdminUserData } from "@/types";
 import {CheckCircle, CircleNotch, UserCheck, UserMinus, X} from "@phosphor-icons/react"
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 interface PendingApprovalQueueProps {
@@ -13,8 +14,8 @@ interface PendingApprovalQueueProps {
 export default function PendingApprovalQueue({
   pendingUsers: initialUsers,
 }: PendingApprovalQueueProps) {
+  const show = useDates();
   const t = useTranslations("admin");
-  const locale = useLocale();
   const [users, setUsers] = useState<AdminUserData[]>(initialUsers);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -171,7 +172,7 @@ export default function PendingApprovalQueue({
               <p className="text-sm font-semibold text-stone-800 truncate dark:text-stone-100">{user.email}</p>
               <p className="text-xs text-stone-500 dark:text-stone-400">
                 {t("approvals.registeredAt", {
-                  date: new Date(user.created_at).toLocaleDateString(locale),
+                  date: show.day(user.created_at),
                 })}
                 {" · "}{user.role}
               </p>

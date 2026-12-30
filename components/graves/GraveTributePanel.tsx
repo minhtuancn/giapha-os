@@ -1,5 +1,6 @@
 'use client';
 
+import { useDates } from "@/components/DisplayProvider";
 import { useLoad } from "@/hooks/useLoad";
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -23,6 +24,7 @@ const KIND_ICON = {
 } as const;
 
 export default function GraveTributePanel({ graveId }: { graveId: string }) {
+  const show = useDates();
   const t = useTranslations('graveTributes');
   const [tributes, setTributes] = useState<Tribute[]>([]);
   const [kind, setKind] = useState('incense');
@@ -156,7 +158,7 @@ export default function GraveTributePanel({ graveId }: { graveId: string }) {
                   <p className="text-xs font-semibold text-stone-700 dark:text-stone-200">{tr.name}</p>
                   {tr.message && <p className="text-xs text-stone-500 mt-0.5 whitespace-pre-wrap dark:text-stone-400">{tr.message}</p>}
                   <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-                    {new Date(tr.created_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                    {show.day(tr.created_at)}
                   </p>
                 </div>
               </div>

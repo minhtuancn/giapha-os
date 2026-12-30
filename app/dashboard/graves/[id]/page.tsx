@@ -101,7 +101,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
   const iconClass = "size-5";
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <DetailBreadcrumb items={[{ label: tNav("graves"), href: "/dashboard/graves" }, { label: grave.name }]} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -127,7 +127,7 @@ export default async function GraveDetailPage({ params }: { params: Promise<{ id
         />
 
         <section className="flex flex-col rounded-3xl border border-stone-200 bg-white p-6 dark:border-stone-700 dark:bg-stone-900">
-          <h1 className="font-serif text-2xl font-bold text-stone-900 sm:text-3xl dark:text-stone-100">
+          <h1 className="title">
             <Link href={`/dashboard/members/${grave.personId}`} className="hover:text-teal-700 hover:underline dark:hover:text-teal-300">{grave.name}</Link>
           </h1>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">

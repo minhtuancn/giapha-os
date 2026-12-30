@@ -11,8 +11,7 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync } from "@/utils/format";
+import { getDates } from "@/lib/display";
 import {CalendarDots, User, GitBranch, MapPin, AlignLeft, Globe, Info, UsersThree} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -81,10 +80,10 @@ export default async function FamilyEventDetailPage({
     { label: event.title }
   ];
 
-  const settings = await getSystemSettings();
-  const formattedEventDate = formatDateSync(event.event_date, settings);
-  const formattedCreatedAt = formatDateSync(event.created_at, settings);
-  const formattedUpdatedAt = formatDateSync(event.updated_at, settings);
+  const show = await getDates();
+  const formattedEventDate = show.day(event.event_date);
+  const formattedCreatedAt = show.day(event.created_at);
+  const formattedUpdatedAt = show.day(event.updated_at);
 
   // Asked until the day is over.
   const reply = { subject: `event:${id}`, occursOn: dayInVietnam(event.event_date) };
@@ -92,7 +91,7 @@ export default async function FamilyEventDetailPage({
   const { canEdit } = await getFamilyPermissions(event.family_id);
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 *:max-w-5xl">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

@@ -1,3 +1,4 @@
+import { useDates } from "@/components/DisplayProvider";
 import { ActivityFeedItem } from "@/types";
 import {CalendarDots, FlowerTulip, UserPlus, Pencil, StarFour, Star} from "@phosphor-icons/react/ssr"
 
@@ -24,6 +25,7 @@ interface ActivityFeedProps {
 }
 
 export default function ActivityFeed({ items }: ActivityFeedProps) {
+  const show = useDates();
   if (items.length === 0) return null;
 
   return (
@@ -44,13 +46,7 @@ export default function ActivityFeed({ items }: ActivityFeedProps) {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-stone-800 dark:text-stone-100">{item.message}</p>
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                {date.toLocaleDateString("vi-VN", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                {show.moment(date)}
               </p>
             </div>
           </li>

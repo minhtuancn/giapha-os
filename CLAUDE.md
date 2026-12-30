@@ -143,7 +143,8 @@ Database adapter wrapping Prisma:
 ### Proposals and who an account is
 - `lib/proposals/`: members propose (`person_proposals`, kind `edit` or `self`), editors decide at `/dashboard/proposals`. `fields.ts` holds what can be proposed. Every change to a person's record goes through `lib/persons/update.ts` (history, other families, webhooks)
 - An account is linked to a person only by `claimPerson` (`components/account/WhoAmI.tsx`) or a platform admin; never write `linked_person_id` elsewhere
-- New pages use `components/PageFrame.tsx` (one title, three widths) and `PageSection`
+- New pages use `components/PageFrame.tsx` (one title, three widths) and `PageSection`; `components/PageState.tsx` for loading and failure
+- Dates are shown with `useDates()` or `getDates()` (`day`, `moment`; Viet Nam time, the style the reader chose at `/dashboard/preferences`), not with `toLocaleDateString`. Words for relatives come from `kinshipTermsFor(familyId, userId)`
 
 ### Dashboard and feed
 - `lib/dashboard/overview.ts` counts a family; `components/dashboard/FamilyBoard.tsx` shows it on `/dashboard` and `/f/[slug]/dashboard`
@@ -341,7 +342,7 @@ SaaS subscription model with Free/Pro tiers:
 - **Branches:** `feature/issue-N-description`, `bugfix/issue-N-description`, `docs/description`
 - **Components:** Server Components by default; `'use client'` only when needed
 - **Code style:** TypeScript strict mode. ESLint allows `_`-prefixed unused args and currently permits `any` — do not add broad type escapes (`as any`, `@ts-ignore`) unless unavoidable.
-- **Translations:** Always add keys to all three locale files (vi, en, zh). Each file has ~2,463 keys with **alphabetical key ordering** and **2-space indentation**, and must stay at **zero missing / orphan / empty** keys across all locales. Preserve brand names (Gia Phả OS, API Key, OpenAI, etc.) verbatim. Use `useTranslations` for client components.
+- **Translations:** Always add keys to all three locale files (vi, en, zh). Each file has ~2,463 keys with **alphabetical key ordering** and **2-space indentation**, and must stay at **zero missing / orphan / empty** keys across all locales. Preserve brand names (Gia Tộc Số, API Key, OpenAI, etc.) verbatim. Use `useTranslations` for client components.
 - **Database changes:** Edit `apps/api/prisma/schema.prisma`, run `scripts/generate-schema-sql.sh`, create migration in `docs/migrations/`, update `types/index.ts`
 - **Lunar dates:** Always store both solar and lunar dates in DB to avoid recalculation errors
 - **Tests:** Jest unit tests in `__tests__/` (grouped by feature, e.g. `__tests__/utils/privacy.test.ts`, `__tests__/api/v1/persons.test.ts`), Playwright e2e in `e2e/*.spec.ts`. Reuse mock helpers from `__tests__/utils.ts` (requests, users, JWTs). Coverage thresholds enforced in `jest.config.js`. Do not commit transient `e2e/test-results/`.

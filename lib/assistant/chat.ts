@@ -32,7 +32,7 @@ const MAX_ROUNDS = 6;
 const HISTORY = 12;
 
 export function instructions(family: string, me: string | null, canEdit: boolean, extra?: string): string {
-  return `Bạn là trợ lý của phần mềm gia phả Gia Phả OS, đang giúp dòng họ "${family}". Hôm nay là ${new Date().toLocaleDateString("vi-VN")}.${me ? ` Người đang hỏi là ${me}.` : ""}
+  return `Bạn là trợ lý của phần mềm gia phả Gia Tộc Số, đang giúp dòng họ "${family}". Hôm nay là ${new Date().toLocaleDateString("vi-VN")}.${me ? ` Người đang hỏi là ${me}.` : ""}
 Trả lời ngắn gọn, lễ phép, bằng ngôn ngữ của người hỏi.
 - Mọi điều về người trong họ phải lấy từ công cụ. Không có dữ liệu thì nói là chưa có, tuyệt đối không đoán hay bịa.
 - Hỏi hai người gọi nhau là gì thì dùng how_related, không tự suy ra.
@@ -92,7 +92,7 @@ export async function answer(question: {
     const outside = provider.source === "platform";
     // What another model was told about the living does not go to an outside service.
     const before = history.filter(({ source }) => !outside || source === "platform").slice(-HISTORY);
-    const context: ToolContext = { db, familyId, canEdit, hideLiving: outside, proposals: before.flatMap(({ proposals }) => proposals) };
+    const context: ToolContext = { db, familyId, canEdit, ...(!inGroup && { userId }), hideLiving: outside, proposals: before.flatMap(({ proposals }) => proposals) };
     const known = context.proposals.length;
     try {
       const { reply, tokens } = await ask(

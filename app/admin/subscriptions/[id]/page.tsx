@@ -2,8 +2,7 @@ import { getDb } from "@/lib/db";
 import { getIsAdmin } from "@/utils/auth/queries";
 import { notFound, redirect } from "next/navigation";
 import { DetailHeader, DetailSection, DetailField, DetailBreadcrumb } from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync } from "@/utils/format";
+import { getDates } from "@/lib/display";
 import {CreditCard, Pulse, Clock} from "@phosphor-icons/react/ssr"
 import { getTranslations } from "next-intl/server";
 
@@ -15,10 +14,10 @@ export default async function SubscriptionDetailPage({ params }: { params: Promi
   const { data: sub, error } = await db.from("subscriptions").select("*").eq("id", id).single();
   if (error || !sub) notFound();
 
-  const settings = await getSystemSettings();
-  const createdAt = formatDateSync(sub.created_at, settings);
-  const expiresAt = sub.expires_at ? formatDateSync(sub.expires_at, settings) : "---";
-  const resetAt = sub.reset_at ? formatDateSync(sub.reset_at, settings) : "---";
+  const show = await getDates();
+  const createdAt = show.day(sub.created_at);
+  const expiresAt = sub.expires_at ? show.day(sub.expires_at) : "---";
+  const resetAt = sub.reset_at ? show.day(sub.reset_at) : "---";
 
   const statusBadge = (
     <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${

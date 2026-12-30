@@ -1,3 +1,4 @@
+import { getDates } from "@/lib/display";
 import { getDb } from '@/lib/db';
 import { Megaphone, ArrowRight } from '@phosphor-icons/react/ssr';
 import { getTranslations } from 'next-intl/server';
@@ -11,6 +12,7 @@ interface FamilyNewsWidgetProps {
 }
 
 export async function FamilyNewsWidget({ slug, familyId, canEdit }: FamilyNewsWidgetProps) {
+  const show = await getDates();
   const t = await getTranslations('dashboardFamily.news');
   const db = getDb();
   const { data: news } = await db
@@ -49,7 +51,7 @@ export async function FamilyNewsWidget({ slug, familyId, canEdit }: FamilyNewsWi
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 line-clamp-3 whitespace-pre-wrap">{item.content}</p>
             )}
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-2">
-              {new Date(item.created_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+              {show.day(item.created_at)}
             </p>
           </article>
         ))}

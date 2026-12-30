@@ -177,6 +177,10 @@ function resolveBloodTerms(
   // Xác định vế Nội/Ngoại: Dựa vào giới tính của người ở nhánh A (người đang gọi)
   const isPaternalA = branchA.gender === "male";
 
+  // The regions differ here: an elder sister of the father, elder siblings of the mother.
+  const elderPaternalAunt = termsMap?.paternal_elder_aunt?.female ?? "Bác";
+  const elderMaternal = termsMap?.maternal_elder?.male;
+
   // Anh chị em ruột (Cùng bố mẹ)
   if (depthA === 1 && depthB === 1) {
     const aSenior = compareSeniority(personA, personB);
@@ -204,17 +208,13 @@ function resolveBloodTerms(
     if (isPaternalSide) {
       // Bên Nội (Anh em của bố)
       if (genderB === "female") {
-        termForB = seniority === "junior" ? "Bác" : "Cô";
+        termForB = seniority === "junior" ? elderPaternalAunt : "Cô";
       } else {
         termForB = seniority === "junior" ? "Bác" : "Chú";
       }
     } else {
       // Bên Ngoại (Anh em của mẹ)
-      if (genderB === "female") {
-        termForB = "Dì";
-      } else {
-        termForB = "Cậu";
-      }
+      termForB = seniority === "junior" && elderMaternal ? elderMaternal : genderB === "female" ? "Dì" : "Cậu";
     }
 
     // Nếu cách nhiều đời (ví dụ B là anh của ông nội)
@@ -278,13 +278,13 @@ function resolveBloodTerms(
             termForB =
               genderB === "female"
                 ? seniority === "junior"
-                  ? "Bác họ"
+                  ? `${elderPaternalAunt} họ`
                   : "Cô họ"
                 : seniority === "junior"
                   ? "Bác họ"
                   : "Chú họ";
           } else {
-            termForB = genderB === "female" ? "Dì họ" : "Cậu họ";
+            termForB = seniority === "junior" && elderMaternal ? `${elderMaternal} họ` : genderB === "female" ? "Dì họ" : "Cậu họ";
           }
         } else {
           termForB = genderB === "female" ? "Bà họ" : "Ông họ";

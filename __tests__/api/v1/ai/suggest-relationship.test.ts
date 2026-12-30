@@ -1,5 +1,6 @@
 import { makeRequest, makeMockDb } from "../../../utils";
 
+jest.mock("@/lib/kinship/terms", () => ({ kinshipTermsFor: async () => ({}) }));
 jest.mock("@/utils/api/auth", () => ({ verifyAuth: jest.fn() }));
 jest.mock("@/lib/db", () => ({ getDb: jest.fn() }));
 jest.mock("@/utils/api/cors", () => ({ getCorsHeaders: jest.fn(() => ({})) }));

@@ -5,6 +5,7 @@ import { GitMerge, X } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { Person, Relationship } from "@/types";
+import type { KinshipTermsMap } from "@/utils/kinshipHelpers";
 
 // Dynamic import with ssr:false — KinshipFinder uses useSearchParams() which
 // must never run during SSR (it causes React hydration error #418). Loading it
@@ -19,6 +20,7 @@ interface KinshipFinderModalProps {
   onClose: () => void;
   persons: Person[];
   relationships: Relationship[];
+  terms?: KinshipTermsMap;
 }
 
 export default function KinshipFinderModal({
@@ -26,6 +28,7 @@ export default function KinshipFinderModal({
   onClose,
   persons,
   relationships,
+  terms,
 }: KinshipFinderModalProps) {
   const t = useTranslations("kinship");
 
@@ -73,7 +76,7 @@ export default function KinshipFinderModal({
               </button>
             </div>
             <div className="p-4 sm:p-6">
-              <KinshipFinder persons={persons} relationships={relationships} />
+              <KinshipFinder persons={persons} relationships={relationships} terms={terms} />
             </div>
           </motion.div>
         </motion.div>

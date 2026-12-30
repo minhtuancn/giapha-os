@@ -1,10 +1,11 @@
 // app/admin/subscriptions/page.tsx
+import { getDates } from "@/lib/display";
 import { getIsAdmin } from "@/utils/auth/queries";
 import {CreditCard} from "@phosphor-icons/react/ssr"
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import SubscriptionManager from "@/components/SubscriptionManager";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,8 @@ interface SubscriptionRow {
 }
 
 export default async function AdminSubscriptionsPage() {
-  const [t, locale] = await Promise.all([getTranslations("admin"), getLocale()]);
+  const show = await getDates();
+  const t = await getTranslations("admin");
   const isAdmin = await getIsAdmin();
   if (!isAdmin) redirect("/dashboard");
 
@@ -84,7 +86,7 @@ export default async function AdminSubscriptionsPage() {
                 {allResets.map((entry, i) => (
                   <tr key={`${entry.subscriptionId}-${i}`} className="hover:bg-stone-50 dark:hover:bg-stone-700">
                     <td data-label={t("subscriptions.columns.resetAt")} className="px-4 py-3 text-stone-600 dark:text-stone-300">
-                      {new Date(entry.reset_at).toLocaleString(locale)}
+                      {show.moment(entry.reset_at)}
                     </td>
                     <td data-label={t("subscriptions.columns.resetBy")} className="px-4 py-3 text-stone-700 font-mono text-xs dark:text-stone-200">
                       {entry.reset_by}

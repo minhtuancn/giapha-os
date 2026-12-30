@@ -4,12 +4,20 @@ import { createContext, useContext, useEffect, useSyncExternalStore } from "reac
 
 type Theme = "light" | "dark";
 
+/** 0 usual, 1 large, 2 larger. */
+export type TextSize = 0 | 1 | 2;
+
 interface ThemeContextValue {
   theme: Theme;
   toggle: () => void;
   /** Everything a size larger, for those who read with difficulty. */
   largeText: boolean;
   toggleLargeText: () => void;
+  /** null: as the device. */
+  chosen: Theme | null;
+  choose: (theme: Theme | null) => void;
+  textSize: TextSize;
+  setTextSize: (size: TextSize) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
@@ -17,22 +25,26 @@ const ThemeContext = createContext<ThemeContextValue>({
   toggle: () => {},
   largeText: false,
   toggleLargeText: () => {},
+  chosen: null,
+  choose: () => {},
+  textSize: 0,
+  setTextSize: () => {},
 });
 
 export function useTheme() {
   return useContext(ThemeContext);
 }
 
-function readTheme(): Theme {
-  let stored: string | null = null;
+function readChosen(): Theme | null {
   try {
-    stored = localStorage.getItem("theme");
+    const stored = localStorage.getItem("theme");
+    return stored === "dark" || stored === "light" ? stored : null;
   } catch {
-    // Storage unavailable: follow the system.
+    return null; // Storage unavailable: follow the system.
   }
-  if (stored === "dark" || stored === "light") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
+
+const readTheme = (): Theme => readChosen() ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 // "themechange" comes from this tab (toggle, system settings), "storage" from others.
 function subscribe(onChange: () => void) {
@@ -44,47 +56,49 @@ function subscribe(onChange: () => void) {
   };
 }
 
-function toggle() {
+function keep(key: string, value: string | null) {
   try {
-    localStorage.setItem("theme", readTheme() === "dark" ? "light" : "dark");
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {
-    // Storage unavailable: the theme cannot be kept.
+    // Storage unavailable: the choice cannot be kept.
   }
   window.dispatchEvent(new Event("themechange"));
 }
 
-function readLargeText(): boolean {
+const choose = (theme: Theme | null) => keep("theme", theme);
+const toggle = () => choose(readTheme() === "dark" ? "light" : "dark");
+
+function readTextSize(): TextSize {
   try {
-    return localStorage.getItem("largeText") === "1";
+    const size = Number(localStorage.getItem("largeText"));
+    return size === 1 || size === 2 ? size : 0;
   } catch {
-    return false;
+    return 0;
   }
 }
 
-function toggleLargeText() {
-  try {
-    localStorage.setItem("largeText", readLargeText() ? "0" : "1");
-  } catch {
-    // Storage unavailable: the size cannot be kept.
-  }
-  window.dispatchEvent(new Event("themechange"));
-}
+const setTextSize = (size: TextSize) => keep("largeText", String(size));
+const toggleLargeText = () => setTextSize(readTextSize() ? 0 : 1);
 
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore<Theme>(subscribe, readTheme, () => "light");
 
-  const largeText = useSyncExternalStore(subscribe, readLargeText, () => false);
+  const chosen = useSyncExternalStore<Theme | null>(subscribe, readChosen, () => null);
+  const textSize = useSyncExternalStore<TextSize>(subscribe, readTextSize, () => 0);
 
   // Reads the theme itself: while hydrating, `theme` is still the server's guess.
   useEffect(() => {
     document.documentElement.classList.toggle("dark", readTheme() === "dark");
   }, [theme]);
   useEffect(() => {
-    document.documentElement.classList.toggle("large-text", readLargeText());
-  }, [largeText]);
+    const size = readTextSize();
+    document.documentElement.classList.toggle("large-text", size === 1);
+    document.documentElement.classList.toggle("larger-text", size === 2);
+  }, [textSize]);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggle, largeText, toggleLargeText }}>
+    <ThemeContext.Provider value={{ theme, toggle, largeText: textSize > 0, toggleLargeText, chosen, choose, textSize, setTextSize }}>
       {children}
     </ThemeContext.Provider>
   );

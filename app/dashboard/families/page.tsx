@@ -1,3 +1,4 @@
+import PageFrame from "@/components/PageFrame";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
@@ -15,14 +16,12 @@ export default async function FamiliesIndexPage() {
   const { data: families } = await db.from("families").select("id, name, slug, description").in("id", ids).eq("status", "active").order("name").execute();
   const roleOf = new Map((memberships ?? []).map((m: { family_id: string; role: string }) => [m.family_id, m.role]));
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="title">{t("myFamilies")}</h1>
+    <PageFrame width="list" title={t("myFamilies")} actions={
         <Link href="/families/new" className="btn-primary min-h-11">
           <Plus className="size-4" aria-hidden="true" />
           {t("add")}
         </Link>
-      </div>
+      }>
       <ul className="space-y-4">
         {(families ?? []).map((f: { id: string; name: string; slug: string; description?: string }) => {
           const role = roleOf.get(f.id) ?? "member";
@@ -50,6 +49,6 @@ export default async function FamiliesIndexPage() {
           );
         })}
       </ul>
-    </main>
+    </PageFrame>
   );
 }

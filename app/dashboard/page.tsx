@@ -105,8 +105,8 @@ export default async function PersonalHomePage({ searchParams }: Props) {
   const todayLunarLabel = `${td("dashboardHome.lunarCalendar")}: ${lunar.lunarDayStr} ${td("dashboardHome.lunarYear", { year: lunar.lunarYear })}`;
 
   return (
-    <main className="p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6 sm:space-y-8">
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="space-y-6 sm:space-y-8">
         <HeroPanel
           eyebrow={name ? t("greetingName", { name }) : t("greeting")}
           title={t("title")}
@@ -147,7 +147,7 @@ export default async function PersonalHomePage({ searchParams }: Props) {
               {families.length > 1 && <FamilySwitch value={shown.slug} families={families.map(({ slug, name }) => ({ slug, name }))} />}
             </div>
             <AccountNotes userId={user.id} familyId={shown.id} />
-            <FamilyBoard family={shown} overview={overview} reader={reader} />
+            <FamilyBoard family={shown} overview={overview} reader={reader} canEdit={["owner", "admin", "editor"].includes(shown.my_role)} />
           </section>
         )}
 
@@ -155,7 +155,8 @@ export default async function PersonalHomePage({ searchParams }: Props) {
 
         {shown && summary?.planTier === "free" && <PlanBanner tier="free" memberCount={summary.count} memberMax={50} familyId={shown.id} />}
 
-        {/* Family list — clear cards */}
+        {/* Someone with one family sees it above. */}
+        {families.length !== 1 && (
         <section>
           <h2 className="mb-3 font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
             {t("myFamilies")}
@@ -240,6 +241,7 @@ export default async function PersonalHomePage({ searchParams }: Props) {
           )}
           <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">{t("chooseFamilyHint")}</p>
         </section>
+        )}
 
         <DailyFortuneCard
           favLinks={families.slice(0, 6).map((f) => ({

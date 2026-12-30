@@ -1,3 +1,4 @@
+import { getDates } from "@/lib/display";
 import { getDb } from "@/lib/db";
 import { getIsAdmin } from "@/utils/auth/queries";
 import { redirect, notFound } from "next/navigation";
@@ -8,7 +9,6 @@ import {
   DetailBreadcrumb
 } from "@/components/detail";
 import { keyHint, unseal } from "@/utils/encryption";
-import { formatDate } from "@/utils/format";
 import {Robot, Chat, Shield, CalendarDots, GitBranch, Gear, Key} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -53,8 +53,9 @@ export default async function BotDetailPage({
     { label: bot.bot_username || bot.platform }
   ];
 
-  const formattedCreatedAt = await formatDate(bot.created_at);
-  const formattedUpdatedAt = await formatDate(bot.updated_at);
+  const show = await getDates();
+  const formattedCreatedAt = show.day(bot.created_at);
+  const formattedUpdatedAt = show.day(bot.updated_at);
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">

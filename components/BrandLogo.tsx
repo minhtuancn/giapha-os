@@ -35,7 +35,7 @@ export default function BrandLogo({
       onClick={onClick}
     >
       <Image
-        src="/icon.png"
+        src="/logo.svg"
         alt={`Biểu trưng ${siteName}`}
         width={32}
         height={32}

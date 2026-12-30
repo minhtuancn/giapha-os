@@ -3,6 +3,7 @@ import "server-only";
 import { getDb } from "@/lib/db";
 import { dayInVietnam, localDay, todayInVietnam } from "@/lib/events/day";
 import { nextAncestorDay } from "@/lib/family/ancestorDay";
+import { missingLinks } from "@/lib/kinship/links";
 import { generationsOf } from "@/lib/tree/generations";
 import type { Person } from "@/types";
 import { computeEventsAsync, type EventType } from "@/utils/eventHelpers";
@@ -33,6 +34,8 @@ export interface FamilyOverview {
   graves: number;
   /** The dead whose resting place nobody has written down. */
   withoutGrave: number;
+  /** What the records lack, for those who can fill it in. */
+  missing: { links: number; birthYear: number; memorialDay: number; photo: number };
   /** Of year of birth, gender and photo, how much is filled in, in percent. */
   completeness: number;
   events: UpcomingEvent[];
@@ -64,7 +67,7 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
       .execute(),
     db.from("custom_events").select("id, name, content, event_date, location, created_by").execute(),
     db.from("family_events").select("id, title, event_date").gte("event_date", new Date(Date.now() - 2 * 86_400_000).toISOString()).lt("event_date", new Date(Date.now() + (AHEAD + 2) * 86_400_000).toISOString()).execute(),
-    db.from("relationships").select("person_a, person_b, type").eq("family_id", family.id).execute(),
+    db.from("relationships").select("id, person_a, person_b, type").eq("family_id", family.id).execute(),
     db.from("grave_records").select("person_id").execute(),
     added("person_photos"),
     added("gallery_items"),
@@ -76,8 +79,9 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
   const total = people.length;
   const buried = new Set(((graves.data ?? []) as Array<{ person_id: string }>).map(({ person_id }) => person_id));
 
+  const links = (relationships.data ?? []) as Parameters<typeof missingLinks>[1];
   const byGeneration = new Map<number, number>();
-  for (const generation of generationsOf(people, (relationships.data ?? []) as Parameters<typeof generationsOf>[1]).values()) byGeneration.set(generation, (byGeneration.get(generation) ?? 0) + 1);
+  for (const generation of generationsOf(people, links).values()) byGeneration.set(generation, (byGeneration.get(generation) ?? 0) + 1);
 
   const found = await computeEventsAsync(people, (customEvents.data ?? []) as Parameters<typeof computeEventsAsync>[1]);
   const events: UpcomingEvent[] = found
@@ -108,6 +112,12 @@ export async function familyOverview(family: FamilyRow, ancestorDay: string): Pr
     generations: [...byGeneration].sort(([a], [b]) => a - b).map(([generation, count]) => ({ generation, count })),
     graves: buried.size,
     withoutGrave: people.filter(({ id, is_deceased }) => is_deceased && !buried.has(id)).length,
+    missing: {
+      links: missingLinks(people, links).alone.length,
+      birthYear: people.filter(({ birth_year }) => !birth_year).length,
+      memorialDay: people.filter((person) => person.is_deceased && !(person.lunar_death_day && person.lunar_death_month) && !(person.death_day && person.death_month)).length,
+      photo: people.filter(({ avatar_url }) => !avatar_url).length,
+    },
     completeness: total ? Math.round((filled / (total * 3)) * 100) : 0,
     events,
     eldest: eldest?.birth_year ? { name: eldest.full_name, year: eldest.birth_year } : null,

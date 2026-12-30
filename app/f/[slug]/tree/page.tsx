@@ -1,6 +1,8 @@
 import type { ViewMode } from "@/components/ViewToggle";
 import { defaultRoot } from "@/lib/tree/layout";
+import { getUserPreferences } from "@/app/dashboard/preferences/actions";
 import { getDb } from "@/lib/db";
+import { kinshipTermsFor } from "@/lib/kinship/terms";
 import { getFamilyBySlug, getFamilyMembership } from "@/utils/familyAuth";
 import { getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
@@ -65,7 +67,10 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
 
   if (relsErr) throw relsErr;
 
-  const defaultRootId = defaultRoot(persons ?? [], relationships ?? []);
+  // The preferences of the reader, where they are about this family.
+  const wished = await getUserPreferences();
+  const defaultRootId = persons?.some(({ id }) => id === wished?.default_root_person_id) ? wished!.default_root_person_id : defaultRoot(persons ?? [], relationships ?? []);
+  const defaultBranchId = branches?.some(({ id }) => id === wished?.default_branch_id) ? wished!.default_branch_id : null;
 
   return (
     <DashboardTreeClient
@@ -76,7 +81,9 @@ export default async function FamilyTreePage({ params, searchParams }: Props) {
       relationships={relationships ?? []}
       branches={branches ?? []}
       defaultRootId={defaultRootId}
+      defaultBranchId={defaultBranchId}
       canEdit={canEdit}
+      terms={await kinshipTermsFor(family.id, user.id)}
       view={typeof view === "string" ? (view as ViewMode) : "tree"}
       urlRootId={typeof urlRootId === "string" ? urlRootId : null}
       urlAvatar={typeof urlAvatar === "string" ? urlAvatar : null}

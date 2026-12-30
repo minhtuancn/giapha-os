@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   if (key === "quota") return refuse(429, "This key has reached its limit");
 
   const server = new Server(
-    { name: "gia-pha-os", title: "Gia Phả OS", version },
+    { name: "gia-pha-os", title: "Gia Tộc Số", version },
     {
       capabilities: { tools: {} },
       instructions: "Gia phả của một dòng họ Việt Nam, chỉ để đọc. Mọi điều về người trong họ phải lấy từ công cụ, không đoán. Hỏi hai người gọi nhau là gì thì dùng how_related.",

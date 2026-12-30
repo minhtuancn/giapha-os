@@ -1,5 +1,6 @@
 "use client";
 
+import { useDates } from "@/components/DisplayProvider";
 import { useTranslations } from "next-intl";
 import { useLoad } from "@/hooks/useLoad";
 import { useState, useCallback } from "react";
@@ -13,6 +14,7 @@ interface MemberStoriesProps {
 }
 
 export default function MemberStories({ personId, canEdit, currentUserId }: MemberStoriesProps) {
+  const show = useDates();
   const t = useTranslations("memberDetail.stories");
   const [stories, setStories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -169,7 +171,7 @@ export default function MemberStories({ personId, canEdit, currentUserId }: Memb
                     <p className="text-stone-600 dark:text-stone-400 text-sm whitespace-pre-wrap">{story.content}</p>
                     <div className="flex items-center gap-2 mt-3 text-xs text-stone-500 dark:text-stone-500">
                       <Clock weight="duotone" className="size-3" />
-                      <span>{new Date(story.created_at).toLocaleDateString('vi-VN')}</span>
+                      <span>{show.day(story.created_at)}</span>
                       {story.comments?.length > 0 && (
                         <>
                           <span className="w-1 h-1 bg-stone-300 rounded-full mx-1" />

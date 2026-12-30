@@ -7,8 +7,8 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { getSystemSettings } from "@/lib/settings";
-import { formatDateSync, formatLunarSync } from "@/utils/format";
+import { getDates } from "@/lib/display";
+import { formatLunarSync } from "@/utils/format";
 import {CalendarDots, User, GitBranch, MapPin, AlignLeft, Info} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -71,18 +71,18 @@ export default async function CustomEventDetailPage({
     { label: event.name }
   ];
 
-  const settings = await getSystemSettings();
+  const show = await getDates();
 
-  const formattedEventDate = event.event_date ? formatDateSync(event.event_date, settings) : null;
+  const formattedEventDate = event.event_date ? show.day(event.event_date) : null;
   const formattedLunarDate = (event.lunar_day && event.lunar_month)
     ? formatLunarSync(event.lunar_day, event.lunar_month, event.event_date ? new Date(event.event_date).getFullYear() : new Date().getFullYear())
     : null;
-  const formattedCreatedAt = formatDateSync(event.created_at, settings);
+  const formattedCreatedAt = show.day(event.created_at);
 
   const { canEdit } = await getFamilyPermissions(familyId);
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 *:max-w-5xl">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

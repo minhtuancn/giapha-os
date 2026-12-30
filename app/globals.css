@@ -39,6 +39,7 @@
 
 /* Sizes are in rem: this enlarges text, buttons and spacing together. */
 .large-text { font-size: 118.75%; }
+.larger-text { font-size: 137.5%; }
 
 body {
   background: hsl(var(--background));

@@ -1,3 +1,4 @@
+import { kinshipTermsFor } from "@/lib/kinship/terms";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAuth } from "@/utils/api/auth";
 import { tenantScope } from "@/utils/api/permissions";
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest) {
       personB,
       (allPersons ?? []) as PersonNode[],
       (rels ?? []) as RelEdge[],
+      await kinshipTermsFor(auth.familyId, auth.userId),
     );
 
     if (!kinship || kinship.distance < 0) {

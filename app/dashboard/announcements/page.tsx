@@ -1,7 +1,9 @@
+import { getDates } from "@/lib/display";
+import PageFrame from "@/components/PageFrame";
 import { getDb } from "@/lib/db";
 import { getUser } from "@/utils/auth/queries";
 import { redirect } from "next/navigation";
-import { Megaphone, PushPin } from "@phosphor-icons/react/ssr";
+import { PushPin } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +18,7 @@ interface AnnouncementRow {
 }
 
 export default async function AnnouncementsIndexPage() {
+  const show = await getDates();
   const t = await getTranslations("announcements");
   const user = await getUser();
   if (!user) redirect("/login");
@@ -32,17 +35,7 @@ export default async function AnnouncementsIndexPage() {
   const now = new Date();
 
   return (
-    <main className="min-h-screen bg-stone-50 dark:bg-stone-900 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-3xl mx-auto space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-400">
-            <Megaphone weight="duotone" className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("publicTitle")}</h1>
-            <p className="text-sm text-stone-500 dark:text-stone-400">{t("description")}</p>
-          </div>
-        </div>
+    <PageFrame width="reading" title={t("publicTitle")} description={t("description")}>
 
         {list.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-600 p-10 text-center text-sm text-stone-500 dark:text-stone-400">
@@ -67,7 +60,7 @@ export default async function AnnouncementsIndexPage() {
                       {a.title}
                     </h2>
                     <span className="text-xs text-stone-500 dark:text-stone-400 shrink-0">
-                      {new Date(a.created_at).toLocaleDateString("vi-VN")}
+                      {show.day(a.created_at)}
                     </span>
                   </div>
                   {a.content && (
@@ -75,14 +68,13 @@ export default async function AnnouncementsIndexPage() {
                   )}
                   {a.expires_at && (
                     <p className="text-xs text-stone-500 dark:text-stone-400 mt-2">
-                      {t("expiredPrefix")}: {new Date(a.expires_at).toLocaleDateString("vi-VN")}
+                      {t("expiredPrefix")}: {show.day(a.expires_at)}
                     </p>
                   )}
                 </div>
               ))}
           </div>
         )}
-      </div>
-    </main>
+    </PageFrame>
   );
 }

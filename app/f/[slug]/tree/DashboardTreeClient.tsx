@@ -12,6 +12,7 @@ import { selectFamily } from "@/utils/family/selection";
 import ViewToggle from "@/components/ViewToggle";
 import { useTranslations } from "next-intl";
 import type { Branch, Person, Relationship } from "@/types";
+import type { KinshipTermsMap } from "@/utils/kinshipHelpers";
 
 interface Props {
   slug: string;
@@ -21,7 +22,9 @@ interface Props {
   relationships: Relationship[];
   branches?: Branch[];
   defaultRootId: string | null;
+  defaultBranchId: string | null;
   canEdit: boolean;
+  terms: KinshipTermsMap;
   view: ViewMode;
   urlRootId?: string | null;
   urlAvatar?: string | null;
@@ -36,7 +39,9 @@ export default function DashboardTreeClient({
   relationships,
   branches = [],
   defaultRootId,
+  defaultBranchId,
   canEdit,
+  terms,
   view,
   urlRootId,
   urlAvatar,
@@ -58,6 +63,7 @@ export default function DashboardTreeClient({
     <>
       <DashboardProvider
         initialRootId={defaultRootId}
+        initialBranchId={defaultBranchId}
         initialView={view}
         urlRootId={urlRootId}
         urlAvatar={urlAvatar}
@@ -68,7 +74,7 @@ export default function DashboardTreeClient({
         <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 lg:px-8">
           <div className="no-export mb-2 flex items-center justify-between gap-3 px-2 sm:px-0 print:hidden">
             <div className="min-w-0">
-              <h1 className="font-serif text-2xl font-bold text-stone-800 dark:text-stone-100">{t("title")}</h1>
+              <h1 className="title">{t("title")}</h1>
               <Link
                 href={`/f/${slug}/dashboard`}
                 className="block truncate text-base text-stone-600 hover:text-teal-700 hover:underline dark:text-stone-300 dark:hover:text-teal-300"
@@ -101,6 +107,7 @@ export default function DashboardTreeClient({
           onClose={() => setKinshipOpen(false)}
           persons={persons}
           relationships={relationships}
+          terms={terms}
         />
         <MemberDetailModal />
       </DashboardProvider>

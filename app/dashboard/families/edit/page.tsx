@@ -1,3 +1,4 @@
+import PageFrame from "@/components/PageFrame";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import FamilyInfoForm from "@/components/families/FamilyInfoForm";
@@ -14,9 +15,8 @@ export default async function EditFamilyPage({ searchParams }: { searchParams: P
   ]);
   if (!family) notFound();
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="title">{t("editTitle")}</h1>
+    <PageFrame width="reading" title={t("editTitle")}>
       <FamilyInfoForm key={id} id={id} initial={{ ...family, description: family.description ?? "" }} />
-    </main>
+    </PageFrame>
   );
 }

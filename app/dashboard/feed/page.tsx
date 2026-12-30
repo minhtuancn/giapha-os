@@ -1,3 +1,4 @@
+import PageFrame from "@/components/PageFrame";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import NewsFeed from "@/components/social/NewsFeed";
@@ -18,14 +19,8 @@ export default async function NewsFeedPage({ searchParams }: Props) {
   const initial = await feedPage(reader, { postId });
 
   return (
-    <main className="min-h-screen p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <div>
-          <h1 className="font-serif text-2xl font-bold text-stone-800 dark:text-stone-100">{t("feedTitle")}</h1>
-          <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{t("feedSubtitle")}</p>
-        </div>
+    <PageFrame width="reading" title={t("feedTitle")} description={t("feedSubtitle")}>
         <NewsFeed key={postId} families={[...reader.families].map(([id, { name }]) => ({ id, name }))} initial={initial} postId={postId} />
-      </div>
-    </main>
+    </PageFrame>
   );
 }

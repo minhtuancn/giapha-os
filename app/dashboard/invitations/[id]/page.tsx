@@ -1,3 +1,4 @@
+import { getDates } from "@/lib/display";
 import { getAccountNames } from "@/utils/accountNames";
 import { getActiveFamilyDb, getFamilyPermissions } from "@/utils/auth/family-access";
 import { redirect, notFound } from "next/navigation";
@@ -7,7 +8,6 @@ import {
   DetailField,
   DetailBreadcrumb
 } from "@/components/detail";
-import { formatDateTime } from "@/utils/format";
 import {Envelope, GitBranch, User, CalendarDots, Key, Clock} from "@phosphor-icons/react/ssr"
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -58,9 +58,10 @@ export default async function InvitationDetailPage({
     { label: t("detail") }
   ];
 
-  const formattedCreatedAt = await formatDateTime(invitation.created_at);
+  const show = await getDates();
+  const formattedCreatedAt = show.moment(invitation.created_at);
   const formattedExpiresAt = invitation.expires_at
-    ? await formatDateTime(invitation.expires_at)
+    ? show.moment(invitation.expires_at)
     : null;
 
   const roleLabels: Record<string, string> = {
@@ -70,7 +71,7 @@ export default async function InvitationDetailPage({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto py-8 px-4 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 *:max-w-5xl">
       <DetailBreadcrumb items={breadcrumbItems} />
 
       <DetailHeader

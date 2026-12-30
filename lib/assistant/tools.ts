@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { PrismaAdapter } from "@/lib/db/prisma-adapter";
 import { CHILD_TYPES, makesLoop, missingLinks, relativesOf } from "@/lib/kinship/links";
-import { getKinshipTerms, resolveKinshipRegion } from "@/lib/kinship/terms";
+import { kinshipTermsFor } from "@/lib/kinship/terms";
 import { searchCemeteries } from "@/lib/places/cemeteries";
 import { searchPlaces } from "@/lib/places/vietnam";
 import { computeEvents } from "@/utils/eventHelpers";
@@ -16,6 +16,8 @@ export interface ToolContext {
   canEdit: boolean;
   /** An outside service answers: the living stay unnamed. */
   hideLiving: boolean;
+  /** Who asks: decides the words of kinship. */
+  userId?: string;
   /** Filled by the tools that suggest changes, including earlier ones of this talk. */
   proposals: Proposal[];
   /** Words for relatives, when not those of the database. */
@@ -134,8 +136,7 @@ export const TOOLS = [
       for (const [list, wanted] of [[from, input.from], [to, input.to]] as const) {
         if (list.length !== 1) return { error: list.length ? `Có ${list.length} người tên ${wanted}, hãy hỏi rõ là ai.` : `Không có ai tên ${wanted}.`, people: list.slice(0, MAX_FOUND).map((person) => card(context, family, person)) };
       }
-      const { data: home } = await context.db.from("families").select("kinship_region").eq("id", context.familyId).maybeSingle();
-      const terms = context.terms ?? await getKinshipTerms(resolveKinshipRegion(null, (home as { kinship_region?: string } | null)?.kinship_region ?? "bac"));
+      const terms = context.terms ?? await kinshipTermsFor(context.familyId, context.userId);
       const result = computeKinship(from[0], to[0], family.persons, family.links as RelEdge[], terms);
       if (!result || result.distance < 0) return { error: "Gia phả chưa có đường nối giữa hai người." };
       const [a, b] = [nameFor(context, from[0]), nameFor(context, to[0])];

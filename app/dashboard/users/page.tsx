@@ -1,3 +1,4 @@
+import PageFrame from "@/components/PageFrame";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import AdminUserList from "@/components/AdminUserList";
@@ -42,16 +43,7 @@ export default async function AdminUsersPage() {
   }));
 
   return (
-    <main className="flex-1 overflow-auto bg-stone-50/50 flex flex-col pt-8 relative w-full dark:bg-stone-800/60">
-      <div className="max-w-7xl mx-auto px-4 pb-8 sm:px-6 lg:px-8 w-full relative z-10">
-        <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center">
-          <div>
-            <h1 className="title">{t("listTitle")}</h1>
-            <p className="text-stone-500 mt-2 text-sm sm:text-base dark:text-stone-400">
-              {t("listDescription")}
-            </p>
-          </div>
-        </div>
+    <PageFrame title={t("listTitle")} description={t("listDescription")}>
 
         {/* Pending approval queue (shows only when there are pending users) */}
         <PendingApprovalQueue pendingUsers={users.filter((u) => u.account_status === "pending")} />
@@ -61,7 +53,6 @@ export default async function AdminUsersPage() {
           currentUserId={user.id}
           persons={persons.data ?? []}
         />
-      </div>
-    </main>
+    </PageFrame>
   );
 }

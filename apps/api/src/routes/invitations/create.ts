@@ -23,14 +23,14 @@ function buildInvitationEmail(inviteUrl: string, role: string, email: string): s
         <table width="560" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
           <tr>
             <td style="background-color:#1a7f64;padding:24px 32px;">
-              <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:600;">Gia Phả OS</h1>
+              <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:600;">Gia Tộc Số</h1>
             </td>
           </tr>
           <tr>
             <td style="padding:32px;">
               <p style="margin:0 0 16px;font-size:16px;color:#333333;line-height:1.5;">Xin chào,</p>
               <p style="margin:0 0 16px;font-size:16px;color:#333333;line-height:1.5;">
-                Bạn được mời tham gia hệ thống quản lý gia phả <strong>Gia Phả OS</strong> với vai trò <strong>${roleLabel}</strong>.
+                Bạn được mời tham gia hệ thống quản lý gia phả <strong>Gia Tộc Số</strong> với vai trò <strong>${roleLabel}</strong>.
               </p>
               <p style="margin:0 0 24px;font-size:16px;color:#333333;line-height:1.5;">
                 Nhấn nút bên dưới để chấp nhận lời mời:
@@ -54,7 +54,7 @@ function buildInvitationEmail(inviteUrl: string, role: string, email: string): s
           </tr>
           <tr>
             <td style="background-color:#f9fafb;padding:16px 32px;text-align:center;">
-              <p style="margin:0;font-size:12px;color:#aaaaaa;">&copy; Gia Phả OS</p>
+              <p style="margin:0;font-size:12px;color:#aaaaaa;">&copy; Gia Tộc Số</p>
             </td>
           </tr>
         </table>
@@ -152,9 +152,9 @@ export async function createInvitation(request: FastifyRequest, reply: FastifyRe
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: process.env.RESEND_FROM_EMAIL || "Gia Phả OS <noreply@giapha.app>",
+            from: process.env.RESEND_FROM_EMAIL || "Gia Tộc Số <noreply@giapha.app>",
             to: [invitation.email],
-            subject: "Bạn được mời tham gia Gia Phả OS",
+            subject: "Bạn được mời tham gia Gia Tộc Số",
             html: buildInvitationEmail(inviteUrl, invitation.role, invitation.email),
           }),
         });

@@ -1,9 +1,10 @@
 "use client";
 
+import PageFrame from "@/components/PageFrame";
 import { StoredIcon } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/utils/api/client";
-import { GitBranch, UsersThree, Crown } from "@phosphor-icons/react";
+import { UsersThree, Crown } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { readableError } from "@/utils/readableError";
 
@@ -58,22 +59,7 @@ export default function BranchesListClient() {
   }, [tCommon]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-600 dark:bg-teal-900/30 dark:border-teal-800 dark:text-teal-400">
-            <GitBranch weight="duotone" className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">{t("title")}</h1>
-            <p className="text-sm text-stone-500 dark:text-stone-400">{t("description")}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-stone-800/80 border border-stone-200/60 dark:border-stone-700/60 px-3 py-2 shadow-sm">
-          <GitBranch weight="duotone" className="size-4 text-teal-600 dark:text-teal-400" />
-          <span className="text-lg font-bold text-stone-700 dark:text-stone-200">{branches.length}</span>
-        </div>
-      </div>
+    <PageFrame width="list" title={t("title")} description={t("description")}>
 
       {loading && (
         <div className="text-center py-12">
@@ -138,6 +124,6 @@ export default function BranchesListClient() {
           )}
         </>
       )}
-    </div>
+    </PageFrame>
   );
 }

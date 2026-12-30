@@ -1,4 +1,4 @@
-# Gia Phả OS (Gia Phả Open Source)
+# Gia Tộc Số (Gia Phả Open Source)
 
 > **Fork từ [homielab/giapha-os](https://github.com/homielab/giapha-os)** — Phát triển và mở rộng bởi [minhtuancn](https://github.com/minhtuancn/giapha-os).
 
@@ -202,7 +202,7 @@ Mở trình duyệt và truy cập: `http://localhost:3000`
 
 ## Heritage Modern Design System
 
-**Gia Phả OS** sử dụng hệ thống thiết kế **Heritage Modern** — sự kết hợp giữa truyền thống Việt (màu ngọc bích, vàng kim) và UI hiện đại, tối giản.
+**Gia Tộc Số** sử dụng hệ thống thiết kế **Heritage Modern** — sự kết hợp giữa truyền thống Việt (màu ngọc bích, vàng kim) và UI hiện đại, tối giản.
 
 ### Color Palette
 

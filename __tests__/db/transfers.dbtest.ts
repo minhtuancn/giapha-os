@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 import { acceptInvitation } from "@/lib/invitations/accept";
 import { paymentOverview } from "@/lib/payment/overview";
 import { receiptOf } from "@/lib/payment/receipt";
-import { decideTransfer, openTransfer, saySent, supporters } from "@/lib/payment/transfers";
+import { decideTransfer, isWaiting, openTransfer, ordersOf, saySent, supporters } from "@/lib/payment/transfers";
 import { getPlan } from "@/lib/plan";
 import { broughtBy, referralCodeOf, referrerOf } from "@/lib/referral";
 
@@ -46,6 +46,10 @@ it("gives a year once the operator found the money, and only once", async () => 
   expect(await saySent(payer, transfer.id)).toBe(true);
   expect(await told(operator)).toEqual(["payment_sent"]);
   expect(await openTransfer(payer, { familyId: family })).toBe("waiting");
+  expect([await isWaiting(payer, family), await isWaiting(friend, family)]).toEqual([true, false]);
+  // Whoever only looked at the code does not hide it.
+  await openTransfer(friend, { familyId: family });
+  expect((await ordersOf(family)).map(({ id }) => id)).toEqual([transfer.id]);
   expect((await getPlan(family)).tier).toBe("free");
   expect(await receiptOf(transfer.id)).toBeNull();
 
@@ -76,6 +80,17 @@ it("names those who support the project only when they agreed, and touches no pl
   expect(notes).not.toContain("Giấu tên");
   expect(notes).not.toContain("Chưa gửi");
   expect((await getPlan(family)).expiresAt).toBe(before);
+});
+
+it("keeps the code of one screen apart from another's", async () => {
+  const wish = { amount: 50_000, note: "", name: "" };
+  const [first, second] = [await openTransfer(payer, wish), await openTransfer(payer, { ...wish, amount: 100_000 })];
+  if (first === "waiting" || second === "waiting") throw new Error("waiting");
+  expect(second.words).not.toBe(first.words);
+  expect(await openTransfer(payer, wish)).toEqual(first);
+  for (let index = 0; index < 32; index++) await openTransfer(payer, { ...wish, note: String(index) });
+  const { data } = await db.from("payment_orders").select("id").eq("created_by", payer).eq("status", "pending").execute();
+  expect(data).toHaveLength(30);
 });
 
 it("notes who brought a new account", async () => {

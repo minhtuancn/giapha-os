@@ -8,9 +8,8 @@ import { getTranslations } from "next-intl/server";
 import UpgradeProButton from "@/components/UpgradeProButton";
 import { getDb } from "@/lib/db";
 import { getDates } from "@/lib/display";
-import { getReceiverSetting } from "@/lib/payment/transfers";
+import { getReceiverSetting, isWaiting, ordersOf } from "@/lib/payment/transfers";
 import { getVnpayConfig, isVnpayConfigured } from "@/lib/payment/vnpay";
-import type { ShownOrder } from "@/lib/payment/orders";
 import { getPlan } from "@/lib/plan";
 import { FREE_LIMITS } from "@/lib/plan/limits";
 import { broughtBy, referralCodeOf } from "@/lib/referral";
@@ -18,8 +17,6 @@ import { getActiveFamilyId, getFamilyPermissions } from "@/utils/auth/family-acc
 import { getUser } from "@/utils/auth/queries";
 import { getSiteUrl } from "@/utils/siteUrl";
 import Link from "next/link";
-
-type Order = ShownOrder & { created_by: string | null; said_at: string | null };
 
 /** The family named in the address by its slug or id (the gateway sends payers back to it), or the active one. */
 async function resolveFamilyId(slug?: string) {
@@ -42,7 +39,7 @@ export default async function PlanPage({
   if (!familyId || !user) redirect("/families");
 
   const db = getDb(familyId);
-  const [t, p, dates, { isAdmin }, plan, family, members, orders, receiver, code, brought] = await Promise.all([
+  const [t, p, dates, { isAdmin }, plan, family, members, rows, waiting, receiver, code, brought] = await Promise.all([
     getTranslations("pricing"),
     getTranslations("payments"),
     getDates(),
@@ -50,19 +47,12 @@ export default async function PlanPage({
     getPlan(familyId),
     getDb().from("families").select("name").eq("id", familyId).maybeSingle(),
     db.from("persons").select("id", { count: "exact", head: true }).execute(),
-    db
-      .from("payment_orders")
-      .select("id, provider, amount, currency, status, created_at, created_by, said_at")
-      .order("created_at", { ascending: false })
-      .limit(20)
-      .execute(),
+    ordersOf(familyId),
+    isWaiting(user.id, familyId),
     getReceiverSetting(),
     referralCodeOf(user.id),
     broughtBy(user.id),
   ]);
-  // Someone who only looked at the code did not order anything.
-  const rows = ((orders.data ?? []) as Order[]).filter((order) => order.provider !== "bank" || order.status !== "pending" || order.said_at);
-  const waiting = rows.some((order) => order.provider === "bank" && order.status === "pending" && order.created_by === user.id);
   const byCard = isVnpayConfigured(getVnpayConfig());
   const isPro = plan.tier === "pro";
 

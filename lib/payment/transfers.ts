@@ -10,6 +10,8 @@ import { transferWords } from "./values";
 const KEY = "payments";
 /** Transfers of one account that wait for the operator at the same time. */
 const MOST_WAITING = 5;
+/** Codes somebody looked at without sending money; older ones are forgotten. */
+const MOST_BEGUN = 30;
 
 /** The bank account money is sent to; null while the operator gave none. */
 export async function getReceiver(): Promise<Receiver | null> {
@@ -32,6 +34,10 @@ export interface Transfer {
   words: string;
 }
 interface Row {
+  note: string;
+  show_name: boolean;
+  payer_name: string;
+  created_at: string;
   id: string;
   order_ref: string;
   family_id: string | null;
@@ -45,7 +51,23 @@ interface Row {
 const mine = (userId: string) => getDb().from("payment_orders").select("*").eq("provider", "bank").eq("status", "pending").eq("created_by", userId);
 const nameOf = async (userId: string) => ((await getDb().from("profiles").select("full_name").eq("id", userId).maybeSingle()).data?.full_name as string | null) ?? "";
 
-/** What is to be written on a transfer. One that was begun and never sent is used again. */
+/** Whether somebody said to have paid for this family and waits for the operator. */
+export async function isWaiting(userId: string, familyId: string): Promise<boolean> {
+  const { data } = await mine(userId).eq("family_id", familyId).neq("said_at", null).limit(1).execute();
+  return (data ?? []).length > 0;
+}
+
+/** What a family ordered, the newest first. Whoever only looked at the code did not order anything. */
+export async function ordersOf(familyId: string): Promise<Array<ShownOrder & { created_by: string | null }>> {
+  const orders = (sent: boolean) => {
+    const asked = getDb(familyId).from("payment_orders").select("id, provider, amount, currency, status, created_at, created_by").order("created_at", { ascending: false }).limit(20);
+    return (sent ? asked.eq("status", "pending").neq("said_at", null) : asked.neq("status", "pending")).execute();
+  };
+  const found = await Promise.all([orders(true), orders(false)]);
+  return found.flatMap(({ data }) => (data ?? []) as Array<ShownOrder & { created_by: string | null }>);
+}
+
+/** What is to be written on a transfer. The same wish gets the same words again; another one its own, since the first may be on another screen. */
 export async function openTransfer(userId: string, wanted: { familyId: string } | Support): Promise<Transfer | "waiting"> {
   const familyId = "familyId" in wanted ? wanted.familyId : null;
   const plan = familyId ? "pro" : "support";
@@ -62,13 +84,17 @@ export async function openTransfer(userId: string, wanted: { familyId: string } 
     show_name: "name" in wanted && wanted.name !== "",
     payer_name: ("name" in wanted && wanted.name) || (await nameOf(userId)),
   };
-  const begun = same.find(({ said_at }) => !said_at);
-  const orderRef = begun?.order_ref ?? randomBytes(12).toString("hex");
-  const table = getDb().from("payment_orders");
-  const saved = begun
-    ? await table.update(values).eq("id", begun.id).execute()
-    : await table.insert({ ...values, order_ref: orderRef, family_id: familyId, provider: "bank", plan, currency: "VND", created_by: userId }).select("id").execute();
-  const id = begun?.id ?? (saved.data as Array<{ id: string }> | null)?.[0]?.id;
+  const begun = open.filter(({ said_at }) => !said_at);
+  const again = begun.find((row) => row.plan === plan && row.family_id === familyId && Number(row.amount) === values.amount && row.note === values.note && row.show_name === values.show_name && row.payer_name === values.payer_name);
+  if (again) return { id: again.id, amount: values.amount, words: transferWords(again.order_ref) };
+  const orderRef = randomBytes(12).toString("hex");
+  const table = () => getDb().from("payment_orders");
+  if (begun.length >= MOST_BEGUN) {
+    const oldest = begun.sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at)).slice(0, begun.length - MOST_BEGUN + 1);
+    await table().delete().in("id", oldest.map(({ id }) => id)).eq("said_at", null).execute();
+  }
+  const saved = await table().insert({ ...values, order_ref: orderRef, family_id: familyId, provider: "bank", plan, currency: "VND", created_by: userId }).select("id").execute();
+  const id = (saved.data as Array<{ id: string }> | null)?.[0]?.id;
   if (saved.error || !id) throw new Error("The order cannot be saved");
   return { id, amount: values.amount, words: transferWords(orderRef) };
 }

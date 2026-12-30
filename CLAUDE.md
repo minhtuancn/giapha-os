@@ -151,6 +151,11 @@ Database adapter wrapping Prisma:
 - `lib/feed/`: `posts.ts` is the only place that decides who may see a post (private groups, hidden posts): use `findPosts`/`findPost` in every route. `activity.ts` derives what was done from the tables themselves, nothing is logged for it. `GET /api/v1/feed`, `/feed/live` (asked every 25 s by `components/social/NewsFeed.tsx`)
 - `lib/events/replies.ts`: who comes to a day of the family (`event_replies`: subject and date), shown by `components/events/ReplyBar.tsx`. `lib/dashboard/onThisDay.ts` finds what happened on this day. At most `PINNED` posts of a family stay at the top
 
+### Branches, statistics, backup
+- `lib/branches/`: `summary.ts` counts and finds the line of a root person (`lineOf`), `members.ts` is the only way to move people between branches (`setBranch`, with history)
+- `lib/stats/charts.ts` counts for the charts (`components/stats/Chart.tsx`, colours checked for colour blindness), `checks.ts` finds what cannot be right, who is honoured for age, and ancestors' names
+- `lib/backup/compare.ts` says what a restore would change (`POST /api/v1/backup?check=1`)
+
 ### Notifications
 - `lib/notifications/tell.ts` is the only way to tell users something (bell, phone, what they muted, `once`). Kinds and groups: `utils/notices.ts`; words: `notifications.told.<kind>` of the messages, put together when read. `days.ts` tells members about coming days from the reminders cron
 
@@ -296,7 +301,7 @@ Vietnamese fengshui calculations for grave/direction:
 - `laBan.ts` — the 24 mountains of a compass degree
 
 ### Tu Vi Module (`lib/tuvi/`)
-Vietnamese horoscope: `ansao.ts` draws a chart, `yNghia.ts` explains it, `tuoi.ts` compares ages and judges building years.
+Vietnamese horoscope: `ansao.ts` draws a chart, `yNghia.ts` explains it, `tuoi.ts` compares ages and judges building years. `xemNgay.ts` judges days, years, matching ages and work; `luanGiai.ts` turns what was reckoned into a question for the assistant (`POST /api/v1/ai/fortune`; no name, no date of birth).
 
 ### Plan / Billing (`lib/plan/`)
 SaaS subscription model with Free/Pro tiers:

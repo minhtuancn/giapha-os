@@ -30,11 +30,24 @@ test("a full backup holds the data and the pictures, and can be restored", async
   const backup = JSON.parse(await zip.file("backup.json")!.async("text"));
   expect(backup.persons.length).toBeGreaterThan(0);
 
+  // What a file would change is shown before anything is replaced.
+  const [gone] = backup.persons.splice(backup.persons.length - 1, 1);
+  backup.relationships = backup.relationships.filter((link: { person_a: string; person_b: string }) => ![link.person_a, link.person_b].includes(gone.id));
+  await page.locator('input[type="file"]').first().setInputFiles({ name: "less.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup)) });
+  const review = page.getByRole("region", { name: "Kiểm tra trước khi phục hồi" });
+  await expect(review).toContainText("Xóa 1 người");
+  await expect(review).toContainText(gone.full_name);
+  await expect(review.getByLabel("Tải bản sao của dữ liệu hiện tại về máy trước khi phục hồi")).toBeChecked();
+  await review.getByRole("button", { name: "Huỷ bỏ" }).click();
+  await expect(review).toBeHidden();
+
   if (process.env.E2E_RESTORE) {
     const { photo } = await uploaded.json();
     fs.rmSync(`public${photo.storage_path}`);
     await page.locator('input[type="file"]').first().setInputFiles({ name: "b.zip", mimeType: "application/zip", buffer: fs.readFileSync(file) });
-    await page.getByRole("button", { name: "Vẫn tiếp tục" }).or(page.getByRole("button", { name: /tiếp tục/i })).click();
+    const copy = page.waitForEvent("download");
+    await review.getByRole("button", { name: "Phục hồi" }).click();
+    await copy;
     await expect(page.getByText(/Đã phục hồi \d+ thành viên/)).toBeVisible({ timeout: 30_000 });
     expect(fs.existsSync(`public${photo.storage_path}`)).toBe(true);
   }

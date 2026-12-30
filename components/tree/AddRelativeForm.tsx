@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { FIELD } from "@/components/relatives/RelativePicker";
 import type { LinkPerson, Role } from "@/lib/kinship/links";
 import type { Person } from "@/types";
@@ -32,6 +32,20 @@ export default function AddRelativeForm({ person, role, otherParents, spouses, o
   const [coParent, setCoParent] = useState(spouses.length === 1 ? spouses[0].id : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Many families do not give a child the name of an ancestor; said once the name is typed, never in the way.
+  const [namesakes, setNamesakes] = useState<{ name: string; of: string[] } | null>(null);
+  const parents = [person.id, ...(coParent ? [coParent] : [])].join(",");
+  const asked = role === "child" && !deceased && name.trim().includes(" ") ? name.trim() : "";
+  useEffect(() => {
+    if (!asked) return;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const { data } = await apiClient.get(`/api/v1/persons/namesakes?${new URLSearchParams({ name: asked, parents })}`);
+      if (current) setNamesakes({ name: asked, of: (data as { names?: string[] } | null)?.names ?? [] });
+    }, 500);
+    return () => { current = false; clearTimeout(timer); };
+  }, [asked, parents]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -69,6 +83,7 @@ export default function AddRelativeForm({ person, role, otherParents, spouses, o
         {/* Opened by a tap on "add": the name is what comes next. */}
         <input autoFocus required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} className={`${FIELD} mt-1`} />
       </label>
+      {namesakes?.name === asked && namesakes.of.length > 0 && <p role="status" className="rounded-xl bg-amber-50 px-3 py-2 text-base text-amber-900 dark:bg-amber-900/30 dark:text-amber-100">{t("namesake", { names: namesakes.of.join(", ") })}</p>}
       {!known && (
         <fieldset>
           <legend className={label}>{t("gender")}</legend>

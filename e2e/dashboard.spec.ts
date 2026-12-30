@@ -6,7 +6,7 @@ const PAGES: Record<string, string> = {
   "/dashboard": "Trang cá nhân",
   "/dashboard/ai-relationship": "Gợi ý quan hệ AI",
   "/dashboard/announcements": "Thông báo công khai",
-  "/dashboard/branches": "Quản lý Chi / Nhánh",
+  "/dashboard/branches": "Chi nhánh",
   "/dashboard/calendar": "Chọn ngày tốt",
   "/dashboard/cemetery-map": "Bản đồ mộ phần",
   "/dashboard/account": "Tài khoản của tôi",
@@ -44,7 +44,6 @@ const ADMIN_ONLY = [
   "/dashboard/invitations",
   "/dashboard/moderation",
   "/dashboard/settings/ai-chat",
-  "/dashboard/settings/branches",
   "/dashboard/settings/invitations",
   "/dashboard/users",
 ];

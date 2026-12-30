@@ -4,15 +4,20 @@ import Link from "next/link";
 import SearchSelect from "@/components/SearchSelect";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import Tabs from "@/components/tools/Tabs";
 import ToolCard from "@/components/tools/ToolCard";
 import { lapLaSo, lunar2solar, solar2lunar } from "@/lib/tuvi";
 import type { BirthPerson } from "@/lib/tuvi/load";
 import { gioiTinhOf, lunarBirthYear } from "@/lib/tuvi/tuoi";
 import type { GioiTinh } from "@/lib/tuvi/types";
+import Advice from "./Advice";
 import ChartSheet from "./ChartSheet";
+import DayView from "./DayView";
 import HourSelect from "./HourSelect";
+import WorkView from "./WorkView";
 import YearFacts from "./YearFacts";
 import { FIELD, FIELD_LABEL, THIS_YEAR, yearOf } from "./YearPicker";
+import YearView from "./YearView";
 
 interface Form {
   personId: string;
@@ -64,7 +69,8 @@ export default function TuViStudio({ people, initialId }: { people: BirthPerson[
   const at = year ? solarDay(form, year) : null;
   const birthYear = at ? solar2lunar(at.day, at.month, at.year).year : person && String(person.birthYear) === form.year ? lunarBirthYear(person) : year;
   const [today] = useState(() => new Date());
-  const now = person?.deceased ? null : solar2lunar(today.getDate(), today.getMonth() + 1, today.getFullYear()).year;
+  const thisYear = solar2lunar(today.getDate(), today.getMonth() + 1, today.getFullYear()).year;
+  const now = person?.deceased ? null : thisYear;
 
   const chart = useMemo(
     () => (at && form.hour !== null ? lapLaSo({ hoTen: person?.name ?? "", ngay: at.day, thang: at.month, nam: at.year, gio: form.hour, gioiTinh: form.gender }) : null),
@@ -77,6 +83,8 @@ export default function TuViStudio({ people, initialId }: { people: BirthPerson[
       <input type="number" inputMode="numeric" min={min} max={max} value={form[key]} onChange={(event) => set({ [key]: event.target.value })} className={FIELD} />
     </label>
   );
+
+  const needYear = <ToolCard><p className="text-base text-stone-700 dark:text-stone-200">{t("needYear")}</p></ToolCard>;
 
   return (
     <div className="space-y-6">
@@ -120,19 +128,42 @@ export default function TuViStudio({ people, initialId }: { people: BirthPerson[
         </p>
       </ToolCard>
 
-      {birthYear && (
-        <ToolCard title={t("yearTitle")}>
-          <YearFacts year={birthYear} gender={form.gender} />
-        </ToolCard>
-      )}
-
-      <ToolCard title={t("chartTitle")} desc={t("chartDesc")}>
-        {chart && birthYear ? (
-          <ChartSheet key={`${form.personId}${form.day}${form.month}${form.year}${form.hour}`} chart={chart} birthYear={birthYear} year={now} />
-        ) : (
-          <p className="text-base text-stone-700 dark:text-stone-200">{t(form.day && form.month && year && !at ? "noSuchDay" : at ? "needHour" : "needDate")}</p>
-        )}
-      </ToolCard>
+      <Tabs
+        label={t("title")}
+        first={person?.deceased ? "chart" : "day"}
+        tabs={[
+          { key: "day", name: t("tabs.day"), panel: <DayView year={birthYear} gender={form.gender} /> },
+          {
+            key: "year",
+            name: t("tabs.year"),
+            panel: birthYear ? (
+              <>
+                <YearView key={birthYear} year={birthYear} gender={form.gender} thisYear={thisYear} />
+                <ToolCard title={t("yearTitle")}>
+                  <YearFacts year={birthYear} gender={form.gender} />
+                </ToolCard>
+              </>
+            ) : needYear,
+          },
+          {
+            key: "chart",
+            name: t("tabs.chart"),
+            panel: (
+              <>
+                {chart && at && birthYear && form.hour !== null && <Advice question={{ topic: "chart", who: { year: birthYear, gender: form.gender }, birth: { ...at, hour: form.hour }, at: now }} />}
+                <ToolCard title={t("chartTitle")} desc={t("chartDesc")}>
+                  {chart && birthYear ? (
+                    <ChartSheet key={`${form.personId}${form.day}${form.month}${form.year}${form.hour}`} chart={chart} birthYear={birthYear} year={now} />
+                  ) : (
+                    <p className="text-base text-stone-700 dark:text-stone-200">{t(form.day && form.month && year && !at ? "noSuchDay" : at ? "needHour" : "needDate")}</p>
+                  )}
+                </ToolCard>
+              </>
+            ),
+          },
+          { key: "work", name: t("tabs.work"), panel: birthYear ? <WorkView year={birthYear} gender={form.gender} /> : needYear },
+        ]}
+      />
       <p className="text-sm text-stone-600 dark:text-stone-300">{t("disclaimer")}</p>
     </div>
   );

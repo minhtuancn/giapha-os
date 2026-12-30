@@ -1,6 +1,8 @@
 "use client";
 
-import { createBackup, restoreFromFile, type BackupFormat } from "@/lib/backup/client";
+import RestoreReview from "@/components/backup/RestoreReview";
+import { checkBackup, createBackup, readBackupFile, restoreBackupFile, type BackupFile, type BackupFormat } from "@/lib/backup/client";
+import type { Comparison } from "@/lib/backup/compare";
 import { apiClient } from "@/utils/api/client";
 import { Person } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
@@ -20,8 +22,7 @@ export default function DataImportExport() {
     type: "success" | "error";
     message: string | undefined;
   } | null>(null);
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [review, setReview] = useState<{ name: string; file: BackupFile; comparison: Comparison } | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -47,17 +48,23 @@ export default function DataImportExport() {
 
   const showProgress = (done: number, total: number) => setProgress(total ? { done, total } : null);
 
+  /** Returns how many pictures could not be read. */
+  const download = async (format: BackupFormat, rootId: string | null) => {
+    const { blob, extension, missing } = await createBackup(format, rootId, showProgress);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `giapha-${format === "full" ? "backup" : "export"}-${new Date().toISOString().split("T")[0]}.${extension}`;
+    link.click();
+    URL.revokeObjectURL(url);
+    return missing;
+  };
+
   const handleExport = async (format: BackupFormat) => {
     try {
       setIsExporting(true);
       setExportError(null);
-      const { blob, extension, missing } = await createBackup(format, exportRootId, showProgress);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `giapha-${format === "full" ? "backup" : "export"}-${new Date().toISOString().split("T")[0]}.${extension}`;
-      link.click();
-      URL.revokeObjectURL(url);
+      const missing = await download(format, exportRootId);
       if (missing) setExportError(t("photosMissing", { count: missing }));
     } catch (error: unknown) {
       console.error("Backup failed:", error);
@@ -68,7 +75,7 @@ export default function DataImportExport() {
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const fileName = file.name.toLowerCase();
@@ -92,23 +99,30 @@ export default function DataImportExport() {
         });
         return;
       }
-      setSelectedFile(file);
-      setShowConfirm(true);
+      e.target.value = "";
       setImportStatus(null);
+      setReview(null);
+      setIsImporting(true);
+      try {
+        const read = await readBackupFile(file).catch(() => null);
+        if (!read) setImportStatus({ type: "error", message: t("invalidRestorePayload") });
+        else setReview({ name: file.name, file: read, comparison: await checkBackup(read) });
+      } catch (error) {
+        setImportStatus({ type: "error", message: readableError(error, t("restoreFailed")) });
+      } finally {
+        setIsImporting(false);
+      }
     }
   };
 
-  const handleConfirmImport = async () => {
-    if (!selectedFile) return;
+  const handleConfirmImport = async (keepCopy: boolean) => {
+    if (!review) return;
     try {
       setIsImporting(true);
       setImportStatus(null);
-      const result = await restoreFromFile(selectedFile, showProgress);
-      if (!result) {
-        setImportStatus({ type: "error", message: t("invalidRestorePayload") });
-        return;
-      }
-      const { restored, missing } = result;
+      if (keepCopy) await download("full", null);
+      setProgress(null);
+      const { restored, missing } = await restoreBackupFile(review.file, showProgress);
       const done = t("restoreSuccess", {
         persons: restored.persons ?? 0,
         relationships: restored.relationships ?? 0,
@@ -121,9 +135,7 @@ export default function DataImportExport() {
     } finally {
       setIsImporting(false);
       setProgress(null);
-      setShowConfirm(false);
-      setSelectedFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setReview(null);
     }
   };
 
@@ -228,7 +240,7 @@ export default function DataImportExport() {
               </h3>
               <p className="text-sm text-stone-500 dark:text-stone-400 mt-1">
                 {t("restoreDescription")}
-                <span className="font-semibold text-rose-600 ml-1 dark:text-rose-400">
+                <span className="ml-1">
                   {t("restoreWarning")}
                 </span>
               </p>
@@ -256,62 +268,7 @@ export default function DataImportExport() {
         <JsonImport />
       </div>
 
-      {/* Confirmation Modal */}
-      <AnimatePresence>
-        {showConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm cursor-pointer"
-              onClick={() => setShowConfirm(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-white dark:bg-stone-800 rounded-2xl shadow-xl border border-stone-200/60 dark:border-stone-700 p-6 w-full max-w-md relative z-10"
-            >
-              <div className="flex items-start gap-4 mb-5">
-                <div className="p-3 bg-rose-100/50 rounded-full text-rose-600 shrink-0 mt-1 dark:bg-rose-900/40 dark:text-rose-400">
-                  <Warning weight="duotone" className="size-6" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-stone-800 dark:text-stone-100">
-                    {t("confirmRestoreTitle")}
-                  </h3>
-                  <p className="text-sm text-stone-600 mt-2 leading-relaxed dark:text-stone-300">
-                    {t("confirmRestoreDescription", {
-                      fileName: selectedFile?.name ?? "",
-                    })}
-                  </p>
-                  <p className="text-sm text-rose-600 font-semibold mt-2 dark:text-rose-400">
-                    {t("irreversibleWarning")}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 mt-6">
-                <button
-                  onClick={() => setShowConfirm(false)}
-                  disabled={isImporting}
-                  className="px-4 py-2 text-sm font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors dark:text-stone-300 dark:hover:text-stone-100 dark:bg-stone-700 dark:hover:bg-stone-600"
-                >
-                  {t("cancel")}
-                </button>
-                <button
-                  onClick={handleConfirmImport}
-                  disabled={isImporting}
-                  className="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-sm disabled:opacity-50"
-                >
-                  {isImporting ? (progress ? t("photoProgress", progress) : t("restoring")) : t("continueRestore")}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {review && <RestoreReview fileName={review.name} comparison={review.comparison} busy={isImporting} progress={progress} onCancel={() => setReview(null)} onRestore={handleConfirmImport} />}
 
       {/* Status messages */}
       <AnimatePresence>

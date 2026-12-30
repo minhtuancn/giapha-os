@@ -118,7 +118,7 @@ export default async function SettingsPage() {
 
       {/* Branch / Chi Management quick link */}
       <Link
-        href="/dashboard/settings/branches"
+        href="/dashboard/branches"
         className="flex items-center gap-4 p-5 bg-white dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 shadow-sm hover:border-teal-300 hover:shadow-md transition-all group dark:hover:border-teal-800"
       >
         <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 group-hover:bg-teal-100 transition-colors dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-300 dark:group-hover:bg-teal-900/40">

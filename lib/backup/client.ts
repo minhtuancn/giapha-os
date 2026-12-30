@@ -2,6 +2,7 @@
 // neither the server nor a proxy ever holds the whole archive.
 
 import { customFetch } from "@/utils/api/fetch";
+import type { Comparison } from "./compare";
 import { BACKUP_TABLES, FILE_PREFIX } from "./tables";
 
 type Row = Record<string, unknown>;
@@ -102,11 +103,17 @@ export async function createBackup(format: BackupFormat, rootId?: string | null,
   return { blob: await zip.generateAsync({ type: "blob" }), extension: "zip", missing };
 }
 
-/** Restores a file made by any version of the app. Resolves to null when its contents are not a backup. */
-export async function restoreFromFile(file: File, onProgress?: Progress): Promise<{ restored: Record<string, number>; missing: number } | null> {
+/** A backup taken apart in the browser, ready to be compared and restored. */
+export interface BackupFile {
+  payload: Payload;
+  pictures?: (file: string) => Promise<ArrayBuffer> | undefined;
+}
+
+/** Reads a file made by any version of the app; null when its contents are not a backup. */
+export async function readBackupFile(file: File): Promise<BackupFile | null> {
   const name = file.name.toLowerCase();
   let payload: Payload;
-  let pictures: ((file: string) => Promise<ArrayBuffer> | undefined) | undefined;
+  let pictures: BackupFile["pictures"];
 
   if (name.endsWith(".ged")) {
     const { parseGedcom } = await import("@/utils/gedcom");
@@ -130,14 +137,21 @@ export async function restoreFromFile(file: File, onProgress?: Progress): Promis
     payload = JSON.parse(await file.text());
   }
   if (!Array.isArray(payload?.persons) || !Array.isArray(payload.relationships)) return null;
+  return { payload, pictures };
+}
 
-  const response = await customFetch("/api/v1/backup", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+async function send<T>(url: string, payload: Payload): Promise<T> {
+  const response = await customFetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   if (!response.ok) throw await readError(response);
-  const { restored } = (await response.json()) as { restored: Record<string, number> };
+  return response.json() as Promise<T>;
+}
+
+/** What restoring it would change. Changes nothing. */
+export const checkBackup = async ({ payload }: BackupFile): Promise<Comparison> => (await send<{ comparison: Comparison }>("/api/v1/backup?check=1", payload)).comparison;
+
+/** Puts the backup in the place of what the family has now. */
+export async function restoreBackupFile({ payload, pictures }: BackupFile, onProgress?: Progress): Promise<{ restored: Record<string, number>; missing: number }> {
+  const { restored } = await send<{ restored: Record<string, number> }>("/api/v1/backup", payload);
 
   const missing = pictures
     ? await eachFile(listFiles(payload), onProgress, async (entry) => {

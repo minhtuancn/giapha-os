@@ -4,19 +4,15 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import ToolCard from "@/components/tools/ToolCard";
 import type { BirthPerson } from "@/lib/tuvi/load";
-import { type DanhGia, hopTuoi } from "@/lib/tuvi/tuoi";
-import YearPicker, { NO_CHOICE, yearOf } from "./YearPicker";
-
-const LOOK: Record<DanhGia, string> = {
-  good: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100",
-  neutral: "bg-stone-200 text-stone-900 dark:bg-stone-700 dark:text-stone-100",
-  bad: "bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-100",
-};
+import { hopTuoi } from "@/lib/tuvi/tuoi";
+import Advice from "./Advice";
+import Rate from "./Rate";
+import YearPicker, { choiceOf, NO_CHOICE, yearOf } from "./YearPicker";
 
 /** Whether two people match, by their years of birth. */
-export default function AgeMatch({ people }: { people: BirthPerson[] }) {
+export default function AgeMatch({ people, initialId }: { people: BirthPerson[]; initialId?: string }) {
   const t = useTranslations("tuVi");
-  const [first, setFirst] = useState(NO_CHOICE);
+  const [first, setFirst] = useState(() => choiceOf(people.find(({ id }) => id === initialId)));
   const [second, setSecond] = useState({ ...NO_CHOICE, gender: -1 as const } as typeof NO_CHOICE);
   const [one, two] = [yearOf(first), yearOf(second)];
   const result = one && two ? hopTuoi({ nam: one, gioiTinh: first.gender }, { nam: two, gioiTinh: second.gender }) : null;
@@ -40,7 +36,7 @@ export default function AgeMatch({ people }: { people: BirthPerson[] }) {
                       <span className="block text-sm text-stone-600 dark:text-stone-300">{t(`criteria.${key}`)}</span>
                       <span className="text-base font-semibold text-stone-900 dark:text-stone-100">{note}</span>
                     </span>
-                    <span className={`rounded-full px-3 py-1 text-sm font-semibold ${LOOK[rate]}`}>{t(`rates.${rate}`)}</span>
+                    <Rate rate={rate}>{t(`rates.${rate}`)}</Rate>
                   </li>
                 ))}
               </ul>
@@ -50,7 +46,7 @@ export default function AgeMatch({ people }: { people: BirthPerson[] }) {
           )}
         </div>
       </ToolCard>
-      <p className="text-sm text-stone-600 dark:text-stone-300">{t("disclaimer")}</p>
+      {one && two && <Advice question={{ topic: "match", who: { year: one, gender: first.gender }, other: { year: two, gender: second.gender } }} />}
     </div>
   );
 }

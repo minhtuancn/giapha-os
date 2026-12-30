@@ -1,170 +1,67 @@
-import { StoredIcon } from "@/components/icons";
-import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
-import { getProfile } from "@/utils/auth/queries";
-import { redirect, notFound } from "next/navigation";
-import {
-  DetailHeader,
-  DetailSection,
-  DetailField,
-  DetailBreadcrumb
-} from "@/components/detail";
-import { getDates } from "@/lib/display";
-import {GitBranch, CalendarDots, User, Info, Gear} from "@phosphor-icons/react/ssr"
+import { ArrowLeft, TelegramLogo, TreeStructure } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import BranchMembers from "@/components/branches/BranchMembers";
+import PageFrame, { PageSection } from "@/components/PageFrame";
+import { readBranches } from "@/lib/branches/server";
+import { getDb } from "@/lib/db";
+import { getFamilyPermissions, getScopedDb } from "@/utils/auth/family-access";
 
-export default async function BranchDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const t = await getTranslations("branches");
-  const profile = await getProfile();
-  if (!profile) {
-    redirect("/dashboard");
-  }
-
+export default async function BranchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const db = await getScopedDb();
+  const { data: found } = await (await getScopedDb()).from("branches").select("id, family_id").eq("id", id).maybeSingle();
+  if (!found) notFound();
+  const [t, { canEdit, isAdmin }, { branches, people }] = await Promise.all([
+    getTranslations("branches"), getFamilyPermissions(found.family_id), readBranches(getDb(found.family_id)),
+  ]);
+  const branch = branches.find((one) => one.id === id);
+  if (!branch) notFound();
 
-  const { data: branch, error } = await db
-    .from("branches")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  if (error || !branch) {
-    notFound();
-  }
-  const { canEdit, isAdmin } = await getFamilyPermissions(branch.family_id);
-  if (!canEdit) {
-    redirect("/dashboard");
-  }
-
-  let rootPersonName = null;
-  if (branch.root_person_id) {
-    const { data: rootPerson } = await db
-      .from("persons")
-      .select("full_name")
-      .eq("id", branch.root_person_id)
-      .maybeSingle();
-    if (rootPerson) {
-      rootPersonName = rootPerson.full_name;
-    }
-  }
-
-  const breadcrumbItems = [
-    { label: t("settings"), href: "/dashboard/settings" },
-    { label: t("title"), href: "/dashboard/settings/branches" },
-    { label: branch.name }
+  const members = people.filter(({ branch_id }) => branch_id === id).map(({ id: person, full_name, birth_year, generation }) => ({ id: person, full_name, birth_year, generation }));
+  const numbers = [...new Set(members.map(({ generation }) => generation ?? null))].sort((a, b) => (a ?? 999) - (b ?? 999));
+  const generations = numbers.map((generation) => ({
+    generation,
+    members: members.filter((person) => (person.generation ?? null) === generation).sort((a, b) => (a.birth_year ?? 9999) - (b.birth_year ?? 9999)),
+  }));
+  const names = new Map(branches.map((one) => [one.id, one.name]));
+  const facts = [
+    { label: t("membersLabel"), value: branch.members },
+    { label: t("livingLabel"), value: branch.living },
+    { label: t("generationsLabel"), value: numbers.filter(Boolean).length },
   ];
 
-  const show = await getDates();
-  const formattedCreatedAt = show.day(branch.created_at);
-  const formattedUpdatedAt = show.day(branch.updated_at);
-
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 *:max-w-5xl">
-      <DetailBreadcrumb items={breadcrumbItems} />
-
-      <DetailHeader
-        title={branch.name}
-        subtitle={branch.description || t("noDescription")}
-        canEdit={isAdmin}
-        editHref={`/dashboard/settings/branches`}
-        backHref="/dashboard/settings/branches"
-        badge={
-          <span
-            className="px-2.5 py-0.5 rounded-full text-xs font-medium border"
-            style={{
-              backgroundColor: `${branch.color}15`,
-              color: branch.color,
-              borderColor: `${branch.color}30`
-            }}
-          >
-            {branch.icon ? <StoredIcon icon={branch.icon} /> : t("noIcon")}
-          </span>
-        }
-        actions={
-          <Link
-            href={`/dashboard/settings/branches/${branch.id}/bot`}
-            aria-label={t("configureBot")}
-            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md hover:bg-stone-50 transition-colors dark:text-stone-200 dark:bg-stone-800 dark:border-stone-600 dark:hover:bg-stone-700"
-          >
-            <Gear weight="duotone" className="w-4 h-4" />
-            <span className="hidden sm:inline">{t("configureBot")}</span>
-          </Link>
-        }
-      />
-
-      <div className="space-y-6">
-        <DetailSection
-          title={t("generalInfo")}
-          icon={<Info weight="duotone" className="w-5 h-5" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2">
-            <DetailField
-              label={t("name")}
-              value={branch.name}
-              icon={<GitBranch weight="duotone" className="w-4 h-4" />}
-            />
-            <DetailField
-              label={t("leader")}
-              value={rootPersonName ? (
-                <Link
-                  href={`/dashboard/members/${branch.root_person_id}`}
-                  className="text-teal-600 hover:underline dark:text-teal-400"
-                >
-                  {rootPersonName}
-                </Link>
-              ) : null}
-              icon={<User weight="duotone" className="w-4 h-4" />}
-            />
-            <DetailField
-              label={t("descriptionLabel")}
-              value={branch.description}
-              colSpan={2}
-            />
-            <DetailField
-              label={t("color")}
-              value={
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-4 h-4 rounded-full border border-stone-200 dark:border-stone-700"
-                    style={{ backgroundColor: branch.color }}
-                  />
-                  <span>{branch.color}</span>
-                </div>
-              }
-            />
-            <DetailField
-              label={t("icon")}
-              value={branch.icon && <StoredIcon icon={branch.icon} className="size-5" />}
-            />
+    <PageFrame
+      width="list"
+      title={branch.name}
+      description={branch.description}
+      actions={<>
+        <Link href="/dashboard/branches" className="btn min-h-11"><ArrowLeft weight="bold" className="size-5" aria-hidden="true" />{t("all")}</Link>
+        {branch.root_person_id && <Link href={`/dashboard/tree?rootId=${branch.root_person_id}`} className="btn min-h-11"><TreeStructure weight="duotone" className="size-5" aria-hidden="true" />{t("seeTree")}</Link>}
+        {isAdmin && <Link href={`/dashboard/settings/branches/${id}/bot`} className="btn min-h-11"><TelegramLogo weight="duotone" className="size-5" aria-hidden="true" />{t("configureBot")}</Link>}
+      </>}
+    >
+      <dl className="grid grid-cols-3 gap-3">
+        {facts.map(({ label, value }) => (
+          <div key={label} className="card-base flex flex-col-reverse p-4">
+            <dt className="text-base text-stone-600 dark:text-stone-300">{label}</dt>
+            <dd className="text-2xl font-bold text-stone-900 dark:text-stone-100">{value}</dd>
           </div>
-        </DetailSection>
-
-        <DetailSection
-          title={t("systemInfo")}
-          icon={<CalendarDots weight="duotone" className="w-5 h-5" />}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2">
-            <DetailField
-              label={t("createdAt")}
-              value={formattedCreatedAt}
-            />
-            <DetailField
-              label={t("updatedAt")}
-              value={formattedUpdatedAt}
-            />
-            <DetailField
-              label="ID"
-              value={<code className="text-xs bg-stone-100 px-1 py-0.5 rounded dark:bg-stone-700">{branch.id}</code>}
-              colSpan={2}
-            />
-          </div>
-        </DetailSection>
-      </div>
-    </div>
+        ))}
+      </dl>
+      {branch.rootName && (
+        <p className="text-base text-stone-700 dark:text-stone-200">
+          {t("rootPerson")}: <Link href={`/dashboard/members/${branch.root_person_id}`} className="inline-flex min-h-11 items-center font-semibold text-teal-700 hover:underline dark:text-teal-300">{branch.rootName}</Link>
+        </p>
+      )}
+      <PageSection title={t("membersLabel")}>
+        <BranchMembers
+          branchId={id}
+          generations={generations}
+          others={canEdit ? people.filter(({ branch_id }) => branch_id !== id).map((person) => ({ id: person.id, full_name: person.full_name, birth_year: person.birth_year, branch: names.get(person.branch_id ?? "") ?? null })) : null}
+        />
+      </PageSection>
+    </PageFrame>
   );
 }

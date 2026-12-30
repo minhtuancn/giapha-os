@@ -45,8 +45,8 @@ function keepSubtree(backup: Backup, people: Set<string>) {
   backup.persons = backup.persons.filter(({ id }) => people.has(id));
   backup.relationships = backup.relationships.filter((r) => people.has(r.person_a) && people.has(r.person_b));
   for (const { key, refs = {} } of BACKUP_TABLES) {
-    if (key === "persons") continue;
-    const owners = Object.entries(refs).filter(([column]) => ["person_id", "organizer_person_id", "grave_id", "event_id"].includes(column));
+    if (key === "persons" || !backup[key]) continue;
+    const owners = Object.entries(refs).filter(([column]) => ["person_id", "organizer_person_id", "grave_id", "event_id", "job_id"].includes(column));
     backup[key] = (backup[key] as Row[]).filter((row) =>
       owners.every(([column, parent]) => !row[column] || kept[parent].has(row[column])),
     );
@@ -69,12 +69,18 @@ export async function readBackup(db: DatabaseAdapter, { rootId, privateDetails }
     persons: [],
     relationships: await read("relationships"),
   };
-  const tables = await Promise.all(BACKUP_TABLES.map(({ table }) => read(table)));
-  BACKUP_TABLES.forEach(({ key, file }, index) => {
-    backup[key] = tables[index].map((row) => {
-      const stored = file && findStoredFile(storage, row[file]);
-      return stored ? { ...row, [file]: `${FILE_PREFIX}${stored.bucket}/${stored.path}` } : row;
-    });
+  const included = BACKUP_TABLES.filter(({ confidential }) => privateDetails || !confidential);
+  const tables = await Promise.all(included.map(({ table }) => read(table)));
+  const portable = (value: unknown) => {
+    const stored = findStoredFile(storage, value);
+    return stored ? `${FILE_PREFIX}${stored.bucket}/${stored.path}` : value;
+  };
+  included.forEach(({ key, file, files }, index) => {
+    backup[key] = tables[index].map((row) => ({
+      ...row,
+      ...(file && { [file]: portable(row[file]) }),
+      ...(files && Array.isArray(row[files]) && { [files]: row[files].map(portable) }),
+    }));
   });
   if (privateDetails) {
     const details = new Map((await read("person_details_private")).map((row) => [row.person_id, row]));

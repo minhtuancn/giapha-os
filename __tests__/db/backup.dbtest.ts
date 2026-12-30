@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { listFiles } from "@/lib/backup/client";
 import { compareBackup } from "@/lib/backup/compare";
 import { readBackup } from "@/lib/backup/export";
 import { BackupError, parseBackup, restoreBackup } from "@/lib/backup/restore";
@@ -33,6 +34,10 @@ beforeAll(async () => {
   await insert("grave_records", { id: GRAVE, person_id: PARENT, grave_status: "has_grave", gps_lat: 20.25, is_prepared: false, grave_size: "2x3" });
   await insert("grave_photos", { grave_id: GRAVE, storage_path: photo });
   await insert("grave_events", { grave_id: GRAVE, event_type: "cleaning", event_date: "2026-04-05" });
+  const [helper, job] = [randomUUID(), randomUUID()];
+  await insert("care_workers", { id: helper, name: "Bác Tư", phone: "0912345678", bank_account: "0123456789" });
+  await insert("care_jobs", { id: job, grave_id: GRAVE, worker_id: helper, services: ["clean"], due_on: "2026-12-31", paid_on: "2026-12-30", status: "done", token: randomUUID() });
+  await insert("care_reports", { job_id: job, note: "Xong", photos: [photo] });
   await insert("family_events", { id: EVENT, title: "Giỗ tổ", event_type: "gio_ho", event_date: "2026-04-10", branch_id: BRANCH });
   await insert("family_event_attendees", { event_id: EVENT, person_id: CHILD });
   await insert("custom_events", { name: "Mừng thọ", person_id: PARENT });
@@ -41,7 +46,7 @@ beforeAll(async () => {
 
 const TABLES = [
   "persons", "branches", "relationships", "person_details_private", "grave_records", "grave_photos", "grave_events",
-  "family_events", "family_event_attendees", "custom_events", "stories",
+  "family_events", "family_event_attendees", "custom_events", "stories", "care_workers", "care_jobs", "care_reports",
 ];
 const strip = (list: any[]) =>
   list.map(({ id: _i, created_at: _c, updated_at: _u, ...row }) => JSON.stringify(row)).sort();
@@ -51,7 +56,8 @@ it("brings back everything after the family was emptied", async () => {
   const before = await snapshot();
   const backup = JSON.parse(JSON.stringify(await readBackup(db, { privateDetails: true })));
   expect(backup.grave_photos[0].storage_path).toBe(`storage://grave-photos/grave-photos/${GRAVE}/a.jpg`);
-  for (const table of ["family_events", "branches", "persons"]) {
+  expect(listFiles(backup)).toContain(backup.care_reports[0].photos[0]);
+  for (const table of ["family_events", "branches", "persons", "care_workers"]) {
     for (const { id } of await rows(table)) await db.from(table).delete().eq("id", id).execute();
   }
   await restore(backup);
@@ -86,6 +92,8 @@ it("exports one branch of the tree without the rest", async () => {
   expect(backup.persons.map(({ id }) => id)).toEqual([CHILD]);
   expect(backup.graves).toEqual([]);
   expect(backup.persons[0].phone_number).toBeUndefined();
+  // Phones and bank accounts are for the backup of an administrator only.
+  expect(backup.care_workers).toBeUndefined();
 });
 
 it("cannot take over a row of another family, and changes nothing when it fails", async () => {

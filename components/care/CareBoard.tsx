@@ -13,14 +13,15 @@ import JobForm from "./JobForm";
 import WorkerForm from "./WorkerForm";
 
 /** Who looks after the graves of the family, what they were asked to do, and what they sent back. */
-export default function CareBoard({ jobs, workers, graves, canEdit, today, graveId }: { jobs: CareJob[]; workers: Worker[]; graves: Choice[]; canEdit: boolean; today: string; graveId: string | null }) {
+export default function CareBoard({ jobs, workers: known, graves, canEdit, today, graveId }: { jobs: CareJob[]; workers: Worker[]; graves: Choice[]; canEdit: boolean; today: string; graveId: string | null }) {
   const t = useTranslations("care");
+  const workers = known.filter(({ retired }) => !retired);
   const topRef = useRef<HTMLDivElement>(null);
   const [asking, setAsking] = useState<Partial<NewJob> | null>(graveId && canEdit && workers.length ? { graveId } : null);
   const [editing, setEditing] = useState<string | null>(null);
   const [made, setMade] = useState(false);
   const [pending, startTransition] = useTransition();
-  const byId = new Map(workers.map((worker) => [worker.id, worker]));
+  const byId = new Map(known.map((worker) => [worker.id, worker]));
   const open = jobs.filter(({ status }) => STILL_OPEN.includes(status));
   const over = jobs.filter(({ status }) => !STILL_OPEN.includes(status));
   const card = (job: CareJob) => (
@@ -33,9 +34,9 @@ export default function CareBoard({ jobs, workers, graves, canEdit, today, grave
       onAgain={
         canEdit && workers.length
           ? () => {
-              const { graveId: grave, workerId, services, note, price = 0 } = job;
+              const { graveId: grave, services, note, price = 0 } = job;
               setMade(false);
-              setAsking({ graveId: grave, workerId, services, note, price });
+              setAsking({ graveId: grave, ...(!byId.get(job.workerId)?.retired && { workerId: job.workerId }), services, note, price });
               topRef.current?.scrollIntoView({ block: "start" });
             }
           : undefined

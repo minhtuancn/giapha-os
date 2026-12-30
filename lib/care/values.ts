@@ -16,6 +16,8 @@ export interface Worker {
   bankBin: string;
   bankAccount: string;
   bankHolder: string;
+  /** No longer asked, but still to be paid or called about earlier work. */
+  retired?: boolean;
 }
 export interface CareReport {
   id: string;

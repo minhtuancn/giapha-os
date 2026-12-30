@@ -75,4 +75,6 @@ it("keeps graves and workers of families apart", async () => {
   expect(await retireWorker(other, id)).toBe(false);
   expect(await retireWorker(family, id)).toBe(true);
   expect(await giveJob(family, user, work(id))).toBe(false);
+  // Work done before can still be paid.
+  expect((await careOf(family, true)).workers.find((one) => one.id === id)).toMatchObject({ retired: true, bankAccount: worker.bankAccount });
 });

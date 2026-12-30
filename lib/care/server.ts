@@ -11,7 +11,7 @@ export const CARE_PAGE = "/dashboard/graves/care";
 /** A finished link still shows what was done, for this long. */
 const SHOWN_AFTER_MS = 30 * 86_400_000;
 
-const toWorker = (row: any): Worker => ({ id: row.id, name: row.name, phone: row.phone, note: row.note, bankBin: row.bank_bin, bankAccount: row.bank_account, bankHolder: row.bank_holder });
+const toWorker = (row: any): Worker => ({ id: row.id, name: row.name, phone: row.phone, note: row.note, bankBin: row.bank_bin, bankAccount: row.bank_account, bankHolder: row.bank_holder, ...(row.retired && { retired: true }) });
 const toReport = (row: any): CareReport => ({ id: row.id, note: row.note, photos: Array.isArray(row.photos) ? row.photos : [], at: new Date(row.created_at).toISOString() });
 const servicesOf = (value: unknown): Service[] => SERVICES.filter((service) => Array.isArray(value) && value.includes(service));
 
@@ -40,7 +40,7 @@ export async function careOf(familyId: string, deciding: boolean, graveId?: stri
   const workerNames = new Map((workers ?? []).map((worker: any) => [worker.id, worker.name as string]));
   const reports = await reportsOf(db, jobs.map((job) => job.id));
   return {
-    workers: deciding ? (workers ?? []).filter((worker: any) => !worker.retired).map(toWorker) : [],
+    workers: deciding ? (workers ?? []).map(toWorker) : [],
     jobs: jobs.map((job) => ({
       id: job.id,
       graveId: job.grave_id,
